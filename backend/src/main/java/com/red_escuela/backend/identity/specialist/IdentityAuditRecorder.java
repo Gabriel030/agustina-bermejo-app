@@ -40,6 +40,10 @@ public class IdentityAuditRecorder {
         recordPasskeyChange(AuditAction.PASSKEY_REMOVED, passkey);
     }
 
+    public void recordPasskeySuspectCounter(PersonPasskey passkey) {
+        recordPasskeyChange(AuditAction.PASSKEY_SUSPECT_COUNTER, passkey);
+    }
+
     private void recordPasskeyChange(AuditAction action, PersonPasskey passkey) {
         auditTrail.record(new AuditRecord(action, AuditEntityType.PERSON, passkey.getPersonId(), null,
                 "passkeyId=" + passkey.getId() + ";name=" + passkey.getDeviceName(), null));

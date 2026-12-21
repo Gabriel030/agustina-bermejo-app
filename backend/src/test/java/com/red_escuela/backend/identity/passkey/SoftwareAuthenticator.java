@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
+import java.security.Signature;
 import java.security.interfaces.ECPublicKey;
 import java.security.spec.ECGenParameterSpec;
 import java.util.Base64;
@@ -42,6 +43,10 @@ public final class SoftwareAuthenticator {
         return credentialId;
     }
 
+    public byte[] publicKeyCose() {
+        return coseKey().EncodeToBytes();
+    }
+
     public Map<String, Object> register(Map<String, Object> publicKeyOptions, String origin, String rpIdForHash, boolean userVerified,
                                         List<String> transports) {
         String challenge = (String) publicKeyOptions.get("challenge");
@@ -63,6 +68,41 @@ public final class SoftwareAuthenticator {
         credential.put("response", response);
         credential.put("clientExtensionResults", Map.of());
         return credential;
+    }
+
+    public Map<String, Object> authenticate(Map<String, Object> publicKeyOptions, String origin, String rpIdForHash, boolean userVerified,
+                                            long signCount, byte[] userHandle) {
+        String challenge = (String) publicKeyOptions.get("challenge");
+        byte[] clientData = ("{\"type\":\"webauthn.get\",\"challenge\":\"" + challenge + "\",\"origin\":\"" + origin
+                + "\",\"crossOrigin\":false}").getBytes(StandardCharsets.UTF_8);
+        try {
+            ByteArrayOutputStream authenticatorData = new ByteArrayOutputStream();
+            authenticatorData.write(MessageDigest.getInstance("SHA-256").digest(rpIdForHash.getBytes(StandardCharsets.UTF_8)));
+            authenticatorData.write(0x01 | (userVerified ? 0x04 : 0));
+            authenticatorData.write(ByteBuffer.allocate(4).putInt((int) signCount).array());
+            ByteArrayOutputStream signed = new ByteArrayOutputStream();
+            signed.write(authenticatorData.toByteArray());
+            signed.write(MessageDigest.getInstance("SHA-256").digest(clientData));
+            Signature signature = Signature.getInstance("SHA256withECDSA");
+            signature.initSign(keyPair.getPrivate());
+            signature.update(signed.toByteArray());
+            Map<String, Object> response = new LinkedHashMap<>();
+            response.put("clientDataJSON", ENCODER.encodeToString(clientData));
+            response.put("authenticatorData", ENCODER.encodeToString(authenticatorData.toByteArray()));
+            response.put("signature", ENCODER.encodeToString(signature.sign()));
+            if (userHandle != null) {
+                response.put("userHandle", ENCODER.encodeToString(userHandle));
+            }
+            Map<String, Object> credential = new LinkedHashMap<>();
+            credential.put("id", ENCODER.encodeToString(credentialId));
+            credential.put("rawId", ENCODER.encodeToString(credentialId));
+            credential.put("type", "public-key");
+            credential.put("response", response);
+            credential.put("clientExtensionResults", Map.of());
+            return credential;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private byte[] authenticatorData(String rpId, boolean userVerified) {
