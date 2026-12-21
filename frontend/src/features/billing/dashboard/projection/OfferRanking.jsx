@@ -1,32 +1,31 @@
 import { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/EmptyState';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { formatPercent } from '@/lib/formatNumber';
 import { formatMoney, moneyValue } from '@/lib/utils';
-import { OFFER_TYPE_LABELS } from './forecastView';
 
 const TITLE = 'Qué más aporta';
-const SEARCH_LABEL = 'Buscar carrera o curso';
+
+const OFFER_TYPES = [
+  { value: 'PROGRAM', label: 'Carreras', searchLabel: 'Buscar carrera' },
+  { value: 'COURSE', label: 'Cursos', searchLabel: 'Buscar curso' },
+];
 
 const COLUMNS = [
   { id: 'name', header: 'Oferta', accessorKey: 'name', meta: { cardTitle: true } },
   {
-    id: 'type',
-    header: 'Tipo',
-    accessorFn: (offer) => OFFER_TYPE_LABELS[offer.offerType],
-    meta: { filterable: true, filterTitle: 'Tipo', filterOptions: Object.values(OFFER_TYPE_LABELS).map((label) => ({ value: label, label })) },
-  },
-  {
     id: 'projected',
-    header: 'Proyectado',
+    header: 'Proyectado 12 m',
     accessorFn: (offer) => moneyValue(offer.projected),
     cell: ({ row }) => formatMoney(row.original.projected),
     meta: { align: 'right' },
   },
   {
     id: 'share',
-    header: 'Participación',
+    header: '% del total',
     accessorFn: (offer) => offer.sharePercent,
     cell: ({ row }) => formatPercent(row.original.sharePercent),
     meta: { align: 'right' },
@@ -39,10 +38,19 @@ function offerKey(offer) {
   return `${offer.offerType}-${offer.offerId}`;
 }
 
+function countOf(offers, type) {
+  return offers.filter((offer) => offer.offerType === type).length;
+}
+
 export function OfferRanking({ offers, loading, error, onRetry, onSelect }) {
+  const [type, setType] = useState('PROGRAM');
   const [search, setSearch] = useState('');
+  const activeType = OFFER_TYPES.find((candidate) => candidate.value === type);
   const term = search.trim().toLowerCase();
-  const rows = useMemo(() => (term ? offers.filter((offer) => offer.name.toLowerCase().includes(term)) : offers), [offers, term]);
+  const rows = useMemo(() => {
+    const ofType = offers.filter((offer) => offer.offerType === type);
+    return term ? ofType.filter((offer) => offer.name.toLowerCase().includes(term)) : ofType;
+  }, [offers, type, term]);
   const isEmpty = !loading && !error && offers.length === 0;
 
   return (
@@ -50,7 +58,23 @@ export function OfferRanking({ offers, loading, error, onRetry, onSelect }) {
       <h2 id="offer-ranking-title" className="font-heading text-size-14-5 font-semibold text-ink">
         {TITLE}
       </h2>
-      {!isEmpty && <TableToolbar search={search} onSearchChange={setSearch} searchLabel={SEARCH_LABEL} searchPlaceholder={SEARCH_LABEL} />}
+      {!isEmpty && (
+        <>
+          <KpiSegmentedGroup label="Tipo de oferta">
+            {OFFER_TYPES.map((option) => (
+              <KpiFilterChip
+                key={option.value}
+                variant="segmented"
+                label={option.label}
+                count={countOf(offers, option.value)}
+                pressed={type === option.value}
+                onClick={() => setType(option.value)}
+              />
+            ))}
+          </KpiSegmentedGroup>
+          <TableToolbar search={search} onSearchChange={setSearch} searchLabel={activeType.searchLabel} searchPlaceholder={activeType.searchLabel} />
+        </>
+      )}
       <DataTable
         columns={COLUMNS}
         data={rows}
@@ -65,11 +89,12 @@ export function OfferRanking({ offers, loading, error, onRetry, onSelect }) {
         emptyState={
           <EmptyState
             variant={isEmpty ? 'initial' : 'filtered'}
-            title={isEmpty ? 'No hay ingresos proyectados por oferta' : 'Nada coincide con la búsqueda'}
-            description={isEmpty ? 'Ninguna carrera ni curso tiene cuotas por emitir en este alcance.' : 'Probá con otro nombre.'}
+            title={isEmpty ? 'Todavía no hay ofertas con datos' : 'Sin resultados'}
+            description={isEmpty ? 'Cuando haya alumnos activos con plan de cuotas, el ranking aparece acá.' : 'Probá con otro nombre.'}
           />
         }
       />
+      {!isEmpty && <p className="text-xs text-ink-soft">Tocá una fila para ver su proyección mensual en el gráfico de arriba.</p>}
     </section>
   );
 }
