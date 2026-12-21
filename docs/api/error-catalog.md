@@ -356,6 +356,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DEBT_BLOCK_STUDENT_NOT_FOUND` | no | `DebtBlockStudentNotFoundException` | billing |
 | `DEBT_EXCEPTION_NOT_FOUND` | no | `DebtExceptionNotFoundException` | graduation |
 | `DIRECTOR_APPROVAL_REQUEST_NOT_FOUND` | no | `DirectorApprovalRequestNotFoundException` | enrollment |
+| `DIRECTOR_NOT_FOUND` | no | `DirectorNotFoundException` | identity |
 | `DISCOUNT_BUDGET_NOT_FOUND` | no | `DiscountBudgetNotFoundException` | crm |
 | `DISCOUNT_DEFINITION_NOT_FOUND` | no | `DiscountDefinitionNotFoundException` | billing |
 | `DISCOUNT_SCOPE_OFFERING_NOT_FOUND` | no | `DiscountScopeOfferingNotFoundException` | billing |
@@ -460,6 +461,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ABSENCE_TYPE_IN_USE` | no | `AbsenceTypeInUseException` | attendance |
 | `ABSENCE_TYPE_NAME_TAKEN` | no | `AbsenceTypeNameTakenException` | attendance |
 | `ACTIVE_TERM_ALREADY_EXISTS` | no | `ActiveTermAlreadyExistsException` | academicstructure |
+| `ADMIN_COMMAND_ALREADY_PENDING` | no | `AdminCommandAlreadyPendingException` | platform |
 | `ADMISSION_FEE_AWAITING_PAYMENT` | no | `AdmissionFeeAwaitingPaymentException` | enrollment |
 | `ADVANCE_ENROLLMENT_FEE_NOT_AVAILABLE` | no | `AdvanceEnrollmentFeeNotAvailableException` | billing |
 | `ALREADY_ENROLLED_IN_COURSE` | no | `AlreadyEnrolledInCourseException` | enrollment |
@@ -690,6 +692,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVOICE_NOT_PAYABLE` | no | `InvoiceNotPayableException` | billing |
 | `ISSUED_INVOICE_CANNOT_BE_MODIFIED` | no | `IssuedInvoiceCannotBeModifiedException` | billing |
 | `JUSTIFICATION_DEADLINE_EXPIRED` | no | `JustificationDeadlineExpiredException` | attendance |
+| `LAST_ACTIVE_ADMIN` | no | `LastActiveAdminException` | platform |
+| `LAST_ACTIVE_DIRECTOR` | no | `LastActiveDirectorException` | identity |
 | `LAST_DIGITAL_PAYMENT_METHOD_REQUIRED` | no | `LastDigitalPaymentMethodRequiredException` | platform |
 | `LATE_FEE_CORRECTION_REJECTED` | no | `LateFeeCorrectionRejectedException` | billing |
 | `LATE_FEE_ISSUING_REJECTED` | no | `LateFeeIssuingRejectedException` | billing |

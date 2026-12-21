@@ -10,12 +10,16 @@ import java.util.List;
 public record InstituteHeartbeatRequest(
         @Size(max = 60) String appVersion,
         @NotNull @Size(max = 50) List<@Valid @NotNull ReportedModuleRequest> modules,
-        @Size(max = 50) List<@Valid @NotNull FeatureChangeOutcomeRequest> results) {
+        @Size(max = 50) List<@Valid @NotNull FeatureChangeOutcomeRequest> results,
+        @Size(max = 100) List<@Valid @NotNull ReportedAdminRequest> admins,
+        @Size(max = 50) List<@Valid @NotNull AdminCommandOutcomeRequest> adminResults) {
 
     public InstituteHeartbeat toDomain() {
         return new InstituteHeartbeat(
                 appVersion,
                 modules.stream().map(ReportedModuleRequest::toDomain).toList(),
-                results == null ? List.of() : results.stream().map(FeatureChangeOutcomeRequest::toDomain).toList());
+                results == null ? List.of() : results.stream().map(FeatureChangeOutcomeRequest::toDomain).toList(),
+                admins == null ? List.of() : admins.stream().map(ReportedAdminRequest::toDomain).toList(),
+                adminResults == null ? List.of() : adminResults.stream().map(AdminCommandOutcomeRequest::toDomain).toList());
     }
 }

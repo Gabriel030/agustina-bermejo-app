@@ -1,6 +1,14 @@
 package com.red_escuela.backend.platform.controller;
 
+import com.red_escuela.backend.platform.domain.AdminCommandType;
 import com.red_escuela.backend.platform.domain.RegenerateInstituteCredentialCommand;
+import com.red_escuela.backend.platform.domain.RequestInstituteAdminCommand;
+import com.red_escuela.backend.platform.dto.CreateInstituteAdminRequest;
+import com.red_escuela.backend.platform.dto.InstituteAdminCommandResponse;
+import com.red_escuela.backend.platform.dto.InstituteAdminTargetRequest;
+import com.red_escuela.backend.platform.dto.InstituteAdminsResponse;
+import com.red_escuela.backend.platform.usecase.ListInstituteAdminsUseCase;
+import com.red_escuela.backend.platform.usecase.RequestInstituteAdminChangeUseCase;
 import com.red_escuela.backend.platform.domain.RegisterInstituteCommand;
 import com.red_escuela.backend.platform.domain.RequestInstituteFeatureChangeCommand;
 import com.red_escuela.backend.platform.domain.UpdateInstituteCommand;
@@ -46,6 +54,8 @@ public class PlatformInstituteController {
     private final ListInstituteFeatureChangesUseCase listFeatureChanges;
     private final RegenerateInstituteCredentialUseCase regenerateCredential;
     private final UpdateInstituteUseCase updateInstitute;
+    private final ListInstituteAdminsUseCase listAdmins;
+    private final RequestInstituteAdminChangeUseCase requestAdminChange;
 
     public PlatformInstituteController(
             ListInstitutesUseCase listInstitutes,
@@ -53,13 +63,17 @@ public class PlatformInstituteController {
             RequestInstituteFeatureChangeUseCase requestFeatureChange,
             ListInstituteFeatureChangesUseCase listFeatureChanges,
             RegenerateInstituteCredentialUseCase regenerateCredential,
-            UpdateInstituteUseCase updateInstitute) {
+            UpdateInstituteUseCase updateInstitute,
+            ListInstituteAdminsUseCase listAdmins,
+            RequestInstituteAdminChangeUseCase requestAdminChange) {
         this.listInstitutes = listInstitutes;
         this.registerInstitute = registerInstitute;
         this.requestFeatureChange = requestFeatureChange;
         this.listFeatureChanges = listFeatureChanges;
         this.regenerateCredential = regenerateCredential;
         this.updateInstitute = updateInstitute;
+        this.listAdmins = listAdmins;
+        this.requestAdminChange = requestAdminChange;
     }
 
     @GetMapping("/platform/institutes")
@@ -70,7 +84,8 @@ public class PlatformInstituteController {
     @PostMapping("/platform/institutes")
     @ResponseStatus(HttpStatus.CREATED)
     public RegisteredInstituteResponse registerInstitute(@Valid @RequestBody RegisterInstituteRequest request) {
-        return RegisteredInstituteResponse.of(registerInstitute.registerInstitute(new RegisterInstituteCommand(request.name(), request.webAddress())));
+        return RegisteredInstituteResponse.of(registerInstitute.registerInstitute(new RegisterInstituteCommand(
+                request.name(), request.webAddress(), request.firstAdmin() == null ? null : request.firstAdmin().toCommand(null))));
     }
 
     @PutMapping("/platform/institutes/{instituteId}")
@@ -97,5 +112,30 @@ public class PlatformInstituteController {
             @PathVariable Long instituteId, @Valid @RequestBody RegenerateInstituteCredentialRequest request) {
         return RegeneratedInstituteCredentialResponse.of(regenerateCredential.regenerateInstituteCredential(
                 new RegenerateInstituteCredentialCommand(instituteId, request.reason())));
+    }
+
+    @GetMapping("/platform/institutes/{instituteId}/admins")
+    public InstituteAdminsResponse listAdmins(@PathVariable Long instituteId) {
+        return InstituteAdminsResponse.of(listAdmins.listInstituteAdmins(instituteId));
+    }
+
+    @PostMapping("/platform/institutes/{instituteId}/admins")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InstituteAdminCommandResponse requestAdminCreation(@PathVariable Long instituteId, @Valid @RequestBody CreateInstituteAdminRequest request) {
+        return new InstituteAdminCommandResponse(requestAdminChange.requestInstituteAdminChange(request.toCommand(instituteId)));
+    }
+
+    @PostMapping("/platform/institutes/{instituteId}/admins/deactivation")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InstituteAdminCommandResponse requestAdminDeactivation(@PathVariable Long instituteId, @Valid @RequestBody InstituteAdminTargetRequest request) {
+        return new InstituteAdminCommandResponse(requestAdminChange.requestInstituteAdminChange(
+                new RequestInstituteAdminCommand(instituteId, AdminCommandType.DEACTIVATE, null, null, request.email(), null, null)));
+    }
+
+    @PostMapping("/platform/institutes/{instituteId}/admins/access-resend")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InstituteAdminCommandResponse requestAdminAccessResend(@PathVariable Long instituteId, @Valid @RequestBody InstituteAdminTargetRequest request) {
+        return new InstituteAdminCommandResponse(requestAdminChange.requestInstituteAdminChange(
+                new RequestInstituteAdminCommand(instituteId, AdminCommandType.RESEND_ACCESS, null, null, request.email(), null, null)));
     }
 }

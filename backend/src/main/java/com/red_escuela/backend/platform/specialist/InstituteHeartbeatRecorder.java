@@ -23,16 +23,22 @@ public class InstituteHeartbeatRecorder {
     private final PlatformInstituteRepository instituteRepository;
     private final PlatformInstituteModuleRepository moduleRepository;
     private final InstituteFeatureChangeResolver changeResolver;
+    private final InstituteAdminRosterRecorder rosterRecorder;
+    private final InstituteAdminCommandResolver adminCommandResolver;
     private final Clock clock;
 
     public InstituteHeartbeatRecorder(
             PlatformInstituteRepository instituteRepository,
             PlatformInstituteModuleRepository moduleRepository,
             InstituteFeatureChangeResolver changeResolver,
+            InstituteAdminRosterRecorder rosterRecorder,
+            InstituteAdminCommandResolver adminCommandResolver,
             Clock clock) {
         this.instituteRepository = instituteRepository;
         this.moduleRepository = moduleRepository;
         this.changeResolver = changeResolver;
+        this.rosterRecorder = rosterRecorder;
+        this.adminCommandResolver = adminCommandResolver;
         this.clock = clock;
     }
 
@@ -54,5 +60,7 @@ public class InstituteHeartbeatRecorder {
             }
         }
         changeResolver.resolve(instituteId, heartbeat.modules(), heartbeat.results(), now);
+        rosterRecorder.record(instituteId, heartbeat.admins(), now);
+        adminCommandResolver.resolve(instituteId, heartbeat.adminResults(), now);
     }
 }

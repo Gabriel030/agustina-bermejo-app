@@ -24,6 +24,7 @@ public class InstituteRegistrar {
     private final InstituteCredentialHasher credentialHasher;
     private final InstituteOverviewAssembler overviewAssembler;
     private final CurrentActorFinder currentActorFinder;
+    private final InstituteAdminCommandRequester adminCommandRequester;
     private final Clock clock;
 
     public InstituteRegistrar(
@@ -33,6 +34,7 @@ public class InstituteRegistrar {
             InstituteCredentialHasher credentialHasher,
             InstituteOverviewAssembler overviewAssembler,
             CurrentActorFinder currentActorFinder,
+            InstituteAdminCommandRequester adminCommandRequester,
             Clock clock) {
         this.instituteRepository = instituteRepository;
         this.credentialRepository = credentialRepository;
@@ -40,6 +42,7 @@ public class InstituteRegistrar {
         this.credentialHasher = credentialHasher;
         this.overviewAssembler = overviewAssembler;
         this.currentActorFinder = currentActorFinder;
+        this.adminCommandRequester = adminCommandRequester;
         this.clock = clock;
     }
 
@@ -55,6 +58,9 @@ public class InstituteRegistrar {
                 PlatformInstitute.register(name, command.webAddress().strip(), now, actorPersonId));
         String credential = credentialGenerator.generate();
         credentialRepository.save(PlatformInstituteCredential.issue(institute.getId(), credentialHasher.hash(credential), now, actorPersonId));
+        if (command.firstAdmin() != null) {
+            adminCommandRequester.requestFirstAdmin(institute.getId(), command.firstAdmin());
+        }
         return new RegisteredInstitute(overviewAssembler.assemble(institute, List.of(), List.of()), credential);
     }
 }
