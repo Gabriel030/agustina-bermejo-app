@@ -1,5 +1,5 @@
 import { FEE_TYPE_LABELS } from '@/lib/billing';
-import { buildRows, goalThreshold, keysWithPrefix, seriesOf, sumCounts, sumMoney, unitOf } from './dashboardMetrics';
+import { buildRows, goalThreshold, keysWithPrefix, seriesOf, sumCounts, sumMoney, unitOf, valueAt } from './dashboardMetrics';
 
 const DISCOUNT_LABELS = {
   SCHOLARSHIP: 'Becas',
@@ -238,6 +238,67 @@ export const FINANCIAL_PANELS = [
         series,
         tableSeries: [...series, describe(metric, 'issuedLateCount', 'Emitidas tarde'), describe(metric, 'annulledAmount', 'Monto anulado')],
       };
+    },
+  },
+];
+
+const ON_TIME_GOOD_FROM = 80;
+const ON_TIME_WARNING_FROM = 70;
+const ON_TIME_PROGRAM_PREFIX = 'onTimePercent.program.';
+const AGE_BAR_COLORS = {
+  FROM_1_TO_30: 'var(--accent)',
+  FROM_31_TO_60: 'var(--warning)',
+  FROM_61_TO_90: 'var(--danger)',
+  OVER_90: 'var(--danger)',
+};
+
+function onTimeColor(percent) {
+  if (percent >= ON_TIME_GOOD_FROM) return 'var(--accent)';
+  return percent >= ON_TIME_WARNING_FROM ? 'var(--warning)' : 'var(--danger)';
+}
+
+export const COLLECTIONS_BAR_PANELS = [
+  {
+    id: 'on-time-by-program',
+    title: 'Pago a término por carrera',
+    subtitle: '% de facturas del mes pagadas hasta el vencimiento',
+    info: 'Se cuenta por factura, en el mes de su emisión. Una factura con líneas de dos carreras cuenta en cada una.',
+    unavailableText: 'Disponible cuando esté el pago a término',
+    categoryLabel: 'Carrera',
+    emptyTitle: 'Sin datos este mes',
+    emptyDescription: 'Aparece cuando haya facturas con vencimiento en el mes.',
+    unit: 'percent',
+    domainMax: 100,
+    seriesLabel: 'Pago a término',
+    build(metric, month, programNames) {
+      return keysWithPrefix(metric, ON_TIME_PROGRAM_PREFIX)
+        .map((key) => {
+          const id = key.slice(ON_TIME_PROGRAM_PREFIX.length);
+          const percent = valueAt(metric, key, month);
+          return percent == null ? null : { label: programNames.get(id) ?? `Carrera ${id}`, value: Number(percent), color: onTimeColor(Number(percent)) };
+        })
+        .filter(Boolean)
+        .sort((first, second) => second.value - first.value);
+    },
+  },
+  {
+    id: 'overdue-students-by-age',
+    title: 'Deuda por antigüedad en alumnos',
+    subtitle: 'Cantidad de alumnos por tramo de atraso',
+    info: 'Cada alumno cuenta una vez, en el tramo de su deuda vencida más vieja. Es la foto de hoy: solo hay dato en el mes en curso.',
+    unavailableText: 'Disponible cuando esté el stock de deuda',
+    categoryLabel: 'Tramo',
+    emptyTitle: 'Sin datos este mes',
+    emptyDescription: 'La foto de alumnos por tramo solo existe para el mes en curso.',
+    unit: 'count',
+    seriesLabel: 'Alumnos',
+    valueLabel: (value) => `${value} alumnos`,
+    build(metric, month) {
+      const rows = Object.entries(AGE_BUCKET_LABELS).map(([bucket, label]) => {
+        const students = valueAt(metric, `students.${bucket}`, month);
+        return students == null ? null : { label, value: Number(students), color: AGE_BAR_COLORS[bucket] };
+      });
+      return rows.every((row) => row === null) ? [] : rows.filter(Boolean);
     },
   },
 ];

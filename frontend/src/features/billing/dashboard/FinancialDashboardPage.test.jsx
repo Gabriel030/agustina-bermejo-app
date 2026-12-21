@@ -124,11 +124,40 @@ function remindersMetric(url, withGoal) {
   };
 }
 
+function programBarsMetric(url) {
+  const months = monthsOf(url);
+  return {
+    panel: 'on-time-by-program',
+    available: true,
+    partial: false,
+    months,
+    series: [
+      { key: 'onTimePercent.program.5', unit: 'PERCENT', values: months.map(() => 92) },
+      { key: 'onTimePercent.program.7', unit: 'PERCENT', values: months.map(() => 63) },
+      { key: 'consideredInvoices.program.5', unit: 'COUNT', values: months.map(() => 40) },
+    ],
+  };
+}
+
+function ageBarsMetric(url) {
+  const months = monthsOf(url);
+  const counts = { FROM_1_TO_30: 54, FROM_31_TO_60: 27, FROM_61_TO_90: 13, OVER_90: 9 };
+  return {
+    panel: 'overdue-students-by-age',
+    available: true,
+    partial: false,
+    months,
+    series: Object.entries(counts).map(([bucket, count]) => ({ key: `students.${bucket}`, unit: 'COUNT', values: months.map(() => count) })),
+  };
+}
+
+const BAR_PANELS = ['on-time-by-program', 'overdue-students-by-age'];
+
 function billingMetricRequests(requests) {
   return requests.filter((url) => url.pathname.startsWith('/billing/metrics/'));
 }
 
-function install({ currencies = ['ARS'], serverCurrencies = currencies, onTime = {}, lateFeesAvailable = true, failing = [], reminderGoal = false, requests = [], refusals = [], dashboardStatus = 200, debtorsStatus = 200, debtorRequests = [], debtorPages = 1, discounts, firstMonth = '2020-01' } = {}) {
+function install({ currencies = ['ARS'], serverCurrencies = currencies, onTime = {}, lateFeesAvailable = true, failing = [], reminderGoal = false, requests = [], refusals = [], dashboardStatus = 200, debtorsStatus = 200, debtorRequests = [], debtorPages = 1, discounts, firstMonth = '2020-01', emptyBars = false } = {}) {
   server.use(
     http.get(`${API}/financial-dashboard`, () =>
       dashboardStatus !== 200 ? new HttpResponse(null, { status: dashboardStatus }) : HttpResponse.json({
@@ -167,6 +196,8 @@ function install({ currencies = ['ARS'], serverCurrencies = currencies, onTime =
       const currency = new URL(request.url).searchParams.get('currency') ?? serverCurrencies[0];
       const respond = (body) => HttpResponse.json({ ...body, currency });
       if (params.panel === 'on-time-payment') return respond(onTimeMetric(request.url, onTime));
+      if (params.panel === 'on-time-by-program' && !emptyBars) return respond(programBarsMetric(request.url));
+      if (params.panel === 'overdue-students-by-age' && !emptyBars) return respond(ageBarsMetric(request.url));
       if (params.panel === 'issued-invoices') return respond(issuedMetric(request.url));
       if (params.panel === 'discounts' && discounts) return respond(discounts(request.url));
       if (params.panel === 'late-fees') return respond(lateFeesMetric(request.url, lateFeesAvailable));
@@ -565,7 +596,7 @@ describe('FinancialDashboardPage', () => {
     await userEvent.click(screen.getByRole('button', { name: new RegExp(`^enero ${year - 2}$`) }));
 
     await waitFor(() => expect(requests.some((url) => url.searchParams.get('from') === shiftMonth(picked, -1))).toBe(true));
-    expect(requests.every((url) => url.searchParams.get('to') === today)).toBe(true);
+    expect(requests.filter((url) => !BAR_PANELS.some((panel) => url.pathname.endsWith(`/${panel}`))).every((url) => url.searchParams.get('to') === today)).toBe(true);
     expect(screen.getByText(`Rango ampliado para incluir enero de ${year - 2}`)).toBeInTheDocument();
   });
 
@@ -755,5 +786,46 @@ describe('FinancialDashboardPage', () => {
     const card = (await screen.findByText('Becas y descuentos', { selector: 'h3' })).closest('[class*="p-5"]');
     await waitFor(() => expect(card.querySelectorAll('.recharts-yAxis').length).toBe(1));
     expect(card.querySelector('.recharts-line')).not.toBeNull();
+  });
+
+  it('draws the two collection bars with the program names, the age buckets and the table view', async () => {
+    install();
+    installOffers();
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    const programs = (await screen.findByText('Pago a término por carrera', { selector: 'h3' })).closest('[class*="p-5"]');
+    await waitFor(() => expect(programs.querySelectorAll('.recharts-bar-rectangle').length).toBe(2));
+    expect(programs.textContent).toContain('Tecnicatura en Diseño');
+    expect(programs.textContent).toContain('Carrera 7');
+    await waitFor(() => expect(programs.textContent).toContain('92 %'));
+    const age = screen.getByText('Deuda por antigüedad en alumnos', { selector: 'h3' }).closest('[class*="p-5"]');
+    await waitFor(() => expect(age.querySelectorAll('.recharts-bar-rectangle').length).toBe(4));
+    await waitFor(() => expect(age.textContent).toContain('54 alumnos'));
+
+    await userEvent.click(within(age).getByRole('button', { name: 'Ver como tabla' }));
+    const table = within(age).getByRole('table');
+    expect(within(table).getByText('31 a 60 días')).toBeInTheDocument();
+    expect(within(table).getByText('27')).toBeInTheDocument();
+  });
+
+  it('asks the bars only for the picked month and shows their empty state without data', async () => {
+    const requests = [];
+    install({ requests, emptyBars: true });
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    const programs = (await screen.findByText('Pago a término por carrera', { selector: 'h3' })).closest('[class*="p-5"]');
+    expect(await within(programs).findByText('Sin datos este mes')).toBeInTheDocument();
+    const barRequests = requests.filter((url) => url.pathname.endsWith('/on-time-by-program'));
+    expect(barRequests.length).toBeGreaterThan(0);
+    expect(barRequests.every((url) => url.searchParams.get('from') === url.searchParams.get('to'))).toBe(true);
+  });
+
+  it('shows an error with retry on the bar whose metric failed', async () => {
+    install({ failing: ['overdue-students-by-age'] });
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    const age = (await screen.findByText('Deuda por antigüedad en alumnos', { selector: 'h3' })).closest('[class*="p-5"]');
+    expect(await within(age).findByText('No se pudo cargar', undefined, { timeout: 4000 })).toBeInTheDocument();
+    expect(within(age).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
 });

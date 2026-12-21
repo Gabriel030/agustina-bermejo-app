@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ComposedChart,
   LabelList,
   Legend,
@@ -24,6 +25,13 @@ const AXIS_TICK = { fill: AXIS_COLOR, fontSize: 12 };
 const AXIS_WIDTH = 64;
 const LEFT_AXIS = 'left';
 const RIGHT_AXIS = 'right';
+const HORIZONTAL_LABEL_WIDTH = 150;
+const HORIZONTAL_LABEL_MAX_CHARS = 22;
+
+function truncateLabel(value) {
+  const text = String(value ?? '');
+  return text.length > HORIZONTAL_LABEL_MAX_CHARS ? `${text.slice(0, HORIZONTAL_LABEL_MAX_CHARS - 1)}…` : text;
+}
 
 export function GoalLine({ value, label, axis = LEFT_AXIS }) {
   if (value == null) return null;
@@ -69,7 +77,7 @@ const CHART_BY_VARIANT = {
   composed: ComposedChart,
 };
 
-function renderSeries(variant, item, index, animation, valueLabels, labelFormat) {
+function renderSeries(variant, item, index, animation, valueLabels, labelFormat, horizontal, rows, rowColor, valueLabelFormatter) {
   const color = seriesColor(item, index);
   const yAxisId = item.axis === RIGHT_AXIS ? RIGHT_AXIS : LEFT_AXIS;
   const common = { dataKey: item.key, name: item.label, yAxisId, ...animation };
@@ -92,15 +100,19 @@ function renderSeries(variant, item, index, animation, valueLabels, labelFormat)
     return <Area key={item.key} {...common} type="monotone" stackId="stack" stroke={color} fill={color} fillOpacity={0.35} />;
   }
   const stackId = item.stack ?? (variant === 'stackedBar' ? 'stack' : undefined);
+  const formatLabel = (value) =>
+    valueLabelFormatter ? valueLabelFormatter(value) : formatChartValue(value, { unit: item.unit ?? labelFormat.unit, currency: labelFormat.currency });
+  const radius = horizontal ? [0, 6, 6, 0] : stackId ? 0 : [6, 6, 0, 0];
   return (
-    <Bar key={item.key} {...common} fill={color} stackId={stackId} radius={stackId ? 0 : [6, 6, 0, 0]} maxBarSize={48}>
+    <Bar key={item.key} {...common} fill={color} stackId={stackId} radius={stackId ? 0 : radius} maxBarSize={horizontal ? 18 : 48} background={horizontal ? { fill: 'var(--neutral-bg)', radius: 6 } : undefined}>
+      {horizontal && rowColor && rows.map((row) => <Cell key={row.label} fill={rowColor(row) ?? color} />)}
       {valueLabels && <LabelList
           dataKey={item.key}
-          position="top"
+          position={horizontal ? 'right' : 'top'}
           fill={AXIS_COLOR}
           fontSize={12}
           fontWeight={600}
-          formatter={(value) => formatChartValue(value, { unit: item.unit ?? labelFormat.unit, currency: labelFormat.currency })}
+          formatter={formatLabel}
         />}
     </Bar>
   );
@@ -132,7 +144,12 @@ export function CartesianChart({
   openLabel,
   valueLabels = false,
   toggleWhenEmpty,
+  orientation = 'vertical',
+  rowColor,
+  valueLabelFormatter,
+  domainMax,
 }) {
+  const horizontal = orientation === 'horizontal' && variant === 'bar';
   const animation = useChartAnimation();
   const Chart = CHART_BY_VARIANT[variant];
   const series = useMemo(
@@ -177,7 +194,8 @@ export function CartesianChart({
       <ResponsiveContainer width="100%" height="100%">
         <Chart
           data={rows}
-          margin={{ top: valueLabels ? 20 : 8, right: 8, bottom: 0, left: 0 }}
+          layout={horizontal ? 'vertical' : undefined}
+          margin={{ top: valueLabels && !horizontal ? 20 : 8, right: horizontal ? 64 : 8, bottom: 0, left: 0 }}
           accessibilityLayer={false}
           onClick={
             openRow
@@ -188,18 +206,37 @@ export function CartesianChart({
               : undefined
           }
         >
-          {!valueLabels && <CartesianGrid stroke={GRID_COLOR} strokeDasharray="3 3" vertical={false} />}
-          <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID_COLOR }} />
-          <YAxis
-            yAxisId={LEFT_AXIS}
-            hide={valueLabels}
-            tick={AXIS_TICK}
-            tickLine={false}
-            axisLine={false}
-            width={AXIS_WIDTH}
-            tickFormatter={(value) => formatAxisValue(value, { unit: leftUnit, currency: resolvedCurrency })}
-          />
-          {rightSeries.length > 0 && (
+          {horizontal ? (
+            <>
+              <XAxis type="number" hide domain={[0, domainMax ?? 'dataMax']} />
+              <YAxis
+                yAxisId={LEFT_AXIS}
+                type="category"
+                dataKey="label"
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
+                width={HORIZONTAL_LABEL_WIDTH}
+                interval={0}
+                tickFormatter={truncateLabel}
+              />
+            </>
+          ) : (
+            <>
+              {!valueLabels && <CartesianGrid stroke={GRID_COLOR} strokeDasharray="3 3" vertical={false} />}
+              <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID_COLOR }} />
+              <YAxis
+                yAxisId={LEFT_AXIS}
+                hide={valueLabels}
+                tick={AXIS_TICK}
+                tickLine={false}
+                axisLine={false}
+                width={AXIS_WIDTH}
+                tickFormatter={(value) => formatAxisValue(value, { unit: leftUnit, currency: resolvedCurrency })}
+              />
+            </>
+          )}
+          {!horizontal && rightSeries.length > 0 && (
             <YAxis
               yAxisId={RIGHT_AXIS}
               orientation="right"
@@ -215,8 +252,8 @@ export function CartesianChart({
             content={<ChartTooltip unit={leftUnit} currency={resolvedCurrency} unitBySeries={unitBySeries} />}
           />
           {showLegend && <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: AXIS_COLOR }} />}
-          {series.map((item, index) => renderSeries(variant, item, index, animation, valueLabels, { unit: leftUnit, currency: resolvedCurrency }))}
-          {goal && <GoalLine value={goal.value} label={goal.label} axis={goalAxis} />}
+          {series.map((item, index) => renderSeries(variant, item, index, animation, valueLabels, { unit: leftUnit, currency: resolvedCurrency }, horizontal, rows, rowColor, valueLabelFormatter))}
+          {goal && !horizontal && <GoalLine value={goal.value} label={goal.label} axis={goalAxis} />}
         </Chart>
       </ResponsiveContainer>
     </ChartFrame>
