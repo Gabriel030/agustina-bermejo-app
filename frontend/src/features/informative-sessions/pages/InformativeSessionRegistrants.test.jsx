@@ -19,8 +19,8 @@ const session = informativeSession({ id: 1, title: 'Charla de Administración', 
 const cancelledSession = informativeSession({ id: 4, title: 'Charla de Finanzas', status: 'CANCELLED', capacity: null, registrationCount: 2, cancellationReason: 'La docente no puede dictarla' });
 const pastSession = informativeSession({ id: 5, title: 'Charla realizada', capacity: 30, registrationCount: 2, scheduledAt: '2020-03-05T19:00:00' });
 const registrants = [
-  { id: 11, displayName: 'Lucía Fernández', email: 'lucia@example.com', registeredAt: '2044-12-15T10:42:00', emailVerified: true, attended: false },
-  { id: 12, displayName: 'Mateo Ramírez', email: 'mateo@example.com', registeredAt: '2044-12-16T12:05:00', emailVerified: false, attended: false },
+  { id: 11, displayName: 'Lucía Fernández', email: 'lucia@example.com', registeredAt: '2044-12-15T10:42:00', emailVerified: true, attended: false, isProspect: false },
+  { id: 12, displayName: 'Mateo Ramírez', email: 'mateo@example.com', registeredAt: '2044-12-16T12:05:00', emailVerified: false, attended: false, isProspect: false },
 ];
 
 function stub({ scheduled = [session], cancelledList = [], list = registrants } = {}) {

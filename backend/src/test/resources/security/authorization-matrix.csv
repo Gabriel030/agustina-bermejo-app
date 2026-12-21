@@ -172,6 +172,15 @@ GET,/discount-budgets/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/discount-budgets/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""limit"":{""amount"":""1.00"",""currency"":""ARS""},""version"":0}"
 GET,/discount-budgets/{id}/entries,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/discount-budgets/{id}/entries/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/discount-offers,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/discount-offers,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""studentId"":1,""category"":""COURSE"",""discountDefinitionId"":1}"
+GET,/discount-offers/catalog,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/discount-offers/estimate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""category"":""COURSE"",""discountDefinitionId"":1}"
+GET,/discount-offers/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/discount-offers/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/discount-offers/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""version"":0}"
+POST,/discount-offers/{id}/approve-exception,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""version"":0,""reason"":""Motivo""}"
+POST,/discount-offers/{id}/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""version"":0,""reason"":""Motivo""}"
 GET,/discount-definitions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/discount-definitions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/discount-definitions/validation,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -201,6 +210,8 @@ POST,/exam-boards/{id}/tribunal,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/fee-simulations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""enrollmentType"":""PROGRAM"",""enrollmentId"":1,""period"":""2027-04""}"
 GET,/financial-dashboard,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/financial-dashboard/debtors/page,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+GET,/billing/account-statements,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/billing/account-statements/summary,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests/{id}/debt-summary,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -221,6 +232,7 @@ GET,/informative-sessions/{id}/registrants,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,
 GET,/informative-sessions/{id}/registrants.csv,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,
 POST,/informative-sessions/{id}/registrants/{registrantId}/email-verification/resend,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,
 PUT,/informative-sessions/{id}/registrants/{registrantId}/attendance,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,"{""attended"":true}"
+POST,/informative-sessions/{id}/registrants/{registrantId}/prospect,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,
 POST,/informative-sessions/{id}/register,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/institutions,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 GET,/instructors,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -633,6 +645,10 @@ POST,/year-billing-templates/{id}/cohorts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,
 POST,/programs/{programId}/terms/{termId}/cohorts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""intake"":""FIRST"",""admissionStart"":""2027-01-01"",""admissionEnd"":""2027-02-01"",""cursadaStart"":""2027-03-01""}"
 GET,/cohorts/{id}/readiness,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/academic-readiness/incomplete,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/academic-resolutions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/academic-resolutions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""number"":""1/26"",""issuer"":""DGCyE"",""issuedOn"":""2026-01-01"",""effectiveFrom"":""2026-01-01""}"
+GET,/academic-resolutions/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/academic-resolutions/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""number"":""1/26"",""issuer"":""DGCyE"",""issuedOn"":""2026-01-01"",""effectiveFrom"":""2026-01-01""}"
 POST,/cohorts/{id}/open,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/cohorts/{id}/responsible-preceptors,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""responsiblePreceptorIds"":[1]}"
 PATCH,/year-billing-templates/{id}/configuration,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,

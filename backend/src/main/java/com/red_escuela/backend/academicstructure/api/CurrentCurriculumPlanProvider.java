@@ -15,18 +15,21 @@ public class CurrentCurriculumPlanProvider {
 
     private final CurriculumPlanRepository curriculumPlanRepository;
     private final ProgramRepository programRepository;
+    private final PlanResolutionAssigner resolutionAssigner;
     private final Clock clock;
 
     public CurrentCurriculumPlanProvider(CurriculumPlanRepository curriculumPlanRepository,
-                                         ProgramRepository programRepository, Clock clock) {
+                                         ProgramRepository programRepository,
+                                         PlanResolutionAssigner resolutionAssigner, Clock clock) {
         this.curriculumPlanRepository = curriculumPlanRepository;
         this.programRepository = programRepository;
+        this.resolutionAssigner = resolutionAssigner;
         this.clock = clock;
     }
 
     public CurriculumPlan currentPlanOf(Program program) {
         return findCurrentPlanOf(program.getId())
-                .orElseGet(() -> curriculumPlanRepository.save(CurriculumPlan.initialVersionOf(program, LocalDate.now(clock))));
+                .orElseGet(() -> createInitialPlanOf(program));
     }
 
     public Optional<CurriculumPlan> findCurrentPlanOf(Long programId) {
@@ -46,6 +49,8 @@ public class CurrentCurriculumPlanProvider {
     }
 
     public CurriculumPlan createInitialPlanOf(Program program) {
-        return curriculumPlanRepository.save(CurriculumPlan.initialVersionOf(program, LocalDate.now(clock)));
+        LocalDate today = LocalDate.now(clock);
+        return curriculumPlanRepository.save(resolutionAssigner.assign(
+                CurriculumPlan.initialVersionOf(program, today), null, program.getId(), 1, today));
     }
 }

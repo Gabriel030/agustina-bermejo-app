@@ -15,7 +15,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Supplier;
 
 @Component
 public class InvoiceIssuingSimulator {
@@ -38,9 +40,18 @@ public class InvoiceIssuingSimulator {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public InvoiceIssuingSimulation simulateInvoiceIssuing(InvoiceIssuingRequest request) {
+        return simulateWith(request, () -> contextLoader.loadContextLockingRecipient(request));
+    }
+
+    @Transactional(readOnly = true)
+    public InvoiceIssuingSimulation quoteInvoiceWithoutLocks(InvoiceIssuingRequest request, LocalDate issueDate) {
+        return simulateWith(request, () -> contextLoader.loadContextWithoutLocks(request, issueDate));
+    }
+
+    private InvoiceIssuingSimulation simulateWith(InvoiceIssuingRequest request, Supplier<InvoiceIssuingContext> contextSource) {
         InvoiceIssuingContext context;
         try {
-            context = contextLoader.loadContextLockingRecipient(request);
+            context = contextSource.get();
         } catch (NoEffectivePriceException noPrice) {
             return new InvoiceIssuingSimulation.InvoiceWouldHaveNoPrice();
         }

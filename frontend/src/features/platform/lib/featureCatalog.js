@@ -1,4 +1,4 @@
-import { BarChart3, Banknote, Bell, Building2, CreditCard, FileText, Landmark, Receipt } from 'lucide-react';
+import { BarChart3, Banknote, Bell, Building2, Contact, CreditCard, FileText, Landmark, Receipt } from 'lucide-react';
 
 export const BILLING_CODE = 'BILLING';
 
@@ -11,6 +11,7 @@ export const FEATURE_CATALOG = {
   BILLING_NOTIFICATIONS: { label: 'Avisos de cuotas', description: 'Avisa por mail cuándo vence una cuota.', icon: Bell, dependsOnBilling: true },
   EXTERNAL_BILLING: { label: 'Facturación externa', description: 'Importa facturas desde otro sistema.', icon: Building2, dependsOnBilling: true, blocked: true },
   ANALYTICS: { label: 'Estadísticas', description: 'Gráficos de matrícula y cobros.', icon: BarChart3 },
+  CRM: { label: 'CRM', description: 'Seguimiento de interesados, presupuesto de descuentos y cobranza de deudores.', icon: Contact },
 };
 
 export const FEATURE_GROUPS = [
@@ -20,6 +21,7 @@ export const FEATURE_GROUPS = [
     codes: ['BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_GATEWAY', 'BILLING_NOTIFICATIONS', 'EXTERNAL_BILLING'],
   },
   { id: 'reports', title: 'Reportes y estadísticas', codes: ['ANALYTICS'] },
+  { id: 'admissions', title: 'Admisiones y seguimiento', codes: ['CRM'] },
 ];
 
 export const BILLING_MODES = ['OFF', 'MIRROR', 'FULL'];

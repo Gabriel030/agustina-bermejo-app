@@ -6,6 +6,8 @@ import { StatusPill } from '@/components/StatusPill';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
+import { AbsenceTypeSelect } from '@/features/attendance/components/AbsenceTypeSelect';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { JustificarFaltaDialog } from '@/features/attendance/components/JustificarFaltaDialog';
 import { useEnrollmentAttendance } from '@/features/attendance/hooks/useStaffAbsences';
 import {
@@ -63,6 +65,8 @@ function ActionCell({ entry, canJustify, solicitudesPath, onJustify, studentName
 
 export function FaltasDeMateria({ sectionEnrollmentId, studentName, subjectLabel, canJustify, authorName, roleBase }) {
   const attendance = useEnrollmentAttendance(sectionEnrollmentId);
+  const { permissionCodes } = useMyPermissions();
+  const canAssignType = permissionCodes?.has('attendance.assign_absence_type') ?? false;
   const [selected, setSelected] = useState(null);
   const solicitudesPath = `/${roleBase}/solicitudes-de-asistencia?tab=justificaciones`;
 
@@ -102,6 +106,22 @@ export function FaltasDeMateria({ sectionEnrollmentId, studentName, subjectLabel
       enableSorting: false,
       cell: ({ row }) => <DeadlineCell entry={row.original} />,
     },
+    ...(canAssignType
+      ? [
+          {
+            id: 'absenceType',
+            header: 'Tipo',
+            accessorFn: (entry) => entry.absenceTypeName ?? '',
+            enableSorting: false,
+            cell: ({ row }) =>
+              row.original.status === 'JUSTIFIED' ? (
+                <span className="text-ink-faint">—</span>
+              ) : (
+                <AbsenceTypeSelect sectionEnrollmentId={sectionEnrollmentId} entry={row.original} studentName={studentName} />
+              ),
+          },
+        ]
+      : []),
     {
       id: 'action',
       header: '',
@@ -125,7 +145,7 @@ export function FaltasDeMateria({ sectionEnrollmentId, studentName, subjectLabel
         columns={columns}
         data={absences}
         getRowId={(entry) => String(entry.id)}
-        minWidth={560}
+        minWidth={canAssignType ? 760 : 560}
         emptyState={<EmptyState title="Sin inasistencias registradas." className="py-4" />}
       />
       {selected && (

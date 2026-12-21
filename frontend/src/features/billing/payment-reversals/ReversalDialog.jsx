@@ -6,6 +6,7 @@ import { toast } from '@/components/ui/toast-store';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/DatePicker';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -230,13 +231,12 @@ export function ReversalDialog({ kind, payment, studentId, invoiceLabel, onClose
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="reversal-date">Fecha del contracargo</Label>
-                    <Input
+                    <DatePicker
                       id="reversal-date"
-                      type="date"
                       value={form.date}
                       min={payment.paidOn ?? undefined}
                       max={today}
-                      onChange={(event) => updateField('date', event.target.value)}
+                      onChange={(value) => updateField('date', value)}
                       aria-invalid={!!fieldErrors.date}
                       aria-describedby={fieldErrors.date ? 'reversal-date-error' : undefined}
                     />

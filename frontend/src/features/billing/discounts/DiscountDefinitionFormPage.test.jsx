@@ -6,6 +6,7 @@ import { Route, Routes } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DiscountDefinitionFormPage } from './DiscountDefinitionFormPage';
+import { typeDate } from '@/test/typeDate';
 import { API, mockOffers } from './discountFixtures';
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
@@ -213,8 +214,8 @@ describe('DiscountDefinitionFormPage', () => {
       expect(screen.queryByRole('option', { name: 'Programa viejo' })).not.toBeInTheDocument();
       await pick(user, 'Cohorte (opcional)', 'Febrero 2027');
       await user.type(screen.getByLabelText('Cupo'), '30');
-      await user.type(screen.getByLabelText(/^Inscripción desde/), '2026-12-01');
-      await user.type(screen.getByLabelText(/^Inscripción hasta/), '2027-02-28');
+      await typeDate(user, screen.getByLabelText(/^Inscripción desde/), '2026-12-01');
+      await typeDate(user, screen.getByLabelText(/^Inscripción hasta/), '2027-02-28');
       await user.click(screen.getByRole('button', { name: 'Crear promoción' }));
 
       await waitFor(() => expect(created).toBeDefined());
@@ -253,9 +254,9 @@ describe('DiscountDefinitionFormPage', () => {
       await fillBasics(user, 'Cohorte', '10');
       await pick(user, 'Carrera', 'Enfermería');
       await user.type(screen.getByLabelText('Cupo'), '5');
-      await user.type(screen.getByLabelText(/^Disponible hasta/), '2026-11-15');
-      await user.type(screen.getByLabelText(/^Inscripción desde/), '2026-11-01');
-      await user.type(screen.getByLabelText(/^Inscripción hasta/), '2026-11-20');
+      await typeDate(user, screen.getByLabelText(/^Disponible hasta/), '2026-11-15');
+      await typeDate(user, screen.getByLabelText(/^Inscripción desde/), '2026-11-01');
+      await typeDate(user, screen.getByLabelText(/^Inscripción hasta/), '2026-11-20');
 
       expect(await screen.findByText(/termina después de la disponibilidad de la promoción/)).toBeInTheDocument();
     });

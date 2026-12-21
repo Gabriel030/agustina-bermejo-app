@@ -2,6 +2,7 @@ package com.red_escuela.backend.attendance.repository;
 
 import com.red_escuela.backend.attendance.entity.Attendance;
 import com.red_escuela.backend.attendance.entity.AttendanceStatus;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;
@@ -18,6 +19,7 @@ import java.util.Optional;
 @Repository
 public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
+    @EntityGraph(attributePaths = "absenceType")
     List<Attendance> findByProgramSubjectSectionEnrollmentId(Long enrollmentId);
 
     boolean existsByProgramSubjectSectionEnrollmentId(Long enrollmentId);
@@ -134,6 +136,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
                                            @Param("absenceStatuses") List<AttendanceStatus> absenceStatuses,
                                            @Param("pendingStatus") AttendanceStatus pendingStatus);
 
+    @EntityGraph(attributePaths = "absenceType")
     List<Attendance> findByCourseSubjectSectionEnrollmentId(Long enrollmentId);
 
     Optional<Attendance> findByProgramSubjectSectionEnrollmentIdAndClassDate(Long enrollmentId, LocalDate classDate);

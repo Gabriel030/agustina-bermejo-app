@@ -104,6 +104,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `/verificar-email` | todos | — | first-day/sign-in-and-activate | E | Entrada por enlace del correo |
 | `/verificar/:code` | todos | — | exams-and-graduation/student-certificates | I | Entrada pública por código QR |
 | `ajustes-del-instituto` | director | director | institution/institution-settings | J |  |
+| `configuracion-de-asistencia` | director | director | institution/attendance-settings | J |  |
 | `whatsapp` | director | director | institution/whatsapp-api | J |  |
 | `alumnos` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/student-registry | H |  |
 | `alumnos/:id` | preceptor, administrativo, subdirector, director | — | students/student-registry | H |  |
