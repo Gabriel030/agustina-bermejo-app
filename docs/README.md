@@ -152,6 +152,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [billing/mutation-exclusions.md](billing/mutation-exclusions.md) | Mutantes equivalentes excluidos de PIT | vigente |
 | [billing/e3-phase6-ui-corrections.md](billing/e3-phase6-ui-corrections.md) | Inventario, paquetes y mockups de las correcciones de UI de facturación (E3 Fase 6) | vigente |
 | [billing/e3-phase6-mockups-c-f.md](billing/e3-phase6-mockups-c-f.md) | Mockups, spec del endpoint de forecast y rebanadas de Financiero (Proyección, barras de Cobranza) y del selector de fecha (E3 F6-C y F6-F) | vigente |
+| [billing/e3-phase6-handoff.md](billing/e3-phase6-handoff.md) | Estado y relevo de la Fase 6 de E3 al 21-dic-2026 | vigente |
 | [billing/saga-and-reversibility-audit.md](billing/saga-and-reversibility-audit.md) | Auditoría de sagas y reversibilidad de billing: inventario, matriz de reversas, brechas, plan y decisiones del dueño (E58 A) | vigente |
 | [billing/mirror-mode-endpoint-classification.md](billing/mirror-mode-endpoint-classification.md) | Qué endpoints de billing sirven en MIRROR (lecturas) y cuáles solo en FULL (escrituras) | vigente (lo valida `BillingEndpointModeClassificationTest`) |
 | [billing/reversal-ui-verification.md](billing/reversal-ui-verification.md) | Verificación por pantalla de las reversas de billing: botón, rol y efecto por operación, y brechas (E58 V) | vigente |
