@@ -68,16 +68,6 @@ export function RegisterInstituteDialog({ open, onClose, onRegistered }) {
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="institute-environment">Ambiente</Label>
-            <NativeSelect id="institute-environment" className="[&_select]:h-11 md:[&_select]:h-8" value={environment} onChange={(event) => setEnvironment(event.target.value)}>
-              {Object.entries(ENVIRONMENT_LABELS).map(([value, label]) => (
-                <NativeSelectOption key={value} value={value}>
-                  {label}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="flex flex-col gap-1.5">
             <Label htmlFor="institute-web">Dirección web</Label>
             <Input id="institute-web" className="min-h-11" type="url" inputMode="url" placeholder="https://" value={webAddress} maxLength={255} onChange={(event) => setWebAddress(event.target.value)} aria-invalid={Boolean(errors.webAddress)} aria-describedby={errors.webAddress ? 'institute-web-error' : undefined} />
             {errors.webAddress && (
@@ -87,11 +77,23 @@ export function RegisterInstituteDialog({ open, onClose, onRegistered }) {
             )}
           </div>
           <div className="flex flex-col gap-1.5">
+            <Label htmlFor="institute-environment">Ambiente</Label>
+            <NativeSelect id="institute-environment" className="[&_select]:h-11 md:[&_select]:h-8" value={environment} onChange={(event) => setEnvironment(event.target.value)} aria-describedby="institute-environment-hint">
+              {Object.entries(ENVIRONMENT_LABELS).map(([value, label]) => (
+                <NativeSelectOption key={value} value={value}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <p id="institute-environment-hint" className="text-size-12-5 text-ink-faint">El mismo instituto puede registrarse en los dos ambientes; cada uno tiene su propia credencial.</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="institute-host-label">
               Servidor
               <OptionalMark />
             </Label>
-            <Input id="institute-host-label" className="min-h-11" placeholder="pc-servidor" value={hostLabel} maxLength={HOST_LABEL_MAX_LENGTH} onChange={(event) => setHostLabel(event.target.value)} aria-invalid={Boolean(errors.hostLabel)} aria-describedby={errors.hostLabel ? 'institute-host-label-error' : undefined} />
+            <Input id="institute-host-label" className="min-h-11" placeholder="pc-servidor" value={hostLabel} maxLength={HOST_LABEL_MAX_LENGTH} onChange={(event) => setHostLabel(event.target.value)} aria-invalid={Boolean(errors.hostLabel)} aria-describedby={errors.hostLabel ? 'institute-host-label-hint institute-host-label-error' : 'institute-host-label-hint'} />
+            <p id="institute-host-label-hint" className="text-size-12-5 text-ink-faint">Sirve para agrupar instalaciones que comparten máquina, por ejemplo Desarrollo y Producción.</p>
             {errors.hostLabel && (
               <span id="institute-host-label-error" role="alert" className="text-size-12 font-semibold text-danger">
                 {errors.hostLabel}

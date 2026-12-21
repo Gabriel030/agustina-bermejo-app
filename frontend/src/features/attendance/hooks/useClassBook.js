@@ -17,15 +17,34 @@ export function useClassBook(type, sectionId) {
   });
 }
 
+export const classSessionRevisionsKey = (type, sectionId, classDate) => ['attendance', 'class-session-revisions', type, sectionId, classDate];
+
+export function useClassSessionRevisions(type, sectionId, classDate) {
+  return useQuery({
+    queryKey: classSessionRevisionsKey(type, sectionId, classDate),
+    queryFn: () => apiFetch(`/${basePath(type)}/${sectionId}/class-sessions/${classDate}/revisions`),
+    enabled: !!sectionId && !!classDate,
+  });
+}
+
+function notesRequest({ topic, observations, reason }) {
+  if (reason === undefined) return { topic, observations };
+  return { topic, observations, reason };
+}
+
 export function useUpdateClassSessionNotes(type, sectionId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ classDate, topic, observations }) =>
-      apiFetch(`/${basePath(type)}/${sectionId}/class-sessions/${classDate}`, {
+    mutationFn: (notes) =>
+      apiFetch(`/${basePath(type)}/${sectionId}/class-sessions/${notes.classDate}`, {
         method: 'PATCH',
-        body: JSON.stringify({ topic, observations }),
+        body: JSON.stringify(notesRequest(notes)),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: classBookKey(type, sectionId) }),
+    onSuccess: (_response, notes) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: classBookKey(type, sectionId) }),
+        queryClient.invalidateQueries({ queryKey: classSessionRevisionsKey(type, sectionId, notes.classDate) }),
+      ]),
   });
 }
 

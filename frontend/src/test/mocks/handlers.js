@@ -364,6 +364,20 @@ export const handlers = [
       { id: 3, name: 'Examen en otra institución', weight: 0, countsAsAbsence: false, active: false },
     ]),
   ),
+  http.get(`${API}/program-sections/:id/class-sessions/:date/revisions`, () =>
+    HttpResponse.json([
+      {
+        editedAt: '2026-03-03T10:15:00',
+        author: 'Laura Gómez',
+        previousTopic: 'Límites',
+        newTopic: 'Límites y continuidad',
+        previousObservations: 'Trajeron la calculadora',
+        newObservations: 'Trajeron la calculadora',
+        reason: 'El tema cargado estaba incompleto',
+      },
+    ]),
+  ),
+  http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
@@ -597,6 +611,9 @@ export const handlers = [
   http.get(`${API}/programs`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0 }),
+  ),
+  http.get(`${API}/programs/:id/attendance-regime`, ({ params }) =>
+    HttpResponse.json({ programId: Number(params.id), regime: 'PER_CLASS', classHourMinutes: null }),
   ),
   http.get(`${API}/programs/:id/pricing`, ({ params }) =>
     HttpResponse.json({ programId: Number(params.id), matriculaCohorte1: { amount: '50000.00', currency: 'ARS' }, matriculaCohorte2: { amount: '25000.00', currency: 'ARS' }, cuotaMensual: { amount: '15000.00', currency: 'ARS' } }),
