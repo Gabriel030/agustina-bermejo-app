@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/test/mocks/server';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { PersonPasskeysSection } from '@/features/identity/components/passkeys/PersonPasskeysSection';
+
+const API = 'http://localhost:8080';
+
+const phone = { id: 201, deviceName: 'Celular de Marta', deviceKind: 'PHONE', createdAt: '2026-12-12T10:00:00', lastUsedAt: '2026-12-20T08:14:00', suspect: false };
+const laptop = { id: 202, deviceName: 'Notebook de Marta', deviceKind: 'COMPUTER', createdAt: '2026-12-03T10:00:00', lastUsedAt: null, suspect: true };
+
+function errorBody(code) {
+  return { code, requestId: 'req-test-0001', retryable: false, violations: [] };
+}
+
+function serve({ available = true, status = 200, items = [phone, laptop] } = {}) {
+  let current = items;
+  const revocations = [];
+  server.use(
+    http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available })),
+    http.get(`${API}/staff/:id/passkeys`, () =>
+      status === 200 ? HttpResponse.json({ items: current }) : HttpResponse.json(errorBody(status === 403 ? 'FORBIDDEN' : 'PASSKEY_NOT_AVAILABLE'), { status }),
+    ),
+    http.delete(`${API}/staff/:id/passkeys`, async ({ request, params }) => {
+      revocations.push({ id: params.id, body: await request.json() });
+      current = [];
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  return revocations;
+}
+
+function renderSection() {
+  return renderWithProviders(<PersonPasskeysSection ownerPath="/staff/7" personName="Marta Gómez" />);
+}
+
+describe('PersonPasskeysSection', () => {
+  it('listsTheActivePasskeysOfThePersonWithoutOwnerActions', async () => {
+    serve();
+    renderSection();
+
+    const list = await screen.findByRole('list', { name: 'Huellas activas de Marta Gómez' });
+    expect(within(list).getByText('Celular de Marta')).toBeInTheDocument();
+    expect(within(list).getByText('Notebook de Marta')).toBeInTheDocument();
+    expect(within(list).getByText(/Todavía no la usó/)).toBeInTheDocument();
+    expect(within(list).getByText('Revisá este dispositivo')).toBeInTheDocument();
+    expect(within(list).queryByRole('button', { name: /Renombrar|Quitar/ })).not.toBeInTheDocument();
+  });
+
+  it('revokesEveryPasskeyWithTheMandatoryReason', async () => {
+    const revocations = serve();
+    const user = userEvent.setup();
+    renderSection();
+
+    await user.click(await screen.findByRole('button', { name: 'Revocar huellas' }));
+    const dialog = await screen.findByRole('dialog');
+    const confirm = within(dialog).getByRole('button', { name: 'Revocar' });
+    expect(confirm).toBeDisabled();
+    await user.type(within(dialog).getByRole('textbox'), 'Perdió el celular');
+    await user.click(confirm);
+
+    await waitFor(() => expect(revocations).toEqual([{ id: '7', body: { reason: 'Perdió el celular' } }]));
+    expect(await screen.findByText('Marta Gómez no tiene el ingreso con huella activado.')).toBeInTheDocument();
+  });
+
+  it('showsTheEmptyStateWithoutTheRevokeButtonWhenThereAreNoPasskeys', async () => {
+    serve({ items: [] });
+    renderSection();
+
+    expect(await screen.findByText('Marta Gómez no tiene el ingreso con huella activado.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revocar huellas' })).not.toBeInTheDocument();
+  });
+
+  it('showsTheForbiddenStateWhenTheRoleCannotRevoke', async () => {
+    serve({ status: 403 });
+    renderSection();
+
+    expect(await screen.findByText('No tenés permiso para ver las huellas de otra persona')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revocar huellas' })).not.toBeInTheDocument();
+  });
+
+  it('rendersNothingWhenPasskeysAreTurnedOff', async () => {
+    serve({ available: false });
+    const { container } = renderSection();
+
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+    expect(screen.queryByText('Ingreso con huella')).not.toBeInTheDocument();
+  });
+});
