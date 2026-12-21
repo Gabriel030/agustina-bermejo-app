@@ -1,21 +1,29 @@
 package com.red_escuela.backend.platform.dto;
 
 import com.red_escuela.backend.platform.domain.InstituteHeartbeat;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
+import java.util.Optional;
 
 public record InstituteHeartbeatRequest(
         @Size(max = 60) String appVersion,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Min(10) @Max(3600) Integer intervalSeconds,
         @NotNull @Size(max = 50) List<@Valid @NotNull ReportedModuleRequest> modules,
-        @Size(max = 50) List<@Valid @NotNull FeatureChangeOutcomeRequest> results) {
+        @Size(max = 50) List<@Valid @NotNull FeatureChangeOutcomeRequest> results,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Valid InstanceMetricsReportRequest metrics) {
 
     public InstituteHeartbeat toDomain() {
         return new InstituteHeartbeat(
                 appVersion,
                 modules.stream().map(ReportedModuleRequest::toDomain).toList(),
-                results == null ? List.of() : results.stream().map(FeatureChangeOutcomeRequest::toDomain).toList());
+                results == null ? List.of() : results.stream().map(FeatureChangeOutcomeRequest::toDomain).toList(),
+                intervalSeconds,
+                Optional.ofNullable(metrics).map(InstanceMetricsReportRequest::toDomain).orElse(null));
     }
 }

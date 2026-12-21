@@ -1227,6 +1227,45 @@
         "required" : [ "current", "publishedAt", "text", "version", "versionNumber" ],
         "type" : "object"
       },
+      "AppRequest" : {
+        "properties" : {
+          "circuitsOpen" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "deadLetters" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "jobsFailing" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "jobsStale" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "jobsStaleCritical" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "outboxOldestSeconds" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "AppliedStudentDiscountInstallmentResponse" : {
         "properties" : {
           "installmentNumber" : {
@@ -2431,6 +2470,19 @@
           }
         },
         "required" : [ "freeBytes", "path", "totalBytes" ],
+        "type" : "object"
+      },
+      "BackupRequest" : {
+        "properties" : {
+          "lastRunOk" : {
+            "type" : "boolean"
+          },
+          "lastSuccessAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "lastRunOk", "lastSuccessAt" ],
         "type" : "object"
       },
       "BackupStatusResponse" : {
@@ -8033,6 +8085,59 @@
         "required" : [ "capacity", "id", "instructors", "name", "pendingApproval", "slots", "status", "subjectName" ],
         "type" : "object"
       },
+      "DatabaseRequest" : {
+        "properties" : {
+          "backup" : {
+            "$ref" : "#/components/schemas/BackupRequest"
+          },
+          "connections" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "lastMigration" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "longestQueryMs" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "maxConnections" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "poolActive" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "poolMax" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "poolPending" : {
+            "format" : "int32",
+            "maximum" : 32767,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "DaysValue" : {
         "allOf" : [ {
           "$ref" : "#/components/schemas/MetricValue"
@@ -9754,6 +9859,29 @@
           }
         },
         "required" : [ "id", "name" ],
+        "type" : "object"
+      },
+      "ErrorCodeCountRequest" : {
+        "properties" : {
+          "code" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "^[A-Za-z0-9_.-]*$",
+            "type" : "string"
+          },
+          "count" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "status" : {
+            "format" : "int32",
+            "maximum" : 599,
+            "minimum" : 100,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "code", "status" ],
         "type" : "object"
       },
       "ErrorCodeResponse" : {
@@ -11700,6 +11828,109 @@
         "required" : [ "affected", "attendanceAffectedDates", "date", "description", "id", "name", "scope", "type" ],
         "type" : "object"
       },
+      "HostRequest" : {
+        "properties" : {
+          "cpuPercent" : {
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "diskFreeBytes" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "diskTotalBytes" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "load1" : {
+            "format" : "double",
+            "maximum" : 9999.99,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "memAvailableBytes" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "memTotalBytes" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "uptimeSeconds" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "HttpRequest" : {
+        "properties" : {
+          "p50Ms" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "p95Ms" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "p99Ms" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "status2xx" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "status3xx" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "status4xx" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "status5xx" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "topErrorCodes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ErrorCodeCountRequest"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "topRoutes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RouteTrafficRequest"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "Impact" : {
         "properties" : {
           "invoicesAwaitingPayment" : {
@@ -12041,6 +12272,39 @@
         "required" : [ "amount", "dueDate", "period", "status" ],
         "type" : "object"
       },
+      "InstanceMetricsReportRequest" : {
+        "properties" : {
+          "app" : {
+            "$ref" : "#/components/schemas/AppRequest"
+          },
+          "database" : {
+            "$ref" : "#/components/schemas/DatabaseRequest"
+          },
+          "host" : {
+            "$ref" : "#/components/schemas/HostRequest"
+          },
+          "http" : {
+            "$ref" : "#/components/schemas/HttpRequest"
+          },
+          "jvm" : {
+            "$ref" : "#/components/schemas/JvmRequest"
+          },
+          "partial" : {
+            "type" : "boolean"
+          },
+          "sampledAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "windowSeconds" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "sampledAt", "windowSeconds" ],
+        "type" : "object"
+      },
       "InstituteFeatureChangeResponse" : {
         "properties" : {
           "code" : {
@@ -12084,6 +12348,15 @@
             "maxLength" : 60,
             "minLength" : 0,
             "type" : "string"
+          },
+          "intervalSeconds" : {
+            "format" : "int32",
+            "maximum" : 3600,
+            "minimum" : 10,
+            "type" : "integer"
+          },
+          "metrics" : {
+            "$ref" : "#/components/schemas/InstanceMetricsReportRequest"
           },
           "modules" : {
             "items" : {
@@ -13036,6 +13309,32 @@
           }
         },
         "required" : [ "reason", "rejectedAt" ],
+        "type" : "object"
+      },
+      "JvmRequest" : {
+        "properties" : {
+          "heapMaxBytes" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "heapUsedBytes" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "processCpuPercent" : {
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "uptimeSeconds" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "LastContactFacet" : {
@@ -21314,6 +21613,42 @@
           }
         },
         "required" : [ "absenceCount", "atRisk", "attendancePercent", "dni", "enrollmentId", "studentId", "studentName" ],
+        "type" : "object"
+      },
+      "RouteTrafficRequest" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "errors4xx" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "errors5xx" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "method" : {
+            "pattern" : "^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$",
+            "type" : "string"
+          },
+          "p95Ms" : {
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "route" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "^[A-Za-z0-9/{}._()-]*$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "method", "route" ],
         "type" : "object"
       },
       "Row" : {
