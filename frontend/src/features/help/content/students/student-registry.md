@@ -4,7 +4,7 @@ section: students
 roles: [preceptor, administrativo, subdirector, director]
 status: publicado
 screens: ["alumnos", "alumnos/:id", "alumnos/nuevo", "oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos"]
-last_review: 2026-12-21
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve
@@ -24,7 +24,7 @@ El **Padrón de alumnos** lista a todos; el legajo muestra la ficha completa de 
 3. La pestaña de prospectos lista a los alumnos dados de alta sin confirmar.
 4. Abrí un alumno para ver el legajo. Tiene cinco pestañas: **Datos personales**, **Académico**, **Evaluación**, **Plan de estudio** y **Financiero**.
 5. Para dar de alta a alguien, tocá **Nuevo alumno**.
-6. Para ver los inscriptos de una comisión, abrí la comisión desde **Ciclos y comisiones**: **Inscriptos y asistencia**.
+6. Para ver los inscriptos de una comisión, abrí la comisión desde **Oferta académica**: **Inscriptos y asistencia**.
 
 ## Reglas
 

@@ -36,7 +36,6 @@ class ClassBookHttpTest extends CourseworkCharacterizationSupport {
     private static final LocalDate FIRST_DAY = LocalDate.of(2026, 3, 2);
     private static final LocalDate SECOND_DAY = LocalDate.of(2026, 3, 9);
     private static final LocalDate THIRD_DAY = LocalDate.of(2026, 3, 16);
-    private static final String REASON = "El tema cargado era de otra clase";
 
     private Classroom classroom(String key, String dniBase) {
         return persistClassroom(key, dniBase, persistScheme(2, true, null),
@@ -64,10 +63,6 @@ class ClassBookHttpTest extends CourseworkCharacterizationSupport {
                 .header(HttpHeaders.AUTHORIZATION, bearer(actor))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
-    }
-
-    private String revisionsPath(Classroom classroom, LocalDate day) {
-        return sessionPath(classroom, day) + "/revisions";
     }
 
     private byte[] download(Person actor, String path) throws Exception {
@@ -153,7 +148,7 @@ class ClassBookHttpTest extends CourseworkCharacterizationSupport {
         loadClass(classroom, FIRST_DAY, "Tema original", "Obs original");
 
         patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY),
-                new UpdateClassSessionNotesRequest("Tema corregido", "Obs corregida", REASON))
+                new UpdateClassSessionNotesRequest("Tema corregido", "Obs corregida"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.topic").value("Tema corregido"))
                 .andExpect(jsonPath("$.observations").value("Obs corregida"));
@@ -171,11 +166,11 @@ class ClassBookHttpTest extends CourseworkCharacterizationSupport {
         Classroom classroom = classroom("cb7", "7700008");
         loadClass(classroom, FIRST_DAY, "Tema", "Obs");
 
-        patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY), new UpdateClassSessionNotesRequest("Tema", "Obs", null))
+        patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY), new UpdateClassSessionNotesRequest("Tema", "Obs"))
                 .andExpect(status().isOk());
         assertThat(countRows("ClassSessionRevision", "e.classSession.subjectSection.id = " + classroom.section().getId())).isZero();
 
-        patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY), new UpdateClassSessionNotesRequest("Tema 2", null, REASON))
+        patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY), new UpdateClassSessionNotesRequest("Tema 2", null))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.topic").value("Tema 2"))
                 .andExpect(jsonPath("$.observations").value("Obs"));
@@ -187,7 +182,7 @@ class ClassBookHttpTest extends CourseworkCharacterizationSupport {
         Classroom classroom = classroom("cb8", "7700009");
         loadClass(classroom, FIRST_DAY, "Tema", null);
 
-        patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY), new UpdateClassSessionNotesRequest("   ", null, REASON))
+        patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY), new UpdateClassSessionNotesRequest("   ", null))
                 .andExpect(status().isOk());
 
         getAs(classroom.teacher(), bookPath(classroom))
@@ -200,13 +195,13 @@ class ClassBookHttpTest extends CourseworkCharacterizationSupport {
         loadClass(classroom, FIRST_DAY, "Tema", null);
         String path = sessionPath(classroom, FIRST_DAY);
 
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("t".repeat(1001), null, REASON))
+        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("t".repeat(1001), null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("CLASS_SESSION_TOPIC_TOO_LONG"));
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest(null, "o".repeat(501), REASON))
+        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest(null, "o".repeat(501)))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("CLASS_SESSION_OBSERVATIONS_TOO_LONG"));
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("t".repeat(1000), "o".repeat(500), REASON))
+        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("t".repeat(1000), "o".repeat(500)))
                 .andExpect(status().isOk());
 
         assertThat(countRows("ClassSessionRevision", "e.classSession.subjectSection.id = " + classroom.section().getId())).isEqualTo(1);
@@ -219,7 +214,7 @@ class ClassBookHttpTest extends CourseworkCharacterizationSupport {
         Person preceptor = persistPerson("cb10.preceptor", "77000117", "PRECEPTOR");
         loadClass(classroom, FIRST_DAY, "Tema", null);
         postEmpty(classroom.teacher(), sessionPath(classroom, SECOND_DAY) + "/cancel").andExpect(status().isOk());
-        UpdateClassSessionNotesRequest body = new UpdateClassSessionNotesRequest("Cambio", null, REASON);
+        UpdateClassSessionNotesRequest body = new UpdateClassSessionNotesRequest("Cambio", null);
 
         patchNotes(other.teacher(), sessionPath(classroom, FIRST_DAY), body).andExpect(status().isNotFound());
         patchNotes(preceptor, sessionPath(classroom, FIRST_DAY), body).andExpect(status().isForbidden());
@@ -299,112 +294,5 @@ class ClassBookHttpTest extends CourseworkCharacterizationSupport {
                 .andExpect(status().isNotFound());
         byte[] fallback = download(classroom.teacher(), bookPath(classroom) + "/export?format=csv");
         assertThat(new String(fallback, 0, 4)).isEqualTo("%PDF");
-    }
-    @Test
-    void correctionWithoutReasonIsRejectedAsBadRequestAndKeepsTheTopic() throws Exception {
-        Classroom classroom = classroom("cb15", "7700018");
-        loadClass(classroom, FIRST_DAY, "Tema", null);
-        String path = sessionPath(classroom, FIRST_DAY);
-
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("Otro tema", null, null))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("CLASS_SESSION_CORRECTION_REASON_REQUIRED"));
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest(null, "Nueva obs", "   "))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("CLASS_SESSION_CORRECTION_REASON_REQUIRED"));
-
-        getAs(classroom.teacher(), bookPath(classroom))
-                .andExpect(jsonPath("$.items[0].topic").value("Tema"));
-        assertThat(countRows("ClassSessionRevision", "e.classSession.subjectSection.id = " + classroom.section().getId())).isZero();
-    }
-
-    @Test
-    void correctionReasonShorterThanTenOrLongerThanFiveHundredCharactersIsRejectedAndTheBoundsAreAccepted() throws Exception {
-        Classroom classroom = classroom("cb16", "7700019");
-        loadClass(classroom, FIRST_DAY, "Tema", null);
-        String path = sessionPath(classroom, FIRST_DAY);
-
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("Otro tema", null, "  " + "m".repeat(9) + "  "))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("CLASS_SESSION_CORRECTION_REASON_INVALID"));
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("Otro tema", null, "m".repeat(501)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("CLASS_SESSION_CORRECTION_REASON_INVALID"));
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("Otro tema", null, "  " + "m".repeat(10) + "  "))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.topic").value("Otro tema"));
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("Tercer tema", null, "m".repeat(500)))
-                .andExpect(status().isOk());
-
-        assertThat(countRows("ClassSessionRevision", "e.classSession.subjectSection.id = " + classroom.section().getId()
-                + " and e.reason = '" + "m".repeat(10) + "'")).isEqualTo(1);
-    }
-
-    @Test
-    void firstTopicIsLoadedWithoutReasonAndIsNotListedAsACorrection() throws Exception {
-        Classroom classroom = classroom("cb17", "7700020");
-        loadClass(classroom, FIRST_DAY, null, null);
-
-        patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY), new UpdateClassSessionNotesRequest("Primer tema", null, null))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.topic").value("Primer tema"));
-
-        getAs(classroom.teacher(), revisionsPath(classroom, FIRST_DAY))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
-    }
-
-    @Test
-    void classWithoutCorrectionsHasAnEmptyHistory() throws Exception {
-        Classroom classroom = classroom("cb18", "7700021");
-        loadClass(classroom, FIRST_DAY, "Tema", "Obs");
-
-        getAs(classroom.teacher(), revisionsPath(classroom, FIRST_DAY))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
-    }
-
-    @Test
-    void correctionsWithReasonAreListedMostRecentFirstWithAuthorAndPreviousValues() throws Exception {
-        Classroom classroom = classroom("cb19", "7700022");
-        loadClass(classroom, FIRST_DAY, "Tema original", "Obs original");
-        String path = sessionPath(classroom, FIRST_DAY);
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest("Tema corregido", null, "  " + REASON + "  "))
-                .andExpect(status().isOk());
-        patchNotes(classroom.teacher(), path, new UpdateClassSessionNotesRequest(null, "Obs corregida", "Faltaba aclarar la tarea"))
-                .andExpect(status().isOk());
-
-        getAs(classroom.teacher(), revisionsPath(classroom, FIRST_DAY))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].reason").value("Faltaba aclarar la tarea"))
-                .andExpect(jsonPath("$[0].previousTopic").value("Tema corregido"))
-                .andExpect(jsonPath("$[0].newTopic").value("Tema corregido"))
-                .andExpect(jsonPath("$[0].previousObservations").value("Obs original"))
-                .andExpect(jsonPath("$[0].newObservations").value("Obs corregida"))
-                .andExpect(jsonPath("$[0].author").value(classroom.teacher().getName() + " " + classroom.teacher().getLastname()))
-                .andExpect(jsonPath("$[0].editedAt").isNotEmpty())
-                .andExpect(jsonPath("$[1].reason").value(REASON))
-                .andExpect(jsonPath("$[1].previousTopic").value("Tema original"))
-                .andExpect(jsonPath("$[1].newTopic").value("Tema corregido"))
-                .andExpect(jsonPath("$[1].previousObservations").value("Obs original"))
-                .andExpect(jsonPath("$[1].newObservations").value("Obs original"));
-    }
-
-    @Test
-    void historyIsReadableByStaffButNotByStudentsOrOtherTeachersAndAMissingClassIsNotFound() throws Exception {
-        Classroom classroom = classroom("cb20", "7700023");
-        Classroom other = classroom("cb20b", "7700024");
-        Person director = persistPerson("cb20.director", "77000237", "DIRECTOR");
-        Person preceptor = persistPerson("cb20.preceptor", "77000238", "PRECEPTOR");
-        loadClass(classroom, FIRST_DAY, "Tema", null);
-        patchNotes(classroom.teacher(), sessionPath(classroom, FIRST_DAY), new UpdateClassSessionNotesRequest("Tema nuevo", null, REASON))
-                .andExpect(status().isOk());
-
-        getAs(director, revisionsPath(classroom, FIRST_DAY)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
-        getAs(preceptor, revisionsPath(classroom, FIRST_DAY)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
-        getAs(other.teacher(), revisionsPath(classroom, FIRST_DAY)).andExpect(status().isNotFound());
-        getAs(classroom.student(), revisionsPath(classroom, FIRST_DAY)).andExpect(status().isForbidden());
-        getAs(classroom.teacher(), revisionsPath(classroom, SECOND_DAY)).andExpect(status().isNotFound());
     }
 }

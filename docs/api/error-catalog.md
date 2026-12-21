@@ -88,8 +88,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CLASS_DAY_WITHOUT_SCHEDULE_SLOT` | no | `ClassDayWithoutScheduleSlotException` | attendance |
 | `CLASS_ON_HOLIDAY` | no | `ClassOnHolidayException` | attendance |
 | `CLASS_ON_WEEKEND` | no | `ClassOnWeekendException` | attendance |
-| `CLASS_SESSION_CORRECTION_REASON_INVALID` | no | `ClassSessionCorrectionReasonInvalidException` | attendance |
-| `CLASS_SESSION_CORRECTION_REASON_REQUIRED` | no | `ClassSessionCorrectionReasonRequiredException` | attendance |
 | `COHORT_RESPONSIBLE_REQUIRED` | no | `CohortResponsibleRequiredException` | identity |
 | `COLLECTION_SORT_INVALID` | no | `CollectionSortInvalidException` | crm |
 | `CONSENT_CATEGORY_NOT_OPTIONAL` | no | `ConsentCategoryNotOptionalException` | notification |

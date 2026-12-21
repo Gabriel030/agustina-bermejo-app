@@ -15,22 +15,20 @@ beforeEach(() => {
 });
 
 describe('ApprovalsShortcut', () => {
-  it('showsTheApprovalsTextWithoutPillWhenNothingIsPending', () => {
+  it('namesTheShortcutWithoutCounterWhenNothingIsPending', () => {
     renderWithProviders(<ApprovalsShortcut to="/director/aprobaciones" />);
 
     const link = screen.getByRole('link', { name: 'Aprobaciones' });
     expect(link).toHaveAttribute('href', '/director/aprobaciones');
-    expect(link).toHaveTextContent(/^Aprobaciones$/);
-    expect(link.querySelector('[data-slot="status-pill"]')).toBeNull();
+    expect(link).toHaveTextContent('');
   });
 
-  it('showsThePendingCountAsAWarningPillAfterTheText', () => {
+  it('showsThePendingCounterAndIncludesItInTheAccessibleName', () => {
     pending.count = 17;
     renderWithProviders(<ApprovalsShortcut to="/director/aprobaciones" />);
 
     const link = screen.getByRole('link', { name: 'Aprobaciones, 17 pendientes' });
-    expect(link).toHaveTextContent('Aprobaciones17 pendientes');
-    expect(link.querySelector('[data-slot="status-pill"]')).toHaveAttribute('data-tone', 'warning');
+    expect(link).toHaveTextContent('17');
   });
 
   it('isReachableByKeyboardWithAVisibleFocusRing', async () => {

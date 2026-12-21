@@ -35,7 +35,7 @@ public class ClassSessionNotesEditor {
 
     @Transactional
     public ClassSessionResponse edit(ClassBookSectionKind kind, Long sectionId, Long instructorId, LocalDate classDate,
-                                     String topic, String observations, String reason) {
+                                     String topic, String observations) {
         String newTopic = normalized(topic);
         String newObservations = normalized(observations);
         notesPolicy.requireWithinLimits(newTopic, newObservations);
@@ -48,7 +48,6 @@ public class ClassSessionNotesEditor {
         boolean changed = !Objects.equals(session.getTopic(), resultingTopic)
                 || !Objects.equals(session.getObservations(), resultingObservations);
         if (changed) {
-            String correctionReason = correctionReasonFor(session, reason);
             ClassSessionRevision revision = new ClassSessionRevision();
             revision.setClassSession(session);
             revision.setEditedBy(sectionAccess.resolveInstructor(instructorId));
@@ -57,7 +56,6 @@ public class ClassSessionNotesEditor {
             revision.setNewTopic(resultingTopic);
             revision.setNewObservations(resultingObservations);
             revision.setEditedAt(ApplicationTime.now());
-            revision.setReason(correctionReason);
             revisionRepository.save(revision);
             session.setTopic(resultingTopic);
             session.setObservations(resultingObservations);
@@ -71,13 +69,6 @@ public class ClassSessionNotesEditor {
             case PROGRAM -> classSessionRepository.findBySubjectSectionIdAndClassDate(sectionId, classDate);
             case COURSE -> classSessionRepository.findByCourseSubjectSectionIdAndClassDate(sectionId, classDate);
         }).orElseThrow(() -> new ClassSessionNotFoundException(sectionId, classDate));
-    }
-
-    private String correctionReasonFor(ClassSession session, String reason) {
-        if (session.getTopic() == null) {
-            return null;
-        }
-        return notesPolicy.requireCorrectionReason(reason);
     }
 
     private String normalized(String value) {

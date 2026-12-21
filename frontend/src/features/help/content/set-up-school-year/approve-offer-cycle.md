@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [director]
 status: publicado
 screens: ["aprobaciones/oferta-academica", "aprobaciones/oferta-academica/:id"]
-last_review: 2026-12-21
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve
@@ -44,7 +44,7 @@ Las comisiones pasan a «Activa» y el ciclo a «Aprobado». La decisión le lle
 
 - «Otra persona de dirección ya decidió este trámite»: otro director se adelantó. No hay que hacer nada más.
 - «No pudimos comprobar los cruces de aulas y docentes»: tocá «Reintentar» antes de decidir.
-- Aprobar y que la cohorte siga sin poder abrirse: faltan preceptores en las comisiones. Se asignan en la ficha de la carrera, dentro de «Ciclos y comisiones». Ver «Crear comisiones y asignar preceptores».
+- Aprobar y que la cohorte siga sin poder abrirse: faltan preceptores en las comisiones. Se asignan en la ficha de la carrera, dentro de «Oferta académica». Ver «Crear comisiones y asignar preceptores».
 - «No se puede aprobar: N comisiones sin preceptor»: asigná preceptor a cada comisión de la lista desde «Asignar preceptor» y volvé a aprobar.
 - «No se pudo guardar la decisión. Probá de nuevo.»: es el mensaje genérico de cualquier falla al decidir.
 

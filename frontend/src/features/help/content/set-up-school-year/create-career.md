@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector]
 status: publicado
 screens: ["gestion-academica/carreras/nueva", "gestion-academica/carreras/:id/editar"]
-last_review: 2026-12-21
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve
@@ -15,11 +15,11 @@ Da de alta una carrera con sus datos básicos, su duración y sus valores de cuo
 
 ## Quién puede
 
-Administrativo y Subdirector. Entran por «Carreras y materias», en el menú «Oferta y calendario».
+Administrativo y Subdirector. Entran por «Gestión académica».
 
 ## Pasos
 
-1. Entrá a «Carreras y materias» y elegí la solapa «Carreras».
+1. Entrá a «Gestión académica» y elegí la solapa «Carreras».
 2. Tocá «Nueva carrera».
 3. En el paso «Datos básicos» completá el «Nombre de la carrera» y la «Duración (años)». Si querés, elegí el «Nivel» (Pregrado, De grado, Posgrado, Extensión o Diplomatura) y la «Modalidad» (Presencial, Virtual o Híbrido).
 4. Tocá «Continuar».

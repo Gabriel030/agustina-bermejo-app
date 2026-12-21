@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector]
 status: publicado
 screens: ["gestion-academica/carreras/:id"]
-last_review: 2026-12-21
+last_review: 2026-12-05
 ---
 
 ## Para qué sirve
@@ -15,7 +15,7 @@ El plan de estudios es la lista de materias de una carrera, ordenadas por año y
 
 ## Quién puede
 
-Administrativo y Subdirector. Entran desde «Carreras y materias» (menú «Oferta y calendario»), solapa «Carreras», abriendo la carrera. Las materias están en la solapa «Plan de estudios» y las versiones del plan, en la solapa «Versiones».
+Administrativo y Subdirector. Entran desde «Gestión académica», solapa «Carreras», abriendo la carrera. Las materias están en la solapa «Plan de estudios» y las versiones del plan, en la solapa «Versiones».
 
 ## Pasos
 

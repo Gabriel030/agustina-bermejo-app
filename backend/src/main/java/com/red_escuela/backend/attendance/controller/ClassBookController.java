@@ -4,15 +4,12 @@ import com.red_escuela.backend.attendance.domain.ClassBookSectionKind;
 import com.red_escuela.backend.academicstructure.service.CurrentInstructorService;
 import com.red_escuela.backend.attendance.dto.ClassBookPageResponse;
 import com.red_escuela.backend.attendance.dto.ClassSessionResponse;
-import com.red_escuela.backend.attendance.dto.ClassSessionRevisionResponse;
 import com.red_escuela.backend.attendance.dto.ExportedAttendanceFile;
 import com.red_escuela.backend.attendance.dto.UpdateClassSessionNotesRequest;
 import com.red_escuela.backend.attendance.usecase.classbook.ExportClassBookCommand;
 import com.red_escuela.backend.attendance.usecase.classbook.ExportClassBookUseCase;
 import com.red_escuela.backend.attendance.usecase.classbook.ListClassBookCommand;
 import com.red_escuela.backend.attendance.usecase.classbook.ListClassBookUseCase;
-import com.red_escuela.backend.attendance.usecase.classbook.ListClassSessionRevisionsCommand;
-import com.red_escuela.backend.attendance.usecase.classbook.ListClassSessionRevisionsUseCase;
 import com.red_escuela.backend.attendance.usecase.classbook.UpdateClassSessionNotesCommand;
 import com.red_escuela.backend.attendance.usecase.classbook.UpdateClassSessionNotesUseCase;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -30,7 +27,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 public class ClassBookController {
@@ -38,18 +34,15 @@ public class ClassBookController {
     private final ListClassBookUseCase listClassBookUseCase;
     private final UpdateClassSessionNotesUseCase updateClassSessionNotesUseCase;
     private final ExportClassBookUseCase exportClassBookUseCase;
-    private final ListClassSessionRevisionsUseCase listClassSessionRevisionsUseCase;
     private final CurrentInstructorService currentInstructorService;
 
     public ClassBookController(ListClassBookUseCase listClassBookUseCase,
                                UpdateClassSessionNotesUseCase updateClassSessionNotesUseCase,
                                ExportClassBookUseCase exportClassBookUseCase,
-                               ListClassSessionRevisionsUseCase listClassSessionRevisionsUseCase,
                                CurrentInstructorService currentInstructorService) {
         this.listClassBookUseCase = listClassBookUseCase;
         this.updateClassSessionNotesUseCase = updateClassSessionNotesUseCase;
         this.exportClassBookUseCase = exportClassBookUseCase;
-        this.listClassSessionRevisionsUseCase = listClassSessionRevisionsUseCase;
         this.currentInstructorService = currentInstructorService;
     }
 
@@ -75,7 +68,7 @@ public class ClassBookController {
             @PathVariable Long id, @PathVariable LocalDate date, @Valid @RequestBody UpdateClassSessionNotesRequest request) {
         return updateClassSessionNotesUseCase.updateClassSessionNotes(new UpdateClassSessionNotesCommand(
                 ClassBookSectionKind.PROGRAM, id, currentInstructorService.resolveCurrentInstructor().getId(), date,
-                request.topic(), request.observations(), request.reason()));
+                request.topic(), request.observations()));
     }
 
     @PatchMapping("/course-sections/{id}/class-sessions/{date}")
@@ -84,23 +77,7 @@ public class ClassBookController {
             @PathVariable Long id, @PathVariable LocalDate date, @Valid @RequestBody UpdateClassSessionNotesRequest request) {
         return updateClassSessionNotesUseCase.updateClassSessionNotes(new UpdateClassSessionNotesCommand(
                 ClassBookSectionKind.COURSE, id, currentInstructorService.resolveCurrentInstructor().getId(), date,
-                request.topic(), request.observations(), request.reason()));
-    }
-
-    @GetMapping("/program-sections/{id}/class-sessions/{date}/revisions")
-    @RequiresPermission(code = "attendance.read_section")
-    public List<ClassSessionRevisionResponse> listProgramSectionClassSessionRevisions(
-            @PathVariable Long id, @PathVariable LocalDate date) {
-        return listClassSessionRevisionsUseCase.listClassSessionRevisions(
-                new ListClassSessionRevisionsCommand(ClassBookSectionKind.PROGRAM, id, resolveInstructorIdIfTeacher(), date));
-    }
-
-    @GetMapping("/course-sections/{id}/class-sessions/{date}/revisions")
-    @RequiresPermission(code = "attendance.read_section")
-    public List<ClassSessionRevisionResponse> listCourseSectionClassSessionRevisions(
-            @PathVariable Long id, @PathVariable LocalDate date) {
-        return listClassSessionRevisionsUseCase.listClassSessionRevisions(
-                new ListClassSessionRevisionsCommand(ClassBookSectionKind.COURSE, id, resolveInstructorIdIfTeacher(), date));
+                request.topic(), request.observations()));
     }
 
     @GetMapping("/program-sections/{id}/class-book/export")

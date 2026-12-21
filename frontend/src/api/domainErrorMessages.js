@@ -302,8 +302,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_TEACHER_REPORT_PERIOD: 'La fecha desde no puede ser posterior a la fecha hasta.',
   TEACHER_REPORT_INSTRUCTOR_REQUIRED: 'Elegí de qué docente querés el reporte.',
   CLASS_SESSION_OBSERVATIONS_TOO_LONG: 'Las observaciones no pueden superar los 500 caracteres.',
-  CLASS_SESSION_CORRECTION_REASON_REQUIRED: 'Indicá el motivo de la corrección del tema.',
-  CLASS_SESSION_CORRECTION_REASON_INVALID: 'El motivo de la corrección debe tener entre 10 y 500 caracteres.',
   COREQUISITE_NOT_FOUND: 'No encontramos la correlatividad simultánea.',
   COURSE_ENROLLMENT_NOT_FOUND: 'No encontramos la inscripción al curso.',
   WAITLIST_QUEUE_NOT_FOUND: 'No encontramos esa lista de espera.',

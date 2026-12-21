@@ -20,6 +20,6 @@ public class UpdateClassSessionNotesService implements UpdateClassSessionNotesUs
         sectionAccess.requireSectionExists(command.kind(), command.sectionId());
         sectionAccess.requireOwnSection(command.kind(), command.sectionId(), command.instructorId());
         return notesEditor.edit(command.kind(), command.sectionId(), command.instructorId(), command.classDate(),
-                command.topic(), command.observations(), command.reason());
+                command.topic(), command.observations());
     }
 }

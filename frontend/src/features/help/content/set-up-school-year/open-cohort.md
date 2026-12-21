@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector]
 status: publicado
 screens: ["gestion-academica/carreras/:id"]
-last_review: 2026-12-21
+last_review: 2026-12-02
 ---
 
 ## Para qué sirve
@@ -15,7 +15,7 @@ Una cohorte es el grupo de ingresantes de una carrera en un semestre y un año. 
 
 ## Quién puede
 
-Administrativo y Subdirector. Entran desde «Carreras y materias» (menú «Oferta y calendario»), abriendo la carrera y yendo a la solapa «Cohortes».
+Administrativo y Subdirector. Entran desde «Gestión académica», abriendo la carrera y yendo a la solapa «Cohortes».
 
 El responsable de la cohorte es un preceptor. Los preceptores de cada comisión los asigna Dirección. Ver «Crear comisiones y asignar preceptores».
 
@@ -23,8 +23,8 @@ El responsable de la cohorte es un preceptor. Los preceptores de cada comisión 
 
 Crear la cohorte:
 
-1. Entrá a «Carreras y materias», solapa «Carreras», y abrí la carrera.
-2. Elegí la solapa «Cohortes» y tocá «Nueva cohorte». También podés usar «Nueva cohorte» en «Acciones frecuentes», arriba de «Carreras y materias»: te pide elegir la carrera y tocar «Continuar».
+1. Entrá a «Gestión académica», solapa «Carreras», y abrí la carrera.
+2. Elegí la solapa «Cohortes» y tocá «Nueva cohorte». También podés usar «Nueva cohorte» en «Acciones frecuentes», arriba de «Gestión académica»: te pide elegir la carrera y tocar «Continuar».
 3. En «Año lectivo» elegí el año. Cada opción muestra el año y la cantidad de cuotas.
 4. En «Semestre de ingreso» elegí «1er semestre» o «2do semestre».
 5. Completá «Inicio admisión», «Fin admisión» e «Inicio de cursada».

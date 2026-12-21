@@ -93,7 +93,7 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false }
           persistiendo en desktop, colapsarlo lo deja como columna angosta
           suelta en el flex-row de arriba en vez de ocupar el resto del ancho. */}
       <div className="flex min-w-0 flex-1 flex-col gap-(--shell-gap) overflow-hidden">
-        <TopHeader titulo={titulo} items={items} groups={groups} showName={!topNav} breakpoint={breakpoint} className={topNav ? breakpoint.mobileHidden : undefined} />
+        <TopHeader titulo={titulo} items={items} groups={groups} approvalsTo={approvalsTo} showName={!topNav} breakpoint={breakpoint} className={topNav ? breakpoint.mobileHidden : undefined} />
         <SystemBar />
         <LegalNoticeBanner />
         {/* min-w-0: sin esto, un flex item no se achica más allá del ancho

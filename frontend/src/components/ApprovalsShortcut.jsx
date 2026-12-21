@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
-import { StatusPill } from '@/components/StatusPill';
-import { TOP_NAV_BUTTON } from '@/components/TopNavMenu';
+import { Inbox } from 'lucide-react';
 import { usePendingApprovalsCount } from '@/features/workspace';
 
 export function ApprovalsShortcut({ to }) {
@@ -10,13 +9,16 @@ export function ApprovalsShortcut({ to }) {
     <Link
       to={to}
       aria-label={label}
-      className={TOP_NAV_BUTTON}
+      className="relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-card border border-border bg-surface px-2.5 text-ink transition-colors hover:bg-muted focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
     >
-      Aprobaciones
+      <Inbox aria-hidden="true" className="size-[17px]" />
       {pending > 0 && (
-        <StatusPill tone="warning" icon={null} className="px-2 py-0.5">
-          {pending} pendientes
-        </StatusPill>
+        <span
+          aria-hidden="true"
+          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-size-12 font-bold leading-none text-on-accent"
+        >
+          {pending}
+        </span>
       )}
     </Link>
   );
