@@ -55,14 +55,14 @@ function ReasonField({ reason, error, onChange }) {
         aria-describedby={error ? 'class-book-reason-error' : undefined}
         onChange={(event) => onChange(event.target.value.slice(0, CORRECTION_REASON_MAX_LENGTH))}
       />
-    <div className="flex items-start justify-between gap-3 text-size-12">
-      {error && <p id="class-book-reason-error" className="text-danger">{error}</p>}
-      <span className={cn('ml-auto shrink-0 tabular-nums', error ? 'text-danger' : 'text-ink-faint')}>
-        {reason.length} / {CORRECTION_REASON_MAX_LENGTH}
-      </span>
+      <div className="flex items-start justify-between gap-3 text-size-12">
+        {error && <p id="class-book-reason-error" className="text-danger">{error}</p>}
+        <span className={cn('ml-auto shrink-0 tabular-nums', error ? 'text-danger' : 'text-ink-faint')}>
+          {reason.length} / {CORRECTION_REASON_MAX_LENGTH}
+        </span>
+      </div>
     </div>
-  </div>
-);
+  );
 }
 
 function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
@@ -84,16 +84,16 @@ function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
     setServerReasonError(null);
   }
 
-function handleError(error) {
-  const { message } = describeError(error, { fallback: 'Probá de nuevo.' });
-  if (error?.status === 403) {
-    toast.error(message);
-    onForbidden();
-    return;
+  function handleError(error) {
+    const { message } = describeError(error, { fallback: 'Probá de nuevo.' });
+    if (error?.status === 403) {
+      toast.error(message);
+      onForbidden();
+      return;
+    }
+    setSaveError(message);
+    if (REASON_ERROR_CODES.includes(error?.code)) setServerReasonError(message);
   }
-  setSaveError(message);
-  if (REASON_ERROR_CODES.includes(error?.code)) setServerReasonError(message);
-}
 
   function save() {
     setSubmitted(true);

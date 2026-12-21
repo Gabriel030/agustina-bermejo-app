@@ -153,12 +153,12 @@ it('shows the reason rejected by the server on the field and in an alert inside 
   await userEvent.type(screen.getByLabelText('Motivo de la corrección'), 'El tema cargado estaba incompleto');
   await userEvent.click(screen.getByRole('button', { name: 'Guardar corrección' }));
   const message = 'El motivo de la corrección debe tener entre 10 y 500 caracteres.';
-const alert = await screen.findByRole('alert');
-expect(alert).toHaveTextContent('No pudimos guardar los cambios');
-expect(alert).toHaveTextContent(`Tu texto se conserva. ${message}`);
-expect(screen.getByText(message, { selector: '#class-book-reason-error' })).toBeInTheDocument();
-expect(screen.getByLabelText('Motivo de la corrección')).toHaveValue('El tema cargado estaba incompleto');
-expect(toast.error).not.toHaveBeenCalled();
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('No pudimos guardar los cambios');
+  expect(alert).toHaveTextContent(`Tu texto se conserva. ${message}`);
+  expect(screen.getByText(message, { selector: '#class-book-reason-error' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Motivo de la corrección')).toHaveValue('El tema cargado estaba incompleto');
+  expect(toast.error).not.toHaveBeenCalled();
 });
 
 it('shows the correction history of the class', async () => {
