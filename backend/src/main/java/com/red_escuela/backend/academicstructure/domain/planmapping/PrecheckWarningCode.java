@@ -2,5 +2,12 @@ package com.red_escuela.backend.academicstructure.domain.planmapping;
 
 public enum PrecheckWarningCode {
     SUBJECT_NOT_ACTIVE,
-    SUBJECT_PLACEMENT_CHANGED
+    SUBJECT_YEAR_CHANGED,
+    SUBJECT_TERM_CHANGED,
+    SUBJECT_RECURRENCE_CHANGED,
+    SUBJECT_CREDITS_CHANGED,
+    SUBJECT_CATEGORY_CHANGED,
+    SUBJECT_PERIOD_MISMATCH,
+    COREQUISITE_ADDED,
+    COREQUISITE_REMOVED
 }

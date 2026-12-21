@@ -20,10 +20,13 @@ public record CurriculumPlanPrecheck(PlanCredits credits, List<PrecheckWarning> 
         List<PrecheckWarning> warnings = new ArrayList<>();
         entries.stream().filter(entry -> !entry.isActiveInCatalog()).map(CurriculumPlanPrecheck::inactive)
                 .forEach(warnings::add);
+        entries.stream().filter(PlanSubjectEntry::contradictsItsPeriodType).map(CurriculumPlanPrecheck::periodMismatch)
+                .forEach(warnings::add);
         for (PlanSubjectEntry entry : entries) {
             PlanSubjectEntry previous = previousBySubject.get(entry.subjectId());
-            if (previous != null && !entry.hasSamePlacementAs(previous)) {
-                warnings.add(placementChanged(entry));
+            if (previous != null) {
+                warnings.addAll(fieldChanges(entry, previous));
+                warnings.addAll(corequisiteChanges(entry, previous, entries, previousEntries));
             }
         }
         return new CurriculumPlanPrecheck(credits, warnings);
@@ -38,9 +41,38 @@ public record CurriculumPlanPrecheck(PlanCredits credits, List<PrecheckWarning> 
                 "«" + entry.subjectName() + "» todavía no está activa en el catálogo de materias.");
     }
 
-    private static PrecheckWarning placementChanged(PlanSubjectEntry entry) {
-        return new PrecheckWarning(PrecheckWarningCode.SUBJECT_PLACEMENT_CHANGED, entry.subjectId(),
-                "«" + entry.subjectName() + "» se repite con otros datos que en el plan anterior: "
-                        + "¿es la misma materia o una nueva?");
+    private static PrecheckWarning periodMismatch(PlanSubjectEntry entry) {
+        return new PrecheckWarning(PrecheckWarningCode.SUBJECT_PERIOD_MISMATCH, entry.subjectId(),
+                "«" + entry.subjectName() + "» figura como anual en el plan pero su período en el catálogo no es anual.");
+    }
+
+    private static List<PrecheckWarning> fieldChanges(PlanSubjectEntry entry, PlanSubjectEntry previous) {
+        return entry.changesFrom(previous).stream()
+                .map(change -> new PrecheckWarning(change.field().warningCode(), entry.subjectId(),
+                        "«" + entry.subjectName() + "» cambia " + change.describe() + " respecto del plan anterior.", change))
+                .toList();
+    }
+
+    private static List<PrecheckWarning> corequisiteChanges(PlanSubjectEntry entry, PlanSubjectEntry previous,
+                                                            Collection<PlanSubjectEntry> entries,
+                                                            Collection<PlanSubjectEntry> previousEntries) {
+        List<PrecheckWarning> warnings = new ArrayList<>();
+        entry.corequisiteSubjectIds().stream()
+                .filter(subjectId -> !previous.corequisiteSubjectIds().contains(subjectId))
+                .map(subjectId -> new PrecheckWarning(PrecheckWarningCode.COREQUISITE_ADDED, entry.subjectId(),
+                        "«" + entry.subjectName() + "» ahora tiene como correquisito a «" + nameIn(subjectId, entries) + "»."))
+                .forEach(warnings::add);
+        previous.corequisiteSubjectIds().stream()
+                .filter(subjectId -> !entry.corequisiteSubjectIds().contains(subjectId))
+                .map(subjectId -> new PrecheckWarning(PrecheckWarningCode.COREQUISITE_REMOVED, entry.subjectId(),
+                        "«" + entry.subjectName() + "» ya no tiene como correquisito a «" + nameIn(subjectId, previousEntries)
+                                + "»."))
+                .forEach(warnings::add);
+        return warnings;
+    }
+
+    private static String nameIn(Long subjectId, Collection<PlanSubjectEntry> entries) {
+        return entries.stream().filter(entry -> entry.subjectId().equals(subjectId)).map(PlanSubjectEntry::subjectName)
+                .findFirst().orElse("materia " + subjectId);
     }
 }

@@ -3,6 +3,8 @@ package com.red_escuela.backend.academicstructure.domain.planmapping;
 public enum PlanMappingIssueCode {
     SUBJECT_OUTSIDE_FROM_PLAN,
     SUBJECT_OUTSIDE_TO_PLAN,
+    DUPLICATE_ROW,
+    SUBJECT_REMOVED_AND_ADDED,
     FROM_SUBJECT_UNMAPPED,
     TO_SUBJECT_UNMAPPED,
     REMOVED_SUBJECT_ALSO_MAPPED,
@@ -16,5 +18,6 @@ public enum PlanMappingIssueCode {
     PREREQUISITE_ADDED,
     PREREQUISITE_REMOVED,
     PREREQUISITE_MIN_GRADE_CHANGED,
+    PREREQUISITE_DROPPED,
     PREREQUISITE_ON_ADDED_SUBJECT
 }

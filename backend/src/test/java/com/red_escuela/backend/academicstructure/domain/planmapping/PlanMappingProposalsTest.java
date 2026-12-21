@@ -32,4 +32,24 @@ class PlanMappingProposalsTest {
 
         assertThat(rows).containsExactly(PlanMappingRow.proposedRemoval(2L), PlanMappingRow.proposedAddition(5L));
     }
+
+    @Test
+    void aSubjectRemovedAndThenAddedBackEndsUpAsSameAfterRefreshing() {
+        List<PlanMappingRow> proposedWhileRemoved = PlanMappingProposals.reconcile(List.of(), List.of(1L, 2L), List.of(1L));
+        assertThat(proposedWhileRemoved).containsExactly(PlanMappingRow.same(1L), PlanMappingRow.proposedRemoval(2L));
+
+        List<PlanMappingRow> rows = PlanMappingProposals.reconcile(proposedWhileRemoved, List.of(1L, 2L), List.of(1L, 2L));
+
+        assertThat(rows).containsExactly(PlanMappingRow.same(1L), PlanMappingRow.same(2L));
+    }
+
+    @Test
+    void proposedRowsAreRegeneratedFromScratchWhileConfirmedOnesSurvive() {
+        PlanMappingRow confirmedRemoval = new PlanMappingRow(2L, null, PlanMappingKind.REMOVED, false, null, false, null, null);
+        List<PlanMappingRow> base = List.of(PlanMappingRow.same(1L), confirmedRemoval, PlanMappingRow.proposedAddition(3L));
+
+        List<PlanMappingRow> rows = PlanMappingProposals.reconcile(base, List.of(1L, 2L), List.of(1L, 3L));
+
+        assertThat(rows).containsExactly(PlanMappingRow.same(1L), confirmedRemoval, PlanMappingRow.proposedAddition(3L));
+    }
 }

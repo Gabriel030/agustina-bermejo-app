@@ -8,7 +8,9 @@ import com.red_escuela.backend.academicstructure.domain.RequirementType;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCategory;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.academicstructure.api.SubjectStudentActivity;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -23,7 +25,7 @@ class PlanMappingValidatorTest {
 
     private static PlanSubjectEntry entry(long subjectId, String name, int credits, PlanPrerequisite... prerequisites) {
         return new PlanSubjectEntry(subjectId, name, SubjectStatus.ACTIVE, credits, 1, CurricularTerm.FIRST,
-                null, ProgramSubjectCategory.MANDATORY, List.of(prerequisites));
+                null, ProgramSubjectCategory.MANDATORY, List.of(prerequisites), List.of(), null);
     }
 
     private static PlanPrerequisite approved(long subjectId) {
@@ -32,7 +34,9 @@ class PlanMappingValidatorTest {
 
     private static PlanMappingFacts facts(List<PlanSubjectEntry> from, List<PlanSubjectEntry> to, List<PlanMappingRow> rows,
                                           Map<Long, Integer> approvals, int requiredCredits) {
-        return PlanMappingFacts.of(from, to, rows, approvals, PlanCredits.of(3, requiredCredits, to));
+        Map<Long, SubjectStudentActivity> activity = new HashMap<>();
+        approvals.forEach((subjectId, students) -> activity.put(subjectId, new SubjectStudentActivity(students, 0)));
+        return PlanMappingFacts.of(from, to, rows, activity, PlanCredits.of(3, requiredCredits, to));
     }
 
     private static List<PlanMappingIssueCode> codes(List<PlanMappingIssue> issues) {
@@ -74,7 +78,8 @@ class PlanMappingValidatorTest {
                 Map.of(ANATOMY, 4), 10));
 
         assertThat(codes(validation.errors())).containsExactly(PlanMappingIssueCode.APPROVED_SUBJECT_UNCONFIRMED);
-        assertThat(validation.errors().getFirst().message()).contains("Anatomía").contains("4 alumnos");
+        assertThat(validation.errors().getFirst().message()).contains("Anatomía").contains("la aprobaron 4 alumnos")
+                .contains("se conserva en el historial y no cuenta para el plan nuevo");
     }
 
     @Test
@@ -244,5 +249,123 @@ class PlanMappingValidatorTest {
         PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to, List.of(equivalent, replaced), Map.of(), 10));
 
         assertThat(validation.publishable()).isTrue();
+    }
+
+    @Test
+    void aPrerequisiteOnASubjectSplitIntoTwoIsTranslatedToBothDestinations() {
+        List<PlanSubjectEntry> from = List.of(entry(ANATOMY, "Anatomía", 5), entry(MATH_2, "Matemática 2", 5, approved(ANATOMY)));
+        List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 5), entry(ETHICS, "Ética", 5),
+                entry(MATH_2, "Matemática 2", 5, approved(BIOLOGY), approved(ETHICS)));
+        PlanMappingRow toBiology = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
+        PlanMappingRow toEthics = new PlanMappingRow(ANATOMY, ETHICS, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to,
+                List.of(toBiology, toEthics, PlanMappingRow.same(MATH_2)), Map.of(), 15));
+
+        assertThat(validation.warnings()).isEmpty();
+    }
+
+    @Test
+    void aPrerequisiteAddedOnTheOtherHalfOfASplitIsStillListed() {
+        List<PlanSubjectEntry> from = List.of(entry(ANATOMY, "Anatomía", 5), entry(MATH_2, "Matemática 2", 5, approved(ANATOMY)));
+        List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 5), entry(ETHICS, "Ética", 5),
+                entry(MATH_2, "Matemática 2", 5, approved(BIOLOGY)));
+        PlanMappingRow toBiology = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
+        PlanMappingRow toEthics = new PlanMappingRow(ANATOMY, ETHICS, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to,
+                List.of(toBiology, toEthics, PlanMappingRow.same(MATH_2)), Map.of(), 15));
+
+        assertThat(codes(validation.warnings())).containsExactly(PlanMappingIssueCode.PREREQUISITE_REMOVED);
+    }
+
+    @Test
+    void prerequisitesAreComparedForAReplacedRowThatTransfersApproval() {
+        List<PlanSubjectEntry> from = List.of(entry(MATH_1, "Matemática 1", 5),
+                entry(ANATOMY, "Anatomía", 5, approved(MATH_1)));
+        List<PlanSubjectEntry> to = List.of(entry(MATH_1, "Matemática 1", 5), entry(BIOLOGY, "Biología", 5));
+        PlanMappingRow replaced = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.REPLACED, false, true, false, null, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to,
+                List.of(PlanMappingRow.same(MATH_1), replaced), Map.of(), 10));
+
+        assertThat(codes(validation.warnings())).containsExactly(PlanMappingIssueCode.PREREQUISITE_REMOVED);
+    }
+
+    @Test
+    void prerequisitesAreNotComparedForAReplacedRowThatDoesNotTransferApproval() {
+        List<PlanSubjectEntry> from = List.of(entry(MATH_1, "Matemática 1", 5),
+                entry(ANATOMY, "Anatomía", 5, approved(MATH_1)));
+        List<PlanSubjectEntry> to = List.of(entry(MATH_1, "Matemática 1", 5), entry(BIOLOGY, "Biología", 5));
+        PlanMappingRow replaced = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.REPLACED, false, false, false, null, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to,
+                List.of(PlanMappingRow.same(MATH_1), replaced), Map.of(), 10));
+
+        assertThat(validation.warnings()).isEmpty();
+    }
+
+    @Test
+    void aPrerequisiteOnARemovedSubjectIsReportedAsDropped() {
+        List<PlanSubjectEntry> from = List.of(entry(ANATOMY, "Anatomía", 5), entry(MATH_2, "Matemática 2", 5, approved(ANATOMY)));
+        List<PlanSubjectEntry> to = List.of(entry(MATH_2, "Matemática 2", 5));
+        PlanMappingRow confirmedRemoval = new PlanMappingRow(ANATOMY, null, PlanMappingKind.REMOVED, false, null, false, null, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to,
+                List.of(confirmedRemoval, PlanMappingRow.same(MATH_2)), Map.of(), 5));
+
+        assertThat(validation.warnings()).extracting(PlanMappingIssue::code, PlanMappingIssue::subjectId)
+                .containsExactly(tuple(PlanMappingIssueCode.PREREQUISITE_DROPPED, MATH_2));
+        assertThat(validation.warnings().getFirst().message()).contains("Matemática 2").contains("Anatomía");
+    }
+
+    @Test
+    void aSubjectRemovedAndAddedAtTheSameTimeIsAnError() {
+        List<PlanSubjectEntry> subjects = List.of(entry(MATH_1, "Matemática 1", 10));
+        PlanMappingRow confirmedRemoval = new PlanMappingRow(MATH_1, null, PlanMappingKind.REMOVED, false, null, false, null, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(subjects, subjects,
+                List.of(confirmedRemoval, PlanMappingRow.proposedAddition(MATH_1)), Map.of(), 10));
+
+        assertThat(validation.errors()).extracting(PlanMappingIssue::code, PlanMappingIssue::subjectId)
+                .containsExactly(tuple(PlanMappingIssueCode.SUBJECT_REMOVED_AND_ADDED, MATH_1));
+    }
+
+    @Test
+    void identicalRowsAreReportedOnceAsDuplicates() {
+        List<PlanSubjectEntry> subjects = List.of(entry(MATH_1, "Matemática 1", 10));
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(subjects, subjects,
+                List.of(PlanMappingRow.same(MATH_1), PlanMappingRow.same(MATH_1), PlanMappingRow.same(MATH_1)), Map.of(), 10));
+
+        assertThat(validation.errors()).extracting(PlanMappingIssue::code, PlanMappingIssue::subjectId)
+                .containsExactly(tuple(PlanMappingIssueCode.DUPLICATE_ROW, MATH_1));
+    }
+
+    @Test
+    void rowsWithTheSameOriginButDifferentDestinationsAreNotDuplicates() {
+        List<PlanSubjectEntry> from = List.of(entry(ANATOMY, "Anatomía", 5));
+        List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 5), entry(ETHICS, "Ética", 5));
+        PlanMappingRow toBiology = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
+        PlanMappingRow toEthics = new PlanMappingRow(ANATOMY, ETHICS, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to, List.of(toBiology, toEthics), Map.of(), 10));
+
+        assertThat(validation.publishable()).isTrue();
+    }
+
+    @Test
+    void studentsWithRegularityOrCurrentlyAttendingAlsoRequireConfirmation() {
+        List<PlanSubjectEntry> from = List.of(entry(ANATOMY, "Anatomía", 10));
+        List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 10));
+        PlanMappingFacts facts = PlanMappingFacts.of(from, to,
+                List.of(PlanMappingRow.proposedRemoval(ANATOMY), PlanMappingRow.proposedAddition(BIOLOGY)),
+                Map.of(ANATOMY, new SubjectStudentActivity(0, 3)), PlanCredits.of(3, 10, to));
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts);
+
+        assertThat(codes(validation.errors())).containsExactly(PlanMappingIssueCode.APPROVED_SUBJECT_UNCONFIRMED);
+        assertThat(validation.errors().getFirst().message()).contains("la tienen regular o la cursan 3 alumnos")
+                .doesNotContain("la aprobaron");
     }
 }

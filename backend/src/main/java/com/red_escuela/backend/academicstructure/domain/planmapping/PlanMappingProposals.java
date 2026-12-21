@@ -17,6 +17,7 @@ public final class PlanMappingProposals {
         Set<Long> fromSubjects = new LinkedHashSet<>(fromSubjectIds);
         Set<Long> toSubjects = new LinkedHashSet<>(toSubjectIds);
         List<PlanMappingRow> rows = new ArrayList<>(baseRows.stream()
+                .filter(row -> !row.proposed())
                 .filter(row -> stillApplies(row, fromSubjects, toSubjects))
                 .toList());
         Set<Long> coveredOrigins = originsOf(rows);
