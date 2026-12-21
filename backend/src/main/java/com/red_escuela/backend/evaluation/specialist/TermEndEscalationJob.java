@@ -14,6 +14,7 @@ import com.red_escuela.backend.evaluation.exception.ExamBoardWithoutTribunalExce
 import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +34,7 @@ public class TermEndEscalationJob {
     static final int WITHOUT_TRIBUNAL_MARKER = 9000;
 
     private static final Logger log = LoggerFactory.getLogger(TermEndEscalationJob.class);
+    private static final String JOB = "TermEndEscalationJob";
 
     private final TermEndClosureReview closureReview;
     private final CommissionClosureAutoCloser autoCloser;
@@ -44,12 +46,14 @@ public class TermEndEscalationJob {
     private final ApplicationEventPublisher eventPublisher;
     private final TransactionOperations transactionOperations;
     private final Clock clock;
+    private final ScheduledJobItemCounter itemCounter;
 
     public TermEndEscalationJob(TermEndClosureReview closureReview, CommissionClosureAutoCloser autoCloser,
             CommissionClosureReminderRepository reminderRepository,
             ExamBoardManager examBoardManager, ExamBoardRegistrationRepository registrationRepository,
             ExamBoardRepository examBoardRepository, ExamBoardInstructorRepository examBoardInstructorRepository,
-            ApplicationEventPublisher eventPublisher, TransactionOperations transactionOperations, Clock clock) {
+            ApplicationEventPublisher eventPublisher, TransactionOperations transactionOperations, Clock clock,
+            ScheduledJobItemCounter itemCounter) {
         this.closureReview = closureReview;
         this.autoCloser = autoCloser;
         this.reminderRepository = reminderRepository;
@@ -60,6 +64,7 @@ public class TermEndEscalationJob {
         this.eventPublisher = eventPublisher;
         this.transactionOperations = transactionOperations;
         this.clock = clock;
+        this.itemCounter = itemCounter;
     }
 
     @Scheduled(cron = "0 0 9 * * *", zone = "${app.timezone}")
@@ -108,8 +113,11 @@ public class TermEndEscalationJob {
 
     private boolean closeGradedSafely(PendingSectionClosureResponse pending) {
         try {
-            return autoCloser.closeIfGradesLoaded(SectionKind.valueOf(pending.sectionKind()), pending.sectionId());
+            boolean closed = autoCloser.closeIfGradesLoaded(SectionKind.valueOf(pending.sectionKind()), pending.sectionId());
+            itemCounter.success(JOB);
+            return closed;
         } catch (RuntimeException exception) {
+            itemCounter.failure(JOB);
             log.error("No se pudo cerrar automáticamente la comisión vencida: kind={}, sectionId={}", pending.sectionKind(), pending.sectionId(), exception);
             return false;
         }
@@ -117,8 +125,11 @@ public class TermEndEscalationJob {
 
     private boolean escalateSafely(PendingSectionClosureResponse pending) {
         try {
-            return Boolean.TRUE.equals(transactionOperations.execute(status -> escalate(pending)));
+            boolean escalated = Boolean.TRUE.equals(transactionOperations.execute(status -> escalate(pending)));
+            itemCounter.success(JOB);
+            return escalated;
         } catch (RuntimeException exception) {
+            itemCounter.failure(JOB);
             log.error("No se pudo escalar el cierre vencido: kind={}, sectionId={}", pending.sectionKind(), pending.sectionId(), exception);
             return false;
         }
@@ -138,7 +149,7 @@ public class TermEndEscalationJob {
     private boolean closeSafely(ExamBoard board) {
         Long boardId = board.getId();
         try {
-            return Boolean.TRUE.equals(transactionOperations.execute(status -> {
+            boolean boardClosed = Boolean.TRUE.equals(transactionOperations.execute(status -> {
                 ExamBoard current = examBoardRepository.findByIdForUpdate(boardId).orElse(null);
                 if (current == null || current.getStatus() != ExamBoardStatus.SCHEDULED) {
                     return false;
@@ -154,10 +165,13 @@ public class TermEndEscalationJob {
                 eventPublisher.publishEvent(ExamBoardAutoClosedEvent.of(boardId, subjectName, absentNow));
                 return true;
             }));
+            itemCounter.success(JOB);
+            return boardClosed;
         } catch (ExamBoardWithoutTribunalException exception) {
             log.warn("La mesa vencida sigue sin tribunal y no se puede cerrar: examBoardId={}", boardId);
             return false;
         } catch (RuntimeException exception) {
+            itemCounter.failure(JOB);
             log.error("No se pudo cerrar la mesa vencida: examBoardId={}", boardId, exception);
             return false;
         }
