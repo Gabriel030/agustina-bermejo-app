@@ -32,6 +32,10 @@ public interface CurriculumPlanRepository extends JpaRepository<CurriculumPlan, 
 
     List<CurriculumPlan> findByProgramIdOrderByVersionNumberAsc(Long programId);
 
+    List<CurriculumPlan> findByResolutionIdOrderByProgramIdAscVersionNumberAsc(Long resolutionId);
+
+    List<CurriculumPlan> findByResolutionIdInOrderByProgramIdAscVersionNumberAsc(java.util.Collection<Long> resolutionIds);
+
     @Query("""
             select coalesce(max(cp.versionNumber), 0) from CurriculumPlan cp where cp.program.id = :programId
             """)

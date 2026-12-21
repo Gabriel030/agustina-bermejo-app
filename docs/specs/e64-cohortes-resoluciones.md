@@ -84,8 +84,8 @@ Migraciones nuevas: usan el bloque **V610–V619** reservado en el issue #2535 (
 | `issuer` | varchar(120) not null | Quién la emite (ministerio, dirección provincial, consejo). |
 | `issued_on` | date not null | Fecha del acto administrativo. |
 | `effective_from` | date not null | Desde cuándo rige para **ingresantes**. Es la `valid_from` de su(s) plan(es). |
-| `status` | varchar(20) | `DRAFT` / `CURRENT` / `SUPERSEDED` (derivado del estado de sus planes; se guarda para listarla rápido). |
-| `document_id` | bigint null | Archivo escaneado (reutiliza el almacenamiento de documentos existente). |
+| `status` | — | `DRAFT` / `CURRENT` / `SUPERSEDED`. **No se guarda:** se deriva al leer del estado de sus planes (S1), para que nunca quede desactualizado. |
+| `document_id` | bigint null | Archivo escaneado (reutiliza el almacenamiento de documentos existente). **Queda fuera de S1:** la columna se agrega cuando se implemente la carga del archivo. |
 | `notes` | varchar(500) null | |
 | `transition_clause` | text null | Lo que la resolución dice de quienes ya cursan (p. ej. «finalizarán sus estudios por dicho diseño»). Informativo; se muestra en la vista previa. |
 | `supersedes_resolution_id` | bigint null | La resolución que deroga. Informativo. |
@@ -390,12 +390,12 @@ Migraciones (todas con script de verificación previo en `pre-migration-checks.s
 
 ### 9.1 Migraciones Flyway reservadas (bloque V610–V619, issue #2535)
 
-El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 (`origin/develop` llega a V597 y `origin/master` a V596 al 20-dic). Los números son estrictamente crecientes y no se reutilizan; un número ya mergeado no se edita. Antes de crear cada archivo se revalida con `scripts/next-migration.sh --check <n>` y se actualiza la tabla del issue. Todas son aditivas (columna nulable → backfill → `not null`/`validate` en migración aparte, como `V490/V491/V495`).
+El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 (`origin/develop` llega a V597 y `origin/master` a V596 al 20-dic). Los números son estrictamente crecientes y no se reutilizan; un número ya mergeado no se edita. Antes de crear cada archivo se revalida con `scripts/next-migration.sh --check <n>` y se actualiza la tabla del issue. Todas son aditivas (columna nulable → backfill → `not null`/`validate` en migración aparte, como `V490/V491/V495`). **Nota 21-dic:** al programar S1 develop ya tenía V620–V625 (passkeys, embudo), sin `out-of-order`; S1 usa V626 y V627.
 
 | Número | Rebanada | Contenido | Notas |
 |---|---|---|---|
-| V610 | S1 | `academic_resolution`, `curriculum_plan.resolution_id` (nulable) y backfill con resolución «sin datos» por plan | |
-| V611 | S1 | `validate`/`not null` de `resolution_id` y acciones de auditoría `RESOLUTION_CREATED`, `RESOLUTION_UPDATED` (check `ck_audit_log_action`) | |
+| V626 | S1 | `academic_resolution`, `curriculum_plan.resolution_id` (nulable, con FK validada) y backfill con una resolución «SIN DATOS» por plan | Hecha en S1 |
+| V627 | S1 | Acciones de auditoría `RESOLUTION_CREATED`/`RESOLUTION_UPDATED`, tipo de entidad `ACADEMIC_RESOLUTION` y permisos `academic.resolution.view`/`manage` (módulo `academic`, para ADMINISTRATIVO) | Hecha en S1. **Desvío de la spec:** `resolution_id` queda **nulable** (no `not null`) porque los planes se crean por varios caminos, incluidos scripts SQL de test; el servicio asigna siempre una resolución, y el `not null` se evalúa al cerrar S2. |
 | V612 | S2 | `curriculum_plan_mapping` y `curriculum_plan_mapping_item`, índice único parcial de un `PUBLISHED` por par, acción `PLAN_MAPPING_PUBLISHED` | |
 | V613 | S4 | `plan_transition_batch` y `plan_transition_candidate` (estados con `SUBMITTED`/`APPROVED`, firmas) y acción `PLAN_TRANSITION_BATCH_PREVIEWED` | |
 | V614 | S5 | `enrollment_plan_transition` y `enrollment_plan_transition_item`, índice de idempotencia, backfill `IMPORT_BACKFILL` de inscripciones activas, acciones `PLAN_TRANSITION_BATCH_APPLIED`, `ENROLLMENT_PLAN_TRANSITIONED`, `PLAN_TRANSITION_POSTPONED` | |
