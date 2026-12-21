@@ -206,6 +206,50 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void editingTheInstituteChangesItsNameAndWebAddress() throws Exception {
+        register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        mockMvc.perform(put("/platform/institutes/" + instituteId).header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Instituto Norte Centro\",\"webAddress\":\"https://centro.example.org\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Instituto Norte Centro"))
+                .andExpect(jsonPath("$.webAddress").value("https://centro.example.org"));
+
+        mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$[0].webAddress").value("https://centro.example.org"));
+    }
+
+    @Test
+    void editingKeepsTheSameNameWithoutConflictButRejectsAnotherInstitutesName() throws Exception {
+        register("Instituto Norte", "https://norte.example.org");
+        register("Instituto Sur", "https://sur.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        mockMvc.perform(put("/platform/institutes/" + instituteId).header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"instituto norte\",\"webAddress\":\"https://nuevo.example.org\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/platform/institutes/" + instituteId).header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Instituto Sur\",\"webAddress\":\"https://nuevo.example.org\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INSTITUTE_ALREADY_REGISTERED"));
+    }
+
+    @Test
+    void editingAnUnknownInstituteIsNotFoundAndOtherRolesAreForbidden() throws Exception {
+        String body = "{\"name\":\"Instituto X\",\"webAddress\":\"https://x.example.org\"}";
+        mockMvc.perform(put("/platform/institutes/999999").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/platform/institutes/999999").header("Authorization", "Bearer " + directorToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void otherRolesCannotUseThePanelEndpoints() throws Exception {
         mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + directorToken)).andExpect(status().isForbidden());
         mockMvc.perform(post("/platform/institutes").header("Authorization", "Bearer " + directorToken)

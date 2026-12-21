@@ -49,6 +49,11 @@ public class PlatformInstitute {
         return institute;
     }
 
+    public void rename(String newName, String newWebAddress) {
+        this.name = newName;
+        this.webAddress = newWebAddress;
+    }
+
     public void recordContact(String reportedAppVersion, LocalDateTime seenAt) {
         this.appVersion = reportedAppVersion;
         this.lastSeenAt = seenAt;

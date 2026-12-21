@@ -58,6 +58,7 @@ describe('InstitutoDetalle', () => {
 
   it('showsModulesWithPendingRequestsDisabledAndBillingLocalOnly', async () => {
     renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Módulos' }));
 
     expect(await screen.findByRole('heading', { name: 'Instituto Belgrano' })).toBeInTheDocument();
     expect(screen.getByText('Solo desde la instalación')).toBeInTheDocument();
@@ -77,6 +78,7 @@ describe('InstitutoDetalle', () => {
     );
     const user = userEvent.setup();
     renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Módulos' }));
 
     await user.click(await screen.findByRole('switch', { name: 'Estadísticas' }));
     const dialog = await screen.findByRole('dialog', { name: 'Activar Estadísticas' });
@@ -98,6 +100,7 @@ describe('InstitutoDetalle', () => {
     );
     const user = userEvent.setup();
     renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Módulos' }));
 
     await user.click(await screen.findByRole('switch', { name: 'Estadísticas' }));
     const dialog = await screen.findByRole('dialog', { name: 'Activar Estadísticas' });
@@ -167,6 +170,39 @@ describe('InstitutoDetalle', () => {
 
     expect(await within(dialog).findByText(message)).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Credencial nueva' })).not.toBeInTheDocument();
+  });
+
+  it('savesTheEditedNameAndWebAddress', async () => {
+    let body;
+    server.use(
+      http.put(`${INSTITUTES_URL}/2`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ id: 2, ...body });
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const save = await screen.findByRole('button', { name: 'Guardar cambios' });
+    expect(save).toBeDisabled();
+    const web = screen.getByLabelText('Dirección web');
+    await user.clear(web);
+    await user.type(web, 'https://nuevo.example.org');
+    await user.click(save);
+
+    await vi.waitFor(() => expect(body).toEqual({ name: 'Instituto Belgrano', webAddress: 'https://nuevo.example.org' }));
+  });
+
+  it('refusesAnAddressThatIsNotHttp', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const web = await screen.findByLabelText('Dirección web');
+    await user.clear(web);
+    await user.type(web, 'ftp://x.org');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('Ingresá una dirección que empiece con https://')).toBeInTheDocument();
   });
 
   it('saysSoWhenTheInstituteDoesNotExist', async () => {

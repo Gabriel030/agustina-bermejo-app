@@ -3,6 +3,10 @@ package com.red_escuela.backend.platform.controller;
 import com.red_escuela.backend.platform.domain.RegenerateInstituteCredentialCommand;
 import com.red_escuela.backend.platform.domain.RegisterInstituteCommand;
 import com.red_escuela.backend.platform.domain.RequestInstituteFeatureChangeCommand;
+import com.red_escuela.backend.platform.domain.UpdateInstituteCommand;
+import com.red_escuela.backend.platform.dto.InstituteDataResponse;
+import com.red_escuela.backend.platform.dto.UpdateInstituteRequest;
+import com.red_escuela.backend.platform.usecase.UpdateInstituteUseCase;
 import com.red_escuela.backend.platform.dto.InstituteFeatureChangeResponse;
 import com.red_escuela.backend.platform.dto.InstituteOverviewResponse;
 import com.red_escuela.backend.platform.dto.RegenerateInstituteCredentialRequest;
@@ -41,18 +45,21 @@ public class PlatformInstituteController {
     private final RequestInstituteFeatureChangeUseCase requestFeatureChange;
     private final ListInstituteFeatureChangesUseCase listFeatureChanges;
     private final RegenerateInstituteCredentialUseCase regenerateCredential;
+    private final UpdateInstituteUseCase updateInstitute;
 
     public PlatformInstituteController(
             ListInstitutesUseCase listInstitutes,
             RegisterInstituteUseCase registerInstitute,
             RequestInstituteFeatureChangeUseCase requestFeatureChange,
             ListInstituteFeatureChangesUseCase listFeatureChanges,
-            RegenerateInstituteCredentialUseCase regenerateCredential) {
+            RegenerateInstituteCredentialUseCase regenerateCredential,
+            UpdateInstituteUseCase updateInstitute) {
         this.listInstitutes = listInstitutes;
         this.registerInstitute = registerInstitute;
         this.requestFeatureChange = requestFeatureChange;
         this.listFeatureChanges = listFeatureChanges;
         this.regenerateCredential = regenerateCredential;
+        this.updateInstitute = updateInstitute;
     }
 
     @GetMapping("/platform/institutes")
@@ -64,6 +71,11 @@ public class PlatformInstituteController {
     @ResponseStatus(HttpStatus.CREATED)
     public RegisteredInstituteResponse registerInstitute(@Valid @RequestBody RegisterInstituteRequest request) {
         return RegisteredInstituteResponse.of(registerInstitute.registerInstitute(new RegisterInstituteCommand(request.name(), request.webAddress())));
+    }
+
+    @PutMapping("/platform/institutes/{instituteId}")
+    public InstituteDataResponse updateInstitute(@PathVariable Long instituteId, @Valid @RequestBody UpdateInstituteRequest request) {
+        return InstituteDataResponse.of(updateInstitute.updateInstitute(new UpdateInstituteCommand(instituteId, request.name(), request.webAddress())));
     }
 
     @PutMapping("/platform/institutes/{instituteId}/features/{code}")
