@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComposedTrendChart } from './ComposedTrendChart';
+import { StackedBarChart } from './StackedBarChart';
 import { TrendBarChart } from './TrendBarChart';
 import { detectCurrency, formatChartValue, normalizeChartData, numericValue } from './chartFormat';
 
@@ -211,5 +212,63 @@ describe('TrendBarChart horizontal orientation', () => {
     expect(fills).toContain('rgb(1, 2, 3)');
     await userEvent.click(screen.getByRole('button', { name: 'Ver como tabla' }));
     expect(screen.getByRole('cell', { name: 'Tecnicatura en Programación' })).toBeInTheDocument();
+  });
+
+  it('fills a hatched series with its own stripe pattern and keeps solid series with their color', () => {
+    const layers = [
+      { label: 'ene 27', paid: 100, projected: 50 },
+      { label: 'feb 27', paid: 0, projected: 80 },
+    ];
+    const { container } = render(
+      <StackedBarChart
+        title="Proyección"
+        data={layers}
+        series={[
+          { key: 'paid', label: 'Cobrado', unit: 'money' },
+          { key: 'projected', label: 'Proyectado', unit: 'money', pattern: 'hatch' },
+        ]}
+      />,
+    );
+
+    const pattern = container.querySelector('pattern');
+    expect(pattern).not.toBeNull();
+    const fills = [...container.querySelectorAll('.recharts-bar-rectangle path')].map((node) => node.getAttribute('fill'));
+    expect(fills).toContain(`url(#${pattern.id})`);
+    expect(fills.some((fill) => !fill.startsWith('url(#'))).toBe(true);
+  });
+
+  it('hides and shows a layer from the toggleable legend and says which one is off', async () => {
+    const layers = [
+      { label: 'ene 27', paid: 100, projected: 50 },
+      { label: 'feb 27', paid: 40, projected: 80 },
+    ];
+    const { container } = render(
+      <StackedBarChart
+        title="Proyección"
+        toggleableLegend
+        data={layers}
+        series={[
+          { key: 'paid', label: 'Cobrado', unit: 'money' },
+          { key: 'projected', label: 'Proyectado', unit: 'money', pattern: 'hatch' },
+        ]}
+      />,
+    );
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(4);
+
+    const projected = screen.getByRole('button', { name: 'Proyectado' });
+    expect(projected).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(projected);
+
+    expect(projected).toHaveAttribute('aria-pressed', 'false');
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(2);
+    await userEvent.click(projected);
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(4);
+  });
+
+  it('starts on the table view when asked to and can switch back to the chart', async () => {
+    render(<TrendBarChart title="Posibles" defaultTable data={rows} series={bars} />);
+
+    expect(screen.getByRole('cell', { name: 'Tecnicatura en Programación' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver como gráfico' })).toBeInTheDocument();
   });
 });
