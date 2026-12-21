@@ -9,7 +9,6 @@ import com.red_escuela.backend.identity.dto.PasskeyLoginCommand;
 import com.red_escuela.backend.identity.dto.PasskeyLoginOptionsResponse;
 import com.red_escuela.backend.identity.dto.PasskeyLoginVerifyRequest;
 import com.red_escuela.backend.identity.exception.MfaChallengeRequiredException;
-import com.red_escuela.backend.identity.infrastructure.AuthResponseFactory;
 import com.red_escuela.backend.identity.usecase.auth.FinishPasskeyLoginUseCase;
 import com.red_escuela.backend.identity.usecase.auth.StartPasskeyLoginUseCase;
 import io.swagger.v3.oas.annotations.media.Content;

@@ -1,9 +1,10 @@
-package com.red_escuela.backend.identity.infrastructure;
+package com.red_escuela.backend.identity.controller;
 
 import com.red_escuela.backend.identity.dto.AuthResponse;
 import com.red_escuela.backend.identity.dto.AuthTokens;
 import com.red_escuela.backend.identity.dto.MfaChallengeResponse;
 import com.red_escuela.backend.identity.exception.MfaChallengeRequiredException;
+import com.red_escuela.backend.identity.infrastructure.RefreshCookieSession;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

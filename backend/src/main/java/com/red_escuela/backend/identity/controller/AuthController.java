@@ -21,7 +21,6 @@ import com.red_escuela.backend.identity.dto.VerifyResetCodeRequest;
 import com.red_escuela.backend.identity.dto.VerifyResetCodeResponse;
 import com.red_escuela.backend.identity.exception.RateLimitExceededException;
 import com.red_escuela.backend.identity.exception.InvalidRefreshTokenException;
-import com.red_escuela.backend.identity.infrastructure.AuthResponseFactory;
 import com.red_escuela.backend.identity.infrastructure.LoginRateLimiter;
 import com.red_escuela.backend.identity.infrastructure.RefreshCookieSession;
 import com.red_escuela.backend.identity.dto.AuthTokens;
