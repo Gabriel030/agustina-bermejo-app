@@ -94,6 +94,8 @@ class PasskeyEndpointsDisabledIT extends AbstractIntegrationTest {
         expectNotAvailable(patch("/me/passkeys/1"), bearer, "{\"deviceName\":\"Celular\"}");
         expectNotAvailable(delete("/me/passkeys/1"), bearer, null);
         expectNotAvailable(put("/me/passkeys/settings"), bearer, "{\"requireMfaCode\":false}");
+        expectNotAvailable(post("/auth/passkey/login/options"), bearer, null);
+        expectNotAvailable(post("/auth/passkey/login/verify"), bearer, "{\"challengeId\":\"x\",\"credential\":{\"id\":\"x\"}}");
     }
 
     private void expectNotAvailable(MockHttpServletRequestBuilder request, String bearer, String body) throws Exception {

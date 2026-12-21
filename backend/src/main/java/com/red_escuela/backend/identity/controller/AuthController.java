@@ -21,6 +21,7 @@ import com.red_escuela.backend.identity.dto.VerifyResetCodeRequest;
 import com.red_escuela.backend.identity.dto.VerifyResetCodeResponse;
 import com.red_escuela.backend.identity.exception.RateLimitExceededException;
 import com.red_escuela.backend.identity.exception.InvalidRefreshTokenException;
+import com.red_escuela.backend.identity.infrastructure.AuthResponseFactory;
 import com.red_escuela.backend.identity.infrastructure.LoginRateLimiter;
 import com.red_escuela.backend.identity.infrastructure.RefreshCookieSession;
 import com.red_escuela.backend.identity.dto.AuthTokens;
@@ -69,6 +70,7 @@ public class AuthController {
     private final CheckActivationTokenStatusUseCase checkActivationTokenStatusUseCase;
     private final LoginRateLimiter rateLimiter;
     private final RefreshCookieSession refreshCookieSession;
+    private final AuthResponseFactory authResponseFactory;
 
     public AuthController(RegisterUseCase registerUseCase, LoginUseCase loginUseCase,
                            LoginWithGoogleUseCase loginWithGoogleUseCase, RegisterWithGoogleUseCase registerWithGoogleUseCase,
@@ -77,7 +79,7 @@ public class AuthController {
                            ResetPasswordUseCase resetPasswordUseCase, ActivateAccountUseCase activateAccountUseCase,
                            CheckActivationTokenStatusUseCase checkActivationTokenStatusUseCase,
                            LoginRateLimiter rateLimiter,
-                           RefreshCookieSession refreshCookieSession) {
+                           RefreshCookieSession refreshCookieSession, AuthResponseFactory authResponseFactory) {
         this.registerUseCase = registerUseCase;
         this.loginUseCase = loginUseCase;
         this.loginWithGoogleUseCase = loginWithGoogleUseCase;
@@ -91,6 +93,7 @@ public class AuthController {
         this.checkActivationTokenStatusUseCase = checkActivationTokenStatusUseCase;
         this.rateLimiter = rateLimiter;
         this.refreshCookieSession = refreshCookieSession;
+        this.authResponseFactory = authResponseFactory;
     }
 
     @PostMapping("/register")
@@ -206,13 +209,10 @@ public class AuthController {
     }
 
     private ResponseEntity<MfaChallengeResponse> mfaChallenge(MfaChallengeRequiredException required) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(new MfaChallengeResponse(required.challenge(), required.enrollmentRequired(), required.expiresIn()));
+        return authResponseFactory.mfaChallenge(required);
     }
 
     private ResponseEntity<AuthResponse> withRefreshCookie(HttpStatus status, AuthTokens tokens) {
-        return ResponseEntity.status(status)
-                .header(HttpHeaders.SET_COOKIE, refreshCookieSession.issuedCookie(tokens.refreshToken()))
-                .body(AuthResponse.from(tokens));
+        return authResponseFactory.withRefreshCookie(status, tokens);
     }
 }

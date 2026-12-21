@@ -1,7 +1,22 @@
 package com.red_escuela.backend.identity.controller;
 
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.identity.dto.AuthResponse;
+import com.red_escuela.backend.identity.dto.AuthTokens;
+import com.red_escuela.backend.identity.dto.MfaChallengeResponse;
 import com.red_escuela.backend.identity.dto.PasskeyAvailabilityResponse;
+import com.red_escuela.backend.identity.dto.PasskeyLoginCommand;
+import com.red_escuela.backend.identity.dto.PasskeyLoginOptionsResponse;
+import com.red_escuela.backend.identity.dto.PasskeyLoginVerifyRequest;
+import com.red_escuela.backend.identity.exception.MfaChallengeRequiredException;
+import com.red_escuela.backend.identity.infrastructure.AuthResponseFactory;
+import com.red_escuela.backend.identity.usecase.auth.FinishPasskeyLoginUseCase;
+import com.red_escuela.backend.identity.usecase.auth.StartPasskeyLoginUseCase;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import org.springframework.http.ResponseEntity;
 import com.red_escuela.backend.identity.dto.PasskeyItemResponse;
 import com.red_escuela.backend.identity.dto.PasskeyListResponse;
 import com.red_escuela.backend.identity.dto.PasskeyRegistrationCommand;
@@ -47,6 +62,9 @@ public class PasskeyController {
     private final UpdatePasskeySettingsUseCase updatePasskeySettingsUseCase;
     private final PasskeyRateLimiter passkeyRateLimiter;
     private final CurrentActorFinder currentActorFinder;
+    private final StartPasskeyLoginUseCase startPasskeyLoginUseCase;
+    private final FinishPasskeyLoginUseCase finishPasskeyLoginUseCase;
+    private final AuthResponseFactory authResponseFactory;
 
     public PasskeyController(CheckPasskeyAvailabilityUseCase checkPasskeyAvailabilityUseCase,
                              ListOwnPasskeysUseCase listOwnPasskeysUseCase,
@@ -54,7 +72,8 @@ public class PasskeyController {
                              FinishPasskeyRegistrationUseCase finishPasskeyRegistrationUseCase,
                              RenamePasskeyUseCase renamePasskeyUseCase, RemovePasskeyUseCase removePasskeyUseCase,
                              UpdatePasskeySettingsUseCase updatePasskeySettingsUseCase, PasskeyRateLimiter passkeyRateLimiter,
-                             CurrentActorFinder currentActorFinder) {
+                             CurrentActorFinder currentActorFinder, StartPasskeyLoginUseCase startPasskeyLoginUseCase,
+                             FinishPasskeyLoginUseCase finishPasskeyLoginUseCase, AuthResponseFactory authResponseFactory) {
         this.checkPasskeyAvailabilityUseCase = checkPasskeyAvailabilityUseCase;
         this.listOwnPasskeysUseCase = listOwnPasskeysUseCase;
         this.startPasskeyRegistrationUseCase = startPasskeyRegistrationUseCase;
@@ -64,11 +83,36 @@ public class PasskeyController {
         this.updatePasskeySettingsUseCase = updatePasskeySettingsUseCase;
         this.passkeyRateLimiter = passkeyRateLimiter;
         this.currentActorFinder = currentActorFinder;
+        this.startPasskeyLoginUseCase = startPasskeyLoginUseCase;
+        this.finishPasskeyLoginUseCase = finishPasskeyLoginUseCase;
+        this.authResponseFactory = authResponseFactory;
     }
 
     @GetMapping("/auth/passkey/availability")
     public PasskeyAvailabilityResponse availability() {
         return checkPasskeyAvailabilityUseCase.checkAvailability();
+    }
+
+    @PostMapping("/auth/passkey/login/options")
+    public PasskeyLoginOptionsResponse startLogin(HttpServletRequest httpRequest) {
+        consumeLoginBudget(httpRequest);
+        return startPasskeyLoginUseCase.startLogin(httpRequest.getRemoteAddr());
+    }
+
+    @PostMapping("/auth/passkey/login/verify")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
+            @ApiResponse(responseCode = "202", content = @Content(schema = @Schema(implementation = MfaChallengeResponse.class)))
+    })
+    public ResponseEntity<?> finishLogin(@Valid @RequestBody PasskeyLoginVerifyRequest request, HttpServletRequest httpRequest) {
+        consumeLoginBudget(httpRequest);
+        try {
+            AuthTokens tokens = finishPasskeyLoginUseCase.finishLogin(
+                    new PasskeyLoginCommand(request.challengeId(), request.credential(), httpRequest.getRemoteAddr()));
+            return authResponseFactory.withRefreshCookie(HttpStatus.OK, tokens);
+        } catch (MfaChallengeRequiredException required) {
+            return authResponseFactory.mfaChallenge(required);
+        }
     }
 
     @GetMapping("/me/passkeys")
@@ -110,6 +154,12 @@ public class PasskeyController {
     public PasskeySettingsResponse updateSettings(@Valid @RequestBody PasskeySettingsRequest request) {
         return updatePasskeySettingsUseCase.updateSettings(
                 new PasskeySettingsCommand(currentActorFinder.currentPersonId(), request.requireMfaCode(), request.currentPassword()));
+    }
+
+    private void consumeLoginBudget(HttpServletRequest httpRequest) {
+        if (!passkeyRateLimiter.tryConsume("login-ip:" + httpRequest.getRemoteAddr())) {
+            throw new RateLimitExceededException("Demasiados intentos de login, esperá un momento antes de reintentar");
+        }
     }
 
     private void consumeRegistrationBudget(HttpServletRequest httpRequest, Long personId) {
