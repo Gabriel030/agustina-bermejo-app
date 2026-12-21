@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { toast } from '@/components/ui/toast-store';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/Card';
@@ -40,7 +40,7 @@ function SectionBody({ query, personName, onRevoke }) {
   }
   const items = query.data?.items ?? [];
   if (items.length === 0) {
-    return <EmptyState title={`${personName} no tiene el ingreso con huella activado.`} description="Ingresa con su contraseña." />;
+    return <EmptyState title={`${personName} no tiene el ingreso con huella activado.`} />;
   }
   return (
     <div className="flex flex-col gap-3">
@@ -49,9 +49,8 @@ function SectionBody({ query, personName, onRevoke }) {
           <PasskeyDeviceRow key={passkey.id} passkey={passkey} readOnly />
         ))}
       </ul>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-size-12 text-ink-faint">Revocar deja sin efecto todas sus huellas y cierra sus sesiones abiertas. Sigue entrando con su contraseña.</p>
-        <Button type="button" variant="destructive" size="sm" onClick={onRevoke}>
+      <div className="flex justify-end">
+        <Button type="button" variant="destructive" size="sm" onClick={onRevoke} className="max-md:min-h-11">
           Revocar huellas
         </Button>
       </div>
@@ -66,7 +65,9 @@ export function PersonPasskeysSection({ ownerPath, personName, framed = false })
   const revoke = useRevokePersonPasskeys(ownerPath);
   const [open, setOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const titleId = useId();
 
+  if (availability.isPending) return <Skeleton className={framed ? 'mt-4 h-24' : 'h-24'} />;
   if (!available || query.error?.status === 404) return null;
 
   function close() {
@@ -87,8 +88,8 @@ export function PersonPasskeysSection({ ownerPath, personName, framed = false })
   }
 
   const section = (
-    <section className="flex flex-col gap-3" aria-labelledby="person-passkeys-title">
-      <h3 id="person-passkeys-title" className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">
+    <section className="flex flex-col gap-3" aria-labelledby={titleId}>
+      <h3 id={titleId} className={framed ? 'text-size-14 font-semibold text-ink' : 'text-size-12 font-semibold uppercase tracking-wider text-ink-faint'}>
         Ingreso con huella
       </h3>
       <SectionBody query={query} personName={personName} onRevoke={() => setOpen(true)} />
