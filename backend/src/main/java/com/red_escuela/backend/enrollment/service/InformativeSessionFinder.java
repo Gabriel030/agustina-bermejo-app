@@ -4,6 +4,7 @@ import com.red_escuela.backend.enrollment.entity.InformativeSession;
 import com.red_escuela.backend.enrollment.exception.InformativeSessionAlreadyStartedException;
 import com.red_escuela.backend.enrollment.exception.InformativeSessionNotFoundException;
 import com.red_escuela.backend.enrollment.exception.InformativeSessionNotScheduledException;
+import com.red_escuela.backend.enrollment.exception.InformativeSessionNotStartedException;
 import com.red_escuela.backend.enrollment.repository.InformativeSessionRepository;
 import org.springframework.stereotype.Component;
 
@@ -31,6 +32,12 @@ public class InformativeSessionFinder {
     public void requireScheduled(InformativeSession session) {
         if (!session.isScheduled()) {
             throw new InformativeSessionNotScheduledException(session.getId());
+        }
+    }
+
+    public void requireStarted(InformativeSession session, LocalDateTime now) {
+        if (!session.hasStartedBy(now)) {
+            throw new InformativeSessionNotStartedException(session.getId());
         }
     }
 

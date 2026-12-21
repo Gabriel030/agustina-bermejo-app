@@ -32,4 +32,7 @@ public class PersonPasskeyHandle {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "last_password_login_at", nullable = false)
+    private LocalDateTime lastPasswordLoginAt;
 }

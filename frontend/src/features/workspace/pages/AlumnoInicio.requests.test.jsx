@@ -25,6 +25,7 @@ describe('AlumnoInicio requests', () => {
           paymentMethods: [],
           billingNotifications: { enabled: false },
           externalBilling: { enabled: false },
+          crm: { enabled: true },
         }),
       ),
       ...studentHomeHandlers(),

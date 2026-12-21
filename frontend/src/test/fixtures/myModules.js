@@ -6,5 +6,6 @@ export function myModulesFixture(billingMode) {
     paymentMethods: [{ code: 'CASH', available: true }],
     billingNotifications: { enabled: false },
     externalBilling: { enabled: false },
+    crm: { enabled: true },
   };
 }

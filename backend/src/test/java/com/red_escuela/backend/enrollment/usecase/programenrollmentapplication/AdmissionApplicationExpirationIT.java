@@ -38,6 +38,9 @@ import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.time.MutableClock;
 import com.red_escuela.backend.testsupport.SlowTest;
+import com.red_escuela.backend.billing.note.service.AdmissionApplicationExpiryJob;
+import com.red_escuela.backend.enrollment.api.AdmissionApplicationExpiryPort;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -84,6 +87,8 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
     @Autowired private EntityManager entityManager;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private AdmissionApplicationExpiration expiration;
+    @Autowired private AdmissionApplicationExpiryJob expiryJob;
+    @MockitoSpyBean private AdmissionApplicationExpiryPort expiryPort;
     @Autowired private StudentCurrentAccountService accountService;
     @Autowired private UploadPaymentReceiptUseCase uploadPaymentReceiptUseCase;
     @Autowired private ApprovePaymentReceiptUseCase approvePaymentReceiptUseCase;
@@ -98,7 +103,12 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
 
     @AfterEach
     void resetClock() {
+        org.mockito.Mockito.reset(spyOf(expiryPort));
         MutableClock.INSTANCE.reset();
+    }
+
+    private static AdmissionApplicationExpiryPort spyOf(AdmissionApplicationExpiryPort port) {
+        return org.springframework.test.util.AopTestUtils.getUltimateTargetObject(port);
     }
 
     private Person persistPerson(String dni) {
@@ -243,6 +253,44 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
 
         assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, invoice.getId())).isEqualTo(1L);
         assertThat(jdbc.queryForObject("select expired_at from program_enrollment_application where id = ?", Object.class, application.getId())).isEqualTo(expiredAt);
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
+    @Tag("C-28")
+    void aCutAfterTheCreditNoteRollsBackThatApplicationOnlyAndTheNextRunConvergesWithoutDuplicates() {
+        ProgramEnrollmentApplication cutApplication = requestApplication();
+        Invoice cutInvoice = approve(cutApplication);
+        ProgramEnrollmentApplication otherApplication = requestApplication();
+        Invoice otherInvoice = approve(otherApplication);
+        MutableClock.INSTANCE.setDate(ADMISSION_END.plusDays(1));
+        long cutEntriesBefore = jdbc.queryForObject("select count(*) from current_account_entry where student_current_account_id = ?", Long.class, accountIdOf(cutInvoice));
+        org.mockito.Mockito.doAnswer(invocation -> {
+            if (cutApplication.getId().equals(invocation.getArgument(0))) {
+                invocation.callRealMethod();
+                throw new IllegalStateException("cut after the credit note");
+            }
+            return invocation.callRealMethod();
+        }).when(spyOf(expiryPort)).expireIfApproved(org.mockito.ArgumentMatchers.anyLong());
+
+        expiryJob.expireApplicationsWhoseAdmissionClosedUnpaid();
+
+        assertThat(statusOf(cutApplication)).isEqualTo(ProgramEnrollmentApplicationStatus.APPROVED);
+        assertThat(paymentStatusOf(cutInvoice)).isNotEqualTo("CANCELLED");
+        assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, cutInvoice.getId())).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from current_account_entry where student_current_account_id = ?", Long.class, accountIdOf(cutInvoice))).isEqualTo(cutEntriesBefore);
+        assertThat(statusOf(otherApplication)).isEqualTo(ProgramEnrollmentApplicationStatus.EXPIRED);
+        assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, otherInvoice.getId())).isEqualTo(1L);
+
+        org.mockito.Mockito.reset(spyOf(expiryPort));
+        expiryJob.expireApplicationsWhoseAdmissionClosedUnpaid();
+        expiryJob.expireApplicationsWhoseAdmissionClosedUnpaid();
+
+        assertThat(statusOf(cutApplication)).isEqualTo(ProgramEnrollmentApplicationStatus.EXPIRED);
+        assertThat(paymentStatusOf(cutInvoice)).isEqualTo("CANCELLED");
+        assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, cutInvoice.getId())).isEqualTo(1L);
+        assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, otherInvoice.getId())).isEqualTo(1L);
+        assertThat(statusOf(otherApplication)).isEqualTo(ProgramEnrollmentApplicationStatus.EXPIRED);
         invariants.assertAllBillingInvariantsHold();
     }
 

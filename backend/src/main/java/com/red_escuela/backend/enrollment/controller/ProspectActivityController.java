@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.controller;
 
+import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.enrollment.dto.ClaimProspectRequest;
 import com.red_escuela.backend.enrollment.dto.CreateProspectTaskRequest;
 import com.red_escuela.backend.enrollment.dto.MyProspectTaskFilter;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@RequiresModule(RequiresModule.CRM)
 @RestController
 public class ProspectActivityController {
 

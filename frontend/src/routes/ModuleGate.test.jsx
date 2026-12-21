@@ -17,6 +17,7 @@ const modulesWith = (mode) => ({
   paymentMethods: [{ code: 'CASH', available: false }],
   billingNotifications: { enabled: false },
   externalBilling: { enabled: false },
+  crm: { enabled: true },
 });
 
 function renderGate(path = 'facturacion', role = 'administrativo') {
