@@ -5,6 +5,7 @@ import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/DatePicker';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/billing';
@@ -148,7 +149,7 @@ export function ReminderConfirmStep({ kind, scope, base, draft, isDirector, onBa
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="effective-from">Vigencia</Label>
-            <Input id="effective-from" type="date" min={tomorrowIso()} value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} />
+            <DatePicker id="effective-from" min={tomorrowIso()} value={effectiveFrom} onChange={setEffectiveFrom} />
             <span className="text-xs text-ink-faint">{validDate ? `Rige desde el ${formatDate(effectiveFrom)}` : 'La vigencia empieza como mínimo mañana.'}</span>
           </div>
           <div className="flex flex-col gap-1.5">

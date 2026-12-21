@@ -10,6 +10,7 @@ import com.red_escuela.backend.enrollment.usecase.informativesession.CancelInfor
 import com.red_escuela.backend.enrollment.usecase.informativesession.CancelInformativeSessionUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.CreateInformativeSessionUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.ListInformativeSessionRegistrantsUseCase;
+import com.red_escuela.backend.enrollment.usecase.informativesession.PassInformativeSessionRegistrantToFunnelUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.ResendInformativeSessionRegistrantEmailVerificationUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.SetInformativeSessionAttendanceUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.UpdateInformativeSessionCommand;
@@ -45,19 +46,22 @@ public class InformativeSessionController {
     private final ListInformativeSessionRegistrantsUseCase listInformativeSessionRegistrantsUseCase;
     private final ResendInformativeSessionRegistrantEmailVerificationUseCase resendRegistrantEmailVerificationUseCase;
     private final SetInformativeSessionAttendanceUseCase setInformativeSessionAttendanceUseCase;
+    private final PassInformativeSessionRegistrantToFunnelUseCase passRegistrantToFunnelUseCase;
 
     public InformativeSessionController(CreateInformativeSessionUseCase createInformativeSessionUseCase,
                                         UpdateInformativeSessionUseCase updateInformativeSessionUseCase,
                                         CancelInformativeSessionUseCase cancelInformativeSessionUseCase,
                                         ListInformativeSessionRegistrantsUseCase listInformativeSessionRegistrantsUseCase,
                                         ResendInformativeSessionRegistrantEmailVerificationUseCase resendRegistrantEmailVerificationUseCase,
-                                        SetInformativeSessionAttendanceUseCase setInformativeSessionAttendanceUseCase) {
+                                        SetInformativeSessionAttendanceUseCase setInformativeSessionAttendanceUseCase,
+                                        PassInformativeSessionRegistrantToFunnelUseCase passRegistrantToFunnelUseCase) {
         this.createInformativeSessionUseCase = createInformativeSessionUseCase;
         this.updateInformativeSessionUseCase = updateInformativeSessionUseCase;
         this.cancelInformativeSessionUseCase = cancelInformativeSessionUseCase;
         this.listInformativeSessionRegistrantsUseCase = listInformativeSessionRegistrantsUseCase;
         this.resendRegistrantEmailVerificationUseCase = resendRegistrantEmailVerificationUseCase;
         this.setInformativeSessionAttendanceUseCase = setInformativeSessionAttendanceUseCase;
+        this.passRegistrantToFunnelUseCase = passRegistrantToFunnelUseCase;
     }
 
     @PostMapping
@@ -110,5 +114,12 @@ public class InformativeSessionController {
     public void setAttendance(@PathVariable Long id, @PathVariable Long registrantId,
                               @Valid @RequestBody SetInformativeSessionAttendanceRequest request) {
         setInformativeSessionAttendanceUseCase.setAttendance(id, registrantId, request.attended());
+    }
+
+    @PostMapping("/{id}/registrants/{registrantId}/prospect")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresPermission(code = "informative_session.manage")
+    public void passToFunnel(@PathVariable Long id, @PathVariable Long registrantId) {
+        passRegistrantToFunnelUseCase.pass(id, registrantId);
     }
 }

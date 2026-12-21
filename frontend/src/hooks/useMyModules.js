@@ -20,5 +20,6 @@ export function useMyModules({ enabled = true } = {}) {
     refetch: query.refetch,
     billingMode,
     billingEnabled: Boolean(billingMode) && billingMode !== 'OFF',
+    crmEnabled: Boolean(query.data?.crm?.enabled),
   };
 }
