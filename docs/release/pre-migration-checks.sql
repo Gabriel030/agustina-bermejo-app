@@ -362,6 +362,7 @@ begin
       ('intermediate_title_certificate_request', 'channel', array['STAFF', 'STUDENT']),
       ('intermediate_title_certificate_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('news_item', 'status', array['DRAFT', 'PUBLISHED']),
+      ('news_item_audience', 'role', array['ALUMNO', 'DOCENTE', 'PRECEPTOR']),
       ('person_contact_note', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
       ('person_contact_note', 'type', array['CALL', 'MESSAGE', 'NOTE', 'VISIT']),
       ('person_follow_up_task', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
