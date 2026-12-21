@@ -14,6 +14,7 @@ export function ReinstateDialog({ entry, sectionId, sectionLabel, onClose }) {
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+  const [limitReached, setLimitReached] = useState(false);
   const reinstate = useReinstateEnrollment(sectionId);
   const reasonError = validateReinstatementReason(reason);
 
@@ -21,11 +22,13 @@ export function ReinstateDialog({ entry, sectionId, sectionLabel, onClose }) {
     setTouched(true);
     if (reasonError) return;
     setSubmitError(null);
+    setLimitReached(false);
     try {
       await reinstate.mutateAsync({ enrollmentId: entry.enrollmentId, reason: reason.trim() });
       toast.success(`${entry.studentName} fue reincorporado`);
       onClose();
     } catch (error) {
+      setLimitReached(error?.code === 'REINSTATEMENT_LIMIT_REACHED');
       setSubmitError(describeError(error, { fallback: 'No pudimos reincorporar al alumno. Probá de nuevo.' }).message);
     }
   }
@@ -57,7 +60,7 @@ export function ReinstateDialog({ entry, sectionId, sectionLabel, onClose }) {
           </div>
         </div>
         {submitError && (
-          <Notice tone="danger" role="alert" className="font-semibold">
+          <Notice tone="danger" role="alert" title={limitReached ? 'Alcanzó el tope de reincorporaciones' : undefined} className="font-semibold">
             {submitError}
           </Notice>
         )}
@@ -65,7 +68,7 @@ export function ReinstateDialog({ entry, sectionId, sectionLabel, onClose }) {
           <Button variant="outline" disabled={reinstate.isPending} onClick={onClose}>
             Cancelar
           </Button>
-          <Button variant="primary" loading={reinstate.isPending} onClick={submit}>
+          <Button variant="primary" loading={reinstate.isPending} disabled={limitReached} onClick={submit}>
             Reincorporar
           </Button>
         </DialogFooter>

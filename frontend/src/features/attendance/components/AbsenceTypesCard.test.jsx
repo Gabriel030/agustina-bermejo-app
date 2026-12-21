@@ -55,6 +55,13 @@ describe('AbsenceTypesCard', () => {
     expect(screen.getByText('Paro de transporte')).toBeInTheDocument();
   });
 
+  it('tells the user when only one type exists', async () => {
+    types = [types[0]];
+    renderWithProviders(<AbsenceTypesCard />);
+
+    expect(await screen.findByText('Solo existe «Injustificada»')).toBeInTheDocument();
+  });
+
   it('creates a type with the half absence shortcut', async () => {
     renderWithProviders(<AbsenceTypesCard />);
     await screen.findByText('Enfermedad');

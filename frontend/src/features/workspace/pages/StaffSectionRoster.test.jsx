@@ -235,6 +235,8 @@ describe('StaffSectionRoster', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Reincorporar' }));
 
       expect(await within(dialog).findByRole('alert')).toHaveTextContent('tope de reincorporaciones');
+      expect(within(dialog).getByText('Alcanzó el tope de reincorporaciones')).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Reincorporar' })).toBeDisabled();
     });
 
     it('shows reinstated students with their own pill and no button', async () => {

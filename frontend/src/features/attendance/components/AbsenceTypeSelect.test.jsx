@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
+import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { AbsenceTypeSelect } from './AbsenceTypeSelect';
 
@@ -82,5 +83,22 @@ describe('AbsenceTypeSelect', () => {
 
     expect(screen.getByRole('option', { name: /Paro de transporte/ })).toBeDisabled();
     expect(screen.getByText(/no suma al límite/)).toBeInTheDocument();
+    expect(screen.getByText(/Este tipo se desactivó después de asignarse/)).toBeInTheDocument();
+  });
+
+  it('shows the server error under the field instead of a toast', async () => {
+    server.use(
+      http.put(`${API}/attendance/:id/absence-type`, () =>
+        HttpResponse.json(errorBody('ATTENDANCE_NOT_ABSENCE'), { status: 409 }),
+      ),
+    );
+    renderSelect();
+    const select = await screen.findByLabelText(/Tipo de inasistencia/);
+    await waitFor(() => expect(select).toBeEnabled());
+
+    await userEvent.selectOptions(select, 'Enfermedad · Media falta');
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(toastMock.error).not.toHaveBeenCalled();
   });
 });

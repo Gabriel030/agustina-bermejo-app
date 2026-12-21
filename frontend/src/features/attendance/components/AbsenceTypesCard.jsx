@@ -7,6 +7,7 @@ import { DataTable } from '@/components/table/DataTable';
 import { EmptyState } from '@/components/EmptyState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
+import { Notice } from '@/components/Notice';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -121,6 +122,11 @@ export function AbsenceTypesCard() {
       {query.isError && <LoadErrorState bare error={query.error} onRetry={() => query.refetch()} resource="los tipos de inasistencia" />}
       {query.data && (
         <>
+          {query.data.length <= 1 && (
+            <Notice tone="accent" title={query.data.length === 1 ? `Solo existe «${query.data[0].name}»` : 'Todavía no hay tipos'}>
+              Creá los demás tipos que use el instituto para poder asignarlos a cada inasistencia.
+            </Notice>
+          )}
           <KpiSegmentedGroup label="Filtrar por estado">
             {FILTERS.map((option) => (
               <KpiFilterChip
