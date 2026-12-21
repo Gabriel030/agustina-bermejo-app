@@ -33,7 +33,7 @@ export function ManualIssuanceConfirmDialog({ period, simulationRunId, summary, 
         </DialogHeader>
         <dl className="grid grid-cols-2 gap-3 rounded-card bg-neutral-bg px-4 py-3 text-sm">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-ink-faint">Cuotas</dt>
+            <dt className="text-xs text-ink-faint">Comprobantes pendientes</dt>
             <dd className="text-lg font-semibold tabular-nums text-ink">{summary.installmentCount}</dd>
           </div>
           <div className="flex flex-col gap-0.5">
@@ -55,7 +55,7 @@ export function ManualIssuanceConfirmDialog({ period, simulationRunId, summary, 
           </div>
         )}
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={issue.isPending}>
+          <Button type="button" variant="outline" autoFocus onClick={onClose} disabled={issue.isPending}>
             Cancelar
           </Button>
           <Button type="button" variant="destructive" loading={issue.isPending} onClick={handleConfirm}>
