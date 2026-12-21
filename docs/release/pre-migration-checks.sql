@@ -1312,6 +1312,7 @@ order by a.instructor_id, a.slot_id;
 \echo [V620/V621] person_passkey_handle, person_passkey y passkey_challenge son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de passkey_challenge.purpose esta en la lista de enums de arriba.
 
 \echo [V622] Solo amplia el CHECK ck_audit_log_action con PASSKEY_REGISTERED, PASSKEY_RENAMED y PASSKEY_REMOVED: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+\echo [V659] Amplia el CHECK ck_audit_log_action con PASSKEYS_REVOKED y agrega el permiso identity.passkeys.revoke con sus dos asignaciones: solo amplia y agrega filas, no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 \echo [V625] informative_session_registration.attended_at nace nula para todas las inscripciones existentes (nadie figura como asistente): columna nullable nueva, no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo [V626] se agrega PROSPECT_OPENED_FROM_INFORMATIVE_SESSION al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
