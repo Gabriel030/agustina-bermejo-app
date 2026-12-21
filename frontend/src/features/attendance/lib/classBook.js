@@ -1,3 +1,5 @@
+import { matchesSearch } from '@/lib/catalog';
+
 export const TOPIC_MAX_LENGTH = 1000;
 export const OBSERVATIONS_MAX_LENGTH = 500;
 
@@ -20,7 +22,6 @@ export function canEditTopic(entry, isTeacher) {
 export function countByView(entries) {
   return {
     all: entries.length,
-    taught: entries.filter((entry) => !entry.canceled).length,
     withoutTopic: entries.filter((entry) => entry.withoutTopic && !entry.canceled).length,
     canceled: entries.filter((entry) => entry.canceled).length,
   };
@@ -30,4 +31,9 @@ export function filterByView(entries, view) {
   if (view === 'withoutTopic') return entries.filter((entry) => entry.withoutTopic && !entry.canceled);
   if (view === 'canceled') return entries.filter((entry) => entry.canceled);
   return entries;
+}
+
+export function filterByTopic(entries, query) {
+  if (!query) return entries;
+  return entries.filter((entry) => matchesSearch(entry.topic, query));
 }

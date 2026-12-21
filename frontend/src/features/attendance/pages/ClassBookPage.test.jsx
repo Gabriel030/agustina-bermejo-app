@@ -52,32 +52,51 @@ function renderBook(role) {
 afterEach(() => vi.clearAllMocks());
 
 describe('ClassBookPage', () => {
-  it('lists the classes with their counters per view', async () => {
+  it('shows the counters of the section in the segmented filter', async () => {
+    stubBook([...items, entry({ classSessionId: 4, classDate: '2026-12-21' })]);
+    renderBook('administrativo');
+    const views = await screen.findByRole('group', { name: 'Ver clases' });
+    expect(within(views).getByRole('button', { name: 'Todas 4' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(views).getByRole('button', { name: 'Sin tema 1' })).toBeInTheDocument();
+    expect(within(views).getByRole('button', { name: 'Canceladas 1' })).toBeInTheDocument();
+  });
+
+  it('filters the classes by view', async () => {
     stubBook();
     renderBook('preceptor');
-    expect(await screen.findByText('Límites laterales')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Todas (3)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sin tema (1)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Canceladas (1)' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Canceladas (1)' }));
+    await screen.findByText('Límites laterales');
+    await userEvent.click(screen.getByRole('button', { name: 'Canceladas 1' }));
     expect(screen.getByText('Feriado puente.')).toBeInTheDocument();
     expect(screen.queryByText('Límites laterales')).not.toBeInTheDocument();
   });
 
-  it('summarizes the classes taught, without topic and canceled of the section', async () => {
-    stubBook([...items, entry({ classSessionId: 4, classDate: '2026-12-21' })]);
-    renderBook('administrativo');
-    const summary = await screen.findByRole('group', { name: 'Resumen de la comisión' });
-    expect(within(summary).getByText('Clases dictadas').nextSibling).toHaveTextContent('3');
-    expect(within(summary).getByText('Sin tema').nextSibling).toHaveTextContent('1');
-    expect(within(summary).getByText('Canceladas').nextSibling).toHaveTextContent('1');
+  it('searches the classes by topic and recounts the views', async () => {
+    stubBook([...items, entry({ classSessionId: 4, classDate: '2026-12-21', topic: 'Derivadas parciales' })]);
+    renderBook('preceptor');
+    await screen.findByText('Límites laterales');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por tema' }), 'limites');
+    await waitFor(() => expect(screen.queryByText('Derivadas parciales')).not.toBeInTheDocument());
+    expect(screen.getByText('Límites laterales')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Todas 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sin tema 0' })).toBeInTheDocument();
+  });
+
+  it('clears the search from the filtered empty state', async () => {
+    stubBook();
+    renderBook('preceptor');
+    await screen.findByText('Límites laterales');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por tema' }), 'integrales');
+    expect(await screen.findByText('Nada para mostrar con ese filtro')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(await screen.findByText('Límites laterales')).toBeInTheDocument();
   });
 
   it('shows the empty state when the commission has no classes', async () => {
     stubBook([]);
     renderBook('director');
     expect(await screen.findByText('Todavía no hay clases registradas en esta comisión')).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Resumen de la comisión' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Ver clases' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Buscar por tema' })).not.toBeInTheDocument();
   });
 
   it('offers the download only to staff roles', async () => {
