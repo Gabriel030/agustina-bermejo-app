@@ -4,6 +4,10 @@ const NOMBRES_MES = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
 
+export function toIsoDate(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 function aClaveDia(fechaIso) {
   return fechaIso ? fechaIso.slice(0, 10) : null;
 }
