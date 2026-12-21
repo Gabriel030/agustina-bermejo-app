@@ -33,6 +33,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.function.Function;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -112,7 +113,7 @@ public class ForecastChargeProjector {
     }
 
     private Projected quotedProjection(ForecastEnrollmentRef ref, FutureChargeCalendar.FutureCharges planned, ForecastAssumptions assumptions, LocalDate cutoff,
-                                       boolean enrollmentFeeSettled, java.util.function.Function<PlannedInvoice, InvoiceIssuingRequest> requestFactory) {
+                                       boolean enrollmentFeeSettled, Function<PlannedInvoice, InvoiceIssuingRequest> requestFactory) {
         List<ForecastCharge> charges = new ArrayList<>();
         Set<String> skipCodes = new LinkedHashSet<>(planned.skipCodes());
         Optional<ForecastPossibleFact> possible = Optional.empty();
@@ -130,7 +131,7 @@ public class ForecastChargeProjector {
     }
 
     private Quote quoteOf(PlannedInvoice charge, ForecastAssumptions assumptions, LocalDate cutoff,
-                          java.util.function.Function<PlannedInvoice, InvoiceIssuingRequest> requestFactory) {
+                          Function<PlannedInvoice, InvoiceIssuingRequest> requestFactory) {
         LocalDate priceDate = assumptions.scheduledIncreases() ? charge.priceDate() : cutoff;
         PlannedInvoice priced = new PlannedInvoice(charge.kind(), charge.period(), charge.dueDate(), priceDate, charge.templateId(), charge.slot(), charge.reason(),
                 charge.entry(), charge.upfront());

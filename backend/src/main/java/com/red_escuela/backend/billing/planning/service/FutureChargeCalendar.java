@@ -73,8 +73,8 @@ public final class FutureChargeCalendar {
         plan.charges().forEach(charge -> plannedPeriods.add(charge.period()));
         if (plan.notConfigured()) {
             skipCodes.add(YEAR_NOT_CONFIGURED_CODE);
-        } else if (plan.charges().isEmpty() && plan.decisions().size() == 1) {
-            skipCodes.add(plan.decisions().get(0).code());
+        } else if (plan.charges().isEmpty() && !plan.decisions().isEmpty()) {
+            skipCodes.add(plan.decisions().get(plan.decisions().size() - 1).code());
         }
     }
 
