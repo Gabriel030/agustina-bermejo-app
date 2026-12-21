@@ -1,4 +1,4 @@
-import { numericValue } from '@/components/charts';
+import { numericValue } from '@/components/charts/chartFormat';
 
 const UNIT_BY_METRIC = { COUNT: 'count', MONEY: 'money', PERCENT: 'percent', DAYS: 'days' };
 
