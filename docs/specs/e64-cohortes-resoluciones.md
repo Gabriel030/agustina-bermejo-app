@@ -64,6 +64,7 @@ Del dueño (no se reabren):
 - **P12:** las materias deben tener **detalle programático** (los cursos son texto más libre); estructura propuesta en 3.7, a refinar con las dos resoluciones reales que el dueño descargó.
 - **P13:** el chequeo previo **advierte** (no bloquea); la resolución o carrera puede modificarse hasta el final; **bloquea solo la cantidad de créditos** si faltan materias para alcanzar los créditos requeridos.
 - **P14:** toda inscripción importada **debe traer año de cohorte y resolución**, sin supuestos.
+- **P15:** el detalle programático se carga **completo en el sistema** (incluido el texto largo de contenidos y de evaluación); el PDF de la resolución queda como respaldo en `document_id`, no como sustituto.
 - Respuestas anteriores: **P1** reingreso = reactivar la original mientras la carrera siga vigente; **P2** quien cumplió todas las cursadas y solo le falta un final **no se pasa**, quien no aplicó para recibirse y venció el plazo **sí se pasa** (siempre por el flujo), con aviso y reversión; **P3** decide el director por reemplazo; **P4** una aprobada fuera del plan no suma créditos; **P5** el pase no toca promociones.
 - No hay años de gracia fijos.
 
@@ -237,6 +238,8 @@ Antes de mapear, la resolución (plan en borrador) pasa un **chequeo previo** qu
 
 `program_subject_unit` (N por syllabus): `ordinal`, `title` (el título en negrita de la resolución), `content` (el texto completo del bloque) y, **opcional**, `program_subject_topic` (`ordinal`, `text`) si el instituto quiere desglosar. La comparación entre planes se hace por título y texto, sin exigir temas.
 
+**Carga completa (P15).** Todos los rubros de la tabla se guardan en el sistema como texto estructurado, también los largos (contenidos, evaluación, entorno): así se pueden buscar, comparar entre planes y mostrar en el catálogo sin abrir el PDF. El PDF escaneado sigue colgado de la resolución (`document_id`) como respaldo. **Alcance de S11:** pantalla de carga por materia (un campo por rubro, con pegado de texto); **no** incluye importar el PDF automáticamente. Cargar el programa de las carreras existentes es una tarea de dirección posterior al desarrollo; la advertencia del chequeo previo marca qué materias quedan sin programa.
+
 **Reglas.**
 - Cada materia obligatoria de un plan que se activa debe tener syllabus: advertencia en el chequeo previo, no bloqueo (P13).
 - El programa del plan activo es de solo lectura salvo versión nueva; `createDraftFrom` lo copia.
@@ -402,7 +405,7 @@ El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 
 | V615 | S6 | Marca de exclusión posterior a una reversión en `program_enrollment` y acción `ENROLLMENT_PLAN_TRANSITION_REVERTED` | |
 | V616 | S7 | `total_months` nulable en `program` y `curriculum_plan`, backfill `total_years * 12` | |
 | V617 | S7 | `expected_graduation_on` en `program_cohort` y `program_enrollment`, backfill con R3 y P14, `validate` y acción `COHORT_EXPECTED_GRADUATION_CHANGED` | |
-| V618 | S11 | `program_subject_syllabus`, `program_subject_unit`, `program_subject_topic` y `program_subject_reference` (3.7), con auditoría de cambios | Estructura validada con las resoluciones de Enfermería y Radiología (3.7); falta confirmar el alcance de la carga (P15) |
+| V618 | S11 | `program_subject_syllabus`, `program_subject_unit`, `program_subject_topic` y `program_subject_reference` (3.7), con auditoría de cambios | Estructura validada con las resoluciones de Enfermería y Radiología (3.7); carga completa en el sistema (P15) |
 | V619 | S11/S8 | Reserva: ajuste de la estructura de programa tras validarla, o la marca de reingreso de S8 si hiciera falta | Si se necesita más de un número, se pide en #2535 |
 
 **Sin migración:** S8 (el reingreso reutiliza los estados existentes; ver V619), S3 (lectura que conserva: `ApprovalSource.PLAN_TRANSFER` es un enum de código, no una columna), S9 (el seed es código del perfil `demo`, no Flyway) y S10 (bandera de configuración). Si hicieran falta más de 10 números, se piden comentando en #2535 antes de crear el archivo. Los PRs de otras épicas que entren a `develop` antes no cambian este bloque; si una migración de E64 llegara a `develop` con un número menor que uno ya usado, se renumera dentro del bloque.
@@ -488,7 +491,7 @@ Estimación en días de una sesión con revisión; `D` = dependencia. Orden de m
 | S7 | **Duración de carrera y cohortes** | `total_months` en carrera y plan (backfill), alta/edición de carrera en meses, R3, columnas en cohorte e inscripción, R2 ajustado, reubicación (R15); pantalla 6; seed: carrera de 30 meses y nuevos ingresantes | 4–5 | S1 |
 | S8 | **Trayectoria, alertas y reingreso** | pantallas 7 y 9, señal «fuera de plazo», acción de reingreso (R17, P1/P10) | 4–5 | S5 |
 | S9 | **Seed completo y E2E de punta a punta** | `DemoPlanTransitionSeedStep` terminado con fechas relativas, spec Playwright del flujo completo (10.1), pruebas negativas, ITs con reloj controlable que faltan | 4–5 | S5, S6 |
-| S11 | **Detalle programático por materia** | tablas de syllabus/unidades/temas, pantalla de carga por materia y plan, copia con `createDraftFrom`, lectura en el catálogo; campos de resolución (`transition_clause`, `supersedes_resolution_id`, `rectifies_resolution_id`) en S1; seed: programa de las materias de la demo; **estructura ya validada con las dos resoluciones (3.7)** | 6–8 | S1 (antes de S2 conviene tener la estructura validada) |
+| S11 | **Detalle programático por materia** | tablas de syllabus/unidades/temas, pantalla de carga por materia y plan, copia con `createDraftFrom`, lectura en el catálogo; campos de resolución (`transition_clause`, `supersedes_resolution_id`, `rectifies_resolution_id`) en S1; seed: programa de las materias de la demo; **estructura ya validada con las dos resoluciones (3.7)** | 7–9 | S1 (antes de S2 conviene tener la estructura validada) |
 | S10 | **Encendido** | bandera `apply-enabled`, lote de prueba en vista previa en el ambiente real, runbook | 1–2 | S9 |
 
 Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizable: S3, S7 y S11. La de mayor riesgo es S5 (cambia `plan_id` de alumnos reales): sale con la bandera apagada y se prende en S10 tras el E2E verde. Cada rebanada pasa por el flujo de la célula (plan, contrato OpenAPI si hay endpoints, revisión independiente) y lleva `(E64 …)` en el PR. El seed no debe depender del reloj real: hay otra sesión arreglando el seed actual por fechas fijas; S1 se coordina con ese arreglo antes de agregar pasos.
@@ -497,14 +500,9 @@ Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizab
 
 **Ya respondidas (20-dic) e integradas:** P1 reingreso, P2 (no pasar a quien solo le falta un final), P3 (decide el director por reemplazo), P4 (no suma créditos), P5 (no toca promociones), **P6** (solo dato, sin corte), **P7** (egreso = inicio + duración de la carrera), **P8** (ningún pase automático), **P9** (dos firmas: preparación y aprobación del Director; el rótulo «ADMIN» de la UI no cambia los permisos), **P11** (alcanzan las reglas vigentes).
 
-**Ya respondidas en la última ronda (20-dic) e integradas:** **P10** (reingreso con carrera no vigente: nueva inscripción en la carrera nueva, historial sin solape; R17), **P12** (las materias llevan detalle programático; estructura en 3.7, rebanada S11), **P13** (el chequeo advierte; bloquea solo la falta de créditos; 3.6), **P14** (toda inscripción importada trae cohorte y resolución; R18).
+**Ya respondidas en la última ronda (20-dic) e integradas:** **P10** (reingreso con carrera no vigente: nueva inscripción en la carrera nueva, historial sin solape; R17), **P12** (las materias llevan detalle programático; estructura en 3.7, rebanada S11), **P13** (el chequeo advierte; bloquea solo la falta de créditos; 3.6), **P14** (toda inscripción importada trae cohorte y resolución; R18), **P15** (el programa se carga completo en el sistema, 3.7).
 
-**P15 — Detalle programático: confirmar la estructura (vigente).**
-- *Contexto:* con las dos resoluciones reales la estructura de 3.7 quedó ajustada (contenidos como bloques con título y texto, tema opcional, agrupador por campo o trayecto, carga en horas y módulos).
-- *Pregunta:* ¿se carga todo el programa en el sistema por materia (incluida la prosa de contenidos), o solo lo que se usa para decidir (carga horaria, correlativas, logros y un resumen)?
-- *Opciones:* (A) carga completa; (B) carga mínima con el PDF de la resolución adjunto.
-- *Recomiendo:* A para los campos estructurados y B para el texto largo de contenidos y evaluación, que se adjunta como documento hasta que se necesite buscarlo.
-- *Mientras tanto:* 3.7 completa; S11 puede arrancar con la estructura y sin carga masiva.
+**Sin preguntas abiertas.** La P15 (alcance de la carga del programa) se respondió el 21-dic: se carga **todo en el sistema**, no se adjunta el PDF en su lugar.
 
 ## 14. Decisiones que tomé (criterio propio, con su porqué)
 
@@ -521,5 +519,6 @@ Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizab
 11. Las equivalencias externas (`SubjectEquivalence`) no se reutilizan para el pase interno; se agrega `PLAN_TRANSFER`.
 12. **Programa por materia dentro del plan**, no en `Subject` (compartida entre planes): cada resolución trae su programa sin duplicar la materia (3.7).
 13. **Reingreso a carrera no vigente = inscripción nueva**; la vieja queda como historial que no suma a la nueva (R17).
+14. **Programa completo en el sistema** (P15): sin importador de PDF en S11; la carga es manual por materia y no bloquea la activación del plan.
 
 Revertir cualquiera de estas decisiones se resuelve en esta spec antes de implementar.

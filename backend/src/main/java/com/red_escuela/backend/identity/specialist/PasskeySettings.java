@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.exception.PasskeyNotAvailableException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
@@ -48,6 +49,12 @@ public class PasskeySettings {
 
     public boolean enabled() {
         return enabled;
+    }
+
+    public void requireEnabled() {
+        if (!enabled) {
+            throw new PasskeyNotAvailableException();
+        }
     }
 
     public String rpId() {
