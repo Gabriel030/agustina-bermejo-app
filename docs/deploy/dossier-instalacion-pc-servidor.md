@@ -291,9 +291,10 @@ Sale con código 0 si todo pasa. Si falla algo, no se sigue: ver el rollback.
 3. **Dar de alta la institución y al primer Director** desde la pantalla «Primer director» (ruta `/platform_admin/primer-director`), que llama a
    `POST /platform/provisioning/first-director` (institución, nombre, apellido, mail, documento y motivo). La pantalla consulta antes
    `GET /platform/provisioning/first-director/status`. Queda registrado en el log de aprovisionamiento.
-4. **El Director define su clave con un código que le llega por mail**: el alta emite un código de recuperación de clave
-   (`PasswordResetCodeIssuer`). Ese mail sale por **SMTP de Brevo** (`BREVO_SMTP_*`), no por el proveedor transaccional; por eso sigue funcionando
-   con `TRANSACTIONAL_MAIL_PROVIDER=mock`, pero **solo si `BREVO_SMTP_USERNAME`/`BREVO_SMTP_KEY` son reales**.
+4. **El Director recibe una contraseña temporal por mail**: el alta emite una contraseña temporal (`TemporaryCredentialsIssuer`) y manda un solo mail
+   con el enlace de ingreso (`FRONTEND_BASE_URL` + `/login`) y esa contraseña. Vence a las 24 horas; al ingresar el sistema le obliga a elegir una propia.
+   Si vence sin usarla, se vuelve a emitir desde Personal con «Resetear contraseña». El mail sale por **SMTP de Brevo** (`BREVO_SMTP_*`), no por el
+   proveedor transaccional; por eso sigue funcionando con `TRANSACTIONAL_MAIL_PROVIDER=mock`, pero **solo si `BREVO_SMTP_USERNAME`/`BREVO_SMTP_KEY` son reales**.
 5. Terminado el alta, **borrar las tres variables `APP_PLATFORM_ADMIN_*` de `deploy/.env`** y reiniciar el backend.
 
 Lo que **no** se pudo averiguar leyendo el código ni verificar: qué hace el alta si el SMTP no está configurado (no se corrió).
@@ -462,6 +463,7 @@ El detalle de uso (`maintenance.sh on|off|status`, qué ve el usuario, excepcion
 Se cargan en `deploy/.env` (copiado de `deploy/.env.example`). **Nunca con valores reales en el repo.**
 
 - [ ] `MFA_ENCRYPTION_KEY`: clave propia generada para esta instalación (ver la nota del `.env.example`). Guardarla en un gestor de contraseñas: perderla deja sin segundo factor a quien lo tenga.
+- [ ] `PASSKEY_ENABLED`, `PASSKEY_RP_ID`, `PASSKEY_RP_NAME`, `PASSKEY_ALLOWED_ORIGINS`, `PASSKEY_MAX_PER_PERSON`, `PASSKEY_CHALLENGE_SECONDS`, `PASSKEY_SATISFIES_MFA`: ingreso con huella, apagado por defecto. Para prenderlo: `PASSKEY_ENABLED=true`, `PASSKEY_RP_ID` con el dominio sin esquema (por ejemplo `plataforma.agustinabermejo.edu.ar`) y `PASSKEY_ALLOWED_ORIGINS` con `https://` + el mismo dominio. **Cambiar el dominio después deja huérfanas las passkeys registradas** (la contraseña sigue sirviendo). La coordinación informó que la entrada HTTPS por dominio las soporta y que la LAN por IP con `http` no (dato **no verificado** desde el repositorio): confirmarlo antes de prender la variable.
 - [ ] `BREVO_SMTP_USERNAME` / `BREVO_SMTP_KEY`: los de la cuenta Brevo del instituto (mails de recuperación y alta del primer Director).
 - [ ] `TRANSACTIONAL_MAIL_PROVIDER`: el `.env.example` quedó en `mock` desde el release 50 (no envía mails de verdad). **Pasar a `brevo` recién cuando** estén cargados `BREVO_SMTP_*` y la clave de API de Brevo y el dominio remitente esté autenticado (SPF/DKIM). Mientras sea `mock` nadie recibe mails de recuperación de clave.
 - [ ] `APP_PLATFORM_ADMIN_*`: **solo la primera vez y fuera del archivo** (exportar las variables en la terminal para el primer arranque y no dejarlas en `deploy/.env`; ver el `.env.example`).

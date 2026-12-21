@@ -1,6 +1,7 @@
 package com.red_escuela.backend.identity.service;
 
 import com.red_escuela.backend.config.AbstractIntegrationTest;
+import com.red_escuela.backend.shared.storage.TestImages;
 import com.red_escuela.backend.identity.dto.ChangePasswordRequest;
 import com.red_escuela.backend.identity.dto.UpdateOwnProfileRequest;
 import com.red_escuela.backend.identity.entity.AuthProvider;
@@ -162,8 +163,7 @@ class PersonTransactionBoundaryIT extends AbstractIntegrationTest {
     }
 
     private static MockMultipartFile avatar() {
-        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0x00};
-        return new MockMultipartFile("file", "a.png", "image/png", png);
+        return new MockMultipartFile("file", "a.png", "image/png", TestImages.png(64, 64));
     }
 
     @Test

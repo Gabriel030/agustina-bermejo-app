@@ -95,12 +95,78 @@ describe('DiscountsPage', () => {
     expect(screen.getByLabelText('Cargando')).toBeInTheDocument();
   });
 
-  it('shows an empty state with a single create call to action', async () => {
+  it('shows the screen title, the description and a single create button next to the title', async () => {
+    mockDefinitions(CATALOG);
+    renderWithProviders(<DiscountsPage />);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Descuentos' })).toBeInTheDocument();
+    expect(screen.getByText('Descuentos y promociones que se aplican al calcular la cuota.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Becas y pago anual' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Nuevo descuento' })).toHaveLength(1);
+  });
+
+  it('shows the type pill and the value of each discount', async () => {
+    mockDefinitions(CATALOG);
+    renderWithProviders(<DiscountsPage />);
+
+    const row = (await screen.findByRole('link', { name: 'Pago anual anticipado 2027' })).closest('tr');
+    expect(within(row).getAllByText('Pago anual')).toHaveLength(2);
+    expect(within(row).getByText('15 %')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Tipo/ })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Valor/ })).toBeInTheDocument();
+  });
+
+  it('searches the catalog by name', async () => {
+    mockDefinitions(CATALOG);
+    const user = userEvent.setup();
+    renderWithProviders(<DiscountsPage />);
+
+    await screen.findByRole('link', { name: 'Beca vieja' });
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar descuento' }), 'anual');
+
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Beca vieja' })).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'Pago anual anticipado 2027' })).toBeInTheDocument();
+  });
+
+  it('closes a discount from its row and hides the action for closed ones', async () => {
+    mockDefinitions(CATALOG);
+    const requests = [];
+    server.use(
+      http.post(`${API}/discount-definitions/:id/closure`, async ({ request, params }) => {
+        requests.push({ id: params.id, ...(await request.json()) });
+        return HttpResponse.json({});
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<DiscountsPage />);
+
+    const closedRow = (await screen.findByRole('link', { name: 'Beca vieja' })).closest('tr');
+    expect(within(closedRow).queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+
+    const row = screen.getByRole('link', { name: 'Pago anual anticipado 2027' }).closest('tr');
+    await user.click(within(row).getByRole('button', { name: 'Cerrar' }));
+    await user.type(await screen.findByRole('textbox'), 'Ya no se ofrece');
+    await user.click(screen.getByRole('button', { name: 'Cerrar descuento' }));
+
+    await waitFor(() => expect(requests).toEqual([{ id: '2', reason: 'Ya no se ofrece' }]));
+  });
+
+  it('keeps the proposal wording for the administrative on the row action', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    mockDefinitions(CATALOG);
+    renderWithProviders(<DiscountsPage />);
+
+    const row = (await screen.findByRole('link', { name: 'Pago anual anticipado 2027' })).closest('tr');
+    expect(within(row).getByRole('button', { name: 'Proponer cierre' })).toBeInTheDocument();
+  });
+
+  it('shows an empty state with the create button only in the header', async () => {
     mockDefinitions([]);
     renderWithProviders(<DiscountsPage />);
 
     expect(await screen.findByText('Todavía no hay descuentos')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Nuevo descuento' })).toHaveLength(1);
+    expect(screen.queryByRole('searchbox', { name: 'Buscar descuento' })).not.toBeInTheDocument();
   });
 
   it('shows an error with retry', async () => {
