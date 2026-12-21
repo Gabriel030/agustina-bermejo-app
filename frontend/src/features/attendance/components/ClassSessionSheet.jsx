@@ -11,6 +11,7 @@ import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { toast } from '@/components/ui/toast-store';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
+import { TeacherAttendanceBlock } from '@/features/attendance/components/TeacherAttendanceBlock';
 import { ClassSessionRevisions } from '@/features/attendance/components/ClassSessionRevisions';
 import { useUpdateClassSessionNotes } from '@/features/attendance/hooks/useClassBook';
 import {
@@ -65,7 +66,7 @@ function ReasonField({ reason, error, onChange }) {
   );
 }
 
-function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
+function EditForm({ entry, type, sectionId, onDone, onForbidden, children }) {
   const correction = isTopicCorrection(entry);
   const [topic, setTopic] = useState(entry.topic ?? '');
   const [observations, setObservations] = useState(entry.observations ?? '');
@@ -131,6 +132,7 @@ function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
         <div className="text-right text-size-12 tabular-nums text-ink-faint">{observations.length} / {OBSERVATIONS_MAX_LENGTH}</div>
       </div>
       {correction && <ReasonField reason={reason} error={reasonError} onChange={changeReason} />}
+      {children}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" className="max-md:h-11" disabled={mutation.isPending} onClick={onDone}>Cancelar</Button>
         <Button type="button" className="max-md:h-11" disabled={unchanged} loading={mutation.isPending} onClick={save}>
@@ -141,20 +143,25 @@ function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
   );
 }
 
-function ReadOnlyView({ entry, isTeacher, forbidden, onClose }) {
+function ReadOnlyView({ entry, isTeacher, forbidden, onClose, children }) {
   return (
     <div className="flex flex-col gap-4">
       <ReadOnlyNotice>{readOnlyReason(entry, isTeacher, forbidden)}</ReadOnlyNotice>
       <ReadOnlyField label="Tema dictado" value={entry.topic} emptyText="Sin tema cargado" />
       <ReadOnlyField label="Observaciones" value={entry.observations} emptyText="Sin observaciones" />
+      {children}
       <Button type="button" variant="outline" className="self-end max-md:h-11" onClick={onClose}>Cerrar</Button>
     </div>
   );
 }
 
-function SessionDetail({ entry, type, sectionId, isTeacher, onClose }) {
+function SessionDetail({ entry, type, sectionId, isTeacher, teacherAttendance, onClose }) {
   const [forbidden, setForbidden] = useState(false);
   const editable = canEditTopic(entry, isTeacher) && !forbidden;
+  const showAttendance = Boolean(teacherAttendance?.visible && !entry.canceled);
+  const attendanceBlock = showAttendance ? (
+    <TeacherAttendanceBlock entry={entry} type={type} sectionId={sectionId} canRecord={teacherAttendance.canRecord} isTeacher={isTeacher} />
+  ) : null;
   return (
     <>
       <SheetHeader className="p-0">
@@ -163,16 +170,16 @@ function SessionDetail({ entry, type, sectionId, isTeacher, onClose }) {
       </SheetHeader>
       {entry.canceled && <StatusPill tone="warning">Clase cancelada</StatusPill>}
       {editable ? (
-        <EditForm entry={entry} type={type} sectionId={sectionId} onDone={onClose} onForbidden={() => setForbidden(true)} />
+        <EditForm entry={entry} type={type} sectionId={sectionId} onDone={onClose} onForbidden={() => setForbidden(true)}>{attendanceBlock}</EditForm>
       ) : (
-        <ReadOnlyView entry={entry} isTeacher={isTeacher} forbidden={forbidden} onClose={onClose} />
+        <ReadOnlyView entry={entry} isTeacher={isTeacher} forbidden={forbidden} onClose={onClose}>{attendanceBlock}</ReadOnlyView>
       )}
       <ClassSessionRevisions type={type} sectionId={sectionId} classDate={entry.classDate} />
     </>
   );
 }
 
-export function ClassSessionSheet({ entry, type, sectionId, isTeacher, onClose }) {
+export function ClassSessionSheet({ entry, type, sectionId, isTeacher, teacherAttendance, onClose }) {
   const compact = useMediaQuery('(max-width: 767px)');
   return (
     <Sheet open={!!entry} onOpenChange={(open) => !open && onClose()}>
@@ -180,7 +187,7 @@ export function ClassSessionSheet({ entry, type, sectionId, isTeacher, onClose }
         side={compact ? 'bottom' : 'right'}
         className="gap-4 overflow-y-auto p-5 data-[side=right]:w-full data-[side=right]:sm:max-w-[440px] data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:rounded-t-dialog"
       >
-        {entry && <SessionDetail key={entry.classSessionId} entry={entry} type={type} sectionId={sectionId} isTeacher={isTeacher} onClose={onClose} />}
+        {entry && <SessionDetail key={entry.classSessionId} entry={entry} type={type} sectionId={sectionId} isTeacher={isTeacher} teacherAttendance={teacherAttendance} onClose={onClose} />}
       </SheetContent>
     </Sheet>
   );
