@@ -9,6 +9,7 @@ const combinedRisk = { slug: 'analitica/riesgo-combinado', label: 'Riesgo combin
 const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en riesgo', icon: TriangleAlert };
 const aulas = { slug: 'aulas', label: 'Aulas', icon: DoorOpen };
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
+const holidays = { slug: 'feriados', label: 'Feriados', icon: CalendarDays };
 const academicManagement = { slug: 'gestion-academica', label: 'Gestión académica', icon: BookOpen };
 const billingItems = [
   { slug: 'facturacion', label: 'Estados de cuenta', icon: Receipt },
@@ -92,7 +93,7 @@ const administrativeMenu = [
   preceptorCoverage,
   aulas,
   periodos,
-  { slug: 'feriados', label: 'Feriados', icon: CalendarDays },
+  holidays,
   broadcasts,
   invitations,
   news,
@@ -193,6 +194,7 @@ export const ROLE_MENU = {
     reports,
     aulas,
     periodos,
+    holidays,
     shifts,
   ],
   platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus }, audit, backups],
@@ -325,7 +327,7 @@ const MENU_GROUPS = {
       id: 'academic',
       label: 'Académico',
       sections: [
-        { id: 'offering', label: 'Oferta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'periodos', 'turnos'] },
+        { id: 'offering', label: 'Oferta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'periodos', 'turnos', 'feriados'] },
         { id: 'evaluation', label: 'Evaluación', slugs: ['esquemas-evaluacion', 'mesas-de-examen', 'cierres-de-comision', 'solicitudes-de-asistencia'] },
         { id: 'follow-up', label: 'Seguimiento', slugs: ['asistencia/en-riesgo', 'analitica/retencion-por-cohorte', 'analitica/riesgo-combinado', 'reportes'] },
       ],
