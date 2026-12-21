@@ -209,6 +209,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_STUDENT_DISCOUNT` | no | `InvalidStudentDiscountException` | billing |
 | `INVALID_TEACHER_REPORT_PERIOD` | no | `InvalidTeacherReportPeriodException` | attendance |
 | `INVALID_TERM_DATES` | no | `InvalidTermDatesException` | academicstructure |
+| `INVALID_UI_STATE_KEY` | no | `InvalidUiStateKeyException` | identity |
 | `INVALID_WINDOW_CONFIGURATION` | no | `InvalidWindowConfigurationException` | enrollment |
 | `INVALID_YEAR_BILLING_CONFIGURATION` | no | `InvalidYearBillingConfigurationException` | billing |
 | `INVITATION_RECIPIENT_DELIVERY_REQUIRED` | no | `InvitationRecipientDeliveryRequiredException` | notification |
@@ -898,6 +899,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
 | `IMPORT_FILE_TOO_LARGE` | no | `ImportFileTooLargeException` | dataimport |
+| `UI_STATE_VALUE_TOO_LARGE` | no | `UiStateValueTooLargeException` | identity |
 
 ### HTTP 422
 

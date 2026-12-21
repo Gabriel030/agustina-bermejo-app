@@ -13,6 +13,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `first-day/sign-in-and-activate.md` | Ingresar y activar la cuenta | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/recover-password.md` | Recuperar la contraseña | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/complete-profile.md` | Completar mi perfil | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
+| `first-day/sign-in-with-passkey.md` | Ingresar con huella | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E65 |
 | `first-day/change-email.md` | Cambiar el email de la cuenta | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/switch-role.md` | Cambiar de rol | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/what-each-role-sees.md` | Entender qué ve cada rol | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
