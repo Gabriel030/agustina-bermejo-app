@@ -598,6 +598,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   MFA_ALREADY_ENABLED: 'La verificación en dos pasos ya está activa en tu cuenta.',
   MFA_REQUIRED_BY_ROLE: 'La verificación en dos pasos es obligatoria para tu rol y no se puede desactivar.',
   MFA_NOT_AVAILABLE: 'La verificación en dos pasos no está disponible en esta instalación.',
+  PASSKEY_NOT_AVAILABLE: 'El ingreso con huella no está disponible en esta instalación.',
   MFA_TEMPORARILY_LOCKED: 'Demasiados intentos. Probá de nuevo más tarde. Esto cuenta también los códigos de recuperación.',
   DISCOUNT_BUDGET_SORT_INVALID: 'El orden pedido no es válido.',
   DISCOUNT_BUDGET_NOT_FOUND: 'No encontramos el presupuesto de descuentos.',
