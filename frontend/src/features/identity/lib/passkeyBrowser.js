@@ -77,6 +77,69 @@ export async function createPasskeyCredential(publicKey, { timeoutMs = PASSKEY_C
   }
 }
 
+function toRequestOptions(publicKey) {
+  return {
+    ...publicKey,
+    challenge: base64UrlToBuffer(publicKey.challenge),
+    allowCredentials: (publicKey.allowCredentials ?? []).map((descriptor) => ({ ...descriptor, id: base64UrlToBuffer(descriptor.id) })),
+  };
+}
+
+function toAssertionResponseJson(credential) {
+  const response = credential.response;
+  return {
+    id: credential.id,
+    rawId: bufferToBase64Url(credential.rawId),
+    type: credential.type,
+    authenticatorAttachment: credential.authenticatorAttachment ?? undefined,
+    clientExtensionResults: credential.getClientExtensionResults?.() ?? {},
+    response: {
+      clientDataJSON: bufferToBase64Url(response.clientDataJSON),
+      authenticatorData: bufferToBase64Url(response.authenticatorData),
+      signature: bufferToBase64Url(response.signature),
+      userHandle: response.userHandle ? bufferToBase64Url(response.userHandle) : undefined,
+    },
+  };
+}
+
+export async function isPasskeyConditionalLoginAvailable() {
+  if (!isPasskeySupported() || typeof window.PublicKeyCredential.isConditionalMediationAvailable !== 'function') return false;
+  try {
+    return (await window.PublicKeyCredential.isConditionalMediationAvailable()) === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function getPasskeyAssertion(publicKey, { mediation, signal, timeoutMs = PASSKEY_CREATION_TIMEOUT_MS } = {}) {
+  if (!isPasskeySupported() || !navigator.credentials?.get) throw new PasskeyBrowserError('PASSKEY_UNSUPPORTED');
+  const controller = new AbortController();
+  let timedOut = false;
+  const abortFromCaller = () => controller.abort();
+  signal?.addEventListener('abort', abortFromCaller);
+  const timer = mediation === 'conditional'
+    ? null
+    : setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, timeoutMs);
+  try {
+    const credential = await navigator.credentials.get({ publicKey: toRequestOptions(publicKey), mediation, signal: controller.signal });
+    if (!credential) throw new PasskeyBrowserError('PASSKEY_CANCELLED');
+    return toAssertionResponseJson(credential);
+  } catch (error) {
+    if (error instanceof PasskeyBrowserError) throw error;
+    if (signal?.aborted) throw new PasskeyBrowserError('PASSKEY_ABORTED');
+    if (timedOut) throw new PasskeyBrowserError('PASSKEY_TIMEOUT');
+    if (error?.name === 'NotAllowedError' || error?.name === 'AbortError') throw new PasskeyBrowserError('PASSKEY_CANCELLED');
+    if (error?.name === 'NotSupportedError' || error?.name === 'SecurityError') throw new PasskeyBrowserError('PASSKEY_UNSUPPORTED');
+    throw error;
+  } finally {
+    if (timer) clearTimeout(timer);
+    signal?.removeEventListener('abort', abortFromCaller);
+  }
+}
+
 export function suggestPasskeyDeviceName(userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent) {
   const browser = /Edg\//.test(userAgent) ? 'Edge' : /Firefox\//.test(userAgent) ? 'Firefox' : /Chrome\//.test(userAgent) ? 'Chrome' : /Safari\//.test(userAgent) ? 'Safari' : 'Navegador';
   const system = /Android/.test(userAgent)

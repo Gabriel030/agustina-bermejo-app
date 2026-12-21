@@ -13,11 +13,27 @@ import { PasskeyRequireCodeOption } from '@/features/identity/components/passkey
 import { usePasskeyAvailability, usePasskeys } from '@/features/identity/hooks/usePasskeys';
 import { isPasskeySupported } from '@/features/identity/lib/passkeyBrowser';
 import { isPasswordChangeRequired } from '@/features/identity/lib/passkeyErrors';
+import { formatDate } from '@/lib/billing';
 
 const MAX_PASSKEYS = 10;
 const TEMPORARY_PASSWORD_MESSAGE = 'Primero cambiá tu contraseña temporal. Después vas a poder activar la huella.';
 const UNSUPPORTED_MESSAGE =
   'Este dispositivo o esta página no permite el ingreso con huella. Si estás en la red del instituto, pedile a la administración que active la conexión segura. Vas a seguir ingresando con tu contraseña.';
+
+function PasskeyExpiryNote({ expiresAt }) {
+  if (new Date(expiresAt) < new Date()) {
+    return (
+      <Notice tone="warning" icon={CircleAlert} role="note">
+        La huella venció. Ingresá con tu contraseña para volver a usarla.
+      </Notice>
+    );
+  }
+  return (
+    <p className="text-size-12 text-ink-faint">
+      Vence el {formatDate(expiresAt)}. Cada vez que ingresás con tu contraseña se renueva.
+    </p>
+  );
+}
 
 function SectionShell({ children }) {
   return (
@@ -122,6 +138,7 @@ export function PasskeySettingsSection() {
           />
         )
       )}
+      {hasItems && data?.expiresAt && <PasskeyExpiryNote expiresAt={data.expiresAt} />}
       {data?.mfaEnabled && <PasskeyRequireCodeOption enabled={data.requireMfaCode} lockedByRole={data.mfaRequiredByRole} />}
       {(hasItems || blocked) && <div>{activateButton}</div>}
       {activating && (

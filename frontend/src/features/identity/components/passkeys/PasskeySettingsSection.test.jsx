@@ -8,8 +8,8 @@ import { PasskeySettingsSection } from '@/features/identity/components/passkeys/
 
 const API = 'http://localhost:8080';
 
-const phone = { id: 'p1', deviceName: 'Celular de Lucía', deviceKind: 'PHONE', createdAt: '2026-12-12T10:00:00', lastUsedAt: '2026-12-20T08:14:00', suspect: false };
-const laptop = { id: 'p2', deviceName: 'Notebook de casa', deviceKind: 'COMPUTER', createdAt: '2026-12-03T10:00:00', lastUsedAt: null, suspect: false };
+const phone = { id: 101, deviceName: 'Celular de Lucía', deviceKind: 'PHONE', createdAt: '2026-12-12T10:00:00', lastUsedAt: '2026-12-20T08:14:00', suspect: false };
+const laptop = { id: 102, deviceName: 'Notebook de casa', deviceKind: 'COMPUTER', createdAt: '2026-12-03T10:00:00', lastUsedAt: null, suspect: false };
 
 function errorBody(code) {
   return { code, requestId: 'req-test-0001', retryable: false, violations: [] };
@@ -53,7 +53,7 @@ function useRegistrationEndpoints({ optionsStatus = 200, verifyStatus = 201, ver
     http.post(`${API}/me/passkeys/registration/verify`, async ({ request }) => {
       calls.verify.push(await request.json());
       if (verifyStatus !== 201) return HttpResponse.json(errorBody(verifyBody), { status: verifyStatus });
-      return HttpResponse.json({ ...phone, id: 'p9', deviceName: calls.verify.at(-1).deviceName }, { status: 201 });
+      return HttpResponse.json({ ...phone, id: 109, deviceName: calls.verify.at(-1).deviceName }, { status: 201 });
     }),
   );
   return calls;
@@ -68,6 +68,20 @@ beforeEach(() => stubBrowser());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('PasskeySettingsSection', () => {
+  it('showsWhenThePasskeyExpiresAndThatPasswordLoginRenewsIt', async () => {
+    serve({ data: list({ items: [phone], expiresAt: '2099-01-20T10:00:00' }) });
+    renderWithProviders(<PasskeySettingsSection />);
+    expect(await screen.findByText(/Vence el 20\/01\/2099/)).toBeInTheDocument();
+    expect(screen.queryByText(/La huella venció/)).not.toBeInTheDocument();
+  });
+
+  it('warnsThatThePasskeyExpiredWhenTheDateHasPassed', async () => {
+    serve({ data: list({ items: [phone], expiresAt: '2020-01-20T10:00:00' }) });
+    renderWithProviders(<PasskeySettingsSection />);
+    expect(await screen.findByText('La huella venció. Ingresá con tu contraseña para volver a usarla.')).toBeInTheDocument();
+    expect(screen.queryByText(/Vence el/)).not.toBeInTheDocument();
+  });
+
   it('rendersNothingWhenPasskeysAreNotAvailable', async () => {
     serve({ available: false });
     const { container } = renderWithProviders(<PasskeySettingsSection />);
@@ -167,7 +181,7 @@ describe('PasskeySettingsSection', () => {
   });
 
   it('disablesActivationAtTheLimitOfTenDevices', async () => {
-    serve({ data: list({ items: Array.from({ length: 10 }, (_, index) => ({ ...phone, id: `p${index}`, deviceName: `Equipo ${index}` })) }) });
+    serve({ data: list({ items: Array.from({ length: 10 }, (_, index) => ({ ...phone, id: 200 + index, deviceName: `Equipo ${index}` })) }) });
     renderWithProviders(<PasskeySettingsSection />);
     expect(await screen.findByText(/Llegaste al máximo de 10 dispositivos/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Activar en este dispositivo' })).toBeDisabled();
@@ -186,7 +200,7 @@ describe('PasskeySettingsSection', () => {
     serve({ data: list({ items: [phone] }) });
     let body;
     server.use(
-      http.patch(`${API}/me/passkeys/p1`, async ({ request }) => {
+      http.patch(`${API}/me/passkeys/101`, async ({ request }) => {
         body = await request.json();
         return HttpResponse.json({ ...phone, deviceName: body.deviceName });
       }),
@@ -206,7 +220,7 @@ describe('PasskeySettingsSection', () => {
     serve({ data: list({ items: [phone, laptop] }) });
     let removed = false;
     server.use(
-      http.delete(`${API}/me/passkeys/p2`, () => {
+      http.delete(`${API}/me/passkeys/102`, () => {
         removed = true;
         return new HttpResponse(null, { status: 204 });
       }),
