@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Camera, Eye, EyeOff } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import { toast } from '@/components/ui/toast-store';
@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { StatusPill } from '@/components/StatusPill';
+import { AvatarPhotoControl } from '@/features/identity/components/avatar/AvatarPhotoControl';
 import { ChangeDiffTable } from '@/features/identity/components/ChangeDiffTable';
 import { confirmationDeadlineLabel, sameEmail } from '@/features/identity/emailChange';
 import { InstallPrompt } from '@/pwa/InstallPrompt';
@@ -30,13 +31,8 @@ import {
   useCambiarContrasena,
   useSesionesActivas,
   useRevocarTodasLasSesiones,
-  useAvatar,
-  useSubirAvatar,
 } from '@/features/identity/hooks/useMiPerfil';
 
-const AVATAR_TYPES = ['image/jpeg', 'image/png'];
-const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
-const AVATAR_RULE_MESSAGE = 'La foto tiene que ser JPG o PNG de hasta 5 MB.';
 
 const GOOGLE_REAUTH_EXPIRED_MESSAGE = 'La confirmación con Google venció. Volvé a confirmar con Google para guardar el cambio.';
 const GOOGLE_REAUTH_FAILED_MESSAGE = 'No pudimos confirmar tu identidad con Google. Probá de nuevo con la cuenta con la que ingresás.';
@@ -79,72 +75,6 @@ function InputContrasena({ value, onChange, required, placeholder, ...rest }) {
       >
         {visible ? <EyeOff size={15} /> : <Eye size={15} />}
       </Button>
-    </div>
-  );
-}
-
-function AvatarUpload() {
-  const { data: perfil } = usePerfilPropio();
-  const { data: avatarUrl } = useAvatar(perfil?.hasAvatar);
-  const subir = useSubirAvatar();
-  const fileRef = useRef(null);
-
-  function iniciales(nombre, apellido) {
-    return `${nombre?.[0] ?? ''}${apellido?.[0] ?? ''}`.toUpperCase();
-  }
-
-  async function onFileChange(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (!AVATAR_TYPES.includes(file.type) || file.size > AVATAR_MAX_BYTES) {
-      toast.error(AVATAR_RULE_MESSAGE);
-      return;
-    }
-    try {
-      await subir.mutateAsync(file);
-    } catch (err) {
-      toast.error(
-        err.code === 'UNSUPPORTED_FILE_TYPE' || err.code === 'MAX_UPLOAD_SIZE_EXCEEDED'
-          ? AVATAR_RULE_MESSAGE
-          : 'No pudimos subir la foto. Probá de nuevo.',
-      );
-    }
-  }
-
-  return (
-    <div className="flex items-center gap-4">
-      <Button
-        type="button"
-        variant="ghost"
-        size="inline"
-        onClick={() => fileRef.current?.click()}
-        disabled={subir.isPending}
-        className="group relative size-16 shrink-0 overflow-hidden rounded-control hover:bg-transparent hover:opacity-90"
-      >
-        {avatarUrl ? (
-          <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-primary font-heading text-size-20 font-bold text-on-accent">
-            {iniciales(perfil?.nombre, perfil?.apellido)}
-          </div>
-        )}
-        <div className="absolute inset-0 flex items-center justify-center bg-(--overlay-bg) opacity-0 transition-opacity group-hover:opacity-100">
-          <Camera size={18} className="text-on-overlay" />
-        </div>
-      </Button>
-      <div>
-        <p className="text-size-13 font-medium text-ink">Foto de perfil</p>
-        <p className="text-size-12 text-ink-faint">JPG o PNG, máx. 5 MB</p>
-        {subir.isPending && <p className="text-size-12 text-ink-faint">Subiendo...</p>}
-      </div>
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/jpeg,image/png"
-        className="hidden"
-        onChange={onFileChange}
-      />
     </div>
   );
 }
@@ -368,7 +298,7 @@ function TabDatosPropiosForm({ perfil }) {
           )}
         </Notice>
       )}
-      <AvatarUpload />
+      <AvatarPhotoControl />
       {perfil?.legajo && (
         <div className="flex items-center gap-2">
           <span className="text-size-12 font-medium uppercase tracking-wider text-ink-faint">Legajo</span>

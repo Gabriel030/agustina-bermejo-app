@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
@@ -48,32 +48,30 @@ function mockProfileEndpoints() {
   );
 }
 
-function avatarInput() {
-  return document.querySelector('input[type="file"]');
+function galleryInput() {
+  return document.querySelector('input[type="file"][aria-label="Elegir de la galería"]');
+}
+
+async function openPhotoMenu(user) {
+  await screen.findByText('Foto de perfil');
+  await user.click(await screen.findByRole('button', { name: 'Cambiar foto' }));
 }
 
 describe('MiPerfil — foto de perfil', () => {
-  it('rejects a photo that is not JPG or PNG without uploading it', async () => {
-    mockProfileEndpoints();
-    let uploads = 0;
-    server.use(
-      http.post(`${API}/me/avatar`, () => {
-        uploads += 1;
-        return new HttpResponse(null, { status: 204 });
-      }),
-    );
-    const user = userEvent.setup({ applyAccept: false });
+  it('offers the camera and the gallery but not removing when there is no photo', async () => {
+    mockProfile();
+    const user = userEvent.setup();
     renderProfile();
 
-    await screen.findByText('Foto de perfil');
-    await user.upload(avatarInput(), new File(['gif'], 'foto.gif', { type: 'image/gif' }));
+    await openPhotoMenu(user);
 
-    expect(await screen.findByText('La foto tiene que ser JPG o PNG de hasta 5 MB.')).toBeInTheDocument();
-    expect(uploads).toBe(0);
+    expect(await screen.findByRole('button', { name: 'Sacar foto' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Elegir de la galería' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quitar foto' })).not.toBeInTheDocument();
   });
 
-  it('rejects a photo larger than 5 MB without uploading it', async () => {
-    mockProfileEndpoints();
+  it('rejects a file that is not an image without uploading it', async () => {
+    mockProfile();
     let uploads = 0;
     server.use(
       http.post(`${API}/me/avatar`, () => {
@@ -84,27 +82,58 @@ describe('MiPerfil — foto de perfil', () => {
     const user = userEvent.setup();
     renderProfile();
 
-    await screen.findByText('Foto de perfil');
+    await openPhotoMenu(user);
+    fireEvent.change(galleryInput(), { target: { files: [new File(['gif'], 'foto.gif', { type: 'image/gif' })] } });
+
+    expect(await screen.findByText('No podemos usar ese archivo')).toBeInTheDocument();
+    expect(uploads).toBe(0);
+  });
+
+  it('rejects an original larger than 25 MB without uploading it', async () => {
+    mockProfile();
+    const user = userEvent.setup();
+    renderProfile();
+
+    await openPhotoMenu(user);
     const bigPhoto = new File(['png'], 'foto.png', { type: 'image/png' });
-    Object.defineProperty(bigPhoto, 'size', { value: 6 * 1024 * 1024 });
-    await user.upload(avatarInput(), bigPhoto);
+    Object.defineProperty(bigPhoto, 'size', { value: 26 * 1024 * 1024 });
+    fireEvent.change(galleryInput(), { target: { files: [bigPhoto] } });
 
-    expect(await screen.findByText('La foto tiene que ser JPG o PNG de hasta 5 MB.')).toBeInTheDocument();
-    expect(uploads).toBe(0);
+    expect(await screen.findByText('Esa foto es demasiado grande')).toBeInTheDocument();
   });
 
-  it('tells the user when the server rejects the photo', async () => {
-    mockProfileEndpoints();
+  it('explains how to continue when the camera permission is denied', async () => {
+    mockProfile();
+    const denied = Object.assign(new Error('denied'), { name: 'NotAllowedError' });
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn().mockRejectedValue(denied) } });
+    const user = userEvent.setup();
+    renderProfile();
+
+    await openPhotoMenu(user);
+    await user.click(await screen.findByRole('button', { name: 'Sacar foto' }));
+
+    expect(await screen.findByText('No pudimos usar la cámara')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Elegir de la galería' })).toBeInTheDocument();
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
+  });
+
+  it('removes the photo after confirming', async () => {
+    mockProfile({ ...PROFILE, hasAvatar: true });
+    let removals = 0;
     server.use(
-      http.post(`${API}/me/avatar`, () => HttpResponse.json(errorBody('UNSUPPORTED_FILE_TYPE'), { status: 400 })),
+      http.delete(`${API}/me/avatar`, () => {
+        removals += 1;
+        return new HttpResponse(null, { status: 204 });
+      }),
     );
     const user = userEvent.setup();
     renderProfile();
 
-    await screen.findByText('Foto de perfil');
-    await user.upload(avatarInput(), new File(['png'], 'foto.png', { type: 'image/png' }));
+    await openPhotoMenu(user);
+    await user.click(await screen.findByRole('button', { name: 'Quitar foto' }));
+    await user.click(await screen.findByRole('button', { name: 'Quitar foto' }));
 
-    expect(await screen.findByText('La foto tiene que ser JPG o PNG de hasta 5 MB.')).toBeInTheDocument();
+    await waitFor(() => expect(removals).toBe(1));
   });
 });
 
