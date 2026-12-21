@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComposedTrendChart } from './ComposedTrendChart';
+import { TrendBarChart } from './TrendBarChart';
 import { detectCurrency, formatChartValue, normalizeChartData, numericValue } from './chartFormat';
 
 vi.mock('recharts', async (importOriginal) => {
@@ -172,5 +173,43 @@ describe('chart table and drill-down', () => {
     rerender(<ComposedTrendChart title="Recargos" data={[]} series={series} error onRetry={onRetry} />);
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(onRetry).toHaveBeenCalled();
+  });
+});
+
+describe('TrendBarChart horizontal orientation', () => {
+  const rows = [
+    { label: 'Tecnicatura en Programación', percent: 92 },
+    { label: 'Tecnicatura en Enfermería', percent: 63 },
+  ];
+  const bars = [{ key: 'percent', label: 'Pago a término', unit: 'percent' }];
+
+  it('draws one horizontal bar per row with the category names on the vertical axis and value labels', () => {
+    const { container } = render(
+      <TrendBarChart title="Pago a término por carrera" orientation="horizontal" valueLabels domainMax={100} data={rows} series={bars} />,
+    );
+
+    expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(2);
+    const [categories] = [...container.querySelectorAll('.recharts-yAxis-tick-labels')].map((axis) => [...axis.querySelectorAll('text')].map((node) => node.textContent));
+    expect(categories).toEqual(['Tecnicatura en Programación', 'Tecnicatura en Enfermería'].map((name) => (name.length > 22 ? `${name.slice(0, 21)}…` : name)));
+    expect(container.textContent).toContain('92 %');
+    expect(container.textContent).toContain('63 %');
+  });
+
+  it('paints each bar with the color returned by rowColor and lists the full names in the table view', async () => {
+    const { container } = render(
+      <TrendBarChart
+        title="Pago a término por carrera"
+        orientation="horizontal"
+        valueLabels
+        rowColor={(row) => (row.percent < 70 ? 'rgb(1, 2, 3)' : undefined)}
+        data={rows}
+        series={bars}
+      />,
+    );
+
+    const fills = [...container.querySelectorAll('.recharts-bar-rectangle path')].map((node) => node.getAttribute('fill'));
+    expect(fills).toContain('rgb(1, 2, 3)');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver como tabla' }));
+    expect(screen.getByRole('cell', { name: 'Tecnicatura en Programación' })).toBeInTheDocument();
   });
 });

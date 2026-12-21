@@ -215,15 +215,39 @@ describe('manual issuance confirmation dialog', () => {
     });
     const dialog = await openDialog();
 
-    expect(within(dialog).getByText(`¿Emitir las cuotas de ${formatPeriod(PERIOD)}?`)).toBeInTheDocument();
+    expect(within(dialog).getByText(`¿Ejecutar la emisión de ${formatPeriod(PERIOD)}?`)).toBeInTheDocument();
     expect(within(dialog).getByText('3')).toBeInTheDocument();
     expect(within(dialog).getByText(/\d\d\/\d\d\/\d{4}/)).toBeInTheDocument();
-    expect(within(dialog).getByText('Esta acción no se puede deshacer.')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir' }));
+    expect(within(dialog).getByText('Esta acción genera cuotas reales para los alumnos y no se puede deshacer.')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir ahora' }));
 
     await waitFor(() => expect(body).toEqual({ period: PERIOD, simulationRunId: 88 }));
     expect(await screen.findByText(`Emitimos las cuotas de ${formatPeriod(PERIOD)}.`)).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId('simulation-panel')).not.toBeInTheDocument());
+  });
+
+  it('puts the initial focus on Cancelar', async () => {
+    mockBackend();
+    const dialog = await openDialog();
+
+    expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+  });
+
+  it('only opens the simulation panel when the director clicks Ejecutar emisión ahora, without issuing', async () => {
+    const issued = vi.fn();
+    mockBackend({
+      issue: () => {
+        issued();
+        return HttpResponse.json(realRun(), { status: 201 });
+      },
+    });
+    renderWithProviders(<MonthlyRunPage />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ejecutar emisión ahora' }));
+
+    expect(await screen.findByTestId('simulation-panel')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(issued).not.toHaveBeenCalled();
   });
 
   it('cancels without calling the backend', async () => {
@@ -251,7 +275,7 @@ describe('manual issuance confirmation dialog', () => {
     mockBackend({ issue: () => HttpResponse.json(errorBody(code), { status: 409 }) });
     const dialog = await openDialog();
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir ahora' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(message);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -261,7 +285,7 @@ describe('manual issuance confirmation dialog', () => {
     mockBackend({ issue: () => new HttpResponse(null, { status: 500 }) });
     const dialog = await openDialog();
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir ahora' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('No pudimos emitir las cuotas. Intentá de nuevo.');
   });
