@@ -24,7 +24,7 @@ Muestra los alumnos que acumulan dos o más señales de riesgo al mismo tiempo, 
 
 ## Reglas
 
-- Las señales son: inasistencias cerca del límite, dos o más materias desaprobadas en el período, sin actividad en los últimos 30 días y cuotas vencidas.
+- Las señales son: inasistencias cerca del límite, una o más materias desaprobadas en el período, sin actividad en los últimos 30 días y cuotas vencidas.
 - Un alumno aparece solo si suma **dos o más** señales.
 - Las cuotas vencidas solo cuentan si el cobro está activado. La pantalla no muestra montos.
 - Se calcula cada vez que abrís la pantalla. No se guarda.

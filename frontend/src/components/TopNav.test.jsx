@@ -381,6 +381,66 @@ describe('TopNav', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  describe('help menu', () => {
+    const staffRoles = [
+      ['DIRECTOR', 'director'],
+      ['SUBDIRECTOR', 'subdirector'],
+      ['ADMINISTRATIVO', 'administrativo'],
+      ['PRECEPTOR', 'preceptor'],
+      ['DOCENTE', 'docente'],
+      ['PLATFORM_ADMIN', 'platform_admin'],
+    ];
+
+    it.each(staffRoles)('rendersTheHelpMenuWithTheManualLinkForRole %s', async (role, slug) => {
+      const user = userEvent.setup();
+      authState.roles = [role];
+      renderTopNav({ role: slug, route: `/${slug}/inicio` });
+
+      const help = trigger('Ayuda');
+      expect(help).toHaveAttribute('aria-expanded', 'false');
+      expect(help).toHaveAttribute('aria-haspopup', 'true');
+      await user.click(help);
+      expect(help).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('link', { name: 'Manual de ayuda' })).toHaveAttribute('href', '/ayuda');
+    });
+
+    it('hidesTheHelpMenuForStudents', () => {
+      authState.roles = ['ALUMNO'];
+      renderTopNav({ role: 'alumno', route: '/alumno/inicio' });
+
+      expect(screen.queryByRole('button', { name: 'Ayuda' })).not.toBeInTheDocument();
+    });
+
+    it('givesTheHelpTriggerA44PixelTouchTarget', () => {
+      renderTopNav();
+
+      expect(trigger('Ayuda')).toHaveClass('min-h-11', 'min-w-11');
+    });
+
+    it('opensWithTheKeyboardFocusesTheManualAndClosesWithEscapeReturningFocus', async () => {
+      const user = userEvent.setup();
+      renderTopNav();
+
+      trigger('Ayuda').focus();
+      await user.keyboard('{ArrowDown}');
+      await waitFor(() => expect(screen.getByRole('link', { name: 'Manual de ayuda' })).toHaveFocus());
+      await user.keyboard('{Escape}');
+
+      expect(trigger('Ayuda')).toHaveAttribute('aria-expanded', 'false');
+      expect(trigger('Ayuda')).toHaveFocus();
+    });
+
+    it('closesAfterChoosingTheManual', async () => {
+      const user = userEvent.setup();
+      renderTopNav();
+
+      await user.click(trigger('Ayuda'));
+      await user.click(screen.getByRole('link', { name: 'Manual de ayuda' }));
+
+      expect(trigger('Ayuda')).toHaveAttribute('aria-expanded', 'false');
+    });
+  });
+
   describe('hover timing', () => {
     afterEach(() => vi.useRealTimers());
 

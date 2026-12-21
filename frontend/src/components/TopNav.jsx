@@ -11,6 +11,7 @@ import { TopNavGridPanel } from '@/components/TopNavGridPanel';
 import { TopNavCatalogPanel } from '@/features/enrollment';
 import { NotificationBell } from '@/features/notifications';
 import { PeopleSearch } from '@/features/people-search';
+import { CircleHelp } from 'lucide-react';
 import { canReadHelp } from '@/lib/helpAccess';
 import { useAuth } from '@/context/AuthContext';
 import { useActiveRole } from '@/hooks/useActiveRole';
@@ -62,6 +63,31 @@ function CatalogMenu({ entry, pathname, menus }) {
       trigger={entry.item.label}
     >
       {menus.openId === entry.id && <TopNavCatalogPanel menus={menus} />}
+    </TopNavMenu>
+  );
+}
+
+function HelpMenu({ menus }) {
+  const { roleBase } = useActiveRole();
+  if (!canReadHelp(roleBase)) return null;
+  return (
+    <TopNavMenu
+      id="help"
+      menus={menus}
+      open={menus.openId === 'help'}
+      align="end"
+      chevron={false}
+      triggerClassName="min-h-11 min-w-11 justify-center px-0"
+      trigger={
+        <>
+          <CircleHelp aria-hidden="true" className="h-5 w-5 shrink-0" />
+          <span className="sr-only">Ayuda</span>
+        </>
+      }
+    >
+      <Link to="/ayuda" onClick={menus.close} className={MENU_ROW}>
+        Manual de ayuda
+      </Link>
     </TopNavMenu>
   );
 }
@@ -133,6 +159,7 @@ export function TopNav({ titulo, items, groups, approvalsTo, breakpoint = TOP_NA
         <PeopleSearch />
         <ThemeToggle />
         <NotificationBell />
+        <HelpMenu menus={menus} />
         {usuario && <UserMenu titulo={titulo} usuario={usuario} menus={menus} />}
       </div>
     </div>
