@@ -110,7 +110,7 @@ if [ -n "$base" ]; then
       if grep -qE "$frontend_read_scope" <<< "$changed"; then
         frontend=true
       fi
-      if [ "${PR_BASE_REF:-}" != master ] && ! grep -qvE '^(docs/.*|[^/.][^/]*)\.md$' <<< "$changed"; then
+      if [ "${PR_BASE_REF:-}" != master ] && ! grep -qvE '^(docs/.*|\.claude/.*|[^/.][^/]*)\.md$' <<< "$changed" && grep -qE "$docs_backend_scope" <<< "$changed"; then
         relevant=false
         docs_guard=true
         echo "pull request touches only markdown documents: the document guard tests run instead of the backend shards"
