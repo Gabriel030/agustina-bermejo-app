@@ -139,7 +139,7 @@ export function DiscountDefinitionFormPage({ mode }) {
       <Button asChild variant="ghost" size="sm" className="-mt-3 self-start text-ink-soft">
         <Link to={listPath}>
           <ArrowLeft />
-          Volver a Descuentos y promociones
+          Volver a Descuentos
         </Link>
       </Button>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">

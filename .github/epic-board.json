@@ -225,11 +225,10 @@
     {
       "id": "E28",
       "name": "Mejoras de flujos (implementación de hallazgos)",
-      "total": 11,
+      "total": 18,
       "done_at_baseline": 8,
       "done_at_seed": 18,
-      "next_step": "",
-      "total_estimated": true
+      "next_step": "Cerrada con diferidos (decisión 21-dic): E28-F y las decisiones del 18-dic mergeadas (#2426, #2466 cierran D-L4-03); diferidos en #2467 (P28-16), #2468 y #2469"
     },
     {
       "id": "E29",
