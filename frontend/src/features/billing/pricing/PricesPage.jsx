@@ -11,7 +11,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { FEE_TYPE_LABELS, formatDate } from '@/lib/billing';
-import { formatMoneyTrimmed } from '@/lib/utils';
+import { formatMoney } from '@/lib/utils';
 import { inboxPath } from '../authorization/authorizationRequests';
 import { useOfferNames } from '../hooks/useOfferNames';
 import { PRICE_STATUS, amountOf, countByPresence, offerKind, offerName, priceStatusKey, priceStatusKeys } from './pricing';
@@ -37,7 +37,7 @@ function conceptOf(price) {
 
 function nextChangeOf(price) {
   const next = price.nextScheduledVersion;
-  return next ? `${formatDate(next.effectiveFrom)} · ${formatMoneyTrimmed(next.finalAmount)}` : null;
+  return next ? `${formatDate(next.effectiveFrom)} · ${formatMoney(next.finalAmount)}` : null;
 }
 
 function rowActionOf(price, roleBase) {
@@ -82,7 +82,7 @@ function buildColumns(roleBase) {
       meta: { align: 'right', filterable: true, filterType: 'range', rangeKind: 'amount', filterTitle: 'importe' },
       cell: ({ row }) => (
         <span className="font-semibold tabular-nums text-ink">
-          {row.original.price.currentVersion ? formatMoneyTrimmed(row.original.price.currentVersion.finalAmount) : '—'}
+          {row.original.price.currentVersion ? formatMoney(row.original.price.currentVersion.finalAmount) : '—'}
         </span>
       ),
     },
