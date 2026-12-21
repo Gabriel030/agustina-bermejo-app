@@ -517,6 +517,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   CURRICULUM_PLAN_MAPPING_DRAFT_EXISTS: 'Ya hay un borrador de mapeo entre estos planes: seguí con ese.',
   CURRICULUM_PLAN_MAPPING_INVALID: 'El mapeo tiene errores: resolvelos antes de publicar.',
   CURRICULUM_PLAN_MAPPING_NOT_EDITABLE: 'Esta versión del mapeo ya está publicada: armá una versión nueva para cambiarla.',
+  CURRICULUM_PLAN_MAPPING_SUBJECT_OUTSIDE_PLAN: 'Una de las materias de la fila no pertenece al plan de origen o al plan nuevo: revisala.',
+  CURRICULUM_PLAN_CREDITS_INSUFFICIENT: 'Las materias del plan no alcanzan los créditos que exige: agregá materias antes de activarlo.',
   INVALID_PLAN_MAPPING_ROW: 'Una fila del mapeo no coincide con su tipo: revisá la materia de origen y la de destino.',
   CURRICULUM_PLAN_WITHOUT_SUBJECTS: 'El plan de estudios no tiene materias: agregá al menos una antes de activarlo.',
   INTERMEDIATE_TITLE_NOT_FOUND: 'El título intermedio no existe o ya fue dado de baja.',

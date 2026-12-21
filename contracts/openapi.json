@@ -7651,7 +7651,7 @@
             "type" : [ "boolean", "null" ]
           },
           "carryRegularity" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           },
           "fromSubjectId" : {
             "format" : "int64",
@@ -7660,6 +7660,10 @@
           "kind" : {
             "enum" : [ "SAME", "EQUIVALENT", "REPLACED", "REMOVED", "ADDED" ],
             "type" : "string"
+          },
+          "mergeRule" : {
+            "enum" : [ "ALL", "ANY", null ],
+            "type" : [ "string", "null" ]
           },
           "notes" : {
             "maxLength" : 500,
@@ -7674,7 +7678,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "approvalTransfer", "carryRegularity", "fromSubjectId", "kind", "notes", "proposed", "toSubjectId" ],
+        "required" : [ "approvalTransfer", "carryRegularity", "fromSubjectId", "kind", "mergeRule", "notes", "proposed", "toSubjectId" ],
         "type" : "object"
       },
       "CurriculumPlanMappingItemResponse" : {
@@ -7689,6 +7693,12 @@
           "carryRegularity" : {
             "type" : "boolean"
           },
+          "changes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlanSubjectChangeResponse"
+            },
+            "type" : "array"
+          },
           "fromSubjectId" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
@@ -7700,11 +7710,19 @@
             "enum" : [ "SAME", "EQUIVALENT", "REPLACED", "REMOVED", "ADDED" ],
             "type" : "string"
           },
+          "mergeRule" : {
+            "enum" : [ "ALL", "ANY", null ],
+            "type" : [ "string", "null" ]
+          },
           "notes" : {
             "type" : [ "string", "null" ]
           },
           "proposed" : {
             "type" : "boolean"
+          },
+          "regularStudentCount" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "toSubjectId" : {
             "format" : "int64",
@@ -7714,7 +7732,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "approvalTransfer", "approvedStudentCount", "carryRegularity", "fromSubjectId", "fromSubjectName", "kind", "notes", "proposed", "toSubjectId", "toSubjectName" ],
+        "required" : [ "approvalTransfer", "approvedStudentCount", "carryRegularity", "changes", "fromSubjectId", "fromSubjectName", "kind", "mergeRule", "notes", "proposed", "regularStudentCount", "toSubjectId", "toSubjectName" ],
         "type" : "object"
       },
       "CurriculumPlanMappingResponse" : {
@@ -7722,6 +7740,9 @@
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "fromPlan" : {
+            "$ref" : "#/components/schemas/PlanMappingPlanResponse"
           },
           "fromPlanId" : {
             "format" : "int64",
@@ -7737,6 +7758,9 @@
             },
             "type" : "array"
           },
+          "outdated" : {
+            "type" : "boolean"
+          },
           "publishedAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -7748,6 +7772,9 @@
           "status" : {
             "enum" : [ "DRAFT", "PUBLISHED", "SUPERSEDED" ],
             "type" : "string"
+          },
+          "toPlan" : {
+            "$ref" : "#/components/schemas/PlanMappingPlanResponse"
           },
           "toPlanId" : {
             "format" : "int64",
@@ -7768,7 +7795,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "createdAt", "fromPlanId", "id", "items", "publishedAt", "publishedById", "status", "toPlanId", "validation", "validationSnapshot", "version" ],
+        "required" : [ "createdAt", "fromPlan", "fromPlanId", "id", "items", "outdated", "publishedAt", "publishedById", "status", "toPlan", "toPlanId", "validation", "validationSnapshot", "version" ],
         "type" : "object"
       },
       "CurriculumPlanMappingSummaryResponse" : {
@@ -17532,7 +17559,7 @@
       "PlanMappingIssueResponse" : {
         "properties" : {
           "code" : {
-            "enum" : [ "SUBJECT_OUTSIDE_FROM_PLAN", "SUBJECT_OUTSIDE_TO_PLAN", "FROM_SUBJECT_UNMAPPED", "TO_SUBJECT_UNMAPPED", "REMOVED_SUBJECT_ALSO_MAPPED", "ADDED_SUBJECT_ALSO_MAPPED", "APPROVED_SUBJECT_UNCONFIRMED", "TOTALS_UNDEFINED", "CREDITS_INSUFFICIENT", "PREREQUISITE_ADDED", "PREREQUISITE_REMOVED", "PREREQUISITE_MIN_GRADE_CHANGED", "PREREQUISITE_ON_ADDED_SUBJECT" ],
+            "enum" : [ "SUBJECT_OUTSIDE_FROM_PLAN", "SUBJECT_OUTSIDE_TO_PLAN", "DUPLICATE_ROW", "SUBJECT_REMOVED_AND_ADDED", "FROM_SUBJECT_UNMAPPED", "TO_SUBJECT_UNMAPPED", "REMOVED_SUBJECT_ALSO_MAPPED", "ADDED_SUBJECT_ALSO_MAPPED", "APPROVED_SUBJECT_UNCONFIRMED", "MERGE_RULE_MISSING", "MERGE_RULE_INCONSISTENT", "MERGE_RULE_UNEXPECTED", "TOTALS_UNDEFINED", "CREDITS_INSUFFICIENT", "PREREQUISITE_ADDED", "PREREQUISITE_REMOVED", "PREREQUISITE_MIN_GRADE_CHANGED", "PREREQUISITE_DROPPED", "PREREQUISITE_ON_ADDED_SUBJECT" ],
             "type" : "string"
           },
           "message" : {
@@ -17544,6 +17571,26 @@
           }
         },
         "required" : [ "code", "message", "subjectId" ],
+        "type" : "object"
+      },
+      "PlanMappingPlanResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "resolutionNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "versionNumber" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "id", "name", "resolutionNumber", "versionNumber" ],
         "type" : "object"
       },
       "PlanMappingValidationResponse" : {
@@ -17565,6 +17612,22 @@
           }
         },
         "required" : [ "errors", "publishable", "warnings" ],
+        "type" : "object"
+      },
+      "PlanSubjectChangeResponse" : {
+        "properties" : {
+          "after" : {
+            "type" : [ "string", "null" ]
+          },
+          "before" : {
+            "type" : [ "string", "null" ]
+          },
+          "field" : {
+            "enum" : [ "YEAR", "TERM", "RECURRENCE", "CREDITS", "CATEGORY" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "after", "before", "field" ],
         "type" : "object"
       },
       "PolicyViolation" : {
@@ -17771,8 +17834,15 @@
       },
       "PrecheckWarningResponse" : {
         "properties" : {
+          "change" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PlanSubjectChangeResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "code" : {
-            "enum" : [ "SUBJECT_NOT_ACTIVE", "SUBJECT_PLACEMENT_CHANGED" ],
+            "enum" : [ "SUBJECT_NOT_ACTIVE", "SUBJECT_YEAR_CHANGED", "SUBJECT_TERM_CHANGED", "SUBJECT_RECURRENCE_CHANGED", "SUBJECT_CREDITS_CHANGED", "SUBJECT_CATEGORY_CHANGED", "SUBJECT_PERIOD_MISMATCH", "COREQUISITE_ADDED", "COREQUISITE_REMOVED" ],
             "type" : "string"
           },
           "message" : {
@@ -17783,7 +17853,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "code", "message", "subjectId" ],
+        "required" : [ "change", "code", "message", "subjectId" ],
         "type" : "object"
       },
       "PrerequisiteResponse" : {

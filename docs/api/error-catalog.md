@@ -102,6 +102,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CURRENCY_REQUIRED` | no | `CurrencyRequiredException` | billing |
 | `CURRICULAR_YEAR_OUT_OF_RANGE` | no | `CurricularYearOutOfRangeException` | academicstructure |
 | `CURRICULUM_PLAN_MAPPING_PLANS_MISMATCH` | no | `CurriculumPlanMappingPlansMismatchException` | academicstructure |
+| `CURRICULUM_PLAN_MAPPING_SUBJECT_OUTSIDE_PLAN` | no | `CurriculumPlanMappingSubjectOutsidePlanException` | academicstructure |
 | `CYCLE_DECISION_IDEMPOTENCY_KEY_INVALID` | no | `CycleDecisionIdempotencyKeyInvalidException` | academicstructure |
 | `CYCLE_INCOMPLETE` | no | `CycleIncompleteException` | academicstructure |
 | `DIRECTOR_APPROVAL_SUBJECT_REQUIRED` | no | `DirectorApprovalSubjectRequiredException` | enrollment |
@@ -549,6 +550,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CREDIT_NOTE_ISSUING_REJECTED` | no | `CreditNoteIssuingRejectedException` | billing |
 | `CREDIT_NOTE_REFUND_EXCEEDS_PAID_AMOUNT` | no | `CreditNoteRefundExceedsPaidAmountException` | billing |
 | `CURRENT_ACCOUNT_ENTRY_SOURCE_MISMATCH` | no | `CurrentAccountEntrySourceMismatchException` | billing |
+| `CURRICULUM_PLAN_CREDITS_INSUFFICIENT` | no | `CurriculumPlanCreditsInsufficientException` | academicstructure |
 | `CURRICULUM_PLAN_LOCKED` | no | `CurriculumPlanLockedException` | academicstructure |
 | `CURRICULUM_PLAN_MAPPING_DRAFT_EXISTS` | no | `CurriculumPlanMappingDraftExistsException` | academicstructure |
 | `CURRICULUM_PLAN_MAPPING_INVALID` | no | `CurriculumPlanMappingInvalidException` | academicstructure |
