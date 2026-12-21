@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { toast } from '@/components/ui/toast-store';
 import { errorBody } from '@/test/fixtures/errors';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ProgramAttendanceRegimeCard } from './ProgramAttendanceRegimeCard';
+
+vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 
 const API = 'http://localhost:8080';
 const REGIME_URL = `${API}/programs/6/attendance-regime`;
@@ -66,8 +69,7 @@ describe('ProgramAttendanceRegimeCard', () => {
 
     await user.click(within(confirmDialog).getByRole('button', { name: 'Aplicar régimen' }));
 
-    expect(await screen.findByText('Régimen aplicado')).toBeInTheDocument();
-    expect(screen.getByText('Las inasistencias de la carrera se recalcularon.')).toBeInTheDocument();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Régimen aplicado', { description: 'Las inasistencias de la carrera se recalcularon.' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
     expect(received).toEqual([{ regime: 'PER_HOUR', classHourMinutes: 40 }]);
