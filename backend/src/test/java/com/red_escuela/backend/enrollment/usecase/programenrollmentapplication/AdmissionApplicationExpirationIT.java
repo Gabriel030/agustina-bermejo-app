@@ -40,7 +40,6 @@ import com.red_escuela.backend.shared.time.MutableClock;
 import com.red_escuela.backend.testsupport.SlowTest;
 import com.red_escuela.backend.billing.note.service.AdmissionApplicationExpiryJob;
 import com.red_escuela.backend.enrollment.api.AdmissionApplicationExpiryPort;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -88,7 +87,7 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private AdmissionApplicationExpiration expiration;
     @Autowired private AdmissionApplicationExpiryJob expiryJob;
-    @MockitoSpyBean private AdmissionApplicationExpiryPort expiryPort;
+    @Autowired private AdmissionApplicationExpiryPort expiryPort;
     @Autowired private StudentCurrentAccountService accountService;
     @Autowired private UploadPaymentReceiptUseCase uploadPaymentReceiptUseCase;
     @Autowired private ApprovePaymentReceiptUseCase approvePaymentReceiptUseCase;
