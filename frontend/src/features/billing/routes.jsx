@@ -69,7 +69,7 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'precios/:priceId/nueva-version', trail: [['Precios', 'precios'], ['Nueva versión']], element: <NewPriceVersionPage /> },
     { roles: ['administrativo', 'director'], path: 'corridas-de-facturacion', trail: [['Facturación', 'facturacion'], ['Estados de cuenta', 'facturacion'], ['Corridas de facturación']], element: <BillingRunsPage /> },
     { roles: ['administrativo', 'director'], path: 'corridas-de-facturacion/:nightlyRunId', trail: [['Facturación', 'facturacion'], ['Estados de cuenta', 'facturacion'], ['Corridas de facturación', 'corridas-de-facturacion'], ['Detalle de la corrida']], element: <BillingRunDetailPage /> },
-    { roles: ['administrativo', 'director'], path: 'emision-mensual', trail: [['Emisión mensual']], element: <MonthlyRunPage /> },
+    { roles: ['administrativo', 'director'], path: 'emision-mensual', trail: [['Facturación', 'facturacion'], ['Emisión mensual']], element: <MonthlyRunPage /> },
     { roles: ['administrativo', 'director'], path: 'emision-mensual/:runId/borradores', trail: PAGE_TRAIL, element: <DraftInvoicesPage /> },
     { roles: ['administrativo', 'director'], path: 'recordatorios-de-pago', trail: [['Recordatorios de pago']], element: <ReminderSettingsPage /> },
     { roles: ['administrativo', 'director'], path: 'recordatorios-de-pago/mails-simulados', trail: [['Recordatorios de pago', 'recordatorios-de-pago'], ['Mails simulados']], element: <SimulatedMailsPage /> },

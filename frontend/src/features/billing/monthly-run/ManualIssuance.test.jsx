@@ -215,11 +215,11 @@ describe('manual issuance confirmation dialog', () => {
     });
     const dialog = await openDialog();
 
-    expect(within(dialog).getByText(`¿Emitir las cuotas de ${formatPeriod(PERIOD)}?`)).toBeInTheDocument();
+    expect(within(dialog).getByText(`¿Ejecutar la emisión de ${formatPeriod(PERIOD)}?`)).toBeInTheDocument();
     expect(within(dialog).getByText('3')).toBeInTheDocument();
     expect(within(dialog).getByText(/\d\d\/\d\d\/\d{4}/)).toBeInTheDocument();
-    expect(within(dialog).getByText('Esta acción no se puede deshacer.')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir' }));
+    expect(within(dialog).getByText('Esta acción genera cuotas reales para los alumnos y no se puede deshacer.')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir ahora' }));
 
     await waitFor(() => expect(body).toEqual({ period: PERIOD, simulationRunId: 88 }));
     expect(await screen.findByText(`Emitimos las cuotas de ${formatPeriod(PERIOD)}.`)).toBeInTheDocument();
@@ -275,7 +275,7 @@ describe('manual issuance confirmation dialog', () => {
     mockBackend({ issue: () => HttpResponse.json(errorBody(code), { status: 409 }) });
     const dialog = await openDialog();
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir ahora' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(message);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -285,7 +285,7 @@ describe('manual issuance confirmation dialog', () => {
     mockBackend({ issue: () => new HttpResponse(null, { status: 500 }) });
     const dialog = await openDialog();
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Emitir ahora' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('No pudimos emitir las cuotas. Intentá de nuevo.');
   });
