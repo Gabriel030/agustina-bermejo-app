@@ -13394,6 +13394,14 @@
       },
       "MonthlyInvoiceRunItemResponse" : {
         "properties" : {
+          "amount" : {
+            "description" : "Importe neto emitido para la inscripción; null si el ítem no generó comprobantes",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "attempts" : {
             "format" : "int32",
             "type" : "integer"
@@ -13411,6 +13419,11 @@
           },
           "errorCode" : {
             "type" : "string"
+          },
+          "feeType" : {
+            "description" : "Concepto de lo emitido para la inscripción; null si el ítem no generó comprobantes",
+            "enum" : [ "MONTHLY_INSTALLMENT", "ENROLLMENT_FEE", "EXAM_FEE", "RETAKEN_SUBJECT_FEE", "DEGREE_ISSUANCE_FEE", "ADMINISTRATIVE_FEE", "LATE_FEE", null ],
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "int64",
@@ -13433,6 +13446,14 @@
           "result" : {
             "type" : "string",
             "x-extensible-enum" : [ "ISSUED", "NOT_APPLICABLE", "ALREADY_ISSUED", "FAILED", "RETRIES_EXHAUSTED" ]
+          },
+          "studentEmail" : {
+            "description" : "Correo del alumno; null si no tiene",
+            "type" : [ "string", "null" ]
+          },
+          "studentName" : {
+            "description" : "Nombre completo del alumno de la inscripción; null si no se pudo resolver",
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "attempts", "decisionCode", "enrollmentId", "enrollmentType", "errorCode", "id", "invoiceIds", "message", "nextRetryAt", "result" ],
@@ -13461,6 +13482,14 @@
           "issuanceMode" : {
             "type" : "string",
             "x-extensible-enum" : [ "DIRECT", "REVIEW" ]
+          },
+          "issuedTotal" : {
+            "description" : "Suma bruta (sin notas de crédito) de los comprobantes emitidos por los ítems de la corrida; null si no emitió o si emitió en más de una moneda",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           },
           "mode" : {
             "type" : "string",
