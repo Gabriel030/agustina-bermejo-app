@@ -14,6 +14,8 @@ import { buildClassBookColumns } from '@/features/attendance/components/classBoo
 import { ClassSessionSheet } from '@/features/attendance/components/ClassSessionSheet';
 import { downloadClassBook, useClassBook } from '@/features/attendance/hooks/useClassBook';
 import { countByView, filterByView } from '@/features/attendance/lib/classBook';
+import { canReadTeacherAttendance, canRecordTeacherAttendance } from '@/features/attendance/lib/teacherAttendance';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 
 const VIEWS = [
   ['all', 'Todas'],
@@ -37,7 +39,11 @@ export function ClassBookPage() {
   const [searchParams] = useSearchParams();
   const { pathname } = useLocation();
   const type = searchParams.get('type') === 'COURSE' ? 'COURSE' : 'PROGRAM';
-  const isTeacher = pathname.split('/')[1] === 'docente';
+  const roleBase = pathname.split('/')[1];
+  const isTeacher = roleBase === 'docente';
+  const { permissionCodes } = useMyPermissions();
+  const showTeacherAttendance = canReadTeacherAttendance(permissionCodes);
+  const canRecordTeacher = canRecordTeacherAttendance(permissionCodes, roleBase);
   const classBook = useClassBook(type, sectionId);
   const [view, setView] = useState('all');
   const [selectedId, setSelectedId] = useState(null);
@@ -46,7 +52,10 @@ export function ClassBookPage() {
   const entries = useMemo(() => classBook.data?.items ?? [], [classBook.data]);
   const counts = useMemo(() => countByView(entries), [entries]);
   const visible = useMemo(() => filterByView(entries, view), [entries, view]);
-  const columns = useMemo(() => buildClassBookColumns((entry) => setSelectedId(entry.classSessionId)), []);
+  const columns = useMemo(
+    () => buildClassBookColumns((entry) => setSelectedId(entry.classSessionId), { showTeacherAttendance }),
+    [showTeacherAttendance],
+  );
   const selected = entries.find((entry) => entry.classSessionId === selectedId) ?? null;
 
   async function exportBook(format) {
@@ -99,7 +108,7 @@ export function ClassBookPage() {
           data={visible}
           getRowId={(entry) => String(entry.classSessionId)}
           initialSorting={[{ id: 'classDate', desc: false }]}
-          minWidth={720}
+          minWidth={showTeacherAttendance ? 860 : 720}
           caption="Clases de la comisión"
           emptyState={emptyState}
           filteredEmptyState={emptyState}
@@ -111,7 +120,14 @@ export function ClassBookPage() {
   return (
     <PageContainer title="Libro de temas" description="El tema dictado en cada clase de la comisión." action={exportMenu}>
       {renderBody()}
-      <ClassSessionSheet entry={selected} type={type} sectionId={sectionId} isTeacher={isTeacher} onClose={() => setSelectedId(null)} />
+      <ClassSessionSheet
+        entry={selected}
+        type={type}
+        sectionId={sectionId}
+        isTeacher={isTeacher}
+        teacherAttendance={{ visible: showTeacherAttendance, canRecord: canRecordTeacher }}
+        onClose={() => setSelectedId(null)}
+      />
     </PageContainer>
   );
 }

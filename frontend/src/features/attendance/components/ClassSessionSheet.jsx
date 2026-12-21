@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { StatusPill } from '@/components/StatusPill';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { toast } from '@/components/ui/toast-store';
+import { TeacherAttendanceBlock } from '@/features/attendance/components/TeacherAttendanceBlock';
 import { useUpdateClassSessionNotes } from '@/features/attendance/hooks/useClassBook';
 import { OBSERVATIONS_MAX_LENGTH, TOPIC_MAX_LENGTH, canEditTopic, formatClassDate, formatClassTime } from '@/features/attendance/lib/classBook';
 
@@ -59,7 +60,7 @@ function EditForm({ entry, type, sectionId, onDone }) {
   );
 }
 
-export function ClassSessionSheet({ entry, type, sectionId, isTeacher, onClose }) {
+export function ClassSessionSheet({ entry, type, sectionId, isTeacher, teacherAttendance, onClose }) {
   const editable = entry ? canEditTopic(entry, isTeacher) : false;
   return (
     <Sheet open={!!entry} onOpenChange={(open) => !open && onClose()}>
@@ -71,6 +72,9 @@ export function ClassSessionSheet({ entry, type, sectionId, isTeacher, onClose }
               <SheetDescription>{formatClassTime(entry)} · {entry.classroom} · {entry.instructorName}</SheetDescription>
             </SheetHeader>
             {entry.canceled && <StatusPill tone="warning">Clase cancelada</StatusPill>}
+            {teacherAttendance?.visible && (
+              <TeacherAttendanceBlock entry={entry} type={type} sectionId={sectionId} canRecord={teacherAttendance.canRecord} isTeacher={isTeacher} />
+            )}
             {editable ? (
               <EditForm entry={entry} type={type} sectionId={sectionId} onDone={onClose} />
             ) : (
