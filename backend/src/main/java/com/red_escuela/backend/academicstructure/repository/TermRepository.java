@@ -13,6 +13,8 @@ import java.util.List;
 @Repository
 public interface TermRepository extends JpaRepository<Term, Long> {
 
+    long countByStatus(com.red_escuela.backend.shared.domain.StatusType status);
+
     List<Term> findByStatus(StatusType status);
 
     List<Term> findByStatusAndEndDateLessThan(StatusType status, java.time.LocalDateTime before);

@@ -18,6 +18,8 @@ import org.springframework.stereotype.Repository;
 public interface ImportBatchRepository extends JpaRepository<ImportBatch, Long> {
     boolean existsByInstitutionIdAndStatusIn(Long institutionId, Collection<ImportBatchStatus> statuses);
 
+    long countByStatus(ImportBatchStatus status);
+
     Page<ImportBatch> findAllByOrderByIdDesc(Pageable pageable);
 
     List<ImportBatch> findByStatusNotInOrderByIdDesc(Collection<ImportBatchStatus> statuses);

@@ -11,6 +11,8 @@ import java.util.Optional;
 @Repository
 public interface SubjectRepository extends JpaRepository<Subject, Long> {
 
+    long countByStatus(SubjectStatus status);
+
     Optional<Subject> findByName(String name);
 
     Optional<Subject> findByCode(String code);
