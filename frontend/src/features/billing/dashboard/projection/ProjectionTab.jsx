@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { CalendarClock, CircleDollarSign, FileClock, Info, Sigma, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { CalendarClock, CircleDollarSign, FileClock, Info, Sigma, SlidersHorizontal, TrendingUp, X } from 'lucide-react';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 import { StatCard } from '@/components/StatCard';
 import { StackedBarChart, TrendBarChart } from '@/components/charts';
 import { Button } from '@/components/ui/button';
@@ -11,9 +12,8 @@ import { formatDate } from '@/lib/billing';
 import { formatMoney, moneyValue } from '@/lib/utils';
 import { formatLongMonth } from '../dashboardMetrics';
 import { AssumptionsSheet } from './AssumptionsSheet';
-import { OfferDetailSheet } from './OfferDetailSheet';
 import { OfferRanking } from './OfferRanking';
-import { LAYER_SERIES, POSSIBLE_SERIES, hasAnyAmount, layerRowsOf, layerTotal, possibleRowsOf, scenarioLabel } from './forecastView';
+import { LAYER_SERIES, POSSIBLE_SERIES, hasAnyAmount, layerRowsOf, layerTotal, offerScopeOf, possibleRowsOf, scenarioLabel } from './forecastView';
 
 const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4';
 const POSSIBLE_ROW_HEIGHT = 44;
@@ -71,13 +71,19 @@ export function ProjectionTab({ filters }) {
     assumptions,
   );
   const forecast = forecastQuery.data;
+  const offerQuery = useForecast(
+    { currency: filters.currency, ...(selectedOffer ? offerScopeOf(selectedOffer) : {}), enabled: Boolean(selectedOffer) && !filters.currencyPending },
+    assumptions,
+  );
+  const chartQuery = selectedOffer ? offerQuery : forecastQuery;
 
   if (forecastQuery.isError && !forecast) {
     return <LoadErrorState error={forecastQuery.error} onRetry={() => forecastQuery.refetch()} resource="la proyección" />;
   }
 
   const loading = forecastQuery.isLoading || filters.currencyPending;
-  const layerRows = forecast ? layerRowsOf(forecast) : [];
+  const chartForecast = chartQuery.data;
+  const layerRows = chartForecast ? layerRowsOf(chartForecast) : [];
   const possibleRows = forecast ? possibleRowsOf(forecast) : [];
   const possibleMax = Math.max(0, ...possibleRows.map((row) => moneyValue(row.total)));
   const apply = (next) => {
@@ -94,22 +100,31 @@ export function ProjectionTab({ filters }) {
           Con mora y bajas en 0 % se supone que todos pagan a tiempo y nadie se da de baja. Ajustá los supuestos para ver un escenario más prudente.
         </Notice>
       )}
+      {selectedOffer && (
+        <div>
+          <Button type="button" variant="outline" size="sm" onClick={() => setSelectedOffer(null)} aria-label={`Viendo: ${selectedOffer.name}. Volver al total`}>
+            Viendo: {selectedOffer.name}
+            <X aria-hidden="true" />
+            Volver al total
+          </Button>
+        </div>
+      )}
       <StackedBarChart
-        title="Ingresos por mes"
+        title="Proyección de ingresos"
         subtitle="En base caja y en pesos nominales, sin ajustar por inflación: cada ingreso cuenta en el mes en que se cobra"
         toggleableLegend
         defaultTable={compact}
-        ariaLabel="Ingresos por mes: cobrado, emitido por cobrar y proyectado"
+        ariaLabel={`Ingresos por mes${selectedOffer ? ` de ${selectedOffer.name}` : ''}: cobrado, emitido por cobrar y proyectado`}
         data={hasAnyAmount(layerRows) ? layerRows : []}
         series={LAYER_SERIES}
         unit="money"
         currency={forecast?.currency}
         categoryLabel="Mes"
-        loading={loading}
-        error={forecastQuery.isError}
-        onRetry={() => forecastQuery.refetch()}
-        emptyTitle="No hay ingresos para proyectar"
-        emptyDescription="No hay cobros, facturas pendientes ni cuotas por emitir en este alcance."
+        loading={loading || (Boolean(selectedOffer) && offerQuery.isLoading)}
+        error={chartQuery.isError}
+        onRetry={() => chartQuery.refetch()}
+        emptyTitle="Todavía no hay datos para proyectar"
+        emptyDescription="Cuando haya cuotas emitidas o alumnos activos con plan de cuotas, la proyección aparece acá."
       />
       <OfferRanking
         offers={forecast?.byOffer ?? []}
@@ -120,7 +135,9 @@ export function ProjectionTab({ filters }) {
       />
       <TrendBarChart
         title="Posibles"
-        subtitle="Solicitudes que todavía no pagaron la matrícula. No suman al total."
+        subtitle="Importe por etapa si todos se concretaran"
+        info="Gente que todavía no pagó la matrícula: solicitudes sin matrícula paga. Importe = cuota × personas de cada etapa, si todos se concretaran."
+        badge={<StatusPill tone="warning" dot>No suman al forecast</StatusPill>}
         orientation="horizontal"
         valueLabels
         domainMax={possibleMax * VALUE_LABEL_ROOM || undefined}
@@ -133,11 +150,10 @@ export function ProjectionTab({ filters }) {
         loading={loading}
         error={forecastQuery.isError}
         onRetry={() => forecastQuery.refetch()}
-        emptyTitle="Sin posibles"
-        emptyDescription="No hay solicitudes con la matrícula sin pagar."
+        emptyTitle="Todavía no hay posibles"
+        emptyDescription="Cuando haya solicitudes sin matrícula paga, aparecen acá."
         tableSeries={[{ key: 'people', label: 'Personas', unit: 'count' }]}
       />
-      <OfferDetailSheet offer={selectedOffer} currency={filters.currency} assumptions={assumptions} onClose={() => setSelectedOffer(null)} />
       <AssumptionsSheet open={editing} onOpenChange={setEditing} assumptions={assumptions} onApply={apply} />
     </div>
   );

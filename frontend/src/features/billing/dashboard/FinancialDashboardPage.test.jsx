@@ -222,7 +222,7 @@ describe('FinancialDashboardPage', () => {
     await userEvent.click(await screen.findByRole('tab', { name: 'Proyección' }));
 
     expect(await screen.findByText('Es un techo.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Ingresos por mes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Proyección de ingresos' })).toBeInTheDocument();
     expect(forecastQuery).toContain('currency=ARS');
     server.events.removeAllListeners();
   });
