@@ -45,6 +45,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `students/attendance-requests.md` | Resolver solicitudes de asistencia | Preceptor, Administrativo, Subdirector, Director | H |
 | `students/take-attendance.md` | Tomar asistencia | Docente | H |
 | `students/teacher-sections.md` | Ver mis comisiones | Docente | H |
+| `students/class-topics-book.md` | Usar el Libro de temas de una comisión | Docente, Preceptor, Administrativo, Subdirector, Director | H |
 | `students/grades-and-evaluation.md` | Cargar notas y revisar la evaluación | Docente, Director | H |
 | `students/enroll-from-catalog.md` | Inscribirse desde el catálogo | Alumno | H |
 | `students/student-courses-and-careers.md` | Ver mis cursos, carreras y calendario | Alumno | H |
@@ -184,10 +185,12 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `invitaciones/:waveId` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
 | `invitaciones/:waveId/vista-previa` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
 | `invitaciones/nueva` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
+| `libro-de-temas/:sectionId` | docente, preceptor, administrativo, subdirector, director | — | students/class-topics-book | H | Sin menú: se entra desde la comisión y desde el cierre de comisión |
 | `listas-de-espera` | preceptor, administrativo, subdirector, director | — | students/waitlists | H | Redirección legada a inscripciones/listas-de-espera: posiblemente obsoleta |
 | `listas-de-espera/:kind/:id` | preceptor, administrativo, subdirector, director | — | students/waitlists | H | Redirección legada: posiblemente obsoleta |
 | `medios-de-pago` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `mesas-de-examen` | docente, preceptor, administrativo, subdirector, director | docente, preceptor, administrativo, subdirector, director | exams-and-graduation/exam-boards | I |  |
+| `mesas-de-examen/nuevo` | preceptor, administrativo, subdirector, director | — | exams-and-graduation/exam-boards | I | Botón Nuevo llamado; el docente ve «No tenés acceso a esta pantalla» |
 | `mis-carreras` | alumno | alumno | students/student-courses-and-careers | H |  |
 | `mis-carreras/materias/:id` | alumno | — | students/student-courses-and-careers | H |  |
 | `mis-certificados` | alumno | alumno | exams-and-graduation/student-certificates | I |  |
