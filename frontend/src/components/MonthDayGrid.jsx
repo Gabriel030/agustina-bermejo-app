@@ -28,7 +28,7 @@ export function MonthDayGrid({
   const weeks = chunkWeeks(celdas);
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const [focusedDay, setFocusedDay] = useState(initialFocusDay);
-  const [focusRequest, setFocusRequest] = useState(null);
+  const focusRequested = useRef(false);
   const gridRef = useRef(null);
 
   const selectedInMonth = selectedIso?.startsWith(`${year}-${String(month + 1).padStart(2, '0')}-`)
@@ -37,19 +37,22 @@ export function MonthDayGrid({
   const tabDay = Math.min(focusedDay, daysInMonth);
 
   useEffect(() => {
-    if (!focusRequest || focusRequest.year !== year || focusRequest.month !== month) return;
-    gridRef.current?.querySelector(`[data-day="${focusRequest.day}"]`)?.focus();
-  }, [focusRequest, year, month]);
+    if (!focusRequested.current) return;
+    focusRequested.current = false;
+    gridRef.current?.querySelector(`[data-day="${tabDay}"]`)?.focus();
+  }, [year, month, tabDay]);
 
   function moveTo(date) {
-    setFocusRequest({ year: date.getFullYear(), month: date.getMonth(), day: date.getDate() });
+    focusRequested.current = true;
     setFocusedDay(date.getDate());
     if (date.getFullYear() !== year || date.getMonth() !== month) {
       onNavigate(date.getFullYear(), date.getMonth());
     }
   }
 
-  function handleKeyDown(event, day) {
+  function handleKeyDown(event) {
+    const day = Number(event.target.dataset?.day);
+    if (!day) return;
     const weekdayIndex = (new Date(year, month, day).getDay() + 6) % 7;
     let target = null;
     if (KEY_STEPS[event.key]) target = new Date(year, month, day + KEY_STEPS[event.key]);
@@ -67,6 +70,7 @@ export function MonthDayGrid({
       ref={gridRef}
       role="grid"
       aria-label={label ?? `${nombre} de ${year}`}
+      onKeyDown={handleKeyDown}
       className="flex flex-col gap-1.5"
     >
       <div role="row" className="grid grid-cols-7 gap-1.5">
@@ -97,7 +101,6 @@ export function MonthDayGrid({
                   cellProps: {
                     'data-day': day,
                     tabIndex: tabDay === day ? 0 : -1,
-                    onKeyDown: (event) => handleKeyDown(event, day),
                   },
                   choose: () => {
                     setFocusedDay(day);
