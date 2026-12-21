@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [preceptor, director]
 status: publicado
 screens: ["oferta-academica/nuevo-ciclo", "oferta-academica/carreras/:programaId", "oferta-academica/cursos/:cursoId"]
-last_review: 2026-12-02
+last_review: 2026-12-21
 ---
 
 ## Para qué sirve
@@ -24,7 +24,7 @@ El Preceptor ve las comisiones y sus preceptores, pero no tiene el botón para a
 
 Armar el ciclo y las comisiones (Preceptor):
 
-1. Entrá a «Oferta académica» y tocá «Iniciar alta de ciclo». También lo encontrás dentro de la ficha de una carrera o de un curso.
+1. Entrá a «Ciclos y comisiones» (menú «Oferta y calendario») y tocá «Iniciar alta de ciclo». También lo encontrás dentro de la ficha de una carrera o de un curso.
 2. En el paso «Período» elegí el «Período académico», el «Tipo» (Carrera o Curso) y la carrera o el curso.
 3. Tocá «Crear borrador y continuar».
 4. En el paso «Comisiones» aparece cada materia. Tocá «Agregar comisión para» seguido del nombre de la materia.
@@ -42,7 +42,7 @@ Retomar un ciclo: si quedó «En construcción» o «Rechazado», en la carrera 
 
 Asignar preceptores a una comisión (Director):
 
-1. Entrá a «Oferta académica», solapa «Carreras», y abrí la carrera.
+1. Entrá a «Ciclos y comisiones», solapa «Carreras», y abrí la carrera.
 2. En el ciclo, buscá la comisión. Si no tiene preceptor, dice «Sin preceptor».
 3. Tocá «Asignar preceptor» (o «Preceptores» si ya tiene).
 4. En el selector «Preceptores» buscá por nombre y elegí uno o más.

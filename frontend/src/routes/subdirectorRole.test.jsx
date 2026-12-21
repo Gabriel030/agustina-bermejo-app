@@ -18,7 +18,8 @@ function sessionWithRoles(roles) {
 }
 
 const DENIED_TO_SUBDIRECTOR = 'constancias-por-excepcion';
-const DENIED_LABEL = 'Emitir por excepción';
+const DENIED_LABEL = 'Constancia por excepción de deuda';
+const PRECEPTOR_COVERAGE_LABEL = 'Cobertura de preceptores';
 
 function labelsOf(role) {
   return menuItemsFor(role).map((item) => item.label);
@@ -46,16 +47,16 @@ describe('SUBDIRECTOR inherits ADMINISTRATIVO', () => {
   it('shows the same menu as administrativo plus Roles y permisos', () => {
     expect(labelsOf('subdirector')).toEqual([
       ...labelsOf('administrativo')
-        .filter((label) => label !== DENIED_LABEL && label !== 'Preceptores')
+        .filter((label) => label !== DENIED_LABEL && label !== PRECEPTOR_COVERAGE_LABEL)
         .flatMap((label) => (label === 'Retención por cohorte' ? [label, 'Riesgo combinado'] : [label])),
       'Roles y permisos',
     ]);
   });
 
   it('keeps the preceptor coverage out of the subdirector menu, routes and pages', () => {
-    expect(labelsOf('administrativo')).toContain('Preceptores');
-    expect(labelsOf('director')).toContain('Preceptores');
-    expect(labelsOf('subdirector')).not.toContain('Preceptores');
+    expect(labelsOf('administrativo')).toContain(PRECEPTOR_COVERAGE_LABEL);
+    expect(labelsOf('director')).toContain(PRECEPTOR_COVERAGE_LABEL);
+    expect(labelsOf('subdirector')).not.toContain(PRECEPTOR_COVERAGE_LABEL);
     expect(roleRoutesFor('subdirector').map((route) => route.path)).not.toContain('preceptores');
     expect(pagesFor('subdirector')).not.toContain('preceptores');
   });

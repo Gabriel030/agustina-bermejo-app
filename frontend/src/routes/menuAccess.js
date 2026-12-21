@@ -21,7 +21,7 @@ export function firstRealPage(role, pages) {
 
 function slugOf(role, item) {
   const prefix = `/${role}/`;
-  return item.to.startsWith(prefix) ? item.to.slice(prefix.length) : null;
+  return item.to.startsWith(prefix) ? item.to.slice(prefix.length).split('?')[0] : null;
 }
 
 export function visibleMenuItems(role, items, { billingEnabled = true, crmEnabled = true, permissionCodes = null } = {}) {
