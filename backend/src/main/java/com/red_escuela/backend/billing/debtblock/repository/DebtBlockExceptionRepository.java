@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 public interface DebtBlockExceptionRepository extends JpaRepository<DebtBlockException, Long> {
@@ -20,6 +21,13 @@ public interface DebtBlockExceptionRepository extends JpaRepository<DebtBlockExc
             """)
     boolean existsInEffect(@Param("studentId") Long studentId, @Param("context") DebtBlockContext context, @Param("termId") Long termId,
                            @Param("moment") LocalDateTime moment);
+
+    @Query("""
+            select distinct e.studentId from DebtBlockException e
+            where e.studentId in :studentIds and e.context = :context and e.revokedAt is null and e.expiredAt is null and e.expiresAt > :moment
+            """)
+    List<Long> findStudentIdsWithExceptionInEffect(@Param("studentIds") Collection<Long> studentIds, @Param("context") DebtBlockContext context,
+                                                   @Param("moment") LocalDateTime moment);
 
     @Query("select e from DebtBlockException e where e.revokedAt is null and e.expiredAt is null and e.expiresAt <= :moment")
     List<DebtBlockException> findDueToExpire(@Param("moment") LocalDateTime moment);
