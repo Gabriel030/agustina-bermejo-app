@@ -125,7 +125,11 @@ Datos base: hoy hay **una PC servidor** con PROD y (decisión del 20-dic) DEV al
 
 ### 3.1 Dónde corre el panel
 
-El panel es **la misma app en «modo plataforma»** (`PLATFORM_PANEL_ENABLED=true`, ADR 0005). Dónde se instala es decisión del dueño: pregunta P1 (sección 12). La spec no depende de eso: el código es el mismo.
+El panel es **la misma app en «modo plataforma»** (`PLATFORM_PANEL_ENABLED=true`, ADR 0005). Por decisión del dueño (21-dic, P1 resuelta en la opción (b)) se instala **aparte, en `admin.<dominio>`**, sin datos de alumnos: un stack propio del panel, con su base y su `.env`, detrás del mismo puente que los institutos. El código es el mismo; cambia solo dónde se enciende `PLATFORM_PANEL_ENABLED`.
+
+### 3.1b Varios institutos, cada uno con su dominio
+
+El dueño eligió la opción «un stack por instituto, un bloque por dominio en el Caddy del puente»; **no** multi-tenant de datos (contradice ADR 0005 decisión 1). Esta spec solo deja asentado lo que E68 necesita: cada instituto tiene un `environment`, un `host_label` y un dominio propio, y el alta en el panel los registra. La mecánica (puertos, `COMPOSE_PROJECT_NAME`, carpeta de código por instituto, certificados, Cloudflare por dominio) es una épica aparte, presentada en el Artifact «Épica: varios institutos, cada uno con su dominio». Sin hardware medido no se estima cuántos stacks entran.
 
 ### 3.2 Red y seguridad (resumen)
 
@@ -461,7 +465,7 @@ Límites: hasta 20 mensajes y 512 KB por pedido; 64 KB por `payload` (E67 puede 
 
 ## 12. Preguntas al dueño
 
-**P1 — ¿Dónde vive el panel central?**
+**P1 — ¿Dónde vive el panel central?** — **RESUELTA 21-dic: opción (b), instalación aparte en `admin.*`.**
 - **Contexto**: el panel es la misma app en modo plataforma; hoy no está definido en qué instalación se enciende `PLATFORM_PANEL_ENABLED`. La cuenta `PLATFORM_ADMIN` y sus MFA viven ahí.
 - **Pregunta**: ¿el panel se enciende en la instalación PROD del primer instituto, o en una instalación propia aparte, sin datos de alumnos?
 - **Opciones**: (a) en PROD del primer instituto: sin costo extra, pero la base del panel comparte servidor y base con datos de alumnos y, si esa instalación cae, se cae también la vista de todos; (b) instalación aparte «plataforma»: +~2,25 GB de tope de RAM (los límites de `docker-compose.prod.yml`, estimado) y un `.env` más, pero separa los datos (consistente con D-484) y un instituto caído no afecta al panel.
@@ -486,6 +490,7 @@ Límites: hasta 20 mensajes y 512 KB por pedido; 64 KB por `payload` (E67 puede 
 7. **Los avisos reutilizan Alertmanager/Telegram (D1/D3)** con dos reglas nuevas; no se crea otro canal.
 8. **Permitir `http` hacia `100.64.0.0/10` en el cliente del latido** (S1) para que DEV reporte por Tailscale; reversible.
 9. **Mockups en dirección B, sin Vidrio Líquido**: la skill `vidrio-liquido-mockup` del encargo no existe y el estilo se retiró (`docs/context/design-system.md:5`; `noLiteralBlur.test.js` prohíbe el desenfoque).
+10. **Panel en instalación aparte (`admin.*`)** por decisión del dueño; mientras no exista, se desarrolla y prueba con el panel en la instalación actual (mismo código).
 
 ## 14. Qué no se verificó
 
