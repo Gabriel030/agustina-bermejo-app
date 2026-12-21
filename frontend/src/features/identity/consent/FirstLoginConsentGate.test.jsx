@@ -15,6 +15,27 @@ const withoutRecord = () =>
     { channel: 'EMAIL', category: 'PROMOTIONAL', granted: false, recordedAt: '2026-11-17T10:00:00Z', hasRecord: false },
   ]);
 
+const DOCUMENTS = [
+  { type: 'TERMS', version: '2026-11-01', path: '/legal/terminos' },
+  { type: 'PRIVACY', version: '2026-11-01', path: '/legal/privacidad' },
+];
+
+function pendingBody(overrides = {}) {
+  return {
+    documents: DOCUMENTS,
+    suggestedDeadline: '2026-11-30',
+    gracePeriodExpired: false,
+    guardianConfirmationRequired: false,
+    ...overrides,
+  };
+}
+
+const consentSaved = () =>
+  http.put(`${API}/me/contact-consents`, async ({ request }) => {
+    const body = await request.json();
+    return HttpResponse.json({ ...body, recordedAt: '2026-11-17T10:00:00Z', hasRecord: true });
+  });
+
 const logout = vi.fn();
 
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { id: 1 }, logout }) }));
@@ -148,5 +169,150 @@ describe('FirstLoginConsentGate', () => {
     await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
 
     expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the notices and the legal documents in a single step and records both', async () => {
+    let accepted = 0;
+    let consentBody;
+    server.use(
+      http.get(`${API}/me/contact-consents`, withoutRecord),
+      http.get(`${API}/me/legal-acceptances/pending`, () => HttpResponse.json(pendingBody())),
+      http.post(`${API}/me/legal-acceptances`, () => {
+        accepted += 1;
+        return HttpResponse.json(pendingBody({ documents: [] }));
+      }),
+      http.put(`${API}/me/contact-consents`, async ({ request }) => {
+        consentBody = await request.json();
+        return HttpResponse.json({ ...consentBody, recordedAt: '2026-11-17T10:00:00Z', hasRecord: true });
+      }),
+    );
+    const user = userEvent.setup();
+    renderGate();
+
+    expect(await screen.findByRole('heading', { name: 'Antes de seguir, aceptá los avisos y los términos de uso' })).toBeInTheDocument();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /Términos y condiciones/ })).toHaveAttribute('href', '/legal/terminos');
+    expect(screen.getByRole('link', { name: /Política de privacidad/ })).toHaveAttribute('href', '/legal/privacidad');
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByText('Contenido de la app')).toBeInTheDocument();
+    expect(accepted).toBe(1);
+    expect(consentBody).toEqual({ channel: 'EMAIL', category: 'INSTITUTIONAL', granted: true });
+  });
+
+  it('mentions only the pending document and says the other one was already accepted', async () => {
+    server.use(
+      http.get(`${API}/me/contact-consents`, withoutRecord),
+      http.get(`${API}/me/legal-acceptances/pending`, () => HttpResponse.json(pendingBody({ documents: [DOCUMENTS[0]] }))),
+    );
+    renderGate();
+
+    expect(await screen.findByRole('link', { name: /Términos y condiciones/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Política de privacidad/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Ya aceptaste Política de privacidad.')).toBeInTheDocument();
+  });
+
+  it('asks only for the notices when the legal documents were already accepted', async () => {
+    let accepted = 0;
+    server.use(
+      http.get(`${API}/me/contact-consents`, withoutRecord),
+      http.post(`${API}/me/legal-acceptances`, () => {
+        accepted += 1;
+        return HttpResponse.json(pendingBody({ documents: [] }));
+      }),
+      consentSaved(),
+    );
+    const user = userEvent.setup();
+    renderGate();
+
+    expect(await screen.findByRole('heading', { name: 'Antes de seguir, aceptá los avisos de la institución' })).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText('Ya aceptaste Términos y condiciones y Política de privacidad.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByText('Contenido de la app')).toBeInTheDocument();
+    expect(accepted).toBe(0);
+  });
+
+  it('does not ask for the legal documents while a guardian confirmation is pending', async () => {
+    let accepted = 0;
+    server.use(
+      http.get(`${API}/me/contact-consents`, withoutRecord),
+      http.get(`${API}/me/legal-acceptances/pending`, () => HttpResponse.json(pendingBody({ guardianConfirmationRequired: true }))),
+      http.post(`${API}/me/legal-acceptances`, () => {
+        accepted += 1;
+        return HttpResponse.json(pendingBody({ documents: [] }));
+      }),
+      consentSaved(),
+    );
+    const user = userEvent.setup();
+    renderGate();
+
+    await user.click(await screen.findByRole('checkbox'));
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByText('Contenido de la app')).toBeInTheDocument();
+    expect(accepted).toBe(0);
+  });
+
+  it('shows the backend error and keeps the prompt open when accepting the documents fails', async () => {
+    let consentCalls = 0;
+    server.use(
+      http.get(`${API}/me/contact-consents`, withoutRecord),
+      http.get(`${API}/me/legal-acceptances/pending`, () => HttpResponse.json(pendingBody())),
+      http.post(`${API}/me/legal-acceptances`, () => HttpResponse.json(errorBody('GUARDIAN_ACCEPTANCE_REQUIRED'), { status: 409 })),
+      http.put(`${API}/me/contact-consents`, () => {
+        consentCalls += 1;
+        return HttpResponse.json({});
+      }),
+    );
+    const user = userEvent.setup();
+    renderGate();
+
+    await user.click(await screen.findByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('La aceptación de una persona menor de edad');
+    expect(screen.queryByText('Contenido de la app')).not.toBeInTheDocument();
+    expect(consentCalls).toBe(0);
+  });
+
+  it('retries only the notices when the documents were saved and the notices failed', async () => {
+    let accepted = 0;
+    let consentCalls = 0;
+    let documentsPending = true;
+    server.use(
+      http.get(`${API}/me/contact-consents`, withoutRecord),
+      http.get(`${API}/me/legal-acceptances/pending`, () => HttpResponse.json(pendingBody({ documents: documentsPending ? DOCUMENTS : [] }))),
+      http.post(`${API}/me/legal-acceptances`, () => {
+        accepted += 1;
+        documentsPending = false;
+        return HttpResponse.json(pendingBody({ documents: [] }));
+      }),
+      http.put(`${API}/me/contact-consents`, async ({ request }) => {
+        consentCalls += 1;
+        if (consentCalls === 1) return HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 });
+        const body = await request.json();
+        return HttpResponse.json({ ...body, recordedAt: '2026-11-17T10:00:00Z', hasRecord: true });
+      }),
+    );
+    const user = userEvent.setup();
+    renderGate();
+
+    await user.click(await screen.findByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos guardar tu aceptación.');
+
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByText('Contenido de la app')).toBeInTheDocument();
+    expect(accepted).toBe(1);
+    expect(consentCalls).toBe(2);
   });
 });
