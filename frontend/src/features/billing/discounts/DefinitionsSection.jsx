@@ -1,30 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import { Card } from '@/components/Card';
+import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
-import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
-import { Button } from '@/components/ui/button';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-
-function CreateButton({ to, label, size }) {
-  return (
-    <Button asChild variant="primary" size={size}>
-      <Link to={to}>
-        <Plus />
-        {label}
-      </Link>
-    </Button>
-  );
-}
+import { CloseDefinitionDialog } from './CloseDefinitionDialog';
 
 export function DefinitionsSection({
   title,
   tip,
-  createTo,
-  createLabel,
+  searchLabel,
   emptyTitle,
   emptyDescription,
   entries,
@@ -34,26 +20,34 @@ export function DefinitionsSection({
   columns,
   detailPath,
   mobileGroups,
+  closing,
+  isDirector,
+  onCloseDialog,
+  onSeeRequests,
 }) {
   const navigate = useNavigate();
   const isCardMode = useMediaQuery('(max-width: 767px)');
   const [group, setGroup] = useState('all');
+  const [search, setSearch] = useState('');
   const activeGroup = mobileGroups.find((candidate) => candidate.id === group) ?? mobileGroups[0];
-  const rows = useMemo(
-    () => (isCardMode ? (entries ?? []).filter(activeGroup.match) : entries),
-    [entries, isCardMode, activeGroup],
-  );
+  const term = search.trim().toLowerCase();
+  const rows = useMemo(() => {
+    const grouped = isCardMode ? (entries ?? []).filter(activeGroup.match) : (entries ?? []);
+    return term ? grouped.filter((entry) => entry.name.toLowerCase().includes(term)) : grouped;
+  }, [entries, isCardMode, activeGroup, term]);
   const isEmpty = !isLoading && !isError && !(entries ?? []).length;
 
   return (
     <section className="flex flex-col gap-3" aria-label={title}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <h2 className="font-heading text-base font-semibold text-ink">{title}</h2>
-          <InfoTip>{tip}</InfoTip>
-        </div>
-        {!isEmpty && <CreateButton to={createTo} label={createLabel} />}
-      </div>
+      {!isEmpty && (
+        <TableToolbar
+          search={search}
+          onSearchChange={setSearch}
+          searchLabel={searchLabel}
+          searchPlaceholder={searchLabel}
+          searchHint={tip}
+        />
+      )}
       {isCardMode && !isEmpty && !isLoading && !isError && (
         <Tabs value={activeGroup.id} onValueChange={setGroup}>
           <TabsList variant="line">
@@ -65,26 +59,35 @@ export function DefinitionsSection({
           </TabsList>
         </Tabs>
       )}
-      <Card className="overflow-x-auto p-0">
-        <DataTable
-          columns={columns}
-          data={rows}
-          getRowId={(entry) => String(entry.id)}
-          isLoading={isLoading}
-          isError={isError}
-          onRetry={onRetry}
-          errorMessage="No pudimos cargar los datos."
-          onRowClick={(entry) => navigate(detailPath(entry))}
-          minWidth={760}
-          emptyState={
-            <EmptyState
-              title={isEmpty ? emptyTitle : 'Nada coincide con este filtro'}
-              description={isEmpty ? emptyDescription : 'Probá con otra opción.'}
-              action={isEmpty ? <CreateButton to={createTo} label={createLabel} size="lg" /> : undefined}
-            />
-          }
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(entry) => String(entry.id)}
+        isLoading={isLoading}
+        isError={isError}
+        onRetry={onRetry}
+        errorMessage="No pudimos cargar los datos."
+        caption={title}
+        onRowClick={(entry) => navigate(detailPath(entry))}
+        minWidth={760}
+        emptyState={
+          <EmptyState
+            variant={isEmpty ? 'initial' : 'filtered'}
+            title={isEmpty ? emptyTitle : 'Nada coincide con este filtro'}
+            description={isEmpty ? emptyDescription : 'Probá con otra opción.'}
+          />
+        }
+      />
+      {closing && (
+        <CloseDefinitionDialog
+          open
+          definition={closing}
+          isDirector={isDirector}
+          onClose={onCloseDialog}
+          onClosed={onCloseDialog}
+          onSeeRequests={onSeeRequests}
         />
-      </Card>
+      )}
     </section>
   );
 }
