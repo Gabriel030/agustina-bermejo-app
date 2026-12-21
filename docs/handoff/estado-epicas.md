@@ -51,3 +51,29 @@ Documento para retomar el trabajo desde otra sesión de Claude. Sin claves, IPs 
 ## Qué no está verificado
 - Los % «est.»; el correo real de contraseña temporal en producción; la foto de perfil y las passkeys en celulares; copia de respaldo fuera del servidor y restauración.
 - El estado del CI cambia cada pocos minutos: mirar `gh pr checks <n>` antes de actuar.
+
+## Sesiones en la nube (estado al 21-dic, tarde)
+«Terminada» = su paquete está mergeado en `develop`. Las sesiones de nube no avisan al terminar: el estado sale de los PRs y de los issues.
+
+| Sesión | Estado | PRs |
+|---|---|---|
+| E3 F6-A Estados de cuenta global (P32) | Terminada | backend #2577 y pantalla #2605, mergeados |
+| E3 F6-B Emisión mensual (P55) | Terminada | #2572, #2583, #2603 |
+| E3 F6-C1+C2 barras de Cobranza | Terminada | #2600, #2604 |
+| E3 F6-C3..C7 Proyección (forecast) | **A medias**: solo C3 (dominio del forecast) | #2601 mergeado; faltan C4–C7 |
+| E3 F6-C/F mockups | Terminada | #2571 |
+| E3 F6-D+H Descuentos y montos | Terminada | #2570, #2576 |
+| E3 F6-E+J migas de Corridas y seed demo | Terminada | #2569 |
+| E3 F6-F1..F3 selector de fecha | Terminada | #2590, #2599, #2602 |
+| CRM E40-D asistencia y «Pasar al embudo» | Terminada | #2551, #2557 |
+| CRM E40-M módulo CRM apagable | Terminada | #2553 (migración V627) |
+| CRM E57-B ofertas de descuento | Terminada | #2606 |
+| CRM Cobranza (E57-F) | Terminada | entró en el release 53 |
+| CRM recorrido demo e informes de contrato visual | **A medias**: había 10 informes «NO PASA» anteriores a las correcciones; falta re-sembrar la base demo y recorrer las 10 pantallas | sin PR |
+| E58 P4 anulación por lote | Terminada | #2524 |
+| E58 P5 / P5b tests de doble entrega y corte a mitad | Terminadas | #2554, #2564 |
+| E15 Analítica | **Esperando decisión del dueño**: R2 (riesgo combinado) necesita 3 decisiones; falta quitar la columna «Otra baja» | issue #2369 |
+| Mails por DonWeb (SMTP) | Sin verificar aquí; el correo real de producción ya sale por SMTP | — |
+| Corregir texto legal que nombra a Brevo | Sin verificar aquí | — |
+
+**Sesiones de seguimiento («Actualizar tablero general de épicas»):** son ejecuciones de una tarea programada cada ~30 minutos; las que aparecen en la lista son corridas viejas, no trabajo pendiente.
