@@ -10,7 +10,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
 import { FEE_TYPE_LABELS, formatDateTime } from '@/lib/billing';
-import { formatMoneyTrimmed } from '@/lib/utils';
+import { formatMoney } from '@/lib/utils';
 import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { useMonthlyRunItems, useRetryMonthlyRunItem } from '@/features/billing/hooks/useMonthlyRuns';
 import { ITEM_SEGMENTS, ITEM_STATE_LABELS, ITEM_STATE_TONES, isRetryableResult, matchesStudentQuery, segmentCounts } from './monthlyRunLabels';
@@ -109,7 +109,7 @@ export function MonthlyRunItemsTable({ monthlyRunId, counters }) {
         id: 'amount',
         header: 'Importe',
         accessorFn: (item) => (item.amount ? Number(item.amount.amount) : null),
-        cell: ({ row }) => <span className="tabular-nums">{row.original.amount ? formatMoneyTrimmed(row.original.amount) : '—'}</span>,
+        cell: ({ row }) => <span className="tabular-nums">{row.original.amount ? formatMoney(row.original.amount) : '—'}</span>,
         meta: { align: 'right' },
       },
       {
