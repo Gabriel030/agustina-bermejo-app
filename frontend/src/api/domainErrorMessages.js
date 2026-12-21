@@ -673,4 +673,10 @@ export const DOMAIN_ERROR_MESSAGES = {
   UI_STATE_NOT_FOUND: 'Todavía no hay un estado guardado para esta pantalla.',
   INVALID_UI_STATE_KEY: 'La clave del estado de pantalla no es válida.',
   UI_STATE_VALUE_TOO_LARGE: 'El estado de pantalla es demasiado grande para guardarse.',
+  FEEDBACK_INVALID: 'Revisá el título y el detalle: no pudimos enviar el feedback con esos datos.',
+  FEEDBACK_ATTACHMENT_TOO_LARGE: 'Las imágenes superan el tamaño permitido (5 MB cada una y 10 MB en total). Achicalas y probá de nuevo.',
+  FEEDBACK_ATTACHMENT_TYPE_UNSUPPORTED: 'Formato de imagen no admitido. Adjuntá solo imágenes JPEG o PNG.',
+  FEEDBACK_TOO_MANY_ATTACHMENTS: 'Podés adjuntar hasta 3 imágenes.',
+  FEEDBACK_RATE_LIMITED: 'Llegaste al límite de envíos de feedback; probá de nuevo más tarde.',
+  FEEDBACK_BACKLOG_FULL: 'Hay demasiado feedback pendiente de entrega; probá de nuevo en un rato.',
 };
