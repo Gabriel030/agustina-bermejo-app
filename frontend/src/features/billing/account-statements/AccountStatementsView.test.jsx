@@ -152,6 +152,20 @@ describe('AccountStatementsView', () => {
     expect(requests.at(-1).get('sortDir')).toBe('ASC');
   });
 
+  it('goes back to the first page when the sorting changes', async () => {
+    const user = userEvent.setup();
+    const requests = useStatements();
+    renderView();
+    await screen.findByText('Cabral, Romina');
+    await user.click(screen.getByRole('button', { name: /Siguiente/ }));
+    await vi.waitFor(() => expect(requests.at(-1).get('page')).toBe('1'));
+
+    await user.click(screen.getByRole('button', { name: /Deuda/ }));
+
+    await vi.waitFor(() => expect(requests.at(-1).get('sortBy')).toBe('DEBT'));
+    expect(requests.at(-1).get('page')).toBe('0');
+  });
+
   it('searches on the server by name, DNI or legajo and goes back to the first page', async () => {
     const user = userEvent.setup();
     const requests = useStatements();

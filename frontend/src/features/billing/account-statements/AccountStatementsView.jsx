@@ -33,6 +33,11 @@ export function AccountStatementsView() {
     return filters;
   }, [career, segment.status]);
 
+  function changeSorting(next) {
+    setSorting(next);
+    setPage(0);
+  }
+
   function changeSegment(next) {
     setPage(0);
     setSearchParams(
@@ -102,7 +107,7 @@ export function AccountStatementsView() {
           totalCount={statements.data?.totalElements}
           onPageChange={setPage}
           sorting={sorting}
-          onSortingChange={setSorting}
+          onSortingChange={changeSorting}
           columnFilters={columnFilters}
           onColumnFiltersChange={changeColumnFilters}
           careers={statements.data?.careers}
