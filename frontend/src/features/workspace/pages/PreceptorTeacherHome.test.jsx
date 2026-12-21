@@ -5,6 +5,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithAppCache } from '@/test/renderWithAppCache';
 import { errorBody } from '@/test/fixtures/errors';
 import { contractList } from '@/test/fixtures/fromContract';
+import { myNewsItem } from '@/test/mocks/newsItemHandlers';
 import { DocenteInicio, PreceptorInicio } from '@/features/workspace/pages/StaffHome';
 
 vi.mock('@/context/AuthContext', () => ({
@@ -81,6 +82,28 @@ async function readyCard(title) {
     return element;
   });
 }
+
+describe('staff home news carousel', () => {
+  it.each([
+    ['preceptor', PreceptorInicio, PRECEPTOR_SOURCES],
+    ['docente', DocenteInicio, TEACHER_SOURCES],
+  ])('showsThePublishedNewsOnTheTopOfThe%sHome', async (role, Home, sources) => {
+    serve(sources);
+    server.use(http.get(`${API}/me/news-items`, () => HttpResponse.json([myNewsItem()])));
+    renderWithAppCache(<Home />, { route: `/${role}/inicio` });
+    const carousel = await screen.findByRole('region', { name: 'Novedades del instituto' });
+    const heading = await screen.findByRole('heading', { level: 1 });
+    expect(carousel.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(carousel).getByRole('heading', { level: 2, name: 'Muestra anual de producciones' })).toBeInTheDocument();
+  });
+
+  it('takesNoSpaceWhenThereAreNoNews', async () => {
+    serve(PRECEPTOR_SOURCES);
+    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    await readyCard('Justificaciones');
+    expect(screen.queryByRole('region', { name: 'Novedades del instituto' })).not.toBeInTheDocument();
+  });
+});
 
 describe('PreceptorInicio', () => {
   it('lists each pending type with its count and links to its listing', async () => {

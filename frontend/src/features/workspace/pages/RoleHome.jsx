@@ -7,6 +7,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { AttendanceRiskCard } from '@/features/attendance';
+import { NewsCarousel } from '@/features/news';
 import { HomeTaskCard } from '@/features/workspace/components/HomeTaskCard';
 import { HomeSummary } from '@/features/workspace/components/HomeSummary';
 import { HomeStatusStrip } from '@/features/workspace/components/HomeStatusStrip';
@@ -29,7 +30,7 @@ function AllClearState() {
   );
 }
 
-export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent = true, showAllCards = false, attention = null }) {
+export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent = true, showAllCards = false, attention = null, showNews = false }) {
   const { usuario } = useAuth();
   const firstName = usuario?.nombre ?? '';
   const everyCardForbidden = cards.length > 0 && cards.every((card) => card.forbidden);
@@ -50,6 +51,7 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent
 
   return (
     <PageContainer>
+      {showNews && <NewsCarousel />}
       <div className="flex flex-wrap items-end justify-between gap-4 max-sm:items-stretch">
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-size-13 font-semibold text-ink-faint">{roleLabel}</span>

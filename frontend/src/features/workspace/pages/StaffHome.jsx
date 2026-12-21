@@ -27,11 +27,12 @@ export function PreceptorInicio() {
       cards={usePreceptorHomeCards()}
       upcoming={useUpcomingEvents('preceptor')}
       highlightUrgent={false}
+      showNews
       attention={<ExamBoardsAttentionCard boards={examBoards} to="/preceptor/mesas-de-examen" />}
     />
   );
 }
 
 export function DocenteInicio() {
-  return <RoleHome roleLabel="Docente" cards={useTeacherHomeCards()} upcoming={useUpcomingEvents('docente')} highlightUrgent={false} showAllCards />;
+  return <RoleHome roleLabel="Docente" cards={useTeacherHomeCards()} upcoming={useUpcomingEvents('docente')} highlightUrgent={false} showAllCards showNews />;
 }
