@@ -19,6 +19,7 @@ import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.event.CorrelationIds;
 import com.red_escuela.backend.shared.event.DomainEvent;
+import com.red_escuela.backend.testsupport.NightlyTest;
 import com.red_escuela.backend.testsupport.SlowTest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Tag;
@@ -45,6 +46,7 @@ import static org.awaitility.Awaitility.await;
 @SpringBootTest
 @ActiveProfiles("test")
 @Tag("D-183")
+@NightlyTest(reason = "Asynchronous listeners polled for seconds per scenario; the nightly run covers them")
 @SlowTest(reason = "Waits for asynchronous listeners and redelivery of failed publications across many event kinds, each scenario polling for seconds")
 class DomainEventNotificationListenersAsyncIT extends AbstractIntegrationTest {
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { ClipboardPlus, FileInput, Info, MessageSquarePlus, TriangleAlert } from 'lucide-react';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
@@ -22,9 +23,11 @@ import { TaskDialog } from '@/features/crm/components/TaskDialog';
 import {
   useChangeFollowUp,
   useClaimProspect,
+  useCreateProspectTask,
   useProspectContacts,
   useProspectFollowUp,
   useProspectTasks,
+  useRegisterContact,
 } from '@/features/crm/hooks/useProspectCrm';
 import {
   CONTACT_TYPE_LABEL,
@@ -207,7 +210,7 @@ function PanelContent({ prospectId, prospectName, followUp, reload, assignees, c
             <span>Tiene una solicitud de ingreso en revisión. Si se aprueba pasa a Inscripto; si se rechaza o vence vuelve a Contactado.</span>
           </CrmNotice>
         )}
-        {error && <p role="alert" className="text-size-13 text-danger">{error}</p>}
+        {error && <FieldError className="text-size-13">{error}</FieldError>}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="follow-up-stage">Etapa</Label>
@@ -301,6 +304,8 @@ export function ProspectPanel({ prospect, assignees, canManage, currentPersonId,
   const [contactOpen, setContactOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
   const followUp = useProspectFollowUp(prospect?.id);
+  const registerContact = useRegisterContact(prospect?.id);
+  const createTask = useCreateProspectTask(prospect?.id);
   const name = prospect?.displayName ?? '';
 
   return (
@@ -332,14 +337,21 @@ export function ProspectPanel({ prospect, assignees, canManage, currentPersonId,
       </Sheet>
       {prospect && (
         <>
-          <ContactDialog prospectId={prospect.id} prospectName={name} open={contactOpen} onOpenChange={setContactOpen} />
+          <ContactDialog
+            subjectName={name}
+            open={contactOpen}
+            onOpenChange={setContactOpen}
+            pending={registerContact.isPending}
+            onSubmit={(body) => registerContact.mutateAsync(body)}
+          />
           <TaskDialog
-            prospectId={prospect.id}
-            prospectName={name}
+            subjectName={name}
             assignees={assignees}
             defaultAssigneeId={prospect.assignedPersonId ?? currentPersonId}
             open={taskOpen}
             onOpenChange={setTaskOpen}
+            pending={createTask.isPending}
+            onSubmit={(body) => createTask.mutateAsync(body)}
           />
         </>
       )}

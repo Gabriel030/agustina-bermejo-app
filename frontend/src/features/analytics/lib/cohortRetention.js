@@ -3,7 +3,6 @@ import { formatDecimal } from '@/lib/formatNumber';
 export const COHORT_RETENTION_OUTCOMES = [
   { key: 'graduated', label: 'Egresaron' },
   { key: 'active', label: 'Siguen cursando' },
-  { key: 'otherWithdrawn', label: 'Otra baja' },
   { key: 'droppedOut', label: 'Desertaron' },
 ];
 
@@ -26,7 +25,6 @@ export function cohortOutcomeRows(cohorts) {
     label: cohortLabel(cohort),
     graduated: cohort.graduated,
     active: cohort.active,
-    otherWithdrawn: cohort.otherWithdrawn,
     droppedOut: cohort.droppedOut,
   }));
 }

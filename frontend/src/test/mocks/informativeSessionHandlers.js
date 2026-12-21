@@ -31,6 +31,18 @@ export const informativeSession = (overrides = {}) => ({
   ...overrides,
 });
 
+export const registrant = (overrides = {}) => ({
+  id: 1,
+  displayName: 'Lucía Fernández',
+  email: 'lucia.fernandez@correo.ar',
+  registeredAt: '2045-02-14T10:12:00',
+  emailVerified: true,
+  attended: false,
+  isProspect: false,
+  nextResendAt: null,
+  ...overrides,
+});
+
 export const registerInformativeSessionError = (sessionId) => {
   if (sessionId === INFORMATIVE_SESSION_IDS.notFound) return failure(404, 'INFORMATIVE_SESSION_NOT_FOUND');
   if (sessionId === INFORMATIVE_SESSION_IDS.full) return failure(409, 'SESSION_FULL');
@@ -75,6 +87,32 @@ export const informativeSessionHandlers = [
   http.post(`${API}/informative-sessions/:id/cancel`, ({ params }) =>
     HttpResponse.json(informativeSession({ id: Number(params.id), status: 'CANCELLED' })),
   ),
+  http.get(`${API}/informative-sessions/:id/registrants`, () =>
+    HttpResponse.json([
+      registrant(),
+      registrant({ id: 2, displayName: 'Martín Gómez', email: 'martin.gomez@correo.ar', registeredAt: '2045-02-14T18:40:00', emailVerified: false }),
+      registrant({ id: 3, displayName: 'Camila Rossi', email: 'camila.rossi@correo.ar', registeredAt: '2045-02-15T09:05:00' }),
+      registrant({
+        id: 4,
+        displayName: 'Julián Acosta',
+        email: 'julian.acosta@correo.ar',
+        registeredAt: '2045-02-15T21:30:00',
+        emailVerified: false,
+        nextResendAt: '2999-01-01T19:42:00',
+      }),
+    ]),
+  ),
+  http.put(`${API}/informative-sessions/:id/registrants/:registrantId/attendance`, ({ params }) => {
+    const sessionId = Number(params.id);
+    if (sessionId === INFORMATIVE_SESSION_IDS.cancelled) return failure(422, 'INFORMATIVE_SESSION_NOT_SCHEDULED');
+    if (sessionId === INFORMATIVE_SESSION_IDS.open) return failure(422, 'INFORMATIVE_SESSION_NOT_STARTED');
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.post(`${API}/informative-sessions/:id/registrants/:registrantId/prospect`, ({ params }) => {
+    if (Number(params.registrantId) === 99) return failure(409, 'REGISTRANT_NOT_PROSPECT');
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.post(`${API}/informative-sessions/:id/registrants/:registrantId/email-verification/resend`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/informative-sessions/:id/register`, ({ params }) => {
     const sessionId = Number(params.id);
     return (

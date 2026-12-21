@@ -34,7 +34,7 @@ export function ResetPasswordModal({ open, onClose, email, onConfirmar, isPendin
           <DialogDescription>
             {enviado
               ? `Email enviado a ${email}.`
-              : `¿Enviar el link de recuperación de contraseña a ${email}?`}
+              : `¿Enviar una contraseña temporal a ${email}? La actual deja de servir y la nueva vence en 24 horas.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -50,7 +50,7 @@ export function ResetPasswordModal({ open, onClose, email, onConfirmar, isPendin
               Cancelar
             </Button>
             <Button onClick={handleConfirmar} disabled={isPending}>
-              {isPending ? 'Enviando...' : 'Enviar link'}
+              {isPending ? 'Enviando...' : 'Enviar contraseña temporal'}
             </Button>
           </DialogFooter>
         )}

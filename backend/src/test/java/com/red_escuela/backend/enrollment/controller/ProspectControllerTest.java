@@ -286,7 +286,7 @@ class ProspectControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void confirmTransitionsToConfirmedGrantsRoleAndGeneratesResetToken() throws Exception {
+    void confirmTransitionsToConfirmedGrantsRoleAndIssuesTemporaryCredentials() throws Exception {
         Long institutionId = persistInstitution();
         Student student = persistProspect(institutionId);
         String token = tokenWithRole("preceptor5", "PRECEPTOR");
@@ -306,19 +306,9 @@ class ProspectControllerTest extends AbstractIntegrationTest {
         Student confirmado = studentRepository.findById(student.getId()).orElseThrow();
         assertThat(confirmado.getPerson().getRoles()).extracting(Role::getName).contains("ALUMNO");
 
-        List<PasswordResetToken> resetTokens = passwordResetTokenRepository.findAll();
-        assertThat(resetTokens).hasSize(1);
-
-        String rawPasswordResetCode = "123456";
-        PasswordResetToken existing = resetTokens.get(0);
-        existing.setTokenHash(com.red_escuela.backend.identity.util.TokenHashUtil.sha256Hex(rawPasswordResetCode));
-        entityManager.merge(existing);
-        entityManager.flush();
-
-        String exchangeToken = verifyResetCodeUseCase.verify(new VerifyResetCodeCommand(confirmado.getPerson().emailValue(), rawPasswordResetCode));
-        resetPasswordUseCase.reset(new ResetPasswordCommand(exchangeToken, "nuevaPassword123"));
-        AuthTokens tokens = loginUseCase.login(new LoginCommand("30111222", "nuevaPassword123", "127.0.0.1"));
-        assertThat(tokens.accessToken()).isNotBlank();
+        assertThat(passwordResetTokenRepository.findAll()).isEmpty();
+        assertThat(confirmado.getPerson().isMustChangePassword()).isTrue();
+        assertThat(confirmado.getPerson().getPassword()).isNotBlank();
     }
 
     @Test

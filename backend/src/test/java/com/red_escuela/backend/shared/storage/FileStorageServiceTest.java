@@ -5,6 +5,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -80,8 +83,55 @@ class FileStorageServiceTest {
     }
 
     @Test
-    void genuineAvatarIsStored() {
-        assertThat(storage.storeAvatar(1L, new MockMultipartFile("file", "a.png", "image/png", PNG))).endsWith(".png");
+    void genuineAvatarIsStored() throws IOException {
+        assertThat(storage.storeAvatar(1L, new MockMultipartFile("file", "a.png", "image/png", image("png", 512, 512)))).endsWith(".png");
+        assertThat(storage.storeAvatar(1L, new MockMultipartFile("file", "a.jpg", "image/jpeg", image("jpg", 512, 512)))).endsWith(".jpg");
+    }
+
+    @Test
+    void avatarWithOnlyTheMagicBytesIsRejectedAndNothingIsWritten() throws IOException {
+        MockMultipartFile fake = new MockMultipartFile("file", "a.png", "image/png", PNG);
+
+        assertThatThrownBy(() -> storage.storeAvatar(1L, fake)).isInstanceOf(InvalidImageException.class);
+        assertThat(filesUnder(uploads)).isEmpty();
+    }
+
+    @Test
+    void truncatedAvatarIsRejected() throws IOException {
+        byte[] whole = image("png", 512, 512);
+        byte[] truncated = java.util.Arrays.copyOf(whole, Math.max(40, whole.length / 2));
+
+        assertThatThrownBy(() -> storage.storeAvatar(1L, new MockMultipartFile("file", "a.png", "image/png", truncated)))
+                .isInstanceOf(InvalidImageException.class);
+    }
+
+    @Test
+    void avatarSmallerThanTheMinimumSideIsRejected() throws IOException {
+        byte[] tiny = image("png", 63, 200);
+
+        assertThatThrownBy(() -> storage.storeAvatar(1L, new MockMultipartFile("file", "a.png", "image/png", tiny)))
+                .isInstanceOf(InvalidImageException.class);
+    }
+
+    @Test
+    void avatarLargerThanTheMaximumSideIsRejected() throws IOException {
+        byte[] huge = image("png", 4097, 64);
+
+        assertThatThrownBy(() -> storage.storeAvatar(1L, new MockMultipartFile("file", "a.png", "image/png", huge)))
+                .isInstanceOf(InvalidImageException.class);
+    }
+
+    @Test
+    void avatarOnTheSideLimitsIsAccepted() throws IOException {
+        assertThat(storage.storeAvatar(1L, new MockMultipartFile("file", "a.png", "image/png", image("png", 64, 4096)))).endsWith(".png");
+    }
+
+    @Test
+    void pngDeclaredAsJpegIsRejected() throws IOException {
+        byte[] png = image("png", 128, 128);
+
+        assertThatThrownBy(() -> storage.storeAvatar(1L, new MockMultipartFile("file", "a.jpg", "image/jpeg", png)))
+                .isInstanceOf(UnsupportedFileTypeException.class);
     }
 
     @Test
@@ -94,6 +144,13 @@ class FileStorageServiceTest {
     @Test
     void genuineQrIsStored() {
         assertThat(storage.storeQr(new MockMultipartFile("file", "q.jpg", "image/jpeg", JPEG))).endsWith(".jpg");
+    }
+
+    private static byte[] image(String format, int width, int height) throws IOException {
+        BufferedImage picture = new BufferedImage(width, height, "jpg".equals(format) ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_BYTE_BINARY);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(picture, format, out);
+        return out.toByteArray();
     }
 
     private static Stream<Path> walk(Path root) throws IOException {

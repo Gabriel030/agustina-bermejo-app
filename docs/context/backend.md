@@ -466,6 +466,13 @@ proveedor real. `EmailDeliveryDispatchJob` despacha solo en días hábiles
 nunca espera a otro. El buzón `GET /notification-deliveries/simulated` existe solo con
 los perfiles `local` o `demo`.
 
+**Proveedor `smtp`:** `SmtpTransactionalEmailGateway` envía por el mismo `JavaMailSender` de identidad (su delegado, para no entrar dos veces al circuito `mail`). `MailHourlyBudget`
+(`app.mail.hourly-limit`, `app.mail.hourly-reserved-for-identity`) cuenta en una ventana de 60 minutos todo envío por SMTP; los de identidad
+nunca se frenan y los del gateway lanzan `MailHourlyLimitExceededException` (un `CircuitOpenException`: difiere sin gastar
+intentos ni abrir el circuito). Un 5xx del servidor es `TransactionalEmailRejectedException`; el resto, `TransactionalEmailDeliveryException`.
+`SmtpEncryptionBeanPostProcessor` traduce `app.mail.smtp.encryption` (`starttls`/`ssl`/`none`) a las propiedades de Jakarta Mail.
+Con `smtp` no hay seguimiento de entrega: los envíos quedan en `SENT`.
+
 **Seguimiento de entrega de correo (E41-C):** con `app.mail.transactional.provider=brevo`,
 `EmailDeliveryStatusScheduler` (cada 5 min, `@SchedulerLock`) corre `EmailDeliveryStatusJob`, que consulta
 `GET /v3/smtp/statistics/events` de Brevo (consulta periódica, no webhook: la instalación objetivo es un servidor
@@ -604,6 +611,30 @@ producción (la corrección de datos violadores es decisión de producto). `Cour
 `http://localhost:5173`, el puerto de Vite). Rate limiting en memoria (Bucket4j)
 solo en `/auth/login` y `/auth/forgot-password` — no hay rate limiting genérico de
 API, el resto de los endpoints ya exige JWT válido como barrera.
+
+### Alta de acceso con contraseña temporal (E61-A)
+
+Todo acceso creado por el sistema (personal, primer ADMIN, importación de alumnos) pasa por
+`identity.api.TemporaryCredentialsIssuer.issueTemporaryCredentials(personId)`: genera una
+contraseña aleatoria (`TemporaryPasswordGenerator`, 14 caracteres sin look-alikes), la guarda
+hasheada con `person.must_change_password = true`, revoca las sesiones previas, audita
+`TEMPORARY_CREDENTIALS_ISSUED` y manda UN mail (`EmailService.sendTemporaryCredentials`) con el
+link `app.frontend.base-url` + `/login` y la contraseña, después del commit y sin persistirla en
+ningún evento ni log. Devuelve `IssuedTemporaryCredentials(personId, email)`, nunca la contraseña.
+Volver a llamarla sobre la misma persona sirve de reenvío: invalida la contraseña anterior.
+
+Mientras el flag esté activo, `PasswordChangeRequiredFilter` responde `403 PASSWORD_CHANGE_REQUIRED`
+a todo salvo `GET /me`, `PUT /me/password` y `/auth/**`. `PUT /me/password` (actual + nueva, con la
+política vigente, nueva distinta de la actual) baja el flag, marca el email como verificado y
+revoca las sesiones: el front lleva a `/login`. `/auth/forgot-password` sigue siendo solo para quien
+olvidó una contraseña propia; al completarla con el código también baja el flag.
+
+La temporal vence a las 24 h (`auth.temporary-password.validity-hours`, columna
+`person.temporary_password_expires_at`). Vencida, el login con ella responde `401
+TEMPORARY_PASSWORD_EXPIRED` (solo si la contraseña coincide) y la cuenta sigue pendiente
+(`must_change_password` queda activo): se reemite con un reset o con «Olvidé mi contraseña». Los
+resets pedidos por la institución (personal, alumno) y la confirmación de preinscripción usan la
+misma emisión (`TemporaryCredentialsReissuer` para los casos de uso), no el flujo por código.
 
 `JWT_SECRET` no tiene default en `application.properties` a propósito — el boot
 falla explícito si falta. Para correr local ver

@@ -1,5 +1,5 @@
 import { BILLING_ERROR_MESSAGES } from '@/api/billingErrorMessages';
-import { CircuitOpenError, NetworkError, RateLimitedError } from '@/api/client';
+import { CircuitOpenError, MaintenanceError, NetworkError, RateLimitedError } from '@/api/client';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 
 const CORE_ERROR_MESSAGES = {
@@ -55,6 +55,7 @@ function kindOf(status) {
 export function describeError(error, { fallback = DEFAULT_FALLBACK } = {}) {
   if (error instanceof NetworkError) return { kind: 'network', message: error.message, retryable: true, requestId: null };
   if (error instanceof CircuitOpenError) return { kind: 'circuit', message: error.message, retryable: true, requestId: null };
+  if (error instanceof MaintenanceError) return { kind: 'maintenance', message: error.message, retryable: true, requestId: null };
   if (error instanceof RateLimitedError) return { kind: 'rate-limit', message: error.message, retryable: true, requestId: null };
   const code = error?.code ?? null;
   return {

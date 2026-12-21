@@ -20,6 +20,7 @@ import {
 import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
+import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
@@ -199,8 +200,14 @@ export const curriculumProgressHandlers = [
 export const handlers = [
   http.get(`${API}/director-approval-requests`, () => HttpResponse.json([])),
   http.get(`${API}/authorization-requests`, () => HttpResponse.json({ items: [], totalElements: 0, page: 0, size: 1 })),
+  http.post(`${API}/me/avatar`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${API}/me/avatar`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
   http.get(`${API}/me/mfa`, () => HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 })),
+  http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })),
+  http.get(`${API}/me/passkeys`, () => HttpResponse.json({ requireMfaCode: false, mfaEnabled: false, mfaRequiredByRole: false, expiresAt: null, items: [] })),
+  http.post(`${API}/auth/passkey/login/options`, () => new HttpResponse(null, { status: 404 })),
+  http.post(`${API}/auth/passkey/login/verify`, () => new HttpResponse(null, { status: 404 })),
   http.get(`${API}/people/search`, () =>
     HttpResponse.json({
       students: { items: [], total: 0 },
@@ -353,15 +360,23 @@ export const handlers = [
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
   ),
+  http.get(`${API}/analytics/combined-risk`, ({ request }) => {
+    const programId = new URL(request.url).searchParams.get('programId')
+    const items = [
+      { studentId: 501, firstName: 'Ana', lastName: 'Pérez', documentNumber: '30111222', programId: 7, programName: 'Tecnicatura en Programación', signals: ['ATTENDANCE', 'FAILED_SUBJECTS'] },
+      { studentId: 502, firstName: 'Luis', lastName: 'Gómez', documentNumber: '31222333', programId: 8, programName: 'Tecnicatura en Gestión', signals: ['FAILED_SUBJECTS', 'NO_ACTIVITY'] },
+    ].filter((item) => !programId || String(item.programId) === programId)
+    return HttpResponse.json({ items, total: items.length, page: 0, size: 20, overdueSignalEvaluated: false, includesImportedData: false, insufficientData: true })
+  }),
   http.get(`${API}/analytics/cohort-retention/export`, () => new HttpResponse('\uFEFF"Cohorte","Carrera"\r\n"2026-1C","Tecnicatura en Programación"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
   http.get(`${API}/analytics/attendance-risk/export`, () => new HttpResponse('\uFEFF"Apellido","Nombre"\r\n"Pérez","Ana"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } })),
   http.get(`${API}/analytics/cohort-retention`, ({ request }) => {
     const programId = new URL(request.url).searchParams.get('programId')
     const cohorts = [
-      { cohortId: 31, cohortCode: '2026-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 40, active: 33, graduated: 0, droppedOut: 5, otherWithdrawn: 2, retentionPercent: 87.5, includesImportedData: false, insufficientData: false },
-      { cohortId: 18, cohortCode: '2025-2C', programId: 8, programName: 'Tecnicatura en Gestión', enrolled: 25, active: 19, graduated: 0, droppedOut: 4, otherWithdrawn: 2, retentionPercent: 84, includesImportedData: false, insufficientData: false },
-      { cohortId: 22, cohortCode: '2025-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 36, active: 22, graduated: 0, droppedOut: 9, otherWithdrawn: 5, retentionPercent: 75, includesImportedData: false, insufficientData: false },
-      { cohortId: 14, cohortCode: '2024-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 32, active: 6, graduated: 14, droppedOut: 8, otherWithdrawn: 4, retentionPercent: 75, averageMonthsToGraduation: 34.5, includesImportedData: true, insufficientData: false },
+      { cohortId: 31, cohortCode: '2026-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 40, active: 35, graduated: 0, droppedOut: 5, retentionPercent: 87.5, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
+      { cohortId: 18, cohortCode: '2025-2C', programId: 8, programName: 'Tecnicatura en Gestión', enrolled: 25, active: 21, graduated: 0, droppedOut: 4, retentionPercent: 84, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
+      { cohortId: 22, cohortCode: '2025-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 36, active: 27, graduated: 0, droppedOut: 9, retentionPercent: 75, startedCoursework: 30, reachedHalfway: 10, includesImportedData: false, insufficientData: false },
+      { cohortId: 14, cohortCode: '2024-1C', programId: 7, programName: 'Tecnicatura en Programación', enrolled: 32, active: 10, graduated: 14, droppedOut: 8, retentionPercent: 75, averageMonthsToGraduation: 34.5, startedCoursework: 30, reachedHalfway: 10, includesImportedData: true, insufficientData: false },
     ]
     return HttpResponse.json({ cohorts: programId ? cohorts.filter((cohort) => String(cohort.programId) === programId) : cohorts })
   }),
@@ -434,11 +449,12 @@ export const handlers = [
   ),
   http.post(`${API}/approve-email-change`, () => new HttpResponse(null, { status: 200 })),
   http.post(`${API}/auth/login`, () =>
-    HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }),
+    HttpResponse.json({ accessToken: 'access-1', expiresIn: 900, mustChangePassword: false }),
   ),
   http.post(`${API}/auth/refresh`, () =>
     HttpResponse.json({ accessToken: 'access-2', expiresIn: 900 }),
   ),
+  http.put(`${API}/me/password`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/forgot-password`, () => new HttpResponse(null, { status: 202 })),
   http.post(`${API}/auth/verify-reset-code`, () => HttpResponse.json({ resetToken: 'reset-token-1' })),
@@ -789,6 +805,10 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/students/:id/debt-block-exceptions`, () => HttpResponse.json([])),
+  http.get(`${API}/students/:id/mirror-external-payer`, () => HttpResponse.json({ markingAvailable: true, marks: [] })),
+  http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })),
+  http.get(`${API}/program-enrollments/:id/payment-standing`, ({ params }) =>
+    HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: '2026-12-01' })),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
@@ -854,4 +874,5 @@ export const handlers = [
   ...invitationWaveHandlers,
   ...informativeSessionHandlers,
   ...newsItemHandlers,
+  ...onboardingHandlers,
 ];

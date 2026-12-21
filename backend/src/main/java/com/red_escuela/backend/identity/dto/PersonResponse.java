@@ -13,7 +13,8 @@ public record PersonResponse(
         String email, String telefono, String dni, DocumentType documentType,
         @Schema(nullable = true) String street, @Schema(nullable = true) String number, @Schema(nullable = true) String floor, @Schema(nullable = true) String city, @Schema(nullable = true) String state,
         @Schema(nullable = true) String postalCode, @Schema(nullable = true) String country, List<String> roles,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean reauthenticatesWithGoogle) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean reauthenticatesWithGoogle,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean mustChangePassword) {
 
     public static PersonResponse from(Person person) {
         var address = person.getAddress();
@@ -36,6 +37,7 @@ public record PersonResponse(
                 address == null ? null : address.getPostalCode(),
                 address == null ? null : address.getCountry(),
                 person.getRoles().stream().map(Role::getName).toList(),
-                person.reauthenticatesWithGoogle());
+                person.reauthenticatesWithGoogle(),
+                person.isMustChangePassword());
     }
 }

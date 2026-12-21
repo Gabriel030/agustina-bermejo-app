@@ -1,4 +1,12 @@
 groups:
+  - name: agustina-bermejo-heartbeat
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels: {severity: none}
+        annotations:
+          summary: "Latido: esta alerta siempre esta activa. Si el monitor externo deja de recibirla, Prometheus o Alertmanager o el servidor estan caidos"
+
   - name: agustina-bermejo
     rules:
       - alert: BackendDown
@@ -69,6 +77,13 @@ groups:
         labels: {severity: warning}
         annotations:
           summary: "No hay metricas de backup (el contenedor backup no esta corriendo o nunca hizo un backup)"
+
+      - alert: EventDeadLetterNotEmpty
+        expr: modulith_events_dead_letter{job="backend"} > 0
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Hay eventos en dead-letter: agotaron los reintentos y no se reenvian solos. Revisar GET /platform/event-dead-letters y reenviar con motivo (ADR 0003)"
 
       - alert: BillingInvariantViolated
         expr: billing_invariant_violations > 0

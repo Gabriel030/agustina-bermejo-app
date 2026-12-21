@@ -55,6 +55,11 @@ public class PasswordResetTransaction {
         Person person = resetToken.getPerson();
         publicPasswordResetBlockPolicy.requireNotBlocked(person);
         person.setPassword(passwordEncoder.encode(newPassword));
+        if (person.isMustChangePassword()) {
+            person.setMustChangePassword(false);
+            person.setTemporaryPasswordExpiresAt(null);
+            person.setEmailVerified(true);
+        }
         personRepository.save(person);
         sessionRevoker.revokeAllSessions(person);
 

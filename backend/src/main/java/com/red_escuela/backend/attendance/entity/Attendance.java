@@ -64,9 +64,16 @@ public class Attendance {
     @Column(name = "justification_rejected_at")
     private LocalDateTime justificationRejectedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "absence_type_id")
+    private AbsenceType absenceType;
+
     @PrePersist
     @PreUpdate
     private void validateSingleEnrollmentTarget() {
+        if (this.status != null && !isAbsenceRecord()) {
+            this.absenceType = null;
+        }
         if (this.status != AttendanceStatus.ABSENT) {
             this.justificationRejectionReason = null;
             this.justificationRejectedAt = null;
@@ -76,6 +83,10 @@ public class Attendance {
         if (hasCourse == hasProgram) {
             throw new IllegalStateException("Attendance must reference exactly one enrollment: course OR program.");
         }
+    }
+
+    public boolean isAbsenceRecord() {
+        return status == AttendanceStatus.ABSENT || status == AttendanceStatus.JUSTIFICATION_PENDING;
     }
 
     public Long studentId() {

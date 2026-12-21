@@ -17,9 +17,19 @@ public interface CohortRetentionRow {
 
     Long getDroppedOut();
 
-    Long getOtherWithdrawn();
-
     Double getAverageMonthsToGraduation();
+
+    Double getMedianMonthsToGraduation();
+
+    Double getP25MonthsToGraduation();
+
+    Double getP75MonthsToGraduation();
+
+    Integer getPlannedYears();
+
+    Long getStartedCoursework();
+
+    Long getReachedHalfway();
 
     Boolean getIncludesImportedData();
 }

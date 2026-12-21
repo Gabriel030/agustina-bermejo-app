@@ -185,7 +185,7 @@ begin
       ('attendance_change_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('attendance_correction', 'corrected_status', array['ABSENT', 'JUSTIFICATION_PENDING', 'JUSTIFIED', 'LATE', 'PRESENT']),
       ('attendance_correction', 'previous_status', array['ABSENT', 'JUSTIFICATION_PENDING', 'JUSTIFIED', 'LATE', 'PRESENT']),
-      ('authorization_request', 'operation_type', array['ACQUIRE_COHORT_PROMOTION', 'ALLOCATE_ACCOUNT_CREDIT', 'APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT', 'APPROVE_DRAFT_INVOICES', 'APPROVE_PENDING_BANK_TRANSFER_PAYMENT', 'CANCEL_CONFIGURATION_VERSION', 'CANCEL_INVOICE', 'CANCEL_INVOICES_AFTER_WITHDRAWAL', 'CANCEL_PRICE_VERSION', 'CHANGE_BILLING_CONFIGURATION', 'CHANGE_ENROLLMENT_BILLING_TEMPLATE', 'CHANGE_PRICE', 'CLOSE_DISCOUNT_DEFINITION', 'COMPLETE_REFUND', 'CREATE_DISCOUNT_DEFINITION', 'CREATE_LATE_PAYMENT_SETTINGS', 'DISCARD_ANNUAL_UPFRONT_REQUEST', 'FAIL_REFUND', 'GRANT_DEBT_BLOCK_EXCEPTION', 'GRANT_ENROLLMENT_FEE_EXEMPTION', 'GRANT_STUDENT_DISCOUNT', 'ISSUE_CREDIT_NOTE', 'ISSUE_INVOICE', 'ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE', 'ISSUE_LATE_FEE_DEBIT_NOTE', 'ISSUE_REFUND', 'REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT', 'REGISTER_CHARGEBACK', 'REGISTER_GATEWAY_PAYMENT', 'REGISTER_PAYMENT', 'REJECT_PENDING_BANK_TRANSFER_PAYMENT', 'REQUEST_ANNUAL_UPFRONT', 'REVERSE_CHARGEBACK', 'REVOKE_BANK_TRANSFER_APPROVAL', 'REVOKE_ENROLLMENT_FEE_EXEMPTION', 'REVOKE_STUDENT_DISCOUNT', 'SUBMIT_BANK_TRANSFER_RECEIPT']),
+      ('authorization_request', 'operation_type', array['ACQUIRE_COHORT_PROMOTION', 'ALLOCATE_ACCOUNT_CREDIT', 'APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT', 'APPROVE_DRAFT_INVOICES', 'APPROVE_PENDING_BANK_TRANSFER_PAYMENT', 'CANCEL_CONFIGURATION_VERSION', 'CANCEL_INVOICE', 'CANCEL_INVOICES_AFTER_WITHDRAWAL', 'CANCEL_MONTHLY_RUN_INVOICES', 'CANCEL_PRICE_VERSION', 'CHANGE_BILLING_CONFIGURATION', 'CHANGE_ENROLLMENT_BILLING_TEMPLATE', 'CHANGE_PRICE', 'CLOSE_DISCOUNT_DEFINITION', 'COMPLETE_REFUND', 'CREATE_DISCOUNT_DEFINITION', 'CREATE_LATE_PAYMENT_SETTINGS', 'DISCARD_ANNUAL_UPFRONT_REQUEST', 'FAIL_REFUND', 'GRANT_DEBT_BLOCK_EXCEPTION', 'GRANT_ENROLLMENT_FEE_EXEMPTION', 'GRANT_STUDENT_DISCOUNT', 'ISSUE_CREDIT_NOTE', 'ISSUE_INVOICE', 'ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE', 'ISSUE_LATE_FEE_DEBIT_NOTE', 'ISSUE_REFUND', 'REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT', 'REGISTER_CHARGEBACK', 'REGISTER_GATEWAY_PAYMENT', 'REGISTER_PAYMENT', 'REJECT_PENDING_BANK_TRANSFER_PAYMENT', 'REQUEST_ANNUAL_UPFRONT', 'REVERSE_CHARGEBACK', 'REVOKE_BANK_TRANSFER_APPROVAL', 'REVOKE_ENROLLMENT_FEE_EXEMPTION', 'REVOKE_STUDENT_DISCOUNT', 'SUBMIT_BANK_TRANSFER_RECEIPT']),
       ('authorization_request', 'required_role', array['DIRECTOR', 'DIRECTOR_OR_ADMINISTRATIVE']),
       ('authorization_request_status_change', 'event', array['APPROVE', 'EXPIRE', 'OPEN', 'REJECT', 'WITHDRAW']),
       ('authorization_request_status_change', 'from_status', array['APPROVED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
@@ -305,6 +305,7 @@ begin
       ('payment', 'refunded_amount_currency', array['ARS', 'USD']),
       ('payment_checkout_item', 'outstanding_at_selection_currency', array['ARS', 'USD']),
       ('payment_plan_option', 'cadence', array['ANNUAL_UPFRONT', 'MONTHLY']),
+      ('payment_promise', 'currency', array['ARS', 'USD']),
       ('person', 'auth_provider', array['GOOGLE', 'LOCAL']),
       ('person', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
@@ -361,6 +362,8 @@ begin
       ('intermediate_title_certificate_request', 'channel', array['STAFF', 'STUDENT']),
       ('intermediate_title_certificate_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('news_item', 'status', array['DRAFT', 'PUBLISHED']),
+      ('news_item_audience', 'role', array['ALUMNO', 'DOCENTE', 'PRECEPTOR']),
+      ('passkey_challenge', 'purpose', array['LOGIN', 'REGISTER']),
       ('person_contact_note', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
       ('person_contact_note', 'type', array['CALL', 'MESSAGE', 'NOTE', 'VISIT']),
       ('person_follow_up_task', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
@@ -766,6 +769,7 @@ with seeded_grid(role, permission_code) as (
         ('PRECEPTOR', 'analytics.read_attendance_risk'),
         ('ADMINISTRATIVO', 'analytics.read_cohort_retention'),
         ('DIRECTOR', 'analytics.read_cohort_retention'),
+        ('DIRECTOR', 'analytics.read_combined_risk'),
         ('DIRECTOR', 'announcement.create'),
         ('DOCENTE', 'announcement.create'),
         ('DIRECTOR', 'announcement.delete'),
@@ -1297,5 +1301,17 @@ join instructor_slots b on a.slot_id < b.slot_id and a.instructor_id = b.instruc
     and floor(extract(epoch from b.start_time)) < floor(extract(epoch from a.end_time))
     and a.term_period && b.term_period
 order by a.instructor_id, a.slot_id;
+
+\echo [V600] person.must_change_password nace en false para todas las cuentas existentes (nadie queda forzado a cambiar la contrasena) y se agrega TEMPORARY_CREDENTIALS_ISSUED al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
+\echo [V601] informative_session_registration.attended_at nace nula para todas las inscripciones existentes (nadie figura como asistente): columna nullable nueva, no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+\echo [V620/V621] person_passkey_handle, person_passkey y passkey_challenge son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de passkey_challenge.purpose esta en la lista de enums de arriba.
+
+\echo [V622] Solo amplia el CHECK ck_audit_log_action con PASSKEY_REGISTERED, PASSKEY_RENAMED y PASSKEY_REMOVED: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+\echo [V625] informative_session_registration.attended_at nace nula para todas las inscripciones existentes (nadie figura como asistente): columna nullable nueva, no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
+\echo [V626] se agrega PROSPECT_OPENED_FROM_INFORMATIVE_SESSION al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
+\echo [V624] Agrega person_passkey_handle.last_password_login_at (default now, rellenada con created_at), mfa_challenge.password_verified (default false) y amplia el CHECK ck_audit_log_action con PASSKEY_SUSPECT_COUNTER: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====

@@ -29,6 +29,12 @@ class BillingOffEndpointsIT extends AuthorizationMatrixSupport {
 
     private static final String GATEWAY_WEBHOOK = "POST /payments/mp-webhook";
 
+    private static final List<String> MIRROR_MARKING_ENDPOINTS = List.of(
+            "GET /students/{studentId}/mirror-external-payer",
+            "PUT /students/{studentId}/mirror-external-payer",
+            "DELETE /students/{studentId}/mirror-external-payer/{markId}",
+            "GET /students/{studentId}/mirror-external-payer/status");
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -58,7 +64,8 @@ class BillingOffEndpointsIT extends AuthorizationMatrixSupport {
         List<String> withoutMatrixRow = new ArrayList<>();
         int checked = 0;
         for (MappedEndpoint endpoint : mappedEndpoints()) {
-            if (!endpoint.handler().getBeanType().getName().startsWith(BILLING_PACKAGE) || endpoint.key().equals(GATEWAY_WEBHOOK)) {
+            if (!endpoint.handler().getBeanType().getName().startsWith(BILLING_PACKAGE) || endpoint.key().equals(GATEWAY_WEBHOOK)
+                    || MIRROR_MARKING_ENDPOINTS.contains(endpoint.key())) {
                 continue;
             }
             AuthorizationMatrixRow row = rowsByKey.get(endpoint.key());
@@ -84,7 +91,7 @@ class BillingOffEndpointsIT extends AuthorizationMatrixSupport {
     }
 
     @Test
-    void gatewayWebhookIsTheOnlyBillingEndpointDeclaredAvailableWhileBillingIsOff() {
+    void gatewayWebhookAndMirrorMarkingAreTheOnlyBillingEndpointsDeclaredAvailableWhileBillingIsOff() {
         List<String> alwaysAvailable = mappedEndpoints().stream()
                 .filter(endpoint -> endpoint.handler().getBeanType().getName().startsWith(BILLING_PACKAGE))
                 .filter(endpoint -> {
@@ -97,7 +104,8 @@ class BillingOffEndpointsIT extends AuthorizationMatrixSupport {
                 .map(MappedEndpoint::key)
                 .toList();
 
-        assertThat(alwaysAvailable).containsExactly(GATEWAY_WEBHOOK);
+        assertThat(alwaysAvailable).containsExactlyInAnyOrder(GATEWAY_WEBHOOK, MIRROR_MARKING_ENDPOINTS.get(0), MIRROR_MARKING_ENDPOINTS.get(1),
+                MIRROR_MARKING_ENDPOINTS.get(2), MIRROR_MARKING_ENDPOINTS.get(3));
     }
 
     private static MatrixRole roleAllowedOn(AuthorizationMatrixRow row) {

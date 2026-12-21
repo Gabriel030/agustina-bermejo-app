@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Megaphone } from 'lucide-react';
 import { HeroSlider } from '@/components/HeroSlider';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/Skeleton';
 import { useMyNewsItems } from '@/features/news/hooks/useMyNewsItems';
 
 const LINK_CLASS = 'mt-1.5 max-sm:h-11 max-sm:w-full';
@@ -41,7 +42,8 @@ export function NewsSlide({ item }) {
 }
 
 export function NewsCarousel() {
-  const { data } = useMyNewsItems();
+  const { data, isLoading } = useMyNewsItems();
+  if (isLoading) return <Skeleton className="h-61 w-full rounded-card md:h-67" />;
   const items = data ?? [];
   if (items.length === 0) return null;
   const slides = items.map((item) => ({ key: item.id, tone: 'accent', content: <NewsSlide item={item} /> }));

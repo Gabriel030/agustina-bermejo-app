@@ -4,12 +4,14 @@ import com.red_escuela.backend.identity.dto.AuthTokens;
 import com.red_escuela.backend.identity.entity.LoginAttempt;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.exception.InvalidCredentialsException;
+import com.red_escuela.backend.identity.exception.TemporaryPasswordExpiredException;
 import com.red_escuela.backend.identity.repository.LoginAttemptRepository;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
 import com.red_escuela.backend.identity.exception.MfaChallengeRequiredException;
 import com.red_escuela.backend.identity.specialist.DummyPasswordHash;
 import com.red_escuela.backend.identity.specialist.MfaChallengeIssuer;
+import com.red_escuela.backend.identity.specialist.PasskeyPasswordLoginRecorder;
 import com.red_escuela.backend.shared.domain.DocumentType;
 import com.red_escuela.backend.shared.domain.EmailAddress;
 import com.red_escuela.backend.shared.domain.InvalidEmailAddressException;
@@ -30,12 +32,14 @@ public class CredentialLoginTransaction {
     private final AuthTokenIssuer authTokenIssuer;
     private final DummyPasswordHash dummyPasswordHash;
     private final MfaChallengeIssuer mfaChallengeIssuer;
+    private final PasskeyPasswordLoginRecorder passkeyPasswordLoginRecorder;
     private final int lockoutMaxAttempts;
     private final long lockoutDurationMinutes;
 
     public CredentialLoginTransaction(PersonRepository personRepository, LoginAttemptRepository loginAttemptRepository,
                          PasswordEncoder passwordEncoder, AuthTokenIssuer authTokenIssuer,
                          DummyPasswordHash dummyPasswordHash, MfaChallengeIssuer mfaChallengeIssuer,
+                         PasskeyPasswordLoginRecorder passkeyPasswordLoginRecorder,
                          @Value("${auth.lockout.max-attempts}") int lockoutMaxAttempts,
                          @Value("${auth.lockout.duration-minutes}") long lockoutDurationMinutes) {
         this.personRepository = personRepository;
@@ -44,11 +48,12 @@ public class CredentialLoginTransaction {
         this.authTokenIssuer = authTokenIssuer;
         this.dummyPasswordHash = dummyPasswordHash;
         this.mfaChallengeIssuer = mfaChallengeIssuer;
+        this.passkeyPasswordLoginRecorder = passkeyPasswordLoginRecorder;
         this.lockoutMaxAttempts = lockoutMaxAttempts;
         this.lockoutDurationMinutes = lockoutDurationMinutes;
     }
 
-    @Transactional(noRollbackFor = {InvalidCredentialsException.class, MfaChallengeRequiredException.class})
+    @Transactional(noRollbackFor = {InvalidCredentialsException.class, TemporaryPasswordExpiredException.class, MfaChallengeRequiredException.class})
     public AuthTokens login(String username, String password, String ipAddress) {
         Optional<Person> personOpt = personRepository.findByUsername(username)
                 .or(() -> findByEmailIfValid(username))
@@ -70,7 +75,12 @@ public class CredentialLoginTransaction {
         }
 
         boolean matches = passwordEncoder.matches(password, person.getPassword());
-        recordAttempt(username, person, matches, ipAddress);
+        boolean expiredTemporaryPassword = matches && person.hasExpiredTemporaryPassword(ApplicationTime.now());
+        recordAttempt(username, person, matches && !expiredTemporaryPassword, ipAddress);
+
+        if (expiredTemporaryPassword) {
+            throw new TemporaryPasswordExpiredException();
+        }
 
         if (!matches) {
             registerFailedAttempt(person);
@@ -78,7 +88,8 @@ public class CredentialLoginTransaction {
         }
 
         resetLockout(person);
-        mfaChallengeIssuer.requireNoChallenge(person);
+        mfaChallengeIssuer.requireNoChallenge(person, true);
+        passkeyPasswordLoginRecorder.record(person.getId());
         return authTokenIssuer.issueTokens(person);
     }
 

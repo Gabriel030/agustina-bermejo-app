@@ -23,6 +23,26 @@ export class CircuitOpenError extends Error {
   }
 }
 
+export const MAINTENANCE_CODE = 'MAINTENANCE_MODE';
+
+export class MaintenanceError extends Error {
+  constructor(retryAfterSeconds = null) {
+    super('El sistema está en mantenimiento. Volvé a intentar en unos minutos.');
+    this.name = 'MaintenanceError';
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export async function isMaintenanceResponse(response) {
+  if (response.status !== 503) return false;
+  try {
+    const body = await response.clone().json();
+    return body?.code === MAINTENANCE_CODE;
+  } catch {
+    return false;
+  }
+}
+
 export function rateLimitMessage(retryAfterSeconds) {
   return retryAfterSeconds == null
     ? 'Demasiados intentos, probá de nuevo en unos segundos.'
@@ -119,6 +139,10 @@ export async function runWithRetry({
     const transient = TRANSIENT_STATUSES.has(response.status);
     const rateLimited = response.status === RATE_LIMITED_STATUS;
     if (!transient && !rateLimited) {
+      circuit.recordSuccess();
+      return response;
+    }
+    if (transient && (await isMaintenanceResponse(response))) {
       circuit.recordSuccess();
       return response;
     }

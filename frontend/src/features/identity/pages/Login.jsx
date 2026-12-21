@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { postLoginPathFor } from '@/lib/activeRole';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, Fingerprint } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
@@ -19,6 +19,8 @@ import {
   messageForAuthError,
 } from '@/features/identity/lib/loginErrors';
 import { useCooldown } from '@/features/identity/lib/useCooldown';
+import { usePasskeyLogin } from '@/features/identity/hooks/usePasskeyLogin';
+import { passkeyLoginErrorMessage, passkeyLoginErrorTone } from '@/features/identity/lib/passkeyLoginErrors';
 import { MfaLoginFlow } from '@/features/identity/components/mfa/MfaLoginFlow';
 
 // Épica 1 Fase 2: el botón de Google ya no es decorativo (era un <div
@@ -31,15 +33,24 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const sessionExpired = useLocation().state?.expired === true;
+  const passwordChanged = useLocation().state?.passwordChanged === true;
   const [enviando, setEnviando] = useState(false);
   const [googleIdTokenPendiente, setGoogleIdTokenPendiente] = useState(null);
   const [institutionId, setInstitutionId] = useState(null);
   const [mfaChallenge, setMfaChallenge] = useState(null);
   const [registrandoConGoogle, setRegistrandoConGoogle] = useState(false);
+  const [passkeyNotice, setPasskeyNotice] = useState(null);
   const cooldown = useCooldown();
   const { usuario, login, loginWithGoogle, registerWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const handlePasskeyMfaChallenge = useCallback((challenge) => setMfaChallenge(challenge), []);
+  const handlePasskeyError = useCallback(
+    (passkeyError) => setPasskeyNotice(passkeyError ? { message: passkeyLoginErrorMessage(passkeyError), tone: passkeyLoginErrorTone(passkeyError) } : null),
+    [],
+  );
+  const passkeyLogin = usePasskeyLogin({ onMfaChallenge: handlePasskeyMfaChallenge, onError: handlePasskeyError });
 
   useEffect(() => {
     apiFetch('/institutions')
@@ -68,17 +79,20 @@ export function Login() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError(null);
+    setPasskeyNotice(null);
     if (!username.trim() || !password.trim()) {
       setError('Ingresá tu usuario y tu contraseña.');
       return;
     }
     setEnviando(true);
+    passkeyLogin.abortConditional();
     try {
       const result = await login(username, password);
       if (result?.mfaChallenge) setMfaChallenge(result.mfaChallenge);
     } catch (err) {
       setError(messageForAuthError(err, { fallback: INVALID_CREDENTIALS_MESSAGE }));
       cooldown.start(cooldownSecondsFor(err));
+      passkeyLogin.resumeConditional();
     } finally {
       setEnviando(false);
     }
@@ -139,6 +153,7 @@ export function Login() {
             <div className="mb-1.5 text-size-12 font-semibold text-ink-soft">Usuario</div>
             <Input
               autoFocus
+              autoComplete="username webauthn"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="DNI o email"
@@ -155,12 +170,17 @@ export function Login() {
             />
           </div>
 
-          <div className="-mt-1 flex justify-end">
-            <Link to="/olvide-mi-contrasena" className="text-size-12 font-semibold text-primary">
+          <div className="-mt-1 flex items-start justify-end gap-3">
+            <Link to="/olvide-mi-contrasena" className="shrink-0 text-size-12 font-semibold text-primary">
               ¿Olvidaste tu contraseña?
             </Link>
           </div>
 
+          {passwordChanged && !error && (
+            <Notice tone="success" role="status">
+              Contraseña actualizada. Ingresá con la nueva.
+            </Notice>
+          )}
           {sessionExpired && !error && (
             <Notice tone="warning" role="status">
               {SESSION_EXPIRED_MESSAGE}
@@ -172,6 +192,16 @@ export function Login() {
               <span>{error}</span>
             </Notice>
           )}
+          {!error && passkeyNotice && (
+            <Notice
+              tone={passkeyNotice.tone}
+              role={passkeyNotice.tone === 'danger' ? 'alert' : 'status'}
+              className="flex items-start gap-2"
+            >
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{passkeyNotice.message}</span>
+            </Notice>
+          )}
 
           <Button
             type="submit"
@@ -181,6 +211,27 @@ export function Login() {
           >
             {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
           </Button>
+
+          {passkeyLogin.available && (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={passkeyLogin.waiting || enviando}
+                aria-busy={passkeyLogin.waiting || undefined}
+                onClick={passkeyLogin.signInWithButton}
+                className="w-full gap-2 rounded-control py-6 text-size-14-5 font-bold"
+              >
+                <Fingerprint aria-hidden="true" />
+                {passkeyLogin.waiting ? 'Esperando tu huella…' : 'Ingresar con huella'}
+              </Button>
+              {passkeyLogin.waiting && (
+                <p role="status" className="text-center text-size-12 text-ink-soft">
+                  Confirmá tu identidad con la huella, el rostro o el PIN de tu dispositivo.
+                </p>
+              )}
+            </>
+          )}
 
           <div className="my-2 flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />

@@ -8,6 +8,8 @@ export function absenceStandingFixture(overrides = {}) {
     allowedAbsences: 3,
     remainingAbsences: 3,
     exceedsAbsenceLimit: false,
+    classesWithoutSchedule: 0,
+    reinstated: false,
     ...overrides,
   };
 }

@@ -20,7 +20,7 @@ Es un recorrido lineal; el detalle de cada tema está en [README.md](README.md) 
 
 > **Decisión del dueño (18-dic): la PC servidor es PRODUCCIÓN REAL, con base vacía.** No hay perfil `demo`, ni seed, ni usuarios `.demo`:
 > el compose de producción fija `SPRING_PROFILES_ACTIVE: prod` y no hay forma de sembrar datos de prueba desde ahí. No usar `docs/context/test-users.md`,
-> ni el entorno de ensayo (`deploy/staging/`), ni variables `STAGING_*`. Todo dato que se cargue es real: la copia de seguridad del paso 4 va **antes**.
+> ni el entorno de ensayo (`deploy/staging/`), ni variables `STAGING_*` **en el despliegue de producción**. El DEV (20-dic, #2527) es un despliegue aparte, con su carpeta, su `.env.staging` y visible solo por la VPN: ver el runbook, «Entorno de ensayo (staging)». Todo dato que se cargue es real: la copia de seguridad del paso 4 va **antes**.
 
 ## 0. Qué se valida antes de ir (lo hace quien prepara la instalación)
 
@@ -208,17 +208,18 @@ Hasta que los pasos 3 y 4 hayan funcionado una vez, **no se cargan datos reales*
 | Árbol limpio | Se cumple igual: no tocar archivos versionados (el `.env` está ignorado por git) |
 | Copia previa, diagnóstico de migraciones, smoke | No aplican al primer arranque (la base está vacía); el smoke se corre a mano (paso siguiente) |
 
-**Camino recomendado: un tag local (no se sube al repo) y el camino manual para el primer despliegue.** **Verificado** con `--dry-run`: `deploy.sh` acepta un tag local
-creado en la PC (`git tag install-AAAAMMDD <sha>`; la prueba se hizo con uno descartable y se borró), por lo que desde el **segundo** despliegue el script y `rollback.sh` funcionan completos.
+**Camino recomendado: desplegar por SHA.** Desde este cambio `deploy.sh` y `rollback.sh` aceptan, además de un tag, el **SHA de un commit** (7 a 40 caracteres hexadecimales que existan en el checkout). Probado con los tests de `deploy/deploy.test.sh` (git y docker simulados); **no probado en la PC real**.
 
 ```bash
-SHA=$(git rev-parse HEAD)
-git tag install-$(date +%Y%m%d) "$SHA"            # tag local, no se sube; es la versión instalada
-echo "$SHA install-$(date +%Y%m%d)" >> ~/instalaciones.txt   # guardar el SHA instalado
+git fetch origin
+SHA=$(git rev-parse --short=12 origin/master)        # el SHA que se instala
+echo "$(date +%F) $SHA" >> ~/instalaciones.txt         # anotarlo: es la «versión desplegada»
+git checkout --quiet "$SHA"
+sed -i "s|^APP_VERSION=.*|APP_VERSION=$SHA|" deploy/.env   # APP_VERSION debe ser igual al valor que se le pasa al script
+BACKUP_DIR=<carpeta-de-copias> deploy/deploy.sh "$SHA"      # desde el segundo despliegue; el primero es el camino manual de abajo
 ```
 
-Poner `APP_VERSION=install-AAAAMMDD` en `deploy/.env` (mismo valor que el tag local). Si el dueño no quiere ni siquiera un tag local, usar un `APP_VERSION` fijo
-a mano (por ejemplo `produccion-1`); el camino manual de abajo funciona igual, y se pierde el uso de `deploy.sh`/`rollback.sh` (que exigen tag).
+La «versión desplegada» es ese SHA: lo informan `GET /api/actuator/info` y el pie del Director (ver «Versión desplegada» en el [runbook](README.md)). Si prefiere un nombre legible puede crear un **tag local** (`git tag install-AAAAMMDD <sha>`, no se sube) y pasar ese nombre: los dos caminos funcionan. No usar nunca `APP_VERSION=local`.
 
 **Cómo se vuelve atrás sin tag de release:**
 
@@ -290,14 +291,23 @@ Sale con código 0 si todo pasa. Si falla algo, no se sigue: ver el rollback.
 3. **Dar de alta la institución y al primer Director** desde la pantalla «Primer director» (ruta `/platform_admin/primer-director`), que llama a
    `POST /platform/provisioning/first-director` (institución, nombre, apellido, mail, documento y motivo). La pantalla consulta antes
    `GET /platform/provisioning/first-director/status`. Queda registrado en el log de aprovisionamiento.
-4. **El Director define su clave con un código que le llega por mail**: el alta emite un código de recuperación de clave
-   (`PasswordResetCodeIssuer`). Ese mail sale por **SMTP de Brevo** (`BREVO_SMTP_*`), no por el proveedor transaccional; por eso sigue funcionando
-   con `TRANSACTIONAL_MAIL_PROVIDER=mock`, pero **solo si `BREVO_SMTP_USERNAME`/`BREVO_SMTP_KEY` son reales**.
+4. **El Director recibe una contraseña temporal por mail**: el alta emite una contraseña temporal (`TemporaryCredentialsIssuer`) y manda un solo mail
+   con el enlace de ingreso (`FRONTEND_BASE_URL` + `/login`) y esa contraseña. Vence a las 24 horas; al ingresar el sistema le obliga a elegir una propia.
+   Si vence sin usarla, se vuelve a emitir desde Personal con «Resetear contraseña». El mail sale por **SMTP de Brevo** (`BREVO_SMTP_*`), no por el
+   proveedor transaccional; por eso sigue funcionando con `TRANSACTIONAL_MAIL_PROVIDER=mock`, pero **solo si `BREVO_SMTP_USERNAME`/`BREVO_SMTP_KEY` son reales**.
 5. Terminado el alta, **borrar las tres variables `APP_PLATFORM_ADMIN_*` de `deploy/.env`** y reiniciar el backend.
 
 Lo que **no** se pudo averiguar leyendo el código ni verificar: qué hace el alta si el SMTP no está configurado (no se corrió).
 
-### Decisión del dueño (18-dic): Brevo
+### Decisión del dueño (19-dic): correo de DonWeb por SMTP, en lugar de Brevo
+
+El dueño resolvió usar la casilla `no-responder` del hosting DonWeb (dominio `agustinabermejo.edu.ar`). Se carga
+`TRANSACTIONAL_MAIL_PROVIDER=smtp` y las `MAIL_SMTP_*` (host, puerto, cifrado, usuario, contraseña) más `MAIL_FROM_ADDRESS` y
+`MAIL_HOURLY_LIMIT=100`; no hace falta ninguna variable de Brevo. Tabla completa, límites y lo no verificado en
+[README.md](README.md), sección «Correo por SMTP propio (DonWeb), sin Brevo». El alta del primer Director depende de que esas
+variables sean reales, igual que con Brevo.
+
+### Decisión anterior (18-dic): Brevo
 
 El dueño crea hoy la cuenta de Brevo. Para que el alta del primer Director funcione hacen falta, ya cargadas en `deploy/.env` **antes** del paso 3 del primer Director:
 `BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY` y `MAIL_FROM_ADDRESS` con un remitente **verificado** en Brevo (ver la tabla del paso 3).
@@ -401,3 +411,68 @@ WireGuard propio queda descartado hasta confirmar que hay IP pública; Cloudflar
 
 **Qué no hacer:** exponer el 22 a internet, publicar Postgres, dejar `PasswordAuthentication yes`, compartir la clave privada o dejar la cuenta de Tailscale sin doble factor.
 
+
+## 13. Flujo remoto del día a día (resumen en llano)
+
+Todo se hace **desde una terminal en la PC servidor**; desde casa se llega con Tailscale + SSH (sección 12). Esta sección es la hoja de ruta; los comandos de cada paso están en el [runbook](README.md).
+
+1. **Prender Tailscale** en la compu de casa y entrar: `ssh <usuario>@<ip-100.x>`.
+2. En la PC: `cd agustina-bermejo-app && git fetch origin` y elegir el SHA a instalar (`git rev-parse --short=12 origin/master`). Anotarlo.
+3. **Revisar antes**: `deploy/preflight.sh` (si ya está mergeado; ver el PR «verificación de instalación») y `deploy/maintenance.sh status`.
+4. **Desplegar**: `BACKUP_DIR=<carpeta> deploy/deploy.sh <sha>`. El script prende el mantenimiento solo, hace la copia, migra, corre el smoke y, si todo está verde, lo apaga.
+5. **Si algo sale mal**: `deploy/rollback.sh <sha-anterior>` (código) o con `--restore <copia>` (código + base). Si el script falla deja el mantenimiento **prendido**: los usuarios ven el aviso hasta que lo apague quien administra (`deploy/maintenance.sh off`).
+6. **Mirar**: `docker compose --env-file deploy/.env -f docker-compose.prod.yml logs --tail=100 backend caddy` y, para la base, `... exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'`.
+
+### Claude Code en el servidor (decisión del dueño, 19-dic)
+
+- Se instala en la PC servidor siguiendo la guía oficial de Anthropic para Linux y se **autentica el dueño**, iniciando sesión con su cuenta en la terminal de la PC. **No se guardan credenciales ni tokens en el repo** ni en `deploy/.env`.
+- Se usa en el **modo de pedir aprobación en cada comando** (el predeterminado): el dueño lee y aprueba cada comando antes de que corra. No se activa ningún modo que apruebe solo.
+- **Nunca pegar claves, contraseñas ni el contenido de `deploy/.env` en el chat.** Para revisar variables se usa `deploy/preflight.sh`, que dice si están o no sin imprimir valores.
+- Claude Code puede correr `deploy.sh`, `rollback.sh`, `maintenance.sh`, los logs y `psql`; la decisión de desplegar o volver atrás es del dueño.
+
+### Cómo no quedarse afuera al tocar SSH o el firewall
+
+- Antes de cambiar `sshd_config` o `ufw`, **abrir una segunda sesión SSH y dejarla abierta** hasta probar la nueva configuración con una tercera. Si algo falla, la sesión abierta sigue funcionando.
+- Validar con `sudo sshd -t` antes de recargar. No usar `ufw enable` sin haber permitido primero el puerto 22 en la interfaz de la VPN (`sudo ufw allow in on tailscale0 to any port 22 proto tcp`).
+- Plan B si de todos modos se pierde el acceso: teclado y monitor en la PC servidor (hay que estar físicamente).
+- **NO VERIFICADO**: nada de esta sección se probó en la PC real.
+
+## 14. Mantenimiento y qué pasa si la PC cae
+
+El detalle de uso (`maintenance.sh on|off|status`, qué ve el usuario, excepciones) está en el [runbook, «Modo mantenimiento»](README.md#modo-mantenimiento). Qué hacer en cada caso:
+
+| Situación | Qué ve el usuario | Qué hacer |
+|---|---|---|
+| Despliegue o rollback con `deploy.sh`/`rollback.sh` | Aviso de mantenimiento (503) | Nada: el script lo prende y lo apaga solo |
+| Tarea manual (restaurar, probar algo) | Nada, salvo que se prenda | `deploy/maintenance.sh on --message "Volvemos a las 18:00"` y al terminar `off` |
+| Un script falló | Sigue el aviso | Revisar, arreglar o volver atrás y recién ahí `deploy/maintenance.sh off` |
+| **La PC servidor está apagada, sin internet o sin luz** | **Ninguna página**: el navegador dice que no puede conectar | No hay forma de mostrar un aviso desde una PC que no responde. Entrar por Tailscale si hay conectividad; si no, ir al local. Avisar por el canal habitual (WhatsApp, mail) |
+
+**Límite honesto:** con la red local sin dominio no hay nada «delante» de la PC que pueda mostrar un aviso cuando está caída. Cloudflare **gratis no permite una página de error propia** (es de plan pago) y hoy no hay dominio, así que se descartó por ahora. Queda como opción futura si el instituto consigue dominio y quiere pagar ese plan.
+
+## 15. Monitoreo remoto
+
+- **Solo por la VPN.** **Verificado leyendo** `deploy/monitoring/docker-compose.monitoring.yml`: Prometheus y Alertmanager **no publican puertos** y Grafana publica en `GRAFANA_BIND`, por defecto `127.0.0.1:3001` (solo la propia PC, no la red del local). No se cambia `GRAFANA_BIND` a `0.0.0.0`.
+- Para ver Grafana desde casa: túnel SSH por la VPN, `ssh -L 3001:127.0.0.1:3001 <usuario>@<ip-100.x>` y abrir `http://localhost:3001` (**no verificado**). Alternativa: `GRAFANA_BIND=<ip-100.x>:3001` en `deploy/.env` (Grafana queda visible solo dentro de la VPN; **no verificado**).
+- El perfil `monitoring` es **obligatorio** en esta instalación: `docker compose --env-file deploy/.env -f docker-compose.prod.yml -f deploy/monitoring/docker-compose.monitoring.yml --profile monitoring up -d` (**no verificado**).
+- **Alertas por Telegram**: cargar `ALERT_TELEGRAM_BOT_TOKEN` y `ALERT_TELEGRAM_CHAT_ID` en `deploy/.env` cuando el dueño los tenga (decisiones en #2444; pasos en [monitoring.md](monitoring.md)). Hasta entonces quedan **vacías** y no sale ningún aviso: miraremos Grafana a mano.
+- **Qué mirar cada mañana (2 minutos):** (1) `deploy/maintenance.sh status` dice APAGADO; (2) Grafana: backend arriba, sin alertas en rojo; (3) la copia de anoche existe y no está vacía (`ls -la $BACKUP_DIR | tail`); (4) espacio libre (`df -h $BACKUP_DIR`).
+
+## 16. Checklist de primera instalación: variables (actualizado)
+
+Se cargan en `deploy/.env` (copiado de `deploy/.env.example`). **Nunca con valores reales en el repo.**
+
+- [ ] `MFA_ENCRYPTION_KEY`: clave propia generada para esta instalación (ver la nota del `.env.example`). Guardarla en un gestor de contraseñas: perderla deja sin segundo factor a quien lo tenga.
+- [ ] `PASSKEY_ENABLED`, `PASSKEY_RP_ID`, `PASSKEY_RP_NAME`, `PASSKEY_ALLOWED_ORIGINS`, `PASSKEY_MAX_PER_PERSON`, `PASSKEY_CHALLENGE_SECONDS`, `PASSKEY_SATISFIES_MFA`, `PASSKEY_MAX_DAYS_WITHOUT_PASSWORD`: ingreso con huella, apagado por defecto. Para prenderlo: `PASSKEY_ENABLED=true`, `PASSKEY_RP_ID` con el dominio sin esquema (por ejemplo `plataforma.agustinabermejo.edu.ar`) y `PASSKEY_ALLOWED_ORIGINS` con `https://` + el mismo dominio. **Cambiar el dominio después deja huérfanas las passkeys registradas** (la contraseña sigue sirviendo). La coordinación informó que la entrada HTTPS por dominio las soporta y que la LAN por IP con `http` no (dato **no verificado** desde el repositorio): confirmarlo antes de prender la variable.
+- [ ] `BREVO_SMTP_USERNAME` / `BREVO_SMTP_KEY`: los de la cuenta Brevo del instituto (mails de recuperación y alta del primer Director).
+- [ ] `TRANSACTIONAL_MAIL_PROVIDER`: el `.env.example` quedó en `mock` desde el release 50 (no envía mails de verdad). **Pasar a `brevo` recién cuando** estén cargados `BREVO_SMTP_*` y la clave de API de Brevo y el dominio remitente esté autenticado (SPF/DKIM). Mientras sea `mock` nadie recibe mails de recuperación de clave.
+- [ ] `APP_PLATFORM_ADMIN_*`: **solo la primera vez y fuera del archivo** (exportar las variables en la terminal para el primer arranque y no dejarlas en `deploy/.env`; ver el `.env.example`).
+- [ ] `REFRESH_COOKIE_SECURE=false`: **obligatorio en red local sin HTTPS** (con `true` el navegador no guarda la sesión por HTTP). Volver a `true` cuando haya dominio con HTTPS.
+- [ ] Facturación **apagada** (`OFF`; ver sección 5). No activar sin decisión del dueño.
+- [ ] `ALERT_TELEGRAM_BOT_TOKEN` y `ALERT_TELEGRAM_CHAT_ID`: **vacías** hasta que el dueño las cargue.
+- [ ] `APP_VERSION` = el SHA a instalar (sección 7), `SITE_ADDRESS` y `BACKUP_DIR` definidos.
+- [ ] `MAINTENANCE_BYPASS_IPS`: por defecto incluye `172.16.0.0/12` (red de Docker, para el smoke local). **Verificarlo en la PC real** con un celular de la red local, siguiendo el [runbook, «Modo mantenimiento»](README.md#modo-mantenimiento); si los usuarios no ven el aviso, sacar esa red de la lista. **NO VERIFICADO.**
+
+## 17. Qué NO está verificado (resumen)
+
+Nada de lo anterior se corrió en la PC servidor real. En particular: Tailscale/SSH/ufw, Claude Code instalado, el perfil `monitoring` levantado, el modo mantenimiento con el Caddy real (ver el PR del modo mantenimiento), el despliegue por SHA fuera de los tests con git/docker simulados, y los túneles hacia Grafana. Marcar cada ítem como verificado solo después de correrlo y ver el resultado.

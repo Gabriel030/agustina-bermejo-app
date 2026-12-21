@@ -31,6 +31,7 @@ class PermissionGateCoverageTest {
 
     private static final Set<String> CONTROLLERS_FIXED_BY_ROLE = Set.of(
             ROOT + ".platform.controller.PlatformAuditLogController",
+            ROOT + ".platform.controller.PlatformEventDeadLetterController",
             ROOT + ".platform.controller.PlatformFeatureController",
             ROOT + ".platform.controller.PlatformInstituteController",
             ROOT + ".platform.controller.PlatformProvisioningController",
@@ -41,8 +42,10 @@ class PermissionGateCoverageTest {
             ROOT + ".announcement.controller.MeAnnouncementController",
             ROOT + ".announcement.controller.MeNewsItemController",
             ROOT + ".identity.controller.MePermissionController",
+            ROOT + ".identity.controller.UiStateController",
             ROOT + ".identity.controller.AuthController",
             ROOT + ".identity.controller.MfaController",
+            ROOT + ".identity.controller.PasskeyController",
             ROOT + ".identity.controller.CancelEmailChangeController",
             ROOT + ".identity.controller.InstitutionController",
             ROOT + ".identity.controller.OwnerEmailChangeApprovalController",
@@ -276,7 +279,8 @@ class PermissionGateCoverageTest {
 
     private static final Set<String> ENDPOINTS_FIXED_BY_CONDITIONAL_ROLE_RULE = Set.of(
             "CertificateTemplateController#preview", "DocumentCertificateTemplateController#preview",
-            "DocumentDebtExceptionController#issue", "DocumentDebtExceptionController#list", "DocumentDebtExceptionController#pdf");
+            "DocumentDebtExceptionController#issue", "DocumentDebtExceptionController#list", "DocumentDebtExceptionController#pdf",
+            "SetupStatusController#getSetupStatus");
 
 
     private static final Set<String> LEGAL_DOCUMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(

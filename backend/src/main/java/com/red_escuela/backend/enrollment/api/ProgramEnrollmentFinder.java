@@ -10,7 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @Transactional(readOnly = true)
@@ -73,6 +75,11 @@ public class ProgramEnrollmentFinder {
 
     public List<Long> findIdsByStudentIdAndProgramId(Long studentId, Long programId) {
         return programEnrollmentRepository.findIdsByStudentIdAndProgramId(studentId, programId);
+    }
+
+    public Map<Long, String> findProgramNamesByEnrollmentId(Long studentId) {
+        return programEnrollmentRepository.findByStudentId(studentId).stream()
+                .collect(Collectors.toMap(ProgramEnrollment::getId, enrollment -> enrollment.getProgram().getName()));
     }
 
     public List<ProgramEnrollment> findByStudent(Long studentId) {

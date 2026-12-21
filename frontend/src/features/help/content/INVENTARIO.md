@@ -175,6 +175,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `crm/contactos` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
 | `crm/presupuesto` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-budget | H |  |
 | `crm/presupuesto/:budgetId` | preceptor, administrativo, subdirector, director | — | students/crm-budget | H |  |
+| `crm/cobranza` | preceptor, administrativo, subdirector, director | administrativo, subdirector, director | students/crm-collection | E57-F | Grupo Alumnos del CRM; lista con `billing.read_overdue_contacts` |
 | `inscripciones/listas-de-espera/:kind/:id` | preceptor, administrativo, subdirector, director | — | students/waitlists | H |  |
 | `invitaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/invitations | J |  |
 | `invitaciones/:waveId` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
@@ -232,6 +233,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `revisar-configuracion/:sectionId` | director | — | students/grades-and-evaluation | H |  |
 | `solicitudes-de-asistencia` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/attendance-requests | H |  |
 | `analitica/retencion-por-cohorte` | administrativo, subdirector, director | administrativo, subdirector, director | students/cohort-retention | H |  |
+| `analitica/riesgo-combinado` | subdirector, director | subdirector, director | students/combined-risk | H |  |
 | `asistencia/en-riesgo` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/at-risk-students | H |  |
 | `reportes` | administrativo, subdirector, director | administrativo, subdirector, director | students/academic-reports | I |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |
@@ -452,6 +454,6 @@ Sin captura, con motivo:
 - `monthly-and-yearly/end-of-term`: sin captura: la pantalla es Períodos, ya capturada en `set-up-school-year/open-school-year`; no se encontró en la interfaz una acción de fin de término propia.
 - `monthly-and-yearly/monthly-and-yearly-checklist`: sin captura: es una lista de recordatorios sin pantalla propia.
 
-Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, `cohort-retention`, cobranza) siguen sin imagen.
+Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, `cohort-retention`, `combined-risk`, cobranza) siguen sin imagen.
 
 Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).

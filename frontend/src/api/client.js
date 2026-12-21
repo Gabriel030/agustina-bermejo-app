@@ -2,13 +2,13 @@
  * Wrapper fino sobre fetch — no se suma Axios/React Query en esta fase
  * (ver Spec - Fundación técnica y login local, decisión 5).
  */
-import { NetworkError, createCircuitBreaker, rateLimitMessage, runWithRetry } from '@/api/retryPolicy';
+import { MaintenanceError, NetworkError, createCircuitBreaker, isMaintenanceResponse, rateLimitMessage, runWithRetry } from '@/api/retryPolicy';
 import { ApiError } from '@/api/apiError';
 import { hasSessionHint, markSessionActive, sessionRefreshRequest } from '@/api/sessionHint';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
-export { CircuitOpenError, NetworkError } from '@/api/retryPolicy';
+export { CircuitOpenError, MaintenanceError, NetworkError } from '@/api/retryPolicy';
 export { ApiError } from '@/api/apiError';
 
 const DEFAULT_TIMEOUT_MS = 30000;
@@ -187,6 +187,11 @@ async function fetchWithAuth(path, options) {
   if (response.status === 429) {
     const retryAfter = Number(response.headers.get('Retry-After'));
     throw new RateLimitedError(Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : null);
+  }
+
+  if (await isMaintenanceResponse(response)) {
+    const retryAfter = Number(response.headers.get('Retry-After'));
+    throw new MaintenanceError(Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : null);
   }
 
   if (!response.ok) {

@@ -3,6 +3,8 @@ import {
   ADJUSTMENT_TYPE_LABELS,
   INVOICE_DOCUMENT_STATUS_LABELS,
   discountLabel,
+  formatMoney,
+  formatSignedMoney,
   formatPaymentMoment,
   hasInvoiceDetail,
   invoiceDisplayStatus,
@@ -87,5 +89,25 @@ describe('formatPaymentMoment', () => {
 
   it('shows nothing without a value', () => {
     expect(formatPaymentMoment(null)).toBe('');
+  });
+});
+
+describe('billing money formatting', () => {
+  const normalize = (text) => text.replace(/\s/g, ' ');
+
+  it('shows a dash when there is no money value', () => {
+    expect(formatMoney(null)).toBe('-');
+    expect(formatMoney(undefined)).toBe('-');
+  });
+
+  it('omits zero cents and keeps real ones', () => {
+    expect(normalize(formatMoney({ amount: '1176000.00', currency: 'ARS' }))).toBe('$ 1.176.000');
+    expect(normalize(formatMoney({ amount: '1500.50', currency: 'ARS' }))).toBe('$ 1.500,50');
+  });
+
+  it('prefixes the signed amount with plus or minus and trims zero cents', () => {
+    expect(normalize(formatSignedMoney({ amount: '2500.00', currency: 'ARS' }))).toBe('+ $ 2.500');
+    expect(normalize(formatSignedMoney({ amount: '-2500.50', currency: 'ARS' }))).toBe('− $ 2.500,50');
+    expect(normalize(formatSignedMoney({ amount: 300, currency: 'ARS' }))).toBe('+ $ 300');
   });
 });

@@ -66,7 +66,7 @@ public interface PersonRepository extends JpaRepository<Person, Long>, JpaSpecif
     @Query("delete from Person p where p.id in :ids")
     int deleteByIdIn(@Param("ids") Collection<Long> ids);
 
-    @Query("select new com.red_escuela.backend.identity.repository.AccountAccessState(p.status, p.tokenVersion) from Person p where p.id = :personId")
+    @Query("select new com.red_escuela.backend.identity.repository.AccountAccessState(p.status, p.tokenVersion, p.mustChangePassword) from Person p where p.id = :personId")
     Optional<AccountAccessState> findAccessStateById(@Param("personId") Long personId);
 
     boolean existsByRoles_Name(String roleName);
