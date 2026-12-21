@@ -226,6 +226,30 @@ describe('manual issuance confirmation dialog', () => {
     await waitFor(() => expect(screen.queryByTestId('simulation-panel')).not.toBeInTheDocument());
   });
 
+  it('puts the initial focus on Cancelar', async () => {
+    mockBackend();
+    const dialog = await openDialog();
+
+    expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+  });
+
+  it('only opens the simulation panel when the director clicks Ejecutar emisión ahora, without issuing', async () => {
+    const issued = vi.fn();
+    mockBackend({
+      issue: () => {
+        issued();
+        return HttpResponse.json(realRun(), { status: 201 });
+      },
+    });
+    renderWithProviders(<MonthlyRunPage />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ejecutar emisión ahora' }));
+
+    expect(await screen.findByTestId('simulation-panel')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(issued).not.toHaveBeenCalled();
+  });
+
   it('cancels without calling the backend', async () => {
     const issued = vi.fn();
     mockBackend({
