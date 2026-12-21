@@ -83,8 +83,8 @@ POST,/certificate-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""kin
 POST,/certificate-exceptions/direct,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""kind"":""PROGRAM"",""enrollmentId"":1,""organismKind"":""COURT"",""organismReference"":""Causa 1/2026"",""reason"":""El alumno presentó un reclamo formal ante el organismo""}"
 GET,/certificate-exceptions/summary,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/certificate-exceptions/{id},DENY,DENY,DENY,DENY,OWNER,ALLOW,ALLOW,DENY,certificate-exception,
-POST,/certificate-exceptions/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
-POST,/certificate-exceptions/{id}/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+POST,/certificate-exceptions/{id}/approve,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+POST,/certificate-exceptions/{id}/reject,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
 POST,/certificate-exceptions/{id}/withdraw,DENY,DENY,DENY,DENY,OWNER,ALLOW,ALLOW,DENY,certificate-exception,
 POST,/chargebacks/{chargebackId}/reversal,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/chargebacks/{chargebackId}/reversal/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -122,9 +122,10 @@ GET,/course-sections/{id}/attendance/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,AL
 GET,/course-sections/{id}/attendance/history,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
 GET,/course-sections/{id}/class-book,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
 GET,/course-sections/{id}/class-book/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
-PATCH,/course-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,"{""topic"":""Tema"",""observations"":""Obs""}"
+PATCH,/course-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,"{""topic"":""Tema"",""observations"":""Obs"",""reason"":""Correccion del tema dictado""}"
 GET,/course-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,
 POST,/course-sections/{id}/class-sessions/{date}/cancel,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,
+GET,/course-sections/{id}/class-sessions/{date}/revisions,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-instructor,
 POST,/course-sections/{id}/deactivate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-sections/{id}/instructors,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-sections/{id}/instructors,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -225,6 +226,10 @@ PUT,/holidays/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""date"":""2026
 DELETE,/holidays/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/institution/academic-settings,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/institution/academic-settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""justificationDeadlineBusinessDays"":5,""evaluationConfigDueDays"":15}"
+GET,/institution/branding,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
+GET,/institution/branding/{kind},PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
+PUT,/institution/branding/{kind},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+DELETE,/institution/branding/{kind},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/informative-sessions,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/informative-sessions,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,"{""title"":""Charla"",""scheduledAt"":""2030-01-01T10:00:00"",""modality"":""ONLINE"",""meetingUrl"":""https://meet.example.com/x""}"
 PUT,/informative-sessions/{id},DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,"{""title"":""Charla"",""scheduledAt"":""2030-01-01T10:00:00"",""modality"":""ONLINE"",""meetingUrl"":""https://meet.example.com/x""}"
@@ -467,9 +472,10 @@ GET,/program-sections/{id}/attendance/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,A
 GET,/program-sections/{id}/attendance/history,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
 GET,/program-sections/{id}/class-book,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
 GET,/program-sections/{id}/class-book/export,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
-PATCH,/program-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,"{""topic"":""Tema"",""observations"":""Obs""}"
+PATCH,/program-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,"{""topic"":""Tema"",""observations"":""Obs"",""reason"":""Correccion del tema dictado""}"
 GET,/program-sections/{id}/class-sessions/{date},DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,
 POST,/program-sections/{id}/class-sessions/{date}/cancel,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,section-instructor,
+GET,/program-sections/{id}/class-sessions/{date}/revisions,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-instructor,
 POST,/program-sections/{id}/deactivate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-sections/{id}/instructors,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/program-sections/{id}/instructors,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -564,6 +570,8 @@ GET,/staff/program-sections/{id}/grade-grid,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,
 GET,/staff/role-change-impact,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/staff/{id}/assignments,DENY,DENY,OWNER,DENY,ALLOW,ALLOW,ALLOW,DENY,staff-record,
 GET,/staff/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/staff/{id}/passkeys,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+DELETE,/staff/{id}/passkeys,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
 PUT,/staff/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/staff/{id}/reactivate,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/staff/{id}/reset-password,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -575,6 +583,8 @@ GET,/students,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/cohort-codes,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/students/{id}/passkeys,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+DELETE,/students/{id}/passkeys,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
 GET,/students/{id}/billing-overview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{id}/course-enrollments,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/students/{id}/course-enrollments,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -650,6 +660,13 @@ GET,/academic-resolutions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/academic-resolutions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""number"":""1/26"",""issuer"":""DGCyE"",""issuedOn"":""2026-01-01"",""effectiveFrom"":""2026-01-01""}"
 GET,/academic-resolutions/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/academic-resolutions/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""number"":""1/26"",""issuer"":""DGCyE"",""issuedOn"":""2026-01-01"",""effectiveFrom"":""2026-01-01""}"
+GET,/curriculum-plans/{id}/precheck,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/curriculum-plans/{id}/mappings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/curriculum-plans/{id}/mappings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""fromPlanId"":1}"
+GET,/curriculum-plan-mappings/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/curriculum-plan-mappings/{id}/items,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""items"":[]}"
+POST,/curriculum-plan-mappings/{id}/refresh-proposals,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/curriculum-plan-mappings/{id}/publish,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/cohorts/{id}/open,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/cohorts/{id}/responsible-preceptors,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""responsiblePreceptorIds"":[1]}"
 PATCH,/year-billing-templates/{id}/configuration,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
@@ -872,7 +889,7 @@ POST,/attendance/absence-types,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""nam
 PUT,/attendance/absence-types/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""name"":""Tipo"",""weight"":1}"
 PUT,/attendance/absence-types/{id}/active,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""active"":true}"
 PUT,/attendance/{id}/absence-type,DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,"{""absenceTypeId"":null}"
-GET,/onboarding/setup-status,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/onboarding/setup-status,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases/facets,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases/{studentId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,

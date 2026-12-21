@@ -37,7 +37,7 @@ const GRANT_ERROR_MESSAGES = {
 const REVOKE_ERROR_MESSAGES = {
   DEBT_BLOCK_EXCEPTION_ALREADY_REVOKED: 'La habilitación ya estaba revocada.',
   DEBT_BLOCK_EXCEPTION_NOT_FOUND: 'No se encontró la habilitación.',
-  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: 'La otorgó el Director o el Subdirector: solo ellos pueden revocarla.',
+  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: 'La otorgó el ADMIN o el Subdirector: solo ellos pueden revocarla.',
 };
 
 function GrantDialog({ open, onClose, onGrant, granting }) {
@@ -70,7 +70,7 @@ function GrantDialog({ open, onClose, onGrant, granting }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Habilitar excepción</DialogTitle>
-          <DialogDescription>Vence cuando termina el período elegido. Si no sos Director, queda como pedido para que lo apruebe.</DialogDescription>
+          <DialogDescription>Vence cuando termina el período elegido. Si no sos ADMIN, queda como pedido para que lo apruebe.</DialogDescription>
         </DialogHeader>
         <fieldset className="flex flex-col gap-1">
           <legend className="mb-1 text-size-14 font-semibold text-ink">Habilitar al alumno para</legend>
@@ -176,7 +176,7 @@ export function DebtBlockExceptionsSection({ studentId }) {
   async function handleGrant(payload) {
     try {
       const result = await grant.mutateAsync(payload);
-      toast.success(result?.authorizationRequestId != null ? 'Pedido enviado al Director' : 'Habilitación registrada');
+      toast.success(result?.authorizationRequestId != null ? 'Pedido enviado al ADMIN' : 'Habilitación registrada');
       setGranting(false);
       return true;
     } catch (error) {
@@ -203,7 +203,7 @@ export function DebtBlockExceptionsSection({ studentId }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-size-16 font-semibold text-ink">Habilitaciones por deuda</h2>
-          <p className="text-size-13 text-ink-faint">Una habilitación vence con el período para el que se otorga y no cambia la deuda ni las inscripciones ya hechas. Un pedido de un delegado lo aprueba el Director.</p>
+          <p className="text-size-13 text-ink-faint">Una habilitación vence con el período para el que se otorga y no cambia la deuda ni las inscripciones ya hechas. Un pedido de un delegado lo aprueba el ADMIN.</p>
         </div>
         <Button className="min-h-11" onClick={() => setGranting(true)}>Habilitar excepción</Button>
       </div>

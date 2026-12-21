@@ -56,7 +56,7 @@ describe('CertificateExceptionDetail', () => {
 
     expect(await screen.findByText('Rechazada.')).toBeInTheDocument();
     expect(screen.getAllByText('Falta el expediente completo')).toHaveLength(2);
-    expect(screen.getByText('Rechazada por el Director')).toBeInTheDocument();
+    expect(screen.getByText('Rechazada por el ADMIN')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Tu decisión' })).not.toBeInTheDocument();
   });
 
@@ -64,8 +64,8 @@ describe('CertificateExceptionDetail', () => {
     renderDetail(certificateException({ status: 'APPROVED', createdByDirector: true, validUntil: '2026-11-30T09:00:00' }));
 
     expect(await screen.findByText('Aprobada hasta el 30/11/2026.')).toBeInTheDocument();
-    expect(screen.getByText('Creada por el Director, sin pedido previo.')).toBeInTheDocument();
-    expect(screen.getByText('Creada y aprobada por el Director')).toBeInTheDocument();
+    expect(screen.getByText('Creada por el ADMIN, sin pedido previo.')).toBeInTheDocument();
+    expect(screen.getByText('Creada y aprobada por el ADMIN')).toBeInTheDocument();
   });
 
   it('showsTheExpiredBannerAndTimeline', async () => {

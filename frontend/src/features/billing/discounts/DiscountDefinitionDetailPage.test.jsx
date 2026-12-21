@@ -65,7 +65,7 @@ describe('DiscountDefinitionDetailPage', () => {
     expect(screen.getByLabelText('Aplica a')).toHaveAttribute('readonly');
   });
 
-  it('closes a promotion directly for the director with a required reason', async () => {
+  it('closes a promotion directly for the ADMIN with a required reason', async () => {
     mockDefinition(promotion());
     let body;
     mockClosure(201, { id: 3, status: 'CLOSED', authorizationRequestId: null }, (payload) => (body = payload));
@@ -92,13 +92,13 @@ describe('DiscountDefinitionDetailPage', () => {
     renderDetail(3);
 
     await user.click(await screen.findByRole('button', { name: 'Proponer cierre' }));
-    expect(screen.getByText(/El director decide. Mientras tanto la promoción sigue abierta/)).toBeInTheDocument();
+    expect(screen.getByText(/El ADMIN decide. Mientras tanto la promoción sigue abierta/)).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText(/Qué lo motiva/), 'Ya no corresponde.');
-    await user.click(screen.getByRole('button', { name: 'Enviar al director' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar al ADMIN' }));
 
     expect(await screen.findByText('Lista de descuentos')).toBeInTheDocument();
     const [message, options] = toastMock.success.mock.calls[0];
-    expect(message).toBe('Pedido de cierre enviado al director.');
+    expect(message).toBe('Pedido de cierre enviado al ADMIN.');
     expect(options.action.label).toBe('Ver mis pedidos');
   });
 

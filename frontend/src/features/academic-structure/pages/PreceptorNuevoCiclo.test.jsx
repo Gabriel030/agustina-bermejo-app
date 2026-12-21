@@ -166,7 +166,7 @@ describe('PreceptorNuevoCiclo', () => {
     expect(await screen.findByRole('button', { name: /Agregar comisión para Anatomía/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Agregar comisión para Fisiología/ })).not.toBeInTheDocument();
     expect(
-      screen.getByText('La materia todavía es un borrador: el director tiene que aprobarla antes de abrir comisiones.'),
+      screen.getByText('La materia todavía es un borrador: el ADMIN tiene que aprobarla antes de abrir comisiones.'),
     ).toBeInTheDocument();
   });
 
@@ -187,7 +187,7 @@ describe('PreceptorNuevoCiclo', () => {
     await user.click(screen.getByRole('button', { name: 'Agregar comisión' }));
 
     expect(
-      await screen.findByText('La materia todavía es un borrador: el director tiene que aprobarla antes de abrir comisiones.'),
+      await screen.findByText('La materia todavía es un borrador: el ADMIN tiene que aprobarla antes de abrir comisiones.'),
     ).toBeInTheDocument();
   });
 

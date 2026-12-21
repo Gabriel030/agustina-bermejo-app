@@ -3,14 +3,14 @@ import { cn } from '@/lib/utils';
 import { CalendarCompactDayCell, CalendarDayCell } from '@/features/workspace/components/calendar/CalendarDayCell';
 import { CalendarEventButton } from '@/features/workspace/components/calendar/CalendarEventButton';
 import { dayAriaLabel } from '@/features/workspace/components/calendar/calendarEventMeta';
-import { WEEKDAY_INITIALS, parseDateKey } from '@/features/workspace/lib/studentCalendar';
+import { parseDateKey, weekdayInitial } from '@/features/workspace/lib/studentCalendar';
 
-function WeekdayHeader() {
+function WeekdayHeader({ days }) {
   return (
     <div aria-hidden="true" className="grid grid-cols-7 text-center text-size-12 font-semibold text-ink-soft">
-      {WEEKDAY_INITIALS.map((initial, index) => (
-        <span key={index} className="py-1">
-          {initial}
+      {days.slice(0, 7).map((dateKey) => (
+        <span key={dateKey} className="py-1">
+          {weekdayInitial(parseDateKey(dateKey))}
         </span>
       ))}
     </div>
@@ -21,7 +21,7 @@ export function CalendarMonthGrid({ days, monthKey, eventsByDay, todayKey, selec
   const Cell = compact ? CalendarCompactDayCell : CalendarDayCell;
   return (
     <div className="flex flex-col">
-      <WeekdayHeader />
+      <WeekdayHeader days={days} />
       <div className="grid grid-cols-7">
         {days.map((dateKey) => (
           <Cell
@@ -62,7 +62,7 @@ export function CalendarWeekColumns({ days, eventsByDay, todayKey, selectedKey, 
               onClick={() => onSelectDay(dateKey)}
               className="flex items-center justify-start gap-1.5 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--focus-ring)"
             >
-              <span className="text-size-12 font-semibold text-ink-soft">{WEEKDAY_INITIALS[(parseDateKey(dateKey).getDay() + 6) % 7]}</span>
+              <span className="text-size-12 font-semibold text-ink-soft">{weekdayInitial(parseDateKey(dateKey))}</span>
               <span
                 className={cn(
                   'flex size-7 items-center justify-center rounded-full text-size-13 font-semibold tabular-nums',
@@ -87,7 +87,7 @@ export function CalendarWeekColumns({ days, eventsByDay, todayKey, selectedKey, 
 export function CalendarWeekStrip({ days, eventsByDay, todayKey, selectedKey, onSelectDay }) {
   return (
     <div className="flex flex-col">
-      <WeekdayHeader />
+      <WeekdayHeader days={days} />
       <div className="grid grid-cols-7">
         {days.map((dateKey) => (
           <CalendarCompactDayCell

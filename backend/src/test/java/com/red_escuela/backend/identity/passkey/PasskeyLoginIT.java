@@ -48,7 +48,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.passkey.enabled=true",
         "app.passkey.rp-id=plataforma.example.edu.ar",
         "app.passkey.allowed-origins=https://plataforma.example.edu.ar",
-        "app.passkey.max-days-without-password=30",
         "auth.rate-limit.passkey.capacity=1000"
 })
 class PasskeyLoginIT extends AbstractIntegrationTest {

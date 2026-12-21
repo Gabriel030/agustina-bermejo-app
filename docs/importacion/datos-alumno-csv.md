@@ -180,19 +180,31 @@ Requieren que `Tecnicatura Superior en Administración` exista como carrera y qu
 
 ### 9.1 Qué falta
 
-El importador **no necesita cambios de columnas** para E61: ya trae mail, DNI, rol y estado. Lo que falta está del lado de la **entrega del acceso** y es de E61 (#2525); no lo duplico.
+El importador **no necesita cambios de columnas** para E61: ya trae mail, DNI, rol y estado. Lo que faltaba está del lado de la **entrega del acceso** y es de E61 (#2525): la parte de identidad ya está en `develop` y queda la oleada.
 
-**Contrato que necesito de `e61-credenciales`** (puerto en `identity/api`, mismo estilo que `ActivationTokenIssuer`):
+**Contrato pedido a E61 y lo que quedó en `develop`** (E61 lo implementó en #2532 como `TemporaryCredentialsIssuer.issueTemporaryCredentials(personId)`, en `identity/api`; revisado el 21-dic-2026 contra `origin/develop`):
 
-| # | Contrato | Por qué |
-|---|---|---|
-| 1 | Un emisor `IssueTemporaryCredentials` (o similar) con `issue(personId)` que devuelva el mail a mandar (destinatario, asunto, cuerpo con link y contraseña temporal) **sin guardar el texto claro** | La oleada ya sabe mandar por lotes; solo cambia qué se manda |
-| 2 | Mismas **precondiciones que hoy**: persona `ACTIVE`, con mail, rol `ALUMNO`, sin contraseña previa (`ActivationTokenIssuer.java:42-49`); falla con las mismas excepciones (`PersonAlreadyActivatedException`, `PersonNotEligibleForActivationException`) | La oleada ya sabe clasificar esos errores (`InvitationSendResult`, `InvitationExclusionReason`) |
-| 3 | Efecto: contraseña temporal fuerte, `grantSystemAccess=true`, `mustChangePassword=true` (la migración V600 que planea E61) | Cambio obligatorio en el primer login |
-| 4 | **Idempotente**: reenviar a quien aún no cambió la contraseña rota la temporal y deja una sola vigente; a quien ya cambió, rechaza | `retry-failed` y reanudar una oleada pausada reintentan envíos |
-| 5 | **Un solo mail** por persona (sin el código de «olvidé mi contraseña» superpuesto) | Pedido de E61 (#2525, punto 1) |
-| 6 | Vencimiento de la temporal documentado (hoy el token vence a los 7 días) | El cuerpo del mail lo dice |
-| 7 | No tocar `HistoricalPersonRecorder.record` (seguir creando sin acceso) | Deshacer el lote depende de eso |
+| # | Contrato pedido | Qué hay en `develop` | Estado |
+|---|---|---|---|
+| 1 | Un emisor con `issue(personId)` que devuelva el mail a mandar, sin guardar el texto claro | `issueTemporaryCredentials(personId)` (`TemporaryCredentialsIssuer.java:49`) **manda el mail él mismo** después del commit (`TemporaryCredentialsMailer`, línea 66) y devuelve solo `IssuedTemporaryCredentials(personId, email)`. La contraseña en claro no se guarda | Cumplido con otra forma: la oleada no arma el mail, solo pide la emisión |
+| 2 | Mismas precondiciones que `ActivationTokenIssuer` (persona `ACTIVE`, con mail, rol `ALUMNO`, sin contraseña previa) y mismas excepciones | Solo exige mail (`TemporaryCredentialsEmailMissingException`, línea 54). No mira estado, rol ni contraseña previa | **Brecha**: la oleada tiene que seguir clasificando `ALREADY_ACTIVE` y `NOT_ELIGIBLE` antes de llamar al emisor |
+| 3 | Contraseña temporal fuerte, `grantSystemAccess=true`, `mustChangePassword=true` (V600) | `mustChangePassword=true` y vencimiento (líneas 58-59). No toca `grantSystemAccess`, y el login no lo exige: alcanza con contraseña y estado `ACTIVE` (`CredentialLoginTransaction.java:70`) | Cumplido para entrar; `grantSystemAccess` no hace falta |
+| 4 | Idempotente: reenviar rota la temporal; a quien ya cambió la contraseña, rechaza | Cada llamada rota la temporal y cierra las sesiones abiertas (línea 63). **No rechaza** a quien ya cambió la contraseña: se la pisa con una temporal nueva | **Brecha**: `retry-failed` y reanudar una oleada no pueden llamar al emisor para quien ya activó; lo cubre la misma clasificación del punto 2 |
+| 5 | Un solo mail por persona | Un mail con link a `/login` y la contraseña temporal | Cumplido |
+| 6 | Vencimiento documentado | `auth.temporary-password.validity-hours=24` (`application.properties:84`); el login rechaza la temporal vencida (`CredentialLoginTransaction.java:78`) | Cumplido, pero 24 horas contra los 7 días del link de hoy (ver pregunta abierta) |
+| 7 | No tocar `HistoricalPersonRecorder.record` | Sin cambios de #2532 | Cumplido. Una persona con temporal emitida ya tiene contraseña, así que bloquea el deshacer del lote igual que hoy (§3) |
+
+**Qué sigue faltando para que la oleada mande contraseña temporal:** el cambio en `notification/invitation` de la tabla siguiente sigue sin hacer (`InvitationActivationTokenRequester.java:23` todavía llama a `ActivationTokenIssuer`). Al hacerlo, el orden es: clasificar con las precondiciones de hoy (puntos 2 y 4) y recién después llamar a `issueTemporaryCredentials`. Como cambia cómo entra cada alumno, ese PR lo revisa Gabriel antes de mergear.
+
+**Pregunta abierta (decisión del dueño):**
+
+```text
+Contexto: la oleada manda como mucho 300 mails por día y hoy el link de activación dura 7 días; la contraseña temporal de E61 dura 24 horas.
+Pregunta: ¿cuánto tiene que durar la contraseña temporal que llega por la oleada?
+Opciones: A) 24 horas, como el alta de personal (quien no entra a tiempo pide otra a Secretaría); B) 7 días, como el link de hoy, solo para la oleada.
+Recomiendo: B, porque la oleada de 600 alumnos tarda al menos 2 días en salir (§3) y un alumno que lee el mail al día siguiente quedaría afuera y cargaría a Secretaría con reenvíos.
+Mientras tanto: el emisor queda como está (24 horas); nada cambia hasta que se haga el PR de la oleada.
+```
 
 **Cambios aditivos en el importador y su entorno (estimación):**
 
@@ -203,7 +215,7 @@ El importador **no necesita cambios de columnas** para E61: ya trae mail, DNI, r
 | Validar al **importar** que `email` ≠ `guardianEmail` (decidido el 20-dic, ver §10) | `PersonImportDefinition.validateGuardianDocument` | Hecho (XS) |
 | Opcional: subir `BROADCAST_BREVO_DAILY_LIMIT` si el proveedor lo permite | variable de entorno | 0 de código |
 
-Decisión: no se toca `notification/invitation` desde E63; eso lo resuelve E61.
+Decisión: no se toca `notification/invitation` desde E63; el cambio de la oleada lo hace E61.
 
 ### 9.2 Plan de carga real
 

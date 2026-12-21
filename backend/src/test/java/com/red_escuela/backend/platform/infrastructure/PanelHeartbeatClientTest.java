@@ -112,4 +112,20 @@ class PanelHeartbeatClientTest {
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("https");
         assertThat(new PanelHeartbeatClient("https://panel.example.org", "ic_secret", 1000, 1000)).isNotNull();
     }
+
+    @Test
+    void plainHttpToATailnetAddressIsAcceptedBecauseWireGuardAlreadyEncryptsThatHop() {
+        assertThat(new PanelHeartbeatClient("http://100.120.176.45:8081", "ic_secret", 1000, 1000)).isNotNull();
+        assertThat(new PanelHeartbeatClient("http://100.64.0.1", "ic_secret", 1000, 1000)).isNotNull();
+        assertThat(new PanelHeartbeatClient("http://100.127.255.254", "ic_secret", 1000, 1000)).isNotNull();
+    }
+
+    @Test
+    void plainHttpJustOutsideTheTailnetRangeOrByNameIsRefused() {
+        assertThatThrownBy(() -> new PanelHeartbeatClient("http://100.63.255.255", "ic_secret", 1000, 1000)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new PanelHeartbeatClient("http://100.128.0.1", "ic_secret", 1000, 1000)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new PanelHeartbeatClient("http://192.168.1.10", "ic_secret", 1000, 1000)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new PanelHeartbeatClient("http://panel.tail1234.ts.net", "ic_secret", 1000, 1000)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new PanelHeartbeatClient("http://100.120.176.256", "ic_secret", 1000, 1000)).isInstanceOf(IllegalStateException.class);
+    }
 }

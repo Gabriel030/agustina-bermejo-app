@@ -161,7 +161,7 @@ describe('StudentPaymentsCard', () => {
   });
 
   describe('row menu by role and status', () => {
-    it('offers only the chargeback to the administrative role and explains that revocation is the director\'s', async () => {
+    it('offers only the chargeback to the administrative role and explains that revocation is the ADMIN\'s', async () => {
       const user = userEvent.setup();
       renderCard();
 
@@ -170,10 +170,10 @@ describe('StudentPaymentsCard', () => {
       expect(screen.getByText('Movimiento del banco')).toBeInTheDocument();
       expect(screen.getByRole('menuitem', { name: /Registrar contracargo del banco/ })).toBeInTheDocument();
       expect(screen.queryByRole('menuitem', { name: /Revocar aprobación/ })).not.toBeInTheDocument();
-      expect(screen.getByText('La revocación de aprobaciones la hace el director.')).toBeInTheDocument();
+      expect(screen.getByText('La revocación de aprobaciones la hace el ADMIN.')).toBeInTheDocument();
     });
 
-    it('offers the chargeback and the revocation of a bank transfer to the director', async () => {
+    it('offers the chargeback and the revocation of a bank transfer to the ADMIN', async () => {
       const user = userEvent.setup();
       renderCard({ roles: ['DIRECTOR'] });
 
@@ -182,7 +182,7 @@ describe('StudentPaymentsCard', () => {
       expect(screen.getByText('Corrección interna')).toBeInTheDocument();
       expect(screen.getByRole('menuitem', { name: /Registrar contracargo del banco/ })).toBeInTheDocument();
       expect(screen.getByRole('menuitem', { name: /Revocar aprobación por error/ })).toBeInTheDocument();
-      expect(screen.queryByText('La revocación de aprobaciones la hace el director.')).not.toBeInTheDocument();
+      expect(screen.queryByText('La revocación de aprobaciones la hace el ADMIN.')).not.toBeInTheDocument();
     });
 
     it('does not offer the revocation for payments that are not bank transfers', async () => {

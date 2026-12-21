@@ -17,6 +17,7 @@ import { ModalMotivo } from '@/components/ModalMotivo';
 import { DarDeBajaModal } from '@/features/identity/components/DarDeBajaModal';
 import { ResetPasswordModal } from '@/features/identity/components/ResetPasswordModal';
 import { DatosPersonalesTab } from './tabs/DatosPersonalesTab';
+import { PersonPasskeysSection } from '@/features/identity/components/passkeys/PersonPasskeysSection';
 import { AcademicoTab } from './tabs/AcademicoTab';
 import { EvaluacionTab } from './tabs/EvaluacionTab';
 import { FinancieroTab } from './tabs/FinancieroTab';
@@ -155,6 +156,7 @@ export function LegajoAlumno() {
                 onReset={() => setResetOpen(true)}
                 onBaja={() => setBajaOpen(true)}
               />
+              {legajo && <PersonPasskeysSection ownerPath={`/students/${id}`} personName={`${legajo.nombre} ${legajo.apellido}`} framed />}
             </TabsContent>
             <TabsContent value="academico" className="mt-4">
               <AcademicoTab

@@ -127,14 +127,14 @@ describe('DataImport graduations pending review', () => {
   it('tells how many imported graduations await the Director review', async () => {
     serveBatch(batch({ graduationsPendingReview: 3 }));
     renderDetail();
-    expect(await screen.findByText(/3 egresos quedaron pendientes de revisión del Director/)).toBeInTheDocument();
+    expect(await screen.findByText(/3 egresos quedaron pendientes de revisión del ADMIN/)).toBeInTheDocument();
   });
 
   it('shows nothing when no graduation is pending', async () => {
     serveBatch(batch({ graduationsPendingReview: 0 }));
     renderDetail();
     await screen.findByLabelText('Resultado por bloque');
-    expect(screen.queryByText(/pendientes? de revisión del Director/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/pendientes? de revisión del ADMIN/)).not.toBeInTheDocument();
   });
 });
 

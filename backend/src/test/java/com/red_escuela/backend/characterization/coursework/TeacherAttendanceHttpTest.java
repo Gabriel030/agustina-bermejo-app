@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -245,5 +246,38 @@ class TeacherAttendanceHttpTest extends CourseworkCharacterizationSupport {
         getWithAuth(preceptor, "/teacher-attendance/report?instructorId=" + classroom.instructor().getId()
                 + "&from=2026-04-01&to=2026-03-01").andExpect(status().isBadRequest());
         getWithAuth(classroom.student(), "/teacher-attendance/report?from=2026-03-01&to=2026-03-31").andExpect(status().isForbidden());
+    }
+    @Test
+    void presentWithEmptyArrivalTimeAndReasonStoresBothAsNull() throws Exception {
+        Classroom classroom = classroom("ta8", "7800012");
+        Person preceptor = persistPerson("ta8.preceptor", "78000127", "PRECEPTOR");
+        long session = sessionOf(classroom, DAY_ONE, null, null);
+
+        putJson(preceptor, recordPath(session, classroom.instructor()),
+                Map.of("status", "PRESENT", "arrivalTime", "", "justificationReason", ""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.arrivalTime").doesNotExist())
+                .andExpect(jsonPath("$.justificationReason").doesNotExist());
+
+        assertThat(jdbcTemplate.queryForObject("select arrival_time is null and justification_reason is null "
+                + "from teacher_attendance where class_session_id = ?", Boolean.class, session)).isTrue();
+    }
+
+    @Test
+    void justifiedWithEmptyArrivalTimeStoresTheReasonAndNoArrivalTime() throws Exception {
+        Classroom classroom = classroom("ta9", "7800013");
+        Person preceptor = persistPerson("ta9.preceptor", "78000137", "PRECEPTOR");
+        long session = sessionOf(classroom, DAY_ONE, null, null);
+
+        putJson(preceptor, recordPath(session, classroom.instructor()),
+                Map.of("status", "JUSTIFIED", "arrivalTime", "", "justificationReason", "Licencia médica"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.arrivalTime").doesNotExist())
+                .andExpect(jsonPath("$.justificationReason").value("Licencia médica"));
+
+        assertThat(jdbcTemplate.queryForObject("select arrival_time is null from teacher_attendance where class_session_id = ?",
+                Boolean.class, session)).isTrue();
+        assertThat(jdbcTemplate.queryForObject("select justification_reason from teacher_attendance where class_session_id = ?",
+                String.class, session)).isEqualTo("Licencia médica");
     }
 }

@@ -93,7 +93,7 @@ describe('section schedule request', () => {
     expect(screen.queryByRole('button', { name: 'Modificar horario' })).not.toBeInTheDocument();
   });
 
-  it('does not offer the action to the director', async () => {
+  it('does not offer the action to the ADMIN', async () => {
     mockOffer();
     renderDetail('director');
 
@@ -158,7 +158,7 @@ describe('section schedule request', () => {
     mockOffer({ sections: [aSection({ lastRejectionReason: 'El aula está reservada' })] });
     renderDetail();
 
-    expect(await screen.findByText('El Director rechazó el nuevo horario.')).toBeInTheDocument();
+    expect(await screen.findByText('El ADMIN rechazó el nuevo horario.')).toBeInTheDocument();
     expect(screen.getByText('Motivo: “El aula está reservada”')).toBeInTheDocument();
   });
 
@@ -212,7 +212,7 @@ describe('section schedule request', () => {
     expect(dialog.getByText('Revisá los cambios', { selector: 'h3' })).toHaveFocus();
     await user.click(dialog.getByRole('button', { name: 'Enviar pedido de aprobación' }));
 
-    await vi.waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Pedido enviado al Director'));
+    await vi.waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Pedido enviado al ADMIN'));
     expect(body).toEqual({
       slots: [{ classroomId: 4, dayOfWeek: 'TUESDAY', startTime: '18:30', endTime: '20:30' }],
     });

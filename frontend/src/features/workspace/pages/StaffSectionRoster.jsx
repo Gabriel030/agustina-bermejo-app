@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ClipboardList, FileCheck2, Megaphone, TriangleAlert, Users, SearchX } from 'lucide-react';
+import { BookOpen, ClipboardList, FileCheck2, Megaphone, TriangleAlert, Users, SearchX } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
 import { Card } from '@/components/Card';
@@ -162,6 +162,8 @@ export function StaffSectionRoster() {
   const { data: entries, isLoading, isError, refetch } = useReporteAusencias(cycle ? sectionType : undefined, cycle ? sectionId : undefined);
 
   const section = sections?.find((candidate) => String(candidate.id) === String(sectionId));
+  const canReadClassBook = permissionCodes?.has('attendance.read_section') ?? false;
+  const classBookPath = `${basePath}/libro-de-temas/${sectionId}${sectionType === 'COURSE' ? '?type=COURSE' : ''}`;
   const canReinstate = sectionType === 'PROGRAM' && (permissionCodes?.has('attendance.reinstate') ?? false);
   const columns = useMemo(() => buildColumns({ canReinstate, onReinstate: setReinstating }), [canReinstate]);
   const rosterRows = useMemo(() => (entries ?? []).map(toRosterRow), [entries]);
@@ -197,6 +199,12 @@ export function StaffSectionRoster() {
               <FileCheck2 className="mr-1.5 h-4 w-4" />
               Cierre
             </Button>
+            {canReadClassBook && (
+              <Button variant="outline" className="max-md:flex-1" disabled={!cycle} onClick={() => navigate(classBookPath)}>
+                <BookOpen className="mr-1.5 h-4 w-4" />
+                Libro de temas
+              </Button>
+            )}
             <Button variant="outline" className="max-md:flex-1" onClick={() => navigate(`${basePath}/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/avisos`)}>
               <Megaphone className="mr-1.5 h-4 w-4" />
               Avisos y lectura

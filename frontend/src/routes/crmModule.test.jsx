@@ -22,7 +22,7 @@ vi.mock('@/context/AuthContext', () => ({
 
 const modulesWithCrm = (enabled) => ({ ...myModulesFixture('FULL'), crm: { enabled } });
 
-const CRM_LABELS = ['Interesados', 'Mis tareas', 'Contactos', 'Presupuesto'];
+const CRM_LABELS = ['Interesados', 'Mis tareas', 'Contactos', 'Presupuesto de descuentos'];
 const hasLink = (name) => screen.queryAllByRole('link', { name, hidden: true }).length > 0;
 
 describe('CRM module switch in the frontend', () => {
@@ -86,8 +86,8 @@ describe('CRM module switch in the frontend', () => {
     server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(modulesWithCrm(false))));
     renderWithProviders(<ThemeProvider><Layout /></ThemeProvider>, { route: '/x' });
 
-    expect((await screen.findAllByRole('link', { name: 'Alumnos', hidden: true })).length).toBeGreaterThan(0);
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'CRM' })).not.toBeInTheDocument());
+    expect((await screen.findAllByRole('link', { name: 'Inicio', hidden: true })).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Interesados (CRM)' })).not.toBeInTheDocument());
     expect(hasLink('Interesados')).toBe(false);
     expect(hasLink('Contactos')).toBe(false);
   });
@@ -98,8 +98,8 @@ describe('CRM module switch in the frontend', () => {
     renderWithProviders(<ThemeProvider><PreceptorLayout /></ThemeProvider>, { route: '/x' });
 
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'CRM' }));
-    await user.click(screen.getByRole('button', { name: /Seguimiento/ }));
+    await user.click(await screen.findByRole('button', { name: 'Ingreso' }));
+    await user.click(screen.getByRole('button', { name: /Interesados \(CRM\)/ }));
 
     expect(await screen.findByRole('link', { name: 'Interesados' })).toBeInTheDocument();
   });

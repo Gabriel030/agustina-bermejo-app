@@ -63,7 +63,7 @@ function mockBackend({ entries = ENTRIES, reportStatus = 200 } = {}) {
 
 function CurrentLocation() {
   const location = useLocation();
-  return <div data-testid="location">{location.pathname}</div>;
+  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
 }
 
 function renderRoster(role = 'preceptor') {
@@ -176,6 +176,50 @@ describe('StaffSectionRoster', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Avisos y lectura' }));
 
     expect(screen.getByTestId('location')).toHaveTextContent('/director/oferta-academica/ciclos/15/comisiones/31/avisos');
+  });
+
+  describe('class book access', () => {
+    function mockPermissions(codes) {
+      server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: codes })));
+    }
+
+    it.each(['preceptor', 'director'])('opens the class book of the section for the %s', async (role) => {
+      mockBackend();
+      mockPermissions(['attendance.read_section']);
+      renderRoster(role);
+
+      const button = await screen.findByRole('button', { name: 'Libro de temas' });
+      await waitFor(() => expect(button).toBeEnabled());
+      await userEvent.click(button);
+
+      expect(screen.getByTestId('location')).toHaveTextContent(`/${role}/libro-de-temas/31`);
+      expect(screen.getByTestId('location')).not.toHaveTextContent('type=COURSE');
+    });
+
+    it('keeps the course type when the section belongs to a course', async () => {
+      server.use(
+        http.get(`${API}/academic-offering-cycles/15`, () => HttpResponse.json({ ...PROGRAM_CYCLE, programId: null, programName: null, courseId: 9, courseName: 'Curso de Fotografía' })),
+        http.get(`${API}/academic-offering-cycles/15/sections`, () => HttpResponse.json(SECTIONS)),
+        http.get(`${API}/course-sections/31/attendance/absence-report`, () => HttpResponse.json(ENTRIES)),
+      );
+      mockPermissions(['attendance.read_section']);
+      renderRoster('preceptor');
+
+      const button = await screen.findByRole('button', { name: 'Libro de temas' });
+      await waitFor(() => expect(button).toBeEnabled());
+      await userEvent.click(button);
+
+      expect(screen.getByTestId('location')).toHaveTextContent('/preceptor/libro-de-temas/31?type=COURSE');
+    });
+
+    it('hides the class book without permission to read the section', async () => {
+      mockBackend();
+      mockPermissions(['attendance.reinstate']);
+      renderRoster('preceptor');
+
+      await screen.findByText('Acosta, Joaquín');
+      expect(screen.queryByRole('button', { name: 'Libro de temas' })).not.toBeInTheDocument();
+    });
   });
 
   describe('reinstatement', () => {

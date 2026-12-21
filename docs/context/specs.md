@@ -24,7 +24,7 @@ Todo lo que es **producto** (qué pantallas hay, qué flujo sigue una feature, q
                                                      backfill de QA, transversal a los
                                                      dos roadmaps
     Diseño UI - Vidrio Líquido/
-      Diseño UI - Vidrio Líquido.md                ← sistema de diseño, tokens, reglas
+      Diseño UI - Vidrio Líquido.md                ← diseño anterior, obsoleto: no usar (vigente: design-system.md)
       Pantallas/*.md                                ← una nota por mockup, con preview
     Épica N - <nombre>/
       Épica N - <nombre>.md                        ← índice de la épica

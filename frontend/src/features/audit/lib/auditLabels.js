@@ -10,6 +10,7 @@ const ACTIONS = {
   PASSKEY_RENAMED: ['Dispositivo con huella renombrado', 'neutral'],
   PASSKEY_REMOVED: ['Huella quitada', 'warning'],
   PASSKEY_SUSPECT_COUNTER: ['Huella con contador sospechoso', 'danger'],
+  PASSKEYS_REVOKED: ['Huellas de ingreso revocadas por administración', 'warning'],
   STUDENT_WITHDRAWN: ['Baja de alumno', 'danger'],
   STUDENT_REACTIVATED: ['Reactivación de alumno', 'success'],
   ENROLLMENT_WITHDRAWN_BY_STAFF: ['Baja de inscripción', 'danger'],
@@ -41,7 +42,7 @@ const ACTIONS = {
   GATEWAY_PAYMENT_CHECKOUT_EXPIRED: ['Checkout de pago vencido', 'neutral'],
   GATEWAY_PAYMENT_UNMATCHED: ['Pago sin comprobante asociado', 'warning'],
   GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT: ['Pago duplicado para un checkout', 'danger'],
-  CERTIFICATE_EXCEPTION_DIRECT_CREATED: ['Excepción creada por el Director', 'accent'],
+  CERTIFICATE_EXCEPTION_DIRECT_CREATED: ['Excepción creada por el ADMIN', 'accent'],
   CERTIFICATE_SIGNATORY_CREATED: ['Firmante de certificado creado', 'success'],
   CERTIFICATE_SIGNATORY_UPDATED: ['Firmante de certificado modificado', 'neutral'],
   CERTIFICATE_SIGNATORY_PERMS_CHANGED: ['Permisos de firmante modificados', 'accent'],
@@ -116,6 +117,7 @@ const ACTIONS = {
   MONTHLY_RUN_INVOICES_CANCELLED: ['Facturas de una corrida mensual anuladas', 'warning'],
   RESOLUTION_CREATED: ['Resolución académica cargada', 'success'],
   RESOLUTION_UPDATED: ['Resolución académica modificada', 'info'],
+  PLAN_MAPPING_PUBLISHED: ['Mapeo entre planes publicado', 'success'],
   DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
   WHATSAPP_DAILY_LIMIT_CHANGED: ['Tope diario de WhatsApp modificado', 'warning'],
@@ -167,6 +169,7 @@ const ENTITIES = {
   COLLECTION_TASK: 'Tarea de cobranza',
   MONTHLY_INVOICE_RUN: 'Corrida mensual de facturación',
   ACADEMIC_RESOLUTION: 'Resolución académica',
+  CURRICULUM_PLAN_MAPPING: 'Mapeo entre planes',
   MIRROR_EXTERNAL_PAYER: 'Alumno que paga por fuera',
   PLATFORM_INSTITUTE: 'Instituto del panel',
   EVENT_PUBLICATION: 'Evento interno',
@@ -179,7 +182,7 @@ const ENTITIES = {
 };
 
 const ROLES = {
-  DIRECTOR: 'Director',
+  DIRECTOR: 'ADMIN',
   SUBDIRECTOR: 'Subdirector',
   ADMINISTRATIVO: 'Administrativo',
   PRECEPTOR: 'Preceptor',

@@ -100,7 +100,7 @@ export function DiscountDefinitionDetailPage() {
             {promotion ? <PromotionStatusPill status={definition.cohortPromotionStatus} /> : <DiscountStatusPill entry={definition} />}
             <span className="text-sm text-ink-faint">
               {typeLabel(definition.discountType)} · creado el {formatIsoDate(definition.createdAt)}
-              {definition.directPublication ? '' : ' · aprobado por el director'}
+              {definition.directPublication ? '' : ' · aprobado por el ADMIN'}
             </span>
           </div>
           {!closed && (

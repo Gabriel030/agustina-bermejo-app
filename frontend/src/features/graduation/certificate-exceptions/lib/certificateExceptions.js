@@ -76,7 +76,7 @@ export function isOpenExceptionStatus(status) {
 
 export function requesterLabelOf(exception, currentUserId) {
   if (exception.requestedById === currentUserId) return 'Vos';
-  return exception.createdByDirector ? 'el Director' : 'Administración';
+  return exception.createdByDirector ? 'el ADMIN' : 'Administración';
 }
 
 export function indexByEnrollment(requests) {
@@ -92,7 +92,7 @@ export function describeExceptionRow(exception, directory) {
   const known = directory.get(`${exception.enrollmentId}:${exception.kind}`);
   return {
     ...exception,
-    requesterName: exception.createdByDirector ? 'El Director' : 'Administración',
+    requesterName: exception.createdByDirector ? 'El ADMIN' : 'Administración',
     studentName: known?.studentName ?? `Alumno ${exception.studentId}`,
     programName: known?.programName ?? '—',
   };
@@ -117,15 +117,15 @@ export function timelineEntries(exception) {
   const entries = [];
   entries.push(
     exception.createdByDirector
-      ? { key: 'created', title: 'Creada y aprobada por el Director', when: formatDateTime(exception.requestedAt) }
+      ? { key: 'created', title: 'Creada y aprobada por el ADMIN', when: formatDateTime(exception.requestedAt) }
       : { key: 'requested', title: `Pedida por ${exception.requesterName}`, when: formatDateTime(exception.requestedAt) },
   );
   const approvedStates = ['APPROVED', 'CONSUMED', 'EXPIRED'];
   if (!exception.createdByDirector && approvedStates.includes(exception.status)) {
-    entries.push({ key: 'approved', title: 'Aprobada por el Director', when: formatDateTime(exception.decidedAt), detail: exception.decisionReason });
+    entries.push({ key: 'approved', title: 'Aprobada por el ADMIN', when: formatDateTime(exception.decidedAt), detail: exception.decisionReason });
   }
   if (exception.status === 'REJECTED') {
-    entries.push({ key: 'rejected', title: 'Rechazada por el Director', when: formatDateTime(exception.decidedAt), detail: exception.decisionReason });
+    entries.push({ key: 'rejected', title: 'Rechazada por el ADMIN', when: formatDateTime(exception.decidedAt), detail: exception.decisionReason });
   }
   if (approvedStates.includes(exception.status) && exception.validUntil) {
     entries.push({ key: 'validUntil', title: `Vence el ${formatFullDate(exception.validUntil)}` });

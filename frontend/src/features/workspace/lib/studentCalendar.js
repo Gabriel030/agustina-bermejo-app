@@ -14,7 +14,17 @@ const MONTHS_LONG = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
 ];
-export const WEEKDAY_INITIALS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const WEEKDAY_INITIALS_MONDAY_FIRST = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+export const WEEK_STARTS = { MONDAY: 1, SUNDAY: 0 };
+export const WEEKDAY_INITIALS = WEEKDAY_INITIALS_MONDAY_FIRST;
+
+export function weekdayInitials(weekStart = WEEK_STARTS.MONDAY) {
+  return weekStart === WEEK_STARTS.SUNDAY ? ['D', ...WEEKDAY_INITIALS_MONDAY_FIRST.slice(0, 6)] : WEEKDAY_INITIALS_MONDAY_FIRST;
+}
+
+export function weekdayInitial(date) {
+  return WEEKDAY_INITIALS_MONDAY_FIRST[(date.getDay() + 6) % 7];
+}
 
 export function institutionTodayKey(now = new Date()) {
   return institutionDayFormat.format(now);
@@ -33,20 +43,20 @@ export function addDays(date, amount) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
 }
 
-export function startOfWeek(date) {
-  return addDays(date, -((date.getDay() + 6) % 7));
+export function startOfWeek(date, weekStart = WEEK_STARTS.MONDAY) {
+  return addDays(date, -((date.getDay() - weekStart + 7) % 7));
 }
 
-export function weekDayKeys(date) {
-  const start = startOfWeek(date);
+export function weekDayKeys(date, weekStart = WEEK_STARTS.MONDAY) {
+  const start = startOfWeek(date, weekStart);
   return Array.from({ length: 7 }, (_, index) => localIsoDate(addDays(start, index)));
 }
 
-export function monthRange(date) {
+export function monthRange(date, weekStart = WEEK_STARTS.MONDAY) {
   const first = new Date(date.getFullYear(), date.getMonth(), 1);
   const last = new Date(date.getFullYear(), date.getMonth() + 1, 0);
-  const start = startOfWeek(first);
-  const end = addDays(startOfWeek(last), 6);
+  const start = startOfWeek(first, weekStart);
+  const end = addDays(startOfWeek(last, weekStart), 6);
   const dayCount = Math.round((end - start) / 86_400_000) + 1;
   const days = Array.from({ length: dayCount }, (_, index) => localIsoDate(addDays(start, index)));
   return { from: days[0], to: days[days.length - 1], days };
@@ -70,8 +80,8 @@ export function formatMonthTitle(date) {
   return `${MONTHS_LONG[date.getMonth()]} de ${date.getFullYear()}`;
 }
 
-export function formatWeekTitle(date) {
-  const days = weekDayKeys(date).map(parseDateKey);
+export function formatWeekTitle(date, weekStart = WEEK_STARTS.MONDAY) {
+  const days = weekDayKeys(date, weekStart).map(parseDateKey);
   const first = days[0];
   const last = days[6];
   if (first.getMonth() === last.getMonth()) {

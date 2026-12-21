@@ -14,6 +14,8 @@ public interface PersonPasskeyRepository extends JpaRepository<PersonPasskey, Lo
 
     List<PersonPasskey> findByPersonIdAndRpIdAndRevokedAtIsNull(Long personId, String rpId);
 
+    List<PersonPasskey> findByPersonIdAndRevokedAtIsNull(Long personId);
+
     long countByPersonIdAndRpIdAndRevokedAtIsNull(Long personId, String rpId);
 
     boolean existsByCredentialId(byte[] credentialId);

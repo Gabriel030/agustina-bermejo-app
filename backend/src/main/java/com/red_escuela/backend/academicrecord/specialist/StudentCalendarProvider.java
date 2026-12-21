@@ -38,6 +38,15 @@ public class StudentCalendarProvider implements MyCalendarProvider {
         return calendarOf(studentId, from, to).events();
     }
 
+    public List<CalendarEvent> institutionEvents(LocalDate from, LocalDate to) {
+        CalendarQuery query = new CalendarQuery(null, from, to, List.of(), holidayFinder.findBetween(from, to));
+        return sources.stream()
+                .filter(HolidayEventSource.class::isInstance)
+                .flatMap(source -> source.eventsFor(query).stream())
+                .sorted(EVENT_ORDER)
+                .toList();
+    }
+
     public StudentCalendar calendarOf(Long studentId, LocalDate from, LocalDate to) {
         List<ActiveSectionView> activeSections = activeSectionsReader.listActiveSectionsOfStudent(studentId);
         CalendarQuery query = new CalendarQuery(studentId, from, to, activeSections, holidayFinder.findBetween(from, to));

@@ -11,7 +11,7 @@ function groupsOf(role) {
 const screens = ROLES_WITH_GROUPS.flatMap((role) =>
   groupsOf(role)
     .filter((group) => group.label)
-    .flatMap((group) => group.items.map((item) => [role, group.label, item.label, item.to, group.items[0].to])),
+    .flatMap((group) => group.items.filter((item) => !item.to.includes('?')).map((item) => [role, group.label, item.label, item.to, group.items[0].to])),
 );
 
 describe('composeMenuTrail', () => {
@@ -29,7 +29,7 @@ describe('composeMenuTrail', () => {
 
   it('links the group to its first screen', () => {
     const trail = composeMenuTrail(groupsOf('administrativo'), '/administrativo/crm/presupuesto', []);
-    expect(trail[0]).toEqual({ label: 'CRM', to: '/administrativo/crm/resumen' });
+    expect(trail[0]).toEqual({ label: 'Ingreso', to: '/administrativo/solicitudes-de-ingreso' });
   });
 
   it('adds one level for a detail screen and links the screen', () => {
@@ -66,14 +66,14 @@ describe('composeMenuTrail', () => {
   });
 
   it.each([
-    ['/director/preceptores', ['Personas', 'Preceptores']],
-    ['/director/inscripciones/listas-de-espera', ['Admisión', 'Listas de espera']],
-    ['/director/comunicaciones', ['Admisión', 'Comunicaciones']],
-    ['/director/crm/presupuesto', ['Admisión', 'Presupuesto']],
-    ['/director/asistencia/en-riesgo', ['Académico', 'Alumnos en riesgo']],
-    ['/director/bloqueo-por-deuda', ['Facturación', 'Bloqueo por deuda']],
-    ['/director/egresos', ['Titulación', 'Egresos']],
-    ['/director/constancias-por-excepcion', ['Titulación', 'Emitir por excepción']],
+    ['/director/preceptores', ['Personas', 'Cobertura de preceptores']],
+    ['/director/inscripciones/listas-de-espera', ['Ingreso', 'Listas de espera']],
+    ['/director/comunicaciones', ['Personas', 'Comunicaciones']],
+    ['/director/crm/presupuesto', ['Ingreso', 'Presupuesto de descuentos']],
+    ['/director/asistencia/en-riesgo', ['Cursada', 'Alumnos en riesgo']],
+    ['/director/bloqueo-por-deuda', ['Cobranza', 'Bloqueo por deuda']],
+    ['/director/egresos', ['Títulos', 'Egresos']],
+    ['/director/constancias-por-excepcion', ['Títulos', 'Constancia por excepción de deuda']],
     ['/director/backups', ['Instituto', 'Backups']],
   ])('puts the director screen %s under its new group', (path, labels) => {
     expect(composeMenuTrail(groupsOf('director'), path, []).map((crumb) => crumb.label)).toEqual(labels);
@@ -81,8 +81,8 @@ describe('composeMenuTrail', () => {
 
   it('names the renamed screens', () => {
     const billing = composeMenuTrail(groupsOf('administrativo'), '/administrativo/facturacion', []);
-    expect(billing.map((crumb) => crumb.label)).toEqual(['Facturación', 'Estados de cuenta']);
+    expect(billing.map((crumb) => crumb.label)).toEqual(['Cobranza', 'Estados de cuenta']);
     const terms = composeMenuTrail(groupsOf('director'), '/director/periodos', []);
-    expect(terms.map((crumb) => crumb.label)).toEqual(['Académico', 'Períodos']);
+    expect(terms.map((crumb) => crumb.label)).toEqual(['Oferta y calendario', 'Períodos']);
   });
 });

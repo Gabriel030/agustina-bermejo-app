@@ -127,7 +127,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
 
     private void addSubject(Program program, Subject subject) {
         programSubjectService.addSubject(program.getId(), new CreateProgramSubjectRequest(
-                subject.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 10, null, null, null));
+                subject.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 300, null, null, null));
     }
 
     private Student persistStudent(String dni) {
@@ -199,7 +199,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
 
     private ProgramSubject addToProgram(Program program, Subject subject, int year) {
         return programSubjectService.addSubject(program.getId(), new CreateProgramSubjectRequest(
-                subject.getId(), ProgramSubjectCategory.MANDATORY, year, CurricularTerm.FIRST, 10, null, null, null));
+                subject.getId(), ProgramSubjectCategory.MANDATORY, year, CurricularTerm.FIRST, 300, null, null, null));
     }
 
     private void startNewPlanVersionWithout(Program program, Long copyFromPlanId, Subject droppedSubject, Subject droppedPrerequisiteOwner) {
@@ -236,7 +236,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
                 new CreateCurriculumPlanRequest("Plan sin materias previas", LocalDate.now(clock), null, null, null, null));
         Subject chemistry = persistSubject("Química");
         programSubjectService.addSubjectToPlan(draft.id(), new CreateProgramSubjectRequest(
-                chemistry.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 10, null, null, null));
+                chemistry.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 300, null, null, null));
         activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
         return chemistry;
@@ -279,7 +279,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         CurriculumPlanResponse draft = createCurriculumPlanUseCase.createDraftVersion(startedEarlier(program).getId(),
                 new CreateCurriculumPlanRequest("Plan nuevo", LocalDate.now(clock), null, null, null, cohort.getPlan().getId()));
         ProgramSubject newEntry = programSubjectService.addSubjectToPlan(draft.id(), new CreateProgramSubjectRequest(
-                onlyInNewPlan.getId(), ProgramSubjectCategory.MANDATORY, 2, CurricularTerm.FIRST, 10, null, null, null));
+                onlyInNewPlan.getId(), ProgramSubjectCategory.MANDATORY, 2, CurricularTerm.FIRST, 300, null, null, null));
         Long algebraEntryInNewPlan = programCurriculumFinder.findProgramSubjectOfPlan(draft.id(), algebra.getId()).orElseThrow().id();
         programSubjectService.addPrerequisite(newEntry.getId(),
                 new AddPrerequisiteRequest(algebraEntryInNewPlan, RequirementType.APPROVED, null, null));
@@ -370,6 +370,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         Program program = persistProgram("Carrera con materia dada de baja");
         Subject biology = persistSubject("Biología");
         addToProgram(program, biology, 1);
+        addToProgram(program, persistSubject("Histología"), 1);
         ProgramCohort cohort = persistOpenCohort(program);
         Student student = persistStudent("72000002");
         entityManager.flush();

@@ -89,7 +89,7 @@ Los siembran `DemoCrmSeedStep` (orden 80), `DemoCommunicationsSeedStep` (90), `D
 | Alumno: Pagos | `alumno.demo` | Cuotas mensuales de Gestión Cultural: de marzo a agosto 2026 pagas, las siguientes vencidas |
 | Alumno: Reuniones informativas | `alumno.demo` | Inscripto a 2 reuniones (una online, una presencial); hay una cuarta sin inscripción y una cancelada |
 | Preceptor: Solicitudes de ingreso | `preceptor.demo` | Solicitudes pendientes y una rechazada con motivo; interesados con contactos y tareas (una vencida por interesado) |
-| Preceptor/Administrativo: CRM | `preceptor.demo`, `administrativo.demo` | 7 interesados en etapas distintas (nuevo, contactado, reunión, documentación, solicitud, perdido) |
+| Preceptor/Administrativo: CRM | `preceptor.demo`, `administrativo.demo` | 16 interesados como el lienzo: 13 activos (3 nuevos, 3 contactados, 3 en reunión, 2 en documentación y 2 con solicitud) repartidos entre `administrativo.demo` (6), `preceptor.demo` (3) y sin responsable (4), más 3 perdidos con motivo |
 | Docente: Mis comisiones | `docente.demo` | 6 comisiones, con dos avisos (uno urgente) en la primera |
 | Administrativo/Director: Oleadas | `administrativo.demo`, `director.demo` | Una oleada en curso y otra en borrador sobre dos lotes de ingresantes (`ingresanteN.demo`, sin contraseña hasta activar) |
 | Administrativo/Director: Comunicaciones | `administrativo.demo` | Un envío confirmado, uno cancelado y uno en borrador; 3 novedades (2 publicadas) |
