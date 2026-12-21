@@ -9,10 +9,13 @@ import com.red_escuela.backend.academicstructure.entity.CurriculumPlanMapping;
 import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingDraftExistsException;
 import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingPlansMismatchException;
+import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingSubjectOutsidePlanException;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanMappingRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,12 +48,22 @@ public class PlanMappingDrafter {
         List<PlanMappingRow> rows = proposalsFor(baseRows, fromPlanId, toPlanId);
         CurriculumPlanMapping mapping = CurriculumPlanMapping.draft(fromPlanId, toPlanId, version, rows,
                 LocalDateTime.now(clock));
-        return mappingRepository.saveAndFlush(mapping).getId();
+        return saveDraft(mapping).getId();
+    }
+
+    private CurriculumPlanMapping saveDraft(CurriculumPlanMapping mapping) {
+        try {
+            return mappingRepository.saveAndFlush(mapping);
+        } catch (DataIntegrityViolationException exception) {
+            throw new CurriculumPlanMappingDraftExistsException(mapping.getFromPlanId(), mapping.getToPlanId());
+        }
     }
 
     @Transactional
     public void replaceRows(Long mappingId, List<PlanMappingRow> rows) {
         CurriculumPlanMapping mapping = lock(mappingId);
+        mapping.requireDraft();
+        requireSubjectsInTheirPlans(rows, mapping);
         mapping.replaceRows(rows);
         mappingRepository.saveAndFlush(mapping);
     }
@@ -66,6 +79,19 @@ public class PlanMappingDrafter {
         List<Long> fromSubjectIds = subjectIdsOf(fromPlanId);
         List<Long> toSubjectIds = subjectIdsOf(toPlanId);
         return PlanMappingProposals.reconcile(baseRows, fromSubjectIds, toSubjectIds);
+    }
+
+    private void requireSubjectsInTheirPlans(List<PlanMappingRow> rows, CurriculumPlanMapping mapping) {
+        Set<Long> fromSubjects = Set.copyOf(subjectIdsOf(mapping.getFromPlanId()));
+        Set<Long> toSubjects = Set.copyOf(subjectIdsOf(mapping.getToPlanId()));
+        for (PlanMappingRow row : rows) {
+            if (row.hasOrigin() && !fromSubjects.contains(row.fromSubjectId())) {
+                throw new CurriculumPlanMappingSubjectOutsidePlanException(row.fromSubjectId(), mapping.getFromPlanId());
+            }
+            if (row.hasDestination() && !toSubjects.contains(row.toSubjectId())) {
+                throw new CurriculumPlanMappingSubjectOutsidePlanException(row.toSubjectId(), mapping.getToPlanId());
+            }
+        }
     }
 
     private List<Long> subjectIdsOf(Long planId) {

@@ -112,7 +112,7 @@ public class CurriculumPlanMapping {
         rows.stream().map(row -> CurriculumPlanMappingItem.of(this, row)).forEach(items::add);
     }
 
-    private void requireDraft() {
+    public void requireDraft() {
         if (!isDraft()) {
             throw new CurriculumPlanMappingNotEditableException(id);
         }
