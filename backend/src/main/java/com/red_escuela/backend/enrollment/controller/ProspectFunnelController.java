@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.controller;
 
+import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.enrollment.dto.ProspectApplicationResponse;
 import com.red_escuela.backend.enrollment.dto.ProspectSummaryResponse;
 import com.red_escuela.backend.enrollment.dto.StartProspectApplicationRequest;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@RequiresModule(RequiresModule.CRM)
 @RestController
 @RequestMapping("/prospects")
 public class ProspectFunnelController {

@@ -6,5 +6,5 @@ import { followsPermissionGrid } from '@/routes/permissionGating';
 export function useVisibleMenuItems(role, items) {
   const modules = useMyModules({ enabled: menuNeedsModules(role, items) });
   const { permissionCodes } = useMyPermissions({ enabled: followsPermissionGrid(role) });
-  return visibleMenuItems(role, items, { billingEnabled: modules.billingEnabled, permissionCodes });
+  return visibleMenuItems(role, items, { billingEnabled: modules.billingEnabled, crmEnabled: modules.crmEnabled, permissionCodes });
 }
