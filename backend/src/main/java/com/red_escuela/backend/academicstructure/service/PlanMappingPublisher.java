@@ -6,7 +6,7 @@ import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingV
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingValidator;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlanMapping;
 import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingInvalidException;
-import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingNotEditableException;
+import com.red_escuela.backend.academicstructure.domain.CurriculumPlanMappingNotEditableException;
 import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanMappingRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;

@@ -20,10 +20,11 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
     private static final String CURRENT_RESOLUTION = "1010/22";
     private static final String NEW_RESOLUTION = "2020/25";
     private static final String REMOVED_SUBJECT = "Historia de la Educación Argentina";
-    private static final String ADDED_SUBJECT = "Taller de Oratoria";
+    private static final String ADDED_SUBJECT = "Taller de Escritura Académica";
     private static final String REPLACED_SUBJECT = "Literatura Infantil";
     private static final String REPLACEMENT_SUBJECT = "Literatura Infantil y Juvenil";
     private static final String REPLACEMENT_CODE = "N001";
+    private static final String ADDED_CODE = "N002";
     private static final int REPLACEMENT_WEEKLY_HOURS = 6;
     private static final String NOW_ANNUAL_SUBJECT = "Pedagogía";
     private static final String MOVED_SUBJECT = "Psicología Educacional";
@@ -77,13 +78,13 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
 
     private void changeNewPlan(long newPlanId) {
         Map<String, JsonNode> entries = entriesByName(newPlanId);
-        long replacementSubjectId = createApprovedSubject();
+        long replacementSubjectId = createApprovedSubject(REPLACEMENT_SUBJECT, REPLACEMENT_CODE);
         deactivateEntry(entries.get(REMOVED_SUBJECT));
         deactivateEntry(entries.get(REPLACED_SUBJECT));
         JsonNode replaced = entries.get(REPLACED_SUBJECT);
         addEntry(newPlanId, replacementSubjectId, replaced.get("curricularYear").asInt(), replaced.get("curricularTerm").asString());
-        long oratorySubjectId = subjectIdByName(ADDED_SUBJECT);
-        addEntry(newPlanId, oratorySubjectId, entries.get(REMOVED_SUBJECT).get("curricularYear").asInt(),
+        long addedSubjectId = createApprovedSubject(ADDED_SUBJECT, ADDED_CODE);
+        addEntry(newPlanId, addedSubjectId, entries.get(REMOVED_SUBJECT).get("curricularYear").asInt(),
                 entries.get(REMOVED_SUBJECT).get("curricularTerm").asString());
         Map<String, Object> annual = new LinkedHashMap<>();
         annual.put("curricularTerm", "ANNUAL");
@@ -118,14 +119,14 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
         session.api().post(DemoPersona.ADMIN, "/curriculum-plans/" + planId + "/subjects", entry);
     }
 
-    private long createApprovedSubject() {
-        Long existing = session.findIdByName(session.api().get(DemoPersona.ADMIN, "/subjects"), REPLACEMENT_SUBJECT);
+    private long createApprovedSubject(String name, String code) {
+        Long existing = session.findIdByName(session.api().get(DemoPersona.ADMIN, "/subjects"), name);
         if (existing != null) {
             return existing;
         }
         Map<String, Object> draft = new LinkedHashMap<>();
-        draft.put("name", REPLACEMENT_SUBJECT);
-        draft.put("code", REPLACEMENT_CODE);
+        draft.put("name", name);
+        draft.put("code", code);
         draft.put("weeklyHours", REPLACEMENT_WEEKLY_HOURS);
         draft.put("gradeMode", "NUMERIC");
         long subjectId = session.api().post(DemoPersona.ADMIN, "/subjects", draft).get("id").asLong();

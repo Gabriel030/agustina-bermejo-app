@@ -8,7 +8,6 @@ import com.red_escuela.backend.academicstructure.domain.RequirementType;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCategory;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
 import com.red_escuela.backend.shared.domain.Grade;
-import com.red_escuela.backend.academicstructure.api.SubjectStudentActivity;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
@@ -34,8 +33,8 @@ class PlanMappingValidatorTest {
 
     private static PlanMappingFacts facts(List<PlanSubjectEntry> from, List<PlanSubjectEntry> to, List<PlanMappingRow> rows,
                                           Map<Long, Integer> approvals, int requiredCredits) {
-        Map<Long, SubjectStudentActivity> activity = new HashMap<>();
-        approvals.forEach((subjectId, students) -> activity.put(subjectId, new SubjectStudentActivity(students, 0)));
+        Map<Long, SubjectActivity> activity = new HashMap<>();
+        approvals.forEach((subjectId, students) -> activity.put(subjectId, new SubjectActivity(students, 0)));
         return PlanMappingFacts.of(from, to, rows, activity, PlanCredits.of(3, requiredCredits, to));
     }
 
@@ -360,7 +359,7 @@ class PlanMappingValidatorTest {
         List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 10));
         PlanMappingFacts facts = PlanMappingFacts.of(from, to,
                 List.of(PlanMappingRow.proposedRemoval(ANATOMY), PlanMappingRow.proposedAddition(BIOLOGY)),
-                Map.of(ANATOMY, new SubjectStudentActivity(0, 3)), PlanCredits.of(3, 10, to));
+                Map.of(ANATOMY, new SubjectActivity(0, 3)), PlanCredits.of(3, 10, to));
 
         PlanMappingValidation validation = PlanMappingValidator.validate(facts);
 

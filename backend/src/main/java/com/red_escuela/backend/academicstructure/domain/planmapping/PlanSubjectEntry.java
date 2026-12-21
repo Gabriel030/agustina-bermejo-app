@@ -1,18 +1,17 @@
 package com.red_escuela.backend.academicstructure.domain.planmapping;
 
 import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
-import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCategory;
-import com.red_escuela.backend.academicstructure.entity.SubjectPeriodType;
-import com.red_escuela.backend.academicstructure.entity.SubjectRecurrence;
-import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public record PlanSubjectEntry(Long subjectId, String subjectName, SubjectStatus subjectStatus, int credits,
-                               Integer curricularYear, CurricularTerm curricularTerm, SubjectRecurrence recurrence,
-                               ProgramSubjectCategory category, List<PlanPrerequisite> prerequisites,
-                               List<Long> corequisiteSubjectIds, SubjectPeriodType periodType) {
+public record PlanSubjectEntry(Long subjectId, String subjectName, Enum<?> subjectStatus, int credits,
+                               Integer curricularYear, CurricularTerm curricularTerm, Enum<?> recurrence,
+                               Enum<?> category, List<PlanPrerequisite> prerequisites,
+                               List<Long> corequisiteSubjectIds, Enum<?> periodType) {
+
+    private static final String ACTIVE = "ACTIVE";
+    private static final String ANNUAL = "ANNUAL";
 
     public PlanSubjectEntry {
         prerequisites = List.copyOf(prerequisites);
@@ -20,11 +19,11 @@ public record PlanSubjectEntry(Long subjectId, String subjectName, SubjectStatus
     }
 
     public boolean isActiveInCatalog() {
-        return subjectStatus == SubjectStatus.ACTIVE;
+        return subjectStatus != null && ACTIVE.equals(subjectStatus.name());
     }
 
     public boolean contradictsItsPeriodType() {
-        return curricularTerm == CurricularTerm.ANNUAL && periodType != null && periodType != SubjectPeriodType.ANNUAL;
+        return curricularTerm == CurricularTerm.ANNUAL && periodType != null && !ANNUAL.equals(periodType.name());
     }
 
     public List<PlanSubjectChange> changesFrom(PlanSubjectEntry previous) {

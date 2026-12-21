@@ -2,7 +2,7 @@ package com.red_escuela.backend.academicstructure.entity;
 
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingRow;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingStatus;
-import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingNotEditableException;
+import com.red_escuela.backend.academicstructure.domain.CurriculumPlanMappingNotEditableException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -55,3 +55,7 @@ create table curriculum_plan_mapping_item (
 );
 
 create index idx_curriculum_plan_mapping_item_mapping on curriculum_plan_mapping_item (mapping_id);
+
+create index idx_curriculum_plan_mapping_published_by on curriculum_plan_mapping (published_by_id);
+create index idx_curriculum_plan_mapping_item_from_subject on curriculum_plan_mapping_item (from_subject_id);
+create index idx_curriculum_plan_mapping_item_to_subject on curriculum_plan_mapping_item (to_subject_id);

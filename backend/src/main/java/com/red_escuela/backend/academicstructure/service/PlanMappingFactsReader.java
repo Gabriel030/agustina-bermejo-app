@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingF
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingRow;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanPrerequisite;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanSubjectEntry;
+import com.red_escuela.backend.academicstructure.domain.planmapping.SubjectActivity;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectPrerequisite;
@@ -18,6 +19,7 @@ import com.red_escuela.backend.academicstructure.repository.ProgramSubjectPrereq
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,9 +68,19 @@ public class PlanMappingFactsReader {
         List<PlanSubjectEntry> fromEntries = entriesOf(fromPlanId);
         List<PlanSubjectEntry> toEntries = entriesOf(toPlanId);
         List<Long> fromSubjectIds = fromEntries.stream().map(PlanSubjectEntry::subjectId).toList();
-        Map<Long, SubjectStudentActivity> activity = enrollmentActivityPort.countStudentsBySubject(fromPlanId, fromSubjectIds);
+        Map<Long, SubjectActivity> activity = activityOf(enrollmentActivityPort.countStudentsBySubject(fromPlanId, fromSubjectIds));
         PlanCredits toPlanCredits = creditsOf(planOf(toPlanId), toEntries);
         return PlanMappingFacts.of(fromEntries, toEntries, rows, activity, toPlanCredits);
+    }
+
+    private static Map<Long, SubjectActivity> activityOf(Map<Long, SubjectStudentActivity> studentActivity) {
+        return studentActivity.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, PlanMappingFactsReader::toSubjectActivity));
+    }
+
+    private static SubjectActivity toSubjectActivity(Map.Entry<Long, SubjectStudentActivity> entry) {
+        SubjectStudentActivity studentActivity = entry.getValue();
+        return new SubjectActivity(studentActivity.approvedStudents(), studentActivity.regularOrAttendingStudents());
     }
 
     private PlanSubjectEntry entryOf(ProgramSubject programSubject) {
