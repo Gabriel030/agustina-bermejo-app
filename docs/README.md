@@ -116,6 +116,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [deploy/monitoring.md](deploy/monitoring.md) | Alerta de caída (uptime-check), perfil Prometheus/Alertmanager/Grafana y qué hacer ante una caída | vigente |
 | [deploy/glitchtip.md](deploy/glitchtip.md) | Overlay de GlitchTip autoalojado: versión y fuente de los nombres, acceso solo por loopback, primer arranque, retención, actualización, privacidad y recursos (no medidos) | vigente |
 | [deploy/jobs-observability-audit.md](deploy/jobs-observability-audit.md) | Auditoría E59 fase A: inventario de los 51 `@Scheduled`, outbox, mails, backups y certificado; brecha de métricas y alertas, opciones de canal de aviso, plan por paquetes y decisiones del dueño | vigente |
+| [deploy/passkeys.md](deploy/passkeys.md) | Runbook del ingreso con huella (E65): prender y apagar, por qué no anda por IP, cambio de dominio (huellas huérfanas), revocación, lista de prueba manual en dispositivos reales y diagnóstico | vigente |
 | [deploy/sentry.md](deploy/sentry.md) | Reporte de errores 5xx del backend a Sentry: cómo activarlo, qué se depura y advertencia de privacidad | vigente |
 | [deploy/backup-status.schema.json](deploy/backup-status.schema.json) | JSON Schema (draft 2020-12, `schemaVersion` 1) del archivo de estado que escriben los scripts de backup y lee `GET /backups/status` | vigente |
 | [deploy/backup-and-restore.md](deploy/backup-and-restore.md) | Backups de Postgres, runbook de restauración, prueba automática de restauración, RPO/RTO y variables | vigente |

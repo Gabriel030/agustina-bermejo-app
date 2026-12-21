@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ClassroomRepository extends JpaRepository<Classroom, Long> {
+
+    long countByStatus(com.red_escuela.backend.shared.domain.StatusType status);
     Optional<Classroom> findByName(String name);
     List<Classroom> findByStatus(StatusType status);
 

@@ -4,6 +4,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -11,6 +12,8 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class AuthorizationMatrixOwnershipTest extends AuthorizationMatrixSupport {
+
+    private static final Set<String> ROWS_THE_SUBDIRECTOR_READS_FOR_EVERYONE = Set.of("GET /certificate-exceptions/{id}");
 
     record OwnershipCase(AuthorizationMatrixRow row, OwnershipKind kind) {
 
@@ -30,6 +33,16 @@ class AuthorizationMatrixOwnershipTest extends AuthorizationMatrixSupport {
 
     static Stream<OwnershipCase> administrativeOwnedRows() {
         return ownershipCases().filter(ownershipCase -> ownershipCase.kind().ownerRole() == MatrixRole.ADMINISTRATIVO);
+    }
+
+    static Stream<OwnershipCase> administrativeOwnedRowsTheSubdirectorDoesNotReadForEveryone() {
+        return administrativeOwnedRows()
+                .filter(ownershipCase -> !ROWS_THE_SUBDIRECTOR_READS_FOR_EVERYONE.contains(ownershipCase.row().key()));
+    }
+
+    static Stream<OwnershipCase> administrativeOwnedRowsTheSubdirectorReadsForEveryone() {
+        return administrativeOwnedRows()
+                .filter(ownershipCase -> ROWS_THE_SUBDIRECTOR_READS_FOR_EVERYONE.contains(ownershipCase.row().key()));
     }
 
     private static Stream<OwnershipCase> ownershipCases() {
@@ -73,15 +86,26 @@ class AuthorizationMatrixOwnershipTest extends AuthorizationMatrixSupport {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("administrativeOwnedRows")
+    @MethodSource("administrativeOwnedRowsTheSubdirectorDoesNotReadForEveryone")
     void subdirectorWhoDidNotOpenTheRequestGetsTheSameStatusAsAnotherAdministrative(OwnershipCase ownershipCase) throws Exception {
+        int status = subdirectorStatusOn(ownershipCase);
+
+        assertThat(status).as("subdirector no dueno en %s", ownershipCase).isEqualTo(ownershipCase.kind().strangerStatus());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("administrativeOwnedRowsTheSubdirectorReadsForEveryone")
+    void subdirectorWhoDidNotOpenTheRequestReadsItBecauseItDecidesIt(OwnershipCase ownershipCase) throws Exception {
+        int status = subdirectorStatusOn(ownershipCase);
+
+        assertThat(status).as("subdirector no dueno en %s %s", ownershipCase, lastResponseBody).isNotIn(403, 404);
+    }
+
+    private int subdirectorStatusOn(OwnershipCase ownershipCase) throws Exception {
         MappedEndpoint endpoint = mappedEndpoints().stream()
                 .filter(candidate -> candidate.key().equals(ownershipCase.row().key()))
                 .findFirst().orElseThrow();
         String body = ownership.resolvePlaceholders(ownershipCase.row().body());
-
-        int status = statusWithToken(endpoint, body, fixtures.tokenFor(MatrixRole.SUBDIRECTOR), ownership.resourceIdFor(ownershipCase.kind()));
-
-        assertThat(status).as("subdirector no dueno en %s", ownershipCase).isEqualTo(ownershipCase.kind().strangerStatus());
+        return statusWithToken(endpoint, body, fixtures.tokenFor(MatrixRole.SUBDIRECTOR), ownership.resourceIdFor(ownershipCase.kind()));
     }
 }
