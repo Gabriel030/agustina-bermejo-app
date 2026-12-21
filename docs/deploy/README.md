@@ -377,6 +377,8 @@ el registro A apuntando a la IP pública del servidor. Es opcional: vive en el p
 se envió, no llama a deSEC. Si cambió, hace un `GET` a `https://update.dedyn.io/` con
 `hostname` y `myipv4`. El token no se imprime en los logs.
 
+**Aviso de fallo (E59 C6).** Con `ALERT_WEBHOOK_URL` y/o `ALERT_TELEGRAM_BOT_TOKEN` + `ALERT_TELEGRAM_CHAT_ID` cargados (los mismos de backup y uptime-check), avisa cuando la actualización falla `DDNS_FAILURES_BEFORE_ALERT` veces seguidas (default 3, unos 15 minutos) y cuando se recupera; también avisa si no puede leer el token al arrancar.
+
 **Token como secreto.** Se crea en deSEC (token propio del dispositivo, idealmente con política
 que limite la escritura a ese subdominio) y se guarda en un archivo de una línea fuera del repo:
 
