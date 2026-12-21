@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [preceptor, director]
 status: publicado
 screens: ["oferta-academica", "oferta-academica/carreras/:programaId", "oferta-academica/calendario"]
-last_review: 2026-12-02
+last_review: 2026-12-21
 ---
 
 ## Para qué sirve
@@ -15,11 +15,11 @@ last_review: 2026-12-02
 
 ## Quién puede
 
-Preceptor y Director. En el menú aparece como «Oferta académica».
+Preceptor y Director. En el menú aparece como «Ciclos y comisiones», dentro de «Oferta y calendario».
 
 ## Pasos
 
-1. Entrá a «Oferta académica».
+1. Entrá a «Ciclos y comisiones».
 2. Elegí la solapa «Carreras» o «Cursos». Para encontrar una, usá el buscador «Buscar carrera…» o «Buscar curso…».
 3. Tocá la carrera o el curso para abrir su ficha.
 4. Elegí «Actuales» para ver los ciclos en construcción, en revisión o aprobados. «Anteriores» muestra los rechazados y los cerrados.

@@ -271,6 +271,16 @@ agregan desde ahí, nunca al revés):
   https://claude.ai/artifact/Gx2rsFpaaBuBxnMVQb3Hin, cajón móvil
   https://claude.ai/artifact/DmL28LFA8VgbnXwzfZz6wH y catálogo
   https://claude.ai/artifact/JwUHLAWU1iQeqjys7tJgEJ.
+- **Menú por tareas (E62, aprobado por Gabriel el 21-dic; issue #2526):** los
+  grupos se ordenan por tarea y frecuencia, no por área: Inicio, Personas,
+  Ingreso, Cursada, Cobranza, Oferta y calendario, Títulos, Instituto; cada rol
+  ve su subconjunto en ese orden. Una pantalla nueva entra al grupo de la tarea
+  que resuelve (`MENU_GROUPS` en `frontend/src/routes/roleMenu.js`). Un grupo de
+  hasta 4 pantallas va plano, sin subtítulos, y uno de una sola pantalla es un
+  enlace suelto. Los nombres del menú pueden diferir del título de la pantalla;
+  renombrar en el menú nunca cambia el slug ni la ruta. La ayuda es el botón
+  «?» de la barra (manual y, desde T#5, Primeros pasos): en escritorio va antes
+  del avatar y en móvil a la derecha, entre la campana y el avatar (P19).
 - **Layouts por rol** (histórico, `Sidebar.jsx` + contenido): el sidebar fijo a la
   izquierda era el layout `lg:` (≥1024px). En mobile/tablet colapsa a un
   **menú hamburguesa** (`MobileMenu.jsx`, drawer lateral con los mismos
