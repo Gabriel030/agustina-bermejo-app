@@ -83,3 +83,15 @@ export function useSubirAvatar() {
     },
   });
 }
+
+export function useQuitarAvatar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiFetch('/me/avatar', { method: 'DELETE' }),
+    onSuccess: () => {
+      queryClient.setQueryData(['me', 'avatar'], null);
+      queryClient.setQueryData(['me'], (actual) => (actual ? { ...actual, hasAvatar: false } : actual));
+      queryClient.invalidateQueries({ queryKey: ['me'], exact: true, refetchType: 'none' });
+    },
+  });
+}

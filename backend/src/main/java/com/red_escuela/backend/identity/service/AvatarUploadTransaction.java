@@ -37,4 +37,16 @@ public class AvatarUploadTransaction {
         person.setAvatarPath(path);
         personRepository.save(person);
     }
+
+    @Transactional
+    public void remove() {
+        Person person = currentPersonService.resolveCurrentPerson();
+        String previousPath = person.getAvatarPath();
+        if (previousPath == null) {
+            return;
+        }
+        person.setAvatarPath(null);
+        personRepository.save(person);
+        transactionBoundFileCleanup.deleteAfterCommit(previousPath);
+    }
 }
