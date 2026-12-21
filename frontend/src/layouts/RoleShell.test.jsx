@@ -192,7 +192,7 @@ describe('RoleShell', () => {
     );
 
     const trail = screen.getByRole('navigation', { name: 'Ruta de navegación' });
-    expect(within(trail).getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/administrativo/crm/resumen');
+    expect(within(trail).getByRole('link', { name: 'Ingreso' })).toHaveAttribute('href', '/administrativo/solicitudes-de-ingreso');
     expect(within(trail).getByText('Resumen')).toBeInTheDocument();
   });
 

@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/Card';
 import { MobileMenu } from '@/components/MobileMenu';
+import { MobileHelpButton } from '@/components/MobileHelpButton';
 import { NotificationBell } from '@/features/notifications';
 import { PeopleSearch } from '@/features/people-search';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { ApprovalsShortcut } from '@/components/ApprovalsShortcut';
 import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { useAuth } from '@/context/AuthContext';
 import { useActiveRole } from '@/hooks/useActiveRole';
@@ -16,7 +16,7 @@ function iniciales(nombre, apellido) {
   return `${nombre?.[0] ?? ''}${apellido?.[0] ?? ''}`.toUpperCase();
 }
 
-export function TopHeader({ titulo, items, groups, className, approvalsTo, showName = true, breakpoint = TOP_NAV_BREAKPOINTS.standard }) {
+export function TopHeader({ titulo, items, groups, className, showName = true, breakpoint = TOP_NAV_BREAKPOINTS.standard }) {
   const { usuario } = useAuth();
   const { canSwitch } = useActiveRole();
   const { data: perfil } = usePerfilPropio();
@@ -29,13 +29,13 @@ export function TopHeader({ titulo, items, groups, className, approvalsTo, showN
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <MobileMenu titulo={titulo} items={items} groups={groups} hiddenFrom={breakpoint.mobileHidden} />
             <InstitutionBrand layout="horizontal" className={cn('[&>div:last-child]:hidden', breakpoint.mobileHidden)} />
-            {approvalsTo && <ApprovalsShortcut to={approvalsTo} />}
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <PeopleSearch iconOnly />
             <ThemeToggle />
             <NotificationBell />
+            <MobileHelpButton hiddenFrom={breakpoint.mobileHidden} />
             {usuario && (
               <Link to="/perfil" className="flex min-h-11 items-center gap-2.5 rounded-control transition-opacity hover:opacity-80">
                 <div className="h-9 w-9 overflow-hidden rounded-control">
