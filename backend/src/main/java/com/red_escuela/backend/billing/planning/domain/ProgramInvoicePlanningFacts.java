@@ -7,6 +7,7 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.HashSet;
 import java.util.Set;
 
 public record ProgramInvoicePlanningFacts(
@@ -83,6 +84,20 @@ public record ProgramInvoicePlanningFacts(
         return new ProgramInvoicePlanningFacts(enrollmentId, month, today, academicallyActive, suspendedOrWithdrawn, planCompleted, paused, onlyFinalExamsLeft, entryMonth,
                 paymentPlan, hasAnyPaymentPlan, cycles, enrollmentFees.stream().filter(fee -> !fee.cancelledByAdvanceExpiry()).toList(), recurringPeriods, windows,
                 entryTemplateId, entrySlot, cursadaStart, issueDate, annualUpfrontAwaitingPaymentPeriods);
+    }
+
+    public ProgramInvoicePlanningFacts forMonth(YearMonth targetMonth, LocalDate targetToday, LocalDate targetIssueDate) {
+        return new ProgramInvoicePlanningFacts(enrollmentId, targetMonth, targetToday, academicallyActive, suspendedOrWithdrawn, planCompleted, paused, onlyFinalExamsLeft,
+                entryMonth, paymentPlan, hasAnyPaymentPlan, cycles, enrollmentFees, recurringPeriods, windows, entryTemplateId, entrySlot, cursadaStart, targetIssueDate,
+                annualUpfrontAwaitingPaymentPeriods);
+    }
+
+    public ProgramInvoicePlanningFacts withRecurringPeriods(Set<YearMonth> additionalPeriods) {
+        Set<YearMonth> merged = new HashSet<>(recurringPeriods);
+        merged.addAll(additionalPeriods);
+        return new ProgramInvoicePlanningFacts(enrollmentId, month, today, academicallyActive, suspendedOrWithdrawn, planCompleted, paused, onlyFinalExamsLeft, entryMonth,
+                paymentPlan, hasAnyPaymentPlan, cycles, enrollmentFees, merged, windows, entryTemplateId, entrySlot, cursadaStart, issueDate,
+                annualUpfrontAwaitingPaymentPeriods);
     }
 
     public Optional<IssuedEnrollmentFee> feeOf(YearCycle cycle, int slot) {
