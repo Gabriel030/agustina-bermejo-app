@@ -17,7 +17,7 @@ Implementar UNA subtarea de frontend del plan `docs/cell/plans/<ticket>.md` y en
 4. Si trabajás en la Mac podés ubicar componentes y llamadores con el índice de código (skill `code-index`, refleja develop); en la nube, grep.
 
 ## Dirección de diseño vigente: B (plana)
-- Diseño único: dirección B (plana), tokens en `frontend/src/theme/tokens.css` (`:root` claro, `:root[data-theme='dark']` oscuro). Vidrio Líquido está retirado: no diseñes ni agregues ramas por diseño.
+- Diseño único: dirección B (plana), tokens en `frontend/src/theme/tokens.css` (`:root` claro, `:root[data-theme='dark']` oscuro). No agregues ramas por diseño.
 - Mockups y pantallas nuevas en dirección B. Colores, sombras y radios solo por tokens (nunca `text-red-600`, hex ni `oklch(...)`); toda variable nueva en `tokens.css`, en claro y en oscuro.
 - Verificá siempre claro, oscuro y ancho móvil.
 
