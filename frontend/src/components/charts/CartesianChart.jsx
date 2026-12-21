@@ -101,6 +101,7 @@ function ToggleLegend({ series, hiddenKeys, onToggle, patternIdOf }) {
       {series.map((item, index) => {
         const color = seriesColor(item, index);
         const visible = !hiddenKeys.has(item.key);
+        const lastVisible = visible && hiddenKeys.size === series.length - 1;
         return (
           <Button
             key={item.key}
@@ -108,6 +109,7 @@ function ToggleLegend({ series, hiddenKeys, onToggle, patternIdOf }) {
             variant="ghost"
             size="sm"
             aria-pressed={visible}
+            disabled={lastVisible}
             onClick={() => onToggle(item.key)}
             className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium hover:bg-row-hover', visible ? 'text-ink-soft' : 'text-ink-faint line-through')}
           >

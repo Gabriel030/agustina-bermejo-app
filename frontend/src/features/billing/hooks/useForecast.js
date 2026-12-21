@@ -8,6 +8,12 @@ export function forecastKey({ currency, programId, courseId }, { moraPercent, dr
   return ['billing-forecast', currency ?? null, programId ?? null, courseId ?? null, moraPercent, dropPercent, scheduledIncreases];
 }
 
+const SCOPE_KEY_LENGTH = 4;
+
+function sameScope(previousKey, nextKey) {
+  return previousKey?.slice(0, SCOPE_KEY_LENGTH).every((part, index) => part === nextKey[index]) ?? false;
+}
+
 export function useForecast(scope, assumptions) {
   const { currency, programId, courseId, enabled = true } = scope;
   const params = new URLSearchParams({
@@ -19,10 +25,11 @@ export function useForecast(scope, assumptions) {
   if (currency) params.set('currency', currency);
   if (programId) params.set('programId', programId);
   if (courseId) params.set('courseId', courseId);
+  const queryKey = forecastKey(scope, assumptions);
   return useQuery({
-    queryKey: forecastKey(scope, assumptions),
+    queryKey,
     queryFn: () => apiFetch(`/billing/forecast?${params.toString()}`),
     enabled,
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) => (sameScope(previousQuery?.queryKey, queryKey) ? previous : undefined),
   });
 }

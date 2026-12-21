@@ -1,11 +1,12 @@
-import { cloneElement } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { cloneElement, useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { formatMoney } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import { ProjectionTab } from './ProjectionTab';
 
 vi.mock('recharts', async (importOriginal) => {
@@ -17,11 +18,24 @@ const API = 'http://localhost:8080';
 const FILTERS = { currency: 'ARS', currencyPending: false };
 const ars = (amount) => formatMoney({ amount, currency: 'ARS' }).replace(/\s/g, ' ');
 
+function ProgramSwitcher() {
+  const [programId, setProgramId] = useState(14);
+  return (
+    <>
+      <Button onClick={() => setProgramId(15)}>Otra carrera</Button>
+      <ProjectionTab filters={{ ...FILTERS, programId }} />
+    </>
+  );
+}
+
 function renderTab(filters = FILTERS) {
   return renderWithProviders(<ProjectionTab filters={filters} />);
 }
 
 describe('ProjectionTab', () => {
+  afterEach(() => {
+  });
+
   it('given the default forecast, when the tab loads, then it shows the totals, the cutoff and the ceiling notice', async () => {
     renderTab();
 
@@ -55,7 +69,6 @@ describe('ProjectionTab', () => {
     await waitFor(() => expect(screen.queryByText('Es un techo.')).not.toBeInTheDocument());
     expect(lastQuery).toContain('moraPercent=10');
     expect(lastQuery).toContain('dropPercent=5');
-    server.events.removeAllListeners();
   });
 
   it('given a mora over 100, when typed, then Aplicar stays disabled and the error is shown', async () => {
@@ -83,7 +96,18 @@ describe('ProjectionTab', () => {
     await screen.findByText('Es un techo.');
     expect(lastQuery).toContain('programId=14');
     expect(lastQuery).toContain('months=12');
-    server.events.removeAllListeners();
+  });
+
+  it('given another program, when the scope changes, then the previous forecast is not shown while the new one loads', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ProgramSwitcher />);
+    await screen.findByText('Es un techo.');
+    server.use(http.get(`${API}/billing/forecast`, () => new Promise(() => {})));
+
+    await user.click(screen.getByRole('button', { name: 'Otra carrera' }));
+
+    expect(await screen.findByText('Calculando…')).toBeInTheDocument();
+    expect(screen.queryByText('Es un techo.')).not.toBeInTheDocument();
   });
 
   it('given the forecast fails, when the tab loads, then it offers to retry', async () => {

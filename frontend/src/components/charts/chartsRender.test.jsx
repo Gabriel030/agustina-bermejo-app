@@ -265,6 +265,24 @@ describe('TrendBarChart horizontal orientation', () => {
     expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(4);
   });
 
+  it('keeps the last visible layer on so the toggleable legend never empties the chart', async () => {
+    render(
+      <StackedBarChart
+        title="Proyección"
+        toggleableLegend
+        data={[{ label: 'ene 27', paid: 100, projected: 50 }]}
+        series={[
+          { key: 'paid', label: 'Cobrado', unit: 'money' },
+          { key: 'projected', label: 'Proyectado', unit: 'money', pattern: 'hatch' },
+        ]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Proyectado' }));
+
+    expect(screen.getByRole('button', { name: 'Cobrado' })).toBeDisabled();
+  });
+
   it('starts on the table view when asked to and can switch back to the chart', async () => {
     render(<TrendBarChart title="Posibles" defaultTable data={rows} series={bars} />);
 
