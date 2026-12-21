@@ -14,23 +14,18 @@ describe('AdministrativoLayout', () => {
     const user = userEvent.setup();
     renderWithProviders(<ThemeProvider><AdministrativoLayout /></ThemeProvider>, { route: '/administrativo/inicio' });
 
-    await user.click(screen.getByRole('button', { name: 'Académico' }));
-    await user.click(screen.getByRole('button', { name: /Oferta y períodos/ }));
-    expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/administrativo/periodos');
+    await user.click(screen.getByRole('button', { name: 'Oferta y calendario' }));
+    expect(await screen.findByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/administrativo/periodos');
   });
 
-  it('shows the staff entries in order in the top bar with approvals last in billing', async () => {
-    const user = userEvent.setup();
+  it('shows the staff groups in order in the top bar with approvals as a shortcut outside them', async () => {
     renderWithProviders(<ThemeProvider><AdministrativoLayout /></ThemeProvider>, { route: '/administrativo/inicio' });
 
-    await screen.findByRole('button', { name: 'Facturación' });
+    await screen.findByRole('button', { name: 'Cobranza' });
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Inicio']);
-    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Inscripciones', 'CRM', 'Académico', 'Facturación', 'Titulaciones']);
-    await user.click(screen.getByRole('button', { name: 'Facturación' }));
-    const billingLinks = within(screen.getByRole('list', { name: 'Facturación' })).getAllByRole('link');
-    expect(billingLinks.at(-1)).toHaveAccessibleName('Aprobaciones');
-    expect(billingLinks.at(-1)).toHaveAttribute('href', '/administrativo/aprobaciones');
+    expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Ingreso', 'Cursada', 'Cobranza', 'Oferta y calendario', 'Títulos']);
+    expect((await screen.findAllByRole('link', { name: 'Aprobaciones' })).every((link) => link.getAttribute('href') === '/administrativo/aprobaciones')).toBe(true);
   });
 
   it('shows the home entry of the administrative role', () => {

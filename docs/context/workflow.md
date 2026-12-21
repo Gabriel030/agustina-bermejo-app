@@ -60,7 +60,7 @@ git ls-tree --name-only origin/develop backend/src/main/resources/db/migration/ 
 git ls-tree --name-only origin/master  backend/src/main/resources/db/migration/ | sort -V | tail -5
 ```
 
-Revisar también los PRs abiertos que agreguen migraciones (`gh pr list --state open --json number,files --jq '.[] | select(.files[].path | test("db/migration")) | .number'`). Usar el siguiente número libre considerando ambas ramas y esos PRs. Una migración ya aplicada en `master` **no se renumera**: se renumera la nueva.
+Desde el 21-dic (DC-92) no hay reservas por bloque: el número se toma con `scripts/next-migration.sh` justo antes de mergear y se revalida con `--check`; si develop avanzó, se renumera. Revisar también los PRs abiertos que agreguen migraciones (`gh pr list --state open --json number,files --jq '.[] | select(.files[].path | test("db/migration")) | .number'`). Usar el siguiente número libre considerando ambas ramas y esos PRs. Una migración ya aplicada en `master` **no se renumera**: se renumera la nueva.
 
 ## 5. Pull Requests
 
