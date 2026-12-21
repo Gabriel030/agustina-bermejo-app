@@ -195,11 +195,10 @@ public class CurriculumPlanService {
                 .orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
         programRepository.findByIdForUpdate(plan.getProgram().getId());
         plan.requireActivatable();
-        List<ProgramSubject> entries = programSubjectRepository.findByPlanIdOrderById(planId);
-        if (entries.isEmpty()) {
+        if (programSubjectRepository.findByPlanIdOrderById(planId).isEmpty()) {
             throw new CurriculumPlanWithoutSubjectsException(planId);
         }
-        requireEnoughCredits(plan, entries);
+        requireEnoughCredits(plan);
         curriculumPlanRepository.findActiveByProgramId(plan.getProgram().getId()).ifPresent(previous -> {
             LocalDate expiresOn = Optional.ofNullable(request.previousExpiresOn())
                     .orElseGet(() -> plan.getValidFrom().minusDays(1));
@@ -213,8 +212,8 @@ public class CurriculumPlanService {
         return toResponse(plan);
     }
 
-    private void requireEnoughCredits(CurriculumPlan plan, List<ProgramSubject> entries) {
-        int availableCredits = entries.stream().mapToInt(ProgramSubject::getCredits).sum();
+    private void requireEnoughCredits(CurriculumPlan plan) {
+        int availableCredits = programSubjectRepository.findActiveByPlanId(plan.getId()).stream().mapToInt(ProgramSubject::getCredits).sum();
         PlanCredits credits = new PlanCredits(plan.getTotalYears(), plan.getTotalCreditsRequired(), availableCredits);
         if (!credits.sufficient()) {
             throw new CurriculumPlanCreditsInsufficientException(plan.getId(), availableCredits, credits.requiredCredits());

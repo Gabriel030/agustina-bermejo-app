@@ -5,6 +5,7 @@ import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingV
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingValidator;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanMappingResponse;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanMappingSummaryResponse;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlanMapping;
 import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanMappingRepository;
@@ -36,6 +37,8 @@ public class PlanMappingReader {
                 .orElseThrow(() -> new CurriculumPlanMappingNotFoundException(mappingId));
         PlanMappingFacts facts = factsReader.factsOf(mapping.getFromPlanId(), mapping.getToPlanId(), mapping.rows());
         PlanMappingValidation validation = PlanMappingValidator.validate(facts);
-        return CurriculumPlanMappingResponse.from(mapping, facts, validation);
+        CurriculumPlan fromPlan = factsReader.planOf(mapping.getFromPlanId());
+        CurriculumPlan toPlan = factsReader.planOf(mapping.getToPlanId());
+        return CurriculumPlanMappingResponse.from(mapping, fromPlan, toPlan, facts, validation);
     }
 }

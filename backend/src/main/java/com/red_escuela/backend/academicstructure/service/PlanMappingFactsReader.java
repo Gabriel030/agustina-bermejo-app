@@ -55,7 +55,7 @@ public class PlanMappingFactsReader {
     }
 
     public List<PlanSubjectEntry> entriesOf(Long planId) {
-        return programSubjectRepository.findByPlanIdOrderById(planId).stream().map(this::entryOf).toList();
+        return programSubjectRepository.findActiveByPlanId(planId).stream().map(this::entryOf).toList();
     }
 
     public PlanCredits creditsOf(CurriculumPlan plan, List<PlanSubjectEntry> entries) {

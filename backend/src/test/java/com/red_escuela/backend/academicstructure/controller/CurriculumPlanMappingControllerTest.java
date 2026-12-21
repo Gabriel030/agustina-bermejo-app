@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -309,7 +310,7 @@ class CurriculumPlanMappingControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void copyingAPlanIntoANewVersionLeavesItsAssistedMappingDraftReady() throws Exception {
+    void copyingAnOlderPlanDraftsTheMappingFromTheImmediatelyPreviousVersion() throws Exception {
         String body = "{\"name\":\"Plan 2025\",\"validFrom\":\"2028-03-01\",\"copyFromPlanId\":" + oldPlan.getId() + "}";
         String response = mockMvc.perform(post("/programs/{id}/curriculum-plans", oldPlan.getProgram().getId())
                         .header("Authorization", staffToken).contentType(MediaType.APPLICATION_JSON).content(body))
@@ -318,7 +319,115 @@ class CurriculumPlanMappingControllerTest extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/curriculum-plans/{id}/mappings", copyId).header("Authorization", staffToken))
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].fromPlanId").value(oldPlan.getId()))
+                .andExpect(jsonPath("$[0].fromPlanId").value(newPlan.getId()))
                 .andExpect(jsonPath("$[0].status").value("DRAFT"));
+    }
+
+    @Test
+    void theMappingExposesBothPlansAndTheStudentCounters() throws Exception {
+        long mappingId = draftMapping();
+
+        mockMvc.perform(get("/curriculum-plan-mappings/{id}", mappingId).header("Authorization", staffToken))
+                .andExpect(jsonPath("$.fromPlan.id").value(oldPlan.getId()))
+                .andExpect(jsonPath("$.fromPlan.versionNumber").value(oldPlan.getVersionNumber()))
+                .andExpect(jsonPath("$.toPlan.name").value("Plan 2024"))
+                .andExpect(jsonPath("$.toPlan.resolutionNumber").isEmpty())
+                .andExpect(jsonPath("$.outdated").value(false))
+                .andExpect(jsonPath("$.items[?(@.kind == 'REMOVED')].regularStudentCount").value(0))
+                .andExpect(jsonPath("$.items[?(@.kind == 'SAME')].changes[*]").isEmpty());
+    }
+
+    @Test
+    void aSameRowListsWhatChangedBetweenThePlans() throws Exception {
+        newPlanEntryOf(math).setCurricularYear(2);
+        entityManager.flush();
+        long mappingId = draftMapping();
+
+        mockMvc.perform(get("/curriculum-plan-mappings/{id}", mappingId).header("Authorization", staffToken))
+                .andExpect(jsonPath("$.items[?(@.kind == 'SAME')].changes[0].field").value("YEAR"))
+                .andExpect(jsonPath("$.items[?(@.kind == 'SAME')].changes[0].before").value("1"))
+                .andExpect(jsonPath("$.items[?(@.kind == 'SAME')].changes[0].after").value("2"));
+    }
+
+    private ProgramSubject newPlanEntryOf(Subject subject) {
+        return entityManager.createQuery("select ps from ProgramSubject ps where ps.plan.id = :planId and ps.subject.id = :subjectId",
+                        ProgramSubject.class)
+                .setParameter("planId", newPlan.getId()).setParameter("subjectId", subject.getId()).getSingleResult();
+    }
+
+    @Test
+    void aPublishedMappingBecomesOutdatedWhenTheNewPlanGainsASubject() throws Exception {
+        long mappingId = draftMapping();
+        confirmAndPublish(mappingId);
+        entry(newPlan, subject("Ética", SubjectStatus.ACTIVE), 10);
+        entityManager.flush();
+
+        mockMvc.perform(get("/curriculum-plan-mappings/{id}", mappingId).header("Authorization", staffToken))
+                .andExpect(jsonPath("$.status").value("PUBLISHED"))
+                .andExpect(jsonPath("$.outdated").value(true));
+    }
+
+    @Test
+    void aMappingBetweenNonConsecutiveVersionsIsRejected() throws Exception {
+        CurriculumPlan thirdPlan = CurriculumPlan.draftVersionOf(oldPlan.getProgram(), newPlan.getVersionNumber() + 1,
+                "Plan 2026", LocalDate.of(2029, 3, 1), 3, 20, null);
+        entityManager.persist(thirdPlan);
+        entityManager.flush();
+
+        mockMvc.perform(post("/curriculum-plans/{id}/mappings", thirdPlan.getId()).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"fromPlanId\":" + oldPlan.getId() + "}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CURRICULUM_PLAN_MAPPING_PLANS_MISMATCH"));
+    }
+
+    @Test
+    void aRowWithASubjectOutsideThePlanIsRejectedWithABadRequest() throws Exception {
+        long mappingId = draftMapping();
+        Subject stranger = subject("Ajena", SubjectStatus.ACTIVE);
+        entityManager.flush();
+        String body = "{\"items\":[{\"fromSubjectId\":" + stranger.getId() + ",\"kind\":\"REMOVED\",\"proposed\":false}]}";
+
+        mockMvc.perform(put("/curriculum-plan-mappings/{id}/items", mappingId).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CURRICULUM_PLAN_MAPPING_SUBJECT_OUTSIDE_PLAN"));
+    }
+
+    @Test
+    void rowsWithoutExplicitFlagsGetTheDefaultsOfTheirKind() throws Exception {
+        long mappingId = draftMapping();
+        String body = "{\"items\":["
+                + "{\"fromSubjectId\":" + math.getId() + ",\"toSubjectId\":" + math.getId() + ",\"kind\":\"SAME\",\"proposed\":false},"
+                + "{\"fromSubjectId\":" + anatomy.getId() + ",\"toSubjectId\":" + biology.getId()
+                + ",\"kind\":\"REPLACED\",\"proposed\":false}]}";
+
+        mockMvc.perform(put("/curriculum-plan-mappings/{id}/items", mappingId).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.kind == 'SAME')].carryRegularity").value(true))
+                .andExpect(jsonPath("$.items[?(@.kind == 'REPLACED')].carryRegularity").value(false))
+                .andExpect(jsonPath("$.items[?(@.kind == 'REPLACED')].approvalTransfer").value(true));
+    }
+
+    @Test
+    void mergingTwoSubjectsIntoOneNeedsTheSameRuleAndItIsReturned() throws Exception {
+        long mappingId = draftMapping();
+        String merged = "{\"items\":["
+                + "{\"fromSubjectId\":" + math.getId() + ",\"toSubjectId\":" + math.getId() + ",\"kind\":\"SAME\",\"proposed\":false},"
+                + "{\"fromSubjectId\":" + anatomy.getId() + ",\"toSubjectId\":" + math.getId()
+                + ",\"kind\":\"EQUIVALENT\",\"proposed\":false},"
+                + "{\"toSubjectId\":" + biology.getId() + ",\"kind\":\"ADDED\",\"proposed\":false}]}";
+
+        mockMvc.perform(put("/curriculum-plan-mappings/{id}/items", mappingId).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(merged))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.validation.errors[?(@.code == 'MERGE_RULE_MISSING')]").value(hasSize(2)));
+
+        String withRule = merged.replace("\"kind\":\"SAME\"", "\"kind\":\"SAME\",\"mergeRule\":\"ANY\"")
+                .replace("\"kind\":\"EQUIVALENT\"", "\"kind\":\"EQUIVALENT\",\"mergeRule\":\"ANY\"");
+        mockMvc.perform(put("/curriculum-plan-mappings/{id}/items", mappingId).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(withRule))
+                .andExpect(jsonPath("$.validation.publishable").value(true))
+                .andExpect(jsonPath("$.items[?(@.kind == 'EQUIVALENT')].mergeRule").value("ANY"));
     }
 }

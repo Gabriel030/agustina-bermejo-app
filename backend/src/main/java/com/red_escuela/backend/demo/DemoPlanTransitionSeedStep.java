@@ -2,7 +2,9 @@ package com.red_escuela.backend.demo;
 
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.StreamSupport;
 import org.springframework.context.annotation.Profile;
@@ -15,8 +17,18 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
     public static final int STEP_ORDER = 110;
 
     private static final String ISSUER = "Dirección General de Cultura y Educación";
-    private static final String CURRENT_RESOLUTION = "854/16";
-    private static final String NEW_RESOLUTION = "5308/24";
+    private static final String CURRENT_RESOLUTION = "1010/22";
+    private static final String NEW_RESOLUTION = "2020/25";
+    private static final String REMOVED_SUBJECT = "Historia de la Educación Argentina";
+    private static final String ADDED_SUBJECT = "Taller de Oratoria";
+    private static final String REPLACED_SUBJECT = "Literatura Infantil";
+    private static final String REPLACEMENT_SUBJECT = "Literatura Infantil y Juvenil";
+    private static final String REPLACEMENT_CODE = "N001";
+    private static final int REPLACEMENT_WEEKLY_HOURS = 6;
+    private static final String NOW_ANNUAL_SUBJECT = "Pedagogía";
+    private static final String MOVED_SUBJECT = "Psicología Educacional";
+    private static final String SUBJECT_WITH_NEW_PREREQUISITE = "Didáctica del Nivel Inicial";
+    private static final int CREDITS_PER_SUBJECT = 5;
 
     private final DemoSeedSession session;
 
@@ -43,7 +55,7 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
         String programName = dataset.programs().getFirst().name();
         long programId = session.programIdsByName().get(programName);
         long currentPlanId = activePlanOf(programId);
-        long currentResolutionId = createResolution(CURRENT_RESOLUTION, today.minusYears(8), today.minusYears(8), null);
+        long currentResolutionId = createResolution(CURRENT_RESOLUTION, today.minusYears(4), today.minusYears(4), null);
         session.api().put(DemoPersona.DIRECTOR, "/curriculum-plans/" + currentPlanId, Map.of("resolutionId", currentResolutionId));
         long newResolutionId = createResolution(NEW_RESOLUTION, today.minusMonths(2), today.plusMonths(3),
                 "Quienes ya cursan pueden terminar por el diseño anterior o pasar al nuevo con el mapeo publicado.");
@@ -54,9 +66,108 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
         newPlan.put("resolutionId", newResolutionId);
         long newPlanId = session.api().post(DemoPersona.DIRECTOR, "/programs/" + programId + "/curriculum-plans", newPlan)
                 .get("id").asLong();
+        changeNewPlan(newPlanId);
         long mappingId = session.api().get(DemoPersona.DIRECTOR, "/curriculum-plans/" + newPlanId + "/mappings")
                 .get(0).get("id").asLong();
+        session.api().post(DemoPersona.DIRECTOR, "/curriculum-plan-mappings/" + mappingId + "/refresh-proposals", null);
+        List<Map<String, Object>> decisions = decisionsFor(mappingId);
+        session.api().put(DemoPersona.DIRECTOR, "/curriculum-plan-mappings/" + mappingId + "/items", Map.of("items", decisions));
         session.api().post(DemoPersona.DIRECTOR, "/curriculum-plan-mappings/" + mappingId + "/publish", null);
+    }
+
+    private void changeNewPlan(long newPlanId) {
+        Map<String, JsonNode> entries = entriesByName(newPlanId);
+        long replacementSubjectId = createApprovedSubject();
+        deactivateEntry(entries.get(REMOVED_SUBJECT));
+        deactivateEntry(entries.get(REPLACED_SUBJECT));
+        JsonNode replaced = entries.get(REPLACED_SUBJECT);
+        addEntry(newPlanId, replacementSubjectId, replaced.get("curricularYear").asInt(), replaced.get("curricularTerm").asString());
+        long oratorySubjectId = subjectIdByName(ADDED_SUBJECT);
+        addEntry(newPlanId, oratorySubjectId, entries.get(REMOVED_SUBJECT).get("curricularYear").asInt(),
+                entries.get(REMOVED_SUBJECT).get("curricularTerm").asString());
+        Map<String, Object> annual = new LinkedHashMap<>();
+        annual.put("curricularTerm", "ANNUAL");
+        annual.put("subjectRecurrence", "ANNUAL");
+        session.api().put(DemoPersona.ADMIN, "/program-subjects/" + entries.get(NOW_ANNUAL_SUBJECT).get("id").asLong(), annual);
+        session.api().put(DemoPersona.ADMIN, "/program-subjects/" + entries.get(MOVED_SUBJECT).get("id").asLong(),
+                Map.of("curricularTerm", "SECOND"));
+        session.api().post(DemoPersona.ADMIN,
+                "/program-subjects/" + entries.get(SUBJECT_WITH_NEW_PREREQUISITE).get("id").asLong() + "/prerequisites",
+                Map.of("prerequisiteProgramSubjectId", entries.get(NOW_ANNUAL_SUBJECT).get("id").asLong(),
+                        "requirementType", "APPROVED"));
+    }
+
+    private Map<String, JsonNode> entriesByName(long planId) {
+        Map<String, JsonNode> entries = new LinkedHashMap<>();
+        session.api().get(DemoPersona.ADMIN, "/curriculum-plans/" + planId + "/subjects")
+                .forEach(entry -> entries.put(entry.get("subjectName").asString(), entry));
+        return entries;
+    }
+
+    private void deactivateEntry(JsonNode entry) {
+        session.api().post(DemoPersona.ADMIN, "/program-subjects/" + entry.get("id").asLong() + "/deactivate", null);
+    }
+
+    private void addEntry(long planId, long subjectId, int curricularYear, String curricularTerm) {
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("subjectId", subjectId);
+        entry.put("category", "MANDATORY");
+        entry.put("curricularYear", curricularYear);
+        entry.put("curricularTerm", curricularTerm);
+        entry.put("credits", CREDITS_PER_SUBJECT);
+        session.api().post(DemoPersona.ADMIN, "/curriculum-plans/" + planId + "/subjects", entry);
+    }
+
+    private long createApprovedSubject() {
+        Long existing = session.findIdByName(session.api().get(DemoPersona.ADMIN, "/subjects"), REPLACEMENT_SUBJECT);
+        if (existing != null) {
+            return existing;
+        }
+        Map<String, Object> draft = new LinkedHashMap<>();
+        draft.put("name", REPLACEMENT_SUBJECT);
+        draft.put("code", REPLACEMENT_CODE);
+        draft.put("weeklyHours", REPLACEMENT_WEEKLY_HOURS);
+        draft.put("gradeMode", "NUMERIC");
+        long subjectId = session.api().post(DemoPersona.ADMIN, "/subjects", draft).get("id").asLong();
+        session.api().post(DemoPersona.ADMIN, "/subjects/" + subjectId + "/submit-for-approval", null);
+        session.api().post(DemoPersona.DIRECTOR, "/subjects/" + subjectId + "/approve", null);
+        return subjectId;
+    }
+
+    private long subjectIdByName(String name) {
+        return session.findIdByName(session.api().get(DemoPersona.ADMIN, "/subjects"), name);
+    }
+
+    private List<Map<String, Object>> decisionsFor(long mappingId) {
+        JsonNode mapping = session.api().get(DemoPersona.DIRECTOR, "/curriculum-plan-mappings/" + mappingId);
+        long replacedId = subjectIdByName(REPLACED_SUBJECT);
+        long replacementId = subjectIdByName(REPLACEMENT_SUBJECT);
+        List<Map<String, Object>> decisions = new ArrayList<>();
+        for (JsonNode item : mapping.get("items")) {
+            boolean replacedRow = item.path("fromSubjectId").asLong(0) == replacedId;
+            boolean replacementRow = item.path("toSubjectId").asLong(0) == replacementId;
+            if (!replacedRow && !replacementRow) {
+                decisions.add(confirmed(item));
+            }
+        }
+        Map<String, Object> equivalent = new LinkedHashMap<>();
+        equivalent.put("fromSubjectId", replacedId);
+        equivalent.put("toSubjectId", replacementId);
+        equivalent.put("kind", "EQUIVALENT");
+        equivalent.put("proposed", false);
+        equivalent.put("notes", "Mismo contenido con dos horas semanales más: pasa como equivalente.");
+        decisions.add(equivalent);
+        return decisions;
+    }
+
+    private Map<String, Object> confirmed(JsonNode item) {
+        Map<String, Object> decision = new LinkedHashMap<>();
+        decision.put("fromSubjectId", item.path("fromSubjectId").isNull() ? null : item.path("fromSubjectId").asLong());
+        decision.put("toSubjectId", item.path("toSubjectId").isNull() ? null : item.path("toSubjectId").asLong());
+        decision.put("kind", item.get("kind").asString());
+        decision.put("proposed", false);
+        decision.put("carryRegularity", item.get("carryRegularity").asBoolean());
+        return decision;
     }
 
     private boolean resolutionExists(String number) {

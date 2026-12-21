@@ -3,6 +3,7 @@ package com.red_escuela.backend.academicstructure.dto;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingFacts;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingStatus;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingValidation;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlanMapping;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
@@ -12,6 +13,8 @@ public record CurriculumPlanMappingResponse(
         Long id,
         Long fromPlanId,
         Long toPlanId,
+        PlanMappingPlanResponse fromPlan,
+        PlanMappingPlanResponse toPlan,
         int version,
         PlanMappingStatus status,
         LocalDateTime createdAt,
@@ -22,7 +25,8 @@ public record CurriculumPlanMappingResponse(
         @Schema(nullable = true) String validationSnapshot,
         boolean outdated) {
 
-    public static CurriculumPlanMappingResponse from(CurriculumPlanMapping mapping, PlanMappingFacts facts,
+    public static CurriculumPlanMappingResponse from(CurriculumPlanMapping mapping, CurriculumPlan fromPlan,
+                                                     CurriculumPlan toPlan, PlanMappingFacts facts,
                                                      PlanMappingValidation validation) {
         List<CurriculumPlanMappingItemResponse> items = mapping.rows().stream()
                 .map(row -> CurriculumPlanMappingItemResponse.from(row, facts))
@@ -30,7 +34,7 @@ public record CurriculumPlanMappingResponse(
         boolean outdated = mapping.isPublished() && validation.hasCoverageGaps();
         PlanMappingValidationResponse liveValidation = mapping.isDraft() ? PlanMappingValidationResponse.from(validation) : null;
         return new CurriculumPlanMappingResponse(mapping.getId(), mapping.getFromPlanId(), mapping.getToPlanId(),
-                mapping.getVersion(), mapping.getStatus(), mapping.getCreatedAt(), mapping.getPublishedById(),
+                PlanMappingPlanResponse.from(fromPlan), PlanMappingPlanResponse.from(toPlan), mapping.getVersion(), mapping.getStatus(), mapping.getCreatedAt(), mapping.getPublishedById(),
                 mapping.getPublishedAt(), items, liveValidation, mapping.getValidationSnapshot(), outdated);
     }
 }
