@@ -594,7 +594,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   DEBT_EXCEPTION_EXPIRED: 'La excepción venció.',
   SECTION_HAS_RECORDS: 'Para cambiar de comisión hablá con Administración.',
   SECTION_WITHDRAWAL_TERM_ENDED: 'El término ya terminó: para darte de baja hablá con Administración.',
-  INSTITUTE_ALREADY_REGISTERED: 'Ya hay un instituto registrado con ese nombre.',
+  INSTITUTE_ALREADY_REGISTERED: 'Ya hay un instituto con ese nombre en este ambiente.',
   INVALID_INSTITUTE_CREDENTIAL: 'La credencial del instituto no es válida o fue revocada.',
   FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL: 'Ese módulo no se puede cambiar desde el panel central. Hay que hacerlo en la instalación del instituto.',
   INSTITUTE_NOT_FOUND: 'No encontramos ese instituto.',
@@ -656,4 +656,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   MIRROR_PAYER_NOT_FOUND: 'No encontramos la marca de pago por fuera.',
   MIRROR_PAYER_STUDENT_NOT_FOUND: 'No encontramos al alumno con ese documento.',
   UI_STATE_NOT_FOUND: 'Todavía no hay un estado guardado para esta pantalla.',
+  INVALID_UI_STATE_KEY: 'La clave del estado de pantalla no es válida.',
+  UI_STATE_VALUE_TOO_LARGE: 'El estado de pantalla es demasiado grande para guardarse.',
 };

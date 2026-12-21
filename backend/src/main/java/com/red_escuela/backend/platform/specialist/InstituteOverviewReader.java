@@ -1,5 +1,6 @@
 package com.red_escuela.backend.platform.specialist;
 
+import com.red_escuela.backend.platform.domain.InstituteEnvironment;
 import com.red_escuela.backend.platform.domain.InstituteOverview;
 import com.red_escuela.backend.platform.domain.InstituteFeatureChangeStatus;
 import com.red_escuela.backend.platform.entity.PlatformInstitute;
@@ -37,7 +38,15 @@ public class InstituteOverviewReader {
 
     @Transactional(readOnly = true)
     public List<InstituteOverview> readAll() {
-        List<PlatformInstitute> institutes = instituteRepository.findAll(Sort.by("name"));
+        return assembleAll(instituteRepository.findAll(Sort.by("name")));
+    }
+
+    @Transactional(readOnly = true)
+    public List<InstituteOverview> readIn(InstituteEnvironment environment) {
+        return assembleAll(instituteRepository.findByEnvironment(environment, Sort.by("name")));
+    }
+
+    private List<InstituteOverview> assembleAll(List<PlatformInstitute> institutes) {
         List<Long> instituteIds = institutes.stream().map(PlatformInstitute::getId).toList();
         Map<Long, List<PlatformInstituteModule>> modulesByInstitute = moduleRepository.findByInstituteIdIn(instituteIds).stream()
                 .collect(Collectors.groupingBy(PlatformInstituteModule::getInstituteId));

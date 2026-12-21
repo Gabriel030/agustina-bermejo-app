@@ -9668,10 +9668,10 @@
           },
           "suspendedSince" : {
             "format" : "date",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "enrollmentId", "status", "studentId", "suspendedSince" ],
+        "required" : [ "enrollmentId", "status", "studentId" ],
         "type" : "object"
       },
       "EnrollmentPaymentStatusChangeResponse" : {
@@ -12158,6 +12158,13 @@
             "enum" : [ "NEVER_CONNECTED", "CONNECTED", "OFFLINE" ],
             "type" : "string"
           },
+          "environment" : {
+            "enum" : [ "PROD", "DEV" ],
+            "type" : "string"
+          },
+          "hostLabel" : {
+            "type" : [ "string", "null" ]
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -12185,7 +12192,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "connectionState", "id", "modules", "name", "pendingChanges", "webAddress" ],
+        "required" : [ "connectionState", "environment", "id", "modules", "name", "pendingChanges", "webAddress" ],
         "type" : "object"
       },
       "InstituteSettingChangeResponse" : {
@@ -20011,6 +20018,16 @@
       },
       "RegisterInstituteRequest" : {
         "properties" : {
+          "environment" : {
+            "enum" : [ "PROD", "DEV", null ],
+            "type" : [ "string", "null" ]
+          },
+          "hostLabel" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^[A-Za-z0-9._-]*$",
+            "type" : [ "string", "null" ]
+          },
           "name" : {
             "maxLength" : 150,
             "minLength" : 0,
@@ -28333,7 +28350,7 @@
     },
     "/analytics/combined-risk" : {
       "get" : {
-        "description" : "Alumnos con dos o más señales de riesgo en el período: ATTENDANCE (asistencia en riesgo, libre o cerca del límite), FAILED_SUBJECTS (dos o más materias desaprobadas en el período), NO_ACTIVITY (con clases dictadas en los últimos 30 días y sin asistencia ni nota cargada) y OVERDUE_DEBT (cuota vencida impaga; solo se evalúa con la facturación en modo completo, y nunca devuelve montos). Sin termId usa el período más reciente ya iniciado. Ordenado por cantidad de señales descendente y luego por apellido y nombre. No avisa al tutor de menores.",
+        "description" : "Alumnos con dos o más señales de riesgo en el período: ATTENDANCE (asistencia en riesgo, libre o cerca del límite), FAILED_SUBJECTS (una o más materias desaprobadas en el período), NO_ACTIVITY (con clases dictadas en los últimos 30 días y sin asistencia ni nota cargada) y OVERDUE_DEBT (cuota vencida impaga; solo se evalúa con la facturación en modo completo, y nunca devuelve montos). Sin termId usa el período más reciente ya iniciado. Ordenado por cantidad de señales descendente y luego por apellido y nombre. No avisa al tutor de menores.",
         "operationId" : "CombinedRiskAnalytics_listCombinedRisk",
         "parameters" : [ {
           "in" : "query",
@@ -111923,6 +111940,15 @@
     "/platform/institutes" : {
       "get" : {
         "operationId" : "PlatformInstitute_listInstitutes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "environment",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PROD", "DEV" ],
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {
