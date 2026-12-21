@@ -151,6 +151,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_AD_HOC_FEE_TYPE` | no | `InvalidAdHocFeeTypeException` | billing |
 | `INVALID_ANNUAL_UPFRONT_SETTINGS` | no | `InvalidAnnualUpfrontSettingsException` | billing |
 | `INVALID_BILLING_RUN_RANGE` | no | `InvalidBillingRunRangeException` | billing |
+| `INVALID_BRANDING_IMAGE` | no | `InvalidBrandingImageException` | identity |
 | `INVALID_CERTIFICATE_CODE` | no | `InvalidCertificateCodeException` | graduation |
 | `INVALID_CLOSURE_EXCEPTION_REASON` | no | `InvalidClosureExceptionReasonException` | evaluation |
 | `INVALID_CLOSURE_EXPORT_FORMAT` | no | `InvalidClosureExportFormatException` | evaluation |
@@ -333,6 +334,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ATTENDANCE_NOT_FOUND` | no | `AttendanceNotFoundException` | attendance |
 | `AUTHORIZATION_REQUEST_NOT_FOUND` | no | `AuthorizationRequestNotFoundException` | billing |
 | `BILLING_RUN_STEP_NOT_FOUND` | no | `BillingRunStepNotFoundException` | billing |
+| `BRANDING_NOT_FOUND` | no | `BrandingNotFoundException` | identity |
 | `BROADCAST_NOT_FOUND` | no | `BroadcastNotFoundException` | notification |
 | `CALENDAR_FEED_NOT_FOUND` | no | `CalendarFeedNotFoundException` | academicrecord |
 | `CERTIFICATE_EXCEPTION_NOT_FOUND` | no | `CertificateExceptionNotFoundException` | graduation |

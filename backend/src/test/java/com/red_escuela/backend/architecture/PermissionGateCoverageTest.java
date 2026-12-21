@@ -277,7 +277,8 @@ class PermissionGateCoverageTest {
 
     private static final Set<String> ENDPOINTS_FIXED_BY_CONDITIONAL_ROLE_RULE = Set.of(
             "CertificateTemplateController#preview", "DocumentCertificateTemplateController#preview",
-            "DocumentDebtExceptionController#issue", "DocumentDebtExceptionController#list", "DocumentDebtExceptionController#pdf");
+            "DocumentDebtExceptionController#issue", "DocumentDebtExceptionController#list", "DocumentDebtExceptionController#pdf",
+            "InstitutionBrandingController#summary", "InstitutionBrandingController#image");
 
 
     private static final Set<String> LEGAL_DOCUMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(
