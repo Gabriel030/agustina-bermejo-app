@@ -42,8 +42,13 @@ describe('menuAccess', () => {
     expect(visibleMenuItems('alumno', items).map((item) => item.label)).toEqual(['Inicio', 'Catálogo']);
   });
 
+  it('keeps a menu item with a query string when its screen exists', () => {
+    const items = [{ to: '/alumno/mis-carreras?tab=mesas-de-examen', label: 'Mesas de examen (finales)' }];
+    expect(visibleMenuItems('alumno', items).map((item) => item.label)).toEqual(['Mesas de examen (finales)']);
+  });
+
   it('labels pages readably instead of using the slug', () => {
-    expect(pageLabel('gestion-academica')).toBe('Gestión académica');
+    expect(pageLabel('gestion-academica')).toBe('Carreras y materias');
     expect(pageLabel('algo-nuevo')).toBe('Algo nuevo');
   });
 
@@ -59,7 +64,7 @@ describe('menuAccess', () => {
 
     expect(hrefs.length).toBeGreaterThan(0);
     hrefs.forEach((href) => {
-      expect(hasRealScreen(role, href.slice(`/${role}/`.length))).toBe(true);
+      expect(hasRealScreen(role, href.slice(`/${role}/`.length).split('?')[0])).toBe(true);
     });
   });
 });

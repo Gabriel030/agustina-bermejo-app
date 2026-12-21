@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["gestion-academica", "gestion-academica/nueva", "gestion-academica/:id", "gestion-academica/cursos/nueva", "gestion-academica/cursos/:id", "gestion-academica/cursos/:id/editar"]
-last_review: 2026-12-02
+last_review: 2026-12-21
 ---
 
 ## Para qué sirve
@@ -15,14 +15,14 @@ La materia es la unidad que se suma al plan de una carrera. Se crea en el banco 
 
 ## Quién puede
 
-- Administrativo y Subdirector: crean y editan materias y cursos. Entran por «Gestión académica».
-- Director: aprueba o rechaza las materias. En «Gestión académica» ve la lista «Pendientes de aprobación».
+- Administrativo y Subdirector: crean y editan materias y cursos. Entran por «Carreras y materias», en el menú «Oferta y calendario».
+- Director: aprueba o rechaza las materias. En «Carreras y materias» ve la lista «Pendientes de aprobación».
 
 ## Pasos
 
 Crear una materia (Administrativo o Subdirector):
 
-1. Entrá a «Gestión académica». La solapa «Banco de materias» es la primera.
+1. Entrá a «Carreras y materias». La solapa «Banco de materias» es la primera.
 2. Tocá «Nueva materia».
 3. Paso «Identificación»: completá «Código» (hasta 4 caracteres) y «Nombre».
 4. Paso «Detalle programático»: cargá las «Horas semanales teóricas» o las «Horas semanales prácticas». Alcanza con una de las dos. Podés sumar una «Descripción».
@@ -32,7 +32,7 @@ Crear una materia (Administrativo o Subdirector):
 
 Aprobar una materia (Director):
 
-1. Entrá a «Gestión académica». Aparece «Pendientes de aprobación».
+1. Entrá a «Carreras y materias». Aparece «Pendientes de aprobación».
 2. En la fila de la materia tocá «Aprobar». Aparece «Materia aprobada».
 3. Para rechazarla tocá «Rechazar», escribí el motivo y confirmá. Administración ve ese motivo en la materia rechazada y puede corregirla y volver a enviarla con «Volver a enviar a aprobación».
 
@@ -40,7 +40,7 @@ Dar de baja o reactivar una materia: en su ficha, «Dar de baja» y «Reactivar�
 
 Crear un curso (Administrativo o Subdirector):
 
-1. En «Gestión académica» elegí la solapa «Cursos» y tocá «Nuevo curso».
+1. En «Carreras y materias» elegí la solapa «Cursos» y tocá «Nuevo curso».
 2. Paso «Datos básicos»: completá «Nombre del curso», «Período académico», «Cupo», «Cuota mensual» y «Responsable». Si querés, elegí la «Modalidad».
 3. En «Responsable» elegí al menos un preceptor. Es el preceptor de todo el curso.
 4. Tocá «Continuar».
@@ -63,7 +63,7 @@ Otras acciones de la ficha del curso: «Editar», «Desactivar» o «Activar», 
 
 ## Qué pasa después
 
-Una materia aprobada y activa se puede agregar al plan de una carrera y abrir en comisiones. Un curso creado se ofrece desde «Oferta académica», donde el preceptor arma su ciclo y las comisiones.
+Una materia aprobada y activa se puede agregar al plan de una carrera y abrir en comisiones. Un curso creado se ofrece desde «Ciclos y comisiones», donde el preceptor arma su ciclo y las comisiones.
 
 ## Errores comunes
 

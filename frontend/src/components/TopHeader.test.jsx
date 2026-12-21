@@ -25,16 +25,17 @@ function renderHeader(props = {}) {
 }
 
 describe('TopHeader', () => {
-  it('keepsTheMobileControlsInTheCanvasOrderWithTheAvatarLast', async () => {
+  it('keepsTheMobileControlsInTheCanvasOrderWithoutApprovalsAndTheAvatarLast', async () => {
     renderHeader({ approvalsTo: '/director/aprobaciones', showName: false });
 
     const menu = screen.getByRole('button', { name: 'Abrir menú' });
-    const approvals = await screen.findByRole('link', { name: 'Aprobaciones, 4 pendientes' });
     const [search] = await screen.findAllByRole('button', { name: 'Buscar persona', hidden: true });
     const theme = screen.getByRole('button', { name: 'Modo oscuro' });
     const bell = screen.getByRole('button', { name: /^Notificaciones/ });
+    const help = screen.getByRole('button', { name: 'Ayuda' });
     const account = screen.getByRole('link', { name: /Mi cuenta/ });
-    const inOrder = [menu, approvals, search, theme, bell, account];
+    const inOrder = [menu, search, theme, bell, help, account];
+    expect(screen.queryByRole('link', { name: /^Aprobaciones/ })).not.toBeInTheDocument();
     inOrder.slice(1).forEach((node, index) => {
       expect(inOrder[index].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
@@ -48,22 +49,20 @@ describe('TopHeader', () => {
     expect(account.querySelector('div.sm\\:block')).toBeNull();
   });
 
-  it('movesFocusThroughMenuShortcutSearchThemeBellAndAccountInOrder', async () => {
+  it('movesFocusThroughMenuSearchThemeBellHelpAndAccountInOrder', async () => {
     const user = userEvent.setup();
     renderHeader({ approvalsTo: '/director/aprobaciones', showName: false });
-    await screen.findByRole('link', { name: 'Aprobaciones, 4 pendientes' });
 
     const focused = [];
-    for (let step = 0; step < 7; step += 1) {
+    for (let step = 0; step < 6; step += 1) {
       await user.tab();
       focused.push(document.activeElement.getAttribute('aria-label') ?? (within(document.activeElement).queryByText('Mi cuenta') ? 'Mi cuenta' : null));
     }
     expect(focused[0]).toBe('Abrir menú');
-    expect(focused[1]).toBe('Ayuda');
-    expect(focused[2]).toBe('Aprobaciones, 4 pendientes');
-    expect(focused[3]).toBe('Buscar persona');
-    expect(focused[4]).toBe('Modo oscuro');
-    expect(focused[5]).toMatch(/^Notificaciones/);
-    expect(focused[6]).toBe('Mi cuenta');
+    expect(focused[1]).toBe('Buscar persona');
+    expect(focused[2]).toBe('Modo oscuro');
+    expect(focused[3]).toMatch(/^Notificaciones/);
+    expect(focused[4]).toBe('Ayuda');
+    expect(focused[5]).toBe('Mi cuenta');
   });
 });

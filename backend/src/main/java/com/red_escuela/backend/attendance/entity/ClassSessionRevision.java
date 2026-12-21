@@ -51,4 +51,7 @@ public class ClassSessionRevision {
 
     @Column(name = "edited_at", nullable = false)
     private LocalDateTime editedAt;
+
+    @Column(name = "reason", length = 500)
+    private String reason;
 }
