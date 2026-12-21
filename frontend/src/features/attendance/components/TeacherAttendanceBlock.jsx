@@ -86,14 +86,6 @@ function ReaderBody({ entry, isTeacher }) {
   );
 }
 
-export function TeacherAttendanceBlock({ entry, isTeacher }) {
-  return (
-    <BlockSection title={isTeacher ? 'Tu asistencia' : 'Asistencia del docente'}>
-      <ReaderBody entry={entry} isTeacher={isTeacher} />
-    </BlockSection>
-  );
-}
-
 function TeacherDraftCard({ teacher, draft, onChange }) {
   const idPrefix = `teacher-attendance-${teacher.instructorId}`;
   const update = (changes) => onChange({ ...draft, ...changes });
@@ -143,18 +135,15 @@ function TeacherDraftCard({ teacher, draft, onChange }) {
   );
 }
 
-function RecorderFooter({ canSave, isSaving, onSave, onDone }) {
+function SaveButton({ canSave, isSaving, onSave }) {
   return (
-    <div className="mt-auto flex justify-end gap-2">
-      <Button type="button" variant="outline" className="max-md:h-11" onClick={onDone}>Cancelar</Button>
-      <Button type="button" className="max-md:h-11" disabled={!canSave || isSaving} onClick={onSave}>
-        {isSaving ? 'Guardando…' : 'Guardar asistencia'}
-      </Button>
-    </div>
+    <Button type="button" className="self-end max-md:h-11" disabled={!canSave || isSaving} onClick={onSave}>
+      {isSaving ? 'Guardando…' : 'Guardar asistencia'}
+    </Button>
   );
 }
 
-function RecorderForm({ entry, teachers, onDone }) {
+function RecorderForm({ entry, teachers }) {
   const [drafts, setDrafts] = useState(() =>
     Object.fromEntries(teachers.map((teacher) => [teacher.instructorId, teacherAttendanceDraft(teacher.record)])),
   );
@@ -173,7 +162,6 @@ function RecorderForm({ entry, teachers, onDone }) {
     try {
       await Promise.all(requests);
       toast.success('Asistencia del docente guardada.');
-      onDone();
     } catch (error) {
       toast.error(describeError(error, { fallback: 'No pudimos guardar la asistencia del docente. Probá de nuevo.' }).message);
     }
@@ -191,37 +179,32 @@ function RecorderForm({ entry, teachers, onDone }) {
           />
         ))}
         <BlockNote>Carga de Preceptoría. Se guarda con «Guardar asistencia».</BlockNote>
+        <SaveButton canSave={canSave} isSaving={mutation.isPending} onSave={save} />
       </BlockSection>
-      <RecorderFooter canSave={canSave} isSaving={mutation.isPending} onSave={save} onDone={onDone} />
     </>
   );
 }
 
-function RecorderPlaceholder({ children, onDone }) {
-  return (
-    <>
-      <BlockSection title="Asistencia del docente">{children}</BlockSection>
-      <RecorderFooter canSave={false} isSaving={false} onSave={() => {}} onDone={onDone} />
-    </>
-  );
+function RecorderPlaceholder({ children }) {
+  return <BlockSection title="Asistencia del docente">{children}</BlockSection>;
 }
 
-export function TeacherAttendanceRecorder({ entry, type, sectionId, onDone }) {
+function TeacherAttendanceRecorder({ entry, type, sectionId }) {
   const records = useClassSessionTeacherAttendance(entry.classSessionId);
   const instructors = useSectionInstructors(type, sectionId);
   if (records.isLoading || instructors.isLoading) {
-    return <RecorderPlaceholder onDone={onDone}><BlockLoading /></RecorderPlaceholder>;
+    return <RecorderPlaceholder><BlockLoading /></RecorderPlaceholder>;
   }
   if (records.isError) {
     return (
-      <RecorderPlaceholder onDone={onDone}>
+      <RecorderPlaceholder>
         <LoadErrorState bare error={records.error} onRetry={records.refetch} resource="la asistencia del docente" distinguishForbidden />
       </RecorderPlaceholder>
     );
   }
   if (instructors.isError) {
     return (
-      <RecorderPlaceholder onDone={onDone}>
+      <RecorderPlaceholder>
         <LoadErrorState bare error={instructors.error} onRetry={instructors.refetch} resource="los docentes de la comisión" distinguishForbidden />
       </RecorderPlaceholder>
     );
@@ -229,10 +212,19 @@ export function TeacherAttendanceRecorder({ entry, type, sectionId, onDone }) {
   const teachers = teachersToRecord(instructors.data ?? [], records.data ?? [], entry.classDate);
   if (teachers.length === 0) {
     return (
-      <RecorderPlaceholder onDone={onDone}>
+      <RecorderPlaceholder>
         <p className="text-ink-faint">La comisión no tiene docentes asignados para esta fecha.</p>
       </RecorderPlaceholder>
     );
   }
-  return <RecorderForm entry={entry} teachers={teachers} onDone={onDone} />;
+  return <RecorderForm entry={entry} teachers={teachers} />;
+}
+
+export function TeacherAttendanceBlock({ entry, type, sectionId, canRecord, isTeacher }) {
+  if (canRecord) return <TeacherAttendanceRecorder entry={entry} type={type} sectionId={sectionId} />;
+  return (
+    <BlockSection title={isTeacher ? 'Tu asistencia' : 'Asistencia del docente'}>
+      <ReaderBody entry={entry} isTeacher={isTeacher} />
+    </BlockSection>
+  );
 }

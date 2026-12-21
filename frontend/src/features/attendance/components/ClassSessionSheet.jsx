@@ -19,7 +19,7 @@ function ReadOnlyField({ label, value, emptyText }) {
   );
 }
 
-function EditForm({ entry, type, sectionId, onDone }) {
+function EditForm({ entry, type, sectionId, onDone, children }) {
   const [topic, setTopic] = useState(entry.topic ?? '');
   const [observations, setObservations] = useState(entry.observations ?? '');
   const mutation = useUpdateClassSessionNotes(type, sectionId);
@@ -50,6 +50,7 @@ function EditForm({ entry, type, sectionId, onDone }) {
         <Textarea id="class-book-observations" value={observations} onChange={(event) => setObservations(event.target.value.slice(0, OBSERVATIONS_MAX_LENGTH))} />
         <div className="text-right text-size-12 tabular-nums text-ink-faint">{observations.length} / {OBSERVATIONS_MAX_LENGTH}</div>
       </div>
+      {children}
       <div className="mt-auto flex justify-end gap-2">
         <Button type="button" variant="outline" className="max-md:h-11" onClick={onDone}>Cancelar</Button>
         <Button type="button" className="max-md:h-11" disabled={unchanged || mutation.isPending} onClick={save}>
@@ -62,6 +63,10 @@ function EditForm({ entry, type, sectionId, onDone }) {
 
 export function ClassSessionSheet({ entry, type, sectionId, isTeacher, teacherAttendance, onClose }) {
   const editable = entry ? canEditTopic(entry, isTeacher) : false;
+  const showAttendance = Boolean(entry && teacherAttendance?.visible && !entry.canceled);
+  const attendanceBlock = showAttendance ? (
+    <TeacherAttendanceBlock entry={entry} type={type} sectionId={sectionId} canRecord={teacherAttendance.canRecord} isTeacher={isTeacher} />
+  ) : null;
   return (
     <Sheet open={!!entry} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full overflow-y-auto p-5 sm:max-w-[440px] max-md:h-[85vh] max-md:rounded-t-dialog" side="right">
@@ -72,11 +77,8 @@ export function ClassSessionSheet({ entry, type, sectionId, isTeacher, teacherAt
               <SheetDescription>{formatClassTime(entry)} · {entry.classroom} · {entry.instructorName}</SheetDescription>
             </SheetHeader>
             {entry.canceled && <StatusPill tone="warning">Clase cancelada</StatusPill>}
-            {teacherAttendance?.visible && (
-              <TeacherAttendanceBlock entry={entry} type={type} sectionId={sectionId} canRecord={teacherAttendance.canRecord} isTeacher={isTeacher} />
-            )}
             {editable ? (
-              <EditForm entry={entry} type={type} sectionId={sectionId} onDone={onClose} />
+              <EditForm entry={entry} type={type} sectionId={sectionId} onDone={onClose}>{attendanceBlock}</EditForm>
             ) : (
               <div className="flex flex-col gap-4">
                 <ReadOnlyNotice>
@@ -84,6 +86,7 @@ export function ClassSessionSheet({ entry, type, sectionId, isTeacher, teacherAt
                 </ReadOnlyNotice>
                 <ReadOnlyField label="Tema dictado" value={entry.topic} emptyText="Sin tema cargado" />
                 <ReadOnlyField label="Observaciones" value={entry.observations} emptyText="Sin observaciones" />
+                {attendanceBlock}
                 <Button type="button" variant="outline" className="self-end max-md:h-11" onClick={onClose}>Cerrar</Button>
               </div>
             )}

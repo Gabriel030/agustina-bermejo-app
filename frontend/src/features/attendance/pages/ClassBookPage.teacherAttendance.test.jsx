@@ -87,10 +87,11 @@ describe('ClassBookPage teacher attendance', () => {
     const sheet = await openClass('mié 16/12');
     const save = await within(sheet).findByRole('button', { name: 'Guardar asistencia' });
     expect(save).toBeDisabled();
-    await userEvent.click(within(sheet).getByRole('radio', { name: 'Justificado' }));
+    await userEvent.click(within(sheet).getByRole('combobox', { name: /Estado de/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Justificada' }));
     expect(within(sheet).getByText(/Si nadie dictó la clase, cancelala/)).toBeInTheDocument();
     expect(save).toBeDisabled();
-    await userEvent.type(within(sheet).getByLabelText('Motivo'), 'Licencia por enfermedad.');
+    await userEvent.type(within(sheet).getByLabelText('Motivo de la justificación'), 'Licencia por enfermedad.');
     await userEvent.click(save);
 
     await waitFor(() => expect(sent).not.toBeNull());
@@ -113,8 +114,10 @@ describe('ClassBookPage teacher attendance', () => {
     renderBook('preceptor');
 
     const sheet = await openClass('lun 14/12');
-    expect(await within(sheet).findByRole('radio', { name: 'Presente' })).toBeChecked();
-    await userEvent.click(within(sheet).getByRole('radio', { name: 'Tarde' }));
+    const status = await within(sheet).findByRole('combobox', { name: /Estado de/ });
+    expect(status).toHaveTextContent('Presente');
+    await userEvent.click(status);
+    await userEvent.click(await screen.findByRole('option', { name: 'Tarde' }));
     const save = within(sheet).getByRole('button', { name: 'Guardar asistencia' });
     expect(save).toBeDisabled();
     fireEvent.change(within(sheet).getByLabelText('Hora de llegada'), { target: { value: '19:20' } });
@@ -129,11 +132,11 @@ describe('ClassBookPage teacher attendance', () => {
     renderBook('director');
 
     const sheet = await openClass('lun 14/12');
-    expect(await within(sheet).findByText('Justificado')).toBeInTheDocument();
-    expect(within(sheet).getByText('Licencia por enfermedad.')).toBeInTheDocument();
-    expect(within(sheet).getByText(/La asistencia del docente la registra Preceptoría/)).toBeInTheDocument();
+    expect(await within(sheet).findByText('Justificada')).toBeInTheDocument();
+    expect(within(sheet).getByText('Motivo: Licencia por enfermedad.')).toBeInTheDocument();
+    expect(within(sheet).getByText(/la asistencia del docente la carga Preceptoría/)).toBeInTheDocument();
     expect(within(sheet).getByText(/Si nadie dictó la clase, cancelala/)).toBeInTheDocument();
-    expect(within(sheet).queryByRole('radio')).not.toBeInTheDocument();
+    expect(within(sheet).queryByRole('combobox')).not.toBeInTheDocument();
     expect(within(sheet).queryByRole('button', { name: 'Guardar asistencia' })).not.toBeInTheDocument();
   });
 
@@ -151,13 +154,14 @@ describe('ClassBookPage teacher attendance', () => {
     expect(screen.queryByRole('button', { name: 'Descargar' })).not.toBeInTheDocument();
   });
 
-  it('givenCanceledClass_whenOpeningIt_thenExplainsItDoesNotCountAndAsksNothing', async () => {
+  it('givenCanceledClass_whenOpeningIt_thenHidesTheTeacherAttendanceBlock', async () => {
     stubBook();
     server.use(myPermissionsHandler([READ, RECORD]), teacherAttendanceListHandler());
     renderBook('preceptor');
 
     const sheet = await openClass('vie 18/12');
-    expect(within(sheet).getByText(/La clase está cancelada: no cuenta para las inasistencias/)).toBeInTheDocument();
+    expect(within(sheet).getByText('Clase cancelada')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Asistencia del docente')).not.toBeInTheDocument();
     expect(within(sheet).queryByRole('button', { name: 'Guardar asistencia' })).not.toBeInTheDocument();
   });
 
