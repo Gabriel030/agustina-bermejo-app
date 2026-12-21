@@ -111,6 +111,9 @@ export function DocenteComisionDetalle() {
       action={
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" className="min-h-11" asChild>
+            <Link to={`/docente/libro-de-temas/${sectionId}${sufijoTipo}`}>Libro de temas</Link>
+          </Button>
+          <Button variant="outline" className="min-h-11" asChild>
             <Link to={`/docente/mis-comisiones/${sectionId}/cierre${sufijoTipo}`}>Cierre</Link>
           </Button>
           {tab === 'avisos' && !cerrada && (
