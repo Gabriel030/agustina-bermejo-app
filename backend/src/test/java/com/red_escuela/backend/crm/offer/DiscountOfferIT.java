@@ -2,7 +2,8 @@ package com.red_escuela.backend.crm.offer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -37,7 +38,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -55,7 +55,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
     @Autowired private ObjectMapper objectMapper;
     @Autowired private ExpireDiscountOffersUseCase expireDiscountOffers;
 
-    @MockitoBean private DiscountCatalogPort catalogPort;
+    @Autowired private DiscountCatalogPort catalogPort;
 
     private String director;
     private String otherDirector;
@@ -77,9 +77,9 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
                 Optional.empty(), Optional.empty(), true);
         DiscountCatalogItem notGrantable = new DiscountCatalogItem(NOT_GRANTABLE_DEFINITION, "Pago anual", DiscountBudgetCategory.INSTALLMENTS,
                 Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("10")))), Optional.empty(), false);
-        when(catalogPort.listAvailable(DiscountBudgetCategory.INSTALLMENTS)).thenReturn(List.of(grantable, notGrantable));
-        when(catalogPort.listAvailable(DiscountBudgetCategory.RETENTION)).thenReturn(List.of());
-        when(catalogPort.estimateCost(any())).thenAnswer(call -> DiscountCostEstimate.estimated(Money.of(cost, Currency.ARS)));
+        doReturn(List.of(grantable, notGrantable)).when(catalogPort).listAvailable(DiscountBudgetCategory.INSTALLMENTS);
+        doReturn(List.of()).when(catalogPort).listAvailable(DiscountBudgetCategory.RETENTION);
+        doAnswer(call -> DiscountCostEstimate.estimated(Money.of(cost, Currency.ARS))).when(catalogPort).estimateCost(any());
     }
 
     @AfterEach

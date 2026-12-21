@@ -35,7 +35,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -70,7 +69,7 @@ class LaterChargesCancellationOnWithdrawalRedeliveryIT extends AbstractInvoiceCa
     private ProgramRepository programRepository;
     @Autowired
     private ProgramEnrollmentRepository programEnrollmentRepository;
-    @MockitoSpyBean
+    @Autowired
     private StudentDiscountEnrollmentEndService discountEnrollmentEnd;
 
     @AfterEach

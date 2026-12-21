@@ -11,7 +11,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.util.AopTestUtils;
 
 import java.time.LocalDate;
@@ -31,7 +30,7 @@ class CourseEnrollmentWithdrawalAtCourseEndRedeliveryIT extends AbstractLateFeeS
     private TermEndWithdrawalBillingRunStep termEndStep;
     @Autowired
     private EnrollmentPaymentStandingOnEnrollmentClosedListener closedListener;
-    @MockitoSpyBean
+    @Autowired
     private CourseEnrollmentNonpaymentWithdrawalPort withdrawalPort;
 
     @AfterEach
