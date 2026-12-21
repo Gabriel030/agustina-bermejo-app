@@ -1,4 +1,5 @@
 import { useReducer, useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
@@ -149,9 +150,9 @@ function Paso1Datos({ state, dispatch }) {
       />
 
       {countErrors(errors) > 0 && (
-        <p role="alert" className="text-size-13 text-danger">
+        <FieldError className="text-size-13">
           {invalidFieldsSummary(errors)}
-        </p>
+        </FieldError>
       )}
 
       <div className="flex justify-end">
@@ -258,14 +259,14 @@ function Paso2Detalle({ state, dispatch }) {
       </div>
 
       {countErrors(errors) > 0 && (
-        <p role="alert" className="text-size-13 text-danger">
+        <FieldError className="text-size-13">
           {invalidFieldsSummary(errors)}
-        </p>
+        </FieldError>
       )}
       {submitError && (
-        <p role="alert" className="text-size-13 text-danger">
+        <FieldError className="text-size-13">
           {submitError}
-        </p>
+        </FieldError>
       )}
 
       <div className="flex items-center justify-between">
