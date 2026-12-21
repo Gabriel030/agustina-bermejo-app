@@ -87,6 +87,9 @@ Migraciones nuevas: usan el bloque **V610–V619** reservado en el issue #2535 (
 | `status` | varchar(20) | `DRAFT` / `CURRENT` / `SUPERSEDED` (derivado del estado de sus planes; se guarda para listarla rápido). |
 | `document_id` | bigint null | Archivo escaneado (reutiliza el almacenamiento de documentos existente). |
 | `notes` | varchar(500) null | |
+| `transition_clause` | text null | Lo que la resolución dice de quienes ya cursan (p. ej. «finalizarán sus estudios por dicho diseño»). Informativo; se muestra en la vista previa. |
+| `supersedes_resolution_id` | bigint null | La resolución que deroga. Informativo. |
+| `rectifies_resolution_id` | bigint null | Si es una rectificatoria: la resolución cuyo anexo corrige. No crea plan nuevo (3.7). |
 
 `curriculum_plan` gana `resolution_id bigint` (FK; nulable al principio, `not null` después del backfill de la sección 9). Una resolución → N planes (uno por carrera). **Alternativa más simple descartada:** poner `resolution_number` y `resolution_date` directo en `curriculum_plan`; se pierde la posibilidad de que una resolución cubra varias carreras y de adjuntar el acto una sola vez.
 
@@ -196,27 +199,55 @@ Antes de mapear, la resolución (plan en borrador) pasa un **chequeo previo** qu
 
 **Bloqueo (único): créditos.** La suma de créditos de las materias obligatorias y de los grupos electivos del plan debe poder alcanzar `total_credits_required`; si **faltan materias** para llegar, **no se puede publicar el mapeo ni activar el plan** (`CURRICULUM_PLAN_CREDITS_INSUFFICIENT`, con el detalle de cuántos créditos faltan). Es el mismo criterio que usa `ProgramProgressReader.java:59` para el egreso.
 
-### 3.7 Detalle programático por materia (estructura propuesta)
+### 3.7 Detalle programático por materia (estructura validada con dos resoluciones reales)
 
-**Estado:** propuesta **provisoria**. El dueño descargó dos resoluciones reales con el detalle de cada materia para usar de ejemplo; **este entorno no las ve** (no están en el repo ni en las carpetas compartidas), así que la estructura se **valida contra esas dos resoluciones** antes de implementar S11 (pregunta P15). Lo que sigue sale de lo que normalmente trae una resolución de plan de estudios.
+**Fuentes (20-dic):** Res. 854/16 de Tecnicatura Superior en Enfermería (Anexo Único, 2016) y Res. 5308/24 de Tecnicatura Superior en Radiología, con su rectificatoria Res. 1369/25 y anexos (2024-2025). Son dos formatos distintos, y la estructura sale de lo que tienen en común más lo propio de cada uno.
 
-**Dónde vive.** Por **materia dentro de un plan** (`program_subject`, plan + materia), **no** en `Subject`: el programa cambia con la resolución y `Subject` es compartida entre planes. Así cada resolución trae su propio programa sin duplicar la materia.
+**Qué traen las resoluciones por materia**
+
+| Rubro | Enfermería 854/16 | Radiología 5308/24 |
+|---|---|---|
+| Agrupador | «Campo de formación» (general, fundamento, específica, práctica profesionalizante) | «Trayecto» (A, B, C…), que integra una o más «unidades curriculares» |
+| Carga horaria | Horas por materia (32, 64, 96, 128) | Horas reloj **anuales** y **módulos por semana** (p. ej. 128 h y 4 módulos) |
+| Alcances / síntesis | «Alcances de los contenidos» | «Síntesis introductoria» |
+| Logros | «Expectativas de logro» (lista) | «Capacidades profesionales» (lista) |
+| Contenidos | Párrafos con un título en negrita seguido de los temas, en prosa | «Contenidos mínimos»: párrafos con título y temas separados por puntos |
+| Otros rubros | — | Prácticas profesionalizantes en entornos formativos, referenciales para la evaluación, entorno de aprendizaje, perfil docente |
+| Correlativas | Tabla aparte: «para cursar» exige la cursada del correlativo; «para rendir final» exige su final aprobado | No las vi (hace falta revisar el resto del anexo) |
+
+**Lo que cambia respecto de la propuesta anterior.** Los contenidos **no vienen como lista de temas sueltos** sino como bloques con título y prosa; forzar «unidad → tema» obligaría a cortar el texto a mano. Por eso el tema pasa a ser opcional y la unidad lleva un texto.
+
+**Dónde vive.** Por **materia dentro de un plan** (`program_subject`), no en `Subject`: el programa cambia con la resolución y `Subject` es compartida entre planes.
 
 `program_subject_syllabus` (uno por `program_subject`):
 
 | Campo | Nota |
 |---|---|
 | `program_subject_id` | Único. |
-| `rationale` | Fundamentación (texto). |
-| `objectives` | Objetivos o expectativas de logro (texto). |
-| `methodology`, `evaluation_criteria` | Texto. |
-| `theory_hours`, `practice_hours`, `total_hours` | Carga horaria de la resolución (informativa; las horas operativas siguen en `Subject`, ver advertencia 2). |
-| `bibliography` | Texto, o lista (`program_subject_reference`: tipo básica/complementaria, cita). |
+| `formation_group` | Campo de formación o trayecto, texto libre más un orden. Es el agrupador de ambas resoluciones. |
+| `introduction` | «Alcances» o «síntesis introductoria». |
+| `learning_outcomes` | Lista ordenada: «expectativas de logro» o «capacidades profesionales». |
+| `professional_practice` | Prácticas profesionalizantes en entornos formativos (texto, opcional). |
+| `evaluation_references` | Referenciales para la evaluación (texto, opcional). |
+| `learning_environment` | Entorno de aprendizaje (texto, opcional). |
+| `teaching_profile` | Perfil docente (texto, opcional). |
+| `resolution_hours`, `weekly_modules` | Carga que fija la resolución: horas y módulos por semana. Informativas; las horas operativas siguen en `Subject` (advertencia 2 de 3.6) y el régimen anual/cuatrimestral en `Subject.periodType`. |
+| `bibliography` | Texto o lista (`program_subject_reference`, tipo básica/complementaria). Ninguna de las dos resoluciones que vi la trae por materia, por eso es opcional. |
 | `version`, `updated_by_id`, `updated_at` | Cambios auditados. |
 
-`program_subject_unit` (N por syllabus): `ordinal`, `title`, `hours` (opcional), `description` y `topics` como **lista ordenada** (`program_subject_topic`: `ordinal`, `text`). Eso da una estructura **unidad → tema** consultable y comparable entre planes (para mostrar «qué cambió de temario» en la vista de mapeo), no un campo de texto libre.
+`program_subject_unit` (N por syllabus): `ordinal`, `title` (el título en negrita de la resolución), `content` (el texto completo del bloque) y, **opcional**, `program_subject_topic` (`ordinal`, `text`) si el instituto quiere desglosar. La comparación entre planes se hace por título y texto, sin exigir temas.
 
-**Reglas.** Cada materia obligatoria de un plan que se activa debe tener syllabus (advertencia en el chequeo previo, no bloqueo; P13). El programa del plan activo es de solo lectura salvo versión nueva. La copia de plan (`createDraftFrom`) copia también el syllabus. Los cursos mantienen su temario más libre (módulos de `course_subject`); no entran en E64.
+**Reglas.**
+- Cada materia obligatoria de un plan que se activa debe tener syllabus: advertencia en el chequeo previo, no bloqueo (P13).
+- El programa del plan activo es de solo lectura salvo versión nueva; `createDraftFrom` lo copia.
+- **Correlativas:** el modelo actual ya distingue `RequirementType.APPROVED` y `PASSED_COURSEWORK` (`ProgramSubjectPrerequisite.java:41-42`), que equivalen a «para rendir final» y «para cursar» de la resolución. No hace falta cambiarlo.
+- Los cursos mantienen su temario más libre (`course_subject`); no entran en E64.
+
+**Qué muestran estas resoluciones sobre el flujo (y se agrega a 3.1)**
+1. **Cláusula de transición.** Enfermería 854/16, art. 3: quienes iniciaron por el diseño anterior «finalizarán sus estudios por dicho diseño»; Radiología lo dice en sus considerandos («derechos adquiridos»). Es la base de R12 y de P8: el pase no es obligatorio. `academic_resolution` guarda esa cláusula como texto (`transition_clause`) y se muestra en la vista previa del lote.
+2. **Derogación.** Ambas derogan la anterior (art. 1°). Se guarda `supersedes_resolution_id` (informativo; la vigencia real la fijan los planes).
+3. **Rectificatoria.** Radiología 1369/25 deja sin efecto el anexo de la 5308/24 y lo reemplaza por uno corregido, **sin cambiar de resolución ni de plan**. Se modela como `rectifies_resolution_id` más un **nuevo `version` del programa** (no un plan nuevo): corregir el programa no dispara ningún pase.
+4. **Duración.** Enfermería: 3 años y 2148 horas. Confirma `total_months` y que las horas totales del plan son un dato propio de la resolución (`resolution_hours` por materia, suma por plan).
 
 ## 4. Reglas de dominio (R1…R18)
 
@@ -371,7 +402,7 @@ El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 
 | V615 | S6 | Marca de exclusión posterior a una reversión en `program_enrollment` y acción `ENROLLMENT_PLAN_TRANSITION_REVERTED` | |
 | V616 | S7 | `total_months` nulable en `program` y `curriculum_plan`, backfill `total_years * 12` | |
 | V617 | S7 | `expected_graduation_on` en `program_cohort` y `program_enrollment`, backfill con R3 y P14, `validate` y acción `COHORT_EXPECTED_GRADUATION_CHANGED` | |
-| V618 | S11 | `program_subject_syllabus`, `program_subject_unit`, `program_subject_topic` y `program_subject_reference` (3.7), con auditoría de cambios | Estructura a validar con las dos resoluciones (P15) |
+| V618 | S11 | `program_subject_syllabus`, `program_subject_unit`, `program_subject_topic` y `program_subject_reference` (3.7), con auditoría de cambios | Estructura validada con las resoluciones de Enfermería y Radiología (3.7); falta confirmar el alcance de la carga (P15) |
 | V619 | S11/S8 | Reserva: ajuste de la estructura de programa tras validarla, o la marca de reingreso de S8 si hiciera falta | Si se necesita más de un número, se pide en #2535 |
 
 **Sin migración:** S8 (el reingreso reutiliza los estados existentes; ver V619), S3 (lectura que conserva: `ApprovalSource.PLAN_TRANSFER` es un enum de código, no una columna), S9 (el seed es código del perfil `demo`, no Flyway) y S10 (bandera de configuración). Si hicieran falta más de 10 números, se piden comentando en #2535 antes de crear el archivo. Los PRs de otras épicas que entren a `develop` antes no cambian este bloque; si una migración de E64 llegara a `develop` con un número menor que uno ya usado, se renumera dentro del bloque.
@@ -457,7 +488,7 @@ Estimación en días de una sesión con revisión; `D` = dependencia. Orden de m
 | S7 | **Duración de carrera y cohortes** | `total_months` en carrera y plan (backfill), alta/edición de carrera en meses, R3, columnas en cohorte e inscripción, R2 ajustado, reubicación (R15); pantalla 6; seed: carrera de 30 meses y nuevos ingresantes | 4–5 | S1 |
 | S8 | **Trayectoria, alertas y reingreso** | pantallas 7 y 9, señal «fuera de plazo», acción de reingreso (R17, P1/P10) | 4–5 | S5 |
 | S9 | **Seed completo y E2E de punta a punta** | `DemoPlanTransitionSeedStep` terminado con fechas relativas, spec Playwright del flujo completo (10.1), pruebas negativas, ITs con reloj controlable que faltan | 4–5 | S5, S6 |
-| S11 | **Detalle programático por materia** | tablas de syllabus/unidades/temas, pantalla de carga por materia y plan, copia con `createDraftFrom`, lectura en el catálogo; seed: programa de las materias de la demo; **se diseña tras revisar las dos resoluciones reales** | 6–8 | S1 (antes de S2 conviene tener la estructura validada) |
+| S11 | **Detalle programático por materia** | tablas de syllabus/unidades/temas, pantalla de carga por materia y plan, copia con `createDraftFrom`, lectura en el catálogo; campos de resolución (`transition_clause`, `supersedes_resolution_id`, `rectifies_resolution_id`) en S1; seed: programa de las materias de la demo; **estructura ya validada con las dos resoluciones (3.7)** | 6–8 | S1 (antes de S2 conviene tener la estructura validada) |
 | S10 | **Encendido** | bandera `apply-enabled`, lote de prueba en vista previa en el ambiente real, runbook | 1–2 | S9 |
 
 Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizable: S3, S7 y S11. La de mayor riesgo es S5 (cambia `plan_id` de alumnos reales): sale con la bandera apagada y se prende en S10 tras el E2E verde. Cada rebanada pasa por el flujo de la célula (plan, contrato OpenAPI si hay endpoints, revisión independiente) y lleva `(E64 …)` en el PR. El seed no debe depender del reloj real: hay otra sesión arreglando el seed actual por fechas fijas; S1 se coordina con ese arreglo antes de agregar pasos.
@@ -468,12 +499,12 @@ Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizab
 
 **Ya respondidas en la última ronda (20-dic) e integradas:** **P10** (reingreso con carrera no vigente: nueva inscripción en la carrera nueva, historial sin solape; R17), **P12** (las materias llevan detalle programático; estructura en 3.7, rebanada S11), **P13** (el chequeo advierte; bloquea solo la falta de créditos; 3.6), **P14** (toda inscripción importada trae cohorte y resolución; R18).
 
-**P15 — Estructura del detalle programático (vigente).**
-- *Contexto:* el dueño descargó dos resoluciones con el detalle de cada materia, pero este entorno no las ve; la estructura de 3.7 (fundamentación, objetivos, unidades con temas, metodología, evaluación, carga horaria, bibliografía) es provisoria.
-- *Pregunta:* ¿la estructura de 3.7 cubre lo que traen esas resoluciones? Hace falta que alguien las suba a la sesión o al repo (por ejemplo a `docs/`), o confirmar los rubros.
-- *Opciones:* (A) validar 3.7 con las dos resoluciones antes de S11; (B) arrancar con 3.7 y ajustar después.
-- *Recomiendo:* A, porque el modelo es difícil de cambiar una vez cargados los programas.
-- *Mientras tanto:* 3.7 como borrador; S11 no empieza.
+**P15 — Detalle programático: confirmar la estructura (vigente).**
+- *Contexto:* con las dos resoluciones reales la estructura de 3.7 quedó ajustada (contenidos como bloques con título y texto, tema opcional, agrupador por campo o trayecto, carga en horas y módulos).
+- *Pregunta:* ¿se carga todo el programa en el sistema por materia (incluida la prosa de contenidos), o solo lo que se usa para decidir (carga horaria, correlativas, logros y un resumen)?
+- *Opciones:* (A) carga completa; (B) carga mínima con el PDF de la resolución adjunto.
+- *Recomiendo:* A para los campos estructurados y B para el texto largo de contenidos y evaluación, que se adjunta como documento hasta que se necesite buscarlo.
+- *Mientras tanto:* 3.7 completa; S11 puede arrancar con la estructura y sin carga masiva.
 
 ## 14. Decisiones que tomé (criterio propio, con su porqué)
 
