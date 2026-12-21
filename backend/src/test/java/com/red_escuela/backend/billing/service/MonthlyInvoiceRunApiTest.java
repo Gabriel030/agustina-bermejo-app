@@ -108,6 +108,24 @@ class MonthlyInvoiceRunApiTest extends AbstractInvoiceSequenceScenarioTest {
 
     @Test
     @Tag("D-160")
+    void theRunCarriesTheTotalOfWhatItIssuedAndNoneWhenItIssuedNothing() {
+        Long enrollment = enrollmentWithoutPriceIssuedYet();
+        Long runId = insertRun(OCTOBER, "COMPLETED_WITH_FAILURES");
+        Long emptyRunId = insertRun(YearMonth.of(2026, 9), "COMPLETED");
+        Long itemId = insertItem(runId, enrollment, "FAILED", 1);
+        today(date(2026, 10, 4));
+        manualRetryUseCase.retryMonthlyInvoiceRunItemManually(runId, itemId);
+        jdbcTemplate.update("update invoice set monthly_invoice_run_id = ? where id in (select unnest(invoice_ids) from monthly_invoice_run_item where id = ?)", runId, itemId);
+
+        MonthlyInvoiceRunResponse run = queryUseCase.findMonthlyInvoiceRun(runId);
+
+        assertThat(run.issuedTotal()).isNotNull();
+        assertThat(run.issuedTotal().isZero()).isFalse();
+        assertThat(queryUseCase.findMonthlyInvoiceRun(emptyRunId).issuedTotal()).isNull();
+    }
+
+    @Test
+    @Tag("D-160")
     void anItemWithoutInvoicesListsTheStudentButNoFeeTypeNorAmount() {
         Long enrollment = enrollmentWithoutPriceIssuedYet();
         Long runId = insertRun(OCTOBER, "COMPLETED_WITH_FAILURES");

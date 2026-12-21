@@ -13483,6 +13483,14 @@
             "type" : "string",
             "x-extensible-enum" : [ "DIRECT", "REVIEW" ]
           },
+          "issuedTotal" : {
+            "description" : "Suma de los comprobantes emitidos por la corrida; null si no emitió o si emitió en más de una moneda",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "mode" : {
             "type" : "string",
             "x-extensible-enum" : [ "REAL", "SIMULATION" ]
