@@ -74,6 +74,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | Documento | Para qué | Estado |
 |---|---|---|
 | [e64-cohortes-resoluciones.md](specs/e64-cohortes-resoluciones.md) | E64: resoluciones, cohortes con egreso esperado, mapeo de materias entre planes y pase automático de alumnos (spec, sin código) | borrador |
+| [e65-passkeys.md](specs/e65-passkeys.md) | E65: ingreso con huella (passkeys / WebAuthn): HTTPS, librería, esquema, API y rebanadas S0 a S6 | vigente |
 
 ## Release (`docs/release/`)
 
