@@ -18,7 +18,7 @@ Intervienen varios roles. Cada paso indica quién lo hace. Si tu rol no tiene la
 ## Pasos
 
 1. Armar el equipo. El Director da de alta a un Administrativo o un Subdirector, que después dan de alta a los docentes y los preceptores. Menú «Personas», «Personal». Ver «Dar de alta y gestionar al personal».
-2. Cargar los feriados del año. Administrativo o Subdirector. Menú «Oferta y calendario», «Feriados». Ver «Cargar los feriados».
+2. Cargar los feriados del año. Administrativo, Subdirector o Director. Menú «Oferta y calendario», «Feriados». Ver «Cargar los feriados».
 3. Crear el período lectivo. Preceptor, Administrativo, Subdirector o Director. Menú «Oferta y calendario», «Períodos». Ver «Abrir el ciclo lectivo».
 4. Crear las materias y enviarlas a aprobación. Administrativo o Subdirector. El Director las aprueba. Menú «Oferta y calendario», «Carreras y materias». Ver «Crear una materia y un curso».
 5. Crear la carrera. Administrativo o Subdirector. La carrera nace con su plan de estudios inicial activo. Ver «Crear una carrera».
@@ -51,7 +51,7 @@ Con la cohorte abierta se habilita la inscripción de ingresantes desde la fecha
 
 ## Errores comunes
 
-- Empezar sin equipo: un Director solo no puede cargar feriados, materias ni cohortes.
+- Empezar sin equipo: un Director solo no puede cargar materias ni cohortes.
 - Crear la cohorte sin un preceptor dado de alta: el sistema pide un responsable al crearla.
 - Aprobar el ciclo y olvidarse de la evaluación o de los preceptores: la cohorte no se puede abrir.
 - Crear un período sin los feriados del año: el sistema no lo deja.
