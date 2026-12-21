@@ -1,13 +1,15 @@
+import { ExternalLink } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { LEGAL_DOCUMENT_LABEL, LEGAL_DOCUMENT_PATH } from '@/features/identity/lib/legalDocuments';
 
-const LINK_CLASS = 'font-semibold text-primary';
+const LINK_CLASS = 'font-semibold text-primary underline underline-offset-2';
 
-function LegalLink({ type }) {
+export function LegalLink({ type }) {
   return (
     <a href={LEGAL_DOCUMENT_PATH[type]} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
       {LEGAL_DOCUMENT_LABEL[type]}
       <span className="sr-only"> (se abre en una pestaña nueva)</span>
+      <ExternalLink aria-hidden="true" className="ml-0.5 inline size-3 align-[-1px]" />
     </a>
   );
 }

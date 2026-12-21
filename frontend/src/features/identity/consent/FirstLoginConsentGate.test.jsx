@@ -211,8 +211,9 @@ describe('FirstLoginConsentGate', () => {
     renderGate();
 
     expect(await screen.findByRole('link', { name: /Términos y condiciones/ })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Política de privacidad/ })).not.toBeInTheDocument();
-    expect(screen.getByText('Ya aceptaste Política de privacidad.')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).not.toHaveAccessibleName(/Política de privacidad/);
+    expect(screen.getByText(/no cambió: ya la aceptaste/)).toHaveTextContent('La Política de privacidad');
+    expect(screen.getByText('Versión 2026-11-01')).toBeInTheDocument();
   });
 
   it('asks only for the notices when the legal documents were already accepted', async () => {
@@ -229,8 +230,8 @@ describe('FirstLoginConsentGate', () => {
     renderGate();
 
     expect(await screen.findByRole('heading', { name: 'Antes de seguir, aceptá los avisos de la institución' })).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText('Ya aceptaste Términos y condiciones y Política de privacidad.')).toBeInTheDocument();
+    expect(screen.getByText(/Ya aceptaste los/)).toHaveTextContent('Términos y condiciones');
+    expect(screen.getAllByRole('link')).toHaveLength(2);
 
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'Continuar' }));

@@ -1,14 +1,13 @@
 import { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import { describeError } from '@/api/describeError';
 import { Card } from '@/components/Card';
+import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { useContactConsents, useUpdateContactConsent } from '@/features/identity/hooks/useContactConsents';
 import { useAcceptLegalDocuments, usePendingLegalAcceptances } from '@/features/identity/hooks/useLegal';
-import { InstitutionalNoticesCheckbox } from '@/features/identity/consent/InstitutionalNoticesCheckbox';
-import { LEGAL_DOCUMENT_LABEL } from '@/features/identity/lib/legalDocuments';
+import { InstitutionalNoticesCheckbox, LegalLink } from '@/features/identity/consent/InstitutionalNoticesCheckbox';
 
 const OPEN_PATH_PREFIXES = ['/legal/', '/confirmar-responsable', '/login', '/registrarse'];
 const GENERIC_SAVE_ERROR = 'No pudimos guardar tu aceptación. Intentá de nuevo.';
@@ -31,13 +30,18 @@ export function FirstLoginConsentGate({ children }) {
   const pendingTypes =
     pending && !pending.guardianConfirmationRequired ? pending.documents.map((document) => document.type) : [];
   const alreadyAccepted = pending && !pending.guardianConfirmationRequired
-    ? Object.keys(LEGAL_DOCUMENT_LABEL).filter((type) => !pendingTypes.includes(type))
+    ? ['TERMS', 'PRIVACY'].filter((type) => !pendingTypes.includes(type))
     : [];
 
   if (usuario && !isOpenPath && (isPending || (isPendingLegal && hasNoRecord))) {
     return (
-      <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Cargando">
-        <Loader2 className="size-6 animate-spin text-ink-soft" />
+      <div className="flex min-h-screen items-center justify-center px-4 py-8" role="status" aria-label="Cargando">
+        <Card className="flex w-full max-w-[480px] flex-col gap-4 p-6 sm:p-10">
+          <Skeleton className="h-6 w-4/5" />
+          <Skeleton className="h-4 w-3/5" />
+          <Skeleton className="h-20" />
+          <Skeleton className="h-10" />
+        </Card>
       </div>
     );
   }
@@ -85,10 +89,19 @@ export function FirstLoginConsentGate({ children }) {
           onCheckedChange={setAccepted}
           disabled={saving}
           documents={pendingTypes}
+          termsVersion={pendingTypes.length === 1 ? pending.documents[0].version : undefined}
         />
         {alreadyAccepted.length > 0 && (
           <p className="text-size-12 text-ink-soft">
-            Ya aceptaste {alreadyAccepted.map((type) => LEGAL_DOCUMENT_LABEL[type]).join(' y ')}.
+            {withTerms ? (
+              <>
+                La <LegalLink type={alreadyAccepted[0]} /> no cambió: ya la aceptaste.
+              </>
+            ) : (
+              <>
+                Ya aceptaste los <LegalLink type="TERMS" /> y la <LegalLink type="PRIVACY" />.
+              </>
+            )}
           </p>
         )}
         {saveError && (
