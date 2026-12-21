@@ -2,8 +2,10 @@ package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.api.PlanResolutionAssigner;
 import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
+import com.red_escuela.backend.academicstructure.domain.CurriculumPlanCreditsInsufficientException;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanWithoutSubjectsException;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanCredits;
 import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanDatesException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
 import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
@@ -189,9 +191,11 @@ public class CurriculumPlanService {
                 .orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
         programRepository.findByIdForUpdate(plan.getProgram().getId());
         plan.requireActivatable();
-        if (programSubjectRepository.findByPlanIdOrderById(planId).isEmpty()) {
+        List<ProgramSubject> entries = programSubjectRepository.findByPlanIdOrderById(planId);
+        if (entries.isEmpty()) {
             throw new CurriculumPlanWithoutSubjectsException(planId);
         }
+        requireEnoughCredits(plan, entries);
         curriculumPlanRepository.findActiveByProgramId(plan.getProgram().getId()).ifPresent(previous -> {
             LocalDate expiresOn = Optional.ofNullable(request.previousExpiresOn())
                     .orElseGet(() -> plan.getValidFrom().minusDays(1));
@@ -203,6 +207,14 @@ public class CurriculumPlanService {
         curriculumPlanRepository.saveAndFlush(plan);
         adoptTotalsIfCurrent(plan);
         return toResponse(plan);
+    }
+
+    private void requireEnoughCredits(CurriculumPlan plan, List<ProgramSubject> entries) {
+        int availableCredits = entries.stream().mapToInt(ProgramSubject::getCredits).sum();
+        PlanCredits credits = new PlanCredits(plan.getTotalYears(), plan.getTotalCreditsRequired(), availableCredits);
+        if (!credits.sufficient()) {
+            throw new CurriculumPlanCreditsInsufficientException(plan.getId(), availableCredits, credits.requiredCredits());
+        }
     }
 
     @Transactional
