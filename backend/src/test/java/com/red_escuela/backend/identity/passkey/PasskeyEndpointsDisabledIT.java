@@ -4,6 +4,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.AuthProvider;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import jakarta.persistence.EntityManager;
@@ -54,6 +55,9 @@ class PasskeyEndpointsDisabledIT extends AbstractIntegrationTest {
     @Autowired
     private PlatformTransactionManager transactionManager;
 
+    @Autowired
+    private RoleRepository roleRepository;
+
     @BeforeEach
     void createPerson() {
         cleanUp();
@@ -70,6 +74,7 @@ class PasskeyEndpointsDisabledIT extends AbstractIntegrationTest {
             person.setAuthProvider(AuthProvider.LOCAL);
             person.setAddress(address);
             person.setStatus(StatusType.ACTIVE);
+            person.getRoles().add(roleRepository.findByName("ADMINISTRATIVO").orElseThrow());
             entityManager.persist(person);
         });
     }
@@ -78,6 +83,7 @@ class PasskeyEndpointsDisabledIT extends AbstractIntegrationTest {
     void cleanUp() {
         jdbcTemplate.update("delete from refresh_token where person_id in (select id from person where username = ?)", USERNAME);
         jdbcTemplate.update("delete from login_attempt where attempted_username = ?", USERNAME);
+        jdbcTemplate.update("delete from person_role where person_id in (select id from person where username = ?)", USERNAME);
         jdbcTemplate.update("delete from person where username = ?", USERNAME);
     }
 
@@ -94,6 +100,10 @@ class PasskeyEndpointsDisabledIT extends AbstractIntegrationTest {
         expectNotAvailable(patch("/me/passkeys/1"), bearer, "{\"deviceName\":\"Celular\"}");
         expectNotAvailable(delete("/me/passkeys/1"), bearer, null);
         expectNotAvailable(put("/me/passkeys/settings"), bearer, "{\"requireMfaCode\":false}");
+        expectNotAvailable(get("/staff/1/passkeys"), bearer, null);
+        expectNotAvailable(delete("/staff/1/passkeys"), bearer, "{\"reason\":\"Celular perdido\"}");
+        expectNotAvailable(get("/students/1/passkeys"), bearer, null);
+        expectNotAvailable(delete("/students/1/passkeys"), bearer, "{\"reason\":\"Celular perdido\"}");
         expectNotAvailable(post("/auth/passkey/login/options"), bearer, null);
         expectNotAvailable(post("/auth/passkey/login/verify"), bearer, "{\"challengeId\":\"x\",\"credential\":{\"id\":\"x\"}}");
     }

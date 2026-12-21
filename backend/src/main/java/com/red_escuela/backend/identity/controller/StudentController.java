@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.controller;
 
+import com.red_escuela.backend.identity.dto.PersonPasskeyListResponse;
+import com.red_escuela.backend.identity.dto.RevokePasskeysRequest;
 import com.red_escuela.backend.identity.dto.ReactivateStudentRequest;
 import com.red_escuela.backend.identity.dto.StudentRecordResponse;
 import com.red_escuela.backend.identity.dto.StudentResponse;
@@ -16,7 +18,9 @@ import com.red_escuela.backend.identity.usecase.student.ListStudentsCommand;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsUseCase;
 import com.red_escuela.backend.identity.usecase.student.ReactivateStudentCommand;
 import com.red_escuela.backend.identity.usecase.student.ReactivateStudentUseCase;
+import com.red_escuela.backend.identity.usecase.student.ListStudentPasskeysUseCase;
 import com.red_escuela.backend.identity.usecase.student.ResetStudentPasswordUseCase;
+import com.red_escuela.backend.identity.usecase.student.RevokeStudentPasskeysUseCase;
 import com.red_escuela.backend.identity.usecase.student.UpdateStudentCommand;
 import com.red_escuela.backend.identity.usecase.student.UpdateStudentUseCase;
 import com.red_escuela.backend.identity.usecase.student.WithdrawStudentCommand;
@@ -30,6 +34,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.identity.infrastructure.SensitiveFieldVisibility;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,6 +54,8 @@ public class StudentController {
     private final GetStudentRecordUseCase getStudentRecordUseCase;
     private final WithdrawStudentUseCase withdrawStudentUseCase;
     private final ResetStudentPasswordUseCase resetStudentPasswordUseCase;
+    private final ListStudentPasskeysUseCase listStudentPasskeysUseCase;
+    private final RevokeStudentPasskeysUseCase revokeStudentPasskeysUseCase;
     private final ReactivateStudentUseCase reactivateStudentUseCase;
     private final UpdateStudentUseCase updateStudentUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
@@ -58,6 +65,8 @@ public class StudentController {
 
     public StudentController(ListStudentsUseCase listStudentsUseCase, GetStudentRecordUseCase getStudentRecordUseCase,
                               WithdrawStudentUseCase withdrawStudentUseCase, ResetStudentPasswordUseCase resetStudentPasswordUseCase,
+                           ListStudentPasskeysUseCase listStudentPasskeysUseCase,
+                           RevokeStudentPasskeysUseCase revokeStudentPasskeysUseCase,
                               ReactivateStudentUseCase reactivateStudentUseCase, UpdateStudentUseCase updateStudentUseCase,
                               SensitiveFieldVisibility sensitiveFieldVisibility,
                               ListStudentCohortCodesUseCase listStudentCohortCodesUseCase,
@@ -68,6 +77,8 @@ public class StudentController {
         this.getStudentRecordUseCase = getStudentRecordUseCase;
         this.withdrawStudentUseCase = withdrawStudentUseCase;
         this.resetStudentPasswordUseCase = resetStudentPasswordUseCase;
+        this.listStudentPasskeysUseCase = listStudentPasskeysUseCase;
+        this.revokeStudentPasskeysUseCase = revokeStudentPasskeysUseCase;
         this.reactivateStudentUseCase = reactivateStudentUseCase;
         this.updateStudentUseCase = updateStudentUseCase;
         this.sensitiveFieldVisibility = sensitiveFieldVisibility;
@@ -142,4 +153,17 @@ public class StudentController {
         resetStudentPasswordUseCase.resetPassword(id);
     }
 
+
+    @GetMapping("/{id}/passkeys")
+    @RequiresPermission(code = "identity.passkeys.revoke")
+    public PersonPasskeyListResponse listPasskeys(@PathVariable Long id) {
+        return listStudentPasskeysUseCase.listPasskeys(id);
+    }
+
+    @DeleteMapping("/{id}/passkeys")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresPermission(code = "identity.passkeys.revoke")
+    public void revokePasskeys(@PathVariable Long id, @Valid @RequestBody RevokePasskeysRequest request) {
+        revokeStudentPasskeysUseCase.revokePasskeys(id, request.reason());
+    }
 }

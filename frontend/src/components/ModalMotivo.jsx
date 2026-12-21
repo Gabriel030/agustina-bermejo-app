@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -22,9 +23,11 @@ export function ModalMotivo({
   disableUntilMinLength = false,
   mensajeRequerido = 'El motivo del rechazo es obligatorio.',
   errorMessage,
+  label,
 }) {
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState('');
+  const fieldId = useId();
 
   const belowMinLength = disableUntilMinLength && minLength > 0 && motivo.trim().length < minLength;
 
@@ -53,7 +56,9 @@ export function ModalMotivo({
             {descripcion ?? (requerido ? 'Contale al solicitante por qué se rechaza — es obligatorio.' : 'Podés agregar una nota (opcional).')}
           </DialogDescription>
         </DialogHeader>
+        {label && <Label htmlFor={fieldId}>{label}</Label>}
         <Textarea
+          id={fieldId}
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
           placeholder={placeholder}
