@@ -215,7 +215,7 @@ describe('RegularCertificateCard', () => {
   it('does not link to the payments page when billing is off', async () => {
     server.use(
       http.get(`${API}/me/modules`, () =>
-        HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false } }),
+        HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true } }),
       ),
     );
     mockState(stateBody({ state: 'UNAVAILABLE', unavailableType: 'PAYMENTS', staffConfirmationRequired: false }));

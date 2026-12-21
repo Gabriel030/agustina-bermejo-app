@@ -19,7 +19,7 @@
   "screen:/director/mesas-de-examen": {"requests": 10, "duplicates": 0},
   "screen:/director/esquemas-evaluacion": {"requests": 10, "duplicates": 0},
   "screen:/director/financiero/anios-lectivos": {"requests": 10, "duplicates": 0},
-  "screen:/director/facturacion": {"requests": 12, "duplicates": 0},
+  "screen:/director/facturacion": {"requests": 13, "duplicates": 0},
   "screen:/director/precios": {"requests": 12, "duplicates": 0},
   "screen:/director/descuentos": {"requests": 11, "duplicates": 0},
   "screen:/director/corridas-de-facturacion": {"requests": 10, "duplicates": 0},

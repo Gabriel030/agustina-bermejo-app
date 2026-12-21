@@ -47,7 +47,16 @@ public class EnrollmentBackedInvoiceIssuingContextLoader implements InvoiceIssui
 
     @Override
     public InvoiceIssuingContext loadContextLockingRecipient(InvoiceIssuingRequest request) {
-        boolean enrollmentMatches = lockEnrollmentAndCheckItBelongsToRecipient(request);
+        return loadContext(request, LocalDate.now(clock), true);
+    }
+
+    @Override
+    public InvoiceIssuingContext loadContextWithoutLocks(InvoiceIssuingRequest request, LocalDate issueDate) {
+        return loadContext(request, issueDate, false);
+    }
+
+    private InvoiceIssuingContext loadContext(InvoiceIssuingRequest request, LocalDate issueDate, boolean locking) {
+        boolean enrollmentMatches = checkEnrollmentBelongsToRecipient(request, locking);
         Currency offeringCurrency = Currency.valueOf(request.belongsToProgram()
                 ? jdbcTemplate.queryForObject("select currency from program where id = ?", String.class, request.programId())
                 : jdbcTemplate.queryForObject("select currency from course where id = ?", String.class, request.courseId()));
@@ -55,8 +64,8 @@ public class EnrollmentBackedInvoiceIssuingContextLoader implements InvoiceIssui
         NonNegativeMoney chargeAmount = request.isAdHocCharge()
                 ? request.explicitAmount()
                 : resolution.orElseThrow(() -> new NoEffectivePriceException(request.feeType(), request.pricingDate())).finalAmount();
-        InvoiceIssuingFacts facts = new InvoiceIssuingFacts(LocalDate.now(clock), offeringCurrency, chargeAmount,
-                resolution.map(PriceVersionResolution::priceVersionId).orElse(null), findExistingInvoiceId(request), enrollmentFeeCountOf(request),
+        InvoiceIssuingFacts facts = new InvoiceIssuingFacts(issueDate, offeringCurrency, chargeAmount,
+                resolution.map(PriceVersionResolution::priceVersionId).orElse(null), findExistingInvoiceId(request), isTemplateReadable(request, locking) ? enrollmentFeeCountOf(request) : null,
                 snapshotFinder.findSnapshotOfStudent(request.studentId()), enrollmentMatches, resolution.map(PriceVersionResolution::marketingDiscountAmount).orElse(null));
         return new InvoiceIssuingContext(request, facts);
     }
@@ -69,12 +78,13 @@ public class EnrollmentBackedInvoiceIssuingContextLoader implements InvoiceIssui
                 .orElse(null);
     }
 
-    private boolean lockEnrollmentAndCheckItBelongsToRecipient(InvoiceIssuingRequest request) {
+    private boolean checkEnrollmentBelongsToRecipient(InvoiceIssuingRequest request, boolean locking) {
+        String lockClause = locking ? " for update" : "";
         if (request.programEnrollmentId() != null) {
-            return belongsToRecipient(request, "select student_id, program_id from program_enrollment where id = ? for update", request.programEnrollmentId(), request.programId());
+            return belongsToRecipient(request, "select student_id, program_id from program_enrollment where id = ?" + lockClause, request.programEnrollmentId(), request.programId());
         }
         if (request.courseEnrollmentId() != null) {
-            return belongsToRecipient(request, "select student_id, course_id from course_enrollment where id = ? for update", request.courseEnrollmentId(), request.courseId());
+            return belongsToRecipient(request, "select student_id, course_id from course_enrollment where id = ?" + lockClause, request.courseEnrollmentId(), request.courseId());
         }
         return true;
     }
@@ -97,11 +107,16 @@ public class EnrollmentBackedInvoiceIssuingContextLoader implements InvoiceIssui
                 .flatMap(lectiveYear -> priceReader.findAdvanceEnrollmentFeePriceVersion(request.programId(), lectiveYear));
     }
 
+    private boolean isTemplateReadable(InvoiceIssuingRequest request, boolean locking) {
+        return request.templateId() != null && templateExists(request.templateId(), locking);
+    }
+
     private Integer enrollmentFeeCountOf(InvoiceIssuingRequest request) {
-        if (request.templateId() == null || templateRepository.lockForShare(request.templateId()).isEmpty()) {
-            return null;
-        }
         return configurationReader.requireYearTermsEffectiveOn(templateRepository.findProgramIdById(request.templateId()), templateRepository.findTermIdById(request.templateId()),
                 request.pricingDate()).enrollmentFeeCount();
+    }
+
+    private boolean templateExists(Long templateId, boolean locking) {
+        return locking ? templateRepository.lockForShare(templateId).isPresent() : templateRepository.existsById(templateId);
     }
 }

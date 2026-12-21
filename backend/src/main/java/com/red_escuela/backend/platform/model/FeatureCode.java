@@ -11,7 +11,8 @@ public enum FeatureCode {
     PAYMENT_METHOD_BANK_TRANSFER,
     PAYMENT_METHOD_GATEWAY,
     BILLING_NOTIFICATIONS,
-    EXTERNAL_BILLING;
+    EXTERNAL_BILLING,
+    CRM;
 
     public boolean hasMode() {
         return this == BILLING;

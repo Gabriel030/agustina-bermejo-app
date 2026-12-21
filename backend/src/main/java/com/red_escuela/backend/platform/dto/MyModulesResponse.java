@@ -12,7 +12,8 @@ public record MyModulesResponse(
         EnabledFlag analytics,
         List<PaymentMethodAvailability> paymentMethods,
         EnabledFlag billingNotifications,
-        EnabledFlag externalBilling) {
+        EnabledFlag externalBilling,
+        EnabledFlag crm) {
 
     public record BillingModule(BillingMode mode) {
     }
@@ -33,6 +34,7 @@ public record MyModulesResponse(
                         new PaymentMethodAvailability("BANK_TRANSFER", modules.availableWithBilling(FeatureCode.PAYMENT_METHOD_BANK_TRANSFER)),
                         new PaymentMethodAvailability("GATEWAY", modules.availableWithBilling(FeatureCode.PAYMENT_METHOD_GATEWAY))),
                 new EnabledFlag(modules.availableWithBilling(FeatureCode.BILLING_NOTIFICATIONS)),
-                new EnabledFlag(modules.availableWithBilling(FeatureCode.EXTERNAL_BILLING)));
+                new EnabledFlag(modules.availableWithBilling(FeatureCode.EXTERNAL_BILLING)),
+                new EnabledFlag(modules.crmEnabled()));
     }
 }

@@ -9,3 +9,4 @@ export { useSolicitudesPendientes } from './hooks/useSolicitudesAsistencia';
 export { useAttendanceRiskCount } from './hooks/useAttendanceRisk';
 export { exceededMaximumCount } from './lib/attendanceRiskList';
 export { AttendanceRiskCard } from './components/AttendanceRiskCard';
+export { ReinstateDialog } from './components/ReinstateDialog';

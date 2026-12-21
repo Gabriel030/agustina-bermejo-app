@@ -88,6 +88,7 @@ function mockEgreso({ own = ownRequest(), post } = {}) {
         paymentMethods: [],
         billingNotifications: { enabled: false },
         externalBilling: { enabled: false },
+        crm: { enabled: true },
       }),
     ),
     ...curriculumProgressHandlers,

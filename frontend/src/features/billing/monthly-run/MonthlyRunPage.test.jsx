@@ -9,7 +9,7 @@ import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { MonthlyRunPage } from './MonthlyRunPage';
 import { RunCounterCards } from './RunCounterCards';
 import { RunSupervisionBanner } from './RunSupervisionBanner';
-import { countProblemItems, currentPeriod, formatPeriod } from './monthlyRunLabels';
+import { countProblemItems, currentPeriod, formatPeriod, nextAutomaticIssuance } from './monthlyRunLabels';
 
 const API = 'http://localhost:8080';
 
@@ -58,11 +58,11 @@ describe('MonthlyRunPage', () => {
     expect(screen.getAllByText('Cuota mensual').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$ 68.000').length).toBeGreaterThan(0);
     expect(screen.getByTestId('counter-issued')).toHaveTextContent('430');
-    expect(screen.getByTestId('counter-failed')).toHaveTextContent('7');
+    expect(screen.getByTestId('counter-failed')).toHaveTextContent('2');
     expect(screen.getByTestId('counter-issued-total')).toHaveTextContent('$ 29.240.000');
     expect(screen.queryByText('Falladas')).not.toBeInTheDocument();
     expect(screen.getByText('Ya emitidas antes: 12')).toBeInTheDocument();
-    expect(screen.getByText('Reintentos agotados: 2')).toBeInTheDocument();
+    expect(screen.getByText('Pendientes de reintento: 5')).toBeInTheDocument();
     expect(screen.getByText(/Próxima emisión automática/)).toBeInTheDocument();
     expect(screen.getByText('Mostrando 1–10 de 437')).toBeInTheDocument();
     expect(screen.getByText('Página 1 de 44')).toBeInTheDocument();
@@ -242,5 +242,15 @@ describe('monthly run access by role', () => {
   it.each(['alumno', 'docente', 'preceptor'])('%s is blocked', (role) => {
     expect(roleRoutesFor(role).map((route) => route.path)).not.toContain('emision-mensual');
     expect(ROLE_CONFIG[role].pages).not.toContain('emision-mensual');
+  });
+});
+
+describe('nextAutomaticIssuance', () => {
+  it('points at the first of the next month at 04:00', () => {
+    expect(nextAutomaticIssuance(new Date(2026, 11, 21, 10, 0))).toBe('1 de enero de 2027, 04:00');
+  });
+
+  it('points at today when it is the first of the month before 04:00', () => {
+    expect(nextAutomaticIssuance(new Date(2026, 11, 1, 3, 0))).toBe('1 de diciembre de 2026, 04:00');
   });
 });

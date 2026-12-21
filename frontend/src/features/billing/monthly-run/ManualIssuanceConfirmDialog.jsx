@@ -28,12 +28,12 @@ export function ManualIssuanceConfirmDialog({ period, simulationRunId, summary, 
     <Dialog open onOpenChange={(open) => !open && !issue.isPending && onClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>¿Emitir las cuotas de {formatPeriod(period)}?</DialogTitle>
+          <DialogTitle>¿Ejecutar la emisión de {formatPeriod(period)}?</DialogTitle>
           <DialogDescription>Se generan hoy con el precio vigente al inicio del período.</DialogDescription>
         </DialogHeader>
         <dl className="grid grid-cols-2 gap-3 rounded-card bg-neutral-bg px-4 py-3 text-sm">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-ink-faint">Comprobantes pendientes</dt>
+            <dt className="text-xs text-ink-faint">Cuotas a emitir</dt>
             <dd className="text-lg font-semibold tabular-nums text-ink">{summary.installmentCount}</dd>
           </div>
           <div className="flex flex-col gap-0.5">
@@ -47,7 +47,7 @@ export function ManualIssuanceConfirmDialog({ period, simulationRunId, summary, 
         </dl>
         <div className="flex items-start gap-3 rounded-control border border-danger/30 bg-danger-bg px-4 py-3 text-sm text-ink">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
-          <span>Esta acción no se puede deshacer.</span>
+          <span>Esta acción genera cuotas reales para los alumnos y no se puede deshacer.</span>
         </div>
         {errorMessage && (
           <div role="alert" className="rounded-card bg-danger-bg px-4 py-3 text-sm text-danger">
@@ -59,7 +59,7 @@ export function ManualIssuanceConfirmDialog({ period, simulationRunId, summary, 
             Cancelar
           </Button>
           <Button type="button" variant="destructive" loading={issue.isPending} onClick={handleConfirm}>
-            Emitir
+            Emitir ahora
           </Button>
         </DialogFooter>
       </DialogContent>
