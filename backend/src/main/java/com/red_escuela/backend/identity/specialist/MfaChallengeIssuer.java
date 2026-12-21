@@ -35,6 +35,10 @@ public class MfaChallengeIssuer {
     }
 
     public void requireNoChallenge(Person person) {
+        requireNoChallenge(person, false);
+    }
+
+    public void requireNoChallenge(Person person, boolean passwordVerified) {
         if (!mfaPolicy.requiresMfa(person)) {
             return;
         }
@@ -46,6 +50,7 @@ public class MfaChallengeIssuer {
         challenge.setPersonId(person.getId());
         challenge.setExpiresAt(now.plusMinutes(challengeMinutes));
         challenge.setCreatedAt(now);
+        challenge.setPasswordVerified(passwordVerified);
         mfaChallengeRepository.save(challenge);
         boolean enrolled = personMfaRepository.findById(person.getId()).map(PersonMfa::isConfirmed).orElse(false);
         throw new MfaChallengeRequiredException(raw, !enrolled, Duration.ofMinutes(challengeMinutes).toSeconds());

@@ -16,8 +16,12 @@ public interface PersonPasskeyHandleRepository extends JpaRepository<PersonPassk
     Optional<PersonPasskeyHandle> findByUserHandle(byte[] userHandle);
 
     @Modifying(flushAutomatically = true)
-    @Query(value = "insert into person_passkey_handle (person_id, user_handle, require_mfa_code, created_at) "
-            + "values (:personId, :userHandle, false, :createdAt) on conflict (person_id) do nothing", nativeQuery = true)
+    @Query(value = "insert into person_passkey_handle (person_id, user_handle, require_mfa_code, created_at, last_password_login_at) "
+            + "values (:personId, :userHandle, false, :createdAt, :createdAt) on conflict (person_id) do nothing", nativeQuery = true)
     int insertIfAbsent(@Param("personId") Long personId, @Param("userHandle") byte[] userHandle,
                        @Param("createdAt") LocalDateTime createdAt);
+
+    @Modifying(flushAutomatically = true)
+    @Query("update PersonPasskeyHandle h set h.lastPasswordLoginAt = :at where h.personId = :personId")
+    int markPasswordLogin(@Param("personId") Long personId, @Param("at") LocalDateTime at);
 }
