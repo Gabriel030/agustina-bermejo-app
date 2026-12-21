@@ -117,6 +117,12 @@ describe('DatePicker calendar', () => {
     expect(screen.getByLabelText('Fecha')).toHaveValue('20/09/2026');
   });
 
+  it('announces today in the day name', async () => {
+    render(<Harness initial="2026-11-03" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir calendario' }));
+    expect(screen.getByRole('button', { name: '15 de noviembre, hoy' })).toBeInTheDocument();
+  });
+
   it('marks the selected day as pressed and says so in its name', async () => {
     render(<Harness initial="2026-11-03" />);
     await userEvent.click(screen.getByRole('button', { name: 'Abrir calendario' }));
@@ -222,5 +228,15 @@ describe('DatePicker mobile', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: /^12 de noviembre/ }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Fecha')).toHaveValue('12/11/2026');
+  });
+
+  it('returns focus to the calendar button when the sheet closes', async () => {
+    useCompactViewport();
+    render(<Harness initial="2026-11-10" />);
+    const trigger = screen.getByRole('button', { name: 'Abrir calendario' });
+    await userEvent.click(trigger);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
   });
 });

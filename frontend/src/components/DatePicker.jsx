@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MonthDayGrid } from '@/components/MonthDayGrid';
 import { FieldError } from '@/components/FieldError';
@@ -69,7 +69,7 @@ function CalendarPanel({ value, min, max, onPick, onClear }) {
               {...cellProps}
               aria-pressed={selected}
               aria-disabled={unavailable || undefined}
-              aria-label={`${day} de ${monthName.toLowerCase()}${unavailable ? ', no disponible' : ''}${selected ? ', seleccionado' : ''}`}
+              aria-label={`${day} de ${monthName.toLowerCase()}${iso === today ? ', hoy' : ''}${unavailable ? ', no disponible' : ''}${selected ? ', seleccionado' : ''}`}
               onClick={choose}
               className={cn(
                 'grid h-10 w-full place-items-center rounded-control text-size-13 font-semibold tabular-nums text-ink pointer-coarse:h-11',
@@ -122,6 +122,7 @@ export function DatePicker({
   const [draft, setDraft] = useState(null);
   const [typedError, setTypedError] = useState('');
   const isMobile = useMediaQuery(MOBILE_QUERY);
+  const triggerRef = useRef(null);
 
   function commitTyped() {
     if (draft === null) return;
@@ -160,6 +161,7 @@ export function DatePicker({
   const panel = <CalendarPanel value={value} min={min} max={max} onPick={pick} onClear={clear} />;
   const trigger = (
     <Button
+      ref={triggerRef}
       type="button"
       variant="outline"
       size="icon"
@@ -198,7 +200,14 @@ export function DatePicker({
           <>
             {trigger}
             <Sheet open={open} onOpenChange={setOpen}>
-              <SheetContent side="bottom" className="p-4">
+              <SheetContent
+                side="bottom"
+                className="p-4"
+                onCloseAutoFocus={(event) => {
+                  event.preventDefault();
+                  triggerRef.current?.focus();
+                }}
+              >
                 <SheetHeader className="p-0">
                   <SheetTitle>Elegir fecha</SheetTitle>
                 </SheetHeader>
