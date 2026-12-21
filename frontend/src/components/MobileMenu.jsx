@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, CircleHelp, LogOut, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
 import { DRAWER_ROW, DrawerBackRow, DrawerEntryList } from '@/components/MobileDrawerLevel';
@@ -37,6 +38,34 @@ function HamburgerIcon({ open }) {
         )}
       />
     </span>
+  );
+}
+
+function MobileHelpButton({ hiddenFrom }) {
+  const [open, setOpen] = useState(false);
+  const { roleBase } = useActiveRole();
+  if (!canReadHelp(roleBase)) return null;
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          aria-label="Ayuda"
+          aria-haspopup="dialog"
+          className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-card border border-border bg-surface text-ink', hiddenFrom)}
+        >
+          <CircleHelp aria-hidden="true" className="h-5 w-5" />
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Ayuda</DialogTitle>
+        </DialogHeader>
+        <Link to="/ayuda" onClick={() => setOpen(false)} className={DRAWER_ROW}>
+          Manual de ayuda
+        </Link>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -92,91 +121,94 @@ export function MobileMenu({ titulo, items, groups, hiddenFrom = 'lg:hidden' }) 
   }
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={changeOpen}>
-      <DialogPrimitive.Trigger asChild>
-        <button
-          type="button"
-          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-          className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-card border border-border bg-surface text-ink', hiddenFrom)}
-        >
-          <HamburgerIcon open={open} />
-        </button>
-      </DialogPrimitive.Trigger>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-(--overlay-bg-menu) duration-(--dur-base) ease-standard data-closed:duration-(--dur-fast) data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Content
-          ref={contentRef}
-          aria-describedby={undefined}
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            contentRef.current?.querySelector('[data-row-id]')?.focus();
-          }}
-          className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(340px,88vw)] flex-col border-r border-border bg-surface shadow-overlay duration-(--dur-base) ease-standard data-closed:duration-(--dur-fast) data-closed:ease-exit data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left"
-        >
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <InstitutionBrand layout="horizontal" />
-            <DialogPrimitive.Close asChild>
-              <button type="button" aria-label="Cerrar menú" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control p-0 text-ink-faint hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
-                <X aria-hidden="true" className="h-5 w-5" />
-              </button>
-            </DialogPrimitive.Close>
-          </div>
-
-          <nav aria-label="Menú" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
-            <div
-              key={path.join('>')}
-              className={cn(LEVEL_MOTION, direction === 'forward' ? 'slide-in-from-right-4' : 'slide-in-from-left-4')}
-            >
-              {!atRoot && <DrawerBackRow onBack={goBack} />}
-              <DialogPrimitive.Title
-                className={cn(
-                  atRoot ? 'sr-only' : 'px-3 pb-2 pt-1 text-size-11 font-bold uppercase tracking-[0.08em] text-ink-faint',
-                )}
-              >
-                {levelTitle}
-              </DialogPrimitive.Title>
-              {inRolesLevel ? (
-                <RoleSwitcher variant="list" onNavigate={closeDrawer} />
-              ) : (
-                <DrawerEntryList entries={levelEntries} target={target} onOpen={enterLevel} onNavigate={closeDrawer} />
-              )}
-            </div>
-          </nav>
-          <p role="status" className="sr-only">
-            {levelTitle}
-          </p>
-
-          {atRoot && (
-            <div className="shrink-0 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              {canSwitch && (
-                <button type="button" onClick={() => enterLevel(ROLES_LEVEL_ID)} className={cn(DRAWER_ROW, 'mb-1')}>
-                  <span className="min-w-0 flex-1 truncate">Cambiar de rol</span>
-                  <span className="shrink-0 text-size-13 font-normal text-ink-faint">{roleLabel(activeRole)}</span>
-                  <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+    <>
+      <DialogPrimitive.Root open={open} onOpenChange={changeOpen}>
+        <DialogPrimitive.Trigger asChild>
+          <button
+            type="button"
+            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-card border border-border bg-surface text-ink', hiddenFrom)}
+          >
+            <HamburgerIcon open={open} />
+          </button>
+        </DialogPrimitive.Trigger>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-(--overlay-bg-menu) duration-(--dur-base) ease-standard data-closed:duration-(--dur-fast) data-closed:ease-exit data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+          <DialogPrimitive.Content
+            ref={contentRef}
+            aria-describedby={undefined}
+            onOpenAutoFocus={(event) => {
+              event.preventDefault();
+              contentRef.current?.querySelector('[data-row-id]')?.focus();
+            }}
+            className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(340px,88vw)] flex-col border-r border-border bg-surface shadow-overlay duration-(--dur-base) ease-standard data-closed:duration-(--dur-fast) data-closed:ease-exit data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left"
+          >
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
+              <InstitutionBrand layout="horizontal" />
+              <DialogPrimitive.Close asChild>
+                <button type="button" aria-label="Cerrar menú" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control p-0 text-ink-faint hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)">
+                  <X aria-hidden="true" className="h-5 w-5" />
                 </button>
-              )}
-              {canReadHelp(roleBase) && (
-                <Link to="/ayuda" onClick={closeDrawer} className={cn(DRAWER_ROW, 'mb-1')}>
-                  <CircleHelp aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  Ayuda
-                </Link>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  closeDrawer();
-                  logout();
-                }}
-                className="h-12 w-full justify-start gap-3 px-3 text-sm font-medium text-ink-soft hover:text-danger"
-              >
-                <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
-                Cerrar sesión
-              </Button>
+              </DialogPrimitive.Close>
             </div>
-          )}
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+  
+            <nav aria-label="Menú" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+              <div
+                key={path.join('>')}
+                className={cn(LEVEL_MOTION, direction === 'forward' ? 'slide-in-from-right-4' : 'slide-in-from-left-4')}
+              >
+                {!atRoot && <DrawerBackRow onBack={goBack} />}
+                <DialogPrimitive.Title
+                  className={cn(
+                    atRoot ? 'sr-only' : 'px-3 pb-2 pt-1 text-size-11 font-bold uppercase tracking-[0.08em] text-ink-faint',
+                  )}
+                >
+                  {levelTitle}
+                </DialogPrimitive.Title>
+                {inRolesLevel ? (
+                  <RoleSwitcher variant="list" onNavigate={closeDrawer} />
+                ) : (
+                  <DrawerEntryList entries={levelEntries} target={target} onOpen={enterLevel} onNavigate={closeDrawer} />
+                )}
+              </div>
+            </nav>
+            <p role="status" className="sr-only">
+              {levelTitle}
+            </p>
+  
+            {atRoot && (
+              <div className="shrink-0 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                {canSwitch && (
+                  <button type="button" onClick={() => enterLevel(ROLES_LEVEL_ID)} className={cn(DRAWER_ROW, 'mb-1')}>
+                    <span className="min-w-0 flex-1 truncate">Cambiar de rol</span>
+                    <span className="shrink-0 text-size-13 font-normal text-ink-faint">{roleLabel(activeRole)}</span>
+                    <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  </button>
+                )}
+                {canReadHelp(roleBase) && (
+                  <Link to="/ayuda" onClick={closeDrawer} className={cn(DRAWER_ROW, 'mb-1')}>
+                    <CircleHelp aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    Manual de ayuda
+                  </Link>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    closeDrawer();
+                    logout();
+                  }}
+                  className="h-12 w-full justify-start gap-3 px-3 text-sm font-medium text-ink-soft hover:text-danger"
+                >
+                  <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  Cerrar sesión
+                </Button>
+              </div>
+            )}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+      <MobileHelpButton hiddenFrom={hiddenFrom} />
+    </>
   );
 }

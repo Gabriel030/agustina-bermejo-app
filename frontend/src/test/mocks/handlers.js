@@ -819,7 +819,7 @@ export const handlers = [
   http.get(`${API}/students/:id/mirror-external-payer`, () => HttpResponse.json({ markingAvailable: true, marks: [] })),
   http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })),
   http.get(`${API}/program-enrollments/:id/payment-standing`, ({ params }) =>
-    HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: '2026-12-01' })),
+    HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: null })),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),

@@ -82,8 +82,8 @@ POST,/certificate-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""kin
 POST,/certificate-exceptions/direct,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""kind"":""PROGRAM"",""enrollmentId"":1,""organismKind"":""COURT"",""organismReference"":""Causa 1/2026"",""reason"":""El alumno presentó un reclamo formal ante el organismo""}"
 GET,/certificate-exceptions/summary,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/certificate-exceptions/{id},DENY,DENY,DENY,DENY,OWNER,ALLOW,ALLOW,DENY,certificate-exception,
-POST,/certificate-exceptions/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
-POST,/certificate-exceptions/{id}/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+POST,/certificate-exceptions/{id}/approve,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+POST,/certificate-exceptions/{id}/reject,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
 POST,/certificate-exceptions/{id}/withdraw,DENY,DENY,DENY,DENY,OWNER,ALLOW,ALLOW,DENY,certificate-exception,
 POST,/chargebacks/{chargebackId}/reversal,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/chargebacks/{chargebackId}/reversal/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -871,7 +871,7 @@ POST,/attendance/absence-types,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""nam
 PUT,/attendance/absence-types/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""name"":""Tipo"",""weight"":1}"
 PUT,/attendance/absence-types/{id}/active,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""active"":true}"
 PUT,/attendance/{id}/absence-type,DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,"{""absenceTypeId"":null}"
-GET,/onboarding/setup-status,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/onboarding/setup-status,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases/facets,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/collection-cases/{studentId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,

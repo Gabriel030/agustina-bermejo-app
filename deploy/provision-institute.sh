@@ -106,6 +106,11 @@ Completar a mano antes del primer despliegue:
   GOOGLE_OAUTH_CLIENT_ID y VITE_GOOGLE_CLIENT_ID (el mismo valor), y si se usan,
   MP_ACCESS_TOKEN y MP_WEBHOOK_SECRET.
 
+Registrar la instalación en el panel central (desde Plataforma > Institutos > Registrar, o
+  POST /platform/institutes con nombre, dirección web, ambiente PROD o DEV y servidor), copiar la
+  credencial que se muestra una sola vez y completar:
+  PLATFORM_PANEL_CLIENT_ENABLED=true, PLATFORM_PANEL_URL y PLATFORM_PANEL_CREDENTIAL.
+
 Después: docs/deploy/README.md, sección «Primer despliegue».
 EOF
 }

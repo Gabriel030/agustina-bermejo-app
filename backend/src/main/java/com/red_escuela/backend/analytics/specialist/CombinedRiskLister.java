@@ -23,7 +23,7 @@ import java.util.Set;
 public class CombinedRiskLister {
 
     static final int MINIMUM_SIGNALS = 2;
-    static final long FAILED_SUBJECTS_THRESHOLD = 2;
+    static final long FAILED_SUBJECTS_THRESHOLD = 1;
     static final long MINIMUM_STUDENTS_FOR_CONCLUSIONS = 10;
     static final int MAX_PAGE_SIZE = 100;
 

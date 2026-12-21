@@ -169,7 +169,9 @@ La épica «varios institutos, cada uno con su dominio» (un stack por instituto
 
 ## 4. Modelo de datos (migraciones V635–V639 del bloque de #2535)
 
-Antes de crear cada archivo: `scripts/next-migration.sh --check <n>` y reservar en #2535. Los nombres de columnas van en inglés; todas las instalaciones aplican todas las migraciones (el panel y el cliente comparten esquema); las tablas que solo usa el panel o solo el cliente quedan vacías en el otro modo.
+Antes de crear cada archivo: `scripts/next-migration.sh --check <n>` y reservar en #2535.
+
+**Numeración real (21-dic, S1):** el bloque V635–V639 no se puede usar en orden: develop ya tenía V630 (E57) y Flyway corre sin `outOfOrder`, así que tomar V635 o V640 dejaría inservibles los números intermedios. Cada rebanada toma el próximo libre de `scripts/next-migration.sh` al abrir su PR; los nombres «V635…V640» de abajo identifican el contenido, no el número. S1 quedó en **V631** (`V631__platform_institute_environment.sql`), sin `report_interval_seconds`, que entra con S2 junto con la ingesta de `intervalSeconds`. La unicidad quedó como índice único sobre `(lower(name), environment)`, en línea con la validación que ya ignoraba mayúsculas. Los nombres de columnas van en inglés; todas las instalaciones aplican todas las migraciones (el panel y el cliente comparten esquema); las tablas que solo usa el panel o solo el cliente quedan vacías en el otro modo.
 
 **V635 — ambiente y host del instituto** (S1)
 

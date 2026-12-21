@@ -28,3 +28,7 @@ No hay job de E2E en el workflow. Cómo sería: un job con Docker, `node 20`, JD
 ## Matriz offline de la PWA
 
 `playwright.offline.config.js` corre `specs/offline` solo contra el build del front (`vite preview`) con la API mockeada: sin backend ni Docker. Comando: `npm run test:offline` (puerto `E2E_FRONTEND_PORT`, default 4174; `E2E_CHROMIUM_PATH` para usar un Chromium ya instalado). Corre en el job `pwa-offline-e2e` del nightly, no en cada PR. La matriz completa y su vínculo con los tests unitarios está en `docs/context/testing.md`.
+
+## Ingreso con huella
+
+`specs/flows/passkey-login.spec.js` activa una huella desde Mi perfil y entra con ella usando el autenticador virtual de Chromium (CDP `WebAuthn.addVirtualAuthenticator`, en `fixtures/virtualAuthenticator.js`): no hace falta un dispositivo real. Cubre el ingreso sin contraseña, la huella quitada que ya no entra y la verificación fallida que deja la contraseña. `SystemTestApplication` prende las passkeys con `rp-id=localhost` y el origen del front. La prueba en celulares reales y PWA es manual: lista en `docs/deploy/passkeys.md`.

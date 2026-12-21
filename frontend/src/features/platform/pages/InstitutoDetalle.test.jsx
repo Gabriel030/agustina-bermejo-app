@@ -15,6 +15,8 @@ const institute = {
   id: 2,
   name: 'Instituto Belgrano',
   webAddress: 'https://belgrano.example.org',
+  environment: 'PROD',
+  hostLabel: null,
   appVersion: '1.42.0',
   lastSeenAt: '2026-12-18T10:00:00',
   connectionState: 'CONNECTED',
@@ -65,6 +67,15 @@ describe('InstitutoDetalle', () => {
     expect(screen.getByRole('switch', { name: 'Factura electrónica' })).toBeDisabled();
     expect(screen.getByRole('switch', { name: 'Estadísticas' })).toBeEnabled();
     expect(screen.queryByRole('switch', { name: 'Facturación' })).not.toBeInTheDocument();
+  });
+
+  it('linksToTheSameInstituteRegisteredInTheOtherEnvironment', async () => {
+    server.use(
+      http.get(INSTITUTES_URL, () => HttpResponse.json([{ ...institute, environment: 'PROD' }, { ...institute, id: 7, environment: 'DEV', hostLabel: 'pc-servidor' }])),
+    );
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'También registrado en Desarrollo' })).toHaveAttribute('href', '/platform_admin/institutos/7');
   });
 
   it('requestsAModuleChangeWithAMandatoryReason', async () => {

@@ -9,7 +9,7 @@ import { FinancieroTab } from '@/features/identity/pages/tabs/FinancieroTab';
 
 const API = 'http://localhost:8080';
 
-const standing = (enrollmentId, status) => ({ enrollmentId, status, studentId: 9, suspendedSince: '2026-12-01' });
+const standing = (enrollmentId, status) => ({ enrollmentId, status, studentId: 9, suspendedSince: status === 'SUSPENDED' ? '2026-12-01' : null });
 
 function mockPreceptor({ mode = 'MIRROR', programs, standings, paidExternally = false }) {
   const calls = [];
