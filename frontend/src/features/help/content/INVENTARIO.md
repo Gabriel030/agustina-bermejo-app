@@ -48,6 +48,8 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `students/grades-and-evaluation.md` | Cargar notas y revisar la evaluación | Docente, Director | H |
 | `students/enroll-from-catalog.md` | Inscribirse desde el catálogo | Alumno | H |
 | `students/student-courses-and-careers.md` | Ver mis cursos, carreras y calendario | Alumno | H |
+| `students/student-home.md` | Leer mi Inicio de alumno | Alumno | E35 |
+| `students/student-evaluation-dates.md` | Ver las fechas de parciales, trabajos prácticos y finales | Alumno | E35 |
 | `students/withdraw-and-change-section.md` | Dar de baja una inscripción o cambiar de comisión | Alumno, Preceptor, Administrativo, Subdirector, Director | H |
 | `students/enrollment-exceptions.md` | Resolver excepciones de inscripción | Director | H |
 | `students/informative-sessions.md` | Reuniones informativas | Alumno | H |
@@ -65,7 +67,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `data-import/undo-import.md` | Deshacer una importación | Director | J |
 | `notices-and-invitations/broadcasts.md` | Enviar una comunicación | Administrativo, Subdirector, Director | J |
 | `notices-and-invitations/section-announcements.md` | Publicar avisos de comisión | Docente, Preceptor, Director | J |
-| `notices-and-invitations/institute-news.md` | Publicar novedades en el Inicio del alumnado | Administrativo, Subdirector, Director | J |
+| `notices-and-invitations/institute-news.md` | Publicar novedades en el Inicio | Administrativo, Subdirector, Director | J |
 | `notices-and-invitations/invitations.md` | Enviar invitaciones por oleadas | Administrativo, Subdirector, Director | J |
 | `institution/institution-settings.md` | Configurar el instituto | Director | J |
 | `institution/audit-log.md` | Consultar la auditoría | Director, Admin de plataforma | J |
@@ -129,7 +131,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `aprobaciones/oferta-academica/:id` | director | — | set-up-school-year/approve-offer-cycle | F |  |
 | `auditoria` | director, platform_admin | director, platform_admin | institution/audit-log | J |  |
 | `backups` | director, platform_admin | director, platform_admin | institution/backups | J |  |
-| `calendario` | alumno, docente, preceptor, administrativo, subdirector, director | alumno, docente, preceptor, administrativo, subdirector, director | students/student-courses-and-careers (Alumno); first-day/staff-calendar (personal) | H |  |
+| `calendario` | alumno, docente, preceptor, administrativo, subdirector, director | alumno, docente, preceptor, administrativo, subdirector, director | students/student-courses-and-careers (Alumno); students/student-evaluation-dates (Alumno); first-day/staff-calendar (personal) | H |  |
 | `cierre-de-comision/:sectionId` | preceptor, administrativo, subdirector, director | — | monthly-and-yearly/close-section | G |  |
 | `cierres-de-comision` | administrativo, subdirector, director | administrativo, subdirector, director | monthly-and-yearly/close-section | G |  |
 | `comunicaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/broadcasts | J |  |
@@ -171,7 +173,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `importacion-inicial/:id` | director | — | data-import/import-initial-data | J |  |
 | `importacion-inicial/:id/deshacer` | director | — | data-import/undo-import | J |  |
 | `importacion-inicial/nueva` | director | — | data-import/import-initial-data | J |  |
-| `inicio` | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin (oculto) | first-day/what-each-role-sees; first-day/director-home (Director); first-day/staff-home (Administrativo y Subdirector); first-day/preceptor-teacher-home (Preceptor y Docente) | E | Inicio por rol: pantalla propia en Director, Administrativo, Subdirector, Preceptor y Docente (E36-E, #1978) |
+| `inicio` | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin (oculto) | first-day/what-each-role-sees; first-day/director-home (Director); first-day/staff-home (Administrativo y Subdirector); first-day/preceptor-teacher-home (Preceptor y Docente); students/student-home (Alumno) | E | Inicio por rol: pantalla propia en Director, Administrativo, Subdirector, Preceptor y Docente (E36-E, #1978) |
 | `inscripciones/listas-de-espera` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/waitlists | H |  |
 | `crm/interesados` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
 | `crm/mis-tareas` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
@@ -189,7 +191,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `medios-de-pago` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `mesas-de-examen` | docente, preceptor, administrativo, subdirector, director | docente, preceptor, administrativo, subdirector, director | exams-and-graduation/exam-boards | I |  |
 | `mis-carreras` | alumno | alumno | students/student-courses-and-careers | H |  |
-| `mis-carreras/materias/:id` | alumno | — | students/student-courses-and-careers | H |  |
+| `mis-carreras/materias/:id` | alumno | — | students/student-courses-and-careers; students/student-evaluation-dates | H |  |
 | `mis-certificados` | alumno | alumno | exams-and-graduation/student-certificates | I |  |
 | `mis-comisiones` | docente | docente | students/teacher-sections | H |  |
 | `mis-comisiones/:sectionId` | docente | — | students/teacher-sections | H |  |
