@@ -177,6 +177,7 @@ export const ROLE_MENU = {
     combinedRisk,
     preceptorCoverage,
     { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal },
+    { slug: 'configuracion-de-asistencia', label: 'Configuración de asistencia', icon: ListChecks },
     { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
     news,
     { slug: 'importacion-inicial', label: 'Importación inicial', icon: Upload },
@@ -347,7 +348,7 @@ const MENU_GROUPS = {
       ],
     },
     { id: 'graduation', label: 'Titulación', slugs: ['constancias', 'constancias-por-excepcion', 'egresos', 'plantilla-de-certificados', 'firmantes'] },
-    { id: 'institute', label: 'Instituto', slugs: ['ajustes-del-instituto', 'whatsapp', 'novedades', 'importacion-inicial', 'backups', 'auditoria', 'permisos'] },
+    { id: 'institute', label: 'Instituto', slugs: ['ajustes-del-instituto', 'configuracion-de-asistencia', 'whatsapp', 'novedades', 'importacion-inicial', 'backups', 'auditoria', 'permisos'] },
     { id: 'approvals', label: null, slugs: ['aprobaciones'] },
   ],
 };

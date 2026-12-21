@@ -25,6 +25,7 @@ import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
 import com.red_escuela.backend.identity.specialist.CurrentPasswordVerifier;
 import com.red_escuela.backend.identity.specialist.MfaCrypto;
+import com.red_escuela.backend.identity.specialist.PasskeyPasswordLoginRecorder;
 import com.red_escuela.backend.identity.specialist.MfaPolicy;
 import com.red_escuela.backend.identity.specialist.RecoveryCodeGenerator;
 import com.red_escuela.backend.identity.specialist.TotpCodec;
@@ -59,12 +60,14 @@ public class MfaTransaction {
     private final int maxChallengeAttempts;
     private final int maxPersonAttempts;
     private final long lockMinutes;
+    private final PasskeyPasswordLoginRecorder passkeyPasswordLoginRecorder;
 
     public MfaTransaction(MfaChallengeRepository mfaChallengeRepository, PersonMfaRepository personMfaRepository,
                           MfaRecoveryCodeRepository mfaRecoveryCodeRepository, PersonRepository personRepository,
                           PersonPasskeyHandleRepository personPasskeyHandleRepository,
                           TotpCodec totpCodec, MfaCrypto mfaCrypto, MfaPolicy mfaPolicy,
                           RecoveryCodeGenerator recoveryCodeGenerator, CurrentPasswordVerifier currentPasswordVerifier, AuthTokenIssuer authTokenIssuer,
+                          PasskeyPasswordLoginRecorder passkeyPasswordLoginRecorder,
                           @Value("${app.mfa.max-challenge-attempts:5}") int maxChallengeAttempts,
                           @Value("${app.mfa.max-person-attempts:10}") int maxPersonAttempts,
                           @Value("${app.mfa.lock-minutes:15}") long lockMinutes) {
@@ -82,6 +85,7 @@ public class MfaTransaction {
         this.maxChallengeAttempts = maxChallengeAttempts;
         this.maxPersonAttempts = maxPersonAttempts;
         this.lockMinutes = lockMinutes;
+        this.passkeyPasswordLoginRecorder = passkeyPasswordLoginRecorder;
     }
 
     @Transactional(noRollbackFor = {InvalidMfaCodeException.class, InvalidMfaChallengeException.class, MfaTemporarilyLockedException.class})
@@ -102,6 +106,7 @@ public class MfaTransaction {
         resetFailures(mfa);
         mfaRecoveryCodeRepository.flush();
         Integer remaining = usedRecoveryCode.get() ? (int) mfaRecoveryCodeRepository.countByPersonIdAndUsedAtIsNull(mfa.getPersonId()) : null;
+        recordPasswordLoginWhenVerified(challenge);
         return new MfaVerification(authTokenIssuer.issueTokens(person), remaining);
     }
 
@@ -214,7 +219,14 @@ public class MfaTransaction {
         resetFailures(mfa);
         List<String> recoveryCodes = replaceRecoveryCodes(mfa.getPersonId());
         challenge.setConsumedAt(ApplicationTime.now());
+        recordPasswordLoginWhenVerified(challenge);
         return new MfaEnrollment(authTokenIssuer.issueTokens(person), recoveryCodes);
+    }
+
+    private void recordPasswordLoginWhenVerified(MfaChallenge challenge) {
+        if (challenge.isPasswordVerified()) {
+            passkeyPasswordLoginRecorder.record(challenge.getPersonId());
+        }
     }
 
     @Transactional(noRollbackFor = {MfaCodeRejectedException.class, MfaTemporarilyLockedException.class})

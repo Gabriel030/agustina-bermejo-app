@@ -7,6 +7,7 @@ import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/DatePicker';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useProgramCohorts } from '@/features/academic-structure';
 import { useCreateDiscountDefinition, useDiscountDefinitionValidation } from '../hooks/useDiscountDefinitions';
@@ -100,6 +101,10 @@ export function DiscountDefinitionFormPage({ mode }) {
   function update(field, value) {
     setValues((current) => applyFieldChange(current, field, value));
     setServerViolations([]);
+  }
+
+  function bindDate(field) {
+    return { value: values[field], onChange: (value) => update(field, value) };
   }
 
   function bind(field) {
@@ -220,10 +225,10 @@ export function DiscountDefinitionFormPage({ mode }) {
               )}
 
               <FormField id="definition-from" label="Disponible desde" error={fieldError('availableFrom')}>
-                <Input id="definition-from" type="date" aria-invalid={!!fieldError('availableFrom')} {...bind('availableFrom')} />
+                <DatePicker id="definition-from" aria-invalid={!!fieldError('availableFrom')} {...bindDate('availableFrom')} />
               </FormField>
               <FormField id="definition-until" label="Disponible hasta" optional error={fieldError('availableUntil')} hint="Las cuotas sin usar vencen ese día.">
-                <Input id="definition-until" type="date" aria-invalid={!!fieldError('availableUntil')} {...bind('availableUntil')} />
+                <DatePicker id="definition-until" min={values.availableFrom || undefined} aria-invalid={!!fieldError('availableUntil')} {...bindDate('availableUntil')} />
               </FormField>
               <FormField
                 id="definition-priority"
@@ -278,10 +283,10 @@ export function DiscountDefinitionFormPage({ mode }) {
                     <Input id="definition-quota" type="number" min="1" aria-invalid={!!fieldError('quota')} {...bind('quota')} />
                   </FormField>
                   <FormField id="definition-window-from" label="Inscripción desde" error={fieldError('enrollmentWindowFrom')}>
-                    <Input id="definition-window-from" type="date" aria-invalid={!!fieldError('enrollmentWindowFrom')} {...bind('enrollmentWindowFrom')} />
+                    <DatePicker id="definition-window-from" aria-invalid={!!fieldError('enrollmentWindowFrom')} {...bindDate('enrollmentWindowFrom')} />
                   </FormField>
                   <FormField id="definition-window-to" label="Inscripción hasta" error={fieldError('enrollmentWindowTo')}>
-                    <Input id="definition-window-to" type="date" aria-invalid={!!fieldError('enrollmentWindowTo')} {...bind('enrollmentWindowTo')} />
+                    <DatePicker id="definition-window-to" min={values.enrollmentWindowFrom || undefined} aria-invalid={!!fieldError('enrollmentWindowTo')} {...bindDate('enrollmentWindowTo')} />
                   </FormField>
                 </div>
               </>

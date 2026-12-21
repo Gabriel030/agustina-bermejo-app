@@ -1,26 +1,34 @@
-import { AlertTriangle, CheckCircle2, OctagonX } from 'lucide-react';
+import { AlertTriangle, Banknote, CheckCircle2 } from 'lucide-react';
 import { StatCard } from '@/components/StatCard';
+import { formatMoney } from '@/lib/utils';
 
-const COUNTERS = [
-  { key: 'issued', label: 'Emitidas', icon: CheckCircle2, tone: 'text-success' },
-  { key: 'failed', label: 'Fallidas', icon: AlertTriangle, tone: 'text-warning' },
-  { key: 'retriesExhausted', label: 'Reintentos agotados', icon: OctagonX, tone: 'text-danger' },
-];
-
-export function RunCounterCards({ counters }) {
+export function RunCounterCards({ counters, issuedTotal }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      {COUNTERS.map(({ key, label, icon: Icon, tone }) => (
-        <StatCard key={key} label={label}>
-          <div className="flex items-center gap-2">
-            <Icon className={`size-5 shrink-0 ${tone}`} aria-hidden="true" />
-            <span className="font-heading text-3xl font-bold text-ink" data-testid={`counter-${key}`}>
-              {counters?.[key] ?? 0}
-            </span>
-          </div>
-          {key === 'issued' && <div className="mt-1 text-xs text-ink-faint">Ya emitidas antes: {counters?.alreadyIssued ?? 0}</div>}
-        </StatCard>
-      ))}
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <StatCard label="Emitidas" hint={`Ya emitidas antes: ${counters?.alreadyIssued ?? 0}`}>
+        <div className="flex items-center gap-2">
+          <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden="true" />
+          <span className="font-heading text-3xl font-bold text-ink" data-testid="counter-issued">
+            {counters?.issued ?? 0}
+          </span>
+        </div>
+      </StatCard>
+      <StatCard label="Con error" hint={`Pendientes de reintento: ${counters?.failed ?? 0}`}>
+        <div className="flex items-center gap-2">
+          <AlertTriangle className="size-5 shrink-0 text-danger" aria-hidden="true" />
+          <span className="font-heading text-3xl font-bold text-ink" data-testid="counter-failed">
+            {counters?.retriesExhausted ?? 0}
+          </span>
+        </div>
+      </StatCard>
+      <StatCard label="Importe emitido" hint={issuedTotal ? 'Total de los comprobantes emitidos' : 'Sin comprobantes emitidos'} className="max-sm:col-span-2">
+        <div className="flex items-center gap-2">
+          <Banknote className="size-5 shrink-0 text-ink-faint" aria-hidden="true" />
+          <span className="font-heading text-3xl font-bold text-ink" data-testid="counter-issued-total">
+            {issuedTotal ? formatMoney(issuedTotal) : '—'}
+          </span>
+        </div>
+      </StatCard>
     </div>
   );
 }

@@ -85,8 +85,8 @@ Migraciones nuevas: usan el bloque **V610–V619** reservado en el issue #2535 (
 | `issuer` | varchar(120) not null | Quién la emite (ministerio, dirección provincial, consejo). |
 | `issued_on` | date not null | Fecha del acto administrativo. |
 | `effective_from` | date not null | Desde cuándo rige para **ingresantes**. Es la `valid_from` de su(s) plan(es). |
-| `status` | varchar(20) | `DRAFT` / `CURRENT` / `SUPERSEDED` (derivado del estado de sus planes; se guarda para listarla rápido). |
-| `document_id` | bigint null | Archivo escaneado (reutiliza el almacenamiento de documentos existente). |
+| `status` | — | `DRAFT` / `CURRENT` / `SUPERSEDED`. **No se guarda:** se deriva al leer del estado de sus planes (S1), para que nunca quede desactualizado. |
+| `document_id` | bigint null | Archivo escaneado (reutiliza el almacenamiento de documentos existente). **Queda fuera de S1:** la columna se agrega cuando se implemente la carga del archivo. |
 | `notes` | varchar(500) null | |
 | `transition_clause` | text null | Lo que la resolución dice de quienes ya cursan (p. ej. «finalizarán sus estudios por dicho diseño»). Informativo; se muestra en la vista previa. |
 | `supersedes_resolution_id` | bigint null | La resolución que deroga. Informativo. |
@@ -340,7 +340,7 @@ Reutiliza `ProgramPrerequisiteEvaluator`, `ProgramProgressReader`, `StatusMatrix
 
 ## 6. Workflow de pase controlado (dos firmas)
 
-Todo ocurre por pantallas y acciones de personas con permiso; **no hay proceso automático que cambie planes** (R6). **Preparación** = permisos `academic.resolution.manage` y `academic.resolution.map`; **Aprobación** = `academic.resolution.apply` (sección 8).
+Todo ocurre por pantallas y acciones de personas con permiso; **no hay proceso automático que cambie planes** (R6). **Preparación** = permisos `academicstructure.resolution_manage` y `academic.resolution.map`; **Aprobación** = `academic.resolution.apply` (sección 8).
 
 | Paso | Qué pasa | Quién | Qué queda |
 |---|---|---|---|
@@ -372,8 +372,8 @@ Roles reales del repo: Director, Subdirector, Administrativo, Preceptor, Docente
 
 | Permiso | Qué habilita | Se asigna a |
 |---|---|---|
-| `academic.resolution.view` | Ver resoluciones, mapeos, lotes e historial | Director, Subdirector, Administrativo; Preceptor solo los alumnos de su cohorte |
-| `academic.resolution.manage` | Crear/editar resolución y plan en borrador, correr el chequeo previo | Administrativo, Subdirector |
+| `academicstructure.resolution_view` | Ver resoluciones, mapeos, lotes e historial | Director, Subdirector, Administrativo; Preceptor solo los alumnos de su cohorte |
+| `academicstructure.resolution_manage` | Crear/editar resolución y plan en borrador, correr el chequeo previo | Administrativo, Subdirector |
 | `academic.resolution.map` | Editar y **publicar el mapeo**, crear lote, vista previa, decidir y **enviar a aprobación** | Administrativo, Subdirector |
 | `academic.resolution.apply` | **Aprobar y aplicar** un lote o un alumno, revertir, corregir renglón, reubicar cohorte, corregir `expected_graduation_on` | **Director** |
 | (propio) | Ver «mi plan y mi pase» | Alumno, solo el propio |
@@ -393,12 +393,12 @@ Migraciones (todas con script de verificación previo en `pre-migration-checks.s
 
 ### 9.1 Migraciones Flyway reservadas (bloque V610–V619, issue #2535)
 
-El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 (`origin/develop` llega a V597 y `origin/master` a V596 al 20-dic). Los números son estrictamente crecientes y no se reutilizan; un número ya mergeado no se edita. Antes de crear cada archivo se revalida con `scripts/next-migration.sh --check <n>` y se actualiza la tabla del issue. Todas son aditivas (columna nulable → backfill → `not null`/`validate` en migración aparte, como `V490/V491/V495`).
+El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 (`origin/develop` llega a V597 y `origin/master` a V596 al 20-dic). Los números son estrictamente crecientes y no se reutilizan; un número ya mergeado no se edita. Antes de crear cada archivo se revalida con `scripts/next-migration.sh --check <n>` y se actualiza la tabla del issue. Todas son aditivas (columna nulable → backfill → `not null`/`validate` en migración aparte, como `V490/V491/V495`). **Nota 21-dic:** al programar S1 develop ya tenía V620–V625 (passkeys, embudo), sin `out-of-order`; S1 usa V628 y V629.
 
 | Número | Rebanada | Contenido | Notas |
 |---|---|---|---|
-| V610 | S1 | `academic_resolution`, `curriculum_plan.resolution_id` (nulable) y backfill con resolución «sin datos» por plan | |
-| V611 | S1 | `validate`/`not null` de `resolution_id` y acciones de auditoría `RESOLUTION_CREATED`, `RESOLUTION_UPDATED` (check `ck_audit_log_action`) | |
+| V628 | S1 | `academic_resolution`, `curriculum_plan.resolution_id` (nulable, con FK validada) y backfill con una resolución «SIN DATOS» por plan | Hecha en S1 |
+| V629 | S1 | Acciones de auditoría `RESOLUTION_CREATED`/`RESOLUTION_UPDATED`, tipo de entidad `ACADEMIC_RESOLUTION` y permisos `academicstructure.resolution_view`/`manage` (módulo `academic`, para ADMINISTRATIVO) | Hecha en S1. **Desvío de la spec:** `resolution_id` queda **nulable** (no `not null`) porque los planes se crean por varios caminos, incluidos scripts SQL de test; el servicio asigna siempre una resolución, y el `not null` se evalúa al cerrar S2. |
 | V612 | S2 | `curriculum_plan_mapping` y `curriculum_plan_mapping_item`, índice único parcial de un `PUBLISHED` por par, acción `PLAN_MAPPING_PUBLISHED` | |
 | V613 | S4 | `plan_transition_batch` y `plan_transition_candidate` (estados con `SUBMITTED`/`APPROVED`, firmas) y acción `PLAN_TRANSITION_BATCH_PREVIEWED` | |
 | V614 | S5 | `enrollment_plan_transition` y `enrollment_plan_transition_item`, índice de idempotencia, backfill `IMPORT_BACKFILL` de inscripciones activas, acciones `PLAN_TRANSITION_BATCH_APPLIED`, `ENROLLMENT_PLAN_TRANSITIONED`, `PLAN_TRANSITION_POSTPONED` | |
@@ -507,7 +507,7 @@ Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizab
 ## 14. Decisiones que tomé (criterio propio, con su porqué)
 
 1. **Nada automático:** ningún job ni evento escribe `plan_id` (R6); los procesos de fondo son de solo lectura. Es lo que confirmó el dueño (P8).
-2. **Permisos, no roles:** `academic.resolution.view/manage/map/apply`. Evita la ambigüedad del rótulo «ADMIN» (E61) y permite cambiar quién hace qué sin tocar el flujo.
+2. **Permisos, no roles:** `academicstructure.resolution_view/manage/map/apply`. Evita la ambigüedad del rótulo «ADMIN» (E61) y permite cambiar quién hace qué sin tocar el flujo.
 3. **Dos firmas con separación de funciones:** el que prepara no puede aprobar su lote, aunque tenga ambos permisos.
 4. **Mapeo versionado y publicado**, con validación bloqueante; cinco tipos (`SAME`, `EQUIVALENT`, `REPLACED`, `REMOVED`, `ADDED`).
 5. **Chequeo previo de materias** antes de mapear (3.6): **advierte**, y solo bloquea la falta de créditos (P13), con el borrador guardado. Se apoya en reglas reales: la materia es compartida entre planes y el sistema ya bloquea cambiar horas/intentos de una materia activa con comisiones.

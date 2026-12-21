@@ -38,6 +38,9 @@ public class MfaChallenge {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "password_verified", nullable = false)
+    private boolean passwordVerified;
+
     public boolean isUsableAt(LocalDateTime now) {
         return consumedAt == null && expiresAt.isAfter(now);
     }

@@ -26,6 +26,7 @@ public class PasskeySettings {
     private final int maxPerPerson;
     private final int challengeSeconds;
     private final boolean satisfiesMfa;
+    private final int maxDaysWithoutPassword;
 
     public PasskeySettings(@Value("${app.passkey.enabled:false}") boolean enabled,
                            @Value("${app.passkey.rp-id:}") String rpId,
@@ -34,6 +35,7 @@ public class PasskeySettings {
                            @Value("${app.passkey.max-per-person:10}") int maxPerPerson,
                            @Value("${app.passkey.challenge-seconds:120}") int challengeSeconds,
                            @Value("${app.passkey.satisfies-mfa:true}") boolean satisfiesMfa,
+                           @Value("${app.passkey.max-days-without-password:30}") int maxDaysWithoutPassword,
                            Environment environment) {
         this.enabled = enabled;
         this.rpId = rpId == null ? "" : rpId;
@@ -42,6 +44,7 @@ public class PasskeySettings {
         this.maxPerPerson = maxPerPerson;
         this.challengeSeconds = challengeSeconds;
         this.satisfiesMfa = satisfiesMfa;
+        this.maxDaysWithoutPassword = maxDaysWithoutPassword;
         if (enabled) {
             validate(environment.acceptsProfiles(Profiles.of("local")));
         }
@@ -81,6 +84,10 @@ public class PasskeySettings {
         return satisfiesMfa;
     }
 
+    public int maxDaysWithoutPassword() {
+        return maxDaysWithoutPassword;
+    }
+
     private void validate(boolean localProfile) {
         requireValidRpId();
         if (rpName == null || rpName.isBlank()) {
@@ -91,6 +98,9 @@ public class PasskeySettings {
         }
         if (challengeSeconds < 1) {
             throw invalid("app.passkey.challenge-seconds debe ser al menos 1");
+        }
+        if (maxDaysWithoutPassword < 0) {
+            throw invalid("app.passkey.max-days-without-password no puede ser negativo");
         }
         if (allowedOrigins.isEmpty()) {
             throw invalid("app.passkey.allowed-origins debe tener al menos un origen");

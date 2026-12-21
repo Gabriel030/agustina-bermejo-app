@@ -51,6 +51,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
+| `ACADEMIC_RESOLUTION_REFERENCE_NOT_FOUND` | no | `AcademicResolutionReferenceNotFoundException` | academicstructure |
+| `ACADEMIC_RESOLUTION_SELF_REFERENCE` | no | `AcademicResolutionSelfReferenceException` | academicstructure |
 | `ACTIVATION_TOKEN_EXPIRED` | no | `ActivationTokenExpiredException` | identity |
 | `ACTIVATION_TOKEN_INVALID` | no | `ActivationTokenInvalidException` | identity |
 | `ADMISSION_WINDOW_CLOSED` | no | `AdmissionWindowClosedException` | enrollment |
@@ -104,6 +106,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DIRECTOR_APPROVAL_SUBJECT_REQUIRED` | no | `DirectorApprovalSubjectRequiredException` | enrollment |
 | `DISCOUNT_BUDGET_SORT_INVALID` | no | `DiscountBudgetSortInvalidException` | crm |
 | `DISCOUNT_CLOSURE_REASON_REQUIRED` | no | `DiscountClosureReasonRequiredException` | billing |
+| `DISCOUNT_OFFER_SORT_INVALID` | no | `DiscountOfferSortInvalidException` | crm |
 | `DISCOUNT_TYPE_NOT_IN_CATALOG` | no | `DiscountTypeNotInCatalogException` | billing |
 | `DNI_ALREADY_EXISTS` | no | `DniAlreadyExistsException` | identity |
 | `DNI_REQUIRED` | no | `DniRequiredException` | enrollment |
@@ -300,8 +303,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_MFA_CHALLENGE` | no | `InvalidMfaChallengeException` | identity |
 | `INVALID_MFA_CODE` | no | `InvalidMfaCodeException` | identity |
 | `INVALID_MP_WEBHOOK_SIGNATURE` | no | `InvalidMpWebhookSignatureException` | billing |
+| `INVALID_PASSKEY` | no | `InvalidPasskeyException` | identity |
 | `INVALID_PASSWORD_RESET_TOKEN` | no | `InvalidPasswordResetTokenException` | identity |
 | `INVALID_REFRESH_TOKEN` | no | `InvalidRefreshTokenException` | identity |
+| `PASSKEY_PASSWORD_REQUIRED` | no | `PasskeyPasswordRequiredException` | identity |
 | `TEMPORARY_PASSWORD_EXPIRED` | no | `TemporaryPasswordExpiredException` | identity |
 
 ### HTTP 403
@@ -311,6 +316,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
+| `DISCOUNT_OFFER_SELF_APPROVAL` | no | `DiscountOfferSelfApprovalException` | crm |
 | `EMAIL_NOT_VERIFIED` | no | `EmailNotVerifiedException` | identity |
 | `EXCEPTION_WITHDRAW_NOT_ALLOWED` | no | `ExceptionWithdrawNotAllowedException` | graduation |
 | `NOT_SECTION_LEAD_INSTRUCTOR` | no | `NotSectionLeadInstructorException` | evaluation |
@@ -325,6 +331,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
 | `ABSENCE_TYPE_NOT_FOUND` | no | `AbsenceTypeNotFoundException` | attendance |
+| `ACADEMIC_RESOLUTION_NOT_FOUND` | no | `AcademicResolutionNotFoundException` | academicstructure |
 | `ANNOUNCEMENT_NOT_FOUND` | no | `AnnouncementNotFoundException` | announcement |
 | `ANNUAL_UPFRONT_ENROLLMENT_NOT_FOUND` | no | `AnnualUpfrontEnrollmentNotFoundException` | billing |
 | `ANNUAL_UPFRONT_REQUEST_NOT_FOUND` | no | `AnnualUpfrontRequestNotFoundException` | billing |
@@ -362,6 +369,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DIRECTOR_NOT_FOUND` | no | `DirectorNotFoundException` | identity |
 | `DISCOUNT_BUDGET_NOT_FOUND` | no | `DiscountBudgetNotFoundException` | crm |
 | `DISCOUNT_DEFINITION_NOT_FOUND` | no | `DiscountDefinitionNotFoundException` | billing |
+| `DISCOUNT_OFFER_NOT_FOUND` | no | `DiscountOfferNotFoundException` | crm |
 | `DISCOUNT_SCOPE_OFFERING_NOT_FOUND` | no | `DiscountScopeOfferingNotFoundException` | billing |
 | `ELECTIVE_GROUP_NOT_FOUND` | no | `ElectiveGroupNotFoundException` | academicstructure |
 | `ENROLLMENT_FEE_EXEMPTION_NOT_FOUND` | no | `EnrollmentFeeExemptionNotFoundException` | enrollment |
@@ -466,6 +474,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ABSENCE_TYPE_INACTIVE` | no | `AbsenceTypeInactiveException` | attendance |
 | `ABSENCE_TYPE_IN_USE` | no | `AbsenceTypeInUseException` | attendance |
 | `ABSENCE_TYPE_NAME_TAKEN` | no | `AbsenceTypeNameTakenException` | attendance |
+| `ACADEMIC_RESOLUTION_NUMBER_TAKEN` | no | `AcademicResolutionNumberTakenException` | academicstructure |
 | `ACTIVE_TERM_ALREADY_EXISTS` | no | `ActiveTermAlreadyExistsException` | academicstructure |
 | `ADMIN_COMMAND_ALREADY_PENDING` | no | `AdminCommandAlreadyPendingException` | platform |
 | `ADMISSION_FEE_AWAITING_PAYMENT` | no | `AdmissionFeeAwaitingPaymentException` | enrollment |
@@ -566,6 +575,15 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DISCOUNT_DEFINITION_CLOSED` | no | `DiscountDefinitionClosedException` | billing |
 | `DISCOUNT_EXCEEDS_LINE_AMOUNT` | no | `DiscountExceedsLineAmountException` | billing |
 | `DISCOUNT_INVOICE_TYPE_MISMATCH` | no | `DiscountInvoiceTypeMismatchException` | billing |
+| `DISCOUNT_OFFER_ALREADY_OPEN` | no | `DiscountOfferAlreadyOpenException` | crm |
+| `DISCOUNT_OFFER_BUDGET_MISSING` | no | `DiscountOfferBudgetMissingException` | crm |
+| `DISCOUNT_OFFER_COST_UNAVAILABLE` | no | `DiscountOfferCostUnavailableException` | crm |
+| `DISCOUNT_OFFER_NOT_ELIGIBLE` | no | `DiscountOfferNotEligibleException` | crm |
+| `DISCOUNT_OFFER_NOT_REQUESTED` | no | `DiscountOfferNotRequestedException` | crm |
+| `DISCOUNT_OFFER_OVER_BUDGET` | no | `DiscountOfferOverBudgetException` | crm |
+| `DISCOUNT_OFFER_PROSPECT_LOST` | no | `DiscountOfferProspectLostException` | crm |
+| `DISCOUNT_OFFER_REASON_REQUIRED` | no | `DiscountOfferReasonRequiredException` | crm |
+| `DISCOUNT_OFFER_STALE` | no | `DiscountOfferStaleException` | crm |
 | `DOCUMENT_REQUIRES_PAYMENTS_UP_TO_DATE` | no | `DocumentRequiresPaymentsUpToDateException` | graduation |
 | `DRAFT_NOT_PENDING` | no | `DraftNotPendingException` | billing |
 | `DUE_DATE_BEFORE_ISSUE_DATE` | no | `DueDateBeforeIssueDateException` | billing |
@@ -796,6 +814,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `REFUND_METHOD_MISMATCH` | no | `RefundMethodMismatchException` | billing |
 | `REFUND_REQUEST_NOT_PENDING` | no | `RefundRequestNotPendingException` | billing |
 | `REGISTRANT_EMAIL_ALREADY_VERIFIED` | no | `RegistrantEmailAlreadyVerifiedException` | enrollment |
+| `REGISTRANT_NOT_PROSPECT` | no | `RegistrantNotProspectException` | enrollment |
 | `REGULAR_CERTIFICATE_ALREADY_ISSUED` | no | `RegularCertificateAlreadyIssuedException` | graduation |
 | `REGULAR_CERTIFICATE_NOT_REVOCABLE` | no | `RegularCertificateNotRevocableException` | graduation |
 | `REGULAR_CERTIFICATE_REQUEST_NOT_PENDING` | no | `RegularCertificateRequestNotPendingException` | graduation |
@@ -893,6 +912,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DISCOUNT_BUDGET_CURRENCY_MISMATCH` | no | `DiscountBudgetCurrencyMismatchException` | crm |
 | `DISCOUNT_BUDGET_ENTRY_AMOUNT_INVALID` | no | `DiscountBudgetEntryAmountInvalidException` | crm |
 | `DISCOUNT_BUDGET_LIMIT_INVALID` | no | `DiscountBudgetLimitInvalidException` | crm |
+| `DISCOUNT_OFFER_SCOPE_INVALID` | no | `DiscountOfferScopeInvalidException` | crm |
+| `DISCOUNT_OFFER_TERMS_INVALID` | no | `DiscountOfferTermsInvalidException` | crm |
 | `DOCUMENT_OPERATION_PENDING` | no | `DocumentOperationPendingException` | graduation |
 | `DUPLICATE_PERMISSION_GRID_CHANGE` | no | `DuplicatePermissionGridChangeException` | identity |
 | `EQUIVALENCE_DOCUMENT_INVALID` | no | `EquivalenceDocumentInvalidException` | enrollment |
@@ -907,6 +928,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INFORMATIVE_SESSION_ALREADY_STARTED` | no | `InformativeSessionAlreadyStartedException` | enrollment |
 | `INFORMATIVE_SESSION_CAPACITY_BELOW_REGISTRATIONS` | no | `InformativeSessionCapacityBelowRegistrationsException` | enrollment |
 | `INFORMATIVE_SESSION_NOT_SCHEDULED` | no | `InformativeSessionNotScheduledException` | enrollment |
+| `INFORMATIVE_SESSION_NOT_STARTED` | no | `InformativeSessionNotStartedException` | enrollment |
 | `INTERMEDIATE_TITLE_CERTIFICATE_PENDING_PAYMENTS` | no | `IntermediateTitleCertificatePendingPaymentsException` | graduation |
 | `INTERMEDIATE_TITLE_NOT_ELIGIBLE` | no | `IntermediateTitleNotEligibleException` | graduation |
 | `INTERMEDIATE_TITLE_NOT_IN_PLAN` | no | `IntermediateTitleNotInPlanException` | graduation |
@@ -1028,6 +1050,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/academic-offering-cycles` | `AcademicOfferingCycleController#create` |
 | POST | `/academic-offering-cycles/{id}/sections` | `AcademicOfferingCycleController#createSection` |
 | POST | `/academic-offering-cycles/{id}/submit` | `AcademicOfferingCycleController#submit` |
+| POST | `/academic-resolutions` | `AcademicResolutionController#create` |
 | POST | `/annual-upfront-terms/versions` | `AnnualUpfrontTermsController#publishNewTermsVersion` |
 | POST | `/approve-email-change` | `OwnerEmailChangeApprovalController#approveEmailChange` |
 | POST | `/approved-subjects-certificates/{id}/revoke` | `ApprovedSubjectsCertificateController#revoke` |
@@ -1051,6 +1074,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/auth/mfa/enrollment/confirm` | `MfaController#confirmEnrollment` |
 | POST | `/auth/mfa/enrollment/start` | `MfaController#startEnrollment` |
 | POST | `/auth/mfa/verify` | `MfaController#verify` |
+| POST | `/auth/passkey/login/options` | `PasskeyController#startLogin` |
+| POST | `/auth/passkey/login/verify` | `PasskeyController#finishLogin` |
 | POST | `/auth/refresh` | `AuthController#refresh` |
 | POST | `/auth/register` | `AuthController#register` |
 | POST | `/auth/reset-password` | `AuthController#resetPassword` |
@@ -1153,6 +1178,11 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/discount-definitions` | `DiscountDefinitionController#createDiscountDefinition` |
 | POST | `/discount-definitions/validation` | `DiscountDefinitionController#validateDiscountDefinition` |
 | POST | `/discount-definitions/{id}/closure` | `DiscountDefinitionController#closeDiscountDefinition` |
+| POST | `/discount-offers` | `DiscountOfferController#requestDiscountOffer` |
+| POST | `/discount-offers/estimate` | `DiscountOfferController#estimateDiscountOffer` |
+| POST | `/discount-offers/{id}/approve` | `DiscountOfferController#approveDiscountOffer` |
+| POST | `/discount-offers/{id}/approve-exception` | `DiscountOfferController#approveDiscountOfferException` |
+| POST | `/discount-offers/{id}/reject` | `DiscountOfferController#rejectDiscountOffer` |
 | POST | `/document-debt-exceptions` | `DocumentDebtExceptionController#issue` |
 | POST | `/elective-groups` | `ElectiveGroupController#create` |
 | POST | `/email-change-preview` | `OwnerEmailChangeApprovalController#previewEmailChange` |
@@ -1188,6 +1218,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/informative-sessions/{id}/cancel` | `InformativeSessionController#cancel` |
 | POST | `/informative-sessions/{id}/register` | `MeInformativeSessionController#register` |
 | POST | `/informative-sessions/{id}/registrants/{registrantId}/email-verification/resend` | `InformativeSessionController#resendEmailVerification` |
+| POST | `/informative-sessions/{id}/registrants/{registrantId}/prospect` | `InformativeSessionController#passToFunnel` |
 | POST | `/institute-settings/notifications/whatsapp/templates` | `WhatsAppTemplateMappingController#createMapping` |
 | POST | `/intermediate-title-certificate-requests/{id}/approve` | `IntermediateTitleCertificateController#approve` |
 | POST | `/intermediate-title-certificate-requests/{id}/reject` | `IntermediateTitleCertificateController#reject` |

@@ -243,6 +243,10 @@ begin
       ('discount_budget', 'currency', array['ARS', 'USD']),
       ('discount_budget_entry', 'currency', array['ARS', 'USD']),
       ('discount_budget_entry', 'type', array['CONSUMPTION', 'RELEASE', 'RESERVATION']),
+      ('discount_offer', 'category', array['COURSE', 'ENROLLMENT_FEE', 'FULL_PAYMENT', 'RETENTION', 'SCHOLARSHIP_INSTALLMENTS']),
+      ('discount_offer', 'currency', array['ARS', 'USD']),
+      ('discount_offer', 'status', array['APPROVED', 'CANCELLED', 'EXPIRED', 'REJECTED', 'REQUESTED']),
+      ('discount_offer', 'terms_currency', array['ARS', 'USD']),
       ('discount_definition_status_change', 'event', array['DEFINITION_CLOSED', 'DEFINITION_CREATED']),
       ('discount_definition_status_change', 'from_status', array['ACTIVE', 'CLOSED']),
       ('discount_definition_status_change', 'to_status', array['ACTIVE', 'CLOSED']),
@@ -253,7 +257,7 @@ begin
       ('exam_board_registration', 'status', array['ABSENT', 'GRADED', 'REGISTERED', 'WITHDRAWN']),
       ('exam_registration_certificate', 'recipient_type', array['EMPLOYER', 'HEALTH_INSURANCE', 'OTHER', 'STUDENT_TRANSPORT']),
       ('exam_registration_certificate', 'status', array['EXPIRED', 'REPLACED', 'REVOKED', 'VALID']),
-      ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
       ('gateway_checkout', 'currency', array['ARS', 'USD']),
       ('gateway_checkout', 'gateway', array['DLOCAL', 'MANUAL', 'MERCADO_PAGO']),
       ('grade_item', 'type', array['EXAM', 'FINAL', 'TP']),
@@ -308,7 +312,7 @@ begin
       ('payment_promise', 'currency', array['ARS', 'USD']),
       ('person', 'auth_provider', array['GOOGLE', 'LOCAL']),
       ('person', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
-      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
       ('platform_institute_feature_change', 'status', array['APPLIED', 'PENDING', 'REJECTED', 'SUPERSEDED']),
       ('price_version_status_change', 'event', array['APPROVE_FOR_FUTURE', 'APPROVE_FOR_TODAY', 'CANCEL', 'EXPIRE', 'PROPOSE', 'PUBLISH_FOR_FUTURE', 'PUBLISH_FOR_TODAY', 'REACH_START', 'REJECT', 'SUPERSEDE', 'WITHDRAW']),
       ('price_version_status_change', 'from_status', array['CANCELLED', 'EFFECTIVE', 'EXPIRED', 'PROPOSED', 'REJECTED', 'SCHEDULED', 'SUPERSEDED', 'WITHDRAWN']),
@@ -1304,8 +1308,14 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V600] person.must_change_password nace en false para todas las cuentas existentes (nadie queda forzado a cambiar la contrasena) y se agrega TEMPORARY_CREDENTIALS_ISSUED al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
+\echo [V601] informative_session_registration.attended_at nace nula para todas las inscripciones existentes (nadie figura como asistente): columna nullable nueva, no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 \echo [V620/V621] person_passkey_handle, person_passkey y passkey_challenge son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de passkey_challenge.purpose esta en la lista de enums de arriba.
 
 \echo [V622] Solo amplia el CHECK ck_audit_log_action con PASSKEY_REGISTERED, PASSKEY_RENAMED y PASSKEY_REMOVED: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+\echo [V625] informative_session_registration.attended_at nace nula para todas las inscripciones existentes (nadie figura como asistente): columna nullable nueva, no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
+\echo [V626] se agrega PROSPECT_OPENED_FROM_INFORMATIVE_SESSION al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
+\echo [V624] Agrega person_passkey_handle.last_password_login_at (default now, rellenada con created_at), mfa_challenge.password_verified (default false) y amplia el CHECK ck_audit_log_action con PASSKEY_SUSPECT_COUNTER: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====
