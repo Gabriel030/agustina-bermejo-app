@@ -7,10 +7,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { DRAWER_ROW } from '@/components/MobileDrawerLevel';
 import { canReadHelp } from '@/lib/helpAccess';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { usePrimerosPasos } from '@/features/onboarding';
 
 export function MobileHelpButton({ hiddenFrom }) {
   const [open, setOpen] = useState(false);
   const { roleBase } = useActiveRole();
+  const primerosPasos = usePrimerosPasos();
   if (!canReadHelp(roleBase)) return null;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -30,6 +32,19 @@ export function MobileHelpButton({ hiddenFrom }) {
         <DialogHeader>
           <DialogTitle>Ayuda</DialogTitle>
         </DialogHeader>
+        {primerosPasos.canOpen && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setOpen(false);
+              primerosPasos.open();
+            }}
+            className={cn(DRAWER_ROW, 'h-auto w-full justify-start')}
+          >
+            Primeros pasos
+          </Button>
+        )}
         <Link to="/ayuda" onClick={() => setOpen(false)} className={DRAWER_ROW}>
           Manual de ayuda
         </Link>

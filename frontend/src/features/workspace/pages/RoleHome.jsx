@@ -6,6 +6,7 @@ import { Stagger } from '@/components/Stagger';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { PrimerosPasosPrompt } from '@/features/onboarding';
 import { AttendanceRiskCard } from '@/features/attendance';
 import { NewsCarousel } from '@/features/news';
 import { HomeTaskCard } from '@/features/workspace/components/HomeTaskCard';
@@ -71,7 +72,7 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent
       </div>
 
       {allClear && !showAllCards ? (
-        <AllClearState />
+        <PrimerosPasosPrompt fallback={<AllClearState />} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Stagger className={gridItemClass}>
