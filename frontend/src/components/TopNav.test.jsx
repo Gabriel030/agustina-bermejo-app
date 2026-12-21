@@ -217,14 +217,14 @@ describe('TopNav', () => {
     expect(order).toEqual(['Inicio', 'Personas', 'Admisión', 'Académico', 'Facturación', 'Titulación', 'Instituto', 'Aprobaciones']);
   });
 
-  it('opensTheDirectorAcademicGridWithThreeSectionsAndThirteenItems', async () => {
+  it('opensTheDirectorAcademicGridWithThreeSectionsAndFourteenItems', async () => {
     const user = userEvent.setup();
     renderTopNav();
 
     await user.click(trigger('Académico'));
     const panel = document.getElementById(trigger('Académico').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Oferta(5)', 'Evaluación(4)', 'Seguimiento(4)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Oferta(6)', 'Evaluación(4)', 'Seguimiento(4)']);
     await user.click(within(panel).getByRole('button', { name: /Seguimiento/ }));
     expect(within(panel).getAllByRole('link').map((link) => link.textContent)).toEqual(['Alumnos en riesgo', 'Retención por cohorte', 'Riesgo combinado', 'Reportes']);
   });

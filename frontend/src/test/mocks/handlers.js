@@ -197,6 +197,7 @@ export const curriculumProgressHandlers = [
  * body (ver docs/context/backend.md) — acá se replica ese contrato a propósito.
  */
 export const handlers = [
+  http.get(`${API}/institution/branding`, () => HttpResponse.json({ light: false, dark: false, icon: false, version: 0 })),
   http.get(`${API}/director-approval-requests`, () => HttpResponse.json([])),
   http.get(`${API}/authorization-requests`, () => HttpResponse.json({ items: [], totalElements: 0, page: 0, size: 1 })),
   http.post(`${API}/me/avatar`, () => new HttpResponse(null, { status: 204 })),

@@ -590,6 +590,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   ADMIN_COMMAND_ALREADY_PENDING: 'Ya hay un pedido pendiente para ese ADMIN. Esperá a que el instituto lo aplique.',
   DIRECTOR_NOT_FOUND: 'No existe un ADMIN con ese mail en el instituto.',
   LAST_ACTIVE_DIRECTOR: 'No se puede dar de baja al único ADMIN activo del instituto.',
+  INVALID_BRANDING_IMAGE: 'La imagen no cumple los requisitos: revisá el formato, el tamaño y las medidas indicadas.',
+  BRANDING_NOT_FOUND: 'Esa imagen de la marca no está cargada.',
   LAST_ACTIVE_ADMIN: 'No se puede dar de baja al único ADMIN activo del instituto.',
   INVALID_INSTITUTE_CREDENTIAL: 'La credencial del instituto no es válida o fue revocada.',
   FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL: 'Ese módulo no se puede cambiar desde el panel central. Hay que hacerlo en la instalación del instituto.',
