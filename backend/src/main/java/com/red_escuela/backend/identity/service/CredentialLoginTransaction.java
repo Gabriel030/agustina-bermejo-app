@@ -11,6 +11,7 @@ import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
 import com.red_escuela.backend.identity.exception.MfaChallengeRequiredException;
 import com.red_escuela.backend.identity.specialist.DummyPasswordHash;
 import com.red_escuela.backend.identity.specialist.MfaChallengeIssuer;
+import com.red_escuela.backend.identity.specialist.PasskeyPasswordLoginRecorder;
 import com.red_escuela.backend.shared.domain.DocumentType;
 import com.red_escuela.backend.shared.domain.EmailAddress;
 import com.red_escuela.backend.shared.domain.InvalidEmailAddressException;
@@ -31,12 +32,14 @@ public class CredentialLoginTransaction {
     private final AuthTokenIssuer authTokenIssuer;
     private final DummyPasswordHash dummyPasswordHash;
     private final MfaChallengeIssuer mfaChallengeIssuer;
+    private final PasskeyPasswordLoginRecorder passkeyPasswordLoginRecorder;
     private final int lockoutMaxAttempts;
     private final long lockoutDurationMinutes;
 
     public CredentialLoginTransaction(PersonRepository personRepository, LoginAttemptRepository loginAttemptRepository,
                          PasswordEncoder passwordEncoder, AuthTokenIssuer authTokenIssuer,
                          DummyPasswordHash dummyPasswordHash, MfaChallengeIssuer mfaChallengeIssuer,
+                         PasskeyPasswordLoginRecorder passkeyPasswordLoginRecorder,
                          @Value("${auth.lockout.max-attempts}") int lockoutMaxAttempts,
                          @Value("${auth.lockout.duration-minutes}") long lockoutDurationMinutes) {
         this.personRepository = personRepository;
@@ -45,6 +48,7 @@ public class CredentialLoginTransaction {
         this.authTokenIssuer = authTokenIssuer;
         this.dummyPasswordHash = dummyPasswordHash;
         this.mfaChallengeIssuer = mfaChallengeIssuer;
+        this.passkeyPasswordLoginRecorder = passkeyPasswordLoginRecorder;
         this.lockoutMaxAttempts = lockoutMaxAttempts;
         this.lockoutDurationMinutes = lockoutDurationMinutes;
     }
@@ -84,7 +88,8 @@ public class CredentialLoginTransaction {
         }
 
         resetLockout(person);
-        mfaChallengeIssuer.requireNoChallenge(person);
+        mfaChallengeIssuer.requireNoChallenge(person, true);
+        passkeyPasswordLoginRecorder.record(person.getId());
         return authTokenIssuer.issueTokens(person);
     }
 

@@ -9,6 +9,7 @@ const ACTIONS = {
   PASSKEY_REGISTERED: ['Huella activada', 'success'],
   PASSKEY_RENAMED: ['Dispositivo con huella renombrado', 'neutral'],
   PASSKEY_REMOVED: ['Huella quitada', 'warning'],
+  PASSKEY_SUSPECT_COUNTER: ['Huella con contador sospechoso', 'danger'],
   STUDENT_WITHDRAWN: ['Baja de alumno', 'danger'],
   STUDENT_REACTIVATED: ['Reactivación de alumno', 'success'],
   ENROLLMENT_WITHDRAWN_BY_STAFF: ['Baja de inscripción', 'danger'],
