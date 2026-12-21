@@ -1,0 +1,76 @@
+package com.red_escuela.backend.academicstructure.service;
+
+import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
+import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanCredits;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingFacts;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingRow;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanPrerequisite;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanSubjectEntry;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
+import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
+import com.red_escuela.backend.academicstructure.entity.ProgramSubjectPrerequisite;
+import com.red_escuela.backend.academicstructure.entity.Subject;
+import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
+import com.red_escuela.backend.academicstructure.repository.ProgramSubjectPrerequisiteRepository;
+import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class PlanMappingFactsReader {
+
+    private final CurriculumPlanRepository curriculumPlanRepository;
+    private final ProgramSubjectRepository programSubjectRepository;
+    private final ProgramSubjectPrerequisiteRepository prerequisiteRepository;
+    private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
+
+    public PlanMappingFactsReader(CurriculumPlanRepository curriculumPlanRepository,
+                                  ProgramSubjectRepository programSubjectRepository,
+                                  ProgramSubjectPrerequisiteRepository prerequisiteRepository,
+                                  CurriculumPlanEnrollmentActivityPort enrollmentActivityPort) {
+        this.curriculumPlanRepository = curriculumPlanRepository;
+        this.programSubjectRepository = programSubjectRepository;
+        this.prerequisiteRepository = prerequisiteRepository;
+        this.enrollmentActivityPort = enrollmentActivityPort;
+    }
+
+    public CurriculumPlan planOf(Long planId) {
+        return curriculumPlanRepository.findById(planId).orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
+    }
+
+    public List<PlanSubjectEntry> entriesOf(Long planId) {
+        return programSubjectRepository.findByPlanIdOrderById(planId).stream().map(this::entryOf).toList();
+    }
+
+    public PlanCredits creditsOf(CurriculumPlan plan, List<PlanSubjectEntry> entries) {
+        return PlanCredits.of(plan.getTotalYears(), plan.getTotalCreditsRequired(), entries);
+    }
+
+    public PlanMappingFacts factsOf(Long fromPlanId, Long toPlanId, List<PlanMappingRow> rows) {
+        List<PlanSubjectEntry> fromEntries = entriesOf(fromPlanId);
+        List<PlanSubjectEntry> toEntries = entriesOf(toPlanId);
+        List<Long> fromSubjectIds = fromEntries.stream().map(PlanSubjectEntry::subjectId).toList();
+        Map<Long, Integer> approvals = enrollmentActivityPort.countStudentsWithApprovalBySubject(fromPlanId, fromSubjectIds);
+        PlanCredits toPlanCredits = creditsOf(planOf(toPlanId), toEntries);
+        return PlanMappingFacts.of(fromEntries, toEntries, rows, approvals, toPlanCredits);
+    }
+
+    private PlanSubjectEntry entryOf(ProgramSubject programSubject) {
+        Subject subject = programSubject.getSubject();
+        List<PlanPrerequisite> prerequisites = prerequisiteRepository.findByProgramSubjectId(programSubject.getId()).stream()
+                .map(PlanMappingFactsReader::prerequisiteOf)
+                .toList();
+        return new PlanSubjectEntry(subject.getId(), subject.getName(), subject.getStatus(), programSubject.getCredits(),
+                programSubject.getCurricularYear(), programSubject.getCurricularTerm(),
+                programSubject.getSubjectRecurrence(), programSubject.getCategory(), prerequisites);
+    }
+
+    private static PlanPrerequisite prerequisiteOf(ProgramSubjectPrerequisite prerequisite) {
+        Long subjectId = prerequisite.getPrerequisiteProgramSubject().getSubject().getId();
+        return new PlanPrerequisite(subjectId, prerequisite.getRequirementType(), prerequisite.getMinGrade());
+    }
+}

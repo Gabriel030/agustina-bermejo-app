@@ -98,6 +98,10 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     long countByPlanIdAndStatusIn(Long planId, Collection<ProgramEnrollmentStatus> statuses);
 
+    @Query("select e.id from ProgramEnrollment e where e.plan.id = :planId and e.status in :statuses")
+    List<Long> findIdsByPlanIdAndStatusIn(@Param("planId") Long planId,
+            @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
+
     @Query("""
             select e.programCohort.id as targetId, count(distinct e.student.id) as total
             from ProgramEnrollment e

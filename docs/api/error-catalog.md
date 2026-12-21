@@ -101,6 +101,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CURRENCY_MISMATCH` | no | `CurrencyMismatchException` | shared |
 | `CURRENCY_REQUIRED` | no | `CurrencyRequiredException` | billing |
 | `CURRICULAR_YEAR_OUT_OF_RANGE` | no | `CurricularYearOutOfRangeException` | academicstructure |
+| `CURRICULUM_PLAN_MAPPING_PLANS_MISMATCH` | no | `CurriculumPlanMappingPlansMismatchException` | academicstructure |
 | `CYCLE_DECISION_IDEMPOTENCY_KEY_INVALID` | no | `CycleDecisionIdempotencyKeyInvalidException` | academicstructure |
 | `CYCLE_INCOMPLETE` | no | `CycleIncompleteException` | academicstructure |
 | `DIRECTOR_APPROVAL_SUBJECT_REQUIRED` | no | `DirectorApprovalSubjectRequiredException` | enrollment |
@@ -193,6 +194,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_PASSWORD_POLICY` | no | `InvalidPasswordPolicyException` | identity |
 | `INVALID_PAYMENT_PLAN_SCOPE` | no | `InvalidPaymentPlanScopeException` | billing |
 | `INVALID_PERCENTAGE` | no | `InvalidPercentageException` | shared |
+| `INVALID_PLAN_MAPPING_ROW` | no | `InvalidPlanMappingRowException` | academicstructure |
 | `INVALID_PREREQUISITE` | no | `InvalidPrerequisiteException` | academicstructure |
 | `INVALID_PRICE_AMOUNT` | no | `InvalidPriceAmountException` | billing |
 | `INVALID_PROGRAM_SUBJECT_CATEGORY` | no | `InvalidProgramSubjectCategoryException` | academicstructure |
@@ -359,6 +361,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_NOT_FOUND` | no | `CourseNotFoundException` | academicstructure |
 | `COURSE_SUBJECT_NOT_FOUND` | no | `CourseSubjectNotFoundException` | academicstructure |
 | `CREDIT_NOTE_INVOICE_NOT_FOUND` | no | `CreditNoteInvoiceNotFoundException` | billing |
+| `CURRICULUM_PLAN_MAPPING_NOT_FOUND` | no | `CurriculumPlanMappingNotFoundException` | academicstructure |
 | `CURRICULUM_PLAN_NOT_FOUND` | no | `CurriculumPlanNotFoundException` | academicstructure |
 | `CYCLE_NOT_FOUND` | no | `CycleNotFoundException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_NOT_FOUND` | no | `DebtBlockExceptionNotFoundException` | billing |
@@ -547,6 +550,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CREDIT_NOTE_REFUND_EXCEEDS_PAID_AMOUNT` | no | `CreditNoteRefundExceedsPaidAmountException` | billing |
 | `CURRENT_ACCOUNT_ENTRY_SOURCE_MISMATCH` | no | `CurrentAccountEntrySourceMismatchException` | billing |
 | `CURRICULUM_PLAN_LOCKED` | no | `CurriculumPlanLockedException` | academicstructure |
+| `CURRICULUM_PLAN_MAPPING_DRAFT_EXISTS` | no | `CurriculumPlanMappingDraftExistsException` | academicstructure |
+| `CURRICULUM_PLAN_MAPPING_INVALID` | no | `CurriculumPlanMappingInvalidException` | academicstructure |
+| `CURRICULUM_PLAN_MAPPING_NOT_EDITABLE` | no | `CurriculumPlanMappingNotEditableException` | academicstructure |
 | `CURRICULUM_PLAN_NOT_OPEN_FOR_NEW_STUDENTS` | no | `CurriculumPlanNotOpenForNewStudentsException` | academicstructure |
 | `CURRICULUM_PLAN_WITHOUT_SUBJECTS` | no | `CurriculumPlanWithoutSubjectsException` | academicstructure |
 | `CYCLE_ALREADY_IN_PROGRESS` | no | `CycleAlreadyInProgressException` | academicstructure |
@@ -1155,8 +1161,11 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/courses/{id}/payment-plan-options` | `PaymentPlanOptionController#createForCourse` |
 | POST | `/courses/{id}/promotions` | `PromotionController#createForCourse` |
 | POST | `/courses/{id}/subjects` | `CourseSubjectController#addModule` |
+| POST | `/curriculum-plan-mappings/{id}/publish` | `CurriculumPlanMappingController#publish` |
+| POST | `/curriculum-plan-mappings/{id}/refresh-proposals` | `CurriculumPlanMappingController#refreshProposals` |
 | POST | `/curriculum-plans/{id}/activate` | `CurriculumPlanController#activate` |
 | POST | `/curriculum-plans/{id}/expire` | `CurriculumPlanController#expire` |
+| POST | `/curriculum-plans/{id}/mappings` | `CurriculumPlanMappingController#create` |
 | POST | `/curriculum-plans/{id}/subjects` | `CurriculumPlanController#addSubject` |
 | POST | `/curriculum-plans/{planId}/intermediate-titles` | `CurriculumPlanIntermediateTitleController#create` |
 | POST | `/data-imports` | `DataImportController#createBatch` |

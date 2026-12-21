@@ -53,6 +53,7 @@ public class CurriculumPlanService {
     private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
     private final CurriculumPlanIntermediateTitleRepository intermediateTitleRepository;
     private final PlanResolutionAssigner resolutionAssigner;
+    private final PlanMappingDrafter planMappingDrafter;
     private final Clock clock;
 
     public CurriculumPlanService(ProgramRepository programRepository,
@@ -65,6 +66,7 @@ public class CurriculumPlanService {
                                  CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
                                  CurriculumPlanIntermediateTitleRepository intermediateTitleRepository,
                                  PlanResolutionAssigner resolutionAssigner,
+                                 PlanMappingDrafter planMappingDrafter,
                                  Clock clock) {
         this.programRepository = programRepository;
         this.curriculumPlanRepository = curriculumPlanRepository;
@@ -76,6 +78,7 @@ public class CurriculumPlanService {
         this.enrollmentActivityPort = enrollmentActivityPort;
         this.intermediateTitleRepository = intermediateTitleRepository;
         this.resolutionAssigner = resolutionAssigner;
+        this.planMappingDrafter = planMappingDrafter;
         this.clock = clock;
     }
 
@@ -95,8 +98,13 @@ public class CurriculumPlanService {
                 Optional.ofNullable(request.totalCreditsRequired()).or(() -> source.map(CurriculumPlan::getTotalCreditsRequired)).orElse(null),
                 Optional.ofNullable(request.totalHoursRequired()).or(() -> source.map(CurriculumPlan::getTotalHoursRequired)).orElse(null)),
                 request.resolutionId(), programId, versionNumber, request.validFrom()));
-        source.ifPresent(plan -> copyEntries(plan, draft));
+        source.ifPresent(plan -> copyEntriesAndDraftMapping(plan, draft));
         return toResponse(draft);
+    }
+
+    private void copyEntriesAndDraftMapping(CurriculumPlan source, CurriculumPlan draft) {
+        copyEntries(source, draft);
+        planMappingDrafter.draft(source.getId(), draft.getId());
     }
 
     private void requireSameProgram(CurriculumPlan source, Long programId) {

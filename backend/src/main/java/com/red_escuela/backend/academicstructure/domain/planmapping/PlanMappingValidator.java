@@ -1,0 +1,201 @@
+package com.red_escuela.backend.academicstructure.domain.planmapping;
+
+import com.red_escuela.backend.academicstructure.domain.RequirementType;
+import com.red_escuela.backend.shared.domain.Grade;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public final class PlanMappingValidator {
+
+    private PlanMappingValidator() {
+    }
+
+    public static PlanMappingValidation validate(PlanMappingFacts facts) {
+        List<PlanMappingIssue> errors = new ArrayList<>();
+        errors.addAll(rowsOutsideThePlans(facts));
+        errors.addAll(unmappedOrigins(facts));
+        errors.addAll(unmappedDestinations(facts));
+        errors.addAll(contradictoryRemovals(facts));
+        errors.addAll(contradictoryAdditions(facts));
+        errors.addAll(unconfirmedApprovedSubjects(facts));
+        errors.addAll(creditIssues(facts.toPlanCredits()));
+        List<PlanMappingIssue> warnings = new ArrayList<>();
+        warnings.addAll(prerequisiteDifferences(facts));
+        warnings.addAll(prerequisitesOnAddedSubjects(facts));
+        return new PlanMappingValidation(errors, warnings);
+    }
+
+    private static List<PlanMappingIssue> rowsOutsideThePlans(PlanMappingFacts facts) {
+        List<PlanMappingIssue> issues = new ArrayList<>();
+        for (PlanMappingRow row : facts.rows()) {
+            if (row.hasOrigin() && !facts.fromEntries().containsKey(row.fromSubjectId())) {
+                issues.add(new PlanMappingIssue(PlanMappingIssueCode.SUBJECT_OUTSIDE_FROM_PLAN, row.fromSubjectId(),
+                        "«" + facts.nameOf(row.fromSubjectId()) + "» no está en el plan de origen."));
+            }
+            if (row.hasDestination() && !facts.toEntries().containsKey(row.toSubjectId())) {
+                issues.add(new PlanMappingIssue(PlanMappingIssueCode.SUBJECT_OUTSIDE_TO_PLAN, row.toSubjectId(),
+                        "«" + facts.nameOf(row.toSubjectId()) + "» no está en el plan nuevo."));
+            }
+        }
+        return issues;
+    }
+
+    private static List<PlanMappingIssue> unmappedOrigins(PlanMappingFacts facts) {
+        Set<Long> mappedOrigins = facts.rows().stream().filter(PlanMappingRow::hasOrigin)
+                .map(PlanMappingRow::fromSubjectId).collect(Collectors.toSet());
+        return facts.fromEntries().values().stream()
+                .filter(entry -> !mappedOrigins.contains(entry.subjectId()))
+                .map(entry -> new PlanMappingIssue(PlanMappingIssueCode.FROM_SUBJECT_UNMAPPED, entry.subjectId(),
+                        "«" + entry.subjectName() + "» del plan anterior no tiene destino definido."))
+                .toList();
+    }
+
+    private static List<PlanMappingIssue> unmappedDestinations(PlanMappingFacts facts) {
+        Set<Long> mappedDestinations = facts.rows().stream().filter(PlanMappingRow::hasDestination)
+                .map(PlanMappingRow::toSubjectId).collect(Collectors.toSet());
+        return facts.toEntries().values().stream()
+                .filter(entry -> !mappedDestinations.contains(entry.subjectId()))
+                .map(entry -> new PlanMappingIssue(PlanMappingIssueCode.TO_SUBJECT_UNMAPPED, entry.subjectId(),
+                        "«" + entry.subjectName() + "» del plan nuevo no figura en el mapeo."))
+                .toList();
+    }
+
+    private static List<PlanMappingIssue> contradictoryRemovals(PlanMappingFacts facts) {
+        Set<Long> continuingOrigins = facts.rows().stream()
+                .filter(row -> row.hasOrigin() && row.hasDestination())
+                .map(PlanMappingRow::fromSubjectId).collect(Collectors.toSet());
+        return facts.rows().stream()
+                .filter(row -> row.kind() == PlanMappingKind.REMOVED && continuingOrigins.contains(row.fromSubjectId()))
+                .map(row -> new PlanMappingIssue(PlanMappingIssueCode.REMOVED_SUBJECT_ALSO_MAPPED, row.fromSubjectId(),
+                        "«" + facts.nameOf(row.fromSubjectId()) + "» figura como eliminada y también con un destino."))
+                .toList();
+    }
+
+    private static List<PlanMappingIssue> contradictoryAdditions(PlanMappingFacts facts) {
+        Set<Long> inheritedDestinations = facts.rows().stream()
+                .filter(row -> row.hasOrigin() && row.hasDestination())
+                .map(PlanMappingRow::toSubjectId).collect(Collectors.toSet());
+        return facts.rows().stream()
+                .filter(row -> row.kind() == PlanMappingKind.ADDED && inheritedDestinations.contains(row.toSubjectId()))
+                .map(row -> new PlanMappingIssue(PlanMappingIssueCode.ADDED_SUBJECT_ALSO_MAPPED, row.toSubjectId(),
+                        "«" + facts.nameOf(row.toSubjectId()) + "» figura como agregada y también como destino de otra materia."))
+                .toList();
+    }
+
+    private static List<PlanMappingIssue> unconfirmedApprovedSubjects(PlanMappingFacts facts) {
+        return facts.rows().stream()
+                .filter(row -> row.hasOrigin() && row.proposed() && facts.approvalsOf(row.fromSubjectId()) > 0)
+                .map(row -> new PlanMappingIssue(PlanMappingIssueCode.APPROVED_SUBJECT_UNCONFIRMED, row.fromSubjectId(),
+                        "«" + facts.nameOf(row.fromSubjectId()) + "» la aprobaron " + facts.approvalsOf(row.fromSubjectId())
+                                + " alumnos: confirmá su destino."))
+                .toList();
+    }
+
+    private static List<PlanMappingIssue> creditIssues(PlanCredits credits) {
+        if (!credits.totalsDefined()) {
+            return List.of(new PlanMappingIssue(PlanMappingIssueCode.TOTALS_UNDEFINED, null,
+                    "El plan nuevo no tiene definidos los años de duración y los créditos requeridos."));
+        }
+        if (!credits.sufficient()) {
+            return List.of(new PlanMappingIssue(PlanMappingIssueCode.CREDITS_INSUFFICIENT, null,
+                    "Las materias del plan nuevo suman " + credits.availableCredits() + " créditos y el plan exige "
+                            + credits.requiredCredits() + ": faltan " + credits.missingCredits() + "."));
+        }
+        return List.of();
+    }
+
+    private static List<PlanMappingIssue> prerequisiteDifferences(PlanMappingFacts facts) {
+        Map<Long, Long> destinationByOrigin = destinationByOrigin(facts.rows());
+        List<PlanMappingIssue> issues = new ArrayList<>();
+        for (PlanMappingRow row : facts.rows()) {
+            PlanSubjectEntry fromEntry = facts.fromEntries().get(row.fromSubjectId());
+            PlanSubjectEntry toEntry = facts.toEntries().get(row.toSubjectId());
+            if (row.kind().carriesApproval() && fromEntry != null && toEntry != null) {
+                issues.addAll(differencesBetween(fromEntry, toEntry, destinationByOrigin, facts));
+            }
+        }
+        return issues;
+    }
+
+    private static Map<Long, Long> destinationByOrigin(List<PlanMappingRow> rows) {
+        Map<Long, Long> destinationByOrigin = new HashMap<>();
+        rows.stream()
+                .filter(row -> row.hasOrigin() && row.hasDestination())
+                .forEach(row -> destinationByOrigin.putIfAbsent(row.fromSubjectId(), row.toSubjectId()));
+        return destinationByOrigin;
+    }
+
+    private static List<PlanMappingIssue> differencesBetween(PlanSubjectEntry fromEntry, PlanSubjectEntry toEntry,
+                                                             Map<Long, Long> destinationByOrigin, PlanMappingFacts facts) {
+        Map<PrerequisiteKey, Grade> previous = translatedPrerequisites(fromEntry, destinationByOrigin);
+        Map<PrerequisiteKey, Grade> current = prerequisitesOf(toEntry);
+        List<PlanMappingIssue> issues = new ArrayList<>();
+        for (Map.Entry<PrerequisiteKey, Grade> prerequisite : current.entrySet()) {
+            PrerequisiteKey key = prerequisite.getKey();
+            String requirement = describe(key, facts);
+            if (!previous.containsKey(key)) {
+                issues.add(new PlanMappingIssue(PlanMappingIssueCode.PREREQUISITE_ADDED, toEntry.subjectId(),
+                        "«" + toEntry.subjectName() + "» ahora exige " + requirement + "."));
+            } else if (!Objects.equals(previous.get(key), prerequisite.getValue())) {
+                issues.add(new PlanMappingIssue(PlanMappingIssueCode.PREREQUISITE_MIN_GRADE_CHANGED, toEntry.subjectId(),
+                        "«" + toEntry.subjectName() + "» cambia la nota mínima de " + requirement + "."));
+            }
+        }
+        for (PrerequisiteKey key : previous.keySet()) {
+            if (!current.containsKey(key)) {
+                issues.add(new PlanMappingIssue(PlanMappingIssueCode.PREREQUISITE_REMOVED, toEntry.subjectId(),
+                        "«" + toEntry.subjectName() + "» ya no exige " + describe(key, facts) + "."));
+            }
+        }
+        return issues;
+    }
+
+    private static Map<PrerequisiteKey, Grade> translatedPrerequisites(PlanSubjectEntry fromEntry,
+                                                                       Map<Long, Long> destinationByOrigin) {
+        Map<PrerequisiteKey, Grade> translated = new LinkedHashMap<>();
+        for (PlanPrerequisite prerequisite : fromEntry.prerequisites()) {
+            Long destination = destinationByOrigin.get(prerequisite.subjectId());
+            if (destination != null) {
+                translated.put(new PrerequisiteKey(destination, prerequisite.requirementType()), prerequisite.minGrade());
+            }
+        }
+        return translated;
+    }
+
+    private static Map<PrerequisiteKey, Grade> prerequisitesOf(PlanSubjectEntry entry) {
+        Map<PrerequisiteKey, Grade> prerequisites = new LinkedHashMap<>();
+        entry.prerequisites().forEach(prerequisite -> prerequisites.put(
+                new PrerequisiteKey(prerequisite.subjectId(), prerequisite.requirementType()), prerequisite.minGrade()));
+        return prerequisites;
+    }
+
+    private static List<PlanMappingIssue> prerequisitesOnAddedSubjects(PlanMappingFacts facts) {
+        Set<Long> addedSubjects = facts.rows().stream()
+                .filter(row -> row.kind() == PlanMappingKind.ADDED)
+                .map(PlanMappingRow::toSubjectId).collect(Collectors.toSet());
+        List<PlanMappingIssue> issues = new ArrayList<>();
+        for (PlanSubjectEntry entry : facts.toEntries().values()) {
+            entry.prerequisites().stream()
+                    .filter(prerequisite -> addedSubjects.contains(prerequisite.subjectId()))
+                    .map(prerequisite -> new PlanMappingIssue(PlanMappingIssueCode.PREREQUISITE_ON_ADDED_SUBJECT,
+                            entry.subjectId(), "«" + entry.subjectName() + "» exige «" + facts.nameOf(prerequisite.subjectId())
+                                    + "», que es nueva: nadie la tiene aprobada todavía."))
+                    .forEach(issues::add);
+        }
+        return issues;
+    }
+
+    private static String describe(PrerequisiteKey key, PlanMappingFacts facts) {
+        String condition = key.requirementType() == RequirementType.APPROVED ? "aprobada" : "con la cursada aprobada";
+        return "«" + facts.nameOf(key.subjectId()) + "» " + condition;
+    }
+
+    private record PrerequisiteKey(Long subjectId, RequirementType requirementType) {
+    }
+}
