@@ -632,4 +632,5 @@ export const DOMAIN_ERROR_MESSAGES = {
   MIRROR_PAYER_ENROLLMENT_NOT_FOUND: 'No encontramos esa carrera para el alumno.',
   MIRROR_PAYER_NOT_FOUND: 'No encontramos la marca de pago por fuera.',
   MIRROR_PAYER_STUDENT_NOT_FOUND: 'No encontramos al alumno con ese documento.',
+  UI_STATE_NOT_FOUND: 'Todavía no hay un estado guardado para esta pantalla.',
 };

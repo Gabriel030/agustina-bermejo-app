@@ -2,6 +2,7 @@ package com.red_escuela.backend.billing.service;
 
 import com.red_escuela.backend.academicstructure.domain.CohortIntake;
 import com.red_escuela.backend.billing.entity.PaymentPlanCadence;
+import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult;
 import com.red_escuela.backend.billing.run.dto.MonthlyInvoiceRunItemResponse;
 import com.red_escuela.backend.billing.run.dto.MonthlyInvoiceRunResponse;
@@ -86,6 +87,54 @@ class MonthlyInvoiceRunApiTest extends AbstractInvoiceSequenceScenarioTest {
         assertThat(sequence(enrollment)).isNotEmpty();
         assertThat(jdbcTemplate.queryForObject("select max(attempt_number) from monthly_invoice_run_item_attempt where monthly_invoice_run_item_id = ?", Integer.class, itemId))
                 .isEqualTo(7);
+    }
+
+    @Test
+    @Tag("D-160")
+    void listedItemsCarryTheStudentTheFeeTypeAndTheAmountOfWhatWasIssued() {
+        Long enrollment = enrollmentWithoutPriceIssuedYet();
+        Long runId = insertRun(OCTOBER, "COMPLETED_WITH_FAILURES");
+        Long itemId = insertItem(runId, enrollment, "FAILED", 1);
+        today(date(2026, 10, 4));
+        manualRetryUseCase.retryMonthlyInvoiceRunItemManually(runId, itemId);
+
+        MonthlyInvoiceRunItemResponse listed = queryUseCase.listMonthlyInvoiceRunItems(runId, null, null, null).items().get(0);
+
+        assertThat(listed.studentName()).isNotBlank();
+        assertThat(listed.feeType()).isEqualTo(FeeType.MONTHLY_INSTALLMENT);
+        assertThat(listed.amount()).isNotNull();
+        assertThat(listed.amount().isZero()).isFalse();
+    }
+
+    @Test
+    @Tag("D-160")
+    void theRunCarriesTheTotalOfWhatItIssuedAndNoneWhenItIssuedNothing() {
+        Long enrollment = enrollmentWithoutPriceIssuedYet();
+        Long runId = insertRun(OCTOBER, "COMPLETED_WITH_FAILURES");
+        Long emptyRunId = insertRun(YearMonth.of(2026, 9), "COMPLETED");
+        Long itemId = insertItem(runId, enrollment, "FAILED", 1);
+        today(date(2026, 10, 4));
+        manualRetryUseCase.retryMonthlyInvoiceRunItemManually(runId, itemId);
+
+        MonthlyInvoiceRunResponse run = queryUseCase.findMonthlyInvoiceRun(runId);
+
+        assertThat(run.issuedTotal()).isNotNull();
+        assertThat(run.issuedTotal().isZero()).isFalse();
+        assertThat(queryUseCase.findMonthlyInvoiceRun(emptyRunId).issuedTotal()).isNull();
+    }
+
+    @Test
+    @Tag("D-160")
+    void anItemWithoutInvoicesListsTheStudentButNoFeeTypeNorAmount() {
+        Long enrollment = enrollmentWithoutPriceIssuedYet();
+        Long runId = insertRun(OCTOBER, "COMPLETED_WITH_FAILURES");
+        insertItem(runId, enrollment, "FAILED", 1);
+
+        MonthlyInvoiceRunItemResponse listed = queryUseCase.listMonthlyInvoiceRunItems(runId, null, null, null).items().get(0);
+
+        assertThat(listed.studentName()).isNotBlank();
+        assertThat(listed.feeType()).isNull();
+        assertThat(listed.amount()).isNull();
     }
 
     @Test
