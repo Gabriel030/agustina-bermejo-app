@@ -1,9 +1,9 @@
 import { formatMoney } from '@/lib/billing';
-import { moneyValue } from '@/lib/utils';
+import { formatAmount, moneyValue } from '@/lib/utils';
 
 function signedMoney(money) {
   const value = moneyValue(money);
-  const formatted = formatMoney({ amount: Math.abs(value).toFixed(2), currency: money.currency });
+  const formatted = formatAmount(Math.abs(value), money.currency);
   if (value > 0) return `+ ${formatted}`;
   if (value < 0) return `− ${formatted}`;
   return formatted;

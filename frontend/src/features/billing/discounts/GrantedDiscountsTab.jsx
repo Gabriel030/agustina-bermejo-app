@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Gift } from 'lucide-react';
-import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
@@ -89,11 +88,7 @@ export function GrantedDiscountsTab({ roleBase }) {
 
   return (
     <section className="flex flex-col gap-3" aria-label="Descuentos otorgados">
-      <div className="flex items-center gap-2">
-        <h2 className="font-heading text-base font-semibold text-ink">Descuentos otorgados</h2>
-        <InfoTip>Todos los descuentos que tienen los alumnos, por estado. Para revocar uno, entrá al legajo del alumno.</InfoTip>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="granted-status">Estado</Label>
           <OptionSelect id="granted-status" value={status} onChange={changeStatus} options={statusOptions} />
@@ -102,28 +97,27 @@ export function GrantedDiscountsTab({ roleBase }) {
           <Label htmlFor="granted-type">Tipo</Label>
           <OptionSelect id="granted-type" value={type} onChange={changeType} options={typeOptions} />
         </div>
+        <InfoTip>Todos los descuentos que tienen los alumnos, por estado. Para revocar uno, entrá al legajo del alumno.</InfoTip>
       </div>
-      <Card className="overflow-x-auto p-0">
-        <DataTable
-          pagination={{ page: page, totalPages: totalPages, totalCount: query.data?.totalElements ?? 0 }}
-          onPageChange={setPage}
-          columns={columns}
-          data={query.data?.items}
-          getRowId={(discount) => String(discount.id)}
-          isLoading={query.isLoading}
-          isError={query.isError}
-          onRetry={() => query.refetch()}
-          errorMessage="No pudimos cargar los descuentos."
-          minWidth={760}
-          emptyState={
-            <EmptyState
-              icon={<Gift className="mx-auto size-6 text-ink-faint" />}
-              title={filtering ? 'Ningún descuento coincide' : 'Todavía no se otorgó ningún descuento'}
-              description={filtering ? 'Probá con otros filtros.' : 'Cuando se otorgue una beca o un descuento, lo ves acá.'}
-            />
-          }
-        />
-      </Card>
+      <DataTable
+        pagination={{ page: page, totalPages: totalPages, totalCount: query.data?.totalElements ?? 0 }}
+        onPageChange={setPage}
+        columns={columns}
+        data={query.data?.items}
+        getRowId={(discount) => String(discount.id)}
+        isLoading={query.isLoading}
+        isError={query.isError}
+        onRetry={() => query.refetch()}
+        errorMessage="No pudimos cargar los descuentos."
+        minWidth={760}
+        emptyState={
+          <EmptyState
+            icon={<Gift className="mx-auto size-6 text-ink-faint" />}
+            title={filtering ? 'Ningún descuento coincide' : 'Todavía no se otorgó ningún descuento'}
+            description={filtering ? 'Probá con otros filtros.' : 'Cuando se otorgue una beca o un descuento, lo ves acá.'}
+          />
+        }
+      />
     </section>
   );
 }

@@ -23,6 +23,7 @@ import { FieldError } from '@/components/FieldError';
 import { RoleEntryPreference } from '@/features/identity/components/RoleEntryPreference';
 import { ContactConsentMatrix } from '@/features/identity/components/ContactConsentMatrix';
 import { MfaSettingsSection } from '@/features/identity/components/mfa/MfaSettingsSection';
+import { PasskeySettingsSection } from '@/features/identity/components/passkeys/PasskeySettingsSection';
 import { NotificationMatrix } from '@/features/identity/components/NotificationMatrix';
 import { LegalAcceptancesTab } from '@/features/identity/legal/LegalAcceptancesTab';
 import {
@@ -566,6 +567,10 @@ export function TabSeguridad() {
 
       <div className="border-t border-border pt-6">
         <MfaSettingsSection />
+      </div>
+
+      <div className="border-t border-border pt-6 empty:hidden">
+        <PasskeySettingsSection />
       </div>
 
       <div className="border-t border-border pt-6">

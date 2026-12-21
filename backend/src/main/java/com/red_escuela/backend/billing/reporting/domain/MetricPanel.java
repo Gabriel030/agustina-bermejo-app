@@ -10,8 +10,10 @@ public enum MetricPanel {
     OVERDUE_DETECTED("overdue-detected"),
     LATE_FEES("late-fees"),
     ON_TIME_PAYMENT("on-time-payment"),
+    ON_TIME_BY_PROGRAM("on-time-by-program"),
     RECEIPTS("receipts"),
     COLLECTIONS_STOCK("collections-stock"),
+    OVERDUE_STUDENTS_BY_AGE("overdue-students-by-age"),
     PAYMENT_STANDING_CHANGES("payment-standing-changes"),
     NIGHTLY_HEALTH("nightly-health");
 

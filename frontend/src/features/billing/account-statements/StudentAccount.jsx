@@ -30,14 +30,8 @@ import { useLegajoAlumno } from '@/features/identity';
 import { useAdminBillingOverview } from '@/hooks/useBilling';
 import { useRoleBasePath } from '@/features/academic-structure';
 import { smoothScrollBehavior } from '@/lib/scrollBehavior';
+import { PAYMENT_STANDING_CONFIG } from '@/features/billing/paymentStanding';
 import { openReceiptFile } from './openReceiptFile';
-
-const BILLING_STANDING_CONFIG = {
-  UP_TO_DATE: { label: 'Al día', tone: 'success' },
-  OVERDUE: { label: 'En mora', tone: 'danger' },
-  SUSPENDED: { label: 'Suspendido', tone: 'danger' },
-  WITHDRAWN_FOR_NONPAYMENT: { label: 'Dado de baja', tone: 'neutral' },
-};
 
 function formatMonto(money) {
   return formatMoney(money) || '-';
@@ -141,7 +135,7 @@ function EnrollmentCard({ enrollment, billing, defaultExpanded = false }) {
   const isProgram = enrollment.enrollmentType === 'PROGRAM';
   const [expanded, setExpanded] = useState(defaultExpanded);
 
-  const standingInfo = BILLING_STANDING_CONFIG[enrollment.paymentStatus] ?? {
+  const standingInfo = PAYMENT_STANDING_CONFIG[enrollment.paymentStatus] ?? {
     label: enrollment.paymentStatus,
     tone: 'neutral',
   };

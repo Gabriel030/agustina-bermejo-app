@@ -1,6 +1,6 @@
-import { formatMoney, invoiceTitle, isInvoicePayable } from '@/lib/billing';
+import { invoiceTitle, isInvoicePayable } from '@/lib/billing';
 import { formatDecimal } from '@/lib/formatNumber';
-import { moneyValue } from '@/lib/utils';
+import { formatAmount, moneyValue } from '@/lib/utils';
 import { parseAmountInput as cashParseAmountInput } from '@/lib/cashAmount';
 
 export const RECEIPT_LIMITS = { operationNumber: 50, originAccount: 50, holderName: 120, bankName: 100, maxAmount: 9999999999.99 };
@@ -111,8 +111,8 @@ export function receiptOutcomeLines({ invoices, count, amount, currency, audienc
     lines.push({
       tone: 'warning',
       text: staff
-        ? `Se transfirieron ${formatMoney({ amount: excess.toFixed(2), currency })} de más. Quedan como saldo a favor del alumno.`
-        : `Transferiste ${formatMoney({ amount: excess.toFixed(2), currency })} de más. Queda a tu favor y se aplica a tu próxima cuota.`,
+        ? `Se transfirieron ${formatAmount(excess, currency)} de más. Quedan como saldo a favor del alumno.`
+        : `Transferiste ${formatAmount(excess, currency)} de más. Queda a tu favor y se aplica a tu próxima cuota.`,
     });
   }
 

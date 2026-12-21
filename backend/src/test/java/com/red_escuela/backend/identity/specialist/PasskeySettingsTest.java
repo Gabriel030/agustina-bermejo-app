@@ -17,7 +17,7 @@ class PasskeySettingsTest {
         if (localProfile) {
             environment.setActiveProfiles("local");
         }
-        return new PasskeySettings(enabled, rpId, "Red Escuela", origins, 10, 120, true, environment);
+        return new PasskeySettings(enabled, rpId, "Red Escuela", origins, 10, 120, true, 30, environment);
     }
 
     @Test
@@ -95,9 +95,9 @@ class PasskeySettingsTest {
     @Test
     void startupFailsWhenLimitsAreNotPositive() {
         MockEnvironment environment = new MockEnvironment();
-        assertThatThrownBy(() -> new PasskeySettings(true, RP_ID, "Red Escuela", ORIGIN, 0, 120, true, environment))
+        assertThatThrownBy(() -> new PasskeySettings(true, RP_ID, "Red Escuela", ORIGIN, 0, 120, true, 30, environment))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("max-per-person");
-        assertThatThrownBy(() -> new PasskeySettings(true, RP_ID, "Red Escuela", ORIGIN, 10, 0, true, environment))
+        assertThatThrownBy(() -> new PasskeySettings(true, RP_ID, "Red Escuela", ORIGIN, 10, 0, true, 30, environment))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("challenge-seconds");
     }
 }

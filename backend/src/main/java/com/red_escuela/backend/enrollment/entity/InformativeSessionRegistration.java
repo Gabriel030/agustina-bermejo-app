@@ -35,4 +35,21 @@ public class InformativeSessionRegistration {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "attended_at")
+    private LocalDateTime attendedAt;
+
+    public boolean hasAttended() {
+        return attendedAt != null;
+    }
+
+    public void markAttended(LocalDateTime now) {
+        if (attendedAt == null) {
+            attendedAt = now;
+        }
+    }
+
+    public void clearAttendance() {
+        attendedAt = null;
+    }
 }

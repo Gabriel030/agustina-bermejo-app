@@ -135,9 +135,37 @@ La épica «varios institutos, cada uno con su dominio» (un stack por instituto
 
 - Instancia → panel: HTTPS saliente a `PLATFORM_PANEL_URL`, `X-Institute-Credential`. Sin cambios en el protocolo de autenticación.
 - **Brecha leída**: `PanelHeartbeatClient` rechaza `http` salvo `localhost`/`127.0.0.1`/`::1` (`requireSecurePanelUri`). DEV y PROD están en la misma PC y solo se ven por Tailscale (HTTP en la IP de Tailscale, `README.md` «Entorno de ensayo»), así que **DEV no podría reportar a un panel por `http://100.x.x.x`**. Dos salidas: (a) que el panel responda por HTTPS con el dominio público o `tailscale serve`; (b) permitir `http` solo hacia el rango `100.64.0.0/10` (WireGuard ya cifra ese tramo). Decido (b) como cambio mínimo y reversible en S1, con test; si el dueño prefiere (a) no hay que tocar código. **No verificado** que el contenedor DEV alcance la IP de Tailscale del host.
-- En el panel, `/platform-sync/**` es el **único** tramo que debe ser alcanzable desde institutos remotos. `/platform/**` queda para `PLATFORM_ADMIN` con MFA; restringirlo además a la VPN es la pregunta P2.
+- En el panel, `/platform-sync/**` es el **único** tramo que debe ser alcanzable desde institutos remotos. `/platform/**` queda para `PLATFORM_ADMIN` con MFA y, por decisión del dueño (P2, 21-dic), **solo por la tailnet**; la vía está en 3.3.
 - Nada de métricas en la LAN ni en internet: no se abre ningún puerto; `/api/actuator/*` sigue bloqueado por Caddy.
 - El reporte viaja dentro del mismo cuerpo del latido; máximo 64 KB (validación `@Size`), JSON, sin campos libres de texto salvo `appVersion`, `lastMigration`, `hostLabel` y plantillas de ruta (largo ≤ 200, solo `[A-Za-z0-9/{}._-]`).
+
+### 3.3 Backoffice solo por Tailscale: la vía real (P2)
+
+**Decisión del dueño (21-dic):** `/platform/**` (la API del backoffice; no el latido `/platform-sync/**`) se abre solo por Tailscale; el dueño tiene la app en el celular.
+
+**Por qué no alcanza «una regla de Caddy a `100.64.0.0/10`»** (salvedad leída en #2542, a confirmar en el puente):
+- El tráfico público entra por el puente DonWeb y llega al servidor del instituto por el túnel. Si el Caddy del instituto no confía en el puente (`CADDY_TRUSTED_PROXIES` vale `127.0.0.1/32` por defecto, `frontend/Caddyfile:4`, `docker-compose.prod.yml:86`), `client_ip` es la IP Tailscale del puente (`100.96.190.111`) para **todo** el mundo, que está dentro de `100.64.0.0/10`: la regla dejaría pasar a todos (**falla abierta**).
+- En el Caddy del puente el visitante tiene IP pública aunque tenga la VPN prendida, así que tampoco sirve filtrar ahí por IP.
+- Si se agrega el puente a `CADDY_TRUSTED_PROXIES`, `client_ip` pasa a ser el de `X-Forwarded-For` y la regla funcionaría, pero depende de una configuración del puente que **no está en el repo** y, si se pierde, vuelve a fallar abierta.
+
+**Principio de diseño:** la restricción tiene que **fallar cerrada** y no depender de ninguna IP: el dominio público **nunca** sirve `/api/platform/**`, y el backoffice solo existe en un lugar que solo se alcanza dentro de la tailnet.
+
+| Opción | Cómo | Costo | Riesgo / límite |
+|---|---|---|---|
+| **V1 (recomendada)** `tailscale serve` en el servidor del instituto | El servidor publica `https://<nombre>.<tailnet>.ts.net` (certificado de Tailscale, HTTPS válido) y lo reenvía a un segundo sitio del Caddy del instituto, solo en `127.0.0.1:<puerto>`, que sirve el front y la API completos. El sitio público (`SITE_ADDRESS`, el que recibe al puente) responde **404 a `/api/platform/*`** (el patrón no toca `/api/platform-sync/*`). | Un comando `tailscale serve`, un bloque de Caddy, una variable `TAILNET_ORIGIN` en `CORS_ALLOWED_ORIGINS`/`FRONTEND_BASE_URL`; sin cambios en el puente; sin RAM extra | Un origen distinto: otra sesión y otras cookies; el dueño inicia sesión ahí. Google Sign-In no autoriza `*.ts.net` (usar contraseña + TOTP; **no verificado** el flujo del rol `PLATFORM_ADMIN`). Hay que validar los orígenes de CORS y de passkeys (`PASSKEY_ALLOWED_ORIGINS`, E65). |
+| V2 `tailscale serve` en el puente | El puente (que ya está en la tailnet) publica el nombre y enruta por el túnel | Cambio en el puente, fuera del repo | Más pasos y más lugares donde fallar; el instituto vería otra vez la IP del puente. Se descarta. |
+| V3 IP de la tailnet directa, puerto propio (patrón de DEV, E63) | `http://100.120.176.45:<puerto>` con `BIND_IP` | Casi nada | Sin HTTPS: con `Strict-Transport-Security` y cookies `Secure` el login no funciona bien; solo sirve para DEV. |
+| V4 Regla `client_ip` + puente como proxy de confianza | Una regla en el Caddy del instituto | La más chica | Falla abierta si falta la confianza en el puente (arriba). Solo como segunda capa, nunca como la única. |
+
+**Recomendación: V1, con V4 como segunda capa.** La capa que decide es «el dominio público no tiene la ruta»; la regla por IP no es necesaria y no se pide.
+
+**Qué pasa con el MFA:** no se toca. La tailnet es una capa de red; el MFA TOTP de `PLATFORM_ADMIN` sigue obligatorio en `prod` (ADR 0005). Un login robado ya no alcanza sin un dispositivo de la tailnet, y un dispositivo de la tailnet sin login tampoco.
+
+**Qué pasa con lo que ya funciona:** hoy `/platform/**` incluye `features`, `audit-log`, `event-dead-letters`, `institutes` y el alta del primer Director (E61). Todo eso pasa a abrirse solo por el nombre de la tailnet; el dueño necesita Tailscale prendido para administrar, y sin la VPN no hay backoffice (riesgo aceptado por el dueño). El latido de los institutos (`/api/platform-sync/**`) **no cambia**: sigue por el dominio público con la credencial `X-Institute-Credential`. El mantenimiento por SSH (`deploy/maintenance.sh`) no depende de esto.
+
+**Mantenimiento y el bypass (hallazgo a verificar, afecta a S7):** `MAINTENANCE_BYPASS_IPS` por defecto incluye `100.64.0.0/10` (`frontend/Caddyfile:39,54`). Si el Caddy del instituto no confía en el puente, `client_ip` del público es `100.96.190.111` y el bypass dejaría pasar a **todos** durante un mantenimiento. Antes de S7 hay que comprobarlo con una prueba real (`maintenance.sh on` y abrir el dominio público sin VPN) y, si falla, poner la IP del puente en `CADDY_TRUSTED_PROXIES`.
+
+**Verificación exigida:** (1) pedido a `https://<dominio público>/api/platform/institutes` → 404 con sesión de `PLATFORM_ADMIN` válida; (2) el mismo pedido por el nombre de la tailnet → 200 con sesión, 401 sin ella; (3) el latido desde DEV y PROD sigue entrando; (4) desde el celular con Tailscale prendido se puede iniciar sesión con TOTP. Una prueba de Caddy (`caddy adapt` o `caddy validate` en el CI de deploy) fija la regla del 404.
 
 ## 4. Modelo de datos (migraciones V635–V639 del bloque de #2535)
 
@@ -397,10 +425,11 @@ Cada una es un PR contra `develop` con la etiqueta `(E68 …)`, backend + fronte
 | S6 | **Mensajería instancia→centro** (contrato E67): buzón de salida con reintentos, `POST /platform-sync/messages`, buzón de entrada, métrica de pendientes | E67 puede enviar su feedback | V638, V639 | 3 | S1 (en paralelo con S2) |
 | S3 | **Tablero de salud y semáforo**: motor de reglas, `platform_instance_health`, franja de resumen, columna «Estado» en la lista, historial de estados | Tablero con semáforo por ambiente | V637 | 3 | S2 |
 | S5 | **Instancia caída y avisos**: estados `STALE`/`OFFLINE`, «último dato conocido», gauges y reglas `PlatformInstanceOffline`/`Degraded`, runbook | Se ve y se avisa una instancia caída | — | 1,5 | S3 |
+| S8 | **Backoffice solo por la tailnet** (3.3): sitio del Caddy solo local, `tailscale serve`, 404 público a `/api/platform/*`, orígenes de CORS/passkeys, prueba de Caddy en el CI de deploy, runbook | `/platform/**` deja de abrirse por el dominio público | — | 2 | — (antes de exponer pantallas nuevas) |
 | S7 | **Interruptor de mantenimiento por instituto** (sección 9b) | Botón «Poner en mantenimiento» en el detalle | V640 (a reservar) | 3 | S1 |
 | S4 | **Detalle de métricas con rango**: `metrics` y `routes`, gráficos Recharts con «Ver como tabla», rango 1 h/24 h/7 d/30 d, tabla de rutas | Gráficos y top de rutas | — | 3,5 | S2, S3 |
 
-Total **~17 días**. Orden recomendado de merge: S1 → S2 ‖ S6 → S3 → S5 → S4. **Entrega mínima útil: S1+S2+S3** (~9 días): ya hay semáforo con cifras. S6 se adelanta si E67 la espera.
+Total **~19 días**. Orden recomendado de merge: S8 → S1 → S2 ‖ S6 → S3 → S5 → S4. **Entrega mínima útil: S8+S1+S2+S3** (~11 días): ya hay semáforo con cifras. S6 se adelanta si E67 la espera.
 Cada rebanada deja la cadena de migraciones consistente y es desplegable sola: sin S2 el panel muestra «sin reporte de métricas».
 
 ## 9b. Interruptor de mantenimiento por instituto (S7, pedido del dueño 21-dic)
@@ -472,12 +501,7 @@ Límites: hasta 20 mensajes y 512 KB por pedido; 64 KB por `payload` (E67 puede 
 - **Recomiendo**: (b) cuando haya un segundo instituto o una máquina de otro cliente; mientras haya uno solo, (a). Fundamento: ADR 0005 decisión 1 (infraestructura separada, sin multi-tenant compartido) y 4 (`PLATFORM_ADMIN` no accede a datos de alumnos).
 - **Mientras tanto**: la spec y S1–S2 no dependen de esto (mismo código); asumo (a) para desarrollar y probar con DEV reportando a PROD.
 
-**P2 — ¿El backoffice se puede abrir solo desde la VPN?**
-- **Contexto**: hoy `/platform_admin/*` se abre desde el dominio público con contraseña + MFA obligatoria en `prod`.
-- **Pregunta**: ¿restringimos las rutas `/platform/**` (no el latido) a la red de Tailscale?
-- **Opciones**: (a) no restringir: sigue como hoy, protegido por MFA; (b) restringir en Caddy por `client_ip 100.64.0.0/10`: el dueño solo entra con la VPN prendida, un login robado no alcanza, pero queda sin acceso si pierde la VPN.
-- **Recomiendo**: (a) por ahora. Fundamento: el MFA TOTP ya está implementado y activo en `prod` (ADR 0005); (b) agrega una dependencia operativa que hoy no se pidió.
-- **Mientras tanto**: aplico (a); pasar a (b) es una regla de Caddy (reversible).
+**P2 — ¿El backoffice se puede abrir solo desde la VPN?** — **RESUELTA 21-dic: sí, solo por Tailscale.** El diseño de la vía está en 3.3 (opción V1: `tailscale serve` y el dominio público sin `/api/platform/*`); el cambio se entrega en la rebanada S8.
 
 ## 13. Decisiones que tomé (con su porqué)
 
@@ -491,6 +515,7 @@ Límites: hasta 20 mensajes y 512 KB por pedido; 64 KB por `payload` (E67 puede 
 8. **Permitir `http` hacia `100.64.0.0/10` en el cliente del latido** (S1) para que DEV reporte por Tailscale; reversible.
 9. **Mockups en dirección B, sin Vidrio Líquido**: la skill `vidrio-liquido-mockup` del encargo no existe y el estilo se retiró (`docs/context/design-system.md:5`; `noLiteralBlur.test.js` prohíbe el desenfoque).
 10. **Panel en la instalación actual por ahora; varios institutos y `admin.*` diferidos** por decisión del dueño (21-dic). Mudarlo después es cambiar dónde se enciende `PLATFORM_PANEL_ENABLED`.
+11. **Backoffice solo por tailnet con V1 (`tailscale serve` + 404 público a `/api/platform/*`) y no con una regla por IP**: la regla por IP falla abierta si el Caddy no confía en el puente; la ausencia de la ruta en el dominio público falla cerrada (3.3).
 
 ## 14. Qué no se verificó
 
@@ -498,3 +523,4 @@ Límites: hasta 20 mensajes y 512 KB por pedido; 64 KB por `payload` (E67 puede 
 - El peso real de las series con los 8 buckets (S2 lo mide) y el costo de CPU del reporte.
 - Que `Timer.takeSnapshot()` entregue buckets acumulados con `slo` y la ventana de 2 min de `expiry` no los pise: S2 lo prueba con un test antes de depender de él.
 - Ningún comando de esta spec se ejecutó contra un backend corriendo; lo «leído» viene de `origin/develop` (`ed905b2b`) con `git show`, `grep` y lectura de archivos.
+- Que el flujo de inicio de sesión de `PLATFORM_ADMIN` (contraseña + TOTP) funcione desde el origen `*.ts.net` (CORS, cookies, passkeys), la configuración real del Caddy del puente y que `CADDY_TRUSTED_PROXIES` incluya o no al puente en producción; si el bypass de mantenimiento deja pasar al público (3.3).

@@ -16,6 +16,7 @@ const MODULES_FULL = {
   paymentMethods: [],
   billingNotifications: { enabled: false },
   externalBilling: { enabled: false },
+  crm: { enabled: true },
 };
 const REGULAR_STUDENT = {
   kind: 'PROGRAM',

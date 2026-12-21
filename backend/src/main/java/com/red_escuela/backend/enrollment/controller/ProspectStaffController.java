@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.controller;
 
+import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.enrollment.dto.AssignableProspectStaffResponse;
 import com.red_escuela.backend.enrollment.dto.CreateProspectRequest;
 import com.red_escuela.backend.enrollment.dto.ChangeProspectFollowUpRequest;
@@ -105,12 +106,14 @@ public class ProspectStaffController {
                 registeredTo), ProspectSort.parse(sort), page, size));
     }
 
+    @RequiresModule(RequiresModule.CRM)
     @GetMapping("/assignable-staff")
     @RequiresPermission(code = "enrollment.read_prospects")
     public List<AssignableProspectStaffResponse> listAssignableStaff() {
         return listAssignableProspectStaff.listAssignableProspectStaff();
     }
 
+    @RequiresModule(RequiresModule.CRM)
     @GetMapping("/facets")
     @RequiresPermission(code = "enrollment.read_prospects")
     public ProspectFacetsResponse getFacets(
@@ -135,12 +138,14 @@ public class ProspectStaffController {
                 registeredFrom, registeredTo), assigneeQuery, limit));
     }
 
+    @RequiresModule(RequiresModule.CRM)
     @GetMapping("/{id}/follow-up")
     @RequiresPermission(code = "enrollment.read_prospects")
     public ProspectFollowUpResponse getFollowUp(@PathVariable Long id) {
         return getProspectFollowUp.getProspectFollowUp(id);
     }
 
+    @RequiresModule(RequiresModule.CRM)
     @PutMapping("/{id}/follow-up")
     @RequiresPermission(code = "enrollment.manage_prospects")
     public ProspectFollowUpResponse changeFollowUp(@PathVariable Long id,
