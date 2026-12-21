@@ -20,7 +20,7 @@ Estado: **spec para revisión del dueño** (no hay código). Issue [#1948](https
 - **E40 (embudo, reuniones informativas):** `ProgramApplication` es la solicitud que valida los documentos; E40 ya entrega prospectos hasta ahí. Sin conflicto.
 - **E57-F (CRM de cobranza):** la deuda vencida de la cabecera lee el mismo estado que usa la cobranza; no agrega reglas.
 - **E62 (Primeros pasos) y E61 (alta de instituto):** no tocan la ficha. Sin solapamiento.
-- **E60-importación (legajo anterior, E29):** los documentos importados deben quedar según Q4.
+- **E29-importación (legajo anterior):** los documentos importados deben quedar según Q4.
 
 ## 3. Rebanadas
 
