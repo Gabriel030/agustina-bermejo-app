@@ -22,7 +22,7 @@
 - Móvil: **no hay barra de pestañas inferior**; el menú es un cajón (`MobileMenu`). El borde inferior solo lo ocupan `StickyActionBar` (dentro de `<main>`, a ancho completo en <768 px, respeta la safe-area) y el `Toaster` (fijo abajo a la derecha, 356 px; en <600 px ocupa casi todo el ancho).
 - `main` ya hace scroll propio (`overflow-y-auto`, `scroll-pb-32`): el shell mide exactamente el viewport (`h-screen`).
 
-**Conclusión:** el único lugar común a todas las pantallas autenticadas es `RoleShell`. La etiqueta se monta ahí, **en el flujo** (una franja bajo `<main>`), no como elemento flotante superpuesto.
+**Conclusión:** el único lugar común a todas las pantallas autenticadas es `RoleShell`. La etiqueta se monta ahí, **en el flujo** (un riel vertical a la derecha de `<main>`), no como elemento flotante superpuesto.
 
 ### 2.2 Cómo se identifica hoy una pantalla
 
@@ -380,11 +380,11 @@ Mockup interactivo (claro/oscuro; escritorio y móvil PWA; etiqueta, formulario 
 
 ### 9.1 Etiqueta
 
-- **Franja en el flujo** bajo `<main>` (no flotante): 28 px en escritorio, 44 px con `pointer: coarse`, más `env(safe-area-inset-bottom)` en PWA. `<main>` se achica esa altura: nada queda tapado (contenido, `StickyActionBar`, botones principales, menú móvil). El `Toaster` flota por encima y es transitorio.
-- Escritorio: etiqueta anclada al **borde inferior, a la izquierda**, con ícono + «Feedback» (texto horizontal). La franja comparte línea con `VersionLabel` (Director), que va centrado.
-- Móvil: ídem, borde inferior izquierdo; alto táctil de 44 px.
-- **Minimizable:** botón « − » que la reduce a solo el ícono (44 px de área táctil, sin franja de color; la franja conserva su alto en v1) y lo recuerda por dispositivo (`localStorage`, clave `feedbackTab:minimized`); restaurar con el ícono. No hay «cerrar para siempre» (el dueño pidió que esté en todas las pantallas).
-- Variante evaluada y descartada: lengüeta lateral derecha (tapa contenido y el scroll vertical, y el texto horizontal no entra); botón flotante (tapa botones principales y compite con el toast).
+- **Riel vertical en el flujo, borde derecho** (pedido del dueño, 21-dic, con captura de referencia): columna de 28 px en escritorio y 32 px en móvil, a la derecha de `<main>`, dentro de `RoleShell`. `<main>` se achica ese ancho: nada queda tapado (tabla, `StickyActionBar`, botones principales, menú móvil). No es flotante. El `Toaster` flota por encima (sale a la izquierda del riel) y es transitorio.
+- Etiqueta con ícono + «Feedback» en texto vertical (se lee de abajo hacia arriba), pegada al borde, **a media altura, algo por encima del centro**: lejos de la barra superior y de la `StickyActionBar` de abajo. Alto táctil ≥ 110 px y ancho de 28–32 px (excepción documentada a los 44 px de ancho: el mínimo WCAG 2.5.8 es 24 px y el alto sí supera 44).
+- **Minimizable:** flecha « › » que la reduce a solo el ícono (44 px de alto; el riel conserva su ancho) y lo recuerda por dispositivo (`localStorage`, clave `feedbackTab:minimized`); restaurar tocando el ícono. No hay «cerrar para siempre» (el dueño pidió que esté en todas las pantallas).
+- Costo asumido: se pierden 28–32 px de ancho útil en todas las pantallas, también en móvil (390 px → 358 px). Si Gabriel prefiere no perder ancho, la alternativa es superponerla sin riel (tapa el borde derecho del contenido); no se recomienda.
+- Variantes descartadas: franja horizontal inferior (ocupa alto y compite con la barra de acciones) y botón flotante (tapa botones principales y choca con el toast).
 
 ### 9.2 Formulario
 
@@ -392,7 +392,7 @@ Escritorio: `Dialog` centrado (no `Sheet`, para no cubrir toda la pantalla que s
 
 ### 9.3 Revisión de `ux-advisor` (21-dic) y qué se hizo
 
-Veredicto: sin bloqueantes; 9 importantes. Incorporado en el mockup: safe-area en la franja móvil; franja y botón de 44 px en móvil; estado minimizado como un solo ícono de 44 px sin franja de color (minimizar no devuelve el alto de la franja en v1: sirve para quitar ruido visual); se quitó «Si lo resuelven, te avisamos» (depende de P1); éxito = solo toast (el diálogo se cierra); validación al enviar con error por campo (`aria-invalid`, `aria-describedby`, `role="alert"`) en lugar de botón deshabilitado; avisos de privacidad reducidos (queda «Qué se envía», que ahora contiene «lo ve solo el equipo de la plataforma», y una advertencia solo cuando hay imagen adjunta); región llamada «Feedback»; «Producción»/«Desarrollo» en la bandeja; rol «Administrador de plataforma».
+Veredicto: sin bloqueantes; 9 importantes. Incorporado en el mockup: estado minimizado como un solo ícono de 44 px (minimizar no devuelve el ancho del riel en v1: sirve para quitar ruido visual); la revisión de safe-area y de franja inferior quedó superada al pasar la etiqueta al borde derecho; se quitó «Si lo resuelven, te avisamos» (depende de P1); éxito = solo toast (el diálogo se cierra); validación al enviar con error por campo (`aria-invalid`, `aria-describedby`, `role="alert"`) en lugar de botón deshabilitado; avisos de privacidad reducidos (queda «Qué se envía», que ahora contiene «lo ve solo el equipo de la plataforma», y una advertencia solo cuando hay imagen adjunta); región llamada «Feedback»; «Producción»/«Desarrollo» en la bandeja; rol «Administrador de plataforma».
 
 **Decisión sobre el borrador sin conexión:** el texto vive solo en memoria mientras el formulario siga abierto; no se guarda en el dispositivo (puede ser compartido). Cambia 3.6 y el test `keepsTextWhileOffline`.
 
@@ -409,7 +409,7 @@ Pendiente para la implementación (el mockup es una maqueta y no usa estos compo
 - Resultado anunciado en una región `aria-live="polite"` («Feedback enviado» / «No se pudo enviar. Reintentá»); el aviso de éxito no depende solo del color.
 - Miniaturas con `alt` descriptivo («Imagen adjunta 1: captura.png») y botón «Quitar imagen 1» por separado; el contador «2 de 3» se lee.
 - Contraste con tokens (`--accent`, `--ink`), objetivos táctiles ≥ 44 px bajo `pointer: coarse`, `prefers-reduced-motion` sin animación de apertura.
-- Orden de tabulación: la franja está después de `<main>`; `SkipToContent` no cambia. No se agrega atajo de teclado global (choca con lectores de pantalla).
+- Orden de tabulación: el riel está después de `<main>`; `SkipToContent` no cambia. No se agrega atajo de teclado global (choca con lectores de pantalla).
 
 ## 10. Preguntas al dueño
 
@@ -482,7 +482,7 @@ Pendiente para la implementación (el mockup es una maqueta y no usa estos compo
 - `screenRegistry`: `buildsOneEntryPerNonRedirectRoute`, `everyScreenRouteHasAName` (guardia, con deuda declarada), `prefersTheMatchWithFewerParams`, `neverIncludesQueryOrIdsInPattern`, `returnsNullForUnknownPath`.
 - `recentClientErrors`: `keepsOnlyTheLastFive`, `masksUnknownMessages`, `worksWithoutSentry`, `neverStoresStack`.
 - `feedbackImages`: `rejectsFileWhoseBytesAreNotJpegOrPng`, `stripsExifByRedrawing`, `downscalesLongSideTo2048`, `rejectsMoreThanThreeImages`, `rejectsTotalOverLimit`.
-- `FeedbackTab`: `rendersInsideRoleShellAndNotInPublicLayout`, `isHiddenInPlatformLayoutAndGates`, `isHiddenWhenConfigDisabled`, `minimizesAndRemembersPerDevice`, `doesNotCoverStickyActionBar` (la franja reduce el alto de `main`), `isHiddenInPrint`.
+- `FeedbackTab`: `rendersInsideRoleShellAndNotInPublicLayout`, `isHiddenInPlatformLayoutAndGates`, `isHiddenWhenConfigDisabled`, `minimizesAndRemembersPerDevice`, `reservesRailWidthSoItNeverCoversContent` (el riel reduce el ancho de `main`), `isHiddenInPrint`.
 - `FeedbackForm`: `submitsMultipartWithDetectedScreen`, `forcesNoWhenScreenIsNotDetected`, `showsFieldErrorsOnInvalidSubmit`, `showsWhatIsSentList`, `keepsTextOnError`, `keepsTextWhileOffline`, `blocksSendWhileOffline`, `successClosesAndAnnounces`.
 - Accesibilidad (`jest-axe`, como `RoleShell.a11y.test.jsx`): `tabHasAccessibleNameWhenMinimized`, `dialogTrapsFocusAndReturnsItToTab`, `escapeAsksConfirmationWhenDirty`, `errorsAreAssociatedToFields`, `resultIsAnnouncedInLiveRegion`.
 - `FeedbackInboxPage`: `listsWithServerFiltersAndCounts`, `opensDetailAndMarksSeen`, `changesStatusAndNotes`, `exportsWithCurrentFilters`, `rendersLoadingEmptyErrorAnd403States`, `isReachableOnlyForPlatformAdmin`.
@@ -509,4 +509,4 @@ Estimación en días de un agente de la célula (incluye tests y documentación)
 
 ## 13. Documentación a actualizar al implementar
 
-`docs/context/components.md` (franja/etiqueta de feedback y bandeja), `docs/context/data-retention.md` (jobs de retención), `docs/context/overload-protection.md` (limitadores de feedback), `docs/adr/0005-…` (estado del feedback en la central), catálogo de errores y `docs/context/test-users.md` (qué usuario prueba la bandeja).
+`docs/context/components.md` (riel/etiqueta de feedback y bandeja), `docs/context/data-retention.md` (jobs de retención), `docs/context/overload-protection.md` (limitadores de feedback), `docs/adr/0005-…` (estado del feedback en la central), catálogo de errores y `docs/context/test-users.md` (qué usuario prueba la bandeja).
