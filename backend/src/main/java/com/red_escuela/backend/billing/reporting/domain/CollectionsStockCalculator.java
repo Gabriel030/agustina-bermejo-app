@@ -6,6 +6,7 @@ import com.red_escuela.backend.shared.domain.Money;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,6 +34,22 @@ public final class CollectionsStockCalculator {
             invoicesByScope.forEach((scope, invoices) -> rows.add(rowOf(businessDate, currency, scope, invoices)));
         }
         return List.copyOf(rows);
+    }
+
+    public static Map<OverdueAgeBucket, Long> countStudentsByOldestDebtBucket(LocalDate businessDate, List<OverdueInvoiceFact> overdueInvoices) {
+        Map<Long, OverdueAgeBucket> oldestBucketByStudent = new HashMap<>();
+        for (OverdueInvoiceFact invoice : overdueInvoices) {
+            if (invoice.outstanding().isZero()) {
+                continue;
+            }
+            oldestBucketByStudent.merge(invoice.studentId(), invoice.bucketOn(businessDate), (known, candidate) -> candidate.compareTo(known) > 0 ? candidate : known);
+        }
+        Map<OverdueAgeBucket, Long> students = new EnumMap<>(OverdueAgeBucket.class);
+        for (OverdueAgeBucket bucket : OverdueAgeBucket.values()) {
+            students.put(bucket, 0L);
+        }
+        oldestBucketByStudent.values().forEach(bucket -> students.merge(bucket, 1L, Long::sum));
+        return Map.copyOf(students);
     }
 
     private static CollectionsStockRow rowOf(LocalDate businessDate, Currency currency, CollectionsStockScope scope, List<OverdueInvoiceFact> invoices) {
