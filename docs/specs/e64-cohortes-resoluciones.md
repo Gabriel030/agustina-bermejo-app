@@ -340,7 +340,7 @@ Reutiliza `ProgramPrerequisiteEvaluator`, `ProgramProgressReader`, `StatusMatrix
 
 ## 6. Workflow de pase controlado (dos firmas)
 
-Todo ocurre por pantallas y acciones de personas con permiso; **no hay proceso automático que cambie planes** (R6). **Preparación** = permisos `academicstructure.resolution_manage` y `academic.resolution.map`; **Aprobación** = `academic.resolution.apply` (sección 8).
+Todo ocurre por pantallas y acciones de personas con permiso; **no hay proceso automático que cambie planes** (R6). **Preparación** = permisos `academicstructure.resolution_manage` y `academicstructure.resolution_map`; **Aprobación** = `academicstructure.resolution_apply` (sección 8).
 
 | Paso | Qué pasa | Quién | Qué queda |
 |---|---|---|---|
@@ -374,8 +374,8 @@ Roles reales del repo: Director, Subdirector, Administrativo, Preceptor, Docente
 |---|---|---|
 | `academicstructure.resolution_view` | Ver resoluciones, mapeos, lotes e historial | Director, Subdirector, Administrativo; Preceptor solo los alumnos de su cohorte |
 | `academicstructure.resolution_manage` | Crear/editar resolución y plan en borrador, correr el chequeo previo | Administrativo, Subdirector |
-| `academic.resolution.map` | Editar y **publicar el mapeo**, crear lote, vista previa, decidir y **enviar a aprobación** | Administrativo, Subdirector |
-| `academic.resolution.apply` | **Aprobar y aplicar** un lote o un alumno, revertir, corregir renglón, reubicar cohorte, corregir `expected_graduation_on` | **Director** |
+| `academicstructure.resolution_map` | Editar y **publicar el mapeo**, crear lote, vista previa, decidir y **enviar a aprobación** | Administrativo y Director (el Subdirector lo hereda del Director, como en S1) |
+| `academicstructure.resolution_apply` | **Aprobar y aplicar** un lote o un alumno, revertir, corregir renglón, reubicar cohorte, corregir `expected_graduation_on` | **Director** |
 | (propio) | Ver «mi plan y mi pase» | Alumno, solo el propio |
 
 **Dos firmas:** `submitted_by_id` (con `map`) ≠ `approved_by_id` (con `apply`); si un mismo usuario tuviera ambos permisos, igual no puede aprobar lo que preparó. Autorización con `@PreAuthorize` por controller; entradas en el catálogo de políticas (`PolicyCatalogTest`). Toda escritura deja `audit_log` (3.5) con actor humano; un Preceptor o Docente que intenta aplicar recibe 403; el Alumno nunca ve datos de otros. Si el repo no tiene aún un sistema de permisos por código, estos nombres se implementan como políticas sobre roles; el mapa permiso→rol queda en un solo lugar para poder cambiarlo.
@@ -393,13 +393,14 @@ Migraciones (todas con script de verificación previo en `pre-migration-checks.s
 
 ### 9.1 Migraciones Flyway reservadas (bloque V610–V619, issue #2535)
 
-El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 (`origin/develop` llega a V597 y `origin/master` a V596 al 20-dic). Los números son estrictamente crecientes y no se reutilizan; un número ya mergeado no se edita. Antes de crear cada archivo se revalida con `scripts/next-migration.sh --check <n>` y se actualiza la tabla del issue. Todas son aditivas (columna nulable → backfill → `not null`/`validate` en migración aparte, como `V490/V491/V495`). **Nota 21-dic:** al programar S1 develop ya tenía V620–V625 (passkeys, embudo), sin `out-of-order`; S1 usa V628 y V629.
+El bloque V610–V619 está reservado para E64 en la tabla viva del issue #2535 (`origin/develop` llega a V597 y `origin/master` a V596 al 20-dic). Los números son estrictamente crecientes y no se reutilizan; un número ya mergeado no se edita. Antes de crear cada archivo se revalida con `scripts/next-migration.sh --check <n>` y se actualiza la tabla del issue. Todas son aditivas (columna nulable → backfill → `not null`/`validate` en migración aparte, como `V490/V491/V495`). **Nota 21-dic:** al programar S1 develop ya tenía V620–V625 (passkeys, embudo), sin `out-of-order`; S1 usa V628 y V629. **Nota S2:** de S2 en adelante E64 usa el bloque V640–V649 (reservado en #2535); los números V613–V619 de esta tabla se reemplazan por el siguiente libre del bloque al programar cada rebanada.
 
 | Número | Rebanada | Contenido | Notas |
 |---|---|---|---|
 | V628 | S1 | `academic_resolution`, `curriculum_plan.resolution_id` (nulable, con FK validada) y backfill con una resolución «SIN DATOS» por plan | Hecha en S1 |
 | V629 | S1 | Acciones de auditoría `RESOLUTION_CREATED`/`RESOLUTION_UPDATED`, tipo de entidad `ACADEMIC_RESOLUTION` y permisos `academicstructure.resolution_view`/`manage` (módulo `academic`, para ADMINISTRATIVO) | Hecha en S1. **Desvío de la spec:** `resolution_id` queda **nulable** (no `not null`) porque los planes se crean por varios caminos, incluidos scripts SQL de test; el servicio asigna siempre una resolución, y el `not null` se evalúa al cerrar S2. |
-| V612 | S2 | `curriculum_plan_mapping` y `curriculum_plan_mapping_item`, índice único parcial de un `PUBLISHED` por par, acción `PLAN_MAPPING_PUBLISHED` | |
+| V640 | S2 | `curriculum_plan_mapping` y `curriculum_plan_mapping_item`, índices únicos parciales de un `PUBLISHED` y un `DRAFT` por par, forma de cada fila por tipo en un CHECK | Bloque nuevo V640–V649 reservado en #2535 (V631–V639 son de E67 y E68) |
+| V641 | S2 | Acción `PLAN_MAPPING_PUBLISHED`, tipo de entidad `CURRICULUM_PLAN_MAPPING` y permiso `academicstructure.resolution_map` (Administrativo y Director) | |
 | V613 | S4 | `plan_transition_batch` y `plan_transition_candidate` (estados con `SUBMITTED`/`APPROVED`, firmas) y acción `PLAN_TRANSITION_BATCH_PREVIEWED` | |
 | V614 | S5 | `enrollment_plan_transition` y `enrollment_plan_transition_item`, índice de idempotencia, backfill `IMPORT_BACKFILL` de inscripciones activas, acciones `PLAN_TRANSITION_BATCH_APPLIED`, `ENROLLMENT_PLAN_TRANSITIONED`, `PLAN_TRANSITION_POSTPONED` | |
 | V615 | S6 | Marca de exclusión posterior a una reversión en `program_enrollment` y acción `ENROLLMENT_PLAN_TRANSITION_REVERTED` | |
