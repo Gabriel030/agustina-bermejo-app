@@ -207,6 +207,10 @@ export const handlers = [
   http.get(`${API}/me/mfa`, () => HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 })),
   http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })),
   http.get(`${API}/me/passkeys`, () => HttpResponse.json({ requireMfaCode: false, mfaEnabled: false, mfaRequiredByRole: false, expiresAt: null, items: [] })),
+  http.get(`${API}/staff/:id/passkeys`, () => HttpResponse.json({ items: [] })),
+  http.delete(`${API}/staff/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/students/:id/passkeys`, () => HttpResponse.json({ items: [] })),
+  http.delete(`${API}/students/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/auth/passkey/login/options`, () => new HttpResponse(null, { status: 404 })),
   http.post(`${API}/auth/passkey/login/verify`, () => new HttpResponse(null, { status: 404 })),
   http.get(`${API}/people/search`, () =>
@@ -364,6 +368,20 @@ export const handlers = [
       { id: 3, name: 'Examen en otra institución', weight: 0, countsAsAbsence: false, active: false },
     ]),
   ),
+  http.get(`${API}/program-sections/:id/class-sessions/:date/revisions`, () =>
+    HttpResponse.json([
+      {
+        editedAt: '2026-03-03T10:15:00',
+        author: 'Laura Gómez',
+        previousTopic: 'Límites',
+        newTopic: 'Límites y continuidad',
+        previousObservations: 'Trajeron la calculadora',
+        newObservations: 'Trajeron la calculadora',
+        reason: 'El tema cargado estaba incompleto',
+      },
+    ]),
+  ),
+  http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
@@ -597,6 +615,9 @@ export const handlers = [
   http.get(`${API}/programs`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0 }),
+  ),
+  http.get(`${API}/programs/:id/attendance-regime`, ({ params }) =>
+    HttpResponse.json({ programId: Number(params.id), regime: 'PER_CLASS', classHourMinutes: null }),
   ),
   http.get(`${API}/programs/:id/pricing`, ({ params }) =>
     HttpResponse.json({ programId: Number(params.id), matriculaCohorte1: { amount: '50000.00', currency: 'ARS' }, matriculaCohorte2: { amount: '25000.00', currency: 'ARS' }, cuotaMensual: { amount: '15000.00', currency: 'ARS' } }),

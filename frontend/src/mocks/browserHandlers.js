@@ -6,6 +6,7 @@ import { buildCurriculumPlanBrowserHandlers } from '@/mocks/curriculumPlanBrowse
 import { billingRunsBrowserHandlers } from '@/mocks/billingRunsBrowserHandlers';
 import { buildClassroomBrowserHandlers } from '@/mocks/classroomBrowserHandlers';
 import { shiftBrowserHandlers } from '@/mocks/shiftBrowserHandlers';
+import { buildAttendanceRegimeBrowserHandlers } from '@/mocks/attendanceRegimeBrowserHandlers';
 import { platformBrowserHandlers } from '@/mocks/platformBrowserHandlers';
 import { newsItemBrowserHandlers } from '@/mocks/newsItemBrowserHandlers';
 
@@ -110,6 +111,7 @@ export function buildBrowserHandlers(roleKey) {
     ...billingRunsBrowserHandlers(),
     ...buildClassroomBrowserHandlers(),
     ...shiftBrowserHandlers,
+    ...buildAttendanceRegimeBrowserHandlers(roleKey),
     ...platformBrowserHandlers(),
     ...newsItemBrowserHandlers(),
     ...handlers,

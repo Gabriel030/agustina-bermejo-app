@@ -18,6 +18,7 @@ import { ResetPasswordModal } from '@/features/identity/components/ResetPassword
 import { EditarPersonalModal } from '@/features/identity/components/EditarPersonalModal';
 import { confirmationDeadlineLabel } from '@/features/identity/emailChange';
 import { canManageStaffRole } from '@/features/identity/staffRoles';
+import { PersonPasskeysSection } from '@/features/identity/components/passkeys/PersonPasskeysSection';
 
 function staffActionErrorMessage(err, fallback) {
   if (err?.status === 403) return 'No tenés permiso para gestionar a esta persona.';
@@ -189,6 +190,8 @@ export function LegajoPersonal() {
                     </div>
                   </div>
                 )}
+
+                <PersonPasskeysSection ownerPath={`/staff/${id}`} personName={`${legajo.nombre} ${legajo.apellido}`} />
 
                 <div>
                   <h3 className="mb-2 text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Comisiones</h3>

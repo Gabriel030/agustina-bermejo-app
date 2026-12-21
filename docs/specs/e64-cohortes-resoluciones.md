@@ -406,8 +406,8 @@ Desde la DC-92 no hay reservas por bloque: cada rebanada toma el número de `scr
 |---|---|---|---|
 | V628 | S1 | `academic_resolution`, `curriculum_plan.resolution_id` (nulable, con FK validada) y backfill con una resolución «SIN DATOS» por plan | Hecha en S1 |
 | V629 | S1 | Acciones de auditoría `RESOLUTION_CREATED`/`RESOLUTION_UPDATED`, tipo de entidad `ACADEMIC_RESOLUTION` y permisos `academicstructure.resolution_view`/`manage` (módulo `academic`, para ADMINISTRATIVO) | Hecha en S1. **Desvío de la spec:** `resolution_id` queda **nulable** (no `not null`) porque los planes se crean por varios caminos, incluidos scripts SQL de test; el servicio asigna siempre una resolución, y el `not null` se difiere a S4. |
-| V657 | S2 | `curriculum_plan_mapping` y `curriculum_plan_mapping_item`, índices únicos parciales de un `PUBLISHED` y un `DRAFT` por par, forma de cada fila por tipo y `merge_rule` (`ALL`/`ANY`) en CHECK | Tomado con `next-migration.sh` el 21-dic (develop llega a V656) |
-| V658 | S2 | Acción `PLAN_MAPPING_PUBLISHED`, tipo de entidad `CURRICULUM_PLAN_MAPPING` y permiso `academicstructure.resolution_map` (Administrativo y Director) | |
+| V660 | S2 | `curriculum_plan_mapping` y `curriculum_plan_mapping_item`, índices únicos parciales de un `PUBLISHED` y un `DRAFT` por par, forma de cada fila por tipo y `merge_rule` (`ALL`/`ANY`) en CHECK | Tomado con `next-migration.sh` el 21-dic (develop llega a V656) |
+| V661 | S2 | Acción `PLAN_MAPPING_PUBLISHED`, tipo de entidad `CURRICULUM_PLAN_MAPPING` y permiso `academicstructure.resolution_map` (Administrativo y Director) | |
 | a asignar | S4 | `plan_transition_batch` y `plan_transition_candidate` (estados con `SUBMITTED`/`APPROVED`, firmas) y acción `PLAN_TRANSITION_BATCH_PREVIEWED` | |
 | a asignar | S5 | `enrollment_plan_transition` y `enrollment_plan_transition_item`, índice de idempotencia, backfill `IMPORT_BACKFILL` de inscripciones activas, acciones `PLAN_TRANSITION_BATCH_APPLIED`, `ENROLLMENT_PLAN_TRANSITIONED`, `PLAN_TRANSITION_POSTPONED` | |
 | a asignar | S6 | Marca de exclusión posterior a una reversión en `program_enrollment` y acción `ENROLLMENT_PLAN_TRANSITION_REVERTED` | |
