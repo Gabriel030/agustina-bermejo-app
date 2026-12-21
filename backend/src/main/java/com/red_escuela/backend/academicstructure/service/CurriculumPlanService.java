@@ -56,6 +56,7 @@ public class CurriculumPlanService {
     private final CurriculumPlanIntermediateTitleRepository intermediateTitleRepository;
     private final PlanResolutionAssigner resolutionAssigner;
     private final PlanMappingDrafter planMappingDrafter;
+    private final PlanMappingFactsReader planMappingFactsReader;
     private final Clock clock;
 
     public CurriculumPlanService(ProgramRepository programRepository,
@@ -69,6 +70,7 @@ public class CurriculumPlanService {
                                  CurriculumPlanIntermediateTitleRepository intermediateTitleRepository,
                                  PlanResolutionAssigner resolutionAssigner,
                                  PlanMappingDrafter planMappingDrafter,
+                                 PlanMappingFactsReader planMappingFactsReader,
                                  Clock clock) {
         this.programRepository = programRepository;
         this.curriculumPlanRepository = curriculumPlanRepository;
@@ -81,6 +83,7 @@ public class CurriculumPlanService {
         this.intermediateTitleRepository = intermediateTitleRepository;
         this.resolutionAssigner = resolutionAssigner;
         this.planMappingDrafter = planMappingDrafter;
+        this.planMappingFactsReader = planMappingFactsReader;
         this.clock = clock;
     }
 
@@ -106,7 +109,8 @@ public class CurriculumPlanService {
 
     private void copyEntriesAndDraftMapping(CurriculumPlan source, CurriculumPlan draft) {
         copyEntries(source, draft);
-        planMappingDrafter.draft(source.getId(), draft.getId());
+        planMappingFactsReader.previousVersionOf(draft)
+                .ifPresent(previous -> planMappingDrafter.draft(previous.getId(), draft.getId()));
     }
 
     private void requireSameProgram(CurriculumPlan source, Long programId) {

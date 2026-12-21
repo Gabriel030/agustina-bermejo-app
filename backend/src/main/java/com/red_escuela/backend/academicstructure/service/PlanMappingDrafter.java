@@ -32,7 +32,7 @@ public class PlanMappingDrafter {
 
     @Transactional
     public Long draft(Long fromPlanId, Long toPlanId) {
-        requireConsecutivePlans(factsReader.planOf(fromPlanId), factsReader.planOf(toPlanId));
+        requireImmediatePreviousVersion(factsReader.planOf(fromPlanId), factsReader.planOf(toPlanId));
         mappingRepository.findByFromPlanIdAndToPlanIdAndStatus(fromPlanId, toPlanId, PlanMappingStatus.DRAFT)
                 .ifPresent(existing -> {
                     throw new CurriculumPlanMappingDraftExistsException(fromPlanId, toPlanId);
@@ -77,10 +77,12 @@ public class PlanMappingDrafter {
                 .orElseThrow(() -> new CurriculumPlanMappingNotFoundException(mappingId));
     }
 
-    private static void requireConsecutivePlans(CurriculumPlan fromPlan, CurriculumPlan toPlan) {
-        boolean sameProgram = fromPlan.getProgram().getId().equals(toPlan.getProgram().getId());
-        boolean later = toPlan.getVersionNumber() > fromPlan.getVersionNumber();
-        if (!sameProgram || !later) {
+    private void requireImmediatePreviousVersion(CurriculumPlan fromPlan, CurriculumPlan toPlan) {
+        boolean immediatelyPrevious = factsReader.previousVersionOf(toPlan)
+                .map(CurriculumPlan::getId)
+                .filter(fromPlan.getId()::equals)
+                .isPresent();
+        if (!immediatelyPrevious) {
             throw new CurriculumPlanMappingPlansMismatchException(fromPlan.getId(), toPlan.getId());
         }
     }

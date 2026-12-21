@@ -18,6 +18,7 @@ import com.red_escuela.backend.academicstructure.repository.ProgramSubjectPrereq
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +46,12 @@ public class PlanMappingFactsReader {
 
     public CurriculumPlan planOf(Long planId) {
         return curriculumPlanRepository.findById(planId).orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
+    }
+
+    public Optional<CurriculumPlan> previousVersionOf(CurriculumPlan plan) {
+        return curriculumPlanRepository.findByProgramIdOrderByVersionNumberAsc(plan.getProgram().getId()).stream()
+                .filter(candidate -> candidate.getVersionNumber() < plan.getVersionNumber())
+                .reduce((earlier, later) -> later);
     }
 
     public List<PlanSubjectEntry> entriesOf(Long planId) {
