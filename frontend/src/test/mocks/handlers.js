@@ -357,6 +357,14 @@ export const handlers = [
   http.get(`${API}/certificate-templates/:kind/images/:id`, () => pngResponse()),
   http.post(`${API}/certificate-templates/:kind/preview`, () => pdfResponse()),
   http.get(`${API}/regular-certificates`, () => HttpResponse.json([])),
+  http.get(`${API}/attendance/absence-types`, () =>
+    HttpResponse.json([
+      { id: 1, name: 'Injustificada', weight: 1, countsAsAbsence: true, active: true },
+      { id: 2, name: 'Enfermedad con certificado', weight: 0.5, countsAsAbsence: true, active: true },
+      { id: 3, name: 'Examen en otra institución', weight: 0, countsAsAbsence: false, active: false },
+    ]),
+  ),
+  http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),

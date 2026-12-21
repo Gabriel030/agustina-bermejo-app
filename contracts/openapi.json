@@ -5,10 +5,10 @@
         "properties" : {
           "absenceTypeId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "absenceTypeName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "attendanceId" : {
             "format" : "int64",
@@ -1392,7 +1392,7 @@
         "properties" : {
           "absenceTypeId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "absenceTypeId" ],
@@ -1694,6 +1694,13 @@
       },
       "AttendanceResponse" : {
         "properties" : {
+          "absenceTypeId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "absenceTypeName" : {
+            "type" : [ "string", "null" ]
+          },
           "classDate" : {
             "format" : "date",
             "type" : "string"
