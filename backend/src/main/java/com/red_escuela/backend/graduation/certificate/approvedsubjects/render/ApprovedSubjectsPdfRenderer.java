@@ -174,6 +174,10 @@ public class ApprovedSubjectsPdfRenderer {
         centered(content, font, 12, "Constancia de materias aprobadas (continuación)", size.getWidth(), size.getHeight() - 70);
     }
 
+    private String nameOf(ApprovedSubjectLine line) {
+        return line.keptOutOfPlan() ? line.name() + " (fuera del plan actual)" : line.name();
+    }
+
     private float drawTable(PDPageContentStream content, PDFont font, PDRectangle size, float top,
                             List<ApprovedSubjectLine> lines) throws IOException {
         text(content, font, 10, COLUMN_NAME, top, "Materia");
@@ -185,7 +189,7 @@ public class ApprovedSubjectsPdfRenderer {
         content.stroke();
         float y = top - ROW_HEIGHT - 2;
         for (ApprovedSubjectLine line : lines) {
-            text(content, font, 10, COLUMN_NAME, y, fit(font, 10, NAME_WIDTH, line.name()));
+            text(content, font, 10, COLUMN_NAME, y, fit(font, 10, NAME_WIDTH, nameOf(line)));
             text(content, font, 10, COLUMN_YEAR, y, line.year() == null ? "-" : String.valueOf(line.year()));
             text(content, font, 10, COLUMN_DATE, y, line.approvedOn() == null ? "-" : line.approvedOn().format(DATE_FORMAT));
             text(content, font, 10, COLUMN_GRADE, y, line.grade() == null ? "-" : decimal(line.grade()));
