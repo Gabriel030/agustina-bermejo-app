@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { typeDate } from '@/test/typeDate';
 import { RefundsSection } from './RefundsSection';
 
 const API = 'http://localhost:8080';
@@ -190,6 +191,54 @@ describe('RefundsSection', () => {
     await waitFor(() => expect(received).toMatchObject({ reference: 'OP-123', methodType: 'BANK_TRANSFER' }));
     expect(received.completedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('sends the typed completion date as the same iso string', async () => {
+    mockRefunds([refund({ id: 2, paymentId: 56, requestedOn: '2020-01-01' })]);
+    let received;
+    server.use(
+      http.post(`${API}/refunds/2/completion`, async ({ request }) => {
+        received = await request.json();
+        return HttpResponse.json(refund({ id: 2, status: 'COMPLETED' }));
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<RefundsSection studentId={7} />);
+    await expandFirstRequest(user);
+
+    await user.click(screen.getByRole('button', { name: 'Marcar como hecho el pago #56' }));
+    const dialog = await screen.findByRole('dialog');
+    await typeDate(user, within(dialog).getByLabelText('Fecha'), '2021-03-04');
+    await user.type(within(dialog).getByLabelText('Referencia'), 'OP-1');
+    await user.click(within(dialog).getByRole('button', { name: 'Marcar como hecho' }));
+
+    await waitFor(() => expect(received).toMatchObject({ completedOn: '2021-03-04', reference: 'OP-1' }));
+  });
+
+  it('does not send a completion when the typed date does not exist', async () => {
+    mockRefunds([refund({ id: 2, paymentId: 56, requestedOn: '2020-01-01' })]);
+    let called = false;
+    server.use(
+      http.post(`${API}/refunds/2/completion`, () => {
+        called = true;
+        return HttpResponse.json(refund({ id: 2, status: 'COMPLETED' }));
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<RefundsSection studentId={7} />);
+    await expandFirstRequest(user);
+
+    await user.click(screen.getByRole('button', { name: 'Marcar como hecho el pago #56' }));
+    const dialog = await screen.findByRole('dialog');
+    const input = within(dialog).getByLabelText('Fecha');
+    await user.clear(input);
+    await user.type(input, '31/02/2021');
+    await user.tab();
+    await user.type(within(dialog).getByLabelText('Referencia'), 'OP-1');
+    await user.click(within(dialog).getByRole('button', { name: 'Marcar como hecho' }));
+
+    expect(await within(dialog).findByText('Indicá la fecha de la transferencia.')).toBeInTheDocument();
+    expect(called).toBe(false);
   });
 
   it('requires a reference before completing', async () => {

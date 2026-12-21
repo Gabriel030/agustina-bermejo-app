@@ -3,6 +3,7 @@ import { toast } from '@/components/ui/toast-store';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/DatePicker';
 import { Label } from '@/components/ui/label';
 import { todayIsoDate } from '@/lib/billing';
 import { useCompleteRefund } from '../hooks/useRefunds';
@@ -63,13 +64,12 @@ export function CompleteRefundDialog({ studentId, refund, onClose }) {
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="refund-completed-on">Fecha</Label>
-            <Input
+            <DatePicker
               id="refund-completed-on"
-              type="date"
               value={completedOn}
               max={today}
               min={refund.requestedOn ?? undefined}
-              onChange={(event) => setCompletedOn(event.target.value)}
+              onChange={setCompletedOn}
               aria-invalid={!!fieldErrors.completedOn}
             />
             {fieldErrors.completedOn && <p className="text-xs text-danger">{fieldErrors.completedOn}</p>}

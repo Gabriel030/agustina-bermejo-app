@@ -177,4 +177,87 @@ describe('StaffSectionRoster', () => {
 
     expect(screen.getByTestId('location')).toHaveTextContent('/director/oferta-academica/ciclos/15/comisiones/31/avisos');
   });
+
+  describe('reinstatement', () => {
+    function mockPermissions(codes) {
+      server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: codes })));
+    }
+
+    it('offers the reinstatement only for free students when the user can reinstate', async () => {
+      mockBackend();
+      mockPermissions(['attendance.reinstate']);
+      renderRoster('subdirector');
+
+      await screen.findByText('Acosta, Joaquín');
+      expect(await screen.findAllByRole('button', { name: 'Reincorporar a Acosta, Joaquín' })).not.toHaveLength(0);
+      expect(screen.queryByRole('button', { name: /Reincorporar a Benítez/ })).not.toBeInTheDocument();
+    });
+
+    it('sends the reason and refreshes the roster when the student is reinstated', async () => {
+      mockBackend();
+      mockPermissions(['attendance.reinstate']);
+      const bodies = [];
+      server.use(
+        http.post(`${API}/program-section-enrollments/101/reinstatement`, async ({ request }) => {
+          bodies.push(await request.json());
+          return HttpResponse.json({ id: 1, programEnrollmentId: 101, reason: 'Certificado', reinstatedById: 5, createdAt: '2026-12-20T10:00:00' }, { status: 201 });
+        }),
+      );
+      const user = userEvent.setup();
+      renderRoster('subdirector');
+
+      await user.click((await screen.findAllByRole('button', { name: 'Reincorporar a Acosta, Joaquín' }))[0]);
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Reincorporar' }));
+      expect(await within(dialog).findByText('Indicá el motivo de la reincorporación.')).toBeInTheDocument();
+      expect(bodies).toEqual([]);
+
+      await user.type(within(dialog).getByLabelText('Motivo de la reincorporación'), 'Certificado médico');
+      await user.click(within(dialog).getByRole('button', { name: 'Reincorporar' }));
+
+      await waitFor(() => expect(bodies).toEqual([{ reason: 'Certificado médico' }]));
+    });
+
+    it('shows the server message when the cap was reached', async () => {
+      mockBackend();
+      mockPermissions(['attendance.reinstate']);
+      server.use(
+        http.post(`${API}/program-section-enrollments/101/reinstatement`, () =>
+          HttpResponse.json(errorBody('REINSTATEMENT_LIMIT_REACHED'), { status: 409 }),
+        ),
+      );
+      const user = userEvent.setup();
+      renderRoster('subdirector');
+
+      await user.click((await screen.findAllByRole('button', { name: 'Reincorporar a Acosta, Joaquín' }))[0]);
+      const dialog = await screen.findByRole('dialog');
+      await user.type(within(dialog).getByLabelText('Motivo de la reincorporación'), 'Certificado');
+      await user.click(within(dialog).getByRole('button', { name: 'Reincorporar' }));
+
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent('tope de reincorporaciones');
+      expect(within(dialog).getByText('Alcanzó el tope de reincorporaciones')).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Reincorporar' })).toBeDisabled();
+    });
+
+    it('shows reinstated students with their own pill and no button', async () => {
+      mockBackend({
+        entries: [rosterEntryFixture({ enrollmentId: 101, studentId: 11 }, { countableAbsences: 7, exceedsAbsenceLimit: true, reinstated: true })],
+      });
+      mockPermissions(['attendance.reinstate']);
+      renderRoster('subdirector');
+
+      expect(await screen.findByText('Reincorporado')).toBeInTheDocument();
+      expect(screen.queryByText('Libre por inasistencias', { selector: 'span' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Reincorporar a/ })).not.toBeInTheDocument();
+    });
+
+    it('tells the preceptor it is read only because the decision belongs to management', async () => {
+      mockBackend();
+      mockPermissions([]);
+      renderRoster('preceptor');
+
+      expect(await screen.findByText(/la deciden la Dirección y la Subdirección/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Reincorporar a/ })).not.toBeInTheDocument();
+    });
+  });
 });

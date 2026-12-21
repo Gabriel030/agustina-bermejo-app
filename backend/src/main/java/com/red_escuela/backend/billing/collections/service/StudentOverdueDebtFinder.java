@@ -77,6 +77,18 @@ public class StudentOverdueDebtFinder {
                 .count();
     }
 
+    @Transactional(readOnly = true)
+    public Map<Long, Integer> countOverdueDocumentsCountingPendingReceiptsByStudent(Collection<Long> studentIds, LocalDate today, Set<String> countedInvoiceTypes) {
+        if (studentIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<LocalDate, Integer> graceByDueDate = new HashMap<>();
+        return unpaidDocuments.findUnprotectedDueBefore(studentIds.stream().distinct().toList(), today, today.plusDays(1)).stream()
+                .filter(entry -> countedInvoiceTypes.isEmpty() || countedInvoiceTypes.contains(entry.document().invoiceType()))
+                .filter(entry -> isPastGrace(entry.document(), today, graceByDueDate))
+                .collect(Collectors.groupingBy(StudentUnprotectedUnpaidDocument::studentId, Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
+    }
+
     public record OverdueDebtTotals(BigDecimal totalDue, int overdueInstallments) {
 
         OverdueDebtTotals plus(OverdueDebtTotals other) {

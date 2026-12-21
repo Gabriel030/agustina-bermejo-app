@@ -14,6 +14,7 @@ export function curriculumPlanFixture(overrides = {}) {
     locked: false,
     enrolledStudentCount: 0,
     subjectCount: 0,
+    resolution: { id: 1, number: 'SIN-DATOS', issuer: 'SIN DATOS', dataPending: true },
     ...overrides,
   };
 }

@@ -4,6 +4,7 @@ import { toast } from '@/components/ui/toast-store';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/DatePicker';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/Skeleton';
@@ -277,13 +278,12 @@ export function CashPaymentDialog({ student, currency, totalDebt, onClose, onStu
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="cash-payment-date">Fecha del cobro</Label>
-              <Input
+              <DatePicker
                 id="cash-payment-date"
-                type="date"
                 value={paidOn}
                 max={today}
                 min={isDirector ? undefined : oldestAdministrativeDate}
-                onChange={(event) => setPaidOn(event.target.value)}
+                onChange={setPaidOn}
                 aria-invalid={!!fieldErrors.paidOn}
               />
               <FieldError message={fieldErrors.paidOn} />

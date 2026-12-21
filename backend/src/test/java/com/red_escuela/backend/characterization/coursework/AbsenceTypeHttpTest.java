@@ -120,6 +120,23 @@ class AbsenceTypeHttpTest extends CourseworkCharacterizationSupport {
     }
 
     @Test
+    void theEnrollmentAttendanceListCarriesTheAssignedType() throws Exception {
+        Classroom classroom = classroomWithThreeAbsences("at8", "8200008");
+        Person director = persistPerson("at8.director", "82000087", "DIRECTOR");
+        Long half = createType(director, "Enfermedad", "0.5");
+        Long attendanceId = attendanceId(classroom, 0);
+
+        putJson(director, "/attendance/" + attendanceId + "/absence-type", new AssignAbsenceTypeRequest(half))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/section-enrollments/" + classroom.enrollment().getId() + "/attendance")
+                        .header("Authorization", bearer(director)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == " + attendanceId + ")].absenceTypeId").value(half.intValue()))
+                .andExpect(jsonPath("$[?(@.id == " + attendanceId + ")].absenceTypeName").value("Enfermedad"));
+    }
+
+    @Test
     void clearingTheTypeBringsTheAbsenceBackToFullWeight() throws Exception {
         Classroom classroom = classroomWithThreeAbsences("at4", "8200004");
         Person director = persistPerson("at4.director", "82000047", "DIRECTOR");

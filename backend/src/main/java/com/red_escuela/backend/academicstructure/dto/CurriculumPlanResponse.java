@@ -20,7 +20,8 @@ public record CurriculumPlanResponse(
         @Schema(nullable = true) Integer totalHoursRequired,
         boolean locked,
         int enrolledStudentCount,
-        int subjectCount) {
+        int subjectCount,
+        @Schema(nullable = true) CurriculumPlanResolutionSummary resolution) {
 
     public static CurriculumPlanResponse from(CurriculumPlan plan, int enrolledStudentCount,
         int subjectCount) {
@@ -28,6 +29,6 @@ public record CurriculumPlanResponse(
                 plan.getName(), plan.getStatus(), plan.getValidFrom(), plan.getValidUntil(),
                 plan.getGraduationDeadline(), plan.getTotalYears(), plan.getTotalCreditsRequired(),
                 plan.getTotalHoursRequired(), !plan.isDraft() && enrolledStudentCount > 0, enrolledStudentCount,
-                subjectCount);
+                subjectCount, plan.getResolution() == null ? null : CurriculumPlanResolutionSummary.from(plan.getResolution()));
     }
 }

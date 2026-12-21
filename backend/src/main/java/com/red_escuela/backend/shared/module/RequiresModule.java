@@ -13,6 +13,8 @@ public @interface RequiresModule {
 
     String BILLING = "billing";
     String ANALYTICS = "analytics";
+    String CRM = "crm";
+    String CRM_COLLECTION = "crm-collection";
 
     String value();
 
