@@ -20,6 +20,7 @@ import {
 import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
+import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
@@ -803,6 +804,8 @@ export const handlers = [
   http.get(`${API}/students/:id/debt-block-exceptions`, () => HttpResponse.json([])),
   http.get(`${API}/students/:id/mirror-external-payer`, () => HttpResponse.json({ markingAvailable: true, marks: [] })),
   http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })),
+  http.get(`${API}/program-enrollments/:id/payment-standing`, ({ params }) =>
+    HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: '2026-12-01' })),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
@@ -868,4 +871,5 @@ export const handlers = [
   ...invitationWaveHandlers,
   ...informativeSessionHandlers,
   ...newsItemHandlers,
+  ...onboardingHandlers,
 ];

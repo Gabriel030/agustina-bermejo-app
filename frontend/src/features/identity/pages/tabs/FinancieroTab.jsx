@@ -19,6 +19,7 @@ import {
   useOtorgarHabilitacion,
   useRevocarHabilitacion,
 } from '@/features/identity/hooks/useMatriculaAlumno';
+import { PaymentStandingPills } from '@/features/identity/components/PaymentStandingPills';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { MirrorExternalPayerCard, PaidExternallyPill } from '@/features/identity/components/MirrorExternalPayerCard';
@@ -288,6 +289,7 @@ export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
         <section aria-label="Situación de pago" className="flex flex-col gap-1.5 rounded-card border border-border p-4">
           <h3 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Situación de pago</h3>
           <div className="flex flex-wrap items-center gap-2">
+            <PaymentStandingPills studentId={studentId} />
             <PaidExternallyPill studentId={studentId} />
           </div>
         </section>

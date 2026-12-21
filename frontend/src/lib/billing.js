@@ -1,4 +1,4 @@
-import { formatMoney as formatMoneyOrEmpty, moneyValue } from '@/lib/utils';
+import { formatAmount, formatMoney as formatMoneyOrEmpty, moneyValue } from '@/lib/utils';
 
 export const FEE_TYPE_LABELS = {
   MONTHLY_INSTALLMENT: 'Cuota mensual',
@@ -145,7 +145,7 @@ export function formatMoney(money) {
 export function formatSignedMoney(money) {
   const value = moneyValue(money);
   const sign = value < 0 ? '−' : '+';
-  return `${sign} ${formatMoney({ amount: Math.abs(value).toFixed(2), currency: money.currency })}`;
+  return `${sign} ${formatAmount(Math.abs(value), money.currency)}`;
 }
 
 export function invoiceConcept(feeType, period) {

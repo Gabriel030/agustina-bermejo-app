@@ -187,6 +187,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_MARKETING_DISCOUNT` | no | `InvalidMarketingDiscountException` | billing |
 | `INVALID_MONTH_RANGE` | no | `InvalidMonthRangeException` | billing |
 | `INVALID_MONTH_RANGE` | no | `InvalidMonthRangeException` | notification |
+| `INVALID_PASSKEY_CHALLENGE` | no | `InvalidPasskeyChallengeException` | identity |
 | `INVALID_PASSWORD_POLICY` | no | `InvalidPasswordPolicyException` | identity |
 | `INVALID_PAYMENT_PLAN_SCOPE` | no | `InvalidPaymentPlanScopeException` | billing |
 | `INVALID_PERCENTAGE` | no | `InvalidPercentageException` | shared |
@@ -408,6 +409,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NOT_OWN_SECTION` | no | `NotOwnSectionException` | academicstructure |
 | `NOT_SECTION_INSTRUCTOR` | no | `NotSectionInstructorException` | announcement |
 | `NO_ACTIVE_LATE_PAYMENT_SETTINGS` | no | `NoActiveLatePaymentSettingsException` | billing |
+| `PASSKEY_NOT_AVAILABLE` | no | `PasskeyNotAvailableException` | identity |
+| `PASSKEY_NOT_FOUND` | no | `PasskeyNotFoundException` | identity |
 | `PAYMENT_GATEWAY_NOT_FOUND` | no | `PaymentGatewayNotFoundException` | billing |
 | `PAYMENT_NOT_FOUND` | no | `PaymentNotFoundException` | billing |
 | `PAYMENT_PLAN_OPTION_NOT_FOUND` | no | `PaymentPlanOptionNotFoundException` | billing |
@@ -451,6 +454,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `TEMPLATE_IMAGE_NOT_FOUND` | no | `TemplateImageNotFoundException` | graduation |
 | `TEMPLATE_VERSION_NOT_FOUND` | no | `TemplateVersionNotFoundException` | graduation |
 | `TERM_NOT_FOUND` | no | `TermNotFoundException` | academicstructure |
+| `UI_STATE_NOT_FOUND` | no | `UiStateNotFoundException` | identity |
 | `UNKNOWN_METRIC_PANEL` | no | `UnknownMetricPanelException` | billing |
 | `WAITLIST_QUEUE_NOT_FOUND` | no | `WaitlistQueueNotFoundException` | enrollment |
 | `WHATSAPP_TEMPLATE_MAPPING_NOT_FOUND` | no | `WhatsappTemplateMappingNotFoundException` | notification |
@@ -704,6 +708,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MANUAL_ISSUANCE_REQUIRES_SIMULATION` | no | `ManualIssuanceRequiresSimulationException` | billing |
 | `MFA_ALREADY_ENABLED` | no | `MfaAlreadyEnabledException` | identity |
 | `MFA_NOT_AVAILABLE` | no | `MfaNotAvailableException` | identity |
+| `MFA_NOT_ENABLED` | no | `MfaNotEnabledException` | identity |
 | `MFA_REQUIRED_BY_ROLE` | no | `MfaRequiredByRoleException` | identity |
 | `MIRROR_PAYER_ALREADY_ENDED` | no | `MirrorPayerAlreadyEndedException` | billing |
 | `MIRROR_PAYER_ALREADY_MARKED` | no | `MirrorPayerAlreadyMarkedException` | billing |
@@ -724,6 +729,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `OVERDUE_DEBT_BLOCKS_NEW_ENROLLMENT` | no | `OverdueDebtBlocksNewEnrollmentException` | billing |
 | `OWN_EXCEPTION_DECISION` | no | `OwnExceptionDecisionException` | graduation |
 | `PARTIAL_PAYMENT_NOT_ALLOWED` | no | `PartialPaymentNotAllowedException` | billing |
+| `PASSKEY_ALREADY_REGISTERED` | no | `PasskeyAlreadyRegisteredException` | identity |
+| `PASSKEY_LIMIT_REACHED` | no | `PasskeyLimitReachedException` | identity |
+| `PASSKEY_NAME_TAKEN` | no | `PasskeyNameTakenException` | identity |
 | `PAYMENT_ALLOCATION_REJECTED` | no | `PaymentAllocationRejectedException` | billing |
 | `PAYMENT_ALREADY_APPROVED` | no | `PaymentAlreadyApprovedException` | billing |
 | `PAYMENT_ALREADY_REFUNDED` | no | `PaymentAlreadyRefundedException` | billing |
@@ -1213,6 +1221,9 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/mfa/enrollment/start` | `MfaController#startSelfEnrollment` |
 | POST | `/me/mfa/recovery-codes/regenerate` | `MfaController#regenerateRecoveryCodes` |
 | POST | `/me/notifications/{id}/read` | `MeNotificationController#markAsRead` |
+| POST | `/me/passkeys/registration/options` | `PasskeyController#startRegistration` |
+| POST | `/me/passkeys/registration/verify` | `PasskeyController#finishRegistration` |
+| PATCH | `/me/passkeys/{id}` | `PasskeyController#rename` |
 | POST | `/me/program-enrollment-applications` | `ProgramEnrollmentApplicationController#request` |
 | POST | `/me/program-enrollment-applications/with-documents` | `ProgramEnrollmentApplicationWithDocumentsController#requestWithDocuments` |
 | POST | `/me/program-enrollment-applications/{id}/documents` | `ProgramEnrollmentApplicationController#addDocument` |

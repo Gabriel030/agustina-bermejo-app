@@ -93,7 +93,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "DELETE /me/sessions");
 
     private static final Set<String> FUNCTIONAL_ONLY_WITHOUT_SECOND_USER = Set.of(
-            "GET /me", "PUT /me", "GET /me/mfa", "POST /me/mfa/disable", "POST /me/mfa/enrollment/confirm", "POST /me/mfa/enrollment/start", "POST /me/mfa/recovery-codes/regenerate", "POST /me/approved-subjects-certificates", "GET /me/attendance-change-requests",
+            "GET /me", "PUT /me", "GET /me/passkeys", "PUT /me/passkeys/settings", "POST /me/passkeys/registration/options", "POST /me/passkeys/registration/verify", "GET /me/mfa", "POST /me/mfa/disable", "POST /me/mfa/enrollment/confirm", "POST /me/mfa/enrollment/start", "POST /me/mfa/recovery-codes/regenerate", "POST /me/approved-subjects-certificates", "GET /me/attendance-change-requests",
             "GET /me/avatar", "POST /me/avatar", "DELETE /me/avatar", "POST /me/bank-transfer-receipts", "GET /me/contact-consents",
             "GET /me/course-enrollment-preview", "POST /me/course-enrollments", "GET /me/credit-balance",
             "GET /me/credit-notes", "GET /me/documents", "POST /me/exam-board-registrations",

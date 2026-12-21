@@ -4,6 +4,7 @@ import com.red_escuela.backend.testsupport.SlowTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.test.context.TestPropertySource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +16,11 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("architecture")
+@TestPropertySource(properties = {
+        "app.passkey.enabled=true",
+        "app.passkey.rp-id=plataforma.example.edu.ar",
+        "app.passkey.allowed-origins=https://plataforma.example.edu.ar"
+})
 @SlowTest(reason = "2256 requests MockMvc, una por celda de la matriz, contra el contexto completo")
 class AuthorizationMatrixTest extends AuthorizationMatrixSupport {
 

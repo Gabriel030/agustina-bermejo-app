@@ -179,6 +179,7 @@ class ForeignKeyIndexCoverageTest {
         accepted.put("late_fee_charge_correction.late_fee_charge_id,debit_note_id", COMPOSITE_CONSISTENCY);
         accepted.put("late_fee_charge_correction.settlement_allocation_id,student_current_account_id", COMPOSITE_CONSISTENCY);
         accepted.put("login_attempt.person_id", PENDING_USAGE_REVIEW);
+        accepted.put("person_passkey.revoked_by_person_id", AUDIT_ACTOR);
         accepted.put("message_template.created_by_person_id", AUDIT_ACTOR);
         accepted.put("payment.registered_by_person_id", AUDIT_ACTOR);
         accepted.put("payment.reviewed_by_person_id", AUDIT_ACTOR);

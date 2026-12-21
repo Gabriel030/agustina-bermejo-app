@@ -1,8 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { inboxPath } from '../authorization/authorizationRequests';
 import { useDiscountDefinitions } from '../hooks/useDiscountDefinitions';
 import { useOfferNames } from '../hooks/useOfferNames';
 import { DefinitionsSection } from './DefinitionsSection';
@@ -32,10 +35,23 @@ const PROMOTION_GROUPS = [
   { id: 'closed', label: 'Cerradas', match: (entry) => entry.cohortPromotionStatus === 'CLOSED' },
 ];
 
+function CreateButton({ to, label }) {
+  return (
+    <Button asChild variant="primary">
+      <Link to={to}>
+        <Plus />
+        {label}
+      </Link>
+    </Button>
+  );
+}
+
 export function DiscountsPage() {
   const { roleBase } = useActiveRole();
   const isDirector = roleBase === 'director';
   const basePath = `/${roleBase}/descuentos`;
+  const navigate = useNavigate();
+  const [closing, setClosing] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const tab = TABS.includes(requestedTab) ? requestedTab : DEFAULT_TAB;
@@ -50,15 +66,26 @@ export function DiscountsPage() {
     () => (definitionsQuery.data ?? []).filter((entry) => entry.discountType === 'COHORT_PROMOTION'),
     [definitionsQuery.data],
   );
-  const catalogColumns = useMemo(() => buildCatalogColumns({ basePath }), [basePath]);
-  const promotionColumns = useMemo(() => buildPromotionColumns({ basePath, names }), [basePath, names]);
+  const catalogColumns = useMemo(() => buildCatalogColumns({ basePath, isDirector, onClose: setClosing }), [basePath, isDirector]);
+  const promotionColumns = useMemo(() => buildPromotionColumns({ basePath, names, isDirector, onClose: setClosing }), [basePath, names, isDirector]);
 
   function changeTab(next) {
     setSearchParams(next === DEFAULT_TAB ? {} : { tab: next }, { replace: true });
   }
 
+  const createAction =
+    tab === 'promotions' ? (
+      <CreateButton to={`${basePath}/promociones/nueva`} label={isDirector ? 'Nueva promoción' : 'Proponer promoción'} />
+    ) : tab === 'catalog' ? (
+      <CreateButton to={`${basePath}/nuevo`} label={isDirector ? 'Nuevo descuento' : 'Proponer descuento'} />
+    ) : undefined;
+
   return (
-    <PageContainer title="Descuentos y promociones" description="Becas, pago anual, promociones de cohorte y descuentos otorgados">
+    <PageContainer
+      title="Descuentos"
+      description="Descuentos y promociones que se aplican al calcular la cuota."
+      action={createAction}
+    >
       <PendingRequestsNotice roleBase={roleBase} />
       <Tabs value={tab} onValueChange={changeTab} className="gap-4">
         <TabsList variant="line">
@@ -71,8 +98,7 @@ export function DiscountsPage() {
           <DefinitionsSection
             title="Becas y pago anual"
             tip={CATALOG_TIP}
-            createTo={`${basePath}/nuevo`}
-            createLabel={isDirector ? 'Nuevo descuento' : 'Proponer descuento'}
+            searchLabel="Buscar descuento"
             emptyTitle="Todavía no hay descuentos"
             emptyDescription={isDirector ? 'Creá el primero para ofrecerlo a los alumnos.' : 'Proponé el primero y el ADMIN lo aprueba.'}
             entries={catalogEntries}
@@ -82,6 +108,10 @@ export function DiscountsPage() {
             columns={catalogColumns}
             detailPath={(entry) => `${basePath}/${entry.id}`}
             mobileGroups={CATALOG_GROUPS}
+            closing={closing}
+            isDirector={isDirector}
+            onCloseDialog={() => setClosing(null)}
+            onSeeRequests={() => navigate(inboxPath(roleBase))}
           />
         </TabsContent>
 
@@ -89,8 +119,7 @@ export function DiscountsPage() {
           <DefinitionsSection
             title="Promociones de cohorte"
             tip={PROMOTIONS_TIP}
-            createTo={`${basePath}/promociones/nueva`}
-            createLabel={isDirector ? 'Nueva promoción' : 'Proponer promoción'}
+            searchLabel="Buscar promoción"
             emptyTitle="Todavía no hay promociones"
             emptyDescription={isDirector ? 'Creá una para una carrera, una cohorte o un curso.' : 'Proponé la primera y el ADMIN la aprueba.'}
             entries={promotionEntries}
@@ -100,6 +129,10 @@ export function DiscountsPage() {
             columns={promotionColumns}
             detailPath={(entry) => `${basePath}/${entry.id}`}
             mobileGroups={PROMOTION_GROUPS}
+            closing={closing}
+            isDirector={isDirector}
+            onCloseDialog={() => setClosing(null)}
+            onSeeRequests={() => navigate(inboxPath(roleBase))}
           />
           {promotionEntries.length > 0 && <LostBenefitsSection roleBase={roleBase} promotions={promotionEntries} />}
         </TabsContent>

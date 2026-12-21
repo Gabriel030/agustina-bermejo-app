@@ -45,7 +45,7 @@ function DetailError({ listPath, notFound, onRetry }) {
         <div className="flex gap-2">
           {!notFound && <Button type="button" variant="outline" onClick={onRetry}>Reintentar</Button>}
           <Button asChild variant="outline">
-            <Link to={listPath}>Volver a Descuentos y promociones</Link>
+            <Link to={listPath}>Volver a Descuentos</Link>
           </Button>
         </div>
       </Card>
@@ -91,7 +91,7 @@ export function DiscountDefinitionDetailPage() {
       <Button asChild variant="ghost" size="sm" className="-mt-3 self-start text-ink-soft">
         <Link to={listPath}>
           <ArrowLeft />
-          Volver a Descuentos y promociones
+          Volver a Descuentos
         </Link>
       </Button>
       <Card className="flex flex-col gap-5 p-5">

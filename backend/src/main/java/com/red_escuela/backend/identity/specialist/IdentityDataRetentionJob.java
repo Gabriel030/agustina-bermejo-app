@@ -45,6 +45,8 @@ public class IdentityDataRetentionJob {
         int deleted = purger.purge("refresh_token", "refresh_token", "expires_at < :now", expired);
         deleted += purger.purge("password_reset_token", "password_reset_token", "expires_at < :now", expired);
         deleted += purger.purge("email_verification_token", "email_verification_token", "expires_at < :now", expired);
+        deleted += purger.purge("passkey_challenge", "passkey_challenge", "expires_at < :now or consumed_at < :consumedCutoff",
+                new MapSqlParameterSource("now", now).addValue("consumedCutoff", now.minusDays(1)));
         deleted += purger.purge("login_attempt", "login_attempt", "attempted_at < :loginAttemptCutoff",
                 new MapSqlParameterSource("loginAttemptCutoff", now.minusMonths(settings.loginAttemptMonths())));
         deleted += purger.purge("password_reset_failure", "password_reset_failure", "person_id, source_hash",
