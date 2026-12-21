@@ -178,6 +178,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_EXAM_BOARD_REGISTRATION_WINDOW` | no | `InvalidExamBoardRegistrationWindowException` | evaluation |
 | `INVALID_EXAM_BOARD_REOPEN_REASON` | no | `InvalidExamBoardReopenReasonException` | evaluation |
 | `INVALID_EXAM_REGISTRATION_RECIPIENT` | no | `InvalidExamRegistrationRecipientException` | graduation |
+| `INVALID_FORECAST_REQUEST` | no | `InvalidForecastRequestException` | billing |
 | `INVALID_GRADE` | no | `InvalidGradeException` | shared |
 | `INVALID_GRADE_CORRECTION_REASON` | no | `InvalidGradeCorrectionReasonException` | evaluation |
 | `INVALID_GRADE_ITEM_WEIGHT` | no | `InvalidGradeItemWeightException` | evaluation |
