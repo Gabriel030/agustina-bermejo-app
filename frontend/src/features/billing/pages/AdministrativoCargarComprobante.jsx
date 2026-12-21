@@ -24,7 +24,7 @@ import {
   receiptResultRows,
   receiptSubmissionFailure,
 } from '@/lib/bankTransferReceipt';
-import { moneyValue } from '@/lib/utils';
+import { formatAmount, moneyValue } from '@/lib/utils';
 import { useRoleBasePath } from '@/features/academic-structure';
 
 const STEPS = [
@@ -45,7 +45,7 @@ function formatFileSize(bytes) {
 }
 
 function money(amount, currency) {
-  return formatMoney({ amount: amount.toFixed(2), currency });
+  return formatAmount(amount, currency);
 }
 
 function StudentHeader({ student }) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAmount, formatMoney, formatMoneyTrimmed, moneyValue } from '@/lib/utils';
+import { formatAmount, formatMoney, moneyValue } from '@/lib/utils';
 
 const normalize = (text) => text.replace(/\s/g, ' ');
 
@@ -36,14 +36,26 @@ describe('formatAmount', () => {
   });
 });
 
-describe('formatMoneyTrimmed', () => {
+describe('shared money formatter', () => {
   it('omits the decimals when they are zero and keeps the cents otherwise', () => {
-    expect(normalize(formatMoneyTrimmed({ amount: '46000.00', currency: 'ARS' }))).toBe('$ 46.000');
-    expect(normalize(formatMoneyTrimmed({ amount: '1500.5', currency: 'ARS' }))).toBe('$ 1.500,50');
-    expect(normalize(formatMoneyTrimmed({ amount: '0', currency: 'ARS' }))).toBe('$ 0');
+    expect(normalize(formatMoney({ amount: '46000.00', currency: 'ARS' }))).toBe('$ 46.000');
+    expect(normalize(formatMoney({ amount: '1176000', currency: 'ARS' }))).toBe('$ 1.176.000');
+    expect(normalize(formatMoney({ amount: '1500.5', currency: 'ARS' }))).toBe('$ 1.500,50');
+    expect(normalize(formatMoney({ amount: '0', currency: 'ARS' }))).toBe('$ 0');
   });
 
-  it('returns an empty string without a value', () => {
-    expect(formatMoneyTrimmed(null)).toBe('');
+  it('formats a plain number the same way as a money value', () => {
+    expect(formatAmount(1500.5, 'ARS')).toBe(formatMoney({ amount: '1500.50', currency: 'ARS' }));
+    expect(formatAmount(46000, 'ARS')).toBe(formatMoney({ amount: '46000.00', currency: 'ARS' }));
+  });
+
+  it('keeps the sign on negative amounts and trims their zero cents', () => {
+    expect(normalize(formatAmount(-46000, 'ARS'))).toBe('-$ 46.000');
+    expect(normalize(formatAmount(-1500.5, 'ARS'))).toBe('-$ 1.500,50');
+  });
+
+  it('rounds to cents before deciding whether to show them', () => {
+    expect(normalize(formatAmount(10.004, 'ARS'))).toBe('$ 10');
+    expect(normalize(formatAmount(10.006, 'ARS'))).toBe('$ 10,01');
   });
 });

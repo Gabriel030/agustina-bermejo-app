@@ -63,6 +63,6 @@ class PlatformAdminIsolationTest extends AuthorizationMatrixSupport {
 
     private static boolean isPlatformAdminRoute(String key) {
         String path = key.substring(key.indexOf(' ') + 1);
-        return path.equals("/platform") || path.startsWith("/platform/") || path.equals("/me/modules") || path.startsWith("/me/mfa") || key.equals("GET /me") || key.equals("GET /backups/status");
+        return path.equals("/platform") || path.startsWith("/platform/") || path.equals("/me/modules") || path.startsWith("/me/mfa") || path.startsWith("/me/passkeys") || key.equals("GET /me") || key.equals("GET /backups/status");
     }
 }
