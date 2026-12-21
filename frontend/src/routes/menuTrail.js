@@ -7,7 +7,7 @@ function pathOf(to) {
 function findMenuEntry(groups, pathname) {
   const entries = groups.flatMap((group) => group.items.map((item) => ({ group, item })));
   const matches = entries.filter(({ item }) => isPathWithin(pathOf(item.to), pathname));
-  return matches.sort((a, b) => b.item.to.length - a.item.to.length)[0] ?? null;
+  return matches.sort((a, b) => pathOf(b.item.to).length - pathOf(a.item.to).length)[0] ?? null;
 }
 
 function detailLevels(screenPath, pathname, detailTrail) {

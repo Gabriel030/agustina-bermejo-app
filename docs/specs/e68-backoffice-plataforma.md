@@ -171,7 +171,7 @@ La épica «varios institutos, cada uno con su dominio» (un stack por instituto
 
 Antes de crear cada archivo: `scripts/next-migration.sh --check <n>` y reservar en #2535.
 
-**Numeración real (21-dic, S1):** el bloque V635–V639 no se puede usar en orden: develop ya tenía V630 (E57) y Flyway corre sin `outOfOrder`, así que tomar V635 o V640 dejaría inservibles los números intermedios. Cada rebanada toma el próximo libre de `scripts/next-migration.sh` al abrir su PR; los nombres «V635…V640» de abajo identifican el contenido, no el número. S1 quedó en **V631** (`V631__platform_institute_environment.sql`), sin `report_interval_seconds`, que entra con S2 junto con la ingesta de `intervalSeconds`. La unicidad quedó como índice único sobre `(lower(name), environment)`, en línea con la validación que ya ignoraba mayúsculas. Los nombres de columnas van en inglés; todas las instalaciones aplican todas las migraciones (el panel y el cliente comparten esquema); las tablas que solo usa el panel o solo el cliente quedan vacías en el otro modo.
+**Numeración real (21-dic, S1):** el bloque V635–V639 no se puede usar en orden: develop ya tenía V630 (E57) y Flyway corre sin `outOfOrder`, así que tomar V635 o V640 dejaría inservibles los números intermedios. Cada rebanada toma el próximo libre de `scripts/next-migration.sh` al abrir su PR; los nombres «V635…V640» de abajo identifican el contenido, no el número. S1 quedó en **V631** (`V631__platform_institute_environment.sql`), sin `report_interval_seconds`, que entra con S2 junto con la ingesta de `intervalSeconds`. S2a quedó en **V656** (`V656__platform_instance_sample.sql`): muestras con `sampled_at` de la instancia y unicidad `(institute_id, sampled_at)`, más `report_interval_seconds`; el resumen por hora entra con S2c. La unicidad quedó como índice único sobre `(lower(name), environment)`, en línea con la validación que ya ignoraba mayúsculas. Los nombres de columnas van en inglés; todas las instalaciones aplican todas las migraciones (el panel y el cliente comparten esquema); las tablas que solo usa el panel o solo el cliente quedan vacías en el otro modo.
 
 **V635 — ambiente y host del instituto** (S1)
 
@@ -515,7 +515,7 @@ Límites: hasta 20 mensajes y 512 KB por pedido; 64 KB por `payload` (E67 puede 
 6. **Retención 7 d crudo + 13 meses por hora**, configurable: reversible con una variable.
 7. **Los avisos reutilizan Alertmanager/Telegram (D1/D3)** con dos reglas nuevas; no se crea otro canal.
 8. **Permitir `http` hacia `100.64.0.0/10` en el cliente del latido** (S1) para que DEV reporte por Tailscale; reversible.
-9. **Mockups en dirección B, sin Vidrio Líquido**: la skill `vidrio-liquido-mockup` del encargo no existe y el estilo se retiró (`docs/context/design-system.md:5`; `noLiteralBlur.test.js` prohíbe el desenfoque).
+9. **Mockups en Dirección B**, el único diseño vigente (`docs/context/design-system.md`, `frontend/src/theme/tokens.css`); `noLiteralBlur.test.js` prohíbe el desenfoque.
 10. **Panel en la instalación actual por ahora; varios institutos y `admin.*` diferidos** por decisión del dueño (21-dic). Mudarlo después es cambiar dónde se enciende `PLATFORM_PANEL_ENABLED`.
 11. **Backoffice solo por tailnet con V1 (`tailscale serve` + 404 público a `/api/platform/*`) y no con una regla por IP**: la regla por IP falla abierta si el Caddy no confía en el puente; la ausencia de la ruta en el dominio público falla cerrada (3.3).
 
