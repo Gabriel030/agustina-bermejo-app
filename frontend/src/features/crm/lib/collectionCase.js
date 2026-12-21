@@ -34,15 +34,6 @@ export function overdueDaysTone(days) {
   return days > DANGER_OVERDUE_DAYS ? 'danger' : 'warning';
 }
 
-export function formatPromiseMoney(money) {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: money.currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(money.amount));
-}
-
 export function promiseMoneyOf(value) {
   return { amount: Number(value).toFixed(2), currency: 'ARS' };
 }

@@ -8,7 +8,7 @@ import { InvoiceCoverageList } from '@/features/billing/components/InvoiceCovera
 import { BankTransferReceiptFields } from '@/components/billing/BankTransferReceiptFields';
 import { useReceiptFields } from '@/components/billing/useReceiptFields';
 import { useSubmitBankTransferReceipt } from '@/hooks/useBilling';
-import { formatDate, formatMoney } from '@/lib/billing';
+import { formatDate } from '@/lib/billing';
 import {
   buildReceiptSubmission,
   receiptFormErrors,
@@ -17,7 +17,7 @@ import {
   selectedTotal,
   todayIsoDate,
 } from '@/lib/bankTransferReceipt';
-import { cn, moneyValue } from '@/lib/utils';
+import { cn, formatAmount, moneyValue } from '@/lib/utils';
 import { smoothScrollBehavior } from '@/lib/scrollBehavior';
 
 const COPY = {
@@ -240,8 +240,8 @@ export function BankTransferReceiptForm({
       </Card>
 
       <StickyActionBar
-        summary={formatMoney({ amount: Number.isFinite(amount) ? amount.toFixed(2) : '0.00', currency })}
-        hint={`${summaryLabel} · total elegido ${formatMoney({ amount: total.toFixed(2), currency })}`}
+        summary={formatAmount(Number.isFinite(amount) ? amount : 0, currency)}
+        hint={`${summaryLabel} · total elegido ${formatAmount(total, currency)}`}
       >
         {staff && (
           <Button type="button" variant="outline" className="min-h-11" onClick={onCancel}>
