@@ -2,7 +2,7 @@
 
 > Spec técnica y funcional. Issue [#2541](https://github.com/Gabriel030/agustina-bermejo-app/issues/2541). Sesión `e67-feedback-spec`, 21-dic-2026.
 > Relevado contra `origin/develop` (`ed905b2b`). Migraciones: bloque **V630–V634** reservado en #2535.
-> **Dependencia:** la arquitectura central de E68 (#2542). Al momento de escribir esto `docs/specs/e68-backoffice-plataforma.md` no está en `develop` ni hay PR abierto: todo lo que depende de E68 está marcado **[dep. E68]** y apoya en lo que ya existe (ADR 0005: panel central E56, credencial por instituto, latido). Al aparecer la spec de E68 se revisa la sección 4.3 y la 5.4.
+> **Dependencia:** E68 (#2542, spec en el PR #2546). Alineada con su sección 11 («Contrato para E67»): los mensajes viajan por el buzón de salida y entrada de E68 (`type=FEEDBACK`); las imágenes, que no caben en un mensaje, por un endpoint complementario de E67. El ambiente (PROD/DEV) lo da el registro del instituto en el panel (V635 de E68), no la instalación. Lo que queda por confirmar con E68 está marcado **[a confirmar con E68]**.
 > Mockups: ver la sección 9 (Artifact interactivo, revisado por `ux-advisor`).
 
 ## 1. Qué se pide y qué no
@@ -187,12 +187,12 @@ El usuario que envía **no puede leerlo después** y **no recibe respuesta** por
 |---|---|---|---|
 | Enviar feedback | `POST /feedback` (instituto) | Cualquier usuario autenticado **que no sea** `PLATFORM_ADMIN` | Cae en `anyRequest().access(authenticatedExceptPlatformAdmin)`; sin permiso de la grilla (no lo gobierna el Director) |
 | Leer config | `GET /me/feedback-config` | Ídem | Ídem |
-| Recibir feedback | `POST /platform-sync/feedback` (central) | La instalación, con `X-Institute-Credential` | `permitAll` + credencial por instituto + tope por IP y por instituto |
+| Recibir imágenes de un feedback | `PUT /platform-sync/feedback/{messageId}/attachments/{position}` (central; el texto llega por `POST /platform-sync/messages` de E68) | La instalación, con `X-Institute-Credential` | `permitAll` + credencial por instituto + tope por IP y por instituto |
 | Leer, cambiar estado, notar, exportar | `/platform/feedback/**` (central) | `PLATFORM_ADMIN` | `/platform/**` ya exige `ROLE_PLATFORM_ADMIN`; controllers con `@ConditionalOnProperty(app.platform.panel.enabled)` |
 
 Salvaguardas que se verifican con tests (sección 8): en el contrato OpenAPI **no hay ningún `GET`/`PUT`/`PATCH`/`DELETE` con «feedback» en el path fuera de `/platform/feedback/**`**; el Director recibe 403 en `/platform/feedback`; el `audit_log` y los logs no incluyen título ni detalle (solo el id); los dumps/exportaciones del instituto no incluyen la tabla (no hay endpoint de exportación genérico de tablas; se deja asentado en el test).
 
-### 4.4 En la central **[dep. E68]**
+### 4.4 En la central
 
 La central es la misma base de código en modo `panel`. Sus tablas las crea el mismo Flyway (cada instalación tiene todas las tablas, las que no usa quedan vacías):
 
@@ -201,7 +201,6 @@ create table platform_feedback (
     id uuid primary key,
     institute_id bigint not null references platform_institute (id),
     external_id uuid not null,
-    environment varchar(10) not null,
     active_role varchar(30) not null,
     reporter_name varchar(120) not null,
     reporter_email varchar(254) not null,
@@ -222,7 +221,7 @@ create table platform_feedback (
     constraint platform_feedback_status check (status in ('NEW', 'SEEN', 'RESOLVED'))
 );
 create index platform_feedback_inbox on platform_feedback (status, submitted_at desc);
-create index platform_feedback_filters on platform_feedback (institute_id, environment, active_role, screen_pattern);
+create index platform_feedback_filters on platform_feedback (institute_id, active_role, screen_pattern);
 
 create table platform_feedback_attachment (
     id uuid primary key,
@@ -247,32 +246,21 @@ create table platform_feedback_note (
 Migraciones: **V632** `platform_feedback`, **V633** `platform_feedback_attachment`, **V634** `platform_feedback_note`. Con eso el bloque V630–V634 queda **agotado**; si E68 o la rebanada de resolución necesitan más, se piden en #2535.
 
 - `institute_id` sale de la **credencial**, nunca del cuerpo.
-- `environment` (`dev`/`prod`) lo informa la instalación desde una propiedad nueva `app.environment` (variable `APP_ENVIRONMENT`, default `prod`). **[dep. E68]**: E68 muestra métricas «eligiendo ambiente (dev o prod) e instituto»; si E68 ya define la identidad del ambiente (por ejemplo un campo en `platform_institute` o en el latido), se usa esa y esta propiedad se descarta.
+- El **ambiente** (PROD/DEV) no se guarda acá ni lo informa la instalación: es la columna `platform_institute.environment` de E68 (V635), que el panel ya asocia a la credencial. Los filtros y la exportación lo toman por `join`. No hay propiedad `app.environment`.
+- `external_id` es el `messageId` del mensaje de E68 (clave de idempotencia). `platform_feedback` se llena desde el mensaje recibido (5.1); no se guardan en E68 dos copias del dato personal: al copiar, el *handler* deja el `payload` del buzón de entrada como `{"movedTo":"platform_feedback"}` **[a confirmar con E68: que el tipo pueda reemplazar su propio payload]**.
 - `reporter_name` y `reporter_email` (decisión del dueño, P2) los lee el **servidor del instituto** del usuario autenticado al armar la entrega (nunca del cuerpo del navegador) y viajan solo hacia la central por el canal autenticado. La central **no** guarda `person_id` ni id de persona: el contacto es el mail.
 - Se muestran solo en el detalle y en la exportación de la bandeja del `PLATFORM_ADMIN`; no aparecen en el log de auditoría ni en métricas. Al cumplirse la retención (6.3) se borran con el resto.
 - La instancia central también tiene la tabla `feedback_submission` (vacía): no hay envío desde el `PlatformLayout` (ver 7).
 
 ## 5. Entrega, reintentos y antispam
 
-### 5.1 Contrato mínimo de entrega **[dep. E68]**
+### 5.1 Contrato de entrega (sobre el buzón de E68)
 
-Se propone una sola interfaz, compatible con lo que ya hay (mismo sentido, misma credencial, mismo cliente HTTP seguro que `PanelHeartbeatClient`):
-
-```http
-POST /platform-sync/feedback
-X-Institute-Credential: <credencial del instituto>
-Idempotency-Key: <externalId>
-Content-Type: multipart/form-data
-
-meta (application/json)
-image1, image2, image3 (image/jpeg | image/png, opcionales)
-```
+E67 no define transporte propio para el texto: usa el contrato de E68 (sección 11 de su spec): `PlatformOutbox.enqueue("FEEDBACK", 1, payload)` en la misma transacción que guarda `feedback_submission`; el job de E68 (`PanelOutboxSenderJob`) lo envía por `POST /platform-sync/messages` con `X-Institute-Credential`, con reintento exponencial de 1 min a 6 h y deduplicación por `(instituto, messageId)`. E67 aporta solo el `type`, el `payload` y su validador en `PlatformMessageTypeRegistry` (`UNKNOWN_TYPE` / `INVALID_SCHEMA` / `TOO_LARGE` los decide E68).
 
 ```json
 {
-  "externalId": "<uuid>",
   "submittedAt": "2026-12-21T14:03:11Z",
-  "environment": "prod",
   "activeRole": "docente",
   "reporterName": "Nombre Apellido",
   "reporterEmail": "persona@ejemplo.org",
@@ -284,41 +272,47 @@ image1, image2, image3 (image/jpeg | image/png, opcionales)
   "appVersion": "53.0.1",
   "backendVersion": "53.0.1",
   "clientContext": { "viewport": "390x840", "dpr": 3, "pwa": true, "theme": "dark", "online": true, "browser": "Chrome 131" },
-  "recentErrors": [{ "at": "2026-12-21T14:02:50Z", "scope": "screen", "name": "ApiError", "message": "ApiError status=500 code=GRADE_SAVE_FAILED", "requestId": "<uuid>" }]
+  "recentErrors": [{ "at": "2026-12-21T14:02:50Z", "scope": "screen", "name": "ApiError", "message": "ApiError status=500 code=GRADE_SAVE_FAILED", "requestId": "<uuid>" }],
+  "attachments": [{ "position": 1, "contentType": "image/png", "sizeBytes": 812345, "sha256": "<64 hex>" }]
 }
 ```
 
-Respuestas: `201` (guardado), `200` (ya recibido: idempotente por `(institute_id, externalId)`), `400/413/415/422` (rechazo definitivo), `401/403` (credencial inválida o revocada), `429` (tope; trae `Retry-After`), `5xx`/red (reintentable). La central **revalida todo**: firma real de las imágenes, tamaños, longitudes, lista cerrada de claves de `clientContext`, y descarta lo que sobre.
+Sin `environment` ni instituto: los pone la central por la credencial. El payload queda muy por debajo de los 64 KB de E68 (título 120, detalle 4000, 5 errores).
+
+**Imágenes (complemento de E67).** El contrato de E68 limita el payload a 64 KB (256 KB con captura) y las imágenes de E67 llegan a 10 MB, así que no viajan en el mensaje. Cada imagen se sube después por:
+
+```http
+PUT /platform-sync/feedback/{messageId}/attachments/{position}
+X-Institute-Credential: <credencial del instituto>
+Content-Type: image/jpeg | image/png
+X-Content-Sha256: <64 hex>
+```
+
+Misma credencial, mismo cliente HTTP seguro y mismo tope por IP que el resto de `/platform-sync/**` (se agrega la ruta a `SecurityConfig` y a `RequestRateLimitFilter`, igual que E68 hace con `/messages`). Idempotente por `(instituto, messageId, position)`: `201` guardada, `200` ya estaba, `404` el mensaje todavía no llegó (reintentable), `400/413/415/422` rechazo definitivo (la central revalida firma real, tamaño y que el `sha256` coincida con el declarado en el mensaje), `401/403`, `429`, `5xx`. Hasta que lleguen todas, el feedback aparece en la bandeja con «imagen pendiente» y el texto ya visible.
 
 ### 5.2 Envío desde el instituto
 
-`POST /feedback` (multipart `meta` + `images[]`) valida, guarda `feedback_submission` + adjuntos en **una transacción** y responde `201 {id, status:"PENDING"}` **sin esperar a la central**: el usuario nunca ve un error por culpa de la central caída. El envío real lo hace el job.
+`POST /feedback` (multipart `meta` + `images[]`) valida, guarda `feedback_submission` + adjuntos (y, desde S4, encola el mensaje en el buzón de E68) en **una transacción** y responde `201 {id, status:"PENDING"}` **sin esperar a la central**: el usuario nunca ve un error por culpa de la central caída. El texto lo envía el buzón de E68 y las imágenes las sube `FeedbackAttachmentUploadJob`.
 
-### 5.3 Outbox propio con reintentos
+### 5.3 Reintentos y estados
 
-No se usa el registro de eventos de Modulith (ADR 0003): sirve para efectos sin binarios y reintenta cada 5 min hasta 100 veces; acá hace falta espera creciente, un plazo de vida y estado visible. `FeedbackDeliveryJob` (ShedLock, cada 60 s, solo con `app.platform.panel-client.enabled`):
-
-| Resultado de la central | Estado | Próximo intento |
-|---|---|---|
-| `2xx` | `SENT`, `sent_at` | — |
-| red, timeout, `5xx`, `429` | `PENDING` | `now + backoff(attempts)`: 1 min, 5 min, 30 min, 2 h, 6 h, 12 h, luego cada 12 h (respeta `Retry-After` si es mayor) |
-| `401/403` | `PENDING` | cada 6 h y alerta (credencial revocada: el latido también falla) |
-| `400/413/415/422` | `REJECTED` | no se reintenta; contador y log con el código (sin texto) |
-| 14 días sin éxito | `EXPIRED` | no se reintenta |
-
-Métricas Prometheus: `feedback_outbox_pending`, `feedback_outbox_oldest_pending_seconds`, `feedback_outbox_rejected_total`, `feedback_outbox_expired_total`; regla de alerta si el más viejo supera 24 h (mismo estilo que `EventDeadLetterNotEmpty`). Un reintento manual de `REJECTED`/`EXPIRED` no se ofrece (no hay quién lo vea en el instituto); se diagnostica por métrica y log.
+- **Mensaje:** reintentos, deduplicación, alerta de pendientes y respuesta `ACCEPTED`/`DUPLICATE`/`REJECTED` son de E68 (1 min a 6 h; alerta con más de 5.000 pendientes o el más viejo sobre 24 h). E67 no los reimplementa.
+- **Imágenes:** `FeedbackAttachmentUploadJob` (ShedLock, cada 60 s, solo con `app.platform.panel-client.enabled`) sube las de los envíos cuyo mensaje ya salió (`sent_at` no nulo en `platform_outbound_message`). Espera creciente 1 min, 5 min, 30 min, 2 h, 6 h y luego cada 6 h (respeta `Retry-After`); con `401/403` espera 6 h y alerta; con `400/413/415/422` marca `REJECTED`.
+- **Estado de `feedback_submission`:** `PENDING` hasta que el mensaje salió y todas las imágenes subieron → `SENT`. `REJECTED` si E68 rechaza el mensaje o la central rechaza una imagen (queda el código, sin texto). `EXPIRED` a los 14 días sin éxito. **[a confirmar con E68]:** una consulta de solo lectura del estado de un mensaje saliente por `messageId` (por ejemplo `PlatformOutbox.statusOf(UUID)`), para no leer su tabla directo.
+- Métricas propias: `feedback_attachment_upload_pending`, `feedback_attachment_upload_oldest_seconds`, `feedback_submission_rejected_total`, `feedback_submission_expired_total`; regla de alerta si la imagen más vieja pendiente supera 24 h (mismo estilo que `EventDeadLetterNotEmpty`). Sin reintento manual de `REJECTED`/`EXPIRED`: se diagnostica por métrica y log.
+- No se usa el registro de eventos de Modulith (ADR 0003): sirve para efectos sin binarios y reintenta cada 5 min hasta 100 veces.
 
 ### 5.4 Antispam
 
 - **Por persona (límite pedido por el dueño):** nuevo limitador en `RequestRateLimitFilter` para `POST /feedback`: `app.rate-limit.feedback.capacity=5`, `refill` de 5 por hora por usuario (más estricto que el genérico de escritura); `429` con `Retry-After` y `code=FEEDBACK_RATE_LIMITED`. Tope diario de 20 por persona contado en base (`feedback_submission`). Si lo supera, el formulario muestra «Llegaste al límite de envíos por hoy; probá mañana» (el borrador se conserva en memoria). Los números son configurables (`app.rate-limit.feedback.*`, `app.feedback.daily-limit`).
 - **Por instalación:** tope de 20 pendientes por persona (`FEEDBACK_BACKLOG_FULL`, 429) para que una central caída no llene el disco, y tope global de 500 pendientes.
-- **En la central:** `/platform-sync/feedback` con tope por IP (como el latido) y por instituto (`app.rate-limit.feedback-ingest.*`, 60 por hora).
+- **En la central:** el tope por IP es el de `/platform-sync/**` (E68). Además, el *handler* de `FEEDBACK` cuenta por instituto (`app.rate-limit.feedback-ingest.capacity`, 60 por hora) y devuelve `REJECTED` con `TOO_LARGE` o `INVALID_SCHEMA` según corresponda; el mensaje rechazado por tope no se reintenta, así que el tope por instituto queda holgado frente al de 5 por hora por persona.
 - **Contenido:** título y detalle se recortan y se normalizan (sin caracteres de control); se rechaza un envío idéntico (mismo hash de título+detalle del mismo usuario) en las últimas 24 h con `200` e id existente (no duplica); sin links activos en la bandeja (se muestran como texto).
 - `KeyedRateLimiter` ya limita claves en memoria (`max-tracked-keys`): no crece.
 
 ## 6. Bandeja del dueño y moderación mínima
 
-### 6.1 Bandeja (central, `PlatformLayout`) **[dep. E68: ubicación en el backoffice]**
+### 6.1 Bandeja (central, `PlatformLayout` del backoffice de E68)
 
 Ruta `/platform_admin/feedback`, entrada «Feedback» del menú del `platform_admin` (`roleMenu.js`), con contador de «Nuevo». Reusa `DataTable` en modo servidor, `KpiSegmentedGroup`/`KpiFilterChip` (`segmented`) para estado (Nuevo / Visto / Resuelto, con contadores del backend), `TableToolbar` con buscador (título y detalle), y los filtros de columna `ColumnFilter`: **pantalla** (select por `screen_name`), **instituto**, **ambiente** (dev/prod), **rol** y **fecha** (rango). Fila clickeable con chevron (P1 del catálogo de criterios de UI) → detalle en `Sheet` lateral (escritorio) / página (móvil) con: título, detalle, **remitente (nombre y mail, con «Copiar mail»)**, imágenes (visor ampliable), pantalla (nombre + patrón), contexto, errores recientes, estado, notas y acciones.
 
@@ -358,7 +352,7 @@ Cambios **solo aditivos** en `contracts/openapi.json` (sin ruptura; no requiere 
 |---|---|---|---|
 | `GET /me/feedback-config` | instituto | autenticado, no `PLATFORM_ADMIN` | `200 {enabled, maxImages, maxImageBytes, maxTotalBytes, titleMax, detailMax}` |
 | `POST /feedback` | instituto | ídem | `201 {id, status}`; `400 FEEDBACK_INVALID`; `413 FEEDBACK_ATTACHMENT_TOO_LARGE`; `415 FEEDBACK_ATTACHMENT_TYPE_UNSUPPORTED`; `422 FEEDBACK_TOO_MANY_ATTACHMENTS`; `429 FEEDBACK_RATE_LIMITED` / `FEEDBACK_BACKLOG_FULL`; `404` si `enabled=false` (como un módulo apagado) |
-| `POST /platform-sync/feedback` | central | credencial de instituto | ver 5.1 |
+| `PUT /platform-sync/feedback/{messageId}/attachments/{position}` | central | credencial de instituto | ver 5.1; el texto viaja por `POST /platform-sync/messages` (E68) |
 | `GET /platform/feedback` | central | `PLATFORM_ADMIN` | `200` página `{items[], page, totalPages, totalCount, counts{NEW,SEEN,RESOLVED}, facets{screen,institute,environment,role}}`; filtros `status`, `instituteId`, `environment`, `role`, `screenPattern`, `from`, `to`, `q`, `page`, `size`, `sort` |
 | `GET /platform/feedback/{id}` | central | ídem | `200` detalle con notas; marca `SEEN` |
 | `GET /platform/feedback/{id}/attachments/{position}` | central | ídem | `200` bytes; `Content-Type` real, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`; jamás URL pública |
@@ -443,11 +437,11 @@ Nota para el dueño: guardar nombre y mail en la central convierte a la platafor
 - `submitFeedbackIsRateLimitedPerUser` y `rateLimitOfOneUserDoesNotAffectAnother`
 - `identicalSubmissionWithinTwentyFourHoursIsNotDuplicated`
 - `backlogLimitPerPersonReturnsTooManyRequests`
-- `deliveryJobMarksSentOnCreated` / `deliveryJobTreatsAlreadyReceivedAsSent`
-- `deliveryJobAppliesIncreasingBackoffOnServerError` y `deliveryJobHonorsRetryAfter`
-- `deliveryJobMarksRejectedOnUnprocessableEntity` y `deliveryJobExpiresAfterFourteenDays`
-- `deliveryJobKeepsPendingWhenCredentialIsRejected`
-- `ingestStoresFeedbackWithInstituteFromCredential` / `ingestIsIdempotentByExternalId` / `ingestRevalidatesImageSignature` / `ingestRejectsRevokedCredential` / `ingestIsRateLimitedPerInstitute` / `ingestDropsUnknownContextKeys`
+- `submissionIsEnqueuedInSameTransactionAsSavingIt` / `submissionStaysPendingUntilMessageSentAndAllImagesUploaded`
+- `attachmentUploadWaitsUntilMessageIsSent` / `attachmentUploadAppliesIncreasingBackoffOnServerError` / `attachmentUploadHonorsRetryAfter`
+- `attachmentUploadMarksRejectedOnUnprocessableEntity` / `submissionExpiresAfterFourteenDays` / `attachmentUploadKeepsPendingWhenCredentialIsRejected`
+- `handlerStoresFeedbackWithInstituteFromCredential` / `handlerIsIdempotentByMessageId` / `handlerRejectsInvalidSchemaAndUnknownContextKeys` / `handlerIsRateLimitedPerInstitute` / `handlerEmptiesInboundPayloadAfterCopy`
+- `attachmentEndpointRevalidatesImageSignatureAndSha256` / `attachmentEndpointIsIdempotentByPosition` / `attachmentEndpointReturnsNotFoundBeforeMessageArrives` / `attachmentEndpointRejectsRevokedCredential` / `environmentFilterUsesInstituteRegistration`
 - `directorGetsForbiddenOnPlatformFeedback` y `institutionRolesGetForbiddenOnPlatformFeedback` (cada rol)
 - `noFeedbackReadEndpointExistsOutsidePlatformPath` (recorre el OpenAPI generado)
 - `listFeedbackFiltersByScreenInstituteEnvironmentRoleAndDateRange`
@@ -482,14 +476,14 @@ Estimación en días de un agente de la célula (incluye tests y documentación)
 | S1 | **BE instituto: recibir y guardar.** Módulo `feedback`; `POST /feedback`, `GET /me/feedback-config`; validación, límites, `FileStorageService.storeFeedbackImage`; antispam por usuario; interruptor `app.feedback.enabled` (default `false`); contrato y mocks | — | 3,5 d | V630, V631 |
 | S2 | **FE: base común.** `screenRegistry` + guardia, `recentClientErrors`, `feedbackContext`, `feedbackImages` | — (paralela a S1) | 2,5 d | — |
 | S3 | **FE: etiqueta + formulario** (sin captura), estados, accesibilidad, privacidad, montaje en `RoleShell`; con MSW. Requiere mockup aprobado | S1, S2 | 4 d | — |
-| S4 | **Entrega a la central.** Job con outbox, backoff, métricas y alerta; `POST /platform-sync/feedback`; tope por IP/instituto; `app.environment` | S1, **E68** (contrato de latido, ambiente) | 4 d | V632, V633 |
-| S5 | **Bandeja del dueño.** Lista, filtros, detalle, estados, notas, exportar, auditoría; pantalla en `PlatformLayout`. Requiere mockup aprobado | S4, **E68** (shell del backoffice) | 5 d | V634 |
+| S4 | **Entrega a la central.** conectar el alta con `PlatformOutbox.enqueue`; validador y *handler* `FEEDBACK` en la central; `PUT /platform-sync/feedback/{id}/attachments/{n}`; `FeedbackAttachmentUploadJob`; métricas y alerta | S1, **E68 S1 y S6** (ambiente; buzón) | 3,5 d | V632, V633 |
+| S5 | **Bandeja del dueño.** Lista, filtros, detalle, estados, notas, exportar, auditoría; pantalla en `PlatformLayout`. Requiere mockup aprobado | S4, **E68 S1** (shell y selector de ambiente) | 5 d | V634 |
 | S6 | **Retención y limpieza** (instituto 30 días; central 12 meses) + docs de retención | S4 | 1,5 d | — |
 | S7 | **Captura de pantalla opcional** (sin herramienta de tapar) | S3 | 2 d | — |
 
-**Orden:** S1 ‖ S2 → S3 → S4 → S5 → S6 → S7. Total ≈ 22,5 d de agente; camino crítico S1 → S3 → S4 → S5 ≈ 16,5 d. S1–S3 no dependen de E68; sin S4 la etiqueta queda apagada (`app.feedback.enabled=false`) en todas las instalaciones, para no acumular feedback sin destino. Antes de S4: alinear 4.4 y 5.1 con `docs/specs/e68-backoffice-plataforma.md` cuando exista (credencial, latido, identidad del ambiente, ubicación de la pantalla).
+**Orden:** S1 ‖ S2 → S3 → S4 → S5 → S6 → S7. Total ≈ 22 d de agente; camino crítico S1 → S3 → S4 → S5 ≈ 16,5 d. S1–S3 no dependen de E68; sin S4 la etiqueta queda apagada (`app.feedback.enabled=false`) en todas las instalaciones, para no acumular feedback sin destino. S1 guarda `feedback_submission` sin encolar; el alta se conecta a `PlatformOutbox.enqueue` en S4, cuando existe el buzón de E68 (su S6).
 
-**Riesgos:** (1) el desajuste 5 MB × 3 vs 10 MB multipart se resolvió con tope total (2.4); (2) imágenes con datos de alumnos: riesgo aceptado por el dueño (P3); nombre y mail de usuarios de todos los institutos quedan en la central (P2): reflejarlo en la política de privacidad; (3) `html-to-image` es una dependencia nueva (S7, opcional: decidir al llegar); (4) si E68 cambia el contrato de latido, S4 se rehace en la parte de transporte; (5) los 5 números de migración quedan agotados.
+**Riesgos:** (1) el desajuste 5 MB × 3 vs 10 MB multipart se resolvió con tope total (2.4); (2) imágenes con datos de alumnos: riesgo aceptado por el dueño (P3); nombre y mail de usuarios de todos los institutos quedan en la central (P2): reflejarlo en la política de privacidad; (3) `html-to-image` es una dependencia nueva (S7, opcional: decidir al llegar); (4) si E68 cambia el contrato del buzón (sección 11 de su spec), S4 se rehace en la parte de transporte; (4b) E68 §11 dice que el payload no lleva mail y E67 (P2) sí lleva nombre y mail: hay que ajustar esa frase de E68 **[a confirmar con E68]**; (5) los 5 números de migración quedan agotados.
 
 ## 13. Documentación a actualizar al implementar
 
