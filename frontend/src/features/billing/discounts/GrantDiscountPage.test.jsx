@@ -88,7 +88,7 @@ describe('GrantDiscountPage', () => {
     toastMock.error.mockClear();
   });
 
-  it('shows the student and the enrollment, previews with the server and grants directly as director', async () => {
+  it('shows the student and the enrollment, previews with the server and grants directly as ADMIN', async () => {
     const previews = [];
     let granted;
     mockEnvironment({ onPreview: (body) => previews.push(body), onGrant: (body) => (granted = body) });
@@ -141,11 +141,11 @@ describe('GrantDiscountPage', () => {
     expect(await screen.findByRole('heading', { name: 'Proponer descuento' })).toBeInTheDocument();
     expect(screen.getByText(/si nadie decide antes del primer día del período de inicio, la propuesta vence/i)).toBeInTheDocument();
     await fillIndividual(user);
-    await user.click(screen.getByRole('button', { name: 'Enviar al director' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar al ADMIN' }));
 
     expect(await screen.findByText('Legajo del alumno')).toBeInTheDocument();
     const [message, options] = toastMock.success.mock.calls[0];
-    expect(message).toBe('Enviado al director para aprobación.');
+    expect(message).toBe('Enviado al ADMIN para aprobación.');
     expect(options.action.label).toBe('Ver mis pedidos');
   });
 

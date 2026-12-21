@@ -9,6 +9,8 @@ import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useInstitutes } from '@/features/platform/hooks/useInstitutes';
+import { InstituteAdminsTab } from '@/features/platform/components/InstituteAdminsTab';
+import { InstituteDataTab } from '@/features/platform/components/InstituteDataTab';
 import { InstituteModulesTab } from '@/features/platform/components/InstituteModulesTab';
 import { InstituteHistoryTab } from '@/features/platform/components/InstituteHistoryTab';
 import { InstituteCredentialTab } from '@/features/platform/components/InstituteCredentialTab';
@@ -56,12 +58,20 @@ export function InstitutoDetalle() {
           También registrado en {ENVIRONMENT_LABELS[sibling.environment]}
         </Link>
       )}
-      <Tabs defaultValue="modules">
+      <Tabs defaultValue="data">
         <TabsList variant="line">
+          <TabsTrigger value="data">Datos</TabsTrigger>
+          <TabsTrigger value="admins">ADMINs</TabsTrigger>
           <TabsTrigger value="modules">Módulos</TabsTrigger>
           <TabsTrigger value="history">Historial</TabsTrigger>
           <TabsTrigger value="credential">Credencial</TabsTrigger>
         </TabsList>
+        <TabsContent value="data" className="pt-4">
+          <InstituteDataTab key={`${institute.name}|${institute.webAddress}`} institute={institute} />
+        </TabsContent>
+        <TabsContent value="admins" className="pt-4">
+          <InstituteAdminsTab institute={institute} />
+        </TabsContent>
         <TabsContent value="modules" className="pt-4">
           <InstituteModulesTab rows={moduleRowsOf(institute)} onToggle={(code, enabled) => setChange({ code, enabled })} />
         </TabsContent>

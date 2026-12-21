@@ -225,6 +225,10 @@ PUT,/holidays/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""date"":""2026
 DELETE,/holidays/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/institution/academic-settings,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/institution/academic-settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""justificationDeadlineBusinessDays"":5,""evaluationConfigDueDays"":15}"
+GET,/institution/branding,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
+GET,/institution/branding/{kind},PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
+PUT,/institution/branding/{kind},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+DELETE,/institution/branding/{kind},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/informative-sessions,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/informative-sessions,DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,"{""title"":""Charla"",""scheduledAt"":""2030-01-01T10:00:00"",""modality"":""ONLINE"",""meetingUrl"":""https://meet.example.com/x""}"
 PUT,/informative-sessions/{id},DENY,DENY,DENY,ALLOW,DENY,DENY,ALLOW,DENY,,"{""title"":""Charla"",""scheduledAt"":""2030-01-01T10:00:00"",""modality"":""ONLINE"",""meetingUrl"":""https://meet.example.com/x""}"

@@ -3,7 +3,7 @@ export const PLATFORM_ROLE = 'PLATFORM_ADMIN';
 export const ROLE_ORDER = ['DIRECTOR', 'SUBDIRECTOR', 'ADMINISTRATIVO', 'PRECEPTOR', 'DOCENTE', 'ALUMNO'];
 
 export const ROLE_LABELS = {
-  DIRECTOR: 'Director',
+  DIRECTOR: 'ADMIN',
   SUBDIRECTOR: 'Subdirector',
   ADMINISTRATIVO: 'Administrativo',
   PRECEPTOR: 'Preceptor',

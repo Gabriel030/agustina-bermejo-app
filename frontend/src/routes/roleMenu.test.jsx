@@ -170,7 +170,7 @@ describe('role menu manifest', () => {
   it('builds the director offering grid with the curriculum and the calendar', () => {
     expect(sectionView(sectionsOf('director', 'offering'))).toEqual([
       ['Qué se dicta', ['Ciclos y comisiones', 'Carreras y materias', 'Aulas', 'Esquemas de evaluación']],
-      ['Calendario', ['Períodos', 'Feriados', 'Turnos de cursada']],
+      ['Calendario', ['Períodos', 'Feriados', 'Turnos de cursada', 'Calendario']],
     ]);
   });
 
@@ -265,15 +265,17 @@ describe('role menu manifest', () => {
     ]);
   });
 
-  it('builds the administrative coursework sections and keeps the offering flat when it has four screens', () => {
+  it('builds the administrative coursework sections and splits the offering into curriculum and calendar sections', () => {
     expect(sectionView(sectionsOf('administrativo', 'coursework'))).toEqual([
       ['Asistencia', ['Solicitudes de asistencia', 'Alumnos en riesgo']],
       ['Exámenes y cierres', ['Mesas de examen (finales)', 'Cierres de comisión']],
       ['Seguimiento', ['Reportes', 'Retención por cohorte']],
     ]);
     const offering = groupMenuItems('administrativo', menuItemsFor('administrativo')).find((group) => group.id === 'offering');
-    expect(offering.sections).toBeUndefined();
-    expect(labelsOf(offering.items)).toEqual(['Carreras y materias', 'Aulas', 'Períodos', 'Feriados']);
+    expect(sectionView(offering.sections)).toEqual([
+      ['Qué se dicta', ['Carreras y materias', 'Aulas']],
+      ['Calendario', ['Períodos', 'Feriados', 'Calendario']],
+    ]);
   });
 
   it('groups the graduation screens under Títulos and the staff screens under Personas for the administrative role', () => {
@@ -297,9 +299,12 @@ describe('role menu manifest', () => {
     expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/subdirector/permisos']);
   });
 
-  it('builds the subdirector offering flat and the billing grid without the approvals entry', () => {
+  it('builds the subdirector offering in sections and the billing grid without the approvals entry', () => {
     const offering = groupMenuItems('subdirector', menuItemsFor('subdirector')).find((group) => group.id === 'offering');
-    expect(offering.sections).toBeUndefined();
+    expect(sectionView(offering.sections)).toEqual([
+      ['Qué se dicta', ['Carreras y materias', 'Aulas']],
+      ['Calendario', ['Períodos', 'Feriados', 'Calendario']],
+    ]);
     expect(sectionView(sectionsOf('subdirector', 'billing'))).toEqual([
       ['Cobrar', ['Estados de cuenta', 'Emisión mensual', 'Recordatorios de pago', 'Medios de pago']],
       ['Precios y descuentos', ['Simulador de cuota', 'Precios', 'Descuentos']],
@@ -327,6 +332,7 @@ describe('role menu manifest', () => {
   it('keeps the preceptor entries in the agreed order', () => {
     expect(menuItemsFor('preceptor').map((item) => item.label)).toEqual([
       'Inicio',
+      'Calendario',
       'Alumnos',
       'Solicitudes de ingreso',
       'Listas de espera',
@@ -372,10 +378,10 @@ describe('role menu manifest', () => {
     expect(coursework.sections).toBeUndefined();
     expect(labelsOf(coursework.items)).toEqual(['Solicitudes de asistencia', 'Alumnos en riesgo', 'Mesas de examen (finales)']);
     expect(offering.sections).toBeUndefined();
-    expect(labelsOf(offering.items)).toEqual(['Ciclos y comisiones', 'Aulas', 'Períodos']);
+    expect(labelsOf(offering.items)).toEqual(['Ciclos y comisiones', 'Aulas', 'Períodos', 'Calendario']);
   });
 
   it('hides the platform admin home from the menu', () => {
-    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups']);
+    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Institutos', 'Módulos', 'Auditoría', 'Backups']);
   });
 });

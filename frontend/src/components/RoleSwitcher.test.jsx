@@ -13,6 +13,8 @@ import { readLastRole, writeLastRole } from '@/lib/activeRole';
 
 let currentUser;
 
+vi.mock('@/components/UserAvatar', () => ({ UserAvatar: () => null }));
+
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: currentUser, logout: vi.fn() }),
 }));

@@ -73,7 +73,7 @@ describe('StaffRegularCertificates exceptions', () => {
 
     await user.click(await screen.findByRole('button', { name: /Pedir excepción para Lucía/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Pedir excepción' });
-    const submit = within(dialog).getByRole('button', { name: 'Enviar al Director' });
+    const submit = within(dialog).getByRole('button', { name: 'Enviar al ADMIN' });
     expect(submit).toBeDisabled();
     expect(within(dialog).getByTestId('student-debt-context')).toHaveTextContent('Tecnicatura en Enfermería');
 
@@ -115,7 +115,7 @@ describe('StaffRegularCertificates exceptions', () => {
     await user.selectOptions(within(dialog).getByLabelText('Tipo de organismo'), 'COURT');
     await user.type(within(dialog).getByLabelText('Expediente o referencia'), 'Causa 77/2026');
     await user.type(within(dialog).getByLabelText('Motivo'), 'El alumno presentó un reclamo formal');
-    await user.click(within(dialog).getByRole('button', { name: 'Enviar al Director' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar al ADMIN' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'Ya hay un pedido abierto para esta inscripción. Revisá Excepciones antes de pedir otra.',
@@ -221,7 +221,7 @@ describe('StaffRegularCertificates exceptions', () => {
     await user.selectOptions(within(dialog).getByLabelText('Tipo de organismo'), 'COURT');
     await user.type(within(dialog).getByLabelText('Expediente o referencia'), 'Causa 77/2026');
     await user.type(within(dialog).getByLabelText('Motivo'), 'El alumno presentó un reclamo formal');
-    await user.click(within(dialog).getByRole('button', { name: 'Enviar al Director' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar al ADMIN' }));
 
     await waitFor(() => expect(sent).toMatchObject({ organismKind: 'COURT', enrollmentId: 77 }));
     auth.compact = false;
@@ -271,7 +271,7 @@ describe('StaffRegularCertificates exceptions', () => {
     await user.selectOptions(within(dialog).getByLabelText('Tipo de organismo'), 'COURT');
     await user.type(within(dialog).getByLabelText('Expediente o referencia'), 'Causa 77/2026');
     await user.type(within(dialog).getByLabelText('Motivo'), 'El alumno presentó un reclamo formal');
-    await user.click(within(dialog).getByRole('button', { name: 'Enviar al Director' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar al ADMIN' }));
 
     const alert = await within(dialog).findByRole('alert');
     expect(alert).toHaveTextContent('La excepción no está aprobada o ya venció.');

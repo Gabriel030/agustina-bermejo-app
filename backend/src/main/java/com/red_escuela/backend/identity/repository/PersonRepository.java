@@ -3,6 +3,7 @@ package com.red_escuela.backend.identity.repository;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.DocumentType;
 import com.red_escuela.backend.shared.domain.EmailAddress;
+import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import jakarta.persistence.LockModeType;
@@ -70,6 +71,10 @@ public interface PersonRepository extends JpaRepository<Person, Long>, JpaSpecif
     Optional<AccountAccessState> findAccessStateById(@Param("personId") Long personId);
 
     boolean existsByRoles_Name(String roleName);
+
+    List<Person> findByRoles_NameOrderByLastnameAscNameAsc(String roleName);
+
+    long countByRoles_NameAndStatus(String roleName, StatusType status);
 
     @Query("select distinct p from Person p left join fetch p.roles where p.id in :personIds")
     List<Person> findAllWithRolesByIdIn(@Param("personIds") Collection<Long> personIds);

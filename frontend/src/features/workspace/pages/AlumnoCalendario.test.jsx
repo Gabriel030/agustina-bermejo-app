@@ -51,6 +51,26 @@ describe('AlumnoCalendario', () => {
     expect(screen.getByRole('heading', { name: 'noviembre de 2026' })).toBeInTheDocument();
   });
 
+  it('startsTheWeekOnSundayWhenChosenAndRemembersIt', async () => {
+    const user = userEvent.setup();
+    await renderDesktop();
+
+    await user.selectOptions(screen.getByLabelText('La semana empieza el'), 'domingo');
+    await user.click(screen.getByRole('button', { name: 'Semana' }));
+
+    expect(screen.getByRole('heading', { name: '15 al 21 de noviembre de 2026' })).toBeInTheDocument();
+    expect(localStorage.getItem('calendar.weekStart')).toBe('0');
+    localStorage.removeItem('calendar.weekStart');
+  });
+
+  it('hidesTheExportButtonForStaffRoles', async () => {
+    setViewport(true);
+    renderWithProviders(<AlumnoCalendario />, { route: '/docente/calendario' });
+
+    await screen.findByRole('button', { name: 'sábado 21 de noviembre, hoy, sin eventos' });
+    expect(screen.queryByRole('button', { name: 'Agregar a mi calendario' })).not.toBeInTheDocument();
+  });
+
   describe('month view on desktop', () => {
     it('names each day with its event count and each event with its type', async () => {
       await renderDesktop();

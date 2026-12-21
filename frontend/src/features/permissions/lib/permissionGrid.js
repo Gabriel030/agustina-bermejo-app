@@ -5,7 +5,7 @@ export const MAX_REASON_LENGTH = 500;
 export const DIRECTOR_ROLE = 'DIRECTOR';
 
 export const GRID_ROLES = [
-  { id: 'DIRECTOR', label: 'Director' },
+  { id: 'DIRECTOR', label: 'ADMIN' },
   { id: 'SUBDIRECTOR', label: 'Subdirector' },
   { id: 'ADMINISTRATIVO', label: 'Administrativo' },
   { id: 'PRECEPTOR', label: 'Preceptor' },

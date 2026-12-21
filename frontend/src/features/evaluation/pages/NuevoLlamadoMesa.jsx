@@ -84,7 +84,7 @@ export function NuevoLlamadoMesa({ role }) {
           <EmptyState
             icon={Lock}
             title="No tenés acceso a esta pantalla"
-            description={`Pedile al Director que te habilite el permiso correspondiente (${MANAGE_PERMISSION}).`}
+            description={`Pedile al ADMIN que te habilite el permiso correspondiente (${MANAGE_PERMISSION}).`}
           />
         </Card>
       </PageContainer>

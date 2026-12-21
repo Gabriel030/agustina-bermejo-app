@@ -255,7 +255,7 @@ describe('RequestRefundPage', () => {
     expect(screen.getByText('51/50')).toBeInTheDocument();
   });
 
-  it('sends the request as administrative and tells it is pending the director authorization', async () => {
+  it('sends the request as administrative and tells it is pending the ADMIN authorization', async () => {
     let received;
     server.use(
       http.post(`${API}/students/7/refund-requests`, async ({ request }) => {
@@ -279,7 +279,7 @@ describe('RequestRefundPage', () => {
     expect(toastMock.success).toHaveBeenCalledWith(
       'Pedido enviado a la dirección.',
       expect.objectContaining({
-        description: expect.stringContaining('pendiente de autorización del director'),
+        description: expect.stringContaining('pendiente de autorización del ADMIN'),
         action: expect.objectContaining({ label: 'Ver mis pedidos' }),
       }),
     );
@@ -287,7 +287,7 @@ describe('RequestRefundPage', () => {
     expect(action.onClick).toEqual(expect.any(Function));
   });
 
-  it('registers the refund as approved when the director requests it', async () => {
+  it('registers the refund as approved when the ADMIN requests it', async () => {
     auth.roles = ['DIRECTOR'];
     server.use(
       http.post(`${API}/students/7/refund-requests`, () => HttpResponse.json({ authorizationRequestId: null, parts: [] }, { status: 201 })),

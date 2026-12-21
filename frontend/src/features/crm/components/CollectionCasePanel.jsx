@@ -255,7 +255,7 @@ export function CollectionCasePanel({ studentId, studentName, assignees, canMana
         {detail.isLoading && <Skeleton className="mx-4 h-40" />}
         {detail.isError &&
           (detail.error?.status === 403 ? (
-            <EmptyState variant="forbidden" title="No tenés acceso a este caso" description="Pedile a un Director que te habilite el seguimiento de cobranza." />
+            <EmptyState variant="forbidden" title="No tenés acceso a este caso" description="Pedile a un ADMIN que te habilite el seguimiento de cobranza." />
           ) : (
             <LoadErrorState bare error={detail.error} onRetry={detail.refetch} resource="el caso" />
           ))}

@@ -73,7 +73,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "role|administrativo,subdirector|mesas-de-examen|PreceptorMesaExamen",
   "role|administrativo|constancias/excepciones/:id|CertificateExceptionDetail",
   "role|administrativo|inicio|AdministrativoInicio",
-  "role|alumno|calendario|AlumnoCalendario",
+  "role|alumno,docente,preceptor,administrativo,subdirector,director|calendario|AlumnoCalendario",
   "role|alumno|inicio|AlumnoInicio",
   "role|alumno|mis-carreras/materias/:id|AlumnoMateriaDetalle",
   "role|alumno|mis-carreras|AlumnoMisCarreras",

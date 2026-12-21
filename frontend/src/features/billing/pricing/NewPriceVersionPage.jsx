@@ -143,7 +143,7 @@ export function NewPriceVersionPage() {
     try {
       const result = await publish.mutateAsync(payload);
       if (result?.authorizationRequestId != null) {
-        toast.success('Propuesta enviada al director.');
+        toast.success('Propuesta enviada al ADMIN.');
         navigate(detailPath(roleBase, result.authorizationRequestId));
       } else {
         toast.success('Cambio publicado.');

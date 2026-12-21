@@ -1,6 +1,6 @@
 import { Download, Pause, Play, RefreshCw, X } from 'lucide-react';
 
-export const SEND_REQUIRED_REASON = 'Necesitás el permiso de enviar invitaciones. Pedíselo al Director.';
+export const SEND_REQUIRED_REASON = 'Necesitás el permiso de enviar invitaciones. Pedíselo al ADMIN.';
 
 const LIFECYCLE = {
   start: { endpoint: 'start', icon: Play, label: 'Iniciar oleada', success: 'Oleada iniciada', sensitive: true, confirm: true },
