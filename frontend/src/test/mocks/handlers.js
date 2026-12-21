@@ -675,6 +675,7 @@ export const handlers = [
       id: Number(params.id), programId: 1, versionNumber: 1, name: 'Plan v1', status: 'ACTIVE',
       validFrom: '2026-03-01', validUntil: null, graduationDeadline: null,
       totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 0,
+      resolution: { id: 1, number: 'SIN-DATOS', issuer: 'SIN DATOS', dataPending: true },
     }),
   ),
   http.get(`${API}/curriculum-plans/:id/subjects`, () => HttpResponse.json([])),
