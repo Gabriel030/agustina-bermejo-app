@@ -48,13 +48,13 @@ describe('PermissionsPage by person tab', () => {
     serveStaff();
   });
 
-  it('lists the staff with their role and locks the Director with a tooltip', async () => {
+  it('lists the staff with their role and locks the ADMIN with a tooltip', async () => {
     const user = userEvent.setup();
     renderWithProviders(<PermissionsPage />);
     await openPersonTab(user);
 
     expect(await screen.findByText('Quiroga, Marcela')).toBeInTheDocument();
-    const lockedRole = screen.getByLabelText(/El rol del Director no se puede cambiar\. Rol bloqueado/);
+    const lockedRole = screen.getByLabelText(/El rol del ADMIN no se puede cambiar\. Rol bloqueado/);
     expect(lockedRole).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cambiar rol de Directora, Ana' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ver permisos de Directora, Ana' })).toBeInTheDocument();

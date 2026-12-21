@@ -41,6 +41,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PlatformInstitutePanelIT extends AbstractIntegrationTest {
 
     private static final String CREDENTIAL_HEADER = "X-Institute-Credential";
+    private static final String NEW_ADMIN_BODY = """
+            {"firstName":"Ana","lastName":"Paz","email":"ana@example.org","documentType":"DNI","documentNumber":"30111222"}
+            """;
     private static final String HEARTBEAT_BODY = """
             {"appVersion":"2026.12.1","modules":[{"code":"BILLING","enabled":true,"mode":"FULL","version":3},{"code":"ANALYTICS","enabled":false,"version":1}]}
             """;
@@ -74,6 +77,8 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
 
     @AfterEach
     void clearRegistry() {
+        jdbc.update("delete from platform_institute_admin_command");
+        jdbc.update("delete from platform_institute_admin");
         jdbc.update("delete from platform_instance_sample");
         jdbc.update("delete from platform_institute_feature_change");
         jdbc.update("delete from platform_institute_module");
@@ -269,6 +274,155 @@ class PlatformInstitutePanelIT extends AbstractIntegrationTest {
         mockMvc.perform(post("/platform-sync/heartbeat").header(CREDENTIAL_HEADER, credential)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"appVersion\":\"1\"}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void editingTheInstituteChangesItsNameAndWebAddress() throws Exception {
+        register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        mockMvc.perform(put("/platform/institutes/" + instituteId).header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Instituto Norte Centro\",\"webAddress\":\"https://centro.example.org\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Instituto Norte Centro"))
+                .andExpect(jsonPath("$.webAddress").value("https://centro.example.org"));
+
+        mockMvc.perform(get("/platform/institutes").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$[0].webAddress").value("https://centro.example.org"));
+    }
+
+    @Test
+    void editingKeepsTheSameNameWithoutConflictButRejectsAnotherInstitutesName() throws Exception {
+        register("Instituto Norte", "https://norte.example.org");
+        register("Instituto Sur", "https://sur.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        mockMvc.perform(put("/platform/institutes/" + instituteId).header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"instituto norte\",\"webAddress\":\"https://nuevo.example.org\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/platform/institutes/" + instituteId).header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Instituto Sur\",\"webAddress\":\"https://nuevo.example.org\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INSTITUTE_ALREADY_REGISTERED"));
+    }
+
+    @Test
+    void editingAnUnknownInstituteIsNotFoundAndOtherRolesAreForbidden() throws Exception {
+        String body = "{\"name\":\"Instituto X\",\"webAddress\":\"https://x.example.org\"}";
+        mockMvc.perform(put("/platform/institutes/999999").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/platform/institutes/999999").header("Authorization", "Bearer " + directorToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void requestedAdminIsDeliveredInTheHeartbeatReplyAndResolvedWhenTheInstituteReportsIt() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+
+        String body = mockMvc.perform(post("/platform/institutes/" + instituteId + "/admins").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(NEW_ADMIN_BODY))
+                .andExpect(status().isAccepted())
+                .andReturn().getResponse().getContentAsString();
+        int commandId = JsonPath.read(body, "$.commandId");
+
+        mockMvc.perform(post("/platform-sync/heartbeat").header(CREDENTIAL_HEADER, credential)
+                        .contentType(MediaType.APPLICATION_JSON).content(HEARTBEAT_BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.adminCommands.length()").value(1))
+                .andExpect(jsonPath("$.adminCommands[0].type").value("CREATE"))
+                .andExpect(jsonPath("$.adminCommands[0].email").value("ana@example.org"));
+
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/admins").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.commands[0].status").value("PENDING"))
+                .andExpect(jsonPath("$.commands[0].fullName").value("Ana Paz"));
+
+        heartbeat(credential, "{\"appVersion\":\"1\",\"modules\":[],\"admins\":[{\"email\":\"ana@example.org\",\"fullName\":\"Ana Paz\",\"active\":true}],"
+                + "\"adminResults\":[{\"commandId\":" + commandId + ",\"applied\":true}]}");
+
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/admins").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.admins.length()").value(1))
+                .andExpect(jsonPath("$.admins[0].active").value(true))
+                .andExpect(jsonPath("$.commands[0].status").value("APPLIED"));
+        assertThat(jdbc.queryForObject("select count(*) from platform_institute_admin_command where document_number is not null", Long.class)).isZero();
+        mockMvc.perform(post("/platform-sync/heartbeat").header(CREDENTIAL_HEADER, credential)
+                        .contentType(MediaType.APPLICATION_JSON).content(HEARTBEAT_BODY))
+                .andExpect(jsonPath("$.adminCommands.length()").value(0));
+    }
+
+    @Test
+    void rejectedAdminCommandKeepsTheCodeTheInstituteReported() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        String body = mockMvc.perform(post("/platform/institutes/" + instituteId + "/admins").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(NEW_ADMIN_BODY))
+                .andReturn().getResponse().getContentAsString();
+        int commandId = JsonPath.read(body, "$.commandId");
+
+        heartbeat(credential, "{\"appVersion\":\"1\",\"modules\":[],\"adminResults\":[{\"commandId\":" + commandId + ",\"applied\":false,\"rejectionCode\":\"EMAIL_IN_USE\"}]}");
+
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/admins").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.commands[0].status").value("REJECTED"))
+                .andExpect(jsonPath("$.commands[0].rejectionCode").value("EMAIL_IN_USE"));
+    }
+
+    @Test
+    void aSecondPendingCreationForTheSameEmailIsRefused() throws Exception {
+        register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        mockMvc.perform(post("/platform/institutes/" + instituteId + "/admins").header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content(NEW_ADMIN_BODY)).andExpect(status().isAccepted());
+
+        mockMvc.perform(post("/platform/institutes/" + instituteId + "/admins").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(NEW_ADMIN_BODY))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ADMIN_COMMAND_ALREADY_PENDING"));
+    }
+
+    @Test
+    void theOnlyActiveAdminCannotBeDeactivatedButAnotherCan() throws Exception {
+        String credential = register("Instituto Norte", "https://norte.example.org");
+        Long instituteId = instituteId("Instituto Norte");
+        heartbeat(credential, "{\"appVersion\":\"1\",\"modules\":[],\"admins\":[{\"email\":\"ana@example.org\",\"fullName\":\"Ana Paz\",\"active\":true}]}");
+
+        mockMvc.perform(post("/platform/institutes/" + instituteId + "/admins/deactivation").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"ana@example.org\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LAST_ACTIVE_ADMIN"));
+
+        heartbeat(credential, "{\"appVersion\":\"1\",\"modules\":[],\"admins\":[{\"email\":\"ana@example.org\",\"fullName\":\"Ana Paz\",\"active\":true},"
+                + "{\"email\":\"leo@example.org\",\"fullName\":\"Leo Gil\",\"active\":true}]}");
+        mockMvc.perform(post("/platform/institutes/" + instituteId + "/admins/deactivation").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"ana@example.org\"}"))
+                .andExpect(status().isAccepted());
+    }
+
+    @Test
+    void registeringWithAFirstAdminLeavesItsCreationPending() throws Exception {
+        mockMvc.perform(post("/platform/institutes").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Instituto Este\",\"webAddress\":\"https://este.example.org\",\"firstAdmin\":" + NEW_ADMIN_BODY + "}"))
+                .andExpect(status().isCreated());
+        Long instituteId = instituteId("Instituto Este");
+
+        mockMvc.perform(get("/platform/institutes/" + instituteId + "/admins").header("Authorization", "Bearer " + adminToken))
+                .andExpect(jsonPath("$.commands.length()").value(1))
+                .andExpect(jsonPath("$.commands[0].type").value("CREATE"))
+                .andExpect(jsonPath("$.commands[0].status").value("PENDING"));
+    }
+
+    @Test
+    void otherRolesCannotManageAdminsAndAnUnknownInstituteIsNotFound() throws Exception {
+        mockMvc.perform(get("/platform/institutes/1/admins").header("Authorization", "Bearer " + directorToken)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/platform/institutes/999999/admins").header("Authorization", "Bearer " + adminToken)).andExpect(status().isNotFound());
+        mockMvc.perform(post("/platform/institutes/999999/admins").header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(NEW_ADMIN_BODY))
+                .andExpect(status().isNotFound());
     }
 
     @Test

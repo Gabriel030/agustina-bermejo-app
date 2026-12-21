@@ -38,7 +38,7 @@ function ResultBanner({ outcome, summary, studentId }) {
   if (outcome === 'verified') {
     return (
       <Notice tone="success" className="rounded-control px-4 py-3 text-size-13-5 font-medium">
-        <b>Deuda verificada.</b> La solicitud pasó al Director para su decisión.
+        <b>Deuda verificada.</b> La solicitud pasó al ADMIN para su decisión.
       </Notice>
     );
   }
@@ -98,7 +98,7 @@ export function AdministrativoEgresoDetalle() {
     try {
       await verify.mutateAsync();
       setOutcome('verified');
-      toast.success('Deuda verificada. Pasó al Director.');
+      toast.success('Deuda verificada. Pasó al ADMIN.');
     } catch (failure) {
       if (isPendingDebtFailure(failure)) {
         setOutcome('debt');

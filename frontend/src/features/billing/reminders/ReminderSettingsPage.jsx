@@ -64,7 +64,7 @@ function ResultView({ result, roleBase, onClose }) {
     <Card className="p-6">
       <EmptyState
         icon={result.pending ? Send : CircleCheck}
-        title={result.pending ? 'Propuesta enviada al director' : 'Cambio publicado'}
+        title={result.pending ? 'Propuesta enviada al ADMIN' : 'Cambio publicado'}
         description={
           result.pending
             ? `El cambio queda a la espera de su aprobación. Pedido de autorización n.° ${result.requestId}.`
@@ -191,7 +191,7 @@ export function ReminderSettingsPage() {
     discard();
     setStep('changes');
     setResult(outcome);
-    toast.success(outcome.pending ? 'Propuesta enviada al director.' : 'Cambio publicado.');
+    toast.success(outcome.pending ? 'Propuesta enviada al ADMIN.' : 'Cambio publicado.');
   }
 
   function startException(targetId) {

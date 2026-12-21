@@ -97,7 +97,7 @@ function lastDigitalMessage(details) {
 export function settingErrorMessage(error) {
   if (isStaleSetting(error)) return staleMessage(error.details);
   if (isLastDigitalMethod(error)) return lastDigitalMessage(error.details);
-  if (error?.status === 403) return 'Solo el director puede hacer este cambio.';
+  if (error?.status === 403) return 'Solo el ADMIN puede hacer este cambio.';
   return error?.message || 'No pudimos guardar el cambio. Probá de nuevo.';
 }
 

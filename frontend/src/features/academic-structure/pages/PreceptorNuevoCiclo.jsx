@@ -60,7 +60,7 @@ const DAY_NAMES = {
 
 const SECTION_ERROR_MESSAGES = {
   SECTION_SCHEDULE_CONFLICT: 'El aula ya está ocupada ese día y en ese horario durante este período.',
-  SUBJECT_NOT_OPENABLE_FOR_SECTIONS: 'La materia todavía es un borrador: el director tiene que aprobarla antes de abrir comisiones.',
+  SUBJECT_NOT_OPENABLE_FOR_SECTIONS: 'La materia todavía es un borrador: el ADMIN tiene que aprobarla antes de abrir comisiones.',
   SECTION_CAPACITY_EXCEEDS_CLASSROOM: 'El cupo supera la capacidad del aula.',
   CYCLE_NOT_EDITABLE: 'Este ciclo ya fue enviado a aprobación y no admite comisiones nuevas.',
 };

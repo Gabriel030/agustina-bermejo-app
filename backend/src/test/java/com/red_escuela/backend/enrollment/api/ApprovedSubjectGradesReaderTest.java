@@ -78,6 +78,21 @@ class ApprovedSubjectGradesReaderTest {
     }
 
     @Test
+    void keptOutOfPlanApprovalKeepsItsGradeAndIsMarkedAsOutOfPlan() {
+        approve(subject(1L, "Algebra", 1), ApprovalSource.COURSEWORK);
+        coursework(1L, "8.00", LocalDate.of(2026, 7, 10));
+        approveKeptOutOfPlan(99L, "Física", ApprovalSource.COURSEWORK);
+        coursework(99L, "6.00", LocalDate.of(2025, 12, 1));
+
+        List<ApprovedSubjectGrade> result = reader.listApprovedSubjectGrades(STUDENT_ID, ENROLLMENT_ID);
+
+        assertThat(result).extracting(ApprovedSubjectGrade::subjectName).containsExactly("Algebra", "Física");
+        assertThat(result).extracting(ApprovedSubjectGrade::keptOutOfPlan).containsExactly(false, true);
+        assertThat(result.get(1).grade().value()).isEqualByComparingTo("6.00");
+        assertThat(result.get(1).approvedOn()).isEqualTo(LocalDate.of(2025, 12, 1));
+    }
+
+    @Test
     void equivalenceWithoutOriginScoreHasNoGradeInsteadOfAZero() {
         approve(subject(2L, "Historia", 1), ApprovalSource.EQUIVALENCE);
         equivalence(2L, null, LocalDate.of(2026, 3, 1));
@@ -178,7 +193,14 @@ class ApprovedSubjectGradesReaderTest {
     private void approve(ProgramSubjectView subject, ApprovalSource source) {
         List<ApprovedSubjectView> approved = new java.util.ArrayList<>(
                 progressReader.listApprovedSubjectsWithSource(ENROLLMENT_ID));
-        approved.add(new ApprovedSubjectView(subject, source));
+        approved.add(ApprovedSubjectView.inPlan(subject, source));
+        when(progressReader.listApprovedSubjectsWithSource(ENROLLMENT_ID)).thenReturn(approved);
+    }
+
+    private void approveKeptOutOfPlan(Long subjectId, String name, ApprovalSource source) {
+        List<ApprovedSubjectView> approved = new java.util.ArrayList<>(
+                progressReader.listApprovedSubjectsWithSource(ENROLLMENT_ID));
+        approved.add(ApprovedSubjectView.keptOutOfPlan(subjectId, name, source));
         when(progressReader.listApprovedSubjectsWithSource(ENROLLMENT_ID)).thenReturn(approved);
     }
 

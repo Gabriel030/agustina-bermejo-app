@@ -144,7 +144,7 @@ export function RequestRefundPage() {
       const awaitingAuthorization = result?.authorizationRequestId != null;
       if (awaitingAuthorization) {
         toast.success('Pedido enviado a la dirección.', {
-          description: 'Queda pendiente de autorización del director y la plata ya está reservada.',
+          description: 'Queda pendiente de autorización del ADMIN y la plata ya está reservada.',
           action: { label: 'Ver mis pedidos', onClick: () => navigate(inboxPath(roleBase)) },
         });
       } else {

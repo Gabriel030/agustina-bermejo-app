@@ -71,7 +71,7 @@ describe('AdministrativoEgresosPorVerificar', () => {
     expect(await screen.findByText(/Sofía Peralta/)).toBeInTheDocument();
     expect(screen.getByText(/Martín Acosta/)).toBeInTheDocument();
     expect(screen.getByText(/Camila Ibarra/)).toBeInTheDocument();
-    expect(screen.getByText('En el Director')).toBeInTheDocument();
+    expect(screen.getByText('En el ADMIN')).toBeInTheDocument();
     expect(screen.getByText(/Motivo: “Documentación incompleta”/)).toBeInTheDocument();
   });
 

@@ -38,7 +38,7 @@ describe('short role layouts', () => {
   it('shows the teacher entries with the home as plain links in the top bar', () => {
     renderLayout(DocenteLayout, 'DOCENTE', '/docente/inicio');
 
-    expect(barLinks()).toEqual(['Inicio', 'Mis comisiones', 'Tomar asistencia', 'Mesas de examen (finales)']);
+    expect(barLinks()).toEqual(['Inicio', 'Calendario', 'Mis comisiones', 'Tomar asistencia', 'Mesas de examen (finales)']);
   });
 
   it('shows the preceptor groups in the top bar with the students as a loose link', async () => {
@@ -53,7 +53,7 @@ describe('short role layouts', () => {
   it('shows the platform admin entries as plain links in the top bar without home', () => {
     renderLayout(PlatformLayout, 'PLATFORM_ADMIN', '/platform_admin/modulos');
 
-    expect(barLinks()).toEqual(['Institutos', 'Módulos', 'Primer director', 'Auditoría', 'Backups']);
+    expect(barLinks()).toEqual(['Institutos', 'Módulos', 'Auditoría', 'Backups']);
   });
 
   it.each([

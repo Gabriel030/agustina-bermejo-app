@@ -13,9 +13,9 @@ function closureCopy({ isDirector, isPromotion, name }) {
     title: isDirector ? `Cerrar "${name}"` : `Proponer cerrar "${name}"`,
     description: isDirector
       ? `Deja de ofrecerse desde hoy. Los alumnos que ya ${article} obtuvieron ${article} conservan. No se puede reabrir.`
-      : `El director decide. Mientras tanto ${isPromotion ? 'la' : 'el'} ${noun} sigue ${state}.`,
-    confirmLabel: isDirector ? `Cerrar ${noun}` : 'Enviar al director',
-    successMessage: isDirector ? (isPromotion ? 'Promoción cerrada.' : 'Descuento cerrado.') : 'Pedido de cierre enviado al director.',
+      : `El ADMIN decide. Mientras tanto ${isPromotion ? 'la' : 'el'} ${noun} sigue ${state}.`,
+    confirmLabel: isDirector ? `Cerrar ${noun}` : 'Enviar al ADMIN',
+    successMessage: isDirector ? (isPromotion ? 'Promoción cerrada.' : 'Descuento cerrado.') : 'Pedido de cierre enviado al ADMIN.',
   };
 }
 

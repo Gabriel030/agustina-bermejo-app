@@ -5,6 +5,7 @@ import { OFFLINE_BUSTER, OFFLINE_MAX_AGE_MS, offlineDehydrateOptions, offlinePer
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from '@/context/AuthContext';
+import { useBrandingIcons } from '@/lib/useBrandingIcons';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppRouter } from '@/routes/AppRouter';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -24,6 +25,11 @@ const persistOptions = {
   dehydrateOptions: offlineDehydrateOptions,
 };
 
+function BrandingIcons() {
+  useBrandingIcons();
+  return null;
+}
+
 export function App() {
   return (
     <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''}>
@@ -34,6 +40,7 @@ export function App() {
               <AuthProvider>
                 <MotionConfig reducedMotion="user">
                   <LazyMotion features={loadMotionFeatures}>
+                    <BrandingIcons />
                     <AppRouter />
                   </LazyMotion>
                 </MotionConfig>

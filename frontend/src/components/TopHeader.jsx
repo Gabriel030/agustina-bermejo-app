@@ -10,17 +10,11 @@ import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { useAuth } from '@/context/AuthContext';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { TOP_NAV_BREAKPOINTS } from '@/components/topNavBreakpoint';
-import { usePerfilPropio, useAvatar } from '@/features/identity';
-
-function iniciales(nombre, apellido) {
-  return `${nombre?.[0] ?? ''}${apellido?.[0] ?? ''}`.toUpperCase();
-}
+import { UserAvatar } from '@/components/UserAvatar';
 
 export function TopHeader({ titulo, items, groups, className, showName = true, breakpoint = TOP_NAV_BREAKPOINTS.standard }) {
   const { usuario } = useAuth();
   const { canSwitch } = useActiveRole();
-  const { data: perfil } = usePerfilPropio();
-  const { data: avatarUrl } = useAvatar(!!perfil && !!perfil.hasAvatar);
 
   return (
     <div className={cn('mx-auto w-full max-w-[1280px] shrink-0 px-4 pt-4', className)}>
@@ -38,15 +32,7 @@ export function TopHeader({ titulo, items, groups, className, showName = true, b
             <MobileHelpButton hiddenFrom={breakpoint.mobileHidden} />
             {usuario && (
               <Link to="/perfil" className="flex min-h-11 items-center gap-2.5 rounded-control transition-opacity hover:opacity-80">
-                <div className="h-9 w-9 overflow-hidden rounded-control">
-                  {avatarUrl ? (
-                    <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-accent-soft font-heading text-size-13 font-bold text-(--accent)">
-                      {iniciales(usuario.nombre, usuario.apellido)}
-                    </div>
-                  )}
-                </div>
+                <UserAvatar usuario={usuario} className="h-9 w-9" />
                 <div className={cn('hidden', showName && 'sm:block')}>
                   <div className="truncate text-size-13 font-bold leading-tight text-ink">
                     {usuario.nombre} {usuario.apellido}

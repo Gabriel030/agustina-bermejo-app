@@ -36,7 +36,7 @@ public class ReadMyCalendarService implements ReadMyCalendarUseCase {
     @Override
     public MyCalendarResponse readEmpty(LocalDate from, LocalDate to) {
         validateRange(from, to);
-        return new MyCalendarResponse(OffsetDateTime.now(clock), false, List.of());
+        return new MyCalendarResponse(OffsetDateTime.now(clock), false, calendarProvider.institutionEvents(from, to));
     }
 
     private void validateRange(LocalDate from, LocalDate to) {

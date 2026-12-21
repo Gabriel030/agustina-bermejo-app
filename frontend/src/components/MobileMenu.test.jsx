@@ -49,7 +49,7 @@ async function openDrawer({ groups = GROUPS, route = '/director/alumnos' } = {})
   const view = render(
     <ThemeProvider>
       <MemoryRouter initialEntries={[route]}>
-        <MobileMenu titulo="Director" items={ITEMS} groups={groups} />
+        <MobileMenu titulo="ADMIN" items={ITEMS} groups={groups} />
         <Location />
       </MemoryRouter>
     </ThemeProvider>,
@@ -75,7 +75,7 @@ describe('MobileMenu levels', () => {
     expect(within(dialog()).getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
     expect(within(dialog()).getByRole('button', { name: /Personas/ })).toBeInTheDocument();
     expect(within(dialog()).queryByRole('link', { name: /Alumnos/ })).not.toBeInTheDocument();
-    expect(dialog()).toHaveAccessibleName('Menú de Director');
+    expect(dialog()).toHaveAccessibleName('Menú de ADMIN');
   });
 
   it('enters a group, shows its items and renames the dialog after the level', async () => {
@@ -96,7 +96,7 @@ describe('MobileMenu levels', () => {
 
     expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Personal' })).not.toBeInTheDocument();
-    expect(dialog()).toHaveAccessibleName('Menú de Director');
+    expect(dialog()).toHaveAccessibleName('Menú de ADMIN');
     expect(screen.getByRole('button', { name: /Equipo/ })).toHaveFocus();
   });
 
@@ -226,7 +226,7 @@ describe('MobileMenu footer', () => {
     await user.click(screen.getByRole('button', { name: /Cambiar de rol/ }));
 
     expect(dialog()).toHaveAccessibleName('Cambiar de rol');
-    expect(screen.getByRole('link', { name: /Director/ })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: /ADMIN/ })).toHaveAttribute('aria-current', 'true');
     expect(screen.getByRole('link', { name: 'Docente' }).getAttribute('href')).toBe('/docente/inicio');
   });
 

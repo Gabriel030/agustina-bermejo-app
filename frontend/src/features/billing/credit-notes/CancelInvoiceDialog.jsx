@@ -195,7 +195,7 @@ export function CancelInvoiceDialog({ invoice, studentId, onClose }) {
           {executesImmediately ? (
             <div className="flex items-start gap-3 rounded-control border border-border bg-neutral-bg px-4 py-3 text-sm text-ink">
               <Info className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-hidden="true" />
-              <span>Como director, se aplica de inmediato. No se puede deshacer.</span>
+              <span>Como ADMIN, se aplica de inmediato. No se puede deshacer.</span>
             </div>
           ) : (
             <div className="flex items-start gap-3 rounded-control border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-ink">
