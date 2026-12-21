@@ -65,6 +65,7 @@ public class InformativeSessionRegistrantReader {
         boolean emailVerified = contact == null || contact.emailVerified();
         return new InformativeSessionRegistrantResponse(registration.getId(), contact == null ? "" : contact.displayName(),
                 contact == null || contact.email() == null ? "" : contact.email(), registration.getCreatedAt(), emailVerified,
+                registration.hasAttended(),
                 emailVerified ? null : pendingResends.get(registration.getPersonId()));
     }
 
