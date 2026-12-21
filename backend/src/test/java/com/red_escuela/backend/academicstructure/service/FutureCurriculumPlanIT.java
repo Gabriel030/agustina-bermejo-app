@@ -129,7 +129,7 @@ class FutureCurriculumPlanIT extends AbstractIntegrationTest {
     }
 
     private CreateProgramSubjectRequest subjectRequest(Subject subject) {
-        return new CreateProgramSubjectRequest(subject.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 10, null, null, null);
+        return new CreateProgramSubjectRequest(subject.getId(), ProgramSubjectCategory.MANDATORY, 1, CurricularTerm.FIRST, 300, null, null, null);
     }
 
     private Long currentPlanIdOf(Program program) {
