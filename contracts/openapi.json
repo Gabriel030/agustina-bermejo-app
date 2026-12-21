@@ -23864,7 +23864,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "graduationDeadline", "name", "resolutionId", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom" ],
+        "required" : [ "graduationDeadline", "name", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom" ],
         "type" : "object"
       },
       "UpdateDocumentIssuanceSettingsRequest" : {
