@@ -9,6 +9,7 @@ import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/DatePicker';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -249,7 +250,7 @@ export function NewPriceVersionPage() {
             ]}
           />
           {startMode === 'date' && (
-            <Input aria-label="Fecha de vigencia" type="date" min={today} className="max-w-[200px]" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} />
+            <DatePicker aria-label="Fecha de vigencia" min={today} value={effectiveFrom} onChange={setEffectiveFrom} />
           )}
           <p className="text-size-12 text-ink-faint">Rige desde el {formatDate(start)}.</p>
         </div>

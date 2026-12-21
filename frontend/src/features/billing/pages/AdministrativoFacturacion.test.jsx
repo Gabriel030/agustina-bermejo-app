@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDeferred } from '@/test/deferred';
 import { errorBody } from '@/test/fixtures/errors';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Toaster } from '@/components/ui/toaster';
@@ -11,6 +11,8 @@ import { AdministrativoFacturacion } from '@/features/billing/pages/Administrati
 import { invoiceFixture, money } from '@/test/fixtures/invoices';
 import { receiptFixture, receiptInstallmentFixture } from '@/test/fixtures/receipts';
 import { axe } from '@/test/axe';
+import { typeDate } from '@/test/typeDate';
+import { isoToDisplay } from '@/lib/calendario';
 import { installFixedClock } from '@/test/fixedClock';
 import { studentFixture } from '@/test/fixtures/students';
 
@@ -318,7 +320,7 @@ describe('AdministrativoFacturacion — cobro en efectivo', () => {
     const dialog = await openCashPaymentModal(user);
 
     expect(within(dialog).getByLabelText('Monto')).toBeInTheDocument();
-    expect(within(dialog).getByLabelText('Fecha del cobro')).toHaveValue(todayIso());
+    expect(within(dialog).getByLabelText('Fecha del cobro')).toHaveValue(isoToDisplay(todayIso()));
     expect(within(dialog).getByLabelText('N° de recibo (opcional)')).toHaveAttribute('maxlength', '100');
     expect(within(dialog).queryByLabelText('Motivo de la fecha retroactiva')).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('combobox')).not.toBeInTheDocument();
@@ -489,7 +491,7 @@ describe('AdministrativoFacturacion — cobro en efectivo', () => {
     renderPage();
     const dialog = await openCashPaymentModal(user);
 
-    fireEvent.change(within(dialog).getByLabelText('Fecha del cobro'), { target: { value: daysAgoIso(6) } });
+    await typeDate(user, within(dialog).getByLabelText('Fecha del cobro'), daysAgoIso(6));
     await fillAmountAndReview(user, dialog);
 
     expect(await within(dialog).findByText(/No podés cobrar con una fecha de más de 5 días atrás/)).toBeInTheDocument();
@@ -789,7 +791,7 @@ describe('AdministrativoFacturacion — cobro en efectivo', () => {
     const dialog = await openCashPaymentModal(user);
     expect(within(dialog).queryByLabelText('Motivo de la fecha retroactiva')).not.toBeInTheDocument();
 
-    fireEvent.change(within(dialog).getByLabelText('Fecha del cobro'), { target: { value: daysAgoIso(6) } });
+    await typeDate(user, within(dialog).getByLabelText('Fecha del cobro'), daysAgoIso(6));
     await fillAmountAndReview(user, dialog);
     expect(await within(dialog).findByText('Indicá el motivo de la fecha retroactiva.')).toBeInTheDocument();
 
