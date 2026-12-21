@@ -98,6 +98,7 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
 
     @AfterEach
     void restoreState() {
+        jdbc.update("delete from platform_instance_sample");
         jdbc.update("delete from platform_institute_feature_change");
         jdbc.update("delete from platform_institute_module");
         jdbc.update("delete from platform_institute_credential");
@@ -105,6 +106,15 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
         jdbc.update("update platform_feature set enabled = true, version = 0, updated_by_id = null where code = 'ANALYTICS'");
         jdbc.update("delete from feature_change_log");
         snapshotHolder.refresh();
+    }
+
+    @Test
+    void givenMetricsEnabled_whenTheInstallationSendsItsHeartbeat_thenThePanelStoresTheInstanceSample() {
+        synchronizer.synchronizeIfDue();
+
+        assertThat(jdbc.queryForObject("select count(*) from platform_instance_sample where institute_id = ?", Long.class, instituteId)).isEqualTo(1L);
+        assertThat(jdbc.queryForObject("select partial from platform_instance_sample where institute_id = ?", Boolean.class, instituteId)).isTrue();
+        assertThat(jdbc.queryForObject("select db_size_bytes from platform_instance_sample where institute_id = ?", Long.class, instituteId)).isPositive();
     }
 
     @Test
