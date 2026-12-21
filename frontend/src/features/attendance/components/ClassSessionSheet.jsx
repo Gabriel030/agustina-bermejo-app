@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { toast } from '@/components/ui/toast-store';
@@ -13,7 +15,6 @@ import { ClassSessionRevisions } from '@/features/attendance/components/ClassSes
 import { useUpdateClassSessionNotes } from '@/features/attendance/hooks/useClassBook';
 import {
   CORRECTION_REASON_MAX_LENGTH,
-  CORRECTION_REASON_MIN_LENGTH,
   OBSERVATIONS_MAX_LENGTH,
   TOPIC_MAX_LENGTH,
   canEditTopic,
@@ -48,24 +49,20 @@ function ReasonField({ reason, error, onChange }) {
       <Textarea
         id="class-book-reason"
         rows={3}
-        placeholder="Ej.: el tema cargado estaba incompleto"
+        placeholder="Contá qué cambia y por qué (mínimo 10 caracteres)"
         value={reason}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? 'class-book-reason-error' : 'class-book-reason-hint'}
+        aria-describedby={error ? 'class-book-reason-error' : undefined}
         onChange={(event) => onChange(event.target.value.slice(0, CORRECTION_REASON_MAX_LENGTH))}
       />
-      <div className="flex items-start justify-between gap-3 text-size-12">
-        {error ? (
-          <p id="class-book-reason-error" className="text-danger">{error}</p>
-        ) : (
-          <p id="class-book-reason-hint" className="text-ink-faint">Queda en el historial de correcciones.</p>
-        )}
-        <span className={cn('shrink-0 tabular-nums', error ? 'text-danger' : 'text-ink-faint')}>
-          {`${reason.length}/${CORRECTION_REASON_MAX_LENGTH} · mínimo ${CORRECTION_REASON_MIN_LENGTH}`}
-        </span>
-      </div>
+    <div className="flex items-start justify-between gap-3 text-size-12">
+      {error && <p id="class-book-reason-error" className="text-danger">{error}</p>}
+      <span className={cn('ml-auto shrink-0 tabular-nums', error ? 'text-danger' : 'text-ink-faint')}>
+        {reason.length} / {CORRECTION_REASON_MAX_LENGTH}
+      </span>
     </div>
-  );
+  </div>
+);
 }
 
 function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
@@ -75,6 +72,7 @@ function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
   const [reason, setReason] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [serverReasonError, setServerReasonError] = useState(null);
+  const [saveError, setSaveError] = useState(null);
   const mutation = useUpdateClassSessionNotes(type, sectionId);
   const topicMissing = topic.trim() === '';
   const unchanged = correction ? topicMissing || !hasNotesChanges(entry, topic, observations) : topicMissing && observations === (entry.observations ?? '');
@@ -86,20 +84,29 @@ function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
     setServerReasonError(null);
   }
 
-  function handleError(error) {
-    const { message } = describeError(error, { fallback: 'No pudimos guardar los cambios. Probá de nuevo.' });
+function handleError(error) {
+  const { message } = describeError(error, { fallback: 'Probá de nuevo.' });
+  if (error?.status === 403) {
     toast.error(message);
-    if (REASON_ERROR_CODES.includes(error?.code)) setServerReasonError(message);
-    if (error?.status === 403) onForbidden();
+    onForbidden();
+    return;
   }
+  setSaveError(message);
+  if (REASON_ERROR_CODES.includes(error?.code)) setServerReasonError(message);
+}
 
   function save() {
     setSubmitted(true);
     if (correction && correctionReasonError(reason)) return;
+    setSaveError(null);
     const notes = { classDate: entry.classDate, topic: topic.trim(), observations };
     mutation.mutate(correction ? { ...notes, reason: reason.trim() } : notes, {
       onSuccess: () => {
-        toast.success(correction ? 'Corrección guardada.' : 'Tema guardado.');
+        if (correction) {
+          toast.success('Tema guardado', { description: 'La corrección quedó registrada con tu nombre y el motivo.' });
+        } else {
+          toast.success('Tema guardado');
+        }
         onDone();
       },
       onError: handleError,
@@ -108,6 +115,11 @@ function EditForm({ entry, type, sectionId, onDone, onForbidden }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {saveError && (
+        <Notice tone="danger" icon={TriangleAlert} role="alert" title="No pudimos guardar los cambios">
+          Tu texto se conserva. {saveError}
+        </Notice>
+      )}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="class-book-topic" className="font-heading text-size-14 font-bold">Tema dictado</Label>
         <Textarea id="class-book-topic" value={topic} onChange={(event) => setTopic(event.target.value.slice(0, TOPIC_MAX_LENGTH))} />

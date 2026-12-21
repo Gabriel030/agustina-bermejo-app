@@ -96,7 +96,7 @@ describe('ClassBookPage', () => {
     await userEvent.type(screen.getByLabelText('Tema dictado'), 'Derivada');
     await userEvent.click(save);
     await waitFor(() => expect(body).toEqual({ topic: 'Derivada', observations: '' }));
-    expect(toast.success).toHaveBeenCalledWith('Tema guardado.');
+    expect(toast.success).toHaveBeenCalledWith('Tema guardado');
   });
 
 it('lets the teacher correct a loaded topic with a reason', async () => {
@@ -112,12 +112,13 @@ it('lets the teacher correct a loaded topic with a reason', async () => {
   await userEvent.click(await screen.findByRole('button', { name: /Abrir clase del lun 14\/12/ }));
   await userEvent.type(screen.getByLabelText('Tema dictado'), ' y continuidad');
   await userEvent.type(screen.getByLabelText('Motivo de la corrección'), 'El tema cargado estaba incompleto');
-  expect(screen.getByText('33/500 · mínimo 10')).toBeInTheDocument();
+  expect(screen.getByText('33 / 500')).toBeInTheDocument();
+  expect(screen.getByLabelText('Motivo de la corrección')).toHaveAttribute('placeholder', 'Contá qué cambia y por qué (mínimo 10 caracteres)');
   await userEvent.click(screen.getByRole('button', { name: 'Guardar corrección' }));
   await waitFor(() =>
     expect(body).toEqual({ topic: 'Límites laterales y continuidad', observations: '', reason: 'El tema cargado estaba incompleto' }),
   );
-  expect(toast.success).toHaveBeenCalledWith('Corrección guardada.');
+  expect(toast.success).toHaveBeenCalledWith('Tema guardado', { description: 'La corrección quedó registrada con tu nombre y el motivo.' });
 });
 
 it('blocks the correction while the reason is shorter than ten characters', async () => {
@@ -139,7 +140,7 @@ it('blocks the correction while the reason is shorter than ten characters', asyn
   expect(patch).not.toHaveBeenCalled();
 });
 
-it('shows the reason rejected by the server on the field and in a toast', async () => {
+it('shows the reason rejected by the server on the field and in an alert inside the sheet', async () => {
   stubBook();
   server.use(
     http.patch(`${API}/program-sections/5/class-sessions/2026-12-14`, () =>
@@ -152,8 +153,12 @@ it('shows the reason rejected by the server on the field and in a toast', async 
   await userEvent.type(screen.getByLabelText('Motivo de la corrección'), 'El tema cargado estaba incompleto');
   await userEvent.click(screen.getByRole('button', { name: 'Guardar corrección' }));
   const message = 'El motivo de la corrección debe tener entre 10 y 500 caracteres.';
-  await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
-  expect(screen.getByText(message)).toBeInTheDocument();
+const alert = await screen.findByRole('alert');
+expect(alert).toHaveTextContent('No pudimos guardar los cambios');
+expect(alert).toHaveTextContent(`Tu texto se conserva. ${message}`);
+expect(screen.getByText(message, { selector: '#class-book-reason-error' })).toBeInTheDocument();
+expect(screen.getByLabelText('Motivo de la corrección')).toHaveValue('El tema cargado estaba incompleto');
+expect(toast.error).not.toHaveBeenCalled();
 });
 
 it('shows the correction history of the class', async () => {
@@ -161,10 +166,9 @@ it('shows the correction history of the class', async () => {
   renderBook('preceptor');
   await userEvent.click(await screen.findByRole('button', { name: /Abrir clase del lun 14\/12/ }));
   const history = await screen.findByRole('list', { name: 'Correcciones' });
-  expect(history).toHaveTextContent('03/03/2026 10:15');
-  expect(history).toHaveTextContent('Laura Gómez');
-  expect(history).toHaveTextContent('Límites y continuidad');
-  expect(history).toHaveTextContent('El tema cargado estaba incompleto');
+  expect(history).toHaveTextContent('03/03/2026 10:15 · Laura Gómez');
+  expect(history).toHaveTextContent('Antes: «Límites»');
+  expect(history).toHaveTextContent('Motivo: «El tema cargado estaba incompleto»');
 });
 
 it('shows the empty history state when the class has no corrections', async () => {
@@ -172,7 +176,7 @@ it('shows the empty history state when the class has no corrections', async () =
   server.use(http.get(`${API}/program-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])));
   renderBook('docente');
   await userEvent.click(await screen.findByRole('button', { name: /Abrir clase del lun 14\/12/ }));
-  expect(await screen.findByText('Todavía no hay correcciones')).toBeInTheDocument();
+  expect(await screen.findByText('Sin correcciones.')).toBeInTheDocument();
 });
 
 it('keeps the class read only for staff without permission to edit', async () => {
