@@ -92,6 +92,7 @@ const ACTIONS = {
   PROSPECT_TASK_COMPLETED: ['Tarea de un interesado completada', 'success'],
   PROSPECT_CLAIMED: ['Interesado tomado por un responsable', 'accent'],
   PROSPECT_APPLICATION_STARTED: ['Solicitud de ingreso iniciada para un interesado', 'accent'],
+  PROSPECT_OPENED_FROM_INFORMATIVE_SESSION: ['Interesado abierto desde una reunión informativa', 'accent'],
   DISCOUNT_BUDGET_CREATED: ['Presupuesto de descuentos creado', 'accent'],
   DISCOUNT_BUDGET_LIMIT_CHANGED: ['Tope de un presupuesto de descuentos modificado', 'accent'],
   DISCOUNT_BUDGET_ENTRY_RECORDED: ['Movimiento de un presupuesto de descuentos registrado', 'accent'],
