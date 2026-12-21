@@ -42,6 +42,7 @@ describe('PersonPasskeysSection', () => {
     renderSection();
 
     const list = await screen.findByRole('list', { name: 'Huellas activas de Marta Gómez' });
+    expect(screen.getByText('2 dispositivos activos')).toBeInTheDocument();
     expect(within(list).getByText('Celular de Marta')).toBeInTheDocument();
     expect(within(list).getByText('Notebook de Marta')).toBeInTheDocument();
     expect(within(list).getByText(/Todavía no la usó/)).toBeInTheDocument();
@@ -55,21 +56,21 @@ describe('PersonPasskeysSection', () => {
     renderSection();
 
     await user.click(await screen.findByRole('button', { name: 'Revocar huellas' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('dialog', { name: '¿Revocar las 2 huellas de Marta Gómez?' });
     const confirm = within(dialog).getByRole('button', { name: 'Revocar' });
     expect(confirm).toBeDisabled();
-    await user.type(within(dialog).getByRole('textbox'), 'Perdió el celular');
+    await user.type(within(dialog).getByLabelText('Motivo (obligatorio, mínimo 5 caracteres)'), 'Perdió el celular');
     await user.click(confirm);
 
     await waitFor(() => expect(revocations).toEqual([{ id: '7', body: { reason: 'Perdió el celular' } }]));
-    expect(await screen.findByText('Marta Gómez no tiene el ingreso con huella activado.')).toBeInTheDocument();
+    expect(await screen.findByText('Esta persona no activó el ingreso con huella.')).toBeInTheDocument();
   });
 
   it('showsTheEmptyStateWithoutTheRevokeButtonWhenThereAreNoPasskeys', async () => {
     serve({ items: [] });
     renderSection();
 
-    expect(await screen.findByText('Marta Gómez no tiene el ingreso con huella activado.')).toBeInTheDocument();
+    expect(await screen.findByText('Esta persona no activó el ingreso con huella.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Revocar huellas' })).not.toBeInTheDocument();
   });
 
@@ -77,7 +78,7 @@ describe('PersonPasskeysSection', () => {
     serve({ status: 403 });
     renderSection();
 
-    expect(await screen.findByText('No tenés permiso para ver las huellas de otra persona')).toBeInTheDocument();
+    expect(await screen.findByText('No tenés permiso para ver esta sección')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Revocar huellas' })).not.toBeInTheDocument();
   });
 
