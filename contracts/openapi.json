@@ -13456,7 +13456,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "amount", "attempts", "decisionCode", "enrollmentId", "enrollmentType", "errorCode", "feeType", "id", "invoiceIds", "message", "nextRetryAt", "result", "studentEmail", "studentName" ],
+        "required" : [ "attempts", "decisionCode", "enrollmentId", "enrollmentType", "errorCode", "id", "invoiceIds", "message", "nextRetryAt", "result" ],
         "type" : "object"
       },
       "MonthlyInvoiceRunResponse" : {
