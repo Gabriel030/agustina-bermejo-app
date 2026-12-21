@@ -1,4 +1,5 @@
 import { Users } from 'lucide-react';
+import { FieldError } from '@/components/FieldError';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -61,9 +62,9 @@ export function TemplateSignatories({ documentName, form, readOnly, signatories,
         onChange={(ids) => onChange({ ...form, signatory1Id: ids[0] ?? null, signatory2Id: ids[1] ?? null })}
       />
       {unsigned.length > 0 ? (
-        <p role="alert" className="text-size-12 font-medium text-danger">
+        <FieldError className="text-size-12 font-medium">
           {unsigned.map(({ signatory }) => signatory.name).join(' y ')} {unsigned.length > 1 ? 'no tienen' : 'no tiene'} firma cargada. Cargala en Firmantes para poder publicar.
-        </p>
+        </FieldError>
       ) : (
         <p className="text-size-12 text-ink-faint">Solo aparecen firmantes con permiso para este documento. Podés elegir hasta dos.</p>
       )}

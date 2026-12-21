@@ -249,6 +249,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   UNKNOWN_AUDIENCE_SEGMENT: 'El segmento de destinatarios no existe.',
   UNSUPPORTED_CURRENCY: 'Esa moneda no está habilitada.',
   UNSUPPORTED_FILE_TYPE: 'Ese tipo de archivo no está permitido.',
+  INVALID_IMAGE: 'No pudimos leer la imagen. Probá con otra foto en JPG o PNG.',
   WITHDRAWAL_DATE_OUT_OF_ALLOWED_RANGE: 'La fecha de baja está fuera del rango permitido.',
   INVALID_CREDENTIALS: 'Usuario o contraseña incorrectos.',
   INVALID_GOOGLE_TOKEN: 'No pudimos validar tu cuenta de Google. Probá de nuevo.',

@@ -36,6 +36,7 @@
   --row-hover: oklch(96.5% 0.006 258);
   --row-selected: var(--accent-soft);
   --overlay-bg: oklch(23.3% 0.024 274 / 0.45);
+  --camera-bg: oklch(15% 0.01 270);
   --table-head-border: var(--border);
   --overlay-bg-sheet: var(--overlay-bg);
   --overlay-bg-menu: var(--overlay-bg);
@@ -160,6 +161,7 @@
   --row-hover: oklch(26.0% 0.021 271);
   --row-selected: var(--accent-soft);
   --overlay-bg: oklch(0% 0 0 / 0.6);
+  --camera-bg: oklch(15% 0.01 270);
   --table-head-border: var(--border);
   --disabled-fg: oklch(66% 0.025 272);
   --disabled-bg: oklch(28.6% 0.023 271);

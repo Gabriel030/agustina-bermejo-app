@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldError } from '@/components/FieldError';
 import { History, Eye, Construction, FileText } from 'lucide-react';
 import { describeError } from '@/api/describeError';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
@@ -188,9 +189,9 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
         {readOnly && <TemplateStatusHint readOnly status={status} hint={hint} />}
 
         {actionError && (
-          <p role="alert" className="text-size-14 font-medium text-danger">
+          <FieldError className="text-size-14 font-medium">
             {actionError}
-          </p>
+          </FieldError>
         )}
 
         {neverConfigured && !dirty && (
