@@ -20,10 +20,10 @@ export function useMonthlyRuns({ period, size = 50, enabled = true } = {}) {
   });
 }
 
-export function useMonthlyRunItems(monthlyRunId, { page = 0, size = STANDARD_PAGE_SIZE } = {}) {
+export function useMonthlyRunItems(monthlyRunId, { page = 0, size = STANDARD_PAGE_SIZE, result } = {}) {
   return useQuery({
-    queryKey: ['monthly-runs', 'items', monthlyRunId, page, size],
-    queryFn: () => apiFetchWithTotal(`/monthly-invoice-runs/${monthlyRunId}/items?page=${page}&size=${size}`),
+    queryKey: ['monthly-runs', 'items', monthlyRunId, page, size, result ?? null],
+    queryFn: () => apiFetchWithTotal(`/monthly-invoice-runs/${monthlyRunId}/items?page=${page}&size=${size}${result ? `&result=${result}` : ''}`),
     enabled: !!monthlyRunId,
     placeholderData: keepPreviousData,
   });
