@@ -34,6 +34,7 @@ export function filterByView(entries, view) {
 }
 
 export function filterByTopic(entries, query) {
-  if (!query) return entries;
-  return entries.filter((entry) => matchesSearch(entry.topic, query));
+  const text = query.trim();
+  if (!text) return entries;
+  return entries.filter((entry) => matchesSearch(entry.topic, text));
 }

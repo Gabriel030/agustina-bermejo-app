@@ -85,7 +85,7 @@ export function ClassBookPage() {
     setQuery('');
   }
 
-  const emptyState = view === 'all' && !query
+  const emptyState = view === 'all' && !query.trim()
     ? <EmptyState icon={BookOpen} title="Todavía no hay clases registradas en esta comisión" description="Las clases aparecen acá cuando se toma la asistencia." />
     : <EmptyState variant="filtered" title="Nada para mostrar con ese filtro" onClearFilters={clearFilters} />;
 
@@ -105,7 +105,7 @@ export function ClassBookPage() {
           {entries.length > 0 && (
             <TableToolbar
               search={query}
-              onSearchChange={(text) => setQuery(text.trim())}
+              onSearchChange={(text) => setQuery(text)}
               searchLabel="Buscar por tema"
               searchPlaceholder="Buscar por tema"
               activeFilters={query ? 1 : 0}

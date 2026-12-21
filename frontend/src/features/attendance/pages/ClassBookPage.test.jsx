@@ -81,6 +81,16 @@ describe('ClassBookPage', () => {
     expect(screen.getByRole('button', { name: 'Sin tema 0' })).toBeInTheDocument();
   });
 
+  it('keeps the spaces typed in the topic search', async () => {
+    stubBook();
+    renderBook('preceptor');
+    await screen.findByText('Límites laterales');
+    const search = screen.getByRole('searchbox', { name: 'Buscar por tema' });
+    await userEvent.type(search, 'limites late');
+    expect(search).toHaveValue('limites late');
+    expect(screen.getByText('Límites laterales')).toBeInTheDocument();
+  });
+
   it('clears the search from the filtered empty state', async () => {
     stubBook();
     renderBook('preceptor');
