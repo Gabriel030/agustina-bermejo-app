@@ -15,7 +15,7 @@ class PlatformInstanceSampleMigrationTest {
 
     @Test
     void existingInstitutesGetAnEmptyReportIntervalAndASampleCanBeStoredOncePerInstant() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("631")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("655")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             jdbc.update("insert into address default values");
             Long addressId = jdbc.queryForObject("select max(id) from address", Long.class);
@@ -24,7 +24,7 @@ class PlatformInstanceSampleMigrationTest {
             jdbc.update("insert into platform_institute (name, web_address, created_at, created_by_id) values ('Instituto Norte', 'https://norte.example.org', now(), ?)", personId);
             Long instituteId = jdbc.queryForObject("select id from platform_institute", Long.class);
 
-            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("632").load().migrate();
+            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("656").load().migrate();
 
             assertThat(jdbc.queryForObject("select report_interval_seconds from platform_institute where id = ?", Integer.class, instituteId)).isNull();
             jdbc.update("insert into platform_instance_sample (institute_id, sampled_at, window_seconds, top_routes) values (?, '2026-12-21 10:00:00', 60, '[]'::jsonb)", instituteId);
