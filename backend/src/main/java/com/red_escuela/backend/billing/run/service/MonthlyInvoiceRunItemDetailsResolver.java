@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Component
 public class MonthlyInvoiceRunItemDetailsResolver {
@@ -46,7 +47,7 @@ public class MonthlyInvoiceRunItemDetailsResolver {
         }
         Map<Long, EnrollmentHeader> programHeaders = enrollmentHeaders.findProgramEnrollmentHeadersById(enrollmentIdsOf(items, MonthlyInvoiceEnrollmentType.PROGRAM));
         Map<Long, EnrollmentHeader> courseHeaders = enrollmentHeaders.findCourseEnrollmentHeadersById(enrollmentIdsOf(items, MonthlyInvoiceEnrollmentType.COURSE));
-        Set<Long> studentIds = java.util.stream.Stream.concat(programHeaders.values().stream(), courseHeaders.values().stream())
+        Set<Long> studentIds = Stream.concat(programHeaders.values().stream(), courseHeaders.values().stream())
                 .map(EnrollmentHeader::studentId).collect(Collectors.toSet());
         Map<Long, PersonIdentityView> identities = personIdentities.findByStudentIds(studentIds);
         Map<Long, PersonContactSummary> contacts = personContacts.findContactSummariesByPersonIdIn(identities.values().stream().map(PersonIdentityView::personId).toList());

@@ -32,7 +32,6 @@ public class MonthlyInvoiceRunReader {
 
     private final MonthlyInvoiceRunRepository runRepository;
     private final MonthlyInvoiceRunItemRepository itemRepository;
-
     private final MonthlyInvoiceRunItemDetailsResolver detailsResolver;
 
     public MonthlyInvoiceRunReader(MonthlyInvoiceRunRepository runRepository, MonthlyInvoiceRunItemRepository itemRepository, MonthlyInvoiceRunItemDetailsResolver detailsResolver) {
