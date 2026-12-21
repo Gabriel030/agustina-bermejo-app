@@ -3,7 +3,7 @@ title: Inscribirse a una mesa de examen
 section: exams-and-graduation
 roles: [alumno]
 status: publicado
-screens: []
+screens: ["alumno/mis-carreras?tab=mesas-de-examen"]
 last_review: 2026-12-02
 ---
 

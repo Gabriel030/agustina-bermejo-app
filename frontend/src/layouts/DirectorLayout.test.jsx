@@ -14,8 +14,8 @@ describe('DirectorLayout', () => {
     renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/inicio' });
 
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Facturación' }));
-    await user.click(screen.getByRole('button', { name: /Cobranza/ }));
+    await user.click(await screen.findByRole('button', { name: 'Cobranza' }));
+    await user.click(screen.getByRole('button', { name: /^Cobrar/ }));
     expect(screen.getByRole('link', { name: 'Estados de cuenta' })).toHaveAttribute('href', '/director/facturacion');
   });
 
@@ -23,8 +23,8 @@ describe('DirectorLayout', () => {
     const user = userEvent.setup();
     renderWithProviders(<ThemeProvider><DirectorLayout /></ThemeProvider>, { route: '/director/inicio' });
 
-    await user.click(screen.getByRole('button', { name: 'Académico' }));
-    await user.click(screen.getByRole('button', { name: /Oferta/ }));
+    await user.click(screen.getByRole('button', { name: 'Oferta y calendario' }));
+    await user.click(screen.getByRole('button', { name: /^Calendario/ }));
     expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/director/periodos');
   });
 });
