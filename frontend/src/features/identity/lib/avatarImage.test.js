@@ -3,6 +3,7 @@ import {
   AVATAR_MAX_BYTES,
   AVATAR_OUTPUT_SIDE,
   AVATAR_SOURCE_MAX_BYTES,
+  clampCropOffset,
   compressUnderLimit,
   computeCropRect,
   outputSideFor,
@@ -100,5 +101,18 @@ describe('compressUnderLimit', () => {
   it('acceptsAnEncodingExactlyAtTheLimit', async () => {
     const result = await compressUnderLimit(async () => blobOf(AVATAR_MAX_BYTES), 512);
     expect(result.side).toBe(512);
+  });
+});
+
+describe('clampCropOffset', () => {
+  it('keepsOffsetsInsideTheImage', () => {
+    const clamped = clampCropOffset({ imageWidth: 1000, imageHeight: 1000, zoom: 2, offsetX: 9, offsetY: -9 });
+    expect(clamped).toEqual({ offsetX: 0.5, offsetY: -0.5 });
+  });
+
+  it('allowsNoMovementAlongTheShortAxisWithoutZoom', () => {
+    const clamped = clampCropOffset({ imageWidth: 1000, imageHeight: 500, zoom: 1, offsetX: 0.9, offsetY: 0.3 });
+    expect(clamped.offsetY).toBe(0);
+    expect(clamped.offsetX).toBe(0.5);
   });
 });

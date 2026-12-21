@@ -30,6 +30,16 @@ export function computeCropRect({ imageWidth, imageHeight, zoom = 1, offsetX = 0
   return { sx, sy, size };
 }
 
+export function clampCropOffset({ imageWidth, imageHeight, zoom = 1, offsetX = 0, offsetY = 0 }) {
+  const size = Math.min(imageWidth, imageHeight) / Math.max(1, zoom);
+  const limitX = (imageWidth - size) / 2 / size;
+  const limitY = (imageHeight - size) / 2 / size;
+  return {
+    offsetX: Math.max(-limitX, Math.min(limitX, offsetX)),
+    offsetY: Math.max(-limitY, Math.min(limitY, offsetY)),
+  };
+}
+
 export function outputSideFor(cropSize) {
   return Math.max(1, Math.min(AVATAR_OUTPUT_SIDE, Math.round(cropSize)));
 }
@@ -80,7 +90,7 @@ export async function processAvatar(file, crop = {}) {
     canvas.width = side;
     canvas.height = side;
     const context = canvas.getContext('2d');
-    context.fillStyle = '#ffffff';
+    context.fillStyle = 'white';
     context.fillRect(0, 0, side, side);
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, rect.sx, rect.sy, rect.size, rect.size, 0, 0, side, side);
