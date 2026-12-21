@@ -25,7 +25,7 @@ export function MenuLink({ item, menus }) {
   );
 }
 
-export function TopNavMenu({ id, active, open, menus, wide = false, align = 'start', placement = 'anchored', trigger, chevron = true, children }) {
+export function TopNavMenu({ id, active, open, menus, wide = false, align = 'start', placement = 'anchored', trigger, triggerClassName, chevron = true, children }) {
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
@@ -124,7 +124,7 @@ export function TopNavMenu({ id, active, open, menus, wide = false, align = 'sta
         aria-controls={panelId}
         onClick={handleTriggerClick}
         onKeyDown={handleTriggerKeyDown}
-        className={cn(TOP_NAV_BUTTON, active && TOP_NAV_BUTTON_ACTIVE, open && 'bg-neutral-bg text-ink')}
+        className={cn(TOP_NAV_BUTTON, triggerClassName, active && TOP_NAV_BUTTON_ACTIVE, open && 'bg-neutral-bg text-ink')}
       >
         {trigger}
         {chevron && (
