@@ -2,11 +2,11 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { InfoTip } from '@/components/charts/InfoTip';
-import { formatMoney } from '@/lib/billing';
+import { formatAmount } from '@/lib/utils';
 import { CURRENCY, hasCalculation, sampleOutcome } from './discountDefinitionForm';
 
 function money(amount) {
-  return formatMoney({ amount: amount.toFixed(2), currency: CURRENCY });
+  return formatAmount(amount, CURRENCY);
 }
 
 function PanelHeader({ title, tip }) {

@@ -16,6 +16,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [design-system.md](context/design-system.md) | Sistema de diseño: cómo registrar un diseño nuevo cambiando solo los tokens | vigente |
 | [components.md](context/components.md) | Qué componente usar y cómo listarlos en una spec | vigente |
 | [ui-criterios.md](context/ui-criterios.md) | Criterios acordados para revisar y alinear pantallas (P1..P21): tablas, filtros, barra superior, móvil/PWA | vigente |
+| [orientacion-e62-inventario.md](context/orientacion-e62-inventario.md) | E62: inventario de funciones por rol, menú por tareas y orden real de la configuración inicial | vigente |
 | [modules.md](context/modules.md) | Límites entre módulos con Spring Modulith, línea base de violaciones | vigente |
 | [overload-protection.md](context/overload-protection.md) | Rate limit, IP real detrás de proxy, timeouts, pool, circuit breakers, bulkhead, límites de entrada y dead letter de la cola de eventos | vigente |
 | [testing.md](context/testing.md) | Mapa de herramientas de test y criterio de qué test escribir | vigente |
@@ -29,6 +30,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [criterio-agentes.md](context/criterio-agentes.md) | Trabajo autónomo de agentes y sesiones en la nube: qué se decide solo, cuándo y cómo se pregunta | vigente |
 | [epic-closure-2026-12-19.md](context/epic-closure-2026-12-19.md) | Cierre de épicas viejas (E2, E3, E5, E17, E19, E21 a E24, E26, E27, E52): evidencia, faltantes por tipo y paquetes lanzables | vigente |
 | [cell/decisions.md](cell/decisions.md) | Registro de decisiones de la célula: pendientes para Gabriel y resueltas (lo lee el hook de inicio de sesión) | vigente |
+| [plans/2526.md](cell/plans/2526.md) | E62 Orientación: menú por tareas y Primeros pasos, subtareas y contratos | vigente |
 | [plans/TEMPLATE.md](cell/plans/TEMPLATE.md) | Plantilla de plan de la célula (`docs/cell/plans/<ticket>.md`) | vigente |
 | [handoffs/1643-P7.md](cell/handoffs/1643-P7.md) | Handoff de E34-B P7: hallazgos pendientes de la revisión independiente | vigente |
 | [plans/920.md](cell/plans/920.md) | Cierre de la Fase 1 de comunicación masiva: residual derivado | vigente |
@@ -74,6 +76,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | Documento | Para qué | Estado |
 |---|---|---|
 | [e64-cohortes-resoluciones.md](specs/e64-cohortes-resoluciones.md) | E64: resoluciones, cohortes con egreso esperado, mapeo de materias entre planes y pase automático de alumnos (spec, sin código) | borrador |
+| [e67-feedback.md](specs/e67-feedback.md) | E67: feedback desde cualquier pantalla, solo para el dueño de la plataforma: captura, entrega a la central, bandeja y mockups (spec, sin código) | borrador |
 | [e68-backoffice-plataforma.md](specs/e68-backoffice-plataforma.md) | E68: backoffice de plataforma, salud y métricas por ambiente e instituto, mantenimiento por instituto y contrato de mensajería para E67 (spec, sin código) | borrador |
 | [e65-passkeys.md](specs/e65-passkeys.md) | E65: ingreso con huella (passkeys / WebAuthn): requisito de HTTPS, librería, registro, ingreso, convivencia con el doble factor, esquema V620–V624, endpoints, tests y rebanadas | vigente |
 
