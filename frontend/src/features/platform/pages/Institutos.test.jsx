@@ -143,6 +143,18 @@ describe('Institutos', () => {
     expect(await screen.findByText('No pudimos cargar los institutos.')).toBeInTheDocument();
   });
 
+  it('explainsTheEnvironmentAndTheServerFieldsInTheRegistrationDialog', async () => {
+    server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([institute(1)])));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: /Registrar instituto/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Registrar instituto' });
+
+    expect(within(dialog).getByLabelText('Ambiente')).toHaveAccessibleDescription(/cada uno tiene su propia credencial/);
+    expect(within(dialog).getByLabelText(/Servidor/)).toHaveAccessibleDescription(/comparten máquina/);
+  });
+
   it('registersAnInstituteInProductionByDefaultAndShowsTheCredentialUntilItIsCopied', async () => {
     let body;
     server.use(

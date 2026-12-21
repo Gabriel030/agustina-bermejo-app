@@ -365,6 +365,20 @@ export const handlers = [
       { id: 3, name: 'Examen en otra institución', weight: 0, countsAsAbsence: false, active: false },
     ]),
   ),
+  http.get(`${API}/program-sections/:id/class-sessions/:date/revisions`, () =>
+    HttpResponse.json([
+      {
+        editedAt: '2026-03-03T10:15:00',
+        author: 'Laura Gómez',
+        previousTopic: 'Límites',
+        newTopic: 'Límites y continuidad',
+        previousObservations: 'Trajeron la calculadora',
+        newObservations: 'Trajeron la calculadora',
+        reason: 'El tema cargado estaba incompleto',
+      },
+    ]),
+  ),
+  http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
