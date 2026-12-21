@@ -598,6 +598,9 @@ export const handlers = [
   http.get(`${API}/programs/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0 }),
   ),
+  http.get(`${API}/programs/:id/attendance-regime`, ({ params }) =>
+    HttpResponse.json({ programId: Number(params.id), regime: 'PER_CLASS', classHourMinutes: null }),
+  ),
   http.get(`${API}/programs/:id/pricing`, ({ params }) =>
     HttpResponse.json({ programId: Number(params.id), matriculaCohorte1: { amount: '50000.00', currency: 'ARS' }, matriculaCohorte2: { amount: '25000.00', currency: 'ARS' }, cuotaMensual: { amount: '15000.00', currency: 'ARS' } }),
   ),
