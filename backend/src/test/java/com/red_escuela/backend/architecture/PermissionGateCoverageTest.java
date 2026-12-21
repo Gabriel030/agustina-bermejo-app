@@ -55,6 +55,7 @@ class PermissionGateCoverageTest {
             ROOT + ".platform.controller.ModulesController",
             ROOT + ".platform.controller.InstituteSyncController",
             ROOT + ".notification.controller.MeNotificationController",
+            ROOT + ".feedback.controller.FeedbackController",
             ROOT + ".notification.broadcast.controller.ContactConsentController",
             ROOT + ".notification.broadcast.controller.PublicUnsubscribeController",
             ROOT + ".shared.errortracking.SentryTunnelController",
