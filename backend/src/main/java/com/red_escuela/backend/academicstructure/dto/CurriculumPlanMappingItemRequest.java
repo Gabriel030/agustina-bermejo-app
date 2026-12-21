@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.dto;
 
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingKind;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingMergeRule;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingRow;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -13,9 +14,10 @@ public record CurriculumPlanMappingItemRequest(
         boolean proposed,
         @Schema(nullable = true) Boolean approvalTransfer,
         boolean carryRegularity,
+        @Schema(nullable = true) PlanMappingMergeRule mergeRule,
         @Schema(nullable = true) @Size(max = 500) String notes) {
 
     public PlanMappingRow toRow() {
-        return new PlanMappingRow(fromSubjectId, toSubjectId, kind, proposed, approvalTransfer, carryRegularity, notes);
+        return new PlanMappingRow(fromSubjectId, toSubjectId, kind, proposed, approvalTransfer, carryRegularity, mergeRule, notes);
     }
 }

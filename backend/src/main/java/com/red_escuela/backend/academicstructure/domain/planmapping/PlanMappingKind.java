@@ -7,6 +7,10 @@ public enum PlanMappingKind {
     REMOVED,
     ADDED;
 
+    public boolean hasOriginAndDestination() {
+        return this != REMOVED && this != ADDED;
+    }
+
     public boolean carriesApproval() {
         return this == SAME || this == EQUIVALENT;
     }

@@ -24,6 +24,7 @@ public final class PlanMappingValidator {
         errors.addAll(contradictoryRemovals(facts));
         errors.addAll(contradictoryAdditions(facts));
         errors.addAll(unconfirmedApprovedSubjects(facts));
+        errors.addAll(mergeRuleIssues(facts));
         errors.addAll(creditIssues(facts.toPlanCredits()));
         List<PlanMappingIssue> warnings = new ArrayList<>();
         warnings.addAll(prerequisiteDifferences(facts));
@@ -95,6 +96,46 @@ public final class PlanMappingValidator {
                         "«" + facts.nameOf(row.fromSubjectId()) + "» la aprobaron " + facts.approvalsOf(row.fromSubjectId())
                                 + " alumnos: confirmá su destino."))
                 .toList();
+    }
+
+    private static List<PlanMappingIssue> mergeRuleIssues(PlanMappingFacts facts) {
+        Map<Long, List<PlanMappingRow>> approvingRowsByDestination = facts.rows().stream()
+                .filter(row -> row.hasOrigin() && row.hasDestination() && row.transfersApproval())
+                .collect(Collectors.groupingBy(PlanMappingRow::toSubjectId, LinkedHashMap::new, Collectors.toList()));
+        List<PlanMappingIssue> issues = new ArrayList<>();
+        approvingRowsByDestination.forEach((destinationId, rows) -> issues.addAll(mergeRuleIssuesOf(destinationId, rows, facts)));
+        facts.rows().stream()
+                .filter(row -> row.mergeRule() != null && !row.transfersApproval())
+                .map(row -> mergeRuleUnexpected(row, facts))
+                .forEach(issues::add);
+        return issues;
+    }
+
+    private static List<PlanMappingIssue> mergeRuleIssuesOf(Long destinationId, List<PlanMappingRow> rows,
+                                                            PlanMappingFacts facts) {
+        if (rows.size() == 1) {
+            PlanMappingRow row = rows.getFirst();
+            return row.mergeRule() == null ? List.of() : List.of(mergeRuleUnexpected(row, facts));
+        }
+        List<PlanMappingIssue> issues = new ArrayList<>();
+        rows.stream()
+                .filter(row -> row.mergeRule() == null)
+                .map(row -> new PlanMappingIssue(PlanMappingIssueCode.MERGE_RULE_MISSING, row.fromSubjectId(),
+                        "«" + facts.nameOf(destinationId) + "» recibe la aprobación de varias materias: indicá si exige todas "
+                                + "o alcanza con una (falta en «" + facts.nameOf(row.fromSubjectId()) + "»)."))
+                .forEach(issues::add);
+        long distinctRules = rows.stream().map(PlanMappingRow::mergeRule).filter(Objects::nonNull).distinct().count();
+        if (distinctRules > 1) {
+            issues.add(new PlanMappingIssue(PlanMappingIssueCode.MERGE_RULE_INCONSISTENT, destinationId,
+                    "«" + facts.nameOf(destinationId) + "» tiene reglas de fusión distintas según la materia de origen: "
+                            + "tienen que coincidir."));
+        }
+        return issues;
+    }
+
+    private static PlanMappingIssue mergeRuleUnexpected(PlanMappingRow row, PlanMappingFacts facts) {
+        return new PlanMappingIssue(PlanMappingIssueCode.MERGE_RULE_UNEXPECTED, row.fromSubjectId(),
+                "«" + facts.nameOf(row.fromSubjectId()) + "» tiene regla de fusión pero no se fusiona con otra materia.");
     }
 
     private static List<PlanMappingIssue> creditIssues(PlanCredits credits) {

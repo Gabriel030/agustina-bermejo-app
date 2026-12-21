@@ -81,7 +81,7 @@ class PlanMappingValidatorTest {
     void removedApprovedSubjectIsPublishableOnceConfirmed() {
         List<PlanSubjectEntry> from = List.of(entry(ANATOMY, "Anatomía", 10));
         List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 10));
-        PlanMappingRow confirmedRemoval = new PlanMappingRow(ANATOMY, null, PlanMappingKind.REMOVED, false, null, false,
+        PlanMappingRow confirmedRemoval = new PlanMappingRow(ANATOMY, null, PlanMappingKind.REMOVED, false, null, false, null,
                 "Se conserva en el historial y no cuenta");
 
         PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to,
@@ -106,7 +106,7 @@ class PlanMappingValidatorTest {
     void aSubjectCannotBeRemovedAndMappedAtTheSameTime() {
         List<PlanSubjectEntry> from = List.of(entry(ANATOMY, "Anatomía", 10));
         List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 10));
-        PlanMappingRow replaced = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.REPLACED, false, true, false, null);
+        PlanMappingRow replaced = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.REPLACED, false, true, false, null, null);
 
         PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to,
                 List.of(replaced, PlanMappingRow.proposedRemoval(ANATOMY), PlanMappingRow.proposedAddition(BIOLOGY)),
@@ -161,7 +161,7 @@ class PlanMappingValidatorTest {
                         approved(MATH_1)));
         List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 10), entry(MATH_1, "Matemática 1", 10),
                 entry(MATH_2, "Matemática 2", 10, new PlanPrerequisite(BIOLOGY, RequirementType.APPROVED, seven)));
-        PlanMappingRow equivalent = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true, null);
+        PlanMappingRow equivalent = new PlanMappingRow(ANATOMY, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
 
         PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to,
                 List.of(equivalent, PlanMappingRow.same(MATH_1), PlanMappingRow.same(MATH_2)), Map.of(), 30));
@@ -180,5 +180,69 @@ class PlanMappingValidatorTest {
 
         assertThat(codes(validation.warnings())).containsExactlyInAnyOrder(
                 PlanMappingIssueCode.PREREQUISITE_ADDED, PlanMappingIssueCode.PREREQUISITE_ON_ADDED_SUBJECT);
+    }
+
+    private static PlanMappingValidation validateMerge(PlanMappingMergeRule firstRule, PlanMappingMergeRule secondRule) {
+        List<PlanSubjectEntry> from = List.of(entry(MATH_1, "Matemática 1", 5), entry(MATH_2, "Matemática 2", 5));
+        List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 10));
+        PlanMappingRow first = new PlanMappingRow(MATH_1, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true, firstRule, null);
+        PlanMappingRow second = new PlanMappingRow(MATH_2, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true, secondRule, null);
+        return PlanMappingValidator.validate(facts(from, to, List.of(first, second), Map.of(), 10));
+    }
+
+    @Test
+    void mergingTwoSubjectsIntoOneWithTheSameRuleIsPublishable() {
+        PlanMappingValidation validation = validateMerge(PlanMappingMergeRule.ALL, PlanMappingMergeRule.ALL);
+
+        assertThat(validation.publishable()).isTrue();
+    }
+
+    @Test
+    void mergingTwoSubjectsIntoOneWithoutRuleBlocksPublicationOncePerRow() {
+        PlanMappingValidation validation = validateMerge(null, null);
+
+        assertThat(validation.errors()).extracting(PlanMappingIssue::code, PlanMappingIssue::subjectId)
+                .containsExactly(tuple(PlanMappingIssueCode.MERGE_RULE_MISSING, MATH_1),
+                        tuple(PlanMappingIssueCode.MERGE_RULE_MISSING, MATH_2));
+    }
+
+    @Test
+    void mergingTwoSubjectsIntoOneWithDifferentRulesIsInconsistent() {
+        PlanMappingValidation validation = validateMerge(PlanMappingMergeRule.ALL, PlanMappingMergeRule.ANY);
+
+        assertThat(validation.errors()).extracting(PlanMappingIssue::code, PlanMappingIssue::subjectId)
+                .containsExactly(tuple(PlanMappingIssueCode.MERGE_RULE_INCONSISTENT, BIOLOGY));
+    }
+
+    @Test
+    void oneRuleAndOneMissingRuleReportsOnlyTheMissingOne() {
+        PlanMappingValidation validation = validateMerge(PlanMappingMergeRule.ANY, null);
+
+        assertThat(validation.errors()).extracting(PlanMappingIssue::code, PlanMappingIssue::subjectId)
+                .containsExactly(tuple(PlanMappingIssueCode.MERGE_RULE_MISSING, MATH_2));
+    }
+
+    @Test
+    void aMergeRuleOnASingleOriginIsUnexpected() {
+        List<PlanSubjectEntry> from = List.of(entry(MATH_1, "Matemática 1", 10));
+        List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 10));
+        PlanMappingRow equivalent = new PlanMappingRow(MATH_1, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true,
+                PlanMappingMergeRule.ALL, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to, List.of(equivalent), Map.of(), 10));
+
+        assertThat(codes(validation.errors())).containsExactly(PlanMappingIssueCode.MERGE_RULE_UNEXPECTED);
+    }
+
+    @Test
+    void aReplacedRowThatDoesNotTransferApprovalDoesNotCountAsAMergeOrigin() {
+        List<PlanSubjectEntry> from = List.of(entry(MATH_1, "Matemática 1", 5), entry(MATH_2, "Matemática 2", 5));
+        List<PlanSubjectEntry> to = List.of(entry(BIOLOGY, "Biología", 10));
+        PlanMappingRow equivalent = new PlanMappingRow(MATH_1, BIOLOGY, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
+        PlanMappingRow replaced = new PlanMappingRow(MATH_2, BIOLOGY, PlanMappingKind.REPLACED, false, false, false, null, null);
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(facts(from, to, List.of(equivalent, replaced), Map.of(), 10));
+
+        assertThat(validation.publishable()).isTrue();
     }
 }

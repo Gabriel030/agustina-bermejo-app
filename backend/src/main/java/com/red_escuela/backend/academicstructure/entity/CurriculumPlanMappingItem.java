@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.entity;
 
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingKind;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingMergeRule;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingRow;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -50,6 +51,10 @@ public class CurriculumPlanMappingItem {
     @Column(name = "carry_regularity", nullable = false)
     private boolean carryRegularity;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "merge_rule")
+    private PlanMappingMergeRule mergeRule;
+
     @Column(name = "notes", length = 500)
     private String notes;
 
@@ -62,11 +67,12 @@ public class CurriculumPlanMappingItem {
         item.proposed = row.proposed();
         item.approvalTransfer = row.approvalTransfer();
         item.carryRegularity = row.carryRegularity();
+        item.mergeRule = row.mergeRule();
         item.notes = row.notes();
         return item;
     }
 
     PlanMappingRow toRow() {
-        return new PlanMappingRow(fromSubjectId, toSubjectId, kind, proposed, approvalTransfer, carryRegularity, notes);
+        return new PlanMappingRow(fromSubjectId, toSubjectId, kind, proposed, approvalTransfer, carryRegularity, mergeRule, notes);
     }
 }

@@ -17,7 +17,7 @@ class PlanMappingProposalsTest {
 
     @Test
     void confirmedRowsAreKeptAndOnlyTheGapsAreProposed() {
-        PlanMappingRow replaced = new PlanMappingRow(2L, 3L, PlanMappingKind.REPLACED, false, true, false, "Nuevo enfoque");
+        PlanMappingRow replaced = new PlanMappingRow(2L, 3L, PlanMappingKind.REPLACED, false, true, false, null, "Nuevo enfoque");
 
         List<PlanMappingRow> rows = PlanMappingProposals.reconcile(List.of(replaced), List.of(1L, 2L), List.of(1L, 3L, 4L));
 
@@ -26,7 +26,7 @@ class PlanMappingProposalsTest {
 
     @Test
     void rowsOfSubjectsThatLeftThePlansAreDropped() {
-        PlanMappingRow equivalent = new PlanMappingRow(2L, 3L, PlanMappingKind.EQUIVALENT, false, null, true, null);
+        PlanMappingRow equivalent = new PlanMappingRow(2L, 3L, PlanMappingKind.EQUIVALENT, false, null, true, null, null);
 
         List<PlanMappingRow> rows = PlanMappingProposals.reconcile(List.of(equivalent), List.of(2L), List.of(5L));
 

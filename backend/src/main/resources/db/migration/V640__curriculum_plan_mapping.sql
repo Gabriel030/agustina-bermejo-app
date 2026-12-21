@@ -36,6 +36,7 @@ create table curriculum_plan_mapping_item (
     proposed boolean not null default false,
     approval_transfer boolean,
     carry_regularity boolean not null default false,
+    merge_rule varchar(10),
     notes varchar(500),
     constraint fk_curriculum_plan_mapping_item_mapping foreign key (mapping_id) references curriculum_plan_mapping (id) on delete cascade,
     constraint fk_curriculum_plan_mapping_item_from_subject foreign key (from_subject_id) references subject (id),
@@ -47,7 +48,10 @@ create table curriculum_plan_mapping_item (
             and to_subject_id <> from_subject_id)
         or (kind = 'REMOVED' and from_subject_id is not null and to_subject_id is null)
         or (kind = 'ADDED' and from_subject_id is null and to_subject_id is not null)),
-    constraint ck_curriculum_plan_mapping_item_transfer check ((kind = 'REPLACED') = (approval_transfer is not null))
+    constraint ck_curriculum_plan_mapping_item_transfer check ((kind = 'REPLACED') = (approval_transfer is not null)),
+    constraint curriculum_plan_mapping_item_merge_rule_enum check (merge_rule in ('ALL', 'ANY')),
+    constraint ck_curriculum_plan_mapping_item_merge_rule_kind check (
+        merge_rule is null or kind in ('SAME', 'EQUIVALENT', 'REPLACED'))
 );
 
 create index idx_curriculum_plan_mapping_item_mapping on curriculum_plan_mapping_item (mapping_id);

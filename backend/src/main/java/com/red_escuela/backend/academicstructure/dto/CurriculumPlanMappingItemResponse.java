@@ -2,6 +2,7 @@ package com.red_escuela.backend.academicstructure.dto;
 
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingFacts;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingKind;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingMergeRule;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingRow;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -14,6 +15,7 @@ public record CurriculumPlanMappingItemResponse(
         boolean proposed,
         @Schema(nullable = true) Boolean approvalTransfer,
         boolean carryRegularity,
+        @Schema(nullable = true) PlanMappingMergeRule mergeRule,
         @Schema(nullable = true) String notes,
         int approvedStudentCount) {
 
@@ -22,6 +24,6 @@ public record CurriculumPlanMappingItemResponse(
         String toSubjectName = row.hasDestination() ? facts.nameOf(row.toSubjectId()) : null;
         int approvedStudentCount = row.hasOrigin() ? facts.approvalsOf(row.fromSubjectId()) : 0;
         return new CurriculumPlanMappingItemResponse(row.fromSubjectId(), fromSubjectName, row.toSubjectId(), toSubjectName,
-                row.kind(), row.proposed(), row.approvalTransfer(), row.carryRegularity(), row.notes(), approvedStudentCount);
+                row.kind(), row.proposed(), row.approvalTransfer(), row.carryRegularity(), row.mergeRule(), row.notes(), approvedStudentCount);
     }
 }
