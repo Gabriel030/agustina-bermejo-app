@@ -19,16 +19,18 @@ public record CurriculumPlanMappingResponse(
         @Schema(nullable = true) LocalDateTime publishedAt,
         List<CurriculumPlanMappingItemResponse> items,
         @Schema(nullable = true) PlanMappingValidationResponse validation,
-        @Schema(nullable = true) String validationSnapshot) {
+        @Schema(nullable = true) String validationSnapshot,
+        boolean outdated) {
 
     public static CurriculumPlanMappingResponse from(CurriculumPlanMapping mapping, PlanMappingFacts facts,
                                                      PlanMappingValidation validation) {
         List<CurriculumPlanMappingItemResponse> items = mapping.rows().stream()
                 .map(row -> CurriculumPlanMappingItemResponse.from(row, facts))
                 .toList();
+        boolean outdated = mapping.isPublished() && validation.hasCoverageGaps();
         PlanMappingValidationResponse liveValidation = mapping.isDraft() ? PlanMappingValidationResponse.from(validation) : null;
         return new CurriculumPlanMappingResponse(mapping.getId(), mapping.getFromPlanId(), mapping.getToPlanId(),
                 mapping.getVersion(), mapping.getStatus(), mapping.getCreatedAt(), mapping.getPublishedById(),
-                mapping.getPublishedAt(), items, liveValidation, mapping.getValidationSnapshot());
+                mapping.getPublishedAt(), items, liveValidation, mapping.getValidationSnapshot(), outdated);
     }
 }

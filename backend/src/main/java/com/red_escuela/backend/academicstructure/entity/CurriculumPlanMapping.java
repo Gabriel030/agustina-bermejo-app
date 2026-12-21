@@ -76,6 +76,10 @@ public class CurriculumPlanMapping {
         return items.stream().map(CurriculumPlanMappingItem::toRow).toList();
     }
 
+    public boolean isPublished() {
+        return status == PlanMappingStatus.PUBLISHED;
+    }
+
     public boolean isDraft() {
         return status == PlanMappingStatus.DRAFT;
     }

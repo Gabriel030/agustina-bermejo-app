@@ -9,6 +9,10 @@ public record PlanMappingValidation(List<PlanMappingIssue> errors, List<PlanMapp
         warnings = List.copyOf(warnings);
     }
 
+    public boolean hasCoverageGaps() {
+        return errors.stream().anyMatch(error -> error.code().isCoverage());
+    }
+
     public boolean publishable() {
         return errors.isEmpty();
     }

@@ -20,4 +20,9 @@ public enum PlanMappingIssueCode {
     PREREQUISITE_MIN_GRADE_CHANGED,
     PREREQUISITE_DROPPED,
     PREREQUISITE_ON_ADDED_SUBJECT
+
+    public boolean isCoverage() {
+        return this == SUBJECT_OUTSIDE_FROM_PLAN || this == SUBJECT_OUTSIDE_TO_PLAN
+                || this == FROM_SUBJECT_UNMAPPED || this == TO_SUBJECT_UNMAPPED;
+    }
 }
