@@ -15,6 +15,7 @@ import { typeDate } from '@/test/typeDate';
 import { isoToDisplay } from '@/lib/calendario';
 import { installFixedClock } from '@/test/fixedClock';
 import { studentFixture } from '@/test/fixtures/students';
+import { accountStatementFixture, accountStatementsPageFixture, accountStatementsSummaryFixture } from '@/test/fixtures/accountStatements';
 
 const API = 'http://localhost:8080';
 
@@ -55,9 +56,8 @@ function creditBalance(available = '0.00') {
 
 function renderPage(route = '/', receipts = [pendingReceipt]) {
   server.use(
-    http.get(`${API}/students`, () =>
-      HttpResponse.json({ items: [{ id: 2, personId: 20, username: 'macosta', nombre: 'Martina', apellido: 'Acosta', dni: '28016166', email: 'martina.acosta@example.com', emailVerified: true, status: 'ACTIVO', onboardingStatus: 'CONFIRMADO', attendanceRisk: 'NONE', missingRequiredDocuments: [] }], page: 0, size: 25, totalElements: 1 }),
-    ),
+    http.get(`${API}/billing/account-statements`, () => HttpResponse.json(accountStatementsPageFixture([accountStatementFixture()]))),
+    http.get(`${API}/billing/account-statements/summary`, () => HttpResponse.json(accountStatementsSummaryFixture())),
     http.get(`${API}/bank-transfer-receipts`, () =>
       receipts === null ? HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 }) : HttpResponse.json(receipts),
     ),
@@ -98,8 +98,7 @@ async function openCashPaymentModal(user, invoices = DEFAULT_MODAL_INVOICES) {
       ]),
     ),
   );
-  await user.type(screen.getByPlaceholderText('Buscar alumno por nombre o DNI…'), 'Acosta');
-  await user.click(await screen.findByRole('button', { name: /Acosta, Martina/ }));
+  await user.click(await screen.findByRole('link', { name: /Acosta, Martina/ }));
   const entry = await screen.findByRole('button', { name: /Cobrar en efectivo/ });
   await vi.waitFor(() => expect(entry).toBeEnabled());
   await user.click(entry);
@@ -599,7 +598,8 @@ describe('AdministrativoFacturacion — cobro en efectivo', () => {
     await fillAmountAndReview(user, dialog);
 
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(await screen.findByPlaceholderText('Buscar alumno por nombre o DNI…')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Acosta, Martina/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Volver a la lista' })).not.toBeInTheDocument();
   });
 
   it('warns to check the account when the key was already used with other data, and refreshes the preview', async () => {
@@ -891,8 +891,7 @@ async function openAccountOf(invoices, user) {
       ]),
     ),
   );
-  await user.type(screen.getByPlaceholderText('Buscar alumno por nombre o DNI…'), 'Acosta');
-  await user.click(await screen.findByRole('button', { name: /Acosta, Martina/ }));
+  await user.click(await screen.findByRole('link', { name: /Acosta, Martina/ }));
   return screen.findByText('Cuota mensual · mar 2026');
 }
 
@@ -905,12 +904,13 @@ describe('AdministrativoFacturacion — pestañas', () => {
     expect(await screen.findByRole('tab', { name: 'Comprobantes 1' })).toBeInTheDocument();
   });
 
-  it('shows the subtitle and a short search outside any card', async () => {
+  it('shows the subtitle and a short search outside the table frame', async () => {
     renderPage();
 
     expect(screen.getByText('Estado de cuenta de cada alumno, comprobantes emitidos y a quién hay que contactar.')).toBeInTheDocument();
     const search = await screen.findByRole('searchbox', { name: 'Buscar alumno por nombre o DNI' });
-    expect(search.closest('div')).toHaveClass('md:max-w-xs');
+    expect(search.closest('div')?.parentElement).toHaveClass('md:max-w-sm');
+    expect(search.closest('table')).toBeNull();
   });
 
   it('hides the counter when there are no pending receipts', async () => {
@@ -1124,7 +1124,7 @@ describe('AdministrativoFacturacion — carga de comprobante por el alumno', () 
 
     expect(screen.queryByRole('button', { name: 'Cargar comprobante' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Cobrar en efectivo/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cambiar alumno' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Volver a la lista' })).toBeInTheDocument();
   });
 
   it('shows where each receipt came from in the review queue', async () => {
