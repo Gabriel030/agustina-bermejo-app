@@ -1,6 +1,6 @@
 # E65 · Ingreso con huella (passkeys / WebAuthn): spec técnica y funcional
 
-> Estado: **esperando decisión del dueño** (issue #2539). No hay código: primero la spec y el mockup.
+> Estado: **decisiones Q1–Q3 aceptadas por el dueño con la recomendación (21-dic-2026)**. Falta su aprobación explícita del mockup antes de codificar (issue #2539). No hay código.
 > Mockup: https://claude.ai/artifact/3YaruruiALEVdp2jxqcXP4 (claro/oscuro, escritorio y móvil, revisado por `ux-advisor`: «aprobado con ajustes», ajustes aplicados).
 > Migraciones: solo el bloque **V620–V624** reservado en #2535.
 > Base del relevamiento: `origin/develop` al 21-dic-2026 (Spring Boot **4.2.0**, Java 21; el encargo decía «Spring Boot 3»: el `pom.xml` dice 4.2.0).
@@ -282,6 +282,8 @@ Total estimado: **40–51 h** de trabajo asistido en 7 PRs chicos. Camino críti
 - **Cookie `Secure`**: el entorno LAN por IP necesita `REFRESH_COOKIE_SECURE=false`, el de HTTPS `true`; con las dos entradas a la vez, una sola instalación tiene un solo valor. Si coexisten, la cookie debería decidirse por esquema de la petición (`X-Forwarded-Proto`): fuera del alcance de E65, anotarlo para la tarea de infraestructura (S0).
 
 ## 10. Preguntas al dueño
+
+**Resueltas el 21-dic-2026: el dueño aceptó la recomendación en Q1, Q2 y Q3.** Q1(a): el instituto pasa a entrar por el dominio HTTPS (S0 verifica el DNS local); Q2(b): la huella reemplaza el TOTP salvo `PLATFORM_ADMIN`; Q3(a): revocan Director y Administrativo. Se conserva el texto original como registro.
 
 **Q1 · Entrada HTTPS para todos**
 - Contexto: la huella solo funciona entrando por `https://plataforma.agustinabermejo.edu.ar`; la LAN por IP (`http://192.168.10.1`) nunca la va a soportar.
