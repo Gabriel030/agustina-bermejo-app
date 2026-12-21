@@ -203,6 +203,8 @@ export const handlers = [
   http.delete(`${API}/me/avatar`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
   http.get(`${API}/me/mfa`, () => HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 })),
+  http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })),
+  http.get(`${API}/me/passkeys`, () => HttpResponse.json({ requireMfaCode: false, mfaEnabled: false, mfaRequiredByRole: false, items: [] })),
   http.get(`${API}/people/search`, () =>
     HttpResponse.json({
       students: { items: [], total: 0 },
