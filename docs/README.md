@@ -178,3 +178,4 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [DDL-v2.png](DDL-v2.png) | Diagrama del esquema DDL v2 anterior al motor de facturación v2 | obsoleto (no se borra; decide Gabriel) |
 | [../diagrama_entidades.puml](../diagrama_entidades.puml) | Diagrama de entidades PlantUML de la raíz | obsoleto (no se borra; decide Gabriel) |
 | [../contracts/openapi.json](../contracts/openapi.json) | Contrato HTTP versionado, verificado en CI | vigente |
+| [handoff/estado-epicas.md](handoff/estado-epicas.md) | Estado de las épicas, PRs abiertos y sesiones para retomar desde otra sesión (21-dic-2026) | vigente |
