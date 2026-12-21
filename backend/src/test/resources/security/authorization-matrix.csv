@@ -634,6 +634,10 @@ POST,/year-billing-templates/{id}/cohorts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,
 POST,/programs/{programId}/terms/{termId}/cohorts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""intake"":""FIRST"",""admissionStart"":""2027-01-01"",""admissionEnd"":""2027-02-01"",""cursadaStart"":""2027-03-01""}"
 GET,/cohorts/{id}/readiness,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/academic-readiness/incomplete,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/academic-resolutions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/academic-resolutions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""number"":""1/26"",""issuer"":""DGCyE"",""issuedOn"":""2026-01-01"",""effectiveFrom"":""2026-01-01""}"
+GET,/academic-resolutions/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/academic-resolutions/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""number"":""1/26"",""issuer"":""DGCyE"",""issuedOn"":""2026-01-01"",""effectiveFrom"":""2026-01-01""}"
 POST,/cohorts/{id}/open,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/cohorts/{id}/responsible-preceptors,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""responsiblePreceptorIds"":[1]}"
 PATCH,/year-billing-templates/{id}/configuration,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
