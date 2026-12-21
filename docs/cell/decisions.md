@@ -11,21 +11,6 @@ Formato de las secciones (el script lee los títulos `### P-` de «Pendientes»;
 
 Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se confirma al abrirlas: algunas pueden haberse resuelto en una conversación que no quedó escrita. Al preguntarlas, agrupar de a 4 con `AskUserQuestion` (skill `cell-decisions`).
 
-### P-10 · Modularización: orden de objetivos
-- Pregunta: ¿primero «sin ciclos» (8 PRs) y recién después «todas las listas en cero» (+4)?
-- Opciones: A) Sí (Recomendado) · B) Todo junto
-- Contexto: `docs/cell/handoffs/2026-11-28/modularizacion-plan.md` §5.1. Billing está congelado (DC-01): las rebanadas que lo tocan no corren.
-
-### P-11 · Modularización: regla que falla el build ante dependencias hacia arriba
-- Pregunta: ¿se agrega una regla automática con cero tolerancia desde que se cierre el hito 1?
-- Opciones: A) Sí (Recomendado) · B) No
-- Contexto: mismo doc, §5.5.
-
-### P-12 · Modularización: deuda interna de cada módulo
-- Pregunta: ¿la deuda interna (controllers que llaman servicios, ciclos dentro de billing) entra en el objetivo o va como frente aparte?
-- Opciones: A) Frente aparte (Recomendado) · B) Dentro del objetivo
-- Contexto: mismo doc, §5.6.
-
 ### P-13 · `JWT_ACCEPT_MISSING_AUDIENCE` en el release 32
 - Pregunta: ¿qué valor lleva `JWT_ACCEPT_MISSING_AUDIENCE` al desplegar el release 32, dado que master todavía no emite `aud`?
 - Opciones: A) `true` en este release y `false` en el siguiente, como dice el README (Recomendado) · B) `false` ya, aceptando desloguear a todos unos 15 minutos
@@ -143,3 +128,7 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-103 | 21-dic-2026 | E65: la sección de huellas del legajo se oculta para Docente y Preceptor (no se muestra «No tenés permiso…») | Gabriel | Cuestionario del 21-dic |
 | DC-104 | 21-dic-2026 | E61: la contraseña temporal de la oleada de invitaciones dura 7 días por defecto, configurable por instituto por el ADMIN | Gabriel | Cuestionario del 21-dic |
 | DC-105 | 21-dic-2026 | E64: la resolución académica tiene fecha de vigencia y los alumnos afectados se determinan comparándolos contra esa fecha | Gabriel | Conversación del 21-dic |
+| DC-106 | 21-dic-2026 | Modularización (E18, ex P-10/P-11/P-12): primero «sin ciclos» y después «listas en cero»; regla que rompe el build ante dependencias hacia arriba, cero tolerancia, desde el cierre del hito 1; la deuda interna de cada módulo va como frente aparte | Gabriel | Cuestionario del 21-dic |
+| DC-107 | 21-dic-2026 | Los repos agustina-bermejo-app, -design y -vault siguen públicos; GitHub Actions sin costo, E60 se cierra | Gabriel | Cuestionario del 21-dic |
+| DC-108 | 21-dic-2026 | E64: la vigencia de una resolución es igual o posterior a su fecha de emisión; una vigencia retroactiva se rechaza al guardar | Gabriel | Cuestionario del 21-dic |
+| DC-109 | 21-dic-2026 | Release 55 se libera sin reescribir la historia de develop; los merges nuevos salen sin rastros de Claude | Gabriel | Cuestionario del 21-dic |
