@@ -374,6 +374,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   PRECEPTOR_ROLE_REQUIRED: 'La persona elegida no tiene el rol de preceptor.',
   PROGRAM_COHORT_ALREADY_EXISTS: 'Ya existe una cohorte de esa carrera, ese año lectivo y ese ingreso.',
   INFORMATIVE_SESSION_ALREADY_STARTED: 'La charla ya comenzó.',
+  INFORMATIVE_SESSION_NOT_STARTED: 'La charla todavía no comenzó.',
   INFORMATIVE_SESSION_CAPACITY_BELOW_REGISTRATIONS: 'La capacidad no puede ser menor a los lugares ya reservados.',
   INFORMATIVE_SESSION_NOT_FOUND: 'No encontramos la charla.',
   INFORMATIVE_SESSION_NOT_SCHEDULED: 'La charla no está programada.',
