@@ -6,6 +6,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
+import { Stagger } from '@/components/Stagger';
+import { StatCard } from '@/components/StatCard';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast-store';
@@ -20,6 +22,26 @@ const VIEWS = [
   ['withoutTopic', 'Sin tema'],
   ['canceled', 'Canceladas'],
 ];
+
+const SUMMARY = [
+  ['taught', 'Clases dictadas'],
+  ['withoutTopic', 'Sin tema'],
+  ['canceled', 'Canceladas'],
+];
+
+function ClassBookSummary({ counts }) {
+  return (
+    <div className="grid grid-cols-3 gap-3" role="group" aria-label="Resumen de la comisión">
+      <Stagger>
+        {SUMMARY.map(([key, label]) => (
+          <StatCard key={key} label={label} className="p-3 md:p-5">
+            <span className="font-heading text-size-22 font-bold text-ink md:text-size-26">{counts[key]}</span>
+          </StatCard>
+        ))}
+      </Stagger>
+    </div>
+  );
+}
 
 function LoadingState() {
   return (
@@ -85,6 +107,7 @@ export function ClassBookPage() {
     if (classBook.isError) return <LoadErrorState error={classBook.error} onRetry={classBook.refetch} resource="el libro de temas" distinguishForbidden />;
     return (
       <>
+        {entries.length > 0 && <ClassBookSummary counts={counts} />}
         {entries.length > 0 && (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Ver clases">
             {VIEWS.map(([value, label]) => (

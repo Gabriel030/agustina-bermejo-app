@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
@@ -64,10 +64,20 @@ describe('ClassBookPage', () => {
     expect(screen.queryByText('Límites laterales')).not.toBeInTheDocument();
   });
 
+  it('summarizes the classes taught, without topic and canceled of the section', async () => {
+    stubBook([...items, entry({ classSessionId: 4, classDate: '2026-12-21' })]);
+    renderBook('administrativo');
+    const summary = await screen.findByRole('group', { name: 'Resumen de la comisión' });
+    expect(within(summary).getByText('Clases dictadas').nextSibling).toHaveTextContent('3');
+    expect(within(summary).getByText('Sin tema').nextSibling).toHaveTextContent('1');
+    expect(within(summary).getByText('Canceladas').nextSibling).toHaveTextContent('1');
+  });
+
   it('shows the empty state when the commission has no classes', async () => {
     stubBook([]);
     renderBook('director');
     expect(await screen.findByText('Todavía no hay clases registradas en esta comisión')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Resumen de la comisión' })).not.toBeInTheDocument();
   });
 
   it('offers the download only to staff roles', async () => {

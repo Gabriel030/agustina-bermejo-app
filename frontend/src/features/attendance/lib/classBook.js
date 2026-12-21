@@ -20,6 +20,7 @@ export function canEditTopic(entry, isTeacher) {
 export function countByView(entries) {
   return {
     all: entries.length,
+    taught: entries.filter((entry) => !entry.canceled).length,
     withoutTopic: entries.filter((entry) => entry.withoutTopic && !entry.canceled).length,
     canceled: entries.filter((entry) => entry.canceled).length,
   };
