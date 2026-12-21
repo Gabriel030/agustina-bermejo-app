@@ -17,8 +17,8 @@ Solo el administrador de la plataforma. Se entra desde «Institutos».
 
 ## Pasos
 
-1. Entrá a «Institutos». Cada fila muestra el nombre, la versión instalada, la última conexión y si está conectado o sin conexión.
-2. Para sumar uno nuevo, tocá «Registrar instituto», completá el nombre y la dirección web y confirmá.
+1. Entrá a «Institutos». Elegí el ambiente, «Producción» o «Desarrollo». Cada fila muestra el nombre, la versión instalada, la última conexión y si está conectado o sin conexión.
+2. Para sumar uno nuevo, tocá «Registrar instituto», completá el nombre, el ambiente, la dirección web y, si querés, el servidor donde corre, y confirmá.
 3. Se muestra la credencial del instituto una sola vez. Copiala y guardala antes de cerrar la ventana: después no se puede volver a ver.
 4. Para ver el detalle, tocá el instituto. En «Módulos» podés pedir que se prenda o apague uno, con un motivo de al menos 5 caracteres. En «Historial» ves los pedidos y su resultado.
 

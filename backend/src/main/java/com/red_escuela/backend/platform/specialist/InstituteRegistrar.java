@@ -49,18 +49,26 @@ public class InstituteRegistrar {
     @Transactional
     public RegisteredInstitute register(RegisterInstituteCommand command) {
         String name = command.name().strip();
-        if (instituteRepository.existsByNameIgnoreCase(name)) {
-            throw new InstituteAlreadyRegisteredException(name);
+        if (instituteRepository.existsByNameIgnoreCaseAndEnvironment(name, command.environment())) {
+            throw new InstituteAlreadyRegisteredException(name, command.environment().name());
         }
         Long actorPersonId = currentActorFinder.currentPersonId();
         LocalDateTime now = LocalDateTime.now(clock);
         PlatformInstitute institute = instituteRepository.saveAndFlush(
-                PlatformInstitute.register(name, command.webAddress().strip(), now, actorPersonId));
+                PlatformInstitute.register(name, command.webAddress().strip(), command.environment(), hostLabelOf(command), now, actorPersonId));
         String credential = credentialGenerator.generate();
         credentialRepository.save(PlatformInstituteCredential.issue(institute.getId(), credentialHasher.hash(credential), now, actorPersonId));
         if (command.firstAdmin() != null) {
             adminCommandRequester.requestFirstAdmin(institute.getId(), command.firstAdmin());
         }
         return new RegisteredInstitute(overviewAssembler.assemble(institute, List.of(), List.of()), credential);
+    }
+
+    private static String hostLabelOf(RegisterInstituteCommand command) {
+        String hostLabel = command.hostLabel();
+        if (hostLabel == null || hostLabel.isBlank()) {
+            return null;
+        }
+        return hostLabel.strip();
     }
 }

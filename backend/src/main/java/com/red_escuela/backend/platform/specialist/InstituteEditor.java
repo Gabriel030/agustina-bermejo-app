@@ -23,8 +23,8 @@ public class InstituteEditor {
         PlatformInstitute institute = instituteRepository.findByIdForUpdate(command.instituteId())
                 .orElseThrow(() -> new InstituteNotFoundException(command.instituteId()));
         String name = command.name().strip();
-        if (!name.equalsIgnoreCase(institute.getName()) && instituteRepository.existsByNameIgnoreCase(name)) {
-            throw new InstituteAlreadyRegisteredException(name);
+        if (!name.equalsIgnoreCase(institute.getName()) && instituteRepository.existsByNameIgnoreCaseAndEnvironment(name, institute.getEnvironment())) {
+            throw new InstituteAlreadyRegisteredException(name, institute.getEnvironment().name());
         }
         institute.rename(name, command.webAddress().strip());
         PlatformInstitute saved = instituteRepository.saveAndFlush(institute);

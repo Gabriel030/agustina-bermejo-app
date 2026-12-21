@@ -2,44 +2,51 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Notice } from '@/components/Notice';
+import { OptionalMark } from '@/components/OptionalMark';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { InstituteAdminFields } from '@/features/platform/components/InstituteAdminFields';
 import { EMPTY_ADMIN, adminRequestOf, validateAdmin } from '@/features/platform/lib/instituteAdmins';
 import { useRegisterInstitute } from '@/features/platform/hooks/useRegisterInstitute';
-import { instituteErrorMessage } from '@/features/platform/lib/instituteView';
+import { ENVIRONMENT_LABELS, HOST_LABEL_MAX_LENGTH, instituteErrorMessage, instituteFormErrors, instituteRequestOf } from '@/features/platform/lib/instituteView';
 
-const WEB_ADDRESS_PATTERN = /^https?:\/\/\S+$/;
+const DEFAULT_ENVIRONMENT = 'PROD';
 
 export function RegisterInstituteDialog({ open, onClose, onRegistered }) {
   const [name, setName] = useState('');
+  const [environment, setEnvironment] = useState(DEFAULT_ENVIRONMENT);
   const [webAddress, setWebAddress] = useState('');
   const [admin, setAdmin] = useState(EMPTY_ADMIN);
+  const [hostLabel, setHostLabel] = useState('');
   const [errors, setErrors] = useState({});
   const mutation = useRegisterInstitute();
 
-  function close() {
+  function clearForm() {
     setName('');
+    setEnvironment(DEFAULT_ENVIRONMENT);
     setWebAddress('');
     setAdmin(EMPTY_ADMIN);
+    setHostLabel('');
     setErrors({});
+  }
+
+  function close() {
+    clearForm();
     mutation.reset();
     onClose();
   }
 
   async function submit(event) {
     event.preventDefault();
-    const next = {};
-    if (!name.trim()) next.name = 'Ingresá el nombre del instituto.';
-    if (!WEB_ADDRESS_PATTERN.test(webAddress.trim())) next.webAddress = 'Ingresá una dirección que empiece con https://';
+    const nextErrors = instituteFormErrors({ name, webAddress, hostLabel });
     const adminErrors = validateAdmin(admin);
-    setErrors({ ...next, admin: adminErrors });
-    if (Object.keys(next).length > 0 || Object.keys(adminErrors).length > 0) return;
+    setErrors({ ...nextErrors, admin: adminErrors });
+    if (Object.keys(nextErrors).length > 0 || Object.keys(adminErrors).length > 0) return;
     try {
-      const registered = await mutation.mutateAsync({ name: name.trim(), webAddress: webAddress.trim(), firstAdmin: adminRequestOf(admin) });
-      setName('');
-      setWebAddress('');
-      setAdmin(EMPTY_ADMIN);
+      const institute = instituteRequestOf({ name, webAddress, environment, hostLabel });
+      const registered = await mutation.mutateAsync({ ...institute, firstAdmin: adminRequestOf(admin) });
+      clearForm();
       mutation.reset();
       onRegistered(registered);
     } catch {
@@ -59,7 +66,7 @@ export function RegisterInstituteDialog({ open, onClose, onRegistered }) {
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="institute-name">Nombre del instituto</Label>
-            <Input id="institute-name" value={name} maxLength={150} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'institute-name-error' : undefined} />
+            <Input id="institute-name" className="min-h-11" value={name} maxLength={150} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'institute-name-error' : undefined} />
             {errors.name && (
               <span id="institute-name-error" role="alert" className="text-size-12 font-semibold text-danger">
                 {errors.name}
@@ -67,11 +74,33 @@ export function RegisterInstituteDialog({ open, onClose, onRegistered }) {
             )}
           </div>
           <div className="flex flex-col gap-1.5">
+            <Label htmlFor="institute-environment">Ambiente</Label>
+            <NativeSelect id="institute-environment" className="[&_select]:h-11 md:[&_select]:h-8" value={environment} onChange={(event) => setEnvironment(event.target.value)}>
+              {Object.entries(ENVIRONMENT_LABELS).map(([value, label]) => (
+                <NativeSelectOption key={value} value={value}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="institute-web">Dirección web</Label>
-            <Input id="institute-web" type="url" inputMode="url" placeholder="https://" value={webAddress} maxLength={255} onChange={(event) => setWebAddress(event.target.value)} aria-invalid={Boolean(errors.webAddress)} aria-describedby={errors.webAddress ? 'institute-web-error' : undefined} />
+            <Input id="institute-web" className="min-h-11" type="url" inputMode="url" placeholder="https://" value={webAddress} maxLength={255} onChange={(event) => setWebAddress(event.target.value)} aria-invalid={Boolean(errors.webAddress)} aria-describedby={errors.webAddress ? 'institute-web-error' : undefined} />
             {errors.webAddress && (
               <span id="institute-web-error" role="alert" className="text-size-12 font-semibold text-danger">
                 {errors.webAddress}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="institute-host-label">
+              Servidor
+              <OptionalMark />
+            </Label>
+            <Input id="institute-host-label" className="min-h-11" placeholder="pc-servidor" value={hostLabel} maxLength={HOST_LABEL_MAX_LENGTH} onChange={(event) => setHostLabel(event.target.value)} aria-invalid={Boolean(errors.hostLabel)} aria-describedby={errors.hostLabel ? 'institute-host-label-error' : undefined} />
+            {errors.hostLabel && (
+              <span id="institute-host-label-error" role="alert" className="text-size-12 font-semibold text-danger">
+                {errors.hostLabel}
               </span>
             )}
           </div>

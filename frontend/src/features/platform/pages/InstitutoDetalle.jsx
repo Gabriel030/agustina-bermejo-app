@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Building2 } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -15,7 +15,7 @@ import { InstituteModulesTab } from '@/features/platform/components/InstituteMod
 import { InstituteHistoryTab } from '@/features/platform/components/InstituteHistoryTab';
 import { InstituteCredentialTab } from '@/features/platform/components/InstituteCredentialTab';
 import { InstituteFeatureDialog } from '@/features/platform/components/InstituteFeatureDialog';
-import { connectionOf, lastSeenText, moduleRowsOf } from '@/features/platform/lib/instituteView';
+import { ENVIRONMENT_LABELS, PLATFORM_BASE_PATH, connectionOf, lastSeenText, moduleRowsOf, siblingInstitute } from '@/features/platform/lib/instituteView';
 
 export function InstitutoDetalle() {
   const { instituteId } = useParams();
@@ -49,9 +49,15 @@ export function InstitutoDetalle() {
 
   const state = connectionOf(institute);
   const description = `${institute.webAddress} · versión ${institute.appVersion ?? 'sin dato'} · última comunicación: ${lastSeenText(institute)}`;
+  const sibling = siblingInstitute(query.data ?? [], institute);
 
   return (
     <PageContainer title={institute.name} description={description} action={<StatusPill tone={state.tone} dot>{state.label}</StatusPill>}>
+      {sibling && (
+        <Link to={`${PLATFORM_BASE_PATH}/institutos/${sibling.id}`} className="inline-flex min-h-11 items-center text-size-13 font-semibold text-primary hover:underline">
+          También registrado en {ENVIRONMENT_LABELS[sibling.environment]}
+        </Link>
+      )}
       <Tabs defaultValue="data">
         <TabsList variant="line">
           <TabsTrigger value="data">Datos</TabsTrigger>

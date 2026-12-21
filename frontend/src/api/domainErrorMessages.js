@@ -592,7 +592,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   DEBT_EXCEPTION_EXPIRED: 'La excepción venció.',
   SECTION_HAS_RECORDS: 'Para cambiar de comisión hablá con Administración.',
   SECTION_WITHDRAWAL_TERM_ENDED: 'El término ya terminó: para darte de baja hablá con Administración.',
-  INSTITUTE_ALREADY_REGISTERED: 'Ya hay un instituto registrado con ese nombre.',
+  INSTITUTE_ALREADY_REGISTERED: 'Ya hay un instituto con ese nombre en este ambiente.',
   ADMIN_COMMAND_ALREADY_PENDING: 'Ya hay un pedido pendiente para ese ADMIN. Esperá a que el instituto lo aplique.',
   DIRECTOR_NOT_FOUND: 'No existe un ADMIN con ese mail en el instituto.',
   LAST_ACTIVE_DIRECTOR: 'No se puede dar de baja al único ADMIN activo del instituto.',

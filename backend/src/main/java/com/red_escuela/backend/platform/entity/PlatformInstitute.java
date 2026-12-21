@@ -1,7 +1,10 @@
 package com.red_escuela.backend.platform.entity;
 
 import jakarta.persistence.Column;
+import com.red_escuela.backend.platform.domain.InstituteEnvironment;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,6 +31,13 @@ public class PlatformInstitute {
     @Column(name = "web_address", nullable = false, length = 255)
     private String webAddress;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "environment", nullable = false, length = 10)
+    private InstituteEnvironment environment;
+
+    @Column(name = "host_label", length = 60)
+    private String hostLabel;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -40,10 +50,13 @@ public class PlatformInstitute {
     @Column(name = "app_version", length = 60)
     private String appVersion;
 
-    public static PlatformInstitute register(String name, String webAddress, LocalDateTime createdAt, Long createdById) {
+    public static PlatformInstitute register(
+            String name, String webAddress, InstituteEnvironment environment, String hostLabel, LocalDateTime createdAt, Long createdById) {
         PlatformInstitute institute = new PlatformInstitute();
         institute.name = name;
         institute.webAddress = webAddress;
+        institute.environment = environment;
+        institute.hostLabel = hostLabel;
         institute.createdAt = createdAt;
         institute.createdById = createdById;
         return institute;

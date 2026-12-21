@@ -1,8 +1,7 @@
 package com.red_escuela.backend.platform.domain;
 
-public record RegisterInstituteCommand(String name, String webAddress, RequestInstituteAdminCommand firstAdmin) {
+import org.springframework.lang.Nullable;
 
-    public RegisterInstituteCommand(String name, String webAddress) {
-        this(name, webAddress, null);
-    }
+public record RegisterInstituteCommand(String name, String webAddress, InstituteEnvironment environment, @Nullable String hostLabel,
+                                       @Nullable RequestInstituteAdminCommand firstAdmin) {
 }
