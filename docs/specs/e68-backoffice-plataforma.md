@@ -363,6 +363,18 @@ Ejemplo de reporte dentro del latido (campos en inglés, sin comentarios):
 }
 ```
 
+## 7b. Diseño y mockup
+
+Mockup interactivo (Artifact, dirección B, claro/oscuro, responsive, con el rol Director viendo el 403): https://claude.ai/artifact/QKLN7qT8H6gKXb2HxLme9n . Pantallas: lista de «Institutos» con selector de ambiente y filtro de estado; detalle con pestañas **Salud** y **Métricas** (rango 1 h/24 h/7 d/30 d, «Ver como tabla», rutas normalizadas); instancia caída; alta con Ambiente y Servidor.
+Revisado por `ux-advisor`: **APROBADO CON AJUSTES**, ajustes ya aplicados al mockup:
+- Se quitó el selector «Cambiar a»: la otra instancia del mismo instituto se abre con un enlace «También registrado en …».
+- Salud: 4 resúmenes con estado (Servidor, Base de datos, Aplicación, Backup) y el detalle en secciones plegables, abiertas solo si hay amarillo o rojo.
+- Caída: una línea («Sin reporte hace N min; los datos son del último reporte») y la ayuda técnica plegada; las tarjetas pasan a «Sin dato actual», nunca «Bien».
+- Filtro de estado reducido a Todos / Con atención / Sin conexión, con contadores **calculados sobre el ambiente elegido**.
+- Gráficos: misma altura en gráfico y tabla; eje de CPU y memoria de 0 a 100 %.
+- «Errores 4xx» con etiqueta «Informativo»; textos sin jerga.
+Pendiente para la implementación (lo señaló el revisor y el mockup no lo muestra): estados cargando/error/vacío con `Skeleton`, `LoadErrorState` y `EmptyState`; filas con enlace real en `DataTable`; objetivos táctiles de 44 px; contraste AA medido. Sin aprobación del dueño sobre este diseño no se codifica pantalla (`docs/context/frontend.md`, «Flujo de diseño»); S1 (sin pantalla nueva salvo el selector y el alta) puede empezar con el diseño aprobado de esas dos piezas.
+
 ## 8. Pruebas exigidas
 
 - Backend: ingesta idempotente por ventana; contador que baja → `partial`; cálculo del cuantil sobre deltas de buckets contra casos fijos; cada regla del semáforo con su umbral amarillo/rojo y el caso `null`; reporte viejo sin `metrics`; Director → 403 en cada endpoint nuevo; ArchUnit: el reporte no contiene campos fuera de la lista (test que enumera el record); `RequestRateLimitFilter` cubre `/platform-sync/messages`; migraciones con datos previos (`.target(`) como piden los tests de migración existentes.
