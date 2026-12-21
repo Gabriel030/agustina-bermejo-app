@@ -82,13 +82,13 @@ class InstanceMetricsReportPrivacyTest {
     }
 
     @Test
-    void heartbeatRequestOnlyAddsTheIntervalAndTheMetricsToTheExistingFields() {
+    void heartbeatRequestOnlyAddsTheIntervalTheAdminsAndTheMetricsToTheExistingFields() {
         List<String> components = new ArrayList<>();
         for (RecordComponent component : InstituteHeartbeatRequest.class.getRecordComponents()) {
             components.add(component.getName());
         }
 
-        assertThat(components).containsExactly("appVersion", "intervalSeconds", "modules", "results", "metrics");
+        assertThat(components).containsExactly("appVersion", "intervalSeconds", "modules", "results", "admins", "adminResults", "metrics");
     }
 
     private void collectFields(Class<?> recordType, Set<String> found) {
