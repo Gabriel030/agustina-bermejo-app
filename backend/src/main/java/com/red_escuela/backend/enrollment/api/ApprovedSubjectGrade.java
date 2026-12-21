@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 public record ApprovedSubjectGrade(
         Long subjectId, String subjectName, Integer curricularYear, ApprovalSource approvalSource,
-        Grade grade, LocalDate approvedOn) {
+        Grade grade, LocalDate approvedOn, boolean keptOutOfPlan) {
 
     public boolean hasGrade() {
         return grade != null;

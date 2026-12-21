@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
 import com.red_escuela.backend.academicstructure.api.ElectiveGroupRequirementView;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramSubjectView;
@@ -21,6 +22,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Component
 @Transactional(readOnly = true)
@@ -30,10 +32,13 @@ public class ProgramProgressReader {
     private final SubjectSectionEnrollmentRepository subjectSectionEnrollmentRepository;
     private final ProgramCurriculumFinder programCurriculumFinder;
     private final SubjectApprovalLookup subjectApprovalLookup;
+    private final AcademicOfferingFinder academicOfferingFinder;
 
     public ProgramProgressReader(ProgramEnrollmentRepository programEnrollmentRepository,
             SubjectSectionEnrollmentRepository subjectSectionEnrollmentRepository,
-            ProgramCurriculumFinder programCurriculumFinder, SubjectApprovalLookup subjectApprovalLookup) {
+            ProgramCurriculumFinder programCurriculumFinder, SubjectApprovalLookup subjectApprovalLookup,
+            AcademicOfferingFinder academicOfferingFinder) {
+        this.academicOfferingFinder = academicOfferingFinder;
         this.subjectApprovalLookup = subjectApprovalLookup;
         this.programEnrollmentRepository = programEnrollmentRepository;
         this.subjectSectionEnrollmentRepository = subjectSectionEnrollmentRepository;
@@ -108,17 +113,30 @@ public class ProgramProgressReader {
     }
 
     public List<ProgramSubjectView> listApprovedSubjects(Long programEnrollmentId) {
-        return listApprovedSubjectsWithSource(programEnrollmentId).stream().map(ApprovedSubjectView::subject).toList();
+        return listApprovedSubjectsWithSource(programEnrollmentId).stream()
+                .filter(view -> !view.keptOutOfPlan())
+                .map(ApprovedSubjectView::subject)
+                .toList();
     }
 
     public List<ApprovedSubjectView> listApprovedSubjectsWithSource(Long programEnrollmentId) {
         ProgramEnrollment enrollment = findOrThrow(programEnrollmentId);
         List<ProgramSubjectView> entries = programCurriculumFinder.findActiveProgramSubjectsOfPlan(enrollment.getPlan().getId());
         Map<Long, SubjectStanding> standings = standingsOf(programEnrollmentId, entries, List.of(EnrollmentStatus.APPROVED));
-        return entries.stream()
+        List<ApprovedSubjectView> inPlan = entries.stream()
                 .filter(entry -> standings.getOrDefault(entry.subjectId(), SubjectStanding.NONE).isApproved())
-                .map(entry -> new ApprovedSubjectView(entry,
-                        standings.get(entry.subjectId()).approvalSource()))
+                .map(entry -> ApprovedSubjectView.inPlan(entry, standings.get(entry.subjectId()).approvalSource()))
+                .toList();
+        Set<Long> planSubjectIds = entries.stream().map(ProgramSubjectView::subjectId).collect(Collectors.toSet());
+        return Stream.concat(inPlan.stream(), listKeptOutOfPlan(programEnrollmentId, planSubjectIds).stream()).toList();
+    }
+
+    private List<ApprovedSubjectView> listKeptOutOfPlan(Long programEnrollmentId, Set<Long> planSubjectIds) {
+        return subjectApprovalLookup.findHistory(programEnrollmentId).entrySet().stream()
+                .filter(entry -> !planSubjectIds.contains(entry.getKey()) && entry.getValue().isApproved())
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> ApprovedSubjectView.keptOutOfPlan(entry.getKey(),
+                        academicOfferingFinder.findSubject(entry.getKey()).name(), entry.getValue().approvalSource()))
                 .toList();
     }
 
