@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -206,6 +206,38 @@ describe('DirectorEsquemasEvaluacion', () => {
 
     await waitFor(() => expect(screen.queryByText('Promocional')).not.toBeInTheDocument());
     expect(screen.getByText('Reglamento borrador')).toBeInTheDocument();
+  });
+
+  it('showsThePolicyDescriptionAndMovesTheUsageNoteToATooltip', async () => {
+    mockearEsquemas();
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorEsquemasEvaluacion />);
+
+    expect(
+      await screen.findByText('Política institucional: mínimos, promoción y régimen. Se usan al definir cada materia y las comisiones los heredan.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Un esquema «En uso» ya está asignado/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cómo se usan los esquemas' }));
+    expect(await screen.findByText(/Un esquema «En uso» ya está asignado/)).toBeInTheDocument();
+  });
+});
+
+describe('DirectorEsquemasEvaluacion — mobile', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('showsSchemesAsCardsWithASortAndFilterSheetAndNoTable', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    mockearEsquemas();
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorEsquemasEvaluacion />);
+
+    expect(await screen.findByText('Reglamento borrador')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Duplicar Reglamento borrador' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ordenar y filtrar' }));
+    expect(await screen.findByRole('dialog', { name: 'Ordenar y filtrar' })).toBeInTheDocument();
   });
 });
 
