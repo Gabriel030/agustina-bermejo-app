@@ -2,7 +2,7 @@
 
 Objetivo: restilizar la app cambiando un solo lugar (tokens). Todo componente reutilizable lee variables; ningún componente fuera de `src/theme/` y `src/components/ui/` declara colores, sombras ni radios literales.
 
-Hay un único diseño: la dirección B (plana). No hay registro de diseños ni selección en runtime: no existen `data-design`, `?design=`, `VITE_DEFAULT_DESIGN` ni `DEFAULT_DESIGN`. Vidrio Líquido se retiró en 26-D y no se diseña nada nuevo sobre él.
+Hay un único diseño: la dirección B (plana). No hay registro de diseños ni selección en runtime: no existen `data-design`, `?design=`, `VITE_DEFAULT_DESIGN` ni `DEFAULT_DESIGN`. 
 
 ## Archivo de tokens
 
