@@ -173,9 +173,9 @@ PUT,/discount-budgets/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""limit""
 GET,/discount-budgets/{id}/entries,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/discount-budgets/{id}/entries/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/discount-offers,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
-POST,/discount-offers,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,DENY,,"{""studentId"":1,""category"":""COURSE"",""discountDefinitionId"":1}"
-GET,/discount-offers/catalog,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,DENY,,
-POST,/discount-offers/estimate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,DENY,,"{""category"":""COURSE"",""discountDefinitionId"":1}"
+POST,/discount-offers,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""studentId"":1,""category"":""COURSE"",""discountDefinitionId"":1}"
+GET,/discount-offers/catalog,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/discount-offers/estimate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""category"":""COURSE"",""discountDefinitionId"":1}"
 GET,/discount-offers/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/discount-offers/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/discount-offers/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""version"":0}"

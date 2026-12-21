@@ -83,6 +83,7 @@ select grants.role, permission.id
 from (values
     ('PRECEPTOR', 'crm.request_discount_offer'),
     ('ADMINISTRATIVO', 'crm.request_discount_offer'),
+    ('DIRECTOR', 'crm.request_discount_offer'),
     ('DIRECTOR', 'crm.approve_discount_offer'),
     ('DIRECTOR', 'crm.approve_budget_exception')
 ) as grants (role, code)
