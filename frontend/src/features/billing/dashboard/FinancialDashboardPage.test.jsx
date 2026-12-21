@@ -824,8 +824,14 @@ describe('FinancialDashboardPage', () => {
     install({ failing: ['overdue-students-by-age'] });
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
-    const age = (await screen.findByText('Deuda por antigüedad en alumnos', { selector: 'h3' })).closest('[class*="p-5"]');
-    expect(await within(age).findByText('No se pudo cargar', undefined, { timeout: 4000 })).toBeInTheDocument();
-    expect(within(age).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    const ageCard = () => screen.getByText('Deuda por antigüedad en alumnos', { selector: 'h3' }).closest('[class*="p-5"]');
+    await screen.findByText('Deuda por antigüedad en alumnos', { selector: 'h3' });
+    await waitFor(
+      () => {
+        expect(within(ageCard()).getByText('No se pudo cargar')).toBeInTheDocument();
+        expect(within(ageCard()).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
   });
 });

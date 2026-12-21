@@ -262,7 +262,7 @@ export const COLLECTIONS_BAR_PANELS = [
     id: 'on-time-by-program',
     title: 'Pago a término por carrera',
     subtitle: '% de facturas del mes pagadas hasta el vencimiento',
-    info: 'Se cuenta por factura, en el mes de su emisión. Una factura con líneas de dos carreras cuenta en cada una.',
+    info: 'Se cuenta por factura, en el mes de su emisión. Una factura con líneas de dos carreras cuenta en cada una. Color: 80 % o más, acento; de 70 a 79 %, ámbar; menos de 70 %, rojo.',
     unavailableText: 'Disponible cuando esté el pago a término',
     categoryLabel: 'Carrera',
     emptyTitle: 'Sin datos este mes',
@@ -285,14 +285,14 @@ export const COLLECTIONS_BAR_PANELS = [
     id: 'overdue-students-by-age',
     title: 'Deuda por antigüedad en alumnos',
     subtitle: 'Cantidad de alumnos por tramo de atraso',
-    info: 'Cada alumno cuenta una vez, en el tramo de su deuda vencida más vieja. Es la foto de hoy: solo hay dato en el mes en curso.',
+    info: 'Cada alumno cuenta una vez, en el tramo de su deuda vencida más vieja. Es la foto de hoy: solo hay dato en el mes en curso. Color: hasta 30 días, acento; de 31 a 60, ámbar; más de 60, rojo.',
     unavailableText: 'Disponible cuando esté el stock de deuda',
     categoryLabel: 'Tramo',
     emptyTitle: 'Sin datos este mes',
     emptyDescription: 'La foto de alumnos por tramo solo existe para el mes en curso.',
     unit: 'count',
     seriesLabel: 'Alumnos',
-    valueLabel: (value) => `${value} alumnos`,
+    valueLabel: (value) => `${value} ${value === 1 ? 'alumno' : 'alumnos'}`,
     build(metric, month) {
       const rows = Object.entries(AGE_BUCKET_LABELS).map(([bucket, label]) => {
         const students = valueAt(metric, `students.${bucket}`, month);

@@ -105,7 +105,7 @@ function renderSeries(variant, item, index, animation, valueLabels, labelFormat,
   const radius = horizontal ? [0, 6, 6, 0] : stackId ? 0 : [6, 6, 0, 0];
   return (
     <Bar key={item.key} {...common} fill={color} stackId={stackId} radius={stackId ? 0 : radius} maxBarSize={horizontal ? 18 : 48} background={horizontal ? { fill: 'var(--neutral-bg)', radius: 6 } : undefined}>
-      {horizontal && rowColor && rows.map((row) => <Cell key={row.label} fill={rowColor(row) ?? color} />)}
+      {horizontal && rowColor && rows.map((row, rowIndex) => <Cell key={rowIndex} fill={rowColor(row) ?? color} />)}
       {valueLabels && <LabelList
           dataKey={item.key}
           position={horizontal ? 'right' : 'top'}
