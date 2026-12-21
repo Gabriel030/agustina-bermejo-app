@@ -19,16 +19,27 @@ public class DemoCrmSeedStep implements DemoSeedStep {
 
     private static final String ALUMNO = "alumno.demo";
     private static final List<String> SESSION_ATTENDEES = List.of(ALUMNO, "alumno.egreso.demo", "alumno.cursos.demo", DemoPersona.TEACHER);
+    private static final String PRECEPTOR = "preceptor.demo";
     private static final List<Lead> LEADS = List.of(
-            new Lead("Lucía", "Benedetti", "41200101", "CALL", "WEB", "CONTACTED", 1),
-            new Lead("Matías", "Quiroga", "41200102", "MESSAGE", "INFORMATIVE_SESSION", "MEETING", 2),
-            new Lead("Carolina", "Arce", "41200103", "VISIT", "SOCIAL_MEDIA", "DOCUMENTATION", 3),
-            new Lead("Federico", "Salas", "41200104", "CALL", "REFERRAL", "APPLICATION_SUBMITTED", 4),
-            new Lead("Natalia", "Bustos", "41200105", "NOTE", "WALK_IN", "APPLICATION_SUBMITTED", 5),
-            new Lead("Rodrigo", "Maidana", "41200106", "CALL", "WEB", "LOST", 6),
-            new Lead("Eliana", "Correa", "41200107", "MESSAGE", "OTHER", "NEW", 7));
+            new Lead("Lucía", "Benedetti", "41200101", "CALL", "WEB", "CONTACTED", null, DemoPersona.ADMIN, 1),
+            new Lead("Matías", "Quiroga", "41200102", "MESSAGE", "INFORMATIVE_SESSION", "MEETING", null, PRECEPTOR, 2),
+            new Lead("Carolina", "Arce", "41200103", "VISIT", "SOCIAL_MEDIA", "DOCUMENTATION", null, DemoPersona.ADMIN, 3),
+            new Lead("Federico", "Salas", "41200104", "CALL", "REFERRAL", "APPLICATION_SUBMITTED", null, DemoPersona.ADMIN, 4),
+            new Lead("Natalia", "Bustos", "41200105", "NOTE", "WALK_IN", "APPLICATION_SUBMITTED", null, PRECEPTOR, 5),
+            new Lead("Rodrigo", "Maidana", "41200106", "CALL", "WEB", "LOST", "COST", null, 6),
+            new Lead("Eliana", "Correa", "41200107", "MESSAGE", "OTHER", "NEW", null, null, 7),
+            new Lead("Aldana", "Pereyra", "41200108", "MESSAGE", "SOCIAL_MEDIA", "NEW", null, null, 8),
+            new Lead("Benjamín", "Orlando", "41200109", "NOTE", "WEB", "NEW", null, null, 9),
+            new Lead("Cecilia", "Marchetti", "41200110", "MESSAGE", "OTHER", "CONTACTED", null, DemoPersona.ADMIN, 10),
+            new Lead("Esteban", "Lombardi", "41200111", "VISIT", "INFORMATIVE_SESSION", "MEETING", null, DemoPersona.ADMIN, 11),
+            new Lead("Fiorella", "Dutto", "41200112", "CALL", "SOCIAL_MEDIA", "MEETING", null, PRECEPTOR, 12),
+            new Lead("Gael", "Montiel", "41200113", "CALL", "WEB", "DOCUMENTATION", null, DemoPersona.ADMIN, 13),
+            new Lead("Ismael", "Troncoso", "41200114", "VISIT", "INFORMATIVE_SESSION", "APPLICATION_SUBMITTED", null, null, 14),
+            new Lead("Mauro", "Cisneros", "41200115", "CALL", "WEB", "LOST", "NO_RESPONSE", null, 15),
+            new Lead("Nair", "Quevedo", "41200116", "MESSAGE", "REFERRAL", "LOST", "OTHER_INSTITUTION", null, 16));
 
-    private record Lead(String firstName, String lastName, String dni, String contactType, String source, String stage, int index) {}
+    private record Lead(String firstName, String lastName, String dni, String contactType, String source, String stage,
+                        String lossReason, String owner, int index) {}
 
     private final DemoSeedSession session;
     private final JdbcTemplate jdbcTemplate;
@@ -92,7 +103,7 @@ public class DemoCrmSeedStep implements DemoSeedStep {
     }
 
     private void seedLead(Lead lead, long institutionId, long programId) {
-        String actor = lead.index() % 2 == 0 ? "preceptor.demo" : DemoPersona.ADMIN;
+        String actor = lead.index() % 2 == 0 ? PRECEPTOR : DemoPersona.ADMIN;
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("nombre", lead.firstName());
         request.put("apellido", lead.lastName());
@@ -121,20 +132,28 @@ public class DemoCrmSeedStep implements DemoSeedStep {
                 session.api().post("preceptor.demo", "/program-enrollment-applications/" + application.get("applicationId").asLong() + "/reject",
                         Map.of("reason", "Documentación incompleta: falta el analítico del secundario."));
             }
+            changeFollowUp(actor, prospectId, lead, null);
             return;
         }
-        changeFollowUp(actor, prospectId, lead);
+        changeFollowUp(actor, prospectId, lead, lead.stage());
     }
 
-    private void changeFollowUp(String actor, long prospectId, Lead lead) {
+    private void changeFollowUp(String actor, long prospectId, Lead lead, String stage) {
         JsonNode current = session.api().get(actor, "/prospects/" + prospectId + "/follow-up");
         Map<String, Object> change = new LinkedHashMap<>();
-        change.put("stage", lead.stage());
+        change.put("stage", stage == null ? current.get("stage").asString() : stage);
         change.put("source", lead.source());
-        if ("LOST".equals(lead.stage())) {
-            change.put("lossReason", "COST");
+        if (lead.owner() != null) {
+            change.put("assignedPersonId", personIdOf(lead.owner()));
+        }
+        if (lead.lossReason() != null) {
+            change.put("lossReason", lead.lossReason());
         }
         change.put("version", current.get("version").asLong());
         session.api().put(actor, "/prospects/" + prospectId + "/follow-up", change);
+    }
+
+    private long personIdOf(String username) {
+        return jdbcTemplate.queryForObject("select id from person where username = ?", Long.class, username);
     }
 }

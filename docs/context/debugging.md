@@ -112,6 +112,7 @@ evita olvidar alguna cuando se agregan nuevas:
 ```bash
 ARGS=$(grep -E '^(auth|app)\.rate-limit\..*\.(capacity|refill-per-minute)=' backend/src/main/resources/application.properties \
   | cut -d= -f1 | sed 's/$/=1000000/; s/^/--/' | tr '\n' ' ')
+ARGS="$ARGS --jwt.access-token-expiration-minutes=240"
 SPRING_PROFILES_ACTIVE=local,demo ./mvnw -f backend/pom.xml spring-boot:run -Dspring-boot.run.arguments="$ARGS"
 ```
 
@@ -119,6 +120,14 @@ Equivale a escribir a mano `--auth.rate-limit.login.capacity=1000000
 --auth.rate-limit.login.refill-per-minute=1000000` y lo mismo para cada propiedad
 `auth.rate-limit.*` y `app.rate-limit.*`. Es solo para desarrollo local: nunca en un
 entorno compartido.
+
+El seed usa el token de acceso de cada cuenta demo durante todo el arranque y no lo
+renueva. Con la máquina cargada, la línea de tiempo de facturación de carreras tarda más
+que los 15 minutos de vida del token y el arranque falla con `Seed demo incompleto, falló
+el paso facturación de carreras` y un `401 TOKEN_EXPIRED` en la causa (medido el 21-dic:
+el seed completo tardó 26 minutos). Por eso la receta sube
+`jwt.access-token-expiration-minutes`. Si ya falló, hay que borrar la base y arrancar de
+nuevo: el seed no se reanuda sobre datos a medias.
 
 ## Duplicados " 2.ext" sueltos en el árbol de archivos
 
