@@ -41,9 +41,10 @@ describe('short role layouts', () => {
     expect(barLinks()).toEqual(['Inicio', 'Mis comisiones', 'Tomar asistencia', 'Mesas de examen']);
   });
 
-  it('shows the preceptor enrollment entries under one Inscripciones group in the top bar', () => {
+  it('shows the preceptor enrollment entries under one Inscripciones group in the top bar', async () => {
     renderLayout(PreceptorLayout, 'PRECEPTOR', '/preceptor/inicio');
 
+    await screen.findByRole('button', { name: 'CRM' });
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     const labels = [...bar.children].map((node) => (node.matches('a') ? node : node.querySelector('button')).textContent);
     expect(labels).toEqual(['Inicio', 'Alumnos', 'Inscripciones', 'CRM', 'Académico']);
