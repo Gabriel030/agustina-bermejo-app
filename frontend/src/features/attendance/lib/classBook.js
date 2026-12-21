@@ -1,3 +1,5 @@
+import { matchesSearch } from '@/lib/catalog';
+
 export const TOPIC_MAX_LENGTH = 1000;
 export const OBSERVATIONS_MAX_LENGTH = 500;
 export const CORRECTION_REASON_MIN_LENGTH = 10;
@@ -54,4 +56,10 @@ export function filterByView(entries, view) {
   if (view === 'withoutTopic') return entries.filter((entry) => entry.withoutTopic && !entry.canceled);
   if (view === 'canceled') return entries.filter((entry) => entry.canceled);
   return entries;
+}
+
+export function filterByTopic(entries, query) {
+  const text = query.trim();
+  if (!text) return entries;
+  return entries.filter((entry) => matchesSearch(entry.topic, text));
 }
