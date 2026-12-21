@@ -52,6 +52,8 @@ Con `SPRING_PROFILES_ACTIVE=local,demo` el arranque deja datos educativos reales
 
 Los horarios de las comisiones son texto libre (`schedule`), no franjas con aula.
 
+Con el rate limit por defecto, el seed demo recibe 429 y tarda varios minutos; subiendo `auth.rate-limit.*` y `app.rate-limit.*` por argumentos de arranque el seed completo tarda unos 95 s. Receta en [debugging.md](debugging.md), sección «Seed demo con rate limit».
+
 Además, el módulo `demo` (V2-13a) siembra por HTTP alumnos con login `nombre.apellido` / `Test1234` (ej. `lucia.gomez`), con rol ALUMNO y un DNI único de 8 dígitos (desde 40100001, en el orden del seed), inscriptos a comisiones de primer año con asistencia de las últimas clases y notas de parcial en cuatro perfiles (excelente, regular, desaprobado, parcial pendiente). `docente.demo` es titular de las 3 comisiones de primer año de la primera carrera del seed; el resto lo reparte `DemoTeachingLoadSeedStep` entre los docentes creados por `POST /staff`. Los otros docentes creados por `POST /staff` tienen usuario = DNI y no tienen clave conocida: para probar como docente usar solo `docente.demo`.
 
 ## 2c. Seed de facturación de carreras demo (perfil `demo`, dataset `full`, facturación completa)

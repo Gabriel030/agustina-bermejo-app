@@ -20,6 +20,7 @@ import com.red_escuela.backend.identity.exception.MfaTemporarilyLockedException;
 import com.red_escuela.backend.identity.repository.MfaChallengeRepository;
 import com.red_escuela.backend.identity.repository.MfaRecoveryCodeRepository;
 import com.red_escuela.backend.identity.repository.PersonMfaRepository;
+import com.red_escuela.backend.identity.repository.PersonPasskeyHandleRepository;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
 import com.red_escuela.backend.identity.specialist.CurrentPasswordVerifier;
@@ -48,6 +49,7 @@ public class MfaTransaction {
     private final PersonMfaRepository personMfaRepository;
     private final MfaRecoveryCodeRepository mfaRecoveryCodeRepository;
     private final PersonRepository personRepository;
+    private final PersonPasskeyHandleRepository personPasskeyHandleRepository;
     private final TotpCodec totpCodec;
     private final MfaCrypto mfaCrypto;
     private final MfaPolicy mfaPolicy;
@@ -60,6 +62,7 @@ public class MfaTransaction {
 
     public MfaTransaction(MfaChallengeRepository mfaChallengeRepository, PersonMfaRepository personMfaRepository,
                           MfaRecoveryCodeRepository mfaRecoveryCodeRepository, PersonRepository personRepository,
+                          PersonPasskeyHandleRepository personPasskeyHandleRepository,
                           TotpCodec totpCodec, MfaCrypto mfaCrypto, MfaPolicy mfaPolicy,
                           RecoveryCodeGenerator recoveryCodeGenerator, CurrentPasswordVerifier currentPasswordVerifier, AuthTokenIssuer authTokenIssuer,
                           @Value("${app.mfa.max-challenge-attempts:5}") int maxChallengeAttempts,
@@ -69,6 +72,7 @@ public class MfaTransaction {
         this.personMfaRepository = personMfaRepository;
         this.mfaRecoveryCodeRepository = mfaRecoveryCodeRepository;
         this.personRepository = personRepository;
+        this.personPasskeyHandleRepository = personPasskeyHandleRepository;
         this.totpCodec = totpCodec;
         this.mfaCrypto = mfaCrypto;
         this.mfaPolicy = mfaPolicy;
@@ -172,6 +176,7 @@ public class MfaTransaction {
         }
         mfaRecoveryCodeRepository.deleteByPersonId(personId);
         personMfaRepository.delete(mfa);
+        personPasskeyHandleRepository.findById(personId).ifPresent(handle -> handle.setRequireMfaCode(false));
     }
 
     private void requireAvailable() {
