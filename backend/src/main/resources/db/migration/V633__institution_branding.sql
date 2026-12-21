@@ -8,6 +8,8 @@ create table institution_branding (
     constraint institution_branding_size check (octet_length(content) <= 1048576)
 );
 
+create index ix_institution_branding_updated_by on institution_branding (updated_by_id);
+
 insert into permission (code, module, description, fixed_to_director, sensitive) values
     ('identity.manage_branding', 'identity', 'Cargar y quitar los logos y el ícono de la institución', false, false);
 

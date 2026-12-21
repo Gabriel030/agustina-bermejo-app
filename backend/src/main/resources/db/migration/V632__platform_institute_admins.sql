@@ -25,6 +25,9 @@ create unique index uq_platform_institute_admin_command_pending
 create index ix_platform_institute_admin_command_history
     on platform_institute_admin_command (institute_id, requested_at desc, id desc);
 
+create index ix_platform_institute_admin_command_requested_by
+    on platform_institute_admin_command (requested_by_id);
+
 create table platform_institute_admin (
     institute_id bigint not null references platform_institute,
     email varchar(255) not null,
