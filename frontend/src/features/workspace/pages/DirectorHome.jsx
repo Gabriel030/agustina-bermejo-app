@@ -35,7 +35,7 @@ export function DirectorHome() {
   return (
     <PageContainer>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="text-size-13 font-semibold text-ink-faint">Director</span>
+        <span className="text-size-13 font-semibold text-ink-faint">ADMIN</span>
         <PageTitle className="text-size-greeting font-semibold leading-tight max-sm:text-size-page-title">{firstName ? `Hola, ${firstName}` : 'Hola'}</PageTitle>
         {sentence && <p className="text-size-14 text-ink-soft sm:text-size-16">{sentence}</p>}
       </div>

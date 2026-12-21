@@ -109,8 +109,8 @@ export function ImportReportStep({ batch }) {
       {batch.graduationsPendingReview > 0 && (
         <Notice tone="warning">
           {batch.graduationsPendingReview === 1
-            ? '1 egreso quedó pendiente de revisión del Director'
-            : `${batch.graduationsPendingReview.toLocaleString('es-AR')} egresos quedaron pendientes de revisión del Director`}
+            ? '1 egreso quedó pendiente de revisión del ADMIN'
+            : `${batch.graduationsPendingReview.toLocaleString('es-AR')} egresos quedaron pendientes de revisión del ADMIN`}
           . No habilitan certificado hasta que se revisen.
         </Notice>
       )}

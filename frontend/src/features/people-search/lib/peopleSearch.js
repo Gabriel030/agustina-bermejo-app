@@ -23,7 +23,7 @@ export const STAFF_ROLE_LABEL = {
   PRECEPTOR: 'Preceptor',
   ADMINISTRATIVO: 'Administrativo',
   SUBDIRECTOR: 'Subdirector',
-  DIRECTOR: 'Director',
+  DIRECTOR: 'ADMIN',
 };
 
 export function fullName(person) {

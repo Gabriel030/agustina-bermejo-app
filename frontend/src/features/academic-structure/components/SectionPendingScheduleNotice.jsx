@@ -13,7 +13,7 @@ export function SectionPendingScheduleNotice({ section }) {
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill tone="warning">Cambio de horario pendiente de aprobación</StatusPill>
           <span className="text-size-12 text-ink-soft">
-            Pedido el {formatRequestedDate(pending.requestedAt)} · espera la decisión del Director
+            Pedido el {formatRequestedDate(pending.requestedAt)} · espera la decisión del ADMIN
           </span>
         </div>
         <div className="grid grid-cols-2 gap-3 text-size-12 font-semibold uppercase tracking-wide text-ink-faint">
@@ -39,7 +39,7 @@ export function SectionPendingScheduleNotice({ section }) {
     return (
       <div className="mt-3">
         <RejectionReasonNotice
-          title="El Director rechazó el nuevo horario."
+          title="El ADMIN rechazó el nuevo horario."
           reason={`Motivo: “${section.lastRejectionReason}”`}
           hint="Se mantiene el horario actual. Podés pedir otra modificación."
         />

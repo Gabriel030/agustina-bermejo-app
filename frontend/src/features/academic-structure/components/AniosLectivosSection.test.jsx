@@ -89,7 +89,7 @@ describe('AniosLectivosSection', () => {
     renderWithProviders(<AniosLectivosSection programId={12} />);
 
     expect(await screen.findByText(/Año lectivo 2027/)).toBeInTheDocument();
-    expect(screen.getByText('Solo el director puede modificar la configuración de cobro.')).toBeInTheDocument();
+    expect(screen.getByText('Solo el ADMIN puede modificar la configuración de cobro.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Configurar cobro/ })).not.toBeInTheDocument();
   });
 
@@ -136,7 +136,7 @@ describe('AniosLectivosSection', () => {
 });
 
 describe('AniosLectivosSection — mirror mode', () => {
-  it('lets the director read the years but not configure the charging', async () => {
+  it('lets the ADMIN read the years but not configure the charging', async () => {
     mockApi();
     server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('MIRROR'))));
     renderWithProviders(<AniosLectivosSection programId={12} canEdit />);
@@ -144,6 +144,6 @@ describe('AniosLectivosSection — mirror mode', () => {
     expect(await screen.findByText(/Facturación está en modo espejo/)).toBeInTheDocument();
     expect(await screen.findByText(/Año lectivo 2027/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Configurar cobro/ })).not.toBeInTheDocument();
-    expect(screen.queryByText('Solo el director puede modificar la configuración de cobro.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Solo el ADMIN puede modificar la configuración de cobro.')).not.toBeInTheDocument();
   });
 });

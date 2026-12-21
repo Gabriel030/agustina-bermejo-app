@@ -5,6 +5,7 @@ import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
 import { ApprovalsShortcut } from '@/components/ApprovalsShortcut';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserAvatar } from '@/components/UserAvatar';
 import { MENU_ROW, MenuLink, TOP_NAV_BUTTON, TOP_NAV_BUTTON_ACTIVE, TopNavMenu } from '@/components/TopNavMenu';
 import { TopNavGridPanel } from '@/components/TopNavGridPanel';
 import { TopNavCatalogPanel } from '@/features/enrollment';
@@ -16,10 +17,6 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { useTopNavMenus } from '@/hooks/useTopNavMenus';
 import { TOP_NAV_BREAKPOINTS } from '@/components/topNavBreakpoint';
 import { buildTopNavEntries, isPathWithin } from '@/routes/navModel';
-
-function initialsOf(user) {
-  return `${user.nombre?.[0] ?? ''}${user.apellido?.[0] ?? ''}`.toUpperCase();
-}
 
 function BarLink({ item }) {
   return (
@@ -81,12 +78,7 @@ function UserMenu({ titulo, usuario, menus }) {
       chevron={false}
       trigger={
         <>
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-control bg-accent-soft font-heading text-size-13 font-bold text-(--accent)"
-          >
-            {initialsOf(usuario)}
-          </span>
+          <UserAvatar usuario={usuario} />
           <span className="sr-only">Mi cuenta</span>
         </>
       }

@@ -163,7 +163,7 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
     <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start">
       <div className="flex min-w-0 flex-col gap-4">
         {readOnly && (
-          <ReadOnlyNotice>Esta plantilla la edita el Director. Podés ver cómo está configurada, pero no modificarla.</ReadOnlyNotice>
+          <ReadOnlyNotice>Esta plantilla la edita el ADMIN. Podés ver cómo está configurada, pero no modificarla.</ReadOnlyNotice>
         )}
 
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -200,7 +200,7 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
               title="Todavía no hay plantilla"
               description={
                 readOnly
-                  ? 'El Director todavía no configuró este documento.'
+                  ? 'El ADMIN todavía no configuró este documento.'
                   : `Completá textos, logo y firmantes de «${tab.documentName}», guardá el borrador y publicá.`
               }
             />

@@ -72,7 +72,7 @@ describe('DiscountDefinitionFormPage', () => {
     vi.useRealTimers();
   });
 
-  it('lets the director create an annual upfront discount directly and returns to the list', async () => {
+  it('lets the ADMIN create an annual upfront discount directly and returns to the list', async () => {
     let created;
     mockCreate(201, { id: 12, authorizationRequestId: null }, (body) => (created = body));
     const user = userEvent.setup();
@@ -96,19 +96,19 @@ describe('DiscountDefinitionFormPage', () => {
     });
   });
 
-  it('sends the proposal of an administrative to the director and links to their requests', async () => {
+  it('sends the proposal of an administrative to the ADMIN and links to their requests', async () => {
     auth.roles = ['ADMINISTRATIVO'];
     mockCreate(202, { authorizationRequestId: 31 });
     const user = userEvent.setup();
     renderForm('discount');
 
-    expect(screen.getByText(/queda pendiente hasta que el director la apruebe/)).toBeInTheDocument();
+    expect(screen.getByText(/queda pendiente hasta que el ADMIN la apruebe/)).toBeInTheDocument();
     await fillBasics(user);
-    await user.click(screen.getByRole('button', { name: 'Enviar al director' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar al ADMIN' }));
 
     expect(await screen.findByText('Lista de descuentos')).toBeInTheDocument();
     const [message, options] = toastMock.success.mock.calls[0];
-    expect(message).toBe('Enviado al director para aprobación.');
+    expect(message).toBe('Enviado al ADMIN para aprobación.');
     expect(options.action.label).toBe('Ver mis pedidos');
   });
 
@@ -265,7 +265,7 @@ describe('DiscountDefinitionFormPage', () => {
       renderForm('promotion');
 
       expect(screen.getByRole('heading', { name: 'Nueva promoción de cohorte' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Enviar al director' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Enviar al ADMIN' })).toBeInTheDocument();
       expect(screen.getByText(/Una promoción cubre un solo tipo de factura/)).toBeInTheDocument();
     });
   });

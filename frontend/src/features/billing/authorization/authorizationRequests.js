@@ -17,7 +17,7 @@ export const FAMILY_LABELS = {
 
 export const REQUESTER_ROLE_LABELS = {
   ADMINISTRATIVO: 'Administrativo',
-  DIRECTOR: 'Director',
+  DIRECTOR: 'ADMIN',
 };
 
 export const HISTORY_STATUSES = ['APPROVED', 'REJECTED', 'WITHDRAWN', 'EXPIRED'];

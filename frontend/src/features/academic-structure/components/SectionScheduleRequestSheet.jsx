@@ -151,7 +151,7 @@ export function SectionScheduleRequestSheet({ section, cycleId, open, onClose, s
       { sectionId: section.id, slots: nextSlots },
       {
         onSuccess: () => {
-          toast.success('Pedido enviado al Director');
+          toast.success('Pedido enviado al ADMIN');
           onClose();
         },
         onError: (error) => setServerError(describeError(error).message),
@@ -171,7 +171,7 @@ export function SectionScheduleRequestSheet({ section, cycleId, open, onClose, s
         {step === 'edit' && (
           <div className="flex flex-col gap-4">
             <p className="text-size-13 text-ink-soft">
-              Pedí un cambio de día, hora o aula. El Director lo tiene que aprobar antes de que se aplique.
+              Pedí un cambio de día, hora o aula. El ADMIN lo tiene que aprobar antes de que se aplique.
             </p>
             <div className="rounded-control bg-surface/50 px-4 py-3">
               <p className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Horario actual</p>
@@ -236,7 +236,7 @@ export function SectionScheduleRequestSheet({ section, cycleId, open, onClose, s
             <p className="text-size-12 text-ink-faint">No se cambian alumnos, docente ni cupo: solo día, hora y aula.</p>
             <Notice tone="neutral" title="Qué va a pasar">
               <ul className="mt-1 list-disc pl-4">
-                <li>El pedido queda pendiente hasta que el Director lo resuelva.</li>
+                <li>El pedido queda pendiente hasta que el ADMIN lo resuelva.</li>
                 <li>Mientras tanto sigue vigente el horario actual.</li>
                 <li>Te avisamos del resultado en la comisión.</li>
               </ul>

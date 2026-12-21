@@ -103,7 +103,7 @@ describe('PreceptorDetalleCurso', () => {
     expect(screen.getByRole('button', { name: 'Modificar horario' })).toBeEnabled();
   });
 
-  it('does not offer the schedule change to the director', async () => {
+  it('does not offer the schedule change to the ADMIN', async () => {
     mockApprovedCourseOffer();
     renderDetail('director');
 
@@ -151,7 +151,7 @@ describe('PreceptorDetalleCurso', () => {
     await user.click(dialog.getByRole('button', { name: 'Continuar' }));
     await user.click(dialog.getByRole('button', { name: 'Enviar pedido de aprobación' }));
 
-    await vi.waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Pedido enviado al Director'));
+    await vi.waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Pedido enviado al ADMIN'));
     expect(courseBodies).toEqual([
       { slots: [{ classroomId: 4, dayOfWeek: 'MONDAY', startTime: '18:30', endTime: '20:30' }] },
     ]);

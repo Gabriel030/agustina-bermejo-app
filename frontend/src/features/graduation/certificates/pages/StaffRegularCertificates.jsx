@@ -49,7 +49,7 @@ const dialogCopy = {
   },
   emitException: {
     titulo: 'Emitir con excepción',
-    placeholder: 'Por ejemplo: excepción aprobada por el Director, expediente verificado',
+    placeholder: 'Por ejemplo: excepción aprobada por el ADMIN, expediente verificado',
     confirmarLabel: 'Emitir con excepción',
     confirmarVariant: 'primary',
   },

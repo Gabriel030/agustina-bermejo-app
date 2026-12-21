@@ -27,12 +27,12 @@ export function PendingRequestsNotice({ roleBase }) {
         <p className="font-semibold text-ink">
           {isDirector
             ? `${total} ${pluralize(total, 'pedido espera', 'pedidos esperan')} tu decisión`
-            : `Tenés ${total} ${pluralize(total, 'pedido esperando', 'pedidos esperando')} al director`}
+            : `Tenés ${total} ${pluralize(total, 'pedido esperando', 'pedidos esperando')} al ADMIN`}
         </p>
         <p className="text-ink-faint">
           {isDirector
             ? 'Descuentos, promociones y otras operaciones de facturación propuestas.'
-            : 'Aparecen en la lista cuando el director los aprueba.'}
+            : 'Aparecen en la lista cuando el ADMIN los aprueba.'}
         </p>
       </div>
       <Button asChild variant="outline" size="sm">

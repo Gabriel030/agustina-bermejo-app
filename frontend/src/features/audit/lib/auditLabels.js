@@ -37,7 +37,7 @@ const ACTIONS = {
   GATEWAY_PAYMENT_CHECKOUT_EXPIRED: ['Checkout de pago vencido', 'neutral'],
   GATEWAY_PAYMENT_UNMATCHED: ['Pago sin comprobante asociado', 'warning'],
   GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT: ['Pago duplicado para un checkout', 'danger'],
-  CERTIFICATE_EXCEPTION_DIRECT_CREATED: ['Excepción creada por el Director', 'accent'],
+  CERTIFICATE_EXCEPTION_DIRECT_CREATED: ['Excepción creada por el ADMIN', 'accent'],
   CERTIFICATE_SIGNATORY_CREATED: ['Firmante de certificado creado', 'success'],
   CERTIFICATE_SIGNATORY_UPDATED: ['Firmante de certificado modificado', 'neutral'],
   CERTIFICATE_SIGNATORY_PERMS_CHANGED: ['Permisos de firmante modificados', 'accent'],
@@ -164,7 +164,7 @@ const ENTITIES = {
 };
 
 const ROLES = {
-  DIRECTOR: 'Director',
+  DIRECTOR: 'ADMIN',
   SUBDIRECTOR: 'Subdirector',
   ADMINISTRATIVO: 'Administrativo',
   PRECEPTOR: 'Preceptor',

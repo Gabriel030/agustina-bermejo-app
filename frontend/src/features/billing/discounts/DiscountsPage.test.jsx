@@ -63,7 +63,7 @@ describe('DiscountsPage', () => {
     expect(screen.queryByText('Cohorte agosto 2026')).not.toBeInTheDocument();
   });
 
-  it('offers the director a direct create button and the administrative a proposal', async () => {
+  it('offers the ADMIN a direct create button and the administrative a proposal', async () => {
     mockDefinitions(CATALOG);
     const view = renderWithProviders(<DiscountsPage />);
 
@@ -192,7 +192,7 @@ describe('DiscountsPage', () => {
 
     auth.roles = ['ADMINISTRATIVO'];
     renderWithProviders(<DiscountsPage />);
-    expect(await screen.findByText('Tenés 2 pedidos esperando al director')).toBeInTheDocument();
+    expect(await screen.findByText('Tenés 2 pedidos esperando al ADMIN')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver mis pedidos' })).toHaveAttribute('href', '/administrativo/aprobaciones');
   });
 

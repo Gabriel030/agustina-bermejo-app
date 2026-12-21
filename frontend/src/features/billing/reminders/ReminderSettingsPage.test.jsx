@@ -161,7 +161,7 @@ describe('ReminderSettingsPage', () => {
     await waitFor(() => expect(send).toBeEnabled());
     await user.click(send);
 
-    expect(await screen.findByText('Propuesta enviada al director')).toBeInTheDocument();
+    expect(await screen.findByText('Propuesta enviada al ADMIN')).toBeInTheDocument();
     expect(screen.getByText(/n\.° 1287/)).toBeInTheDocument();
     expect(submitted).toHaveLength(1);
     expect(submitted[0].changeReason).toBe('Más recordatorios');
@@ -170,7 +170,7 @@ describe('ReminderSettingsPage', () => {
     expect(impactRequests[0]).toMatchObject({ group: 'PROGRAMS' });
   });
 
-  it('publishes directly when the user is the director', async () => {
+  it('publishes directly when the user is the ADMIN', async () => {
     auth.roles = ['DIRECTOR'];
     changeResponse = () => HttpResponse.json({ id: 9, status: 'SCHEDULED' }, { status: 201 });
     const user = userEvent.setup();

@@ -88,7 +88,7 @@ describe('AdministrativoEgresoDetalle', () => {
     expect(links[0]).toHaveAttribute('href', '/administrativo/alumnos/7?view=financiero');
   });
 
-  it('moves the request to the director when the student is up to date', async () => {
+  it('moves the request to the ADMIN when the student is up to date', async () => {
     mockDetail({ summary: cleanSummary });
     renderDetail();
     expect(await screen.findByText('Al día')).toBeInTheDocument();
@@ -97,7 +97,7 @@ describe('AdministrativoEgresoDetalle', () => {
 
     expect(await screen.findByText(/Deuda verificada\./)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Verificar deuda' })).not.toBeInTheDocument();
-    expect(screen.getByText('En el Director')).toBeInTheDocument();
+    expect(screen.getByText('En el ADMIN')).toBeInTheDocument();
   });
 
   it('explains that debt is not checked when the control is off', async () => {
@@ -119,7 +119,7 @@ describe('AdministrativoEgresoDetalle', () => {
   });
 
   it.each([
-    ['ADMIN_VERIFIED', 'En el Director'],
+    ['ADMIN_VERIFIED', 'En el ADMIN'],
     ['APPROVED', 'Aprobado'],
     ['REJECTED', 'Rechazado'],
   ])('opens read only without actions or debt card when the status is %s', async (status, label) => {

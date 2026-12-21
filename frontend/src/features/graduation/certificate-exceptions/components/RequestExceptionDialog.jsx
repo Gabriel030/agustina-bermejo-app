@@ -27,7 +27,7 @@ export function RequestExceptionDialog({ row, onClose }) {
         organismReference: form.values.organismReference.trim(),
         reason: form.values.reason.trim(),
       });
-      toast.success('Pedido enviado al Director');
+      toast.success('Pedido enviado al ADMIN');
       onClose();
     } catch (error) {
       setServerError(error?.code === 'CERTIFICATE_EXCEPTION_ALREADY_OPEN' ? ALREADY_OPEN_MESSAGE : describeError(error).message);
@@ -35,7 +35,7 @@ export function RequestExceptionDialog({ row, onClose }) {
   }
 
   return (
-    <ResponsiveFormDialog title="Pedir excepción" description="El Director decide si el alumno puede pedir su constancia con deuda." pending={request.isPending} onClose={onClose}>
+    <ResponsiveFormDialog title="Pedir excepción" description="El ADMIN decide si el alumno puede pedir su constancia con deuda." pending={request.isPending} onClose={onClose}>
       <form className="flex flex-col gap-3" onSubmit={submit} noValidate>
         <StudentDebtContext
           studentName={row.studentName}
@@ -54,7 +54,7 @@ export function RequestExceptionDialog({ row, onClose }) {
             Cancelar
           </Button>
           <Button type="submit" variant="primary" className="min-h-11 md:min-h-0" disabled={!form.isValid || request.isPending}>
-            {request.isPending ? 'Enviando…' : 'Enviar al Director'}
+            {request.isPending ? 'Enviando…' : 'Enviar al ADMIN'}
           </Button>
         </div>
       </form>

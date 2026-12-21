@@ -147,7 +147,7 @@ describe('AuditLogPage', () => {
     renderPage();
     for (const actorRole of roles) {
       const row = (await screen.findByText(`Motivo ${actorRole}`)).closest('tr');
-      const pill = within(row).getByText(actorRole === 'PLATFORM_ADMIN' ? 'Plataforma' : actorRole[0] + actorRole.slice(1).toLowerCase());
+      const pill = within(row).getByText(actorRole === 'PLATFORM_ADMIN' ? 'Plataforma' : actorRole === 'DIRECTOR' ? 'ADMIN' : actorRole[0] + actorRole.slice(1).toLowerCase());
       expect(pill).toHaveAttribute('data-tone', 'neutral');
       expect(pill.querySelector('svg')).toBeNull();
     }
@@ -168,7 +168,7 @@ describe('AuditLogPage', () => {
     server.use(
       http.get(AUDIT_URL, ({ request }) => {
         const roles = new URL(request.url).searchParams.getAll('actorRole');
-        const all = [event(1, { actorRole: 'DIRECTOR', reason: 'Del director' }), event(2, { actorRole: 'DOCENTE', actorName: 'Rubén Ledesma', reason: 'Del docente' })];
+        const all = [event(1, { actorRole: 'DIRECTOR', reason: 'Del ADMIN' }), event(2, { actorRole: 'DOCENTE', actorName: 'Rubén Ledesma', reason: 'Del docente' })];
         return HttpResponse.json(pageOf(roles.length ? all.filter((item) => roles.includes(item.actorRole)) : all));
       }),
     );
@@ -178,7 +178,7 @@ describe('AuditLogPage', () => {
     await user.click(screen.getByRole('button', { name: 'Filtrar por rol' }));
     await user.click(screen.getByRole('checkbox', { name: /Docente/ }));
     await waitFor(() => expect(screen.queryByText('Del docente')).not.toBeInTheDocument());
-    expect(screen.getByText('Del director')).toBeInTheDocument();
+    expect(screen.getByText('Del ADMIN')).toBeInTheDocument();
   });
 
   it('unauthorized role is handled', async () => {

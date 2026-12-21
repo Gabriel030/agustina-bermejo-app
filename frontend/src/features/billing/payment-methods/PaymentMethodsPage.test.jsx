@@ -354,7 +354,7 @@ describe('PaymentMethodsPage', () => {
     serveSettings();
     renderWithProviders(<PaymentMethodsPage />);
 
-    expect(await screen.findByText('Los cambios los hace el director.')).toBeInTheDocument();
+    expect(await screen.findByText('Los cambios los hace el ADMIN.')).toBeInTheDocument();
     expect(screen.getAllByText('Solo lectura.')).toHaveLength(1);
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Cambios por aplicar' })).not.toBeInTheDocument();

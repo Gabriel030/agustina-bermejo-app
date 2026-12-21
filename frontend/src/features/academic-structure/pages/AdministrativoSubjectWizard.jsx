@@ -377,7 +377,7 @@ function Step4Aprobacion({ state, onSubmit, isSubmitting, onStatusChanged }) {
           <p className="text-size-16 font-semibold text-ink">Borrador guardado</p>
           <p className="mt-1 text-size-13 text-ink-faint">
             <span className="font-bold">{state.code}</span> — {state.name} fue guardada como borrador.
-            Cuando esté lista, enviala a aprobación del director.
+            Cuando esté lista, enviala a aprobación del ADMIN.
           </p>
         </div>
         <Button variant="primary" onClick={onSubmit} disabled={isSubmitting} className="mt-2">
@@ -396,7 +396,7 @@ function Step4Aprobacion({ state, onSubmit, isSubmitting, onStatusChanged }) {
         <div>
           <p className="text-size-16 font-semibold text-ink">Pendiente de aprobación</p>
           <p className="mt-1 text-size-13 text-ink-faint">
-            La materia fue enviada al director para su revisión. Vas a ser notificado cuando sea aprobada o rechazada.
+            La materia fue enviada al ADMIN para su revisión. Vas a ser notificado cuando sea aprobada o rechazada.
           </p>
         </div>
       </div>
@@ -571,7 +571,7 @@ function WizardForm({ isEdit, existingSubject }) {
     try {
       await submitForApproval.mutateAsync(id);
       dispatch({ type: 'SUBMIT_SUCCESS' });
-      toast.success('Solicitud enviada al director');
+      toast.success('Solicitud enviada al ADMIN');
     } catch (err) {
       toast.error(SUBMIT_ERROR_MESSAGES[err?.code] ?? 'No se pudo enviar la solicitud. Intentá de nuevo.');
     }
