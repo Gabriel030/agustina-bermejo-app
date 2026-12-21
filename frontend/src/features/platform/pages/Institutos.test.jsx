@@ -111,12 +111,21 @@ describe('Institutos', () => {
     expect(within(dialog).getByText('Ingresá el nombre del instituto.')).toBeInTheDocument();
     expect(within(dialog).getByText('Ingresá una dirección que empiece con https://')).toBeInTheDocument();
 
-    await user.type(within(dialog).getByLabelText('Nombre'), 'Instituto Nuevo');
+    expect(within(dialog).getByText('Ingresá el nombre.')).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Nombre del instituto'), 'Instituto Nuevo');
     await user.type(within(dialog).getByLabelText('Dirección web'), 'https://nuevo.example.org');
+    await user.type(within(dialog).getByLabelText('Nombre', { exact: true }), 'Ana');
+    await user.type(within(dialog).getByLabelText('Apellido'), 'Paz');
+    await user.type(within(dialog).getByLabelText('Mail'), 'ana@example.org');
+    await user.type(within(dialog).getByLabelText('Número de documento'), '30111222');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar' }));
 
     const credentialDialog = await screen.findByRole('dialog', { name: 'Instituto registrado' });
-    expect(body).toEqual({ name: 'Instituto Nuevo', webAddress: 'https://nuevo.example.org' });
+    expect(body).toEqual({
+      name: 'Instituto Nuevo',
+      webAddress: 'https://nuevo.example.org',
+      firstAdmin: { firstName: 'Ana', lastName: 'Paz', email: 'ana@example.org', documentType: 'DNI', documentNumber: '30111222' },
+    });
     expect(within(credentialDialog).getByTestId('institute-credential')).toHaveTextContent('ic_secret_value');
     const done = within(credentialDialog).getByRole('button', { name: 'Ya la copié' });
     expect(done).toBeDisabled();
@@ -139,8 +148,12 @@ describe('Institutos', () => {
 
     await user.click(await screen.findByRole('button', { name: /Registrar instituto/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Registrar instituto' });
-    await user.type(within(dialog).getByLabelText('Nombre'), 'Instituto 1');
+    await user.type(within(dialog).getByLabelText('Nombre del instituto'), 'Instituto 1');
     await user.type(within(dialog).getByLabelText('Dirección web'), 'https://otro.example.org');
+    await user.type(within(dialog).getByLabelText('Nombre', { exact: true }), 'Ana');
+    await user.type(within(dialog).getByLabelText('Apellido'), 'Paz');
+    await user.type(within(dialog).getByLabelText('Mail'), 'ana@example.org');
+    await user.type(within(dialog).getByLabelText('Número de documento'), '30111222');
     await user.click(within(dialog).getByRole('button', { name: 'Registrar' }));
 
     expect(await within(dialog).findByText('Ya hay un instituto registrado con ese nombre.')).toBeInTheDocument();

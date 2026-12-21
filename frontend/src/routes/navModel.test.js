@@ -56,7 +56,6 @@ const EXPECTED_TOP_ENTRIES = {
   platform_admin: [
     "link|/platform_admin/institutos|Institutos|/platform_admin/institutos",
     "link|/platform_admin/modulos|Módulos|/platform_admin/modulos",
-    "link|/platform_admin/primer-director|Primer director|/platform_admin/primer-director",
     "link|/platform_admin/auditoria|Auditoría|/platform_admin/auditoria",
     "link|/platform_admin/backups|Backups|/platform_admin/backups",
   ],
@@ -115,7 +114,6 @@ const EXPECTED_DRAWER_ENTRIES = {
   platform_admin: [
     "link|/platform_admin/institutos|Institutos",
     "link|/platform_admin/modulos|Módulos",
-    "link|/platform_admin/primer-director|Primer director",
     "link|/platform_admin/auditoria|Auditoría",
     "link|/platform_admin/backups|Backups",
   ],
