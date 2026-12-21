@@ -77,3 +77,6 @@ Documento para retomar el trabajo desde otra sesión de Claude. Sin claves, IPs 
 | Corregir texto legal que nombra a Brevo | Sin verificar aquí | — |
 
 **Sesiones de seguimiento («Actualizar tablero general de épicas»):** son ejecuciones de una tarea programada cada ~30 minutos; las que aparecen en la lista son corridas viejas, no trabajo pendiente.
+
+## Criterios para mockups y pantallas
+Leer antes de diseñar: `.claude/skills/revision-pantalla/` (flujo, criterios P, estándares y consistencia), `.claude/skills/vidrio-liquido-mockup/` (solo el procedimiento; el estilo vigente es la Dirección B) y el agente `.claude/agents/ux-advisor.md`. Todo mockup se muestra como Artifact y necesita aprobación del dueño antes de codificar.
