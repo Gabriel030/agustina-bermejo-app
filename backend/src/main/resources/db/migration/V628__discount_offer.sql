@@ -42,6 +42,8 @@ create table discount_offer (
 );
 
 create unique index uq_discount_offer_open on discount_offer (student_id, category) where status in ('REQUESTED', 'APPROVED');
+create index ix_discount_offer_program on discount_offer (program_id);
+create index ix_discount_offer_course on discount_offer (course_id);
 create index ix_discount_offer_requested on discount_offer (requested_at desc, id desc);
 create index ix_discount_offer_status on discount_offer (status, expires_at);
 create index ix_discount_offer_student on discount_offer (student_id);
