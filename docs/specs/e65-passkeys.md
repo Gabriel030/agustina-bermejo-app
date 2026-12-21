@@ -79,7 +79,6 @@ app.passkey.allowed-origins=${PASSKEY_ALLOWED_ORIGINS:}
 app.passkey.max-per-person=${PASSKEY_MAX_PER_PERSON:10}
 app.passkey.challenge-seconds=${PASSKEY_CHALLENGE_SECONDS:120}
 app.passkey.satisfies-mfa=${PASSKEY_SATISFIES_MFA:true}
-app.passkey.satisfies-mfa-platform-admin=${PASSKEY_SATISFIES_MFA_PLATFORM_ADMIN:false}
 auth.rate-limit.passkey.capacity=10
 auth.rate-limit.passkey.refill-per-minute=10
 ```
@@ -113,14 +112,22 @@ Pantalla: sección «Ingreso con huella» (mockup, pantalla «Mi perfil»).
 
 Lista en Perfil: nombre, ícono celular/computadora (según `transports`/`authenticatorAttachment`), fecha de activación, último uso; acciones **Renombrar** y **Quitar** (diálogo de confirmación; en 390 px los botones pasan a íconos con `aria-label`). `GET /me/passkeys`, `PATCH /me/passkeys/{id}` `{ deviceName }`, `DELETE /me/passkeys/{id}` (204). Solo se pueden tocar las propias (el `{id}` se resuelve siempre contra la persona autenticada; un id ajeno da 404).
 
-### 5.5 Relación con los roles y la verificación en dos pasos (decisión del dueño, Q2)
+### 5.5 Relación con la verificación en dos pasos (criterio del dueño, 21-dic)
 
-Una passkey con `userVerification=required` ya combina «algo que tenés» (el dispositivo) y «algo que sos/sabés» (huella o PIN): es un segundo factor resistente a phishing. Por eso:
+Son **dos mecanismos distintos que conviven**. Una passkey con `userVerification=required` ya combina «algo que tenés» (el dispositivo) y «algo que sos o sabés» (huella o PIN), por eso lo habitual (Google, Apple, GitHub) es que **no** pida el código después de ella. Más fricción es más seguridad, y esa elección es **de la persona**:
 
-- **Propuesta:** la passkey **reemplaza** el paso TOTP: quien entra con passkey no recibe el desafío MFA (`app.passkey.satisfies-mfa=true`). Exigir passkey **y** TOTP anularía la comodidad que se pidió.
-- **Excepción conservadora:** `PLATFORM_ADMIN` (operador de plataforma, privilegio máximo) **sigue** pasando por el desafío TOTP después de la passkey (`satisfies-mfa-platform-admin=false`): el login responde `202` con el mismo `MfaChallengeResponse`. Es reversible por configuración.
-- Los demás roles (director, administrativo, docente, preceptor, alumno) no cambian de permisos: la sesión emitida es idéntica a la del login por contraseña; el rol activo y el menú se resuelven como siempre.
-- La passkey **no** desactiva ni desmonta el TOTP existente; «Desactivar verificación en dos pasos» sigue igual.
+| Situación | Al entrar con huella | Al entrar con contraseña |
+|---|---|---|
+| Sin código de dos pasos activado | Entra directo | Entra directo |
+| Con código activado, opción apagada (por defecto) | Entra directo | Pide el código |
+| Con código activado, opción «Pedir también el código al entrar con huella» encendida | Pide el código (`202 MfaChallengeResponse`) | Pide el código |
+| Rol que exige dos pasos (`PLATFORM_ADMIN`, si `app.mfa.platform-admin.required`) | Pide el código siempre; la opción no se puede apagar | Pide el código |
+
+- Activar cualquiera de los dos después del otro no genera conflicto ni orden obligatorio; ninguno desmonta al otro.
+- La opción vive en la sección «Ingreso con huella» del Perfil y solo aparece si la persona tiene el código activado. `PUT /me/passkeys/settings` `{ requireMfaCode }`: encenderla no pide nada más; **apagarla pide la contraseña actual** (baja la seguridad). Sin código activado responde `409 MFA_NOT_ENABLED`.
+- Si la persona desactiva su código de dos pasos, la opción se apaga sola; si su rol lo exige, el código no se puede desactivar (ya es así hoy).
+- Los permisos y el rol activo no cambian: la sesión emitida es idéntica a la del login por contraseña.
+- Configuración: `app.passkey.satisfies-mfa` (por defecto `true`) permite exigir el código a todos si el dueño lo decide; `app.passkey.satisfies-mfa-platform-admin` queda reemplazada por la regla de rol exigido.
 
 ### 5.6 Pérdida del celular y revocación
 
@@ -141,6 +148,7 @@ Numeración dentro del bloque reservado; antes de crear cada archivo, `scripts/n
 create table person_passkey_handle (
     person_id bigint primary key references person on delete cascade,
     user_handle bytea not null unique,
+    require_mfa_code boolean not null default false,
     created_at timestamp(6) not null
 );
 
@@ -222,7 +230,8 @@ Solo rutas y esquemas nuevos; ningún cambio rompedor (verificar con `scripts/co
 | `GET /auth/passkey/availability` | pública | 200 `{available}` |
 | `POST /auth/passkey/login/options` | pública | 200 `{challengeId, publicKey}`; 404 `PASSKEY_NOT_AVAILABLE`; 429 |
 | `POST /auth/passkey/login/verify` | pública | 200 `AuthResponse` + cookie; 202 `MfaChallengeResponse`; 401 `INVALID_PASSKEY`; 429 |
-| `GET /me/passkeys` | sesión | 200 lista |
+| `GET /me/passkeys` | sesión | 200 lista y `requireMfaCode` |
+| `PUT /me/passkeys/settings` | sesión | 200; 409 `MFA_NOT_ENABLED`; 400 contraseña al apagar |
 | `POST /me/passkeys/registration/options` | sesión | 200; 400/401 contraseña; 403 clave temporal; 409 `PASSKEY_LIMIT_REACHED`; 429 |
 | `POST /me/passkeys/registration/verify` | sesión | 201; 400 `INVALID_PASSKEY_CHALLENGE`; 409 `PASSKEY_ALREADY_REGISTERED` |
 | `PATCH /me/passkeys/{id}` | sesión | 200; 404; 409 nombre repetido |
@@ -244,7 +253,7 @@ Backend (JUnit, sin mocks del reloj real: `ApplicationTime`; los de integración
 - `registrationStoresCredentialWithCurrentRpId`, `registrationRejectsOriginOutsideAllowedList`, `registrationRejectsWrongRpIdHash`, `registrationRejectsMissingUserVerification`, `registrationRequiresCurrentPassword`, `registrationBlockedWhilePasswordChangeRequired`, `registrationRejectsDuplicateCredential`, `registrationRejectsBeyondLimit`.
 - `loginWithValidAssertionIssuesTokensAndRefreshCookie`, `loginWithConsumedChallengeFails`, `loginWithExpiredChallengeFails`, `challengeIsConsumedAtomicallyUnderConcurrentVerify`, `loginWithUnknownCredentialReturnsGenericError`, `loginForInactiveOrLockedPersonReturnsGenericError`, `loginRejectedWhilePasswordChangeRequired`, `loginRejectsUserHandleOfAnotherPerson`.
 - `signCountRegressionMarksPasskeySuspectAndRejects`, `zeroSignCountOnBothSidesIsAccepted`.
-- `passkeyLoginSkipsMfaForRegularRoles`, `passkeyLoginStillRequiresTotpForPlatformAdmin`, `passkeyDoesNotDisableExistingTotp`.
+- `passkeyLoginSkipsMfaByDefault`, `passkeyLoginAsksCodeWhenPersonOptedIn`, `passkeyLoginAlwaysAsksCodeWhenRoleRequiresMfa`, `passkeyDoesNotDisableExistingTotp`, `enablingTotpAfterPasskeyKeepsBothWorking`, `disablingTotpTurnsOffRequireCodeOption`, `turningOptionOffRequiresCurrentPassword`, `optionRequiresTotpEnabled`.
 - `removePasskeyOfAnotherPersonReturns404`, `adminRevokeRequiresPermissionAndReason`, `adminRevokeEndsSessionsAndAudits`, `revokedPasskeyCannotLogIn`.
 - `rateLimitReturns429AfterCapacity`, `endpointsReturn404WhenDisabled`.
 - `startupFailsWhenRpIdIsAnIpAddress`, `startupFailsWhenOriginHostIsOutsideRpId`, `startupAllowsLocalhostOnlyInLocalProfile`.
@@ -292,11 +301,11 @@ Total estimado: **40–51 h** de trabajo asistido en 7 PRs chicos. Camino críti
 - Recomiendo: (a) si el parque de celulares entra por el wifi del instituto, porque es el único camino para que la huella llegue a quien más la usa; antes confirmar en S0 si el DNS actual ya resuelve el dominio.
 - Mientras tanto: diseño y mockup avanzan; S0 verifica el DNS y no se codifica nada.
 
-**Q2 · ¿La huella reemplaza el segundo factor?**
+**Q2 · ¿La huella reemplaza el segundo factor? (afinada el 21-dic: lo decide cada persona, ver 5.5)**
 - Contexto: hoy la verificación en dos pasos (código de la app) es opcional y obligatoria solo para el operador de plataforma.
 - Pregunta: ¿quien entra con huella se saltea el código de dos pasos?
 - Opciones: (a) sí para todos, también para el operador de plataforma; (b) sí, salvo el operador de plataforma, que sigue con el código; (c) no: huella y código siempre.
-- Recomiendo: (b), porque la huella ya es un segundo factor y (c) quita la comodidad pedida, mientras que el operador de plataforma tiene el mayor privilegio (config `PASSKEY_SATISFIES_MFA_PLATFORM_ADMIN`, reversible).
+- Resolución: aceptada la recomendación y refinada: por defecto la huella basta y la persona puede elegir pedir también el código; el rol que lo exige lo pide siempre. Recomendación original: (b), porque la huella ya es un segundo factor y (c) quita la comodidad pedida, mientras que el operador de plataforma tiene el mayor privilegio (config `PASSKEY_SATISFIES_MFA_PLATFORM_ADMIN`, reversible).
 - Mientras tanto: el diseño asume (b).
 
 **Q3 · Quién puede revocar huellas de otras personas**
