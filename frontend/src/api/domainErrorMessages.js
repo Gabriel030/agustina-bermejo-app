@@ -380,6 +380,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   INFORMATIVE_SESSION_NOT_SCHEDULED: 'La charla no está programada.',
   INFORMATIVE_SESSION_REGISTRANT_NOT_FOUND: 'No encontramos al inscripto. Actualizá la lista.',
   REGISTRANT_EMAIL_ALREADY_VERIFIED: 'Ese inscripto ya verificó su correo.',
+  REGISTRANT_NOT_PROSPECT: 'Ese inscripto ya es alumno confirmado y no puede pasar al embudo de interesados.',
   REGISTRANT_EMAIL_RESEND_TOO_SOON: 'Ya se envió el enlace hace poco. Esperá unos minutos para reenviarlo.',
   REGISTRANT_WITHOUT_STUDENT_RECORD: 'Ese inscripto todavía no tiene ficha de alumno, así que no podemos enviarle el enlace.',
   PROSPECT_NOT_FOUND: 'No se encontró el interesado.',
