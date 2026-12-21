@@ -30,6 +30,13 @@ public interface ProgramSubjectRepository extends JpaRepository<ProgramSubject, 
     int countByPlanId(Long planId);
 
     @Query("""
+            select count(ps) from ProgramSubject ps
+            where ps.plan.status = com.red_escuela.backend.academicstructure.entity.CurriculumPlanStatus.ACTIVE
+            and (ps.status is null or ps.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE)
+            """)
+    long countActiveInActivePlans();
+
+    @Query("""
             select ps.plan.id as planId, count(ps) as subjectCount from ProgramSubject ps
             where ps.plan.id in :planIds
             group by ps.plan.id

@@ -9640,10 +9640,10 @@
           },
           "suspendedSince" : {
             "format" : "date",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "enrollmentId", "status", "studentId", "suspendedSince" ],
+        "required" : [ "enrollmentId", "status", "studentId" ],
         "type" : "object"
       },
       "EnrollmentPaymentStatusChangeResponse" : {
@@ -12130,6 +12130,13 @@
             "enum" : [ "NEVER_CONNECTED", "CONNECTED", "OFFLINE" ],
             "type" : "string"
           },
+          "environment" : {
+            "enum" : [ "PROD", "DEV" ],
+            "type" : "string"
+          },
+          "hostLabel" : {
+            "type" : [ "string", "null" ]
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -12157,7 +12164,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "connectionState", "id", "modules", "name", "pendingChanges", "webAddress" ],
+        "required" : [ "connectionState", "environment", "id", "modules", "name", "pendingChanges", "webAddress" ],
         "type" : "object"
       },
       "InstituteSettingChangeResponse" : {
@@ -19983,6 +19990,16 @@
       },
       "RegisterInstituteRequest" : {
         "properties" : {
+          "environment" : {
+            "enum" : [ "PROD", "DEV", null ],
+            "type" : [ "string", "null" ]
+          },
+          "hostLabel" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "^[A-Za-z0-9._-]*$",
+            "type" : [ "string", "null" ]
+          },
           "name" : {
             "maxLength" : 150,
             "minLength" : 0,
@@ -111744,6 +111761,15 @@
     "/platform/institutes" : {
       "get" : {
         "operationId" : "PlatformInstitute_listInstitutes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "environment",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PROD", "DEV" ],
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {

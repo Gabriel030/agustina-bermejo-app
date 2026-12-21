@@ -7,6 +7,8 @@ const INSTITUTES = [
     id: 1,
     name: 'Instituto San Martín',
     webAddress: 'https://sanmartin.example.org',
+    environment: 'PROD',
+    hostLabel: 'pc-servidor',
     appVersion: '1.42.0',
     lastSeenAt: '2026-12-18T10:02:00',
     connectionState: 'CONNECTED',
@@ -20,6 +22,8 @@ const INSTITUTES = [
     id: 2,
     name: 'Instituto Belgrano',
     webAddress: 'https://belgrano.example.org',
+    environment: 'PROD',
+    hostLabel: 'pc-servidor',
     appVersion: '1.42.0',
     lastSeenAt: '2026-12-18T10:00:00',
     connectionState: 'CONNECTED',
@@ -33,10 +37,24 @@ const INSTITUTES = [
     id: 3,
     name: 'Instituto Rivadavia',
     webAddress: 'https://rivadavia.example.org',
+    environment: 'PROD',
+    hostLabel: null,
     appVersion: '1.41.2',
     lastSeenAt: '2026-12-18T09:12:00',
     connectionState: 'OFFLINE',
     modules: [{ code: 'BILLING', enabled: true, mode: 'MIRROR', version: 2 }],
+    pendingChanges: [],
+  },
+  {
+    id: 4,
+    name: 'Instituto San Martín',
+    webAddress: 'http://100.120.176.45:8081',
+    environment: 'DEV',
+    hostLabel: 'pc-servidor',
+    appVersion: '1.43.0-SNAPSHOT',
+    lastSeenAt: '2026-12-18T10:05:00',
+    connectionState: 'CONNECTED',
+    modules: [{ code: 'BILLING', enabled: true, mode: 'FULL', version: 3 }],
     pendingChanges: [],
   },
 ];
@@ -87,7 +105,10 @@ export function platformBrowserHandlers() {
     http.post(`${API}/me/mfa/enrollment/confirm`, () => HttpResponse.json({ recoveryCodes: RECOVERY_CODES })),
     http.post(`${API}/me/mfa/disable`, () => new HttpResponse(null, { status: 204 })),
     http.post(`${API}/me/mfa/recovery-codes/regenerate`, () => HttpResponse.json({ recoveryCodes: RECOVERY_CODES })),
-    http.get(`${API}/platform/institutes`, () => HttpResponse.json(INSTITUTES)),
+    http.get(`${API}/platform/institutes`, ({ request }) => {
+      const environment = new URL(request.url).searchParams.get('environment');
+      return HttpResponse.json(environment ? INSTITUTES.filter((institute) => institute.environment === environment) : INSTITUTES);
+    }),
     http.get(`${API}/platform/institutes/:id/feature-changes`, () => HttpResponse.json(CHANGES)),
     http.put(`${API}/platform/institutes/:id/features/:code`, () => HttpResponse.json(CHANGES.content[0], { status: 202 })),
     http.post(`${API}/platform/institutes/:id/credential/regeneration`, ({ params }) =>
@@ -100,7 +121,7 @@ export function platformBrowserHandlers() {
     http.post(`${API}/platform/institutes`, async ({ request }) => {
       const body = await request.json();
       return HttpResponse.json(
-        { institute: { ...INSTITUTES[0], id: 4, name: body.name, webAddress: body.webAddress, modules: [], pendingChanges: [], connectionState: 'NEVER_CONNECTED' }, credential: 'ic_ejemplo_de_credencial_de_demostracion' },
+        { institute: { ...INSTITUTES[0], id: 5, name: body.name, webAddress: body.webAddress, environment: body.environment ?? 'PROD', hostLabel: body.hostLabel ?? null, modules: [], pendingChanges: [], connectionState: 'NEVER_CONNECTED' }, credential: 'ic_ejemplo_de_credencial_de_demostracion' },
         { status: 201 },
       );
     }),
