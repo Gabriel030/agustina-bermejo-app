@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.service;
 
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.PersonPasskey;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
@@ -20,22 +21,26 @@ public class PasskeysAdminRevocationTransaction {
     private final PersonPasskeyRepository personPasskeyRepository;
     private final SessionRevoker sessionRevoker;
     private final IdentityAuditRecorder identityAuditRecorder;
+    private final CurrentActorFinder currentActorFinder;
 
     public PasskeysAdminRevocationTransaction(PersonRepository personRepository, PersonPasskeyRepository personPasskeyRepository,
-                                              SessionRevoker sessionRevoker, IdentityAuditRecorder identityAuditRecorder) {
+                                              SessionRevoker sessionRevoker, IdentityAuditRecorder identityAuditRecorder,
+                                              CurrentActorFinder currentActorFinder) {
         this.personRepository = personRepository;
         this.personPasskeyRepository = personPasskeyRepository;
         this.sessionRevoker = sessionRevoker;
         this.identityAuditRecorder = identityAuditRecorder;
+        this.currentActorFinder = currentActorFinder;
     }
 
     @Transactional
-    public void revokeAll(Long personId, Long actorPersonId, String reason) {
+    public void revokeAll(Long personId, String reason) {
         List<PersonPasskey> passkeys = personPasskeyRepository.findByPersonIdAndRevokedAtIsNull(personId);
         if (passkeys.isEmpty()) {
             return;
         }
         Person person = personRepository.findById(personId).orElseThrow(() -> new PersonNotFoundException(personId));
+        Long actorPersonId = currentActorFinder.currentPersonId();
         LocalDateTime revokedAt = ApplicationTime.now();
         passkeys.forEach(passkey -> {
             passkey.setRevokedAt(revokedAt);
