@@ -49,4 +49,15 @@ describe('CarreraWizard', () => {
     expect(screen.getByText(/La matrícula es obligatoria y debe ser mayor que cero/)).toBeInTheDocument();
     expect(posted).toBe(false);
   });
+
+  it('marks hours, graduate profile and admission requirements as optional', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CarreraWizard />);
+    await fillFirstStep(user);
+
+    expect(await screen.findByText('Horas requeridas')).toHaveTextContent('(opcional)');
+    expect(screen.getByText('Perfil del egresado')).toHaveTextContent('(opcional)');
+    expect(screen.getByText('Requisitos de admisión')).toHaveTextContent('(opcional)');
+    expect(screen.getByText('Créditos requeridos')).not.toHaveTextContent('(opcional)');
+  });
 });
