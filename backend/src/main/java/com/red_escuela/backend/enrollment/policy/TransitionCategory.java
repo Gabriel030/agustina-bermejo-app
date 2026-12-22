@@ -1,0 +1,16 @@
+package com.red_escuela.backend.enrollment.policy;
+
+public enum TransitionCategory {
+    EGRESO_EN_TRAMITE,
+    DATOS_FALTANTES,
+    PROTEGIDO_FALTA_FINAL,
+    CON_FINAL_PENDIENTE_DE_MESA,
+    CON_CURSADA_EN_CURSO,
+    CON_APROBADAS_ELIMINADAS,
+    CON_REGULAR_SIN_FINAL,
+    CON_REEMPLAZOS,
+    CON_MATERIAS_NUEVAS,
+    FUERA_DE_PLAZO,
+    REINGRESO,
+    SIN_CAMBIOS
+}
