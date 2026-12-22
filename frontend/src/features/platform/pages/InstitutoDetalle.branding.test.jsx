@@ -65,7 +65,7 @@ describe('InstitutoDetalle logos tab', () => {
     await openLogosTab();
 
     expect(await screen.findByText('Logo principal')).toBeInTheDocument();
-    expect(screen.getByText('Logo oscuro')).toBeInTheDocument();
+    expect(screen.getByText('Logo oscuro (opcional)')).toBeInTheDocument();
     expect(screen.getByText('Ícono de la app')).toBeInTheDocument();
     expect(screen.getAllByText('Sin pedidos')).toHaveLength(3);
     expect(screen.getByText('Sin logo oscuro, el instituto usa el principal')).toBeInTheDocument();
@@ -103,12 +103,12 @@ describe('InstitutoDetalle logos tab', () => {
       http.put(`${BRANDING_URL}/DARK`, () => HttpResponse.json({ commandId: 9 }, { status: 202 })),
     );
     await openLogosTab();
-    await screen.findByText('Logo oscuro');
+    await screen.findByText('Logo oscuro (opcional)');
 
     expect(screen.getAllByRole('button', { name: 'Elegir archivo' })[1]).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Quitar' })).toBeEnabled();
     const user = userEvent.setup();
-    await user.upload(screen.getByLabelText('Logo oscuro'), pngFile('otro.png'));
+    await user.upload(screen.getByLabelText('Logo oscuro (opcional)'), pngFile('otro.png'));
     await user.click(await screen.findByRole('button', { name: 'Enviar' }));
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Enviar' })).not.toBeInTheDocument());
@@ -148,7 +148,7 @@ describe('InstitutoDetalle logos tab', () => {
       return HttpResponse.json({ commandId: 6 }, { status: 202 });
     }));
     await openLogosTab();
-    await screen.findByText('Logo oscuro');
+    await screen.findByText('Logo oscuro (opcional)');
 
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Quitar' }));
@@ -175,5 +175,46 @@ describe('InstitutoDetalle logos tab', () => {
     await openLogosTab();
 
     expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
+    expect(screen.getByText('No pudimos cargar los logos')).toBeInTheDocument();
+    expect(screen.getByText('Revisá tu conexión e intentá de nuevo.')).toBeInTheDocument();
+  });
+
+  it('showsFormatWeightAndSizeAsVisibleTextUnderEachSlot', async () => {
+    await openLogosTab();
+
+    expect(await screen.findAllByText('SVG, PNG o WebP · máx. 1 MB · Apaisado · alto mín. 120 px')).toHaveLength(2);
+    expect(screen.getByText(/PNG cuadrado de 512 a 1024 px, hasta 1 MB\./)).toBeInTheDocument();
+    expect(screen.getByText('Dejá el dibujo dentro del 80 % central: Android lo recorta.')).toBeInTheDocument();
+  });
+
+  it('marksTheDarkLogoTitleAsOptional', async () => {
+    await openLogosTab();
+
+    expect(await screen.findByText('Logo oscuro (opcional)')).toBeInTheDocument();
+  });
+
+  it('labelsTheFileButtonChangeOnlyWhenTheSlotAlreadyHasAPanelUpload', async () => {
+    server.use(http.get(BRANDING_URL, () => HttpResponse.json(brandingOf({
+      LIGHT: { state: 'APPLIED', action: 'SET', resolvedAt: '2026-12-20T09:03:00' },
+      DARK: { state: 'PENDING', action: 'SET', requestedAt: '2026-12-21T09:00:00' },
+      ICON: { state: 'PENDING', action: 'REMOVE', requestedAt: '2026-12-21T09:00:00' },
+    }))));
+    await openLogosTab();
+    await screen.findByText('Logo oscuro (opcional)');
+
+    expect(screen.getAllByRole('button', { name: 'Cambiar' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Elegir archivo' })).toHaveLength(1);
+  });
+
+  it('showsAGenericMessageWhenTheUploadFailsForANonValidationReason', async () => {
+    server.use(http.put(`${BRANDING_URL}/LIGHT`, () => HttpResponse.json({ code: 'INTERNAL_ERROR', retryable: false }, { status: 500 })));
+    await openLogosTab();
+    await screen.findByText('Logo principal');
+
+    const user = userEvent.setup();
+    await user.upload(screen.getByLabelText('Logo principal'), pngFile());
+    await user.click(await screen.findByRole('button', { name: 'Enviar' }));
+
+    expect(await screen.findByText('No pudimos subir el archivo. Probá de nuevo.')).toBeInTheDocument();
   });
 });

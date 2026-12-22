@@ -3,7 +3,6 @@ import { ImageUp, Info, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/Card';
 import { FieldError } from '@/components/FieldError';
-import { InfoTip } from '@/components/InfoTip';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
@@ -12,8 +11,10 @@ import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { describeError } from '@/api/describeError';
 import { validateBrandingFile } from '@/lib/brandingSlots';
 import { useInstituteBranding, useRemoveInstituteBranding, useUploadInstituteBranding } from '@/features/platform/hooks/useInstituteBranding';
-import { BRANDING_ACTION_LABEL, BRANDING_STATE, DARK_LOGO_FALLBACK, INSTITUTE_BRANDING_SLOTS, brandingRejectionText, brandingStateOf } from '@/features/platform/lib/instituteBranding';
+import { BRANDING_ACTION_LABEL, BRANDING_STATE, DARK_LOGO_FALLBACK, INSTITUTE_BRANDING_SLOTS, brandingFileButtonLabel, brandingRejectionText, brandingStateOf } from '@/features/platform/lib/instituteBranding';
 import { formatDateTime } from '@/lib/billing';
+
+const UPLOAD_FAILURE_MESSAGE = 'No pudimos subir el archivo. Probá de nuevo.';
 
 function formatFileSize(bytes) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
@@ -45,7 +46,7 @@ function BrandingSlotRow({ instituteId, slot, entry }) {
         onSuccess: () => setChosenFile(null),
         onError: (failure) => {
           setChosenFile(null);
-          setError(describeError(failure).message);
+          setError(failure?.status === 400 ? describeError(failure).message : UPLOAD_FAILURE_MESSAGE);
         },
       },
     );
@@ -67,9 +68,10 @@ function BrandingSlotRow({ instituteId, slot, entry }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-1.5 font-heading text-size-14 font-semibold text-ink">
           {slot.title}
-          <InfoTip label={`Formato de ${slot.title.toLowerCase()}`}>{slot.hint}</InfoTip>
         </span>
         <span className="text-size-13 text-ink-soft">{slot.subtitle}</span>
+        <span className="text-size-12 text-ink-soft">{slot.spec}</span>
+        {slot.note && <span className="text-size-12 text-ink-soft">{slot.note}</span>}
         {slot.removable && <span className="text-size-12 text-ink-faint">{DARK_LOGO_FALLBACK}</span>}
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <StatusPill tone={status.tone} dot>{status.label}</StatusPill>
@@ -84,7 +86,7 @@ function BrandingSlotRow({ instituteId, slot, entry }) {
         <input ref={inputRef} type="file" accept={slot.accept} className="sr-only" aria-label={slot.title} aria-describedby={error ? errorId : undefined} onChange={onFile} tabIndex={-1} />
         <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => inputRef.current?.click()}>
           <ImageUp aria-hidden="true" />
-          Elegir archivo
+          {brandingFileButtonLabel(entry)}
         </Button>
         {slot.removable && (
           <Button type="button" variant="ghost" className="min-h-11" disabled={busy} onClick={() => setRemoving(true)}>
@@ -120,7 +122,7 @@ export function InstituteBrandingTab({ institute }) {
   const query = useInstituteBranding(institute.id);
 
   if (query.isLoading) return <Skeleton className="h-40 w-full" aria-label="Cargando logos" />;
-  if (query.isError) return <LoadErrorState error={query.error} onRetry={query.refetch} resource="los logos" />;
+  if (query.isError) return <LoadErrorState error={query.error} onRetry={query.refetch} resource="los logos" description="Revisá tu conexión e intentá de nuevo." />;
 
   const { kinds } = query.data;
   const anyPending = kinds.some((entry) => entry.state === 'PENDING');

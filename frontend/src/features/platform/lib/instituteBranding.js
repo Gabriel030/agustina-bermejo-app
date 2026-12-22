@@ -2,16 +2,19 @@ import { BRANDING_SLOTS } from '@/lib/brandingSlots';
 
 const SLOT_TEXT = {
   LIGHT: { title: 'Logo principal', subtitle: 'Para fondo claro', removable: false },
-  DARK: { title: 'Logo oscuro', subtitle: 'Para fondo oscuro, opcional', removable: true },
+  DARK: { title: 'Logo oscuro (opcional)', subtitle: 'Para fondo oscuro', removable: true },
   ICON: { title: 'Ícono de la app', subtitle: 'PWA y pestaña', removable: false },
 };
 
-const ICON_SAFE_AREA = ' Dejá el dibujo dentro del 80 % central: Android lo recorta.';
+const ICON_SAFE_AREA = 'Dejá el dibujo dentro del 80 % central: Android lo recorta.';
+
+const LOGO_SPEC = 'SVG, PNG o WebP · máx. 1 MB · Apaisado · alto mín. 120 px';
 
 export const INSTITUTE_BRANDING_SLOTS = BRANDING_SLOTS.map((slot) => ({
   ...slot,
   ...SLOT_TEXT[slot.kind],
-  hint: slot.kind === 'ICON' ? `${slot.hint}${ICON_SAFE_AREA}` : slot.hint,
+  spec: slot.kind === 'ICON' ? slot.hint : LOGO_SPEC,
+  note: slot.kind === 'ICON' ? ICON_SAFE_AREA : null,
 }));
 
 export const DARK_LOGO_FALLBACK = 'Sin logo oscuro, el instituto usa el principal';
@@ -39,4 +42,9 @@ export function brandingRejectionText(code) {
 
 export function brandingStateOf(kinds, kind) {
   return kinds.find((entry) => entry.kind === kind) ?? { kind, state: 'NONE' };
+}
+
+export function brandingFileButtonLabel(entry) {
+  const hasPanelUpload = entry.action === 'SET' && (entry.state === 'APPLIED' || entry.state === 'PENDING');
+  return hasPanelUpload ? 'Cambiar' : 'Elegir archivo';
 }
