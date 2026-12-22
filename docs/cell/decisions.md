@@ -132,3 +132,6 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-107 | 21-dic-2026 | Los repos agustina-bermejo-app, -design y -vault siguen públicos; GitHub Actions sin costo, E60 se cierra | Gabriel | Cuestionario del 21-dic |
 | DC-108 | 21-dic-2026 | E64: la vigencia de una resolución es igual o posterior a su fecha de emisión; una vigencia retroactiva se rechaza al guardar | Gabriel | Cuestionario del 21-dic |
 | DC-109 | 21-dic-2026 | Release 55 se libera sin reescribir la historia de develop; los merges nuevos salen sin rastros de Claude | Gabriel | Cuestionario del 21-dic |
+| DC-110 | 21-dic-2026 | E57 descuentos: los cuatro tipos (beca, promoción de cohorte, pago anual e ingreso) se pueden otorgar y se aplican a las cuotas; se reusa el modelado de billing que exista y el flujo se valida con tests por tipo, E2E y una pasada manual sobre la demo | Gabriel | Conversación del 21-dic |
+| DC-111 | 21-dic-2026 | E40-D: los inscriptos CONFIRMADOS de una reunión informativa también pasan al embudo (no hay inscriptos reales, no hay datos que migrar) | Gabriel | Conversación del 21-dic |
+| DC-112 | 21-dic-2026 | La pantalla Ofertas (E57-B) se rearma en Dirección B; no se codea hasta que se apruebe | Gabriel | Conversación del 21-dic |
