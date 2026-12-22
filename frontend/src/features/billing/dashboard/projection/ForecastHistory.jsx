@@ -21,8 +21,27 @@ function DeviationCell({ row }) {
   );
 }
 
+function closedMonthsText(count) {
+  return count === 1 ? '1 mes cerrado' : `${count} meses cerrados`;
+}
+
+function MonthCell({ row }) {
+  return (
+    <div className="flex flex-col">
+      <b>Foto de {row.original.monthLabel}</b>
+      <span className="text-xs text-ink-soft">{closedMonthsText(row.original.closedMonths)}</span>
+    </div>
+  );
+}
+
 const COLUMNS = [
-  { id: 'month', header: 'Mes', accessorKey: 'monthLabel', meta: { cardTitle: true } },
+  {
+    id: 'month',
+    header: 'Mes',
+    accessorKey: 'monthLabel',
+    cell: MonthCell,
+    meta: { cardTitle: true },
+  },
   { id: 'expected', header: 'Proyectado', cell: ({ row }) => formatMoney(row.original.expected), enableSorting: false, meta: { align: 'right' } },
   { id: 'collected', header: 'Cobrado', cell: ({ row }) => formatMoney(row.original.collected), enableSorting: false, meta: { align: 'right' } },
   { id: 'deviation', header: 'Desvío', cell: DeviationCell, enableSorting: false, meta: { align: 'right' } },
