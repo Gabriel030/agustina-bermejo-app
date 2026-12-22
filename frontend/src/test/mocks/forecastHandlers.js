@@ -195,7 +195,7 @@ export const forecastHandlers = [
       return invalidForecast('La proyección se filtra por una carrera o por un curso, no por los dos a la vez');
     }
     if (savedSnapshots.some((snapshot) => sameScope(snapshot, body) && savedInCutoffMonth(snapshot))) {
-      return HttpResponse.json({ code: 'FORECAST_SNAPSHOT_ALREADY_SAVED' }, { status: 409 });
+      return HttpResponse.json({ code: 'FORECAST_SNAPSHOT_ALREADY_SAVED', requestId: 'req-test-0001', retryable: false, violations: [] }, { status: 409 });
     }
     const snapshot = buildForecastSnapshot(body, Math.max(...savedSnapshots.map((saved) => saved.id)) + 1);
     savedSnapshots = [...savedSnapshots, snapshot];

@@ -22635,7 +22635,7 @@
         "properties" : {
           "courseId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "currency" : {
             "enum" : [ "ARS", "USD" ],
@@ -22655,7 +22655,7 @@
           },
           "programId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "scheduledIncreases" : {
             "type" : "boolean"
