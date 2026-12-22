@@ -1,5 +1,5 @@
 import { moneyValue } from '@/lib/utils';
-import { formatLongMonth, formatShortMonth } from '../dashboardMetrics';
+import { formatShortMonth } from '../dashboardMetrics';
 
 const PERCENT_SCALE = 100;
 
@@ -19,7 +19,8 @@ export function historyRowsOf(snapshots) {
     .map((snapshot) => ({
       id: snapshot.id,
       label: formatShortMonth(snapshot.cutoffDate.slice(0, 7)),
-      monthLabel: `Foto de ${formatLongMonth(snapshot.cutoffDate.slice(0, 7))}`,
+      monthLabel: formatShortMonth(snapshot.cutoffDate.slice(0, 7)),
+      closedMonths: snapshot.deviation.closedMonths,
       expected: snapshot.deviation.expected,
       collected: snapshot.deviation.collected,
       difference: snapshot.deviation.difference,

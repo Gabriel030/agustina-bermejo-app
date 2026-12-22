@@ -14,7 +14,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 import { formatDate } from '@/lib/billing';
 import { formatMoney, moneyValue } from '@/lib/utils';
-import { formatLongMonth } from '../dashboardMetrics';
+import { formatLongMonth, formatShortMonth } from '../dashboardMetrics';
 import { AssumptionsSheet } from './AssumptionsSheet';
 import { ForecastHistory } from './ForecastHistory';
 import { OfferRanking } from './OfferRanking';
@@ -114,7 +114,7 @@ const save = () => {
       scheduledIncreases: assumptions.scheduledIncreases,
     },
     {
-      onSuccess: (snapshot) => toast.success(`Foto del mes guardada: ${formatLongMonth(snapshot.cutoffDate.slice(0, 7))}, escenario ${scenarioLabel(assumptions)}`),
+      onSuccess: (snapshot) => toast.success(`Foto del mes guardada: ${formatShortMonth(snapshot.cutoffDate.slice(0, 7))}, escenario ${scenarioLabel(assumptions)}`),
       onError: (error) => toast.error(DOMAIN_ERROR_MESSAGES[error?.code] ?? error?.message ?? SAVE_ERROR),
     },
   );
