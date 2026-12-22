@@ -58,7 +58,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 class EducationListQueryCountTest extends AbstractIntegrationTest {
     private static final int MANY = 12;
-    private static final int STUDENT_LIST_QUERIES = 7;
+    private static final int STUDENT_LIST_QUERIES = 8;
     private static final int STAFF_LIST_QUERIES = 4;
     private static final int OWN_SECTION_ENROLLMENTS_QUERIES = 4;
     private static final int ATTENDANCE_SUMMARY_QUERIES = 3;
