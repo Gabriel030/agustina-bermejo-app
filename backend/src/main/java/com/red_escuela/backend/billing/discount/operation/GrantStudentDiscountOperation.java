@@ -208,10 +208,11 @@ public class GrantStudentDiscountOperation implements BillingOperation<GrantStud
     }
 
     private DefinitionResolution resolveDefinition(StudentDiscountGrantRequest request) {
-        if (request.discountType() == DiscountType.INDIVIDUAL) {
-            return new DefinitionResolution(Optional.empty(), request.discountDefinitionId() == null ? DefinitionFault.NONE : DefinitionFault.UNEXPECTED_FOR_INDIVIDUAL);
+        boolean individual = request.discountType() == DiscountType.INDIVIDUAL;
+        if (individual && request.discountDefinitionId() == null) {
+            return new DefinitionResolution(Optional.empty(), DefinitionFault.NONE);
         }
-        DiscountDefinitionType requiredType = DiscountDefinitionType.SCHOLARSHIP;
+        DiscountDefinitionType requiredType = individual ? DiscountDefinitionType.INDIVIDUAL : DiscountDefinitionType.SCHOLARSHIP;
         Optional<DiscountDefinition> definition = request.discountDefinitionId() == null
                 ? definitionRepository.findFirstByDiscountTypeAndStatusOrderByIdAsc(requiredType, DiscountDefinitionStatus.ACTIVE)
                 : Optional.of(definitionRepository.findById(request.discountDefinitionId()).orElseThrow(() -> new DiscountDefinitionNotFoundException(request.discountDefinitionId())));

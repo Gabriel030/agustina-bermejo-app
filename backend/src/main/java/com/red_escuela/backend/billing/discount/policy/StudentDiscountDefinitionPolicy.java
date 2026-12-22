@@ -17,8 +17,7 @@ public final class StudentDiscountDefinitionPolicy implements Policy<StudentDisc
         return switch (check.definitionFault()) {
             case NONE -> PolicyVerdict.allow(ruleName());
             case MISSING -> PolicyVerdict.deny(ruleName(), "INVALID_STUDENT_DISCOUNT", "No hay una definición de beca vigente.");
-            case DEFINITION_OF_ANOTHER_TYPE -> PolicyVerdict.deny(ruleName(), "INVALID_STUDENT_DISCOUNT", "La promoción indicada no es una beca.");
-            case UNEXPECTED_FOR_INDIVIDUAL -> PolicyVerdict.deny(ruleName(), "INVALID_STUDENT_DISCOUNT", "El descuento individual no usa una promoción del catálogo.");
+            case DEFINITION_OF_ANOTHER_TYPE -> PolicyVerdict.deny(ruleName(), "INVALID_STUDENT_DISCOUNT", "La promoción indicada no corresponde al tipo de descuento que se otorga.");
             case CLOSED -> PolicyVerdict.deny(ruleName(), "DISCOUNT_DEFINITION_CLOSED", "La promoción está cerrada.");
         };
     }

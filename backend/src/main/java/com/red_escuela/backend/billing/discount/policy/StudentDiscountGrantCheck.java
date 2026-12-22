@@ -22,8 +22,7 @@ public record StudentDiscountGrantCheck(DiscountType discountType, InvoiceType i
         NONE,
         MISSING,
         DEFINITION_OF_ANOTHER_TYPE,
-        CLOSED,
-        UNEXPECTED_FOR_INDIVIDUAL
+        CLOSED
     }
 
     public StudentDiscountGrantCheck(DiscountType discountType, InvoiceType invoiceType, MonetaryAdjustment calculation, NonNegativeMoney capPerInvoice,
