@@ -511,6 +511,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   PREREQUISITE_ALREADY_EXISTS: 'Esa correlatividad ya existe.',
   PUBLISHED_GRADES_INCOMPLETE: 'Faltan publicar evaluaciones: no se puede confirmar el cierre todavía.',
   ACADEMIC_RESOLUTION_NOT_FOUND: 'No encontramos la resolución académica.',
+  ACADEMIC_RESOLUTION_EFFECTIVE_BEFORE_ISSUE: 'La vigencia no puede ser anterior a la fecha de emisión. Corregí una de las dos fechas.',
   ACADEMIC_RESOLUTION_NUMBER_TAKEN: 'Ya existe una resolución con ese número del mismo organismo.',
   ACADEMIC_RESOLUTION_SELF_REFERENCE: 'Una resolución no puede reemplazarse ni rectificarse a sí misma.',
   ACADEMIC_RESOLUTION_REFERENCE_NOT_FOUND: 'La resolución que elegiste ya no existe: elegí otra.',
