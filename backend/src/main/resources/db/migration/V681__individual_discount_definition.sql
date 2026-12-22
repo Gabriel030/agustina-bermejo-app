@@ -1,6 +1,6 @@
 alter table discount_definition drop constraint discount_definition_discount_type_check;
 alter table discount_definition add constraint discount_definition_discount_type_check
-    check (discount_type in ('SCHOLARSHIP', 'COHORT_PROMOTION', 'ANNUAL_UPFRONT', 'PAYMENT_METHOD', 'COHORT_ENTRY', 'INDIVIDUAL'));
+    check (discount_type in ('SCHOLARSHIP', 'COHORT_PROMOTION', 'ANNUAL_UPFRONT', 'PAYMENT_METHOD', 'INDIVIDUAL'));
 
 alter table discount_definition drop constraint ck_discount_definition_calculation_required;
 alter table discount_definition add constraint ck_discount_definition_calculation_required
