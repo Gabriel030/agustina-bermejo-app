@@ -184,6 +184,14 @@ class DetectChangesTest(unittest.TestCase):
                 result = self.pull_request_changing({path: 'x'})
                 self.assertEqual(('false', 'true'), (result['relevant'], result['docs_guard']))
 
+    def test_pull_request_mixing_documents_and_claude_markdown_runs_only_the_document_guard(self):
+        result = self.pull_request_changing({'docs/x.md': 'x', '.claude/skills/x/SKILL.md': 'x'})
+        self.assertEqual(('false', 'false', 'true'), (result['relevant'], result['frontend'], result['docs_guard']))
+
+    def test_pull_request_touching_only_claude_markdown_runs_no_test_group(self):
+        result = self.pull_request_changing({'.claude/agents/x.md': 'x'})
+        self.assertEqual(('false', 'false', 'false'), (result['relevant'], result['frontend'], result['docs_guard']))
+
     def test_pull_request_touching_documents_that_are_not_markdown_keeps_the_full_backend(self):
         for path in ['docs/release/pre-migration-checks.sql', 'docs/architecture/modules.puml', 'perf/seed-large.sql']:
             with self.subTest(path=path):

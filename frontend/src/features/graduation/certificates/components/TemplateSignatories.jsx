@@ -35,7 +35,7 @@ export function TemplateSignatories({ documentName, form, readOnly, signatories,
           title="Nadie puede firmar este documento"
           description={
             readOnly
-              ? `Pedile al Director que habilite a un firmante para «${documentName}».`
+              ? `Pedile al ADMIN que habilite a un firmante para «${documentName}».`
               : `Habilitá el permiso para «${documentName}» a un firmante, en Firmantes.`
           }
           action={

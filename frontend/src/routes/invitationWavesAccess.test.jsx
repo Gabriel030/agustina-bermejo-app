@@ -18,14 +18,14 @@ describe('invitation waves screens access by role', () => {
     expect(pagesFor(role)).toContain(SCREEN);
     expect(ROLE_CONFIG[role].pages).toContain(SCREEN);
     expect(menuItemsFor(role).map((item) => item.to)).toContain(`/${role}/${SCREEN}`);
-    expect(menuItemsFor(role).map((item) => item.label)).toContain('Invitaciones');
+    expect(menuItemsFor(role).map((item) => item.label)).toContain('Invitaciones para activar la cuenta');
   });
 
   it.each(ROLES_WITHOUT_ACCESS)('%s has none of the invitation routes nor the menu entry', (role) => {
     const paths = roleRoutesFor(role).map((route) => route.path);
     PATHS.forEach((path) => expect(paths).not.toContain(path));
     expect(pagesFor(role)).not.toContain(SCREEN);
-    expect(menuItemsFor(role).map((item) => item.label)).not.toContain('Invitaciones');
+    expect(menuItemsFor(role).map((item) => item.label)).not.toContain('Invitaciones para activar la cuenta');
   });
 
   it('covers teacher, student and preceptor among those without access', () => {
@@ -35,6 +35,6 @@ describe('invitation waves screens access by role', () => {
   it('groupsTheDirectorEntryUnderPersonas', () => {
     const groups = groupMenuItems('director', menuItemsFor('director'));
     const people = groups.find((group) => group.id === 'people');
-    expect(people.items.map((item) => item.label)).toContain('Invitaciones');
+    expect(people.items.map((item) => item.label)).toContain('Invitaciones para activar la cuenta');
   });
 });

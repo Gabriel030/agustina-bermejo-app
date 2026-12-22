@@ -5,21 +5,20 @@ import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
 import { ApprovalsShortcut } from '@/components/ApprovalsShortcut';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserAvatar } from '@/components/UserAvatar';
 import { MENU_ROW, MenuLink, TOP_NAV_BUTTON, TOP_NAV_BUTTON_ACTIVE, TopNavMenu } from '@/components/TopNavMenu';
 import { TopNavGridPanel } from '@/components/TopNavGridPanel';
 import { TopNavCatalogPanel } from '@/features/enrollment';
 import { NotificationBell } from '@/features/notifications';
+import { usePrimerosPasos } from '@/features/onboarding';
 import { PeopleSearch } from '@/features/people-search';
+import { CircleHelp } from 'lucide-react';
 import { canReadHelp } from '@/lib/helpAccess';
 import { useAuth } from '@/context/AuthContext';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useTopNavMenus } from '@/hooks/useTopNavMenus';
 import { TOP_NAV_BREAKPOINTS } from '@/components/topNavBreakpoint';
 import { buildTopNavEntries, isPathWithin } from '@/routes/navModel';
-
-function initialsOf(user) {
-  return `${user.nombre?.[0] ?? ''}${user.apellido?.[0] ?? ''}`.toUpperCase();
-}
 
 function BarLink({ item }) {
   return (
@@ -69,6 +68,45 @@ function CatalogMenu({ entry, pathname, menus }) {
   );
 }
 
+function HelpMenu({ menus }) {
+  const { roleBase } = useActiveRole();
+  const primerosPasos = usePrimerosPasos();
+  if (!canReadHelp(roleBase)) return null;
+  return (
+    <TopNavMenu
+      id="help"
+      menus={menus}
+      open={menus.openId === 'help'}
+      align="end"
+      chevron={false}
+      triggerClassName="min-h-11 min-w-11 justify-center px-0"
+      trigger={
+        <>
+          <CircleHelp aria-hidden="true" className="h-5 w-5 shrink-0" />
+          <span className="sr-only">Ayuda</span>
+        </>
+      }
+    >
+      {primerosPasos.canOpen && (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            menus.close();
+            primerosPasos.open();
+          }}
+          className={cn(MENU_ROW, 'h-auto w-full justify-start')}
+        >
+          Primeros pasos
+        </Button>
+      )}
+      <Link to="/ayuda" onClick={menus.close} className={MENU_ROW}>
+        Manual de ayuda
+      </Link>
+    </TopNavMenu>
+  );
+}
+
 function UserMenu({ titulo, usuario, menus }) {
   const { logout } = useAuth();
   const { canSwitch, roleBase } = useActiveRole();
@@ -81,12 +119,7 @@ function UserMenu({ titulo, usuario, menus }) {
       chevron={false}
       trigger={
         <>
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-control bg-accent-soft font-heading text-size-13 font-bold text-(--accent)"
-          >
-            {initialsOf(usuario)}
-          </span>
+          <UserAvatar usuario={usuario} />
           <span className="sr-only">Mi cuenta</span>
         </>
       }
@@ -141,6 +174,7 @@ export function TopNav({ titulo, items, groups, approvalsTo, breakpoint = TOP_NA
         <PeopleSearch />
         <ThemeToggle />
         <NotificationBell />
+        <HelpMenu menus={menus} />
         {usuario && <UserMenu titulo={titulo} usuario={usuario} menus={menus} />}
       </div>
     </div>

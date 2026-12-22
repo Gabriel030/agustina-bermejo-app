@@ -54,7 +54,7 @@ export function CertificateSignatories() {
     if (forbidden) {
       return (
         <Card className="flex flex-1 flex-col p-12" role="alert">
-          <EmptyState icon={Lock} title="No tenés permiso para ver los firmantes" description="Pedile acceso al Director del instituto." />
+          <EmptyState icon={Lock} title="No tenés permiso para ver los firmantes" description="Pedile acceso al ADMIN del instituto." />
         </Card>
       );
     }
@@ -70,7 +70,7 @@ export function CertificateSignatories() {
             description={
               isDirector
                 ? 'Sin firmantes no se pueden emitir certificados ni constancias. Cargá al primero con su rol, su firma escaneada y los documentos que puede firmar.'
-                : 'Sin firmantes no se pueden emitir certificados ni constancias. Pedile al Director que cargue los firmantes.'
+                : 'Sin firmantes no se pueden emitir certificados ni constancias. Pedile al ADMIN que cargue los firmantes.'
             }
             action={
               isDirector && (
@@ -97,7 +97,7 @@ export function CertificateSignatories() {
       description="Quiénes firman los certificados y constancias y qué documentos puede firmar cada uno."
       action={action || undefined}
     >
-      {!isDirector && !signatories.isError && <ReadOnlyNotice>Los firmantes los administra el Director.</ReadOnlyNotice>}
+      {!isDirector && !signatories.isError && <ReadOnlyNotice>Los firmantes los administra el ADMIN.</ReadOnlyNotice>}
       {renderBody()}
       <Sheet
         open={creating || editing !== null}

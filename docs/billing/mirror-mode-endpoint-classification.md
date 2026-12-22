@@ -21,6 +21,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 
 | Controller | Método | Verbo | Ruta | Clasificación | Motivo |
 |---|---|---|---|---|---|
+| AccountStatementController | listAccountStatements | GET | `/billing/account-statements` | READ | Lectura |
+| AccountStatementController | getSummary | GET | `/billing/account-statements/summary` | READ | Lectura |
 | AnnualUpfrontQuoteController | quoteForCurrentStudent | GET | `/me/program-enrollments/{id}/annual-upfront/quote` | READ | Lectura |
 | AnnualUpfrontQuoteController | quoteForStaff | GET | `/program-enrollments/{id}/annual-upfront/quote` | READ | Lectura |
 | AnnualUpfrontTermsController | viewCurrentTerms | GET | `/annual-upfront-terms/current` | READ | Lectura |
@@ -49,6 +51,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | BankTransferReceiptSubmissionController | submitOwnReceipt | POST | `/me/bank-transfer-receipts` | WRITE | Carga un comprobante de transferencia: inicia el registro de un cobro |
 | BankTransferReceiptSubmissionController | submitReceiptOnBehalfOfStudent | POST | `/students/{studentId}/bank-transfer-receipts` | WRITE | Carga un comprobante de transferencia: inicia el registro de un cobro |
 | BillingConfigurationAlertController | list | GET | `/billing/configuration-alerts` | READ | Lectura |
+| BillingForecastController | getForecast | GET | `/billing/forecast` | READ | Lectura |
 | BillingMetricsController | getFirstMonth | GET | `/billing/metrics/first-month` | READ | Lectura |
 | BillingMetricsController | getPanel | GET | `/billing/metrics/{panel}` | READ | Lectura |
 | BillingRunAlertController | list | GET | `/billing-run-alerts` | READ | Lectura |

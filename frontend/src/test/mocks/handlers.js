@@ -20,12 +20,15 @@ import {
 import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
+import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
+import { forecastHandlers } from '@/test/mocks/forecastHandlers';
+import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
@@ -197,12 +200,21 @@ export const curriculumProgressHandlers = [
  * body (ver docs/context/backend.md) — acá se replica ese contrato a propósito.
  */
 export const handlers = [
+  http.get(`${API}/institution/branding`, () => HttpResponse.json({ light: false, dark: false, icon: false, version: 0 })),
   http.get(`${API}/director-approval-requests`, () => HttpResponse.json([])),
   http.get(`${API}/authorization-requests`, () => HttpResponse.json({ items: [], totalElements: 0, page: 0, size: 1 })),
   http.post(`${API}/me/avatar`, () => new HttpResponse(null, { status: 204 })),
   http.delete(`${API}/me/avatar`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/people-search-access`, () => HttpResponse.json({ students: true, prospects: true, staff: true })),
   http.get(`${API}/me/mfa`, () => HttpResponse.json({ available: true, required: false, enabled: false, remainingRecoveryCodes: 0, totalRecoveryCodes: 0 })),
+  http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })),
+  http.get(`${API}/me/passkeys`, () => HttpResponse.json({ requireMfaCode: false, mfaEnabled: false, mfaRequiredByRole: false, expiresAt: null, items: [] })),
+  http.get(`${API}/staff/:id/passkeys`, () => HttpResponse.json({ items: [] })),
+  http.delete(`${API}/staff/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/students/:id/passkeys`, () => HttpResponse.json({ items: [] })),
+  http.delete(`${API}/students/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/auth/passkey/login/options`, () => new HttpResponse(null, { status: 404 })),
+  http.post(`${API}/auth/passkey/login/verify`, () => new HttpResponse(null, { status: 404 })),
   http.get(`${API}/people/search`, () =>
     HttpResponse.json({
       students: { items: [], total: 0 },
@@ -351,6 +363,28 @@ export const handlers = [
   http.get(`${API}/certificate-templates/:kind/images/:id`, () => pngResponse()),
   http.post(`${API}/certificate-templates/:kind/preview`, () => pdfResponse()),
   http.get(`${API}/regular-certificates`, () => HttpResponse.json([])),
+  http.get(`${API}/attendance/absence-types`, () =>
+    HttpResponse.json([
+      { id: 1, name: 'Injustificada', weight: 1, countsAsAbsence: true, active: true },
+      { id: 2, name: 'Enfermedad con certificado', weight: 0.5, countsAsAbsence: true, active: true },
+      { id: 3, name: 'Examen en otra institución', weight: 0, countsAsAbsence: false, active: false },
+    ]),
+  ),
+  http.get(`${API}/program-sections/:id/class-sessions/:date/revisions`, () =>
+    HttpResponse.json([
+      {
+        editedAt: '2026-03-03T10:15:00',
+        author: 'Laura Gómez',
+        previousTopic: 'Límites',
+        newTopic: 'Límites y continuidad',
+        previousObservations: 'Trajeron la calculadora',
+        newObservations: 'Trajeron la calculadora',
+        reason: 'El tema cargado estaba incompleto',
+      },
+    ]),
+  ),
+  http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
+  http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
@@ -584,6 +618,9 @@ export const handlers = [
   http.get(`${API}/programs/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0 }),
   ),
+  http.get(`${API}/programs/:id/attendance-regime`, ({ params }) =>
+    HttpResponse.json({ programId: Number(params.id), regime: 'PER_CLASS', classHourMinutes: null }),
+  ),
   http.get(`${API}/programs/:id/pricing`, ({ params }) =>
     HttpResponse.json({ programId: Number(params.id), matriculaCohorte1: { amount: '50000.00', currency: 'ARS' }, matriculaCohorte2: { amount: '25000.00', currency: 'ARS' }, cuotaMensual: { amount: '15000.00', currency: 'ARS' } }),
   ),
@@ -669,6 +706,7 @@ export const handlers = [
       id: Number(params.id), programId: 1, versionNumber: 1, name: 'Plan v1', status: 'ACTIVE',
       validFrom: '2026-03-01', validUntil: null, graduationDeadline: null,
       totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 0,
+      resolution: { id: 1, number: 'SIN-DATOS', issuer: 'SIN DATOS', dataPending: true },
     }),
   ),
   http.get(`${API}/curriculum-plans/:id/subjects`, () => HttpResponse.json([])),
@@ -797,11 +835,14 @@ export const handlers = [
       ],
       billingNotifications: { enabled: false },
       externalBilling: { enabled: false },
+      crm: { enabled: true },
     }),
   ),
   http.get(`${API}/students/:id/debt-block-exceptions`, () => HttpResponse.json([])),
   http.get(`${API}/students/:id/mirror-external-payer`, () => HttpResponse.json({ markingAvailable: true, marks: [] })),
   http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })),
+  http.get(`${API}/program-enrollments/:id/payment-standing`, ({ params }) =>
+    HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: null })),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
@@ -867,4 +908,7 @@ export const handlers = [
   ...invitationWaveHandlers,
   ...informativeSessionHandlers,
   ...newsItemHandlers,
+  ...forecastHandlers,
+  ...accountStatementHandlers,
+  ...onboardingHandlers,
 ];

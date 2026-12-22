@@ -156,7 +156,7 @@ export function PresupuestoDetalle() {
     body = (
       <>
         {!canManage && (
-          <ReadOnlyNotice>Tu rol puede ver este presupuesto pero no modificarlo. Los botones de acción están deshabilitados; pedí acceso a un Director.</ReadOnlyNotice>
+          <ReadOnlyNotice>Tu rol puede ver este presupuesto pero no modificarlo. Los botones de acción están deshabilitados; pedí acceso a un ADMIN.</ReadOnlyNotice>
         )}
         {budget.data ? <Summary budget={budget.data} /> : <Skeleton className="h-40 w-full" />}
         <Card className="flex flex-col gap-3 p-3 md:p-4">

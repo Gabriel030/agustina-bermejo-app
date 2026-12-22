@@ -1,8 +1,11 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.api.PlanResolutionAssigner;
 import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
+import com.red_escuela.backend.academicstructure.domain.CurriculumPlanCreditsInsufficientException;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanWithoutSubjectsException;
+import com.red_escuela.backend.academicstructure.domain.planmapping.PlanCredits;
 import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanDatesException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
 import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
@@ -51,6 +54,9 @@ public class CurriculumPlanService {
     private final ProgramSubjectService programSubjectService;
     private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
     private final CurriculumPlanIntermediateTitleRepository intermediateTitleRepository;
+    private final PlanResolutionAssigner resolutionAssigner;
+    private final PlanMappingDrafter planMappingDrafter;
+    private final PlanMappingFactsReader planMappingFactsReader;
     private final Clock clock;
 
     public CurriculumPlanService(ProgramRepository programRepository,
@@ -62,6 +68,9 @@ public class CurriculumPlanService {
                                  ProgramSubjectService programSubjectService,
                                  CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
                                  CurriculumPlanIntermediateTitleRepository intermediateTitleRepository,
+                                 PlanResolutionAssigner resolutionAssigner,
+                                 PlanMappingDrafter planMappingDrafter,
+                                 PlanMappingFactsReader planMappingFactsReader,
                                  Clock clock) {
         this.programRepository = programRepository;
         this.curriculumPlanRepository = curriculumPlanRepository;
@@ -72,6 +81,9 @@ public class CurriculumPlanService {
         this.programSubjectService = programSubjectService;
         this.enrollmentActivityPort = enrollmentActivityPort;
         this.intermediateTitleRepository = intermediateTitleRepository;
+        this.resolutionAssigner = resolutionAssigner;
+        this.planMappingDrafter = planMappingDrafter;
+        this.planMappingFactsReader = planMappingFactsReader;
         this.clock = clock;
     }
 
@@ -81,16 +93,24 @@ public class CurriculumPlanService {
         Optional<CurriculumPlan> source = Optional.ofNullable(request.copyFromPlanId())
                 .map(id -> curriculumPlanRepository.findById(id).orElseThrow(() -> new CurriculumPlanNotFoundException(id)));
         source.ifPresent(plan -> requireSameProgram(plan, programId));
-        CurriculumPlan draft = curriculumPlanRepository.save(CurriculumPlan.draftVersionOf(
+        int versionNumber = curriculumPlanRepository.findLastVersionNumber(programId) + 1;
+        CurriculumPlan draft = curriculumPlanRepository.save(resolutionAssigner.assign(CurriculumPlan.draftVersionOf(
                 program,
-                curriculumPlanRepository.findLastVersionNumber(programId) + 1,
+                versionNumber,
                 request.name(),
                 request.validFrom(),
                 Optional.ofNullable(request.totalYears()).or(() -> source.map(CurriculumPlan::getTotalYears)).orElse(null),
                 Optional.ofNullable(request.totalCreditsRequired()).or(() -> source.map(CurriculumPlan::getTotalCreditsRequired)).orElse(null),
-                Optional.ofNullable(request.totalHoursRequired()).or(() -> source.map(CurriculumPlan::getTotalHoursRequired)).orElse(null)));
-        source.ifPresent(plan -> copyEntries(plan, draft));
+                Optional.ofNullable(request.totalHoursRequired()).or(() -> source.map(CurriculumPlan::getTotalHoursRequired)).orElse(null)),
+                request.resolutionId(), programId, versionNumber, request.validFrom()));
+        source.ifPresent(plan -> copyEntriesAndDraftMapping(plan, draft));
         return toResponse(draft);
+    }
+
+    private void copyEntriesAndDraftMapping(CurriculumPlan source, CurriculumPlan draft) {
+        copyEntries(source, draft);
+        planMappingFactsReader.previousVersionOf(draft)
+                .ifPresent(previous -> planMappingDrafter.draft(previous.getId(), draft.getId()));
     }
 
     private void requireSameProgram(CurriculumPlan source, Long programId) {
@@ -163,6 +183,8 @@ public class CurriculumPlanService {
             adoptTotalsIfCurrent(plan);
         }
         Optional.ofNullable(request.name()).ifPresent(plan::setName);
+        Optional.ofNullable(request.resolutionId()).ifPresent(resolutionId -> resolutionAssigner.assign(
+                plan, resolutionId, plan.getProgram().getId(), plan.getVersionNumber(), plan.getValidFrom()));
         plan.reschedule(request.validFrom(), request.graduationDeadline());
         return toResponse(curriculumPlanRepository.save(plan));
     }
@@ -176,6 +198,7 @@ public class CurriculumPlanService {
         if (programSubjectRepository.findByPlanIdOrderById(planId).isEmpty()) {
             throw new CurriculumPlanWithoutSubjectsException(planId);
         }
+        requireEnoughCredits(plan);
         curriculumPlanRepository.findActiveByProgramId(plan.getProgram().getId()).ifPresent(previous -> {
             LocalDate expiresOn = Optional.ofNullable(request.previousExpiresOn())
                     .orElseGet(() -> plan.getValidFrom().minusDays(1));
@@ -187,6 +210,14 @@ public class CurriculumPlanService {
         curriculumPlanRepository.saveAndFlush(plan);
         adoptTotalsIfCurrent(plan);
         return toResponse(plan);
+    }
+
+    private void requireEnoughCredits(CurriculumPlan plan) {
+        int availableCredits = programSubjectRepository.findActiveByPlanId(plan.getId()).stream().mapToInt(ProgramSubject::getCredits).sum();
+        PlanCredits credits = new PlanCredits(plan.getTotalYears(), plan.getTotalCreditsRequired(), availableCredits);
+        if (!credits.sufficient()) {
+            throw new CurriculumPlanCreditsInsufficientException(plan.getId(), availableCredits, credits.requiredCredits());
+        }
     }
 
     @Transactional

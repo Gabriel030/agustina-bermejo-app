@@ -30,7 +30,7 @@ export async function mockApi(context, { slowMs = 0, refreshStatus = 200 } = {})
       return json(200, { documents: [], suggestedDeadline: '2026-11-30', gracePeriodExpired: false, guardianConfirmationRequired: false });
     }
     if (pathname === '/me/modules') {
-      return json(200, { billing: { mode: 'FULL' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false } });
+      return json(200, { billing: { mode: 'FULL' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true } });
     }
     if (pathname === '/institutions') return json(200, [{ id: 1, name: 'Instituto de prueba' }]);
     return json(200, []);

@@ -2,6 +2,7 @@ package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.dto.WithdrawStudentRequest;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.entity.PersonPasskey;
 import com.red_escuela.backend.identity.entity.PreceptorAssignment;
 import com.red_escuela.backend.identity.entity.PreceptorCoverage;
 import com.red_escuela.backend.shared.audit.AuditAction;
@@ -10,6 +11,9 @@ import com.red_escuela.backend.shared.audit.AuditRecord;
 import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class IdentityAuditRecorder {
@@ -25,6 +29,34 @@ public class IdentityAuditRecorder {
     public void recordPasswordResetCompleted(Person person) {
         auditTrail.record(new AuditRecord(AuditAction.PASSWORD_RESET_COMPLETED, AuditEntityType.PERSON,
                 person.getId(), null, null, null));
+    }
+
+    public void recordPasskeyRegistered(PersonPasskey passkey) {
+        recordPasskeyChange(AuditAction.PASSKEY_REGISTERED, passkey);
+    }
+
+    public void recordPasskeyRenamed(PersonPasskey passkey) {
+        recordPasskeyChange(AuditAction.PASSKEY_RENAMED, passkey);
+    }
+
+    public void recordPasskeyRemoved(PersonPasskey passkey) {
+        recordPasskeyChange(AuditAction.PASSKEY_REMOVED, passkey);
+    }
+
+    public void recordPasskeySuspectCounter(PersonPasskey passkey) {
+        recordPasskeyChange(AuditAction.PASSKEY_SUSPECT_COUNTER, passkey);
+    }
+
+    public void recordPasskeysRevoked(Long personId, List<PersonPasskey> passkeys, String reason) {
+        String ids = passkeys.stream().map(passkey -> String.valueOf(passkey.getId())).collect(Collectors.joining(","));
+        String value = "count=" + passkeys.size() + ";ids=" + ids;
+        String boundedValue = value.length() > AUDIT_VALUE_MAX_LENGTH ? value.substring(0, AUDIT_VALUE_MAX_LENGTH) : value;
+        auditTrail.record(new AuditRecord(AuditAction.PASSKEYS_REVOKED, AuditEntityType.PERSON, personId, null, boundedValue, reason));
+    }
+
+    private void recordPasskeyChange(AuditAction action, PersonPasskey passkey) {
+        auditTrail.record(new AuditRecord(action, AuditEntityType.PERSON, passkey.getPersonId(), null,
+                "passkeyId=" + passkey.getId() + ";name=" + passkey.getDeviceName(), null));
     }
 
     public void recordPreceptorAssigned(PreceptorAssignment assignment) {

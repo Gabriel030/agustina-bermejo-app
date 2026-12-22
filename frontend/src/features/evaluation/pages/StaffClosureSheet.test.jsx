@@ -17,6 +17,8 @@ import {
 } from '@/test/fixtures/closureSheet';
 import { StaffClosureSheet } from './StaffClosureSheet';
 
+const API = 'http://localhost:8080';
+
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
@@ -242,5 +244,38 @@ describe('StaffClosureSheet', () => {
 
     await screen.findByText('Acta ACTA-2026-0042 · versión 1 · Libro L28 · Folio 93');
     expect(screen.queryByRole('button', { name: 'Reabrir con motivo' })).not.toBeInTheDocument();
+  });
+  describe('class book access', () => {
+    function mockPermissions(codes) {
+      server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: codes })));
+    }
+
+    it.each(['preceptor', 'administrativo', 'director'])('linksToTheClassBookOfTheSectionFor%s', async (role) => {
+      mockPermissions(['attendance.read_section']);
+      renderSheet(role, confirmedSheet());
+
+      expect(await screen.findByRole('link', { name: 'Libro de temas' })).toHaveAttribute('href', `/${role}/libro-de-temas/7`);
+    });
+
+    it('keepsTheCourseTypeInTheClassBookLink', async () => {
+      mockPermissions(['attendance.read_section']);
+      mockClosureSheetEndpoints(server, confirmedSheet(), { kind: 'course' });
+      renderWithProviders(
+        <Routes>
+          <Route path="/:role/cierre-de-comision/:sectionId" element={<StaffClosureSheet role="administrativo" />} />
+        </Routes>,
+        { route: '/administrativo/cierre-de-comision/7?type=COURSE' },
+      );
+
+      expect(await screen.findByRole('link', { name: 'Libro de temas' })).toHaveAttribute('href', '/administrativo/libro-de-temas/7?type=COURSE');
+    });
+
+    it('hidesTheClassBookLinkWithoutPermissionToReadTheSection', async () => {
+      mockPermissions(['attendance.export']);
+      renderSheet('preceptor', confirmedSheet());
+
+      await screen.findByRole('rowheader', { name: 'Benítez, Tomás' });
+      expect(screen.queryByRole('link', { name: 'Libro de temas' })).not.toBeInTheDocument();
+    });
   });
 });

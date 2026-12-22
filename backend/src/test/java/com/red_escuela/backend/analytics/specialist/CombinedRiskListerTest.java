@@ -62,8 +62,15 @@ class CombinedRiskListerTest {
     }
 
     @Test
-    void oneFailedSubjectIsNotASignal() {
+    void oneFailedSubjectIsASignal() {
         givenStudents(student(1, 1, true));
+
+        assertThat(lister.list(null, null, 0, 20).items().get(0).signals()).containsExactly(CombinedRiskSignal.FAILED_SUBJECTS, CombinedRiskSignal.NO_ACTIVITY);
+    }
+
+    @Test
+    void noFailedSubjectsIsNotASignal() {
+        givenStudents(student(1, 0, true));
 
         assertThat(lister.list(null, null, 0, 20).items()).isEmpty();
     }

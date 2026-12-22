@@ -24,26 +24,32 @@ const modulesWith = (mode) => ({
   paymentMethods: [{ code: 'CASH', available: false }],
   billingNotifications: { enabled: false },
   externalBilling: { enabled: false },
+  crm: { enabled: true },
 });
 
 const BILLING_LABELS = {
-  ADMINISTRATIVO: ['Estados de cuenta', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Aprobaciones', 'Financiero'],
-  DIRECTOR: ['Estados de cuenta', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Financiero'],
+  ADMINISTRATIVO: ['Estados de cuenta', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Aprobaciones', 'Balance financiero'],
+  DIRECTOR: ['Estados de cuenta', 'Descuentos', 'Recordatorios de pago', 'Emisión mensual', 'Balance financiero'],
   ALUMNO: ['Pagos'],
 };
 
 const BILLING_SECTIONS = {
+  ADMINISTRATIVO: [
+    ['Cobrar', ['Estados de cuenta', 'Emisión mensual', 'Recordatorios de pago', 'Medios de pago']],
+    ['Precios y descuentos', ['Simulador de cuota', 'Precios', 'Descuentos']],
+    ['Balance', ['Balance financiero']],
+  ],
   DIRECTOR: [
-    ['Cobranza', ['Estados de cuenta', 'Recordatorios de pago']],
-    ['Precios', ['Descuentos']],
-    ['Emisión y balance', ['Emisión mensual', 'Financiero']],
+    ['Cobrar', ['Estados de cuenta', 'Emisión mensual', 'Recordatorios de pago', 'Bloqueo por deuda', 'Medios de pago']],
+    ['Precios y descuentos', ['Simulador de cuota', 'Precios', 'Descuentos', 'Términos del pago anual']],
+    ['Balance', ['Balance financiero']],
   ],
 };
 
 const LAYOUTS = {
-  ADMINISTRATIVO: [AdministrativoLayout, 'Alumnos'],
-  DIRECTOR: [DirectorLayout, 'Alumnos'],
-  ALUMNO: [AlumnoLayout, 'Mis cursos'],
+  ADMINISTRATIVO: [AdministrativoLayout, 'Inicio'],
+  DIRECTOR: [DirectorLayout, 'Inicio'],
+  ALUMNO: [AlumnoLayout, 'Mis comisiones y notas'],
 };
 
 function renderMenu(role, Layout) {
@@ -72,7 +78,7 @@ describe('menu according to the institute modules', () => {
 
       if (BILLING_SECTIONS[role]) {
         const user = userEvent.setup();
-        await user.click(await screen.findByRole('button', { name: 'Facturación' }));
+        await user.click(await screen.findByRole('button', { name: 'Cobranza' }));
         for (const [section, labels] of BILLING_SECTIONS[role]) {
           await user.click(screen.getByRole('button', { name: new RegExp(section) }));
           for (const label of labels) expect(await screen.findByRole('link', { name: label })).toBeInTheDocument();
@@ -103,6 +109,13 @@ describe('menu according to the institute modules', () => {
   it('keeps the director approvals hub when billing is OFF', async () => {
     server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(modulesWith('OFF'))));
     renderMenu('DIRECTOR', DirectorLayout);
+
+    expect((await screen.findAllByRole('link', { name: 'Aprobaciones', hidden: true })).length).toBeGreaterThan(0);
+  });
+
+  it('shows the administrative approvals hub only while billing is on', async () => {
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(modulesWith('FULL'))));
+    renderMenu('ADMINISTRATIVO', AdministrativoLayout);
 
     expect((await screen.findAllByRole('link', { name: 'Aprobaciones', hidden: true })).length).toBeGreaterThan(0);
   });

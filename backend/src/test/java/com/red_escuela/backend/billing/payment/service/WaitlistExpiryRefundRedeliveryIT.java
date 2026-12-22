@@ -16,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -53,7 +52,7 @@ class WaitlistExpiryRefundRedeliveryIT extends AbstractIntegrationTest {
     private AuthorizationRequestDecider decider;
     @Autowired
     private WaitlistExpiryRefundListener listener;
-    @MockitoSpyBean
+    @Autowired
     private WaitlistExpiryRefundRequester requester;
     @Autowired
     private JdbcTemplate jdbc;

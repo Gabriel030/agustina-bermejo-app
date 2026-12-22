@@ -20,4 +20,10 @@ public class CurrentPasswordVerifier {
             throw new InvalidCurrentPasswordException();
         }
     }
+
+    public void requireMatchesWhenPasswordIsSet(Person person, String currentPassword) {
+        if (person.getPassword() != null) {
+            requireMatches(person, currentPassword);
+        }
+    }
 }

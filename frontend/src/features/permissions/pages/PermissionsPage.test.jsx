@@ -75,7 +75,7 @@ describe('PermissionsPage', () => {
     expect(screen.queryByText('Mostrar solo:')).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Filtrar por rol' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Limpiar' })).not.toBeInTheDocument();
-    ['Director', 'Administrativo'].forEach((role) => {
+    ['ADMIN', 'Administrativo'].forEach((role) => {
       expect(screen.getAllByText(role).length).toBeGreaterThan(0);
     });
   });
@@ -138,7 +138,7 @@ describe('PermissionsPage', () => {
     expect(screen.getByText('Permiso 10')).toBeInTheDocument();
   });
 
-  it('shows only the by role and by person tabs to the Director', async () => {
+  it('shows only the by role and by person tabs to the ADMIN', async () => {
     renderWithProviders(<PermissionsPage />);
     await screen.findByRole('button', { name: /^Avisos/ });
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Por rol', 'Por persona']);
@@ -236,7 +236,7 @@ describe('PermissionsPage', () => {
     const pill = screen.getByLabelText('Permiso sensible: requiere confirmación reforzada');
     expect(pill).toHaveAttribute('tabindex', '0');
     expect(pill).toHaveTextContent('Sensible');
-    expect(screen.queryByText('Solo Director')).not.toBeInTheDocument();
+    expect(screen.queryByText('Solo ADMIN')).not.toBeInTheDocument();
     const checkbox = screen.getByRole('checkbox', { name: 'Revocar la aprobación de un pago — Docente' });
     await user.click(checkbox);
     expect(checkbox).toHaveAttribute('aria-checked', 'true');
@@ -383,7 +383,7 @@ describe('PermissionsPage', () => {
   }, 30000);
 
   it.each([
-    [403, 'PERMISSION_GRID_FORBIDDEN', 'No se guardó nada. No tenés permiso para cambiar la grilla. Solo el Director puede editarla; si creés que es un error, pedíselo a él.'],
+    [403, 'PERMISSION_GRID_FORBIDDEN', 'No se guardó nada. No tenés permiso para cambiar la grilla. Solo el ADMIN puede editarla; si creés que es un error, pedíselo a él.'],
     [422, 'UNKNOWN_PERMISSION_CODE', 'El permiso indicado no existe en el catálogo.'],
   ])('shows the translated %i error and keeps the changes', async (status, code, message) => {
     const user = userEvent.setup();

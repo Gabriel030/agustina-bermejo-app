@@ -50,7 +50,7 @@ class MonthlyBillingMetricsIT extends AbstractMonthlyMetricsIT {
     @Tag("D-097")
     void everyPanelAsksForTheCurrencyWhenAccountsExistInMoreThanOne() throws Exception {
         for (String panel : new String[]{"issued-invoices", "discounts", "overdue-detected", "late-fees", "on-time-payment", "receipts", "collections-stock",
-                "payment-standing-changes", "nightly-health"}) {
+                "payment-standing-changes", "nightly-health", "on-time-by-program", "overdue-students-by-age"}) {
             assertThat(errorOf(directorToken, "/billing/metrics/" + panel + "?from=2020-03&to=2020-03", 400).get("code").asString(""))
                     .isEqualTo("CURRENCY_REQUIRED");
         }
@@ -318,6 +318,61 @@ class MonthlyBillingMetricsIT extends AbstractMonthlyMetricsIT {
 
         assertThat(seriesOf(body, "onTimePercent").get("values").get(0).isNull()).isTrue();
         assertThat(body.get("goal").get("evaluation").get(0).asString("")).isEqualTo("NO_DATA");
+    }
+
+    @Test
+    void onTimePaymentByProgramSplitsTheMonthOfEachProgramAndLeavesOutInvoicesWithoutProgram() throws Exception {
+        LocalDate issued = LocalDate.of(2024, 7, 1);
+        LocalDate due = LocalDate.of(2024, 7, 10);
+        Long programA = seedProgram(Currency.ARS);
+        Long programB = seedProgram(Currency.ARS);
+        for (int i = 0; i < 4; i++) {
+            Long invoice = seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, issued, due,
+                    "PAID", "10000.00", NO_DISCOUNT, null);
+            seedAllocation(arsAccountId, invoice, Currency.ARS, "10000.00", i < 3 ? due : due.plusDays(2));
+            enrollInvoiceStudentInProgram(invoice, programA);
+        }
+        Long lateInvoice = seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, issued, due,
+                "PAID", "10000.00", NO_DISCOUNT, null);
+        seedAllocation(arsAccountId, lateInvoice, Currency.ARS, "10000.00", due.plusDays(4));
+        enrollInvoiceStudentInProgram(lateInvoice, programB);
+        Long withoutProgram = seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, issued, due,
+                "PAID", "10000.00", NO_DISCOUNT, null);
+        seedAllocation(arsAccountId, withoutProgram, Currency.ARS, "10000.00", due);
+
+        JsonNode body = metric(directorToken, "on-time-by-program", "from=2024-07&to=2024-07&currency=ARS");
+
+        assertThat(body.get("available").asBoolean()).isTrue();
+        assertThat(seriesOf(body, "onTimePercent.program." + programA).get("values").get(0).decimalValue()).isEqualByComparingTo("75");
+        assertThat(seriesOf(body, "consideredInvoices.program." + programA).get("values").get(0).asLong()).isEqualTo(4);
+        assertThat(seriesOf(body, "onTimePercent.program." + programB).get("values").get(0).decimalValue()).isEqualByComparingTo("0");
+        assertThat(seriesOf(body, "consideredInvoices.program." + programB).get("values").get(0).asLong()).isEqualTo(1);
+        assertThat(body.get("series")).hasSize(4);
+    }
+
+    @Test
+    void onTimePaymentByProgramReportsNoSeriesWhenTheMonthHasNoInvoices() throws Exception {
+        JsonNode body = metric(directorToken, "on-time-by-program", "from=2019-02&to=2019-02&currency=ARS");
+
+        assertThat(body.get("available").asBoolean()).isTrue();
+        assertThat(body.get("series")).isEmpty();
+    }
+
+    @Test
+    void overdueStudentsByAgeCountsEachStudentOnceInTheBucketOfTheirOldestDebtAndOnlyForTheCurrentMonth() throws Exception {
+        LocalDate today = com.red_escuela.backend.shared.time.ApplicationTime.today();
+        seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, today.minusDays(40), today.minusDays(20),
+                "OVERDUE", "10000.00", NO_DISCOUNT, null);
+        seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, today.minusDays(130), today.minusDays(120),
+                "OVERDUE", "10000.00", NO_DISCOUNT, null);
+        String current = java.time.YearMonth.from(today).toString();
+        String previous = java.time.YearMonth.from(today).minusMonths(1).toString();
+
+        JsonNode body = metric(directorToken, "overdue-students-by-age", "from=" + previous + "&to=" + current + "&currency=ARS");
+
+        assertThat(seriesOf(body, "students.OVER_90").get("values").get(1).asLong()).isEqualTo(1);
+        assertThat(seriesOf(body, "students.FROM_1_TO_30").get("values").get(1).asLong()).isZero();
+        assertThat(seriesOf(body, "students.OVER_90").get("values").get(0).isNull()).isTrue();
     }
 
     private void seedOnTimeMonth(LocalDate issued, LocalDate due, int onTime, int late) {

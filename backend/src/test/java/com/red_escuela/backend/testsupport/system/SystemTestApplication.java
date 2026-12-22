@@ -54,7 +54,12 @@ public final class SystemTestApplication {
                 "--auth.rate-limit.forgot-password.capacity=" + HIGH_RATE_LIMIT,
                 "--auth.rate-limit.forgot-password.refill-per-minute=" + HIGH_RATE_LIMIT,
                 "--auth.rate-limit.register.capacity=" + HIGH_RATE_LIMIT,
-                "--auth.rate-limit.register.refill-per-minute=" + HIGH_RATE_LIMIT));
+                "--auth.rate-limit.register.refill-per-minute=" + HIGH_RATE_LIMIT,
+                "--auth.rate-limit.passkey.capacity=" + HIGH_RATE_LIMIT,
+                "--auth.rate-limit.passkey.refill-per-minute=" + HIGH_RATE_LIMIT,
+                "--app.passkey.enabled=true",
+                "--app.passkey.rp-id=localhost",
+                "--app.passkey.allowed-origins=" + System.getenv().getOrDefault(FRONTEND_ORIGIN_VARIABLE, "http://localhost:4173")));
         arguments.addAll(List.of(passedArguments));
         return arguments.toArray(String[]::new);
     }

@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { NavGroups } from '@/components/NavGroups';
+import { UserAvatar } from '@/components/UserAvatar';
 import { useSlidingIndicator } from '@/hooks/useSlidingIndicator';
 
 // El fondo del ítem activo ya no lo pinta el propio NavLink — es un único
@@ -49,8 +50,11 @@ export function Sidebar({ titulo, items, groups }) {
         <InstitutionBrand layout="horizontal" />
         {!canSwitch && <div className="mt-4 text-sm font-semibold text-ink-faint">{titulo}</div>}
         {usuario && (
-          <div className={cn('truncate font-heading text-base font-semibold text-ink', canSwitch ? 'mt-4' : 'mt-1')}>
-            {usuario.nombre} {usuario.apellido}
+          <div className={cn('flex items-center gap-2.5', canSwitch ? 'mt-4' : 'mt-1')}>
+            <UserAvatar usuario={usuario} className="h-9 w-9" />
+            <span className="truncate font-heading text-base font-semibold text-ink">
+              {usuario.nombre} {usuario.apellido}
+            </span>
           </div>
         )}
         <RoleSwitcher variant="menu" />

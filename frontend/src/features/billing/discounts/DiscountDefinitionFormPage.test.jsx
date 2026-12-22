@@ -6,6 +6,7 @@ import { Route, Routes } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DiscountDefinitionFormPage } from './DiscountDefinitionFormPage';
+import { typeDate } from '@/test/typeDate';
 import { API, mockOffers } from './discountFixtures';
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
@@ -72,7 +73,7 @@ describe('DiscountDefinitionFormPage', () => {
     vi.useRealTimers();
   });
 
-  it('lets the director create an annual upfront discount directly and returns to the list', async () => {
+  it('lets the ADMIN create an annual upfront discount directly and returns to the list', async () => {
     let created;
     mockCreate(201, { id: 12, authorizationRequestId: null }, (body) => (created = body));
     const user = userEvent.setup();
@@ -96,19 +97,19 @@ describe('DiscountDefinitionFormPage', () => {
     });
   });
 
-  it('sends the proposal of an administrative to the director and links to their requests', async () => {
+  it('sends the proposal of an administrative to the ADMIN and links to their requests', async () => {
     auth.roles = ['ADMINISTRATIVO'];
     mockCreate(202, { authorizationRequestId: 31 });
     const user = userEvent.setup();
     renderForm('discount');
 
-    expect(screen.getByText(/queda pendiente hasta que el director la apruebe/)).toBeInTheDocument();
+    expect(screen.getByText(/queda pendiente hasta que el ADMIN la apruebe/)).toBeInTheDocument();
     await fillBasics(user);
-    await user.click(screen.getByRole('button', { name: 'Enviar al director' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar al ADMIN' }));
 
     expect(await screen.findByText('Lista de descuentos')).toBeInTheDocument();
     const [message, options] = toastMock.success.mock.calls[0];
-    expect(message).toBe('Enviado al director para aprobación.');
+    expect(message).toBe('Enviado al ADMIN para aprobación.');
     expect(options.action.label).toBe('Ver mis pedidos');
   });
 
@@ -213,8 +214,8 @@ describe('DiscountDefinitionFormPage', () => {
       expect(screen.queryByRole('option', { name: 'Programa viejo' })).not.toBeInTheDocument();
       await pick(user, 'Cohorte (opcional)', 'Febrero 2027');
       await user.type(screen.getByLabelText('Cupo'), '30');
-      await user.type(screen.getByLabelText(/^Inscripción desde/), '2026-12-01');
-      await user.type(screen.getByLabelText(/^Inscripción hasta/), '2027-02-28');
+      await typeDate(user, screen.getByLabelText(/^Inscripción desde/), '2026-12-01');
+      await typeDate(user, screen.getByLabelText(/^Inscripción hasta/), '2027-02-28');
       await user.click(screen.getByRole('button', { name: 'Crear promoción' }));
 
       await waitFor(() => expect(created).toBeDefined());
@@ -253,9 +254,9 @@ describe('DiscountDefinitionFormPage', () => {
       await fillBasics(user, 'Cohorte', '10');
       await pick(user, 'Carrera', 'Enfermería');
       await user.type(screen.getByLabelText('Cupo'), '5');
-      await user.type(screen.getByLabelText(/^Disponible hasta/), '2026-11-15');
-      await user.type(screen.getByLabelText(/^Inscripción desde/), '2026-11-01');
-      await user.type(screen.getByLabelText(/^Inscripción hasta/), '2026-11-20');
+      await typeDate(user, screen.getByLabelText(/^Disponible hasta/), '2026-11-15');
+      await typeDate(user, screen.getByLabelText(/^Inscripción desde/), '2026-11-01');
+      await typeDate(user, screen.getByLabelText(/^Inscripción hasta/), '2026-11-20');
 
       expect(await screen.findByText(/termina después de la disponibilidad de la promoción/)).toBeInTheDocument();
     });
@@ -265,7 +266,7 @@ describe('DiscountDefinitionFormPage', () => {
       renderForm('promotion');
 
       expect(screen.getByRole('heading', { name: 'Nueva promoción de cohorte' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Enviar al director' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Enviar al ADMIN' })).toBeInTheDocument();
       expect(screen.getByText(/Una promoción cubre un solo tipo de factura/)).toBeInTheDocument();
     });
   });

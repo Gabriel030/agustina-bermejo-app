@@ -15,6 +15,8 @@ const institute = {
   id: 2,
   name: 'Instituto Belgrano',
   webAddress: 'https://belgrano.example.org',
+  environment: 'PROD',
+  hostLabel: null,
   appVersion: '1.42.0',
   lastSeenAt: '2026-12-18T10:00:00',
   connectionState: 'CONNECTED',
@@ -58,6 +60,7 @@ describe('InstitutoDetalle', () => {
 
   it('showsModulesWithPendingRequestsDisabledAndBillingLocalOnly', async () => {
     renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Módulos' }));
 
     expect(await screen.findByRole('heading', { name: 'Instituto Belgrano' })).toBeInTheDocument();
     expect(screen.getByText('Solo desde la instalación')).toBeInTheDocument();
@@ -65,6 +68,15 @@ describe('InstitutoDetalle', () => {
     expect(screen.getByRole('switch', { name: 'Factura electrónica' })).toBeDisabled();
     expect(screen.getByRole('switch', { name: 'Estadísticas' })).toBeEnabled();
     expect(screen.queryByRole('switch', { name: 'Facturación' })).not.toBeInTheDocument();
+  });
+
+  it('linksToTheSameInstituteRegisteredInTheOtherEnvironment', async () => {
+    server.use(
+      http.get(INSTITUTES_URL, () => HttpResponse.json([{ ...institute, environment: 'PROD' }, { ...institute, id: 7, environment: 'DEV', hostLabel: 'pc-servidor' }])),
+    );
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'También registrado en Desarrollo' })).toHaveAttribute('href', '/platform_admin/institutos/7');
   });
 
   it('requestsAModuleChangeWithAMandatoryReason', async () => {
@@ -77,6 +89,7 @@ describe('InstitutoDetalle', () => {
     );
     const user = userEvent.setup();
     renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Módulos' }));
 
     await user.click(await screen.findByRole('switch', { name: 'Estadísticas' }));
     const dialog = await screen.findByRole('dialog', { name: 'Activar Estadísticas' });
@@ -98,6 +111,7 @@ describe('InstitutoDetalle', () => {
     );
     const user = userEvent.setup();
     renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Módulos' }));
 
     await user.click(await screen.findByRole('switch', { name: 'Estadísticas' }));
     const dialog = await screen.findByRole('dialog', { name: 'Activar Estadísticas' });
@@ -167,6 +181,90 @@ describe('InstitutoDetalle', () => {
 
     expect(await within(dialog).findByText(message)).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Credencial nueva' })).not.toBeInTheDocument();
+  });
+
+  it('savesTheEditedNameAndWebAddress', async () => {
+    let body;
+    server.use(
+      http.put(`${INSTITUTES_URL}/2`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ id: 2, ...body });
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const save = await screen.findByRole('button', { name: 'Guardar cambios' });
+    expect(save).toBeDisabled();
+    const web = screen.getByLabelText('Dirección web');
+    await user.clear(web);
+    await user.type(web, 'https://nuevo.example.org');
+    await user.click(save);
+
+    await vi.waitFor(() => expect(body).toEqual({ name: 'Instituto Belgrano', webAddress: 'https://nuevo.example.org' }));
+  });
+
+  it('refusesAnAddressThatIsNotHttp', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const web = await screen.findByLabelText('Dirección web');
+    await user.clear(web);
+    await user.type(web, 'ftp://x.org');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('Ingresá una dirección que empiece con https://')).toBeInTheDocument();
+  });
+
+  it('listsTheAdminsWithPendingChangesAndRequestsANewOne', async () => {
+    let body;
+    server.use(
+      http.get(`${INSTITUTES_URL}/2/admins`, () => HttpResponse.json({
+        admins: [{ email: 'ana@example.org', fullName: 'Ana Paz', active: true, reportedAt: '2026-12-18T10:00:00' }],
+        commands: [{ id: 5, type: 'CREATE', email: 'leo@example.org', fullName: 'Leo Gil', status: 'PENDING', requestedAt: '2026-12-18T10:05:00' }],
+      })),
+      http.post(`${INSTITUTES_URL}/2/admins`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ commandId: 6 }, { status: 202 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'ADMINs' }));
+    expect(await screen.findByText('Ana Paz')).toBeInTheDocument();
+    expect(screen.getByText('Alta de ADMIN · Leo Gil')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Agregar ADMIN' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Agregar ADMIN' });
+    await user.type(within(dialog).getByLabelText('Nombre', { exact: true }), 'Leo');
+    await user.type(within(dialog).getByLabelText('Apellido'), 'Gil');
+    await user.type(within(dialog).getByLabelText('Mail'), 'leo2@example.org');
+    await user.type(within(dialog).getByLabelText('Número de documento'), '30222333');
+    await user.click(within(dialog).getByRole('button', { name: 'Agregar' }));
+
+    await vi.waitFor(() => expect(body).toEqual({ firstName: 'Leo', lastName: 'Gil', email: 'leo2@example.org', documentType: 'DNI', documentNumber: '30222333' }));
+  });
+
+  it('asksToDeactivateAnAdminFromItsSheet', async () => {
+    let body;
+    server.use(
+      http.get(`${INSTITUTES_URL}/2/admins`, () => HttpResponse.json({
+        admins: [{ email: 'ana@example.org', fullName: 'Ana Paz', active: true, reportedAt: '2026-12-18T10:00:00' }, { email: 'leo@example.org', fullName: 'Leo Gil', active: true, reportedAt: '2026-12-18T10:00:00' }],
+        commands: [],
+      })),
+      http.post(`${INSTITUTES_URL}/2/admins/deactivation`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ commandId: 7 }, { status: 202 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'ADMINs' }));
+    await user.click(await screen.findByText('Ana Paz'));
+    await user.click(await screen.findByRole('button', { name: 'Dar de baja' }));
+
+    await vi.waitFor(() => expect(body).toEqual({ email: 'ana@example.org' }));
   });
 
   it('saysSoWhenTheInstituteDoesNotExist', async () => {

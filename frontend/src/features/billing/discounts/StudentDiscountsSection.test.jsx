@@ -163,7 +163,7 @@ describe('StudentDiscountsSection', () => {
     expect(screen.getAllByRole('button', { name: /^Revocar/ })).toHaveLength(2);
   });
 
-  it('revokes directly as director with a required reason and reports the month it stops applying', async () => {
+  it('revokes directly as ADMIN with a required reason and reports the month it stops applying', async () => {
     mockDiscounts(DISCOUNTS);
     let body;
     server.use(
@@ -199,11 +199,11 @@ describe('StudentDiscountsSection', () => {
     await user.click(within(scholarship).getByRole('button', { name: 'Proponer revocar beca' }));
     expect(screen.getByText(/Si nadie lo decide antes de fin de mes, la propuesta vence/)).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText(/Qué lo motiva/), 'Ya no corresponde.');
-    await user.click(screen.getByRole('button', { name: 'Enviar al director' }));
+    await user.click(screen.getByRole('button', { name: 'Enviar al ADMIN' }));
 
     await waitFor(() => expect(toastMock.success).toHaveBeenCalled());
     const [message, options] = toastMock.success.mock.calls[0];
-    expect(message).toBe('Pedido de revocación enviado al director.');
+    expect(message).toBe('Pedido de revocación enviado al ADMIN.');
     expect(options.action.label).toBe('Ver mis pedidos');
   });
 

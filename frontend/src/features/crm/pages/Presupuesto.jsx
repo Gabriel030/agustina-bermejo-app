@@ -15,7 +15,7 @@ import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
-import { formatMoneyTrimmed } from '@/lib/utils';
+import { formatAmount, formatMoney } from '@/lib/utils';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { BudgetUsageBar, BudgetUsageLegend } from '@/features/crm/components/BudgetUsageBar';
 import { CreateBudgetDialog, EditLimitDialog } from '@/features/crm/components/BudgetDialogs';
@@ -52,7 +52,7 @@ function numberColumn(id, header, accessor, extra = {}) {
     header,
     accessorFn: accessor,
     meta: { align: 'right', ...extra },
-    cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink">{formatMoneyTrimmed(accessor(row.original))}</span>,
+    cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink">{formatMoney(accessor(row.original))}</span>,
   };
 }
 
@@ -80,7 +80,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
       meta: { align: 'right' },
       cell: ({ row }) =>
         Number(row.original.exceeded.amount) > 0 ? (
-          <span className="text-size-13 font-bold tabular-nums text-danger">{formatMoneyTrimmed(row.original.exceeded)}</span>
+          <span className="text-size-13 font-bold tabular-nums text-danger">{formatMoney(row.original.exceeded)}</span>
         ) : (
           <span className="text-size-13 text-ink-faint">—</span>
         ),
@@ -90,7 +90,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
       header: 'Saldo',
       accessorFn: (budget) => budget.remaining,
       meta: { align: 'right' },
-      cell: ({ row }) => <span className="text-size-13 font-bold tabular-nums text-ink">{formatMoneyTrimmed(row.original.remaining)}</span>,
+      cell: ({ row }) => <span className="text-size-13 font-bold tabular-nums text-ink">{formatMoney(row.original.remaining)}</span>,
     },
     {
       id: 'usage',
@@ -179,7 +179,7 @@ function Kpis({ totals, ready, isFetching }) {
           className="w-full max-md:p-3"
         >
           <div className={`font-heading text-size-14 font-bold leading-tight md:text-size-22 ${ready ? (card.tone ?? 'text-ink') : 'text-ink-faint'}`}>
-            {ready ? formatMoneyTrimmed({ amount: card.value.toFixed(2), currency: 'ARS' }) : '—'}
+            {ready ? formatAmount(card.value, 'ARS') : '—'}
           </div>
         </StatCard>
       ))}

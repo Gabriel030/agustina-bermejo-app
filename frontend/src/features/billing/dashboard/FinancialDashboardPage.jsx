@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, X } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
@@ -18,10 +18,12 @@ import { DEBTORS_PAGE_SIZE, useDebtors, useFinancialDashboard, useFirstBillingMo
 import { FEE_TYPE_LABELS } from '@/lib/billing';
 import { formatMoney } from '@/lib/utils';
 import { DEFAULT_RANGE, RANGE_OPTIONS, currentMonth, formatLongMonth, rangeFor, shiftMonth } from './dashboardMetrics';
-import { DASHBOARD_TABS, FINANCIAL_PANELS } from './financialPanels';
+import { COLLECTIONS_BAR_PANELS, DASHBOARD_TABS, FINANCIAL_PANELS } from './financialPanels';
+import { CollectionsBarPanel } from './CollectionsBarPanel';
 import { MonthKpis, TodayKpis } from './KpiBlocks';
 import { ALL_SCOPE, OfferCombobox } from './OfferCombobox';
 import { MetricPanel } from './MetricPanel';
+import { ProjectionTab } from './projection/ProjectionTab';
 
 const ALL_TYPES = 'ALL';
 const INVOICE_TYPE_OPTIONS = [
@@ -187,6 +189,7 @@ export function FinancialDashboardPage() {
   const from = extendedRange ? shiftMonth(pickedMonth, -1) : rangeFrom;
   const [scopeKind, scopeId] = scope.split(':');
   const offerName = (scopeKind === 'program' ? programs.data : courses.data)?.find((offer) => String(offer.id) === scopeId)?.name;
+  const programNames = useMemo(() => new Map((programs.data ?? []).map((program) => [String(program.id), program.name])), [programs.data]);
   const scopeLabel = scope === ALL_SCOPE ? null : `${scopeKind === 'program' ? 'Carrera' : 'Curso'}: ${offerName ?? '…'}`;
   const filters = {
     from,
@@ -264,11 +267,21 @@ export function FinancialDashboardPage() {
         </TabsList>
         {DASHBOARD_TABS.map((tab) => (
           <TabsContent key={tab.value} value={tab.value} className="mt-6">
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              {FINANCIAL_PANELS.filter((panel) => panel.tab === tab.value).map((panel) => (
-                <MetricPanel key={panel.id} panel={panel} filters={filters} month={month} />
-              ))}
-            </div>
+            {tab.value === 'PROJECTION' && <ProjectionTab filters={filters} />}
+            {tab.value === 'COLLECTIONS' && (
+              <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+                {COLLECTIONS_BAR_PANELS.map((panel) => (
+                  <CollectionsBarPanel key={panel.id} panel={panel} filters={filters} month={month} programNames={programNames} />
+                ))}
+              </div>
+            )}
+            {tab.value !== 'PROJECTION' && (
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                {FINANCIAL_PANELS.filter((panel) => panel.tab === tab.value).map((panel) => (
+                  <MetricPanel key={panel.id} panel={panel} filters={filters} month={month} />
+                ))}
+              </div>
+            )}
           </TabsContent>
         ))}
       </Tabs>

@@ -13,7 +13,7 @@ import { DIRECTOR_ROLE, roleLabel } from '@/features/permissions/lib/permissionG
 import { staffFullName } from '@/features/permissions/lib/roleChange';
 
 const ROW_BUTTON = 'min-h-11 md:min-h-8';
-const DIRECTOR_LOCK_TOOLTIP = 'El rol del Director no se puede cambiar.';
+const DIRECTOR_LOCK_TOOLTIP = 'El rol del ADMIN no se puede cambiar.';
 
 function PersonRowActions({ person, editable, onChangeRole, onViewPermissions }) {
   const locked = person.role === DIRECTOR_ROLE;

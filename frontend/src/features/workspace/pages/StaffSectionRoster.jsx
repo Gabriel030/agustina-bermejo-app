@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ClipboardList, FileCheck2, Megaphone, TriangleAlert, Users, SearchX } from 'lucide-react';
+import { BookOpen, ClipboardList, FileCheck2, Megaphone, TriangleAlert, Users, SearchX } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
 import { Card } from '@/components/Card';
@@ -13,10 +13,12 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { Buscador } from '@/components/Buscador';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Button } from '@/components/ui/button';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { DataTable } from '@/components/table/DataTable';
 import { attendancePercentToPoints } from '@/lib/attendancePercent';
-import { useReporteAusencias } from '@/features/attendance';
+import { ReinstateDialog, useReporteAusencias } from '@/features/attendance';
 import { useCycle, useCicloSecciones, useRoleBasePath, describeSection } from '@/features/academic-structure';
 
 const percentFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
@@ -43,14 +45,15 @@ function RiskPill() {
 function toRosterRow(entry) {
   return {
     ...entry,
+    reinstated: entry.absenceStanding.reinstated,
     exceedsAbsenceLimit: entry.absenceStanding.exceedsAbsenceLimit,
     countableAbsences: entry.absenceStanding.countableAbsences,
     attendancePoints: attendancePercentToPoints(entry.attendancePercent),
   };
 }
 
-function buildColumns() {
-  return [
+function buildColumns({ canReinstate, onReinstate }) {
+  const columns = [
     {
       id: 'studentName',
       header: 'Alumno',
@@ -60,7 +63,8 @@ function buildColumns() {
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col items-start gap-0.5 whitespace-normal">
           <span className="text-size-13 font-semibold leading-tight text-ink">{row.original.studentName}</span>
-          {row.original.exceedsAbsenceLimit && <RiskPill />}
+          {row.original.exceedsAbsenceLimit && !row.original.reinstated && <RiskPill />}
+          {row.original.reinstated && <StatusPill tone="success">Reincorporado</StatusPill>}
         </div>
       ),
     },
@@ -108,6 +112,30 @@ function buildColumns() {
       ),
     },
   ];
+  if (!canReinstate) return columns;
+  return [
+    ...columns,
+    {
+      id: 'reinstate',
+      header: () => <span className="sr-only">Reincorporar</span>,
+      enableSorting: false,
+      meta: { align: 'right', cardAction: true },
+      cell: ({ row }) =>
+        row.original.exceedsAbsenceLimit && !row.original.reinstated ? (
+          <Button
+            type="button"
+            variant="outline"
+            aria-label={`Reincorporar a ${row.original.studentName}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onReinstate(row.original);
+            }}
+          >
+            Reincorporar
+          </Button>
+        ) : null,
+    },
+  ];
 }
 
 function matchesSearch(entry, term) {
@@ -122,6 +150,8 @@ export function StaffSectionRoster() {
   const location = useLocation();
   const basePath = useRoleBasePath();
   const [search, setSearch] = useState('');
+  const [reinstating, setReinstating] = useState(null);
+  const { permissionCodes } = useMyPermissions();
   const { data: cycle } = useCycle(cycleId);
   const { data: sections } = useCicloSecciones(cycleId);
   const sectionType = cycle?.courseId ? 'COURSE' : 'PROGRAM';
@@ -132,12 +162,15 @@ export function StaffSectionRoster() {
   const { data: entries, isLoading, isError, refetch } = useReporteAusencias(cycle ? sectionType : undefined, cycle ? sectionId : undefined);
 
   const section = sections?.find((candidate) => String(candidate.id) === String(sectionId));
-  const columns = useMemo(() => buildColumns(), []);
+  const canReadClassBook = permissionCodes?.has('attendance.read_section') ?? false;
+  const classBookPath = `${basePath}/libro-de-temas/${sectionId}${sectionType === 'COURSE' ? '?type=COURSE' : ''}`;
+  const canReinstate = sectionType === 'PROGRAM' && (permissionCodes?.has('attendance.reinstate') ?? false);
+  const columns = useMemo(() => buildColumns({ canReinstate, onReinstate: setReinstating }), [canReinstate]);
   const rosterRows = useMemo(() => (entries ?? []).map(toRosterRow), [entries]);
   const visibleEntries = useMemo(() => rosterRows.filter((entry) => matchesSearch(entry, search)), [rosterRows, search]);
 
   const total = entries?.length ?? 0;
-  const atRiskCount = rosterRows.filter((entry) => entry.exceedsAbsenceLimit).length;
+  const atRiskCount = rosterRows.filter((entry) => entry.exceedsAbsenceLimit && !entry.reinstated).length;
   const withPercent = rosterRows.filter((entry) => entry.attendancePoints != null);
   const averagePercent = withPercent.length
     ? withPercent.reduce((sum, entry) => sum + entry.attendancePoints, 0) / withPercent.length
@@ -166,6 +199,12 @@ export function StaffSectionRoster() {
               <FileCheck2 className="mr-1.5 h-4 w-4" />
               Cierre
             </Button>
+            {canReadClassBook && (
+              <Button variant="outline" className="max-md:flex-1" disabled={!cycle} onClick={() => navigate(classBookPath)}>
+                <BookOpen className="mr-1.5 h-4 w-4" />
+                Libro de temas
+              </Button>
+            )}
             <Button variant="outline" className="max-md:flex-1" onClick={() => navigate(`${basePath}/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/avisos`)}>
               <Megaphone className="mr-1.5 h-4 w-4" />
               Avisos y lectura
@@ -222,6 +261,9 @@ export function StaffSectionRoster() {
             </Stagger>
           </div>
           <Card className="flex flex-col gap-3 p-3 md:p-5">
+            {sectionType === 'PROGRAM' && !canReinstate && atRiskCount > 0 && (
+              <ReadOnlyNotice>La reincorporación de alumnos libres la deciden la Dirección y la Subdirección.</ReadOnlyNotice>
+            )}
             <Buscador value={search} onChange={setSearch} placeholder="Buscar por nombre o DNI" />
             <DataTable
               compact
@@ -235,6 +277,14 @@ export function StaffSectionRoster() {
               emptyState={<EmptyState icon={SearchX} title="Sin resultados" description="Probá con otro filtro o búsqueda." />}
             />
           </Card>
+          {reinstating && (
+            <ReinstateDialog
+              entry={reinstating}
+              sectionId={sectionId}
+              sectionLabel={section ? describeSection(section) : null}
+              onClose={() => setReinstating(null)}
+            />
+          )}
         </>
       )}
     </PageContainer>

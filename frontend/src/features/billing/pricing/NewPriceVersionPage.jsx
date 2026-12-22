@@ -9,11 +9,13 @@ import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/DatePicker';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useTerminos } from '@/features/academic-structure';
-import { FEE_TYPE_LABELS, formatDate, formatMoney, formatSignedMoney, todayIsoDate } from '@/lib/billing';
+import { FEE_TYPE_LABELS, formatDate, formatSignedMoney, todayIsoDate } from '@/lib/billing';
+import { formatAmount } from '@/lib/utils';
 import { detailPath } from '../authorization/authorizationRequests';
 import { RadioChoice } from '../discounts/RadioChoice';
 import { ViolationList } from '../discounts/ViolationList';
@@ -45,7 +47,7 @@ function WhatHappensPanel({ lines }) {
           if (line.kind === 'advance') {
             return (
               <li key={line.key}>
-                Quien adelante la matrícula {line.year} paga <strong className="text-ink">{formatMoney({ amount: line.finalAmount.toFixed(2), currency: line.currency })}</strong>, y el
+                Quien adelante la matrícula {line.year} paga <strong className="text-ink">{formatAmount(line.finalAmount, line.currency)}</strong>, y el
                 precio queda fijo en la factura aunque después cambie. Quien espere a la emisión regular paga el precio que esté vigente ese día.
               </li>
             );
@@ -53,14 +55,14 @@ function WhatHappensPanel({ lines }) {
           if (line.kind === 'regular') {
             return (
               <li key={line.key}>
-                Desde el {formatDate(line.effectiveFrom)} se factura <strong className="text-ink">{formatMoney({ amount: line.finalAmount.toFixed(2), currency: line.currency })}</strong>.
+                Desde el {formatDate(line.effectiveFrom)} se factura <strong className="text-ink">{formatAmount(line.finalAmount, line.currency)}</strong>.
               </li>
             );
           }
           if (line.kind === 'difference') {
             return (
               <li key={line.key}>
-                Contra el precio actual: {formatSignedMoney({ amount: line.difference.toFixed(2), currency: line.currency })}.
+                Contra el precio actual: {formatSignedMoney({ amount: line.difference, currency: line.currency })}.
               </li>
             );
           }
@@ -141,7 +143,7 @@ export function NewPriceVersionPage() {
     try {
       const result = await publish.mutateAsync(payload);
       if (result?.authorizationRequestId != null) {
-        toast.success('Propuesta enviada al director.');
+        toast.success('Propuesta enviada al ADMIN.');
         navigate(detailPath(roleBase, result.authorizationRequestId));
       } else {
         toast.success('Cambio publicado.');
@@ -199,7 +201,7 @@ export function NewPriceVersionPage() {
               id="price-final"
               readOnly
               className="cursor-default"
-              value={computed ? formatMoney({ amount: computed.final.toFixed(2), currency }) : ''}
+              value={computed ? formatAmount(computed.final, currency) : ''}
             />
           </div>
         </div>
@@ -248,7 +250,7 @@ export function NewPriceVersionPage() {
             ]}
           />
           {startMode === 'date' && (
-            <Input aria-label="Fecha de vigencia" type="date" min={today} className="max-w-[200px]" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} />
+            <DatePicker aria-label="Fecha de vigencia" min={today} value={effectiveFrom} onChange={setEffectiveFrom} />
           )}
           <p className="text-size-12 text-ink-faint">Rige desde el {formatDate(start)}.</p>
         </div>

@@ -89,8 +89,8 @@ describe('Registrarse', () => {
     renderRegistrarse();
 
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Términos y condiciones' })).toHaveAttribute('href', '/legal/terminos');
-    expect(screen.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute('href', '/legal/privacidad');
+    expect(screen.getByRole('link', { name: /^Términos y condiciones/ })).toHaveAttribute('href', '/legal/terminos');
+    expect(screen.getByRole('link', { name: /^Política de privacidad/ })).toHaveAttribute('href', '/legal/privacidad');
   });
 
   it('keepsSubmitBlockedWithAnAccessibleHintUntilTheConsentIsChecked', async () => {

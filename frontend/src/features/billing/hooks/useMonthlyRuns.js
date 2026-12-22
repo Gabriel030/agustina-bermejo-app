@@ -3,8 +3,6 @@ import { apiFetch, apiFetchWithTotal } from '@/api/client';
 import { pollWhenOnline } from '@/api/cachePolicy';
 import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 
-const RETRYABLE_RESULTS = ['FAILED', 'RETRIES_EXHAUSTED'];
-const RECOVERED_RESULTS = ['ISSUED', 'ALREADY_ISSUED'];
 const RUNNING_REFETCH_MS = 5000;
 
 export function useMonthlyRuns({ period, size = 50, enabled = true } = {}) {
@@ -20,10 +18,10 @@ export function useMonthlyRuns({ period, size = 50, enabled = true } = {}) {
   });
 }
 
-export function useMonthlyRunItems(monthlyRunId, { page = 0, size = STANDARD_PAGE_SIZE } = {}) {
+export function useMonthlyRunItems(monthlyRunId, { page = 0, size = STANDARD_PAGE_SIZE, result } = {}) {
   return useQuery({
-    queryKey: ['monthly-runs', 'items', monthlyRunId, page, size],
-    queryFn: () => apiFetchWithTotal(`/monthly-invoice-runs/${monthlyRunId}/items?page=${page}&size=${size}`),
+    queryKey: ['monthly-runs', 'items', monthlyRunId, page, size, result ?? null],
+    queryFn: () => apiFetchWithTotal(`/monthly-invoice-runs/${monthlyRunId}/items?page=${page}&size=${size}${result ? `&result=${result}` : ''}`),
     enabled: !!monthlyRunId,
     placeholderData: keepPreviousData,
   });
@@ -37,26 +35,6 @@ export function useRetryMonthlyRunItem() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: retryRequest,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['monthly-runs'] }),
-  });
-}
-
-export function useRetryFailedMonthlyRunItems() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ monthlyRunId, items }) => {
-      const outcome = { recovered: 0, stillFailing: 0, errored: 0 };
-      for (const item of items.filter((candidate) => RETRYABLE_RESULTS.includes(candidate.result))) {
-        try {
-          const retried = await retryRequest({ monthlyRunId, itemId: item.id });
-          if (RECOVERED_RESULTS.includes(retried?.result)) outcome.recovered += 1;
-          else outcome.stillFailing += 1;
-        } catch {
-          outcome.errored += 1;
-        }
-      }
-      return outcome;
-    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['monthly-runs'] }),
   });
 }

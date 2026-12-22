@@ -1,5 +1,7 @@
 package com.red_escuela.backend.platform.specialist;
 
+import com.red_escuela.backend.platform.domain.AdminCommandOutcome;
+import com.red_escuela.backend.platform.domain.DesiredAdminCommand;
 import com.red_escuela.backend.platform.domain.DesiredFeatureChange;
 import com.red_escuela.backend.platform.domain.FeatureChangeOutcome;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeatReply;
@@ -28,19 +30,23 @@ public class PanelSynchronizer {
     private final PanelHeartbeatClient heartbeatClient;
     private final PanelHeartbeatReportBuilder reportBuilder;
     private final PanelFeatureChangeApplier changeApplier;
+    private final PanelAdminCommandApplier adminCommandApplier;
     private final PanelSyncSchedule schedule;
     private final Clock clock;
     private final Map<Long, FeatureChangeOutcome> unreportedOutcomes = new ConcurrentHashMap<>();
+    private final Map<Long, AdminCommandOutcome> unreportedAdminOutcomes = new ConcurrentHashMap<>();
 
     public PanelSynchronizer(
             PanelHeartbeatClient heartbeatClient,
             PanelHeartbeatReportBuilder reportBuilder,
             PanelFeatureChangeApplier changeApplier,
+            PanelAdminCommandApplier adminCommandApplier,
             Clock clock,
             @Value("${app.platform.panel-client.poll-interval-seconds:300}") long pollIntervalSeconds) {
         this.heartbeatClient = heartbeatClient;
         this.reportBuilder = reportBuilder;
         this.changeApplier = changeApplier;
+        this.adminCommandApplier = adminCommandApplier;
         this.clock = clock;
         this.schedule = new PanelSyncSchedule(Duration.ofSeconds(pollIntervalSeconds));
     }
@@ -51,14 +57,22 @@ public class PanelSynchronizer {
             return;
         }
         Optional<InstituteHeartbeatReply> reply = sendHeartbeat(now);
-        reply.ifPresent(received -> applyDesiredChanges(received.desired(), now));
+        reply.ifPresent(received -> {
+            boolean changed = applyDesiredChanges(received.desired());
+            boolean adminChanged = applyAdminCommands(received.adminCommands());
+            if (changed || adminChanged) {
+                schedule.expedite(now);
+            }
+        });
     }
 
     private Optional<InstituteHeartbeatReply> sendHeartbeat(Instant now) {
         List<FeatureChangeOutcome> reported = List.copyOf(unreportedOutcomes.values());
+        List<AdminCommandOutcome> reportedAdmin = List.copyOf(unreportedAdminOutcomes.values());
         try {
-            InstituteHeartbeatReply reply = heartbeatClient.send(reportBuilder.build(reported));
+            InstituteHeartbeatReply reply = heartbeatClient.send(reportBuilder.build(reported, reportedAdmin));
             reported.forEach(outcome -> unreportedOutcomes.remove(outcome.changeId(), outcome));
+            reportedAdmin.forEach(outcome -> unreportedAdminOutcomes.remove(outcome.commandId(), outcome));
             schedule.recordSuccess(now, Duration.ofSeconds(reply.pollIntervalSeconds()));
             return Optional.of(reply);
         } catch (RuntimeException failure) {
@@ -68,7 +82,7 @@ public class PanelSynchronizer {
         }
     }
 
-    private void applyDesiredChanges(List<DesiredFeatureChange> desiredChanges, Instant now) {
+    private boolean applyDesiredChanges(List<DesiredFeatureChange> desiredChanges) {
         boolean anyOutcome = false;
         for (DesiredFeatureChange desired : desiredChanges) {
             try {
@@ -79,8 +93,20 @@ public class PanelSynchronizer {
                 log.error("No se pudo aplicar el cambio {} pedido por el panel central: {}", desired.changeId(), failure.getMessage());
             }
         }
-        if (anyOutcome) {
-            schedule.expedite(now);
+        return anyOutcome;
+    }
+
+    private boolean applyAdminCommands(List<DesiredAdminCommand> commands) {
+        boolean anyOutcome = false;
+        for (DesiredAdminCommand command : commands) {
+            try {
+                AdminCommandOutcome outcome = adminCommandApplier.apply(command);
+                unreportedAdminOutcomes.put(outcome.commandId(), outcome);
+                anyOutcome = true;
+            } catch (RuntimeException failure) {
+                log.error("No se pudo aplicar el pedido de ADMIN {} del panel central: {}", command.commandId(), failure.getMessage());
+            }
         }
+        return anyOutcome;
     }
 }

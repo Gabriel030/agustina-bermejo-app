@@ -1,5 +1,5 @@
 import { roleRoutesFor } from '@/routes/featureRoutes';
-import { isBillingPath } from '@/routes/moduleGating';
+import { isBillingPath, isCrmPath } from '@/routes/moduleGating';
 import { isScreenGranted } from '@/routes/permissionGating';
 import { pageLabels } from '@/routes/roleMenu';
 
@@ -21,22 +21,23 @@ export function firstRealPage(role, pages) {
 
 function slugOf(role, item) {
   const prefix = `/${role}/`;
-  return item.to.startsWith(prefix) ? item.to.slice(prefix.length) : null;
+  return item.to.startsWith(prefix) ? item.to.slice(prefix.length).split('?')[0] : null;
 }
 
-export function visibleMenuItems(role, items, { billingEnabled = true, permissionCodes = null } = {}) {
+export function visibleMenuItems(role, items, { billingEnabled = true, crmEnabled = true, permissionCodes = null } = {}) {
   return items.filter((item) => {
     const slug = slugOf(role, item);
     if (slug === null) return true;
     if (!hasRealScreen(role, slug)) return false;
     if (!isScreenGranted(role, slug, permissionCodes)) return false;
-    return billingEnabled || !isBillingPath(role, slug);
+    if (!billingEnabled && isBillingPath(role, slug)) return false;
+    return crmEnabled || !isCrmPath(role, slug);
   });
 }
 
 export function menuNeedsModules(role, items) {
   return items.some((item) => {
     const slug = slugOf(role, item);
-    return slug !== null && isBillingPath(role, slug);
+    return slug !== null && (isBillingPath(role, slug) || isCrmPath(role, slug));
   });
 }

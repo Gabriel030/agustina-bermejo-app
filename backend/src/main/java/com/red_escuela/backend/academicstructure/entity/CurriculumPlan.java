@@ -73,6 +73,10 @@ public class CurriculumPlan {
     @Column(name = "total_hours_required")
     private Integer totalHoursRequired;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "resolution_id")
+    private AcademicResolution resolution;
+
     public static CurriculumPlan initialVersionOf(Program program, LocalDate validFrom) {
         return CurriculumPlan.builder()
                 .program(program)
@@ -98,6 +102,11 @@ public class CurriculumPlan {
                 .totalCreditsRequired(totalCreditsRequired == null ? 0 : totalCreditsRequired)
                 .totalHoursRequired(totalHoursRequired)
                 .build();
+    }
+
+    public CurriculumPlan assignResolution(AcademicResolution newResolution) {
+        this.resolution = newResolution;
+        return this;
     }
 
     public boolean isDraft() {

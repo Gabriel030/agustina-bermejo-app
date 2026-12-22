@@ -122,7 +122,7 @@ export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, peop
               onBlur={() => setTouched(true)}
               maxLength={MAX_REASON_LENGTH}
               rows={3}
-              placeholder="Por ejemplo: el equipo administrativo necesita revisar comprobantes sin esperar al Director."
+              placeholder="Por ejemplo: el equipo administrativo necesita revisar comprobantes sin esperar al ADMIN."
               aria-describedby="permission-change-reason-hint"
             />
             <p id="permission-change-reason-hint" className="text-size-12 text-ink-faint">

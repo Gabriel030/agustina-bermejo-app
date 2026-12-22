@@ -4,6 +4,7 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.exception.InvalidCredentialsException;
 import com.red_escuela.backend.identity.specialist.DummyPasswordHash;
 import com.red_escuela.backend.identity.specialist.MfaChallengeIssuer;
+import com.red_escuela.backend.identity.specialist.PasskeyPasswordLoginRecorder;
 import com.red_escuela.backend.identity.repository.LoginAttemptRepository;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.service.CredentialLoginTransaction;
@@ -30,7 +31,7 @@ class LoginTimingTest {
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     private final DummyPasswordHash dummyPasswordHash = dummyHash();
     private final LoginService service = new LoginService(new CredentialLoginTransaction(personRepository, mock(LoginAttemptRepository.class),
-            passwordEncoder, mock(AuthTokenIssuer.class), dummyPasswordHash, mock(MfaChallengeIssuer.class), 5, 15));
+            passwordEncoder, mock(AuthTokenIssuer.class), dummyPasswordHash, mock(MfaChallengeIssuer.class), mock(PasskeyPasswordLoginRecorder.class), 5, 15));
 
     private DummyPasswordHash dummyHash() {
         DummyPasswordHash hash = mock(DummyPasswordHash.class);

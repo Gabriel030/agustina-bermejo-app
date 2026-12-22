@@ -75,11 +75,12 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 | `PASSKEY_MAX_PER_PERSON` | Opcional, `10` por defecto. Tope de passkeys activas por persona |
 | `PASSKEY_CHALLENGE_SECONDS` | Opcional, `120` por defecto. Vigencia del desafío de registro o ingreso |
 | `PASSKEY_SATISFIES_MFA` | Opcional, `true` por defecto. Con `true` entrar con huella no pide el código de dos pasos (salvo opción de la persona o rol que lo exige); con `false` se pide siempre |
+| `PASSKEY_MAX_DAYS_WITHOUT_PASSWORD` | Opcional, `30` por defecto, `0` = sin vencimiento. Días desde el último ingreso con usuario y contraseña a partir de los cuales la huella deja de servir y se pide la contraseña (la huella no se borra; el contador se reinicia al ingresar con contraseña) |
 | `MAIL_SMTP_*`, `MAIL_HOURLY_LIMIT`, `MAIL_FROM_ADDRESS` | Los de la casilla SMTP (DonWeb u otra); ver «Correo por SMTP propio». Con Brevo siguen valiendo `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY` |
 | `RESILIENCE_ENABLED` | Opcional. Circuit breakers y bulkheads de las integraciones externas; en `prod` y staging es `true` por defecto. Poner `false` solo para apagarlos ante un incidente. Límites en `docs/context/overload-protection.md` |
 | `GOOGLE_OAUTH_CLIENT_ID` y `VITE_GOOGLE_CLIENT_ID` | El mismo Client ID en las dos |
 
-**Passkeys y HTTPS (nota de la coordinación, no verificada desde el repositorio ni desde esta sesión).** Las passkeys solo funcionan en un contexto seguro con un dominio como RP ID. Según informó la coordinación, la entrada HTTPS `https://plataforma.agustinabermejo.edu.ar` las soporta; la entrada de la LAN por IP y `http` (por ejemplo `http://192.168.10.1`) no las soporta ni con configuración. Mientras no haya HTTPS con dominio, dejar `PASSKEY_ENABLED=false`. Verificar el dominio y el DNS del instituto antes de activarlas.
+**Passkeys y HTTPS (nota de la coordinación, no verificada desde el repositorio ni desde esta sesión).** Las passkeys solo funcionan en un contexto seguro con un dominio como RP ID. Según informó la coordinación, la entrada HTTPS `https://plataforma.agustinabermejo.edu.ar` las soporta; la entrada de la LAN por IP y `http` (por ejemplo `http://192.168.10.1`) no las soporta ni con configuración. Mientras no haya HTTPS con dominio, dejar `PASSKEY_ENABLED=false`. Verificar el dominio y el DNS del instituto antes de activarlas. Cómo prenderlas, apagarlas, cambiar de dominio y revocarlas: [passkeys.md](passkeys.md).
 
 Después:
 

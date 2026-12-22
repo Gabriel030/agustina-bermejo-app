@@ -37,6 +37,50 @@ export const ITEM_RESULT_TONES = {
   RETRIES_EXHAUSTED: 'danger',
 };
 
+export const ITEM_STATE_LABELS = {
+  ISSUED: 'Emitida',
+  ALREADY_ISSUED: 'Ya emitida',
+  NOT_APPLICABLE: 'No aplica',
+  FAILED: 'Pendiente',
+  RETRIES_EXHAUSTED: 'Con error',
+};
+
+export const ITEM_STATE_TONES = {
+  ISSUED: 'success',
+  ALREADY_ISSUED: 'neutral',
+  NOT_APPLICABLE: 'neutral',
+  FAILED: 'warning',
+  RETRIES_EXHAUSTED: 'danger',
+};
+
+export const ITEM_SEGMENTS = [
+  { key: 'all', label: 'Todas', result: undefined },
+  { key: 'issued', label: 'Emitidas', result: 'ISSUED' },
+  { key: 'pending', label: 'Pendientes', result: 'FAILED' },
+  { key: 'error', label: 'Con error', result: 'RETRIES_EXHAUSTED' },
+];
+
+export function segmentCounts(counters) {
+  const issued = counters?.issued ?? 0;
+  const pending = counters?.failed ?? 0;
+  const error = counters?.retriesExhausted ?? 0;
+  const other = (counters?.alreadyIssued ?? 0) + (counters?.notApplicable ?? 0);
+  return { all: issued + pending + error + other, issued, pending, error };
+}
+
+export function nextAutomaticIssuance(now = new Date()) {
+  const thisMonthRun = new Date(now.getFullYear(), now.getMonth(), 1, 4, 0, 0);
+  const next = now < thisMonthRun ? thisMonthRun : new Date(now.getFullYear(), now.getMonth() + 1, 1, 4, 0, 0);
+  const date = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }).format(next);
+  return `${date}, 04:00`;
+}
+
+export function matchesStudentQuery(item, query) {
+  const text = query.trim().toLowerCase();
+  if (!text) return true;
+  return `${item.studentName ?? ''} ${item.studentEmail ?? ''}`.toLowerCase().includes(text);
+}
+
 export const ENROLLMENT_TYPE_LABELS = {
   PROGRAM: 'Carrera',
   COURSE: 'Curso',

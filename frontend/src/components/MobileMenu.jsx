@@ -158,7 +158,7 @@ export function MobileMenu({ titulo, items, groups, hiddenFrom = 'lg:hidden' }) 
               {canReadHelp(roleBase) && (
                 <Link to="/ayuda" onClick={closeDrawer} className={cn(DRAWER_ROW, 'mb-1')}>
                   <CircleHelp aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  Ayuda
+                  Manual de ayuda
                 </Link>
               )}
               <Button

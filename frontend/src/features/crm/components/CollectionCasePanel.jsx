@@ -14,6 +14,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { formatearFecha } from '@/lib/comisiones';
+import { formatMoney } from '@/lib/utils';
 import { ContactDialog } from '@/features/crm/components/ContactDialog';
 import { CollectionPromiseDialog } from '@/features/crm/components/CollectionPromiseDialog';
 import { CrmNotice } from '@/features/crm/components/CrmNotice';
@@ -28,7 +29,7 @@ import {
   useTakeCollectionCase,
 } from '@/features/crm/hooks/useCollectionCases';
 import { CONTACT_TYPE_LABEL, totalPagesOf } from '@/features/crm/lib/prospectCrm';
-import { PROMISE_STATE_LABEL, PROMISE_STATE_TONE, formatPromiseMoney } from '@/features/crm/lib/collectionCase';
+import { PROMISE_STATE_LABEL, PROMISE_STATE_TONE } from '@/features/crm/lib/collectionCase';
 
 const STALE_CODE = 'COLLECTION_CASE_STALE';
 const SELECT_CLASS = 'max-md:[&_select]:h-11';
@@ -37,7 +38,7 @@ function PromiseLine({ promise }) {
   return (
     <span className="flex flex-wrap items-center gap-2 text-size-12 text-ink-soft">
       Promesa de {formatearFecha(promise.promisedDate)}
-      {promise.promisedAmount && <span className="tabular-nums">· {formatPromiseMoney(promise.promisedAmount)}</span>}
+      {promise.promisedAmount && <span className="tabular-nums">· {formatMoney(promise.promisedAmount)}</span>}
       <StatusPill tone={PROMISE_STATE_TONE[promise.status]}>{PROMISE_STATE_LABEL[promise.status]}</StatusPill>
     </span>
   );
@@ -254,7 +255,7 @@ export function CollectionCasePanel({ studentId, studentName, assignees, canMana
         {detail.isLoading && <Skeleton className="mx-4 h-40" />}
         {detail.isError &&
           (detail.error?.status === 403 ? (
-            <EmptyState variant="forbidden" title="No tenés acceso a este caso" description="Pedile a un Director que te habilite el seguimiento de cobranza." />
+            <EmptyState variant="forbidden" title="No tenés acceso a este caso" description="Pedile a un ADMIN que te habilite el seguimiento de cobranza." />
           ) : (
             <LoadErrorState bare error={detail.error} onRetry={detail.refetch} resource="el caso" />
           ))}

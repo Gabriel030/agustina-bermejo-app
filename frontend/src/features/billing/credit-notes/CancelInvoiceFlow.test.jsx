@@ -262,13 +262,13 @@ describe('Facturación — diálogo de cancelación', () => {
     await vi.waitFor(() => expect(within(dialog).getByRole('button', { name: 'Enviar a autorización' })).toBeEnabled());
   });
 
-  it('as director applies right away (201), sends reason and justification and tells what was released', async () => {
+  it('as ADMIN applies right away (201), sends reason and justification and tells what was released', async () => {
     auth.roles = ['DIRECTOR'];
     mockServer({ preview: previewOf({ executesImmediately: true, discountConsumptionReleased: [{ studentDiscountId: 3, reactivatesDiscount: false }] }) });
     const user = userEvent.setup();
     renderPage();
     const dialog = await openCancelDialog(user);
-    await within(dialog).findByText(/Como director, se aplica de inmediato/);
+    await within(dialog).findByText(/Como ADMIN, se aplica de inmediato/);
     await writeJustification(user, dialog);
     const confirm = within(dialog).getByRole('button', { name: 'Cancelar cuota' });
     await vi.waitFor(() => expect(confirm).toBeEnabled());

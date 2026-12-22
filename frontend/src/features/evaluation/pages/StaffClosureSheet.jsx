@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { BookOpen } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { BackLink } from '@/components/BackLink';
 import { PageContainer } from '@/components/PageContainer';
@@ -11,6 +12,9 @@ import { Notice } from '@/components/Notice';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { describeError } from '@/api/describeError';
 import { formatearFecha } from '@/lib/comisiones';
+import { Button } from '@/components/ui/button';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { useRoleBasePath } from '@/features/academic-structure';
 import {
   useApproveClosure,
   useExportClosure,
@@ -66,6 +70,10 @@ export function StaffClosureSheet({ role }) {
   const [prerequisitesFor, setPrerequisitesFor] = useState(null);
   const closePrerequisites = useCallback(() => setPrerequisitesFor(null), []);
   const back = closureBackTarget(role, location.state?.from);
+  const basePath = useRoleBasePath();
+  const { permissionCodes } = useMyPermissions();
+  const canReadClassBook = permissionCodes?.has('attendance.read_section') ?? false;
+  const classBookPath = `${basePath}/libro-de-temas/${sectionId}${kind === 'COURSE' ? '?type=COURSE' : ''}`;
   const isDirector = role === 'director';
   const mutationPending = approve.isPending || reopen.isPending || grant.isPending || revoke.isPending;
 
@@ -115,11 +123,20 @@ export function StaffClosureSheet({ role }) {
             <PageTitle>Cierre de comisión</PageTitle>
             <StatusPill tone={status.tone}>{status.label}</StatusPill>
           </div>
-          <ClosureExportMenu
-            closed={sheet.status === 'CLOSED'}
-            pending={exportClosure.isPending}
-            onExport={(format) => runWithToast(async () => exportClosure.mutateAsync(format), 'Exportamos el archivo.')}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {canReadClassBook && (
+              <Button variant="outline" className="min-h-11 md:min-h-8" asChild>
+                <Link to={classBookPath}>
+                  <BookOpen className="size-4" aria-hidden="true" /> Libro de temas
+                </Link>
+              </Button>
+            )}
+            <ClosureExportMenu
+              closed={sheet.status === 'CLOSED'}
+              pending={exportClosure.isPending}
+              onExport={(format) => runWithToast(async () => exportClosure.mutateAsync(format), 'Exportamos el archivo.')}
+            />
+          </div>
         </div>
         <p className="text-size-14 text-ink-soft">
           {[sheet.subjectName, sheet.sectionName, sheet.code, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}

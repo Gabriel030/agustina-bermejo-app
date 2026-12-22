@@ -6,7 +6,7 @@ import { ApprovalsShortcut } from '@/components/ApprovalsShortcut';
 
 const pending = { count: 0 };
 
-vi.mock('@/features/workspace', () => ({
+vi.mock('@/features/workspace/hooks/usePendingApprovalsCount', () => ({
   usePendingApprovalsCount: () => pending.count,
 }));
 
@@ -15,20 +15,22 @@ beforeEach(() => {
 });
 
 describe('ApprovalsShortcut', () => {
-  it('namesTheShortcutWithoutCounterWhenNothingIsPending', () => {
+  it('showsTheApprovalsTextWithoutPillWhenNothingIsPending', () => {
     renderWithProviders(<ApprovalsShortcut to="/director/aprobaciones" />);
 
     const link = screen.getByRole('link', { name: 'Aprobaciones' });
     expect(link).toHaveAttribute('href', '/director/aprobaciones');
-    expect(link).toHaveTextContent('');
+    expect(link).toHaveTextContent(/^Aprobaciones$/);
+    expect(link.querySelector('[data-slot="status-pill"]')).toBeNull();
   });
 
-  it('showsThePendingCounterAndIncludesItInTheAccessibleName', () => {
+  it('showsThePendingCountAsAWarningPillAfterTheText', () => {
     pending.count = 17;
     renderWithProviders(<ApprovalsShortcut to="/director/aprobaciones" />);
 
     const link = screen.getByRole('link', { name: 'Aprobaciones, 17 pendientes' });
-    expect(link).toHaveTextContent('17');
+    expect(link).toHaveTextContent('Aprobaciones17 pendientes');
+    expect(link.querySelector('[data-slot="status-pill"]')).toHaveAttribute('data-tone', 'warning');
   });
 
   it('isReachableByKeyboardWithAVisibleFocusRing', async () => {

@@ -19,7 +19,7 @@ export const ENROLLMENT_STATUS_LABELS = {
 };
 
 export const STAFF_ROLE_LABELS = {
-  DIRECTOR: 'Dirección',
+  DIRECTOR: 'ADMIN',
   ADMINISTRATIVO: 'Administración',
   PRECEPTOR: 'Preceptoría',
   DOCENTE: 'Docencia',

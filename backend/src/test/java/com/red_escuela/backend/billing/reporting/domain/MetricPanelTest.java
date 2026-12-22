@@ -19,6 +19,8 @@ class MetricPanelTest {
         }
         assertThat(MetricPanel.fromPath("on-time-payment")).isEqualTo(MetricPanel.ON_TIME_PAYMENT);
         assertThat(MetricPanel.fromPath("collections-stock")).isEqualTo(MetricPanel.COLLECTIONS_STOCK);
+        assertThat(MetricPanel.fromPath("on-time-by-program")).isEqualTo(MetricPanel.ON_TIME_BY_PROGRAM);
+        assertThat(MetricPanel.fromPath("overdue-students-by-age")).isEqualTo(MetricPanel.OVERDUE_STUDENTS_BY_AGE);
         assertThat(MetricPanel.fromPath("payment-standing-changes")).isEqualTo(MetricPanel.PAYMENT_STANDING_CHANGES);
         assertThat(MetricPanel.fromPath("nightly-health")).isEqualTo(MetricPanel.NIGHTLY_HEALTH);
     }

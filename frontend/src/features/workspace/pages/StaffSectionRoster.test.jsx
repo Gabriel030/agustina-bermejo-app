@@ -63,7 +63,7 @@ function mockBackend({ entries = ENTRIES, reportStatus = 200 } = {}) {
 
 function CurrentLocation() {
   const location = useLocation();
-  return <div data-testid="location">{location.pathname}</div>;
+  return <div data-testid="location">{`${location.pathname}${location.search}`}</div>;
 }
 
 function renderRoster(role = 'preceptor') {
@@ -176,5 +176,132 @@ describe('StaffSectionRoster', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Avisos y lectura' }));
 
     expect(screen.getByTestId('location')).toHaveTextContent('/director/oferta-academica/ciclos/15/comisiones/31/avisos');
+  });
+
+  describe('class book access', () => {
+    function mockPermissions(codes) {
+      server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: codes })));
+    }
+
+    it.each(['preceptor', 'director'])('opens the class book of the section for the %s', async (role) => {
+      mockBackend();
+      mockPermissions(['attendance.read_section']);
+      renderRoster(role);
+
+      const button = await screen.findByRole('button', { name: 'Libro de temas' });
+      await waitFor(() => expect(button).toBeEnabled());
+      await userEvent.click(button);
+
+      expect(screen.getByTestId('location')).toHaveTextContent(`/${role}/libro-de-temas/31`);
+      expect(screen.getByTestId('location')).not.toHaveTextContent('type=COURSE');
+    });
+
+    it('keeps the course type when the section belongs to a course', async () => {
+      server.use(
+        http.get(`${API}/academic-offering-cycles/15`, () => HttpResponse.json({ ...PROGRAM_CYCLE, programId: null, programName: null, courseId: 9, courseName: 'Curso de Fotografía' })),
+        http.get(`${API}/academic-offering-cycles/15/sections`, () => HttpResponse.json(SECTIONS)),
+        http.get(`${API}/course-sections/31/attendance/absence-report`, () => HttpResponse.json(ENTRIES)),
+      );
+      mockPermissions(['attendance.read_section']);
+      renderRoster('preceptor');
+
+      const button = await screen.findByRole('button', { name: 'Libro de temas' });
+      await waitFor(() => expect(button).toBeEnabled());
+      await userEvent.click(button);
+
+      expect(screen.getByTestId('location')).toHaveTextContent('/preceptor/libro-de-temas/31?type=COURSE');
+    });
+
+    it('hides the class book without permission to read the section', async () => {
+      mockBackend();
+      mockPermissions(['attendance.reinstate']);
+      renderRoster('preceptor');
+
+      await screen.findByText('Acosta, Joaquín');
+      expect(screen.queryByRole('button', { name: 'Libro de temas' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('reinstatement', () => {
+    function mockPermissions(codes) {
+      server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: codes })));
+    }
+
+    it('offers the reinstatement only for free students when the user can reinstate', async () => {
+      mockBackend();
+      mockPermissions(['attendance.reinstate']);
+      renderRoster('subdirector');
+
+      await screen.findByText('Acosta, Joaquín');
+      expect(await screen.findAllByRole('button', { name: 'Reincorporar a Acosta, Joaquín' })).not.toHaveLength(0);
+      expect(screen.queryByRole('button', { name: /Reincorporar a Benítez/ })).not.toBeInTheDocument();
+    });
+
+    it('sends the reason and refreshes the roster when the student is reinstated', async () => {
+      mockBackend();
+      mockPermissions(['attendance.reinstate']);
+      const bodies = [];
+      server.use(
+        http.post(`${API}/program-section-enrollments/101/reinstatement`, async ({ request }) => {
+          bodies.push(await request.json());
+          return HttpResponse.json({ id: 1, programEnrollmentId: 101, reason: 'Certificado', reinstatedById: 5, createdAt: '2026-12-20T10:00:00' }, { status: 201 });
+        }),
+      );
+      const user = userEvent.setup();
+      renderRoster('subdirector');
+
+      await user.click((await screen.findAllByRole('button', { name: 'Reincorporar a Acosta, Joaquín' }))[0]);
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Reincorporar' }));
+      expect(await within(dialog).findByText('Indicá el motivo de la reincorporación.')).toBeInTheDocument();
+      expect(bodies).toEqual([]);
+
+      await user.type(within(dialog).getByLabelText('Motivo de la reincorporación'), 'Certificado médico');
+      await user.click(within(dialog).getByRole('button', { name: 'Reincorporar' }));
+
+      await waitFor(() => expect(bodies).toEqual([{ reason: 'Certificado médico' }]));
+    });
+
+    it('shows the server message when the cap was reached', async () => {
+      mockBackend();
+      mockPermissions(['attendance.reinstate']);
+      server.use(
+        http.post(`${API}/program-section-enrollments/101/reinstatement`, () =>
+          HttpResponse.json(errorBody('REINSTATEMENT_LIMIT_REACHED'), { status: 409 }),
+        ),
+      );
+      const user = userEvent.setup();
+      renderRoster('subdirector');
+
+      await user.click((await screen.findAllByRole('button', { name: 'Reincorporar a Acosta, Joaquín' }))[0]);
+      const dialog = await screen.findByRole('dialog');
+      await user.type(within(dialog).getByLabelText('Motivo de la reincorporación'), 'Certificado');
+      await user.click(within(dialog).getByRole('button', { name: 'Reincorporar' }));
+
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent('tope de reincorporaciones');
+      expect(within(dialog).getByText('Alcanzó el tope de reincorporaciones')).toBeInTheDocument();
+      expect(within(dialog).getByRole('button', { name: 'Reincorporar' })).toBeDisabled();
+    });
+
+    it('shows reinstated students with their own pill and no button', async () => {
+      mockBackend({
+        entries: [rosterEntryFixture({ enrollmentId: 101, studentId: 11 }, { countableAbsences: 7, exceedsAbsenceLimit: true, reinstated: true })],
+      });
+      mockPermissions(['attendance.reinstate']);
+      renderRoster('subdirector');
+
+      expect(await screen.findByText('Reincorporado')).toBeInTheDocument();
+      expect(screen.queryByText('Libre por inasistencias', { selector: 'span' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Reincorporar a/ })).not.toBeInTheDocument();
+    });
+
+    it('tells the preceptor it is read only because the decision belongs to management', async () => {
+      mockBackend();
+      mockPermissions([]);
+      renderRoster('preceptor');
+
+      expect(await screen.findByText(/la deciden la Dirección y la Subdirección/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Reincorporar a/ })).not.toBeInTheDocument();
+    });
   });
 });

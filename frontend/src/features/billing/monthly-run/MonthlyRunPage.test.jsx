@@ -9,7 +9,7 @@ import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { MonthlyRunPage } from './MonthlyRunPage';
 import { RunCounterCards } from './RunCounterCards';
 import { RunSupervisionBanner } from './RunSupervisionBanner';
-import { countProblemItems, currentPeriod, formatPeriod } from './monthlyRunLabels';
+import { countProblemItems, currentPeriod, formatPeriod, nextAutomaticIssuance } from './monthlyRunLabels';
 
 const API = 'http://localhost:8080';
 
@@ -32,12 +32,13 @@ function run(overrides) {
     startedAt: `${PERIOD}-01T03:00:00`,
     finishedAt: `${PERIOD}-01T03:10:00`,
     counters: { issued: 430, failed: 5, retriesExhausted: 2, alreadyIssued: 12, notApplicable: 0 },
+    issuedTotal: { amount: '29240000.00', currency: 'ARS' },
     ...overrides,
   };
 }
 
 function item(overrides) {
-  return { id: 1, enrollmentId: 501, enrollmentType: 'PROGRAM', result: 'FAILED', attempts: 2, errorCode: 'PRICE_MISSING', decisionCode: 'NONE', message: 'Falta el precio', nextRetryAt: `${PERIOD}-02T03:00:00`, invoiceIds: [], ...overrides };
+  return { id: 1, enrollmentId: 501, enrollmentType: 'PROGRAM', result: 'FAILED', attempts: 2, errorCode: 'PRICE_MISSING', decisionCode: 'NONE', message: 'Falta el precio', nextRetryAt: `${PERIOD}-02T03:00:00`, invoiceIds: [], studentName: `Alumno ${overrides?.id ?? 1}`, studentEmail: `alumno${overrides?.id ?? 1}@demo.local`, feeType: 'MONTHLY_INSTALLMENT', amount: { amount: '68000.00', currency: 'ARS' }, ...overrides };
 }
 
 function mockRuns(runs, items = [], total = items.length) {
@@ -52,14 +53,20 @@ describe('MonthlyRunPage', () => {
     mockRuns([run()], [item(), item({ id: 2, enrollmentId: 502, result: 'RETRIES_EXHAUSTED' })], 437);
     renderWithProviders(<MonthlyRunPage />);
 
-    expect(await screen.findByText('Inscripción #501')).toBeInTheDocument();
+    expect(await screen.findByText('Alumno 1')).toBeInTheDocument();
+    expect(screen.getByText('alumno1@demo.local')).toBeInTheDocument();
+    expect(screen.getAllByText('Cuota mensual').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$ 68.000').length).toBeGreaterThan(0);
     expect(screen.getByTestId('counter-issued')).toHaveTextContent('430');
-    expect(screen.getByTestId('counter-failed')).toHaveTextContent('5');
-    expect(screen.getByTestId('counter-retriesExhausted')).toHaveTextContent('2');
+    expect(screen.getByTestId('counter-failed')).toHaveTextContent('2');
+    expect(screen.getByTestId('counter-issued-total')).toHaveTextContent('$ 29.240.000');
+    expect(screen.queryByText('Falladas')).not.toBeInTheDocument();
     expect(screen.getByText('Ya emitidas antes: 12')).toBeInTheDocument();
+    expect(screen.getByText('Pendientes de reintento: 5')).toBeInTheDocument();
+    expect(screen.getByText(/Próxima emisión automática/)).toBeInTheDocument();
     expect(screen.getByText('Mostrando 1–10 de 437')).toBeInTheDocument();
     expect(screen.getByText('Página 1 de 44')).toBeInTheDocument();
-    expect(screen.getAllByText('Reintentos agotados').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Con error').length).toBeGreaterThan(1);
     expect(screen.getByText('Con fallas')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -81,7 +88,7 @@ describe('MonthlyRunPage', () => {
     expect(screen.queryByRole('button', { name: 'Ver más' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
 
-    expect(await screen.findByText('Inscripción #502')).toBeInTheDocument();
+    expect(await screen.findByText('Alumno 2')).toBeInTheDocument();
     expect(requested).toEqual([
       { page: '0', size: '10' },
       { page: '1', size: '10' },
@@ -136,7 +143,7 @@ describe('MonthlyRunPage', () => {
     expect(await screen.findByText('No pudimos cargar la corrida del período.')).toBeInTheDocument();
   });
 
-  it('retries a single item from the row menu', async () => {
+  it('retries a single item from its detail', async () => {
     const retried = vi.fn();
     mockRuns([run()], [item()]);
     server.use(
@@ -147,34 +154,53 @@ describe('MonthlyRunPage', () => {
     );
     renderWithProviders(<MonthlyRunPage />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Acciones de Inscripción #501' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: /Reintentar ahora/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver detalle de Alumno 1' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Reintentar ahora/ }));
 
     await waitFor(() => expect(retried).toHaveBeenCalledTimes(1));
   });
 
-  it('retries every failed item in bulk but skips the ones that are not retryable', async () => {
-    const retriedIds = [];
-    mockRuns([run()], [item({ id: 1 }), item({ id: 2, result: 'RETRIES_EXHAUSTED' }), item({ id: 3, result: 'ISSUED' })]);
+  it('shows the reason under the state of an item with error', async () => {
+    mockRuns([run()], [item({ result: 'RETRIES_EXHAUSTED', message: 'Falta el CUIL del alumno' })]);
+    renderWithProviders(<MonthlyRunPage />);
+
+    expect(await screen.findByText('Falta el CUIL del alumno')).toBeInTheDocument();
+  });
+
+  it('filters by state asking the server for that result', async () => {
+    const results = [];
+    mockRuns([run()], [item()]);
     server.use(
-      http.post(`${API}/monthly-invoice-runs/7/items/:itemId/retries`, ({ params }) => {
-        retriedIds.push(params.itemId);
-        return HttpResponse.json(item({ result: 'ISSUED' }));
+      http.get(`${API}/monthly-invoice-runs/:runId/items`, ({ request }) => {
+        results.push(new URL(request.url).searchParams.get('result'));
+        return HttpResponse.json([item()], { headers: { 'X-Total-Count': '1' } });
       }),
     );
     renderWithProviders(<MonthlyRunPage />);
 
-    await userEvent.click(await screen.findByRole('button', { name: /Reintentar fallidos/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Con error/ }));
 
-    await waitFor(() => expect(retriedIds).toEqual(['1', '2']));
+    await waitFor(() => expect(results).toContain('RETRIES_EXHAUSTED'));
   });
 
-  it('disables the bulk retry when there is nothing to retry', async () => {
-    mockRuns([run()], [item({ result: 'ISSUED' })]);
+  it('searches students by name or email among the loaded items', async () => {
+    mockRuns([run()], [item({ id: 1, studentName: 'Ivan Sosa' }), item({ id: 2, studentName: 'Noelia Paz', studentEmail: 'noelia@demo.local' })]);
     renderWithProviders(<MonthlyRunPage />);
 
-    await screen.findByText('Inscripción #501');
-    expect(screen.getByRole('button', { name: /Reintentar fallidos de esta página/ })).toBeDisabled();
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Buscar por alumno' }), 'noelia');
+
+    expect(await screen.findByText('Noelia Paz')).toBeInTheDocument();
+    expect(screen.queryByText('Ivan Sosa')).not.toBeInTheDocument();
+  });
+
+  it('shows "Ejecutar emisión ahora" enabled only for the director with the reason otherwise', async () => {
+    mockRuns([run()], [item()]);
+    renderWithProviders(<MonthlyRunPage />);
+
+    const execute = await screen.findByRole('button', { name: 'Ejecutar emisión ahora' });
+    expect(execute).toBeDisabled();
+    expect(screen.getByText('La emisión la hace dirección.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Simular emisión' })).toBeEnabled();
   });
 });
 
@@ -216,5 +242,15 @@ describe('monthly run access by role', () => {
   it.each(['alumno', 'docente', 'preceptor'])('%s is blocked', (role) => {
     expect(roleRoutesFor(role).map((route) => route.path)).not.toContain('emision-mensual');
     expect(ROLE_CONFIG[role].pages).not.toContain('emision-mensual');
+  });
+});
+
+describe('nextAutomaticIssuance', () => {
+  it('points at the first of the next month at 04:00', () => {
+    expect(nextAutomaticIssuance(new Date(2026, 11, 21, 10, 0))).toBe('1 de enero de 2027, 04:00');
+  });
+
+  it('points at today when it is the first of the month before 04:00', () => {
+    expect(nextAutomaticIssuance(new Date(2026, 11, 1, 3, 0))).toBe('1 de diciembre de 2026, 04:00');
   });
 });

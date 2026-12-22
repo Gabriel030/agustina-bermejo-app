@@ -180,7 +180,7 @@ function PanelContent({ prospectId, prospectName, followUp, reload, assignees, c
     <>
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
         {!canManage && (
-          <ReadOnlyNotice>Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un Director.</ReadOnlyNotice>
+          <ReadOnlyNotice>Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un ADMIN.</ReadOnlyNotice>
         )}
         {conflict && (
           <div role="alert">
