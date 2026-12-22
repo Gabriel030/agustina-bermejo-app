@@ -108,7 +108,7 @@ public class StaffController {
             @RequestParam(required = false) String search) {
         return listStaffUseCase.list(new ListStaffCommand(role, status, search))
                 .stream()
-                .map(result -> StaffResponse.from(result.person(), result.role(), result.lastAccessAt()))
+                .map(item -> StaffResponse.from(item.staff().person(), item.staff().role(), item.lastAccessAt()))
                 .toList();
     }
 

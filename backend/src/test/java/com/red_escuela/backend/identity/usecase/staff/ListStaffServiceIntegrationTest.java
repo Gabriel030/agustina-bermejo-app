@@ -81,7 +81,7 @@ class ListStaffServiceIntegrationTest extends AbstractIntegrationTest {
 
     private List<String> lastnames(ListStaffCommand command) {
         return listStaffUseCase.list(command).stream()
-                .map(result -> result.person().getLastname())
+                .map(item -> item.staff().person().getLastname())
                 .filter(lastname -> lastname.startsWith(MARK))
                 .toList();
     }
@@ -169,9 +169,9 @@ class ListStaffServiceIntegrationTest extends AbstractIntegrationTest {
         entityManager.flush();
     }
 
-    private StaffUseCaseResult resultFor(String lastname) {
+    private StaffListItem resultFor(String lastname) {
         return listStaffUseCase.list(new ListStaffCommand(null, null, null)).stream()
-                .filter(result -> lastname.equals(result.person().getLastname()))
+                .filter(item -> lastname.equals(item.staff().person().getLastname()))
                 .findFirst()
                 .orElseThrow();
     }
@@ -215,6 +215,6 @@ class ListStaffServiceIntegrationTest extends AbstractIntegrationTest {
     void createdAtIsStampedWhenThePersonIsPersisted() {
         actAs("DIRECTOR");
 
-        assertThat(resultFor(MARK + "A1").person().getCreatedAt()).isNotNull();
+        assertThat(resultFor(MARK + "A1").staff().person().getCreatedAt()).isNotNull();
     }
 }

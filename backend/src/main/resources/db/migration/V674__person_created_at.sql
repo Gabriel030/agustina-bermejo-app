@@ -15,3 +15,5 @@ from (
     group by person_id
 ) least_of
 where p.id = least_of.person_id;
+
+alter table person alter column created_at set default now();

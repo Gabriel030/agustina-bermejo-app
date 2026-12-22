@@ -177,7 +177,7 @@ class EducationListQueryCountTest extends AbstractIntegrationTest {
 
         List<StaffResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, STAFF_LIST_QUERIES,
                 () -> listStaffUseCase.list(new ListStaffCommand(null, null, null)).stream()
-                        .map(result -> StaffResponse.from(result.person(), result.role())).toList());
+                        .map(item -> StaffResponse.from(item.staff().person(), item.staff().role(), item.lastAccessAt())).toList());
 
         assertThat(responses).hasSize(MANY);
         assertThat(responses).allSatisfy(response -> assertThat(response.role()).isEqualTo("DOCENTE"));
