@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
+import { AlarmClock, BookOpen, CalendarDays, CalendarRange, ClipboardList, Clock, FileText, GraduationCap, Hash, Pause } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
+import { ChangesBar } from '@/components/ChangesBar';
 import { ChangesTable } from '@/components/ChangesTable';
 import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { useUpdateYearBillingConfiguration } from '@/features/academic-structure/hooks/useCohorts';
 import { MESES } from '@/features/academic-structure/lib/aniosLectivos';
 import {
@@ -19,21 +20,14 @@ import {
   toBillingForm,
   toBillingPayload,
 } from '@/features/academic-structure/lib/billingConfigForm';
-import { NativeSelect } from '@/components/ui/native-select';
+import { BillingSettingRow, BillingSettingSwitch, BillingSettingsSection } from './BillingSettingRow';
 
 const STEPS = [
   { key: 'changes', label: 'Cambios' },
   { key: 'confirm', label: 'Confirmar' },
 ];
 
-function FieldLabel({ htmlFor, tip, tipLabel, children }) {
-  return (
-    <div className="flex items-center gap-1">
-      <Label htmlFor={htmlFor}>{children}</Label>
-      {tip && <InfoTip label={tipLabel}>{tip}</InfoTip>}
-    </div>
-  );
-}
+const SECOND_MONTH_BLOCK_REASON = 'Corregí los campos marcados para poder revisar';
 
 function Timeline({ events, title }) {
   if (events.length === 0) return null;
@@ -78,12 +72,20 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
   const openingError = advanceOpeningError(term, form.advanceEnrollmentFeeOpensOn);
   const secondMonthError = twoFees && Number(form.secondEnrollmentFeeMonth) <= Number(form.firstEnrollmentFeeMonth);
   const timeline = billingTimeline({ term, form });
+  const blockedReason = openingError || secondMonthError ? SECOND_MONTH_BLOCK_REASON : undefined;
 
   function set(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
+  function discard() {
+    setForm(base);
+    setOpensFromDate(base.advanceEnrollmentFeeOpensOn !== '');
+    setViolations([]);
+  }
+
   function review() {
+    if (openingError) return;
     if (secondMonthError) {
       toast.error('El mes de la segunda matrícula tiene que ser posterior al de la primera.');
       return;
@@ -103,7 +105,15 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
     }
   }
 
-  const stepper = <Stepper pasos={STEPS} pasoActual={step} pasosVisitados={step === 'confirm' ? ['changes', 'confirm'] : ['changes']} onStepClick={(key) => key === 'changes' && setStep('changes')} />;
+  const stepper = (
+    <Stepper
+      pasos={STEPS}
+      pasoActual={step}
+      pasosVisitados={step === 'confirm' ? ['changes', 'confirm'] : ['changes']}
+      onStepClick={(key) => key === 'changes' && setStep('changes')}
+      compact
+    />
+  );
 
   const violationList = violations.length > 0 && (
     <ul role="alert" className="list-disc space-y-1 pl-5 text-size-14 text-danger">
@@ -148,138 +158,165 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="font-heading text-size-20 font-semibold text-ink">Configurar cobro — {title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-heading text-size-20 font-semibold text-ink">Configurar cobro — {title}</h2>
+        <Button variant="outline" onClick={onClose}>
+          Cancelar
+        </Button>
+      </div>
       {stepper}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <Card className="flex flex-col gap-4 p-5">
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="anio-apertura" tipLabel="Qué significa Matrícula anticipada · Abre" tip={advanceTip(term)}>
-              Matrícula anticipada · Abre
-            </FieldLabel>
-            <NativeSelect
-              id="anio-apertura"
-              value={opensFromDate ? 'date' : 'window'}
-              onChange={(event) => {
-                const fromDate = event.target.value === 'date';
-                setOpensFromDate(fromDate);
-                set('advanceEnrollmentFeeOpensOn', fromDate ? (term?.enrollmentStart?.split('T')[0] ?? '') : '');
-              }}
+        <div className="flex flex-col gap-5">
+          <BillingSettingsSection title="Matrícula">
+            <BillingSettingRow
+              icon={CalendarDays}
+              title="Matrícula anticipada · Abre"
+              description="Desde cuándo se puede generar la del año siguiente."
+              htmlFor="anio-apertura"
+              tipLabel="Qué significa Matrícula anticipada · Abre"
+              tip={advanceTip(term)}
             >
-              <option value="window">Con la inscripción</option>
-              <option value="date">Desde una fecha</option>
-            </NativeSelect>
-            {opensFromDate && (
-              <Input
-                aria-label="Fecha de apertura de la matrícula anticipada"
-                type="date"
-                max={term?.enrollmentEnd?.split('T')[0]}
-                value={form.advanceEnrollmentFeeOpensOn}
-                onChange={(event) => set('advanceEnrollmentFeeOpensOn', event.target.value)}
-              />
-            )}
-            {openingError && <p role="alert" className="text-size-12 text-danger">{openingError}</p>}
-          </div>
+              <NativeSelect
+                id="anio-apertura"
+                className="sm:w-60"
+                value={opensFromDate ? 'date' : 'window'}
+                onChange={(event) => {
+                  const fromDate = event.target.value === 'date';
+                  setOpensFromDate(fromDate);
+                  set('advanceEnrollmentFeeOpensOn', fromDate ? (term?.enrollmentStart?.split('T')[0] ?? '') : '');
+                }}
+              >
+                <option value="window">Con la inscripción</option>
+                <option value="date">Desde una fecha</option>
+              </NativeSelect>
+              {opensFromDate && (
+                <Input
+                  aria-label="Fecha de apertura de la matrícula anticipada"
+                  type="date"
+                  className="sm:w-60"
+                  max={term?.enrollmentEnd?.split('T')[0]}
+                  value={form.advanceEnrollmentFeeOpensOn}
+                  onChange={(event) => set('advanceEnrollmentFeeOpensOn', event.target.value)}
+                />
+              )}
+              {openingError && <p role="alert" className="text-size-12 text-danger">{openingError}</p>}
+            </BillingSettingRow>
 
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel
+            <BillingSettingRow
+              icon={Hash}
+              title="Cantidad de matrículas por año"
+              description="Cuántas matrículas se cobran en el año."
               htmlFor="anio-cantidad"
-              tipLabel="Qué significa Cantidad de matrículas por año"
-              tip="Con 1 por año se cobra una sola matrícula que cubre los dos cuatrimestres. Con 2 se cobra una por cuatrimestre."
             >
-              Cantidad de matrículas por año
-            </FieldLabel>
-            <NativeSelect id="anio-cantidad" value={form.enrollmentFeeCount} onChange={(event) => set('enrollmentFeeCount', event.target.value)}>
-              <option value="1">1 por año (cubre los dos cuatrimestres)</option>
-              <option value="2">2 por año (una por cuatrimestre)</option>
-            </NativeSelect>
-          </div>
+              <NativeSelect id="anio-cantidad" className="sm:w-60" value={form.enrollmentFeeCount} onChange={(event) => set('enrollmentFeeCount', event.target.value)}>
+                <option value="1">1 por año (cubre los dos cuatrimestres)</option>
+                <option value="2">2 por año (una por cuatrimestre)</option>
+              </NativeSelect>
+            </BillingSettingRow>
 
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel
+            <BillingSettingRow
+              icon={CalendarRange}
+              title={`Mes de la ${twoFees ? 'primera ' : ''}matrícula`}
+              description="Mes al que corresponde la matrícula."
               htmlFor="anio-primer-mes"
               tipLabel="Qué significa Mes de la matrícula"
               tip="Es el mes al que corresponde la matrícula. La emisión se calcula a partir de la apertura de la inscripción y de los meses de anticipación."
             >
-              Mes de la {twoFees ? 'primera ' : ''}matrícula
-            </FieldLabel>
-            <NativeSelect id="anio-primer-mes" value={form.firstEnrollmentFeeMonth} onChange={(event) => set('firstEnrollmentFeeMonth', event.target.value)}>
-              {MESES.map((name, i) => <option key={name} value={String(i + 1)}>{name}</option>)}
-            </NativeSelect>
-          </div>
-
-          {twoFees && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="anio-segundo-mes">Mes de la segunda matrícula</Label>
-              <NativeSelect id="anio-segundo-mes" value={form.secondEnrollmentFeeMonth} onChange={(event) => set('secondEnrollmentFeeMonth', event.target.value)}>
+              <NativeSelect id="anio-primer-mes" className="sm:w-60" value={form.firstEnrollmentFeeMonth} onChange={(event) => set('firstEnrollmentFeeMonth', event.target.value)}>
                 {MESES.map((name, i) => <option key={name} value={String(i + 1)}>{name}</option>)}
               </NativeSelect>
-            </div>
-          )}
+            </BillingSettingRow>
 
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="anio-anticipacion" tipLabel="Qué significa Meses de anticipación" tip={leadMonthsTip(term, form)}>
-              Meses de anticipación a la inscripción
-            </FieldLabel>
-            <Input id="anio-anticipacion" type="number" min="0" max="6" value={form.enrollmentFeeLeadMonths} onChange={(event) => set('enrollmentFeeLeadMonths', event.target.value)} />
-          </div>
+            {twoFees && (
+              <BillingSettingRow
+                icon={CalendarRange}
+                title="Mes de la segunda matrícula"
+                description="Tiene que ser posterior al de la primera."
+                htmlFor="anio-segundo-mes"
+              >
+                <NativeSelect id="anio-segundo-mes" className="sm:w-60" value={form.secondEnrollmentFeeMonth} onChange={(event) => set('secondEnrollmentFeeMonth', event.target.value)}>
+                  {MESES.map((name, i) => <option key={name} value={String(i + 1)}>{name}</option>)}
+                </NativeSelect>
+              </BillingSettingRow>
+            )}
 
-          <div className="flex flex-col gap-1.5">
-            <FieldLabel
+            <BillingSettingRow
+              icon={Clock}
+              title="Meses de anticipación a la inscripción"
+              description="Cuánto antes de abrir la inscripción se emite."
+              htmlFor="anio-anticipacion"
+              tipLabel="Qué significa Meses de anticipación"
+              tip={leadMonthsTip(term, form)}
+            >
+              <div className="flex items-center gap-2">
+                <Input id="anio-anticipacion" type="number" min="0" max="6" className="w-24" value={form.enrollmentFeeLeadMonths} onChange={(event) => set('enrollmentFeeLeadMonths', event.target.value)} />
+                <span className="text-size-13 text-ink-soft">meses</span>
+              </div>
+            </BillingSettingRow>
+
+            <BillingSettingRow
+              icon={AlarmClock}
+              title="Vencimiento si se emite fuera de ventana"
+              description="Días para pagar una matrícula emitida tarde."
               htmlFor="anio-dias-tardia"
               tipLabel="Qué significa Días de vencimiento fuera de ventana"
               tip="Solo aplica si la matrícula se genera cuando la ventana de inscripción ya cerró: vence esa cantidad de días después de generarse. Con 10, una matrícula generada el 20/03 vence el 30/03."
             >
-              Días de vencimiento de una matrícula emitida fuera de ventana
-            </FieldLabel>
-            <Input id="anio-dias-tardia" type="number" min="1" max="60" value={form.lateEnrollmentFeeDueDays} onChange={(event) => set('lateEnrollmentFeeDueDays', event.target.value)} />
-          </div>
+              <div className="flex items-center gap-2">
+                <Input id="anio-dias-tardia" type="number" min="1" max="60" className="w-24" value={form.lateEnrollmentFeeDueDays} onChange={(event) => set('lateEnrollmentFeeDueDays', event.target.value)} />
+                <span className="text-size-13 text-ink-soft">días</span>
+              </div>
+            </BillingSettingRow>
+          </BillingSettingsSection>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="flex items-center gap-1 text-size-14 font-medium text-ink">
-              Qué bloquea la matrícula impaga
-              <InfoTip label="Qué significa Qué bloquea la matrícula impaga">
-                Si la matrícula está impaga, la alumna no puede hacer lo que esté tildado acá hasta que la pague.
-              </InfoTip>
-            </legend>
-            {[
-              ['blocksEnrollment', 'Inscripción a materias'],
-              ['blocksExamRegistration', 'Inscripción a mesas de examen'],
-              ['blocksCertificates', 'Pedido de certificados'],
-            ].map(([key, label]) => (
-              <label key={key} className="flex items-center gap-2 text-size-13 text-ink">
-                <Checkbox checked={form[key]} onCheckedChange={(checked) => set(key, checked === true)} />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <BillingSettingsSection title="Quién paga">
+            <BillingSettingRow
+              icon={GraduationCap}
+              title="Alumnos que solo rinden finales"
+              description="¿Deben pagar la matrícula?"
+              htmlFor="anio-solo-finales"
+            >
+              <BillingSettingSwitch id="anio-solo-finales" checked={form.requireEnrollmentFeeForFinalExamOnlyStudents} onCheckedChange={(checked) => set('requireEnrollmentFeeForFinalExamOnlyStudents', checked)} />
+            </BillingSettingRow>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="anio-solo-finales">Alumnos que solo rinden finales: ¿deben pagar matrícula?</Label>
-            <NativeSelect id="anio-solo-finales" value={form.requireEnrollmentFeeForFinalExamOnlyStudents ? 'si' : 'no'} onChange={(event) => set('requireEnrollmentFeeForFinalExamOnlyStudents', event.target.value === 'si')}>
-              <option value="no">No</option>
-              <option value="si">Sí</option>
-            </NativeSelect>
-          </div>
+            <BillingSettingRow
+              icon={Pause}
+              title="Alumnos en pausa académica"
+              description="¿Siguen pagando cuotas y matrícula?"
+              htmlFor="anio-paga-pausa"
+            >
+              <BillingSettingSwitch id="anio-paga-pausa" checked={form.paysWhilePaused} onCheckedChange={(checked) => set('paysWhilePaused', checked)} />
+            </BillingSettingRow>
+          </BillingSettingsSection>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="anio-paga-pausa">Alumnos en pausa académica: ¿pagan cuotas y matrícula?</Label>
-            <NativeSelect id="anio-paga-pausa" value={form.paysWhilePaused ? 'si' : 'no'} onChange={(event) => set('paysWhilePaused', event.target.value === 'si')}>
-              <option value="no">No</option>
-              <option value="si">Sí</option>
-            </NativeSelect>
-          </div>
-        </Card>
+          <BillingSettingsSection
+            title="Qué se bloquea con matrícula impaga"
+            tipLabel="Qué significa Qué bloquea la matrícula impaga"
+            tip="Si la matrícula está impaga, la alumna no puede hacer lo que esté activado acá hasta que la pague."
+          >
+            <BillingSettingRow icon={BookOpen} title="Inscripción a materias" description="Hasta que pague la matrícula." htmlFor="anio-bloquea-materias">
+              <BillingSettingSwitch id="anio-bloquea-materias" checked={form.blocksEnrollment} onCheckedChange={(checked) => set('blocksEnrollment', checked)} />
+            </BillingSettingRow>
+
+            <BillingSettingRow icon={ClipboardList} title="Inscripción a mesas de examen" description="Hasta que pague la matrícula." htmlFor="anio-bloquea-mesas">
+              <BillingSettingSwitch id="anio-bloquea-mesas" checked={form.blocksExamRegistration} onCheckedChange={(checked) => set('blocksExamRegistration', checked)} />
+            </BillingSettingRow>
+
+            <BillingSettingRow icon={FileText} title="Pedido de certificados" description="Hasta que pague la matrícula." htmlFor="anio-bloquea-certificados">
+              <BillingSettingSwitch id="anio-bloquea-certificados" checked={form.blocksCertificates} onCheckedChange={(checked) => set('blocksCertificates', checked)} />
+            </BillingSettingRow>
+          </BillingSettingsSection>
+        </div>
 
         <Timeline events={timeline} title={`Así queda el año ${title.replace('Año lectivo ', '')}`} />
       </div>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button variant="primary" onClick={review} disabled={rows.length === 0 || Boolean(openingError)}>
-          Revisar cambios
-        </Button>
-      </div>
+      <ChangesBar
+        changeCount={rows.length}
+        blockedReason={blockedReason}
+        info="Primero revisás qué cambia y después confirmás con Guardar cambios."
+        onDiscard={discard}
+        onReview={review}
+      />
     </div>
   );
 }
