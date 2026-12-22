@@ -102,7 +102,7 @@ describe('DebtBlockExceptionsSection', () => {
     expect(within(dialog).queryByRole('option', { name: /Ciclo viejo/ })).not.toBeInTheDocument();
   });
 
-  it('tells the user the request was sent to the Director when the grant is pending', async () => {
+  it('tells the user the request was sent to the ADMIN when the grant is pending', async () => {
     useExceptions([]);
     useTerms();
     server.use(http.post(`${API}/students/7/debt-block-exceptions`, () => HttpResponse.json({ authorizationRequestId: 55 }, { status: 202 })));
@@ -115,7 +115,7 @@ describe('DebtBlockExceptionsSection', () => {
     await user.type(within(dialog).getByLabelText(/Motivo/), 'Plan de pago acordado');
     await user.click(within(dialog).getByRole('button', { name: 'Habilitar' }));
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Pedido enviado al Director'));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Pedido enviado al ADMIN'));
   });
 
   it('shows the expiry date and marks an expired exception', async () => {

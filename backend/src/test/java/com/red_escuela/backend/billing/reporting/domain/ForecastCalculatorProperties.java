@@ -126,9 +126,11 @@ class ForecastCalculatorProperties {
     void possibleTotalIsPeopleTimesMonthlyFee(@ForAll("possibleFacts") List<ForecastPossibleFact> possibles) {
         ForecastResult result = run(ceiling(), List.of(), List.of(), List.of(), possibles);
 
-        for (int index = 0; index < possibles.size(); index++) {
-            assertThat(result.possibles().get(index).total()).isEqualTo(possibles.get(index).monthlyFee().multipliedBy(possibles.get(index).people()));
-        }
+        long requestedPeople = possibles.stream().mapToLong(ForecastPossibleFact::people).sum();
+        long groupedPeople = result.possibles().stream().mapToLong(ForecastPossible::people).sum();
+
+        assertThat(groupedPeople).isEqualTo(requestedPeople);
+        result.possibles().forEach(possible -> assertThat(possible.total()).isEqualTo(possible.monthlyFee().multipliedBy(possible.people())));
     }
 
     @Property(seed = SEED)

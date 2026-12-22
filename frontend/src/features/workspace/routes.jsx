@@ -16,7 +16,7 @@ export const routes = {
   shared: [],
   role: [
     { roles: ['alumno'], path: 'inicio', element: <AlumnoInicio /> },
-    { roles: ['alumno'], path: 'calendario', trail: [['Calendario']], element: <AlumnoCalendario /> },
+    { roles: ['alumno', 'docente', 'preceptor', 'administrativo', 'subdirector', 'director'], path: 'calendario', trail: [['Calendario']], element: <AlumnoCalendario /> },
     { roles: ['director'], path: 'inicio', element: <DirectorInicio /> },
     { roles: ['administrativo'], path: 'inicio', excludeSubdirector: true, element: <AdministrativoInicio /> },
     { roles: ['subdirector'], path: 'inicio', element: <SubdirectorInicio /> },

@@ -15,3 +15,4 @@ export { useHolidays } from './hooks/useHolidays';
 export { TERM_TYPE_LABELS } from './lib/terms';
 export { useSubjects } from './hooks/useSubjects';
 export { useUnsavedChangesGuard } from './components/UnsavedChangesGuard';
+export { MissingHolidaysNotice } from './components/MissingHolidaysNotice';

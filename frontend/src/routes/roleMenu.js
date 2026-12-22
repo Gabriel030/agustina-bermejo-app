@@ -7,6 +7,7 @@ const solicitudes = { slug: 'solicitudes-de-asistencia', label: 'Solicitudes de 
 const cohortRetention = { slug: 'analitica/retencion-por-cohorte', label: 'Retención por cohorte', icon: UsersRound };
 const combinedRisk = { slug: 'analitica/riesgo-combinado', label: 'Riesgo combinado', icon: Siren };
 const atRiskAttendance = { slug: 'asistencia/en-riesgo', label: 'Alumnos en riesgo', icon: TriangleAlert };
+const calendar = { slug: 'calendario', label: 'Calendario', icon: CalendarDays };
 const aulas = { slug: 'aulas', label: 'Aulas', icon: DoorOpen };
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
 const holidays = { slug: 'feriados', label: 'Feriados', icon: CalendarDays };
@@ -57,6 +58,7 @@ const approvals = { slug: 'aprobaciones', label: 'Aprobaciones', icon: CheckCirc
 
 const administrativeMenu = [
   inicio,
+  calendar,
   alumnos,
   personal,
   enrollmentApplications,
@@ -103,7 +105,7 @@ const administrativeMenu = [
 export const ROLE_MENU = {
   alumno: [
     inicio,
-    { slug: 'calendario', label: 'Calendario', icon: CalendarDays },
+    calendar,
     { slug: 'mis-cursos', label: 'Mis comisiones y notas', icon: BookOpen },
     { slug: 'mis-carreras', label: 'Mis carreras y notas', icon: GraduationCap },
     { to: '/alumno/mis-carreras?tab=mesas-de-examen', label: 'Mesas de examen (finales)', icon: FileCheck2 },
@@ -114,12 +116,14 @@ export const ROLE_MENU = {
   ],
   docente: [
     inicio,
+    calendar,
     { slug: 'mis-comisiones', label: 'Mis comisiones', icon: ClipboardList },
     { slug: 'tomar-asistencia', label: 'Tomar asistencia', icon: CalendarCheck },
     examBoards,
   ],
   preceptor: [
     inicio,
+    calendar,
     alumnos,
     enrollmentApplications,
     waitlists,
@@ -146,6 +150,7 @@ export const ROLE_MENU = {
   ],
   director: [
     inicio,
+    calendar,
     alumnos,
     waitlists,
     crmSummary,
@@ -200,7 +205,7 @@ export const ROLE_MENU = {
     holidays,
     shifts,
   ],
-  platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus }, audit, backups],
+  platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus, hidden: true }, audit, backups],
 };
 
 export function pagesFor(role) {
@@ -234,7 +239,7 @@ const administrativeIntakeSections = [
 
 const administrativeOfferingSections = [
   { id: 'curriculum', label: 'Qué se dicta', slugs: ['gestion-academica', 'aulas'] },
-  { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'feriados'] },
+  { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'feriados', 'calendario'] },
 ];
 
 const administrativeGraduationSections = [
@@ -267,7 +272,7 @@ const MENU_GROUPS = {
       label: 'Oferta y calendario',
       sections: [
         { id: 'curriculum', label: 'Qué se dicta', slugs: ['oferta-academica', 'aulas'] },
-        { id: 'calendar', label: 'Calendario', slugs: ['periodos'] },
+        { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'calendario'] },
       ],
     },
   ],
@@ -371,7 +376,7 @@ const MENU_GROUPS = {
       label: 'Oferta y calendario',
       sections: [
         { id: 'curriculum', label: 'Qué se dicta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'esquemas-evaluacion'] },
-        { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'feriados', 'turnos'] },
+        { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'feriados', 'turnos', 'calendario'] },
       ],
     },
     {

@@ -75,7 +75,7 @@ public class ApprovedSubjectGradesReader {
     private ApprovedSubjectGrade gradeOf(ApprovedSubjectView view, Grade grade,
             LocalDate approvedOn) {
         return new ApprovedSubjectGrade(view.subject().subjectId(), view.subject().subjectName(),
-                view.subject().curricularYear(), view.approvalSource(), grade, approvedOn);
+                view.subject().curricularYear(), view.approvalSource(), grade, approvedOn, view.keptOutOfPlan());
     }
 
     private Map<Long, ApprovedCourseworkGradeRow> latestCourseworkBySubject(Long programEnrollmentId) {

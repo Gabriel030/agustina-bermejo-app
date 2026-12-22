@@ -137,7 +137,7 @@ export function StudentPaymentsCard({ studentId, invoices = [] }) {
         {!isDirector && (
           <p className="flex items-center gap-2 px-5 py-3 text-xs text-ink-faint">
             <Lock className="size-3.5" aria-hidden="true" />
-            La revocación de aprobaciones la hace el director.
+            La revocación de aprobaciones la hace el ADMIN.
           </p>
         )}
       </Card>

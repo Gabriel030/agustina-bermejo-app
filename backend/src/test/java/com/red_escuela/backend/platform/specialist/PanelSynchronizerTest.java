@@ -31,11 +31,12 @@ class PanelSynchronizerTest {
 
     private final PanelHeartbeatClient client = mock(PanelHeartbeatClient.class);
     private final PanelHeartbeatReportBuilder reportBuilder = mock(PanelHeartbeatReportBuilder.class);
+    private final PanelAdminCommandApplier adminApplier = mock(PanelAdminCommandApplier.class);
     private final PanelFeatureChangeApplier changeApplier = mock(PanelFeatureChangeApplier.class);
 
     private PanelSynchronizer synchronizerAt(Instant now) {
-        when(reportBuilder.build(any())).thenReturn(REPORT);
-        return new PanelSynchronizer(client, reportBuilder, changeApplier, Clock.fixed(now, ZoneOffset.UTC), 300);
+        when(reportBuilder.build(any(), any())).thenReturn(REPORT);
+        return new PanelSynchronizer(client, reportBuilder, changeApplier, adminApplier, Clock.fixed(now, ZoneOffset.UTC), 300);
     }
 
     @Test
@@ -64,8 +65,8 @@ class PanelSynchronizerTest {
 
     @Test
     void anUnexpectedErrorInTheReportIsAlsoContained() {
-        when(reportBuilder.build(any())).thenThrow(new IllegalStateException("snapshot no disponible"));
-        PanelSynchronizer synchronizer = new PanelSynchronizer(client, reportBuilder, changeApplier, Clock.fixed(START, ZoneOffset.UTC), 300);
+        when(reportBuilder.build(any(), any())).thenThrow(new IllegalStateException("snapshot no disponible"));
+        PanelSynchronizer synchronizer = new PanelSynchronizer(client, reportBuilder, changeApplier, adminApplier, Clock.fixed(START, ZoneOffset.UTC), 300);
 
         assertThatCode(synchronizer::synchronizeIfDue).doesNotThrowAnyException();
 
@@ -84,7 +85,7 @@ class PanelSynchronizerTest {
 
         verify(client, times(2)).send(REPORT);
         ArgumentCaptor<List<FeatureChangeOutcome>> reported = ArgumentCaptor.forClass(List.class);
-        verify(reportBuilder, times(2)).build(reported.capture());
+        verify(reportBuilder, times(2)).build(reported.capture(), any());
         assertThat(reported.getAllValues().get(0)).isEmpty();
         assertThat(reported.getAllValues().get(1)).containsExactly(FeatureChangeOutcome.applied(7L));
     }
@@ -98,8 +99,8 @@ class PanelSynchronizerTest {
                 .thenReturn(new InstituteHeartbeatReply(300, List.of()));
         when(changeApplier.apply(DESIRED)).thenReturn(FeatureChangeOutcome.rejected(7L, "UNKNOWN_FEATURE"));
         MutableInstant now = new MutableInstant(START);
-        when(reportBuilder.build(any())).thenReturn(REPORT);
-        PanelSynchronizer synchronizer = new PanelSynchronizer(client, reportBuilder, changeApplier, now.clock(), 300);
+        when(reportBuilder.build(any(), any())).thenReturn(REPORT);
+        PanelSynchronizer synchronizer = new PanelSynchronizer(client, reportBuilder, changeApplier, adminApplier, now.clock(), 300);
 
         synchronizer.synchronizeIfDue();
         synchronizer.synchronizeIfDue();
@@ -109,7 +110,7 @@ class PanelSynchronizerTest {
         synchronizer.synchronizeIfDue();
 
         ArgumentCaptor<List<FeatureChangeOutcome>> reported = ArgumentCaptor.forClass(List.class);
-        verify(reportBuilder, times(4)).build(reported.capture());
+        verify(reportBuilder, times(4)).build(reported.capture(), any());
         assertThat(reported.getAllValues().get(0)).isEmpty();
         assertThat(reported.getAllValues().get(1)).containsExactly(FeatureChangeOutcome.rejected(7L, "UNKNOWN_FEATURE"));
         assertThat(reported.getAllValues().get(2)).containsExactly(FeatureChangeOutcome.rejected(7L, "UNKNOWN_FEATURE"));
@@ -121,15 +122,15 @@ class PanelSynchronizerTest {
         when(client.send(any())).thenReturn(new InstituteHeartbeatReply(300, List.of(DESIRED)), new InstituteHeartbeatReply(300, List.of()));
         when(changeApplier.apply(DESIRED)).thenThrow(new IllegalStateException("base no disponible"));
         MutableInstant now = new MutableInstant(START);
-        when(reportBuilder.build(any())).thenReturn(REPORT);
-        PanelSynchronizer synchronizer = new PanelSynchronizer(client, reportBuilder, changeApplier, now.clock(), 300);
+        when(reportBuilder.build(any(), any())).thenReturn(REPORT);
+        PanelSynchronizer synchronizer = new PanelSynchronizer(client, reportBuilder, changeApplier, adminApplier, now.clock(), 300);
 
         assertThatCode(synchronizer::synchronizeIfDue).doesNotThrowAnyException();
         now.advanceSeconds(3600);
         synchronizer.synchronizeIfDue();
 
         ArgumentCaptor<List<FeatureChangeOutcome>> reported = ArgumentCaptor.forClass(List.class);
-        verify(reportBuilder, times(2)).build(reported.capture());
+        verify(reportBuilder, times(2)).build(reported.capture(), any());
         assertThat(reported.getAllValues().get(1)).isEmpty();
     }
 

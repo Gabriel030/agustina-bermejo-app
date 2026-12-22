@@ -8,15 +8,19 @@ import org.springframework.stereotype.Component;
 public class InstituteHeartbeatReplier {
 
     private final InstituteFeatureChangeResolver changeResolver;
+    private final InstituteAdminCommandResolver adminCommandResolver;
     private final int pollIntervalSeconds;
 
     public InstituteHeartbeatReplier(
-            InstituteFeatureChangeResolver changeResolver, @Value("${app.platform.panel.poll-interval-seconds:300}") int pollIntervalSeconds) {
+            InstituteFeatureChangeResolver changeResolver,
+            InstituteAdminCommandResolver adminCommandResolver,
+            @Value("${app.platform.panel.poll-interval-seconds:300}") int pollIntervalSeconds) {
         this.changeResolver = changeResolver;
+        this.adminCommandResolver = adminCommandResolver;
         this.pollIntervalSeconds = pollIntervalSeconds;
     }
 
     public InstituteHeartbeatReply reply(Long instituteId) {
-        return new InstituteHeartbeatReply(pollIntervalSeconds, changeResolver.desiredFor(instituteId));
+        return new InstituteHeartbeatReply(pollIntervalSeconds, changeResolver.desiredFor(instituteId), adminCommandResolver.desiredFor(instituteId));
     }
 }

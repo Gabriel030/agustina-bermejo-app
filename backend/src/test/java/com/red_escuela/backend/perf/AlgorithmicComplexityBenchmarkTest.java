@@ -180,7 +180,8 @@ class AlgorithmicComplexityBenchmarkTest {
             Mockito.when(sectionRepository.findByProgramEnrollmentId(any())).thenReturn(List.of());
             Mockito.when(sectionRepository.existsByProgramEnrollmentIdAndStatusIn(any(), any())).thenReturn(false);
             reader = new ProgramProgressReader(enrollmentRepository, sectionRepository, curriculumFinder,
-                    new SubjectApprovalLookup(sectionRepository, Mockito.mock(SubjectEquivalenceRepository.class)));
+                    new SubjectApprovalLookup(sectionRepository, Mockito.mock(SubjectEquivalenceRepository.class)),
+                    Mockito.mock(com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder.class));
         }
     }
 

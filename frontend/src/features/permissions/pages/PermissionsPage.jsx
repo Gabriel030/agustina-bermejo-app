@@ -131,7 +131,7 @@ function PermissionsGrid({ catalog, grid }) {
     } catch (error) {
       setSaveError(
         error?.code === GRID_FORBIDDEN_CODE
-          ? { title: 'No se guardó nada.', message: 'No tenés permiso para cambiar la grilla. Solo el Director puede editarla; si creés que es un error, pedíselo a él.' }
+          ? { title: 'No se guardó nada.', message: 'No tenés permiso para cambiar la grilla. Solo el ADMIN puede editarla; si creés que es un error, pedíselo a él.' }
           : {
               title: 'No pudimos guardar todo.',
               message:
@@ -266,7 +266,7 @@ export function PermissionsPage() {
         <EmptyState
           icon={<Lock className="mx-auto size-6 text-ink-soft" aria-hidden="true" />}
           title="No tenés acceso a esta pantalla"
-          description="Esta pantalla es para el Director, y el Subdirector puede verla sin editarla. Si creés que es un error, pedíselo a quien administra tu institución."
+          description="Esta pantalla es para el ADMIN, y el Subdirector puede verla sin editarla. Si creés que es un error, pedíselo a quien administra tu institución."
           action={
             <Button asChild variant="outline">
               <Link to="/">Volver al inicio</Link>

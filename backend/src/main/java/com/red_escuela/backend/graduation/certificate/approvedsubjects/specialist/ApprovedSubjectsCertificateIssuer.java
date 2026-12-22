@@ -176,7 +176,8 @@ public class ApprovedSubjectsCertificateIssuer implements ApprovedSubjectsCertif
     }
 
     private ApprovedSubjectLine lineOf(ApprovedSubjectGrade grade) {
-        return new ApprovedSubjectLine(grade.subjectName(), grade.curricularYear(), Grade.valueOrNull(grade.grade()), grade.approvedOn());
+        return new ApprovedSubjectLine(grade.subjectName(), grade.curricularYear(), Grade.valueOrNull(grade.grade()), grade.approvedOn(),
+                grade.keptOutOfPlan());
     }
 
     private void requireDailyAllowance(Long studentId, LocalDateTime now) {

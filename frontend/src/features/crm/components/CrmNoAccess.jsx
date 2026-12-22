@@ -6,7 +6,7 @@ export function CrmNoAccess() {
     <EmptyState
       icon={Lock}
       title="No tenés acceso al CRM"
-      description="Este módulo es para Preceptores, Administrativos y Directivos. Si lo necesitás, pedíselo a un Director."
+      description="Este módulo es para Preceptores, Administrativos y Directivos. Si lo necesitás, pedíselo a un ADMIN."
     />
   );
 }

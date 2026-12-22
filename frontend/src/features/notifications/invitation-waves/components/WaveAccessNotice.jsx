@@ -15,7 +15,7 @@ export function WaveAccessNotice({ access }) {
         <span className="flex items-start gap-2">
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
-            Para iniciar, reanudar, cancelar o reintentar necesitás el permiso <code className="font-semibold">notification.send_invitation_wave</code>. Pedíselo al Director.
+            Para iniciar, reanudar, cancelar o reintentar necesitás el permiso <code className="font-semibold">notification.send_invitation_wave</code>. Pedíselo al ADMIN.
           </span>
         </span>
       </Notice>

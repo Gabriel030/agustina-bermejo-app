@@ -148,3 +148,19 @@ tests:
       - eval_time: 3h
         alertname: EmailDeliveryBacklog
         exp_alerts: []
+
+  - interval: 1m
+    input_series:
+      - series: 'restore_test_last_success_timestamp_seconds'
+        values: '0x13000'
+    alert_rule_test:
+      - eval_time: 8d
+        alertname: RestoreTestStale
+        exp_alerts: []
+      - eval_time: 8d10m
+        alertname: RestoreTestStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "La ultima prueba de restauracion exitosa tiene mas de 8 dias (corre los domingos): un backup sin restaurar no es un backup"

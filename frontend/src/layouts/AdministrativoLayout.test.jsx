@@ -15,6 +15,7 @@ describe('AdministrativoLayout', () => {
     renderWithProviders(<ThemeProvider><AdministrativoLayout /></ThemeProvider>, { route: '/administrativo/inicio' });
 
     await user.click(screen.getByRole('button', { name: 'Oferta y calendario' }));
+    await user.click(await screen.findByRole('button', { name: /^Calendario/ }));
     expect(await screen.findByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/administrativo/periodos');
   });
 

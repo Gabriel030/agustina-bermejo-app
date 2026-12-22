@@ -4,7 +4,7 @@ export const GRADUATION_VERIFICATION_TRAY = '/administrativo/egresos-por-verific
 
 export const VERIFICATION_STATUS_LABEL = {
   REQUESTED: { label: 'Por verificar', tone: 'warning', icon: Clock },
-  ADMIN_VERIFIED: { label: 'En el Director', tone: 'neutral', icon: Hourglass },
+  ADMIN_VERIFIED: { label: 'En el ADMIN', tone: 'neutral', icon: Hourglass },
   APPROVED: { label: 'Aprobado', tone: 'success', icon: CheckCircle2 },
   REJECTED: { label: 'Rechazado', tone: 'danger', icon: XCircle },
 };

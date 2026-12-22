@@ -215,7 +215,7 @@ function Paso2Contenido({ state, dispatch }) {
             placeholder="Ej. 95000"
           />
         </FormField>
-        <FormField id="program-hours" label="Horas requeridas" error={errors.totalHoursRequired}>
+        <FormField id="program-hours" label="Horas requeridas" optional error={errors.totalHoursRequired}>
           <Input
             {...fieldProps('program-hours', errors.totalHoursRequired)}
             type="number"
@@ -227,7 +227,7 @@ function Paso2Contenido({ state, dispatch }) {
         </FormField>
       </div>
 
-      <FormField id="program-profile" label="Perfil del egresado">
+      <FormField id="program-profile" label="Perfil del egresado" optional>
         <Textarea
           id="program-profile"
           rows={4}
@@ -237,7 +237,7 @@ function Paso2Contenido({ state, dispatch }) {
         />
       </FormField>
 
-      <FormField id="program-admission" label="Requisitos de admisión">
+      <FormField id="program-admission" label="Requisitos de admisión" optional>
         <Textarea
           id="program-admission"
           rows={3}

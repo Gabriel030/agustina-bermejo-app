@@ -380,7 +380,7 @@ describe('CertificateSignatories', () => {
     expect(screen.queryByLabelText('Archivo de firma')).not.toBeInTheDocument();
   });
 
-  it('shows the editing controls to the director', async () => {
+  it('shows the editing controls to the ADMIN', async () => {
     const user = userEvent.setup();
     renderPage();
 
@@ -427,7 +427,7 @@ describe('CertificateSignatories', () => {
     expect(screen.getByRole('button', { name: 'Crear firmante' })).toBeInTheDocument();
   });
 
-  it('shows the empty state with a create button for the director', async () => {
+  it('shows the empty state with a create button for the ADMIN', async () => {
     server.use(signatoryListEmptyHandler);
     renderPage();
 
@@ -441,7 +441,7 @@ describe('CertificateSignatories', () => {
     renderPage();
 
     expect(await screen.findByText('Todavía no hay firmantes cargados')).toBeInTheDocument();
-    expect(screen.getByText(/Pedile al Director que cargue los firmantes/)).toBeInTheDocument();
+    expect(screen.getByText(/Pedile al ADMIN que cargue los firmantes/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Crear el primer firmante' })).not.toBeInTheDocument();
   });
 

@@ -56,7 +56,7 @@ describe('DirectorHome', () => {
   it('shows the role label and greeting', async () => {
     serve();
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
-    expect(screen.getByText('Director')).toBeInTheDocument();
+    expect(screen.getByText('ADMIN')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hola, Diana');
     await readyCard('Aprobaciones');
   });

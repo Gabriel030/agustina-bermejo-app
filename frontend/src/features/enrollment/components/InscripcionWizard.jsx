@@ -99,7 +99,7 @@ const MENSAJES_ERROR_INSCRIPCION = {
   DNI_REQUIRED: 'Cargá tu documento para poder enviar la solicitud.',
   DNI_ALREADY_EXISTS: 'Ese documento ya está registrado en otra cuenta. Revisalo en tus datos personales.',
   INVALID_DOCUMENT_NUMBER: 'El número de documento no tiene un formato válido para el tipo elegido.',
-  OUTSTANDING_DEBT_BLOCKS_REENROLLMENT: 'Tenés deuda pendiente. Regularizala antes de inscribirte; si está en un pedido del director, esperá su decisión.',
+  OUTSTANDING_DEBT_BLOCKS_REENROLLMENT: 'Tenés deuda pendiente. Regularizala antes de inscribirte; si está en un pedido del ADMIN, esperá su decisión.',
   OVERDUE_DEBT_BLOCKS_NEW_ENROLLMENT: 'Tenés una deuda vencida. Regularizala antes de inscribirte a algo nuevo.',
   SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT: 'No podés anotarte: tenés documentos vencidos por encima de lo permitido. Regularizalos en Pagos o pedí una habilitación a Administración.',
   PENDING_DEBT: 'Tenés deuda pendiente. Regularizala antes de inscribirte.',

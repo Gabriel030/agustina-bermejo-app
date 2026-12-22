@@ -7,7 +7,7 @@
   "/financial-dashboard/debtors/page": {"p50": 84, "p95": 300, "p99": 600, "queries": 12},
   "pool:db": {"peakConnections": 25},
   "screen:/director/financiero": {"requests": 23, "duplicates": 0},
-  "screen:/director/alumnos": {"requests": 14, "duplicates": 0},
+  "screen:/director/alumnos": {"requests": 15, "duplicates": 0},
   "screen:/director/listas-de-espera": {"requests": 10, "duplicates": 0},
   "screen:/director/periodos": {"requests": 10, "duplicates": 0},
   "screen:/director/preceptores": {"requests": 13, "duplicates": 0},
@@ -26,5 +26,5 @@
   "screen:/director/constancias": {"requests": 11, "duplicates": 0},
   "screen:/director/personal": {"requests": 11, "duplicates": 0},
   "screen:/director/importacion-inicial": {"requests": 10, "duplicates": 0},
-  "screen:/director/ajustes-del-instituto": {"requests": 10, "duplicates": 0}
+  "screen:/director/ajustes-del-instituto": {"requests": 11, "duplicates": 0}
 }

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,15 +16,18 @@ import java.util.function.Supplier;
 @Service
 public class WaitlistExpiryJob {
     private static final Logger log = LoggerFactory.getLogger(WaitlistExpiryJob.class);
+    private static final String JOB = "WaitlistExpiryJob";
 
     private final SectionWaitlistExpiration sectionExpiration;
     private final WaitlistExpiryReminder reminder;
     private final Clock clock;
+    private final ScheduledJobItemCounter itemCounter;
 
-    public WaitlistExpiryJob(SectionWaitlistExpiration sectionExpiration, WaitlistExpiryReminder reminder, Clock clock) {
+    public WaitlistExpiryJob(SectionWaitlistExpiration sectionExpiration, WaitlistExpiryReminder reminder, Clock clock, ScheduledJobItemCounter itemCounter) {
         this.sectionExpiration = sectionExpiration;
         this.reminder = reminder;
         this.clock = clock;
+        this.itemCounter = itemCounter;
     }
 
     @Scheduled(cron = "0 15 8 * * *", zone = "${app.timezone}")
@@ -50,6 +54,7 @@ public class WaitlistExpiryJob {
         try {
             step.run();
         } catch (RuntimeException e) {
+            itemCounter.failure(JOB);
             log.error("No se pudo {}", action, e);
         }
     }
@@ -59,13 +64,16 @@ public class WaitlistExpiryJob {
         try {
             ids = idsSupplier.get();
         } catch (RuntimeException e) {
+            itemCounter.failure(JOB);
             log.error("No se pudo listar para {}", action, e);
             return;
         }
         for (Long id : ids) {
             try {
                 consumer.accept(id);
+                itemCounter.success(JOB);
             } catch (RuntimeException e) {
+                itemCounter.failure(JOB);
                 log.error("No se pudo {} id={}", action, id, e);
             }
         }

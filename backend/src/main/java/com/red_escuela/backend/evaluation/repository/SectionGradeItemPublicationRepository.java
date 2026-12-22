@@ -1,5 +1,7 @@
 package com.red_escuela.backend.evaluation.repository;
 
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Modifying;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.evaluation.entity.SectionGradeItemPublication;
@@ -19,4 +21,17 @@ public interface SectionGradeItemPublicationRepository extends JpaRepository<Sec
 
     boolean existsBySectionKindAndSectionIdAndGradeItemTypeAndSequenceNumber(
             SectionKind sectionKind, Long sectionId, GradeItemType gradeItemType, int sequenceNumber);
+
+    @Modifying
+    @Query("""
+            delete from SectionGradeItemPublication p
+            where p.sectionKind = com.red_escuela.backend.academicstructure.domain.SectionKind.PROGRAM
+              and p.sectionId = :sectionId and p.gradeItemType = :type and p.sequenceNumber = :sequenceNumber
+              and not exists (select 1 from GradeItem g
+                              where g.programSubjectSectionEnrollment.subjectSection.id = :sectionId
+                                and g.type = :type and g.sequenceNumber = :sequenceNumber)
+            """)
+    int deleteWithoutGradeItems(@Param("sectionId") Long sectionId,
+                                @Param("type") com.red_escuela.backend.evaluation.entity.GradeItemType type,
+                                @Param("sequenceNumber") int sequenceNumber);
 }

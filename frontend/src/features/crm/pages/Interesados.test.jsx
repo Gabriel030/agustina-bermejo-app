@@ -332,7 +332,7 @@ describe('Interesados', () => {
 
     await userEvent.click(await screen.findByText('Gómez, Ana'));
 
-    expect(await screen.findByText('Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un Director.')).toBeInTheDocument();
+    expect(await screen.findByText('Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un ADMIN.')).toBeInTheDocument();
     expect(screen.getByLabelText('Etapa', { selector: '#follow-up-stage' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Tomar este interesado' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Registrar contacto/ })).toBeDisabled();

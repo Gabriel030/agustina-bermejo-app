@@ -1,5 +1,6 @@
 import { Notice } from '@/components/Notice';
 import { useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { EmptyState } from '@/components/EmptyState';
@@ -23,7 +24,9 @@ export function AdministrativoHolidays() {
   const todayIso = localIsoDate(today);
   const nextYear = today.getFullYear() + 1;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const [year, setYear] = useState(today.getFullYear());
+  const [searchParams] = useSearchParams();
+  const requestedYear = Number(searchParams.get('anio'));
+  const [year, setYear] = useState(Number.isInteger(requestedYear) && requestedYear >= 2000 && requestedYear <= 2100 ? requestedYear : today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
   const [panel, setPanel] = useState(null);
   const [scope, setScope] = useState('month');

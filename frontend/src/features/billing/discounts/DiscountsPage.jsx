@@ -100,7 +100,7 @@ export function DiscountsPage() {
             tip={CATALOG_TIP}
             searchLabel="Buscar descuento"
             emptyTitle="Todavía no hay descuentos"
-            emptyDescription={isDirector ? 'Creá el primero para ofrecerlo a los alumnos.' : 'Proponé el primero y el director lo aprueba.'}
+            emptyDescription={isDirector ? 'Creá el primero para ofrecerlo a los alumnos.' : 'Proponé el primero y el ADMIN lo aprueba.'}
             entries={catalogEntries}
             isLoading={definitionsQuery.isLoading}
             isError={definitionsQuery.isError}
@@ -121,7 +121,7 @@ export function DiscountsPage() {
             tip={PROMOTIONS_TIP}
             searchLabel="Buscar promoción"
             emptyTitle="Todavía no hay promociones"
-            emptyDescription={isDirector ? 'Creá una para una carrera, una cohorte o un curso.' : 'Proponé la primera y el director la aprueba.'}
+            emptyDescription={isDirector ? 'Creá una para una carrera, una cohorte o un curso.' : 'Proponé la primera y el ADMIN la aprueba.'}
             entries={promotionEntries}
             isLoading={definitionsQuery.isLoading || names.isLoading}
             isError={definitionsQuery.isError}

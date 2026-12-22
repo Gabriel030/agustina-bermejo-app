@@ -41,7 +41,8 @@ public class ApprovedSubjectsSnapshotFactory {
                 .map(this::gradeOf)
                 .toList();
         BigDecimal average = Grade.average(grades).map(Grade::value).orElse(null);
-        BigDecimal progress = Percentage.ratio(ordered.size(), input.totalSubjects())
+        int inPlanCount = (int) ordered.stream().filter(line -> !line.keptOutOfPlan()).count();
+        BigDecimal progress = Percentage.ratio(inPlanCount, input.totalSubjects())
                 .map(Percentage::points)
                 .orElse(BigDecimal.ZERO.setScale(2));
         return new ApprovedSubjectsSnapshot(
@@ -51,7 +52,7 @@ public class ApprovedSubjectsSnapshotFactory {
                 input.programName(),
                 input.institutionName(),
                 ordered,
-                ordered.size(),
+                inPlanCount,
                 input.totalSubjects(),
                 progress,
                 average,

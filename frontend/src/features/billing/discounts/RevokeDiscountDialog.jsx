@@ -14,7 +14,7 @@ export function RevokeDiscountDialog({ discount, isDirector, onClose, onSeeReque
     try {
       const result = await mutation.mutateAsync({ id: discount.id, reason });
       if (isAwaitingAuthorization(result)) {
-        toast.success('Pedido de revocación enviado al director.', { action: { label: 'Ver mis pedidos', onClick: onSeeRequests } });
+        toast.success('Pedido de revocación enviado al ADMIN.', { action: { label: 'Ver mis pedidos', onClick: onSeeRequests } });
       } else {
         toast.success(result?.revokedFromPeriod ? `Descuento revocado desde ${formatMonth(result.revokedFromPeriod)}.` : 'Descuento revocado.');
       }
@@ -37,10 +37,10 @@ export function RevokeDiscountDialog({ discount, isDirector, onClose, onSeeReque
       descripcion={
         isDirector
           ? 'Deja de aplicarse desde la próxima cuota a emitir. Las cuotas ya emitidas no cambian y no se devuelve dinero. No se puede deshacer.'
-          : 'El director decide. Si nadie lo decide antes de fin de mes, la propuesta vence y el descuento sigue vigente.'
+          : 'El ADMIN decide. Si nadie lo decide antes de fin de mes, la propuesta vence y el descuento sigue vigente.'
       }
       placeholder={`Qué lo motiva (hasta ${REVOCATION_REASON_MAX_LENGTH} caracteres)`}
-      confirmarLabel={isDirector ? 'Revocar descuento' : 'Enviar al director'}
+      confirmarLabel={isDirector ? 'Revocar descuento' : 'Enviar al ADMIN'}
       confirmarVariant={isDirector ? 'destructive' : 'default'}
       maxLength={REVOCATION_REASON_MAX_LENGTH}
       mensajeRequerido="El motivo es obligatorio."

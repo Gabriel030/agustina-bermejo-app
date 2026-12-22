@@ -7,7 +7,7 @@ export function NoAccessState({ permission, action }) {
       <EmptyState
         variant="forbidden"
         title="No tenés acceso a esta pantalla"
-        description={`Pedile al Director que te habilite el permiso correspondiente (${permission}).`}
+        description={`Pedile al ADMIN que te habilite el permiso correspondiente (${permission}).`}
         action={action}
       />
     </Card>

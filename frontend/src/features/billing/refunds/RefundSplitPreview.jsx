@@ -29,8 +29,8 @@ function Approver({ isDirector }) {
         <span className="font-semibold text-ink">{isDirector ? 'Se aprueba ahora' : 'Lo aprueba la dirección'}</span>
         <span className="text-xs text-ink-soft">
           {isDirector
-            ? 'Lo pedís como director, no necesita otra aprobación.'
-            : 'Queda pendiente de autorización del director y la plata se reserva desde ahora.'}
+            ? 'Lo pedís como ADMIN, no necesita otra aprobación.'
+            : 'Queda pendiente de autorización del ADMIN y la plata se reserva desde ahora.'}
         </span>
       </div>
     </div>

@@ -88,7 +88,7 @@ function ValidityField({ value, onChange, disabled }) {
 function DeniedNotice() {
   return (
     <Notice tone="warning" role="status" title="No tenés permiso para emitir por excepción.">
-      Pedíselo a un Director.
+      Pedíselo a un ADMIN.
     </Notice>
   );
 }
@@ -144,7 +144,7 @@ export function EmitDebtException() {
     <PageContainer
       title="Emitir por excepción"
       description="Permite emitir una constancia a un alumno con deuda, una sola vez."
-      titleHelp={<InfoTip label="Sobre las excepciones">Para alumnos que no están al día con los pagos. Disponible solo para Administrativo y Director.</InfoTip>}
+      titleHelp={<InfoTip label="Sobre las excepciones">Para alumnos que no están al día con los pagos. Disponible solo para Administrativo y ADMIN.</InfoTip>}
     >
       <Card className="flex flex-col gap-5 p-4 md:p-6">
         {denied ? (

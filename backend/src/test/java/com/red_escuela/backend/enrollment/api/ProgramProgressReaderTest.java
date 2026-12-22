@@ -1,10 +1,12 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
 import com.red_escuela.backend.enrollment.repository.SubjectEquivalenceRepository;
 import com.red_escuela.backend.enrollment.api.SubjectApprovalLookup;
 import com.red_escuela.backend.academicstructure.api.ElectiveGroupRequirementView;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramSubjectView;
+import com.red_escuela.backend.academicstructure.api.SubjectRef;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
@@ -40,9 +42,11 @@ class ProgramProgressReaderTest {
     private final ProgramEnrollmentRepository enrollmentRepository = mock(ProgramEnrollmentRepository.class);
     private final SubjectSectionEnrollmentRepository sectionRepository = mock(SubjectSectionEnrollmentRepository.class);
     private final ProgramCurriculumFinder curriculumFinder = mock(ProgramCurriculumFinder.class);
+    private final AcademicOfferingFinder academicOfferingFinder = mock(AcademicOfferingFinder.class);
     private final ProgramProgressReader reader =
             new ProgramProgressReader(enrollmentRepository, sectionRepository, curriculumFinder,
-                    new SubjectApprovalLookup(sectionRepository, mock(SubjectEquivalenceRepository.class)));
+                    new SubjectApprovalLookup(sectionRepository, mock(SubjectEquivalenceRepository.class)),
+                    academicOfferingFinder);
     private final Program program = mock(Program.class);
     private final CurriculumPlan plan = mock(CurriculumPlan.class);
     private final ProgramEnrollment enrollment = mock(ProgramEnrollment.class);
@@ -201,6 +205,49 @@ class ProgramProgressReaderTest {
         markAs(mandatoryOne, EnrollmentStatus.APPROVED);
         markAs(mandatoryTwo, EnrollmentStatus.REGULAR);
 
+        assertThat(reader.listApprovedSubjects(ENROLLMENT_ID)).containsExactly(mandatoryOne);
+    }
+
+    private void recordOutOfPlanHistory(Long subjectId, String name, EnrollmentStatus status) {
+        SubjectSectionEnrollmentRepository.CurriculumProgressRow row = mock(SubjectSectionEnrollmentRepository.CurriculumProgressRow.class);
+        when(row.getSubjectId()).thenReturn(subjectId);
+        when(row.getStatus()).thenReturn(status);
+        when(sectionRepository.findCurriculumProgressRows(ENROLLMENT_ID)).thenReturn(List.of(row));
+        when(academicOfferingFinder.findSubject(subjectId)).thenReturn(new SubjectRef(subjectId, name));
+    }
+
+    @Test
+    void approvedSubjectOutsideCurrentPlanIsListedAsKeptOutOfPlanWithZeroCredits() {
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        recordOutOfPlanHistory(99L, "Física", EnrollmentStatus.APPROVED);
+
+        List<ApprovedSubjectView> approved = reader.listApprovedSubjectsWithSource(ENROLLMENT_ID);
+
+        assertThat(approved).extracting(view -> view.subject().subjectId()).containsExactly(1L, 99L);
+        ApprovedSubjectView kept = approved.get(1);
+        assertThat(kept.keptOutOfPlan()).isTrue();
+        assertThat(kept.subject().subjectName()).isEqualTo("Física");
+        assertThat(kept.subject().credits()).isZero();
+        assertThat(kept.approvalSource()).isEqualTo(ApprovalSource.COURSEWORK);
+        assertThat(approved.get(0).keptOutOfPlan()).isFalse();
+    }
+
+    @Test
+    void notApprovedSubjectOutsideCurrentPlanIsNotListed() {
+        recordOutOfPlanHistory(99L, "Física", EnrollmentStatus.REGULAR);
+
+        assertThat(reader.listApprovedSubjectsWithSource(ENROLLMENT_ID)).isEmpty();
+    }
+
+    @Test
+    void keptOutOfPlanApprovalDoesNotCountForCreditsNorForCompletion() {
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        recordOutOfPlanHistory(99L, "Física", EnrollmentStatus.APPROVED);
+
+        ProgramProgressView progress = reader.calculateProgress(ENROLLMENT_ID);
+
+        assertThat(progress.accumulatedCredits()).isEqualTo(4);
+        assertThat(progress.eligibleToComplete()).isFalse();
         assertThat(reader.listApprovedSubjects(ENROLLMENT_ID)).containsExactly(mandatoryOne);
     }
 

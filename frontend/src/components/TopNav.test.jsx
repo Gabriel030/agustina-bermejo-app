@@ -7,6 +7,8 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { TopNav } from '@/components/TopNav';
 import { groupMenuItems, menuItemsFor } from '@/routes/roleMenu';
 
+vi.mock('@/components/UserAvatar', () => ({ UserAvatar: () => null }));
+
 const logout = vi.fn();
 const authState = { roles: ['DIRECTOR'] };
 
@@ -27,7 +29,7 @@ function renderTopNav({ role = 'director', route = '/director/inicio', filter = 
   const items = menuItemsFor(role).filter(filter);
   return renderWithProviders(
     <ThemeProvider>
-      <TopNav titulo="Director" items={items} groups={groupMenuItems(role, items)} approvalsTo={approvalsTo} />
+      <TopNav titulo="ADMIN" items={items} groups={groupMenuItems(role, items)} approvalsTo={approvalsTo} />
     </ThemeProvider>,
     { route },
   );
@@ -345,7 +347,7 @@ describe('TopNav', () => {
 
     await user.click(trigger(/Mi cuenta/));
     expect(screen.getAllByText('Ana Pérez').length).toBeGreaterThan(0);
-    expect(screen.getByText('Director')).toBeInTheDocument();
+    expect(screen.getByText('ADMIN')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Opciones' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
@@ -360,7 +362,7 @@ describe('TopNav', () => {
     await user.click(trigger(/Mi cuenta/));
     const roles = screen.getByRole('list', { name: 'Cambiar de rol' });
     expect(within(roles).getByRole('link', { name: /Alumno/ })).toHaveAttribute('href', '/alumno/inicio');
-    expect(within(roles).getByRole('link', { name: /Director/ })).toHaveAttribute('aria-current', 'true');
+    expect(within(roles).getByRole('link', { name: /ADMIN/ })).toHaveAttribute('aria-current', 'true');
     expect(screen.queryByRole('link', { name: 'Opciones' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/perfil');
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();

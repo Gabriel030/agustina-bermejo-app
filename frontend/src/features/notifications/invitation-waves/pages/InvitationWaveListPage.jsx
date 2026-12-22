@@ -124,7 +124,7 @@ export function InvitationWaveListPage() {
     <EmptyState
       title="Todavía no hay oleadas"
       description="Una oleada invita por mail, de a tandas, a las personas de un lote importado. Creá la primera para empezar."
-      action={access.manage ? undefined : <p className="text-size-14 text-ink-faint">Un Director o Administrativo con permiso puede crearla.</p>}
+      action={access.manage ? undefined : <p className="text-size-14 text-ink-faint">Un ADMIN o Administrativo con permiso puede crearla.</p>}
     />
   );
 
