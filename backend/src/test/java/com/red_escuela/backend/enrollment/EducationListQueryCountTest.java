@@ -58,8 +58,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 class EducationListQueryCountTest extends AbstractIntegrationTest {
     private static final int MANY = 12;
-    private static final int STUDENT_LIST_QUERIES = 7;
-    private static final int STAFF_LIST_QUERIES = 4;
+    private static final int STUDENT_LIST_QUERIES = 8;
+    private static final int STAFF_LIST_QUERIES = 5;
     private static final int OWN_SECTION_ENROLLMENTS_QUERIES = 4;
     private static final int ATTENDANCE_SUMMARY_QUERIES = 3;
 
@@ -177,7 +177,7 @@ class EducationListQueryCountTest extends AbstractIntegrationTest {
 
         List<StaffResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, STAFF_LIST_QUERIES,
                 () -> listStaffUseCase.list(new ListStaffCommand(null, null, null)).stream()
-                        .map(result -> StaffResponse.from(result.person(), result.role())).toList());
+                        .map(item -> StaffResponse.from(item.staff().person(), item.staff().role(), item.lastAccessAt())).toList());
 
         assertThat(responses).hasSize(MANY);
         assertThat(responses).allSatisfy(response -> assertThat(response.role()).isEqualTo("DOCENTE"));
