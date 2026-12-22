@@ -1,5 +1,7 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.evaluation.dto.PendingClosureState;
@@ -56,7 +58,7 @@ class TermEndEscalationJobTest {
         when(examBoardRepository.findByIdForUpdate(any())).thenAnswer(call -> Optional.ofNullable(boards.get((Long) call.getArgument(0))));
         when(closureReview.graceReference(any())).thenAnswer(call -> ((ExamBoard) call.getArgument(0)).getExamDate().toLocalDate());
         return new TermEndEscalationJob(closureReview, autoCloser, reminderRepository, examBoardManager, registrationRepository, examBoardRepository, instructorRepository, eventPublisher,
-                TransactionOperations.withoutTransaction(), clock);
+                TransactionOperations.withoutTransaction(), clock, new ScheduledJobItemCounter(new SimpleMeterRegistry()));
     }
 
     private PendingSectionClosureResponse pending(Long sectionId, boolean graceOver) {

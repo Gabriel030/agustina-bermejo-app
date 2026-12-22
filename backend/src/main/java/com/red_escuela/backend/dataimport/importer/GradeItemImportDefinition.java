@@ -11,6 +11,7 @@ import com.red_escuela.backend.dataimport.specialist.ImportValueParser;
 import com.red_escuela.backend.evaluation.api.HistoricalGradeItem;
 import com.red_escuela.backend.evaluation.api.HistoricalGradeItemRecorder;
 import com.red_escuela.backend.shared.domain.DocumentType;
+import com.red_escuela.backend.shared.exception.HistoricalDiscardBlockedException;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -109,6 +110,19 @@ public class GradeItemImportDefinition implements ImportEntityDefinition {
     @Override
     public void discard(Long entityId) {
         gradeItemRecorder.discardGradeItem(entityId);
+    }
+
+    @Override
+    public boolean discardsInBatch() {
+        return true;
+    }
+
+    @Override
+    public void discardBatch(List<Long> entityIds) {
+        int deleted = gradeItemRecorder.discardGradeItems(entityIds);
+        if (deleted != entityIds.size()) {
+            throw new HistoricalDiscardBlockedException("Faltan notas importadas para deshacer en lote");
+        }
     }
 
     @Override
