@@ -21,9 +21,8 @@ public record StudentDiscountGrantCheck(DiscountType discountType, InvoiceType i
     public enum DefinitionFault {
         NONE,
         MISSING,
-        NOT_A_SCHOLARSHIP,
-        CLOSED,
-        UNEXPECTED_FOR_INDIVIDUAL
+        DEFINITION_OF_ANOTHER_TYPE,
+        CLOSED
     }
 
     public StudentDiscountGrantCheck(DiscountType discountType, InvoiceType invoiceType, MonetaryAdjustment calculation, NonNegativeMoney capPerInvoice,

@@ -7,6 +7,7 @@ import com.red_escuela.backend.crm.offer.exception.DiscountOfferCostUnavailableE
 import com.red_escuela.backend.crm.offer.exception.DiscountOfferNotEligibleException;
 import com.red_escuela.backend.crm.offer.exception.DiscountOfferScopeInvalidException;
 import com.red_escuela.backend.crm.offer.exception.DiscountOfferTermsInvalidException;
+import com.red_escuela.backend.crm.offer.exception.DiscountOfferTypeNotOfferableException;
 import com.red_escuela.backend.shared.exception.BadRequestException;
 import com.red_escuela.backend.shared.module.DiscountCatalogItem;
 import com.red_escuela.backend.shared.module.DiscountCatalogPort;
@@ -37,9 +38,12 @@ public class DiscountOfferEstimator {
 
     public DiscountOfferQuote quote(DiscountBudgetCategory category, Long discountDefinitionId, Long programId, Long courseId,
                                     DiscountOfferTermsRequest termsRequest, Integer coveredInstallments) {
-        DiscountCatalogItem item = catalog(category).stream()
+        DiscountCatalogItem item = catalogPort.listAvailable(BudgetCategoryTranslator.toPort(category)).stream()
                 .filter(candidate -> candidate.discountDefinitionId().equals(discountDefinitionId)).findFirst()
                 .orElseThrow(DiscountOfferNotEligibleException::new);
+        if (!item.grantable()) {
+            throw new DiscountOfferTypeNotOfferableException();
+        }
         OfferingReference offering = offeringOf(item, programId, courseId);
         Optional<DiscountTerms> terms = item.terms().isPresent() ? item.terms() : requestedTerms(termsRequest);
         if (terms.isEmpty()) {
