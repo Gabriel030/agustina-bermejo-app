@@ -80,6 +80,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e67-feedback.md](specs/e67-feedback.md) | E67: feedback desde cualquier pantalla, solo para el dueño de la plataforma: captura, entrega a la central, bandeja y mockups (spec, sin código) | borrador |
 | [e68-backoffice-plataforma.md](specs/e68-backoffice-plataforma.md) | E68: backoffice de plataforma, salud y métricas por ambiente e instituto, mantenimiento por instituto y contrato de mensajería para E67 (spec, sin código) | borrador |
 | [e65-passkeys.md](specs/e65-passkeys.md) | E65: ingreso con huella (passkeys / WebAuthn): requisito de HTTPS, librería, registro, ingreso, convivencia con el doble factor, esquema V620–V624, endpoints, tests y rebanadas | vigente |
+| [e38-legajo-digital.md](specs/e38-legajo-digital.md) | E38: legajo digital del alumno: documentación, estados y vencimientos (spec, sin código) | borrador |
 
 ## Release (`docs/release/`)
 
