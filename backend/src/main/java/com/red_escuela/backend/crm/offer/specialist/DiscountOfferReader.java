@@ -144,7 +144,7 @@ public class DiscountOfferReader {
                 offer.getDecisionReason(), offer.getRequestedByPersonId(), personNames.get(offer.getRequestedByPersonId()),
                 offer.getRequestedAt(), offer.getDecidedByPersonId(),
                 offer.getDecidedByPersonId() == null ? null : personNames.get(offer.getDecidedByPersonId()), offer.getDecidedAt(),
-                offer.getExpiresAt(), offer.getVersion());
+                offer.getExpiresAt(), offer.getGrantFailureMessage(), offer.getVersion());
     }
 
     private static DiscountOfferCatalogItemResponse toCatalogResponse(DiscountCatalogItem item) {
