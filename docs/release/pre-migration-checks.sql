@@ -1325,6 +1325,6 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V624] Agrega person_passkey_handle.last_password_login_at (default now, rellenada con created_at), mfa_challenge.password_verified (default false) y amplia el CHECK ck_audit_log_action con PASSKEY_SUSPECT_COUNTER: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
-\echo [V674] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+\echo [V675] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====
