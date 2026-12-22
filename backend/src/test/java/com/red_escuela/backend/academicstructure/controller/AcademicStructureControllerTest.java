@@ -140,6 +140,26 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void creatingSubjectWithSameNameAndDifferentCodeReturns201() throws Exception {
+        String token = tokenWithRole("admin-academico3", "ADMINISTRATIVO");
+        CreateSubjectRequest first = new CreateSubjectRequest("Matemática 1", "MAT1", null, null, null, null, null);
+        CreateSubjectRequest second = new CreateSubjectRequest("Matemática 1", "MAT2", null, null, null, null, null);
+
+        mockMvc.perform(post("/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(first)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(second)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value("MAT2"));
+    }
+
+    @Test
     void directorCanCreateProgramAndItStartsActive() throws Exception {
         String token = tokenWithRole("director-academico1", "DIRECTOR");
         CreateProgramRequest request = new CreateProgramRequest(
