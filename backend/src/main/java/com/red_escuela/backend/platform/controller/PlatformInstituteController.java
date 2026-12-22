@@ -1,7 +1,7 @@
 package com.red_escuela.backend.platform.controller;
 
+import com.red_escuela.backend.platform.exception.BrandingFileUnreadableException;
 import com.red_escuela.backend.platform.domain.BrandingImageKind;
-import com.red_escuela.backend.identity.exception.InvalidBrandingImageException;
 import com.red_escuela.backend.platform.domain.AdminCommandType;
 import com.red_escuela.backend.platform.domain.BrandingCommandAction;
 import com.red_escuela.backend.platform.domain.RequestInstituteBrandingCommand;
@@ -189,7 +189,7 @@ public class PlatformInstituteController {
         try {
             return file.getBytes();
         } catch (IOException failure) {
-            throw new InvalidBrandingImageException("No pudimos leer el archivo.");
+            throw BrandingFileUnreadableException.of(failure);
         }
     }
 }

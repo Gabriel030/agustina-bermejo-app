@@ -1,7 +1,7 @@
 package com.red_escuela.backend.platform.specialist;
 
 import com.red_escuela.backend.identity.api.InstitutionBrandingApplier;
-import com.red_escuela.backend.identity.exception.InvalidBrandingImageException;
+import com.red_escuela.backend.shared.exception.BadRequestException;
 import com.red_escuela.backend.platform.domain.BrandingCommandAction;
 import com.red_escuela.backend.platform.domain.BrandingCommandOutcome;
 import com.red_escuela.backend.platform.domain.DesiredBrandingCommand;
@@ -32,7 +32,7 @@ public class PanelBrandingApplier {
                 brandingApplier.remove(command.kind().name());
             }
             return BrandingCommandOutcome.applied(command.commandId());
-        } catch (InvalidBrandingImageException failure) {
+        } catch (BadRequestException failure) {
             return BrandingCommandOutcome.rejected(command.commandId(), INVALID_IMAGE);
         }
     }
