@@ -6,6 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -47,4 +50,14 @@ public interface ClassSessionRepository extends JpaRepository<ClassSession, Long
 
     @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
     List<ClassSession> findAllByCourseSubjectSectionIdOrderByClassDateAsc(Long courseSubjectSectionId);
+
+    @Modifying
+    @Query("""
+            delete from ClassSession cs
+            where cs.subjectSection.id = :sectionId and cs.classDate = :classDate
+              and cs.status = com.red_escuela.backend.attendance.entity.ClassSessionStatus.HELD
+              and not exists (select 1 from Attendance a
+                              where a.programSubjectSectionEnrollment.subjectSection.id = :sectionId and a.classDate = :classDate)
+            """)
+    int deleteHeldWithoutAttendance(@Param("sectionId") Long sectionId, @Param("classDate") LocalDate classDate);
 }

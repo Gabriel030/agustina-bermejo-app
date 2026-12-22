@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-export const CHANNEL_LABELS = { EMAIL: 'Correo', WHATSAPP_LINK: 'WhatsApp manual' };
+export const CHANNEL_LABELS = { EMAIL: 'Correo', WHATSAPP_LINK: 'WhatsApp manual', WHATSAPP_API: 'WhatsApp (automático)' };
+
+export const WHATSAPP_API_CHANNEL = 'WHATSAPP_API';
 
 export const EXCLUSION_REASON_LABELS = {
   NO_VERIFIED_EMAIL: 'Correo sin verificar',
