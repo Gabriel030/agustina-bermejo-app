@@ -51,6 +51,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
+| `ACADEMIC_RESOLUTION_EFFECTIVE_BEFORE_ISSUE` | no | `AcademicResolutionEffectiveBeforeIssueException` | academicstructure |
 | `ACADEMIC_RESOLUTION_REFERENCE_NOT_FOUND` | no | `AcademicResolutionReferenceNotFoundException` | academicstructure |
 | `ACADEMIC_RESOLUTION_SELF_REFERENCE` | no | `AcademicResolutionSelfReferenceException` | academicstructure |
 | `ACTIVATION_TOKEN_EXPIRED` | no | `ActivationTokenExpiredException` | identity |
