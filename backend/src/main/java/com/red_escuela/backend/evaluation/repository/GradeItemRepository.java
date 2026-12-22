@@ -1,5 +1,7 @@
 package com.red_escuela.backend.evaluation.repository;
 
+import org.springframework.data.jpa.repository.Modifying;
+import java.util.Collection;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -88,4 +90,15 @@ public interface GradeItemRepository extends JpaRepository<GradeItem, Long> {
             + "and g.type = :type and g.sequenceNumber = :sequenceNumber")
     long countEnrollmentsByCourseSection(@Param("sectionId") Long sectionId, @Param("type") GradeItemType type,
                                          @Param("sequenceNumber") Integer sequenceNumber);
+
+    @Query("""
+            select distinct new com.red_escuela.backend.evaluation.repository.GradeItemSlot(
+                   g.programSubjectSectionEnrollment.subjectSection.id, g.type, g.sequenceNumber)
+            from GradeItem g where g.id in :ids
+            """)
+    List<GradeItemSlot> slotsOf(@Param("ids") Collection<Long> ids);
+
+    @Modifying
+    @Query("delete from GradeItem g where g.id in :ids")
+    int deleteByIdIn(@Param("ids") Collection<Long> ids);
 }
