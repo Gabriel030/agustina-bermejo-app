@@ -76,7 +76,14 @@ grep -n "Content-Security-Policy" Caddyfile index.html
 
 La confirmación de las filas 4 a 9 requiere `npm ci` y buscar en `node_modules` (`grep -rn "createElement(\"style\")\|createElement('style')" node_modules/{sonner,react-style-singleton,motion,recharts,cmdk,radix-ui}/dist`) y, sobre todo, una pasada real con la política activa.
 
-## Propuesta de etapas (no implementadas)
+## Estado de las etapas (21-dic-2026)
+
+- Etapa 0 (Report-Only) y etapa 1 (nonce por respuesta en la cabecera y en `<meta name="csp-nonce">`): en develop (#1762).
+- Fila 4 (`sonner`): retirada, el toast es propio (#1921).
+- Etapa 2 (propagar el nonce): `src/lib/csp/applyCspNonce.js` lo deja en `__webpack_nonce__`, que es lo que lee `get-nonce` para `react-style-singleton`. `src/lib/csp/watchCspViolations.js` informa a `reportClientError` cada violación de estilos una sola vez por sesión (directiva, origen, archivo y línea), para medir con el reporte vivo.
+- Etapa 3 (activar): pendiente de la medición. Condición: pasada por las pantallas de los 5 roles sin violaciones de estilos en el reporte, y visto bueno de Gabriel (toca seguridad).
+
+## Propuesta de etapas (histórica)
 
 Coincide con el plan de plan-produccion.md §2 y le agrega la etapa 0.
 
