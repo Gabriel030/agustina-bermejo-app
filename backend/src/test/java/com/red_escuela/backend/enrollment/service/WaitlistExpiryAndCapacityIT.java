@@ -1,5 +1,7 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
@@ -176,7 +178,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
     void noDuplicateReminderOnSecondRun() {
         SubjectSectionEnrollment waiting = programWaiting(2065, NOW.plusDays(2));
         entityManager.flush();
-        WaitlistExpiryJob job = new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK);
+        WaitlistExpiryJob job = new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry()));
 
         job.sendExpiryReminders();
         job.sendExpiryReminders();
@@ -191,7 +193,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         SubjectSectionEnrollment waiting = programWaiting(2066, NOW.plusDays(4));
         entityManager.flush();
 
-        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK).sendExpiryReminders();
+        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).sendExpiryReminders();
 
         assertThat(applicationEvents.stream(WaitlistExpiryReminderEvent.class)
                 .filter(event -> event.enrollmentId().equals(waiting.getId()))).isEmpty();
@@ -213,8 +215,8 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         CourseSubjectSectionEnrollment moduleEnrolled = moduleEnrollment(moduleSection(moduleCourse), parent, EnrollmentStatus.ENROLLED);
         entityManager.flush();
 
-        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, FIXED_CLOCK).expireWaitlists();
-        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK).expireSectionWaitlists();
+        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireWaitlists();
+        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireSectionWaitlists();
         entityManager.flush();
         entityManager.clear();
 
@@ -235,7 +237,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         SubjectSectionEnrollment programWaiting = programWaiting(2070, NOW.plusDays(1));
         entityManager.flush();
 
-        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK).expireSectionWaitlists();
+        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireSectionWaitlists();
 
         assertThat(programWaiting.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
     }
@@ -339,7 +341,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
     void expiryTwiceExpiresAndNotifiesOnlyOnce() {
         SubjectSectionEnrollment waiting = programWaiting(2078, NOW.minusDays(1));
         entityManager.flush();
-        WaitlistExpiryJob job = new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK);
+        WaitlistExpiryJob job = new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry()));
 
         job.expireSectionWaitlists();
         entityManager.flush();
@@ -362,7 +364,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         SubjectSectionEnrollment enrolled = programEntry(waiting.getSubjectSection(), waiting.getProgramEnrollment().getProgram(), EnrollmentStatus.ENROLLED);
         entityManager.flush();
 
-        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK).expireSectionWaitlists();
+        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireSectionWaitlists();
 
         assertThat(waiting.getStatus()).isEqualTo(EnrollmentStatus.WAITLIST_EXPIRED);
         assertThat(enrolled.getStatus()).isEqualTo(EnrollmentStatus.ENROLLED);
@@ -374,7 +376,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         waiting.getSubjectSection().getTerm().setEnrollmentOverride(TermEnrollmentOverride.OPEN);
         entityManager.flush();
 
-        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK).expireSectionWaitlists();
+        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireSectionWaitlists();
 
         assertThat(waiting.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
         assertThat(applicationEvents.stream(WaitlistEntryExpiredEvent.class)).isEmpty();
@@ -386,7 +388,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         waiting.getSubjectSection().getTerm().setEnrollmentOverride(TermEnrollmentOverride.CLOSED);
         entityManager.flush();
 
-        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK).expireSectionWaitlists();
+        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireSectionWaitlists();
 
         assertThat(waiting.getStatus()).isEqualTo(EnrollmentStatus.WAITLIST_EXPIRED);
     }
@@ -397,7 +399,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         waiting.getSubjectSection().getTerm().setEnrollmentOverride(TermEnrollmentOverride.CLOSED);
         entityManager.flush();
 
-        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK).sendExpiryReminders();
+        new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).sendExpiryReminders();
 
         assertThat(applicationEvents.stream(WaitlistExpiryReminderEvent.class)
                 .filter(event -> event.enrollmentId().equals(waiting.getId()))).isEmpty();

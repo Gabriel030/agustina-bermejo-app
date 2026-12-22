@@ -42,6 +42,7 @@ if [ "${1:-}" = "--record" ]; then
     *) echo "Uso: restore-test.sh --record PASSED | --record FAILED <CHECKSUM_MISMATCH|RESTORE_FAILED|COUNTS_MISMATCH|SCHEMA_VALIDATION_FAILED>" >&2; exit 2 ;;
   esac
   write_state "$result" "$code"
+  [ "$result" = "PASSED" ] && write_restore_test_metric
   [ "$result" = "FAILED" ] && record_alert CRITICAL RESTORE_TEST_FAILED
   refresh_status
   exit 0
@@ -106,5 +107,6 @@ actual_counts=$(psql -d "$scratch" -At -F '|' -c "$TABLE_COUNTS_SQL" 2> /dev/nul
 [ "$expected_counts" = "$actual_counts" ] || fail_test COUNTS_MISMATCH
 
 write_state PASSED ""
+write_restore_test_metric
 log "restore-test passed: $dump_name + $archive_name"
 refresh_status
