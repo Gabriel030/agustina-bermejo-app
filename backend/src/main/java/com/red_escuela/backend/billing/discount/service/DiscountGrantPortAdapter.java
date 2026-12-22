@@ -23,6 +23,7 @@ import com.red_escuela.backend.shared.module.DiscountGrantOutcome;
 import com.red_escuela.backend.shared.module.DiscountGrantPort;
 import com.red_escuela.backend.shared.module.DiscountGrantRequest;
 import com.red_escuela.backend.shared.module.DiscountTerms;
+import com.red_escuela.backend.shared.module.EnrollmentFeeDiscountGrantRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Component
@@ -86,6 +88,26 @@ public class DiscountGrantPortAdapter implements DiscountGrantPort {
         YearMonth from = request.fromPeriod().orElseGet(() -> nextInstallmentQuery.findNextMonthlyInstallmentPeriod(enrollment, LocalDate.now(clock)));
         StudentDiscountGrantRequest grantRequest = new StudentDiscountGrantRequest(DiscountType.SCHOLARSHIP, definition.getId(), calculation, InvoiceType.MONTHLY_INSTALLMENT,
                 from, request.toPeriod().orElse(null), request.reason());
+        return grantThroughBilling(enrollment, grantRequest);
+    }
+
+    @Override
+    @Transactional
+    public DiscountGrantOutcome grantEnrollmentFeeDiscount(EnrollmentFeeDiscountGrantRequest request) {
+        if (!billingMode.currentMode().isAtLeast(BillingMode.FULL)) {
+            return new DiscountGrantOutcome.Rejected(BILLING_NOT_FULL, "La facturación no está en modo completo.");
+        }
+        EnrollmentReference enrollment = request.enrollmentKind() == DiscountEnrollmentKind.PROGRAM ? EnrollmentReference.ofProgram(request.enrollmentId()) : EnrollmentReference.ofCourse(request.enrollmentId());
+        StudentDiscountGrantRequest grantRequest = new StudentDiscountGrantRequest(DiscountType.INDIVIDUAL, null, DiscountTermsTranslator.toAdjustment(request.terms()),
+                InvoiceType.ENROLLMENT_FEE, request.period(), request.period(), request.reason());
+        try {
+            return grantThroughBilling(enrollment, grantRequest);
+        } catch (NotFoundException notFound) {
+            return new DiscountGrantOutcome.Rejected(ENROLLMENT_NOT_FOUND, notFound.getMessage());
+        }
+    }
+
+    private DiscountGrantOutcome grantThroughBilling(EnrollmentReference enrollment, StudentDiscountGrantRequest grantRequest) {
         Optional<StudentDiscount> existing = findAlreadyGranted(enrollment, grantRequest);
         if (existing.isPresent()) {
             return new DiscountGrantOutcome.AlreadyGranted(existing.get().getId());
@@ -103,8 +125,8 @@ public class DiscountGrantPortAdapter implements DiscountGrantPort {
 
     private Optional<StudentDiscount> findAlreadyGranted(EnrollmentReference enrollment, StudentDiscountGrantRequest request) {
         return liveDiscountsOf(enrollment).stream()
-                .filter(existing -> request.discountDefinitionId().equals(existing.getDiscountDefinitionId()) && existing.getDiscountType() == request.discountType()
-                        && existing.getApplicableInvoiceType() == request.invoiceType() && request.fromPeriod().equals(existing.getFromPeriod())
+                .filter(existing -> Objects.equals(request.discountDefinitionId(), existing.getDiscountDefinitionId()) && existing.getDiscountType() == request.discountType()
+                        && existing.getApplicableInvoiceType() == request.invoiceType() && Objects.equals(request.fromPeriod(), existing.getFromPeriod())
                         && request.calculation().equals(existing.getCalculation()))
                 .findFirst();
     }

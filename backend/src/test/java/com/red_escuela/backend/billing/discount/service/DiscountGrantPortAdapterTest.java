@@ -23,6 +23,7 @@ import com.red_escuela.backend.shared.module.DiscountEnrollmentKind;
 import com.red_escuela.backend.shared.module.DiscountGrantOutcome;
 import com.red_escuela.backend.shared.module.DiscountGrantRequest;
 import com.red_escuela.backend.shared.module.DiscountTerms;
+import com.red_escuela.backend.shared.module.EnrollmentFeeDiscountGrantRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -202,5 +203,60 @@ class DiscountGrantPortAdapterTest {
         when(runner.runGrant(ENROLLMENT, expectedGrantRequest())).thenReturn(new BillingOperationOutcome.Processed<>(saved));
 
         assertThat(adapter.grant(request(1L))).isEqualTo(new DiscountGrantOutcome.Granted(53L));
+    }
+
+    private static EnrollmentFeeDiscountGrantRequest entryRequest() {
+        return new EnrollmentFeeDiscountGrantRequest(DiscountEnrollmentKind.PROGRAM, 11L, DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("30"))), NEXT, "Ingreso acordado");
+    }
+
+    private static StudentDiscountGrantRequest expectedEntryGrantRequest() {
+        return new StudentDiscountGrantRequest(DiscountType.INDIVIDUAL, null, THIRTY, InvoiceType.ENROLLMENT_FEE, NEXT, NEXT, "Ingreso acordado");
+    }
+
+    private static StudentDiscountGrantPreview allowedEntryPreview() {
+        return new StudentDiscountGrantPreview(List.of(), DiscountType.INDIVIDUAL, InvoiceType.ENROLLMENT_FEE, THIRTY, NEXT, NEXT, NEXT, 1, 1, null, false, false, null, false);
+    }
+
+    @Test
+    void anEntryDiscountRunsThroughBillingAsAnIndividualDiscountOnTheEnrollmentFeeWithoutCatalogDefinition() {
+        StudentDiscount saved = discountOf(60L, 1L, NEXT, THIRTY);
+        when(runner.previewGrant(ENROLLMENT, expectedEntryGrantRequest())).thenReturn(allowedEntryPreview());
+        when(runner.runGrant(ENROLLMENT, expectedEntryGrantRequest())).thenReturn(new BillingOperationOutcome.Processed<>(saved));
+
+        assertThat(adapter.grantEnrollmentFeeDiscount(entryRequest())).isEqualTo(new DiscountGrantOutcome.Granted(60L));
+        verifyNoInteractions(definitionRepository);
+    }
+
+    @Test
+    void anEntryDiscountWithoutFullBillingIsRejectedBeforeTouchingAnything() {
+        when(billingMode.currentMode()).thenReturn(BillingMode.MIRROR);
+
+        assertThat(adapter.grantEnrollmentFeeDiscount(entryRequest())).isEqualTo(new DiscountGrantOutcome.Rejected("BILLING_MODE_NOT_FULL", "La facturación no está en modo completo."));
+        verifyNoInteractions(runner);
+    }
+
+    @Test
+    void anEntryDiscountAlreadyGrantedWithTheSameTermsAndPeriodIsReturnedWithoutRunningBillingAgain() {
+        StudentDiscount existing = mock(StudentDiscount.class);
+        when(existing.getId()).thenReturn(61L);
+        when(existing.getDiscountDefinitionId()).thenReturn(null);
+        when(existing.getDiscountType()).thenReturn(DiscountType.INDIVIDUAL);
+        when(existing.getApplicableInvoiceType()).thenReturn(InvoiceType.ENROLLMENT_FEE);
+        when(existing.getFromPeriod()).thenReturn(NEXT);
+        when(existing.getCalculation()).thenReturn(THIRTY);
+        when(repository.findByProgramEnrollmentIdAndStatusInOrderByIdAsc(eq(11L), any())).thenReturn(List.of(existing));
+
+        assertThat(adapter.grantEnrollmentFeeDiscount(entryRequest())).isEqualTo(new DiscountGrantOutcome.AlreadyGranted(61L));
+        verifyNoInteractions(runner);
+    }
+
+    @Test
+    void anEntryDiscountViolatingABillingRuleIsRejectedWithItsCodeAndNeverRunsTheGrant() {
+        StudentDiscountGrantPreview denied = new StudentDiscountGrantPreview(List.of(new PolicyViolation("ENROLLMENT_FEE_ALREADY_ISSUED", "Ya está emitida.")),
+                DiscountType.INDIVIDUAL, InvoiceType.ENROLLMENT_FEE, THIRTY, NEXT, NEXT, NEXT, 1, 1, null, false, true, null, false);
+        when(runner.previewGrant(ENROLLMENT, expectedEntryGrantRequest())).thenReturn(denied);
+
+        assertThat(adapter.grantEnrollmentFeeDiscount(entryRequest())).isEqualTo(new DiscountGrantOutcome.Rejected("ENROLLMENT_FEE_ALREADY_ISSUED", "Ya está emitida."));
+        verify(runner, never()).runGrant(any(), any());
     }
 }
