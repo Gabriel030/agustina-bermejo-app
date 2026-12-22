@@ -2,14 +2,14 @@ import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useWhatsAppSetting } from '@/features/institution';
+import { useBroadcastChannels } from '../hooks/useBroadcasts';
 import { CHANNEL_LABELS, WHATSAPP_API_CHANNEL } from '../lib/broadcastWizard';
 
 const WHATSAPP_OFF_HINT = 'El Director lo activa desde Instituto > WhatsApp. Mientras tanto, los avisos salen solo por correo.';
 
 export function ChannelStep({ state, onChange }) {
-  const { data: whatsAppSetting } = useWhatsAppSetting();
-  const whatsAppApiAvailable = Boolean(whatsAppSetting?.enabled) && whatsAppSetting.pendingRequirements.length === 0;
+  const { data: channels = [] } = useBroadcastChannels();
+  const whatsAppApiAvailable = channels.some((entry) => entry.channel === WHATSAPP_API_CHANNEL && entry.enabled);
 
   return (
     <Card className="flex flex-col gap-5 p-5">

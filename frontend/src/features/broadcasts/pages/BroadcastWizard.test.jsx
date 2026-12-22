@@ -113,20 +113,10 @@ describe('BroadcastWizard', () => {
     expect(chip).toBeDisabled();
   });
 
-  it('keeps the automatic WhatsApp channel disabled while the setting reports pending requirements', async () => {
-    mockBackend();
-    server.use(http.get(`${API}/institute-settings/notifications/whatsapp`, () => HttpResponse.json({ enabled: true, providerConfigured: false, dailyLimit: 250, pendingRequirements: ['PROVIDER_NOT_CONFIGURED'], version: 2 })));
-    renderWithProviders(<BroadcastWizard />);
-
-    const chip = await screen.findByRole('button', { name: 'WhatsApp (automático)' });
-
-    expect(chip).toBeDisabled();
-  });
-
   it('offers the automatic WhatsApp channel once the Director turns it on and creates the draft with it', async () => {
     const bodies = [];
     mockBackend({ onCreate: (body) => bodies.push(body) });
-    server.use(http.get(`${API}/institute-settings/notifications/whatsapp`, () => HttpResponse.json({ enabled: true, providerConfigured: true, dailyLimit: 250, pendingRequirements: [], version: 3 })));
+    server.use(http.get(`${API}/broadcasts/channels`, () => HttpResponse.json([{ channel: 'EMAIL', enabled: true }, { channel: 'WHATSAPP_LINK', enabled: true }, { channel: 'WHATSAPP_API', enabled: true }])));
     renderWithProviders(<BroadcastWizard />);
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'WhatsApp (automático)' })).toBeEnabled());
