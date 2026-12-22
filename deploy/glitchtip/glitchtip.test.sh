@@ -49,7 +49,7 @@ expect "init replaces both placeholders" "! grep -q 'cambiar-' '$work_dir/.env'"
 expect "init keeps unrelated variables" "grep -q '^OTRA=queda\$' '$work_dir/.env'"
 expect "init never prints the secrets" "! grep -q 'valorAleatorio' '$work_dir/out.txt'"
 expect "generated values have no slash, plus or equals" "! grep -E '^GLITCHTIP_(SECRET_KEY|POSTGRES_PASSWORD)=.*[/+=]' '$work_dir/.env'"
-expect "env file is mode 600" "[ \"\$(stat -f %Lp '$work_dir/.env' 2>/dev/null || stat -c %a '$work_dir/.env')\" = 600 ]"
+expect "env file is mode 600" "[ \"\$(stat -c %a '$work_dir/.env' 2>/dev/null || stat -f %Lp '$work_dir/.env')\" = 600 ]"
 
 cp "$work_dir/.env" "$work_dir/before.env"
 run init
