@@ -64,7 +64,7 @@ $sc up -d --no-deps caddy
 curl -fsS -o /dev/null http://127.0.0.1:8088/ && echo "Caddy DEV responde en loopback"
 ```
 
-Con `DEPLOY_COMPOSE_FILE` así, los despliegues siguientes de DEV (`deploy.sh`) conservan el puerto. **NO VERIFICADO** que `deploy.sh` acepte tres archivos en esa variable; si no, usar `$sc up -d --no-deps caddy` después de cada despliegue.
+Con `DEPLOY_COMPOSE_FILE` así, los despliegues siguientes de DEV (`deploy.sh`) conservan el puerto. `deploy.sh` parte esa variable por espacios (`compose()` en `deploy/deploy-common.sh`, leído en el código), así que acepta los tres archivos; no se corrió en el servidor.
 
 ### 3.4 [SRV] Publicar con HTTPS
 
@@ -126,6 +126,5 @@ Solo en la Mac, sin huella ni cámara (por ser `localhost` sí sirve para la cá
 - Qué filtro causa el timeout (reglas de la cuenta dueña o `ufw`).
 - Que HTTPS Certificates se pueda activar en la cuenta dueña y que el nombre sea válido para el invitado con el nodo compartido.
 - La versión de Tailscale del servidor y la sintaxis de `serve`.
-- Que `deploy.sh` conserve el overlay con tres archivos.
 - El inicio de sesión y el bypass del modo mantenimiento desde un origen `*.ts.net` (ver `mapa-infraestructura.md`, «No verificado»).
 - Todo lo del celular: ningún aparato real se probó desde el repositorio.
