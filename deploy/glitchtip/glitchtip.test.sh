@@ -51,9 +51,9 @@ expect "init never prints the secrets" "! grep -q 'valorAleatorio' '$work_dir/ou
 expect "generated values have no slash, plus or equals" "! grep -E '^GLITCHTIP_(SECRET_KEY|POSTGRES_PASSWORD)=.*[/+=]' '$work_dir/.env'"
 expect "env file is mode 600" "[ \"\$(stat -f %Lp '$work_dir/.env' 2>/dev/null || stat -c %a '$work_dir/.env')\" = 600 ]"
 
-before="$(cat "$work_dir/.env")"
+cp "$work_dir/.env" "$work_dir/before.env"
 run init
-expect "init twice leaves the file unchanged" "[ \"\$(cat '$work_dir/.env')\" = \"\$before\" ]"
+expect "init twice leaves the file unchanged" "cmp -s '$work_dir/.env' '$work_dir/before.env'"
 
 printf 'GLITCHTIP_SECRET_KEY=cambiar-por-una-clave\nGLITCHTIP_POSTGRES_PASSWORD=real\n' > "$work_dir/.env"
 run up; code=$?
