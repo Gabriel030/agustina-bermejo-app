@@ -186,7 +186,7 @@ El importador **no necesita cambios de columnas** para E61: ya trae mail, DNI, r
 
 | # | Contrato pedido | Qué hay en `develop` | Estado |
 |---|---|---|---|
-| 1 | Un emisor con `issue(personId)` que devuelva el mail a mandar, sin guardar el texto claro | `issueTemporaryCredentials(personId)` (`TemporaryCredentialsIssuer.java:49`) **manda el mail él mismo** después del commit (`TemporaryCredentialsMailer`, línea 66) y devuelve solo `IssuedTemporaryCredentials(personId, email)`. La contraseña en claro no se guarda | Cumplido con otra forma: la oleada no arma el mail, solo pide la emisión |
+| 1 | Un emisor con `issue(personId)` que devuelva el mail a mandar, sin guardar el texto claro | `issueTemporaryCredentials(personId)` (`TemporaryCredentialsIssuer.java:49`) **manda el mail él mismo** después del commit (`TemporaryCredentialsMailer`, línea 66) y devuelve solo `IssuedTemporaryCredentials(personId, email)`. La contraseña en claro no se guarda | Cumplido con otra forma: el emisor tiene un camino para alumnos que devuelve la clave en memoria y no manda mail; el mail lo arma la oleada |
 | 2 | Mismas precondiciones que `ActivationTokenIssuer` (persona `ACTIVE`, con mail, rol `ALUMNO`, sin contraseña previa) y mismas excepciones | Solo exige mail (`TemporaryCredentialsEmailMissingException`, línea 54). No mira estado, rol ni contraseña previa | **Brecha**: la oleada tiene que seguir clasificando `ALREADY_ACTIVE` y `NOT_ELIGIBLE` antes de llamar al emisor |
 | 3 | Contraseña temporal fuerte, `grantSystemAccess=true`, `mustChangePassword=true` (V600) | `mustChangePassword=true` y vencimiento (líneas 58-59). No toca `grantSystemAccess`, y el login no lo exige: alcanza con contraseña y estado `ACTIVE` (`CredentialLoginTransaction.java:70`) | Cumplido para entrar; `grantSystemAccess` no hace falta |
 | 4 | Idempotente: reenviar rota la temporal; a quien ya cambió la contraseña, rechaza | Cada llamada rota la temporal y cierra las sesiones abiertas (línea 63). **No rechaza** a quien ya cambió la contraseña: se la pisa con una temporal nueva | **Brecha**: `retry-failed` y reanudar una oleada no pueden llamar al emisor para quien ya activó; lo cubre la misma clasificación del punto 2 |
@@ -194,17 +194,9 @@ El importador **no necesita cambios de columnas** para E61: ya trae mail, DNI, r
 | 6 | Vencimiento documentado | `auth.temporary-password.validity-hours=24` (`application.properties:84`); el login rechaza la temporal vencida (`CredentialLoginTransaction.java:78`) | Cumplido, pero 24 horas contra los 7 días del link de hoy (ver pregunta abierta) |
 | 7 | No tocar `HistoricalPersonRecorder.record` | Sin cambios de #2532 | Cumplido. Una persona con temporal emitida ya tiene contraseña, así que bloquea el deshacer del lote igual que hoy (§3) |
 
-**Qué sigue faltando para que la oleada mande contraseña temporal:** el cambio en `notification/invitation` de la tabla siguiente sigue sin hacer (`InvitationActivationTokenRequester.java:23` todavía llama a `ActivationTokenIssuer`). Al hacerlo, el orden es: clasificar con las precondiciones de hoy (puntos 2 y 4) y recién después llamar a `issueTemporaryCredentials`. Como cambia cómo entra cada alumno, ese PR lo revisa Gabriel antes de mergear.
+**Estado de la oleada (22-dic-2026, E61):** la oleada ya entrega contraseña temporal. `TemporaryCredentialsIssuer.issueStudentTemporaryCredentials(personId, validity)` (en `identity/api`) no manda mail: devuelve la clave en memoria y la oleada arma el mail (`TemporaryCredentialsInvitationEmailFactory`) con seguimiento de entrega. Antes de emitir aplica las precondiciones de los puntos 2 y 4: quien ya eligió su contraseña (`password` no nulo y `mustChangePassword=false`) se rechaza con `PersonAlreadyActivatedException` y la oleada lo marca `ACTIVATED` sin tocar su contraseña; persona inactiva, sin mail o sin rol `ALUMNO` se excluye como `NOT_ELIGIBLE`; quien tiene una temporal pendiente se reemite y la anterior deja de servir. Los tokens `/activar` ya enviados siguen funcionando.
 
-**Pregunta abierta (decisión del dueño):**
-
-```text
-Contexto: la oleada manda como mucho 300 mails por día y hoy el link de activación dura 7 días; la contraseña temporal de E61 dura 24 horas.
-Pregunta: ¿cuánto tiene que durar la contraseña temporal que llega por la oleada?
-Opciones: A) 24 horas, como el alta de personal (quien no entra a tiempo pide otra a Secretaría); B) 7 días, como el link de hoy, solo para la oleada.
-Recomiendo: B, porque la oleada de 600 alumnos tarda al menos 2 días en salir (§3) y un alumno que lee el mail al día siguiente quedaría afuera y cargaría a Secretaría con reenvíos.
-Mientras tanto: el emisor queda como está (24 horas); nada cambia hasta que se haga el PR de la oleada.
-```
+**Decisión del dueño (pregunta abierta resuelta):** la temporal de la oleada dura 7 días por defecto y el ADMIN la configura por instituto entre 1 y 30 días (`PUT /invitation-waves/settings`, columna `institution.invitation_temporary_password_validity_days`, V684). La del alta de personal sigue en 24 horas.
 
 **Cambios aditivos en el importador y su entorno (estimación):**
 
