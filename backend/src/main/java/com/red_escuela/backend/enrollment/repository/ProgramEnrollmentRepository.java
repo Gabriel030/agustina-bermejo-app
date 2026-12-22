@@ -139,6 +139,26 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
             """)
     List<String> findCohortCodesInUse(@Param("excluded") ProgramEnrollmentStatus excluded);
 
+    @Query("""
+            select e.student.id, p.name from ProgramEnrollment e join e.program p
+            where e.student.id in :studentIds and e.status <> :excluded
+            order by e.enrollmentDate, e.id
+            """)
+    List<Object[]> findProgramNamesByStudentIds(@Param("studentIds") Collection<Long> studentIds,
+                                                @Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("""
+            select distinct e.student.id from ProgramEnrollment e join e.program p
+            where p.name = :name and e.status <> :excluded
+            """)
+    List<Long> findStudentIdsByProgramName(@Param("name") String name, @Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("""
+            select distinct p.name from ProgramEnrollment e join e.program p
+            where e.status <> :excluded order by p.name
+            """)
+    List<String> findProgramNamesInUse(@Param("excluded") ProgramEnrollmentStatus excluded);
+
     @EntityGraph(attributePaths = {"student", "student.person", "program"})
     @Query("select e from ProgramEnrollment e where e.id in :ids")
     List<ProgramEnrollment> findAllWithStudentAndProgramByIdIn(@Param("ids") Collection<Long> ids);

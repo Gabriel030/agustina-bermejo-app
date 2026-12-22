@@ -4,7 +4,6 @@ import com.red_escuela.backend.enrollment.entity.InformativeSessionRegistration;
 import com.red_escuela.backend.enrollment.entity.ProspectFollowUp;
 import com.red_escuela.backend.enrollment.entity.ProspectSource;
 import com.red_escuela.backend.enrollment.exception.InformativeSessionRegistrantNotFoundException;
-import com.red_escuela.backend.enrollment.exception.RegistrantNotProspectException;
 import com.red_escuela.backend.enrollment.repository.InformativeSessionRegistrationRepository;
 import com.red_escuela.backend.enrollment.repository.ProspectFollowUpRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
@@ -54,14 +53,14 @@ public class InformativeSessionRegistrantFunnelPasser {
                 .orElseThrow(() -> new InformativeSessionRegistrantNotFoundException(sessionId, registrantId));
         StudentOnboardingSummary student = personProspectProvisioner.findOrCreate(registration.getPersonId(),
                 currentActorFinder.currentPersonId());
-        if (student.onboardingStatus() != StudentOnboardingStatus.PROSPECTO) {
-            throw new RegistrantNotProspectException(registrantId);
-        }
         if (followUpRepository.existsById(student.studentId())) {
             return;
         }
-        ProspectFollowUp followUp = followUpRepository.saveAndFlush(
-                ProspectFollowUp.open(student.studentId(), ProspectSource.INFORMATIVE_SESSION, LocalDateTime.now(clock)));
+        LocalDateTime now = LocalDateTime.now(clock);
+        ProspectFollowUp newFollowUp = student.onboardingStatus() == StudentOnboardingStatus.PROSPECTO
+                ? ProspectFollowUp.open(student.studentId(), ProspectSource.INFORMATIVE_SESSION, now)
+                : ProspectFollowUp.openForConfirmedStudent(student.studentId(), ProspectSource.INFORMATIVE_SESSION, now);
+        ProspectFollowUp followUp = followUpRepository.saveAndFlush(newFollowUp);
         auditTrail.record(new AuditRecord(AuditAction.PROSPECT_OPENED_FROM_INFORMATIVE_SESSION,
                 AuditEntityType.PROSPECT_FOLLOW_UP, student.studentId(), null, followUp.auditSnapshot(),
                 "Reunión informativa " + sessionId));
