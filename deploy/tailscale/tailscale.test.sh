@@ -59,7 +59,7 @@ expect "apply prints https origins and secure refresh cookie" \
   "grep -q 'PASSKEY_ALLOWED_ORIGINS=https://servidor-instituto.tail1234.ts.net\$' '$work_dir/out.txt' && grep -q 'REFRESH_COOKIE_SECURE=true' '$work_dir/out.txt'"
 
 run_serve apply
-first_calls="$(grep -c 'serve --bg' "$work_dir/calls.log")"
+first_calls="$(grep -c "serve --bg" "$work_dir/calls.log")"; export first_calls
 expect "apply twice issues the same single serve command each time" "[ '$first_calls' = 1 ]"
 
 STUB_STATE=NeedsLogin run_serve apply
