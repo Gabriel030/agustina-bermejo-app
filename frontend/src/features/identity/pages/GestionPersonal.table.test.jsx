@@ -13,11 +13,11 @@ vi.mock('@/context/AuthContext', () => ({
 const API = 'http://localhost:8080';
 
 const ACTIVE_STAFF = [
-  { id: 1, nombre: 'Lucía', apellido: 'Gómez', email: 'lucia@demo.test', dni: '30111222', role: 'DOCENTE', status: 'ACTIVE', telefono: '1100000000', username: 'u' },
-  { id: 2, nombre: 'Bruno', apellido: 'Aguirre', email: 'bruno@demo.test', dni: '30111333', role: 'PRECEPTOR', status: 'ACTIVE', telefono: '1100000000', username: 'u' },
+  { id: 1, nombre: 'Lucía', apellido: 'Gómez', email: 'lucia@demo.test', dni: '30111222', role: 'DOCENTE', status: 'ACTIVE', telefono: '1100000000', username: 'u', registeredAt: null },
+  { id: 2, nombre: 'Bruno', apellido: 'Aguirre', email: 'bruno@demo.test', dni: '30111333', role: 'PRECEPTOR', status: 'ACTIVE', telefono: '1100000000', username: 'u', registeredAt: '2026-03-15T10:00:00' },
 ];
 const INACTIVE_STAFF = [
-  { id: 3, nombre: 'Carla', apellido: 'Díaz', email: 'carla@demo.test', dni: '30111444', role: 'DOCENTE', status: 'INACTIVE', telefono: '1100000000', username: 'u' },
+  { id: 3, nombre: 'Carla', apellido: 'Díaz', email: 'carla@demo.test', dni: '30111444', role: 'DOCENTE', status: 'INACTIVE', telefono: '1100000000', username: 'u', registeredAt: null },
 ];
 
 function mockStaff() {
@@ -59,6 +59,16 @@ describe('GestionPersonal table', () => {
     expect(screen.getByText(/Mostrando 1–2 de 2/)).toBeInTheDocument();
   });
 
+  it('shows the registration date in the Desde column and a dash when it is unknown', async () => {
+      mockStaff();
+      renderWithProviders(<GestionPersonal />);
+  
+      const rows = await screen.findAllByRole('row');
+      expect(screen.getByRole('columnheader', { name: /Desde/ })).toBeInTheDocument();
+      expect(within(rows[1]).getByText('15/03/2026')).toBeInTheDocument();
+      expect(within(rows[2]).getByText('—')).toBeInTheDocument();
+    });
+  
   it('switches to the inactive people', async () => {
     mockStaff();
     const user = userEvent.setup();

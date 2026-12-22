@@ -23575,6 +23575,10 @@
           "nombre" : {
             "type" : "string"
           },
+          "registeredAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "role" : {
             "type" : "string"
           },
@@ -23588,7 +23592,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "dni", "email", "id", "nombre", "role", "status", "telefono", "username" ],
+        "required" : [ "apellido", "dni", "email", "id", "nombre", "registeredAt", "role", "status", "telefono", "username" ],
         "type" : "object"
       },
       "StaffRoleChangeImpactResponse" : {

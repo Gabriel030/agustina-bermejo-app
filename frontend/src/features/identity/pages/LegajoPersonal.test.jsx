@@ -40,7 +40,7 @@ function record(role) {
 
 function updated(role) {
   const { id, nombre, apellido, dni, username, email, telefono, status } = record(role);
-  return { id, nombre, apellido, dni, username, email, telefono, role, status };
+  return { id, nombre, apellido, dni, username, email, telefono, role, status, registeredAt: null };
 }
 
 function mount() {

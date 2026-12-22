@@ -53,6 +53,19 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
     }
 
     @Test
+    void administrativeCreatesAPreceptorWithTheRegistrationDateInTheResponse() throws Exception {
+        Person admin = persistPerson("access.admin0", "70000020", "ADMINISTRATIVO");
+
+        createStaff(admin, "70000100", "PRECEPTOR")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.registeredAt").isNotEmpty());
+
+        Person created = entityManager.createQuery("select p from Person p where p.dni = '70000100'", Person.class)
+                .getSingleResult();
+        assertThat(created.getCreatedAt()).isNotNull();
+    }
+
+    @Test
     void administrativeCreatesAPreceptorWithoutCreatingAnInstructor() throws Exception {
         Person admin = persistPerson("access.admin2", "70000022", "ADMINISTRATIVO");
 

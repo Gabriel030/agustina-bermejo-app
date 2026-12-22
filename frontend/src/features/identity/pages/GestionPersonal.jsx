@@ -11,6 +11,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
+import { formatDate } from '@/lib/billing';
 import { usePersonal } from '@/features/identity/hooks/usePersonal';
 import { useCrearPersonal } from '@/features/identity/hooks/useAccionesPersonal';
 import { AltaPersonalModal } from '@/features/identity/components/AltaPersonalModal';
@@ -47,6 +48,10 @@ function matchesNameOrEmail(person, term) {
   return normalizeText(`${person.nombre} ${person.apellido} ${person.apellido} ${person.nombre} ${person.email}`).includes(needle);
 }
 
+function formatSince(registeredAt) {
+  return registeredAt ? formatDate(registeredAt) : '—';
+}
+
 function buildColumns({ withDni }) {
   return [
     {
@@ -78,6 +83,12 @@ function buildColumns({ withDni }) {
       accessorFn: (person) => ETIQUETA_ROL[person.role] ?? person.role,
       meta: { filterable: true, filterTitle: 'rol' },
       cell: ({ row }) => <StatusPill tone="neutral">{ETIQUETA_ROL[row.original.role] ?? row.original.role}</StatusPill>,
+    },
+    {
+      id: 'since',
+      header: 'Desde',
+      accessorFn: (person) => person.registeredAt ?? '',
+      cell: ({ row }) => <span className="text-size-13 text-ink-soft">{formatSince(row.original.registeredAt)}</span>,
     },
   ];
 }

@@ -80,6 +80,7 @@ describe('GestionPersonal', () => {
           telefono: null,
           role: 'DOCENTE',
           status: 'ACTIVE',
+          registeredAt: null,
         }, { status: 201 }),
       ),
     );
