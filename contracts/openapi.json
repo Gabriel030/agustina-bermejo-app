@@ -6840,7 +6840,7 @@
             "type" : [ "integer", "null" ]
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           },
           "enrollmentWindowFrom" : {
@@ -9313,7 +9313,7 @@
             "type" : "boolean"
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           },
           "enrollmentWindowFrom" : {
@@ -9440,7 +9440,7 @@
             "type" : "boolean"
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           },
           "enrollmentWindowFrom" : {
@@ -24103,7 +24103,7 @@
             "type" : [ "string", "null" ]
           },
           "definitionType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", null ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", null ],
             "type" : [ "string", "null" ]
           },
           "discountDefinitionId" : {
@@ -70841,7 +70841,7 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           }
         }, {
@@ -145899,7 +145899,7 @@
           "name" : "definitionType",
           "required" : false,
           "schema" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           }
         }, {
