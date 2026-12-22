@@ -56,7 +56,7 @@ function buildColumns(nameHeader) {
       id: 'name',
       header: nameHeader,
       accessorFn: (row) => row.name,
-      meta: { cardTitle: true, rowHeader: true },
+      meta: { cardTitle: true, rowHeader: true, filterable: true, filterType: 'text', filterTitle: nameHeader },
       cell: ({ row }) => <span className="font-semibold text-ink">{row.original.name}</span>,
     },
     {

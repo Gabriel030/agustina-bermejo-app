@@ -11,21 +11,6 @@ Formato de las secciones (el script lee los títulos `### P-` de «Pendientes»;
 
 Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se confirma al abrirlas: algunas pueden haberse resuelto en una conversación que no quedó escrita. Al preguntarlas, agrupar de a 4 con `AskUserQuestion` (skill `cell-decisions`).
 
-### P-10 · Modularización: orden de objetivos
-- Pregunta: ¿primero «sin ciclos» (8 PRs) y recién después «todas las listas en cero» (+4)?
-- Opciones: A) Sí (Recomendado) · B) Todo junto
-- Contexto: `docs/cell/handoffs/2026-11-28/modularizacion-plan.md` §5.1. Billing está congelado (DC-01): las rebanadas que lo tocan no corren.
-
-### P-11 · Modularización: regla que falla el build ante dependencias hacia arriba
-- Pregunta: ¿se agrega una regla automática con cero tolerancia desde que se cierre el hito 1?
-- Opciones: A) Sí (Recomendado) · B) No
-- Contexto: mismo doc, §5.5.
-
-### P-12 · Modularización: deuda interna de cada módulo
-- Pregunta: ¿la deuda interna (controllers que llaman servicios, ciclos dentro de billing) entra en el objetivo o va como frente aparte?
-- Opciones: A) Frente aparte (Recomendado) · B) Dentro del objetivo
-- Contexto: mismo doc, §5.6.
-
 ### P-13 · `JWT_ACCEPT_MISSING_AUDIENCE` en el release 32
 - Pregunta: ¿qué valor lleva `JWT_ACCEPT_MISSING_AUDIENCE` al desplegar el release 32, dado que master todavía no emite `aud`?
 - Opciones: A) `true` en este release y `false` en el siguiente, como dice el README (Recomendado) · B) `false` ya, aceptando desloguear a todos unos 15 minutos
@@ -138,3 +123,12 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-98 | 21-dic-2026 | E64 (#2530): el cambio de plan individual existente (`POST /program-enrollments/{id}/plan-change`, equivalencias a mano, sin mapeo, sin firma ni aviso) se unifica en el pase nuevo: un cambio individual es un «pase de un solo alumno» que usa el mapeo publicado, lo aprueba el Director, queda en el historial y avisa al alumno. La acción vieja se reemplaza cuando salga S5 | Gabriel | Cuestionario en la sesión E64 |
 | DC-99 | 21-dic-2026 | E64 (#2530): en la vista previa de un lote de pase, el sistema propone por defecto solo a los alumnos fuera de plazo (hoy > fecha esperada de egreso y sin egreso en trámite); el resto termina con su resolución salvo que se lo agregue a mano con motivo. El workflow muestra los dos tramos en una sola línea de pasos: preparar (resolución, plan, qué pasa con los alumnos, publicar) y pasar (alumnos afectados, revisión y envío, aprobación del Director con el estado de espera del Stepper) | Gabriel | Cuestionario en la sesión E64 |
 | DC-100 | 21-dic-2026 | E64 (#2530): (1) el Director firma dos veces: Firma 1, Administración arma el plan y las equivalencias y las envía; el Director las publica o las devuelve con observaciones (una vez por resolución); Firma 2, cada lote de pase lo prepara Administración y lo aprueba y aplica el Director. (2) Al cerrar cada período, un job de solo lectura busca alumnos activos fuera de plazo cuya carrera tiene una resolución más nueva con equivalencias publicadas, arma o actualiza un lote sugerido en vista previa (uno por par de resoluciones) y avisa a Administración y al Director; nunca aplica nada | Gabriel | Cuestionario en la sesión E64 |
+| DC-101 | 21-dic-2026 | Solicitudes de ingreso (#2353): se mantiene «Revisar» y la aprobación se decide en el detalle, viendo el chequeo de requisitos; sin Aprobar/Rechazar en la fila | Gabriel | Cuestionario del 21-dic |
+| DC-102 | 21-dic-2026 | Régimen de asistencia de la carrera (#2588): lo edita solo el Director; lo ven en solo lectura Subdirector, Administrativo y Preceptor; Docente y Alumno no | Gabriel | Cuestionario del 21-dic |
+| DC-103 | 21-dic-2026 | E65: la sección de huellas del legajo se oculta para Docente y Preceptor (no se muestra «No tenés permiso…») | Gabriel | Cuestionario del 21-dic |
+| DC-104 | 21-dic-2026 | E61: la contraseña temporal de la oleada de invitaciones dura 7 días por defecto, configurable por instituto por el ADMIN | Gabriel | Cuestionario del 21-dic |
+| DC-105 | 21-dic-2026 | E64: la resolución académica tiene fecha de vigencia y los alumnos afectados se determinan comparándolos contra esa fecha | Gabriel | Conversación del 21-dic |
+| DC-106 | 21-dic-2026 | Modularización (E18, ex P-10/P-11/P-12): primero «sin ciclos» y después «listas en cero»; regla que rompe el build ante dependencias hacia arriba, cero tolerancia, desde el cierre del hito 1; la deuda interna de cada módulo va como frente aparte | Gabriel | Cuestionario del 21-dic |
+| DC-107 | 21-dic-2026 | Los repos agustina-bermejo-app, -design y -vault siguen públicos; GitHub Actions sin costo, E60 se cierra | Gabriel | Cuestionario del 21-dic |
+| DC-108 | 21-dic-2026 | E64: la vigencia de una resolución es igual o posterior a su fecha de emisión; una vigencia retroactiva se rechaza al guardar | Gabriel | Cuestionario del 21-dic |
+| DC-109 | 21-dic-2026 | Release 55 se libera sin reescribir la historia de develop; los merges nuevos salen sin rastros de Claude | Gabriel | Cuestionario del 21-dic |

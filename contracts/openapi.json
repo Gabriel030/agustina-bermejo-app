@@ -1583,6 +1583,27 @@
         "required" : [ "count", "label", "personId" ],
         "type" : "object"
       },
+      "Assumptions" : {
+        "properties" : {
+          "dropPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "moraPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "scheduledIncreases" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "dropPercent", "moraPercent", "scheduledIncreases" ],
+        "type" : "object"
+      },
       "AttendanceChangeRequestResponse" : {
         "properties" : {
           "attendanceId" : {
@@ -2803,6 +2824,54 @@
           }
         },
         "required" : [ "affectedEnrollments", "detectedAt", "id", "lastDetectedAt", "period", "programId", "programName", "reason" ],
+        "type" : "object"
+      },
+      "BillingForecastResponse" : {
+        "properties" : {
+          "assumptions" : {
+            "$ref" : "#/components/schemas/Assumptions"
+          },
+          "byOffer" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OfferProjection"
+            },
+            "type" : "array"
+          },
+          "ceiling" : {
+            "type" : "boolean"
+          },
+          "currency" : {
+            "enum" : [ "ARS", "USD" ],
+            "type" : "string"
+          },
+          "cutoffDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "layers" : {
+            "$ref" : "#/components/schemas/Layers"
+          },
+          "months" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "partialMonth" : {
+            "pattern" : "^\\d{4}-\\d{2}$",
+            "type" : [ "string", "null" ]
+          },
+          "possibles" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Possible"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "$ref" : "#/components/schemas/Money"
+          }
+        },
+        "required" : [ "assumptions", "byOffer", "ceiling", "currency", "cutoffDate", "layers", "months", "partialMonth", "possibles", "total" ],
         "type" : "object"
       },
       "BillingModule" : {
@@ -14033,6 +14102,30 @@
         "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "lateFeeChargingEnabled", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
         "type" : "object"
       },
+      "Layers" : {
+        "properties" : {
+          "issued" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MonthAmount"
+            },
+            "type" : "array"
+          },
+          "paid" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MonthAmount"
+            },
+            "type" : "array"
+          },
+          "projected" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MonthAmount"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "issued", "paid", "projected" ],
+        "type" : "object"
+      },
       "LegalAcceptanceResponse" : {
         "properties" : {
           "acceptedAt" : {
@@ -14832,6 +14925,19 @@
           },
           "type" : "object"
         } ]
+      },
+      "MonthAmount" : {
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "month" : {
+            "pattern" : "^\\d{4}-\\d{2}$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "month" ],
+        "type" : "object"
       },
       "MonthCount" : {
         "properties" : {
@@ -15875,6 +15981,38 @@
           }
         },
         "required" : [ "endDate", "id", "name", "startDate" ],
+        "type" : "object"
+      },
+      "OfferProjection" : {
+        "properties" : {
+          "monthly" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MonthAmount"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "offerId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "offerType" : {
+            "enum" : [ "PROGRAM", "COURSE" ],
+            "type" : "string"
+          },
+          "projected" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "sharePercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "monthly", "name", "offerId", "offerType", "projected", "sharePercent" ],
         "type" : "object"
       },
       "OverBudgetFacet" : {
@@ -18316,6 +18454,25 @@
           }
         },
         "required" : [ "code", "message" ],
+        "type" : "object"
+      },
+      "Possible" : {
+        "properties" : {
+          "monthlyFee" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "people" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "stage" : {
+            "type" : "string"
+          },
+          "total" : {
+            "$ref" : "#/components/schemas/Money"
+          }
+        },
+        "required" : [ "monthlyFee", "people", "stage", "total" ],
         "type" : "object"
       },
       "PreceptorAssignmentResponse" : {
@@ -24464,6 +24621,12 @@
             "enum" : [ "NONE", "NEAR_LIMIT", "FREE" ],
             "type" : "string"
           },
+          "careerNames" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "cohortCodes" : {
             "items" : {
               "type" : "string"
@@ -24485,6 +24648,9 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "legajo" : {
+            "type" : "string"
           },
           "missingRequiredDocuments" : {
             "items" : {
@@ -40877,6 +41043,195 @@
           }
         },
         "tags" : [ "billing-configuration-alert-controller" ]
+      }
+    },
+    "/billing/forecast" : {
+      "get" : {
+        "operationId" : "BillingForecast_getForecast",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "months",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "currency",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ARS", "USD" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "programId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "courseId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "moraPercent",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dropPercent",
+          "required" : false,
+          "schema" : {
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "scheduledIncreases",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BillingForecastResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "billing-forecast-controller" ]
       }
     },
     "/billing/metrics/first-month" : {
@@ -146317,6 +146672,20 @@
           }
         }, {
           "in" : "query",
+          "name" : "career",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
           "name" : "page",
           "required" : false,
           "schema" : {
@@ -146340,6 +146709,137 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PageResponseStudentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "student-controller" ]
+      }
+    },
+    "/students/career-names" : {
+      "get" : {
+        "operationId" : "Student_listCareerNames",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "type" : "string"
+                  },
+                  "type" : "array"
                 }
               }
             },

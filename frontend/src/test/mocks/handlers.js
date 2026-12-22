@@ -27,6 +27,7 @@ import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
+import { forecastHandlers } from '@/test/mocks/forecastHandlers';
 import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
@@ -859,6 +860,7 @@ export const handlers = [
   http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
   http.get(`${API}/prospects`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
   http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
+  http.get(`${API}/students/career-names`, () => HttpResponse.json([])),
   http.get(`${API}/program-enrollments/:id/cohort-suggestion`, () =>
     HttpResponse.json({ cohortCode: null, enrollmentDate: '2023-03-14' }),
   ),
@@ -907,6 +909,7 @@ export const handlers = [
   ...invitationWaveHandlers,
   ...informativeSessionHandlers,
   ...newsItemHandlers,
+  ...forecastHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
 ];

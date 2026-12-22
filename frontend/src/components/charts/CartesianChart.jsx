@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -17,6 +17,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { ChartFrame } from './ChartFrame';
 import { detectCurrency, formatAxisValue, formatChartValue, normalizeChartData } from './chartFormat';
 import { AXIS_COLOR, GOAL_COLOR, GRID_COLOR, seriesColor, useChartAnimation } from './chartTheme';
@@ -25,6 +27,7 @@ const AXIS_TICK = { fill: AXIS_COLOR, fontSize: 12 };
 const AXIS_WIDTH = 64;
 const LEFT_AXIS = 'left';
 const RIGHT_AXIS = 'right';
+const HATCH = 'hatch';
 const HORIZONTAL_LABEL_WIDTH = 150;
 const HORIZONTAL_LABEL_MAX_CHARS = 22;
 
@@ -77,10 +80,54 @@ const CHART_BY_VARIANT = {
   composed: ComposedChart,
 };
 
-function renderSeries(variant, item, index, animation, valueLabels, labelFormat, horizontal, rows, rowColor, valueLabelFormatter) {
+function HatchPatterns({ series, patternIdOf }) {
+  const hatched = series.map((item, index) => ({ item, color: seriesColor(item, index) })).filter(({ item }) => item.pattern === HATCH);
+  if (hatched.length === 0) return null;
+  return (
+    <defs>
+      {hatched.map(({ item, color }) => (
+        <pattern key={item.key} id={patternIdOf(item)} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill={color} fillOpacity={0.25} />
+          <line x1="0" y1="0" x2="0" y2="6" stroke={color} strokeWidth="3" />
+        </pattern>
+      ))}
+    </defs>
+  );
+}
+
+function ToggleLegend({ series, hiddenKeys, onToggle, patternIdOf }) {
+  return (
+    <div className="flex flex-wrap justify-center gap-1 pt-2">
+      {series.map((item, index) => {
+        const color = seriesColor(item, index);
+        const visible = !hiddenKeys.has(item.key);
+        const lastVisible = visible && hiddenKeys.size === series.length - 1;
+        return (
+          <Button
+            key={item.key}
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-pressed={visible}
+            disabled={lastVisible}
+            onClick={() => onToggle(item.key)}
+            className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-medium hover:bg-row-hover', visible ? 'text-ink-soft' : 'text-ink-faint line-through')}
+          >
+            <svg aria-hidden="true" className="size-3 shrink-0" viewBox="0 0 12 12">
+              <rect x="0.5" y="0.5" width="11" height="11" rx="3" fill={item.pattern === HATCH ? `url(#${patternIdOf(item)})` : color} stroke={color} />
+            </svg>
+            {item.label}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
+
+function renderSeries(variant, item, index, animation, valueLabels, labelFormat, horizontal, rows, rowColor, valueLabelFormatter, patternIdOf, hiddenKeys) {
   const color = seriesColor(item, index);
   const yAxisId = item.axis === RIGHT_AXIS ? RIGHT_AXIS : LEFT_AXIS;
-  const common = { dataKey: item.key, name: item.label, yAxisId, ...animation };
+  const common = { dataKey: item.key, name: item.label, yAxisId, hide: hiddenKeys.has(item.key), ...animation };
   const kind = variant === 'composed' ? item.type ?? 'bar' : variant;
   if (kind === 'line') {
     return (
@@ -104,7 +151,7 @@ function renderSeries(variant, item, index, animation, valueLabels, labelFormat,
     valueLabelFormatter ? valueLabelFormatter(value) : formatChartValue(value, { unit: item.unit ?? labelFormat.unit, currency: labelFormat.currency });
   const radius = horizontal ? [0, 6, 6, 0] : stackId ? 0 : [6, 6, 0, 0];
   return (
-    <Bar key={item.key} {...common} fill={color} stackId={stackId} radius={stackId ? 0 : radius} maxBarSize={horizontal ? 18 : 48} background={horizontal ? { fill: 'var(--neutral-bg)', radius: 6 } : undefined}>
+    <Bar key={item.key} {...common} fill={item.pattern === HATCH ? `url(#${patternIdOf(item)})` : color} stroke={item.pattern === HATCH ? color : undefined} stackId={stackId} radius={stackId ? 0 : radius} maxBarSize={horizontal ? 18 : 48} background={horizontal ? { fill: 'var(--neutral-bg)', radius: 6 } : undefined}>
       {horizontal && rowColor && rows.map((row, rowIndex) => <Cell key={rowIndex} fill={rowColor(row) ?? color} />)}
       {valueLabels && <LabelList
           dataKey={item.key}
@@ -148,6 +195,8 @@ export function CartesianChart({
   rowColor,
   valueLabelFormatter,
   domainMax,
+  toggleableLegend = false,
+  defaultTable = false,
 }) {
   const horizontal = orientation === 'horizontal' && variant === 'bar';
   const animation = useChartAnimation();
@@ -165,6 +214,16 @@ export function CartesianChart({
   const leftUnit = unit ?? series.find((item) => item.axis !== RIGHT_AXIS)?.unit;
   const rightUnit = rightSeries[0]?.unit;
   const openRow = onCategoryClick ? (row) => onCategoryClick(row) : undefined;
+  const chartId = useId().replace(/:/g, '');
+  const patternIdOf = (item) => `hatch-${chartId}-${item.key}`;
+  const [hiddenKeys, setHiddenKeys] = useState(() => new Set());
+  const toggleSeries = (key) =>
+    setHiddenKeys((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
 
   return (
     <ChartFrame
@@ -188,6 +247,7 @@ export function CartesianChart({
       emptyDescription={emptyDescription}
       className={className}
       toggleWhenEmpty={toggleWhenEmpty}
+      defaultTable={defaultTable}
       onRowOpen={openRow}
       openLabel={openLabel}
     >
@@ -206,6 +266,7 @@ export function CartesianChart({
               : undefined
           }
         >
+          <HatchPatterns series={series} patternIdOf={patternIdOf} />
           {horizontal ? (
             <>
               <XAxis type="number" hide domain={[0, domainMax ?? 'dataMax']} />
@@ -251,8 +312,11 @@ export function CartesianChart({
             cursor={{ fill: 'var(--accent-soft)', opacity: 0.5 }}
             content={<ChartTooltip unit={leftUnit} currency={resolvedCurrency} unitBySeries={unitBySeries} />}
           />
-          {showLegend && <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: AXIS_COLOR }} />}
-          {series.map((item, index) => renderSeries(variant, item, index, animation, valueLabels, { unit: leftUnit, currency: resolvedCurrency }, horizontal, rows, rowColor, valueLabelFormatter))}
+          {showLegend && toggleableLegend && (
+            <Legend content={<ToggleLegend series={series} hiddenKeys={hiddenKeys} onToggle={toggleSeries} patternIdOf={patternIdOf} />} />
+          )}
+          {showLegend && !toggleableLegend && <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: AXIS_COLOR }} />}
+          {series.map((item, index) => renderSeries(variant, item, index, animation, valueLabels, { unit: leftUnit, currency: resolvedCurrency }, horizontal, rows, rowColor, valueLabelFormatter, patternIdOf, hiddenKeys))}
           {goal && !horizontal && <GoalLine value={goal.value} label={goal.label} axis={goalAxis} />}
         </Chart>
       </ResponsiveContainer>

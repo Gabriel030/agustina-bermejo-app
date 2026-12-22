@@ -3,7 +3,6 @@ import { Trash2 } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/Card';
-import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { Skeleton } from '@/components/Skeleton';
@@ -35,15 +34,6 @@ function SectionBody({ query, personName, onRevoke }) {
       <div role="status" aria-label="Cargando las huellas" className="flex flex-col gap-2">
         <Skeleton className="h-16" />
       </div>
-    );
-  }
-  if (query.error?.status === 403) {
-    return (
-      <EmptyState
-        variant="forbidden"
-        title="No tenés permiso para ver esta sección"
-        description="Solo la administración y la dirección pueden revisar o revocar el ingreso con huella."
-      />
     );
   }
   if (query.isError) {
@@ -90,7 +80,7 @@ export function PersonPasskeysSection({ ownerPath, personName, framed = false })
   const activeCount = query.data?.items?.length ?? 0;
 
   if (availability.isPending) return <Skeleton className={framed ? 'mt-4 h-24' : 'h-24'} />;
-  if (!available || query.error?.status === 404) return null;
+  if (!available || query.error?.status === 404 || query.error?.status === 403) return null;
 
   function close() {
     setOpen(false);
