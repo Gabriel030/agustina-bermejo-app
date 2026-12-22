@@ -8,6 +8,8 @@ import { Paginador } from '@/components/Paginador';
 import { NOTIFICATIONS_PAGE_SIZE, useMisNotificaciones, useNotificacionesNoLeidas, useMarcarNotificacionLeida } from '@/features/notifications/hooks/useNotifications';
 import { StaleStamp } from '@/components/offline/StaleStamp';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { followsPermissionGrid } from '@/routes/permissionGating';
 import { notificationDestination } from '@/features/notifications/lib/notificationDestination';
 import { TONO_NOTIFICACION, etiquetaNotificacion, tiempoRelativo } from '@/lib/notificaciones';
 
@@ -29,6 +31,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { activeRole } = useActiveRole();
+  const { permissionCodes } = useMyPermissions({ enabled: followsPermissionGrid(activeRole?.toLowerCase()) });
   const [page, setPage] = useState(0);
   const { data: notificaciones, isError, isFetching, refetch } = useMisNotificaciones({ page, enabled: open });
   const { data: unread, isError: countFailed, isFetching: countFetching, dataUpdatedAt: countUpdatedAt } = useNotificacionesNoLeidas();
@@ -47,7 +50,7 @@ export function NotificationBell() {
 
   function handleClick(n) {
     if (!n.read) marcarLeida.mutate(n.id);
-    const destination = notificationDestination(n, activeRole);
+    const destination = notificationDestination(n, activeRole, permissionCodes);
     if (!destination) return;
     handleOpenChange(false);
     navigate(destination);
