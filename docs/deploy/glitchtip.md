@@ -43,6 +43,19 @@ Con `dcg` = `docker compose --env-file deploy/.env -f docker-compose.prod.yml -f
 5. Invitar a la cuenta de operación desde la organización (enlace en el log, ver arriba).
 6. Recién con el servidor definido y en la ventana de Gabriel (rebanada S6): cargar `SENTRY_DSN` y `VITE_SENTRY_DSN` idénticos y reconstruir (`--build`).
 
+## Activación (S6) con el script
+
+`deploy/glitchtip/glitchtip.sh` hace los pasos mecánicos del «Primer arranque» de forma idempotente y sin imprimir secretos (`--help` lista los comandos). Todo se corre en el servidor, desde la carpeta del despliegue. **Ninguno de estos pasos se corrió todavía en el servidor real.** Primero DEV (D10=A), recién después producción; cada paso dice qué dato anotar.
+
+1. `deploy/glitchtip/glitchtip.sh init`: reemplaza los marcadores `cambiar-...` de `GLITCHTIP_SECRET_KEY` y `GLITCHTIP_POSTGRES_PASSWORD` por valores aleatorios y deja el archivo en 600. En DEV: `ENV_FILE=deploy/.env.staging COMPOSE_FILES="docker-compose.prod.yml deploy/staging/docker-compose.staging.yml"` antes de cada comando.
+2. `deploy/glitchtip/glitchtip.sh up`: levanta los dos servicios y espera `healthy` (hasta 300 s). Si no llega, imprime el log y falla: **anotar acá** si `cap_drop: ALL` con la imagen fue el problema.
+3. `dcg exec glitchtip python manage.py createsuperuser`, entrar por el túnel SSH, crear la organización y el proyecto (pasos 3 a 5 de «Primer arranque»). Anotar si el registro cerrado permitió crear la organización y si el enlace de invitación sale en el log.
+4. Copiar el DSN de «Client Keys (DSN)» y convertirlo: `deploy/glitchtip/glitchtip.sh internal-dsn <dsn>` imprime `http://<clave>@glitchtip:8000/<id>`. Cargar ese valor idéntico en `SENTRY_DSN` y `VITE_SENTRY_DSN` del archivo de variables y reconstruir con `--build` (el DSN del front es un argumento de build).
+5. Provocar un 5xx controlado (procedimiento de `sentry.md`) y confirmar que llega un solo evento, sin datos personales. Después, con tráfico normal: `deploy/glitchtip/glitchtip.sh measure` y anotar memoria y CPU en la sección «Recursos».
+6. Topes del túnel ya activos en el código (no hay nada que prender): global `SENTRY_TUNNEL_GLOBAL_PER_MINUTE`, eventos del backend `SENTRY_MAX_EVENTS_PER_MINUTE` y `SENTRY_EVENT_DEDUPE_SECONDS`, y los del front. Confirmarlos con los valores de `deploy/.env.example`.
+
+**Vuelta atrás:** vaciar `SENTRY_DSN` y `VITE_SENTRY_DSN`, reconstruir, y descartar los datos como indica «Retención y datos».
+
 ## Retención y datos (D4, D5)
 
 - Retención: 30 días (`GLITCHTIP_RETENTION_DAYS`, aplica a eventos, transacciones y demás tipos).
@@ -65,7 +78,7 @@ Con `dcg` = `docker compose --env-file deploy/.env -f docker-compose.prod.yml -f
 - Sin IP: por el túnel del backend el servidor solo ve la IP del backend (`sentry.md`); el DSN es interno y no hay ingesta pública.
 - Sin PII por defecto: `sendDefaultPii=false`, sin cookies, sin usuario, sin cuerpo; el depurado vive en el SDK (`SentryEventScrubber` y `scrubClientEvent`), **no se depende del servidor para depurar**.
 - Interfaz solo en loopback, registro cerrado, sin mail, retención 30 días, base propia.
-- Pendientes de otras rebanadas (si sus PRs no mergearon al leer esto): tope global del túnel (S1), tope de eventos del backend (S2) y del front (S3), política de mensajes del front para nombres de menores (S4, D8).
+- Topes y política de mensajes: S1 a S4 están mergeadas en develop (túnel global, eventos del backend y del front, mensajes del front). Verificado el 21-dic-2026 con `git grep -n SENTRY_TUNNEL_GLOBAL_PER_MINUTE origin/develop`.
 
 ## Recursos
 
