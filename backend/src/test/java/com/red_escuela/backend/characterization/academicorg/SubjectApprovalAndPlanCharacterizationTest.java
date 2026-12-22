@@ -163,13 +163,22 @@ class SubjectApprovalAndPlanCharacterizationTest extends AcademicOrgCharacteriza
     }
 
     @Test
-    void duplicateSubjectNameIsRejectedWithSubjectAlreadyExists() throws Exception {
+    void duplicateSubjectCodeIsRejectedWithSubjectAlreadyExists() throws Exception {
         Person admin = persistPerson("acad.admin9", "72000013", "ADMINISTRATIVO");
-        postJson(admin, "/subjects", completeSubjectRequest("Nombre Unico X")).andExpect(status().isCreated());
+        CreateSubjectRequest request = completeSubjectRequest("Codigo Unico X");
+        postJson(admin, "/subjects", request).andExpect(status().isCreated());
 
-        postJson(admin, "/subjects", completeSubjectRequest("Nombre Unico X"))
+        postJson(admin, "/subjects", request)
                 .andExpect(status().is4xxClientError())
                 .andExpect(jsonPath("$.code").value("SUBJECT_ALREADY_EXISTS"));
+    }
+
+    @Test
+    void subjectsWithTheSameNameAndDifferentCodesAreBothCreated() throws Exception {
+        Person admin = persistPerson("acad.admin9b", "72000113", "ADMINISTRATIVO");
+        postJson(admin, "/subjects", completeSubjectRequest("Nombre Repetido X")).andExpect(status().isCreated());
+
+        postJson(admin, "/subjects", completeSubjectRequest("Nombre Repetido X")).andExpect(status().isCreated());
     }
 
     @Test
