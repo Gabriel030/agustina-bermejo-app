@@ -488,6 +488,13 @@ export const handlers = [
   http.post(`${API}/auth/forgot-password`, () => new HttpResponse(null, { status: 202 })),
   http.post(`${API}/auth/verify-reset-code`, () => HttpResponse.json({ resetToken: 'reset-token-1' })),
   http.post(`${API}/auth/reset-password`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/broadcasts/channels`, () =>
+    HttpResponse.json([
+      { channel: 'EMAIL', enabled: true },
+      { channel: 'WHATSAPP_LINK', enabled: true },
+      { channel: 'WHATSAPP_API', enabled: false },
+    ]),
+  ),
   http.get(`${API}/me/contact-consents`, () =>
     HttpResponse.json(
       ['EMAIL', 'WHATSAPP'].flatMap((channel) =>
