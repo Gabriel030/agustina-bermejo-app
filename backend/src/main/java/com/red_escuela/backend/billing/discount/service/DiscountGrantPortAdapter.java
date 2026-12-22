@@ -85,7 +85,7 @@ public class DiscountGrantPortAdapter implements DiscountGrantPort {
     private DiscountGrantOutcome grantThroughBilling(EnrollmentReference enrollment, DiscountGrantRequest request, DiscountDefinition definition, MonetaryAdjustment calculation) {
         YearMonth from = request.fromPeriod().orElseGet(() -> nextInstallmentQuery.findNextMonthlyInstallmentPeriod(enrollment, LocalDate.now(clock)));
         StudentDiscountGrantRequest grantRequest = new StudentDiscountGrantRequest(DiscountType.SCHOLARSHIP, definition.getId(), calculation, InvoiceType.MONTHLY_INSTALLMENT,
-                from, request.toPeriod().orElse(null), request.reason());
+                from, toPeriodOf(request, definition, from), request.reason());
         Optional<StudentDiscount> existing = findAlreadyGranted(enrollment, grantRequest);
         if (existing.isPresent()) {
             return new DiscountGrantOutcome.AlreadyGranted(existing.get().getId());
@@ -99,6 +99,16 @@ public class DiscountGrantPortAdapter implements DiscountGrantPort {
             case BillingOperationOutcome.Processed<StudentDiscount> processed -> new DiscountGrantOutcome.Granted(processed.result().getId());
             case BillingOperationOutcome.AwaitingAuthorization<StudentDiscount> awaiting -> new DiscountGrantOutcome.AwaitingAuthorization(awaiting.authorizationRequestId());
         };
+    }
+
+    private static YearMonth toPeriodOf(DiscountGrantRequest request, DiscountDefinition definition, YearMonth from) {
+        if (request.toPeriod().isPresent()) {
+            return request.toPeriod().get();
+        }
+        if (definition.getInstallmentsTotal() != null) {
+            return null;
+        }
+        return request.coveredInstallments().map(installments -> from.plusMonths(installments - 1L)).orElse(null);
     }
 
     private Optional<StudentDiscount> findAlreadyGranted(EnrollmentReference enrollment, StudentDiscountGrantRequest request) {

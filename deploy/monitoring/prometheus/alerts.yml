@@ -71,6 +71,13 @@ groups:
         annotations:
           summary: "La ultima corrida de backup fallo"
 
+      - alert: RestoreTestStale
+        expr: time() - restore_test_last_success_timestamp_seconds > 8 * 86400
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "La ultima prueba de restauracion exitosa tiene mas de 8 dias (corre los domingos): un backup sin restaurar no es un backup"
+
       - alert: BackupMetricsAbsent
         expr: absent(backup_last_success_timestamp_seconds)
         for: 30m

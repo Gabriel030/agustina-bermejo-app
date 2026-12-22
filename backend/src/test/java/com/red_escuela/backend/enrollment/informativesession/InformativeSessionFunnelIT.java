@@ -102,18 +102,35 @@ class InformativeSessionFunnelIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void aConfirmedStudentCannotBePassedToTheFunnel() throws Exception {
+    void aConfirmedStudentPassedToTheFunnelStaysConfirmedAndIsFollowedUpAsEnrolled() throws Exception {
         String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
         long sessionId = createSession(preceptor, "2046-02-13T18:00:00");
         long registrant = register(sessionId);
         long studentId = insertStudent(personOf(registrant), "CONFIRMADO");
 
-        pass(preceptor, sessionId, registrant)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("REGISTRANT_NOT_PROSPECT"));
-        assertThat(jdbc.queryForObject("select count(*) from prospect_follow_up where student_id = ?", Integer.class, studentId)).isZero();
+        pass(preceptor, sessionId, registrant).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForObject("select source || '/' || stage from prospect_follow_up where student_id = ?", String.class, studentId))
+                .isEqualTo("INFORMATIVE_SESSION/ENROLLED");
+        assertThat(jdbc.queryForObject("select onboarding_status from student where id = ?", String.class, studentId))
+                .isEqualTo("CONFIRMADO");
+        mockMvc.perform(get("/prospects/{id}/contacts", studentId).header("Authorization", "Bearer " + preceptor))
+                .andExpect(status().isOk());
         mockMvc.perform(get("/informative-sessions/{id}/registrants", sessionId).header("Authorization", "Bearer " + preceptor))
-                .andExpect(jsonPath("$[0].isProspect").value(false));
+                .andExpect(jsonPath("$[0].isProspect").value(true));
+    }
+
+    @Test
+    void aProspectPassedToTheFunnelStartsFollowUpAsNew() throws Exception {
+        String preceptor = fixtures.tokenOfNewPersonWithRole("PRECEPTOR");
+        long sessionId = createSession(preceptor, "2046-02-16T18:00:00");
+        long registrant = register(sessionId);
+        long studentId = insertStudent(personOf(registrant), "PROSPECTO");
+
+        pass(preceptor, sessionId, registrant).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForObject("select source || '/' || stage from prospect_follow_up where student_id = ?", String.class, studentId))
+                .isEqualTo("INFORMATIVE_SESSION/NEW");
     }
 
     @Test
