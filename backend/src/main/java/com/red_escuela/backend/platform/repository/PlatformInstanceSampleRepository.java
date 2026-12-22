@@ -2,10 +2,38 @@ package com.red_escuela.backend.platform.repository;
 
 import com.red_escuela.backend.platform.entity.PlatformInstanceSample;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 
 public interface PlatformInstanceSampleRepository extends JpaRepository<PlatformInstanceSample, Long> {
 
     boolean existsByInstituteIdAndSampledAt(Long instituteId, LocalDateTime sampledAt);
+
+    @Modifying
+    @Query(value = """
+            insert into platform_instance_sample_hourly (
+                institute_id, hour_start, samples, requests_total, requests_4xx, requests_5xx,
+                latency_p95_ms_max, host_cpu_percent_avg, host_mem_available_bytes_min,
+                host_disk_free_bytes_min, pool_active_max)
+            select institute_id, date_trunc('hour', sampled_at), count(*),
+                   coalesce(sum(requests_total), 0), coalesce(sum(requests_4xx), 0), coalesce(sum(requests_5xx), 0),
+                   max(latency_p95_ms), round(avg(host_cpu_percent), 2), min(host_mem_available_bytes),
+                   min(host_disk_free_bytes), max(pool_active)
+            from platform_instance_sample
+            where sampled_at < :openHourStart
+            group by institute_id, date_trunc('hour', sampled_at)
+            on conflict (institute_id, hour_start) do nothing
+            """, nativeQuery = true)
+    int summarizeHoursBefore(@Param("openHourStart") LocalDateTime openHourStart);
+
+    @Modifying
+    @Query("delete from PlatformInstanceSample sample where sample.sampledAt < :cutoff")
+    int deleteSampledBefore(@Param("cutoff") LocalDateTime cutoff);
+
+    @Modifying
+    @Query(value = "delete from platform_instance_sample_hourly where hour_start < :cutoff", nativeQuery = true)
+    int deleteHourlyBefore(@Param("cutoff") LocalDateTime cutoff);
 }
