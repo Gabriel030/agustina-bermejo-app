@@ -4,7 +4,7 @@ section: institution
 roles: [platform_admin]
 status: borrador
 screens: ["institutos"]
-last_review: 2026-12-18
+last_review: 2026-12-21
 ---
 
 ## Para qué sirve
@@ -21,11 +21,14 @@ Solo el administrador de la plataforma. Se entra desde «Institutos».
 2. Para sumar uno nuevo, tocá «Registrar instituto», completá el nombre, el ambiente, la dirección web y, si querés, el servidor donde corre, y confirmá.
 3. Se muestra la credencial del instituto una sola vez. Copiala y guardala antes de cerrar la ventana: después no se puede volver a ver.
 4. Para ver el detalle, tocá el instituto. En «Módulos» podés pedir que se prenda o apague uno, con un motivo de al menos 5 caracteres. En «Historial» ves los pedidos y su resultado.
+5. En «Logos» podés cambiar el logo principal, el logo oscuro y el ícono de la app del instituto. Elegí el archivo, revisá el nombre y el tamaño y confirmá. Para sacar el logo oscuro, tocá «Quitar» y confirmá.
 
 ## Reglas
 
 - El instituto toma el pedido en su próxima consulta, cada 5 minutos. Hasta entonces el pedido figura como pendiente.
 - Un instituto que no consulta hace más de 15 minutos figura como «Sin conexión».
+- Los logos y el ícono se aplican en el instituto en hasta 5 minutos. Si enviás otro archivo del mismo logo antes, reemplaza al pedido pendiente.
+- Sin logo oscuro, el instituto usa el principal.
 - El modo de Facturación no se cambia desde el panel: se define en el propio instituto.
 
 ## Qué pasa después

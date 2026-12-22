@@ -1,8 +1,6 @@
-package com.red_escuela.backend.identity.specialist;
+package com.red_escuela.backend.identity.policy;
 
-import com.red_escuela.backend.identity.domain.BrandingKind;
 import com.red_escuela.backend.identity.exception.InvalidBrandingImageException;
-import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -12,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 
-@Component
 public class BrandingImageValidator {
 
     public static final int MAX_BYTES = 1_048_576;
