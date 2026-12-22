@@ -33,5 +33,6 @@ public record DiscountOfferResponse(
         @Schema(nullable = true) String decidedByName,
         @Schema(nullable = true) LocalDateTime decidedAt,
         @Schema(nullable = true) LocalDateTime expiresAt,
+        @Schema(nullable = true) String grantFailureMessage,
         long version) {
 }

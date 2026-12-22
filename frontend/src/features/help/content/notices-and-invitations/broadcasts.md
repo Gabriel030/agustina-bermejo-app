@@ -9,7 +9,7 @@ last_review: 2026-12-02
 
 ## Para qué sirve
 
-Para mandar un mismo mensaje institucional a un grupo de personas: alumnos de una carrera o materia, o personal. Se envía por correo o por WhatsApp manual.
+Para mandar un mismo mensaje institucional a un grupo de personas: alumnos de una carrera o materia, o personal. Se envía por correo, por WhatsApp manual o, si el Director lo activó, por WhatsApp automático.
 
 La pantalla «Comunicaciones» es el registro de todos los envíos y muestra cómo va cada uno.
 
@@ -23,7 +23,7 @@ Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «C
 
 1. En «Comunicaciones» podés filtrar la lista por estado: «Todos», «Borrador», «Confirmado», «Enviando», «Completado» o «Cancelado».
 2. Para armar un envío nuevo, tocá «Nuevo envío», arriba a la derecha de la lista (si la lista está vacía, también aparece en el centro). Se abre el asistente. Tiene cuatro pasos: «Canal y categoría», «Destinatarios», «Mensaje» y «Revisión».
-3. En «Canal y categoría», escribí un «Nombre interno» (solo lo ves vos) y elegí el canal: «Correo» o «WhatsApp manual». La categoría es «Institucional».
+3. En «Canal y categoría», escribí un «Nombre interno» (solo lo ves vos) y elegí el canal: «Correo», «WhatsApp manual» o «WhatsApp (automático)». «WhatsApp (automático)» aparece deshabilitado hasta que el Director lo active desde Instituto > WhatsApp. La categoría es «Institucional».
 4. En «Destinatarios», elegí al menos un criterio: «Carrera», «Materia», «Estado de cursada», o «Personal» (Dirección, Administración, Preceptoría, Docencia). Si aparece la opción, también podés marcar «Con deuda vencida».
 5. A la derecha ves cuántas personas «Reciben» y cuántas quedan «Excluidos», con el motivo. Tocá un motivo para ver quiénes son. Tocá «Siguiente».
 6. En «Mensaje», elegí una plantilla o dejá «En blanco». Si es por correo, completá el «Asunto». Escribí el «Mensaje».
