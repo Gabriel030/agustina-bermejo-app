@@ -8,6 +8,7 @@ import { ChartDataTable } from './ChartDataTable';
 import { InfoTip } from './InfoTip';
 
 export function ChartFrame({
+  defaultTable = false,
   title,
   subtitle,
   info,
@@ -32,7 +33,7 @@ export function ChartFrame({
   openLabel,
   children,
 }) {
-  const [showTable, setShowTable] = useState(false);
+  const [showTable, setShowTable] = useState(defaultTable);
   const unavailable = !loading && !error && Boolean(unavailableText);
   const isEmpty = !loading && !error && !unavailable && (!data || data.length === 0);
   const hasContent = !loading && !error && !unavailable && !isEmpty;

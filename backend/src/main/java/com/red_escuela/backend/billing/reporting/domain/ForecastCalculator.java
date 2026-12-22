@@ -48,7 +48,7 @@ public final class ForecastCalculator {
         Money total = sumOf(paid, input.currency()).plus(sumOf(issued, input.currency())).plus(totalProjected);
         return new ForecastResult(input.currency(), input.cutoff(), months, months.contains(cutoffMonth) ? Optional.of(cutoffMonth) : Optional.empty(),
                 input.assumptions(), input.assumptions().ceiling(), seriesOf(paid), seriesOf(issued), seriesOf(projected), byOffer,
-                input.possibles().stream().map(this::possibleOf).toList(), total);
+                possiblesOf(input.possibles()), total);
     }
 
     private YearMonth issuedMonthOf(ForecastIssuedFact fact, ForecastInput input, YearMonth cutoffMonth) {
@@ -68,8 +68,20 @@ public final class ForecastCalculator {
         return new ForecastOfferProjection(offer, offerTotal, share, seriesOf(monthly));
     }
 
-    private ForecastPossible possibleOf(ForecastPossibleFact fact) {
-        return new ForecastPossible(fact.stage(), fact.people(), fact.monthlyFee(), fact.monthlyFee().multipliedBy(fact.people()));
+    private List<ForecastPossible> possiblesOf(List<ForecastPossibleFact> facts) {
+        Map<PossibleGroup, Long> peopleByGroup = new LinkedHashMap<>();
+        facts.forEach(fact -> peopleByGroup.merge(new PossibleGroup(fact.stage(), fact.monthlyFee()), fact.people(), Long::sum));
+        return peopleByGroup.entrySet().stream()
+                .map(entry -> possibleOf(entry.getKey(), entry.getValue()))
+                .sorted(Comparator.comparing((ForecastPossible possible) -> possible.total().amount()).reversed().thenComparing(ForecastPossible::stage))
+                .toList();
+    }
+
+    private ForecastPossible possibleOf(PossibleGroup group, long people) {
+        return new ForecastPossible(group.stage(), people, group.monthlyFee(), group.monthlyFee().multipliedBy(people));
+    }
+
+    private record PossibleGroup(String stage, Money monthlyFee) {
     }
 
     private Map<YearMonth, Money> emptyLayer(List<YearMonth> months, Currency currency) {

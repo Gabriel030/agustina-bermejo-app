@@ -100,9 +100,11 @@ describe('useUpcomingEvents', () => {
     serve();
     const director = await settledCard(renderUpcomingEvents('director'));
     const preceptor = await settledCard(renderUpcomingEvents('preceptor'));
+    const administrativo = await settledCard(renderUpcomingEvents('administrativo'));
     const teacher = await settledCard(renderUpcomingEvents('docente'));
     expect(director.calendarTo).toBe('/director/oferta-academica/calendario');
     expect(preceptor.calendarTo).toBe('/preceptor/oferta-academica/calendario');
+    expect(administrativo.calendarTo).toBe('/administrativo/calendario');
     expect(teacher.calendarTo).toBeUndefined();
   });
 

@@ -55,4 +55,11 @@ describe('PreceptorOfertaAcademica table', () => {
     expect(await screen.findByText('Curso X')).toBeInTheDocument();
     expect(screen.queryByText('Tecnicatura 01')).not.toBeInTheDocument();
   });
+
+  it('offers a column filter on the name column', async () => {
+    useOffers({ programList: programs(3) });
+    renderWithProviders(<PreceptorOfertaAcademica />, { route: '/preceptor/oferta-academica' });
+    await screen.findByText('Tecnicatura 01');
+    expect(screen.getByRole('button', { name: 'Filtrar por Carrera' })).toBeInTheDocument();
+  });
 });

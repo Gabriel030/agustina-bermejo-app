@@ -67,6 +67,7 @@ function withGoal(metric, axis) {
 export const DASHBOARD_TABS = [
   { value: 'COLLECTIONS', label: 'Cobranza' },
   { value: 'ISSUING', label: 'Emisión' },
+  { value: 'PROJECTION', label: 'Proyección' },
 ];
 
 export const FINANCIAL_PANELS = [

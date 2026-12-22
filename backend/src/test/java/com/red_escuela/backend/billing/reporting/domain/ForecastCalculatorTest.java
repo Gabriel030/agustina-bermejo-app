@@ -183,6 +183,20 @@ class ForecastCalculatorTest {
     }
 
     @Test
+    void possiblesOfTheSameStageAndFeeAreGroupedAndOrderedByTotal() {
+        List<ForecastPossibleFact> possibles = List.of(
+                new ForecastPossibleFact(ForecastPossibleFact.UNPAID_REQUEST, 1, ars("95000")),
+                new ForecastPossibleFact(ForecastPossibleFact.UNPAID_REQUEST, 1, ars("120000")),
+                new ForecastPossibleFact(ForecastPossibleFact.UNPAID_REQUEST, 1, ars("95000")));
+
+        ForecastResult result = calculator.calculateForecast(inputWith(ceiling(), 2, List.of(), List.of(), List.of(), possibles));
+
+        assertThat(result.possibles()).containsExactly(
+                new ForecastPossible(ForecastPossibleFact.UNPAID_REQUEST, 2, ars("95000"), ars("190000")),
+                new ForecastPossible(ForecastPossibleFact.UNPAID_REQUEST, 1, ars("120000"), ars("120000")));
+    }
+
+    @Test
     void offersAreRankedWithShareAndMonthlySeries() {
         ForecastResult result = calculator.calculateForecast(input(ceiling(), 2, List.of(charge(ENGLISH, JAN, "250"), charge(PROGRAMMING, JAN, "750"))));
 
