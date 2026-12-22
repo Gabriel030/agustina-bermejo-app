@@ -155,12 +155,6 @@ public class GlobalExceptionHandler {
         return ErrorCodeResponse.of(exception);
     }
 
-    @ExceptionHandler(UnsupportedMediaTypeException.class)
-    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
-    public ErrorCodeResponse handleUnsupportedMediaType(UnsupportedMediaTypeException exception) {
-        return ErrorCodeResponse.of(exception);
-    }
-
     @ExceptionHandler(ForbiddenException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorCodeResponse handleForbidden(ForbiddenException exception) {
