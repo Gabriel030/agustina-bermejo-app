@@ -58,6 +58,12 @@ public class ProspectFollowUp {
         return followUp;
     }
 
+    public static ProspectFollowUp openForConfirmedStudent(Long studentId, ProspectSource source, LocalDateTime now) {
+        ProspectFollowUp followUp = open(studentId, source, now);
+        followUp.stage = ProspectStage.ENROLLED;
+        return followUp;
+    }
+
     public boolean hasVersion(Long expectedVersion) {
         return version.equals(expectedVersion);
     }

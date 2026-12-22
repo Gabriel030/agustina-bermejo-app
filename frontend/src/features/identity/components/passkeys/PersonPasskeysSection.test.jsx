@@ -74,12 +74,13 @@ describe('PersonPasskeysSection', () => {
     expect(screen.queryByRole('button', { name: 'Revocar huellas' })).not.toBeInTheDocument();
   });
 
-  it('showsTheForbiddenStateWhenTheRoleCannotRevoke', async () => {
+  it('hidesTheWholeSectionWhenTheRoleCannotRevoke', async () => {
     serve({ status: 403 });
-    renderSection();
+    const { container } = renderSection();
 
-    expect(await screen.findByText('No tenés permiso para ver esta sección')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Revocar huellas' })).not.toBeInTheDocument();
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+    expect(screen.queryByText('Ingreso con huella')).not.toBeInTheDocument();
+    expect(screen.queryByText(/No tenés permiso/)).not.toBeInTheDocument();
   });
 
   it('rendersNothingWhenPasskeysAreTurnedOff', async () => {
