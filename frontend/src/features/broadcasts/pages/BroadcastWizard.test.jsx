@@ -104,6 +104,36 @@ describe('BroadcastWizard', () => {
     expect(confirmedId).toBe('1');
   });
 
+  it('keeps the automatic WhatsApp channel disabled while the Director has it off', async () => {
+    mockBackend();
+    renderWithProviders(<BroadcastWizard />);
+
+    const chip = await screen.findByRole('button', { name: 'WhatsApp (automático)' });
+
+    expect(chip).toBeDisabled();
+  });
+
+  it('offers the automatic WhatsApp channel once the Director turns it on and creates the draft with it', async () => {
+    const bodies = [];
+    mockBackend({ onCreate: (body) => bodies.push(body) });
+    server.use(http.get(`${API}/broadcasts/channels`, () => HttpResponse.json([{ channel: 'EMAIL', enabled: true }, { channel: 'WHATSAPP_LINK', enabled: true }, { channel: 'WHATSAPP_API', enabled: true }])));
+    renderWithProviders(<BroadcastWizard />);
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'WhatsApp (automático)' })).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'WhatsApp (automático)' }));
+    await userEvent.type(screen.getByLabelText('Nombre interno'), 'Mesas');
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Siguiente' })).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await userEvent.type(await screen.findByLabelText('Mensaje'), 'Hola nombre');
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Confirmar envío' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Enviar' }));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ name: 'Mesas', channel: 'WHATSAPP_API', category: 'INSTITUTIONAL' });
+  });
+
   it('returns to the broadcast list with a notice after confirming', async () => {
     mockBackend();
     renderWithProviders(
