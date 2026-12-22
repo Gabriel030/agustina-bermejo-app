@@ -1,5 +1,7 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.api.EndedSectionFinder;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
@@ -156,7 +158,7 @@ class ExamBoardReopenAutoCloseIT extends AbstractIntegrationTest {
         TermEndClosureReview review = new TermEndClosureReview(mock(EndedSectionFinder.class), closureRepository, publicationRepository,
                 mock(ClosureNotificationTargetsFinder.class), examBoardRepository, registrationRepository, auditRepository, instructorRepository);
         job = new TermEndEscalationJob(review, mock(CommissionClosureAutoCloser.class), reminderRepository, examBoardManager, registrationRepository, examBoardRepository,
-                instructorRepository, eventPublisher, TransactionOperations.withoutTransaction(), clock);
+                instructorRepository, eventPublisher, TransactionOperations.withoutTransaction(), clock, new ScheduledJobItemCounter(new SimpleMeterRegistry()));
 
         reopener.reopen(board.getId(), "Error de carga en el acta");
         entityManager.flush();
