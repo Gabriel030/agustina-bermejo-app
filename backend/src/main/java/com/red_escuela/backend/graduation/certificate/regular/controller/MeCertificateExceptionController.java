@@ -40,7 +40,7 @@ public class MeCertificateExceptionController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Último pedido de excepción de la inscripción",
                     content = @Content(schema = @Schema(implementation = CertificateExceptionResponse.class))),
-            @ApiResponse(responseCode = "204", description = "La inscripción no tiene pedidos de excepción")})
+            @ApiResponse(responseCode = "204", description = "La inscripción no tiene pedidos de excepción", content = @Content)})
     public ResponseEntity<CertificateExceptionResponse> latest(@RequestParam Long enrollmentId) {
         return getUseCase.latestOf(enrollmentId).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
     }

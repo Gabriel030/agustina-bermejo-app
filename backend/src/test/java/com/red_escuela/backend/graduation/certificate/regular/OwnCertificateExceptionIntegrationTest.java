@@ -249,7 +249,8 @@ class OwnCertificateExceptionIntegrationTest extends AbstractIntegrationTest {
         addOverdueInstallment();
         requestException(studentToken, enrollmentId).andExpect(status().isCreated());
 
-        requestException(studentToken, enrollmentId).andExpect(status().isConflict());
+        requestException(studentToken, enrollmentId).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CERTIFICATE_EXCEPTION_ALREADY_OPEN"));
 
         assertThat(jdbc.queryForObject("select count(*) from certificate_exception_approval where student_id = ?", Integer.class, studentId))
                 .isEqualTo(1);
@@ -257,7 +258,7 @@ class OwnCertificateExceptionIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void studentWithoutDebtCannotRequestTheException() throws Exception {
-        requestException(studentToken, enrollmentId).andExpect(status().isConflict());
+        requestException(studentToken, enrollmentId).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NO_DEBT_TO_EXCEPT"));
 
         assertThat(jdbc.queryForObject("select count(*) from certificate_exception_approval where student_id = ?", Integer.class, studentId))
                 .isZero();
