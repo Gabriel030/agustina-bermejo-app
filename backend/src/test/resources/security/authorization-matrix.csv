@@ -57,6 +57,9 @@ GET,/bank-transfer-receipts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/bank-transfer-receipts/{id}/approve,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/bank-transfer-receipts/{id}/file,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/bank-transfer-receipts/{id}/reject,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/changes,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""values"":{""requestDeadline"":""2027-03-05"",""paymentDeadlineHours"":48},""effectiveFrom"":""2027-01-15"",""changeReason"":""Prueba""}"
+POST,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/validation,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""values"":{""requestDeadline"":""2027-03-05"",""paymentDeadlineHours"":48},""effectiveFrom"":""2027-01-15"",""changeReason"":""Prueba""}"
+GET,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/versions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/changes,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/validation,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/versions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
