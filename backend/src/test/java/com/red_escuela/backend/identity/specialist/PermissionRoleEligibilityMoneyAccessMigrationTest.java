@@ -21,7 +21,7 @@ class PermissionRoleEligibilityMoneyAccessMigrationTest {
 
     @Test
     void givenSeededMoneyAccess_whenAskingBillingEligibility_thenOperationalAndFinanceRolesAreEligibleForBillingPermissions() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("690")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("691")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             Map<String, String> moneyAccessByRole = moneyAccessByRole(jdbc);
             List<Permission> billingPermissions = billingPermissions(jdbc).stream()
@@ -41,7 +41,7 @@ class PermissionRoleEligibilityMoneyAccessMigrationTest {
 
     @Test
     void givenSeededMoneyAccess_whenAskingFinanceEligibility_thenOnlyFinanceRolesAreEligibleForTheFinanceReads() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("690")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("691")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             Map<String, String> moneyAccessByRole = moneyAccessByRole(jdbc);
             List<Permission> financePermissions = billingPermissions(jdbc).stream()

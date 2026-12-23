@@ -87,6 +87,10 @@ async function fillValidNote(user) {
   await user.type(screen.getByLabelText(/Justificación/), 'Se cobró de más el seguro escolar.');
 }
 
+async function confirmAmount(user) {
+  await user.click(await screen.findByRole('checkbox', { name: /Confirmo que el monto es el correcto/ }));
+}
+
 beforeEach(() => {
   auth.roles = ['DIRECTOR'];
   invoice = twoLineInvoice();
@@ -284,12 +288,30 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
     expect(screen.getByRole('textbox', { name: 'Importe a acreditar de Seguro escolar' })).toHaveValue('3000');
   });
 
+  it('keeps the issue button disabled until the amount is confirmed and asks again after going back', async () => {
+    mockServer();
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByRole('button', { name: 'Revisar la nota' });
+    await goToConfirm(user);
+
+    expect(await screen.findByRole('button', { name: 'Emitir nota de crédito' })).toBeDisabled();
+    await confirmAmount(user);
+    expect(screen.getByRole('button', { name: 'Emitir nota de crédito' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Volver a editar' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar la nota' }));
+
+    expect(await screen.findByRole('button', { name: 'Emitir nota de crédito' })).toBeDisabled();
+  });
+
   it('as director issues the note (201), sends the exact payload and goes back to the account', async () => {
     mockServer();
     const user = userEvent.setup();
     renderPage();
     await screen.findByRole('button', { name: 'Revisar la nota' });
     await goToConfirm(user);
+
+    await confirmAmount(user);
 
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
@@ -313,6 +335,8 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
     await goToConfirm(user);
     expect(await screen.findByText(/Necesita autorización de la dirección/)).toBeInTheDocument();
 
+    await confirmAmount(user);
+
     await user.click(screen.getByRole('button', { name: 'Enviar a autorización' }));
 
     expect(await screen.findByText('Pedido enviado. Todavía no se aplicó.')).toBeInTheDocument();
@@ -329,6 +353,8 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
     await goToConfirm(user);
     expect(await screen.findByText(/No es una devolución de dinero/)).toBeInTheDocument();
 
+    await confirmAmount(user);
+
     await user.click(screen.getByRole('button', { name: 'Emitir nota de crédito' }));
 
     expect(await screen.findByText('$ 3.000 quedaron como crédito a favor del alumno.')).toBeInTheDocument();
@@ -344,6 +370,7 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
     renderPage();
     await screen.findByRole('button', { name: 'Revisar la nota' });
     await goToConfirm(user);
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
     expect(await screen.findByText(message)).toBeInTheDocument();
@@ -360,6 +387,7 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
     renderPage();
     await screen.findByRole('button', { name: 'Revisar la nota' });
     await goToConfirm(user);
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
     const link = await screen.findByRole('link', { name: 'Revisar en Comprobantes' });
@@ -382,6 +410,7 @@ describe('Nota de crédito — clave de idempotencia', () => {
   it('sends an Idempotency-Key header', async () => {
     mockServer();
     const user = await openConfirm();
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
     await screen.findByTestId('ficha');
@@ -400,6 +429,7 @@ describe('Nota de crédito — clave de idempotencia', () => {
       },
     });
     const user = await openConfirm();
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
     expect(await screen.findByText('No pudimos confirmar si se emitió.')).toBeInTheDocument();
@@ -421,11 +451,13 @@ describe('Nota de crédito — clave de idempotencia', () => {
       },
     });
     const user = await openConfirm();
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
     await screen.findByText('No pudimos confirmar si se emitió.');
     await user.click(screen.getByRole('button', { name: 'Volver a editar' }));
     await user.type(screen.getByLabelText(/Justificación/), ' Dato corregido.');
     await user.click(screen.getByRole('button', { name: 'Revisar la nota' }));
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
     await screen.findByTestId('ficha');
@@ -436,11 +468,13 @@ describe('Nota de crédito — clave de idempotencia', () => {
   it('uses a new key when the form is opened again', async () => {
     mockServer({ issue: () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 }) });
     const first = await openConfirm();
+    await confirmAmount(first);
     await first.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
     await screen.findByText('No pudimos confirmar si se emitió.');
     cleanup();
 
     const second = await openConfirm();
+    await confirmAmount(second);
     await second.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
     await screen.findByText('No pudimos confirmar si se emitió.');
 
@@ -458,6 +492,7 @@ describe('Nota de crédito — clave de idempotencia', () => {
     });
     const user = await openConfirm();
     const button = await screen.findByRole('button', { name: 'Emitir nota de crédito' });
+    await confirmAmount(user);
     await user.click(button);
     await user.click(button);
     await waitFor(() => expect(issueKeys).toHaveLength(1));
@@ -470,6 +505,7 @@ describe('Nota de crédito — clave de idempotencia', () => {
   it('has no accessibility violations while showing the retry action', async () => {
     mockServer({ issue: () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 }) });
     const user = await openConfirm();
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
     await screen.findByRole('button', { name: 'Reintentar' });
 
@@ -481,6 +517,7 @@ describe('Nota de crédito — clave de idempotencia', () => {
   it('explains an IDEMPOTENCY_KEY_CONFLICT in Spanish', async () => {
     mockServer({ issue: () => HttpResponse.json(errorBody('IDEMPOTENCY_KEY_CONFLICT'), { status: 409 }) });
     const user = await openConfirm();
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
     expect(await screen.findByText('Este pedido ya se había enviado con otros datos.')).toBeInTheDocument();
@@ -489,6 +526,7 @@ describe('Nota de crédito — clave de idempotencia', () => {
   it('explains an IDEMPOTENCY_KEY_INVALID in Spanish', async () => {
     mockServer({ issue: () => HttpResponse.json(errorBody('IDEMPOTENCY_KEY_INVALID'), { status: 400 }) });
     const user = await openConfirm();
+    await confirmAmount(user);
     await user.click(await screen.findByRole('button', { name: 'Emitir nota de crédito' }));
 
     expect(await screen.findByText('No pudimos identificar el pedido.')).toBeInTheDocument();
