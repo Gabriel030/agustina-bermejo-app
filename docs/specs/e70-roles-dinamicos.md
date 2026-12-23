@@ -1,7 +1,7 @@
 # E70 · Roles dinámicos: alta y baja de roles, permisos por rol (dinero incluido), pantallas definidas en base de datos y varios roles por persona
 
-> Estado: **borrador para aprobación de Gabriel**. No hay código. Issue de la épica: #2698.
-> **Sin mockup** (indicación de Gabriel, 23-dic): la pantalla «Roles y permisos» que ya existe se mantiene igual. Lo que no funciona hoy no es la pantalla sino que los roles están fijos en el código; esta spec los pasa a datos (sección 9).
+> Estado: **aprobada por Gabriel el 23-dic con cambios** (D1–D13 decididas, ver sección 3; D13 cambió y se sumó D14). No hay código. Issue de la épica: #2698.
+> **Sin mockup** (indicación de Gabriel, 23-dic): la pantalla «Roles y permisos» que ya existe se mantiene y se le suman controles chicos con los componentes existentes: «Nuevo rol», «Quitar rol», el indicador de permisos ampliados o reducidos y «Restaurar base» (sección 9).
 > Base verificada: `origin/develop` `8e8803acc` del 23-dic-2026. Los tres anexos del #2698 se hicieron sobre `ef8877670`; lo que difiere está marcado.
 > Migraciones: el número se toma **justo antes de mergear** (`scripts/next-migration.sh`; hoy daría V685). Esta spec no reserva bloque.
 
@@ -9,7 +9,7 @@
 
 Gabriel pidió (22-dic) que el Director pueda, **sin cambios de código**: (1) crear y quitar roles; (2) modificar los permisos de cada rol, **incluidos los de dinero**; (3) con eso, definir qué pantallas ve cada rol; (4) asignar más de un rol a una persona. Cada pantalla valida rol **y** permisos de la grilla, ambos salidos de la base. El rol **Alumno** queda fijo. Las acciones de dinero dejan de estar fijas al Director (reemplaza la decisión de #1108).
 
-Dentro: modelo de rol con rasgos, `role_permission` con clave foránea, herencia del Subdirector materializada, cierre de todo lo que hoy queda abierto para un rol desconocido, alcance de datos «limitado por defecto, `*_all` lo amplía», permiso en cada ruta y acción del front, URLs de staff sin prefijo de rol, destinatarios de avisos por permiso, permisos de dinero explícitos, varios roles por persona, API de alta, edición y baja de roles y la pantalla existente alimentada por esa API.
+Dentro: modelo de rol con rasgos, `role_permission` con clave foránea, herencia del Subdirector materializada, cierre de todo lo que hoy queda abierto para un rol desconocido, alcance de datos «limitado por defecto, `*_all` lo amplía», permiso en cada ruta y acción del front, URLs de staff sin prefijo de rol, destinatarios de avisos por permiso, permisos de dinero explícitos, varios roles por persona, permisos base por rol con las personalizaciones del Director guardadas aparte (D14), API de alta, edición y baja de roles, la pantalla existente alimentada por esa API y, en esa misma pantalla, «Nuevo rol» (copia permisos de otro rol), «Quitar rol», el indicador de diferencias con la base y «Restaurar base».
 
 Fuera: el rol Alumno (sigue fijo y fuera de la grilla, DC-43); `PLATFORM_ADMIN` y `/platform/**` (siguen fijos); cambiar quién recibe qué aviso más allá de lo decidido en D6; ampliar el catálogo de permisos por motivos ajenos a la épica; los arreglos puntuales del Director #2694 y #2697 (no esperan a esta épica).
 
@@ -51,7 +51,7 @@ Corrección a los anexos: la V674 duplicada que mencionaba el anexo de modelo **
 
 ## 3. Decisiones de Gabriel
 
-Sin respuesta, los workers **no avanzan en lo que bloquea**. Todas llevan recomendación. Las D1–D7 son las del #2698; D8–D13 aparecieron al bajar el diseño.
+Sin respuesta, los workers **no avanzan en lo que bloquea**. Todas llevan recomendación. Las D1–D7 son las del #2698; D8–D13 aparecieron al bajar el diseño y D14 la pidió Gabriel al aprobar. **Gabriel las resolvió el 23-dic: rige el bloque «Resueltas» de abajo, no la columna «Recomendación»**, y quedan registradas como filas DC en `docs/cell/decisions.md`.
 
 | # | Decisión | Opciones | Recomendación | Bloquea |
 |---|---|---|---|---|
@@ -67,7 +67,10 @@ Sin respuesta, los workers **no avanzan en lo que bloquea**. Todas llevan recome
 | D10 | ¿Alumno puede convivir con roles de personal? (hoy sí) | (a) sí, como hoy; (b) no | (a). El rol Alumno sigue fijo y no se puede quitar ni dar desde esta pantalla | R18 |
 | D11 | ¿Un rol creado después recibe los permisos nuevos de migraciones futuras? | (a) no: solo los roles de sistema los reciben; al crear, «copiar de»; (b) sí, con un «rol base» | (a). Es lo que hoy hace toda migración (siembra por nombre); se documenta en `docs/context/backend.md` en R20 | R20 |
 | D12 | Nombre visible del Director: el front muestra «ADMIN» en la grilla y «Director» en el resto | (a) «Director» en todas partes; (b) «Admin» | (a). Es `label` editable de un rol de sistema | R1 |
-| D13 | ¿La pantalla «Roles y permisos» gana controles de alta, edición y baja de roles? Gabriel indicó que la pantalla no cambia | (a) no: se crean y borran roles solo por la API de R20 (con auditoría) hasta que se pida; (b) sí, con rebanada R22 y mockup aprobado aparte | (a) ahora; (b) cuando Gabriel pida el diseño. Ninguna rebanada de esta spec lo necesita | R22 (no definida) |
+| D13 | ¿La pantalla «Roles y permisos» gana controles de alta y baja de roles? | (a) solo por API; (b) sí, en la pantalla | **Resuelta (b), con cambio del 23-dic:** el Director crea y quita roles desde la pantalla actual con «Nuevo rol» (copia los permisos de otro rol) y «Quitar rol». No lleva mockup y va como rebanada propia, R21b, justo después de la pantalla alimentada por datos y no al final | R21b |
+| D14 | Permisos base por rol y personalización del Director | (a) base más diferencias guardadas aparte; (b) un solo conjunto sin referencia | **Resuelta (a):** cada rol tiene una lista de permisos base (para los roles actuales, la que tienen hoy; para un rol nuevo, la del rol del que se copió). El Director agrega o quita sobre esa base y eso queda como personalización separada. La pantalla muestra por rol cuántos permisos están ampliados y cuántos reducidos, marca cada permiso que difiere y ofrece «Restaurar base» por rol (sección 4.6) | R1, R20, R21b |
+
+**Resueltas por Gabriel el 23-dic (rigen sobre la columna «Recomendación»):** D1 aplicar sin aprobación es un permiso aparte, apagado por defecto. D2 se liberan todos los permisos fijos del Director salvo administrar roles y la grilla. D3 el Subdirector pasa a copia independiente. D4 se mantiene la propuesta (alcance efectivo más amplio; cambio de comportamiento declarado en R3). D5 menú unificado. D6 avisos híbridos: por permiso y ajustables por el Director desde la grilla (cada tópico tiene su permiso «recibir aviso», sembrado a los roles actuales). D7 tabla `role_manages` más la regla de subconjunto; reemplaza DC-48. D8 lista blanca explícita para lo que usa el Alumno; lo demás pide permiso. D9 el rol Director no se da ni se quita desde la app. D10 el Alumno convive con roles de personal. D11 un rol nuevo copia al crear y no hereda permisos de migraciones futuras. D12 se muestra «Director» y no «ADMIN». D13 y D14 como en sus filas.
 
 ## 4. Modelo propuesto
 
@@ -132,6 +135,23 @@ Con varios roles (D4): el alcance efectivo es el más amplio de los roles que ot
 
 Un cambio de **permisos** impacta en ≤30 s (TTL del `PermissionSnapshotCache`, invalidado tras commit en la instancia que escribe). Un cambio de **asignaciones** revoca las sesiones de la persona (`sessionRevoker.revokeAllSessions`, como `ChangeStaffRoleTransaction`). Alta, edición y baja de rol invalidan el caché. Con varias instancias el TTL de 30 s sigue siendo el techo (límite conocido, se documenta).
 
+### 4.6 Permisos base y personalización (D14, **PROPUESTA** de modelado)
+
+Dos conjuntos por rol, con un solo sentido de lectura:
+
+- `role_base_permission(role_id, permission_id)`: la **base**. Para los 7 roles actuales la siembra la migración con lo que tienen hoy (idéntica a `role_permission`). Para un rol nuevo se copia **al crearlo** desde los permisos efectivos del rol de origen en ese momento; después la base de un rol solo cambia por una migración (D11: un rol nuevo no hereda permisos futuros, así que una migración solo agrega a la base de los roles que ya existen).
+- `role_permission(role_id, permission_id)`: el conjunto **efectivo** que ya leen `PermissionGate`, el caché y el JWT. No cambia su lectura ni su forma.
+
+La personalización no se guarda como una tercera tabla: es la **diferencia calculada** entre los dos conjuntos, así que no puede quedar desfasada. `ampliados = efectivo − base` y `reducidos = base − efectivo`. Cada cambio de la grilla sigue escribiendo `role_permission` con su motivo y su auditoría, como hoy.
+
+Reglas:
+
+1. Un permiso fijo (candado) nunca difiere de la base: no se puede quitar ni agregar.
+2. «Restaurar base» de un rol: deja `role_permission` igual a `role_base_permission` en una sola transacción, con motivo obligatorio, auditoría (qué se agregó y qué se quitó), invalidación del caché y revocación de sesiones afectadas, igual que cualquier cambio de la grilla. Si al restaurar se **agregan** permisos sensibles, pide la misma confirmación de sensibles.
+3. Si una migración agrega el permiso P a un rol, lo inserta en la base **y** en el efectivo (nunca queda como diferencia).
+4. Borrar un rol borra su base y su efectivo (`on delete cascade`).
+5. La API expone por rol `addedCount` y `removedCount`, y por celda `differsFromBase` con `ADDED`, `REMOVED` o nada. El indicador y la marca salen de esos campos; la pantalla no calcula nada.
+
 ## 5. Estrategia para reemplazar los usos de nombres de rol
 
 ### 5.1 Qué se hace con cada categoría (clasificación del anexo de backend)
@@ -180,7 +200,7 @@ Toda rebanada de reemplazo deja el comportamiento idéntico para los 7 roles sem
 R0 ─┬─ R1 ─┬─ R2 ───────────────────────────────┐
     │      ├─ R3 ─ R4 ─ R10 ─ R11a/b/c ─ R12 ───┤
     │      ├─ R5 ─┬─ R6                         │
-    │      │      ├─ R9                         ├─ R20 ─ R21 ─ R20-bis
+    │      │      ├─ R9                         ├─ R20 ─ R21 ─ R21b ─ R20-bis
     │      │      └─ R18 ─────────────┐         │
     │      ├─ R7                      │         │
     │      └─ R8 (necesita D6)        │         │
@@ -206,10 +226,10 @@ Convención común: cada una pide ≤100k tokens y un objetivo con valor observa
 
 **R1 · Modelo expand** (migración)
 - Depende de: R0 y D12. Paralelo con: nada.
-- Objetivo: columnas nuevas de `role`, `role_permission.role_id`, `role_manages`, ampliar `audit_log.actor_role` a 50, sembrado idéntico (4.1). **Ningún acceso cambia; el código sigue leyendo por nombre.**
+- Objetivo: columnas nuevas de `role`, `role_permission.role_id`, `role_manages`, ampliar `audit_log.actor_role` a 50, `role_base_permission` sembrada idéntica a `role_permission` (4.6), sembrado idéntico (4.1). **Ningún acceso cambia; el código sigue leyendo por nombre.**
 - Archivos: `db/migration/V<n>__role_model.sql`, entidades `Role`, `RolePermission`, repositorios de `identity`.
 - Fuera: endpoints, lectura de rasgos por el código, borrar `role_permission.role`.
-- Criterios: (1) IT de migración: base en la versión previa → foto `(role, code)` → migrar → igualdad exacta por conjunto; (2) si hay huérfanos la migración aborta (test con una fila huérfana); (3) un test por rasgo compara el valor sembrado con la constante de código que lo reemplazará; (4) `RolePermissionSnapshotIT` sigue verde.
+- Criterios: (1) IT de migración: base en la versión previa → foto `(role, code)` → migrar → igualdad exacta por conjunto; (2) si hay huérfanos la migración aborta (test con una fila huérfana); (3) un test por rasgo compara el valor sembrado con la constante de código que lo reemplazará; (4) `RolePermissionSnapshotIT` sigue verde; (5) para los 7 roles `role_base_permission` es igual por conjunto a `role_permission` y la diferencia calculada es vacía.
 - Verificación: `backend/dev-test`, `scripts/next-migration.sh --check <n>`.
 
 **R2 · Materializar la herencia del Subdirector** (D3)
@@ -352,18 +372,26 @@ Convención común: cada una pide ≤100k tokens y un objetivo con valor observa
 
 **R20 · API de alta, edición y baja de roles** (va **último** en backend)
 - Depende de: R2, R3, R4, R5, R6, R7, R8, R9, R12, R18 y la lista `role-readiness-gaps.txt` **vacía**. Paralelo con: R19.
-- Objetivo: crear, copiar de otro rol, editar etiqueta/rasgos/descripción, borrar; `identity.manage_roles` y `assign_roles` fijos al Director; auditoría con `reason`; invalidación del caché; 409 legible al borrar con personas; `role.system` no editable ni borrable; `PermissionRules` ampliado para que no vuelvan los literales; `docs/context/backend.md` documenta D11.
+- Objetivo: crear, copiar de otro rol (la base del nuevo es el efectivo del origen, 4.6), editar etiqueta/rasgos/descripción, borrar; devolver `addedCount`, `removedCount` y `differsFromBase` y exponer «restaurar base» por rol (4.6); `identity.manage_roles` y `assign_roles` fijos al Director; auditoría con `reason`; invalidación del caché; 409 legible al borrar con personas; `role.system` no editable ni borrable; `PermissionRules` ampliado para que no vuelvan los literales; `docs/context/backend.md` documenta D11.
 - Archivos: `identity/controller/RoleController` (nuevo), casos de uso y especialistas, migración de los dos permisos y de `ck_audit_log_*`, `contracts/openapi.json`, mocks, `domainErrorMessages.js`, `PermissionRules`.
-- Criterios: (1) rol nuevo **vacío** no accede a nada (test sobre la matriz de endpoints completa); (2) rol copiado = mismos accesos, alcances incluidos; (3) no se borra con personas (409); no se edita ni borra uno `system`; (4) el Director no puede quedarse sin `manage_permission_grid`; (5) quien asigna no puede asignar más de lo que tiene; (6) `RoleCreationRequiresNoOpenGapsTest` y la línea base de literales en cero.
+- Criterios: (1) rol nuevo **vacío** no accede a nada (test sobre la matriz de endpoints completa); (2) rol copiado = mismos accesos, alcances incluidos; (3) no se borra con personas (409); no se edita ni borra uno `system`; (4) el Director no puede quedarse sin `manage_permission_grid`; (5) quien asigna no puede asignar más de lo que tiene; (6) `RoleCreationRequiresNoOpenGapsTest` y la línea base de literales en cero; (7) agregar un permiso a un rol suma 1 a `addedCount` y marca la celda `ADDED`; quitar uno de la base suma 1 a `removedCount` y marca `REMOVED`; volver al valor de la base borra la marca; (8) restaurar base deja el efectivo igual a la base, con motivo y auditoría, y revoca sesiones afectadas; (9) un permiso fijo no puede diferir de la base.
 - Verificación: `backend/dev-test`; contrato nuevo, ver R10.
 
 **R21 · Pantalla «Roles y permisos» existente alimentada por datos** (sin diseño nuevo)
 - Depende de: R19, R20. Paralelo con: nada.
 - Objetivo: la pantalla de hoy (`PermissionsPage`: grilla módulo × rol y «Por persona») **no cambia de diseño**. Solo deja de depender de listas en código: las columnas de la grilla, los rótulos de rol, el orden y el aviso de impacto vienen de `GET /roles`; un rol creado por la API (R20) aparece como columna, se edita con las mismas celdas y se asigna desde «Por persona». Las celdas fijas conservan su candado.
 - Archivos: `features/permissions/**` (solo lectura de columnas y rótulos), `permissions/lib/permissionGrid.js` (`GRID_ROLES` fuera; hoy descarta las columnas que no conoce), `audit/lib/auditLabels`, `broadcasts/lib/broadcastWizard.js`, `news/lib/newsItems.js`, `people-search/lib/peopleSearch.js`, `help/lib/helpTasks.js`.
-- Fuera: cualquier control nuevo de alta o baja de roles en la UI (ver D13), rediseño de la grilla.
+- Fuera: los controles nuevos (R21b), rediseño de la grilla.
 - Criterios: (1) con el seed de 7 roles la pantalla se ve y se comporta idéntica (los tests de `PermissionsPage` y `PermissionCell` no cambian); (2) e2e: un rol creado por API aparece como columna, el Director le da un permiso, lo asigna a una persona y esa persona ve esa pantalla y solo esa; (3) `git grep -nE "GRID_ROLES|AUDIT_ROLE_CODES|STAFF_ROLE_LABELS" -- frontend/src` sin resultados.
 - Verificación: `npx vitest run src/features/permissions`, Playwright del e2e, lint y build.
+
+**R21b · «Nuevo rol», «Quitar rol» y permisos base en la pantalla** (sin mockup, indicación de Gabriel)
+- Depende de: R20, R21. Paralelo con: nada.
+- Objetivo: en la pantalla actual, el Director (permiso `identity.manage_roles`): (1) **«Nuevo rol»**: abre un diálogo con código, etiqueta, descripción, rasgos y «Copiar permisos de» otro rol; al crear, el rol aparece como columna con la base del rol de origen; (2) **«Quitar rol»** por columna, con confirmación y motivo; si el rol tiene personas, explica el 409 y no borra; (3) **indicador por rol** en el encabezado de la columna con la cantidad de permisos ampliados y reducidos sobre la base; (4) **marca en cada celda** que difiere de la base (agregado o quitado), con texto accesible y no solo color; (5) **«Restaurar base»** por rol, con la confirmación y el motivo de los cambios de la grilla. Todo con componentes existentes del catálogo (`docs/context/components.md`) y los criterios `docs/context/ui-criterios.md`; sin diseño nuevo de la grilla.
+- Archivos: `features/permissions/**` (diálogos y encabezado de columna), `hooks` de roles, `domainErrorMessages.js`, mocks MSW. Backend no cambia: usa la API de R20.
+- Fuera: edición masiva de rasgos, reordenar columnas, cualquier rediseño.
+- Criterios: (1) con el seed de 7 roles y sin cambios no hay indicadores ni marcas; (2) dar un permiso a un rol muestra «+1» en su encabezado y la marca en la celda; quitar uno de la base muestra «−1»; volver al valor original los borra; (3) «Restaurar base» deja el rol sin diferencias, con motivo y sin permitir que un rol sin motivo se restaure; (4) «Nuevo rol» copiando de PRECEPTOR crea una columna con los mismos permisos y sin indicadores; (5) «Quitar rol» con personas asignadas muestra el motivo en castellano y no borra; sin personas, borra y la columna desaparece; (6) los roles de sistema no muestran «Quitar rol»; (7) lectores de pantalla anuncian las diferencias; móvil según P1..P20; (8) e2e (Playwright): crear rol copiado, ampliarlo, ver el indicador, restaurar, quitarlo.
+- Verificación: `npx vitest run src/features/permissions`, Playwright del e2e, lint y build; el PR pasa por `revision-pantalla` (no hay mockup que contrastar).
 
 **R20-bis · Contracción** (un release después de R21 en producción)
 - Objetivo: borrar `role_permission.role` y el código de compatibilidad.
@@ -371,14 +399,14 @@ Convención común: cada una pide ≤100k tokens y un objetivo con valor observa
 
 ### 6.4 Qué pasa si se frena a mitad de camino
 
-Entre R0 y R19 no existe forma de crear un rol, así que el sistema nunca tiene un rol a medio funcionar. Lo que se gana en cada paso es independiente: R2 (herencia visible), R3/R4 (cierra el fail-open para el día que existan roles), R7 (deny por defecto), R10–R12 (dinero delegable desde la grilla; sin creación de roles, la grilla ya sirve para repartir dinero entre los roles existentes), R14 (pantallas por permiso), R18/R19 (varios roles).
+Entre R0 y R19 no existe forma de crear un rol (R20 es la primera que lo permite y R21b le suma los controles en la pantalla), así que el sistema nunca tiene un rol a medio funcionar. Lo que se gana en cada paso es independiente: R2 (herencia visible), R3/R4 (cierra el fail-open para el día que existan roles), R7 (deny por defecto), R10–R12 (dinero delegable desde la grilla; sin creación de roles, la grilla ya sirve para repartir dinero entre los roles existentes), R14 (pantallas por permiso), R18/R19 (varios roles).
 
 ## 7. Migración de los roles fijos actuales a datos
 
 Precisión: «mismos accesos» no es solo `role_permission`. Es la unión de grilla + herencia + `hasRole` + reglas por nombre + rutas del front. Por eso la migración se hace en cinco pasos desplegables, cada uno con su foto.
 
 1. **Foto previa (R0):** permisos efectivos por rol con herencia, matriz endpoint × rol (`AuthorizationMatrix*`, `MatrixRole`, `MappedEndpointCatalog`) y ruta × rol del front.
-2. **Expand (R1):** columnas nuevas; `role_permission.role_id` nullable con relleno por nombre; aborto si hay huérfanos; FK y unique; se mantiene `role`.
+2. **Expand (R1):** columnas nuevas, `role_base_permission` sembrada idéntica a `role_permission`; `role_permission.role_id` nullable con relleno por nombre; aborto si hay huérfanos; FK y unique; se mantiene `role`.
 3. **Herencia (R2):** se materializa y se borra `RoleInheritance` **en el mismo release**.
 4. **Reglas por nombre → permisos y rasgos (R3–R12):** cada permiso o rasgo nuevo se siembra a quienes hoy pasan la regla; la migración **no agrega grants a nadie más**.
 5. **Contract (R20-bis).**
@@ -408,10 +436,10 @@ Rollback: el esquema viejo se conserva hasta R20-bis, así que cada paso es reve
 
 **No verificado:** propiedad de datos de los 112 `/me/**` (criterio de R7); qué expone `GET /payment-config`; conteos de permisos contra una base real (≈289–297 por parseo de migraciones); contenido real de la grilla en staging y producción; que exista un permiso de lectura por cada pantalla de staff (se resuelve en R14); enlaces armados por partes o guardados en datos; manifest PWA y service worker fuera de `src`; qué cubren hoy los snapshots de `routes/__snapshots__`. Ningún test se corrió para escribir esta spec.
 
-## 9. Pantalla: no cambia
+## 9. Pantalla: se mantiene y suma controles chicos
 
 Por indicación de Gabriel (23-dic) esta épica **no lleva mockup** y no rediseña «Roles y permisos»: la pantalla actual (grilla módulo × rol con candados, barra de cambios, motivo obligatorio, confirmación de sensibles y vista «Por persona») se mantiene tal cual. El problema que se resuelve es de datos: hoy un rol nuevo no podría aparecer, ni recibir permisos, ni ver ninguna pantalla porque los roles viven en listas del código. Con R1–R20 los roles, sus rasgos y su acceso a pantallas (vía los permisos de cada ruta, R14) viven en la base, y R21 hace que la pantalla de hoy los lea de ahí.
 
-Lo que esta spec **no** diseña, y que necesitaría un mockup aprobado aparte si Gabriel lo quiere (D13): botones de «Nuevo rol», edición de rasgos y «Eliminar rol» dentro de la pantalla, y la asignación de varios roles en Personal más allá de lo mínimo de R19. Mientras no haya diseño aprobado, el alta, la edición y la baja de roles se hacen por la API de R20 (con auditoría) y no hay controles nuevos en la UI.
+Lo que se suma, en R21b y sin mockup (decisión de Gabriel del 23-dic, D13 y D14): «Nuevo rol» (copia permisos de otro rol), «Quitar rol», el indicador por rol de permisos ampliados y reducidos, la marca en cada celda que difiere de la base y «Restaurar base». Se construyen con componentes existentes y los criterios P1..P20. Lo que sigue **fuera** y necesitaría diseño aprobado aparte: edición masiva de rasgos, reordenar columnas y la asignación de varios roles en Personal más allá de lo mínimo de R19.
 
-Diseño versionado: si algún día R21 cambia una pantalla, corresponde el PR en `Gabriel030/agustina-bermejo-design` (regla del repo); con «la pantalla no cambia» no hay PR allá.
+Diseño versionado: R21b agrega controles a una pantalla, así que corresponde el PR en `Gabriel030/agustina-bermejo-design` con la skill `actualizar-diseno-tras-cambio-de-pantalla` (regla del repo); se abre junto con el PR de R21b.
