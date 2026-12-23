@@ -31,7 +31,7 @@ class RoleTraitsParityMigrationTest {
 
     @BeforeAll
     static void migrateToTheRoleModel() {
-        dataSource = MigrationTestDatabase.migratedTo("690");
+        dataSource = MigrationTestDatabase.migratedTo("691");
         jdbc = new JdbcTemplate(dataSource);
     }
 
