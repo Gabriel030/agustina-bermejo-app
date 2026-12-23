@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
@@ -68,6 +69,11 @@ public class CourseWaitlistQueue implements WaitlistQueue {
                 .map(row -> new WaitlistCandidate(kind(), row.getEnrollmentId(), row.getStudentId(), row.getFullName(),
                         row.getDocumentNumber(), row.getJoinedAt(), null, null, null, null, row.getPrioritizedAt()))
                 .toList();
+    }
+
+    @Override
+    public Set<Long> findQueueIdsWithWaitingPerson(String text) {
+        return Set.copyOf(repository.findWaitlistQueueIdsByPerson(WaitlistPersonPattern.of(text), EnrollmentStatus.WAITLISTED));
     }
 
     @Override
