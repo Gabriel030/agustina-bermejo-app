@@ -52,6 +52,14 @@ export function validateReinstatementCap(text) {
   return null;
 }
 
+export function validateRiskThreshold(text) {
+  const normalized = String(text).trim();
+  if (!/^\d+$/.test(normalized)) return 'Ingresá un número entero entre 1 y 100.';
+  const value = Number(normalized);
+  if (value < 1 || value > 100) return 'Ingresá un número entero entre 1 y 100.';
+  return null;
+}
+
 export function validateReinstatementReason(reason) {
   if (!reason.trim()) return 'Indicá el motivo de la reincorporación.';
   if (reason.length > REINSTATEMENT_REASON_MAX_LENGTH) return `El motivo no puede superar los ${REINSTATEMENT_REASON_MAX_LENGTH} caracteres.`;
