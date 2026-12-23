@@ -76,6 +76,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 
 | Documento | Para qué | Estado |
 |---|---|---|
+| [e49-publicacion-de-notas.md](specs/e49-publicacion-de-notas.md) | E49: publicación de notas (spec, remanente tras la entrega) | borrador |
 | [e39-listados-reportes.md](specs/e39-listados-reportes.md) | E39: listados, exportación y reportes demográficos (spec, remanente: falta el front) | borrador |
 | [e64-cohortes-resoluciones.md](specs/e64-cohortes-resoluciones.md) | E64: resoluciones, cohortes con egreso esperado, mapeo de materias entre planes y pase automático de alumnos (spec, sin código) | borrador |
 | [e51-matriz-y-reportes-academicos.md](specs/e51-matriz-y-reportes-academicos.md) | E51: reportes académicos restantes tras la matriz de estados (spec, remanente) | borrador |
