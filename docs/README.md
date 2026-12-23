@@ -162,6 +162,7 @@ El resto de la carpeta son artefactos generados, sin documento `.md`: `component
 | [billing/saga-and-reversibility-audit.md](billing/saga-and-reversibility-audit.md) | Auditoría de sagas y reversibilidad de billing: inventario, matriz de reversas, brechas, plan y decisiones del dueño (E58 A) | vigente |
 | [billing/mirror-mode-endpoint-classification.md](billing/mirror-mode-endpoint-classification.md) | Qué endpoints de billing sirven en MIRROR (lecturas) y cuáles solo en FULL (escrituras) | vigente (lo valida `BillingEndpointModeClassificationTest`) |
 | [billing/reversal-ui-verification.md](billing/reversal-ui-verification.md) | Verificación por pantalla de las reversas de billing: botón, rol y efecto por operación, y brechas (E58 V) | vigente |
+| [billing/runbook-correcciones.md](billing/runbook-correcciones.md) | Runbook: cómo corregir una nota de crédito parcial de más y una imputación suelta (E58) | vigente |
 
 ## API (`docs/api/`)
 
