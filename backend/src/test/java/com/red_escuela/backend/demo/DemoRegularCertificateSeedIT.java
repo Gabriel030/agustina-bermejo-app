@@ -22,8 +22,8 @@ class DemoRegularCertificateSeedIT extends AbstractFullDemoSeedIT {
     }
 
     @Test
-    void threeRequestsAreLeftPendingForStaff() {
-        JsonNode pending = api.get(DemoPersona.ADMIN, "/regular-certificate-requests?outcome=PENDING_STAFF");
+    void threeRequestsAreLeftPendingApproval() {
+        JsonNode pending = api.get(DemoPersona.ADMIN, "/regular-certificate-requests?outcome=PENDING_APPROVAL");
 
         assertThat(pending).hasSize(3);
         pending.forEach(request -> assertThat(request.path("certificateId").isNull()).isTrue());
@@ -32,7 +32,7 @@ class DemoRegularCertificateSeedIT extends AbstractFullDemoSeedIT {
     @Test
     void everyApplicantHoldsASingleCertificateOrPendingRequest() {
         List<Long> enrollmentIds = jdbcTemplate.queryForList("select program_enrollment_id from regular_student_certificate "
-                + "union all select program_enrollment_id from regular_certificate_request where outcome = 'PENDING_STAFF'", Long.class);
+                + "union all select program_enrollment_id from regular_certificate_request where outcome = 'PENDING_APPROVAL'", Long.class);
 
         assertThat(enrollmentIds).hasSize(6).doesNotHaveDuplicates();
     }

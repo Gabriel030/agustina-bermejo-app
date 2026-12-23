@@ -1,9 +1,5 @@
 package com.red_escuela.backend.demo;
 
-import com.red_escuela.backend.shared.module.BillingMode;
-import com.red_escuela.backend.shared.module.CurrentBillingModePort;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -16,12 +12,11 @@ import java.util.Map;
 @Component
 @Profile("demo")
 public class DemoRegularCertificateSeedStep implements DemoSeedStep {
-    public static final int STEP_ORDER = 120;
+    public static final int STEP_ORDER = 130;
     public static final int PENDING_REQUESTS = 3;
     public static final int VALID_CERTIFICATES = 2;
     public static final int REVOKED_CERTIFICATES = 1;
 
-    private static final Logger log = LoggerFactory.getLogger(DemoRegularCertificateSeedStep.class);
     private static final String PROGRAM_KIND = "PROGRAM";
     private static final String STANDING_EVIDENCE = "Pagos al día verificados por Administración";
     private static final String REVOCATION_REASON = "Se emitió con un dato personal equivocado";
@@ -29,11 +24,9 @@ public class DemoRegularCertificateSeedStep implements DemoSeedStep {
     private record Applicant(String username, long enrollmentId) {}
 
     private final DemoSeedSession session;
-    private final CurrentBillingModePort billingMode;
 
-    public DemoRegularCertificateSeedStep(DemoSeedSession session, CurrentBillingModePort billingMode) {
+    public DemoRegularCertificateSeedStep(DemoSeedSession session) {
         this.session = session;
-        this.billingMode = billingMode;
     }
 
     @Override
@@ -48,10 +41,6 @@ public class DemoRegularCertificateSeedStep implements DemoSeedStep {
 
     @Override
     public void seed(DemoDataset dataset) {
-        if (billingMode.currentMode() == BillingMode.FULL) {
-            log.info("Seed demo: con facturación completa el portal emite en el acto, no quedan pedidos pendientes; no se siembran constancias");
-            return;
-        }
         if (!session.api().get(DemoPersona.ADMIN, "/regular-certificates").isEmpty()) {
             return;
         }
