@@ -17,7 +17,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("migration")
 class SubdirectorPermissionsMigrationTest {
 
-    private static final String PREVIOUS_VERSION = "691";
+    private static final String PREVIOUS_VERSION = "693";
+    private static final String MIGRATION_VERSION = "694";
     private static final String OLD_INHERITED_ROLE = "ADMINISTRATIVO";
     private static final Set<String> OLD_NOT_INHERITED_CODES = Set.of(
             "identity.read_student_withdrawal_reason",
@@ -116,6 +117,6 @@ class SubdirectorPermissionsMigrationTest {
     }
 
     private void migrate(DataSource dataSource) {
-        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
+        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target(MIGRATION_VERSION).load().migrate();
     }
 }
