@@ -912,3 +912,4 @@ POST,/collection-cases/{studentId}/tasks/{taskId}/complete,DENY,DENY,DENY,ALLOW,
 GET,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/list-price,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/attendance/risk-threshold-settings,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 PUT,/attendance/risk-threshold-settings,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""nearLimitPercent"":80}"
+GET,/billing-configuration/ANNUAL_UPFRONT/current-terms,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

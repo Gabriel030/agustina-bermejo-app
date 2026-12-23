@@ -7,6 +7,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { FieldError } from '@/components/FieldError';
 import { Notice } from '@/components/Notice';
+import { FeedbackCapturePreview } from './FeedbackCapturePreview';
 import { FeedbackImageAttachments } from './FeedbackImageAttachments';
 import { FeedbackSentDetails } from './FeedbackSentDetails';
 
@@ -56,7 +57,7 @@ function ScreenQuestion({ form, screen }) {
   );
 }
 
-export function FeedbackForm({ form, config, screen, onCancel }) {
+export function FeedbackForm({ form, config, screen, onCancel, canCaptureScreen }) {
   const titleId = useId();
   const detailId = useId();
   const titleRef = useRef(null);
@@ -65,6 +66,7 @@ export function FeedbackForm({ form, config, screen, onCancel }) {
   const titleErrorId = `${titleId}-error`;
   const detailCountId = `${detailId}-count`;
   const detailErrorId = `${detailId}-error`;
+  const previewOpen = Boolean(form.capturedFile);
 
   function handleSend() {
     const firstInvalidField = form.send();
@@ -74,7 +76,7 @@ export function FeedbackForm({ form, config, screen, onCancel }) {
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-4">
+      <div inert={previewOpen} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-4">
         {!form.online && (
           <Notice tone="warning" role="status" icon={WifiOff}>
             Sin conexión. Lo escrito sigue acá mientras no cierres: podés enviarlo cuando vuelva internet.
@@ -127,12 +129,15 @@ export function FeedbackForm({ form, config, screen, onCancel }) {
           canAddImage={form.canAddImage}
           config={config}
           error={form.imageError}
+          captureError={form.captureError}
+          captureButtonRef={form.captureButtonRef}
           onAddImage={form.addImage}
           onRemoveImage={form.removeImage}
+          onCaptureScreen={canCaptureScreen ? form.captureScreen : null}
         />
         <FeedbackSentDetails />
       </div>
-      <div className="flex flex-col gap-2 border-t border-border px-5 py-3">
+      <div inert={previewOpen} className="flex flex-col gap-2 border-t border-border px-5 py-3">
         <p className="text-size-13 text-ink-soft">
           Lo ve solo el equipo de la plataforma, no la dirección de tu instituto, y puede escribirte al mail de tu cuenta.
         </p>
@@ -152,6 +157,9 @@ export function FeedbackForm({ form, config, screen, onCancel }) {
           </Button>
         </div>
       </div>
+      {previewOpen && (
+        <FeedbackCapturePreview previewUrl={form.capturePreviewUrl} error={form.imageError} onAttach={form.attachCapture} onDiscard={form.discardCapture} />
+      )}
     </>
   );
 }

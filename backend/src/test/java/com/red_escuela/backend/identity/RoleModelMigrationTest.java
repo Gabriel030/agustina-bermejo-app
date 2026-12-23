@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("migration")
 class RoleModelMigrationTest {
 
-    private static final String PREVIOUS_VERSION = "689";
+    private static final String PREVIOUS_VERSION = "690";
     private static final Set<String> ROLE_NAMES = Set.of(
             "DIRECTOR", "SUBDIRECTOR", "ADMINISTRATIVO", "PRECEPTOR", "DOCENTE", "ALUMNO", "PLATFORM_ADMIN");
 

@@ -10,6 +10,7 @@ export function FeedbackTab() {
   const { data: config } = useFeedbackConfig();
   const { minimized, minimize, restore } = useFeedbackTabPreference();
   const [open, setOpen] = useState(false);
+  const [capturing, setCapturing] = useState(false);
   const tabRef = useRef(null);
 
   if (config?.enabled !== true) return null;
@@ -23,7 +24,11 @@ export function FeedbackTab() {
     <div
       role="region"
       aria-label="Feedback"
-      className="flex w-7 shrink-0 flex-col items-end justify-center gap-1 pb-15 print:hidden max-md:w-8 max-md:pb-22.5"
+      data-feedback-ui
+      className={cn(
+        'flex w-7 shrink-0 flex-col items-end justify-center gap-1 pb-15 print:hidden max-md:w-8 max-md:pb-22.5',
+        capturing && 'invisible',
+      )}
     >
       <Button
         ref={tabRef}
@@ -46,7 +51,7 @@ export function FeedbackTab() {
           <ChevronRight className="size-3.5" aria-hidden="true" />
         </Button>
       )}
-      <FeedbackDialog open={open} onOpenChange={setOpen} config={config} returnFocusTo={tabRef} />
+      <FeedbackDialog open={open && !capturing} onOpenChange={setOpen} config={config} returnFocusTo={tabRef} onCapturingChange={setCapturing} />
     </div>
   );
 }

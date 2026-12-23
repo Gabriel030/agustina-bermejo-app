@@ -17,12 +17,12 @@ function returnFocusOnClose(returnFocusTo) {
   };
 }
 
-function FeedbackOverlay({ mobile, open, onOpenChange, returnFocusTo, children }) {
+function FeedbackOverlay({ mobile, open, onOpenChange, returnFocusTo, onOpenAutoFocus, onEscapeKeyDown, children }) {
   const onCloseAutoFocus = returnFocusOnClose(returnFocusTo);
   if (mobile) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus} className="max-h-[92dvh] gap-0 rounded-t-dialog p-0">
+        <SheetContent side="bottom" aria-describedby={undefined} onOpenAutoFocus={onOpenAutoFocus} onEscapeKeyDown={onEscapeKeyDown} onCloseAutoFocus={onCloseAutoFocus} className="max-h-[92dvh] gap-0 rounded-t-dialog p-0">
           <SheetTitle className="px-5 pt-5 pb-2 pr-14 font-heading text-size-16 font-bold">Enviar feedback</SheetTitle>
           {children}
         </SheetContent>
@@ -31,7 +31,7 @@ function FeedbackOverlay({ mobile, open, onOpenChange, returnFocusTo, children }
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus} className="max-h-[92dvh] gap-0 p-0 sm:max-w-[540px]">
+      <DialogContent aria-describedby={undefined} onOpenAutoFocus={onOpenAutoFocus} onEscapeKeyDown={onEscapeKeyDown} onCloseAutoFocus={onCloseAutoFocus} className="max-h-[92dvh] gap-0 p-0 sm:max-w-[540px]">
         <DialogTitle className="px-5 pt-5 pb-2 pr-14 font-heading text-size-16 font-bold">Enviar feedback</DialogTitle>
         {children}
       </DialogContent>
@@ -39,12 +39,12 @@ function FeedbackOverlay({ mobile, open, onOpenChange, returnFocusTo, children }
   );
 }
 
-export function FeedbackDialog({ open, onOpenChange, config, returnFocusTo }) {
+export function FeedbackDialog({ open, onOpenChange, config, returnFocusTo, onCapturingChange }) {
   const mobile = useMediaQuery(MOBILE_QUERY);
   const screen = useCurrentScreen();
   const { activeRole } = useActiveRole();
   const [discardOpen, setDiscardOpen] = useState(false);
-  const form = useFeedbackForm({ config, screen, activeRole, onSent: () => onOpenChange(false) });
+  const form = useFeedbackForm({ config, screen, activeRole, onSent: () => onOpenChange(false), onCapturingChange });
 
   function closeForm() {
     form.reset();
@@ -68,10 +68,33 @@ export function FeedbackDialog({ open, onOpenChange, config, returnFocusTo }) {
     closeForm();
   }
 
+  function handleEscapeKeyDown(event) {
+    if (!form.capturedFile) return;
+    event.preventDefault();
+    form.discardCapture();
+  }
+
+  function handleOpenAutoFocus(event) {
+    if (form.capturedFile) {
+      event.preventDefault();
+      return;
+    }
+    if (!form.captureError || !form.captureButtonRef.current) return;
+    event.preventDefault();
+    form.captureButtonRef.current.focus();
+  }
+
   return (
     <>
-      <FeedbackOverlay mobile={mobile} open={open} onOpenChange={handleOpenChange} returnFocusTo={returnFocusTo}>
-        <FeedbackForm form={form} config={config} screen={screen} onCancel={() => handleOpenChange(false)} />
+      <FeedbackOverlay
+        mobile={mobile}
+        open={open}
+        onOpenChange={handleOpenChange}
+        returnFocusTo={returnFocusTo}
+        onOpenAutoFocus={handleOpenAutoFocus}
+        onEscapeKeyDown={handleEscapeKeyDown}
+      >
+        <FeedbackForm form={form} config={config} screen={screen} onCancel={() => handleOpenChange(false)} canCaptureScreen={!mobile} />
       </FeedbackOverlay>
       <ConfirmActionDialog
         open={discardOpen}

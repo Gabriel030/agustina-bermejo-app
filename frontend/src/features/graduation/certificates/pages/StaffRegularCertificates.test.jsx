@@ -36,6 +36,7 @@ function request(overrides = {}) {
     exceptionId: null,
     exceptionStatus: null,
     exceptionValidUntil: null,
+    attendancePercent: 88.9,
     ...overrides,
   };
 }
@@ -89,6 +90,18 @@ describe('StaffRegularCertificates', () => {
     expect(screen.getByText('Valentina Suárez')).toBeInTheDocument();
     expect(screen.getByText('Tecnicatura en Administración')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Pedidos/ })).toHaveTextContent('2');
+  });
+
+  it('shows the attendance percent of the requested enrollment and a dash when there is none', async () => {
+    mockLists({ requests: [request(), request({ id: 72, studentId: 10, studentName: 'Tomás Herrera', attendancePercent: null })] });
+    renderScreen();
+
+    const withAttendance = (await screen.findByText('Valentina Suárez')).closest('tr');
+    const withoutAttendance = screen.getByText('Tomás Herrera').closest('tr');
+
+    expect(screen.getByRole('columnheader', { name: /Asistencia %/ })).toBeInTheDocument();
+    expect(within(withAttendance).getByText('88,9 %')).toBeInTheDocument();
+    expect(within(withoutAttendance).queryByText(/ %$/)).not.toBeInTheDocument();
   });
 
   it('shows a single primary button per pending row', async () => {
