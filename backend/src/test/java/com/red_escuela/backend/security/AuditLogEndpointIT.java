@@ -121,6 +121,45 @@ class AuditLogEndpointIT extends AuthorizationMatrixSupport {
     }
 
     @Test
+    void sortsByTheRequestedColumnAndKeepsNewestFirstByDefault() throws Exception {
+        mockMvc.perform(directorGet("/audit-log").param("sort", "action,asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].action").value("PASSWORD_CHANGED"))
+                .andExpect(jsonPath("$.items[5].action").value("STAFF_WITHDRAWN"));
+        mockMvc.perform(directorGet("/audit-log"))
+                .andExpect(jsonPath("$.items[0].action").value("PASSWORD_CHANGED"))
+                .andExpect(jsonPath("$.items[5].action").value("STAFF_WITHDRAWN"));
+    }
+
+    @Test
+    void anUnknownSortFieldReturns400() throws Exception {
+        mockMvc.perform(directorGet("/audit-log").param("sort", "beforeValue,asc"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void searchTextMatchesTheActionCodeCaseInsensitively() throws Exception {
+        mockMvc.perform(directorGet("/audit-log").param("q", "withdrawn"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+        mockMvc.perform(directorGet("/audit-log").param("q", "no-such-text"))
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void reasonFilterAndSearchTextMatchTheReasonIgnoringCaseAndWildcards() throws Exception {
+        auditLogRepository.save(AuditLogEntry.builder().occurredAt(LocalDateTime.of(2026, 11, 15, 8, 0)).actorPersonId(directorId).actorRole("DIRECTOR")
+                .action(AuditAction.STAFF_CREATED).entityType(AuditEntityType.PERSON).entityId(1L).reason("Baja por Error_de carga").build());
+        mockMvc.perform(directorGet("/audit-log").param("reason", "error_de"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mockMvc.perform(directorGet("/audit-log").param("reason", "error%de"))
+                .andExpect(jsonPath("$.totalElements").value(0));
+        mockMvc.perform(directorGet("/audit-log").param("q", "BAJA POR"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
     void invalidActionReturns400WithTheParameterTypeCode() throws Exception {
         mockMvc.perform(directorGet("/audit-log").param("action", "NOT_AN_ACTION"))
                 .andExpect(status().isBadRequest())

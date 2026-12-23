@@ -1,6 +1,7 @@
 import { useReducer, useState } from 'react';
 import { FieldError } from '@/components/FieldError';
 import { useNavigate } from 'react-router-dom';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -169,6 +170,7 @@ function Paso2Detalle({ state, dispatch }) {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
+  const isDirector = useRoleBasePath() === '/director';
 
   async function handleCrear() {
     const found = validateCourseDetail(state);
@@ -191,7 +193,7 @@ function Paso2Detalle({ state, dispatch }) {
       };
       const result = await createCourse.mutateAsync(body);
       toast.success('Curso creado');
-      navigate(`/administrativo/gestion-academica/cursos/${result.id}`);
+      navigate(isDirector ? `/director/oferta-academica/cursos/${result.id}` : `/administrativo/gestion-academica/cursos/${result.id}`);
     } catch (err) {
       const failure = describeSaveError(err, 'No se pudo crear el curso. Revisá los datos e intentá de nuevo.');
       if (failure.field === 'registrationEnd') setErrors({ registrationEnd: failure.message });
@@ -299,6 +301,10 @@ export function CursoWizard() {
   const initial = estadoInicial();
   const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]) || state.responsiblePreceptorIds.length > 0;
   const { guardDialog } = useUnsavedChangesGuard(dirty);
+  const isDirector = useRoleBasePath() === '/director';
+  const back = isDirector
+    ? { to: '/director/oferta-academica?tab=cursos', label: 'Oferta académica' }
+    : { to: '/administrativo/gestion-academica?section=cursos', label: 'Cursos' };
 
   function handleStepClick(paso) {
     if (paso !== 'datos' && countErrors(validateCourseBasics(state)) > 0) {
@@ -311,7 +317,7 @@ export function CursoWizard() {
 
   return (
     <PageContainer
-      back={{ to: '/administrativo/gestion-academica?section=cursos', label: 'Cursos' }}
+      back={back}
       title="Nuevo curso"
     >
       <div className="flex flex-col gap-4">

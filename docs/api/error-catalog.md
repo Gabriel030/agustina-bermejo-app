@@ -68,6 +68,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ATTENDANCE_STATUS_NOT_RECORDABLE` | no | `AttendanceStatusNotRecordableException` | attendance |
 | `BANK_TRANSFER_DETAILS_REQUIRED` | no | `BankTransferDetailsRequiredException` | billing |
 | `BIRTH_DATE_REQUIRED` | no | `BirthDateRequiredException` | identity |
+| `BRANDING_FILE_UNREADABLE` | no | `BrandingFileUnreadableException` | platform |
 | `BROADCAST_BODY_REQUIRED` | no | `BroadcastBodyRequiredException` | notification |
 | `BROADCAST_CONTENT_WITH_TEMPLATE` | no | `BroadcastContentWithTemplateException` | notification |
 | `BROADCAST_TEMPLATE_MISMATCH` | no | `BroadcastTemplateMismatchException` | notification |
@@ -138,6 +139,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL` | no | `FeatureChangeNotSupportedFromPanelException` | platform |
 | `FEATURE_CHANGE_REASON_INVALID` | no | `FeatureChangeReasonInvalidException` | platform |
 | `FEATURE_VALUE_INVALID` | no | `FeatureValueInvalidException` | platform |
+| `FEEDBACK_INVALID` | no | `FeedbackInvalidException` | feedback |
 | `FINAL_CALL_NOT_AFTER_LAST_EXAM` | no | `FinalCallNotAfterLastExamException` | evaluation |
 | `FINAL_EXAM_REQUIRES_REGULAR_STUDENT` | no | `FinalExamRequiresRegularStudentException` | evaluation |
 | `FINAL_GRADE_REQUIRES_EXAM_BOARD` | no | `FinalGradeRequiresExamBoardException` | evaluation |
@@ -391,6 +393,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXAM_BOARD_REGISTRATION_NOT_FOUND` | no | `ExamBoardRegistrationNotFoundException` | evaluation |
 | `EXAM_CERTIFICATE_NOT_FOUND` | no | `ExamCertificateNotFoundException` | graduation |
 | `EXAM_REGISTRATION_CERTIFICATE_NOT_FOUND` | no | `ExamRegistrationCertificateNotFoundException` | graduation |
+| `FEEDBACK_DISABLED` | no | `FeedbackDisabledException` | feedback |
 | `GOOGLE_ACCOUNT_NOT_LINKED` | no | `GoogleAccountNotLinkedException` | identity |
 | `GRADE_ITEM_NOT_FOUND` | no | `GradeItemNotFoundException` | evaluation |
 | `GRADUATION_CERTIFICATE_NOT_FOUND` | no | `GraduationCertificateNotFoundException` | graduation |
@@ -910,8 +913,15 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
+| `FEEDBACK_ATTACHMENT_TOO_LARGE` | no | `FeedbackAttachmentTooLargeException` | feedback |
 | `IMPORT_FILE_TOO_LARGE` | no | `ImportFileTooLargeException` | dataimport |
 | `UI_STATE_VALUE_TOO_LARGE` | no | `UiStateValueTooLargeException` | identity |
+
+### HTTP 415
+
+| Código | Reintentable | Excepción | Módulo |
+|---|---|---|---|
+| `FEEDBACK_ATTACHMENT_TYPE_UNSUPPORTED` | no | `FeedbackAttachmentTypeUnsupportedException` | feedback |
 
 ### HTTP 422
 
@@ -938,6 +948,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXAM_CERTIFICATE_BOARD_NOT_HELD` | no | `ExamCertificateBoardNotHeldException` | graduation |
 | `EXAM_CERTIFICATE_REGISTRATION_NOT_ELIGIBLE` | no | `ExamCertificateRegistrationNotEligibleException` | graduation |
 | `EXPORT_ROW_LIMIT_EXCEEDED` | no | `ExportRowLimitExceededException` | shared |
+| `FEEDBACK_TOO_MANY_ATTACHMENTS` | no | `FeedbackTooManyAttachmentsException` | feedback |
 | `FIXED_TO_DIRECTOR_PERMISSION_NOT_EDITABLE` | no | `FixedToDirectorPermissionNotEditableException` | identity |
 | `FUTURE_DATE` | no | `FutureDateException` | enrollment |
 | `INFORMATIVE_SESSION_ALREADY_STARTED` | no | `InformativeSessionAlreadyStartedException` | enrollment |
@@ -983,6 +994,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
+| `FEEDBACK_BACKLOG_FULL` | sí | `FeedbackBacklogFullException` | feedback |
+| `FEEDBACK_RATE_LIMITED` | sí | `FeedbackRateLimitedException` | feedback |
 | `GUARDIAN_CONFIRMATION_RESEND_LIMIT` | sí | `GuardianConfirmationResendLimitException` | identity |
 | `ISSUANCE_LIMIT_REACHED` | sí | `IssuanceLimitReachedException` | graduation |
 | `MFA_TEMPORARILY_LOCKED` | sí | `MfaTemporarilyLockedException` | identity |
@@ -1217,6 +1230,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/exam-boards/{id}/tribunal` | `ExamBoardController#assignTribunal` |
 | POST | `/exam-certificates/{id}/revoke` | `ExamCertificateController#revoke` |
 | POST | `/fee-simulations` | `FeeSimulationController#simulateFee` |
+| POST | `/feedback` | `FeedbackController#submitFeedback` |
 | POST | `/grade-items/{id}/corrections` | `GradeCorrectionController#correctPublishedGrade` |
 | POST | `/grade-items/{id}/recovery` | `ExamRecoveryController#recordExamRecovery` |
 | POST | `/grade-publication/inbox/authorize` | `GradePublicationInboxController#authorizeAll` |

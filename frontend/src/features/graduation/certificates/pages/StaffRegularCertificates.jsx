@@ -74,8 +74,13 @@ function dialogDescription(kind, name) {
   return `La constancia de ${name} pasa a Revocada y su código deja de verificar. No se puede deshacer.`;
 }
 
-function HolderCell({ name }) {
-  return <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{name ?? DASH}</span>;
+function HolderCell({ name, email }) {
+  return (
+    <div className="min-w-0">
+      <span className="block font-heading text-size-14 font-semibold leading-tight text-ink">{name ?? DASH}</span>
+      {email && <span className="block truncate text-size-12 text-ink-faint">{email}</span>}
+    </div>
+  );
 }
 
 function SummaryLinks({ row, role }) {
@@ -100,7 +105,7 @@ function pendingColumns({ onAction, canRequest }) {
       accessorFn: (row) => row.studentName ?? '',
       enableColumnFilter: true,
       meta: { cardTitle: true, filterable: true, filterTitle: 'alumno', filterType: 'text' },
-      cell: ({ row }) => <HolderCell name={row.original.studentName} />,
+      cell: ({ row }) => <HolderCell name={row.original.studentName} email={row.original.studentEmail} />,
     },
     {
       id: 'program',
@@ -300,7 +305,7 @@ function IssuedTable({ rows, query, isDirector, onAction, onDownload, onCopyLink
 
 function matchesSearch(row, needle) {
   if (!needle) return true;
-  return `${row.studentName ?? ''} ${row.programName ?? ''}`.toLowerCase().includes(needle);
+  return `${row.studentName ?? ''} ${row.studentDni ?? ''} ${row.programName ?? ''}`.toLowerCase().includes(needle);
 }
 
 const SECTION_EMPTY = {
@@ -432,7 +437,7 @@ export function StaffRegularCertificates() {
           ))}
         </KpiSegmentedGroup>
         {tab !== 'excepciones' && (
-          <Buscador ariaLabel="Buscar por alumno o carrera" placeholder="Buscar por alumno o carrera" value={search} onChange={setSearch} />
+          <Buscador ariaLabel="Buscar por alumno, DNI o carrera" placeholder="Buscar por alumno, DNI o carrera" value={search} onChange={setSearch} />
         )}
         {tab === 'pedidos' && (
           <PendingTable rows={pendingRows} query={pending} role={role} canRequest={canRequestException} onAction={onAction} emptyState={emptyFor('pedidos')} />

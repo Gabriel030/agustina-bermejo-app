@@ -153,6 +153,40 @@ class FileStorageServiceTest {
         return out.toByteArray();
     }
 
+    @Test
+    void feedbackImageIsStoredUnderTheSubmissionFolderWithUuidNameAndRealExtension() throws IOException {
+        java.util.UUID submissionId = java.util.UUID.randomUUID();
+        MockMultipartFile jpegDeclaredAsPng = new MockMultipartFile("images", "captura-de-juan.png", "image/png", JPEG);
+
+        StoredFeedbackImage stored = storage.storeFeedbackImage(submissionId, jpegDeclaredAsPng);
+
+        assertThat(stored.contentType()).isEqualTo("image/jpeg");
+        assertThat(stored.relativePath()).startsWith("feedback" + java.io.File.separator + submissionId + java.io.File.separator)
+                .endsWith(".jpg").doesNotContain("captura-de-juan");
+        assertThat(stored.sizeBytes()).isEqualTo(JPEG.length);
+        assertThat(stored.sha256()).hasSize(64);
+        assertThat(Files.readAllBytes(uploads.resolve(stored.relativePath()))).isEqualTo(JPEG);
+    }
+
+    @Test
+    void feedbackPngIsStoredWithPngExtension() {
+        StoredFeedbackImage stored = storage.storeFeedbackImage(java.util.UUID.randomUUID(), new MockMultipartFile("images", "a.jpg", "image/jpeg", PNG));
+
+        assertThat(stored.contentType()).isEqualTo("image/png");
+        assertThat(stored.relativePath()).endsWith(".png");
+    }
+
+    @Test
+    void feedbackImageRejectsSvgPdfHtmlAndEmptyContentAndWritesNothing() throws IOException {
+        byte[] svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>".getBytes(StandardCharsets.UTF_8);
+        for (byte[] content : new byte[][]{svg, PDF, HTML, new byte[0]}) {
+            MockMultipartFile file = new MockMultipartFile("images", "a.png", "image/png", content);
+
+            assertThatThrownBy(() -> storage.storeFeedbackImage(java.util.UUID.randomUUID(), file)).isInstanceOf(UnsupportedFileTypeException.class);
+        }
+        assertThat(filesUnder(uploads)).isEmpty();
+    }
+
     private static Stream<Path> walk(Path root) throws IOException {
         return Files.walk(root).filter(Files::isRegularFile);
     }

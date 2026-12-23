@@ -522,6 +522,8 @@ class IssueRegularCertificateIntegrationTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> issue(false, null)).isInstanceOf(StandingNotConfirmedException.class);
         assertThatThrownBy(() -> issue(false, null)).isInstanceOf(StandingNotConfirmedException.class);
         issueConfirmed();
+        String expectedEmail = transactions.execute(status -> entityManager.find(Student.class, studentId).getPerson().getEmail().value());
+        String expectedDni = transactions.execute(status -> entityManager.find(Student.class, studentId).getPerson().getDni());
 
         List<RegularCertificateRequestResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, 5,
                 () -> listRequestsUseCase.list(studentId, null));
@@ -530,6 +532,8 @@ class IssueRegularCertificateIntegrationTest extends AbstractIntegrationTest {
         assertThat(responses).allSatisfy(response -> {
             assertThat(response.studentName()).isNotBlank();
             assertThat(response.programName()).isNotBlank();
+            assertThat(response.studentEmail()).isEqualTo(expectedEmail);
+            assertThat(response.studentDni()).isEqualTo(expectedDni);
         });
     }
 

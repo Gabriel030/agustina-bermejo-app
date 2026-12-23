@@ -41,7 +41,7 @@ class AnnualUpfrontTermsControllerIT extends AbstractAnnualUpfrontRequestIT {
         mockMvc.perform(get("/annual-upfront-terms/versions/1").header("Authorization", "Bearer " + studentToken())).andExpect(status().isOk()).andExpect(jsonPath("$.text").value(firstText))
                 .andExpect(jsonPath("$.current").value(false));
         mockMvc.perform(get("/annual-upfront-terms/versions").header("Authorization", "Bearer " + directorToken())).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].version").value("v2")).andExpect(jsonPath("$[0].current").value(true)).andExpect(jsonPath("$[1].version").value("v1"))
+                .andExpect(jsonPath("$[0].version").value("v2")).andExpect(jsonPath("$[0].publishedByName").value(director.getName() + " " + director.getLastname())).andExpect(jsonPath("$[0].current").value(true)).andExpect(jsonPath("$[1].version").value("v1"))
                 .andExpect(jsonPath("$[1].current").value(false));
         assertThat(jdbc.queryForObject("select text from annual_upfront_terms_version where version_number = 1", String.class)).isEqualTo(firstText);
     }
