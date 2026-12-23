@@ -1332,4 +1332,6 @@ order by a.instructor_id, a.slot_id;
 \echo [V688/V689] feedback_submission y feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de feedback_submission.status esta en la lista de enums de arriba.
 \echo [V683] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
+\echo [V694] Crea las tablas syllabus, syllabus_version y sus hijos, agrega subject.syllabus_id y course_subject.syllabus_id (nulas) y amplia los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia): no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
 \echo ===== fin =====
