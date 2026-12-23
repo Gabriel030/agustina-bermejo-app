@@ -15,11 +15,13 @@ import com.red_escuela.backend.dataimport.repository.ImportFileRepository;
 import com.red_escuela.backend.dataimport.repository.ImportRowRepository;
 import com.red_escuela.backend.dataimport.repository.ImportRowStatusCount;
 import com.red_escuela.backend.graduation.api.ImportedGraduationReviewQuery;
+import com.red_escuela.backend.identity.api.PersonNameFinder;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
@@ -36,10 +38,13 @@ public class ImportBatchReader {
     private final ImportRowRepository rowRepository;
     private final ImportCreatedEntityRepository createdEntityRepository;
     private final ImportedGraduationReviewQuery graduationReviewQuery;
+    private final PersonNameFinder personNames;
 
     public ImportBatchReader(ImportBatchRepository batchRepository, ImportFileRepository fileRepository,
             ImportRowRepository rowRepository, ImportCreatedEntityRepository createdEntityRepository,
-            ImportedGraduationReviewQuery graduationReviewQuery) {
+            ImportedGraduationReviewQuery graduationReviewQuery,
+            PersonNameFinder personNames) {
+        this.personNames = personNames;
         this.createdEntityRepository = createdEntityRepository;
         this.graduationReviewQuery = graduationReviewQuery;
         this.batchRepository = batchRepository;
@@ -48,14 +53,16 @@ public class ImportBatchReader {
     }
 
     public ImportBatchResponse get(Long batchId) {
-        return describe(batchRepository.findById(batchId).orElseThrow(() -> new ImportBatchNotFoundException(batchId)));
+        ImportBatch batch = batchRepository.findById(batchId).orElseThrow(() -> new ImportBatchNotFoundException(batchId));
+        return describe(batch, creatorNamesOf(List.of(batch)));
     }
 
     public PageResponse<ImportBatchResponse> list(int page, int size) {
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);
         Page<ImportBatch> batches = batchRepository.findAllByOrderByIdDesc(PageRequest.of(boundedPage, boundedSize));
-        List<ImportBatchResponse> items = batches.getContent().stream().map(this::describe).toList();
+        Map<Long, String> creatorNames = creatorNamesOf(batches.getContent());
+        List<ImportBatchResponse> items = batches.getContent().stream().map(batch -> describe(batch, creatorNames)).toList();
         return new PageResponse<>(items, boundedPage, boundedSize, batches.getTotalElements());
     }
 
@@ -75,7 +82,12 @@ public class ImportBatchReader {
         return new PageResponse<>(items, boundedPage, boundedSize, total);
     }
 
-    private ImportBatchResponse describe(ImportBatch batch) {
+    private Map<Long, String> creatorNamesOf(List<ImportBatch> batches) {
+        List<Long> creatorIds = batches.stream().map(ImportBatch::getCreatedByPersonId).filter(Objects::nonNull).distinct().toList();
+        return personNames.findFullNamesByPersonId(creatorIds);
+    }
+
+    private ImportBatchResponse describe(ImportBatch batch, Map<Long, String> creatorNames) {
         Map<ImportEntityType, Map<ImportRowStatus, Long>> grouped = new EnumMap<>(ImportEntityType.class);
         for (ImportRowStatusCount count : rowRepository.countByStatus(batch.getId())) {
             grouped.computeIfAbsent(count.entityType(), type -> new EnumMap<>(ImportRowStatus.class))
@@ -84,7 +96,13 @@ public class ImportBatchReader {
         List<ImportBlockCounters> counters = grouped.entrySet().stream()
                 .map(entry -> new ImportBlockCounters(entry.getKey(), entry.getValue())).toList();
         return ImportBatchResponse.from(batch, fileRepository.findByBatchIdOrderByEntityType(batch.getId()), counters,
-                countGraduationsPendingReview(batch.getId(), grouped.containsKey(ImportEntityType.GRADUATIONS)));
+                countGraduationsPendingReview(batch.getId(), grouped.containsKey(ImportEntityType.GRADUATIONS)),
+                creatorNameOf(batch, creatorNames));
+    }
+
+    private String creatorNameOf(ImportBatch batch, Map<Long, String> creatorNames) {
+        Long creatorId = batch.getCreatedByPersonId();
+        return creatorId == null ? null : creatorNames.get(creatorId);
     }
 
     private long countGraduationsPendingReview(Long batchId, boolean batchHasGraduations) {
