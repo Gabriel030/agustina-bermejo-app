@@ -18,6 +18,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { DataTable } from '@/components/table/DataTable';
 import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { formatearFecha } from '@/lib/comisiones';
+import { formatPercent } from '@/lib/formatNumber';
 import {
   useIssueRegularCertificate,
   useIssuedRegularCertificates,
@@ -114,6 +115,18 @@ function pendingColumns({ onAction, canRequest }) {
       enableColumnFilter: true,
       meta: { filterable: true, filterTitle: 'carrera' },
       cell: ({ row }) => <span className="text-size-13 text-ink">{row.original.programName ?? DASH}</span>,
+    },
+    {
+      id: 'attendance',
+      header: 'Asistencia %',
+      accessorFn: (row) => row.attendancePercent ?? null,
+      sortUndefined: 'last',
+      meta: { headerClassName: 'whitespace-nowrap' },
+      cell: ({ row }) => (
+        <span className="text-size-13 tabular-nums text-ink">
+          {row.original.attendancePercent == null ? DASH : formatPercent(row.original.attendancePercent)}
+        </span>
+      ),
     },
     {
       id: 'requestedAt',

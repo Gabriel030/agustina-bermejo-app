@@ -21460,6 +21460,17 @@
       },
       "RegularCertificateRequestResponse" : {
         "properties" : {
+          "attendancePercent" : {
+            "description" : "Asistencia sobre las comisiones controladas de la inscripción; null si ninguna es controlada o no hay clases dictadas",
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "certificateId" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
@@ -21544,7 +21555,7 @@
             } ]
           }
         },
-        "required" : [ "certificateId", "channel", "enrollmentId", "exceptionId", "exceptionStatus", "exceptionValidUntil", "hasDebt", "id", "kind", "outcome", "overdueInstallments", "programName", "reasons", "rejectionReason", "requestedAt", "studentDni", "studentEmail", "studentId", "studentName", "totalDue" ],
+        "required" : [ "attendancePercent", "certificateId", "channel", "enrollmentId", "exceptionId", "exceptionStatus", "exceptionValidUntil", "hasDebt", "id", "kind", "outcome", "overdueInstallments", "programName", "reasons", "rejectionReason", "requestedAt", "studentDni", "studentEmail", "studentId", "studentName", "totalDue" ],
         "type" : "object"
       },
       "RegularCertificateResponse" : {

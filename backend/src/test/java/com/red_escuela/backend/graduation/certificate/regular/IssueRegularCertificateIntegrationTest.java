@@ -525,7 +525,7 @@ class IssueRegularCertificateIntegrationTest extends AbstractIntegrationTest {
         String expectedEmail = transactions.execute(status -> entityManager.find(Student.class, studentId).getPerson().getEmail().value());
         String expectedDni = transactions.execute(status -> entityManager.find(Student.class, studentId).getPerson().getDni());
 
-        List<RegularCertificateRequestResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, 5,
+        List<RegularCertificateRequestResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, 8,
                 () -> listRequestsUseCase.list(studentId, null));
 
         assertThat(responses).hasSize(4);
@@ -535,6 +535,28 @@ class IssueRegularCertificateIntegrationTest extends AbstractIntegrationTest {
             assertThat(response.studentEmail()).isEqualTo(expectedEmail);
             assertThat(response.studentDni()).isEqualTo(expectedDni);
         });
+    }
+
+    @Test
+    void requestListingCarriesAttendancePercentOfTheControlledSectionsOfTheRequestedEnrollment() {
+        assertThatThrownBy(() -> issue(false, null)).isInstanceOf(StandingNotConfirmedException.class);
+
+        List<RegularCertificateRequestResponse> responses = listRequestsUseCase.list(studentId, null);
+
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).attendancePercent()).isEqualTo(Percentage.ofFraction(new BigDecimal("0.888889")));
+    }
+
+    @Test
+    void requestListingLeavesAttendancePercentEmptyWhenNoSectionIsControlled() {
+        transactions.executeWithoutResult(status -> entityManager.find(SubjectSectionEnrollment.class, sectionEnrollmentId)
+                .getSubjectSection().setMaxAbsenceRate(null));
+        assertThatThrownBy(() -> issue(false, null)).isInstanceOf(StandingNotConfirmedException.class);
+
+        List<RegularCertificateRequestResponse> responses = listRequestsUseCase.list(studentId, null);
+
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).attendancePercent()).isNull();
     }
 
     private long currentSettingsVersion() {
