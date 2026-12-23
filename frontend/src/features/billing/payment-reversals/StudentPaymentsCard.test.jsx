@@ -185,13 +185,21 @@ describe('StudentPaymentsCard', () => {
       expect(screen.queryByText('La revocación de aprobaciones la hace el ADMIN.')).not.toBeInTheDocument();
     });
 
-    it('does not offer the revocation for payments that are not bank transfers', async () => {
+    it('offers the director the revocation, and no bank chargeback, for a cash payment', async () => {
       const user = userEvent.setup();
       renderCard({ roles: ['DIRECTOR'], payments: [payment({ methodType: 'CASH' })] });
 
       await openMenu(user);
 
-      expect(screen.queryByRole('menuitem', { name: /Revocar aprobación/ })).not.toBeInTheDocument();
+      expect(screen.getByRole('menuitem', { name: /Revocar aprobación/ })).toBeInTheDocument();
+      expect(screen.queryByRole('menuitem', { name: /Registrar contracargo/ })).not.toBeInTheDocument();
+    });
+
+    it('offers the administrative no action on a cash payment', async () => {
+      renderCard({ payments: [payment({ methodType: 'CASH' })] });
+
+      expect(await screen.findByText(/Efectivo/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Acciones del pago/ })).not.toBeInTheDocument();
     });
 
     it('offers only the reversal for a charged back payment', async () => {
