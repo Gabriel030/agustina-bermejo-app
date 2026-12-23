@@ -8,7 +8,7 @@ import java.util.List;
 public enum NotificationTopic implements NotificationRecipient {
     DIRECTOR_APPROVALS(new RoleRecipient("DIRECTOR")),
     EVALUATION_CONFIG_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO")),
-    BILLING_CONFIGURATION_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO")),
+    BILLING_CONFIGURATION_SUPERVISION(new PermissionRecipient("billing.read_prices")),
     DISCOUNT_SUPERVISION(new RoleRecipient("DIRECTOR")),
     GRADUATION_SUPERVISION(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("DIRECTOR")),
     ENROLLMENT_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("PRECEPTOR")),

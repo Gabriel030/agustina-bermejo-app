@@ -2,6 +2,7 @@ package com.red_escuela.backend.notification.specialist;
 
 import com.red_escuela.backend.notification.domain.BillingOperationNotification;
 import com.red_escuela.backend.notification.domain.NotificationTopic;
+import com.red_escuela.backend.notification.domain.RequesterRecipient;
 import com.red_escuela.backend.notification.domain.NotificationRecipient;
 import com.red_escuela.backend.billing.events.AuthorizationRequestExpiredEvent;
 import com.red_escuela.backend.billing.events.ConfigurationChangeDecidedEvent;
@@ -49,7 +50,7 @@ public class BillingOperationNotificationListener {
     @ApplicationModuleListener
     public void notifyAuthorizationRequested(AuthorizationRequestedEvent event) {
         NotificationRecipient recipient = DIRECTOR_ROLE.equals(event.requiredRole())
-                ? NotificationTopic.DIRECTOR_APPROVALS : NotificationTopic.BILLING_CONFIGURATION_SUPERVISION;
+                ? NotificationTopic.DIRECTOR_APPROVALS : new RequesterRecipient(event.requestedByPersonId());
         sendOnce(event, AUTHORIZATION_REQUESTED_HANDLER, new BillingOperationNotification(
                 NotificationType.AUTHORIZATION_REQUESTED,
                 "Hay un pedido de autorización pendiente de decisión. Revisá el detalle en el pedido.",
@@ -78,11 +79,11 @@ public class BillingOperationNotificationListener {
     @ApplicationModuleListener
     public void notifyPriceChangeDecided(PriceChangeDecidedEvent event) {
         boolean approved = "APPROVED".equals(event.decision());
-        String message = approved ? "Se aprobó la propuesta de precio (" + event.priceDescription() + ") con vigencia desde el " + event.effectiveFrom() + "."
-                : "Se rechazó la propuesta de precio (" + event.priceDescription() + "): " + event.reason();
+        String message = approved ? "Se aprobó tu propuesta de precio (" + event.priceDescription() + ") con vigencia desde el " + event.effectiveFrom() + "."
+                : "Se rechazó tu propuesta de precio (" + event.priceDescription() + "): " + event.reason();
         sendOnce(event, PRICE_DECIDED_HANDLER, new BillingOperationNotification(
                 approved ? NotificationType.PRICE_CHANGE_APPROVED : NotificationType.PRICE_CHANGE_REJECTED,
-                message, List.of(NotificationTopic.BILLING_CONFIGURATION_SUPERVISION), "PriceVersion", event.priceVersionId()));
+                message, List.of(new RequesterRecipient(event.proposedByPersonId())), "PriceVersion", event.priceVersionId()));
     }
 
     @ApplicationModuleListener

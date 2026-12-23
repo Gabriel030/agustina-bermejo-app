@@ -929,6 +929,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DISCOUNT_BUDGET_LIMIT_INVALID` | no | `DiscountBudgetLimitInvalidException` | crm |
 | `DISCOUNT_OFFER_SCOPE_INVALID` | no | `DiscountOfferScopeInvalidException` | crm |
 | `DISCOUNT_OFFER_TERMS_INVALID` | no | `DiscountOfferTermsInvalidException` | crm |
+| `DISCOUNT_OFFER_TYPE_NOT_OFFERABLE` | no | `DiscountOfferTypeNotOfferableException` | crm |
 | `DOCUMENT_OPERATION_PENDING` | no | `DocumentOperationPendingException` | graduation |
 | `DUPLICATE_PERMISSION_GRID_CHANGE` | no | `DuplicatePermissionGridChangeException` | identity |
 | `EQUIVALENCE_DOCUMENT_INVALID` | no | `EquivalenceDocumentInvalidException` | enrollment |

@@ -248,7 +248,7 @@ begin
       ('discount_budget_entry', 'type', array['CONSUMPTION', 'RELEASE', 'RESERVATION']),
       ('discount_offer', 'category', array['COURSE', 'ENROLLMENT_FEE', 'FULL_PAYMENT', 'RETENTION', 'SCHOLARSHIP_INSTALLMENTS']),
       ('discount_offer', 'currency', array['ARS', 'USD']),
-      ('discount_offer', 'status', array['APPROVED', 'CANCELLED', 'EXPIRED', 'REJECTED', 'REQUESTED']),
+      ('discount_offer', 'status', array['APPROVED', 'AWAITING_AUTHORIZATION', 'CANCELLED', 'EXPIRED', 'GRANTED', 'GRANT_FAILED', 'REJECTED', 'REQUESTED']),
       ('discount_offer', 'terms_currency', array['ARS', 'USD']),
       ('discount_definition_status_change', 'event', array['DEFINITION_CLOSED', 'DEFINITION_CREATED']),
       ('discount_definition_status_change', 'from_status', array['ACTIVE', 'CLOSED']),
@@ -1324,5 +1324,7 @@ order by a.instructor_id, a.slot_id;
 \echo [V626] se agrega PROSPECT_OPENED_FROM_INFORMATIVE_SESSION al CHECK ck_audit_log_action (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo [V624] Agrega person_passkey_handle.last_password_login_at (default now, rellenada con created_at), mfa_challenge.password_verified (default false) y amplia el CHECK ck_audit_log_action con PASSKEY_SUSPECT_COUNTER: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
+\echo [V683] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====

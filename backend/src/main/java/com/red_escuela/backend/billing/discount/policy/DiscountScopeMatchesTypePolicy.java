@@ -21,9 +21,9 @@ public final class DiscountScopeMatchesTypePolicy implements Policy<DiscountDefi
         if (draft.discountType() == DiscountDefinitionType.COHORT_PROMOTION) {
             return evaluateCohortPromotionScope(check);
         }
-        if (draft.discountType() == DiscountDefinitionType.ANNUAL_UPFRONT) {
+        if (draft.discountType() == DiscountDefinitionType.ANNUAL_UPFRONT || draft.discountType() == DiscountDefinitionType.INDIVIDUAL) {
             return draft.courseId() != null || draft.programCohortId() != null
-                    ? PolicyVerdict.deny(ruleName(), CODE, "La promoción de pago anual puede acotarse a una carrera, a una ventana y a un cupo, no a un curso ni a una cohorte.")
+                    ? PolicyVerdict.deny(ruleName(), CODE, "La promoción de pago anual o el descuento individual pueden acotarse a una carrera, a una ventana y a un cupo, no a un curso ni a una cohorte.")
                     : PolicyVerdict.allow(ruleName());
         }
         boolean carriesScope = draft.hasOfferingScope() || draft.programCohortId() != null || draft.enrollmentWindowFrom() != null

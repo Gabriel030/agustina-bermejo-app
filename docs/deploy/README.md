@@ -377,6 +377,8 @@ el registro A apuntando a la IP pública del servidor. Es opcional: vive en el p
 se envió, no llama a deSEC. Si cambió, hace un `GET` a `https://update.dedyn.io/` con
 `hostname` y `myipv4`. El token no se imprime en los logs.
 
+**Aviso de fallo (E59 C6).** Con `ALERT_WEBHOOK_URL` y/o `ALERT_TELEGRAM_BOT_TOKEN` + `ALERT_TELEGRAM_CHAT_ID` cargados (los mismos de backup y uptime-check), avisa cuando la actualización falla `DDNS_FAILURES_BEFORE_ALERT` veces seguidas (default 3, unos 15 minutos) y cuando se recupera; también avisa si no puede leer el token al arrancar.
+
 **Token como secreto.** Se crea en deSEC (token propio del dispositivo, idealmente con política
 que limite la escritura a ese subdominio) y se guarda en un archivo de una línea fuera del repo:
 
@@ -532,6 +534,7 @@ Requisito: la PC servidor con 8 GB de RAM o más (DEV suma 2,25 GB de tope a los
 3. **Primer arranque** (sin versión anterior, `deploy.sh` no sirve todavía): `sc up -d --build` y esperar `Seed demo listo` en `sc logs backend` (unos 9 a 15 minutos).
    El backend no queda `healthy` hasta que termina el seed, así que `sc up -d --build` termina con `dependency failed to start: container ... is unhealthy` y el Caddy queda creado sin arrancar. No es un error del DEV: cuando aparezca `Seed demo listo`, correr `sc up -d --no-deps caddy`. (Medido el 21-dic-2026 en la PC servidor: build de unos 6 minutos, backend arriba a los 90 s y seed completo en 867 s.)
 4. **Probar desde la compu del dueño con Tailscale encendido:** `http://<TS_NAME>:8080`. Desde la red del local no tiene que responder.
+5. **HTTPS con dominio válido** (celular, huella, cámara): [tailscale.md](tailscale.md).
 
 ### Desplegar una versión nueva en DEV
 

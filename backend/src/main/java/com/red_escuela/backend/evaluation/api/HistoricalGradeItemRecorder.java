@@ -1,5 +1,9 @@
 package com.red_escuela.backend.evaluation.api;
 
+import com.red_escuela.backend.evaluation.repository.GradeItemSlot;
+import com.red_escuela.backend.shared.persistence.InClauseChunks;
+import java.util.List;
+import java.util.Collection;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.enrollment.api.HistoricalEnrollmentRecorder;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
@@ -80,5 +84,18 @@ public class HistoricalGradeItemRecorder {
                 publicationRepository.flush();
             }
         });
+    }
+
+    @Transactional
+    public int discardGradeItems(Collection<Long> itemIds) {
+        int deleted = 0;
+        for (List<Long> chunk : InClauseChunks.of(itemIds)) {
+            List<GradeItemSlot> slots = gradeItemRepository.slotsOf(chunk);
+            deleted += gradeItemRepository.deleteByIdIn(chunk);
+            gradeItemRepository.flush();
+            slots.forEach(slot -> publicationRepository.deleteWithoutGradeItems(slot.sectionId(), slot.type(), slot.sequenceNumber()));
+        }
+        publicationRepository.flush();
+        return deleted;
     }
 }
