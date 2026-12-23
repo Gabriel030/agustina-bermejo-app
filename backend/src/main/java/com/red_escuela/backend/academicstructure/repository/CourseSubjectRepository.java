@@ -15,4 +15,6 @@ public interface CourseSubjectRepository extends JpaRepository<CourseSubject, Lo
     List<CourseSubject> findByCourseIdAndStatusOrderBySortOrder(Long courseId, StatusType status);
 
     boolean existsByEvaluationSchemeId(Long evaluationSchemeId);
+
+    long countBySyllabusId(Long syllabusId);
 }

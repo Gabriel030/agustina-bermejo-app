@@ -15,13 +15,14 @@ public record SubjectResponse(
         String gradePublicationCircuit,
         @Schema(nullable = true) Integer regularityValidityYears, boolean lateExamAllowed,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> programNames,
-        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long activeSectionCount) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long activeSectionCount,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) SyllabusVersionResponse syllabus) {
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
                            Integer maxFinalExamAttempts, String status, String rejectionReason,
                            DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock) {
         this(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status, rejectionReason,
-                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT", null, true, null, null);
+                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT", null, true, null, null, null);
     }
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
@@ -42,12 +43,18 @@ public record SubjectResponse(
                 DebtBlockSettingResponse.from(subject.enrollmentDebtBlock()), DebtBlockSettingResponse.from(subject.finalDebtBlock()),
                 subject.getEvaluationSchemeId(),
                 subject.getPeriodType() == null ? null : subject.getPeriodType().name(),
-                subject.getGradePublicationCircuit().name(), subject.getRegularityValidityYears(), subject.isLateExamAllowed(), null, null);
+                subject.getGradePublicationCircuit().name(), subject.getRegularityValidityYears(), subject.isLateExamAllowed(), null, null, null);
     }
 
     public SubjectResponse withUsage(List<String> programNames, long activeSectionCount) {
         return new SubjectResponse(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status,
                 rejectionReason, enrollmentDebtBlock, finalDebtBlock, evaluationSchemeId, periodType, gradePublicationCircuit,
-                regularityValidityYears, lateExamAllowed, programNames, activeSectionCount);
+                regularityValidityYears, lateExamAllowed, programNames, activeSectionCount, syllabus);
+    }
+
+    public SubjectResponse withSyllabus(SyllabusVersionResponse syllabus) {
+        return new SubjectResponse(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status,
+                rejectionReason, enrollmentDebtBlock, finalDebtBlock, evaluationSchemeId, periodType, gradePublicationCircuit,
+                regularityValidityYears, lateExamAllowed, programNames, activeSectionCount, syllabus);
     }
 }

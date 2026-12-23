@@ -4,7 +4,9 @@ import com.red_escuela.backend.academicstructure.dto.CourseSubjectResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateCourseSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCourseSubjectRequest;
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.academicstructure.service.CourseSubjectService;
+import com.red_escuela.backend.academicstructure.service.SyllabusReader;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -23,9 +25,11 @@ import java.util.List;
 public class CourseSubjectController {
 
     private final CourseSubjectService courseSubjectService;
+    private final SyllabusReader syllabusReader;
 
-    public CourseSubjectController(CourseSubjectService courseSubjectService) {
+    public CourseSubjectController(CourseSubjectService courseSubjectService, SyllabusReader syllabusReader) {
         this.courseSubjectService = courseSubjectService;
+        this.syllabusReader = syllabusReader;
     }
 
     @PostMapping("/courses/{id}/subjects")
@@ -48,7 +52,9 @@ public class CourseSubjectController {
 
     @GetMapping("/course-subjects/{id}")
     public CourseSubjectResponse get(@PathVariable Long id) {
-        return CourseSubjectResponse.from(courseSubjectService.get(id));
+        CourseSubject courseSubject = courseSubjectService.get(id);
+        return CourseSubjectResponse.from(courseSubject)
+                .withSyllabus(syllabusReader.currentVersionOf(courseSubject.getSyllabusId()).orElse(null));
     }
 
     @PostMapping("/course-subjects/{id}/deactivate")

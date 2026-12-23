@@ -5,7 +5,9 @@ import com.red_escuela.backend.academicstructure.dto.RejectSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.SubjectResponse;
 import com.red_escuela.backend.academicstructure.dto.UpdateSubjectRequest;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
+import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.service.SubjectService;
+import com.red_escuela.backend.academicstructure.service.SyllabusReader;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -26,9 +28,11 @@ import java.util.List;
 public class SubjectController {
 
     private final SubjectService subjectService;
+    private final SyllabusReader syllabusReader;
 
-    public SubjectController(SubjectService subjectService) {
+    public SubjectController(SubjectService subjectService, SyllabusReader syllabusReader) {
         this.subjectService = subjectService;
+        this.syllabusReader = syllabusReader;
     }
 
     @PostMapping
@@ -83,6 +87,7 @@ public class SubjectController {
 
     @GetMapping("/{id}")
     public SubjectResponse get(@PathVariable Long id) {
-        return SubjectResponse.from(subjectService.get(id));
+        Subject subject = subjectService.get(id);
+        return SubjectResponse.from(subject).withSyllabus(syllabusReader.currentVersionOf(subject.getSyllabusId()).orElse(null));
     }
 }

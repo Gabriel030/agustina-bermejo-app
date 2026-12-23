@@ -62,6 +62,9 @@ public class CourseSubject {
     @Column(name = "evaluation_scheme_id")
     private Long evaluationSchemeId;
 
+    @Column(name = "syllabus_id")
+    private Long syllabusId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "period_type")
     private SubjectPeriodType periodType;
