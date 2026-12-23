@@ -344,6 +344,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ABSENCE_TYPE_NOT_FOUND` | no | `AbsenceTypeNotFoundException` | attendance |
 | `ACADEMIC_RESOLUTION_NOT_FOUND` | no | `AcademicResolutionNotFoundException` | academicstructure |
 | `ANNOUNCEMENT_NOT_FOUND` | no | `AnnouncementNotFoundException` | announcement |
+| `ANNUAL_UPFRONT_BILLING_TEMPLATE_NOT_FOUND` | no | `AnnualUpfrontBillingTemplateNotFoundException` | billing |
 | `ANNUAL_UPFRONT_ENROLLMENT_NOT_FOUND` | no | `AnnualUpfrontEnrollmentNotFoundException` | billing |
 | `ANNUAL_UPFRONT_REQUEST_NOT_FOUND` | no | `AnnualUpfrontRequestNotFoundException` | billing |
 | `ANNUAL_UPFRONT_TERMS_NOT_FOUND` | no | `AnnualUpfrontTermsNotFoundException` | billing |
