@@ -38,7 +38,8 @@ class DemoSeedStepsTest {
         List<Integer> orders = List.of(DemoPeopleSeedStep.STEP_ORDER, DemoAcademicOfferSeedStep.STEP_ORDER, DemoEnrollmentSeedStep.STEP_ORDER,
                 DemoAttendanceSeedStep.STEP_ORDER, DemoEvaluationSeedStep.STEP_ORDER, DemoCourseBillingSeedStep.STEP_ORDER,
                 DemoProgramBillingSeedStep.STEP_ORDER, DemoCrmSeedStep.STEP_ORDER, DemoCommunicationsSeedStep.STEP_ORDER,
-                DemoTeachingLoadSeedStep.STEP_ORDER, DemoPlanTransitionSeedStep.STEP_ORDER, DemoCertificateSignatoriesSeedStep.STEP_ORDER);
+                DemoTeachingLoadSeedStep.STEP_ORDER, DemoPlanTransitionSeedStep.STEP_ORDER, DemoCertificateSignatoriesSeedStep.STEP_ORDER,
+                DemoRegularCertificateSeedStep.STEP_ORDER);
 
         assertThat(orders).doesNotHaveDuplicates().isSorted();
     }
