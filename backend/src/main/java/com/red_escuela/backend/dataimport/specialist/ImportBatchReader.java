@@ -53,8 +53,16 @@ public class ImportBatchReader {
     }
 
     public ImportBatchResponse get(Long batchId) {
-        ImportBatch batch = batchRepository.findById(batchId).orElseThrow(() -> new ImportBatchNotFoundException(batchId));
+        return describe(findBatch(batchId), Map.of());
+    }
+
+    public ImportBatchResponse getWithCreator(Long batchId) {
+        ImportBatch batch = findBatch(batchId);
         return describe(batch, creatorNamesOf(List.of(batch)));
+    }
+
+    private ImportBatch findBatch(Long batchId) {
+        return batchRepository.findById(batchId).orElseThrow(() -> new ImportBatchNotFoundException(batchId));
     }
 
     public PageResponse<ImportBatchResponse> list(int page, int size) {
