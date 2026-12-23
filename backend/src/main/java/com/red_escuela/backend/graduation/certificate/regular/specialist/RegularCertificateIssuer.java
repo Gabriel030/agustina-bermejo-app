@@ -124,20 +124,25 @@ public class RegularCertificateIssuer {
             StandingEvidenceRequiredException.class, NoDebtToExceptException.class})
     public RegularCertificateSubmissionResponse submitFromPortal(IssueRegularCertificateCommand command) {
         IssuanceContext context = prepare(command);
+        RegularRequestOutcome outcome = awaitingStaffOutcome(command, context);
+        return RegularCertificateSubmissionResponse.pending(RegularRequestResponses.of(
+                pendingRequestOf(command, context.studentId(), context.actorId(), context.now(), outcome), context.facts()));
+    }
+
+    private RegularRequestOutcome awaitingStaffOutcome(IssueRegularCertificateCommand command, IssuanceContext context) {
         if (standingGate.requiresStaffConfirmation()) {
-            return RegularCertificateSubmissionResponse.pending(RegularRequestResponses.of(
-                    pendingRequestOf(command, context.studentId(), context.actorId(), context.now()), context.facts()));
+            return RegularRequestOutcome.PENDING_STAFF;
         }
-        StandingResolution standing = resolveStanding(command, context.studentId(), context.actorId(), context.now());
-        return RegularCertificateSubmissionResponse.issued(create(command, context.facts(), standing, context.actorId(), context.now()));
+        resolveStanding(command, context.studentId(), context.actorId(), context.now());
+        return RegularRequestOutcome.PENDING_APPROVAL;
     }
 
     @Transactional(noRollbackFor = {NotRegularException.class, RegularCertificateAlreadyIssuedException.class,
             StudentHasDebtException.class, StandingNotConfirmedException.class})
     public RegularCertificateResponse issueToSelf(IssueRegularCertificateCommand command) {
         IssuanceContext context = prepare(command);
-        StandingResolution standing = resolveSelfIssueStanding(command, context.studentId(), context.actorId(), context.now());
-        return create(command, context.facts(), standing, context.actorId(), context.now());
+        SelfIssueGrant grant = resolveSelfIssueGrant(command, context.studentId(), context.actorId(), context.now());
+        return create(grant.command(), context.facts(), grant.standing(), context.actorId(), context.now());
     }
 
     @Transactional(noRollbackFor = {NotRegularException.class, RegularCertificateAlreadyIssuedException.class,
@@ -175,14 +180,29 @@ public class RegularCertificateIssuer {
     private record IssuanceContext(RegularEnrollmentFacts facts, Long studentId, Long actorId, LocalDateTime now) {
     }
 
-    private StandingResolution resolveSelfIssueStanding(IssueRegularCertificateCommand command, Long studentId, Long actorId,
-                                                        LocalDateTime now) {
+    private SelfIssueGrant resolveSelfIssueGrant(IssueRegularCertificateCommand command, Long studentId, Long actorId,
+                                                 LocalDateTime now) {
         try {
-            return standingGate.resolveForSelfIssue(studentId, command.kind(), command.enrollmentId());
-        } catch (StudentHasDebtException e) {
-            recordRequest(command, studentId, actorId, now, RegularRequestOutcome.REJECTED, List.of(reasonCodeOf(e)));
-            throw e;
+            return new SelfIssueGrant(command, standingGate.resolveForSelfIssue(studentId, command.kind(), command.enrollmentId()));
+        } catch (StudentHasDebtException | StandingNotConfirmedException blocked) {
+            Optional<Long> exceptionId = exceptionConsumer.findUsableProgramExceptionId(studentId, command.enrollmentId());
+            if (exceptionId.isPresent()) {
+                return grantUnderException(command, studentId, exceptionId.get());
+            }
+            if (blocked instanceof StudentHasDebtException) {
+                recordRequest(command, studentId, actorId, now, RegularRequestOutcome.REJECTED, List.of(reasonCodeOf(blocked)));
+            }
+            throw blocked;
         }
+    }
+
+    private SelfIssueGrant grantUnderException(IssueRegularCertificateCommand command, Long studentId, Long exceptionId) {
+        IssueRegularCertificateCommand underException = new IssueRegularCertificateCommand(command.kind(), command.enrollmentId(),
+                command.standingConfirmed(), command.standingEvidence(), command.channel(), exceptionId, command.recipientLabel());
+        return new SelfIssueGrant(underException, standingGate.resolveByException(studentId, command.kind(), command.enrollmentId()));
+    }
+
+    private record SelfIssueGrant(IssueRegularCertificateCommand command, StandingResolution standing) {
     }
 
     private void requireDocument(RegularEnrollmentFacts facts) {
@@ -202,10 +222,10 @@ public class RegularCertificateIssuer {
     }
 
     private RegularCertificateRequest pendingRequestOf(IssueRegularCertificateCommand command, Long studentId, Long actorId,
-                                                       LocalDateTime now) {
+                                                       LocalDateTime now, RegularRequestOutcome outcome) {
         try {
             return findPendingRequest(command).orElseGet(() -> recordRequest(command, studentId, actorId, now,
-                    RegularRequestOutcome.PENDING_STAFF, List.of()));
+                    outcome, List.of()));
         } catch (DataIntegrityViolationException violation) {
             throw new ConcurrentRegularCertificateIssueException();
         }
@@ -213,8 +233,8 @@ public class RegularCertificateIssuer {
 
     private Optional<RegularCertificateRequest> findPendingRequest(IssueRegularCertificateCommand command) {
         return command.kind() == RegularityKind.PROGRAM
-                ? requestRepository.findFirstByProgramEnrollmentIdAndOutcomeOrderByRequestedAtDesc(command.enrollmentId(), RegularRequestOutcome.PENDING_STAFF)
-                : requestRepository.findFirstByCourseEnrollmentIdAndOutcomeOrderByRequestedAtDesc(command.enrollmentId(), RegularRequestOutcome.PENDING_STAFF);
+                ? requestRepository.findFirstByProgramEnrollmentIdAndOutcomeInOrderByRequestedAtDesc(command.enrollmentId(), RegularRequestOutcome.AWAITING_STAFF)
+                : requestRepository.findFirstByCourseEnrollmentIdAndOutcomeInOrderByRequestedAtDesc(command.enrollmentId(), RegularRequestOutcome.AWAITING_STAFF);
     }
 
     private void rejectIfStillValid(IssueRegularCertificateCommand command, Long studentId, Long actorId, LocalDateTime now) {

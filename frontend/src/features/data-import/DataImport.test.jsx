@@ -18,6 +18,7 @@ function batch(overrides = {}) {
     name: 'Carga inicial 2026',
     status: 'DRAFT',
     createdAt: STAMP,
+    createdByName: 'Director Demo',
     validatedAt: STAMP,
     committedAt: STAMP,
     sealedAt: STAMP,
@@ -88,11 +89,12 @@ describe('DataImportListPage', () => {
     renderList();
 
     const row = (await screen.findByText('personas.csv')).closest('tr');
-    ['Plantilla', 'Fecha', 'Filas', 'Errores', 'Estado'].forEach((name) => {
+    ['Plantilla', 'Fecha', 'Cargó', 'Filas', 'Errores', 'Estado'].forEach((name) => {
       expect(screen.getByRole('columnheader', { name: new RegExp(name) })).toBeInTheDocument();
     });
     expect(within(row).getByText('Personas')).toBeInTheDocument();
     expect(within(row).getByText('12/11/2026 10:00')).toBeInTheDocument();
+    expect(within(row).getByText('Director Demo')).toBeInTheDocument();
     expect(within(row).getByText('120')).toBeInTheDocument();
     expect(within(row).getByText('10')).toBeInTheDocument();
     expect(within(row).getByText('Con errores')).toBeInTheDocument();

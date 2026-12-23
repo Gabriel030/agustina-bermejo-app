@@ -319,6 +319,9 @@ begin
       ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
       ('platform_institute_admin_command', 'status', array['APPLIED', 'PENDING', 'REJECTED']),
       ('platform_institute_admin_command', 'type', array['CREATE', 'DEACTIVATE', 'RESEND_ACCESS']),
+      ('platform_institute_branding_command', 'action', array['REMOVE', 'SET']),
+      ('platform_institute_branding_command', 'kind', array['DARK', 'ICON', 'LIGHT']),
+      ('platform_institute_branding_command', 'status', array['APPLIED', 'PENDING', 'REJECTED']),
       ('platform_institute_feature_change', 'status', array['APPLIED', 'PENDING', 'REJECTED', 'SUPERSEDED']),
       ('price_version_status_change', 'event', array['APPROVE_FOR_FUTURE', 'APPROVE_FOR_TODAY', 'CANCEL', 'EXPIRE', 'PROPOSE', 'PUBLISH_FOR_FUTURE', 'PUBLISH_FOR_TODAY', 'REACH_START', 'REJECT', 'SUPERSEDE', 'WITHDRAW']),
       ('price_version_status_change', 'from_status', array['CANCELLED', 'EFFECTIVE', 'EXPIRED', 'PROPOSED', 'REJECTED', 'SCHEDULED', 'SUPERSEDED', 'WITHDRAWN']),
@@ -337,7 +340,7 @@ begin
       ('refund', 'amount_currency', array['ARS', 'USD']),
       ('regular_certificate_request', 'channel', array['STAFF', 'STUDENT_PORTAL']),
       ('regular_certificate_request', 'kind', array['COURSE', 'PROGRAM']),
-      ('regular_certificate_request', 'outcome', array['ALREADY_ISSUED', 'ISSUED', 'NOT_REGULAR', 'PENDING_STAFF', 'REJECTED']),
+      ('regular_certificate_request', 'outcome', array['ALREADY_ISSUED', 'ISSUED', 'NOT_REGULAR', 'PENDING_APPROVAL', 'PENDING_STAFF', 'REJECTED']),
       ('exam_certificate', 'status', array['VALID', 'EXPIRED', 'REVOKED', 'REPLACED']),
       ('exam_certificate', 'origin', array['SELF_SERVICE', 'ISSUED_BY_TEACHER', 'ISSUED_BY_STAFF']),
       ('exam_certificate', 'recipient_type', array['HEALTH_INSURANCE', 'EMPLOYER', 'STUDENT_TRANSPORT', 'OTHER']),
@@ -368,6 +371,7 @@ begin
       ('subject_section_enrollment', 'status', array['APPROVAL_PENDING', 'APPROVED', 'ENROLLED', 'FAILED', 'IN_PROGRESS', 'REGULAR', 'WAITLISTED', 'WAITLIST_EXPIRED', 'WITHDRAWN']),
       ('informative_session', 'modality', array['IN_PERSON', 'ONLINE']),
       ('informative_session', 'status', array['CANCELLED', 'COMPLETED', 'SCHEDULED']),
+      ('feedback_submission', 'status', array['EXPIRED', 'PENDING', 'REJECTED', 'SENT']),
       ('intermediate_title_certificate', 'status', array['REVOKED', 'VALID']),
       ('intermediate_title_certificate_request', 'channel', array['STAFF', 'STUDENT']),
       ('intermediate_title_certificate_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
@@ -1325,6 +1329,7 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V624] Agrega person_passkey_handle.last_password_login_at (default now, rellenada con created_at), mfa_challenge.password_verified (default false) y amplia el CHECK ck_audit_log_action con PASSKEY_SUSPECT_COUNTER: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
+\echo [V688/V689] feedback_submission y feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de feedback_submission.status esta en la lista de enums de arriba.
 \echo [V683] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====

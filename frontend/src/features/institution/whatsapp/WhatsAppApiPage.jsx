@@ -13,8 +13,8 @@ import { WhatsAppHistoryPanel } from './WhatsAppHistoryPanel';
 import { WhatsAppStatusCard } from './WhatsAppStatusCard';
 import { WhatsAppStats } from './WhatsAppStats';
 import { WhatsAppTemplatesPanel } from './WhatsAppTemplatesPanel';
-import { useWhatsAppAudit, useWhatsAppSetting, useWhatsAppTemplateMappings } from './useWhatsApp';
-import { approvedCount, dailyLimitProblem, pendingDailyLimit, whatsAppChanges } from './whatsAppApi';
+import { useWhatsAppAudit, useWhatsAppLimitAudit, useWhatsAppSetting, useWhatsAppTemplateMappings } from './useWhatsApp';
+import { approvedCount, dailyLimitProblem, pendingDailyLimit, whatsAppHistory } from './whatsAppApi';
 
 function LoadingWhatsApp() {
   return (
@@ -59,8 +59,10 @@ function WhatsAppContent({ setting, readOnly, onRefresh }) {
   const [limitDraft, setLimitDraft] = useState(null);
   const mappings = useWhatsAppTemplateMappings();
   const audit = useWhatsAppAudit();
+  const limitAudit = useWhatsAppLimitAudit();
   const approvedTemplates = mappings.data ? approvedCount(mappings.data) : null;
-  const historyCount = audit.data ? whatsAppChanges(audit.data.content).length : null;
+  const history = whatsAppHistory(audit, limitAudit);
+  const historyCount = history?.length ?? null;
 
   const enabled = setting.enabled !== toggled;
   const nextDailyLimit = pendingDailyLimit(setting, limitDraft);
@@ -85,7 +87,7 @@ function WhatsAppContent({ setting, readOnly, onRefresh }) {
           <WhatsAppTemplatesPanel query={mappings} />
         </TabsContent>
         <TabsContent value="history">
-          <WhatsAppHistoryPanel query={audit} />
+          <WhatsAppHistoryPanel query={audit} limitQuery={limitAudit} history={history} />
         </TabsContent>
       </Tabs>
       {!readOnly && (

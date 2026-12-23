@@ -11,10 +11,12 @@ export function useFinancialDashboard({ enabled = true } = {}) {
 
 export const DEBTORS_PAGE_SIZE = 10;
 
-export function useDebtors({ sortBy = 'DEBT_AGE', page = 0, size = DEBTORS_PAGE_SIZE, enabled = true } = {}) {
+export function useDebtors({ sortBy = 'DEBT_AGE', page = 0, size = DEBTORS_PAGE_SIZE, search = '', enabled = true } = {}) {
+  const query = new URLSearchParams({ sortBy, page, size });
+  if (search) query.set('q', search);
   return useQuery({
-    queryKey: ['financial-dashboard', 'debtors', { sortBy, page, size }],
-    queryFn: () => apiFetch(`/financial-dashboard/debtors/page?sortBy=${sortBy}&page=${page}&size=${size}`),
+    queryKey: ['financial-dashboard', 'debtors', { sortBy, page, size, search }],
+    queryFn: () => apiFetch(`/financial-dashboard/debtors/page?${query}`),
     placeholderData: (previous) => previous,
     enabled,
   });

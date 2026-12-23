@@ -1,7 +1,7 @@
 package com.red_escuela.backend.identity.controller;
 
 import com.red_escuela.backend.identity.domain.BrandedImage;
-import com.red_escuela.backend.identity.domain.BrandingKind;
+import com.red_escuela.backend.identity.policy.BrandingKind;
 import com.red_escuela.backend.identity.dto.BrandingSummaryResponse;
 import com.red_escuela.backend.identity.exception.InvalidBrandingImageException;
 import com.red_escuela.backend.identity.usecase.institution.ReadBrandingUseCase;

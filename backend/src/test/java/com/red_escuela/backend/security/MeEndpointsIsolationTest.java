@@ -83,7 +83,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
     private static final Set<String> COVERED_BY_OTHER_ISOLATION_TESTS = Set.of(
             "GET /me/annual-upfront-requests", "GET /me/bank-transfer-receipts", "GET /me/calendar",
             "GET /me/calendar/export.ics", "GET /me/calendar/feed", "DELETE /me/calendar/feed/token",
-            "POST /me/calendar/feed/token", "GET /me/certificates", "PUT /me/contact-consents", "GET /me/payments",
+            "POST /me/calendar/feed/token", "GET /me/certificate-exceptions", "POST /me/certificate-exceptions", "GET /me/certificates", "PUT /me/contact-consents", "GET /me/payments",
             "GET /me/intermediate-title-certificate-requests", "GET /me/procedures/approved", "GET /me/refunds", "GET /me/regular-certificates",
             "POST /me/regular-certificates", "GET /me/regular-certificates/eligibility",
             "GET /me/student-discounts", "GET /me/waitlist-positions");
@@ -103,7 +103,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "GET /me/program-enrollment-applications", "POST /me/program-enrollment-applications",
             "POST /me/program-enrollment-applications/with-documents", "GET /me/refund-eligibility",
             "GET /me/refund-requests", "POST /me/refund-requests", "POST /me/refund-requests/preview",
-            "GET /me/people-search-access", "GET /me/schedule", "POST /me/section-enrollments");
+            "GET /me/feedback-config", "GET /me/people-search-access", "GET /me/schedule", "POST /me/section-enrollments");
 
     private MockHttpServletResponse call(String uri, String token) throws Exception {
         return mockMvc.perform(get(uri).header("Authorization", "Bearer " + token)).andReturn().getResponse();

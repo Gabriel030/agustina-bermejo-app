@@ -14,7 +14,7 @@ public class ListDebtorsService implements ListDebtorsUseCase {
     }
 
     @Override
-    public PageResponse<DebtorSummaryResponse> page(String sortBy, int page, int size) {
-        return debtorPageReader.findDebtorsPage(sortBy, page, size);
+    public PageResponse<DebtorSummaryResponse> page(String sortBy, int page, int size, String search) {
+        return debtorPageReader.findDebtorsPage(sortBy, page, size, search);
     }
 }

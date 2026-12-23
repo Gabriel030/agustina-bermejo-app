@@ -55,12 +55,14 @@ class PermissionGateCoverageTest {
             ROOT + ".platform.controller.ModulesController",
             ROOT + ".platform.controller.InstituteSyncController",
             ROOT + ".notification.controller.MeNotificationController",
+            ROOT + ".feedback.controller.FeedbackController",
             ROOT + ".notification.broadcast.controller.ContactConsentController",
             ROOT + ".notification.broadcast.controller.PublicUnsubscribeController",
             ROOT + ".shared.errortracking.SentryTunnelController",
             ROOT + ".graduation.controller.MeGraduationRequestController",
             ROOT + ".graduation.certificate.controller.MeGraduationCertificateController",
             ROOT + ".graduation.certificate.regular.controller.MeRegularCertificateController",
+            ROOT + ".graduation.certificate.regular.controller.MeCertificateExceptionController",
             ROOT + ".graduation.certificate.approvedsubjects.controller.MeApprovedSubjectsCertificateController",
             ROOT + ".graduation.certificate.intermediatetitle.controller.MeIntermediateTitleCertificateController",
             ROOT + ".graduation.procedure.controller.MeProcedureController",
@@ -78,7 +80,8 @@ class PermissionGateCoverageTest {
             ROOT + ".academicrecord.controller.MePeopleSearchAccessController",
             ROOT + ".academicrecord.controller.MeCourseEnrollmentDetailController",
             ROOT + ".academicrecord.controller.MeCourseSectionEnrollmentController",
-            ROOT + ".academicrecord.controller.PublicCalendarFeedController");
+            ROOT + ".academicrecord.controller.PublicCalendarFeedController",
+            ROOT + ".identity.controller.WebAppManifestController");
 
     private static final Set<String> ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(
             "CurriculumProgressController#myCurriculumProgress", "CurriculumProgressController#myGraduationProjection",

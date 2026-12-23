@@ -361,6 +361,33 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+@Test
+void aDirectorRenamesAnExistingProgramAndAPreceptorCannot() throws Exception {
+    String adminToken = tokenWithRole("admin-edit-prog", "ADMINISTRATIVO");
+    String body = mockMvc.perform(post("/programs")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + adminToken)
+                    .content(objectMapper.writeValueAsString(
+                            new CreateProgramRequest("Tecnicatura Edicion", 3, com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), 100, null, null, null, null, null))))
+            .andReturn().getResponse().getContentAsString();
+    Long id = objectMapper.readTree(body).get("id").asLong();
+
+    String directorToken = tokenWithRole("director-edit-prog", "DIRECTOR");
+    mockMvc.perform(put("/programs/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + directorToken)
+                    .content("{\"name\":\"Tecnicatura Renombrada\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.name").value("Tecnicatura Renombrada"));
+
+    String preceptorToken = tokenWithRole("preceptor-edit-prog", "PRECEPTOR");
+    mockMvc.perform(put("/programs/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + preceptorToken)
+                    .content("{\"name\":\"Otro nombre\"}"))
+            .andExpect(status().isForbidden());
+}
+
     @Test
     void creatingCycleForTermOfAYearWithoutHolidaysReturns409WithStableCode() throws Exception {
         String token = tokenWithRole("preceptor-cycle-noholidays", "PRECEPTOR");

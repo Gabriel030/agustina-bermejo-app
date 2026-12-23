@@ -1,6 +1,6 @@
 package com.red_escuela.backend.identity.usecase.institution;
 
-import com.red_escuela.backend.identity.domain.BrandingKind;
+import com.red_escuela.backend.identity.policy.BrandingKind;
 import com.red_escuela.backend.identity.specialist.InstitutionBrandingStore;
 import com.red_escuela.backend.shared.UseCase;
 

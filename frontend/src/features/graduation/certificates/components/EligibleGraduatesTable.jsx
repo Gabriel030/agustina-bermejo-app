@@ -8,6 +8,7 @@ import { DataTable } from '@/components/table/DataTable';
 import { formatearFecha } from '@/lib/comisiones';
 import {
   KIND_OPTIONS,
+  STATUS_OPTIONS,
   eligibleKey,
   eligibleStatusOf,
   isSelectable,
@@ -47,7 +48,7 @@ function eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue
       id: 'title',
       header: 'Carrera o curso',
       accessorFn: (row) => row.titleName,
-      meta: { cardBlock: true },
+      meta: { cardBlock: true, filterable: true, filterType: 'text', filterTitle: 'carrera o curso' },
       cell: ({ row }) => <span className="text-size-13 text-ink">{row.original.titleName}</span>,
     },
     {
@@ -68,9 +69,9 @@ function eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue
     {
       id: 'status',
       header: 'Estado',
-      accessorFn: (row) => eligibleStatusOf(row.status).label,
+      accessorFn: (row) => row.status,
       enableSorting: false,
-      meta: { cardBlock: true },
+      meta: { filterable: true, filterOptions: STATUS_OPTIONS, cardBlock: true },
       cell: ({ row }) => {
         const status = eligibleStatusOf(row.original.status);
         return (

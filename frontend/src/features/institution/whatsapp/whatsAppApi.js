@@ -65,6 +65,31 @@ export function whatsAppChanges(history) {
   return history.filter((change) => change.code === WHATSAPP_API_CODE);
 }
 
+export const DAILY_LIMIT_AUDIT_ACTION = 'WHATSAPP_DAILY_LIMIT_CHANGED';
+
+export function dailyLimitChanges(events) {
+  return events.map((event) => ({
+    id: `daily-limit-${event.id}`,
+    kind: 'dailyLimit',
+    before: event.beforeValue,
+    after: event.afterValue,
+    changedAt: event.occurredAt,
+    actor: { fullName: event.actorName },
+    reason: event.reason,
+  }));
+}
+
+export function historyEntries(switchChanges, limitChanges) {
+  const switches = switchChanges.map((change) => ({ ...change, kind: 'switch' }));
+  return [...switches, ...limitChanges].sort((first, second) => second.changedAt.localeCompare(first.changedAt));
+}
+
+export function whatsAppHistory(audit, limitAudit) {
+  if (!audit.data) return null;
+  const limitChanges = limitAudit.data ? dailyLimitChanges(limitAudit.data.items) : [];
+  return historyEntries(whatsAppChanges(audit.data.content), limitChanges);
+}
+
 export function buildChangeRows(setting, { toggled, nextDailyLimit }) {
   const next = !setting.enabled;
   const limitChanges = nextDailyLimit !== null;
