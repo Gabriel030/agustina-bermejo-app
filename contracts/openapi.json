@@ -12523,6 +12523,9 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "createdByName" : {
+            "type" : [ "string", "null" ]
+          },
           "files" : {
             "items" : {
               "$ref" : "#/components/schemas/ImportFileResponse"
