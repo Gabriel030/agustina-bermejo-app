@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -115,6 +116,7 @@ export function CreateCreditNotePage() {
   const [step, setStep] = useState('amounts');
   const [form, setForm] = useState({ justification: '', amounts: {} });
   const [serverError, setServerError] = useState(null);
+  const [amountConfirmed, setAmountConfirmed] = useState(false);
 
   const invoices = (overviewQuery.data ?? []).flatMap((enrollment) => enrollment.invoices ?? []);
   const invoice = invoices.find((candidate) => String(candidate.id) === invoiceId);
@@ -319,6 +321,12 @@ export function CreateCreditNotePage() {
               La nota de crédito no se puede deshacer.
             </span>
           </div>
+          <div className="flex items-start gap-3">
+            <Checkbox id="credit-note-amount-confirmed" checked={amountConfirmed} onCheckedChange={(checked) => setAmountConfirmed(checked === true)} />
+            <Label htmlFor="credit-note-amount-confirmed" className="text-sm font-normal text-ink">
+              Confirmo que el monto es el correcto. Si fuera de más no se puede anular: habría que cancelar la factura entera y emitirla de nuevo.
+            </Label>
+          </div>
           {!executesImmediately && (
             <div className="flex items-start gap-3 rounded-control border border-warning/30 bg-warning-bg px-4 py-3 text-sm text-ink">
               <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
@@ -353,10 +361,10 @@ export function CreateCreditNotePage() {
           </>
         ) : (
           <>
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setStep('amounts')} disabled={mutation.isPending}>
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => { setAmountConfirmed(false); setStep('amounts'); }} disabled={mutation.isPending}>
               Volver a editar
             </Button>
-            <Button type="button" variant="primary" className="min-h-11" loading={mutation.isPending} disabled={creditPending} onClick={handleSubmit}>
+            <Button type="button" variant="primary" className="min-h-11" loading={mutation.isPending} disabled={creditPending || !amountConfirmed} onClick={handleSubmit}>
               {confirmLabel}
             </Button>
           </>
