@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,7 +42,7 @@ public class CurrentAccountAllocationController {
             @ApiResponse(responseCode = "404", description = "PAYMENT_ALLOCATION_NOT_FOUND"),
             @ApiResponse(responseCode = "409", description = "PAYMENT_ALLOCATION_REJECTED (la imputación ya fue deshecha o es una reversa)")})
     public UndoneAccountCreditAllocationResponse undoAllocation(@PathVariable Long studentId, @PathVariable Long allocationId,
-                                                               @RequestBody UndoAccountCreditAllocationRequest request) {
+                                                               @Valid @RequestBody UndoAccountCreditAllocationRequest request) {
         return UndoneAccountCreditAllocationResponse.from(undoAccountCreditAllocationUseCase.undoAllocation(studentId, allocationId, request.reason()));
     }
 }

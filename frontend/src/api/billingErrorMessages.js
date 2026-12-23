@@ -176,6 +176,7 @@ export const BILLING_ERROR_MESSAGES = {
   SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT: 'No se puede anotar: hay documentos vencidos por encima de lo permitido. Se regulariza pagando en Pagos o con una habilitación de Administración.',
   FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT: 'No se puede anotar al final: hay documentos vencidos por encima de lo permitido. Se regulariza pagando en Pagos o con una habilitación de Administración.',
   PARTIAL_PAYMENT_NOT_ALLOWED: 'Esta factura no admite pagos parciales.',
+  ALLOCATION_UNDO_REASON_INVALID: 'Indicá el motivo (hasta 500 caracteres) para deshacer la imputación.',
   PAYMENT_ALLOCATION_NOT_FOUND: 'No encontramos la imputación.',
   PAYMENT_ALLOCATION_REJECTED: 'No se pudo imputar o deshacer la imputación: ya estaba deshecha o no corresponde a esta cuenta.',
   PAYMENT_ALREADY_APPROVED: 'El pago ya fue aprobado.',

@@ -80,6 +80,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | CreditNoteController | listMyCreditNotes | GET | `/me/credit-notes` | READ | Lectura |
 | CreditNoteController | listCreditNotesOfStudent | GET | `/students/{studentId}/credit-notes` | READ | Lectura |
 | CurrentAccountAllocationController | allocateCredit | POST | `/students/{studentId}/current-account/allocations` | WRITE | Aplica saldo a favor a facturas |
+| CurrentAccountAllocationController | undoAllocation | POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | WRITE | Deshace una imputación suelta de saldo a favor |
 | DiscountDefinitionController | listDiscountDefinitions | GET | `/discount-definitions` | READ | Lectura |
 | DiscountDefinitionController | createDiscountDefinition | POST | `/discount-definitions` | WRITE | Configuración: crea o cierra una promoción |
 | DiscountDefinitionController | validateDiscountDefinition | POST | `/discount-definitions/validation` | READ | Validación de una promoción: ValidateDiscountDefinitionService no persiste |

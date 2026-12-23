@@ -1,4 +1,6 @@
 package com.red_escuela.backend.billing.account.dto;
 
-public record UndoAccountCreditAllocationRequest(String reason) {
+import jakarta.validation.constraints.Size;
+
+public record UndoAccountCreditAllocationRequest(@Size(max = 500) String reason) {
 }

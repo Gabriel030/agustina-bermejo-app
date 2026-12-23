@@ -57,6 +57,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ACTIVATION_TOKEN_EXPIRED` | no | `ActivationTokenExpiredException` | identity |
 | `ACTIVATION_TOKEN_INVALID` | no | `ActivationTokenInvalidException` | identity |
 | `ADMISSION_WINDOW_CLOSED` | no | `AdmissionWindowClosedException` | enrollment |
+| `ALLOCATION_UNDO_REASON_INVALID` | no | `AllocationUndoReasonInvalidException` | billing |
 | `AMBIGUOUS_SECTION` | no | `AmbiguousSectionException` | enrollment |
 | `ANNUAL_UPFRONT_IDEMPOTENCY_KEY_INVALID` | no | `AnnualUpfrontIdempotencyKeyInvalidException` | billing |
 | `ANNUAL_UPFRONT_RECEIPT_AMOUNT_MUST_BE_TOTAL` | no | `AnnualUpfrontReceiptAmountMustBeTotalException` | billing |
@@ -1407,6 +1408,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/students/{id}/withdraw` | `StudentController#withdraw` |
 | POST | `/students/{studentId}/cash-payments/preview` | `StudentPaymentController#previewCashPayment` |
 | POST | `/students/{studentId}/current-account/allocations` | `CurrentAccountAllocationController#allocateCredit` |
+| POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | `CurrentAccountAllocationController#undoAllocation` |
 | POST | `/students/{studentId}/debt-block-exceptions` | `DebtBlockController#grantException` |
 | POST | `/students/{studentId}/refund-requests/preview` | `RefundPreviewController#previewRefundOnBehalfOfStudent` |
 | POST | `/subject-sections/{id}/modification-request` | `AcademicOfferingCycleController#requestSectionModification` |

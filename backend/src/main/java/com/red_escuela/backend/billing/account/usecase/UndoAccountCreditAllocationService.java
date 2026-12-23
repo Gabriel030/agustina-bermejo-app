@@ -3,9 +3,9 @@ package com.red_escuela.backend.billing.account.usecase;
 import com.red_escuela.backend.billing.account.service.CurrentAccountActorResolver;
 import com.red_escuela.backend.billing.operation.AuthorizationPendingException;
 import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
-import com.red_escuela.backend.billing.payment.operation.UndoAccountCreditAllocationCommand;
-import com.red_escuela.backend.billing.payment.operation.UndoAccountCreditAllocationOperation;
-import com.red_escuela.backend.billing.payment.operation.UndoneAccountCreditAllocation;
+import com.red_escuela.backend.billing.account.domain.UndoAccountCreditAllocationCommand;
+import com.red_escuela.backend.billing.account.service.UndoAccountCreditAllocationOperation;
+import com.red_escuela.backend.billing.account.domain.UndoneAccountCreditAllocation;
 import com.red_escuela.backend.shared.UseCase;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 
