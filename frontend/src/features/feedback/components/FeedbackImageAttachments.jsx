@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react';
-import { Image as ImageIcon, Paperclip, TriangleAlert, X } from 'lucide-react';
+import { Camera, Image as ImageIcon, Paperclip, TriangleAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/FieldError';
 import { Notice } from '@/components/Notice';
@@ -33,7 +33,7 @@ function AttachedImage({ image, position, onRemove }) {
   );
 }
 
-export function FeedbackImageAttachments({ images, canAddImage, config, error, onAddImage, onRemoveImage }) {
+export function FeedbackImageAttachments({ images, canAddImage, config, error, captureError, captureButtonRef, onAddImage, onRemoveImage, onCaptureScreen }) {
   const inputId = useId();
   const errorId = `${inputId}-error`;
   const inputRef = useRef(null);
@@ -62,7 +62,7 @@ export function FeedbackImageAttachments({ images, canAddImage, config, error, o
         </ul>
       )}
       {canAddImage && (
-        <div>
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
@@ -73,6 +73,12 @@ export function FeedbackImageAttachments({ images, canAddImage, config, error, o
             <Paperclip className="size-4" aria-hidden="true" />
             Adjuntar imagen
           </Button>
+          {onCaptureScreen && (
+            <Button ref={captureButtonRef} type="button" variant="outline" className="min-h-11" onClick={onCaptureScreen}>
+              <Camera className="size-4" aria-hidden="true" />
+              Sacar captura
+            </Button>
+          )}
           <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} tabIndex={-1} aria-hidden="true" className="sr-only" onChange={handleFileChange} />
         </div>
       )}
@@ -83,6 +89,11 @@ export function FeedbackImageAttachments({ images, canAddImage, config, error, o
       {images.length > 0 && (
         <Notice tone="warning" icon={TriangleAlert}>
           Si la imagen muestra datos de alumnos u otras personas, no la adjuntes.
+        </Notice>
+      )}
+      {captureError && (
+        <Notice tone="danger" role="alert" icon={TriangleAlert}>
+          {captureError}
         </Notice>
       )}
       <FieldError id={errorId}>{error}</FieldError>
