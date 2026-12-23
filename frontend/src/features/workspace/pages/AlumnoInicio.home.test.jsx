@@ -28,6 +28,14 @@ function mountHome(...handlers) {
 }
 
 describe('AlumnoInicio — identidad y KPIs', () => {
+  it('showsTheStartGuideRightBelowTheStudentIdentity', async () => {
+    mountHome(...studentHomeHandlers());
+    const identity = await screen.findByRole('heading', { level: 1, name: 'Lucía Fernández' });
+    const guide = await screen.findByRole('region', { name: 'Empezá por acá' });
+    expect(identity.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(guide.compareDocumentPosition(screen.getByText('Materias en curso')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('showsTheStudentIdentityWithFileNumberProgramAndRegularity', async () => {
     mountHome(...studentHomeHandlers());
     expect(await screen.findByRole('heading', { level: 1, name: 'Lucía Fernández' })).toBeInTheDocument();
