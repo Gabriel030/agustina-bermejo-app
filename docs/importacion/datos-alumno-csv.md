@@ -196,7 +196,7 @@ El importador **no necesita cambios de columnas** para E61: ya trae mail, DNI, r
 
 **Estado de la oleada (22-dic-2026, E61):** la oleada ya entrega contraseña temporal. `TemporaryCredentialsIssuer.issueStudentTemporaryCredentials(personId, validity)` (en `identity/api`) no manda mail: devuelve la clave en memoria y la oleada arma el mail (`TemporaryCredentialsInvitationEmailFactory`) con seguimiento de entrega. Antes de emitir aplica las precondiciones de los puntos 2 y 4: quien ya eligió su contraseña (`password` no nulo y `mustChangePassword=false`) se rechaza con `PersonAlreadyActivatedException` y la oleada lo marca `ACTIVATED` sin tocar su contraseña; persona inactiva, sin mail o sin rol `ALUMNO` se excluye como `NOT_ELIGIBLE`; quien tiene una temporal pendiente se reemite y la anterior deja de servir. Los tokens `/activar` ya enviados siguen funcionando.
 
-**Decisión del dueño (pregunta abierta resuelta):** la temporal de la oleada dura 7 días por defecto y el ADMIN la configura por instituto entre 1 y 30 días (`PUT /invitation-waves/settings`, columna `institution.invitation_temporary_password_validity_days`, V685). La del alta de personal sigue en 24 horas.
+**Decisión del dueño (pregunta abierta resuelta):** la temporal de la oleada dura 7 días por defecto y el ADMIN la configura por instituto entre 1 y 30 días (`PUT /invitation-waves/settings`, columna `institution.invitation_temporary_password_validity_days`, V686). La del alta de personal sigue en 24 horas.
 
 **Cambios aditivos en el importador y su entorno (estimación):**
 
