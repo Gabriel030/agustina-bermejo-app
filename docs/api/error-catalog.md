@@ -67,6 +67,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `APPLICATION_DOCUMENT_TOO_LARGE` | no | `ApplicationDocumentTooLargeException` | enrollment |
 | `ATTENDANCE_STATUS_NOT_RECORDABLE` | no | `AttendanceStatusNotRecordableException` | attendance |
 | `BANK_TRANSFER_DETAILS_REQUIRED` | no | `BankTransferDetailsRequiredException` | billing |
+| `BILLING_RECIPIENT_CUIT_REQUIRED` | no | `BillingRecipientCuitRequiredException` | billing |
+| `BILLING_RECIPIENT_DNI_REQUIRES_FINAL_CONSUMER` | no | `BillingRecipientDniRequiresFinalConsumerException` | billing |
 | `BIRTH_DATE_REQUIRED` | no | `BirthDateRequiredException` | identity |
 | `BRANDING_FILE_UNREADABLE` | no | `BrandingFileUnreadableException` | platform |
 | `BROADCAST_BODY_REQUIRED` | no | `BroadcastBodyRequiredException` | notification |
@@ -160,6 +162,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_ADVANCE_PRICE` | no | `InvalidAdvancePriceException` | billing |
 | `INVALID_AD_HOC_FEE_TYPE` | no | `InvalidAdHocFeeTypeException` | billing |
 | `INVALID_ANNUAL_UPFRONT_SETTINGS` | no | `InvalidAnnualUpfrontSettingsException` | billing |
+| `INVALID_BILLING_DOCUMENT_NUMBER` | no | `InvalidBillingDocumentNumberException` | billing |
 | `INVALID_BILLING_RUN_RANGE` | no | `InvalidBillingRunRangeException` | billing |
 | `INVALID_BRANDING_IMAGE` | no | `InvalidBrandingImageException` | identity |
 | `INVALID_CERTIFICATE_CODE` | no | `InvalidCertificateCodeException` | graduation |
@@ -171,6 +174,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_CONFIGURATION_VALUES` | no | `InvalidConfigurationValuesException` | billing |
 | `INVALID_COREQUISITE` | no | `InvalidCorequisiteException` | academicstructure |
 | `INVALID_CREDIT_NOTE_REASON` | no | `InvalidCreditNoteReasonException` | billing |
+| `INVALID_CUIT` | no | `InvalidCuitException` | billing |
 | `INVALID_CURRENT_PASSWORD` | no | `InvalidCurrentPasswordException` | identity |
 | `INVALID_CURRICULUM_PLAN_DATES` | no | `InvalidCurriculumPlanDatesException` | academicstructure |
 | `INVALID_DATE_RANGE` | no | `InvalidDateRangeException` | shared |
@@ -327,6 +331,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 |---|---|---|---|
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
+| `BILLING_RECIPIENT_MINOR_NOT_ALLOWED` | no | `BillingRecipientMinorNotAllowedException` | billing |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
 | `DISCOUNT_OFFER_SELF_APPROVAL` | no | `DiscountOfferSelfApprovalException` | crm |
 | `EMAIL_NOT_VERIFIED` | no | `EmailNotVerifiedException` | identity |
