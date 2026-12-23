@@ -66,3 +66,28 @@ describe('FeedbackImageAttachments', () => {
     expect(screen.getByRole('button', { name: 'Adjuntar imagen' })).toHaveAttribute('aria-describedby', alert.id);
   });
 });
+
+describe('FeedbackImageAttachments screen capture', () => {
+  it('givenCaptureAvailable_whenRendered_thenOffersSacarCapturaButton', () => {
+    renderAttachments({ onCaptureScreen: vi.fn() });
+    expect(screen.getByRole('button', { name: 'Sacar captura' })).toBeInTheDocument();
+  });
+
+  it('givenCaptureUnavailable_whenRendered_thenDoesNotOfferCaptureButton', () => {
+    renderAttachments();
+    expect(screen.queryByRole('button', { name: 'Sacar captura' })).not.toBeInTheDocument();
+  });
+
+  it('givenCaptureButton_whenPressed_thenStartsScreenCapture', async () => {
+    const user = userEvent.setup();
+    const onCaptureScreen = vi.fn();
+    renderAttachments({ onCaptureScreen });
+    await user.click(screen.getByRole('button', { name: 'Sacar captura' }));
+    expect(onCaptureScreen).toHaveBeenCalledOnce();
+  });
+
+  it('givenCaptureFailed_whenRendered_thenAnnouncesTheFailureAsAlert', () => {
+    renderAttachments({ onCaptureScreen: vi.fn(), captureError: 'No pudimos sacar la captura de pantalla.' });
+    expect(screen.getByRole('alert')).toHaveTextContent('No pudimos sacar la captura de pantalla.');
+  });
+});
