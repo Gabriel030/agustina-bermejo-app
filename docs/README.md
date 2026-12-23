@@ -76,13 +76,29 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 
 | Documento | Para qué | Estado |
 |---|---|---|
+| [e49-publicacion-de-notas.md](specs/e49-publicacion-de-notas.md) | E49: publicación de notas (spec, remanente tras la entrega) | borrador |
+| [e39-listados-reportes.md](specs/e39-listados-reportes.md) | E39: listados, exportación y reportes demográficos (spec, remanente: falta el front) | borrador |
 | [e64-cohortes-resoluciones.md](specs/e64-cohortes-resoluciones.md) | E64: resoluciones, cohortes con egreso esperado, mapeo de materias entre planes y pase automático de alumnos (spec, sin código) | borrador |
+| [e51-matriz-y-reportes-academicos.md](specs/e51-matriz-y-reportes-academicos.md) | E51: reportes académicos restantes tras la matriz de estados (spec, remanente) | borrador |
+| [e45-esquema-de-evaluacion.md](specs/e45-esquema-de-evaluacion.md) | E45: esquema de evaluación, ya en la materia por DC-54 (spec, remanente) | borrador |
 | [e67-feedback.md](specs/e67-feedback.md) | E67: feedback desde cualquier pantalla, solo para el dueño de la plataforma: captura, entrega a la central, bandeja y mockups (spec, sin código) | borrador |
+| [e54-reglas-configurables-de-aprobacion.md](specs/e54-reglas-configurables-de-aprobacion.md) | E54: reglas de aprobación y asistencia configurables por materia: conjuntos de reglas, simulador, asignación, cierre con regla aplicada y explicación al docente y al alumno (spec, sin código) | borrador |
+| [e41-comunicacion.md](specs/e41-comunicacion.md) | E41: comunicación: avisos, seguimiento de correo y chat (spec, remanente) | borrador |
 | [e68-backoffice-plataforma.md](specs/e68-backoffice-plataforma.md) | E68: backoffice de plataforma, salud y métricas por ambiente e instituto, mantenimiento por instituto y contrato de mensajería para E67 (spec, sin código) | borrador |
+| [e53-datos-de-facturacion-de-un-tercero.md](specs/e53-datos-de-facturacion-de-un-tercero.md) | E53: datos de facturación de un tercero (CUIT y condición de IVA): perfil del alumno, corrección del personal con historial y copia por cobro (spec, sin código) | borrador |
+| [e46-tope-de-deuda-mesas.md](specs/e46-tope-de-deuda-mesas.md) | E46: tope de deuda para mesas de examen (spec, remanente) | borrador |
 | [e57-campanias.md](specs/e57-campanias.md) | E57: Campañas del CRM, definición del catálogo de facturación con vigencia y carrera, difusión y conversión (spec, sin código) | borrador |
+| [p2394-horario-real-al-inscribirse.md](specs/p2394-horario-real-al-inscribirse.md) | Pedido #2394: horario real de la comisión al inscribirse, en lugar del ejemplo del front (spec corta, sin código) | borrador |
+| [e43-titulos-intermedios.md](specs/e43-titulos-intermedios.md) | E43: títulos intermedios y analítico (spec, remanente: falta el frontend) | borrador |
 | [e65-passkeys.md](specs/e65-passkeys.md) | E65: ingreso con huella (passkeys / WebAuthn): requisito de HTTPS, librería, registro, ingreso, convivencia con el doble factor, esquema V620–V624, endpoints, tests y rebanadas | vigente |
+| [p2272-calendario-del-docente.md](specs/p2272-calendario-del-docente.md) | Pedido #2272: calendario del Docente en `/me/calendar` con clases, mesas y plazos (spec corta, sin código) | borrador |
+| [e47-reglas-de-materias-y-mesas.md](specs/e47-reglas-de-materias-y-mesas.md) | E47: reglas configurables de materias y mesas (spec, sin código) | borrador |
 | [e38-legajo-digital.md](specs/e38-legajo-digital.md) | E38: legajo digital del alumno: documentación, estados y vencimientos (spec, sin código) | borrador |
+| [p2391-datos-bancarios-y-qr.md](specs/p2391-datos-bancarios-y-qr.md) | Pedido #2391: datos bancarios y QR para pagos; el backend y la vista del alumno ya existen, faltan pantalla de carga, validación e historial (spec corta, sin código) | borrador |
+| [e44-reglas-comerciales-de-cobro.md](specs/e44-reglas-comerciales-de-cobro.md) | E44: reglas comerciales de cobro (spec, el simulador ya existe) | borrador |
 | [e70-roles-dinamicos.md](specs/e70-roles-dinamicos.md) | E70: roles dinámicos: roles, rasgos y permisos en base de datos (dinero incluido), reemplazo de los usos de nombres de rol en backend y front, migración de los roles fijos a filas, varios roles por persona y plan de rebanadas mergeables (spec, sin código, sin mockup) | borrador |
+| [p2392-reportes-financieros-exportables.md](specs/p2392-reportes-financieros-exportables.md) | Pedido #2392: reportes financieros exportables (paneles del tablero, proyección, libro de cobranzas y facturación emitida) sobre el exportador común (spec corta, sin código) | borrador |
+| [e48-centro-de-configuracion.md](specs/e48-centro-de-configuracion.md) | E48: centro de configuración del instituto por áreas (spec) | borrador |
 
 ## Release (`docs/release/`)
 
