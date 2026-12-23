@@ -75,11 +75,6 @@ public class HistoricalProgramRecorder {
     }
 
     @Transactional(readOnly = true)
-    public boolean subjectNameExists(String name) {
-        return subjectRepository.findByName(name).isPresent();
-    }
-
-    @Transactional(readOnly = true)
     public boolean planEntryExists(String programName, String subjectCode) {
         return findPlanEntry(programName, subjectCode).isPresent();
     }

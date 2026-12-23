@@ -13,6 +13,7 @@ public final class DiscountBudgetCategories {
     public static Set<DiscountBudgetCategory> of(DiscountDefinition definition) {
         return switch (definition.getDiscountType()) {
             case SCHOLARSHIP -> Set.of(DiscountBudgetCategory.INSTALLMENTS, DiscountBudgetCategory.RETENTION);
+            case INDIVIDUAL -> Set.of(DiscountBudgetCategory.INSTALLMENTS);
             case ANNUAL_UPFRONT -> Set.of(DiscountBudgetCategory.FULL_PAYMENT);
             case COHORT_ENTRY -> Set.of(DiscountBudgetCategory.ENROLLMENT_FEE);
             case COHORT_PROMOTION -> Set.of(promotionCategoryOf(definition));
@@ -21,7 +22,7 @@ public final class DiscountBudgetCategories {
     }
 
     public static boolean isGrantableThroughPort(DiscountDefinition definition) {
-        return definition.getDiscountType() == DiscountDefinitionType.SCHOLARSHIP;
+        return definition.getDiscountType().grantedAs().isPresent();
     }
 
     private static DiscountBudgetCategory promotionCategoryOf(DiscountDefinition definition) {

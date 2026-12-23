@@ -83,8 +83,9 @@ public class DiscountGrantPortAdapter implements DiscountGrantPort {
     }
 
     private DiscountGrantOutcome grantThroughBilling(EnrollmentReference enrollment, DiscountGrantRequest request, DiscountDefinition definition, MonetaryAdjustment calculation) {
+        DiscountType grantedType = definition.getDiscountType().grantedAs().orElseThrow();
         YearMonth from = request.fromPeriod().orElseGet(() -> nextInstallmentQuery.findNextMonthlyInstallmentPeriod(enrollment, LocalDate.now(clock)));
-        StudentDiscountGrantRequest grantRequest = new StudentDiscountGrantRequest(DiscountType.SCHOLARSHIP, definition.getId(), calculation, InvoiceType.MONTHLY_INSTALLMENT,
+        StudentDiscountGrantRequest grantRequest = new StudentDiscountGrantRequest(grantedType, definition.getId(), calculation, InvoiceType.MONTHLY_INSTALLMENT,
                 from, toPeriodOf(request, definition, from), request.reason());
         Optional<StudentDiscount> existing = findAlreadyGranted(enrollment, grantRequest);
         if (existing.isPresent()) {

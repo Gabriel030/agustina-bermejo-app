@@ -5,6 +5,7 @@ import com.red_escuela.backend.billing.payment.domain.MpWebhookProcessingStatus;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,6 +27,9 @@ public interface MpWebhookReceivedEventRepository extends JpaRepository<MpWebhoo
 
     List<MpWebhookReceivedEvent> findByProcessingStatusAndReceivedAtGreaterThanEqualOrderByIdAsc(
             MpWebhookProcessingStatus processingStatus, LocalDateTime receivedAtFrom, Pageable pageable);
+
+    @Query("select min(e.receivedAt) from MpWebhookReceivedEvent e where e.processingStatus = :status")
+    Optional<LocalDateTime> findOldestReceivedAt(@Param("status") MpWebhookProcessingStatus status);
 
     long countByProcessingStatusAndReceivedAtLessThan(MpWebhookProcessingStatus processingStatus, LocalDateTime receivedBefore);
 }

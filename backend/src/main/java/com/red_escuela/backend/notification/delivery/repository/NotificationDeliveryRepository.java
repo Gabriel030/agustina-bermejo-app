@@ -56,6 +56,14 @@ public interface NotificationDeliveryRepository extends JpaRepository<Notificati
                                    @Param("afterId") Long afterId, Pageable pageable);
 
     @Query("""
+            select min(d.scheduledFor) from NotificationDelivery d
+            where d.channel = :channel and d.category = :category and d.status in :statuses and d.scheduledFor <= :scheduledUpTo
+              and (d.notBefore is null or d.notBefore <= :now)""")
+    Optional<LocalDate> findOldestDueScheduledFor(@Param("channel") DeliveryChannel channel, @Param("category") DeliveryCategory category,
+                                                  @Param("statuses") List<DeliveryStatus> statuses,
+                                                  @Param("scheduledUpTo") LocalDate scheduledUpTo, @Param("now") Instant now);
+
+    @Query("""
             select d.id from NotificationDelivery d
             where d.channel = :channel and d.category = :category and d.status in :statuses and d.scheduledFor <= :scheduledUpTo
               and (d.notBefore is null or d.notBefore <= :now)

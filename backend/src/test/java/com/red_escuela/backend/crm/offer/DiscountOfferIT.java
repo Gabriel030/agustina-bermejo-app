@@ -165,11 +165,13 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
     }
 
     @Test
-    void aDiscountOutsideTheCatalogOrNotGrantableIsNotEligible() throws Exception {
+    void aDiscountOutsideTheCatalogIsNotEligibleAndOneOfAnotherTypeIsNotOfferable() throws Exception {
         Student prospect = prospect();
 
-        send(post("/discount-offers"), administrative, requestBody(prospect, NOT_GRANTABLE_DEFINITION)).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_NOT_ELIGIBLE"));
+        send(post("/discount-offers"), administrative, requestBody(prospect, NOT_GRANTABLE_DEFINITION)).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_TYPE_NOT_OFFERABLE"));
+        send(post("/discount-offers/estimate"), administrative, "{\"category\":\"SCHOLARSHIP_INSTALLMENTS\",\"discountDefinitionId\":" + NOT_GRANTABLE_DEFINITION + ",\"programId\":1,\"terms\":{\"percent\":50}}")
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_TYPE_NOT_OFFERABLE"));
         send(post("/discount-offers"), administrative, requestBody(prospect, 999L)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_NOT_ELIGIBLE"));
     }
