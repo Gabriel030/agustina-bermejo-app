@@ -106,6 +106,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/prospects").permitAll()
                 .requestMatchers(HttpMethod.GET, "/institutions").permitAll()
                 .requestMatchers(HttpMethod.GET, "/institution/branding", "/institution/branding/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/institution/manifest.webmanifest").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/payments/mp-webhook").permitAll()
                 .requestMatchers(HttpMethod.GET, "/verify-email").permitAll()

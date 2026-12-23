@@ -5,7 +5,7 @@ import { FieldError } from '@/components/FieldError';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
-import { BRANDING_SLOTS, validateBrandingFile } from '../brandingSlots';
+import { BRANDING_SLOTS, validateBrandingFile } from '@/lib/brandingSlots';
 import { bumpBrandingStamp, brandingUrl } from '@/lib/brandingAssets';
 import { useInstitutionBranding, useRemoveBranding, useUploadBranding } from '../hooks/useInstitutionBranding';
 
