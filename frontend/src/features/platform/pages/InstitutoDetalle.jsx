@@ -10,6 +10,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useInstitutes } from '@/features/platform/hooks/useInstitutes';
 import { InstituteAdminsTab } from '@/features/platform/components/InstituteAdminsTab';
+import { InstituteBrandingTab } from '@/features/platform/components/InstituteBrandingTab';
 import { InstituteDataTab } from '@/features/platform/components/InstituteDataTab';
 import { InstituteModulesTab } from '@/features/platform/components/InstituteModulesTab';
 import { InstituteHistoryTab } from '@/features/platform/components/InstituteHistoryTab';
@@ -62,6 +63,7 @@ export function InstitutoDetalle() {
         <TabsList variant="line">
           <TabsTrigger value="data">Datos</TabsTrigger>
           <TabsTrigger value="admins">ADMINs</TabsTrigger>
+          <TabsTrigger value="branding">Logos</TabsTrigger>
           <TabsTrigger value="modules">Módulos</TabsTrigger>
           <TabsTrigger value="history">Historial</TabsTrigger>
           <TabsTrigger value="credential">Credencial</TabsTrigger>
@@ -71,6 +73,9 @@ export function InstitutoDetalle() {
         </TabsContent>
         <TabsContent value="admins" className="pt-4">
           <InstituteAdminsTab institute={institute} />
+        </TabsContent>
+        <TabsContent value="branding" className="pt-4">
+          <InstituteBrandingTab institute={institute} />
         </TabsContent>
         <TabsContent value="modules" className="pt-4">
           <InstituteModulesTab rows={moduleRowsOf(institute)} onToggle={(code, enabled) => setChange({ code, enabled })} />

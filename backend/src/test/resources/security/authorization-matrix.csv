@@ -228,6 +228,7 @@ GET,/institution/academic-settings,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,
 PUT,/institution/academic-settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""justificationDeadlineBusinessDays"":5,""evaluationConfigDueDays"":15}"
 GET,/institution/branding,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 GET,/institution/branding/{kind},PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
+GET,/institution/manifest.webmanifest,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 PUT,/institution/branding/{kind},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 DELETE,/institution/branding/{kind},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/informative-sessions,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
