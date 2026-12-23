@@ -82,6 +82,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e51-matriz-y-reportes-academicos.md](specs/e51-matriz-y-reportes-academicos.md) | E51: reportes académicos restantes tras la matriz de estados (spec, remanente) | borrador |
 | [e45-esquema-de-evaluacion.md](specs/e45-esquema-de-evaluacion.md) | E45: esquema de evaluación, ya en la materia por DC-54 (spec, remanente) | borrador |
 | [e67-feedback.md](specs/e67-feedback.md) | E67: feedback desde cualquier pantalla, solo para el dueño de la plataforma: captura, entrega a la central, bandeja y mockups (spec, sin código) | borrador |
+| [e54-reglas-configurables-de-aprobacion.md](specs/e54-reglas-configurables-de-aprobacion.md) | E54: reglas de aprobación y asistencia configurables por materia: conjuntos de reglas, simulador, asignación, cierre con regla aplicada y explicación al docente y al alumno (spec, sin código) | borrador |
 | [e41-comunicacion.md](specs/e41-comunicacion.md) | E41: comunicación: avisos, seguimiento de correo y chat (spec, remanente) | borrador |
 | [e68-backoffice-plataforma.md](specs/e68-backoffice-plataforma.md) | E68: backoffice de plataforma, salud y métricas por ambiente e instituto, mantenimiento por instituto y contrato de mensajería para E67 (spec, sin código) | borrador |
 | [e46-tope-de-deuda-mesas.md](specs/e46-tope-de-deuda-mesas.md) | E46: tope de deuda para mesas de examen (spec, remanente) | borrador |
