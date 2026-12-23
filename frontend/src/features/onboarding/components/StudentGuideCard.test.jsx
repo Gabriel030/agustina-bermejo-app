@@ -35,6 +35,13 @@ function modulesWithBilling(mode) {
 }
 
 describe('StudentGuideCard', () => {
+  it('showsALoadingPlaceholderUntilTheSavedStateArrives', async () => {
+    mountGuide();
+    expect(screen.getByText('Cargando la guía')).toBeInTheDocument();
+    await screen.findByRole('region', { name: 'Empezá por acá' });
+    expect(screen.queryByText('Cargando la guía')).not.toBeInTheDocument();
+  });
+
   it('showsThreeStepsWithPaymentsWhenNothingWasSaved', async () => {
     server.use(modulesWithBilling('FULL'));
     mountGuide();

@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast-store';
 import { useMyModules } from '@/hooks/useMyModules';
@@ -28,6 +29,20 @@ function GuideStep({ step, position }) {
   );
 }
 
+function GuideSkeleton() {
+  return (
+    <Card role="status" aria-busy="true" className="flex flex-col gap-3.5 px-5 pb-5 pt-4">
+      <span className="sr-only">Cargando la guía</span>
+      <Skeleton className="h-5 w-1/3" />
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3 md:gap-3">
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
+        <Skeleton className="h-20" />
+      </div>
+    </Card>
+  );
+}
+
 function focusPageTitle() {
   const title = document.querySelector('h1');
   if (!title) return;
@@ -39,8 +54,8 @@ export function StudentGuideCard() {
   const modules = useMyModules();
   const saved = useUiState(STUDENT_GUIDE_KEY);
   const save = useSaveUiState(STUDENT_GUIDE_KEY);
-  const loaded = saved.isSuccess && !modules.isLoading;
-  if (!loaded || isGuideDismissed(saved.data)) return null;
+  if (saved.isPending || (saved.isSuccess && modules.isLoading)) return <GuideSkeleton />;
+  if (!saved.isSuccess || isGuideDismissed(saved.data)) return null;
 
   const steps = studentGuideSteps({ billingEnabled: modules.billingEnabled });
 
