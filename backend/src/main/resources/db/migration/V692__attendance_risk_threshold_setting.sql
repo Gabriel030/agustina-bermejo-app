@@ -23,6 +23,12 @@ from (values
 ) as grants (role, code)
 join permission on permission.code = grants.code;
 
+insert into role_base_permission (role_id, permission_id)
+select role.id, permission.id
+from role
+join permission on permission.code = 'attendance.configure_risk_threshold'
+where role.name in ('DIRECTOR', 'SUBDIRECTOR');
+
 do $$
 declare
     action_literals text;
