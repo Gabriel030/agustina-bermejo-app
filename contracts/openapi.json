@@ -3031,6 +3031,24 @@
         "required" : [ "entityType", "naturalKey", "reason" ],
         "type" : "object"
       },
+      "BrandingCommandOutcomeRequest" : {
+        "properties" : {
+          "applied" : {
+            "type" : "boolean"
+          },
+          "commandId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "rejectionCode" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "applied", "commandId", "rejectionCode" ],
+        "type" : "object"
+      },
       "BrandingSummaryResponse" : {
         "properties" : {
           "dark" : {
@@ -8931,6 +8949,31 @@
         "required" : [ "commandId", "documentNumber", "documentType", "email", "firstName", "lastName", "type" ],
         "type" : "object"
       },
+      "DesiredBrandingCommandResponse" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "SET", "REMOVE" ],
+            "type" : "string"
+          },
+          "commandId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "content" : {
+            "format" : "byte",
+            "type" : "string"
+          },
+          "contentType" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "LIGHT", "DARK", "ICON" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "action", "commandId", "content", "contentType", "kind" ],
+        "type" : "object"
+      },
       "DesiredFeatureChangeResponse" : {
         "properties" : {
           "changeId" : {
@@ -12834,6 +12877,28 @@
         "required" : [ "admins", "commands" ],
         "type" : "object"
       },
+      "InstituteBrandingCommandResponse" : {
+        "properties" : {
+          "commandId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "commandId" ],
+        "type" : "object"
+      },
+      "InstituteBrandingResponse" : {
+        "properties" : {
+          "kinds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/KindResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "kinds" ],
+        "type" : "object"
+      },
       "InstituteDataResponse" : {
         "properties" : {
           "id" : {
@@ -12910,6 +12975,14 @@
             "minLength" : 0,
             "type" : "string"
           },
+          "brandingOutcomes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BrandingCommandOutcomeRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : [ "array", "null" ]
+          },
           "intervalSeconds" : {
             "format" : "int32",
             "maximum" : 3600,
@@ -12947,6 +13020,12 @@
             },
             "type" : "array"
           },
+          "brandingCommands" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DesiredBrandingCommandResponse"
+            },
+            "type" : "array"
+          },
           "desired" : {
             "items" : {
               "$ref" : "#/components/schemas/DesiredFeatureChangeResponse"
@@ -12958,7 +13037,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "adminCommands", "desired", "pollIntervalSeconds" ],
+        "required" : [ "adminCommands", "brandingCommands", "desired", "pollIntervalSeconds" ],
         "type" : "object"
       },
       "InstituteOverviewResponse" : {
@@ -13906,6 +13985,35 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "KindResponse" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "SET", "REMOVE", null ],
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "enum" : [ "LIGHT", "DARK", "ICON" ],
+            "type" : "string"
+          },
+          "rejectionCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "resolvedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "enum" : [ "NONE", "PENDING", "APPLIED", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "state" ],
         "type" : "object"
       },
       "LastContactFacet" : {
@@ -116032,6 +116140,447 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/InstituteAdminCommandResponse"
+                }
+              }
+            },
+            "description" : "Accepted"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "platform-institute-controller" ]
+      }
+    },
+    "/platform/institutes/{instituteId}/branding" : {
+      "get" : {
+        "operationId" : "PlatformInstitute_listBranding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "instituteId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstituteBrandingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "platform-institute-controller" ]
+      }
+    },
+    "/platform/institutes/{instituteId}/branding/{kind}" : {
+      "delete" : {
+        "operationId" : "PlatformInstitute_requestBrandingRemoval",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "instituteId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "kind",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "LIGHT", "DARK", "ICON" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstituteBrandingCommandResponse"
+                }
+              }
+            },
+            "description" : "Accepted"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "platform-institute-controller" ]
+      },
+      "put" : {
+        "operationId" : "PlatformInstitute_requestBrandingUpload",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "instituteId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "kind",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "LIGHT", "DARK", "ICON" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstituteBrandingCommandResponse"
                 }
               }
             },
