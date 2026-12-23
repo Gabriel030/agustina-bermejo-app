@@ -1,6 +1,6 @@
 export const ACTOR_NAME_MIN_LENGTH = 2;
 
-export const EMPTY_AUDIT_FILTERS = { actions: null, roles: null, entityType: '', entityId: '', actor: '', search: '', reason: '', from: '', to: '' };
+export const EMPTY_AUDIT_FILTERS = { actions: null, roles: null, entityTypes: null, entityId: '', actor: '', search: '', reason: '', from: '', to: '' };
 
 export const hasAuditFilters = (filters) => JSON.stringify(filters) !== JSON.stringify(EMPTY_AUDIT_FILTERS);
 export const isAuditRangeInvalid = (filters) => Boolean(filters.from && filters.to && filters.from > filters.to);
@@ -21,7 +21,7 @@ export const actorSearchFor = (text) => {
 };
 
 export const activeAuditPopoverFilters = (filters) =>
-  [Boolean(filters.from || filters.to), Boolean(filters.entityType)].filter(Boolean).length;
+  [Boolean(filters.from || filters.to), Boolean(filters.entityTypes?.length)].filter(Boolean).length;
 
 export const auditColumnFilters = (filters) =>
   [
@@ -38,3 +38,5 @@ export const applyAuditColumnFilters = (filters, columnFilters) => {
 
 export const activeAuditFilterCount = (filters) =>
   auditColumnFilters(filters).length + activeAuditPopoverFilters(filters);
+
+export const singleAuditEntityType = (filters) => (filters.entityTypes?.length === 1 ? filters.entityTypes[0] : '');

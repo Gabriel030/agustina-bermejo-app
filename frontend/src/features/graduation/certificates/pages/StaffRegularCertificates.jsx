@@ -98,6 +98,15 @@ function SummaryLinks({ row, role }) {
   );
 }
 
+const REQUEST_STATUS_LABELS = {
+  PENDING_STAFF: 'Pendiente',
+  PENDING_APPROVAL: 'Pendiente de aprobación',
+};
+
+function requestStatusLabel(outcome) {
+  return REQUEST_STATUS_LABELS[outcome] ?? REQUEST_STATUS_LABELS.PENDING_STAFF;
+}
+
 function pendingColumns({ onAction, canRequest }) {
   return [
     {
@@ -139,11 +148,11 @@ function pendingColumns({ onAction, canRequest }) {
     {
       id: 'status',
       header: 'Estado',
-      accessorFn: () => 'Pendiente',
+      accessorFn: (row) => requestStatusLabel(row.outcome),
       enableSorting: false,
       enableColumnFilter: true,
       meta: { filterable: true, filterTitle: 'estado' },
-      cell: () => <StatusPill tone="warning">Pendiente</StatusPill>,
+      cell: ({ row }) => <StatusPill tone="warning">{requestStatusLabel(row.original.outcome)}</StatusPill>,
     },
     {
       id: 'debt',
