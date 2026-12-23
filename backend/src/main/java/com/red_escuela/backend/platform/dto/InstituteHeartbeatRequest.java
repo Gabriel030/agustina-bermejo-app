@@ -18,6 +18,7 @@ public record InstituteHeartbeatRequest(
         @Size(max = 50) List<@Valid @NotNull FeatureChangeOutcomeRequest> results,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 100) List<@Valid @NotNull ReportedAdminRequest> admins,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 50) List<@Valid @NotNull AdminCommandOutcomeRequest> adminResults,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 50) List<@Valid @NotNull BrandingCommandOutcomeRequest> brandingOutcomes,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Valid InstanceMetricsReportRequest metrics) {
 
     public InstituteHeartbeat toDomain() {
@@ -27,6 +28,7 @@ public record InstituteHeartbeatRequest(
                 results == null ? List.of() : results.stream().map(FeatureChangeOutcomeRequest::toDomain).toList(),
                 admins == null ? List.of() : admins.stream().map(ReportedAdminRequest::toDomain).toList(),
                 adminResults == null ? List.of() : adminResults.stream().map(AdminCommandOutcomeRequest::toDomain).toList(),
+                brandingOutcomes == null ? List.of() : brandingOutcomes.stream().map(BrandingCommandOutcomeRequest::toDomain).toList(),
                 intervalSeconds,
                 Optional.ofNullable(metrics).map(InstanceMetricsReportRequest::toDomain).orElse(null));
     }
