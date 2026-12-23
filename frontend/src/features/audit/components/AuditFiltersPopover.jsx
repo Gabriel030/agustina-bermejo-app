@@ -1,15 +1,21 @@
 import { Funnel } from 'lucide-react';
 import { DatePicker } from '@/components/DatePicker';
+import { ColumnFilterBody } from '@/components/table/ColumnFilter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { AUDIT_ENTITY_CODES, auditEntityLabel } from '@/features/audit/lib/auditLabels';
-import { activeAuditPopoverFilters } from '@/features/audit/lib/auditFilters';
+import { activeAuditPopoverFilters, singleAuditEntityType } from '@/features/audit/lib/auditFilters';
+
+const ENTITY_OPTIONS = AUDIT_ENTITY_CODES.map((value) => ({ value, label: auditEntityLabel(value) }));
 
 export function AuditFiltersPopover({ filters, onChange }) {
   const count = activeAuditPopoverFilters(filters);
+  const changeEntityTypes = (selected) => {
+    const entityTypes = selected ?? null;
+    onChange({ ...filters, entityTypes, entityId: entityTypes?.length === 1 ? filters.entityId : '' });
+  };
 
   return (
     <Popover>
@@ -38,26 +44,23 @@ export function AuditFiltersPopover({ filters, onChange }) {
             <DatePicker aria-label="Fecha hasta" value={filters.to} onChange={(to) => onChange({ ...filters, to })} />
           </label>
         </fieldset>
-        <label className="flex flex-col gap-1 text-size-13 font-semibold text-ink">
-          Tipo de entidad
-          <NativeSelect
-            aria-label="Tipo de entidad"
-            value={filters.entityType}
-            onChange={(event) => onChange({ ...filters, entityType: event.target.value, entityId: '' })}
-          >
-            <option value="">Todas</option>
-            {AUDIT_ENTITY_CODES.map((code) => (
-              <option key={code} value={code}>{auditEntityLabel(code)}</option>
-            ))}
-          </NativeSelect>
-        </label>
+        <fieldset className="flex flex-col gap-1">
+          <legend className="mb-1 text-size-13 font-semibold text-ink">Tipo de entidad</legend>
+          <ColumnFilterBody
+            type="select"
+            label="Tipo de entidad"
+            options={ENTITY_OPTIONS}
+            selected={filters.entityTypes ?? undefined}
+            onChange={changeEntityTypes}
+          />
+        </fieldset>
         <label className="flex flex-col gap-1 text-size-13 font-semibold text-ink">
           ID de entidad
           <Input
             aria-label="ID de entidad"
             placeholder="Número de la entidad"
             inputMode="numeric"
-            disabled={!filters.entityType}
+            disabled={!singleAuditEntityType(filters)}
             value={filters.entityId}
             onChange={(event) => onChange({ ...filters, entityId: event.target.value.replace(/\D/g, '') })}
           />

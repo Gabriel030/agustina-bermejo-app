@@ -124,7 +124,7 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
     reason: reasonSearch,
     actions: filters.actions,
     roles: filters.roles,
-    entityType: filters.entityType,
+    entityTypes: filters.entityTypes,
     entityId: filters.entityId,
     from: rangeInvalid ? '' : filters.from,
     to: rangeInvalid ? '' : filters.to,

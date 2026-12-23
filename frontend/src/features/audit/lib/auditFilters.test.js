@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorSearchFor, actorSearchInput, generalSearchFor } from './auditFilters';
+import { activeAuditPopoverFilters, actorSearchFor, actorSearchInput, EMPTY_AUDIT_FILTERS, generalSearchFor, singleAuditEntityType } from './auditFilters';
 
 describe('actorSearchInput', () => {
   it('ignores the debounced text once the field is cleared', () => {
@@ -51,5 +51,19 @@ describe('generalSearchFor', () => {
   it('sends nothing for a single letter or an empty field', () => {
     expect(generalSearchFor('b')).toBe('');
     expect(generalSearchFor('   ')).toBe('');
+  });
+});
+
+describe('entity type filter', () => {
+  it('counts the entity filter once however many types are chosen', () => {
+    const filters = { ...EMPTY_AUDIT_FILTERS, entityTypes: ['STUDENT', 'INVOICE'] };
+    expect(activeAuditPopoverFilters(filters)).toBe(1);
+    expect(activeAuditPopoverFilters(EMPTY_AUDIT_FILTERS)).toBe(0);
+  });
+
+  it('exposes the entity type only when exactly one is chosen', () => {
+    expect(singleAuditEntityType({ entityTypes: ['STUDENT'] })).toBe('STUDENT');
+    expect(singleAuditEntityType({ entityTypes: ['STUDENT', 'INVOICE'] })).toBe('');
+    expect(singleAuditEntityType({ entityTypes: null })).toBe('');
   });
 });
