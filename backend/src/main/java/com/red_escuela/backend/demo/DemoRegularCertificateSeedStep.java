@@ -12,7 +12,7 @@ import java.util.Map;
 @Component
 @Profile("demo")
 public class DemoRegularCertificateSeedStep implements DemoSeedStep {
-    public static final int STEP_ORDER = 130;
+    public static final int STEP_ORDER = 140;
     public static final int PENDING_REQUESTS = 3;
     public static final int VALID_CERTIFICATES = 2;
     public static final int REVOKED_CERTIFICATES = 1;
