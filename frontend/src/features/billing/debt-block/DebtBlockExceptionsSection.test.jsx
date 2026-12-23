@@ -65,6 +65,23 @@ describe('DebtBlockExceptionsSection', () => {
     expect(screen.getAllByRole('button', { name: /Revocar habilitación/ })).toHaveLength(1);
   });
 
+  it('disables the revocation of an exception granted by the director, with the reason, for the administrative', async () => {
+    useExceptions([exception({ grantedByDirector: true })]);
+    renderWithProviders(<DebtBlockExceptionsSection studentId={7} roleBase="administrativo" />);
+
+    const revoke = await screen.findByRole('button', { name: /Revocar habilitación/ });
+
+    expect(revoke).toBeDisabled();
+    expect(screen.getAllByText(/La otorgó el Director o el Subdirector/).length).toBeGreaterThan(0);
+  });
+
+  it('lets the subdirector revoke an exception granted by the director', async () => {
+    useExceptions([exception({ grantedByDirector: true })]);
+    renderWithProviders(<DebtBlockExceptionsSection studentId={7} roleBase="subdirector" />);
+
+    expect(await screen.findByRole('button', { name: /Revocar habilitación/ })).toBeEnabled();
+  });
+
   it('grants an exception with the chosen context and the reason', async () => {
     useExceptions([]);
     useTerms();
