@@ -61,7 +61,10 @@ function certificate(overrides = {}) {
 
 function mockLists({ requests = [request()], certificates = [certificate()] } = {}) {
   server.use(
-    http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json(requests)),
+    http.get(`${API}/regular-certificate-requests`, ({ request }) => {
+      const outcome = new URL(request.url).searchParams.get('outcome');
+      return HttpResponse.json(outcome ? requests.filter((item) => item.outcome === outcome) : requests);
+    }),
     http.get(`${API}/regular-certificates`, () => HttpResponse.json(certificates)),
   );
 }
@@ -79,6 +82,21 @@ beforeEach(() => {
 });
 
 describe('StaffRegularCertificates', () => {
+  it('lists requests pending approval next to the ones pending staff with their own status', async () => {
+    mockLists({
+      requests: [
+        request({ id: 71, outcome: 'PENDING_STAFF', studentName: 'Valentina Suárez' }),
+        request({ id: 72, outcome: 'PENDING_APPROVAL', studentName: 'Mateo Fernández', requestedAt: '2026-11-13T10:00:00' }),
+      ],
+    });
+    renderScreen();
+
+    expect(await screen.findByText('Mateo Fernández')).toBeInTheDocument();
+    expect(screen.getByText('Valentina Suárez')).toBeInTheDocument();
+    expect(screen.getByText('Pendiente de aprobación')).toBeInTheDocument();
+    expect(screen.getAllByText('Pendiente')).not.toHaveLength(0);
+  });
+
   it('lists pending requests with student and program and the count in the tab', async () => {
     mockLists({ requests: [request(), request({ id: 72, studentId: 10, studentName: 'Tomás Herrera', programName: 'Tecnicatura en Seguridad e Higiene', enrollmentId: 502, requestedAt: '2026-11-10T10:00:00' })] });
     renderScreen();
