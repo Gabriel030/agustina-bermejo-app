@@ -59,6 +59,9 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | BillingRunController | executeTodaysNightlyRun | POST | `/billing-runs/executions` | WRITE | Ejecuta la corrida nocturna de facturación |
 | BillingRunController | find | GET | `/billing-runs/{nightlyRunId}` | READ | Lectura |
 | BillingRunController | listItems | GET | `/billing-runs/{nightlyRunId}/steps/{step}/items` | READ | Lectura |
+| AnnualUpfrontSettingsController | proposeOrPublishChange | POST | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/changes` | WRITE | Configuración: propone o publica cambios del pago anual por carrera y período |
+| AnnualUpfrontSettingsController | validateChange | POST | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/validation` | READ | Validación de un cambio de configuración: no persiste |
+| AnnualUpfrontSettingsController | listVersions | GET | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/versions` | READ | Lectura |
 | CollectionReminderImpactController | getImpact | POST | `/collection-reminders/impact` | READ | Simulación de impacto de recordatorios: GetCollectionReminderImpactService solo calcula, no persiste |
 | CollectionReminderScheduleController | listPolicies | GET | `/billing-configuration/collection-reminder-schedules` | READ | Lectura |
 | CollectionReminderScheduleController | proposeGroupChange | POST | `/billing-configuration/collection-reminder-schedules/{group}/changes` | WRITE | Configuración: propone o quita cambios del cronograma de recordatorios de cobranza |
