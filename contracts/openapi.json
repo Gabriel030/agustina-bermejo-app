@@ -1094,6 +1094,28 @@
         "required" : [ "amount", "invoiceId", "paidOn", "paymentId", "requestId", "studentCurrentAccountId" ],
         "type" : "object"
       },
+      "AnnualUpfrontListPriceResponse" : {
+        "properties" : {
+          "effectiveOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "finalAmount" : {
+            "$ref" : "#/components/schemas/Money",
+            "description" : "Cuota con el descuento de marketing aplicado; null si no hay precio"
+          },
+          "installmentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "listAmount" : {
+            "$ref" : "#/components/schemas/Money",
+            "description" : "Cuota de lista vigente; null si la carrera no tiene precio de cuota"
+          }
+        },
+        "required" : [ "effectiveOn", "installmentCount" ],
+        "type" : "object"
+      },
       "AnnualUpfrontQuoteResponse" : {
         "properties" : {
           "eligible" : {
@@ -39632,6 +39654,161 @@
           }
         },
         "tags" : [ "annual-upfront-settings-controller" ]
+      }
+    },
+    "/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/list-price" : {
+      "get" : {
+        "operationId" : "AnnualUpfrontListPrice_viewListPrice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "programId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "termId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnualUpfrontListPriceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "annual-upfront-list-price-controller" ]
       }
     },
     "/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/validation" : {

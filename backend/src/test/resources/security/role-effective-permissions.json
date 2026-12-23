@@ -276,6 +276,7 @@
     "billing.complete_refund",
     "billing.decide_authorization_request",
     "billing.discard_draft_invoices",
+    "billing.end_mirror_external_payer",
     "billing.fail_refund",
     "billing.grant_debt_block_exception",
     "billing.grant_student_discount",
