@@ -255,6 +255,8 @@ class PermissionGateCoverageTest {
             "AnnualUpfrontRequestViewController#listRequestsOfCurrentStudent",
             "AnnualUpfrontRequestViewController#viewRequestOfCurrentStudent",
             "AnnualUpfrontRequestViewController#listRequestsOfEnrollmentOfCurrentStudent",
+            "MeDebtBlockExceptionRequestController#requestException",
+            "MeDebtBlockExceptionRequestController#requestState",
             "MeInvoiceController#priceBreakdown",
             "MeInvoiceController#createMpPreference",
             "MeInvoiceController#uploadReceipt",
