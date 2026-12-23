@@ -14,4 +14,4 @@ Prevención: la pantalla de nota de crédito parcial muestra la diferencia de im
 
 ## Imputación suelta de crédito a la factura equivocada (DC-148)
 
-Solo el Director, con motivo, deshace esa imputación; el crédito vuelve al saldo a favor del alumno y la factura se reabre. Auditoría: `PAYMENT_CREDIT_ALLOCATION_UNDONE`.
+Pendiente de implementar: la decisión es una operación nueva, solo Director, con motivo y auditoría, que reutiliza la reversión de imputaciones de `PaymentCreditReversal`. Hasta que esté, la única salida es revocar o contracargar el pago de origen.
