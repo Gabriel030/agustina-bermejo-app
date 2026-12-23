@@ -433,6 +433,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NO_ACTIVE_LATE_PAYMENT_SETTINGS` | no | `NoActiveLatePaymentSettingsException` | billing |
 | `PASSKEY_NOT_AVAILABLE` | no | `PasskeyNotAvailableException` | identity |
 | `PASSKEY_NOT_FOUND` | no | `PasskeyNotFoundException` | identity |
+| `PAYMENT_ALLOCATION_NOT_FOUND` | no | `PaymentAllocationNotFoundException` | billing |
 | `PAYMENT_GATEWAY_NOT_FOUND` | no | `PaymentGatewayNotFoundException` | billing |
 | `PAYMENT_NOT_FOUND` | no | `PaymentNotFoundException` | billing |
 | `PAYMENT_PLAN_OPTION_NOT_FOUND` | no | `PaymentPlanOptionNotFoundException` | billing |

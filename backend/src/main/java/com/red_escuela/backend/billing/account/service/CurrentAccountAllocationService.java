@@ -36,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -163,6 +164,11 @@ public class CurrentAccountAllocationService {
         }
         lockedAccount.requireCreditCovers(accountService.creditAvailableForAllocation(lockedAccount), creditToRemove);
         return reversals;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<PaymentAllocation> findAllocation(Long allocationId) {
+        return allocationRepository.findById(allocationId);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

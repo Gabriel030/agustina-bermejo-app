@@ -1212,3 +1212,10 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Pre-procesamiento (en orden): IdempotencyKeyHandler
 - Eventos que publica: BankTransferReceiptSubmittedEvent
 - Post-procesamiento de BankTransferReceiptSubmittedEvent: —
+
+## Operación UNDO_ACCOUNT_CREDIT_ALLOCATION
+
+- Validaciones (momentos): PAYMENT_REJECTION
+- Pre-procesamiento (en orden): —
+- Eventos que publica: PaymentAllocationReversedEvent
+- Post-procesamiento de PaymentAllocationReversedEvent: LateFeeOnPaymentAllocationReversedListener#reconcileLateFeesOfInvoiceWithReversedPayment

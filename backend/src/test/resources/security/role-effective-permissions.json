@@ -338,6 +338,7 @@
     "billing.set_late_payment_settings",
     "billing.simulate_monthly_run",
     "billing.submit_bank_transfer_receipt",
+    "billing.undo_account_credit_allocation",
     "billing.validate_discount_definition",
     "billing.withdraw_authorization_request",
     "certificate.document_settings_manage",
