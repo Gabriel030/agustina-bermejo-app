@@ -85,6 +85,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e54-reglas-configurables-de-aprobacion.md](specs/e54-reglas-configurables-de-aprobacion.md) | E54: reglas de aprobación y asistencia configurables por materia: conjuntos de reglas, simulador, asignación, cierre con regla aplicada y explicación al docente y al alumno (spec, sin código) | borrador |
 | [e41-comunicacion.md](specs/e41-comunicacion.md) | E41: comunicación: avisos, seguimiento de correo y chat (spec, remanente) | borrador |
 | [e68-backoffice-plataforma.md](specs/e68-backoffice-plataforma.md) | E68: backoffice de plataforma, salud y métricas por ambiente e instituto, mantenimiento por instituto y contrato de mensajería para E67 (spec, sin código) | borrador |
+| [e53-datos-de-facturacion-de-un-tercero.md](specs/e53-datos-de-facturacion-de-un-tercero.md) | E53: datos de facturación de un tercero (CUIT y condición de IVA): perfil del alumno, corrección del personal con historial y copia por cobro (spec, sin código) | borrador |
 | [e46-tope-de-deuda-mesas.md](specs/e46-tope-de-deuda-mesas.md) | E46: tope de deuda para mesas de examen (spec, remanente) | borrador |
 | [e57-campanias.md](specs/e57-campanias.md) | E57: Campañas del CRM, definición del catálogo de facturación con vigencia y carrera, difusión y conversión (spec, sin código) | borrador |
 | [e43-titulos-intermedios.md](specs/e43-titulos-intermedios.md) | E43: títulos intermedios y analítico (spec, remanente: falta el frontend) | borrador |
