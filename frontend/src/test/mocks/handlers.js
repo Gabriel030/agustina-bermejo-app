@@ -21,6 +21,7 @@ import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
+import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
@@ -385,6 +386,7 @@ export const handlers = [
   ),
   http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
+  http.get(`${API}/attendance/risk-threshold-settings`, () => HttpResponse.json({ nearLimitPercent: 80 })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
@@ -919,4 +921,5 @@ export const handlers = [
   ...forecastHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
+  ...feedbackHandlers,
 ];

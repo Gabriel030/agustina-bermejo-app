@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { canEditOffer, offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { Users, MapPin, Clock, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
@@ -181,6 +183,8 @@ export function PreceptorDetalleCurso() {
   const { cursoId } = useParams();
   const navigate = useNavigate();
   const basePath = useRoleBasePath();
+  const { permissionCodes } = useMyPermissions();
+  const canEdit = canEditOffer(permissionCodes, basePath, 'academicstructure.manage_courses');
   const {
     data: curso,
     isLoading: loadingCurso,
@@ -228,10 +232,20 @@ export function PreceptorDetalleCurso() {
       description={`${formatCourseDuration(curso?.durationMonths)} · ${categoryLabel(curso?.area)}`}
       back={{ to: `${basePath}/oferta-academica?tab=cursos`, label: 'Oferta académica' }}
       action={
-        basePath !== '/director' && (
-          <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-            Iniciar alta de ciclo
-          </Button>
+        (canEdit || basePath !== '/director') && (
+          <div className="flex flex-wrap gap-2 max-sm:w-full">
+            {canEdit && (
+              <Button variant="outline" onClick={() => navigate(offerPaths(basePath).courseEdit(cursoId))}>
+                <Pencil className="mr-1.5 h-4 w-4" />
+                Editar datos
+              </Button>
+            )}
+            {basePath !== '/director' && (
+              <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+                Iniciar alta de ciclo
+              </Button>
+            )}
+          </div>
         )
       }
     >

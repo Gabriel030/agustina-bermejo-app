@@ -34,6 +34,13 @@ public class AnnualUpfrontTermsReader {
     }
 
     @Transactional(readOnly = true)
+    public AnnualUpfrontTermsView findCurrentTermsWithPublisher() {
+        AnnualUpfrontTermsVersion latest = requireLatest();
+        Map<Long, String> names = personNames.findFullNamesByPersonId(publisherIdsOf(List.of(latest)));
+        return AnnualUpfrontTermsView.of(latest, true, publisherNameOf(latest, names));
+    }
+
+    @Transactional(readOnly = true)
     public AnnualUpfrontTermsView findTermsOfVersion(int versionNumber) {
         AnnualUpfrontTermsVersion latest = requireLatest();
         AnnualUpfrontTermsVersion found = repository.findByVersionNumber(versionNumber)

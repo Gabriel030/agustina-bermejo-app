@@ -5,9 +5,11 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { axe } from '@/test/axe';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { TopNav } from '@/components/TopNav';
+import { TOP_NAV_BREAKPOINTS } from '@/components/topNavBreakpoint';
 import { groupMenuItems, menuItemsFor } from '@/routes/roleMenu';
 
 vi.mock('@/components/UserAvatar', () => ({ UserAvatar: () => null }));
+vi.mock('@/features/people-search/hooks/usePeopleSearchAccess', () => ({ usePeopleSearchAccess: () => ({ canSearch: true }) }));
 
 const logout = vi.fn();
 const authState = { roles: ['DIRECTOR'] };
@@ -25,11 +27,11 @@ afterEach(() => {
   authState.roles = ['DIRECTOR'];
 });
 
-function renderTopNav({ role = 'director', route = '/director/inicio', filter = () => true, approvalsTo } = {}) {
+function renderTopNav({ role = 'director', route = '/director/inicio', filter = () => true, approvalsTo, breakpoint } = {}) {
   const items = menuItemsFor(role).filter(filter);
   return renderWithProviders(
     <ThemeProvider>
-      <TopNav titulo="ADMIN" items={items} groups={groupMenuItems(role, items)} approvalsTo={approvalsTo} />
+      <TopNav titulo="ADMIN" items={items} groups={groupMenuItems(role, items)} approvalsTo={approvalsTo} breakpoint={breakpoint} />
     </ThemeProvider>,
     { route },
   );
@@ -66,6 +68,27 @@ describe('TopNav', () => {
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).queryByRole('link', { name: /Aprobaciones/ })).not.toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /^Aprobaciones/ })).toHaveAttribute('href', '/director/aprobaciones');
+  });
+
+  it('givesTheDirectorBarAnIconOnlySearchWithATooltipWhenCompact', () => {
+    renderTopNav({ breakpoint: TOP_NAV_BREAKPOINTS.wideDirector });
+
+    expect(screen.getByRole('button', { name: 'Buscar persona' })).toHaveAttribute('title', 'Buscar persona');
+    expect(screen.queryByText('Buscar persona')).not.toBeInTheDocument();
+  });
+
+  it('keepsTheLabeledSearchInTheStandardBar', () => {
+    renderTopNav({ breakpoint: TOP_NAV_BREAKPOINTS.wide });
+
+    expect(screen.getByText('Buscar persona')).toBeInTheDocument();
+  });
+
+  it('usesTheTighterPaddingOnBarButtonsWhenCompact', () => {
+    renderTopNav({ breakpoint: TOP_NAV_BREAKPOINTS.wideDirector });
+
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveClass('px-2');
+    expect(trigger('Cursada')).toHaveClass('px-2');
+    expect(trigger('Cursada')).not.toHaveClass('px-2.5');
   });
 
   it('dropsTheCtrlKHintAndTheAvatarChevron', async () => {
@@ -240,7 +263,7 @@ describe('TopNav', () => {
     await user.click(trigger('Ingreso'));
     const panel = document.getElementById(trigger('Ingreso').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Solicitudes y espera(2)', 'Interesados (CRM)(7)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Solicitudes y espera(2)', 'Interesados (CRM)(8)']);
   });
 
   it('opensTheDirectorBillingGridWithCollectionPricingAndBalance', async () => {

@@ -124,8 +124,8 @@ function entryOf(kind, payment) {
 export function menuEntriesOf(payment, isDirector) {
   const entries = [];
   if (payment.status === 'APPROVED') {
-    entries.push(entryOf('chargeback', payment));
-    if (isDirector && payment.methodType === 'BANK_TRANSFER') entries.push(entryOf('revocation', payment));
+    if (payment.methodType !== 'CASH') entries.push(entryOf('chargeback', payment));
+    if (isDirector) entries.push(entryOf('revocation', payment));
   }
   if (payment.status === 'CHARGED_BACK' && payment.chargeback && !payment.chargeback.reversedOn) {
     entries.push(entryOf('reversal', payment));

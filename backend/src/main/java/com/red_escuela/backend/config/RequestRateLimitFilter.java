@@ -39,12 +39,15 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
     private static final String MONITORING_TUNNEL_PATH = "/public/monitoring/tunnel";
     private static final String MONITORING_TUNNEL_GLOBAL_KEY = "monitoring-tunnel-global";
     private static final String PLATFORM_HEARTBEAT_PATH = "/platform-sync/heartbeat";
+    private static final String FEEDBACK_PATH = "/feedback";
+    private static final String FEEDBACK_RATE_LIMITED_CODE = "FEEDBACK_RATE_LIMITED";
 
     private final Map<String, KeyedRateLimiter> publicLimiters;
     private final KeyedRateLimiter staffProspectsLimiter;
     private final KeyedRateLimiter userReadLimiter;
     private final KeyedRateLimiter userWriteLimiter;
     private final KeyedRateLimiter monitoringTunnelGlobalLimiter;
+    private final KeyedRateLimiter feedbackLimiter;
     private final boolean monitoringTunnelActive;
     private final JsonErrorResponseWriter errorWriter;
 
@@ -66,12 +69,14 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
             @Value("${app.rate-limit.user-write.refill-per-minute:120}") int userWriteRefill,
             @Value("${app.rate-limit.monitoring-tunnel-global.capacity:120}") int monitoringTunnelGlobalCapacity,
             @Value("${app.rate-limit.monitoring-tunnel-global.refill-per-minute:120}") int monitoringTunnelGlobalRefill,
+            @Value("${app.rate-limit.feedback.capacity:5}") int feedbackCapacity,
+            @Value("${app.rate-limit.feedback.refill-per-hour:5}") int feedbackRefillPerHour,
             @Value("${sentry.dsn:}") String sentryDsn) {
         this(errorWriter, Clock.systemUTC(), maxTrackedKeys, refreshCapacity, refreshRefill, resetPasswordCapacity,
                 resetPasswordRefill, prospectsCapacity, prospectsRefill, staffProspectsCapacity, staffProspectsRefill,
                 userReadCapacity, userReadRefill,
                 userWriteCapacity, userWriteRefill, monitoringTunnelGlobalCapacity, monitoringTunnelGlobalRefill,
-                sentryDsn != null && !sentryDsn.isBlank());
+                feedbackCapacity, feedbackRefillPerHour, sentryDsn != null && !sentryDsn.isBlank());
     }
 
     RequestRateLimitFilter(JsonErrorResponseWriter errorWriter, Clock clock, int maxTrackedKeys, int refreshCapacity,
@@ -79,11 +84,14 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
                            int prospectsRefill, int staffProspectsCapacity, int staffProspectsRefill,
                            int userReadCapacity, int userReadRefill, int userWriteCapacity,
                            int userWriteRefill, int monitoringTunnelGlobalCapacity,
-                           int monitoringTunnelGlobalRefill, boolean monitoringTunnelActive) {
+                           int monitoringTunnelGlobalRefill, int feedbackCapacity, int feedbackRefillPerHour,
+                           boolean monitoringTunnelActive) {
         this.errorWriter = errorWriter;
         this.monitoringTunnelActive = monitoringTunnelActive;
         this.monitoringTunnelGlobalLimiter = new KeyedRateLimiter(monitoringTunnelGlobalCapacity,
                 monitoringTunnelGlobalRefill, 1, IDLE_WINDOW, clock);
+        this.feedbackLimiter = new KeyedRateLimiter(feedbackCapacity, feedbackRefillPerHour, Duration.ofHours(1), maxTrackedKeys,
+                IDLE_WINDOW, clock);
         this.publicLimiters = Map.ofEntries(
                 Map.entry("/auth/refresh", new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
                 Map.entry("/auth/reset-password", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
@@ -106,14 +114,32 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain) throws ServletException, IOException {
+        KeyedRateLimiter.Decision feedbackDecision = decideFeedbackSubmission(request);
+        if (!feedbackDecision.allowed()) {
+            rejectWith(response, feedbackDecision, new ErrorCodeResponse(FEEDBACK_RATE_LIMITED_CODE, true));
+            return;
+        }
         KeyedRateLimiter.Decision decision = decide(request);
         if (decision.allowed()) {
             filterChain.doFilter(request, response);
             return;
         }
         RequestRateLimitExceededException exception = new RequestRateLimitExceededException(decision.retryAfter());
+        rejectWith(response, decision, ErrorCodeResponse.of(exception));
+    }
+
+    private void rejectWith(HttpServletResponse response, KeyedRateLimiter.Decision decision, ErrorCodeResponse body) throws IOException {
         response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(decision.retryAfter().toSeconds()));
-        errorWriter.write(response, HttpStatus.TOO_MANY_REQUESTS.value(), ErrorCodeResponse.of(exception));
+        errorWriter.write(response, HttpStatus.TOO_MANY_REQUESTS.value(), body);
+    }
+
+    private KeyedRateLimiter.Decision decideFeedbackSubmission(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String user = authenticatedUser();
+        if (user == null || !POST.equals(request.getMethod()) || !FEEDBACK_PATH.equals(path)) {
+            return permitted();
+        }
+        return feedbackLimiter.tryConsume(user);
     }
 
     @Scheduled(cron = "0 */10 * * * *", zone = "${app.timezone}")
@@ -128,7 +154,7 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
     private List<KeyedRateLimiter> allLimiters() {
         return Stream.concat(
                 publicLimiters.values().stream(),
-                Stream.of(staffProspectsLimiter, userReadLimiter, userWriteLimiter, monitoringTunnelGlobalLimiter)).toList();
+                Stream.of(staffProspectsLimiter, userReadLimiter, userWriteLimiter, monitoringTunnelGlobalLimiter, feedbackLimiter)).toList();
     }
 
     private KeyedRateLimiter.Decision decide(HttpServletRequest request) {

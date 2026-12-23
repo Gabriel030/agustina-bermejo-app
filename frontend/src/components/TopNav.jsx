@@ -6,7 +6,7 @@ import { RoleSwitcher } from '@/components/RoleSwitcher';
 import { ApprovalsShortcut } from '@/components/ApprovalsShortcut';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserAvatar } from '@/components/UserAvatar';
-import { MENU_ROW, MenuLink, TOP_NAV_BUTTON, TOP_NAV_BUTTON_ACTIVE, TopNavMenu } from '@/components/TopNavMenu';
+import { MENU_ROW, MenuLink, TOP_NAV_BUTTON, TOP_NAV_BUTTON_ACTIVE, TOP_NAV_BUTTON_COMPACT, TopNavMenu } from '@/components/TopNavMenu';
 import { TopNavGridPanel } from '@/components/TopNavGridPanel';
 import { TopNavCatalogPanel } from '@/features/enrollment';
 import { NotificationBell } from '@/features/notifications';
@@ -20,15 +20,15 @@ import { useTopNavMenus } from '@/hooks/useTopNavMenus';
 import { TOP_NAV_BREAKPOINTS } from '@/components/topNavBreakpoint';
 import { buildTopNavEntries, isPathWithin } from '@/routes/navModel';
 
-function BarLink({ item }) {
+function BarLink({ item, compact }) {
   return (
-    <NavLink to={item.to} className={({ isActive }) => cn(TOP_NAV_BUTTON, isActive && TOP_NAV_BUTTON_ACTIVE)}>
+    <NavLink to={item.to} className={({ isActive }) => cn(TOP_NAV_BUTTON, compact && TOP_NAV_BUTTON_COMPACT, isActive && TOP_NAV_BUTTON_ACTIVE)}>
       {item.label}
     </NavLink>
   );
 }
 
-function GroupMenu({ entry, pathname, menus }) {
+function GroupMenu({ entry, pathname, menus, compact }) {
   return (
     <TopNavMenu
       id={entry.id}
@@ -36,6 +36,7 @@ function GroupMenu({ entry, pathname, menus }) {
       open={menus.openId === entry.id}
       active={entry.items.some((item) => isPathWithin(item.to, pathname))}
       wide={entry.wide}
+      triggerClassName={compact ? TOP_NAV_BUTTON_COMPACT : undefined}
       trigger={entry.label}
     >
       {entry.sections ? (
@@ -53,7 +54,7 @@ function GroupMenu({ entry, pathname, menus }) {
   );
 }
 
-function CatalogMenu({ entry, pathname, menus }) {
+function CatalogMenu({ entry, pathname, menus, compact }) {
   return (
     <TopNavMenu
       id={entry.id}
@@ -61,6 +62,7 @@ function CatalogMenu({ entry, pathname, menus }) {
       open={menus.openId === entry.id}
       active={isPathWithin(entry.item.to, pathname)}
       placement="bar"
+      triggerClassName={compact ? TOP_NAV_BUTTON_COMPACT : undefined}
       trigger={entry.item.label}
     >
       {menus.openId === entry.id && <TopNavCatalogPanel menus={menus} />}
@@ -152,6 +154,7 @@ export function TopNav({ titulo, items, groups, approvalsTo, breakpoint = TOP_NA
   const { pathname } = useLocation();
   const menus = useTopNavMenus(pathname);
   const entries = buildTopNavEntries(items, groups).filter((entry) => !(approvalsTo && entry.type === 'link' && entry.item.to === approvalsTo));
+  const compact = breakpoint.compact;
 
   return (
     <div className={cn('relative z-30 mx-auto mt-4 hidden min-h-14 w-[calc(100%-2rem)] max-w-[1248px] shrink-0 items-center gap-0.5 rounded-card border border-border bg-surface px-3', breakpoint.barVisible)}>
@@ -164,14 +167,14 @@ export function TopNav({ titulo, items, groups, approvalsTo, breakpoint = TOP_NA
       </Link>
       <nav aria-label="Principal" className="flex min-w-0 flex-1 items-center gap-0.5">
         {entries.map((entry) => {
-          if (entry.type === 'link') return <BarLink key={entry.id} item={entry.item} />;
-          if (entry.type === 'catalog') return <CatalogMenu key={entry.id} entry={entry} pathname={pathname} menus={menus} />;
-          return <GroupMenu key={entry.id} entry={entry} pathname={pathname} menus={menus} />;
+          if (entry.type === 'link') return <BarLink key={entry.id} item={entry.item} compact={compact} />;
+          if (entry.type === 'catalog') return <CatalogMenu key={entry.id} entry={entry} pathname={pathname} menus={menus} compact={compact} />;
+          return <GroupMenu key={entry.id} entry={entry} pathname={pathname} menus={menus} compact={compact} />;
         })}
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-1">
-        {approvalsTo && <ApprovalsShortcut to={approvalsTo} />}
-        <PeopleSearch />
+        {approvalsTo && <ApprovalsShortcut to={approvalsTo} compact={compact} />}
+        <PeopleSearch iconOnly={compact} />
         <ThemeToggle />
         <NotificationBell />
         <HelpMenu menus={menus} />

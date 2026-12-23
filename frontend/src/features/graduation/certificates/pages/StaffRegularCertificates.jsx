@@ -18,6 +18,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { DataTable } from '@/components/table/DataTable';
 import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { formatearFecha } from '@/lib/comisiones';
+import { formatPercent } from '@/lib/formatNumber';
 import {
   useIssueRegularCertificate,
   useIssuedRegularCertificates,
@@ -74,8 +75,13 @@ function dialogDescription(kind, name) {
   return `La constancia de ${name} pasa a Revocada y su código deja de verificar. No se puede deshacer.`;
 }
 
-function HolderCell({ name }) {
-  return <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{name ?? DASH}</span>;
+function HolderCell({ name, email }) {
+  return (
+    <div className="min-w-0">
+      <span className="block font-heading text-size-14 font-semibold leading-tight text-ink">{name ?? DASH}</span>
+      {email && <span className="block truncate text-size-12 text-ink-faint">{email}</span>}
+    </div>
+  );
 }
 
 function SummaryLinks({ row, role }) {
@@ -92,6 +98,15 @@ function SummaryLinks({ row, role }) {
   );
 }
 
+const REQUEST_STATUS_LABELS = {
+  PENDING_STAFF: 'Pendiente',
+  PENDING_APPROVAL: 'Pendiente de aprobación',
+};
+
+function requestStatusLabel(outcome) {
+  return REQUEST_STATUS_LABELS[outcome] ?? REQUEST_STATUS_LABELS.PENDING_STAFF;
+}
+
 function pendingColumns({ onAction, canRequest }) {
   return [
     {
@@ -100,7 +115,7 @@ function pendingColumns({ onAction, canRequest }) {
       accessorFn: (row) => row.studentName ?? '',
       enableColumnFilter: true,
       meta: { cardTitle: true, filterable: true, filterTitle: 'alumno', filterType: 'text' },
-      cell: ({ row }) => <HolderCell name={row.original.studentName} />,
+      cell: ({ row }) => <HolderCell name={row.original.studentName} email={row.original.studentEmail} />,
     },
     {
       id: 'program',
@@ -109,6 +124,18 @@ function pendingColumns({ onAction, canRequest }) {
       enableColumnFilter: true,
       meta: { filterable: true, filterTitle: 'carrera' },
       cell: ({ row }) => <span className="text-size-13 text-ink">{row.original.programName ?? DASH}</span>,
+    },
+    {
+      id: 'attendance',
+      header: 'Asistencia %',
+      accessorFn: (row) => row.attendancePercent ?? null,
+      sortUndefined: 'last',
+      meta: { headerClassName: 'whitespace-nowrap' },
+      cell: ({ row }) => (
+        <span className="text-size-13 tabular-nums text-ink">
+          {row.original.attendancePercent == null ? DASH : formatPercent(row.original.attendancePercent)}
+        </span>
+      ),
     },
     {
       id: 'requestedAt',
@@ -121,11 +148,11 @@ function pendingColumns({ onAction, canRequest }) {
     {
       id: 'status',
       header: 'Estado',
-      accessorFn: () => 'Pendiente',
+      accessorFn: (row) => requestStatusLabel(row.outcome),
       enableSorting: false,
       enableColumnFilter: true,
       meta: { filterable: true, filterTitle: 'estado' },
-      cell: () => <StatusPill tone="warning">Pendiente</StatusPill>,
+      cell: ({ row }) => <StatusPill tone="warning">{requestStatusLabel(row.original.outcome)}</StatusPill>,
     },
     {
       id: 'debt',
@@ -300,7 +327,7 @@ function IssuedTable({ rows, query, isDirector, onAction, onDownload, onCopyLink
 
 function matchesSearch(row, needle) {
   if (!needle) return true;
-  return `${row.studentName ?? ''} ${row.programName ?? ''}`.toLowerCase().includes(needle);
+  return `${row.studentName ?? ''} ${row.studentDni ?? ''} ${row.programName ?? ''}`.toLowerCase().includes(needle);
 }
 
 const SECTION_EMPTY = {
@@ -432,7 +459,7 @@ export function StaffRegularCertificates() {
           ))}
         </KpiSegmentedGroup>
         {tab !== 'excepciones' && (
-          <Buscador ariaLabel="Buscar por alumno o carrera" placeholder="Buscar por alumno o carrera" value={search} onChange={setSearch} />
+          <Buscador ariaLabel="Buscar por alumno, DNI o carrera" placeholder="Buscar por alumno, DNI o carrera" value={search} onChange={setSearch} />
         )}
         {tab === 'pedidos' && (
           <PendingTable rows={pendingRows} query={pending} role={role} canRequest={canRequestException} onAction={onAction} emptyState={emptyFor('pedidos')} />
