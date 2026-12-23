@@ -1,6 +1,7 @@
 import { Receipt } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { DisabledReason } from '@/components/DisabledReason';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/Card';
@@ -35,6 +36,7 @@ import {
 import { totalPagesOf } from '@/features/crm/lib/prospectCrm';
 
 const MANAGE_PERMISSION = 'crm.manage_budget';
+const EDIT_LOCKED_REASON = 'Los topes los carga Dirección.';
 
 function buildColumns() {
   return [
@@ -201,14 +203,16 @@ export function PresupuestoDetalle() {
       description="Cómo se usó el tope de este trimestre"
       action={
         budget.data && !forbidden && (
-          <Button
-            type="button"
-            className="max-md:h-11"
-            disabled={!canManage}
-            onClick={(event) => setEditing({ trigger: event.currentTarget })}
-          >
-            Editar tope
-          </Button>
+          <DisabledReason reason={canManage ? null : EDIT_LOCKED_REASON}>
+            <Button
+              type="button"
+              className="max-md:h-11"
+              disabled={!canManage}
+              onClick={(event) => setEditing({ trigger: event.currentTarget })}
+            >
+              Editar tope
+            </Button>
+          </DisabledReason>
         )
       }
     >

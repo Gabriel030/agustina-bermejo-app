@@ -6,6 +6,7 @@ import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
+import { DisabledReason } from '@/components/DisabledReason';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
@@ -155,6 +156,12 @@ function DetalleMesa({ mesaId, role, onBack }) {
   const gestiona = boardRoleCaps(role).manages;
   const ahora = new Date();
   const examenPendiente = ahora < new Date(mesa.examDate);
+  const motivoSoloLectura = cancelada ? 'La mesa está cancelada.' : 'El acta ya está cerrada.';
+  const motivoNoModificable = modificable ? null : 'Solo se puede cambiar una mesa programada.';
+  const motivoNotaFinal = conNotaFinal ? 'Hay alumnos con nota final cargada.' : null;
+  const motivoReprogramarOCancelar = motivoNoModificable ?? motivoNotaFinal;
+  const motivoTribunal = soloLectura ? motivoSoloLectura : null;
+  const motivoCierre = (soloLectura ? motivoSoloLectura : null) ?? (examenPendiente ? 'El acta se cierra después del examen.' : null);
   const ventanaAbierta = soloLectura
     ? false
     : mesa.registrationStart && mesa.registrationEnd
@@ -247,18 +254,26 @@ function DetalleMesa({ mesaId, role, onBack }) {
               </Button>
             )}
             {gestiona && <>
-              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={!modificable || conNotaFinal} onClick={() => setReprogramando(true)}>
-                Reprogramar
-              </Button>
-              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8 text-danger" disabled={!modificable || conNotaFinal} onClick={() => setCancelando(true)}>
-                Cancelar mesa
-              </Button>
-              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura} onClick={() => setModalTribunal(true)}>
-                Asignar tribunal
-              </Button>
-              <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente} onClick={() => setConfirmarCierre(true)}>
-                Cerrar acta
-              </Button>
+              <DisabledReason reason={motivoReprogramarOCancelar}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={!modificable || conNotaFinal} onClick={() => setReprogramando(true)}>
+                  Reprogramar
+                </Button>
+              </DisabledReason>
+              <DisabledReason reason={motivoReprogramarOCancelar}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8 text-danger" disabled={!modificable || conNotaFinal} onClick={() => setCancelando(true)}>
+                  Cancelar mesa
+                </Button>
+              </DisabledReason>
+              <DisabledReason reason={motivoTribunal}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura} onClick={() => setModalTribunal(true)}>
+                  Asignar tribunal
+                </Button>
+              </DisabledReason>
+              <DisabledReason reason={motivoCierre}>
+                <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente} onClick={() => setConfirmarCierre(true)}>
+                  Cerrar acta
+                </Button>
+              </DisabledReason>
             </>}
           </div>
         </div>
