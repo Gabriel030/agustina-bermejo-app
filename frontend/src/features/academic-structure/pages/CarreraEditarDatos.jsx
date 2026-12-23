@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
+import { offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useProgram, useUpdateProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
 import {
@@ -32,6 +34,7 @@ const LEVEL_OPTIONS = [
 
 export function CarreraEditarDatos() {
   const { id } = useParams();
+  const paths = offerPaths(useRoleBasePath());
   const { data: program, isError, error, refetch } = useProgram(id);
 
   if (program) return <CarreraEditarDatosForm key={program.id} id={id} program={program} />;
@@ -43,7 +46,7 @@ export function CarreraEditarDatos() {
           error={error}
           onRetry={refetch}
           resource="la carrera"
-          backTo="/administrativo/gestion-academica?section=carreras"
+          backTo={paths.programsList}
           backLabel="carreras"
         />
       </PageContainer>
@@ -58,6 +61,7 @@ export function CarreraEditarDatos() {
 }
 
 function CarreraEditarDatosForm({ id, program }) {
+  const paths = offerPaths(useRoleBasePath());
   const navigate = useNavigate();
   const updateProgram = useUpdateProgram(id);
 
@@ -103,7 +107,7 @@ function CarreraEditarDatosForm({ id, program }) {
         admissionRequirements: admissionRequirements.trim() || null,
       });
       toast.success('Datos actualizados');
-      navigate(`/administrativo/gestion-academica/carreras/${id}`);
+      navigate(paths.programDetail(id));
     } catch (err) {
       setSubmitError(describeSaveError(err, 'No se pudieron guardar los cambios. Intentá de nuevo.').message);
     }
@@ -111,7 +115,7 @@ function CarreraEditarDatosForm({ id, program }) {
 
   return (
     <PageContainer
-      back={{ to: `/administrativo/gestion-academica/carreras/${id}`, label: program.name ?? 'Carrera' }}
+      back={{ to: paths.programDetail(id), label: program.name ?? 'Carrera' }}
       title="Editar datos"
     >
       <div className="flex flex-col gap-4">
@@ -199,7 +203,7 @@ function CarreraEditarDatosForm({ id, program }) {
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
-              onClick={() => requestNavigation(`/administrativo/gestion-academica/carreras/${id}`)}
+              onClick={() => requestNavigation(paths.programDetail(id))}
             >
               Cancelar
             </Button>

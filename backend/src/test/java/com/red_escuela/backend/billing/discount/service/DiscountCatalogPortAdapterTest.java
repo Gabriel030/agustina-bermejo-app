@@ -13,6 +13,7 @@ import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.domain.Percentage;
 import com.red_escuela.backend.shared.module.DiscountBudgetCategory;
 import com.red_escuela.backend.shared.module.DiscountCatalogItem;
+import com.red_escuela.backend.shared.module.DiscountOfferKind;
 import com.red_escuela.backend.shared.module.DiscountCostEstimate;
 import com.red_escuela.backend.shared.module.DiscountCostQuery;
 import com.red_escuela.backend.shared.module.DiscountTerms;
@@ -72,6 +73,7 @@ class DiscountCatalogPortAdapterTest {
         assertThat(item.name()).isEqualTo("Beca general");
         assertThat(item.category()).isEqualTo(DiscountBudgetCategory.INSTALLMENTS);
         assertThat(item.grantable()).isTrue();
+        assertThat(item.kind()).contains(DiscountOfferKind.SCHOLARSHIP);
         assertThat(item.terms().orElseThrow().percentage().orElseThrow()).isEqualTo(Percentage.ofPoints(new BigDecimal("30")));
     }
 

@@ -18,15 +18,15 @@ Preceptor, Administrativo, Subdirector y Director. Los cierres de las comisiones
 ## Pasos
 
 1. Entrá a **Períodos** en el menú. La pantalla se llama «Períodos».
-2. Buscá el período en la tabla. Cada fila muestra el período, el tipo, las fechas, el estado (Activo o Inactivo) y la inscripción.
+2. Buscá el período en la tabla. Cada fila muestra el período, el tipo, las fechas, el estado (Próximo, Activo o Cerrado, según las fechas) y la inscripción.
 3. Antes de desactivarlo, revisá en **Cierres de comisión** que no queden comisiones del período sin cerrar (Administrativo, Subdirector y Director).
-4. Volvé a **Períodos**, abrí el menú de acciones de la fila (los tres puntos) y elegí **Desactivar período**.
+4. Volvé a **Períodos**, tocá el botón **Desactivar** de la fila.
 5. Tocá **Confirmar** en el cuadro que aparece.
 
 ## Reglas
 
 - El plazo de gracia es de 14 días corridos desde la fecha de fin del período. Pasados los 14 días, el plazo está vencido.
-- Una inscripción abierta a mano con **Abrir inscripción ahora** deja de valer sola cuando termina el período.
+- Una inscripción abierta a mano con **Abrir inscripción** deja de valer sola cuando termina el período.
 - Todos los días, el sistema desactiva por su cuenta los períodos activos que ya pasaron el plazo de gracia.
 - Un período no se desactiva (ni a mano ni solo) si todavía tiene matrículas activas o en espera en sus comisiones. Esas matrículas se resuelven al cerrar cada comisión.
 - No puede haber dos períodos activos del mismo año y tipo. Para activar uno hay que desactivar antes el otro.

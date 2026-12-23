@@ -735,6 +735,46 @@ describe('FinancialDashboardPage', () => {
     expect(debtorRequests.at(-1).searchParams.get('page')).toBe('1');
   });
 
+  it('asks the debtors list with the typed search and goes back to the first page', async () => {
+    const debtorRequests = [];
+    install({ debtorRequests, debtorPages: 2 });
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    await screen.findByText('Ana Pérez');
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+    await screen.findByText('Beto Gómez');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar alumno con deuda' }), '30111222');
+
+    await waitFor(() => expect(debtorRequests.at(-1).searchParams.get('q')).toBe('30111222'));
+    expect(debtorRequests.at(-1).searchParams.get('page')).toBe('0');
+  });
+
+  it('says that no student matches the search instead of claiming there are no debtors', async () => {
+    install();
+    server.use(http.get(`${API}/financial-dashboard/debtors/page`, ({ request }) => {
+      const hasSearch = new URL(request.url).searchParams.has('q');
+      const items = hasSearch ? [] : [{ studentId: 7, fullName: 'Ana Pérez', dni: '30111222', enrollmentName: 'Tecnicatura', totalDebt: money('150000.00'), debtAgeDays: 20 }];
+      return HttpResponse.json({ items, page: 0, size: 10, totalElements: items.length });
+    }));
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    await screen.findByText('Ana Pérez');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar alumno con deuda' }), 'zzz');
+
+    expect(await screen.findByText('Ningún alumno coincide con la búsqueda')).toBeInTheDocument();
+    expect(screen.queryByText('Sin alumnos con deuda vencida')).not.toBeInTheDocument();
+  });
+
+  it('does not send the search parameter while the box is empty', async () => {
+    const debtorRequests = [];
+    install({ debtorRequests });
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    await screen.findByText('Ana Pérez');
+
+    expect(debtorRequests.at(-1).searchParams.has('q')).toBe(false);
+  });
+
   it.each([403, 500])('shows an error with retry, never "no data", when the debtors list answers %i', async (status) => {
     install({ debtorsStatus: status });
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });

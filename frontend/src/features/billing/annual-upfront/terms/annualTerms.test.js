@@ -3,11 +3,15 @@ import { publisherLabelOf } from './annualTerms';
 
 describe('publisherLabelOf', () => {
   it('showsSystemWhenThereIsNoPublisherPerson', () => {
-    expect(publisherLabelOf(null)).toBe('Sistema');
-    expect(publisherLabelOf(undefined)).toBe('Sistema');
+    expect(publisherLabelOf({ publishedByPersonId: null })).toBe('Sistema');
+    expect(publisherLabelOf({})).toBe('Sistema');
   });
 
-  it('showsPersonIdWhenPublishedByAPerson', () => {
-    expect(publisherLabelOf(7)).toBe('Persona #7');
+  it('showsThePublisherNameWhenTheServerSendsIt', () => {
+    expect(publisherLabelOf({ publishedByPersonId: 7, publishedByName: 'Director Demo' })).toBe('Director Demo');
+  });
+
+  it('showsPersonIdWhenThereIsNoName', () => {
+    expect(publisherLabelOf({ publishedByPersonId: 7 })).toBe('Persona #7');
   });
 });

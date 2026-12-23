@@ -1,6 +1,5 @@
-package com.red_escuela.backend.identity.specialist;
+package com.red_escuela.backend.identity.policy;
 
-import com.red_escuela.backend.identity.domain.BrandingKind;
 import com.red_escuela.backend.identity.exception.InvalidBrandingImageException;
 import org.junit.jupiter.api.Test;
 

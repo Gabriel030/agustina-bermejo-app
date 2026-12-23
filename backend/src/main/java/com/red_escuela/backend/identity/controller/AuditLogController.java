@@ -4,6 +4,7 @@ import com.red_escuela.backend.identity.usecase.audit.ListAuditLogUseCase;
 import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditLogFilter;
+import com.red_escuela.backend.shared.audit.AuditLogSort;
 import com.red_escuela.backend.shared.audit.AuditLogView;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -33,12 +34,15 @@ public class AuditLogController {
                                                    @RequestParam(required = false) Long entityId,
                                                    @RequestParam(required = false) Long actorPersonId,
                                                    @RequestParam(required = false) String actorName,
+                                                   @RequestParam(required = false) String reason,
+                                                   @RequestParam(required = false) String q,
+                                                   @RequestParam(required = false) String sort,
                                                    @RequestParam(required = false) List<String> actorRole,
                                                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                                    @RequestParam(defaultValue = "0") int page,
                                                    @RequestParam(defaultValue = "50") int size) {
-        return listAuditLogUseCase.list(
-                new AuditLogFilter(action, entityType, entityId, actorPersonId, actorRole, from, to), actorName, page, size);
+        AuditLogFilter filter = new AuditLogFilter(action, entityType, entityId, actorPersonId, actorRole, from, to).containingReason(reason);
+        return listAuditLogUseCase.list(filter, actorName, q, AuditLogSort.parse(sort), page, size);
     }
 }

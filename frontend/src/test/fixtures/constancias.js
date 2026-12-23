@@ -259,6 +259,8 @@ export function regularCertificateRequest(overrides = {}) {
     id: 301,
     studentId: 41,
     studentName: 'Lucía Fernández',
+    studentEmail: 'lucia.fernandez@example.com',
+    studentDni: '30111222',
     programName: 'Tecnicatura en Enfermería',
     kind: 'PROGRAM',
     enrollmentId: 77,

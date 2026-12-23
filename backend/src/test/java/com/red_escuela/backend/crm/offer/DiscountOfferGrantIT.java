@@ -23,6 +23,7 @@ import com.red_escuela.backend.shared.module.DiscountBudgetCategory;
 import com.red_escuela.backend.shared.module.DiscountCatalogItem;
 import com.red_escuela.backend.shared.module.DiscountCatalogPort;
 import com.red_escuela.backend.shared.module.DiscountCostEstimate;
+import com.red_escuela.backend.shared.module.DiscountOfferKind;
 import com.red_escuela.backend.shared.module.DiscountGrantOutcome;
 import com.red_escuela.backend.shared.module.DiscountGrantPort;
 import com.red_escuela.backend.shared.module.DiscountGrantRequest;
@@ -81,7 +82,7 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
         administrativePerson = newPerson("administrativo", "ADMINISTRATIVO");
         administrative = tokenOf(administrativePerson);
         DiscountCatalogItem grantable = new DiscountCatalogItem(GRANTABLE_DEFINITION, "Beca parcial", DiscountBudgetCategory.INSTALLMENTS,
-                Optional.empty(), Optional.empty(), true);
+                Optional.empty(), Optional.empty(), Optional.of(DiscountOfferKind.SCHOLARSHIP));
         doReturn(List.of(grantable)).when(catalogPort).listAvailable(DiscountBudgetCategory.INSTALLMENTS);
         doAnswer(call -> DiscountCostEstimate.estimated(Money.of(new BigDecimal("400.00"), Currency.ARS))).when(catalogPort).estimateCost(any());
         program = programOf("Carrera ofertada");

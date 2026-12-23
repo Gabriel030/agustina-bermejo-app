@@ -1,8 +1,9 @@
 package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.identity.api.InstitutionBrandingApplier;
 import com.red_escuela.backend.identity.domain.BrandedImage;
-import com.red_escuela.backend.identity.domain.BrandingKind;
+import com.red_escuela.backend.identity.policy.BrandingKind;
 import com.red_escuela.backend.identity.dto.BrandingSummaryResponse;
 import com.red_escuela.backend.identity.entity.InstitutionBranding;
 import com.red_escuela.backend.identity.exception.BrandingNotFoundException;
@@ -18,8 +19,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.time.Clock;
-import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
@@ -27,29 +26,19 @@ import java.util.List;
 public class InstitutionBrandingStore {
 
     private final InstitutionBrandingRepository repository;
-    private final BrandingImageValidator validator;
+    private final InstitutionBrandingApplier applier;
     private final CurrentActorFinder currentActorFinder;
-    private final Clock clock;
 
     public InstitutionBrandingStore(
-            InstitutionBrandingRepository repository, BrandingImageValidator validator, CurrentActorFinder currentActorFinder, Clock clock) {
+            InstitutionBrandingRepository repository, InstitutionBrandingApplier applier, CurrentActorFinder currentActorFinder) {
         this.repository = repository;
-        this.validator = validator;
+        this.applier = applier;
         this.currentActorFinder = currentActorFinder;
-        this.clock = clock;
     }
 
     @Transactional
     public void save(BrandingKind kind, byte[] content) {
-        String contentType = validator.validate(kind, content);
-        LocalDateTime now = LocalDateTime.now(clock);
-        Long actorId = currentActorFinder.currentPersonId();
-        InstitutionBranding existing = repository.findById(kind.name()).orElse(null);
-        if (existing == null) {
-            repository.save(InstitutionBranding.of(kind.name(), contentType, content, now, actorId));
-        } else {
-            existing.replace(contentType, content, now, actorId);
-        }
+        applier.upsert(kind, content, currentActorFinder.currentPersonId());
     }
 
     @Transactional
