@@ -21,6 +21,7 @@ import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
+import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
@@ -919,4 +920,5 @@ export const handlers = [
   ...forecastHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
+  ...feedbackHandlers,
 ];
