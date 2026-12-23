@@ -78,6 +78,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 |---|---|---|
 | [e39-listados-reportes.md](specs/e39-listados-reportes.md) | E39: listados, exportación y reportes demográficos (spec, remanente: falta el front) | borrador |
 | [e64-cohortes-resoluciones.md](specs/e64-cohortes-resoluciones.md) | E64: resoluciones, cohortes con egreso esperado, mapeo de materias entre planes y pase automático de alumnos (spec, sin código) | borrador |
+| [e51-matriz-y-reportes-academicos.md](specs/e51-matriz-y-reportes-academicos.md) | E51: reportes académicos restantes tras la matriz de estados (spec, remanente) | borrador |
 | [e45-esquema-de-evaluacion.md](specs/e45-esquema-de-evaluacion.md) | E45: esquema de evaluación, ya en la materia por DC-54 (spec, remanente) | borrador |
 | [e67-feedback.md](specs/e67-feedback.md) | E67: feedback desde cualquier pantalla, solo para el dueño de la plataforma: captura, entrega a la central, bandeja y mockups (spec, sin código) | borrador |
 | [e41-comunicacion.md](specs/e41-comunicacion.md) | E41: comunicación: avisos, seguimiento de correo y chat (spec, remanente) | borrador |
