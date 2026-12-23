@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCourses, usePrograms } from '@/features/academic-structure';
 import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { DEBTORS_PAGE_SIZE, useDebtors, useFinancialDashboard, useFirstBillingMonth } from '@/features/billing/hooks/useFinancialDashboard';
 import { FEE_TYPE_LABELS } from '@/lib/billing';
 import { formatMoney } from '@/lib/utils';
@@ -120,13 +121,19 @@ function DebtorsSection() {
   const rolePrefix = useLocation().pathname.split('/')[1];
   const [sortBy, setSortBy] = useState('DEBT_AGE');
   const [page, setPage] = useState(0);
-  const { data, isLoading, isFetching, isError, refetch } = useDebtors({ sortBy, page });
+  const [search, setSearch] = useState('');
+  const { data, isLoading, isFetching, isError, refetch } = useDebtors({ sortBy, page, search: search.trim() });
   const totalPages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / DEBTORS_PAGE_SIZE));
   const sortedColumn = Object.entries(SORT_BY_COLUMN).find(([, value]) => value === sortBy)?.[0];
 
   function changeSorting(updater) {
     const next = typeof updater === 'function' ? updater(sortedColumn ? [{ id: sortedColumn, desc: true }] : []) : updater;
     setSortBy(SORT_BY_COLUMN[next[0]?.id] ?? 'DEBT_AGE');
+    setPage(0);
+  }
+
+  function changeSearch(value) {
+    setSearch(value);
     setPage(0);
   }
 
@@ -137,6 +144,7 @@ function DebtorsSection() {
         <h2 className="font-heading text-size-14-5 font-semibold text-ink">Alumnos con deuda vencida</h2>
         <span className="text-xs text-ink-soft">· todas las monedas</span>
       </div>
+      <TableToolbar search={search} onSearchChange={changeSearch} searchLabel="Buscar alumno con deuda" searchPlaceholder="Buscar por nombre o DNI…" />
       <DataTable
         manual
         columns={DEBTOR_COLUMNS}
@@ -147,7 +155,7 @@ function DebtorsSection() {
         isError={isError}
         onRetry={() => refetch()}
         errorMessage="No se pudo cargar"
-        emptyState={<EmptyState title="Sin alumnos con deuda vencida" className="py-10" />}
+        emptyState={search.trim() ? <EmptyState variant="filtered" title="Ningún alumno coincide con la búsqueda" className="py-10" /> : <EmptyState title="Sin alumnos con deuda vencida" className="py-10" />}
         minWidth={640}
         caption="Alumnos con deuda vencida"
         sorting={sortedColumn ? [{ id: sortedColumn, desc: true }] : []}
