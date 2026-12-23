@@ -916,3 +916,4 @@ GET,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/li
 GET,/attendance/risk-threshold-settings,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 PUT,/attendance/risk-threshold-settings,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""nearLimitPercent"":80}"
 GET,/billing-configuration/ANNUAL_UPFRONT/current-terms,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/discount-definitions/{id}/annual-upfront-replacement,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,

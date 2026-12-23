@@ -70,6 +70,7 @@ export const BILLING_ERROR_MESSAGES = {
   ANNUAL_UPFRONT_REQUEST_NOT_FOUND: 'No encontramos el pedido de pago anual adelantado.',
   ANNUAL_UPFRONT_TERMS_NOT_FOUND: 'No encontramos los términos del pago anual adelantado.',
   ANNUAL_UPFRONT_BILLING_TEMPLATE_NOT_FOUND: 'La carrera no tiene configuración de cobro para ese período.',
+  NOT_AN_ANNUAL_UPFRONT_DEFINITION: 'El reemplazo atómico solo aplica a definiciones del pago anual.',
   AUTHORIZATION_REQUEST_NOT_FOUND: 'No encontramos el pedido de autorización.',
   BILLING_RUN_STEP_NOT_FOUND: 'No encontramos el paso de la corrida de facturación.',
   CHARGEBACK_NOT_FOUND: 'No encontramos el contracargo.',

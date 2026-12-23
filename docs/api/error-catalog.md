@@ -289,6 +289,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STUDENT_NOT_ACTIVE` | no | `StudentNotActiveException` | identity |
 | `STUDENT_NOT_CONFIRMED` | no | `StudentNotConfirmedException` | identity |
 | `STUDENT_NOT_REGULAR` | no | `StudentNotRegularException` | evaluation |
+| `SUBJECT_EVALUATION_SCHEME_REQUIRED` | no | `SubjectEvaluationSchemeRequiredException` | academicstructure |
 | `SUBJECT_NOT_IN_PROGRAM_PLAN` | no | `SubjectNotInProgramPlanException` | enrollment |
 | `TEACHER_REPORT_INSTRUCTOR_REQUIRED` | no | `TeacherReportInstructorRequiredException` | attendance |
 | `TEMPLATE_SUBJECT_REQUIRED` | no | `TemplateSubjectRequiredException` | notification |
@@ -968,6 +969,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_SCORE` | no | `InvalidScoreException` | enrollment |
 | `MISSING_REQUIRED_VARIABLE` | no | `MissingRequiredVariableException` | notification |
 | `NOTHING_TO_EXPORT` | no | `NothingToExportException` | shared |
+| `NOT_AN_ANNUAL_UPFRONT_DEFINITION` | no | `NotAnAnnualUpfrontDefinitionException` | billing |
 | `PERMISSION_ROLE_NOT_ELIGIBLE` | no | `PermissionRoleNotEligibleException` | identity |
 | `PROCEDURE_NOT_ELIGIBLE` | no | `ProcedureNotEligibleException` | graduation |
 | `REGISTRANT_WITHOUT_STUDENT_RECORD` | no | `RegistrantWithoutStudentRecordException` | enrollment |
@@ -1213,6 +1215,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/discount-budgets` | `DiscountBudgetController#createDiscountBudget` |
 | POST | `/discount-definitions` | `DiscountDefinitionController#createDiscountDefinition` |
 | POST | `/discount-definitions/validation` | `DiscountDefinitionController#validateDiscountDefinition` |
+| POST | `/discount-definitions/{id}/annual-upfront-replacement` | `AnnualUpfrontDefinitionReplacementController#replaceDefinition` |
 | POST | `/discount-definitions/{id}/closure` | `DiscountDefinitionController#closeDiscountDefinition` |
 | POST | `/discount-offers` | `DiscountOfferController#requestDiscountOffer` |
 | POST | `/discount-offers/estimate` | `DiscountOfferController#estimateDiscountOffer` |
