@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
 import com.red_escuela.backend.academicstructure.entity.GradeMode;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCategory;
 import com.red_escuela.backend.config.TestSubjectCodes;
+import com.red_escuela.backend.testsupport.EvaluationSchemeFixtures;
 import com.red_escuela.backend.identity.entity.Person;
 import org.junit.jupiter.api.Test;
 
@@ -95,7 +96,8 @@ class SubjectApprovalAndPlanCharacterizationTest extends AcademicOrgCharacteriza
     void subjectWithoutWeeklyHoursCannotBeSubmittedForApproval() throws Exception {
         Person admin = persistPerson("acad.admin4", "72000006", "ADMINISTRATIVO");
         CreateSubjectRequest incomplete = new CreateSubjectRequest(
-                "Incompleta", TestSubjectCodes.next(), null, null, null, GradeMode.NUMERIC, null);
+                "Incompleta", TestSubjectCodes.next(), null, null, null, GradeMode.NUMERIC, null, null, null,
+                EvaluationSchemeFixtures.persistEvaluationSchemeId(entityManager), null, null, null);
         long subjectId = idOf(postJson(admin, "/subjects", incomplete).andExpect(status().isCreated()));
 
         postEmpty(admin, "/subjects/" + subjectId + "/submit-for-approval")
