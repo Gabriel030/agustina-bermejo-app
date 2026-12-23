@@ -53,7 +53,7 @@ public class MirrorExternalPayerController {
     }
 
     @DeleteMapping("/students/{studentId}/mirror-external-payer/{markId}")
-    @RequiresPermission(code = "billing.manage_mirror_external_payer")
+    @RequiresPermission(code = "billing.end_mirror_external_payer")
     public MirrorExternalPayerMarkResponse unmark(@PathVariable Long studentId, @PathVariable Long markId,
             @Valid @RequestBody UnmarkMirrorExternalPayerRequest request) {
         return unmarkUseCase.unmarkMirrorExternalPayer(studentId, markId, request);
