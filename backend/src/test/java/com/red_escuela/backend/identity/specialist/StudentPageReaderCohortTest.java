@@ -5,6 +5,7 @@ import com.red_escuela.backend.identity.api.StudentCareerPort;
 import com.red_escuela.backend.identity.api.StudentCohortPort;
 import com.red_escuela.backend.identity.api.StudentMissingDocumentsPort;
 import com.red_escuela.backend.identity.dto.StudentResponse;
+import com.red_escuela.backend.identity.dto.StudentSearchFilters;
 import com.red_escuela.backend.identity.dto.StudentSort;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Student;
@@ -57,7 +58,7 @@ class StudentPageReaderCohortTest {
         givenStudents(student(1L), student(2L));
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of(1L, List.of("2020-1C", "2024-1C")));
 
-        PageResponse<StudentResponse> page = reader.readPage(null, null, null, 0, 25, false, null, false, false, null, StudentSort.defaultSort());
+        PageResponse<StudentResponse> page = reader.readPage(new StudentSearchFilters(null, null, null, null, false, false, null, null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         assertThat(page.items()).extracting(StudentResponse::cohortCodes)
                 .containsExactly(List.of("2020-1C", "2024-1C"), List.of());
@@ -69,7 +70,7 @@ class StudentPageReaderCohortTest {
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
         when(cohorts.studentIdsWithCohortCode("2020-1C")).thenReturn(Set.of(1L));
 
-        reader.readPage(null, null, null, 0, 25, false, " 2020-1C ", false, false, null, StudentSort.defaultSort());
+        reader.readPage(new StudentSearchFilters(null, null, null, " 2020-1C ", false, false, null, null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         verify(cohorts).studentIdsWithCohortCode("2020-1C");
         verify(cohorts, never()).studentIdsWithoutCohort();
@@ -81,7 +82,7 @@ class StudentPageReaderCohortTest {
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
         when(cohorts.studentIdsWithoutCohort()).thenReturn(Set.of(1L));
 
-        reader.readPage(null, null, null, 0, 25, false, "2020-1C", true, false, null, StudentSort.defaultSort());
+        reader.readPage(new StudentSearchFilters(null, null, null, "2020-1C", true, false, null, null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         verify(cohorts).studentIdsWithoutCohort();
         verify(cohorts, never()).studentIdsWithCohortCode(any());
@@ -92,7 +93,7 @@ class StudentPageReaderCohortTest {
         givenStudents(student(1L));
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
 
-        reader.readPage(null, null, null, 0, 25, false, null, false, false, null, StudentSort.defaultSort());
+        reader.readPage(new StudentSearchFilters(null, null, null, null, false, false, null, null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         verify(cohorts, never()).studentIdsWithCohortCode(any());
         verify(cohorts, never()).studentIdsWithoutCohort();
@@ -104,7 +105,7 @@ class StudentPageReaderCohortTest {
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
         when(documents.studentIdsWithEveryRequiredDocument()).thenReturn(Set.of(2L));
 
-        reader.readPage(null, null, null, 0, 25, false, null, false, true, null, StudentSort.defaultSort());
+        reader.readPage(new StudentSearchFilters(null, null, null, null, false, true, null, null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         verify(documents).studentIdsWithEveryRequiredDocument();
     }
@@ -114,7 +115,7 @@ class StudentPageReaderCohortTest {
         givenStudents(student(1L));
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
 
-        reader.readPage(null, null, null, 0, 25, false, null, false, false, null, StudentSort.defaultSort());
+        reader.readPage(new StudentSearchFilters(null, null, null, null, false, false, null, null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         verify(documents, never()).studentIdsWithEveryRequiredDocument();
     }
@@ -125,7 +126,7 @@ class StudentPageReaderCohortTest {
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
         when(careers.careerNamesByStudent(any())).thenReturn(Map.of(1L, List.of("Tecnicatura en Enfermería")));
 
-        PageResponse<StudentResponse> page = reader.readPage(null, null, null, 0, 25, false, null, false, false, null, StudentSort.defaultSort());
+        PageResponse<StudentResponse> page = reader.readPage(new StudentSearchFilters(null, null, null, null, false, false, null, null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         assertThat(page.items()).extracting(StudentResponse::careerNames)
                 .containsExactly(List.of("Tecnicatura en Enfermería"), List.of());
@@ -137,7 +138,7 @@ class StudentPageReaderCohortTest {
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
         when(careers.studentIdsWithCareerName("Enfermería")).thenReturn(Set.of(1L));
 
-        reader.readPage(null, null, null, 0, 25, false, null, false, false, " Enfermería ", StudentSort.defaultSort());
+        reader.readPage(new StudentSearchFilters(null, null, null, null, false, false, " Enfermería ", null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         verify(careers).studentIdsWithCareerName("Enfermería");
     }
@@ -147,7 +148,7 @@ class StudentPageReaderCohortTest {
         givenStudents(student(1L));
         when(cohorts.cohortCodesByStudent(any())).thenReturn(Map.of());
 
-        reader.readPage(null, null, null, 0, 25, false, null, false, false, null, StudentSort.defaultSort());
+        reader.readPage(new StudentSearchFilters(null, null, null, null, false, false, null, null, null, null, null, null), 0, 25, false, StudentSort.defaultSort());
 
         verify(careers, never()).studentIdsWithCareerName(any());
     }

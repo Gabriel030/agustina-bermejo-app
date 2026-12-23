@@ -6,12 +6,13 @@ import com.red_escuela.backend.identity.api.StudentCareerPort;
 import com.red_escuela.backend.identity.api.StudentCohortPort;
 import com.red_escuela.backend.identity.api.StudentMissingDocumentsPort;
 import com.red_escuela.backend.identity.dto.StudentResponse;
+import com.red_escuela.backend.identity.dto.StudentSearchFilters;
 import com.red_escuela.backend.identity.dto.StudentSort;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.identity.repository.StudentRepository;
 import com.red_escuela.backend.identity.repository.StudentSpecifications;
-import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.shared.time.ApplicationTime;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -44,28 +45,18 @@ public class StudentPageReader {
         this.careerPort = careerPort;
     }
 
-    public Specification<Student> specificationOf(StatusType status, String onboardingStatus, String search,
-                                                  String cohort, boolean withoutCohort) {
-        return specificationOf(status, onboardingStatus, search, cohort, withoutCohort, false);
-    }
-
-    public Specification<Student> specificationOf(StatusType status, String onboardingStatus, String search,
-                                                  String cohort, boolean withoutCohort, boolean missingDocuments) {
-        return specificationOf(status, onboardingStatus, search, cohort, withoutCohort, missingDocuments, null);
-    }
-
-    public Specification<Student> specificationOf(StatusType status, String onboardingStatus, String search,
-                                                  String cohort, boolean withoutCohort, boolean missingDocuments,
-                                                  String career) {
-        StudentOnboardingStatus effectiveOnboarding = onboardingStatus == null
+    public Specification<Student> specificationOf(StudentSearchFilters filters) {
+        StudentOnboardingStatus effectiveOnboarding = filters.onboardingStatus() == null
                 ? StudentOnboardingStatus.CONFIRMADO
-                : StudentOnboardingStatus.valueOf(onboardingStatus);
+                : StudentOnboardingStatus.valueOf(filters.onboardingStatus());
 
         Specification<Student> spec = Specification
-                .where(StudentSpecifications.withPersonStatus(status))
+                .where(StudentSpecifications.withPersonStatus(filters.status()))
                 .and(StudentSpecifications.withOnboardingStatus(effectiveOnboarding))
-                .and(StudentSpecifications.withSearch(search));
-        if (withoutCohort) {
+                .and(StudentSpecifications.withSearch(filters.search()));
+        String cohort = filters.cohort();
+        String career = filters.career();
+        if (filters.withoutCohort()) {
             spec = spec.and(StudentSpecifications.withIdIn(cohortPort.studentIdsWithoutCohort()));
         } else if (cohort != null && !cohort.isBlank()) {
             spec = spec.and(StudentSpecifications.withIdIn(cohortPort.studentIdsWithCohortCode(cohort.trim())));
@@ -73,7 +64,17 @@ public class StudentPageReader {
         if (career != null && !career.isBlank()) {
             spec = spec.and(StudentSpecifications.withIdIn(careerPort.studentIdsWithCareerName(career.trim())));
         }
-        if (missingDocuments) {
+        if (filters.programId() != null || filters.enrollmentStatus() != null) {
+            spec = spec.and(StudentSpecifications.withIdIn(
+                    careerPort.studentIdsWithProgramEnrollment(filters.programId(), filters.enrollmentStatus())));
+        }
+        if (filters.ageFrom() != null || filters.ageTo() != null) {
+            spec = spec.and(StudentSpecifications.withAgeBetween(filters.ageFrom(), filters.ageTo(), ApplicationTime.today()));
+        }
+        if (filters.sex() != null) {
+            spec = spec.and(StudentSpecifications.withSex(filters.sex()));
+        }
+        if (filters.missingDocuments()) {
             spec = spec.and(StudentSpecifications.withIdNotIn(missingDocumentsPort.studentIdsWithEveryRequiredDocument()));
         }
         if (effectiveOnboarding == StudentOnboardingStatus.CONFIRMADO) {
@@ -82,11 +83,9 @@ public class StudentPageReader {
         return spec;
     }
 
-    public PageResponse<StudentResponse> readPage(StatusType status, String onboardingStatus, String search,
-                                                  int page, int size, boolean includeWithdrawalReason,
-                                                  String cohort, boolean withoutCohort, boolean missingDocuments,
-                                                  String career, StudentSort sort) {
-        Specification<Student> spec = specificationOf(status, onboardingStatus, search, cohort, withoutCohort, missingDocuments, career);
+    public PageResponse<StudentResponse> readPage(StudentSearchFilters filters, int page, int size,
+                                                  boolean includeWithdrawalReason, StudentSort sort) {
+        Specification<Student> spec = specificationOf(filters);
 
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);
