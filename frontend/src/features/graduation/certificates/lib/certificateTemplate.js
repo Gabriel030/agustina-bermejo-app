@@ -228,3 +228,49 @@ export function previewStampOf({ source, template }) {
   if (source === 'PUBLISHED') return template.published?.versionNumber ?? null;
   return null;
 }
+
+function displayText(value) {
+  const trimmed = value.trim();
+  return trimmed === '' ? null : trimmed;
+}
+
+function logoLabel(logoImageId) {
+  return logoImageId == null ? null : 'Con logo';
+}
+
+function signatoryLabel(id, signatories) {
+  if (id == null) return null;
+  if (signatories == null) return 'Cargando…';
+  return signatories.find((signatory) => signatory.id === id)?.name ?? 'No disponible';
+}
+
+function differenceOf(today, unchanged) {
+  if (unchanged) return 'Sin cambios';
+  return today == null ? 'Nuevo' : 'Cambia';
+}
+
+function comparisonRow(key, label, today, next, unchanged = today === next) {
+  return { key, label, today, next, unchanged, difference: differenceOf(today, unchanged) };
+}
+
+function publishedFormOf(template) {
+  return template.published ? formFromContent(template.published.content) : null;
+}
+
+export function comparisonOf({ template, form, dirty, signatories, templateKey }) {
+  const published = publishedFormOf(template);
+  const textRows = textFieldsOf(templateKey).map((field) =>
+    comparisonRow(field.name, field.label, published && displayText(published[field.name]), displayText(form[field.name])),
+  );
+  const rows = [
+    ...textRows,
+    comparisonRow('logo', 'Logo', published && logoLabel(published.logoImageId), logoLabel(form.logoImageId), (published?.logoImageId ?? null) === form.logoImageId),
+    comparisonRow('signatory1', 'Primer firmante', published && signatoryLabel(published.signatory1Id, signatories), signatoryLabel(form.signatory1Id, signatories)),
+    comparisonRow('signatory2', 'Segundo firmante', published && signatoryLabel(published.signatory2Id, signatories), signatoryLabel(form.signatory2Id, signatories)),
+  ];
+  return {
+    todayLabel: template.published ? `Publicada v${template.published.versionNumber}` : 'Sin publicar',
+    nextLabel: dirty ? 'Nuevo' : 'Borrador',
+    rows,
+  };
+}
