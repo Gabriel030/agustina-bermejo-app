@@ -570,6 +570,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   STUDENT_FREE_BY_ABSENCES: 'El alumno quedó libre por inasistencias.',
   STUDENT_DOCUMENT_MISSING: 'El alumno no tiene documento cargado. Completá su DNI para emitir el certificado.',
   STUDENT_HAS_DEBT: 'El alumno tiene deuda pendiente.',
+  STUDENT_WITHOUT_DEBT: 'La excepción por deuda solo se puede emitir a un alumno con deuda.',
   SUBJECT_ALREADY_EXISTS: 'Ya existe una materia con ese nombre o código.',
   SUBJECT_CRITICAL_FIELDS_LOCKED: 'No se puede cambiar la modalidad de calificación, los intentos ni las horas de una materia aprobada con comisiones previas.',
   SUBJECT_EVALUATION_SCHEME_LOCKED: 'No se puede cambiar la evaluación: ya hay comisiones con notas cargadas.',
