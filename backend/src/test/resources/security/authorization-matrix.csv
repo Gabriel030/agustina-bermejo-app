@@ -909,3 +909,4 @@ GET,/collection-cases/{studentId}/promises,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLO
 GET,/collection-cases/{studentId}/tasks,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/collection-cases/{studentId}/tasks,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""description"":""Tarea"",""dueDate"":""2030-01-01""}"
 POST,/collection-cases/{studentId}/tasks/{taskId}/complete,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/list-price,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

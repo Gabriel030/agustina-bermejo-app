@@ -5,6 +5,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { ModalMotivo } from '@/components/ModalMotivo';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -96,13 +97,19 @@ function MatriculaDeInscripcion({ inscripcion }) {
   const { data: habilitaciones } = useHabilitacionesDeMatricula(inscripcion.id);
   const revocar = useRevocarHabilitacion(inscripcion.id);
   const [aHabilitar, setAHabilitar] = useState(null);
+  const [aRevocar, setARevocar] = useState(null);
+  const [errorRevocar, setErrorRevocar] = useState('');
 
-  async function handleRevocar(habilitacion) {
+  async function handleRevocar(notes) {
     try {
-      const result = await revocar.mutateAsync({ exemptionId: habilitacion.id, notes: null });
+      const result = await revocar.mutateAsync({ exemptionId: aRevocar.id, notes });
       toast.success(result?.authorizationRequestId != null ? 'Pedido enviado al ADMIN para su aprobación.' : 'Habilitación revocada.');
-    } catch {
-      toast.error('No se pudo revocar la habilitación.');
+      setARevocar(null);
+      setErrorRevocar('');
+      return true;
+    } catch (error) {
+      setErrorRevocar(error?.message ?? 'No se pudo revocar la habilitación.');
+      return false;
     }
   }
 
@@ -164,7 +171,7 @@ function MatriculaDeInscripcion({ inscripcion }) {
                 </p>
               </div>
               {h.active ? (
-                <Button variant="outline" size="sm" loading={revocar.isPending} onClick={() => handleRevocar(h)} aria-label={`Revocar habilitación de matrícula ${h.slot}`}>
+                <Button variant="outline" size="sm" onClick={() => setARevocar(h)} aria-label={`Revocar habilitación de matrícula ${h.slot}`}>
                   Revocar
                 </Button>
               ) : (
@@ -174,6 +181,24 @@ function MatriculaDeInscripcion({ inscripcion }) {
           ))}
         </div>
       )}
+
+      <ModalMotivo
+        open={aRevocar !== null}
+        onClose={() => {
+          setARevocar(null);
+          setErrorRevocar('');
+        }}
+        onConfirmar={handleRevocar}
+        confirmando={revocar.isPending}
+        requerido
+        showCounter
+        titulo="¿Revocar la habilitación de matrícula?"
+        descripcion="El alumno vuelve a deber la matrícula. Si no sos ADMIN, queda como pedido para que lo apruebe."
+        placeholder="Motivo de la revocación"
+        confirmarLabel="Revocar"
+        mensajeRequerido="El motivo es obligatorio."
+        errorMessage={errorRevocar}
+      />
 
       {aHabilitar && (
         <HabilitarDialog obligacion={aHabilitar} programEnrollmentId={inscripcion.id} onClose={() => setAHabilitar(null)} />
@@ -272,10 +297,10 @@ function EnrollmentFinance({ studentId, roleBase }) {
   );
 }
 
-function DebtBlockExceptionsPanel({ studentId }) {
+function DebtBlockExceptionsPanel({ studentId, roleBase }) {
   const { billingMode } = useMyModules();
   if (billingMode !== 'FULL') return null;
-  return <DebtBlockExceptionsSection studentId={studentId} />;
+  return <DebtBlockExceptionsSection studentId={studentId} roleBase={roleBase} />;
 }
 
 export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
@@ -300,15 +325,15 @@ export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
   if (billingMode === 'OFF') {
     return (
       <div className="flex flex-col gap-4">
-        <MirrorExternalPayerCard studentId={studentId} />
+        <MirrorExternalPayerCard studentId={studentId} roleBase={roleBase} />
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-6">
-      <MirrorExternalPayerCard studentId={studentId} />
+      <MirrorExternalPayerCard studentId={studentId} roleBase={roleBase} />
       <EnrollmentFinance studentId={studentId} roleBase={roleBase} />
-      <DebtBlockExceptionsPanel studentId={studentId} />
+      <DebtBlockExceptionsPanel studentId={studentId} roleBase={roleBase} />
       <RefundsSection studentId={studentId} />
     </div>
   );
