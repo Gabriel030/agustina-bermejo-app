@@ -86,6 +86,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e57-campanias.md](specs/e57-campanias.md) | E57: Campañas del CRM, definición del catálogo de facturación con vigencia y carrera, difusión y conversión (spec, sin código) | borrador |
 | [e43-titulos-intermedios.md](specs/e43-titulos-intermedios.md) | E43: títulos intermedios y analítico (spec, remanente: falta el frontend) | borrador |
 | [e65-passkeys.md](specs/e65-passkeys.md) | E65: ingreso con huella (passkeys / WebAuthn): requisito de HTTPS, librería, registro, ingreso, convivencia con el doble factor, esquema V620–V624, endpoints, tests y rebanadas | vigente |
+| [p2272-calendario-del-docente.md](specs/p2272-calendario-del-docente.md) | Pedido #2272: calendario del Docente en `/me/calendar` con clases, mesas y plazos (spec corta, sin código) | borrador |
 | [e47-reglas-de-materias-y-mesas.md](specs/e47-reglas-de-materias-y-mesas.md) | E47: reglas configurables de materias y mesas (spec, sin código) | borrador |
 | [e38-legajo-digital.md](specs/e38-legajo-digital.md) | E38: legajo digital del alumno: documentación, estados y vencimientos (spec, sin código) | borrador |
 | [e44-reglas-comerciales-de-cobro.md](specs/e44-reglas-comerciales-de-cobro.md) | E44: reglas comerciales de cobro (spec, el simulador ya existe) | borrador |
