@@ -68,6 +68,7 @@ const pendingRequestBody = {
   exceptionId: null,
   exceptionStatus: null,
   exceptionValidUntil: null,
+  attendancePercent: null,
 };
 
 function mockState(body) {

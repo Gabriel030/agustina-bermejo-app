@@ -276,6 +276,7 @@ export function regularCertificateRequest(overrides = {}) {
     exceptionId: null,
     exceptionStatus: null,
     exceptionValidUntil: null,
+    attendancePercent: 92,
     ...overrides,
   };
 }

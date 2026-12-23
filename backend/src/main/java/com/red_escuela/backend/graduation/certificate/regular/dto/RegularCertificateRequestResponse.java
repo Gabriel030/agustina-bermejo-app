@@ -7,6 +7,7 @@ import com.red_escuela.backend.graduation.certificate.regular.entity.RegularityK
 
 import com.red_escuela.backend.graduation.certificate.regular.entity.CertificateExceptionStatus;
 import com.red_escuela.backend.shared.domain.Money;
+import com.red_escuela.backend.shared.domain.Percentage;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,5 +24,6 @@ public record RegularCertificateRequestResponse(Long id, Long studentId, String 
                                                 @Schema(nullable = true, description = "null con billing apagado") Boolean hasDebt,
                                                 @Schema(nullable = true) Long exceptionId,
                                                 @Schema(nullable = true) CertificateExceptionStatus exceptionStatus,
-                                                @Schema(nullable = true) LocalDateTime exceptionValidUntil) {
+                                                @Schema(nullable = true) LocalDateTime exceptionValidUntil,
+                                                @Schema(nullable = true, description = "Asistencia sobre las comisiones controladas de la inscripción; null si ninguna es controlada o no hay clases dictadas") Percentage attendancePercent) {
 }

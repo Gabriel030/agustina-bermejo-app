@@ -905,6 +905,22 @@ class EnrollmentPaymentStandingIT extends AbstractLateFeeScenarioIT {
     }
 
     @Test
+    @Tag("D-533")
+    void cancellingAnOverdueEnrollmentFeeLiftsTheOverdueStatusAndEmitsItsCreditNote() {
+        arrange(YEAR);
+        Invoice enrollmentFee = BillingTestFixtures.invoice().forCourseEnrollment(enrollment).ofType(FeeType.ENROLLMENT_FEE).forPeriod(YearMonth.of(YEAR, 5))
+                .dueOn(d(YEAR, 5, 10)).withBaseAmount(ars(5000)).overdue().build();
+        evaluate(d(YEAR, 5, 20));
+        assertThat(statusOf(enrollment.getId())).isEqualTo(EnrollmentPaymentStatus.OVERDUE);
+
+        cancelInstallment(enrollmentFee, d(YEAR, 5, 22));
+
+        assertThat(jdbc.queryForObject("select payment_status from invoice where id = ?", String.class, enrollmentFee.getId())).isEqualTo("CANCELLED");
+        assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, enrollmentFee.getId())).isEqualTo(1L);
+        assertThat(statusOf(enrollment.getId())).isEqualTo(EnrollmentPaymentStatus.UP_TO_DATE);
+    }
+
+    @Test
     @Tag("D-185")
     void cancellingTheOnlyOverdueInstallmentLiftsTheSuspensionRightAway() {
         arrange(YEAR);
