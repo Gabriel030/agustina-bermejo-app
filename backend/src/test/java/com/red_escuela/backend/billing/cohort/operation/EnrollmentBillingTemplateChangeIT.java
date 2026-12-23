@@ -2,6 +2,7 @@ package com.red_escuela.backend.billing.cohort.operation;
 
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.billing.authorization.usecase.ApproveAuthorizationRequestUseCase;
+import com.red_escuela.backend.billing.authorization.usecase.WithdrawAuthorizationRequestUseCase;
 import com.red_escuela.backend.billing.cohort.exception.ProgramYearBillingTemplateNotNextYearException;
 import com.red_escuela.backend.billing.discount.operation.AbstractStudentDiscountIssuingIT;
 import com.red_escuela.backend.billing.operation.AuthorizationPendingException;
@@ -18,6 +19,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @Tag("D-556")
 @Tag("D-560")
@@ -27,6 +29,8 @@ class EnrollmentBillingTemplateChangeIT extends AbstractStudentDiscountIssuingIT
     private EnrollmentBillingTemplateChangePort changePort;
     @Autowired
     private ApproveAuthorizationRequestUseCase approveAuthorization;
+    @Autowired
+    private WithdrawAuthorizationRequestUseCase withdrawAuthorization;
 
     private Long yearTwoTemplateId;
     private Long yearThreeTemplateId;
@@ -91,6 +95,23 @@ class EnrollmentBillingTemplateChangeIT extends AbstractStudentDiscountIssuingIT
             assertThat(row.get("after_value")).isEqualTo(String.valueOf(yearTwoTemplateId));
             assertThat(row.get("actor_person_id")).isEqualTo(director.getId());
         });
+    }
+
+    @Test
+    void delegatedRoleWithdrawsItsPendingChangeAndTheDirectorCanNoLongerApproveIt() {
+        givenAnEnrollmentInYearOneWithTheNextTwoYearsPublished();
+        authenticateAs(administrative);
+        AuthorizationPendingException pending = assertThrows(AuthorizationPendingException.class,
+                () -> changePort.changeBillingTemplate(learner.programEnrollmentId(), yearTwoTemplateId));
+        Long requestId = pending.authorizationRequestId();
+
+        withdrawAuthorization.withdraw(requestId);
+
+        assertThat(jdbc.queryForObject("select status from authorization_request where id = ?", String.class, requestId)).isEqualTo("WITHDRAWN");
+        authenticateAs(director);
+        assertThatThrownBy(() -> approveAuthorization.approve(requestId, "ok")).isInstanceOf(RuntimeException.class);
+        assertThat(currentTemplateOfEnrollment()).isNotEqualTo(yearTwoTemplateId);
+        assertThat(auditRowsOfEnrollment()).isEmpty();
     }
 
     @Test

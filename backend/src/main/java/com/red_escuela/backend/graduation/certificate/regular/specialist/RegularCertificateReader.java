@@ -20,6 +20,7 @@ import com.red_escuela.backend.enrollment.api.EnrollmentNameFinder;
 import com.red_escuela.backend.identity.api.PersonIdentityFinder;
 import com.red_escuela.backend.identity.api.PersonIdentityView;
 import com.red_escuela.backend.identity.api.PersonNameFinder;
+import com.red_escuela.backend.shared.domain.Percentage;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -46,6 +47,7 @@ public class RegularCertificateReader {
     private final PersonNameFinder personNameFinder;
     private final PersonIdentityFinder personIdentityFinder;
     private final EnrollmentNameFinder enrollmentNameFinder;
+    private final RequestedAttendanceReader requestedAttendanceReader;
     private final Clock clock;
 
     public RegularCertificateReader(RegularStudentCertificateRepository certificateRepository,
@@ -53,7 +55,8 @@ public class RegularCertificateReader {
                                     RegularCertificateRequestRepository requestRepository,
                                     CertificateVerificationUrl verificationUrl, PersonNameFinder personNameFinder,
                                     PersonIdentityFinder personIdentityFinder,
-                                    EnrollmentNameFinder enrollmentNameFinder, Clock clock) {
+                                    EnrollmentNameFinder enrollmentNameFinder,
+                                    RequestedAttendanceReader requestedAttendanceReader, Clock clock) {
         this.certificateRepository = certificateRepository;
         this.exceptionRepository = exceptionRepository;
         this.debtFactsReader = debtFactsReader;
@@ -62,6 +65,7 @@ public class RegularCertificateReader {
         this.personNameFinder = personNameFinder;
         this.personIdentityFinder = personIdentityFinder;
         this.enrollmentNameFinder = enrollmentNameFinder;
+        this.requestedAttendanceReader = requestedAttendanceReader;
         this.clock = clock;
     }
 
@@ -105,10 +109,12 @@ public class RegularCertificateReader {
         Map<Long, RegularDebtFacts> debtByStudent = debtFactsReader.factsOf(studentIds);
         boolean tracksDebt = debtFactsReader.tracksDebt();
         Map<String, CertificateExceptionApproval> openExceptions = openExceptionsOf(requests);
+        Map<String, Percentage> presenceByEnrollment = requestedAttendanceReader.presenceOf(requests);
         return new CertificatePage<>(requests.stream().map(request -> RegularRequestResponses.of(request, requestedStudentOf(identities.get(request.getStudentId())),
                 (request.getKind() == RegularityKind.PROGRAM ? programNames : courseNames).get(request.enrollmentId()),
                 tracksDebt ? debtByStudent.get(request.getStudentId()) : null,
-                openExceptions.get(request.getKind() + ":" + request.enrollmentId()))).toList(), found.getTotalElements());
+                openExceptions.get(request.getKind() + ":" + request.enrollmentId()),
+                presenceByEnrollment.get(request.getKind() + ":" + request.enrollmentId()))).toList(), found.getTotalElements());
     }
 
     private RequestedStudent requestedStudentOf(PersonIdentityView identity) {

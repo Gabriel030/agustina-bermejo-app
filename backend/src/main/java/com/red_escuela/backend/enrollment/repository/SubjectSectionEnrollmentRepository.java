@@ -54,6 +54,8 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
 
     List<SubjectSectionEnrollment> findByProgramEnrollmentIdAndStatusIn(Long programEnrollmentId, List<EnrollmentStatus> statuses);
 
+    List<SubjectSectionEnrollment> findByProgramEnrollmentIdInAndStatusIn(java.util.Collection<Long> programEnrollmentIds, List<EnrollmentStatus> statuses);
+
     List<SubjectSectionEnrollment> findByStudentId(Long studentId);
 
     @Query("""

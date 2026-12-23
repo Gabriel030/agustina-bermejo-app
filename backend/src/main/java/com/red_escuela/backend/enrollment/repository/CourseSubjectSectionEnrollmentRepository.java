@@ -39,6 +39,15 @@ public interface CourseSubjectSectionEnrollmentRepository extends JpaRepository<
 
     List<CourseSubjectSectionEnrollment> findByCourseEnrollmentIdAndStatusIn(Long courseEnrollmentId, List<EnrollmentStatus> statuses);
 
+    List<CourseSubjectSectionEnrollment> findByCourseEnrollmentIdInAndStatusIn(Collection<Long> courseEnrollmentIds, List<EnrollmentStatus> statuses);
+
+    @Query("""
+            select e from CourseSubjectSectionEnrollment e
+            join fetch e.courseSubjectSection
+            where e.id in :ids
+            """)
+    List<CourseSubjectSectionEnrollment> findWithSectionByIdIn(@Param("ids") Collection<Long> ids);
+
     List<CourseSubjectSectionEnrollment> findByStudentIdOrderByIdAsc(Long studentId);
 
     List<CourseSubjectSectionEnrollment> findByStudentIdAndStatusInOrderByIdAsc(Long studentId, List<EnrollmentStatus> statuses);

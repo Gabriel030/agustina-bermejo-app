@@ -298,4 +298,17 @@ public class AttendanceStandingReader {
         }
         return totals;
     }
+
+    public Map<Long, AttendanceStanding> readCourseEnrollmentStandings(Collection<Long> enrollmentIds) {
+        Map<Long, AttendanceStanding> standings = new HashMap<>();
+        if (enrollmentIds.isEmpty()) {
+            return standings;
+        }
+        Map<Long, EnrollmentAttendanceCounts> counts = indexByEnrollment(queryCourseEnrollments(enrollmentIds));
+        for (CourseSubjectSectionEnrollment enrollment : sectionEnrollmentFinder.findCourseEnrollmentsWithSection(enrollmentIds)) {
+            Percentage max = enrollment.getCourseSubjectSection().getMaxAbsenceRate();
+            standings.put(enrollment.getId(), standingOf(max, counts.get(enrollment.getId())));
+        }
+        return standings;
+    }
 }
