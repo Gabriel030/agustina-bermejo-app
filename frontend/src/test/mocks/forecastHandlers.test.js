@@ -38,7 +38,9 @@ describe('forecast mock', () => {
 
 describe('forecast snapshots mock', () => {
   const url = 'http://localhost:8080/billing/forecast/snapshots';
-  const postSnapshot = (body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const BASE_BODY = { currency: 'ARS', programId: null, courseId: null, moraPercent: 0, dropPercent: 0, scheduledIncreases: true };
+  const postSnapshot = (body) =>
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...BASE_BODY, ...body }) });
 
   afterEach(() => resetForecastSnapshots());
 
