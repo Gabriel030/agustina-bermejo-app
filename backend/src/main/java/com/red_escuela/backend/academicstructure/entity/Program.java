@@ -78,10 +78,6 @@ public class Program {
     @Column(name = "catalog_published_at")
     private LocalDateTime catalogPublishedAt;
 
-    public void assignCatalogArea(CatalogArea area) {
-        this.catalogArea = area;
-    }
-
     public void changeCatalogVisibility(boolean visible, CatalogArea requestedArea, LocalDateTime now) {
         this.visibleInCatalog = visible;
         if (requestedArea != null) {
@@ -156,5 +152,9 @@ public class Program {
         this.totalYears = plan.getTotalYears();
         this.totalCreditsRequired = plan.getTotalCreditsRequired();
         this.totalHoursRequired = plan.getTotalHoursRequired();
+    }
+
+    public void assignCatalogArea(CatalogArea area) {
+        this.catalogArea = area;
     }
 }
