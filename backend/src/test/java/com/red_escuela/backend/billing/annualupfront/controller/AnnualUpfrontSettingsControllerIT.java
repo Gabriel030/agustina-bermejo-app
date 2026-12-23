@@ -80,9 +80,33 @@ class AnnualUpfrontSettingsControllerIT extends AbstractAnnualUpfrontRequestIT {
     }
 
     @Test
+    void directorReadsTheListPriceOfTheInstallmentForTheTerm() throws Exception {
+        mockMvc.perform(get(base() + "/list-price").header("Authorization", "Bearer " + tokenOf(director)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.installmentCount").isNumber())
+                .andExpect(jsonPath("$.listAmount.amount").isString())
+                .andExpect(jsonPath("$.finalAmount.currency").isString());
+    }
+
+    @Test
+    void administrativeRoleReadsTheListPrice() throws Exception {
+        String token = tokenOf(persistPerson("aus.administrative.price", "ADMINISTRATIVO"));
+
+        mockMvc.perform(get(base() + "/list-price").header("Authorization", "Bearer " + token)).andExpect(status().isOk());
+    }
+
+    @Test
+    void aTermWithoutBillingTemplateAnswers404() throws Exception {
+        mockMvc.perform(get("/billing-configuration/ANNUAL_UPFRONT/programs/" + offering.programId() + "/terms/999999/list-price")
+                        .header("Authorization", "Bearer " + tokenOf(director)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void aTeacherCannotReadOrChangeTheSettings() throws Exception {
         String token = tokenOf(persistPerson("aus.docente", "DOCENTE"));
 
+        mockMvc.perform(get(base() + "/list-price").header("Authorization", "Bearer " + token)).andExpect(status().isForbidden());
         mockMvc.perform(get(base() + "/versions").header("Authorization", "Bearer " + token)).andExpect(status().isForbidden());
         postTo("/changes", token, body(VALID_DEADLINE, 72, LocalDate.of(2027, 3, 5))).andExpect(status().isForbidden());
     }
