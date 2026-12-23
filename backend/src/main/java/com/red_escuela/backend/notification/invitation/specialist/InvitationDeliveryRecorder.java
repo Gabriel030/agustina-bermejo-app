@@ -21,10 +21,10 @@ public class InvitationDeliveryRecorder {
     private static final String KIND = "INVITATION_ACTIVATION";
 
     private final NotificationDeliveryRepository deliveryRepository;
-    private final ActivationInvitationEmailFactory emailFactory;
+    private final TemporaryCredentialsInvitationEmailFactory emailFactory;
     private final Clock clock;
 
-    public InvitationDeliveryRecorder(NotificationDeliveryRepository deliveryRepository, ActivationInvitationEmailFactory emailFactory, Clock clock) {
+    public InvitationDeliveryRecorder(NotificationDeliveryRepository deliveryRepository, TemporaryCredentialsInvitationEmailFactory emailFactory, Clock clock) {
         this.deliveryRepository = deliveryRepository;
         this.emailFactory = emailFactory;
         this.clock = clock;

@@ -160,7 +160,10 @@ describe('Presupuesto', () => {
     expect(create).toHaveAccessibleDescription('Los topes los carga Dirección.');
     await userEvent.click(create);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    screen.getAllByRole('button', { name: /Editar tope/ }).forEach((button) => expect(button).toBeDisabled());
+    screen.getAllByRole('button', { name: /Editar tope/ }).forEach((button) => {
+      expect(button).toBeDisabled();
+      expect(button.parentElement).toHaveAccessibleDescription('Los topes los carga Dirección.');
+    });
     expect(screen.getAllByRole('link', { name: /Ver movimientos de/ })).toHaveLength(2);
   });
 
