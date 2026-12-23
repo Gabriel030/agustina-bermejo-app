@@ -23150,6 +23150,12 @@
           "sectionName" : {
             "type" : "string"
           },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SectionSlotView"
+            },
+            "type" : "array"
+          },
           "status" : {
             "type" : "string"
           },
@@ -23164,7 +23170,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "attemptNumber", "curricularTerm", "curricularYear", "droppedAt", "enrolledAt", "finalGradeType", "finalScore", "id", "instructorAdjunto", "instructorTitular", "programEnrollmentId", "schedule", "sectionId", "sectionName", "status", "subjectCode", "subjectId", "subjectName" ],
+        "required" : [ "attemptNumber", "curricularTerm", "curricularYear", "droppedAt", "enrolledAt", "finalGradeType", "finalScore", "id", "instructorAdjunto", "instructorTitular", "programEnrollmentId", "schedule", "sectionId", "sectionName", "slots", "status", "subjectCode", "subjectId", "subjectName" ],
         "type" : "object"
       },
       "SectionEvaluationConfigResponse" : {
@@ -25190,6 +25196,12 @@
             "enum" : [ "MORNING", "AFTERNOON", "EVENING" ],
             "type" : "string"
           },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SectionSlotView"
+            },
+            "type" : "array"
+          },
           "status" : {
             "type" : "string"
           },
@@ -25205,7 +25217,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "capacity", "code", "description", "id", "maxAbsencePercent", "name", "schedule", "shift", "status", "subjectId", "subjectName", "termId" ],
+        "required" : [ "capacity", "code", "description", "id", "maxAbsencePercent", "name", "schedule", "shift", "slots", "status", "subjectId", "subjectName", "termId" ],
         "type" : "object"
       },
       "SubmitFeedbackRequest" : {

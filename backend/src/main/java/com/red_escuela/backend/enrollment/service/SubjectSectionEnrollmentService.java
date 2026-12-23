@@ -79,6 +79,7 @@ public class SubjectSectionEnrollmentService {
     private final ProgramPlanSubjectGuard programPlanSubjectGuard;
     private final StudentWithdrawalTermGuard studentWithdrawalTermGuard;
     private final DebtBlockGuardPort debtBlockGuard;
+    private final SectionEnrollmentSlotsFactory sectionEnrollmentSlotsFactory;
     private final Clock clock;
 
     public SubjectSectionEnrollmentService(SubjectSectionEnrollmentRepository subjectSectionEnrollmentRepository,
@@ -100,7 +101,9 @@ public class SubjectSectionEnrollmentService {
             ProgramPlanSubjectGuard programPlanSubjectGuard,
             StudentWithdrawalTermGuard studentWithdrawalTermGuard,
             DebtBlockGuardPort debtBlockGuard,
+            SectionEnrollmentSlotsFactory sectionEnrollmentSlotsFactory,
             Clock clock) {
+        this.sectionEnrollmentSlotsFactory = sectionEnrollmentSlotsFactory;
         this.ownSectionChangeRecordsGuard = ownSectionChangeRecordsGuard;
         this.scheduleOverlapGuard = scheduleOverlapGuard;
         this.changeEventPublisher = changeEventPublisher;
@@ -320,10 +323,19 @@ public class SubjectSectionEnrollmentService {
         return subjectSectionEnrollmentRepository.findDetailedByProgramEnrollmentId(programEnrollmentId);
     }
 
+    public SectionEnrollmentResponse toResponse(SubjectSectionEnrollment enrollment) {
+        return sectionEnrollmentSlotsFactory.withSlots(SectionEnrollmentResponse.from(enrollment));
+    }
+
+    public List<SectionEnrollmentResponse> toResponses(List<SubjectSectionEnrollment> enrollments) {
+        List<SectionEnrollmentResponse> responses = enrollments.stream().map(SectionEnrollmentResponse::from).toList();
+        return sectionEnrollmentSlotsFactory.withSlots(responses);
+    }
+
     public List<SectionEnrollmentResponse> listByStudent(Long studentId) {
         List<SubjectSectionEnrollment> enrollments = subjectSectionEnrollmentRepository.findDetailedByStudentId(studentId);
         Map<Long, ProgramSubjectView> positions = resolveCurricularPositions(enrollments);
-        return enrollments.stream()
+        List<SectionEnrollmentResponse> responses = enrollments.stream()
                 .map(enrollment -> {
                     ProgramSubjectView position = positions.get(enrollment.getId());
                     return SectionEnrollmentResponse.from(
@@ -333,6 +345,7 @@ public class SubjectSectionEnrollmentService {
                             .withFinalExamEligibility(finalExamEligibilityResolver.resolve(enrollment));
                 })
                 .toList();
+        return sectionEnrollmentSlotsFactory.withSlots(responses);
     }
 
     private Map<Long, ProgramSubjectView> resolveCurricularPositions(List<SubjectSectionEnrollment> enrollments) {
