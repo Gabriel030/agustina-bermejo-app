@@ -20,6 +20,7 @@ import { matchesSearch } from '@/lib/catalog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 import { AcademicManagementHome } from '@/features/academic-structure/components/AcademicManagementHome';
 import { useSubjects, useSubjectStatusCounts } from '@/features/academic-structure/hooks/useSubjects';
+import { periodTypeLabel } from '@/features/evaluation';
 import { NO_PROGRAM_LABEL } from '@/features/academic-structure/lib/subjectBank';
 import { usePrograms, useSetProgramCatalogVisibility } from '@/features/academic-structure/hooks/usePrograms';
 import { useCourses, useSetCourseCatalogVisibility } from '@/features/academic-structure/hooks/useCourses';
@@ -103,6 +104,12 @@ function buildSubjectColumns() {
           <span className="text-ink-faint">{NO_PROGRAM_LABEL}</span>
         ),
     },
+{
+  id: 'periodType',
+  header: 'Tipo',
+  accessorFn: (subject) => periodTypeLabel(subject.periodType) ?? '—',
+  meta: { filterable: true, filterType: 'select', filterTitle: 'Tipo' },
+},
     {
       id: 'weeklyHours',
       header: 'Horas',
