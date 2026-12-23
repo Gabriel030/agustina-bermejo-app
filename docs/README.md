@@ -84,6 +84,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e68-backoffice-plataforma.md](specs/e68-backoffice-plataforma.md) | E68: backoffice de plataforma, salud y métricas por ambiente e instituto, mantenimiento por instituto y contrato de mensajería para E67 (spec, sin código) | borrador |
 | [e46-tope-de-deuda-mesas.md](specs/e46-tope-de-deuda-mesas.md) | E46: tope de deuda para mesas de examen (spec, remanente) | borrador |
 | [e57-campanias.md](specs/e57-campanias.md) | E57: Campañas del CRM, definición del catálogo de facturación con vigencia y carrera, difusión y conversión (spec, sin código) | borrador |
+| [p2394-horario-real-al-inscribirse.md](specs/p2394-horario-real-al-inscribirse.md) | Pedido #2394: horario real de la comisión al inscribirse, en lugar del ejemplo del front (spec corta, sin código) | borrador |
 | [e43-titulos-intermedios.md](specs/e43-titulos-intermedios.md) | E43: títulos intermedios y analítico (spec, remanente: falta el frontend) | borrador |
 | [e65-passkeys.md](specs/e65-passkeys.md) | E65: ingreso con huella (passkeys / WebAuthn): requisito de HTTPS, librería, registro, ingreso, convivencia con el doble factor, esquema V620–V624, endpoints, tests y rebanadas | vigente |
 | [e47-reglas-de-materias-y-mesas.md](specs/e47-reglas-de-materias-y-mesas.md) | E47: reglas configurables de materias y mesas (spec, sin código) | borrador |
