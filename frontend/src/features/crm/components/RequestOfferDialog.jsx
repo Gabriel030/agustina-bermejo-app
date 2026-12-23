@@ -47,17 +47,18 @@ function KindCards({ value, onChange }) {
   return (
     <div role="radiogroup" aria-labelledby="offer-kind-label" className="grid gap-2 sm:grid-cols-2">
       {OFFER_KINDS.map((kind) => (
-        <button
+        <Button
           key={kind}
           type="button"
+          variant="outline"
           role="radio"
           aria-checked={value === kind}
-          className="flex min-h-11 flex-col gap-0.5 rounded-control border border-border p-3 text-left aria-checked:border-primary aria-checked:bg-accent-soft"
+          className="h-auto min-h-11 flex-col items-start justify-start gap-0.5 whitespace-normal p-3 text-left aria-checked:border-primary aria-checked:bg-accent-soft"
           onClick={() => onChange(kind)}
         >
           <b className="text-size-14 text-ink">{OFFER_KIND_LABEL[kind]}</b>
           <span className="text-size-12 text-ink-soft">{OFFER_KIND_HINT[kind]}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );

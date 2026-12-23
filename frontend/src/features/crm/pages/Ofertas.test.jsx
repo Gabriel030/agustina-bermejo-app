@@ -87,9 +87,9 @@ function renderPage(route = '/director/crm/ofertas') {
 }
 
 async function enabledButton(name) {
-  const button = await screen.findByRole('button', { name });
-  await waitFor(() => expect(button).toBeEnabled());
-  return button;
+  const sheet = await screen.findByRole('dialog');
+  await waitFor(() => expect(within(sheet).getByRole('button', { name })).toBeEnabled());
+  return within(sheet).getByRole('button', { name });
 }
 
 describe('Ofertas', () => {
@@ -100,7 +100,7 @@ describe('Ofertas', () => {
     const table = await screen.findByRole('table');
     expect(await within(table).findByText('Lucía Fernández')).toBeInTheDocument();
     expect(within(table).getAllByText('Tecnicatura en Administración')).toHaveLength(2);
-    expect(within(table).getByText('Beca 40 %')).toBeInTheDocument();
+    expect(within(table).getAllByText('Beca 40 %')).toHaveLength(2);
     expect(within(table).getAllByText('Marcos Ibáñez')).toHaveLength(2);
     expect(within(table).getByText('Fuera del tope')).toBeInTheDocument();
   });
@@ -194,7 +194,7 @@ it('warnsAboutFailedGrantsAndJumpsToThem', async () => {
 
     await userEvent.click(await enabledButton('Aprobar'));
     const dialog = await screen.findByRole('alertdialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Aprobar' }));
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Aprobar' }));
 
     await waitFor(() => expect(bodies).toEqual([{ version: 4, reason: null }]));
   });
@@ -212,12 +212,12 @@ it('warnsAboutFailedGrantsAndJumpsToThem', async () => {
 
     await userEvent.click(await enabledButton('Rechazar'));
     const dialog = await screen.findByRole('alertdialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Rechazar' }));
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Rechazar' }));
     expect(await within(dialog).findByText('Escribí el motivo del rechazo.')).toBeInTheDocument();
     expect(bodies).toEqual([]);
 
     await userEvent.type(within(dialog).getByLabelText('Motivo'), 'Pidió una beca mayor');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Rechazar' }));
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Rechazar' }));
 
     await waitFor(() => expect(bodies).toEqual([{ version: 4, reason: 'Pidió una beca mayor' }]));
   });
@@ -239,7 +239,7 @@ it('warnsAboutFailedGrantsAndJumpsToThem', async () => {
 
     await userEvent.click(await enabledButton('Aprobar'));
     const dialog = await screen.findByRole('alertdialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Aprobar' }));
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Aprobar' }));
 
     expect(await within(dialog).findByText('La oferta cambió.')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Actualizar lista' })).toBeInTheDocument();
