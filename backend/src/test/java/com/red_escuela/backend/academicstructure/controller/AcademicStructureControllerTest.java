@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.controller;
 
 import com.red_escuela.backend.testsupport.PreceptorTestFactory;
+import com.red_escuela.backend.testsupport.EvaluationSchemeFixtures;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.academicstructure.domain.TermType;
 import java.math.BigDecimal;
@@ -96,10 +97,43 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
         return jwtService.generateAccessToken(person);
     }
 
+    private CreateSubjectRequest subjectRequestWithScheme(String name, String code) {
+        return new CreateSubjectRequest(name, code, null, null, null, null, null, null, null,
+                EvaluationSchemeFixtures.persistEvaluationSchemeId(entityManager), null, null, null);
+    }
+
+    @Test
+    void creatingSubjectWithoutEvaluationSchemeReturns400() throws Exception {
+        String token = tokenWithRole("admin-academico-sin-esquema", "ADMINISTRATIVO");
+        CreateSubjectRequest request = new CreateSubjectRequest("Física", "FIS", null, null, null, null, null);
+
+        mockMvc.perform(post("/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("SUBJECT_EVALUATION_SCHEME_REQUIRED"));
+    }
+
+    @Test
+    void creatingSubjectWithExistingEvaluationSchemeReturns201() throws Exception {
+        String token = tokenWithRole("admin-academico-con-esquema", "ADMINISTRATIVO");
+        Long schemeId = EvaluationSchemeFixtures.persistEvaluationSchemeId(entityManager);
+        CreateSubjectRequest request = new CreateSubjectRequest("Geografía", "GEO", null, null, null, null, null, null, null,
+                schemeId, null, null, null);
+
+        mockMvc.perform(post("/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.evaluationSchemeId").value(schemeId));
+    }
+
     @Test
     void creatingSubjectWithAdministrativeRoleReturns201() throws Exception {
         String token = tokenWithRole("admin-academico1", "ADMINISTRATIVO");
-        CreateSubjectRequest request = new CreateSubjectRequest("Química General", "QUIM", null, null, null, null, null);
+        CreateSubjectRequest request = subjectRequestWithScheme("Química General", "QUIM");
 
         mockMvc.perform(post("/subjects")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -124,7 +158,7 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
     @Test
     void creatingSubjectWithDuplicateNameReturns409() throws Exception {
         String token = tokenWithRole("admin-academico2", "ADMINISTRATIVO");
-        CreateSubjectRequest request = new CreateSubjectRequest("Historia", "HIST", null, null, null, null, null);
+        CreateSubjectRequest request = subjectRequestWithScheme("Historia", "HIST");
 
         mockMvc.perform(post("/subjects")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -142,8 +176,8 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
     @Test
     void creatingSubjectWithSameNameAndDifferentCodeReturns201() throws Exception {
         String token = tokenWithRole("admin-academico3", "ADMINISTRATIVO");
-        CreateSubjectRequest first = new CreateSubjectRequest("Matemática 1", "MAT1", null, null, null, null, null);
-        CreateSubjectRequest second = new CreateSubjectRequest("Matemática 1", "MAT2", null, null, null, null, null);
+        CreateSubjectRequest first = subjectRequestWithScheme("Matemática 1", "MAT1");
+        CreateSubjectRequest second = subjectRequestWithScheme("Matemática 1", "MAT2");
 
         mockMvc.perform(post("/subjects")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -840,7 +874,8 @@ void aDirectorRenamesAnExistingProgramAndAPreceptorCannot() throws Exception {
     void deactivatingAndReactivatingSubjectWorksAndTheListingFiltersByStatus() throws Exception {
         String token = tokenWithRole("admin-subject-baja1", "ADMINISTRATIVO");
         String directorToken = tokenWithRole("director-subject-baja1", "DIRECTOR");
-        CreateSubjectRequest request = new CreateSubjectRequest("Materia para baja", "MBAJ", null, 4, null, GradeMode.NUMERIC, null);
+        CreateSubjectRequest request = new CreateSubjectRequest("Materia para baja", "MBAJ", null, 4, null, GradeMode.NUMERIC, null, null, null,
+                EvaluationSchemeFixtures.persistEvaluationSchemeId(entityManager), null, null, null);
         String body = mockMvc.perform(post("/subjects")
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer " + token)
