@@ -157,6 +157,13 @@ describe('RoleShell', () => {
       expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveClass('lg:hidden');
     });
 
+    it('director top bar appears from 1280px and keeps the drawer header until then', () => {
+      renderTopBar('wideDirector');
+
+      expect(screen.getByRole('navigation', { name: 'Principal' }).parentElement).toHaveClass('min-[1280px]:flex');
+      expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveClass('min-[1280px]:hidden');
+    });
+
     it('wide top bar appears from 1220px and keeps the drawer header until then', () => {
       renderTopBar('wide');
 
