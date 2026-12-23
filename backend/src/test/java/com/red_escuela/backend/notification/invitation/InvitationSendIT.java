@@ -47,6 +47,7 @@ import com.red_escuela.backend.shared.resilience.Bulkhead;
 import com.red_escuela.backend.shared.resilience.BulkheadSettings;
 import com.red_escuela.backend.shared.resilience.CircuitBreaker;
 import com.red_escuela.backend.shared.resilience.CircuitBreakerSettings;
+import com.red_escuela.backend.shared.time.ApplicationTime;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
@@ -67,6 +68,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -310,8 +312,13 @@ class InvitationSendIT extends AbstractIntegrationTest {
                 Long.valueOf(recipientColumn(recipientId, "delivery_id"))))
                 .isEqualTo("SENT/INVITATION/INVITATION:" + waveId + ":" + personId + ":1");
         login(personId, passwordOf(email)).andExpect(status().isOk()).andExpect(jsonPath("$.mustChangePassword").value(true));
-        assertThat(jdbc.queryForObject("select temporary_password_expires_at between now() + interval '6 days 23 hours' and now() + interval '7 days 1 hour' from person where id = ?",
-                Boolean.class, personId)).isTrue();
+        assertExpiresInDays(personId, 7);
+    }
+
+    private void assertExpiresInDays(long personId, long days) {
+        LocalDateTime expiresAt = jdbc.queryForObject("select temporary_password_expires_at from person where id = ?", LocalDateTime.class, personId);
+        LocalDateTime expected = ApplicationTime.now().plusDays(days);
+        assertThat(expiresAt).isBetween(expected.minusHours(1), expected.plusHours(1));
     }
 
     @Test
@@ -323,8 +330,7 @@ class InvitationSendIT extends AbstractIntegrationTest {
         send(senderWith(recordingGateway(), disabledBreaker()), recipientOf(waveId, personId));
 
         assertThat(sentEmails.get(0).bodyText()).contains("dura 3 días");
-        assertThat(jdbc.queryForObject("select temporary_password_expires_at between now() + interval '2 days 23 hours' and now() + interval '3 days 1 hour' from person where id = ?",
-                Boolean.class, personId)).isTrue();
+        assertExpiresInDays(personId, 3);
     }
 
     @Test
