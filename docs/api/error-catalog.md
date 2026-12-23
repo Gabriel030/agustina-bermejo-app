@@ -288,6 +288,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STUDENT_NOT_ACTIVE` | no | `StudentNotActiveException` | identity |
 | `STUDENT_NOT_CONFIRMED` | no | `StudentNotConfirmedException` | identity |
 | `STUDENT_NOT_REGULAR` | no | `StudentNotRegularException` | evaluation |
+| `SUBJECT_EVALUATION_SCHEME_REQUIRED` | no | `SubjectEvaluationSchemeRequiredException` | academicstructure |
 | `SUBJECT_NOT_IN_PROGRAM_PLAN` | no | `SubjectNotInProgramPlanException` | enrollment |
 | `TEACHER_REPORT_INSTRUCTOR_REQUIRED` | no | `TeacherReportInstructorRequiredException` | attendance |
 | `TEMPLATE_SUBJECT_REQUIRED` | no | `TemplateSubjectRequiredException` | notification |
