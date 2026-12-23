@@ -148,7 +148,7 @@ class RoleModelMigrationTest {
     }
 
     private void migrate(DataSource dataSource) {
-        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
+        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("691").load().migrate();
     }
 
     private String pairsByNameSql() {
