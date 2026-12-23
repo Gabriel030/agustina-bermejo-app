@@ -22,9 +22,10 @@ import com.red_escuela.backend.notification.invitation.exception.InvitationSendD
 import com.red_escuela.backend.notification.invitation.exception.InvitationWaveNotRunningException;
 import com.red_escuela.backend.notification.invitation.repository.InvitationWaveRecipientRepository;
 import com.red_escuela.backend.notification.invitation.repository.InvitationWaveRepository;
-import com.red_escuela.backend.notification.invitation.specialist.ActivationInvitationEmailFactory;
-import com.red_escuela.backend.notification.invitation.specialist.InvitationActivationTokenRequester;
+import com.red_escuela.backend.notification.invitation.specialist.TemporaryCredentialsInvitationEmailFactory;
+import com.red_escuela.backend.notification.invitation.specialist.InvitationTemporaryCredentialsRequester;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationDeliveryRecorder;
+import com.red_escuela.backend.notification.invitation.specialist.InvitationTemporaryPasswordValiditySettings;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationFailedRetryTransaction;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationMailSender;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationRecipientSendTransaction;
@@ -61,6 +62,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
@@ -81,13 +83,14 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @ActiveProfiles("test")
 class InvitationSendIT extends AbstractIntegrationTest {
 
-    private static final Pattern TOKEN_IN_LINK = Pattern.compile("/activar\\?token=([A-Za-z0-9_-]+)");
+    private static final Pattern PASSWORD_IN_BODY = Pattern.compile("contraseña temporal es:\\s+(\\S+)");
 
     @Autowired
     private CreateInvitationWaveUseCase createInvitationWave;
@@ -110,9 +113,11 @@ class InvitationSendIT extends AbstractIntegrationTest {
     @Autowired
     private GuardianEmailCollisionFinder guardianEmailCollisionFinder;
     @Autowired
-    private InvitationActivationTokenRequester tokenRequester;
+    private InvitationTemporaryCredentialsRequester credentialsRequester;
     @Autowired
-    private ActivationInvitationEmailFactory emailFactory;
+    private InvitationTemporaryPasswordValiditySettings validitySettings;
+    @Autowired
+    private TemporaryCredentialsInvitationEmailFactory emailFactory;
     @Autowired
     private InvitationDeliveryRecorder deliveryRecorder;
     @Autowired
@@ -179,6 +184,8 @@ class InvitationSendIT extends AbstractIntegrationTest {
         jdbc.update("delete from invitation_wave");
         jdbc.update("delete from notification_delivery where category = 'INVITATION'");
         jdbc.update("delete from activation_token where person_id in (select id from person where last_name like 'Send-%')");
+        jdbc.update("delete from refresh_token where person_id in (select id from person where last_name like 'Send-%')");
+        jdbc.update("update institution set invitation_temporary_password_validity_days = 7");
         jdbc.update("delete from import_created_entity where batch_id in (select id from import_batch where name like 'Lote %')");
         jdbc.update("delete from import_batch where name like 'Lote %'");
     }
@@ -249,13 +256,13 @@ class InvitationSendIT extends AbstractIntegrationTest {
     }
 
     private InvitationRecipientSendTransaction senderWith(TransactionalEmailGateway gateway, CircuitBreaker breaker) {
-        return senderWith(gateway, breaker, tokenRequester);
+        return senderWith(gateway, breaker, credentialsRequester);
     }
 
     private InvitationRecipientSendTransaction senderWith(TransactionalEmailGateway gateway, CircuitBreaker breaker,
-                                                          InvitationActivationTokenRequester requester) {
+                                                          InvitationTemporaryCredentialsRequester requester) {
         return new InvitationRecipientSendTransaction(waveRepository, recipientRepository, deliveryRepository, personContactFinder, guardianEmailCollisionFinder, requester,
-                emailFactory, new InvitationMailSender(gateway, breaker, looseBulkhead()), deliveryRecorder, capacity, clock);
+                validitySettings, emailFactory, new InvitationMailSender(gateway, breaker, looseBulkhead()), deliveryRecorder, capacity, clock);
     }
 
     private InvitationSendResult send(InvitationRecipientSendTransaction sender, long recipientId) {
@@ -266,14 +273,24 @@ class InvitationSendIT extends AbstractIntegrationTest {
         }
     }
 
-    private String tokenOf(TransactionalEmail email) {
-        Matcher matcher = TOKEN_IN_LINK.matcher(email.bodyText());
+    private ResultActions login(long personId, String password) throws Exception {
+        String username = jdbc.queryForObject("select username from person where id = ?", String.class, personId);
+        return mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"));
+    }
+
+    private String passwordHashOf(long personId) {
+        return jdbc.queryForObject("select password from person where id = ?", String.class, personId);
+    }
+
+    private String passwordOf(TransactionalEmail email) {
+        Matcher matcher = PASSWORD_IN_BODY.matcher(email.bodyText());
         assertThat(matcher.find()).isTrue();
         return matcher.group(1);
     }
 
     @Test
-    void happyPathSendsOneMailWithAnActivationLinkThatRedeemsAndMarksTheRecipientSent() throws Exception {
+    void happyPathSendsOneMailWithATemporaryPasswordThatForcesTheChangeAndMarksTheRecipientSent() throws Exception {
         long personId = importedStudent();
         long waveId = runningWave(10);
         long recipientId = recipientOf(waveId, personId);
@@ -286,25 +303,99 @@ class InvitationSendIT extends AbstractIntegrationTest {
         assertThat(recipientColumn(recipientId, "sent_at")).isNotNull();
         assertThat(sentEmails).hasSize(1);
         TransactionalEmail email = sentEmails.get(0);
-        assertThat(email.bodyText()).contains(frontendBaseUrl + "/activar?token=");
+        assertThat(email.bodyText()).contains(frontendBaseUrl + "/login").contains("dura 7 días").contains("elijas una contraseña propia");
+        assertThat(email.bodyText()).doesNotContain("/activar");
         assertThat(email.unsubscribeUrl()).isNull();
         assertThat(jdbc.queryForObject("select status || '/' || category || '/' || dedup_key from notification_delivery where id = ?", String.class,
                 Long.valueOf(recipientColumn(recipientId, "delivery_id"))))
                 .isEqualTo("SENT/INVITATION/INVITATION:" + waveId + ":" + personId + ":1");
-        mockMvc.perform(post("/auth/activate").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\":\"" + tokenOf(email) + "\",\"newPassword\":\"Brand-New-Secret-5678\"}"))
-                .andExpect(status().is2xxSuccessful());
-        assertThat(jdbc.queryForObject("select password is not null from person where id = ?", Boolean.class, personId)).isTrue();
+        login(personId, passwordOf(email)).andExpect(status().isOk()).andExpect(jsonPath("$.mustChangePassword").value(true));
+        assertThat(jdbc.queryForObject("select temporary_password_expires_at between now() + interval '6 days 23 hours' and now() + interval '7 days 1 hour' from person where id = ?",
+                Boolean.class, personId)).isTrue();
     }
 
     @Test
-    void theClearTokenIsNeverPersistedNorLogged() {
+    void theTemporaryPasswordLastsAsManyDaysAsTheInstituteConfigures() {
+        long personId = importedStudent();
+        long waveId = runningWave(10);
+        jdbc.update("update institution set invitation_temporary_password_validity_days = 3");
+
+        send(senderWith(recordingGateway(), disabledBreaker()), recipientOf(waveId, personId));
+
+        assertThat(sentEmails.get(0).bodyText()).contains("dura 3 días");
+        assertThat(jdbc.queryForObject("select temporary_password_expires_at between now() + interval '2 days 23 hours' and now() + interval '3 days 1 hour' from person where id = ?",
+                Boolean.class, personId)).isTrue();
+    }
+
+    @Test
+    void aPersonWithAPendingTemporaryPasswordIsReissuedAndTheOldPasswordStopsWorking() throws Exception {
+        long personId = importedStudent();
+        long waveId = runningWave(10);
+        jdbc.update("update person set password = 'old-hash', must_change_password = true, temporary_password_expires_at = now() + interval '1 day' where id = ?", personId);
+
+        InvitationSendResult result = send(senderWith(recordingGateway(), disabledBreaker()), recipientOf(waveId, personId));
+
+        assertThat(result).isEqualTo(InvitationSendResult.SENT);
+        assertThat(passwordHashOf(personId)).isNotEqualTo("old-hash");
+        login(personId, passwordOf(sentEmails.get(0))).andExpect(status().isOk()).andExpect(jsonPath("$.mustChangePassword").value(true));
+    }
+
+    @Test
+    void aMailFailureLeavesAPendingPasswordAndTheRetryRotatesItSoOnlyTheLastMailWorks() throws Exception {
+        long personId = importedStudent();
+        long waveId = runningWave(10);
+        long recipientId = recipientOf(waveId, personId);
+        TransactionalEmailGateway timesOutAfterCapture = email -> {
+            sentEmails.add(email);
+            throw new TransactionalEmailDeliveryException("Brevo no respondio a tiempo", null);
+        };
+
+        assertThat(send(senderWith(timesOutAfterCapture, disabledBreaker()), recipientId)).isEqualTo(InvitationSendResult.FAILED);
+        assertThat(retryTransactionRun(waveId)).isEqualTo(1);
+        assertThat(send(senderWith(recordingGateway(), disabledBreaker()), recipientId)).isEqualTo(InvitationSendResult.SENT);
+
+        assertThat(sentEmails).hasSize(2);
+        login(personId, passwordOf(sentEmails.get(0))).andExpect(status().is4xxClientError());
+        login(personId, passwordOf(sentEmails.get(1))).andExpect(status().isOk());
+    }
+
+    @Test
+    void aPersonWhoAlreadyChoseHerPasswordNeverGetsItOverwrittenNorAMail() {
+        long personId = importedStudent();
+        long waveId = runningWave(10);
+        long recipientId = recipientOf(waveId, personId);
+        jdbc.update("update person set password = 'chosen-hash', must_change_password = false where id = ?", personId);
+
+        InvitationSendResult result = send(senderWith(recordingGateway(), disabledBreaker()), recipientId);
+
+        assertThat(result).isEqualTo(InvitationSendResult.ACTIVATED);
+        assertThat(passwordHashOf(personId)).isEqualTo("chosen-hash");
+        assertThat(sentEmails).isEmpty();
+    }
+
+    @Test
+    void aPersonWithoutTheStudentRoleIsExcludedAsNotEligibleWithoutIssuingAPassword() {
+        long personId = importedStudent();
+        long waveId = runningWave(10);
+        long recipientId = recipientOf(waveId, personId);
+        jdbc.update("delete from person_role where person_id = ?", personId);
+
+        InvitationSendResult result = send(senderWith(recordingGateway(), disabledBreaker()), recipientId);
+
+        assertThat(result).isEqualTo(InvitationSendResult.EXCLUDED);
+        assertThat(recipientColumn(recipientId, "exclusion_reason")).isEqualTo("NOT_ELIGIBLE");
+        assertThat(passwordHashOf(personId)).isNull();
+        assertThat(sentEmails).isEmpty();
+    }
+
+    @Test
+    void theClearTemporaryPasswordIsNeverPersistedNorLogged() {
         long personId = importedStudent();
         long waveId = runningWave(10);
 
         send(senderWith(recordingGateway(), disabledBreaker()), recipientOf(waveId, personId));
 
-        String token = tokenOf(sentEmails.get(0));
+        String token = passwordOf(sentEmails.get(0));
         List<String> tables = jdbc.queryForList("select table_name from information_schema.tables where table_schema = current_schema() and table_type = 'BASE TABLE'", String.class);
         List<String> tablesWithToken = new ArrayList<>();
         for (String table : tables) {
@@ -315,7 +406,6 @@ class InvitationSendIT extends AbstractIntegrationTest {
         }
         assertThat(tablesWithToken).isEmpty();
         assertThat(logs.list).noneMatch(event -> event.getFormattedMessage().contains(token));
-        assertThat(jdbc.queryForObject("select count(*) from activation_token where person_id = ?", Integer.class, personId)).isEqualTo(1);
     }
 
     @Test
@@ -331,7 +421,7 @@ class InvitationSendIT extends AbstractIntegrationTest {
         assertThat(recipientColumn(recipientId, "status")).isEqualTo("ACTIVATED");
         assertThat(sentEmails).isEmpty();
         assertThat(jdbc.queryForObject("select count(*) from notification_delivery where category = 'INVITATION' and status in ('SENT','SENT_SIMULATED')", Integer.class)).isZero();
-        assertThat(jdbc.queryForObject("select count(*) from activation_token where person_id = ?", Integer.class, personId)).isZero();
+        assertThat(passwordHashOf(personId)).isEqualTo("hash");
     }
 
     @Test
@@ -606,7 +696,7 @@ class InvitationSendIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void theMailGoesExactlyToTheEmailTheTokenWasIssuedFor() {
+    void theMailGoesExactlyToTheCurrentEmailOfThePerson() {
         long personId = importedStudent();
         long waveId = runningWave(10);
         long recipientId = recipientOf(waveId, personId);
@@ -620,7 +710,7 @@ class InvitationSendIT extends AbstractIntegrationTest {
         };
         jdbc.update("update person set email = ? where id = ?", newEmail, personId);
         InvitationRecipientSendTransaction sender = new InvitationRecipientSendTransaction(waveRepository, recipientRepository, deliveryRepository,
-                staleFinder, guardianEmailCollisionFinder, tokenRequester, emailFactory, new InvitationMailSender(recordingGateway(), disabledBreaker(), looseBulkhead()),
+                staleFinder, guardianEmailCollisionFinder, credentialsRequester, validitySettings, emailFactory, new InvitationMailSender(recordingGateway(), disabledBreaker(), looseBulkhead()),
                 deliveryRecorder, capacity, clock);
 
         InvitationSendResult result = send(sender, recipientId);
@@ -629,30 +719,5 @@ class InvitationSendIT extends AbstractIntegrationTest {
         assertThat(sentEmails).hasSize(1);
         assertThat(sentEmails.get(0).recipient().value()).isEqualTo(newEmail);
         assertThat(sentEmails).noneMatch(email -> email.recipient().value().equals(oldEmail));
-        assertThat(jdbc.queryForObject("select email from activation_token where person_id = ?", String.class, personId)).isEqualTo(newEmail);
-    }
-
-    @Test
-    void aTimeoutWithAPossiblyDeliveredMailFailsTheRecipientAndTheRetryInvalidatesTheFirstLink() throws Exception {
-        long personId = importedStudent();
-        long waveId = runningWave(10);
-        long recipientId = recipientOf(waveId, personId);
-        TransactionalEmailGateway timesOutAfterCapture = email -> {
-            sentEmails.add(email);
-            throw new TransactionalEmailDeliveryException("Brevo no respondio a tiempo", null);
-        };
-
-        assertThat(send(senderWith(timesOutAfterCapture, disabledBreaker()), recipientId)).isEqualTo(InvitationSendResult.FAILED);
-        assertThat(recipientColumn(recipientId, "last_error_code")).isEqualTo("PROVIDER_UNAVAILABLE");
-        assertThat(retryTransactionRun(waveId)).isEqualTo(1);
-        assertThat(send(senderWith(recordingGateway(), disabledBreaker()), recipientId)).isEqualTo(InvitationSendResult.SENT);
-
-        assertThat(sentEmails).hasSize(2);
-        mockMvc.perform(post("/auth/activate").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\":\"" + tokenOf(sentEmails.get(0)) + "\",\"newPassword\":\"Brand-New-Secret-5678\"}"))
-                .andExpect(status().is4xxClientError());
-        mockMvc.perform(post("/auth/activate").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\":\"" + tokenOf(sentEmails.get(1)) + "\",\"newPassword\":\"Brand-New-Secret-5678\"}"))
-                .andExpect(status().is2xxSuccessful());
     }
 }

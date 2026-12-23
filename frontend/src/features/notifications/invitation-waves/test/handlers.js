@@ -4,6 +4,10 @@ import { API, IMPORT_BATCHES, SETTINGS, buildRecipient, buildWave, springPage } 
 export function invitationWaveHandlers({ wave = buildWave('DRAFT'), recipients = [], settings = SETTINGS, batches = IMPORT_BATCHES } = {}) {
   return [
     http.get(`${API}/invitation-waves/settings`, () => HttpResponse.json(settings)),
+    http.put(`${API}/invitation-waves/settings`, async ({ request }) => {
+      const { temporaryPasswordValidityDays } = await request.json();
+      return HttpResponse.json({ ...settings, temporaryPasswordValidityDays });
+    }),
     http.get(`${API}/invitation-waves/import-batches`, () => HttpResponse.json(batches)),
     http.get(`${API}/invitation-waves`, () => HttpResponse.json(springPage([wave]))),
     http.get(`${API}/invitation-waves/${wave.id}`, () => HttpResponse.json(wave)),

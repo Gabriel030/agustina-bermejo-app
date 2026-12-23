@@ -832,6 +832,7 @@ POST,/auth/activation-token/status,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,AL
 POST,/invitation-waves,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""name"":""Oleada"",""batchSize"":10,""intervalMinutes"":15,""dailyCap"":100}"
 GET,/invitation-waves,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/settings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/invitation-waves/settings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""temporaryPasswordValidityDays"":7}"
 GET,/invitation-waves/import-batches,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/{id}/recipients,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

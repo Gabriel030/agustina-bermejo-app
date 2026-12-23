@@ -48,4 +48,7 @@ public class Institution {
 
     @Column(name = "approval_pending_validity_years", nullable = false)
     private int approvalPendingValidityYears = 5;
+
+    @Column(name = "invitation_temporary_password_validity_days", nullable = false)
+    private int invitationTemporaryPasswordValidityDays = 7;
 }
