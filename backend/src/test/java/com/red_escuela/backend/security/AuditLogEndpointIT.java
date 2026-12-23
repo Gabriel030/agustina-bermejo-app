@@ -95,6 +95,47 @@ class AuditLogEndpointIT extends AuthorizationMatrixSupport {
     }
 
     @Test
+    void repeatedEntityTypeParametersReturnTheUnion() throws Exception {
+        saveForEntity(AuditEntityType.STUDENT);
+        saveForEntity(AuditEntityType.INVOICE);
+        mockMvc.perform(directorGet("/audit-log").param("entityType", "STUDENT", "INVOICE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+    }
+
+    @Test
+    void commaSeparatedEntityTypesReturnTheUnion() throws Exception {
+        saveForEntity(AuditEntityType.STUDENT);
+        saveForEntity(AuditEntityType.INVOICE);
+        mockMvc.perform(directorGet("/audit-log").param("entityType", "STUDENT,PERSON"))
+                .andExpect(jsonPath("$.totalElements").value(7));
+    }
+
+    @Test
+    void singleEntityTypeBehavesAsBefore() throws Exception {
+        saveForEntity(AuditEntityType.STUDENT);
+        mockMvc.perform(directorGet("/audit-log").param("entityType", "STUDENT"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mockMvc.perform(directorGet("/audit-log").param("entityType", "PERSON"))
+                .andExpect(jsonPath("$.totalElements").value(6));
+    }
+
+    @Test
+    void invalidEntityTypeReturns400() throws Exception {
+        mockMvc.perform(directorGet("/audit-log").param("entityType", "NOT_AN_ENTITY"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void platformEndpointAcceptsMultipleEntityTypes() throws Exception {
+        saveForEntity(AuditEntityType.STUDENT);
+        saveForEntity(AuditEntityType.INVOICE);
+        String token = "Bearer " + fixtures.tokenFor(MatrixRole.PLATFORM_ADMIN);
+        mockMvc.perform(get("/platform/audit-log").header("Authorization", token).param("entityType", "STUDENT", "INVOICE"))
+                .andExpect(jsonPath("$.totalElements").value(2));
+    }
+
+    @Test
     void missingActionDoesNotFilter() throws Exception {
         mockMvc.perform(directorGet("/audit-log")).andExpect(jsonPath("$.totalElements").value(6));
     }
@@ -413,6 +454,11 @@ class AuditLogEndpointIT extends AuthorizationMatrixSupport {
     private Long personId(MatrixRole role) {
         return jdbcTemplate.queryForObject("select id from person where username = ?", Long.class,
                 "matrix." + role.name().toLowerCase());
+    }
+
+    private void saveForEntity(AuditEntityType entityType) {
+        auditLogRepository.save(AuditLogEntry.builder().occurredAt(LocalDateTime.of(2026, 11, 15, 8, 0)).actorPersonId(directorId)
+                .actorRole("DIRECTOR").action(AuditAction.STAFF_CREATED).entityType(entityType).entityId(2L).build());
     }
 
     private void save(Long actorId, String actorRole, LocalDateTime occurredAt, AuditAction action, String before, String after) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { AUDIT_ACTION_CODES } from '@/features/audit/lib/auditLabels';
+import { AUDIT_ACTION_CODES, auditEntityLabel } from '@/features/audit/lib/auditLabels';
 import { errorBody } from '@/test/fixtures/errors';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -244,7 +244,8 @@ describe('AuditLogPage', () => {
     renderPage();
     expect(await screen.findByText('Todavía no hay actividad registrada')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Filtros' }));
-    await user.selectOptions(screen.getByLabelText('Tipo de entidad'), 'STUDENT');
+    await user.click(screen.getByRole('checkbox', { name: 'Seleccionar todo' }));
+    await user.click(screen.getByRole('checkbox', { name: auditEntityLabel('STUDENT') }));
     expect(await screen.findByText('Ningún evento coincide')).toBeInTheDocument();
     await user.click(screen.getAllByRole('button', { name: /Limpiar (filtros|todos)/ })[0]);
     expect(await screen.findByText('Todavía no hay actividad registrada')).toBeInTheDocument();
@@ -383,7 +384,7 @@ describe('AuditLogPage', () => {
     const params = [];
     server.use(
       http.get(AUDIT_URL, ({ request }) => {
-        params.push(Object.fromEntries(new URL(request.url).searchParams));
+        params.push(new URL(request.url).searchParams);
         return HttpResponse.json(pageOf([event(1)]));
       }),
     );
@@ -392,9 +393,34 @@ describe('AuditLogPage', () => {
     await screen.findByText('Baja voluntaria');
     expect(screen.queryByLabelText('ID de entidad')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Filtros' }));
-    await user.selectOptions(screen.getByLabelText('Tipo de entidad'), 'STUDENT');
+    expect(screen.getByLabelText('ID de entidad')).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: 'Seleccionar todo' }));
+    await user.click(screen.getByRole('checkbox', { name: auditEntityLabel('STUDENT') }));
+    await waitFor(() => expect(params.at(-1).getAll('entityType')).toEqual(['STUDENT']));
     await user.type(screen.getByLabelText('ID de entidad'), '1307');
-    await waitFor(() => expect(params.at(-1)).toMatchObject({ entityType: 'STUDENT', entityId: '1307' }));
+    await waitFor(() => expect(params.at(-1).get('entityId')).toBe('1307'));
     expect(screen.getByRole('button', { name: 'Filtros, 1 activo' })).toBeInTheDocument();
+  });
+
+  it('several entity types are sent as repeated params and the entity id is dropped', async () => {
+    const params = [];
+    server.use(
+      http.get(AUDIT_URL, ({ request }) => {
+        params.push(new URL(request.url).searchParams);
+        return HttpResponse.json(pageOf([event(1)]));
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Baja voluntaria');
+    await user.click(screen.getByRole('button', { name: 'Filtros' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Seleccionar todo' }));
+    await user.click(screen.getByRole('checkbox', { name: auditEntityLabel('STUDENT') }));
+    await user.type(screen.getByLabelText('ID de entidad'), '1307');
+    await user.click(screen.getByRole('checkbox', { name: auditEntityLabel('INVOICE') }));
+    await waitFor(() => expect(params.at(-1).getAll('entityType')).toEqual(['STUDENT', 'INVOICE']));
+    expect(params.at(-1).has('entityId')).toBe(false);
+    expect(screen.getByLabelText('ID de entidad')).toBeDisabled();
+    expect(screen.getByLabelText('ID de entidad')).toHaveValue('');
   });
 });
