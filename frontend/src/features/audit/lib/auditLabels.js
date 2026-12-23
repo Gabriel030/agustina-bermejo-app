@@ -92,6 +92,7 @@ const ACTIONS = {
   DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],
   LISTING_EXPORTED: ['Listado exportado', 'neutral'],
   SUBJECT_DEBT_BLOCK_CHANGED: ['Bloqueo por deuda de una materia modificado', 'accent'],
+  SUBJECT_EVALUATION_SCHEME_CHANGED: ['Esquema de evaluación de una materia modificado', 'accent'],
   PROSPECT_FOLLOW_UP_CHANGED: ['Seguimiento de un interesado modificado', 'accent'],
   PROSPECT_CONTACT_REGISTERED: ['Contacto con un interesado registrado', 'accent'],
   PROSPECT_TASK_CREATED: ['Tarea de un interesado creada', 'accent'],
