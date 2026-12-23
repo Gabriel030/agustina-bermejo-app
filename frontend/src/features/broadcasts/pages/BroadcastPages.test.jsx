@@ -92,7 +92,14 @@ describe('BroadcastListPage', () => {
     expect(screen.getByText('Mostrando 1–2 de 2')).toBeInTheDocument();
   });
 
-  it('searches by subject and shows reach and delivered counts', async () => {
+  it('shows the same columns as the director table', async () => {
+    renderList();
+    await screen.findByText('Aviso de inicio de clases');
+    const headers = screen.getAllByRole('columnheader').map((header) => header.textContent.trim()).filter((name) => name && name !== 'Abrir');
+    expect(headers).toEqual(['Envío', 'Canal', 'Destinatarios', 'Fecha', 'Estado']);
+  });
+
+  it('searches by subject and shows the recipients count', async () => {
     renderList();
     await screen.findByText('Aviso de inicio de clases');
     const row = screen.getByText('Aviso de inicio de clases').closest('tr');

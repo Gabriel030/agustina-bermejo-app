@@ -1,21 +1,23 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
-import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { formatDateTime } from '@/lib/billing';
 import { TermsDocument } from './TermsDocument';
-import { TERMS_MAX_LENGTH, TERMS_MIN_LENGTH, isTermsTextValid, publisherLabelOf, termsPathOf } from './annualTerms';
+import { TERMS_MAX_LENGTH, TERMS_MIN_LENGTH, isTermsTextValid, publisherLabelOf } from './annualTerms';
+import { buildTermsVersionColumns } from './annualTermsColumns';
 import { usePublishTerms, useTermsVersions } from './useAnnualUpfrontTerms';
 
+const VERSION_COLUMNS = buildTermsVersionColumns();
 const PUBLISH_FALLBACK = 'No pudimos publicar la versión. Probá de nuevo.';
 
 function TermsEditor({ initialText }) {
@@ -25,6 +27,8 @@ function TermsEditor({ initialText }) {
   const mutation = usePublishTerms();
   const length = text.trim().length;
   const valid = isTermsTextValid(text);
+  const changed = text.trim() !== initialText.trim();
+  const outOfRange = length < TERMS_MIN_LENGTH || length > TERMS_MAX_LENGTH;
 
   function publish() {
     setMessage('');
@@ -48,19 +52,21 @@ function TermsEditor({ initialText }) {
           <TabsTrigger value="preview">Vista previa</TabsTrigger>
         </TabsList>
         <TabsContent value="edit" className="flex flex-col gap-1.5">
+          <Label htmlFor="terms-text">Texto que ve el alumno</Label>
           <Textarea
-            aria-label="Texto de los términos"
+            id="terms-text"
             aria-describedby="terms-counter"
             value={text}
             maxLength={TERMS_MAX_LENGTH}
-            rows={14}
+            rows={18}
             onChange={(event) => {
               setText(event.target.value);
               setMessage('');
             }}
           />
-          <span id="terms-counter" className={valid ? 'text-xs text-ink-faint' : 'text-xs text-danger'}>
-            {length} de {TERMS_MAX_LENGTH} caracteres (mínimo {TERMS_MIN_LENGTH})
+          <span id="terms-counter" className={outOfRange ? 'text-xs text-danger' : 'text-xs text-ink-faint'}>
+            {length} caracteres
+            {outOfRange && ` (de ${TERMS_MIN_LENGTH} a ${TERMS_MAX_LENGTH})`}
           </span>
         </TabsContent>
         <TabsContent value="preview">
@@ -72,8 +78,9 @@ function TermsEditor({ initialText }) {
           {message}
         </p>
       )}
-      <div className="flex justify-end">
-        <Button variant="primary" disabled={!valid} onClick={() => setConfirming(true)}>
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {!changed && <span className="text-sm text-ink-faint">Cambiá el texto para publicar una nueva versión.</span>}
+        <Button variant="primary" disabled={!valid || !changed} onClick={() => setConfirming(true)}>
           Publicar nueva versión
         </Button>
       </div>
@@ -92,41 +99,31 @@ function TermsEditor({ initialText }) {
 }
 
 function VersionsTable({ versions }) {
+  const [search, setSearch] = useState('');
+  const term = search.trim().toLowerCase();
+  const visible = term
+    ? versions.filter((version) => `${version.version} ${publisherLabelOf(version)}`.toLowerCase().includes(term))
+    : versions;
+
   return (
-    <Card className="p-0">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Versión</TableHead>
-            <TableHead>Publicada</TableHead>
-            <TableHead>Publicó</TableHead>
-            <TableHead>Estado</TableHead>
-            <TableHead className="text-right">
-              <span className="sr-only">Acciones</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {versions.map((version) => (
-            <TableRow key={version.versionNumber}>
-              <TableCell className="font-semibold">{version.version}</TableCell>
-              <TableCell>{formatDateTime(version.publishedAt)}</TableCell>
-              <TableCell>{publisherLabelOf(version.publishedByPersonId)}</TableCell>
-              <TableCell>
-                <StatusPill tone={version.current ? 'success' : 'neutral'}>{version.current ? 'Vigente' : 'Reemplazada'}</StatusPill>
-              </TableCell>
-              <TableCell className="text-right">
-                <Button asChild variant="outline" size="sm">
-                  <Link to={termsPathOf(version.versionNumber)} target="_blank" rel="noopener noreferrer">
-                    Ver {version.version}
-                  </Link>
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
+    <div className="flex flex-col gap-3">
+      <TableToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchLabel="Buscar versiones"
+        searchPlaceholder="Buscar por versión o autor"
+        activeFilters={term ? 1 : 0}
+        onClearFilters={() => setSearch('')}
+      />
+      <DataTable
+        columns={VERSION_COLUMNS}
+        data={visible}
+        getRowId={(version) => String(version.versionNumber)}
+        initialSorting={[{ id: 'publishedAt', desc: true }]}
+        minWidth={560}
+        emptyState={<EmptyState title="Sin versiones para esa búsqueda" />}
+      />
+    </div>
   );
 }
 
