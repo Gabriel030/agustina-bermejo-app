@@ -1,6 +1,5 @@
 import { Funnel } from 'lucide-react';
-import { ColumnFilterBody } from '@/components/table/ColumnFilter';
-import { normalizeRange } from '@/components/table/filterState';
+import { DatePicker } from '@/components/DatePicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -11,11 +10,6 @@ import { activeAuditPopoverFilters } from '@/features/audit/lib/auditFilters';
 
 export function AuditFiltersPopover({ filters, onChange }) {
   const count = activeAuditPopoverFilters(filters);
-  const range = { from: filters.from, to: filters.to };
-  const changeRange = (next) => {
-    const normalized = normalizeRange(next);
-    onChange({ ...filters, from: normalized?.from ?? '', to: normalized?.to ?? '' });
-  };
 
   return (
     <Popover>
@@ -35,7 +29,14 @@ export function AuditFiltersPopover({ filters, onChange }) {
       <PopoverContent align="end" className="flex w-72 flex-col gap-3 bg-dialog-bg p-3" aria-label="Filtros de auditoría">
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-size-13 font-semibold text-ink">Fecha</legend>
-          <ColumnFilterBody type="range" rangeKind="date" label="fecha" selected={normalizeRange(range)} onChange={changeRange} />
+          <label className="flex flex-col gap-1 text-size-12 font-semibold text-ink-soft">
+            Desde
+            <DatePicker aria-label="Fecha desde" value={filters.from} onChange={(from) => onChange({ ...filters, from })} />
+          </label>
+          <label className="flex flex-col gap-1 text-size-12 font-semibold text-ink-soft">
+            Hasta
+            <DatePicker aria-label="Fecha hasta" value={filters.to} onChange={(to) => onChange({ ...filters, to })} />
+          </label>
         </fieldset>
         <label className="flex flex-col gap-1 text-size-13 font-semibold text-ink">
           Tipo de entidad

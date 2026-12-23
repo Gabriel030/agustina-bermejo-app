@@ -14,7 +14,7 @@ import { formatDate } from '@/lib/billing';
 import { auditActorName } from '@/features/audit/lib/auditPayload';
 import { AuditDetailSheet } from '@/features/audit/components/AuditDetailSheet';
 import { AuditFiltersPopover } from '@/features/audit/components/AuditFiltersPopover';
-import { activeAuditFilterCount, actorSearchFor, actorSearchInput, applyAuditColumnFilters, auditColumnFilters, EMPTY_AUDIT_FILTERS, hasAuditFilters, isAuditRangeInvalid } from '@/features/audit/lib/auditFilters';
+import { activeAuditFilterCount, actorSearchFor, actorSearchInput, applyAuditColumnFilters, auditColumnFilters, EMPTY_AUDIT_FILTERS, generalSearchFor, hasAuditFilters, isAuditRangeInvalid } from '@/features/audit/lib/auditFilters';
 import { useAuditLog } from '@/features/audit/hooks/useAuditLog';
 
 const ACTOR_SEARCH_DEBOUNCE_MS = 300;
@@ -94,7 +94,10 @@ const BASE_COLUMNS = [
   },
 ];
 
-const SORTABLE_COLUMNS = BASE_COLUMNS;
+const withReasonFilter = (column) =>
+  column.id === 'reason' ? { ...column, meta: { ...column.meta, filterable: true, filterType: 'text', filterTitle: 'motivo' } } : column;
+
+const SORTABLE_COLUMNS = BASE_COLUMNS.map(withReasonFilter);
 const UNSORTABLE_COLUMNS = BASE_COLUMNS.map((column) => ({ ...column, enableSorting: false }));
 
 function sortParamOf(sorting) {
@@ -111,8 +114,14 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
   const serverSorts = endpoint === '/audit-log';
   const rangeInvalid = isAuditRangeInvalid(filters);
   const debouncedActor = useDebouncedValue(filters.actor, ACTOR_SEARCH_DEBOUNCE_MS);
+  const debouncedSearch = useDebouncedValue(filters.search, ACTOR_SEARCH_DEBOUNCE_MS);
+  const debouncedReason = useDebouncedValue(filters.reason, ACTOR_SEARCH_DEBOUNCE_MS);
   const actorSearch = actorSearchFor(actorSearchInput(filters.actor, debouncedActor));
+  const generalSearch = serverSorts ? generalSearchFor(actorSearchInput(filters.search, debouncedSearch)) : '';
+  const reasonSearch = serverSorts ? actorSearchInput(filters.reason, debouncedReason).trim() : '';
   const queryFilters = {
+    q: generalSearch,
+    reason: reasonSearch,
     actions: filters.actions,
     roles: filters.roles,
     entityType: filters.entityType,
@@ -165,10 +174,10 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
   return (
     <PageContainer title="Auditoría" titleHelp={PAGE_HELP} description="Quién hizo qué y cuándo. El registro no se puede editar.">
       <TableToolbar
-        search={filters.actor}
-        onSearchChange={(actor) => changeFilters({ ...filters, actor })}
+        search={serverSorts ? filters.search : filters.actor}
+        onSearchChange={(text) => changeFilters(serverSorts ? { ...filters, search: text } : { ...filters, actor: text })}
         searchLabel="Buscar en la auditoría"
-        searchPlaceholder="Buscar por actor"
+        searchPlaceholder={serverSorts ? 'Buscar por actor, acción o motivo' : 'Buscar por actor'}
         activeFilters={activeCount}
         onClearFilters={clearFilters}
       >
