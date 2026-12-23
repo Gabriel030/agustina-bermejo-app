@@ -76,6 +76,13 @@ GET,/billing/forecast,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/metrics/first-month,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/metrics/{panel},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/cancel-email-change,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
+GET,/course-subjects/{id}/syllabus,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/course-subjects/{id}/syllabus/association,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""sourceId"":1}"
+DELETE,/course-subjects/{id}/syllabus/association,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/course-subjects/{id}/syllabus/draft,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""formationGroup"":""x""}"
+POST,/course-subjects/{id}/syllabus/draft-from-current,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/course-subjects/{id}/syllabus/publish,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/course-subjects/{id}/syllabus/versions/{number},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/debt-block-exceptions/{id}/revoke,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
 GET,/debt-block-rules,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 PUT,/debt-block-rules/{context},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""blocks"":true,""maxOverdueDocuments"":0,""reason"":""Motivo de prueba""}"
@@ -649,6 +656,13 @@ POST,/subjects/{id}/deactivate,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subjects/{id}/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/subjects/{id}/sections,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subjects/{id}/submit-for-approval,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/subjects/{id}/syllabus,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/subjects/{id}/syllabus/association,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""sourceId"":1}"
+DELETE,/subjects/{id}/syllabus/association,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/subjects/{id}/syllabus/draft,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""formationGroup"":""x""}"
+POST,/subjects/{id}/syllabus/draft-from-current,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/subjects/{id}/syllabus/publish,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/subjects/{id}/syllabus/versions/{number},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/terms,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/terms,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/terms/{id},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
