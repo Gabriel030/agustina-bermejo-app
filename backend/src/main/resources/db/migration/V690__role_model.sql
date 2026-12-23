@@ -108,3 +108,6 @@ $$ language plpgsql;
 create trigger trg_role_permission_fill_role_id
     before insert or update of role on role_permission
     for each row execute function role_permission_fill_role_id();
+
+create index idx_role_manages_target_role on role_manages (target_role_id);
+create index idx_role_base_permission_permission on role_base_permission (permission_id);
