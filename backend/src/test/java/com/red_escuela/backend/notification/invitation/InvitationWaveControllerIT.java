@@ -35,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -95,6 +96,7 @@ class InvitationWaveControllerIT extends AbstractIntegrationTest {
     private void cleanTables() {
         jdbc.update("delete from invitation_wave_recipient");
         jdbc.update("delete from invitation_wave");
+        jdbc.update("update institution set invitation_temporary_password_validity_days = 7");
         jdbc.update("delete from import_created_entity where batch_id in (select id from import_batch where name like 'Lote http %')");
         jdbc.update("delete from import_batch where name like 'Lote http %'");
     }
@@ -426,7 +428,44 @@ class InvitationWaveControllerIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.maxRecipients").value(maxRecipients))
                 .andExpect(jsonPath("$.sendWindow.start").isNotEmpty())
                 .andExpect(jsonPath("$.sendWindow.end").isNotEmpty())
-                .andExpect(jsonPath("$.sendWindow.zone").value(zone));
+                .andExpect(jsonPath("$.sendWindow.zone").value(zone))
+                .andExpect(jsonPath("$.temporaryPasswordValidityDays").value(7));
+    }
+
+    private ResultActions updateTemporaryPasswordValidity(String role, String body) throws Exception {
+        return mockMvc.perform(asRole(put("/invitation-waves/settings"), role).contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    @Test
+    void theTemporaryPasswordValidityIsUpdatedAndReadBackForAdministrativoAndDirector() throws Exception {
+        updateTemporaryPasswordValidity("ADMINISTRATIVO", "{\"temporaryPasswordValidityDays\":14}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.temporaryPasswordValidityDays").value(14));
+        mockMvc.perform(asRole(get("/invitation-waves/settings"), "DIRECTOR"))
+                .andExpect(jsonPath("$.temporaryPasswordValidityDays").value(14));
+        updateTemporaryPasswordValidity("DIRECTOR", "{\"temporaryPasswordValidityDays\":1}").andExpect(status().isOk());
+        updateTemporaryPasswordValidity("DIRECTOR", "{\"temporaryPasswordValidityDays\":30}")
+                .andExpect(jsonPath("$.temporaryPasswordValidityDays").value(30));
+    }
+
+    @Test
+    void aTemporaryPasswordValidityOutsideOneToThirtyDaysOrMissingIsRejectedAs400() throws Exception {
+        updateTemporaryPasswordValidity("ADMINISTRATIVO", "{\"temporaryPasswordValidityDays\":0}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_FIELD_OUT_OF_RANGE"));
+        updateTemporaryPasswordValidity("ADMINISTRATIVO", "{\"temporaryPasswordValidityDays\":31}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_FIELD_OUT_OF_RANGE"));
+        updateTemporaryPasswordValidity("ADMINISTRATIVO", "{}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_FIELD_REQUIRED"));
+        assertThat(jdbc.queryForObject("select invitation_temporary_password_validity_days from institution limit 1", Integer.class)).isEqualTo(7);
+    }
+
+    @Test
+    void updatingTheTemporaryPasswordValidityNeedsTheManagePermissionAndRejectsOtherRoles() throws Exception {
+        removePermissionFromAdministrativo("notification", "notification.manage_invitation_waves");
+
+        updateTemporaryPasswordValidity("ADMINISTRATIVO", "{\"temporaryPasswordValidityDays\":14}").andExpect(status().isForbidden());
+        updateTemporaryPasswordValidity("DOCENTE", "{\"temporaryPasswordValidityDays\":14}").andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("select invitation_temporary_password_validity_days from institution limit 1", Integer.class)).isEqualTo(7);
     }
 
     @Test

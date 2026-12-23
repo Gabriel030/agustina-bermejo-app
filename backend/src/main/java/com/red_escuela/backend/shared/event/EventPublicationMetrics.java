@@ -1,5 +1,6 @@
 package com.red_escuela.backend.shared.event;
 
+import com.red_escuela.backend.shared.scheduling.ScheduledJobBacklogMetrics;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -25,6 +26,10 @@ public class EventPublicationMetrics {
         Gauge.builder("modulith.events.oldest.incomplete.seconds", this, EventPublicationMetrics::oldestIncompleteSeconds)
                 .baseUnit("seconds")
                 .description("Age of the oldest incomplete event publication")
+                .register(meterRegistry);
+        Gauge.builder(ScheduledJobBacklogMetrics.METER_NAME, this, EventPublicationMetrics::oldestIncompleteSeconds)
+                .tag("job", "EventPublicationResubmissionJob")
+                .baseUnit("seconds")
                 .register(meterRegistry);
         Gauge.builder("modulith.events.dead.letter", this, EventPublicationMetrics::countDeadLetter)
                 .description("Event publications moved to the dead letter table and not replayed")

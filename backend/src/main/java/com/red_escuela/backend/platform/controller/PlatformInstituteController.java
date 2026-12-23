@@ -1,6 +1,14 @@
 package com.red_escuela.backend.platform.controller;
 
+import com.red_escuela.backend.platform.exception.BrandingFileUnreadableException;
+import com.red_escuela.backend.platform.domain.BrandingImageKind;
 import com.red_escuela.backend.platform.domain.AdminCommandType;
+import com.red_escuela.backend.platform.domain.BrandingCommandAction;
+import com.red_escuela.backend.platform.domain.RequestInstituteBrandingCommand;
+import com.red_escuela.backend.platform.dto.InstituteBrandingCommandResponse;
+import com.red_escuela.backend.platform.dto.InstituteBrandingResponse;
+import com.red_escuela.backend.platform.usecase.ListInstituteBrandingUseCase;
+import com.red_escuela.backend.platform.usecase.RequestInstituteBrandingChangeUseCase;
 import com.red_escuela.backend.platform.domain.RegenerateInstituteCredentialCommand;
 import com.red_escuela.backend.platform.domain.InstituteEnvironment;
 import com.red_escuela.backend.platform.domain.InstituteOverview;
@@ -36,6 +44,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,6 +54,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 import java.util.List;
 
@@ -59,6 +72,8 @@ public class PlatformInstituteController {
     private final UpdateInstituteUseCase updateInstitute;
     private final ListInstituteAdminsUseCase listAdmins;
     private final RequestInstituteAdminChangeUseCase requestAdminChange;
+    private final ListInstituteBrandingUseCase listBranding;
+    private final RequestInstituteBrandingChangeUseCase requestBrandingChange;
 
     public PlatformInstituteController(
             ListInstitutesUseCase listInstitutes,
@@ -68,7 +83,9 @@ public class PlatformInstituteController {
             RegenerateInstituteCredentialUseCase regenerateCredential,
             UpdateInstituteUseCase updateInstitute,
             ListInstituteAdminsUseCase listAdmins,
-            RequestInstituteAdminChangeUseCase requestAdminChange) {
+            RequestInstituteAdminChangeUseCase requestAdminChange,
+            ListInstituteBrandingUseCase listBranding,
+            RequestInstituteBrandingChangeUseCase requestBrandingChange) {
         this.listInstitutes = listInstitutes;
         this.registerInstitute = registerInstitute;
         this.requestFeatureChange = requestFeatureChange;
@@ -77,6 +94,8 @@ public class PlatformInstituteController {
         this.updateInstitute = updateInstitute;
         this.listAdmins = listAdmins;
         this.requestAdminChange = requestAdminChange;
+        this.listBranding = listBranding;
+        this.requestBrandingChange = requestBrandingChange;
     }
 
     @GetMapping("/platform/institutes")
@@ -144,5 +163,33 @@ public class PlatformInstituteController {
     public InstituteAdminCommandResponse requestAdminAccessResend(@PathVariable Long instituteId, @Valid @RequestBody InstituteAdminTargetRequest request) {
         return new InstituteAdminCommandResponse(requestAdminChange.requestInstituteAdminChange(
                 new RequestInstituteAdminCommand(instituteId, AdminCommandType.RESEND_ACCESS, null, null, request.email(), null, null)));
+    }
+
+    @GetMapping("/platform/institutes/{instituteId}/branding")
+    public InstituteBrandingResponse listBranding(@PathVariable Long instituteId) {
+        return InstituteBrandingResponse.of(listBranding.listInstituteBranding(instituteId));
+    }
+
+    @PutMapping(value = "/platform/institutes/{instituteId}/branding/{kind}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InstituteBrandingCommandResponse requestBrandingUpload(
+            @PathVariable Long instituteId, @PathVariable BrandingImageKind kind, @RequestParam("file") MultipartFile file) {
+        return new InstituteBrandingCommandResponse(requestBrandingChange.requestInstituteBrandingChange(
+                new RequestInstituteBrandingCommand(instituteId, kind, BrandingCommandAction.SET, contentOf(file))));
+    }
+
+    @DeleteMapping("/platform/institutes/{instituteId}/branding/{kind}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public InstituteBrandingCommandResponse requestBrandingRemoval(@PathVariable Long instituteId, @PathVariable BrandingImageKind kind) {
+        return new InstituteBrandingCommandResponse(requestBrandingChange.requestInstituteBrandingChange(
+                new RequestInstituteBrandingCommand(instituteId, kind, BrandingCommandAction.REMOVE, null)));
+    }
+
+    private static byte[] contentOf(MultipartFile file) {
+        try {
+            return file.getBytes();
+        } catch (IOException failure) {
+            throw BrandingFileUnreadableException.of(failure);
+        }
     }
 }

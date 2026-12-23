@@ -57,6 +57,9 @@ GET,/bank-transfer-receipts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/bank-transfer-receipts/{id}/approve,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/bank-transfer-receipts/{id}/file,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/bank-transfer-receipts/{id}/reject,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/changes,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""values"":{""requestDeadline"":""2027-03-05"",""paymentDeadlineHours"":48},""effectiveFrom"":""2027-01-15"",""changeReason"":""Prueba""}"
+POST,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/validation,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""values"":{""requestDeadline"":""2027-03-05"",""paymentDeadlineHours"":48},""effectiveFrom"":""2027-01-15"",""changeReason"":""Prueba""}"
+GET,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/versions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/changes,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/validation,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/versions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -228,6 +231,7 @@ GET,/institution/academic-settings,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,
 PUT,/institution/academic-settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""justificationDeadlineBusinessDays"":5,""evaluationConfigDueDays"":15}"
 GET,/institution/branding,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 GET,/institution/branding/{kind},PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
+GET,/institution/manifest.webmanifest,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 PUT,/institution/branding/{kind},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 DELETE,/institution/branding/{kind},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/informative-sessions,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -333,6 +337,8 @@ PUT,/me/notification-preferences,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/notifications,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/notifications/unread-count,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/notifications/{id}/read,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,notification,
+GET,/me/feedback-config,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/feedback,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/me/password,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/payments,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,DENY,,
 GET,/me/program-enrollment-applications,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -832,6 +838,7 @@ POST,/auth/activation-token/status,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,AL
 POST,/invitation-waves,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""name"":""Oleada"",""batchSize"":10,""intervalMinutes"":15,""dailyCap"":100}"
 GET,/invitation-waves,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/settings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/invitation-waves/settings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""temporaryPasswordValidityDays"":7}"
 GET,/invitation-waves/import-batches,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/{id}/recipients,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -879,7 +886,7 @@ GET,/intermediate-title-certificates/{id}/pdf,DENY,DENY,DENY,DENY,ALLOW,ALLOW,AL
 GET,/class-sessions/{id}/teacher-attendance,DENY,DENY,ALLOW,ALLOW,DENY,ALLOW,ALLOW,DENY,,
 PUT,/class-sessions/{id}/teacher-attendance/{instructorId},DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,"{""status"":""PRESENT""}"
 GET,/teacher-attendance/report,DENY,DENY,ALLOW,ALLOW,DENY,ALLOW,ALLOW,DENY,,
-GET,/programs/{id}/attendance-regime,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+GET,/programs/{id}/attendance-regime,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/programs/{id}/attendance-regime,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""regime"":""PER_CLASS""}"
 POST,/program-section-enrollments/{id}/reinstatement,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo""}"
 GET,/program-section-enrollments/{id}/reinstatement,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
@@ -902,3 +909,5 @@ GET,/collection-cases/{studentId}/promises,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLO
 GET,/collection-cases/{studentId}/tasks,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/collection-cases/{studentId}/tasks,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""description"":""Tarea"",""dueDate"":""2030-01-01""}"
 POST,/collection-cases/{studentId}/tasks/{taskId}/complete,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/list-price,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/billing-configuration/ANNUAL_UPFRONT/current-terms,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

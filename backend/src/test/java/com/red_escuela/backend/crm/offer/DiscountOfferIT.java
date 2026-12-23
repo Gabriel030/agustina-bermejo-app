@@ -22,6 +22,7 @@ import com.red_escuela.backend.shared.module.DiscountBudgetCategory;
 import com.red_escuela.backend.shared.module.DiscountCatalogItem;
 import com.red_escuela.backend.shared.module.DiscountCatalogPort;
 import com.red_escuela.backend.shared.module.DiscountCostEstimate;
+import com.red_escuela.backend.shared.module.DiscountOfferKind;
 import com.red_escuela.backend.shared.module.DiscountTerms;
 import com.red_escuela.backend.shared.time.MutableClock;
 import java.math.BigDecimal;
@@ -74,9 +75,9 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
         teacher = token("DOCENTE");
         student = token("ALUMNO");
         DiscountCatalogItem grantable = new DiscountCatalogItem(GRANTABLE_DEFINITION, "Beca parcial", DiscountBudgetCategory.INSTALLMENTS,
-                Optional.empty(), Optional.empty(), true);
+                Optional.empty(), Optional.empty(), Optional.of(DiscountOfferKind.SCHOLARSHIP));
         DiscountCatalogItem notGrantable = new DiscountCatalogItem(NOT_GRANTABLE_DEFINITION, "Pago anual", DiscountBudgetCategory.INSTALLMENTS,
-                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("10")))), Optional.empty(), false);
+                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("10")))), Optional.empty(), Optional.empty());
         doReturn(List.of(grantable, notGrantable)).when(catalogPort).listAvailable(DiscountBudgetCategory.INSTALLMENTS);
         doReturn(List.of()).when(catalogPort).listAvailable(DiscountBudgetCategory.RETENTION);
         doAnswer(call -> DiscountCostEstimate.estimated(Money.of(cost, Currency.ARS))).when(catalogPort).estimateCost(any());
@@ -165,11 +166,13 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
     }
 
     @Test
-    void aDiscountOutsideTheCatalogOrNotGrantableIsNotEligible() throws Exception {
+    void aDiscountOutsideTheCatalogIsNotEligibleAndOneOfAnotherTypeIsNotOfferable() throws Exception {
         Student prospect = prospect();
 
-        send(post("/discount-offers"), administrative, requestBody(prospect, NOT_GRANTABLE_DEFINITION)).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_NOT_ELIGIBLE"));
+        send(post("/discount-offers"), administrative, requestBody(prospect, NOT_GRANTABLE_DEFINITION)).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_TYPE_NOT_OFFERABLE"));
+        send(post("/discount-offers/estimate"), administrative, "{\"category\":\"SCHOLARSHIP_INSTALLMENTS\",\"discountDefinitionId\":" + NOT_GRANTABLE_DEFINITION + ",\"programId\":1,\"terms\":{\"percent\":50}}")
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_TYPE_NOT_OFFERABLE"));
         send(post("/discount-offers"), administrative, requestBody(prospect, 999L)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_NOT_ELIGIBLE"));
     }

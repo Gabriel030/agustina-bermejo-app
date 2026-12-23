@@ -124,12 +124,17 @@ public class RegularCertificateIssuer {
             StandingEvidenceRequiredException.class, NoDebtToExceptException.class})
     public RegularCertificateSubmissionResponse submitFromPortal(IssueRegularCertificateCommand command) {
         IssuanceContext context = prepare(command);
+        RegularRequestOutcome outcome = awaitingStaffOutcome(command, context);
+        return RegularCertificateSubmissionResponse.pending(RegularRequestResponses.of(
+                pendingRequestOf(command, context.studentId(), context.actorId(), context.now(), outcome), context.facts()));
+    }
+
+    private RegularRequestOutcome awaitingStaffOutcome(IssueRegularCertificateCommand command, IssuanceContext context) {
         if (standingGate.requiresStaffConfirmation()) {
-            return RegularCertificateSubmissionResponse.pending(RegularRequestResponses.of(
-                    pendingRequestOf(command, context.studentId(), context.actorId(), context.now()), context.facts()));
+            return RegularRequestOutcome.PENDING_STAFF;
         }
-        StandingResolution standing = resolveStanding(command, context.studentId(), context.actorId(), context.now());
-        return RegularCertificateSubmissionResponse.issued(create(command, context.facts(), standing, context.actorId(), context.now()));
+        resolveStanding(command, context.studentId(), context.actorId(), context.now());
+        return RegularRequestOutcome.PENDING_APPROVAL;
     }
 
     @Transactional(noRollbackFor = {NotRegularException.class, RegularCertificateAlreadyIssuedException.class,
@@ -202,10 +207,10 @@ public class RegularCertificateIssuer {
     }
 
     private RegularCertificateRequest pendingRequestOf(IssueRegularCertificateCommand command, Long studentId, Long actorId,
-                                                       LocalDateTime now) {
+                                                       LocalDateTime now, RegularRequestOutcome outcome) {
         try {
             return findPendingRequest(command).orElseGet(() -> recordRequest(command, studentId, actorId, now,
-                    RegularRequestOutcome.PENDING_STAFF, List.of()));
+                    outcome, List.of()));
         } catch (DataIntegrityViolationException violation) {
             throw new ConcurrentRegularCertificateIssueException();
         }
@@ -213,8 +218,8 @@ public class RegularCertificateIssuer {
 
     private Optional<RegularCertificateRequest> findPendingRequest(IssueRegularCertificateCommand command) {
         return command.kind() == RegularityKind.PROGRAM
-                ? requestRepository.findFirstByProgramEnrollmentIdAndOutcomeOrderByRequestedAtDesc(command.enrollmentId(), RegularRequestOutcome.PENDING_STAFF)
-                : requestRepository.findFirstByCourseEnrollmentIdAndOutcomeOrderByRequestedAtDesc(command.enrollmentId(), RegularRequestOutcome.PENDING_STAFF);
+                ? requestRepository.findFirstByProgramEnrollmentIdAndOutcomeInOrderByRequestedAtDesc(command.enrollmentId(), RegularRequestOutcome.AWAITING_STAFF)
+                : requestRepository.findFirstByCourseEnrollmentIdAndOutcomeInOrderByRequestedAtDesc(command.enrollmentId(), RegularRequestOutcome.AWAITING_STAFF);
     }
 
     private void rejectIfStillValid(IssueRegularCertificateCommand command, Long studentId, Long actorId, LocalDateTime now) {

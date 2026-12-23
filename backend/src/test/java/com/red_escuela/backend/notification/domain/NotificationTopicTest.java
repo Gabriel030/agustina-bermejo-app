@@ -5,6 +5,7 @@ import com.red_escuela.backend.identity.entity.Person;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -30,5 +31,26 @@ class NotificationTopicTest {
         when(finder.findByRoleName("PRECEPTOR")).thenReturn(List.of(preceptor));
 
         assertThat(NotificationTopic.COLLECTION_SUPERVISION.resolve(finder)).containsExactlyInAnyOrder(director, administrative);
+    }
+
+    @Test
+    void billingConfigurationSupervisionReachesOnlyHoldersOfTheReadPricesPermission() {
+        Person holder = person(4L);
+        when(finder.findByPermission("billing.read_prices")).thenReturn(List.of(holder));
+
+        assertThat(NotificationTopic.BILLING_CONFIGURATION_SUPERVISION.resolve(finder)).containsExactly(holder);
+    }
+
+    @Test
+    void requesterRecipientReachesOnlyThePersonWhoAskedForTheChange() {
+        Person requester = person(5L);
+        when(finder.findById(5L)).thenReturn(Optional.of(requester));
+
+        assertThat(new RequesterRecipient(5L).resolve(finder)).containsExactly(requester);
+    }
+
+    @Test
+    void requesterRecipientWithoutPersonReachesNobody() {
+        assertThat(new RequesterRecipient(null).resolve(finder)).isEmpty();
     }
 }

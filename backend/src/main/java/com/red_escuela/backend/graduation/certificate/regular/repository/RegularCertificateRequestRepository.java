@@ -5,6 +5,7 @@ import com.red_escuela.backend.graduation.certificate.regular.entity.RegularRequ
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,9 +15,9 @@ public interface RegularCertificateRequestRepository extends JpaRepository<Regul
 
     List<RegularCertificateRequest> findByStudentIdOrderByRequestedAtDesc(Long studentId);
 
-    Optional<RegularCertificateRequest> findFirstByProgramEnrollmentIdAndOutcomeOrderByRequestedAtDesc(Long programEnrollmentId, RegularRequestOutcome outcome);
+    Optional<RegularCertificateRequest> findFirstByProgramEnrollmentIdAndOutcomeInOrderByRequestedAtDesc(Long programEnrollmentId, Collection<RegularRequestOutcome> outcomes);
 
-    Optional<RegularCertificateRequest> findFirstByCourseEnrollmentIdAndOutcomeOrderByRequestedAtDesc(Long courseEnrollmentId, RegularRequestOutcome outcome);
+    Optional<RegularCertificateRequest> findFirstByCourseEnrollmentIdAndOutcomeInOrderByRequestedAtDesc(Long courseEnrollmentId, Collection<RegularRequestOutcome> outcomes);
 
     Optional<RegularCertificateRequest> findFirstByProgramEnrollmentIdOrderByRequestedAtDescIdDesc(Long programEnrollmentId);
 

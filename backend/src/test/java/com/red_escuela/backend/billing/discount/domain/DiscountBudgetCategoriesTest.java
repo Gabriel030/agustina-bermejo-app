@@ -24,6 +24,11 @@ class DiscountBudgetCategoriesTest {
     }
 
     @Test
+    void anIndividualDefinitionBelongsToInstallmentsOnly() {
+        assertThat(DiscountBudgetCategories.of(definitionOf(DiscountDraftBuilder.individual()))).containsExactly(DiscountBudgetCategory.INSTALLMENTS);
+    }
+
+    @Test
     void anAnnualUpfrontDefinitionBelongsToFullPayment() {
         assertThat(DiscountBudgetCategories.of(definitionOf(DiscountDraftBuilder.annualUpfront()))).containsExactly(DiscountBudgetCategory.FULL_PAYMENT);
     }
@@ -50,8 +55,9 @@ class DiscountBudgetCategoriesTest {
     }
 
     @Test
-    void onlyAScholarshipIsGrantableThroughThePort() {
+    void onlyAScholarshipOrAnIndividualDefinitionIsGrantableThroughThePort() {
         assertThat(DiscountBudgetCategories.isGrantableThroughPort(definitionOf(DiscountDraftBuilder.scholarship()))).isTrue();
+        assertThat(DiscountBudgetCategories.isGrantableThroughPort(definitionOf(DiscountDraftBuilder.individual()))).isTrue();
         assertThat(DiscountBudgetCategories.isGrantableThroughPort(definitionOf(DiscountDraftBuilder.annualUpfront()))).isFalse();
         assertThat(DiscountBudgetCategories.isGrantableThroughPort(definitionOf(DiscountDraftBuilder.cohortPromotion()))).isFalse();
     }

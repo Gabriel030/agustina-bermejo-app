@@ -21,7 +21,9 @@ Internet --443/80--> Caddy (imagen "frontend") --/api/*--> backend:8080 --> post
 - **Caddy saca y renueva el certificado HTTPS solo** para el dominio de `SITE_ADDRESS`.
 - Las cabeceras de seguridad (CSP, HSTS, etc.) y la política de caché las pone Caddy:
   `frontend/Caddyfile`. `index.html`, `sw.js`, `manifest.webmanifest` y `theme-init.js` van con
-  `no-cache`; `/assets/*` (con hash en el nombre) va `immutable` por un año.
+  `no-cache`; `/manifest.webmanifest` no sale de un archivo: Caddy lo pide al backend
+  (`/institution/manifest.webmanifest`), que arma nombre e íconos del instituto (el ícono cargado en
+  el branding, o los estáticos de `/icons/` si no hay); `/assets/*` (con hash en el nombre) va `immutable` por un año.
 - Los endpoints internos de actuator (métricas, prometheus) devuelven 404 desde afuera. Solo
   `GET /api/actuator/health` es público.
 - La IP real del cliente llega al backend por `X-Forwarded-For`. El backend confía en Caddy por
@@ -61,6 +63,7 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 |---|---|
 | `APP_VERSION` | El tag que se despliega, igual al de `git checkout` (por ejemplo `v1.4.0`). Etiqueta las imágenes locales y es lo que permite volver atrás sin reconstruir |
 | `SITE_ADDRESS` | El dominio, sin `https://` |
+| `APP_INSTITUTION_NAME` | Opcional. Nombre del instituto que muestra la app instalada (PWA), por ejemplo `Instituto San Martín`; por defecto `Agustina Bermejo`. El nombre corto del ícono es el mismo si tiene hasta 12 caracteres; si no, la primera palabra más la inicial de la segunda (`Agustina B.`) |
 | `CORS_ALLOWED_ORIGINS`, `FRONTEND_BASE_URL` | `https://<dominio>` |
 | `BACKEND_BASE_URL` | `https://<dominio>/api` |
 | `POSTGRES_PASSWORD` | `openssl rand -base64 32 \| tr -d '/+='` |
@@ -534,6 +537,7 @@ Requisito: la PC servidor con 8 GB de RAM o más (DEV suma 2,25 GB de tope a los
 3. **Primer arranque** (sin versión anterior, `deploy.sh` no sirve todavía): `sc up -d --build` y esperar `Seed demo listo` en `sc logs backend` (unos 9 a 15 minutos).
    El backend no queda `healthy` hasta que termina el seed, así que `sc up -d --build` termina con `dependency failed to start: container ... is unhealthy` y el Caddy queda creado sin arrancar. No es un error del DEV: cuando aparezca `Seed demo listo`, correr `sc up -d --no-deps caddy`. (Medido el 21-dic-2026 en la PC servidor: build de unos 6 minutos, backend arriba a los 90 s y seed completo en 867 s.)
 4. **Probar desde la compu del dueño con Tailscale encendido:** `http://<TS_NAME>:8080`. Desde la red del local no tiene que responder.
+5. **HTTPS con dominio válido** (celular, huella, cámara): [tailscale.md](tailscale.md).
 
 ### Desplegar una versión nueva en DEV
 

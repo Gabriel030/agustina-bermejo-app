@@ -3,9 +3,11 @@ package com.red_escuela.backend.notification.delivery.specialist;
 import com.red_escuela.backend.notification.delivery.domain.DeliveryChannel;
 import com.red_escuela.backend.notification.delivery.domain.DeliveryStatusReason;
 import com.red_escuela.backend.notification.delivery.domain.EmailDeliveryEvent;
+import com.red_escuela.backend.notification.delivery.domain.EmailUndeliverableEvent;
 import com.red_escuela.backend.notification.delivery.domain.EmailDeliveryEventType;
 import com.red_escuela.backend.notification.delivery.entity.NotificationDelivery;
 import com.red_escuela.backend.notification.delivery.repository.NotificationDeliveryRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,8 +26,11 @@ public class EmailDeliveryEventRecorder {
 
     private final NotificationDeliveryRepository deliveryRepository;
 
-    public EmailDeliveryEventRecorder(NotificationDeliveryRepository deliveryRepository) {
+    private final ApplicationEventPublisher eventPublisher;
+
+    public EmailDeliveryEventRecorder(NotificationDeliveryRepository deliveryRepository, ApplicationEventPublisher eventPublisher) {
         this.deliveryRepository = deliveryRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -42,10 +47,19 @@ public class EmailDeliveryEventRecorder {
             for (NotificationDelivery delivery : deliveriesByMessageId.getOrDefault(event.providerMessageId(), List.of())) {
                 if (applyEvent(delivery, event)) {
                     changed++;
+                    announceUndeliverable(delivery, event);
                 }
             }
         }
         return changed;
+    }
+
+    private void announceUndeliverable(NotificationDelivery delivery, EmailDeliveryEvent event) {
+        Long personId = delivery.getRecipientPersonId();
+        if (personId == null || !event.type().revokesConsent()) {
+            return;
+        }
+        eventPublisher.publishEvent(EmailUndeliverableEvent.reportedFor(personId, event.type()));
     }
 
     private boolean applyEvent(NotificationDelivery delivery, EmailDeliveryEvent event) {

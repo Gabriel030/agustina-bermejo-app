@@ -39,6 +39,10 @@ public final class DiscountDraftBuilder {
         return new DiscountDraftBuilder().ofType(DiscountDefinitionType.SCHOLARSHIP).withoutScope().withoutCalculation().withoutInstallments();
     }
 
+    public static DiscountDraftBuilder individual() {
+        return new DiscountDraftBuilder().ofType(DiscountDefinitionType.INDIVIDUAL).withoutScope().withoutCalculation().withoutInstallments();
+    }
+
     public static DiscountDraftBuilder annualUpfront() {
         return new DiscountDraftBuilder().ofType(DiscountDefinitionType.ANNUAL_UPFRONT).forInvoiceType(InvoiceType.ANNUAL_UPFRONT).withoutScope().withoutInstallments();
     }

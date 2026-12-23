@@ -11,7 +11,10 @@ import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath
 import { WAITLIST_FULL_LIST_SIZE, useWaitlists } from '@/features/enrollment/hooks/useWaitlists';
 import { WAITLIST_KIND_LABEL, expiryUrgency, waitlistPath } from '@/features/enrollment/lib/waitlist';
 import { formatearFecha } from '@/lib/comisiones';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
+const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_LABEL = 'Buscar por persona o comisión';
 const FREE_SEAT_LABEL = 'Con lugar libre';
 const FULL_LABEL = 'Completa';
 const UNLIMITED_LABEL = 'Sin límite';
@@ -120,10 +123,10 @@ export function ListasDeEspera() {
   const [searchParams] = useSearchParams();
   const [columnFilters, setColumnFilters] = useState(() => initialColumnFilters(searchParams));
   const [query, setQuery] = useState('');
-  const waitlists = useWaitlists({ page: 0, size: WAITLIST_FULL_LIST_SIZE });
+  const needle = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
+  const waitlists = useWaitlists({ q: needle, page: 0, size: WAITLIST_FULL_LIST_SIZE });
   const columns = useMemo(() => buildColumns(), []);
-  const needle = query.trim().toLowerCase();
-  const rows = (waitlists.data?.items ?? []).filter((queue) => queue.name.toLowerCase().includes(needle));
+  const rows = waitlists.data?.items ?? [];
   const activeFilters = countActiveFilters(columnFilters) + (needle ? 1 : 0);
 
   function clearFilters() {
@@ -140,8 +143,8 @@ export function ListasDeEspera() {
         <TableToolbar
           search={query}
           onSearchChange={setQuery}
-          searchLabel="Buscar por comisión o curso"
-          searchPlaceholder="Buscar por comisión o curso"
+          searchLabel={SEARCH_LABEL}
+          searchPlaceholder={SEARCH_LABEL}
           activeFilters={activeFilters}
           onClearFilters={clearFilters}
         />

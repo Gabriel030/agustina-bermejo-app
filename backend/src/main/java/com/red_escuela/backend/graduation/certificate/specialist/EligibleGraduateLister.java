@@ -74,7 +74,7 @@ public class EligibleGraduateLister {
                 : candidateFinder.findCourseCandidates(filter.query());
         List<Candidate> result = new ArrayList<>();
         for (GraduationCandidateView view : candidates) {
-            if (alreadyIssued.contains(view.enrollmentId())) {
+            if (alreadyIssued.contains(view.enrollmentId()) || !matchesTitle(view, filter)) {
                 continue;
             }
             Optional<GraduateEligibilityStatus> status = statusOf(source, view.enrollmentId());
@@ -97,6 +97,11 @@ public class EligibleGraduateLister {
         } catch (GraduationCertificateNotEligibleException e) {
             return Optional.empty();
         }
+    }
+
+    private boolean matchesTitle(GraduationCandidateView view, EligibleGraduatesFilter filter) {
+        String wanted = filter.titleName();
+        return wanted == null || wanted.isBlank() || view.titleName().toLowerCase().contains(wanted.trim().toLowerCase());
     }
 
     private boolean hasDateFilter(EligibleGraduatesFilter filter) {

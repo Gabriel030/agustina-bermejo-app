@@ -140,6 +140,26 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void creatingSubjectWithSameNameAndDifferentCodeReturns201() throws Exception {
+        String token = tokenWithRole("admin-academico3", "ADMINISTRATIVO");
+        CreateSubjectRequest first = new CreateSubjectRequest("Matemática 1", "MAT1", null, null, null, null, null);
+        CreateSubjectRequest second = new CreateSubjectRequest("Matemática 1", "MAT2", null, null, null, null, null);
+
+        mockMvc.perform(post("/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(first)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(second)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value("MAT2"));
+    }
+
+    @Test
     void directorCanCreateProgramAndItStartsActive() throws Exception {
         String token = tokenWithRole("director-academico1", "DIRECTOR");
         CreateProgramRequest request = new CreateProgramRequest(
@@ -340,6 +360,33 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/programs/{id}/deactivate", id).header("Authorization", "Bearer " + preceptorToken))
                 .andExpect(status().isForbidden());
     }
+
+@Test
+void aDirectorRenamesAnExistingProgramAndAPreceptorCannot() throws Exception {
+    String adminToken = tokenWithRole("admin-edit-prog", "ADMINISTRATIVO");
+    String body = mockMvc.perform(post("/programs")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + adminToken)
+                    .content(objectMapper.writeValueAsString(
+                            new CreateProgramRequest("Tecnicatura Edicion", 3, com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), 100, null, null, null, null, null))))
+            .andReturn().getResponse().getContentAsString();
+    Long id = objectMapper.readTree(body).get("id").asLong();
+
+    String directorToken = tokenWithRole("director-edit-prog", "DIRECTOR");
+    mockMvc.perform(put("/programs/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + directorToken)
+                    .content("{\"name\":\"Tecnicatura Renombrada\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.name").value("Tecnicatura Renombrada"));
+
+    String preceptorToken = tokenWithRole("preceptor-edit-prog", "PRECEPTOR");
+    mockMvc.perform(put("/programs/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + preceptorToken)
+                    .content("{\"name\":\"Otro nombre\"}"))
+            .andExpect(status().isForbidden());
+}
 
     @Test
     void creatingCycleForTermOfAYearWithoutHolidaysReturns409WithStableCode() throws Exception {

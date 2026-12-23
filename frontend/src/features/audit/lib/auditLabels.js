@@ -212,6 +212,7 @@ const REASON_SOURCES = {
   STAFF_ON_BEHALF: 'cargado por el personal',
   IMPORT: 'por importación',
   ACCOUNT_CREATION: 'al crear la cuenta',
+  PROVIDER_EVENT: 'por un rebote o una queja del correo',
 };
 const CONSENT_REASON = /^([A-Z_]+)\/([A-Z_]+) via ([A-Z_]+)$/;
 

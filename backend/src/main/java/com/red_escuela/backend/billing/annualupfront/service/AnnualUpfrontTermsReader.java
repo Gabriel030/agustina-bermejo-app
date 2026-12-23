@@ -4,10 +4,13 @@ import com.red_escuela.backend.billing.annualupfront.domain.AnnualUpfrontTerms;
 import com.red_escuela.backend.billing.annualupfront.domain.AnnualUpfrontTermsVersion;
 import com.red_escuela.backend.billing.annualupfront.exception.AnnualUpfrontTermsNotFoundException;
 import com.red_escuela.backend.billing.annualupfront.repository.AnnualUpfrontTermsVersionRepository;
+import com.red_escuela.backend.identity.api.PersonNameFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -18,13 +21,23 @@ public class AnnualUpfrontTermsReader {
 
     private final AnnualUpfrontTermsVersionRepository repository;
 
-    public AnnualUpfrontTermsReader(AnnualUpfrontTermsVersionRepository repository) {
+    private final PersonNameFinder personNames;
+
+    public AnnualUpfrontTermsReader(AnnualUpfrontTermsVersionRepository repository, PersonNameFinder personNames) {
         this.repository = repository;
+        this.personNames = personNames;
     }
 
     @Transactional(readOnly = true)
     public AnnualUpfrontTermsView findCurrentTerms() {
         return AnnualUpfrontTermsView.of(requireLatest(), true);
+    }
+
+    @Transactional(readOnly = true)
+    public AnnualUpfrontTermsView findCurrentTermsWithPublisher() {
+        AnnualUpfrontTermsVersion latest = requireLatest();
+        Map<Long, String> names = personNames.findFullNamesByPersonId(publisherIdsOf(List.of(latest)));
+        return AnnualUpfrontTermsView.of(latest, true, publisherNameOf(latest, names));
     }
 
     @Transactional(readOnly = true)
@@ -39,7 +52,8 @@ public class AnnualUpfrontTermsReader {
     public List<AnnualUpfrontTermsView> listTermsVersions() {
         List<AnnualUpfrontTermsVersion> versions = repository.findAllByOrderByVersionNumberDesc();
         Integer latestNumber = versions.get(0).getVersionNumber();
-        return versions.stream().map(version -> AnnualUpfrontTermsView.of(version, version.getVersionNumber().equals(latestNumber))).toList();
+        Map<Long, String> names = personNames.findFullNamesByPersonId(publisherIdsOf(versions));
+        return versions.stream().map(version -> AnnualUpfrontTermsView.of(version, version.getVersionNumber().equals(latestNumber), publisherNameOf(version, names))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -57,6 +71,15 @@ public class AnnualUpfrontTermsReader {
             return Optional.empty();
         }
         return repository.findByVersionNumber(Integer.parseInt(matcher.group(1))).map(AnnualUpfrontTermsVersion::toTerms);
+    }
+
+    private List<Long> publisherIdsOf(List<AnnualUpfrontTermsVersion> versions) {
+        return versions.stream().map(AnnualUpfrontTermsVersion::getPublishedByPersonId).filter(Objects::nonNull).distinct().toList();
+    }
+
+    private String publisherNameOf(AnnualUpfrontTermsVersion version, Map<Long, String> names) {
+        Long publisherId = version.getPublishedByPersonId();
+        return publisherId == null ? null : names.get(publisherId);
     }
 
     private AnnualUpfrontTermsVersion requireLatest() {

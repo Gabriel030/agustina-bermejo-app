@@ -12,9 +12,11 @@ import { RevokeDiscountDialog } from './RevokeDiscountDialog';
 import { StudentDiscountDetail } from './StudentDiscountDetail';
 import { buildStudentDiscountColumns } from './studentDiscountColumns';
 
+const DIRECTOR_ROLE_BASES = ['director', 'subdirector'];
+
 export function StudentDiscountsSection({ studentId, enrollment, roleBase }) {
   const navigate = useNavigate();
-  const isDirector = roleBase === 'director';
+  const isDirector = DIRECTOR_ROLE_BASES.includes(roleBase);
   const query = useEnrollmentStudentDiscounts(enrollment);
   const [revoking, setRevoking] = useState(null);
   const columns = useMemo(() => buildStudentDiscountColumns({ isDirector, onRevoke: setRevoking }), [isDirector]);

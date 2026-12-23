@@ -273,6 +273,7 @@ class DataImportLifecycleIT extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items.length()").value(2))
                 .andExpect(jsonPath("$.items[0].id").value(third))
+                .andExpect(jsonPath("$.items[0].createdByName").isNotEmpty())
                 .andExpect(jsonPath("$.items[1].id").value(second))
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.size").value(2));

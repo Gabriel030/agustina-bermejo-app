@@ -30,4 +30,7 @@ public class RolePermission {
 
     @Column(name = "permission_id", nullable = false)
     private Long permissionId;
+
+    @Column(name = "role_id")
+    private Long roleId;
 }

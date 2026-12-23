@@ -133,8 +133,11 @@ export function PreceptorOfertaAcademica() {
   );
   const counts = { carreras: programRows.length, cursos: courseRows.length };
   const detailPath = showingPrograms ? 'carreras' : 'cursos';
-  const primaryAction = basePath === '/director'
+  const directorAction = showingPrograms
     ? { label: 'Nueva carrera', to: '/director/gestion-academica/carreras/nueva' }
+    : { label: 'Nuevo curso', to: '/director/gestion-academica/cursos/nueva' };
+  const primaryAction = basePath === '/director'
+    ? directorAction
     : { label: 'Iniciar alta de ciclo', to: `${basePath}/oferta-academica/nuevo-ciclo` };
 
   return (
