@@ -8,5 +8,7 @@ public interface DebtBlockGuardPort {
 
     void verifyAllowedInTerm(Long studentId, DebtBlockContext context, DebtBlockOverride override, Long termId);
 
+    DebtBlockDecision decideInTerm(Long studentId, DebtBlockContext context, DebtBlockOverride override, Long termId);
+
     void verifyAllowedWhilePaying(Long studentId, DebtBlockContext context, DebtBlockOverride override, Collection<Long> invoiceIdsBeingPaid);
 }
