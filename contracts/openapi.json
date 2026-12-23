@@ -39559,6 +39559,16 @@
             },
             "description" : "Content Too Large"
           },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
           "422" : {
             "content" : {
               "application/json" : {
@@ -39714,6 +39724,16 @@
             },
             "description" : "Content Too Large"
           },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
           "422" : {
             "content" : {
               "application/json" : {
@@ -39861,6 +39881,16 @@
               }
             },
             "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
           },
           "422" : {
             "content" : {
