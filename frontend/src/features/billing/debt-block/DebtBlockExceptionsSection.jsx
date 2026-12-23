@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
+import { DisabledReason } from '@/components/DisabledReason';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { ModalMotivo } from '@/components/ModalMotivo';
@@ -19,6 +20,7 @@ import { formatearFechaCorta } from '@/lib/avisos';
 import { DEBT_BLOCK_CONTEXTS, DEBT_BLOCK_CONTEXT_LABELS } from './debtBlockLabels';
 
 const REASON_MAX = 500;
+const DIRECTOR_ROLE_BASES = ['director', 'subdirector'];
 
 function isTermStillOpen(term) {
   return Boolean(term.endDate) && new Date(term.endDate) > new Date();
@@ -34,10 +36,12 @@ const GRANT_ERROR_MESSAGES = {
   DEBT_BLOCK_EXCEPTION_TERM_ALREADY_ENDED: 'El período elegido ya terminó. Elegí otro.',
 };
 
+const REVOKE_BY_DIRECTOR_ONLY = 'La otorgó el Director o el Subdirector: solo ellos pueden revocarla.';
+
 const REVOKE_ERROR_MESSAGES = {
   DEBT_BLOCK_EXCEPTION_ALREADY_REVOKED: 'La habilitación ya estaba revocada.',
   DEBT_BLOCK_EXCEPTION_NOT_FOUND: 'No se encontró la habilitación.',
-  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: 'La otorgó el ADMIN o el Subdirector: solo ellos pueden revocarla.',
+  DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR: REVOKE_BY_DIRECTOR_ONLY,
 };
 
 function GrantDialog({ open, onClose, onGrant, granting }) {
@@ -114,7 +118,7 @@ function statusLabel(item) {
   return item.revokedAt ? 'Revocada' : 'Vencida';
 }
 
-function ExceptionsTable({ items, onRevoke }) {
+function ExceptionsTable({ items, onRevoke, canRevokeDirectorGrants }) {
   return (
     <Table aria-label="Habilitaciones por deuda">
       <TableHeader>
@@ -141,15 +145,18 @@ function ExceptionsTable({ items, onRevoke }) {
               <StatusPill tone={item.active ? 'success' : 'neutral'}>{statusLabel(item)}</StatusPill>
             </TableCell>
             <TableCell>
-              {item.active ? (
-                <Button
-                  variant="outline"
-                  className="min-h-11"
-                  aria-label={`Revocar habilitación para ${DEBT_BLOCK_CONTEXT_LABELS[item.context].toLowerCase()}`}
-                  onClick={() => onRevoke(item)}
-                >
-                  Revocar
-                </Button>
+{item.active ? (
+  <DisabledReason reason={item.grantedByDirector && !canRevokeDirectorGrants ? REVOKE_BY_DIRECTOR_ONLY : null}>
+    <Button
+      variant="outline"
+      className="min-h-11"
+      disabled={item.grantedByDirector && !canRevokeDirectorGrants}
+      aria-label={`Revocar habilitación para ${DEBT_BLOCK_CONTEXT_LABELS[item.context].toLowerCase()}`}
+      onClick={() => onRevoke(item)}
+    >
+      Revocar
+    </Button>
+  </DisabledReason>
               ) : (
                 <span className="text-size-13 text-ink-faint">
                   {formatearFechaCorta(item.revokedAt)}
@@ -165,7 +172,8 @@ function ExceptionsTable({ items, onRevoke }) {
   );
 }
 
-export function DebtBlockExceptionsSection({ studentId }) {
+export function DebtBlockExceptionsSection({ studentId, roleBase }) {
+  const canRevokeDirectorGrants = DIRECTOR_ROLE_BASES.includes(roleBase);
   const query = useDebtBlockExceptions(studentId);
   const grant = useGrantDebtBlockException(studentId);
   const revoke = useRevokeDebtBlockException(studentId);
@@ -212,7 +220,7 @@ export function DebtBlockExceptionsSection({ studentId }) {
       {query.data && query.data.length === 0 && (
         <EmptyState title="Sin habilitaciones" description="El alumno no tiene habilitaciones por deuda." />
       )}
-      {query.data && query.data.length > 0 && <ExceptionsTable items={query.data} onRevoke={setRevoking} />}
+      {query.data && query.data.length > 0 && <ExceptionsTable items={query.data} onRevoke={setRevoking} canRevokeDirectorGrants={canRevokeDirectorGrants} />}
       <GrantDialog open={granting} onClose={() => setGranting(false)} onGrant={handleGrant} granting={grant.isPending} />
       <ModalMotivo
         open={revoking !== null}
