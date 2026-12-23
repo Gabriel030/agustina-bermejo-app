@@ -6,6 +6,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { DisabledReason } from '@/components/DisabledReason';
 import { InfoTip } from '@/components/InfoTip';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
@@ -181,7 +182,9 @@ function History({ marks }) {
   );
 }
 
-export function MirrorExternalPayerCard({ studentId }) {
+const END_MARK_ONLY_DIRECTOR = 'Solo el Director puede quitar la marca.';
+
+export function MirrorExternalPayerCard({ studentId, roleBase }) {
   const overview = useMirrorExternalPayer(studentId);
   const programsQuery = useInscripcionesACarrera(studentId);
   const [dialog, setDialog] = useState(null);
@@ -197,6 +200,7 @@ export function MirrorExternalPayerCard({ studentId }) {
   const activeMarks = marks.filter((mark) => mark.active);
   const hasActive = activeMarks.length > 0;
   const programs = programsQuery.data ?? [];
+  const endBlocked = hasActive && roleBase !== 'director';
   const label = hasActive ? 'Quitar la marca «Paga por fuera»' : 'Marcar como «Paga por fuera»';
 
   return (
@@ -224,11 +228,14 @@ export function MirrorExternalPayerCard({ studentId }) {
             )}
           </div>
           {markingAvailable && (
-            <Switch
-              checked={hasActive}
-              aria-label={label}
-              onCheckedChange={() => setDialog(hasActive ? 'unmark' : 'mark')}
-            />
+            <DisabledReason reason={endBlocked ? END_MARK_ONLY_DIRECTOR : null}>
+              <Switch
+                checked={hasActive}
+                aria-label={label}
+                disabled={endBlocked}
+                onCheckedChange={() => setDialog(hasActive ? 'unmark' : 'mark')}
+              />
+            </DisabledReason>
           )}
         </div>
         {!markingAvailable && (
