@@ -118,7 +118,9 @@ describe('PresupuestoDetalle', () => {
     renderPage();
 
     await screen.findByText('Oferta aprobada para Lautaro Medina');
-    expect(screen.getByRole('button', { name: 'Editar tope' })).toBeDisabled();
+    const edit = screen.getByRole('button', { name: 'Editar tope' });
+    expect(edit).toBeDisabled();
+    expect(edit.parentElement).toHaveAccessibleDescription('Los topes los carga Dirección.');
     expect(screen.getByText(/Tu rol puede ver este presupuesto pero no modificarlo/)).toBeInTheDocument();
   });
 
