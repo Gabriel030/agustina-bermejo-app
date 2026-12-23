@@ -52,22 +52,22 @@ Rigen CA-1 a CA-22 del issue #1948, por rebanada: S1 = CA-1 a 4; S2 = CA-5 a 8; 
 
 Mirar antes las pantallas hermanas: la propia ficha, `ReceiptDropzone` (subida) y la lista de revisión de comprobantes de billing. Usar `DataTable`, `EmptyState`, `StatusBadge`, pestañas existentes, `PageHeader`; nada de tablas a mano. Claro/oscuro, 1280 y 390. El mockup pasa por `ux-advisor` y por Gabriel.
 
-## 6. Preguntas abiertas para Gabriel
+## 6. Decisiones de Gabriel (23-dic)
 
-| # | Pregunta | Opciones | Recomendación |
-|---|---|---|---|
-| Q1 | ¿La documentación se define por carrera? | (a) por carrera, tres actuales por defecto; (b) igual para todo el instituto | (a) |
-| Q2 | ¿Quién configura y quién valida? | (a) Dirección configura, Preceptor y Administrativo validan; (b) todo el sector académico | (a), permiso propio de revisión |
-| Q3 | ¿Un rechazo frena la aprobación de la solicitud? | (a) rechazado o sin revisar; (b) solo rechazado; (c) informativo | (a); (b) si hay demoras de revisión |
-| Q4 | Estado de los documentos ya cargados (incluye los importados por E29) | (a) pendiente de revisión; (b) aceptados si el alumno ya fue aprobado | (b), evita una cola retroactiva |
-| Q5 | ¿Quién ve las comunicaciones en la ficha? | (a) Dirección y Administrativo; (b) todo el que ve la ficha | (a) |
-| Q6 | ¿Cartas con firma y verificación pública? | (a) como las constancias; (b) solo firma; (c) PDF simple | (a), reusa lo existente |
-| Q7 | ¿Qué campos extra hacen falta de verdad? | (a) dos o tres fijos; (b) configurables; (c) posponer | (c); con tres o menos, (a) |
-| Q8 | ¿Con qué se empieza? | (a) cabecera con avisos; (b) documentos por carrera y validación | (a) |
-| Q9 | ¿D espera a E41 o se entrega con lo que hay? | (a) espera a E41; (b) entrega parcial hoy | (a), para no hacer dos veces el registro de destinatarios |
-| Q10 | ¿El editor de requisitos vive en E48 o en la ficha de carrera? | (a) en E48; (b) en la carrera | (b) hasta que E48 exista, y E48 lo enlaza |
+Gabriel aprobó la spec el 23-dic-2026. Las que respondió están marcadas; las demás se resuelven con la opción recomendada.
 
-Si ninguna se responde: S1 (cabecera, solo lectura, sin migración) se puede arrancar con el default de Q8 = (a); todo lo demás espera.
+| # | Decisión | Origen |
+|---|---|---|
+| Q1 | (a) La documentación se define por carrera, con los tres documentos actuales por defecto | Recomendada |
+| Q2 | (a) Dirección configura; Preceptor y Administrativo validan, con permiso propio de revisión | Recomendada |
+| Q3 | (a) Un documento rechazado o sin revisar frena la aprobación de la solicitud | Gabriel |
+| Q4 | (b) Los documentos ya cargados (incluidos los importados por E29) quedan aceptados si el alumno ya estaba aprobado | Gabriel |
+| Q5 | (a) Las comunicaciones de la ficha las ven solo Dirección y Administrativo | Gabriel |
+| Q6 | (a) Cartas con firma y verificación pública, como las constancias | Recomendada |
+| Q7 | (c) Se posponen los campos extra; si hicieran falta, tres o menos fijos | Recomendada |
+| Q8 | (a) Se empieza por la cabecera con avisos (S1, solo lectura, sin migración) | Recomendada |
+| Q9 | (a) D espera a E41, para no hacer dos veces el registro de destinatarios | Recomendada |
+| Q10 | (b) El editor de requisitos vive en la ficha de carrera hasta que exista E48, y E48 lo enlaza | Recomendada |
 
 ## 7. Observabilidad y seguridad
 
