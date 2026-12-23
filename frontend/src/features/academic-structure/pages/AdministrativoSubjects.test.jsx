@@ -129,6 +129,25 @@ describe('AdministrativoSubjects', () => {
     expect(within(within(table).getByText('Física I').closest('tr')).getByText('Sin carrera')).toBeInTheDocument();
   });
 
+it('shows the period type of each subject and a dash when it has none', async () => {
+  server.use(
+    http.get(`${API}/subjects`, () =>
+      HttpResponse.json([
+        subjectFixture({ id: 1, code: 'MAT1', name: 'Matemática I', periodType: 'ANNUAL' }),
+        subjectFixture({ id: 2, code: 'FIS1', name: 'Física I', periodType: 'QUARTERLY' }),
+        subjectFixture({ id: 3, code: 'QUI1', name: 'Química I', periodType: null }),
+      ]),
+    ),
+  );
+  renderWithProviders(<AdministrativoSubjects />, { route: '/administrativo/gestion-academica' });
+
+  const table = await screen.findByRole('table');
+  expect(within(table).getByRole('columnheader', { name: /Tipo/ })).toBeInTheDocument();
+  expect(within(within(table).getByText('Matemática I').closest('tr')).getByText('Anual')).toBeInTheDocument();
+  expect(within(within(table).getByText('Física I').closest('tr')).getByText('Cuatrimestral')).toBeInTheDocument();
+  expect(within(within(table).getByText('Química I').closest('tr')).getByText('—')).toBeInTheDocument();
+});
+
   it('has no accessibility violations in the bank table', async () => {
     server.use(
       http.get(`${API}/subjects`, () =>
