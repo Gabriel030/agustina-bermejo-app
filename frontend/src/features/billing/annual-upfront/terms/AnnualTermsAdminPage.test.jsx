@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -15,7 +15,7 @@ const NEW_TEXT = 'a'.repeat(60);
 
 function versions() {
   return [
-    auditedAnnualTerms({ versionNumber: 2, version: 'v2', publishedByPersonId: 7, publishedAt: '2027-03-01T08:00:00' }),
+    auditedAnnualTerms({ versionNumber: 2, version: 'v2', publishedByPersonId: 7, publishedByName: 'Director Demo', publishedAt: '2027-03-01T08:00:00' }),
     auditedAnnualTerms({ current: false, publishedByPersonId: 12 }),
   ];
 }
@@ -31,24 +31,37 @@ async function mountReady() {
 describe('AnnualTermsAdminPage', () => {
   installFixedClock();
 
-  it('listsVersionsWithPillsAndPublisherIdWithoutInventingNames', async () => {
+  it('listsVersionsNewestFirstWithPillsAndPublisherNames', async () => {
     await mountReady();
     const rows = screen.getAllByRole('row').slice(1);
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText('v2')).toBeInTheDocument();
     expect(within(rows[0]).getByText('Vigente')).toBeInTheDocument();
-    expect(within(rows[0]).getByText('Persona #7')).toBeInTheDocument();
-    expect(within(rows[1]).getByText('Reemplazada')).toBeInTheDocument();
+    expect(within(rows[0]).getByText('Director Demo')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Anterior')).toBeInTheDocument();
     expect(within(rows[1]).getByText('Persona #12')).toBeInTheDocument();
+  });
+
+  it('filtersVersionsByTheSearchTextOnVersionOrAuthor', async () => {
+    const user = await mountReady();
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar versiones' }), 'Director');
+    await waitFor(() => expect(screen.getAllByRole('row').slice(1)).toHaveLength(1));
+    expect(screen.getByText('Director Demo')).toBeInTheDocument();
+  });
+
+  it('keepsPublishDisabledWithAnUnchangedText', async () => {
+    await mountReady();
+    expect(screen.getByRole('button', { name: 'Publicar nueva versión' })).toBeDisabled();
+    expect(screen.getByText('Cambiá el texto para publicar una nueva versión.')).toBeInTheDocument();
   });
 
   it('prefillsEditorWithLatestTextAndCountsCharacters', async () => {
     const user = await mountReady();
-    const editor = screen.getByRole('textbox', { name: 'Texto de los términos' });
+    const editor = screen.getByRole('textbox', { name: 'Texto que ve el alumno' });
     expect(editor).toHaveValue(versions()[0].text);
     await user.clear(editor);
     await user.type(editor, 'corto');
-    expect(screen.getByText(/5 de 20000 caracteres/)).toBeInTheDocument();
+    expect(screen.getByText(/5 caracteres \(de 50 a 20000\)/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Publicar nueva versión' })).toBeDisabled();
   });
 
@@ -61,7 +74,7 @@ describe('AnnualTermsAdminPage', () => {
       }),
     );
     const user = await mountReady();
-    const editor = screen.getByRole('textbox', { name: 'Texto de los términos' });
+    const editor = screen.getByRole('textbox', { name: 'Texto que ve el alumno' });
     await user.clear(editor);
     await user.type(editor, NEW_TEXT);
     await user.click(screen.getByRole('button', { name: 'Publicar nueva versión' }));
@@ -80,7 +93,7 @@ describe('AnnualTermsAdminPage', () => {
       }),
     );
     const user = await mountReady();
-    const editor = screen.getByRole('textbox', { name: 'Texto de los términos' });
+    const editor = screen.getByRole('textbox', { name: 'Texto que ve el alumno' });
     await user.clear(editor);
     await user.type(editor, NEW_TEXT);
     await user.click(screen.getByRole('button', { name: 'Publicar nueva versión' }));
@@ -96,7 +109,7 @@ describe('AnnualTermsAdminPage', () => {
       ),
     );
     const user = await mountReady();
-    const editor = screen.getByRole('textbox', { name: 'Texto de los términos' });
+    const editor = screen.getByRole('textbox', { name: 'Texto que ve el alumno' });
     await user.clear(editor);
     await user.type(editor, NEW_TEXT);
     await user.click(screen.getByRole('button', { name: 'Publicar nueva versión' }));
