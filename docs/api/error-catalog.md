@@ -1113,6 +1113,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/authorization-requests/{id}/withdraw` | `AuthorizationRequestController#withdraw` |
 | POST | `/bank-transfer-receipts/{id}/approve` | `BankTransferReceiptController#approve` |
 | POST | `/bank-transfer-receipts/{id}/reject` | `BankTransferReceiptController#reject` |
+| POST | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/changes` | `AnnualUpfrontSettingsController#proposeOrPublishChange` |
+| POST | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/validation` | `AnnualUpfrontSettingsController#validateChange` |
 | POST | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/changes` | `CollectionReminderSettingsController#proposeOrPublishChange` |
 | POST | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/validation` | `CollectionReminderSettingsController#validateChange` |
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/changes` | `CollectionReminderScheduleController#proposeGroupChange` |
