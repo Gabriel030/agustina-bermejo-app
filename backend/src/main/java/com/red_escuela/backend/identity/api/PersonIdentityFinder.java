@@ -30,6 +30,7 @@ public class PersonIdentityFinder {
 
     private PersonIdentityView viewOf(Student student) {
         Person person = student.getPerson();
-        return new PersonIdentityView(person.getId(), student.getId(), person.getName(), person.getLastname(), person.getDni());
+        return new PersonIdentityView(person.getId(), student.getId(), person.getName(), person.getLastname(), person.getDni(),
+                person.getEmail() == null ? null : person.getEmail().value());
     }
 }

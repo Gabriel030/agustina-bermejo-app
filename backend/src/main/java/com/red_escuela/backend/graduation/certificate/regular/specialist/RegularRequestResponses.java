@@ -10,16 +10,12 @@ final class RegularRequestResponses {
     }
 
     static RegularCertificateRequestResponse of(RegularCertificateRequest request, RegularEnrollmentFacts facts) {
-        return of(request, facts.studentName(), facts.titleName());
+        return of(request, facts.requestedStudent(), facts.titleName(), null, null);
     }
 
-    static RegularCertificateRequestResponse of(RegularCertificateRequest request, String studentName, String programName) {
-        return of(request, studentName, programName, null, null);
-    }
-
-    static RegularCertificateRequestResponse of(RegularCertificateRequest request, String studentName, String programName,
+    static RegularCertificateRequestResponse of(RegularCertificateRequest request, RequestedStudent student, String programName,
                                                 RegularDebtFacts debt, CertificateExceptionApproval openException) {
-        return new RegularCertificateRequestResponse(request.getId(), request.getStudentId(), studentName, programName,
+        return new RegularCertificateRequestResponse(request.getId(), request.getStudentId(), student.name(), student.email(), student.dni(), programName,
                 request.getKind(), request.enrollmentId(), request.getChannel(), request.getOutcome(), request.getReasons(),
                 request.getRequestedAt(), request.getCertificateId(), request.getRejectionReason(),
                 debt == null ? null : debt.totalDue(), debt == null ? null : debt.overdueInstallments(),

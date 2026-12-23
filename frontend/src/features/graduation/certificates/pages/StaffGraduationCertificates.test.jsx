@@ -193,6 +193,42 @@ describe('StaffGraduationCertificates', () => {
     await waitFor(() => expect(kinds).toContain('PROGRAM'));
   });
 
+  it('sends the status column filter to the backend as the status', async () => {
+    const user = userEvent.setup();
+    const statuses = [];
+    server.use(
+      http.get(`${API}/graduation-certificates/eligible`, ({ request }) => {
+        statuses.push(new URL(request.url).searchParams.get('status'));
+        return HttpResponse.json(springPage([pendingRow]));
+      }),
+    );
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Filtrar por Estado' }));
+    await user.click(screen.getByRole('checkbox', { name: /Bloqueado por deuda/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Pendiente de revisión/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Certificado deshabilitado/ }));
+
+    await waitFor(() => expect(statuses).toContain('PENDING'));
+  });
+
+  it('sends the career or course column filter to the backend as the title name', async () => {
+    const user = userEvent.setup();
+    const titles = [];
+    server.use(
+      http.get(`${API}/graduation-certificates/eligible`, ({ request }) => {
+        titles.push(new URL(request.url).searchParams.get('titleName'));
+        return HttpResponse.json(springPage([pendingRow]));
+      }),
+    );
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Filtrar por carrera o curso' }));
+    await user.type(screen.getByPlaceholderText('Contiene…'), 'Enfermería');
+
+    await waitFor(() => expect(titles).toContain('Enfermería'));
+  });
+
   it('has no accessibility violations', async () => {
     eligibleList([pendingRow, blockedRow]);
     const { container } = renderPage();

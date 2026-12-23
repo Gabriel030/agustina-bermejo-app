@@ -9554,6 +9554,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "kind" : {
+            "enum" : [ "SCHOLARSHIP", "INDIVIDUAL" ],
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -9579,7 +9583,7 @@
             } ]
           }
         },
-        "required" : [ "courseId", "discountDefinitionId", "name", "programId", "termsAmount", "termsPercent" ],
+        "required" : [ "courseId", "discountDefinitionId", "kind", "name", "programId", "termsAmount", "termsPercent" ],
         "type" : "object"
       },
       "DiscountOfferEstimateResponse" : {
@@ -21442,6 +21446,12 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "studentDni" : {
+            "type" : [ "string", "null" ]
+          },
+          "studentEmail" : {
+            "type" : [ "string", "null" ]
+          },
           "studentId" : {
             "format" : "int64",
             "type" : "integer"
@@ -21458,7 +21468,7 @@
             } ]
           }
         },
-        "required" : [ "certificateId", "channel", "enrollmentId", "exceptionId", "exceptionStatus", "exceptionValidUntil", "hasDebt", "id", "kind", "outcome", "overdueInstallments", "programName", "reasons", "rejectionReason", "requestedAt", "studentId", "studentName", "totalDue" ],
+        "required" : [ "certificateId", "channel", "enrollmentId", "exceptionId", "exceptionStatus", "exceptionValidUntil", "hasDebt", "id", "kind", "outcome", "overdueInstallments", "programName", "reasons", "rejectionReason", "requestedAt", "studentDni", "studentEmail", "studentId", "studentName", "totalDue" ],
         "type" : "object"
       },
       "RegularCertificateResponse" : {
@@ -81415,6 +81425,13 @@
             "format" : "int32",
             "type" : "integer"
           }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -83862,6 +83879,13 @@
         }, {
           "in" : "query",
           "name" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "titleName",
           "required" : false,
           "schema" : {
             "type" : "string"
