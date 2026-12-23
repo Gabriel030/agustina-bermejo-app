@@ -36,6 +36,7 @@ class ExceptionHierarchyContractTest {
             new Contract(NotFoundException.class, 404, false),
             new Contract(ConflictException.class, 409, true),
             new Contract(PayloadTooLargeException.class, 413, true),
+            new Contract(UnsupportedMediaTypeException.class, 415, true),
             new Contract(TooManyRequestsException.class, 429, true),
             new Contract(ExternalServiceException.class, 502, true));
 
