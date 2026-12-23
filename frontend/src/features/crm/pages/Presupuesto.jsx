@@ -1,6 +1,7 @@
 import { Hourglass, Info, Landmark, Lock, Receipt, TriangleAlert, Wallet } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { DisabledReason } from '@/components/DisabledReason';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -111,17 +112,19 @@ function buildColumns({ canManage, basePath, onEdit }) {
               Movimientos
             </Link>
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="max-md:h-11"
-            disabled={!canManage}
-            aria-label={`Editar tope de ${BUDGET_CATEGORY_LABEL[row.original.category]}`}
-            onClick={(event) => onEdit(row.original, event.currentTarget)}
-          >
-            Editar tope
-          </Button>
+          <DisabledReason reason={canManage ? null : CREATE_LOCKED_REASON}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="max-md:h-11"
+              disabled={!canManage}
+              aria-label={`Editar tope de ${BUDGET_CATEGORY_LABEL[row.original.category]}`}
+              onClick={(event) => onEdit(row.original, event.currentTarget)}
+            >
+              Editar tope
+            </Button>
+          </DisabledReason>
         </div>
       ),
     },

@@ -834,6 +834,7 @@ POST,/auth/activation-token/status,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,AL
 POST,/invitation-waves,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""name"":""Oleada"",""batchSize"":10,""intervalMinutes"":15,""dailyCap"":100}"
 GET,/invitation-waves,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/settings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/invitation-waves/settings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""temporaryPasswordValidityDays"":7}"
 GET,/invitation-waves/import-batches,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/invitation-waves/{id}/recipients,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -881,7 +882,7 @@ GET,/intermediate-title-certificates/{id}/pdf,DENY,DENY,DENY,DENY,ALLOW,ALLOW,AL
 GET,/class-sessions/{id}/teacher-attendance,DENY,DENY,ALLOW,ALLOW,DENY,ALLOW,ALLOW,DENY,,
 PUT,/class-sessions/{id}/teacher-attendance/{instructorId},DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,"{""status"":""PRESENT""}"
 GET,/teacher-attendance/report,DENY,DENY,ALLOW,ALLOW,DENY,ALLOW,ALLOW,DENY,,
-GET,/programs/{id}/attendance-regime,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+GET,/programs/{id}/attendance-regime,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/programs/{id}/attendance-regime,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""regime"":""PER_CLASS""}"
 POST,/program-section-enrollments/{id}/reinstatement,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo""}"
 GET,/program-section-enrollments/{id}/reinstatement,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,

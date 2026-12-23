@@ -23,6 +23,7 @@ function renderOffer(route) {
       <Route path="/director/oferta-academica" element={<PreceptorOfertaAcademica />} />
       <Route path="/preceptor/oferta-academica" element={<PreceptorOfertaAcademica />} />
       <Route path="/director/gestion-academica/carreras/nueva" element={<div>Asistente de carrera</div>} />
+      <Route path="/director/gestion-academica/cursos/nueva" element={<div>Asistente de curso</div>} />
     </Routes>,
     { route },
   );
@@ -34,6 +35,22 @@ describe('PreceptorOfertaAcademica primary action', () => {
     renderOffer('/director/oferta-academica');
     await userEvent.click(await screen.findByRole('button', { name: 'Nueva carrera' }));
     expect(await screen.findByText('Asistente de carrera')).toBeInTheDocument();
+  });
+
+  it('lets the director open the new course wizard from the courses tab', async () => {
+    useEmptyOffer();
+    renderOffer('/director/oferta-academica?tab=cursos');
+    expect(screen.queryByRole('button', { name: 'Nueva carrera' })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Nuevo curso' }));
+    expect(await screen.findByText('Asistente de curso')).toBeInTheDocument();
+  });
+
+  it('switches the director action when changing tabs', async () => {
+    useEmptyOffer();
+    renderOffer('/director/oferta-academica');
+    await screen.findByRole('button', { name: 'Nueva carrera' });
+    await userEvent.click(screen.getByRole('button', { name: /Cursos/ }));
+    expect(await screen.findByRole('button', { name: 'Nuevo curso' })).toBeInTheDocument();
   });
 
   it('keeps the cycle action for the preceptor', async () => {
