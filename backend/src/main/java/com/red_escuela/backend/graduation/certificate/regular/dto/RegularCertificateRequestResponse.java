@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record RegularCertificateRequestResponse(Long id, Long studentId, String studentName,
+                                                @Schema(nullable = true) String studentEmail, @Schema(nullable = true) String studentDni,
                                                 @Schema(description = "Nombre de la carrera (PROGRAM) o del curso (COURSE)") String programName,
                                                 RegularityKind kind, Long enrollmentId,
                                                 RegularCertificateChannel channel, RegularRequestOutcome outcome,

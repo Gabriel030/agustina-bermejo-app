@@ -21354,6 +21354,12 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "studentDni" : {
+            "type" : [ "string", "null" ]
+          },
+          "studentEmail" : {
+            "type" : [ "string", "null" ]
+          },
           "studentId" : {
             "format" : "int64",
             "type" : "integer"
@@ -21370,7 +21376,7 @@
             } ]
           }
         },
-        "required" : [ "certificateId", "channel", "enrollmentId", "exceptionId", "exceptionStatus", "exceptionValidUntil", "hasDebt", "id", "kind", "outcome", "overdueInstallments", "programName", "reasons", "rejectionReason", "requestedAt", "studentId", "studentName", "totalDue" ],
+        "required" : [ "certificateId", "channel", "enrollmentId", "exceptionId", "exceptionStatus", "exceptionValidUntil", "hasDebt", "id", "kind", "outcome", "overdueInstallments", "programName", "reasons", "rejectionReason", "requestedAt", "studentDni", "studentEmail", "studentId", "studentName", "totalDue" ],
         "type" : "object"
       },
       "RegularCertificateResponse" : {
