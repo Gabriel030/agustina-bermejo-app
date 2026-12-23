@@ -19,6 +19,8 @@ function request(overrides = {}) {
     id: 71,
     studentId: 9,
     studentName: 'Valentina Suárez',
+    studentEmail: 'valentina.suarez@example.com',
+    studentDni: '30111222',
     programName: 'Tecnicatura en Administración',
     kind: 'PROGRAM',
     enrollmentId: 501,
@@ -211,10 +213,21 @@ describe('StaffRegularCertificates', () => {
     renderScreen();
 
     expect(await screen.findByText('Tomás Herrera')).toBeInTheDocument();
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno o carrera' }), 'Tomás');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno, DNI o carrera' }), 'Tomás');
 
     await waitFor(() => expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument());
     expect(screen.getByRole('link', { name: 'Emitir por excepción' })).toHaveAttribute('href', '/director/constancias-por-excepcion');
+  });
+
+  it('shows the student email under the name and finds the request by DNI', async () => {
+    mockLists({ requests: [request(), request({ id: 72, studentName: 'Tomás Herrera', studentEmail: 'tomas.herrera@example.com', studentDni: '40555666' })] });
+    renderScreen();
+
+    expect(await screen.findByText('tomas.herrera@example.com')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno, DNI o carrera' }), '40555666');
+
+    await waitFor(() => expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument());
+    expect(screen.getByText('Tomás Herrera')).toBeInTheDocument();
   });
 
   it('lets the director revoke a valid certificate with a reason', async () => {
