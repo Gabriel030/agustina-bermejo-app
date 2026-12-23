@@ -6858,7 +6858,7 @@
             "type" : [ "integer", "null" ]
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           },
           "enrollmentWindowFrom" : {
@@ -9356,7 +9356,7 @@
             "type" : "boolean"
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           },
           "enrollmentWindowFrom" : {
@@ -9483,7 +9483,7 @@
             "type" : "boolean"
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           },
           "enrollmentWindowFrom" : {
@@ -13563,9 +13563,13 @@
           },
           "sendWindow" : {
             "$ref" : "#/components/schemas/InvitationWaveSendWindow"
+          },
+          "temporaryPasswordValidityDays" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
-        "required" : [ "globalDailyCap", "maxBatchSize", "maxRecipients", "sendWindow" ],
+        "required" : [ "globalDailyCap", "maxBatchSize", "maxRecipients", "sendWindow", "temporaryPasswordValidityDays" ],
         "type" : "object"
       },
       "InvoiceCancellationPreviewResponse" : {
@@ -24207,7 +24211,7 @@
             "type" : [ "string", "null" ]
           },
           "definitionType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", null ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", null ],
             "type" : [ "string", "null" ]
           },
           "discountDefinitionId" : {
@@ -25785,6 +25789,16 @@
           }
         },
         "required" : [ "name", "webAddress" ],
+        "type" : "object"
+      },
+      "UpdateInvitationWaveSettingsCommand" : {
+        "properties" : {
+          "temporaryPasswordValidityDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "temporaryPasswordValidityDays" ],
         "type" : "object"
       },
       "UpdateNewsletterPreferenceRequest" : {
@@ -70935,7 +70949,7 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           }
         }, {
@@ -87004,6 +87018,142 @@
     "/invitation-waves/settings" : {
       "get" : {
         "operationId" : "InvitationWave_getInvitationWaveSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InvitationWaveSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "invitation-wave-controller" ]
+      },
+      "put" : {
+        "operationId" : "InvitationWave_updateInvitationWaveSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateInvitationWaveSettingsCommand"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -146298,7 +146448,7 @@
           "name" : "definitionType",
           "required" : false,
           "schema" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
             "type" : "string"
           }
         }, {
@@ -156585,6 +156735,13 @@
           "schema" : {
             "default" : false,
             "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
           }
         }, {
           "in" : "query",

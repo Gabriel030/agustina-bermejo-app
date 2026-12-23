@@ -28,7 +28,7 @@ public class ProgramAttendanceRegimeController {
     }
 
     @GetMapping("/{id}/attendance-regime")
-    @RequiresPermission(code = "attendance.configure_regime")
+    @RequiresPermission(code = "attendance.read_regime")
     public AttendanceRegimeResponse getAttendanceRegime(@PathVariable Long id) {
         return getAttendanceRegime.execute(id);
     }

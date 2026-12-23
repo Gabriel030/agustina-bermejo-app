@@ -27,8 +27,10 @@ function queue(overrides) {
 
 function renderList(items) {
   server.use(http.get(`${API}/waitlists`, ({ request }) => {
-    const size = new URL(request.url).searchParams.get('size');
-    return HttpResponse.json({ items, page: 0, size: Number(size), totalElements: items.length });
+    const params = new URL(request.url).searchParams;
+    const text = (params.get('q') ?? '').toLowerCase();
+    const matching = items.filter((item) => item.name.toLowerCase().includes(text));
+    return HttpResponse.json({ items: matching, page: 0, size: Number(params.get('size')), totalElements: matching.length });
   }));
   return renderWithProviders(
     <Routes>
@@ -65,11 +67,11 @@ describe('ListasDeEspera table', () => {
     expect(screen.getAllByText('Vence pronto')).toHaveLength(1);
   });
 
-  it('searches queues by commission name', async () => {
+  it('searches queues by commission name sending the text to the server', async () => {
     renderList([queue(), queue({ id: 2, name: 'Álgebra' })]);
     await screen.findByText('Programación II');
 
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por comisión o curso' }), 'Álge');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por persona o comisión' }), 'Álge');
 
     await waitFor(() => expect(screen.queryByText('Programación II')).not.toBeInTheDocument());
     expect(screen.getByText('Álgebra')).toBeInTheDocument();
@@ -96,5 +98,26 @@ describe('ListasDeEspera table', () => {
 
     await screen.findByText('Programación II');
     expect(sizes).toEqual(['100']);
+  });
+});
+
+describe('ListasDeEspera person search', () => {
+  it('sends the typed text as q so the server can match waiting people', async () => {
+    const received = [];
+    server.use(http.get(`${API}/waitlists`, ({ request }) => {
+      received.push(new URL(request.url).searchParams.get('q'));
+      return HttpResponse.json({ items: [queue()], page: 0, size: 100, totalElements: 1 });
+    }));
+    renderWithProviders(
+      <Routes>
+        <Route path="/preceptor/inscripciones/listas-de-espera" element={<ListasDeEspera />} />
+      </Routes>,
+      { route: '/preceptor/inscripciones/listas-de-espera' },
+    );
+    await screen.findByText('Programación II');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por persona o comisión' }), 'Pérez');
+
+    await waitFor(() => expect(received).toContain('Pérez'));
   });
 });

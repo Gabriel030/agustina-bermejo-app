@@ -166,6 +166,30 @@ groups:
           summary: "Hay una publicacion de eventos (outbox) sin completar hace mas de 1 hora: algun consumidor no se recupera"
           description: "Antiguedad de la mas vieja: {{ $value | humanizeDuration }}. Si pasa a dead-letter avisa EventDeadLetterNotEmpty. Ver el log del backend (publicaciones incompletas) y EventPublicationResubmissionJob."
 
+      - alert: MpWebhookBacklog
+        expr: scheduled_job_backlog_seconds{job="backend",exported_job="MpWebhookReceivedEventReprocessingJob"} > 3600
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: "Hay webhooks de Mercado Pago recibidos sin procesar hace mas de 1 hora: pagos que no se acreditan"
+          description: "Antiguedad del mas viejo: {{ $value | humanizeDuration }}. Ver MpWebhookReceivedEventReprocessingJob y el log del backend (ALERTA_PASARELA)."
+
+      - alert: FailedInvoiceRetryBacklog
+        expr: scheduled_job_backlog_seconds{job="backend",exported_job="FailedInvoiceRetryJob"} > 86400
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "Hay reintentos de emision mensual vencidos hace mas de 1 dia sin reintentarse"
+          description: "Atraso del mas viejo: {{ $value | humanizeDuration }}. Ver FailedInvoiceRetryJob (corre de 6 a 21 h)."
+
+      - alert: EmailDeliveryBacklog
+        expr: scheduled_job_backlog_seconds{job="backend",exported_job="EmailDeliveryDispatchJob"} > 4 * 86400
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "Hay mails de cobranza que debian salir hace mas de 4 dias y siguen sin enviarse"
+          description: "Atraso del mas viejo: {{ $value | humanizeDuration }}. El despacho solo corre en dias habiles de 9 a 12 h; ver EmailDeliveryDispatchJob y CircuitBreakerOpen (mail)."
+
       - alert: CircuitBreakerOpen
         expr: resilience_circuitbreaker_state{job="backend"} == 1
         for: 15m

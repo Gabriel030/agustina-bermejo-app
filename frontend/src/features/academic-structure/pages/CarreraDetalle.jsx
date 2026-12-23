@@ -37,6 +37,7 @@ import { useMyModules } from '@/hooks/useMyModules';
 import { PanelAgregarMateria } from './PanelAgregarMateria';
 import { PanelCorrelativas } from './PanelCorrelativas';
 import { AniosLectivosSection } from '@/features/academic-structure/components/AniosLectivosSection';
+import { ProgramAttendanceRegimeCard } from '@/features/academic-structure/components/ProgramAttendanceRegimeCard';
 import { CohortesSection } from '@/features/academic-structure/components/CohortesSection';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
@@ -464,6 +465,8 @@ export function CarreraDetalle() {
             <p className="text-size-13-5 text-ink">{program.graduationProfile}</p>
           </Card>
         )}
+
+        <ProgramAttendanceRegimeCard programId={id} canEdit={false} />
 
         <Tabs value={activeTab} onValueChange={(tab) => setSearchParams({ tab }, { replace: true })}>
           <TabsList
