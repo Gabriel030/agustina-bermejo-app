@@ -27,7 +27,7 @@ function SearchBox({ value, onChange, label, placeholder }) {
   );
 }
 
-export function TableToolbar({ search, onSearchChange, searchLabel = 'Buscar', searchPlaceholder = 'Buscar…', activeFilters = 0, onClearFilters, searchHint, children }) {
+export function TableToolbar({ search, onSearchChange, searchLabel = 'Buscar', searchPlaceholder = 'Buscar…', activeFilters = 0, activeFiltersDescription, onClearFilters, searchHint, children }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {onSearchChange && (
@@ -37,7 +37,7 @@ export function TableToolbar({ search, onSearchChange, searchLabel = 'Buscar', s
         </div>
       )}
       <div className="max-md:hidden">
-        <FilterSummary count={activeFilters} onClear={onClearFilters} />
+        <FilterSummary count={activeFilters} description={activeFiltersDescription} onClear={onClearFilters} />
       </div>
       {children && <div className="ml-auto flex items-center gap-2">{children}</div>}
     </div>

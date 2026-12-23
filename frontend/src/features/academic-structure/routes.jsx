@@ -36,7 +36,7 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/nueva', trail: PAGE_TRAIL, element: <CarreraWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/carreras/:id', trail: PAGE_TRAIL, element: <CarreraDetalle /> },
     { roles: ['administrativo'], path: 'gestion-academica/carreras/:id/editar', trail: PAGE_TRAIL, element: <CarreraEditarDatos /> },
-    { roles: ['administrativo'], path: 'gestion-academica/cursos/nueva', trail: PAGE_TRAIL, element: <CursoWizard /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/cursos/nueva', trail: PAGE_TRAIL, element: <CursoWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/cursos/:id', trail: PAGE_TRAIL, element: <CursoDetalle /> },
     { roles: ['administrativo'], path: 'gestion-academica/cursos/:id/editar', trail: PAGE_TRAIL, element: <CursoEditarDatos /> },
     { roles: ['administrativo', 'director'], path: 'feriados', trail: [['Feriados']], element: <AdministrativoHolidays /> },

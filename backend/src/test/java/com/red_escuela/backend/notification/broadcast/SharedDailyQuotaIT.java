@@ -16,10 +16,11 @@ import com.red_escuela.backend.notification.invitation.dto.CreateInvitationWaveC
 import com.red_escuela.backend.notification.invitation.exception.InvitationSendDeferredException;
 import com.red_escuela.backend.notification.invitation.repository.InvitationWaveRecipientRepository;
 import com.red_escuela.backend.notification.invitation.repository.InvitationWaveRepository;
-import com.red_escuela.backend.notification.invitation.specialist.ActivationInvitationEmailFactory;
-import com.red_escuela.backend.notification.invitation.specialist.InvitationActivationTokenRequester;
+import com.red_escuela.backend.notification.invitation.specialist.TemporaryCredentialsInvitationEmailFactory;
+import com.red_escuela.backend.notification.invitation.specialist.InvitationTemporaryCredentialsRequester;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationDeliveryRecorder;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationMailSender;
+import com.red_escuela.backend.notification.invitation.specialist.InvitationTemporaryPasswordValiditySettings;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationRecipientSendTransaction;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationSendingCapacity;
 import com.red_escuela.backend.notification.invitation.specialist.InvitationWaveSettings;
@@ -75,9 +76,11 @@ class SharedDailyQuotaIT extends AbstractBroadcastDispatchIT {
     @Autowired
     private GuardianEmailCollisionFinder guardianEmailCollisionFinder;
     @Autowired
-    private InvitationActivationTokenRequester tokenRequester;
+    private InvitationTemporaryCredentialsRequester credentialsRequester;
     @Autowired
-    private ActivationInvitationEmailFactory emailFactory;
+    private InvitationTemporaryPasswordValiditySettings validitySettings;
+    @Autowired
+    private TemporaryCredentialsInvitationEmailFactory emailFactory;
     @Autowired
     private InvitationDeliveryRecorder deliveryRecorder;
     @Autowired
@@ -185,7 +188,7 @@ class SharedDailyQuotaIT extends AbstractBroadcastDispatchIT {
                 MutableClock.INSTANCE, new SimpleMeterRegistry());
         Bulkhead bulkhead = new Bulkhead("mail", new BulkheadSettings(false, 4, Duration.ZERO), new SimpleMeterRegistry());
         return new InvitationRecipientSendTransaction(waveRepository, recipientRepository, deliveryRepository, personContactFinder,
-                guardianEmailCollisionFinder, tokenRequester, emailFactory, new InvitationMailSender(gateway, breaker, bulkhead),
+                guardianEmailCollisionFinder, credentialsRequester, validitySettings, emailFactory, new InvitationMailSender(gateway, breaker, bulkhead),
                 deliveryRecorder, capacity, MutableClock.INSTANCE);
     }
 

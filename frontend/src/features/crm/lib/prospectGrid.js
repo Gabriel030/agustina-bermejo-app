@@ -107,6 +107,14 @@ export function toProspectFacets(data) {
   };
 }
 
+export function describeTaskFilters(columnFilters) {
+  const dueFilter = (columnFilters ?? []).find((filter) => filter.id === 'dueDate');
+  const values = Array.isArray(dueFilter?.value) ? dueFilter.value : [];
+  if (!values.length) return undefined;
+  const labels = values.map((value) => (TASK_FILTER_LABEL[value] ?? value).toLowerCase());
+  return `Vencimiento: ${labels.join(', ')}`;
+}
+
 export function toTaskFacets(data) {
   if (!data) return undefined;
   return { dueDate: data.due.map(({ value, count }) => ({ value, label: TASK_FILTER_LABEL[value] ?? value, count })) };

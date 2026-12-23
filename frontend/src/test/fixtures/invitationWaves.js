@@ -102,6 +102,7 @@ export const invitationWaveSettings = (overrides = {}) => ({
   globalDailyCap: 300,
   maxBatchSize: 100,
   maxRecipients: 5000,
+  temporaryPasswordValidityDays: 7,
   sendWindow: { start: '09:00', end: '20:00', zone: 'America/Argentina/Buenos_Aires' },
   ...overrides,
 });

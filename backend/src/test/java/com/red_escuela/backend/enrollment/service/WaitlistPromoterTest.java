@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -204,6 +205,11 @@ class WaitlistPromoterTest {
         @Override
         public WaitlistKind kind() {
             return WaitlistKind.PROGRAM_SECTION;
+        }
+
+        @Override
+        public Set<Long> findQueueIdsWithWaitingPerson(String text) {
+            return Set.of();
         }
 
         @Override
