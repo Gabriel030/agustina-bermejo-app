@@ -71,6 +71,7 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         draft.put("code", spec.code());
         draft.put("weeklyHours", 3);
         draft.put("gradeMode", "NUMERIC");
+        draft.put("evaluationSchemeId", schemeIdsByRegime.get(DemoEvaluationRegime.at(0)));
         long subjectId = session.api().post(DemoPersona.ADMIN, "/subjects", draft).get("id").asLong();
         if (spec.state() == DemoCatalog.UnlinkedSubjectState.DRAFT) {
             return;

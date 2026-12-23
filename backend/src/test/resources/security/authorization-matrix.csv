@@ -351,6 +351,8 @@ POST,/me/regular-certificates,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{"
 GET,/me/regular-certificates,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/regular-certificates/eligibility,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/regular-certificates/{id}/pdf,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/me/certificate-exceptions,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""enrollmentId"":1,""organismKind"":""HEALTH_INSURANCE"",""organismReference"":""OSDE 210"",""reason"":""Necesito la constancia""}"
+GET,/me/certificate-exceptions,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 DELETE,/me/regular-certificate-requests/{id},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/program-enrollments/{id}/equivalences,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,program-enrollment,
 GET,/me/program-enrollments/{id}/enrollment-fee-status,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,program-enrollment,
@@ -614,7 +616,7 @@ GET,/students/{studentId}/debt-block-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,
 POST,/students/{studentId}/debt-block-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""context"":""FINAL_EXAM"",""termId"":1,""reason"":""Motivo de prueba""}"
 GET,/students/{studentId}/mirror-external-payer,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/students/{studentId}/mirror-external-payer,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
-DELETE,/students/{studentId}/mirror-external-payer/{markId},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
+DELETE,/students/{studentId}/mirror-external-payer/{markId},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
 GET,/students/{studentId}/mirror-external-payer/status,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/payments,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/refund-eligibility,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -914,3 +916,4 @@ GET,/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/li
 GET,/attendance/risk-threshold-settings,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 PUT,/attendance/risk-threshold-settings,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""nearLimitPercent"":80}"
 GET,/billing-configuration/ANNUAL_UPFRONT/current-terms,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/discount-definitions/{id}/annual-upfront-replacement,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,

@@ -62,6 +62,7 @@ class PermissionGateCoverageTest {
             ROOT + ".graduation.controller.MeGraduationRequestController",
             ROOT + ".graduation.certificate.controller.MeGraduationCertificateController",
             ROOT + ".graduation.certificate.regular.controller.MeRegularCertificateController",
+            ROOT + ".graduation.certificate.regular.controller.MeCertificateExceptionController",
             ROOT + ".graduation.certificate.approvedsubjects.controller.MeApprovedSubjectsCertificateController",
             ROOT + ".graduation.certificate.intermediatetitle.controller.MeIntermediateTitleCertificateController",
             ROOT + ".graduation.procedure.controller.MeProcedureController",
