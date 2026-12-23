@@ -3,6 +3,7 @@ import {
   TEMPLATE_TABS,
   baselineOf,
   canPublish,
+  comparisonOf,
   contentFromForm,
   emptyForm,
   fieldError,
@@ -158,6 +159,62 @@ describe('certificateTemplate lib', () => {
       expect(previewStampOf({ source: 'DRAFT', template: { published, draft } })).toBe('2026-11-20T10:00:00');
       expect(previewStampOf({ source: 'PUBLISHED', template: { published, draft } })).toBe(3);
       expect(previewStampOf({ source: null, template: { published, draft } })).toBeNull();
+    });
+  });
+  describe('comparisonOf', () => {
+    const published = {
+      versionNumber: 3,
+      content: {
+        instituteName: 'Instituto',
+        title: 'Certificado',
+        introText: null,
+        approvalText: 'Aprobó',
+        dictationText: null,
+        qrLabel: null,
+        footerLegend: null,
+        logoImageId: 1,
+        signatory1Id: 1,
+        signatory2Id: null,
+      },
+    };
+    const signatories = [{ id: 1, name: 'Dra. Lucía Fernández' }];
+    const rowOf = (comparison, key) => comparison.rows.find((row) => row.key === key);
+
+    it('compares each field with the published content and labels both columns', () => {
+      const form = { ...emptyForm(), instituteName: 'Instituto', title: 'Certificado de egreso', approvalText: 'Aprobó', logoImageId: null, signatory1Id: 1 };
+      const comparison = comparisonOf({ template: { published, draft: null }, form, dirty: true, signatories, templateKey: 'PROGRAM' });
+
+      expect(comparison.todayLabel).toBe('Publicada v3');
+      expect(comparison.nextLabel).toBe('Nuevo');
+      expect(rowOf(comparison, 'title')).toMatchObject({ today: 'Certificado', next: 'Certificado de egreso', unchanged: false, difference: 'Cambia' });
+      expect(rowOf(comparison, 'instituteName')).toMatchObject({ unchanged: true, difference: 'Sin cambios' });
+      expect(rowOf(comparison, 'logo')).toMatchObject({ today: 'Con logo', next: null, difference: 'Cambia' });
+      expect(rowOf(comparison, 'signatory1')).toMatchObject({ today: 'Dra. Lucía Fernández', next: 'Dra. Lucía Fernández', unchanged: true });
+      expect(rowOf(comparison, 'signatory2')).toMatchObject({ today: null, next: null, unchanged: true });
+    });
+
+    it('detects a logo replaced by another image even though both show the same label', () => {
+      const form = { ...emptyForm(), logoImageId: 9, signatory1Id: 1 };
+      const comparison = comparisonOf({ template: { published, draft: null }, form, dirty: true, signatories, templateKey: 'PROGRAM' });
+
+      expect(rowOf(comparison, 'logo')).toMatchObject({ today: 'Con logo', next: 'Con logo', unchanged: false, difference: 'Cambia' });
+    });
+
+    it('compares a saved draft with the published version and labels the column Borrador when nothing is edited', () => {
+      const draftContent = { ...published.content, title: 'Certificado de egreso' };
+      const form = { ...emptyForm(), ...formFromContent(draftContent) };
+      const comparison = comparisonOf({ template: { published, draft: { versionNumber: 4, content: draftContent } }, form, dirty: false, signatories, templateKey: 'PROGRAM' });
+
+      expect(comparison.nextLabel).toBe('Borrador');
+      expect(rowOf(comparison, 'title')).toMatchObject({ today: 'Certificado', next: 'Certificado de egreso', difference: 'Cambia' });
+    });
+
+    it('shows Sin publicar and Nuevo when the template has never been published', () => {
+      const form = { ...emptyForm(), title: 'Certificado', signatory1Id: 1 };
+      const comparison = comparisonOf({ template: { published: null, draft: null }, form, dirty: true, signatories, templateKey: 'PROGRAM' });
+
+      expect(comparison.todayLabel).toBe('Sin publicar');
+      expect(rowOf(comparison, 'title')).toMatchObject({ today: null, next: 'Certificado', difference: 'Nuevo' });
     });
   });
 });
