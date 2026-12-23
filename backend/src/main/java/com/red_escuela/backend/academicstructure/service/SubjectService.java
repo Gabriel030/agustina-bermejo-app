@@ -11,6 +11,7 @@ import com.red_escuela.backend.academicstructure.exception.SubjectCriticalFields
 import com.red_escuela.backend.academicstructure.api.SectionEvaluationSetupPort;
 import com.red_escuela.backend.academicstructure.api.SubjectNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.SubjectEvaluationSchemeLockedException;
+import com.red_escuela.backend.academicstructure.exception.SubjectEvaluationSchemeRequiredException;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
@@ -45,9 +46,10 @@ public class SubjectService {
 
     @Transactional
     public Subject create(CreateSubjectRequest request) {
-        if (request.evaluationSchemeId() != null) {
-            evaluationSetupPort.requireEvaluationSchemeExists(request.evaluationSchemeId());
+        if (request.evaluationSchemeId() == null) {
+            throw new SubjectEvaluationSchemeRequiredException();
         }
+        evaluationSetupPort.requireEvaluationSchemeExists(request.evaluationSchemeId());
         Subject subject = Subject.builder()
                 .name(request.name())
                 .code(request.code())

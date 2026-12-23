@@ -96,6 +96,14 @@ describe('DirectorHome', () => {
     expect(await screen.findByText('No tenés trámites esperando tu decisión.')).toBeInTheDocument();
   });
 
+  it('leaves the pending decisions to the approvals card without a separate block', async () => {
+    serve({ approvals: 3 });
+    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    expect(within(await readyCard('Aprobaciones')).getByText('3')).toBeInTheDocument();
+    expect(screen.queryByText('Para decidir')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ver todas' })).not.toBeInTheDocument();
+  });
+
   it('shows a dash when the on time payment has no data', async () => {
     serve({ onTime: null });
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
