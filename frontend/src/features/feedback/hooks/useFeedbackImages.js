@@ -14,7 +14,7 @@ export function useFeedbackImages(limits) {
   async function addImage(file) {
     if (images.length >= limits.maxImages) {
       setError(feedbackImageErrorMessage('TOO_MANY_IMAGES', limits));
-      return;
+      return false;
     }
     try {
       const [preparedFile] = await prepareFeedbackImages([file], limits);
@@ -23,8 +23,10 @@ export function useFeedbackImages(limits) {
       const image = { id: lastImageId.current, name: file.name, size: preparedFile.size, file: preparedFile };
       setImages((current) => [...current, image]);
       setError(null);
+      return true;
     } catch (failure) {
       setError(feedbackImageErrorMessage(failure.code, limits));
+      return false;
     }
   }
 

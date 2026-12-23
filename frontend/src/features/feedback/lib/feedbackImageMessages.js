@@ -18,3 +18,5 @@ export function feedbackImageErrorMessage(code, limits) {
   const buildMessage = MESSAGE_BUILDERS_BY_CODE[code];
   return buildMessage ? buildMessage(limits) : FALLBACK_MESSAGE;
 }
+
+export const SCREEN_CAPTURE_FAILED_MESSAGE = 'No pudimos sacar la captura de pantalla. Lo escrito sigue acá: podés reintentar o adjuntar una imagen desde tu galería.';

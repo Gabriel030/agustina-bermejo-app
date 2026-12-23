@@ -5,6 +5,7 @@ import { useOnlineStatus } from '@/pwa/useOnlineStatus';
 import { currentAppVersion, currentFeedbackContext } from '../lib/feedbackClientSource';
 import { buildFeedbackFormData, buildFeedbackMeta, fieldErrorsFromSubmitError, validateFeedbackText } from '../lib/feedbackSubmission';
 import { useFeedbackImages } from './useFeedbackImages';
+import { useFeedbackScreenCapture } from './useFeedbackScreenCapture';
 import { useSubmitFeedback } from './useSubmitFeedback';
 
 function limitsOf(config) {
@@ -17,7 +18,7 @@ function sendLabelOf({ isPending, isError }) {
   return 'Enviar';
 }
 
-export function useFeedbackForm({ config, screen, activeRole, onSent }) {
+export function useFeedbackForm({ config, screen, activeRole, onSent, onCapturingChange }) {
   const [title, setTitle] = useState('');
   const [detail, setDetail] = useState('');
   const [aboutScreenChoice, setAboutScreenChoice] = useState(true);
@@ -25,6 +26,7 @@ export function useFeedbackForm({ config, screen, activeRole, onSent }) {
   const online = useOnlineStatus();
   const submission = useSubmitFeedback();
   const attachments = useFeedbackImages(limitsOf(config));
+  const capture = useFeedbackScreenCapture({ onCapturingChange });
 
   const screenDetected = Boolean(screen?.name);
   const aboutScreen = screenDetected && aboutScreenChoice;
@@ -38,7 +40,13 @@ export function useFeedbackForm({ config, screen, activeRole, onSent }) {
     setAboutScreenChoice(true);
     setAttempted(false);
     attachments.clearImages();
+    capture.clearCapture();
     submission.reset();
+  }
+
+  async function attachCapture() {
+    const attached = await attachments.addImage(capture.capturedFile);
+    if (attached) capture.discardCapture();
   }
 
   function sendFeedback() {
@@ -85,6 +93,13 @@ export function useFeedbackForm({ config, screen, activeRole, onSent }) {
     canAddImage: attachments.canAddImage,
     addImage: attachments.addImage,
     removeImage: attachments.removeImage,
+    capturedFile: capture.capturedFile,
+    capturePreviewUrl: capture.capturePreviewUrl,
+    captureError: capture.captureError,
+    captureButtonRef: capture.captureButtonRef,
+    captureScreen: capture.captureScreen,
+    attachCapture,
+    discardCapture: capture.discardCapture,
     isSending: submission.isPending,
     sendDisabled: !online || submission.isPending,
     sendLabel: sendLabelOf({ isPending: submission.isPending, isError: submission.isError }),
