@@ -28,6 +28,11 @@ public interface CertificateExceptionApprovalRepository extends JpaRepository<Ce
 
     boolean existsByCourseEnrollmentIdAndStatusIn(Long courseEnrollmentId, Collection<CertificateExceptionStatus> statuses);
 
+    Optional<CertificateExceptionApproval> findFirstByProgramEnrollmentIdAndStudentIdOrderByIdDesc(Long programEnrollmentId, Long studentId);
+
+    Optional<CertificateExceptionApproval> findFirstByProgramEnrollmentIdAndStudentIdAndStatusOrderByIdDesc(Long programEnrollmentId, Long studentId,
+                                                                                                          CertificateExceptionStatus status);
+
     List<CertificateExceptionApproval> findByProgramEnrollmentIdInAndStatusIn(Collection<Long> programEnrollmentIds,
                                                                                Collection<CertificateExceptionStatus> statuses);
 
