@@ -9,7 +9,7 @@ const SENT_ITEMS = [
 
 export function FeedbackSentDetails() {
   return (
-    <details open className="rounded-control border border-border px-3 py-2">
+    <details className="rounded-control border border-border px-3 py-2">
       <summary className="cursor-pointer text-size-14 font-semibold">Qué se envía</summary>
       <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-size-13 text-ink-soft">
         {SENT_ITEMS.map((item) => (

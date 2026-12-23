@@ -89,7 +89,7 @@ describe('FeedbackTab', () => {
   it('minimizesAndRemembersPerDevice', async () => {
     const user = userEvent.setup();
     renderTabWithClient();
-    await user.click(await screen.findByRole('button', { name: 'Minimizar feedback' }));
+    await user.click(await screen.findByRole('button', { name: 'Minimizar la etiqueta de feedback' }));
 
     expect(screen.getByRole('button', { name: 'Mostrar feedback' })).toBeInTheDocument();
     expect(window.localStorage.getItem(MINIMIZED_KEY)).toBe('true');
@@ -99,7 +99,7 @@ describe('FeedbackTab', () => {
     window.localStorage.setItem(MINIMIZED_KEY, 'true');
     renderTabWithClient();
     expect(await screen.findByRole('button', { name: 'Mostrar feedback' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Minimizar feedback' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Minimizar la etiqueta de feedback' })).not.toBeInTheDocument();
   });
 
   it('restoresTheTabWhenMinimizedIconIsTouched', async () => {

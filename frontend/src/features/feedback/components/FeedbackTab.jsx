@@ -42,7 +42,7 @@ export function FeedbackTab() {
         {!minimized && <span className="text-size-13 font-semibold [writing-mode:vertical-rl] rotate-180">Feedback</span>}
       </Button>
       {!minimized && (
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Minimizar feedback" onClick={minimize} className="size-8 text-ink-soft">
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Minimizar la etiqueta de feedback" onClick={minimize} className="size-8 text-ink-soft">
           <ChevronRight className="size-3.5" aria-hidden="true" />
         </Button>
       )}
