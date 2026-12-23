@@ -59,7 +59,10 @@ public class CertificateExceptionRequester {
 
     @Transactional
     public CertificateExceptionResponse request(RequestCertificateExceptionCommand command) {
-        RegularEnrollmentFacts facts = factsFinder.find(command.kind(), command.enrollmentId());
+        return requestFor(factsFinder.find(command.kind(), command.enrollmentId()), command);
+    }
+
+    private CertificateExceptionResponse requestFor(RegularEnrollmentFacts facts, RequestCertificateExceptionCommand command) {
         standingGate.requireDebtToExcept(facts.student().getId(), command.kind(), command.enrollmentId());
         if (hasOpenException(command)) {
             throw new CertificateExceptionAlreadyOpenException();
