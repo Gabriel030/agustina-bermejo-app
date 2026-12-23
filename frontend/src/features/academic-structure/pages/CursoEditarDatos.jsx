@@ -19,6 +19,7 @@ import {
   validateCourseBasics,
   validateCourseDetail,
 } from '@/features/academic-structure/lib/offeringForm';
+import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 
@@ -62,6 +63,7 @@ function CursoEditarDatosForm({ id, course }) {
   const [capacity, setCapacity] = useState(course.capacity?.toString() ?? '');
   const [price, setPrice] = useState(course.price ? String(moneyValue(course.price)) : '');
   const [teachingMode, setTeachingMode] = useState(course.teachingMode ?? '');
+  const [area, setArea] = useState(course.area ?? '');
   const [schedule, setSchedule] = useState(course.schedule ?? '');
   const [durationMonths, setDurationMonths] = useState(course.durationMonths?.toString() ?? '');
   const [durationHours, setDurationHours] = useState(course.durationHours?.toString() ?? '');
@@ -75,6 +77,7 @@ function CursoEditarDatosForm({ id, course }) {
     capacity !== (course.capacity?.toString() ?? '') ||
     price !== (course.price ? String(moneyValue(course.price)) : '') ||
     teachingMode !== (course.teachingMode ?? '') ||
+    area !== (course.area ?? '') ||
     schedule !== (course.schedule ?? '') ||
     durationMonths !== (course.durationMonths?.toString() ?? '') ||
     durationHours !== (course.durationHours?.toString() ?? '') ||
@@ -99,6 +102,7 @@ function CursoEditarDatosForm({ id, course }) {
         capacity: parseInt(capacity),
         ...(price && { price: { amount: String(parseFloat(price)), currency: course.price?.currency ?? 'ARS' } }),
         ...(teachingMode && { teachingMode }),
+        ...(area && { area }),
         schedule: schedule.trim() || null,
         durationMonths: parseInt(durationMonths),
         durationHours: durationHours.trim() ? parseInt(durationHours) : null,
@@ -158,6 +162,14 @@ function CursoEditarDatosForm({ id, course }) {
             value={teachingMode}
             onChange={setTeachingMode}
             options={TEACHING_MODE_OPTIONS}
+          />
+
+          <SelectField
+            id="course-area"
+            label="Categoría"
+            value={area}
+            onChange={setArea}
+            options={CATEGORY_OPTIONS}
           />
 
           <FormField id="course-schedule" label="Horario" optional>

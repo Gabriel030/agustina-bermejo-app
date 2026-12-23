@@ -85,6 +85,10 @@ public class Course {
     @Column(name = "catalog_published_at")
     private LocalDateTime catalogPublishedAt;
 
+    public void assignCatalogArea(CatalogArea area) {
+        this.catalogArea = area;
+    }
+
     public void changeCatalogVisibility(boolean visible, CatalogArea requestedArea, LocalDateTime now) {
         this.visibleInCatalog = visible;
         if (requestedArea != null) {

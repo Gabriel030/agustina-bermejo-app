@@ -22,6 +22,7 @@ import {
   validateCourseBasics,
   validateCourseDetail,
 } from '@/features/academic-structure/lib/offeringForm';
+import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 
 const PASOS = [
@@ -39,6 +40,7 @@ function estadoInicial() {
     capacity: '',
     price: '',
     teachingMode: '',
+    area: '',
     responsiblePreceptorIds: [],
     schedule: '',
     durationMonths: '',
@@ -142,6 +144,15 @@ function Paso1Datos({ state, dispatch }) {
         options={TEACHING_MODE_OPTIONS}
       />
 
+      <SelectField
+        id="course-area"
+        label="Categoría"
+        error={errors.area}
+        value={state.area}
+        onChange={(v) => dispatch({ type: 'SET', campo: 'area', valor: v })}
+        options={REQUIRED_CATEGORY_OPTIONS}
+      />
+
       <PreceptorMultiSelect
         label="Responsable"
         value={state.responsiblePreceptorIds}
@@ -185,6 +196,7 @@ function Paso2Detalle({ state, dispatch }) {
         price: { amount: String(parseFloat(state.price)), currency: 'ARS' },
         responsiblePreceptorIds: state.responsiblePreceptorIds,
         ...(state.teachingMode && { teachingMode: state.teachingMode }),
+        area: state.area,
         ...(state.schedule.trim() && { schedule: state.schedule.trim() }),
         ...(state.durationMonths && { durationMonths: parseInt(state.durationMonths) }),
         ...(state.durationHours.trim() && { durationHours: parseInt(state.durationHours) }),
@@ -289,6 +301,7 @@ const FIELD_KEYS = [
   'capacity',
   'price',
   'teachingMode',
+  'area',
   'schedule',
   'durationMonths',
   'durationHours',

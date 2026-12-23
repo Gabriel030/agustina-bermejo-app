@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { Users, MapPin, Clock, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
@@ -224,7 +225,7 @@ export function PreceptorDetalleCurso() {
   return (
     <PageContainer
       title={curso?.name}
-      description={formatCourseDuration(curso?.durationMonths)}
+      description={`${formatCourseDuration(curso?.durationMonths)} · ${categoryLabel(curso?.area)}`}
       back={{ to: `${basePath}/oferta-academica?tab=cursos`, label: 'Oferta académica' }}
       action={
         basePath !== '/director' && (
