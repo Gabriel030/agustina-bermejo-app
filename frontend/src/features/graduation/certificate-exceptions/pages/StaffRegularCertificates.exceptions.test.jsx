@@ -19,9 +19,14 @@ vi.mock('@/hooks/useMediaQuery', () => ({
   useMediaQuery: () => auth.compact,
 }));
 
+function requestsWithOutcome(requests, request) {
+  const outcome = new URL(request.url).searchParams.get('outcome');
+  return outcome ? requests.filter((item) => item.outcome === outcome) : requests;
+}
+
 function mockRequests(requests = regularCertificateRequestList()) {
   server.use(
-    http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json(requests)),
+    http.get(`${API}/regular-certificate-requests`, ({ request }) => HttpResponse.json(requestsWithOutcome(requests, request))),
     http.get(`${API}/regular-certificates`, () => HttpResponse.json([])),
   );
 }

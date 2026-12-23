@@ -4,10 +4,17 @@ import { apiFetch } from '@/api/client';
 const REQUESTS_KEY = ['regular-certificate-requests'];
 const CERTIFICATES_KEY = ['regular-certificates'];
 
+const PENDING_OUTCOMES = ['PENDING_STAFF', 'PENDING_APPROVAL'];
+
+async function fetchPendingRegularRequests() {
+  const lists = await Promise.all(PENDING_OUTCOMES.map((outcome) => apiFetch(`/regular-certificate-requests?outcome=${outcome}`)));
+  return lists.flat().sort((first, second) => (second.requestedAt ?? '').localeCompare(first.requestedAt ?? ''));
+}
+
 export function usePendingRegularRequests() {
   return useQuery({
-    queryKey: [...REQUESTS_KEY, 'PENDING_STAFF'],
-    queryFn: () => apiFetch('/regular-certificate-requests?outcome=PENDING_STAFF'),
+    queryKey: [...REQUESTS_KEY, 'pending'],
+    queryFn: fetchPendingRegularRequests,
   });
 }
 

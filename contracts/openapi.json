@@ -21555,7 +21555,7 @@
             "type" : "string"
           },
           "outcome" : {
-            "enum" : [ "PENDING_STAFF", "ISSUED", "NOT_REGULAR", "ALREADY_ISSUED", "REJECTED" ],
+            "enum" : [ "PENDING_STAFF", "PENDING_APPROVAL", "ISSUED", "NOT_REGULAR", "ALREADY_ISSUED", "REJECTED" ],
             "type" : "string"
           },
           "overdueInstallments" : {
@@ -149895,7 +149895,7 @@
           "name" : "outcome",
           "required" : false,
           "schema" : {
-            "enum" : [ "PENDING_STAFF", "ISSUED", "NOT_REGULAR", "ALREADY_ISSUED", "REJECTED" ],
+            "enum" : [ "PENDING_STAFF", "PENDING_APPROVAL", "ISSUED", "NOT_REGULAR", "ALREADY_ISSUED", "REJECTED" ],
             "type" : "string"
           }
         }, {
