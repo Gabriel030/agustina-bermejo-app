@@ -1,4 +1,4 @@
-import { DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign } from 'lucide-react';
+import { DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign, Percent } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -36,6 +36,7 @@ const crmBoard = { slug: 'crm/tablero', label: 'Tablero', icon: LayoutGrid };
 const crmProspects = { slug: 'crm/interesados', label: 'Interesados', icon: Contact };
 const crmMyTasks = { slug: 'crm/mis-tareas', label: 'Mis tareas', icon: ListChecks };
 const crmContacts = { slug: 'crm/contactos', label: 'Contactos', icon: MessageSquareText };
+const crmOffers = { slug: 'crm/ofertas', label: 'Ofertas', icon: Percent };
 const crmBudget = { slug: 'crm/presupuesto', label: 'Presupuesto de descuentos', icon: HandCoins };
 const crmCollection = { slug: 'crm/cobranza', label: 'Cobranza', icon: CircleDollarSign };
 const waitlists = { slug: 'inscripciones/listas-de-espera', label: 'Listas de espera', icon: ListOrdered };
@@ -68,6 +69,7 @@ const administrativeMenu = [
   crmProspects,
   crmMyTasks,
   crmContacts,
+  crmOffers,
   crmBudget,
   crmCollection,
   examBoards,
@@ -132,6 +134,7 @@ export const ROLE_MENU = {
     crmProspects,
     crmMyTasks,
     crmContacts,
+    crmOffers,
     crmBudget,
     informativeSessionsManagement,
     academicOffering,
@@ -158,6 +161,7 @@ export const ROLE_MENU = {
     crmProspects,
     crmMyTasks,
     crmContacts,
+    crmOffers,
     crmBudget,
     crmCollection,
     informativeSessionsManagement,
@@ -234,7 +238,7 @@ const administrativeCourseworkSections = [
 
 const administrativeIntakeSections = [
   { id: 'requests', label: 'Solicitudes y espera', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera'] },
-  { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/presupuesto', 'crm/cobranza'] },
+  { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/ofertas', 'crm/presupuesto', 'crm/cobranza'] },
 ];
 
 const administrativeOfferingSections = [
@@ -256,7 +260,7 @@ const MENU_GROUPS = {
       label: 'Ingreso',
       sections: [
         { id: 'requests', label: 'Solicitudes y espera', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'reuniones-informativas'] },
-        { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/presupuesto'] },
+        { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/ofertas', 'crm/presupuesto'] },
       ],
     },
     {
@@ -350,7 +354,7 @@ const MENU_GROUPS = {
       label: 'Ingreso',
       sections: [
         { id: 'requests', label: 'Solicitudes y espera', slugs: ['inscripciones/listas-de-espera', 'reuniones-informativas'] },
-        { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/presupuesto', 'crm/cobranza'] },
+        { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/ofertas', 'crm/presupuesto', 'crm/cobranza'] },
       ],
     },
     {
