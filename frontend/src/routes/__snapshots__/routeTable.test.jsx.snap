@@ -157,6 +157,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "role|preceptor,administrativo,director,subdirector|crm/contactos|Contactos",
   "role|preceptor,administrativo,director,subdirector|crm/interesados|Interesados",
   "role|preceptor,administrativo,director,subdirector|crm/mis-tareas|MisTareas",
+  "role|preceptor,administrativo,director,subdirector|crm/ofertas|Ofertas",
   "role|preceptor,administrativo,director,subdirector|crm/presupuesto/:budgetId|PresupuestoDetalle",
   "role|preceptor,administrativo,director,subdirector|crm/presupuesto|Presupuesto",
   "role|preceptor,administrativo,director,subdirector|crm/resumen|Resumen",
