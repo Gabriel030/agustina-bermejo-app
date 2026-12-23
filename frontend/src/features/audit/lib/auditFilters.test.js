@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorSearchFor, actorSearchInput } from './auditFilters';
+import { actorSearchFor, actorSearchInput, generalSearchFor } from './auditFilters';
 
 describe('actorSearchInput', () => {
   it('ignores the debounced text once the field is cleared', () => {
@@ -40,5 +40,16 @@ describe('actorSearchFor', () => {
 
   it('sends a mixed letters and digits entry as name text', () => {
     expect(actorSearchFor('Ana2')).toEqual({ actorPersonId: '', actorName: 'Ana2' });
+  });
+});
+
+describe('generalSearchFor', () => {
+  it('sends the trimmed text from two characters', () => {
+    expect(generalSearchFor(' baja ')).toBe('baja');
+  });
+
+  it('sends nothing for a single letter or an empty field', () => {
+    expect(generalSearchFor('b')).toBe('');
+    expect(generalSearchFor('   ')).toBe('');
   });
 });
