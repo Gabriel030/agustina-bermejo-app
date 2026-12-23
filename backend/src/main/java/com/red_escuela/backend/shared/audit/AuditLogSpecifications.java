@@ -35,8 +35,8 @@ public final class AuditLogSpecifications {
             if (!filter.actions().isEmpty()) {
                 predicates.add(root.get("action").in(filter.actions()));
             }
-            if (filter.entityType() != null) {
-                predicates.add(builder.equal(root.get("entityType"), filter.entityType()));
+            if (!filter.entityTypes().isEmpty()) {
+                predicates.add(root.get("entityType").in(filter.entityTypes()));
             }
             if (filter.entityId() != null) {
                 predicates.add(builder.equal(root.get("entityId"), filter.entityId()));
