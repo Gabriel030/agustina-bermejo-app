@@ -75,6 +75,21 @@ describe('ClosureListPage', () => {
     expect(within(row).getByText('24 de 32')).toBeInTheDocument();
   });
 
+  it('countsGradedStudentsWithAFinalGradeOverTheCountedStudents', async () => {
+    mockClosureList(server, () =>
+      closureListPage([
+        closureListItem({ sectionId: 101, subjectName: 'Teorías Socioculturales', studentCount: 32, gradedCount: 0 }),
+        closureListItem({ sectionId: 102, closureId: 32, subjectName: 'Historia Argentina', studentCount: 32, gradedCount: 32 }),
+      ]),
+    );
+    renderList();
+
+    const ungradedRow = (await screen.findByRole('rowheader', { name: /Teorías Socioculturales/ })).closest('tr');
+    const gradedRow = screen.getByRole('rowheader', { name: /Historia Argentina/ }).closest('tr');
+    expect(within(ungradedRow).getByText('0 de 32')).toBeInTheDocument();
+    expect(within(gradedRow).getByText('32 de 32')).toBeInTheDocument();
+  });
+
   it('showsTheRangeFooterWithTheBackendTotal', async () => {
     mockClosureList(server, () => closureListPage(threeItems(), { totalElements: 25 }));
     renderList();
