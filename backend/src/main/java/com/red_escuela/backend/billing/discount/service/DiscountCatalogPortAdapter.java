@@ -81,6 +81,6 @@ public class DiscountCatalogPortAdapter implements DiscountCatalogPort {
 
     private static DiscountCatalogItem toItem(DiscountDefinition definition, DiscountBudgetCategory category) {
         return new DiscountCatalogItem(definition.getId(), definition.getName(), category, DiscountTermsTranslator.toTerms(definition.getCalculation()),
-                definition.findPricedOffering(), DiscountBudgetCategories.isGrantableThroughPort(definition));
+                definition.findPricedOffering(), definition.getDiscountType().offerKind());
     }
 }

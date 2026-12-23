@@ -151,6 +151,7 @@ public class DiscountOfferReader {
         return new DiscountOfferCatalogItemResponse(item.discountDefinitionId(), item.name(),
                 item.terms().flatMap(terms -> terms.percentage()).orElse(null),
                 item.terms().flatMap(terms -> terms.amount()).orElse(null),
-                item.scope().map(scope -> scope.programId()).orElse(null), item.scope().map(scope -> scope.courseId()).orElse(null));
+                item.scope().map(scope -> scope.programId()).orElse(null), item.scope().map(scope -> scope.courseId()).orElse(null),
+                item.kind().orElseThrow());
     }
 }

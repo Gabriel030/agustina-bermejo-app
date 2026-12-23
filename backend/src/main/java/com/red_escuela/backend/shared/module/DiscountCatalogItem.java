@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 public record DiscountCatalogItem(Long discountDefinitionId, String name, DiscountBudgetCategory category, Optional<DiscountTerms> terms, Optional<OfferingReference> scope,
-                                  boolean grantable) {
+                                  Optional<DiscountOfferKind> kind) {
 
     public DiscountCatalogItem {
         Objects.requireNonNull(discountDefinitionId, "discountDefinitionId");
@@ -14,5 +14,10 @@ public record DiscountCatalogItem(Long discountDefinitionId, String name, Discou
         Objects.requireNonNull(category, "category");
         Objects.requireNonNull(terms, "terms");
         Objects.requireNonNull(scope, "scope");
+        Objects.requireNonNull(kind, "kind");
+    }
+
+    public boolean grantable() {
+        return kind.isPresent();
     }
 }

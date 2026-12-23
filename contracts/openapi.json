@@ -9554,6 +9554,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "kind" : {
+            "enum" : [ "SCHOLARSHIP", "INDIVIDUAL" ],
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -9579,7 +9583,7 @@
             } ]
           }
         },
-        "required" : [ "courseId", "discountDefinitionId", "name", "programId", "termsAmount", "termsPercent" ],
+        "required" : [ "courseId", "discountDefinitionId", "kind", "name", "programId", "termsAmount", "termsPercent" ],
         "type" : "object"
       },
       "DiscountOfferEstimateResponse" : {
