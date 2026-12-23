@@ -21,8 +21,9 @@ export function useAccountStatements({ status, search, career, sortBy, sortDir, 
   });
 }
 
-export function useAccountStatementsSummary() {
+export function useAccountStatementsSummary({ enabled = true } = {}) {
   return useQuery({
+    enabled,
     queryKey: ['account-statements', 'summary'],
     queryFn: () => apiFetch('/billing/account-statements/summary'),
   });
