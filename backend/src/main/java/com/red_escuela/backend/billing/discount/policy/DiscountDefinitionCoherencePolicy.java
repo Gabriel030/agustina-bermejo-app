@@ -67,7 +67,7 @@ public final class DiscountDefinitionCoherencePolicy implements Policy<DiscountD
     private Optional<String> findCalculationProblem(DiscountDefinitionDraft draft) {
         MonetaryAdjustment calculation = draft.calculation();
         if (calculation == null) {
-            return draft.discountType() == DiscountDefinitionType.SCHOLARSHIP ? Optional.empty() : Optional.of("El cálculo es obligatorio.");
+            return draft.discountType().grantedAs().isPresent() ? Optional.empty() : Optional.of("El cálculo es obligatorio.");
         }
         boolean zero = switch (calculation) {
             case MonetaryAdjustment.Proportional proportional -> proportional.rate().fraction().signum() == 0;
