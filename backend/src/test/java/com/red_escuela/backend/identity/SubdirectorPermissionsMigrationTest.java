@@ -87,7 +87,7 @@ class SubdirectorPermissionsMigrationTest {
             Set<String> before = codesOf(jdbc, "SUBDIRECTOR");
             Set<String> baseBefore = baseCodesOf(jdbc, "SUBDIRECTOR");
 
-            new ResourceDatabasePopulator(new ClassPathResource("db/migration/V693__subdirector_permissions_materialized.sql")).execute(dataSource);
+            new ResourceDatabasePopulator(new ClassPathResource("db/migration/V694__subdirector_permissions_materialized.sql")).execute(dataSource);
 
             assertThat(codesOf(jdbc, "SUBDIRECTOR")).isEqualTo(before);
             assertThat(baseCodesOf(jdbc, "SUBDIRECTOR")).isEqualTo(baseBefore);
