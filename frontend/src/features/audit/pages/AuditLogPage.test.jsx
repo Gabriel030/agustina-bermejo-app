@@ -79,6 +79,24 @@ describe('AuditLogPage', () => {
     expect(actions.at(-1).length).toBe(AUDIT_ACTION_CODES.length - 1);
   });
 
+  it('sorting a column sends sort to the server and returns to the first page', async () => {
+    const sorts = [];
+    server.use(
+      http.get(AUDIT_URL, ({ request }) => {
+        sorts.push(new URL(request.url).searchParams.get('sort'));
+        return HttpResponse.json(pageOf([event(1)]));
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Baja voluntaria');
+    expect(sorts.at(-1)).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Fecha/ }));
+    await waitFor(() => expect(sorts.at(-1)).toBe('occurredAt,asc'));
+    await user.click(screen.getByRole('button', { name: /Fecha/ }));
+    await waitFor(() => expect(sorts.at(-1)).toBe('occurredAt,desc'));
+  });
+
   it('actor name filter sends actorName once the text has two characters', async () => {
     const names = [];
     server.use(

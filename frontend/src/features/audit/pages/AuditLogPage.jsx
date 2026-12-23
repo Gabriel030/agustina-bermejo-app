@@ -32,7 +32,9 @@ const ACTOR_FACET_OPTIONS = {
   action: AUDIT_ACTION_CODES.map((value) => ({ value, label: auditActionLabel(value) })),
 };
 
-const COLUMNS = [
+const SERVER_SORT_FIELDS = { occurredAt: 'occurredAt', actorRole: 'actorRole', action: 'action', entity: 'entityType', reason: 'reason' };
+
+const BASE_COLUMNS = [
   {
     id: 'occurredAt',
     header: 'Fecha',
@@ -43,7 +45,6 @@ const COLUMNS = [
         <span className="block text-size-12 text-ink-faint">{timeOf(row.original.occurredAt)}</span>
       </span>
     ),
-    enableSorting: false,
   },
   {
     id: 'actor',
@@ -65,7 +66,6 @@ const COLUMNS = [
     accessorFn: (event) => event.actorRole,
     meta: { filterable: true, filterTitle: 'rol', hideInCard: true },
     cell: ({ row }) => <StatusPill tone="neutral">{auditRoleLabel(row.original.actorRole)}</StatusPill>,
-    enableSorting: false,
   },
   {
     id: 'action',
@@ -73,7 +73,6 @@ const COLUMNS = [
     accessorFn: (event) => event.action,
     meta: { cardTitle: true, filterable: true, filterTitle: 'acción' },
     cell: ({ row }) => <StatusPill tone={auditActionTone(row.original.action)}>{auditActionLabel(row.original.action)}</StatusPill>,
-    enableSorting: false,
   },
   {
     id: 'entity',
@@ -85,7 +84,6 @@ const COLUMNS = [
         <span className="block text-size-12 text-ink-faint tabular-nums">#{row.original.entityId}</span>
       </span>
     ),
-    enableSorting: false,
   },
   {
     id: 'reason',
@@ -93,14 +91,24 @@ const COLUMNS = [
     accessorFn: (event) => event.reason,
     meta: { cardBlock: true },
     cell: ({ row }) => <span className="block max-w-72 text-ink-soft">{auditReasonLabel(row.original.reason) || '—'}</span>,
-    enableSorting: false,
   },
 ];
+
+const SORTABLE_COLUMNS = BASE_COLUMNS;
+const UNSORTABLE_COLUMNS = BASE_COLUMNS.map((column) => ({ ...column, enableSorting: false }));
+
+function sortParamOf(sorting) {
+  const [first] = sorting;
+  const field = first && SERVER_SORT_FIELDS[first.id];
+  return field ? `${field},${first.desc ? 'desc' : 'asc'}` : '';
+}
 
 export function AuditLogPage({ endpoint, deniedAudience }) {
   const [filters, setFilters] = useState(EMPTY_AUDIT_FILTERS);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
+  const [sorting, setSorting] = useState([]);
+  const serverSorts = endpoint === '/audit-log';
   const rangeInvalid = isAuditRangeInvalid(filters);
   const debouncedActor = useDebouncedValue(filters.actor, ACTOR_SEARCH_DEBOUNCE_MS);
   const actorSearch = actorSearchFor(actorSearchInput(filters.actor, debouncedActor));
@@ -111,6 +119,7 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
     entityId: filters.entityId,
     from: rangeInvalid ? '' : filters.from,
     to: rangeInvalid ? '' : filters.to,
+    sort: serverSorts ? sortParamOf(sorting) : '',
     ...actorSearch,
   };
   const query = useAuditLog(endpoint, queryFilters, page);
@@ -171,7 +180,12 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
       <DataTable
         manual
         caption="Auditoría"
-        columns={COLUMNS}
+        columns={serverSorts ? SORTABLE_COLUMNS : UNSORTABLE_COLUMNS}
+        sorting={sorting}
+        onSortingChange={(next) => {
+          setSorting(next);
+          setPage(1);
+        }}
         data={query.data?.items}
         getRowId={(event) => String(event.id)}
         onRowClick={setSelected}

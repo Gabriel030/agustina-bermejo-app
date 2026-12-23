@@ -7,6 +7,7 @@ import com.red_escuela.backend.shared.audit.AuditLogFilter;
 import com.red_escuela.backend.shared.audit.AuditLogView;
 import com.red_escuela.backend.shared.audit.service.AuditLogReader;
 import com.red_escuela.backend.shared.pagination.PageResponse;
+import org.springframework.data.domain.Sort;
 
 @UseCase
 public class ListAuditLogService implements ListAuditLogUseCase {
@@ -20,10 +21,13 @@ public class ListAuditLogService implements ListAuditLogUseCase {
     }
 
     @Override
-    public PageResponse<AuditLogView> list(AuditLogFilter filter, String actorName, int page, int size) {
-        AuditLogFilter effectiveFilter = ActorNameTerm.parse(actorName)
+    public PageResponse<AuditLogView> list(AuditLogFilter filter, String actorName, String searchText, Sort sort, int page, int size) {
+        AuditLogFilter byActor = ActorNameTerm.parse(actorName)
                 .map(term -> filter.restrictedToActors(auditActorNameResolver.findPersonIdsByName(term, ActorNameTerm.MAX_MATCHES)))
                 .orElse(filter);
-        return auditLogReader.search(effectiveFilter, page, size, auditActorNameResolver::resolve);
+        AuditLogFilter effectiveFilter = ActorNameTerm.parse(searchText)
+                .map(term -> byActor.searchingFor(term, auditActorNameResolver.findPersonIdsByName(term, ActorNameTerm.MAX_MATCHES)))
+                .orElse(byActor);
+        return auditLogReader.search(effectiveFilter, sort, page, size, auditActorNameResolver::resolve);
     }
 }
