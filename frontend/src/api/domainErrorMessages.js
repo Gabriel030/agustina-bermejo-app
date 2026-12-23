@@ -645,6 +645,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   DISCOUNT_OFFER_NOT_ELIGIBLE: 'Ese descuento no está disponible para ofrecer.',
   DISCOUNT_OFFER_COST_UNAVAILABLE: 'No pudimos estimar el costo de este descuento.',
   DISCOUNT_OFFER_SCOPE_INVALID: 'Elegí el programa o el curso al que aplica el descuento.',
+  DISCOUNT_OFFER_TYPE_NOT_OFFERABLE: 'Solo se pueden ofrecer becas y descuentos individuales.',
   DISCOUNT_OFFER_TERMS_INVALID: 'Las condiciones del descuento no son válidas.',
   DISCOUNT_OFFER_ALREADY_OPEN: 'Este interesado ya tiene una oferta abierta de esa categoría.',
   DISCOUNT_OFFER_PROSPECT_LOST: 'El interesado figura como perdido: no se le pueden ofrecer descuentos.',

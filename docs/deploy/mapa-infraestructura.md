@@ -42,6 +42,7 @@ Cada dato dice de dónde sale: **medido** (comandos por SSH en esta sesión), **
 |---|---|---|---|
 | Alumnos, docentes, familias | `https://plataforma.agustinabermejo.edu.ar` | PROD | Un navegador |
 | Dueño, para probar desarrollos | `http://<IP Tailscale del servidor>:8080` | DEV | Tailscale prendido; cuentas `*.demo` (`../context/test-users.md`) |
+| Dueño, desde el celular o con huella y cámara | `https://<nombre>.<tailnet>.ts.net` (E69, `tailscale.md`) | DEV | Tailscale prendido; HTTPS activado por el administrador de la tailnet |
 | Dueño, para administrar | SSH a la IP Tailscale del servidor, con su clave | Todo el servidor | Tailscale y clave SSH |
 | Administrador de plataforma | `https://<nombre>.<tailnet>.ts.net` (a definir) | Panel (futuro) | Tailscale, contraseña y TOTP |
 
