@@ -79686,6 +79686,13 @@
           }
         }, {
           "in" : "query",
+          "name" : "titleName",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
           "name" : "graduatedFrom",
           "required" : false,
           "schema" : {
