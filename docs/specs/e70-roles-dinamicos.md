@@ -120,7 +120,9 @@ Datos sembrados a los roles actuales (la migración **reproduce** lo que hoy hac
 
 El permiso habilita la acción. Sin el permiso de alcance total del recurso, el usuario ve la **unión de sus vínculos en datos**: comisiones que dicta ∪ asignaciones y coberturas de preceptor ∪ tribunales de mesa ∪ pedidos propios. No se mira el nombre del rol, no hay tabla nueva y falla cerrado. Es el patrón que ya usan `attendance.read_all_change_requests` y `evaluation.read_all_exam_boards`. Un `DataScopeResolver` en `shared` devuelve `{unrestricted, sectionIds, cohortIds}` (generaliza `AttendanceRiskScope`). Alternativa descartada: tabla `role_scope(role, recurso, ALL|ASSIGNED|TEACHING|OWN)`, porque duplica la grilla y `ASSIGNED`/`TEACHING` no son niveles sino fuentes que se suman.
 
-Con varios roles (D4): el alcance efectivo es el más amplio de los roles que otorgan el permiso usado.
+Con varios roles (D4, enmendada por DC-194): la persona entra con un rol activo y el alcance es el de ese rol; no se suman permisos ni alcances entre roles.
+
+**Enmienda DC-194 (23-dic).** Gabriel reemplazó DC-130: quien tiene varios roles elige el rol activo con un selector y ve solo los permisos de ese rol, sin unión. Dentro de cada rol, una persona puede tener permisos extendidos propios (ampliados o reducidos respecto del rol base). Efecto en las rebanadas: R3 no afirma nada sobre varios roles; R17 (menú), R18 (autorización «por todos los roles» → por el rol activo; token con rol activo) y R19 (selector de rol activo) se rediseñan, y los permisos extendidos por persona necesitan su propia rebanada y su modelado (pendiente de spec). Las frases de esta spec sobre unión de permisos entre roles quedan sin efecto.
 
 ### 4.4 Protecciones del Director (se conservan y refuerzan)
 
@@ -190,7 +192,7 @@ Toda rebanada de reemplazo deja el comportamiento idéntico para los 7 roles sem
 ### 6.1 Principios
 
 1. **Ninguna rebanada permite crear roles** hasta R20. Hasta ahí el sistema tiene los mismos 7 roles y cada rebanada solo cambia **de dónde sale** la decisión, no la decisión.
-2. Cada rebanada es mergeable sola, deja la CI verde y el comportamiento observable idéntico (salvo D4 en R3), con su test de paridad.
+2. Cada rebanada es mergeable sola, deja la CI verde y el comportamiento observable idéntico, con su test de paridad.
 3. Expand → migrate → contract: nada se borra hasta que lo nuevo lleva un release en producción (R20-bis).
 4. Un solo dueño por archivo entre rebanadas en paralelo (columna «Archivos»).
 
@@ -240,12 +242,12 @@ Convención común: cada una pide ≤100k tokens y un objetivo con valor observa
 - Criterios: (1) foto de R0 idéntica; (2) `git grep RoleInheritance -- backend/src/main` sin resultados; (3) Subdirector no ve el motivo de baja (test); (4) test de sabotaje: quitar un permiso a Administrativo **no** se lo quita a Subdirector (ahora son copias).
 - Verificación: `backend/dev-test`.
 
-**R3 · Alcance de datos I: asistencia y anuncios** (cambio declarado D4)
+**R3 · Alcance de datos I: asistencia y anuncios**
 - Depende de: R1. Paralelo con: R2, R5, R7.
 - Objetivo: `DataScopeResolver` en `shared`; `attendance.access_all_sections` y `announcement.access_all_sections` sembrados a quienes hoy ven todo; sin el permiso se ve la unión de vínculos.
 - Archivos: `shared/scope/DataScopeResolver`, `AttendanceController`, `ClassBookController`, `TeacherAttendanceController`, `AnnouncementController` (`isLegacyStaff`), `announcement/specialist/SectionMembershipChecker`, migración de permisos, `role-readiness-gaps.txt`.
 - Fuera: montos y situación de pago (R4); `hasRole('DOCENTE')` de `/me` (R6).
-- Criterios: (1) un rol de prueba **sin permisos** ve cero comisiones en los cuatro controllers; (2) DOCENTE+PRECEPTOR ve todo (D4; test y línea en el PR); (3) los 7 roles sembrados: foto idéntica salvo ese caso; (4) se borran las brechas correspondientes.
+- Criterios: (1) un rol de prueba **sin permisos** ve cero comisiones en los cuatro controllers; (2) el resolver decide solo por los permisos y vínculos de las authorities de la autenticación, sin mirar nombres de rol; qué authorities lleva quien tiene varios roles lo fija la rebanada del rol activo (DC-194), no esta; (3) los 7 roles sembrados: foto idéntica salvo ese caso; (4) se borran las brechas correspondientes.
 - Verificación: `backend/dev-test`.
 
 **R4 · Alcance de datos II: montos, precios y situación de pago**
@@ -365,7 +367,7 @@ Convención común: cada una pide ≤100k tokens y un objetivo con valor observa
 
 **R19 · Varios roles: front**
 - Depende de: R17, R18. Paralelo con: R20.
-- Objetivo: alta de personal y «Cambiar rol» con selección múltiple; listados y filtros con varios roles; se retira el selector entre roles de staff (D5: queda solo Alumno / Staff / Plataforma).
+- Objetivo: alta de personal y «Cambiar rol» con selección múltiple; listados y filtros con varios roles; **DC-194 reemplaza a D5: se agrega un selector de rol activo** (quien tiene varios roles entra con uno y ve solo sus permisos, sin unión; la pantalla del selector pasa por ux-advisor y mockup aprobado antes de codificar) (antes se retiraba el selector entre roles de staff, D5: queda solo Alumno / Staff / Plataforma).
 - Archivos: `AltaPersonalModal.jsx`, `ChangeStaffRoleDialog.jsx`, `useChangeStaffRole.js`, `GestionPersonal.jsx`, `LegajoPersonal.jsx`, `PermissionsByPersonTab.jsx`, `PersonFilterBanner.jsx`, `RolePicker.jsx`, `RoleSwitcher.jsx`, `RoleSync.jsx`.
 - Criterios: (1) persona con dos roles: ve la unión de permisos y un solo menú; (2) el aviso de impacto compara uniones; (3) paridad para quien tiene un rol.
 - Verificación: `npx vitest run src/features/permissions src/features/identity`; lint y build.
