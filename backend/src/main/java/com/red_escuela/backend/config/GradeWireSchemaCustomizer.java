@@ -17,7 +17,8 @@ import java.util.Set;
 public class GradeWireSchemaCustomizer implements OpenApiCustomizer {
 
     static final String GRADE_SCHEMA = "Grade";
-    private static final String NULL_TYPE = "null";\n    private static final String GRADE_REF = "#/components/schemas/" + GRADE_SCHEMA;
+    private static final String NULL_TYPE = "null";
+    private static final String GRADE_REF = "#/components/schemas/" + GRADE_SCHEMA;
 
     @Override
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -42,7 +43,7 @@ public class GradeWireSchemaCustomizer implements OpenApiCustomizer {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static Schema numberIfGrade(Schema property) {
         if (GRADE_REF.equals(property.get$ref())) {
-            return numberLike(property);
+            return new NumberSchema();
         }
         if (property.getItems() != null && GRADE_REF.equals(property.getItems().get$ref())) {
             property.setItems(numberLike(property.getItems()));

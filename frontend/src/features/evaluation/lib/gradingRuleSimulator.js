@@ -48,14 +48,21 @@ function gradesOf(texts, count) {
   return texts.slice(0, count).map(gradeOf);
 }
 
-export function buildSimulationRequest(form) {
-  return {
-    examCountExpected: form.examCount,
-    courseworkCountExpected: form.courseworkCount,
-    hasFinal: form.hasFinal,
+function thresholdsOf(form) {
+  const thresholds = {
     minRegularGrade: gradeOf(form.minRegularGrade),
     minApprovalGrade: gradeOf(form.minApprovalGrade),
     promotionMinGrade: gradeOf(form.promotionMinGrade),
+  };
+  return Object.fromEntries(Object.entries(thresholds).filter(([, grade]) => grade !== null));
+}
+
+export function buildSimulationRequest(form) {
+  return {
+    ...thresholdsOf(form),
+    examCountExpected: form.examCount,
+    courseworkCountExpected: form.courseworkCount,
+    hasFinal: form.hasFinal,
     examGrades: gradesOf(form.examGrades, form.examCount),
     courseworkGrades: gradesOf(form.courseworkGrades, form.courseworkCount),
     overdueDebt: form.overdueDebt,

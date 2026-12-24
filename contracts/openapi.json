@@ -24197,7 +24197,7 @@
           },
           "courseworkGrades" : {
             "items" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             },
             "maxItems" : 20,
             "minItems" : 0,
@@ -24214,7 +24214,7 @@
           },
           "examGrades" : {
             "items" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             },
             "maxItems" : 4,
             "minItems" : 0,
