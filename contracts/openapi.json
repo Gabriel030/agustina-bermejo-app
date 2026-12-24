@@ -16629,7 +16629,7 @@
           },
           "changeVsPreviousPercent" : {
             "oneOf" : [ {
-              "$ref" : "#/components/schemas/SignedPercentage"
+              "type" : "number"
             }, {
               "type" : "null"
             } ]
