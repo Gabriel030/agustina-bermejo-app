@@ -1,0 +1,35 @@
+name: Release note check
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+    branches: [develop]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: release-note-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release-note:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate fragments
+        run: ruby scripts/release-notes.rb check
+      - name: Require a fragment or the sin-novedad label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | [(if .status == "added" then "A" else "M" end), .filename] | @tsv' > "$RUNNER_TEMP/changes.tsv"
+          ruby scripts/release-notes.rb pr-check --title "$PR_TITLE" --labels "$PR_LABELS" --changes "$RUNNER_TEMP/changes.tsv"
