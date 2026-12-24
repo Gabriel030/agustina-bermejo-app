@@ -146,6 +146,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   FINAL_EXAM_BLOCKED_BY_ABSENCES: 'El alumno está libre por inasistencias: no se puede cargar su nota del final hasta justificarlas.',
   FINAL_EXAM_PREREQUISITES_NOT_APPROVED: 'Para rendir el final todas las correlativas deben estar aprobadas o tener una excepción aprobada.',
   FINAL_EXAM_REQUIRES_REGULAR_STUDENT: 'Para rendir el final tenés que tener la cursada regular.',
+  FORECAST_SNAPSHOT_ALREADY_SAVED: 'Ya guardaste una foto de la proyección con esta moneda y este alcance en el mes en curso.',
   GRADE_ITEM_TYPE_NOT_PUBLISHABLE: 'Este tipo de evaluación no se publica.',
   GUARDIAN_REQUIRED_FOR_MINOR: 'Para un menor de edad hace falta cargar un responsable.',
   INCOMPLETE_SUBJECT: 'La materia tiene datos sin completar.',

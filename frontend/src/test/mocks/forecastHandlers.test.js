@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { buildForecast } from '@/test/mocks/forecastHandlers';
+import { afterEach, describe, expect, it } from 'vitest';
+import { buildForecast, resetForecastSnapshots } from '@/test/mocks/forecastHandlers';
 
 const forecast = (query = '') => buildForecast(new URLSearchParams(query));
 const amountOf = (series, month) => Number(series.find((item) => item.month === month).amount.amount);
@@ -33,5 +33,45 @@ describe('forecast mock', () => {
     const sum = layers.reduce((total, item) => total + Number(item.amount.amount), 0);
     expect(Number(result.total.amount)).toBeCloseTo(sum, 2);
     expect(result.possibles[0].total.amount).toBe('3610000.00');
+  });
+});
+
+describe('forecast snapshots mock', () => {
+  const url = 'http://localhost:8080/billing/forecast/snapshots';
+  const BASE_BODY = { currency: 'ARS', programId: null, courseId: null, moraPercent: 0, dropPercent: 0, scheduledIncreases: true };
+  const postSnapshot = (body) =>
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...BASE_BODY, ...body }) });
+
+  afterEach(() => resetForecastSnapshots());
+
+  it('lists the newest snapshot first and leaves the deviation null when no month closed', async () => {
+    const page = await (await fetch(`${url}?currency=ARS`)).json();
+    expect(page.items.map((item) => item.id)).toEqual([3, 2, 1]);
+    expect(page.totalElements).toBe(3);
+    expect(page.items[0].deviation).toBeNull();
+    expect(page.items[1].deviation.difference.amount).toBe('-2500000.00');
+  });
+
+  it('pages the listing', async () => {
+    const page = await (await fetch(`${url}?currency=ARS&page=1&size=2`)).json();
+    expect(page.items.map((item) => item.id)).toEqual([1]);
+  });
+
+  it('saves a snapshot and refuses a second one for the same scope in the cutoff month', async () => {
+    const created = await postSnapshot({ currency: 'ARS', moraPercent: 10 });
+    expect(created.status).toBe(201);
+    const snapshot = await created.json();
+    expect(snapshot.assumptions.moraPercent).toBe(10);
+    expect(snapshot.deviation).toBeNull();
+    const repeated = await postSnapshot({ currency: 'ARS', moraPercent: 10 });
+    expect(repeated.status).toBe(409);
+    expect((await repeated.json()).code).toBe('FORECAST_SNAPSHOT_ALREADY_SAVED');
+  });
+
+  it('keeps a scoped snapshot apart from the total one', async () => {
+    const response = await postSnapshot({ currency: 'ARS', programId: 14 });
+    expect(response.status).toBe(409);
+    const other = await postSnapshot({ currency: 'ARS', programId: 12 });
+    expect(other.status).toBe(201);
   });
 });

@@ -52,6 +52,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | BankTransferReceiptSubmissionController | submitReceiptOnBehalfOfStudent | POST | `/students/{studentId}/bank-transfer-receipts` | WRITE | Carga un comprobante de transferencia: inicia el registro de un cobro |
 | BillingConfigurationAlertController | list | GET | `/billing/configuration-alerts` | READ | Lectura |
 | BillingForecastController | getForecast | GET | `/billing/forecast` | READ | Lectura |
+| BillingForecastSnapshotController | listSnapshots | GET | `/billing/forecast/snapshots` | READ | Lectura |
+| BillingForecastSnapshotController | saveSnapshot | POST | `/billing/forecast/snapshots` | WRITE | Guarda una foto de la proyección de ingresos |
 | BillingMetricsController | getFirstMonth | GET | `/billing/metrics/first-month` | READ | Lectura |
 | BillingMetricsController | getPanel | GET | `/billing/metrics/{panel}` | READ | Lectura |
 | BillingRunAlertController | list | GET | `/billing-run-alerts` | READ | Lectura |
