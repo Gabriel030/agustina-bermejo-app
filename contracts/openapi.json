@@ -2203,7 +2203,7 @@
             "type" : [ "string", "null" ]
           },
           "exclusionReason" : {
-            "enum" : [ "NO_VERIFIED_EMAIL", "OPTED_OUT", "NO_CONSENT", "NO_VALID_PHONE", "NO_CHANNEL_ADDRESS", "MISSING_TEMPLATE_VARIABLE", null ],
+            "enum" : [ "NO_VERIFIED_EMAIL", "OPTED_OUT", "NO_CONSENT", "NO_VALID_PHONE", "NO_CHANNEL_ADDRESS", "MISSING_TEMPLATE_VARIABLE", "SUPPRESSED_HARD_BOUNCE", null ],
             "type" : [ "string", "null" ]
           },
           "fullName" : {
@@ -3315,7 +3315,7 @@
             "type" : "string"
           },
           "exclusionReason" : {
-            "enum" : [ "NO_VERIFIED_EMAIL", "OPTED_OUT", "NO_CONSENT", "NO_VALID_PHONE", "NO_CHANNEL_ADDRESS", "MISSING_TEMPLATE_VARIABLE" ],
+            "enum" : [ "NO_VERIFIED_EMAIL", "OPTED_OUT", "NO_CONSENT", "NO_VALID_PHONE", "NO_CHANNEL_ADDRESS", "MISSING_TEMPLATE_VARIABLE", "SUPPRESSED_HARD_BOUNCE" ],
             "type" : "string"
           },
           "fullName" : {
