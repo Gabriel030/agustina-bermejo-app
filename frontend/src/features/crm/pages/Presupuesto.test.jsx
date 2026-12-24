@@ -15,10 +15,9 @@ const money = (amount) => ({ amount, currency: 'ARS' });
 function budget(patch) {
   return {
     id: 1,
-    category: 'ENROLLMENT_FEE',
+    line: 'CAMPAIGNS',
     year: 2026,
-    quarter: 4,
-    periodStart: '2026-10-01',
+    periodStart: '2026-01-01',
     periodEnd: '2026-12-31',
     limit: money('1200000.00'),
     reserved: money('240000.00'),
@@ -36,7 +35,7 @@ function budget(patch) {
 const matricula = budget({});
 const becas = budget({
   id: 2,
-  category: 'SCHOLARSHIP_INSTALLMENTS',
+  line: 'SCHOLARSHIPS',
   limit: money('4800000.00'),
   reserved: money('1200000.00'),
   consumed: money('3600000.00'),
@@ -46,12 +45,11 @@ const becas = budget({
 
 const facets = {
   total: 2,
-  category: [
-    { value: 'ENROLLMENT_FEE', count: 1 },
-    { value: 'SCHOLARSHIP_INSTALLMENTS', count: 1 },
+  line: [
+    { value: 'CAMPAIGNS', count: 1 },
+    { value: 'SCHOLARSHIPS', count: 1 },
   ],
   year: [{ value: 2026, count: 2 }],
-  quarter: [{ value: 4, count: 2 }],
 };
 
 function page(items) {
@@ -71,28 +69,28 @@ function useBudgets({ manage = true, items = [matricula, becas], seen = [] } = {
   );
 }
 
-function renderPage(route = '/director/crm/presupuesto?year=2026&quarter=4') {
+function renderPage(route = '/director/crm/presupuesto?year=2026') {
   return renderWithProviders(<Presupuesto />, { route });
 }
 
 describe('Presupuesto', () => {
-  it('shows the totals of the period and one row per category', async () => {
+  it('shows the totals of the period and one row per line', async () => {
     useBudgets();
     renderPage();
 
     const table = await screen.findByRole('table');
-    expect(await within(table).findByText('Matrícula')).toBeInTheDocument();
-    expect(within(table).getByText('Cuotas (beca)')).toBeInTheDocument();
+    expect(await within(table).findByText('Promociones de campañas')).toBeInTheDocument();
+    expect(within(table).getByText('Becas')).toBeInTheDocument();
     expect(await screen.findByText('Tope total')).toBeInTheDocument();
     expect(screen.getByText('Fuera del tope, aprobado por Dirección')).toBeInTheDocument();
-    expect(screen.getByText(/Trimestre oct a dic 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Año 2026/)).toBeInTheDocument();
   });
 
   it('writes the exact use of each budget in text and not only with color', async () => {
     useBudgets();
     renderPage();
 
-    const bar = await screen.findByRole('img', { name: /Matrícula: consumido/ });
+    const bar = await screen.findByRole('img', { name: /Promociones de campañas: consumido/ });
     expect(bar).toHaveAccessibleName(/por excepción/);
     expect(screen.getAllByText('Consumido').length).toBeGreaterThan(0);
     expect(screen.getByText('67 % usado')).toBeInTheDocument();
@@ -129,31 +127,30 @@ describe('Presupuesto', () => {
     const seen = [];
     useBudgets({ seen });
     renderPage();
-    await screen.findByText('Cuotas (beca)');
+    await screen.findByText('Becas');
 
     expect(seen.at(-1).getAll('years')).toEqual(['2026']);
-    expect(seen.at(-1).getAll('quarters')).toEqual(['4']);
 
     await userEvent.click(screen.getByRole('button', { name: /^Saldo/ }));
     await waitFor(() => expect(seen.at(-1).get('sort')).toBe('remaining,asc'));
   });
 
-  it('filters by category from the column header', async () => {
+  it('filters by line from the column header', async () => {
     const seen = [];
     useBudgets({ seen });
     renderPage();
-    await screen.findByText('Cuotas (beca)');
+    await screen.findByText('Becas');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por categoría' }));
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Matrícula/ }));
-    await waitFor(() => expect(seen.at(-1).getAll('categories')).toEqual(['SCHOLARSHIP_INSTALLMENTS']));
+    await userEvent.click(await screen.findByRole('button', { name: 'Filtrar por partida' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Promociones de campañas/ }));
+    await waitFor(() => expect(seen.at(-1).getAll('lines')).toEqual(['SCHOLARSHIPS']));
   });
 
   it('explains read-only mode and disables every write action', async () => {
     useBudgets({ manage: false });
     renderPage();
 
-    await screen.findByText('Cuotas (beca)');
+    await screen.findByText('Becas');
     expect(screen.getByText('Tu rol puede ver el presupuesto pero no cargarlo: los topes los carga Dirección.')).toBeInTheDocument();
     const create = screen.getByRole('button', { name: 'Cargar presupuesto' });
     expect(create).toHaveAttribute('aria-disabled', 'true');
@@ -178,14 +175,14 @@ describe('Presupuesto', () => {
     expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(4);
     expect(screen.queryByText(/^\$\s0(,00)?$/)).not.toBeInTheDocument();
-    expect(screen.queryByText('0 categorías')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 partidas')).not.toBeInTheDocument();
   });
 
   it('returns the focus to the button that opened the dialog when it is cancelled', async () => {
     useBudgets();
     renderPage();
 
-    const trigger = await screen.findByRole('button', { name: 'Editar tope de Matrícula' });
+    const trigger = await screen.findByRole('button', { name: 'Editar tope de Promociones de campañas' });
     await userEvent.click(trigger);
     await userEvent.click(await screen.findByRole('button', { name: 'Cancelar' }));
 
@@ -209,7 +206,7 @@ describe('Presupuesto', () => {
     renderPage();
 
     expect(await screen.findByText('Todavía no hay presupuestos cargados')).toBeInTheDocument();
-    expect(screen.getByText('Cargá el tope de cada categoría para este trimestre.')).toBeInTheDocument();
+    expect(screen.getByText('Cargá el tope anual de cada partida.')).toBeInTheDocument();
   });
 
   it('shows the no-access state when the API answers 403', async () => {
@@ -248,14 +245,14 @@ describe('Presupuesto', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Cargar presupuesto' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeDisabled();
-    await userEvent.selectOptions(within(dialog).getByLabelText('Categoría'), 'COURSE');
+    await userEvent.selectOptions(within(dialog).getByLabelText('Partida'), 'CAMPAIGNS');
     await userEvent.type(within(dialog).getByLabelText('Tope en pesos'), '900.000,50');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
-    await waitFor(() => expect(posted).toEqual([{ category: 'COURSE', year: 2026, quarter: 4, limit: { amount: '900000.50', currency: 'ARS' } }]));
+    await waitFor(() => expect(posted).toEqual([{ line: 'CAMPAIGNS', year: 2026, limit: { amount: '900000.50', currency: 'ARS' } }]));
   });
 
-  it('shows the reason when the period already has a budget for that category', async () => {
+  it('shows the reason when the period already has a budget for that line and year', async () => {
     useBudgets({ items: [] });
     server.use(
       http.post(`${API}/discount-budgets`, () => HttpResponse.json(errorBody('DISCOUNT_BUDGET_PERIOD_OVERLAP'), { status: 409 })),
@@ -264,11 +261,11 @@ describe('Presupuesto', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Cargar presupuesto' }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.selectOptions(within(dialog).getByLabelText('Categoría'), 'COURSE');
+    await userEvent.selectOptions(within(dialog).getByLabelText('Partida'), 'CAMPAIGNS');
     await userEvent.type(within(dialog).getByLabelText('Tope en pesos'), '1000');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Ya existe un presupuesto para esa categoría y ese período.');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Ya existe un presupuesto para esa partida y ese año.');
   });
 
   it('changes the limit sending the version it read', async () => {
@@ -282,7 +279,7 @@ describe('Presupuesto', () => {
     );
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar tope de Matrícula' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar tope de Promociones de campañas' }));
     const dialog = await screen.findByRole('dialog');
     const field = within(dialog).getByLabelText('Tope en pesos');
     await userEvent.clear(field);
@@ -299,7 +296,7 @@ describe('Presupuesto', () => {
     );
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar tope de Matrícula' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar tope de Promociones de campañas' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
