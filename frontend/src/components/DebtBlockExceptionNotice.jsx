@@ -3,11 +3,12 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/Notice';
 import { formatDate } from '@/lib/billing';
 
-function debtBlockNoticeOf({ status, blockedByDebt, expiresAt, decisionReason, usage }) {
+function debtBlockNoticeOf({ status, blockedByDebt, expiresAt, decisionReason, usage, hasRegistrationNotice }) {
   if (status === 'PENDING') {
     return { tone: 'accent', role: 'status', icon: Clock, title: 'Tu pedido de habilitación está pendiente.', body: 'Lo revisa Dirección y te avisamos cuando lo resuelva.' };
   }
   if (status === 'APPROVED') {
+    if (hasRegistrationNotice) return null;
     return {
       tone: 'success',
       role: 'status',
@@ -37,6 +38,7 @@ function debtBlockNoticeOf({ status, blockedByDebt, expiresAt, decisionReason, u
     };
   }
   if (blockedByDebt) {
+    if (hasRegistrationNotice) return { actionLabel: 'Pedir habilitación' };
     return {
       tone: 'danger',
       role: 'alert',
@@ -49,15 +51,17 @@ function debtBlockNoticeOf({ status, blockedByDebt, expiresAt, decisionReason, u
   return null;
 }
 
-export function DebtBlockExceptionNotice({ status, blockedByDebt, expiresAt, decisionReason, usage, onRequest, noticeRef }) {
-  const notice = debtBlockNoticeOf({ status, blockedByDebt, expiresAt, decisionReason, usage });
+export function DebtBlockExceptionNotice({ status, blockedByDebt, expiresAt, decisionReason, usage, hasRegistrationNotice = false, onRequest, noticeRef }) {
+  const notice = debtBlockNoticeOf({ status, blockedByDebt, expiresAt, decisionReason, usage, hasRegistrationNotice });
   if (!notice) return null;
   return (
     <div className="flex flex-col items-start gap-3">
-      <Notice ref={noticeRef} tabIndex={-1} tone={notice.tone} role={notice.role} icon={notice.icon} title={notice.title}>
-        {notice.body}
-      </Notice>
-      {notice.actionLabel && (
+      {notice.title && (
+        <Notice ref={noticeRef} tabIndex={-1} tone={notice.tone} role={notice.role} icon={notice.icon} title={notice.title}>
+          {notice.body}
+        </Notice>
+      )}
+      {notice.actionLabel && onRequest && (
         <Button type="button" variant="outline" className="self-start" onClick={onRequest}>
           {notice.actionLabel}
         </Button>

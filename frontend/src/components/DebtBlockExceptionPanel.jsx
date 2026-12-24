@@ -6,7 +6,7 @@ import { toast } from '@/components/ui/toast-store';
 import { useDebtBlockExceptionRequest } from '@/hooks/useDebtBlockExceptionRequest';
 import { useRequestDebtBlockException } from '@/hooks/useRequestDebtBlockException';
 
-export function DebtBlockExceptionPanel({ context, termId, blockedByDebt, usage }) {
+export function DebtBlockExceptionPanel({ context, termId, blockedByDebt, usage, hasRegistrationNotice = false, allowRequest = true }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const focusPendingRef = useRef(false);
   const sentRef = useRef(false);
@@ -58,7 +58,8 @@ export function DebtBlockExceptionPanel({ context, termId, blockedByDebt, usage 
         expiresAt={request?.expiresAt}
         decisionReason={request?.decisionReason}
         usage={usage}
-        onRequest={openDialog}
+        hasRegistrationNotice={hasRegistrationNotice}
+        onRequest={allowRequest ? openDialog : undefined}
       />
       {dialogOpen && (
         <DebtBlockExceptionDialog
