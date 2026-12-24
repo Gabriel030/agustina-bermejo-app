@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -16,4 +17,7 @@ public class RoleManages {
 
     @EmbeddedId
     private RoleManagesId id;
+
+    @Column(name = "can_assign", nullable = false)
+    private boolean canAssign;
 }
