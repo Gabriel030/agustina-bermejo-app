@@ -25,7 +25,7 @@ class DemoSeedStepsTest {
         scanner.addIncludeFilter(new AssignableTypeFilter(DemoSeedStep.class));
         Set<BeanDefinition> stepClasses = scanner.findCandidateComponents(DemoSeedStep.class.getPackageName());
 
-        assertThat(stepClasses).hasSize(15);
+        assertThat(stepClasses).hasSize(16);
         for (BeanDefinition definition : stepClasses) {
             Class<?> stepClass = Class.forName(definition.getBeanClassName());
             assertThat(stepClass.isAnnotationPresent(Component.class)).isTrue();
@@ -40,7 +40,7 @@ class DemoSeedStepsTest {
                 DemoProgramBillingSeedStep.STEP_ORDER, DemoCrmSeedStep.STEP_ORDER, DemoCommunicationsSeedStep.STEP_ORDER,
                 DemoTeachingLoadSeedStep.STEP_ORDER, DemoPlanTransitionSeedStep.STEP_ORDER, DemoCertificateSignatoriesSeedStep.STEP_ORDER,
                 DemoWhatsAppTemplatesSeedStep.STEP_ORDER, DemoRegularCertificateSeedStep.STEP_ORDER,
-                DemoImportBatchesSeedStep.STEP_ORDER);
+                DemoImportBatchesSeedStep.STEP_ORDER, DemoDebtExceptionSeedStep.STEP_ORDER);
 
         assertThat(orders).doesNotHaveDuplicates().isSorted();
     }
