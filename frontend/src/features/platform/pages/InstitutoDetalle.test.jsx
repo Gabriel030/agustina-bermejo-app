@@ -278,6 +278,19 @@ describe('InstitutoDetalle', () => {
     await vi.waitFor(() => expect(body).toEqual({ firstName: 'Leo', lastName: 'Gil', email: 'leo2@example.org', documentType: 'DNI', documentNumber: '30222333' }));
   });
 
+it('offersToCreateAnAdminOnlyWhileTheInstituteHasNone', async () => {
+  server.use(
+    http.get(`${INSTITUTES_URL}/2/admins`, () => HttpResponse.json({ admins: [], commands: [] })),
+  );
+  const user = userEvent.setup();
+  renderPage();
+
+  await user.click(await screen.findByRole('tab', { name: 'ADMINs' }));
+
+  expect(await screen.findByRole('button', { name: 'Crear ADMIN' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Agregar ADMIN' })).not.toBeInTheDocument();
+});
+
   it('asksToDeactivateAnAdminFromItsSheet', async () => {
     let body;
     server.use(
