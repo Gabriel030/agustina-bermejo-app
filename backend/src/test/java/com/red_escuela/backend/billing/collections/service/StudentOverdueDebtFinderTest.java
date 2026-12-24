@@ -113,6 +113,17 @@ class StudentOverdueDebtFinderTest {
     }
 
     @Test
+    @Tag("D-549")
+    void overdueDocumentWithAReceiptUnderReviewStillCountsAsDebt() {
+        LocalDate dueDate = TODAY.minusDays(30);
+        graceOf(dueDate, 0);
+        when(query.findUnprotectedDueBefore(STUDENT_ID, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                new UnprotectedUnpaidDocument(1L, dueDate, true, new BigDecimal("100.00"), "ARS", "INSTALLMENT", true)));
+
+        assertThat(finder.countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of(), Set.of())).isEqualTo(1);
+    }
+
+    @Test
     void overdueDetailSumsOnlyArsAmountsOfCountedTypesAndFlagsDocumentsUnderReview() {
         LocalDate dueDate = TODAY.minusDays(30);
         graceOf(dueDate, 0);
