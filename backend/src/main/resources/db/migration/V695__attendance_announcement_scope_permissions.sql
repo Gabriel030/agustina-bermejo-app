@@ -7,6 +7,7 @@ select grants.role, permission.id
 from (values
     ('PRECEPTOR', 'attendance.access_all_sections'),
     ('ADMINISTRATIVO', 'attendance.access_all_sections'),
+    ('SUBDIRECTOR', 'attendance.access_all_sections'),
     ('DIRECTOR', 'attendance.access_all_sections'),
     ('PRECEPTOR', 'announcement.access_all_sections'),
     ('DIRECTOR', 'announcement.access_all_sections')

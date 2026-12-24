@@ -1,6 +1,7 @@
 package com.red_escuela.backend.shared.scope;
 
 import com.red_escuela.backend.shared.permission.PermissionGate;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,7 @@ public class DataScopeResolver {
         if (permissionGate.allows(authentication, accessAllPermission)) {
             return DataScope.unrestrictedScope();
         }
-        if (authentication == null || !authentication.isAuthenticated()) {
+        if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {
             return DataScope.limitedTo(DataScopeLinks.none());
         }
         Long personId = Long.valueOf(authentication.getName());
