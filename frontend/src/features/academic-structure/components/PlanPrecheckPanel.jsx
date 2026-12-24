@@ -17,11 +17,13 @@ export function PlanPrecheckPanel({ precheck }) {
           {blockMessage}
         </Notice>
       ) : (
-        <Notice tone="success" title="Los créditos alcanzan" icon={CircleCheck}>
-          {precheck.totalsDefined
-            ? `Las materias suman ${precheck.availableCredits} de ${precheck.requiredCredits} créditos.`
-            : 'El plan no define créditos requeridos: no se bloquea por créditos.'}
-        </Notice>
+        precheck.usesCredits !== false && (
+          <Notice tone="success" title="Los créditos alcanzan" icon={CircleCheck}>
+            {precheck.totalsDefined
+              ? `Las materias suman ${precheck.availableCredits} de ${precheck.requiredCredits} créditos.`
+              : 'El plan no define créditos requeridos: no se bloquea por créditos.'}
+          </Notice>
+        )
       )}
       {warnings.length === 0 ? (
         <p className="text-size-13 text-ink-soft">Sin advertencias.</p>

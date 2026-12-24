@@ -26,7 +26,7 @@ En el mapeo, cada fila es una materia de la versión anterior o de la nueva. Ele
 
 ## Reglas
 
-- El chequeo previo advierte, pero solo los créditos bloquean: si las materias no alcanzan los créditos requeridos, el plan no se puede activar.
+- El chequeo previo advierte, pero solo los créditos bloquean: si las materias no alcanzan los créditos requeridos, el plan no se puede activar. Una carrera «Sin créditos» no tiene ese bloqueo.
 - **Guardar cambios** guarda el borrador. **Recalcular propuestas** vuelve a calcular los tipos sugeridos.
 - **Publicar mapeo** solo se habilita cuando no quedan errores.
 - Publicar no cambia de plan a ningún alumno: solo habilita la vista previa y el pase.
