@@ -1,5 +1,6 @@
 import { DataTable } from '@/components/table/DataTable';
 import { StatusPill } from '@/components/StatusPill';
+import { EmptyState } from '@/components/EmptyState';
 import {
   blockReasonOf,
   changeTextOf,
@@ -98,6 +99,7 @@ export function AssignableSubjectsTable({ items, schemeById, nextScheme }) {
       getRowId={(item) => String(item.subjectId)}
       minWidth={640}
       caption="Materias que se modifican"
+      emptyState={<EmptyState title="No hay materias para modificar" />}
     />
   );
 }
@@ -110,6 +112,7 @@ export function BlockedSubjectsTable({ items, nextScheme, caption }) {
       getRowId={(item) => String(item.subjectId)}
       minWidth={640}
       caption={caption}
+      emptyState={<EmptyState title="No hay materias en esta lista" />}
     />
   );
 }

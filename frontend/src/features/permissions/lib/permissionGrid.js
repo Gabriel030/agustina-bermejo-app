@@ -40,6 +40,7 @@ const MODULE_LABELS = {
   informative_session: 'Reuniones informativas',
   crm: 'Comercial',
   reports: 'Reportes',
+  catalog: 'Catálogo',
   onboarding: 'Primeros pasos',
 };
 
