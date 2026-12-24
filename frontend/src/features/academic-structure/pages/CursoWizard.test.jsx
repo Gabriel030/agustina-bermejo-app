@@ -21,6 +21,7 @@ async function completeCourseFirstStep(user) {
   await user.selectOptions(screen.getAllByRole('combobox')[0], '4');
   await user.type(screen.getByPlaceholderText('Ej. 30'), '20');
   await user.type(screen.getByPlaceholderText('Ej. 15000'), '15000');
+  await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
   await user.click(screen.getByRole('button', { name: 'Buscar preceptor' }));
   await user.click(await screen.findByRole('option', { name: /Marcela Quiroga/ }));
   await user.click(screen.getByRole('button', { name: 'Listo' }));
@@ -138,6 +139,35 @@ describe('CursoWizard', () => {
     await user.click(screen.getByRole('button', { name: 'Crear curso' }));
 
     expect(await screen.findByText('Detalle del curso en oferta')).toBeInTheDocument();
+  });
+
+  it('sends the chosen category when creating the course', async () => {
+    const user = userEvent.setup();
+    mockTerms();
+    const requests = [];
+    server.use(
+      http.post(`${API}/courses`, async ({ request }) => {
+        requests.push(await request.json());
+        return HttpResponse.json({ id: 9 }, { status: 201 });
+      }),
+    );
+    renderWithProviders(<CursoWizard />);
+    await completeCourseFirstStep(user);
+    await user.type(await screen.findByLabelText(/Duración \(meses\)/), '3');
+    await user.click(screen.getByRole('button', { name: 'Crear curso' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0].area).toBe('TECHNOLOGY');
+  });
+
+  it('does not move to the second step without a category', async () => {
+    const user = userEvent.setup();
+    mockTerms();
+    renderWithProviders(<CursoWizard />);
+    await user.type(screen.getByPlaceholderText('Ej. Curso de Excel Avanzado'), 'Excel avanzado');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByText('La categoría es obligatoria.')).toBeInTheDocument();
   });
 
   it('offers the director a way back to the academic offer', async () => {
