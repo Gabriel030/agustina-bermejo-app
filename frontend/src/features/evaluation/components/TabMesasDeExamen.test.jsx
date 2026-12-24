@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
 import { examBoardFixture } from '@/test/fixtures/examBoards';
+import { contractObject } from '@/test/fixtures/fromContract';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -83,6 +84,56 @@ describe('LlamadosDisponibles', () => {
     );
 
     expect(await screen.findByRole('button', { name: 'Inscribirme a este llamado' })).toBeEnabled();
+  });
+
+  it('given the registration is blocked by debt, when the student tries to sign up, then the llamado is disabled with the reason and the request notice shows', async () => {
+    server.use(
+      http.get(`${API}/me/exam-boards`, () => HttpResponse.json([examBoardFixture()])),
+      http.post(`${API}/me/exam-board-registrations`, () =>
+        HttpResponse.json(errorBody('FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT'), { status: 409 }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<LlamadosDisponibles subjectId={3} programSectionEnrollmentId={9} misInscripciones={[]} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Inscribirme a este llamado' }));
+
+    expect(await screen.findByText('No podés anotarte: tenés cuotas vencidas por encima de lo permitido.')).toBeInTheDocument();
+    expect(screen.getByText('Tenés cuotas vencidas por encima de lo permitido.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeDisabled();
+  });
+
+  it('given the habilitación is approved for the exam period, when the llamados render, then the sign-up stays enabled', async () => {
+    server.use(
+      http.get(`${API}/me/exam-boards`, () => HttpResponse.json([examBoardFixture()])),
+      http.get(`${API}/me/debt-block-exception-requests`, () =>
+        HttpResponse.json(
+          contractObject('/me/debt-block-exception-requests', {
+            status: 'APPROVED',
+            expiresAt: '2027-02-28T23:59:59Z',
+            requestedAt: '2026-12-23T10:00:00Z',
+            decisionReason: null,
+          }),
+        ),
+      ),
+    );
+    renderWithProviders(<LlamadosDisponibles subjectId={3} programSectionEnrollmentId={9} misInscripciones={[]} />);
+
+    expect(await screen.findByText('Habilitada hasta el 28/02/2027.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeEnabled();
+  });
+
+  it('given the habilitación is pending for the exam period, when the llamados render, then the sign-up is disabled with the pending reason', async () => {
+    server.use(
+      http.get(`${API}/me/exam-boards`, () => HttpResponse.json([examBoardFixture()])),
+      http.get(`${API}/me/debt-block-exception-requests`, () =>
+        HttpResponse.json(contractObject('/me/debt-block-exception-requests', { status: 'PENDING', requestedAt: '2026-12-23T10:00:00Z', expiresAt: null, decisionReason: null })),
+      ),
+    );
+    renderWithProviders(<LlamadosDisponibles subjectId={3} programSectionEnrollmentId={9} misInscripciones={[]} />);
+
+    expect(await screen.findByText('Tu pedido de habilitación está pendiente de Dirección.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeDisabled();
   });
 });
 

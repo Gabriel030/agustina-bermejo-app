@@ -16,6 +16,11 @@ import {
 } from '@/features/evaluation/hooks/useStudentExams';
 import { TIPOLOGIA_LABEL } from '@/lib/notas';
 import { INELIGIBILITY_REASON_TEXT } from '../lib/finalExamEligibility';
+import { DebtBlockExceptionPanel } from '@/components/DebtBlockExceptionPanel';
+import { useDebtBlockExceptionRequest } from '@/hooks/useDebtBlockExceptionRequest';
+import { debtBlockedReasonOf } from '@/lib/debtBlockExceptionRequest';
+
+const FINAL_EXAM_BLOCKED_BY_DEBT = 'FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT';
 
 const SUB_TABS = [
   { id: 'para-rendir', label: 'Para rendir' },
@@ -41,6 +46,10 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   const inscribirme = useInscribirmeAMesa();
   const darmeDeBaja = useDarmeDeBajaDeMesa();
   const [registrationError, setRegistrationError] = useState(null);
+  const [blockedByDebt, setBlockedByDebt] = useState(false);
+  const periodTermId = mesas?.[0]?.termId;
+  const { data: debtBlockRequest } = useDebtBlockExceptionRequest('FINAL_EXAM', periodTermId);
+  const debtBlockReason = debtBlockedReasonOf(debtBlockRequest?.status, blockedByDebt);
   const ineligibilityText = eligibility?.eligible === false ? INELIGIBILITY_REASON_TEXT[eligibility.reason] : null;
 
   if (isLoading) {
@@ -76,6 +85,10 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
     try {
       await inscribirme.mutateAsync({ examBoardId: mesaId, programSectionEnrollmentId });
     } catch (err) {
+      if (err.code === FINAL_EXAM_BLOCKED_BY_DEBT) {
+        setBlockedByDebt(true);
+        return;
+      }
       setRegistrationError({
         examBoardId: mesaId,
         message: REGISTRATION_ERROR_MESSAGES[err.code] ?? 'No pudimos inscribirte, probá de nuevo.',
@@ -85,6 +98,9 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
 
   return (
     <div className="flex flex-col gap-2 border-t border-border p-4">
+      {periodTermId != null && (
+        <DebtBlockExceptionPanel context="FINAL_EXAM" termId={periodTermId} blockedByDebt={blockedByDebt} usage="inscribirte a este llamado" />
+      )}
       {mesas.map((mesa) => {
         const miInscripcion = activa?.examBoard.id === mesa.id ? activa : null;
         const bloqueadaPorOtra = !!activa && !miInscripcion;
@@ -117,10 +133,11 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
               </div>
             ) : (
               <div className="flex flex-col items-end gap-1">
-                <Button variant="primary" onClick={() => inscribirseA(mesa.id)} disabled={inscribirme.isPending || bloqueadaPorOtra || ineligibilityText != null} className="min-h-11 md:min-h-8">
+                <Button variant="primary" onClick={() => inscribirseA(mesa.id)} disabled={inscribirme.isPending || bloqueadaPorOtra || ineligibilityText != null || debtBlockReason != null} className="min-h-11 md:min-h-8">
                   {bloqueadaPorOtra ? 'Ya estás inscripto a otro llamado' : inscribirme.isPending ? 'Inscribiendo…' : 'Inscribirme a este llamado'}
                 </Button>
                 {ineligibilityText && <span className="max-w-xs text-right text-size-12 font-medium text-danger">{ineligibilityText}</span>}
+                {debtBlockReason && <span className="max-w-xs text-right text-size-12 font-medium text-danger">{debtBlockReason}</span>}
                 {registrationError?.examBoardId === mesa.id && (
                   <span className="text-size-12 font-medium text-danger">{registrationError.message}</span>
                 )}
