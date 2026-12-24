@@ -72,7 +72,7 @@ describe('DebtBlockExceptionsSection', () => {
     const revoke = await screen.findByRole('button', { name: /Revocar habilitación/ });
 
     expect(revoke).toBeDisabled();
-    expect(screen.getAllByText(/La otorgó el Director o el Subdirector/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/La otorgó el ADMIN o el Subdirector/).length).toBeGreaterThan(0);
   });
 
   it('lets the subdirector revoke an exception granted by the director', async () => {

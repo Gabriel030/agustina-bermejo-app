@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useBroadcastChannels } from '../hooks/useBroadcasts';
 import { CHANNEL_LABELS, WHATSAPP_API_CHANNEL } from '../lib/broadcastWizard';
 
-const WHATSAPP_OFF_HINT = 'El Director lo activa desde Instituto > WhatsApp. Mientras tanto, los avisos salen solo por correo.';
+const WHATSAPP_OFF_HINT = 'El ADMIN lo activa desde Instituto > WhatsApp. Mientras tanto, los avisos salen solo por correo.';
 
 export function ChannelStep({ state, onChange }) {
   const { data: channels = [] } = useBroadcastChannels();

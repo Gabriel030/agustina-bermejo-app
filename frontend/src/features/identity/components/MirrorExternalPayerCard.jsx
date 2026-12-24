@@ -182,7 +182,7 @@ function History({ marks }) {
   );
 }
 
-const END_MARK_ONLY_DIRECTOR = 'Solo el Director puede quitar la marca.';
+const END_MARK_ONLY_DIRECTOR = 'Solo el ADMIN puede quitar la marca.';
 
 export function MirrorExternalPayerCard({ studentId, roleBase }) {
   const overview = useMirrorExternalPayer(studentId);
