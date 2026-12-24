@@ -8,7 +8,8 @@ import java.time.LocalDate;
 
 public record UpdateCurriculumPlanRequest(
         String name, LocalDate validFrom, LocalDate graduationDeadline,
-        Integer totalYears, Integer totalCreditsRequired, Integer totalHoursRequired,
+        Integer totalYears,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer totalCreditsRequired, Integer totalHoursRequired,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long resolutionId,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean usesCredits) implements SelfValidatingRequest {
     public UpdateCurriculumPlanRequest {

@@ -3,6 +3,7 @@ package com.red_escuela.backend.academicstructure.dto;
 import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.academicstructure.entity.ProgramLevel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -18,7 +19,7 @@ public record CreateProgramRequest(
         @NotNull Integer totalYears,
         @NonNegativeMoney Money price,
         @NonNegativeMoney Money enrollmentFeeAmount,
-        @Min(0) Integer totalCreditsRequired,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Min(0) Integer totalCreditsRequired,
         Integer totalHoursRequired,
         TeachingMode teachingMode,
         ProgramLevel level,
@@ -26,7 +27,7 @@ public record CreateProgramRequest(
         String admissionRequirements,
         Currency currency,
         @Nullable CatalogArea area,
-        Boolean usesCredits) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean usesCredits) {
 
     public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
                                 Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,

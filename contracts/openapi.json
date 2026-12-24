@@ -7540,7 +7540,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "admissionRequirements", "currency", "enrollmentFeeAmount", "graduationProfile", "level", "name", "price", "teachingMode", "totalCreditsRequired", "totalHoursRequired", "totalYears", "usesCredits" ],
+        "required" : [ "admissionRequirements", "currency", "enrollmentFeeAmount", "graduationProfile", "level", "name", "price", "teachingMode", "totalHoursRequired", "totalYears" ],
         "type" : "object"
       },
       "CreateProgramSubjectRequest" : {
@@ -26187,7 +26187,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "graduationDeadline", "name", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom" ],
+        "required" : [ "graduationDeadline", "name", "totalHoursRequired", "totalYears", "validFrom" ],
         "type" : "object"
       },
       "UpdateDocumentIssuanceSettingsRequest" : {
