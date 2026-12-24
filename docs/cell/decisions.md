@@ -11,15 +11,7 @@ Formato de las secciones (el script lee los títulos `### P-` de «Pendientes»;
 
 Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se confirma al abrirlas: algunas pueden haberse resuelto en una conversación que no quedó escrita. Al preguntarlas, agrupar de a 4 con `AskUserQuestion` (skill `cell-decisions`).
 
-### P-13 · `JWT_ACCEPT_MISSING_AUDIENCE` en el release 32
-- Pregunta: ¿qué valor lleva `JWT_ACCEPT_MISSING_AUDIENCE` al desplegar el release 32, dado que master todavía no emite `aud`?
-- Opciones: A) `true` en este release y `false` en el siguiente, como dice el README (Recomendado) · B) `false` ya, aceptando desloguear a todos unos 15 minutos
-- Contexto: `docs/cell/handoffs/2026-11-28/release-32-dossier.md` (riesgos de despliegue). El despliegue es de Gabriel; confirmar si el release 32 ya se desplegó antes de preguntar.
-
-### P-14 · Permisos base del rol Director de área (E74-D12)
-- Pregunta: ¿qué puede hacer un Director apenas lo crea el ADMIN, antes de cualquier delegación?
-- Opciones: A) lo del Administrativo para gestión académica y de personas, sin `billing.*`, sin CRM de cobranza y sin administrar roles, grilla ni organigrama; el dinero llega solo por delegación (Recomendado) · B) lo del Subdirector completo
-- Contexto: Issue #2902 (sección 6, D12); lo bloquea la rebanada A4. La lista exacta de permisos la fija A4 contra la grilla real.
+Sin pendientes abiertas al 24-dic-2026.
 
 ## Resueltas
 
@@ -245,3 +237,5 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-219 | 24-dic-2026 | E3 F6, contrato de plata de C4: el KPI «Dejan de pagar» entra en el contrato | Gabriel | Mensaje del coordinador del 24-dic (decisiones sobre el contrato de C4) |
 | DC-220 | 24-dic-2026 | E3 F6, contrato de plata de C4: el ranking suma las columnas Activos, Matrícula paga y Vs. 12 meses anteriores | Gabriel | Mensaje del coordinador del 24-dic (decisiones sobre el contrato de C4) |
 | DC-221 | 24-dic-2026 | E3 F6, contrato de plata de C4: manda el mockup en los supuestos (bajas en % a 12 meses; aumento con % y mes de inicio), con campos nuevos aditivos en el contrato | Gabriel | Mensaje del coordinador del 24-dic (decisiones sobre el contrato de C4) |
+| DC-222 | 24-dic-2026 | Cierra P-13 (`JWT_ACCEPT_MISSING_AUDIENCE` en el release 32) por vencida: ya se va por el release 55 y la pregunta dejó de aplicar | Gabriel | Mensaje del coordinador del 24-dic (decisión de Gabriel) |
+| DC-223 | 24-dic-2026 | E76: Gabriel aprueba publicar los 9 artículos del manual que están en borrador (7 nuevos y 2 actualizados; lista en el comentario 8040432748 del #2906) | Gabriel | Mensaje del coordinador del 24-dic (aprobación del manual) |
