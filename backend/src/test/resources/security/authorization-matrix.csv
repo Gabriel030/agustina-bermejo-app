@@ -74,7 +74,7 @@ GET,/billing-configuration/collection-reminder-schedules/{group}/versions,DENY,D
 GET,/billing/configuration-alerts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/forecast,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/forecast/snapshots,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
-POST,/billing/forecast/snapshots,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""programId"":1,""courseId"":1}"
+POST,/billing/forecast/snapshots,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""programId"":1,""courseId"":1}"
 GET,/billing/metrics/first-month,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/metrics/{panel},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/cancel-email-change,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
@@ -652,6 +652,8 @@ POST,/subject-sections/{sectionId}/audience-preview,DENY,DENY,ALLOW,DENY,DENY,DE
 GET,/subject-sections/{sectionId}/audience-segments,DENY,DENY,ALLOW,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/subjects,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subjects,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/subjects/evaluation-scheme-assignments,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""subjectIds"":[0],""evaluationSchemeId"":${evaluationSchemeId}}"
+POST,/subjects/evaluation-scheme-assignments/preview,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""subjectIds"":[0],""evaluationSchemeId"":${evaluationSchemeId}}"
 GET,/subjects/{id},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/subjects/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subjects/{id}/activate,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

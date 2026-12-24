@@ -1,6 +1,7 @@
 {
   "ADMINISTRATIVO": [
     "academicstructure.assign_section_instructor",
+    "academicstructure.assign_subject_evaluation_scheme",
     "academicstructure.change_catalog_visibility",
     "academicstructure.change_course_status",
     "academicstructure.change_program_status",
@@ -208,6 +209,7 @@
   ],
   "DIRECTOR": [
     "academicstructure.assign_section_instructor",
+    "academicstructure.assign_subject_evaluation_scheme",
     "academicstructure.change_catalog_visibility",
     "academicstructure.change_course_status",
     "academicstructure.change_program_status",

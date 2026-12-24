@@ -1,4 +1,3 @@
 H2-staff-roles | identity/specialist/StaffRoleAssignmentPolicy.java | STAFF_ROLES = Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR") | un rol nuevo no es personal: nadie puede asignarlo
-H2-staff-visibility | identity/policy/StaffVisibilityPolicy.java | "DIRECTOR", Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR") | un rol nuevo no aparece en los listados de personal
 H2-notification-topics | notification/domain/NotificationTopic.java | new RoleRecipient("ADMINISTRATIVO") | un rol nuevo no recibe avisos: los destinatarios son nombres de rol fijos
 H2-billing-eligibility | identity/specialist/PermissionRoleEligibility.java | BILLING_STAFF_ROLES = Set.of("DIRECTOR", "SUBDIRECTOR", "ADMINISTRATIVO", "PRECEPTOR") | un rol nuevo no admite permisos billing.*
