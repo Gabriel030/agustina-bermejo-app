@@ -2,7 +2,7 @@
 title: Ver y registrar institutos en el panel central
 section: institution
 roles: [platform_admin]
-status: borrador
+status: publicado
 screens: ["institutos", "institutos/:instituteId"]
 last_review: 2026-12-24
 ---

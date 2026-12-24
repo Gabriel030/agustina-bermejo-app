@@ -51,7 +51,7 @@ describe('ProjectionTab', () => {
     const user = userEvent.setup();
     let lastQuery = '';
     server.events.on('request:start', ({ request }) => {
-      if (request.url.includes('/billing/forecast')) lastQuery = new URL(request.url).search;
+      if (new URL(request.url).pathname === '/billing/forecast') lastQuery = new URL(request.url).search;
     });
     renderTab();
     await screen.findByText('Es un techo.');
@@ -89,7 +89,7 @@ describe('ProjectionTab', () => {
   it('given a program in scope, when the tab loads, then the request is narrowed to it', async () => {
     let lastQuery = '';
     server.events.on('request:start', ({ request }) => {
-      if (request.url.includes('/billing/forecast')) lastQuery = new URL(request.url).search;
+      if (new URL(request.url).pathname === '/billing/forecast') lastQuery = new URL(request.url).search;
     });
     renderTab({ ...FILTERS, programId: 14 });
 
