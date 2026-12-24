@@ -4,7 +4,7 @@ import { formatShortMonth } from '../dashboardMetrics';
 const PERCENT_SCALE = 100;
 
 export const HISTORY_SERIES = [
-  { key: 'expected', label: 'Proyectado (foto del mes anterior)', unit: 'money', color: 'var(--accent-soft)' },
+  { key: 'expected', label: 'Proyectado (foto del mes anterior)', unit: 'money', color: 'var(--accent)', pattern: 'hatch' },
   { key: 'collected', label: 'Cobrado', unit: 'money', color: 'var(--accent)' },
 ];
 
