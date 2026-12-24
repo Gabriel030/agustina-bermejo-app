@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/InfoTip';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
-import { useAuth } from '@/context/AuthContext';
+import { useActiveRole } from '@/hooks/useActiveRole';
 import { formatDate, formatMoney } from '@/lib/billing';
 import { moneyValue } from '@/lib/utils';
 import { useStudentCreditAllocations } from '../hooks/useCreditAllocations';
@@ -82,8 +82,8 @@ function buildColumns({ isDirector, onUndo }) {
 }
 
 export function StudentCreditAllocationsCard({ studentId }) {
-  const { usuario } = useAuth();
-  const isDirector = usuario?.roles?.includes('DIRECTOR') ?? false;
+  const { roleBase } = useActiveRole();
+  const isDirector = roleBase === 'director';
   const { data, isLoading, isError, refetch } = useStudentCreditAllocations(studentId);
   const [selectedAllocationId, setSelectedAllocationId] = useState(null);
   const selectedAllocation = data?.find((allocation) => allocation.allocationId === selectedAllocationId);
