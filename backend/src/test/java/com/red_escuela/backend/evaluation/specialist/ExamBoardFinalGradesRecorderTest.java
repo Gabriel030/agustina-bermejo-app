@@ -21,6 +21,7 @@ import com.red_escuela.backend.evaluation.entity.GradeItemAudit;
 import com.red_escuela.backend.evaluation.entity.GradeItemAuditKind;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.evaluation.exception.ExamBoardClosedException;
+import com.red_escuela.backend.evaluation.exception.ExamBoardHasGradesException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardFinalGradeRowRejectedException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotYetTakenException;
 import com.red_escuela.backend.evaluation.exception.InvalidExamBoardFinalGradeEntryException;
@@ -338,13 +339,11 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
     }
 
     @Test
-    void aReopenedBoardAllowsCorrectingAFinalGradeThatWasAlreadyClosed() {
+    void aClosedBoardWithGradesCannotBeReopenedToCorrectThem() {
         Board board = board("74000091", LocalDateTime.now().minusDays(1));
         Row student = row(board, "74000092");
         record(board, score(student, "5.0", null));
         examBoardManager.close(board.board().getId());
-        assertThatThrownBy(() -> record(board, score(student, "8.0", "Corrección")))
-                .isInstanceOf(ExamBoardClosedException.class);
 
         var director = person("74000093");
         entityManager.flush();
@@ -352,13 +351,13 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
                 new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
                         director.getId().toString(), null));
         try {
-            examBoardReopener.reopen(board.board().getId(), "Nota mal cargada en el acta");
+            assertThatThrownBy(() -> examBoardReopener.reopen(board.board().getId(), "Nota mal cargada en el acta"))
+                    .isInstanceOf(ExamBoardHasGradesException.class);
         } finally {
             org.springframework.security.core.context.SecurityContextHolder.clearContext();
         }
-        record(board, score(student, "8.0", "Nota mal cargada en el acta"));
 
-        assertThat(items(student)).hasSize(1);
-        assertThat(items(student).get(0).getScore().value()).isEqualByComparingTo("8");
+        assertThatThrownBy(() -> record(board, score(student, "8.0", "Corrección")))
+                .isInstanceOf(ExamBoardClosedException.class);
     }
 }
