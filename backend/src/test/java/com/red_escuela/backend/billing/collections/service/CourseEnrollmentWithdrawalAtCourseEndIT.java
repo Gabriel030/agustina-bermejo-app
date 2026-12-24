@@ -67,6 +67,7 @@ class CourseEnrollmentWithdrawalAtCourseEndIT extends AbstractLateFeeScenarioIT 
     }
 
     @Test
+    @Tag("D-123")
     void theDayAfterTheCourseEndsWithdrawsTheSuspendedEnrollmentAndKeepsTheDebtAlive() {
         arrangeCourseEndingOn(2121, d(2121, 6, 30), "SUSPENDED");
         Invoice unpaidJune = overdueInstallmentDueOn(d(2121, 6, 10));

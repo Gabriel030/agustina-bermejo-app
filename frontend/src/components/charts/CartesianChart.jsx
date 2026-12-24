@@ -175,6 +175,7 @@ export function CartesianChart({
   data,
   series: requestedSeries,
   tableSeries,
+  summary,
   unit,
   currency,
   goal,
@@ -235,6 +236,7 @@ export function CartesianChart({
       data={data}
       series={series}
       tableSeries={tableSeries}
+      summary={summary}
       unit={leftUnit}
       currency={resolvedCurrency}
       categoryLabel={categoryLabel}
