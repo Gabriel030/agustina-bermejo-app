@@ -72,14 +72,14 @@ function LogoPreviews({ urls, name }) {
         <div className="flex flex-col gap-1">
           <span className="text-size-12 text-ink-soft">Pantalla del celular</span>
           <div className="flex h-12 items-center gap-2 rounded-control border border-border px-3">
-            {urls.ICON ? <img src={urls.ICON} alt="" className="size-7 rounded-md object-cover" /> : <span className="size-7 rounded-md bg-neutral-bg" />}
+            {urls.ICON ? <img src={urls.ICON} alt="" className="size-7 rounded-control object-cover" /> : <span className="size-7 rounded-control bg-surface-alt" />}
             <span className="truncate text-size-12 text-ink">{name.trim() || 'Instituto'}</span>
           </div>
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-size-12 text-ink-soft">Pestaña</span>
           <div className="flex h-12 items-center gap-2 rounded-control border border-border px-3">
-            {urls.ICON ? <img src={urls.ICON} alt="" className="size-4 object-cover" /> : <span className="size-4 rounded-sm bg-neutral-bg" />}
+            {urls.ICON ? <img src={urls.ICON} alt="" className="size-4 object-cover" /> : <span className="size-4 rounded-sm bg-surface-alt" />}
             <span className="text-size-12 text-ink">Inicio</span>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
+import { StickyActionBar } from '@/components/StickyActionBar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -186,17 +187,14 @@ export function NuevoInstituto() {
             <Notice tone="accent" role="note">Se le enviará un mail con la clave temporal y el link de ingreso. Debe cambiarla al entrar.</Notice>
           </Section>
         </Card>
-        <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-3">
-          <p role="status" aria-live="polite" className="text-size-13 font-bold text-ink-soft">{barText}</p>
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" className="min-h-11" disabled={pending} onClick={() => navigate(INSTITUTES_PATH)}>
-              Cancelar
-            </Button>
-            <Button type="submit" className="min-h-11" loading={pending}>
-              Registrar instituto
-            </Button>
-          </div>
-        </div>
+        <StickyActionBar summary={barText} aria-label="Registrar instituto">
+          <Button type="button" variant="outline" className="min-h-11" disabled={pending} onClick={() => navigate(INSTITUTES_PATH)}>
+            Cancelar
+          </Button>
+          <Button type="submit" className="min-h-11" loading={pending}>
+            Registrar instituto
+          </Button>
+        </StickyActionBar>
       </form>
     </PageContainer>
   );
