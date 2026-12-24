@@ -23,7 +23,7 @@ import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { useBudgetEntries, useBudgetEntryFacets, useDiscountBudget } from '@/features/crm/hooks/useDiscountBudgets';
 import { useGridUrlState } from '@/features/crm/hooks/useGridUrlState';
 import {
-  BUDGET_CATEGORY_LABEL,
+  BUDGET_LINE_LABEL,
   ENTRY_GRID_COLUMNS,
   ENTRY_PAGE_SIZE,
   ENTRY_TYPE_LABEL,
@@ -132,7 +132,7 @@ export function PresupuestoDetalle() {
 
   const forbidden = [budget, entries].some((query) => query.isError && !query.data && query.error?.status === 403);
   const missing = budget.isError && budget.error?.status === 404;
-  const title = budget.data ? `${BUDGET_CATEGORY_LABEL[budget.data.category]} · ${periodLabel(budget.data)}` : 'Presupuesto';
+  const title = budget.data ? `${BUDGET_LINE_LABEL[budget.data.line]} · ${periodLabel(budget.data)}` : 'Presupuesto';
   const emptyNode = isFiltered ? (
     <EmptyState
       title="Ningún movimiento coincide"
@@ -200,7 +200,7 @@ export function PresupuestoDetalle() {
   return (
     <PageContainer
       title={title}
-      description="Cómo se usó el tope de este trimestre"
+      description="Cómo se usó el tope de este año"
       action={
         budget.data && !forbidden && (
           <DisabledReason reason={canManage ? null : EDIT_LOCKED_REASON}>

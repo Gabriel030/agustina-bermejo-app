@@ -126,9 +126,8 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
 
     private long createBudget() throws Exception {
         LocalDate today = LocalDate.now(MutableClock.INSTANCE);
-        int quarter = (today.getMonthValue() - 1) / 3 + 1;
-        String response = send(post("/discount-budgets"), director, "{\"category\":\"SCHOLARSHIP_INSTALLMENTS\",\"year\":" + today.getYear()
-                + ",\"quarter\":" + quarter + ",\"limit\":{\"amount\":\"1000.00\",\"currency\":\"ARS\"}}")
+        String response = send(post("/discount-budgets"), director, "{\"line\":\"SCHOLARSHIPS\",\"year\":" + today.getYear()
+                + ",\"limit\":{\"amount\":\"1000.00\",\"currency\":\"ARS\"}}")
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(response).get("id").asLong();
     }
