@@ -14,6 +14,7 @@ import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.exception.SectionInstructorNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.SectionLastInstructorRemovalException;
 import com.red_escuela.backend.academicstructure.exception.SectionNotFoundException;
+import com.red_escuela.backend.academicstructure.exception.SectionScheduleRequiresApprovalException;
 import com.red_escuela.backend.academicstructure.repository.InstructorRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionInstructorRepository;
@@ -76,6 +77,7 @@ public class SubjectSectionService {
     public SubjectSection update(Long id, UpdateSectionRequest request) {
         SubjectSection section = findOrThrow(id);
         Integer previousCapacity = section.getCapacity();
+        requireScheduleChangeAllowed(section, request);
         if (request.name() != null) {
             section.setName(request.name());
         }
@@ -102,6 +104,14 @@ public class SubjectSectionService {
         SubjectSection saved = sectionRepository.save(section);
         capacityChangeEvents.programSectionChanged(saved.getId(), previousCapacity, saved.getCapacity());
         return saved;
+    }
+
+    private void requireScheduleChangeAllowed(SubjectSection section, UpdateSectionRequest request) {
+        boolean scheduleChanges = request.schedule() != null && !request.schedule().equals(section.getSchedule());
+        boolean shiftChanges = request.shift() != null && request.shift() != section.getShift();
+        if (section.hasApprovedSchedule() && (scheduleChanges || shiftChanges)) {
+            throw SectionScheduleRequiresApprovalException.of(section.getId());
+        }
     }
 
     public List<SubjectSection> listBySubject(Long subjectId, StatusType status) {
