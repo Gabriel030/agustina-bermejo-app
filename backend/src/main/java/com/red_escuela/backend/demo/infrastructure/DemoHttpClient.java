@@ -96,6 +96,17 @@ public class DemoHttpClient {
                 .body(JsonNode.class)));
     }
 
+    public void download(String username, String path) {
+        describingFailure("GET", path, () -> withRenewedTokenOnExpiry(username, token -> {
+            restClient.get().uri(path)
+                    .header("Authorization", "Bearer " + token)
+                    .accept(MediaType.APPLICATION_PDF)
+                    .retrieve()
+                    .toBodilessEntity();
+            return null;
+        }));
+    }
+
     public JsonNode getOrNull(String username, String path) {
         try {
             return withRenewedTokenOnExpiry(username, token -> restClient.get().uri(path)
