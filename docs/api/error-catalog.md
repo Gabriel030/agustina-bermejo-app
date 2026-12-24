@@ -342,6 +342,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
 | `PERMISSION_GRID_FORBIDDEN` | no | `PermissionGridForbiddenException` | identity |
 | `REFRESH_CSRF_REJECTED` | no | `RefreshCsrfRejectedException` | identity |
+| `RELEASE_NOTE_ROLE_NOT_HELD` | no | `ReleaseNoteRoleNotHeldException` | releasenotes |
 | `ROLE_NOT_ASSIGNABLE_BY_ACTOR` | no | `RoleNotAssignableByActorException` | identity |
 | `SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN` | no | `SubjectDebtBlockChangeForbiddenException` | academicstructure |
 

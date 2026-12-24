@@ -696,5 +696,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   FEEDBACK_ATTACHMENT_TYPE_UNSUPPORTED: 'Formato de imagen no admitido. Adjuntá solo imágenes JPEG o PNG.',
   FEEDBACK_TOO_MANY_ATTACHMENTS: 'Podés adjuntar hasta 3 imágenes.',
   FEEDBACK_RATE_LIMITED: 'Llegaste al límite de envíos de feedback; probá de nuevo más tarde.',
+  RELEASE_NOTE_ROLE_NOT_HELD: 'No tenés ese rol, así que no podemos guardar qué novedades viste.',
   FEEDBACK_BACKLOG_FULL: 'Hay demasiado feedback pendiente de entrega; probá de nuevo en un rato.',
 };
