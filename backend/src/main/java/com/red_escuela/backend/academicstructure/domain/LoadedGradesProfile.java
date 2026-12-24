@@ -1,5 +1,8 @@
 package com.red_escuela.backend.academicstructure.domain;
 
+import org.springframework.modulith.NamedInterface;
+
+@NamedInterface("model")
 public record LoadedGradesProfile(int highestExamNumber, int highestCourseworkNumber, boolean finalGradeLoaded) {
 
     public static LoadedGradesProfile none() {
