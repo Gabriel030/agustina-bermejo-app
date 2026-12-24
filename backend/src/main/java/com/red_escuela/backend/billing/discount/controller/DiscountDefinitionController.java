@@ -61,8 +61,9 @@ public class DiscountDefinitionController {
     @RequiresPermission(code = "billing.read_discounts")
     public List<DiscountDefinitionCatalogEntryResponse> listDiscountDefinitions(@RequestParam(required = false) DiscountDefinitionType type,
                                                                                 @RequestParam(required = false) DiscountDefinitionStatus status,
-                                                                                @RequestParam(required = false) CohortPromotionStatus cohortPromotionStatus) {
-        return listUseCase.listDiscountDefinitions(type, status, cohortPromotionStatus).stream().map(DiscountDefinitionCatalogEntryResponse::from).toList();
+                                                                                @RequestParam(required = false) CohortPromotionStatus cohortPromotionStatus,
+                                                                                @RequestParam(required = false) Integer lectiveYear) {
+        return listUseCase.listDiscountDefinitions(type, status, cohortPromotionStatus, lectiveYear).stream().map(DiscountDefinitionCatalogEntryResponse::from).toList();
     }
 
     @GetMapping("/{id}")

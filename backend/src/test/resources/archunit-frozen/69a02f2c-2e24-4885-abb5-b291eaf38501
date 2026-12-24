@@ -84,7 +84,6 @@ com.red_escuela.backend.notification.domain.NotificationTopic contains the role 
 com.red_escuela.backend.notification.domain.NotificationTopic contains the role name literal "PRECEPTOR"
 com.red_escuela.backend.notification.domain.NotificationTopic contains the role name literal "SUBDIRECTOR"
 com.red_escuela.backend.notification.specialist.BillingOperationNotificationListener contains the role name literal "DIRECTOR"
-com.red_escuela.backend.notification.specialist.CertificateExceptionNotificationListener contains the role name literal "ADMINISTRATIVO"
 com.red_escuela.backend.notification.specialist.PreceptorCoverageExpiredNotificationListener contains the role name literal "ADMINISTRATIVO"
 com.red_escuela.backend.notification.specialist.PreceptorCoverageExpiredNotificationListener contains the role name literal "DIRECTOR"
 com.red_escuela.backend.notification.specialist.PreceptorWithdrawnNotificationListener contains the role name literal "ADMINISTRATIVO"
@@ -95,5 +94,3 @@ com.red_escuela.backend.shared.module.PreceptorAmountsVisibilityPolicy contains 
 com.red_escuela.backend.shared.module.PreceptorAmountsVisibilityPolicy contains the role name literal "PLATFORM_ADMIN"
 com.red_escuela.backend.shared.module.PreceptorAmountsVisibilityPolicy contains the role name literal "PRECEPTOR"
 com.red_escuela.backend.shared.module.PreceptorAmountsVisibilityPolicy contains the role name literal "SUBDIRECTOR"
-com.red_escuela.backend.shared.permission.RoleInheritance contains the role name literal "ADMINISTRATIVO"
-com.red_escuela.backend.shared.permission.RoleInheritance contains the role name literal "SUBDIRECTOR"

@@ -27,6 +27,7 @@ import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationReposi
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.shared.module.DebtBlockContext;
+import com.red_escuela.backend.shared.module.DebtBlockDecision;
 import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
 import com.red_escuela.backend.shared.module.DebtBlockOverride;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -87,6 +88,14 @@ public class ExamBoardRegistrationManager {
             return;
         }
         enrollmentFeeRequirementPort.requireForTerm(enrollment.getProgramEnrollment().getId(), term.getId(), EnrollmentFeeRequirementPurpose.EXAM_REGISTRATION);
+    }
+
+    @Transactional(readOnly = true)
+    public DebtBlockDecision decideDebtBlockOfStudent(Long studentId, Long examBoardId, Long enrollmentId) {
+        sectionEnrollmentFinder.requireProgramEnrollmentOf(enrollmentId, studentId);
+        ExamBoard examBoard = findExamBoardOrThrow(examBoardId);
+        SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
+        return debtBlockGuard.decideInTerm(studentId, DebtBlockContext.FINAL_EXAM, enrollment.getSubjectSection().getSubject().finalDebtBlock(), termIdOf(examBoard));
     }
 
     @Transactional

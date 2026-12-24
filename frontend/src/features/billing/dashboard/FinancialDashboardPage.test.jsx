@@ -333,6 +333,45 @@ describe('FinancialDashboardPage', () => {
     expect(await screen.findAllByRole('button', { name: /Reintentar/ })).not.toHaveLength(0);
   });
 
+it('shows the reminder indicators of the chosen month above the chart', async () => {
+  install();
+  renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+  const card = (await screen.findByText('Avisos de cobranza', { selector: 'h3' })).closest('[class*="p-5"]');
+  const sent = await within(card).findByText('Enviados', { selector: 'dt' });
+  expect(within(sent.parentElement).getByText('620')).toBeInTheDocument();
+  expect(within(card).getByText('Fallidos', { selector: 'dt' }).parentElement).toHaveTextContent('5');
+  expect(within(card).getByText('Pagó dentro de 72 h', { selector: 'dt' }).parentElement).toHaveTextContent('30 %');
+});
+
+it('shows the uploaded receipts of the chosen month in the center of the donut and the review days as an indicator', async () => {
+  install();
+  server.use(
+    http.get(`${API}/billing/metrics/receipts`, ({ request }) => {
+      const months = monthsOf(request.url);
+      return HttpResponse.json({
+        panel: 'receipts',
+        available: true,
+        partial: false,
+        months,
+        series: [
+          { key: 'uploaded', unit: 'COUNT', values: filled(months, 140, 90, 0) },
+          { key: 'approved', unit: 'COUNT', values: filled(months, 100, 60, 0) },
+          { key: 'appliedToDebt', unit: 'COUNT', values: filled(months, 20, 10, 0) },
+          { key: 'rejected', unit: 'COUNT', values: filled(months, 20, 20, 0) },
+          { key: 'averageReviewBusinessDays', unit: 'DAYS', values: filled(months, 2, 1, 0) },
+        ],
+      });
+    }),
+  );
+  renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+  const card = (await screen.findByText('Comprobantes de transferencia', { selector: 'h3' })).closest('[class*="p-5"]');
+  expect(await within(card).findByText('140')).toBeInTheDocument();
+  expect(within(card).getByText('Subidos')).toBeInTheDocument();
+  expect(within(card).getByText('Días hábiles de revisión', { selector: 'dt' }).parentElement).toHaveTextContent('2 días');
+});
+
   it('d2-04 marks the month as below the goal on the card, the chart badge and draws the goal line', async () => {
     install();
     const { container } = renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });

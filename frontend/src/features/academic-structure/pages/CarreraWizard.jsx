@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useCreateProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
+import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import {
   countErrors,
@@ -44,6 +45,7 @@ function estadoInicial() {
     totalYears: '',
     level: '',
     teachingMode: '',
+    area: '',
     totalCreditsRequired: '',
     price: '',
     enrollmentFee: '',
@@ -71,9 +73,9 @@ function reducer(state, action) {
 }
 
 function visibleBasicErrors(state) {
-  const found = validateProgramFields(state, { requireCredits: false });
+  const found = validateProgramFields(state, { requireCredits: false, requireArea: true });
   return Object.fromEntries(
-    Object.entries({ name: found.name, totalYears: found.totalYears }).filter(([, v]) => v),
+    Object.entries({ name: found.name, totalYears: found.totalYears, area: found.area }).filter(([, v]) => v),
   );
 }
 
@@ -129,6 +131,17 @@ function Paso1Datos({ state, dispatch, onCancel }) {
         options={TEACHING_MODE_OPTIONS}
       />
 
+      <SelectField
+        id="program-area"
+        label="Categoría"
+        plainLabel
+        required
+        error={errors.area}
+        value={state.area}
+        onChange={(v) => dispatch({ type: 'SET', campo: 'area', valor: v })}
+        options={REQUIRED_CATEGORY_OPTIONS}
+      />
+
       {countErrors(errors) > 0 && (
         <FieldError className="text-size-13">
           {invalidFieldsSummary(errors)}
@@ -165,6 +178,7 @@ function Paso2Contenido({ state, dispatch }) {
         totalYears: parseInt(state.totalYears),
         ...(state.level && { level: state.level }),
         ...(state.teachingMode && { teachingMode: state.teachingMode }),
+        area: state.area,
         totalCreditsRequired: parseInt(state.totalCreditsRequired),
         price: { amount: String(parseFloat(state.price)), currency: 'ARS' },
         enrollmentFeeAmount: { amount: String(parseFloat(state.enrollmentFee)), currency: 'ARS' },
@@ -275,6 +289,7 @@ const FIELD_KEYS = [
   'totalYears',
   'level',
   'teachingMode',
+  'area',
   'totalCreditsRequired',
   'price',
   'enrollmentFee',
