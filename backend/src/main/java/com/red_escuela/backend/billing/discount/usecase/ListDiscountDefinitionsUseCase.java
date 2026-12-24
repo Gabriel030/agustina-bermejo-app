@@ -8,5 +8,6 @@ import com.red_escuela.backend.billing.discount.domain.DiscountDefinitionType;
 import java.util.List;
 
 public interface ListDiscountDefinitionsUseCase {
-    List<DiscountDefinitionCatalogEntry> listDiscountDefinitions(DiscountDefinitionType type, DiscountDefinitionStatus status, CohortPromotionStatus cohortPromotionStatus);
+    List<DiscountDefinitionCatalogEntry> listDiscountDefinitions(DiscountDefinitionType type, DiscountDefinitionStatus status, CohortPromotionStatus cohortPromotionStatus,
+                                                                    Integer lectiveYear);
 }

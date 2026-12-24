@@ -221,6 +221,18 @@ describe('EmitDebtException', () => {
     expect(screen.queryByRole('button', { name: 'Emitir por excepción' })).not.toBeInTheDocument();
   });
 
+  it('showsTheStudentWithoutDebtErrorAndKeepsTheFormWhenIssuing', async () => {
+    mockIssue(() => HttpResponse.json(errorBody('STUDENT_WITHOUT_DEBT'), { status: 409 }));
+    renderScreen();
+    await pickStudent();
+    await fillReason(REASON_OK);
+
+    await userEvent.click(submitButton());
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('La excepción por deuda solo se puede emitir a un alumno con deuda.'));
+    expect(screen.getByLabelText(/Motivo/)).toHaveValue(REASON_OK);
+  });
+
   it('showsTheServerErrorAndKeepsTheFormWhenIssuingFails', async () => {
     mockIssue(() => HttpResponse.json(errorBody('DOCUMENT_OPERATION_PENDING'), { status: 409 }));
     renderScreen();

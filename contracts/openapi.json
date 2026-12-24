@@ -75594,6 +75594,14 @@
             "enum" : [ "UPCOMING", "OPEN", "QUOTA_FULL", "ENROLLMENT_CLOSED", "FINISHED", "CLOSED" ],
             "type" : "string"
           }
+        }, {
+          "in" : "query",
+          "name" : "lectiveYear",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
         } ],
         "responses" : {
           "200" : {
