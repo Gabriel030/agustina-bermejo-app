@@ -161,7 +161,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `facturacion/alumnos/:studentId/cargar-comprobante` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `facturacion/cuotas/:invoiceId/nota-de-credito` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `feriados` | administrativo, subdirector | administrativo, subdirector | set-up-school-year/holidays | F |  |
-| `financiero` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
+| `financiero` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign; billing/financial-projection (solapa Proyección) | J |  |
 | `financiero/anios-lectivos` | director | — | set-up-school-year/open-school-year | F |  |
 | `firmantes` | administrativo, subdirector, director | administrativo, subdirector, director | exams-and-graduation/certificate-template-and-signatories | I |  |
 | `gestion-academica` | administrativo, subdirector, director | administrativo, subdirector, director | set-up-school-year/create-subject-and-course | F |  |
