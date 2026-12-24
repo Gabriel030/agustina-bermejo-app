@@ -75,6 +75,7 @@ y `~/.claude/instructions/workflow-git.md`):
 | Agregar un **diseño nuevo**, restilizar por tokens o entender qué se centraliza | [docs/context/design-system.md](docs/context/design-system.md) |
 | **Desplegar** a un servidor (Docker, Caddy, variables, runbook) | [docs/deploy/README.md](docs/deploy/README.md) |
 | **Costo del CI**: minutos facturables por job, qué corre en un PR, `ci-full`, tope de gasto | [docs/context/ci-costos.md](docs/context/ci-costos.md) |
+| **Novedades de versión**: escribir la novedad de un PR, cortar un release, el check `sin-novedad` | [docs/context/release-notes.md](docs/context/release-notes.md) |
 | **Debuggear** algo que no arranca o falla localmente | [docs/context/debugging.md](docs/context/debugging.md) |
 | **Git / commits / PRs / ramas / CI local / migraciones / Backport** | [docs/context/workflow.md](docs/context/workflow.md) |
 | Elegir **qué componente usar** / listar componentes en una spec | [docs/context/components.md](docs/context/components.md) |
