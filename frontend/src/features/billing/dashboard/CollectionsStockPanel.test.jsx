@@ -130,17 +130,29 @@ describe('collections stock panel', () => {
     install({ partial: false });
     renderFinancial();
     await screen.findByText('Deuda vencida por antigüedad', { selector: 'h3' });
-    await waitFor(() => expect(document.querySelector('.recharts-area')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('.recharts-pie')).not.toBeNull());
     expect(screen.queryByText('Último dato del mes')).not.toBeInTheDocument();
   });
 
-  it('draws the buckets as stacked areas and the students as a line', async () => {
+  it('shows the four age buckets of the chosen month as a donut with the total in its center and their amounts', async () => {
     install();
     const { container } = renderFinancial();
 
-    await screen.findByText('Deuda vencida por antigüedad', { selector: 'h3' });
-    await waitFor(() => expect(container.querySelectorAll('.recharts-area').length).toBe(4));
-    expect(container.querySelector('.recharts-line')).not.toBeNull();
+    const title = await screen.findByText('Deuda vencida por antigüedad', { selector: 'h3' });
+    const card = title.closest('[class*="p-5"]');
+    await waitFor(() => expect(container.querySelector('.recharts-pie')).not.toBeNull());
+    expect(within(card).getByText('Deuda vencida')).toBeInTheDocument();
+    expect(within(card).getByText(/295\.000/)).toBeInTheDocument();
+    expect(within(card).getByText('1 a 30 días').closest('li')).toHaveTextContent(/100\.000/);
+    expect(within(card).getByText('Más de 90 días').closest('li')).toHaveTextContent(/120\.000/);
+  });
+
+  it('shows the students in debt of the chosen month as an indicator next to the donut', async () => {
+    install();
+    renderFinancial();
+
+    const label = await screen.findByText('Alumnos con deuda', { selector: 'dt' });
+    expect(within(label.parentElement).getByText('4')).toBeInTheDocument();
   });
 
   it('asks for the stock with the chosen currency and program', async () => {

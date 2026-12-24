@@ -47,6 +47,7 @@ class ResumeRejectedAllocationIT extends AbstractInvoiceCancellationIT {
 
     @Test
     @Tag("B2-38")
+    @Tag("D-313")
     void aRequestRejectedOnResumeAllocatesTheAccountCredit() throws Exception {
         BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
         Setup setup = requestAlreadyDoomedWithCreditWaiting();

@@ -1,11 +1,21 @@
 import { sectionConfigSectionId } from '../lib/sectionConfigKey';
 import { StatusPill } from '@/components/StatusPill';
 import { BandejaTramites } from '@/components/BandejaTramites';
+import { TrayRowDecision } from '@/components/director/TrayRowDecision';
 import {
+  useApproveEvaluationConfig,
   useConfigsPendientes,
   useHistorialAprobaciones,
+  useRejectEvaluationConfig,
 } from '@/features/evaluation/hooks/useEvaluationConfig';
+import { useTrayDecision } from '@/hooks/useTrayDecision';
 import { ESTADO_CONFIG_LABEL } from '@/lib/comisiones';
+
+const CONFIG_DECISION_COPY = {
+  approveTitle: 'Aprobar configuración',
+  rejectTitle: 'Rechazar configuración',
+  rejectPlaceholder: 'Ej: faltan fechas de TP2 y TP3...',
+};
 
 function getRowPath(config) {
   return `/director/revisar-configuracion/${sectionConfigSectionId(config)}`;
@@ -49,6 +59,29 @@ function getDate(config, tab) {
 }
 
 export function DirectorAprobacionesConfigEvaluacion({ embedded = false }) {
+  const approveConfig = useApproveEvaluationConfig();
+  const rejectConfig = useRejectEvaluationConfig();
+  const decision = useTrayDecision({
+    approve: (config) => approveConfig.mutateAsync({ config }),
+    reject: (config, reason) => rejectConfig.mutateAsync({ config, reason }),
+    approvedMessage: 'Configuración aprobada',
+    rejectedMessage: 'Configuración rechazada',
+  });
+  const confirming = approveConfig.isPending || rejectConfig.isPending;
+
+  function renderRowActions(config) {
+    return (
+      <TrayRowDecision
+        itemName={getRowTitle(config)}
+        summary={getRowTitle(config)}
+        copy={CONFIG_DECISION_COPY}
+        confirming={confirming}
+        onApprove={() => decision.approve(config)}
+        onReject={(reason) => decision.reject(config, reason)}
+      />
+    );
+  }
+
   return (
     <BandejaTramites
       embedded={embedded}
@@ -61,6 +94,7 @@ export function DirectorAprobacionesConfigEvaluacion({ embedded = false }) {
       getRowTitle={getRowTitle}
       getRowDetail={getRowDetail}
       renderStatus={renderStatus}
+      renderRowActions={renderRowActions}
       getSearchText={getSearchText}
       getDate={getDate}
     />

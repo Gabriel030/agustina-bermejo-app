@@ -23,9 +23,9 @@ function toLocalDay(date) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function buildColumns({ isHistory, getRowPath, getRowTitle, getRowDetail, renderStatus, getDate, dateLabel }) {
+function buildColumns({ isHistory, getRowPath, getRowTitle, getRowDetail, renderStatus, renderRowActions, getDate, dateLabel }) {
   const tab = isHistory ? 'historial' : 'pendientes';
-  return [
+  const columns = [
     {
       id: 'title',
       header: 'Trámite',
@@ -78,6 +78,16 @@ function buildColumns({ isHistory, getRowPath, getRowTitle, getRowDetail, render
       cell: ({ row }) => <div className="flex flex-wrap items-center gap-2">{renderStatus(row.original)}</div>,
     },
   ];
+  if (renderRowActions && !isHistory) {
+    columns.push({
+      id: 'decision',
+      header: '',
+      enableSorting: false,
+      meta: { cardAction: true },
+      cell: ({ row }) => renderRowActions(row.original),
+    });
+  }
+  return columns;
 }
 
 export function BandejaTramites({
@@ -89,6 +99,7 @@ export function BandejaTramites({
   getRowTitle,
   getRowDetail,
   renderStatus,
+  renderRowActions,
   getSearchText,
   getDate,
   emptyPendingTitle = 'Nada pendiente',
@@ -154,10 +165,11 @@ export function BandejaTramites({
         getRowTitle,
         getRowDetail,
         renderStatus,
+        renderRowActions,
         getDate,
         dateLabel: isHistory ? 'Decidido' : pendingDateLabel,
       }),
-    [isHistory, getRowPath, getRowTitle, getRowDetail, renderStatus, getDate, pendingDateLabel],
+    [isHistory, getRowPath, getRowTitle, getRowDetail, renderStatus, renderRowActions, getDate, pendingDateLabel],
   );
 
   const emptyTitle = list.length === 0 ? (isHistory ? emptyHistoryTitle : emptyPendingTitle) : 'Nada coincide con la búsqueda';
