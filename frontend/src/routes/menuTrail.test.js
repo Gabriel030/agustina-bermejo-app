@@ -75,8 +75,14 @@ describe('composeMenuTrail', () => {
     ['/director/egresos', ['Títulos', 'Egresos']],
     ['/director/constancias-por-excepcion', ['Títulos', 'Constancia por excepción de deuda']],
     ['/director/backups', ['Instituto', 'Backups']],
+    ['/director/cierres-de-comision', ['Cursada', 'Cierres de comisión']],
   ])('puts the director screen %s under its new group', (path, labels) => {
     expect(composeMenuTrail(groupsOf('director'), path, []).map((crumb) => crumb.label)).toEqual(labels);
+  });
+
+  it('puts the administrative closures screen under Cursada', () => {
+    const crumbs = composeMenuTrail(groupsOf('administrativo'), '/administrativo/cierres-de-comision', []);
+    expect(crumbs.map((crumb) => crumb.label)).toEqual(['Cursada', 'Cierres de comisión']);
   });
 
   it('names the renamed screens', () => {
