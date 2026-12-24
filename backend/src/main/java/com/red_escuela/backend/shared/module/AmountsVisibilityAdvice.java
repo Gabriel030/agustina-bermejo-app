@@ -10,11 +10,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 @RestControllerAdvice(annotations = HidesAmountsFromPreceptor.class)
-public class PreceptorAmountsVisibilityAdvice implements ResponseBodyAdvice<Object> {
+public class AmountsVisibilityAdvice implements ResponseBodyAdvice<Object> {
 
-    private final PreceptorAmountsVisibilityPolicy policy;
+    private final AmountsVisibilityPolicy policy;
 
-    public PreceptorAmountsVisibilityAdvice(PreceptorAmountsVisibilityPolicy policy) {
+    public AmountsVisibilityAdvice(AmountsVisibilityPolicy policy) {
         this.policy = policy;
     }
 
