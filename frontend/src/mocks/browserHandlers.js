@@ -3,6 +3,7 @@ import { handlers } from '@/test/mocks/handlers';
 import { mockProfileFor } from '@/mocks/mockRoles';
 import { informativeSession } from '@/test/mocks/informativeSessionHandlers';
 import { buildCurriculumPlanBrowserHandlers } from '@/mocks/curriculumPlanBrowserHandlers';
+import { buildPlanTransitionBatchBrowserHandlers } from '@/mocks/planTransitionBatchBrowserHandlers';
 import { billingRunsBrowserHandlers } from '@/mocks/billingRunsBrowserHandlers';
 import { buildClassroomBrowserHandlers } from '@/mocks/classroomBrowserHandlers';
 import { shiftBrowserHandlers } from '@/mocks/shiftBrowserHandlers';
@@ -100,6 +101,7 @@ export function buildBrowserHandlers(roleKey) {
   return [
     http.get(`${API}/me`, () => HttpResponse.json(mockProfileFor(roleKey))),
     ...buildCurriculumPlanBrowserHandlers(),
+    ...buildPlanTransitionBatchBrowserHandlers(),
     ...courseCycleHandlers(),
     http.get(`${API}/debt-block-rules`, () =>
       HttpResponse.json([

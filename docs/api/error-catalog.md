@@ -67,6 +67,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `APPLICATION_DOCUMENT_TOO_LARGE` | no | `ApplicationDocumentTooLargeException` | enrollment |
 | `ATTENDANCE_STATUS_NOT_RECORDABLE` | no | `AttendanceStatusNotRecordableException` | attendance |
 | `BANK_TRANSFER_DETAILS_REQUIRED` | no | `BankTransferDetailsRequiredException` | billing |
+| `BILLING_RECIPIENT_CUIT_REQUIRED` | no | `BillingRecipientCuitRequiredException` | billing |
+| `BILLING_RECIPIENT_DNI_REQUIRES_FINAL_CONSUMER` | no | `BillingRecipientDniRequiresFinalConsumerException` | billing |
 | `BIRTH_DATE_REQUIRED` | no | `BirthDateRequiredException` | identity |
 | `BRANDING_FILE_UNREADABLE` | no | `BrandingFileUnreadableException` | platform |
 | `BROADCAST_BODY_REQUIRED` | no | `BroadcastBodyRequiredException` | notification |
@@ -160,6 +162,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_ADVANCE_PRICE` | no | `InvalidAdvancePriceException` | billing |
 | `INVALID_AD_HOC_FEE_TYPE` | no | `InvalidAdHocFeeTypeException` | billing |
 | `INVALID_ANNUAL_UPFRONT_SETTINGS` | no | `InvalidAnnualUpfrontSettingsException` | billing |
+| `INVALID_BILLING_DOCUMENT_NUMBER` | no | `InvalidBillingDocumentNumberException` | billing |
 | `INVALID_BILLING_RUN_RANGE` | no | `InvalidBillingRunRangeException` | billing |
 | `INVALID_BRANDING_IMAGE` | no | `InvalidBrandingImageException` | identity |
 | `INVALID_CERTIFICATE_CODE` | no | `InvalidCertificateCodeException` | graduation |
@@ -171,6 +174,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_CONFIGURATION_VALUES` | no | `InvalidConfigurationValuesException` | billing |
 | `INVALID_COREQUISITE` | no | `InvalidCorequisiteException` | academicstructure |
 | `INVALID_CREDIT_NOTE_REASON` | no | `InvalidCreditNoteReasonException` | billing |
+| `INVALID_CUIT` | no | `InvalidCuitException` | billing |
 | `INVALID_CURRENT_PASSWORD` | no | `InvalidCurrentPasswordException` | identity |
 | `INVALID_CURRICULUM_PLAN_DATES` | no | `InvalidCurriculumPlanDatesException` | academicstructure |
 | `INVALID_DATE_RANGE` | no | `InvalidDateRangeException` | shared |
@@ -245,6 +249,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_REQUIRED` | no | `PaymentRejectionReasonRequiredException` | billing |
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
+| `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
 | `PRECEPTOR_ASSIGNMENT_TARGET_INVALID` | no | `PreceptorAssignmentTargetInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_DATES_INVALID` | no | `PreceptorCoverageDatesInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_SAME_PERSON` | no | `PreceptorCoverageSamePersonException` | identity |
@@ -283,6 +288,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STANDING_EVIDENCE_INVALID` | no | `StandingEvidenceInvalidException` | graduation |
 | `STANDING_EVIDENCE_REQUIRED` | no | `StandingEvidenceRequiredException` | graduation |
 | `STANDING_NOT_CONFIRMED` | no | `StandingNotConfirmedException` | graduation |
+| `STUDENT_AGE_RANGE_INVALID` | no | `StudentAgeRangeInvalidException` | identity |
 | `STUDENT_CURRENT_ACCOUNT_CURRENCY_MISMATCH` | no | `StudentCurrentAccountCurrencyMismatchException` | billing |
 | `STUDENT_LIST_SORT_INVALID` | no | `StudentListSortInvalidException` | identity |
 | `STUDENT_NOT_ACTIVE` | no | `StudentNotActiveException` | identity |
@@ -327,6 +333,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 |---|---|---|---|
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
+| `BILLING_RECIPIENT_MINOR_NOT_ALLOWED` | no | `BillingRecipientMinorNotAllowedException` | billing |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
 | `DISCOUNT_OFFER_SELF_APPROVAL` | no | `DiscountOfferSelfApprovalException` | crm |
 | `EMAIL_NOT_VERIFIED` | no | `EmailNotVerifiedException` | identity |
@@ -434,12 +441,15 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NO_ACTIVE_LATE_PAYMENT_SETTINGS` | no | `NoActiveLatePaymentSettingsException` | billing |
 | `PASSKEY_NOT_AVAILABLE` | no | `PasskeyNotAvailableException` | identity |
 | `PASSKEY_NOT_FOUND` | no | `PasskeyNotFoundException` | identity |
+| `PAYMENT_ALLOCATION_NOT_FOUND` | no | `PaymentAllocationNotFoundException` | billing |
 | `PAYMENT_GATEWAY_NOT_FOUND` | no | `PaymentGatewayNotFoundException` | billing |
 | `PAYMENT_NOT_FOUND` | no | `PaymentNotFoundException` | billing |
 | `PAYMENT_PLAN_OPTION_NOT_FOUND` | no | `PaymentPlanOptionNotFoundException` | billing |
 | `PAYMENT_RECEIPT_FILE_NOT_FOUND` | no | `PaymentReceiptFileNotFoundException` | billing |
 | `PAYMENT_RECEIPT_NOT_FOUND` | no | `PaymentReceiptNotFoundException` | billing |
 | `PERSON_NOT_FOUND` | no | `PersonNotFoundException` | identity |
+| `PLAN_TRANSITION_BATCH_NOT_FOUND` | no | `PlanTransitionBatchNotFoundException` | enrollment |
+| `PLAN_TRANSITION_CANDIDATE_NOT_FOUND` | no | `PlanTransitionCandidateNotFoundException` | enrollment |
 | `PRECEPTOR_ASSIGNMENT_NOT_FOUND` | no | `PreceptorAssignmentNotFoundException` | identity |
 | `PRECEPTOR_ASSIGNMENT_SECTION_NOT_FOUND` | no | `PreceptorAssignmentSectionNotFoundException` | identity |
 | `PRECEPTOR_COVERAGE_NOT_FOUND` | no | `PreceptorCoverageNotFoundException` | identity |
@@ -577,6 +587,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CYCLE_NOT_PENDING_APPROVAL` | no | `CycleNotPendingApprovalException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_ALREADY_ACTIVE` | no | `DebtBlockExceptionAlreadyActiveException` | billing |
 | `DEBT_BLOCK_EXCEPTION_ALREADY_REVOKED` | no | `DebtBlockExceptionAlreadyRevokedException` | billing |
+| `DEBT_BLOCK_EXCEPTION_NOT_NEEDED` | no | `DebtBlockExceptionNotNeededException` | billing |
+| `DEBT_BLOCK_EXCEPTION_REQUEST_ALREADY_PENDING` | no | `DebtBlockExceptionRequestAlreadyPendingException` | billing |
 | `DEBT_BLOCK_EXCEPTION_TERM_ALREADY_ENDED` | no | `DebtBlockExceptionTermAlreadyEndedException` | billing |
 | `DEBT_EXCEPTION_ALREADY_USED` | no | `DebtExceptionAlreadyUsedException` | graduation |
 | `DEBT_EXCEPTION_EXPIRED` | no | `DebtExceptionExpiredException` | graduation |
@@ -642,6 +654,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `FINAL_EXAM_BLOCKED_BY_ABSENCES` | no | `FinalExamBlockedByAbsencesException` | evaluation |
 | `FINAL_EXAM_PREREQUISITES_NOT_APPROVED` | no | `FinalExamPrerequisitesNotApprovedException` | evaluation |
 | `FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT` | no | `FinalExamRegistrationBlockedByDebtException` | billing |
+| `FORECAST_SNAPSHOT_ALREADY_SAVED` | no | `ForecastSnapshotAlreadySavedException` | billing |
 | `GLOBAL_ACCOUNT_INCONSISTENCY` | no | `GlobalAccountInconsistencyException` | billing |
 | `GRADE_CORRECTION_NO_CHANGE` | no | `GradeCorrectionNoChangeException` | evaluation |
 | `GRADE_CORRECTION_PERIOD_ENDED` | no | `GradeCorrectionPeriodEndedException` | evaluation |
@@ -785,6 +798,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PENDING_DEBT` | no | `PendingDebtException` | graduation |
 | `PERSON_ALREADY_ACTIVATED` | no | `PersonAlreadyActivatedException` | identity |
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
+| `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
 | `PRECEPTOR_COVERAGE_BATCH_TOO_LARGE` | no | `PreceptorCoverageBatchTooLargeException` | identity |
@@ -1127,6 +1142,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/exceptions/{targetId}/validation` | `CollectionReminderScheduleController#validateExceptionChange` |
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/validation` | `CollectionReminderScheduleController#validateGroupChange` |
 | POST | `/billing-runs/executions` | `BillingRunController#executeTodaysNightlyRun` |
+| POST | `/billing/forecast/snapshots` | `BillingForecastSnapshotController#saveSnapshot` |
 | POST | `/broadcasts` | `BroadcastDraftController#createBroadcastDraft` |
 | POST | `/broadcasts/audience-preview` | `BroadcastAudienceController#previewBroadcastAudience` |
 | POST | `/broadcasts/{id}/cancel` | `BroadcastLifecycleController#cancelBroadcast` |
@@ -1279,6 +1295,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/calendar/feed/token` | `MeCalendarFeedController#rotateMyCalendarFeedToken` |
 | POST | `/me/certificate-exceptions` | `MeCertificateExceptionController#request` |
 | POST | `/me/course-section-evaluation-configs/{courseSectionId}/submit` | `MeSectionEvaluationConfigController#submitCourseSectionForApproval` |
+| POST | `/me/debt-block-exception-requests` | `MeDebtBlockExceptionRequestController#requestException` |
 | POST | `/me/documents/{type}` | `MeOwnDocumentController#generate` |
 | POST | `/me/email-verification/resend` | `OwnEmailVerificationController#resend` |
 | POST | `/me/exam-board-registrations` | `MeExamBoardRegistrationController#register` |
@@ -1324,6 +1341,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/payments/{paymentId}/approval-revocation/preview` | `PaymentReversalPreviewController#previewApprovalRevocation` |
 | POST | `/payments/{paymentId}/chargebacks` | `PaymentReversalController#registerChargeback` |
 | POST | `/payments/{paymentId}/chargebacks/preview` | `PaymentReversalPreviewController#previewChargebackRegistration` |
+| POST | `/plan-transition-batches` | `PlanTransitionBatchController#create` |
+| POST | `/plan-transition-batches/{id}/preview` | `PlanTransitionBatchController#generatePreview` |
 | POST | `/platform/event-dead-letters/{publicationId}/replay` | `PlatformEventDeadLetterController#replayEventDeadLetter` |
 | POST | `/preceptor-assignments` | `PreceptorAssignmentController#assign` |
 | POST | `/preceptor-coverage/reassign` | `PreceptorCoverageController#reassign` |
@@ -1410,6 +1429,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/students/{id}/withdraw` | `StudentController#withdraw` |
 | POST | `/students/{studentId}/cash-payments/preview` | `StudentPaymentController#previewCashPayment` |
 | POST | `/students/{studentId}/current-account/allocations` | `CurrentAccountAllocationController#allocateCredit` |
+| POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | `PaymentReversalController#undoAllocation` |
 | POST | `/students/{studentId}/debt-block-exceptions` | `DebtBlockController#grantException` |
 | POST | `/students/{studentId}/refund-requests/preview` | `RefundPreviewController#previewRefundOnBehalfOfStudent` |
 | POST | `/subject-sections/{id}/modification-request` | `AcademicOfferingCycleController#requestSectionModification` |

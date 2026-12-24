@@ -51,6 +51,7 @@
     "billing.grant_debt_block_exception",
     "billing.grant_student_discount",
     "billing.issue_credit_note",
+    "billing.manage_any_billing_recipient",
     "billing.manage_discount_definition",
     "billing.manage_mirror_external_payer",
     "billing.manage_reminder_config",
@@ -91,6 +92,7 @@
     "billing.review_bank_transfer_receipt",
     "billing.revoke_debt_block_exception",
     "billing.revoke_student_discount",
+    "billing.save_forecast_snapshot",
     "billing.select_payment_plan",
     "billing.simulate_monthly_run",
     "billing.submit_bank_transfer_receipt",
@@ -198,7 +200,7 @@
     "reports.read_status_matrix"
   ],
   "ALUMNO": [
-
+    "billing.read_own_billing_recipient"
   ],
   "DIRECTOR": [
     "academicstructure.assign_section_instructor",
@@ -286,6 +288,7 @@
     "billing.grant_student_discount",
     "billing.issue_credit_note",
     "billing.issue_monthly_invoices_manually",
+    "billing.manage_any_billing_recipient",
     "billing.manage_discount_definition",
     "billing.manage_mirror_external_payer",
     "billing.manage_payment_gateway",
@@ -319,6 +322,7 @@
     "billing.read_late_payment_settings",
     "billing.read_mirror_external_payer_status",
     "billing.read_overdue_contacts",
+    "billing.read_own_billing_recipient",
     "billing.read_payment_standing",
     "billing.read_payment_standing_history",
     "billing.read_prices",
@@ -338,10 +342,12 @@
     "billing.revoke_payment_approval",
     "billing.revoke_student_discount",
     "billing.run_billing",
+    "billing.save_forecast_snapshot",
     "billing.select_payment_plan",
     "billing.set_late_payment_settings",
     "billing.simulate_monthly_run",
     "billing.submit_bank_transfer_receipt",
+    "billing.undo_account_credit_allocation",
     "billing.validate_discount_definition",
     "billing.withdraw_authorization_request",
     "certificate.document_settings_manage",
@@ -532,9 +538,7 @@
     "identity.read_academic_settings",
     "platform.read_my_payment_methods"
   ],
-  "PLATFORM_ADMIN": [
-
-  ],
+  "PLATFORM_ADMIN": [],
   "PRECEPTOR": [
     "academicstructure.assign_section_instructor",
     "academicstructure.change_section_status",
@@ -662,6 +666,7 @@
     "billing.grant_debt_block_exception",
     "billing.grant_student_discount",
     "billing.issue_credit_note",
+    "billing.manage_any_billing_recipient",
     "billing.manage_discount_definition",
     "billing.manage_mirror_external_payer",
     "billing.manage_reminder_config",
@@ -702,6 +707,7 @@
     "billing.review_bank_transfer_receipt",
     "billing.revoke_debt_block_exception",
     "billing.revoke_student_discount",
+    "billing.save_forecast_snapshot",
     "billing.select_payment_plan",
     "billing.simulate_monthly_run",
     "billing.submit_bank_transfer_receipt",

@@ -122,6 +122,7 @@ const ACTIONS = {
   RESOLUTION_CREATED: ['Resolución académica cargada', 'success'],
   RESOLUTION_UPDATED: ['Resolución académica modificada', 'info'],
   PLAN_MAPPING_PUBLISHED: ['Mapeo entre planes publicado', 'success'],
+  PLAN_TRANSITION_BATCH_PREVIEWED: ['Vista previa de pase de plan generada', 'info'],
   DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
   WHATSAPP_DAILY_LIMIT_CHANGED: ['Tope diario de WhatsApp modificado', 'warning'],
@@ -131,6 +132,7 @@ const ACTIONS = {
   ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
   MIRROR_EXTERNAL_PAYER_MARKED: ['Alumno marcado como que paga por fuera', 'accent'],
   MIRROR_EXTERNAL_PAYER_UNMARKED: ['Marca de pago por fuera retirada', 'neutral'],
+  BILLING_RECIPIENT_CHANGED: ['Datos de facturación cambiados', 'accent'],
 };
 
 const ENTITIES = {
@@ -174,7 +176,9 @@ const ENTITIES = {
   MONTHLY_INVOICE_RUN: 'Corrida mensual de facturación',
   ACADEMIC_RESOLUTION: 'Resolución académica',
   CURRICULUM_PLAN_MAPPING: 'Mapeo entre planes',
+  PLAN_TRANSITION_BATCH: 'Lote de pase de plan',
   MIRROR_EXTERNAL_PAYER: 'Alumno que paga por fuera',
+  BILLING_RECIPIENT_PROFILE: 'Datos de facturación',
   PLATFORM_INSTITUTE: 'Instituto del panel',
   EVENT_PUBLICATION: 'Evento interno',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',

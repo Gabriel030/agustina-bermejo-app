@@ -109,6 +109,7 @@ export function useStudentCalendarState() {
     setSubject,
     selectDay: (dateKey) => setSelectedDate(parseDateKey(dateKey)),
     goToToday: () => setSelectedDate(today),
+    selectMonth: (year, month) => setSelectedDate((current) => new Date(year, month, Math.min(current.getDate(), new Date(year, month + 1, 0).getDate()))),
     shift: (amount) => setSelectedDate((current) => shiftSelection(current, view, amount, today)),
   };
 }

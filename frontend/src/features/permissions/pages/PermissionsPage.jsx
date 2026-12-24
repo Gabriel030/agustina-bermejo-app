@@ -149,7 +149,7 @@ function PermissionsGrid({ catalog, grid }) {
         <Notice tone="warning" role="status" className="flex items-start gap-2.5 px-3.5 py-3 text-size-13">
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>
-            <b>Estás viendo la grilla en modo lectura.</b> Solo el Director puede modificar los permisos. El Subdirector y el resto de los roles pueden verlos, no cambiarlos. Si necesitás un cambio, pedíselo al Director.
+            <b>Estás viendo la grilla en modo lectura.</b> Solo el ADMIN puede modificar los permisos. El Subdirector y el resto de los roles pueden verlos, no cambiarlos. Si necesitás un cambio, pedíselo al ADMIN.
           </p>
         </Notice>
       )}

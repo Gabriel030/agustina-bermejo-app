@@ -34,6 +34,7 @@ const SECTION = {
   finalScore: 0,
   subjectCode: 'HA1',
   schedule: 'Lun 18:30-21:30',
+  slots: [],
   instructorTitular: 'Marcos Peña',
   instructorAdjunto: 'Sin adjunto',
   finalGradeType: 'FINAL_EXAM',

@@ -70,6 +70,20 @@ describe('InstitutoDetalle', () => {
     expect(screen.queryByRole('switch', { name: 'Facturación' })).not.toBeInTheDocument();
   });
 
+  it('warnsThatChangesStayPendingWhileTheInstituteIsOffline', async () => {
+    server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([{ ...institute, connectionState: 'OFFLINE' }])));
+    renderPage();
+
+    expect(await screen.findByText('El instituto está sin conexión')).toBeInTheDocument();
+  });
+
+  it('showsNoOfflineWarningWhileTheInstituteIsConnected', async () => {
+    renderPage();
+
+    await screen.findByRole('heading', { name: 'Instituto Belgrano' });
+    expect(screen.queryByText('El instituto está sin conexión')).not.toBeInTheDocument();
+  });
+
   it('linksToTheSameInstituteRegisteredInTheOtherEnvironment', async () => {
     server.use(
       http.get(INSTITUTES_URL, () => HttpResponse.json([{ ...institute, environment: 'PROD' }, { ...institute, id: 7, environment: 'DEV', hostLabel: 'pc-servidor' }])),

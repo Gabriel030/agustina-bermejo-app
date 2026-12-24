@@ -5,6 +5,11 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
+import {
+  blockedByDebtEligibility,
+  examBoardRegistrationEligibility,
+  examBoardRegistrationEligibilityHandler,
+} from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { TabMesasDeExamen, LlamadosDisponibles } from '@/features/evaluation/components/TabMesasDeExamen';
 
@@ -124,5 +129,56 @@ describe('TabMesasDeExamen', () => {
     expect(screen.getByText('Motivo: Paro docente')).toBeInTheDocument();
     expect(screen.getByText('De baja')).toBeInTheDocument();
     expect(screen.getByText('Ausente')).toBeInTheDocument();
+  });
+});
+
+describe('LlamadosDisponibles debt notice', () => {
+  const renderCalls = () => {
+    server.use(http.get(`${API}/me/exam-boards`, () => HttpResponse.json([examBoardFixture()])));
+    renderWithProviders(<LlamadosDisponibles subjectId={3} programSectionEnrollmentId={9} misInscripciones={[]} />);
+  };
+
+  it('blocks the sign-up and shows the overdue count and amount when the student is blocked by debt', async () => {
+    server.use(examBoardRegistrationEligibilityHandler(() => HttpResponse.json(blockedByDebtEligibility({ overdueDocuments: 3, overdueAmount: { amount: '142500.00', currency: 'ARS' } }))));
+    renderCalls();
+
+    expect(await screen.findByText('No podés inscribirte: tenés 3 comprobantes vencidos')).toBeInTheDocument();
+    expect(screen.getByText('$ 142.500')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir a Pagos' })).toHaveAttribute('href', '/alumno/pagos');
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeDisabled();
+    expect(screen.getByText('Bloqueado por deuda')).toBeInTheDocument();
+  });
+
+  it('explains that a payment under review unblocks once approved', async () => {
+    server.use(examBoardRegistrationEligibilityHandler(() => HttpResponse.json(blockedByDebtEligibility({ paymentUnderReview: true }))));
+    renderCalls();
+
+    expect(await screen.findByText('Tu pago está en revisión: se destraba cuando se apruebe')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeDisabled();
+    expect(screen.getByText('Pago en revisión')).toBeInTheDocument();
+  });
+
+  it('shows the active exception expiry and keeps the sign-up enabled', async () => {
+    server.use(examBoardRegistrationEligibilityHandler(() => HttpResponse.json(examBoardRegistrationEligibility({ exceptionExpiresAt: '2027-03-15T23:59:59Z' }))));
+    renderCalls();
+
+    expect(await screen.findByText('Vence el 15 de marzo de 2027.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeEnabled();
+  });
+
+  it('shows no notice when the student has no debt', async () => {
+    renderCalls();
+
+    expect(await screen.findByRole('button', { name: 'Inscribirme a este llamado' })).toBeEnabled();
+    expect(screen.queryByText(/No podés inscribirte/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the sign-up enabled and offers a retry when the debt check fails', async () => {
+    server.use(examBoardRegistrationEligibilityHandler(() => new HttpResponse(null, { status: 500 })));
+    renderCalls();
+
+    expect(await screen.findByText('No pudimos revisar tu deuda')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeEnabled();
   });
 });
