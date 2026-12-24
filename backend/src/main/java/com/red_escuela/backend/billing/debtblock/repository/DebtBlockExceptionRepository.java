@@ -45,4 +45,6 @@ public interface DebtBlockExceptionRepository extends JpaRepository<DebtBlockExc
     List<DebtBlockException> findDueToExpireOfStudent(@Param("studentId") Long studentId, @Param("moment") LocalDateTime moment);
 
     List<DebtBlockException> findByStudentIdOrderByGrantedAtDescIdDesc(Long studentId);
+
+    List<DebtBlockException> findByStudentIdAndContextAndTermIdOrderByGrantedAtDescIdDesc(Long studentId, DebtBlockContext context, Long termId);
 }
