@@ -142,6 +142,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL` | no | `FeatureChangeNotSupportedFromPanelException` | platform |
 | `FEATURE_CHANGE_REASON_INVALID` | no | `FeatureChangeReasonInvalidException` | platform |
 | `FEATURE_VALUE_INVALID` | no | `FeatureValueInvalidException` | platform |
+| `FEEDBACK_ATTACHMENT_REQUEST_INVALID` | no | `FeedbackAttachmentRequestInvalidException` | feedback |
 | `FEEDBACK_INVALID` | no | `FeedbackInvalidException` | feedback |
 | `FINAL_CALL_NOT_AFTER_LAST_EXAM` | no | `FinalCallNotAfterLastExamException` | evaluation |
 | `FINAL_EXAM_REQUIRES_REGULAR_STUDENT` | no | `FinalExamRequiresRegularStudentException` | evaluation |
@@ -456,6 +457,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PERSON_NOT_FOUND` | no | `PersonNotFoundException` | identity |
 | `PLAN_TRANSITION_BATCH_NOT_FOUND` | no | `PlanTransitionBatchNotFoundException` | enrollment |
 | `PLAN_TRANSITION_CANDIDATE_NOT_FOUND` | no | `PlanTransitionCandidateNotFoundException` | enrollment |
+| `PLATFORM_FEEDBACK_NOT_FOUND` | no | `PlatformFeedbackNotFoundException` | feedback |
 | `PRECEPTOR_ASSIGNMENT_NOT_FOUND` | no | `PreceptorAssignmentNotFoundException` | identity |
 | `PRECEPTOR_ASSIGNMENT_SECTION_NOT_FOUND` | no | `PreceptorAssignmentSectionNotFoundException` | identity |
 | `PRECEPTOR_COVERAGE_NOT_FOUND` | no | `PreceptorCoverageNotFoundException` | identity |
@@ -979,6 +981,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXAM_CERTIFICATE_BOARD_NOT_HELD` | no | `ExamCertificateBoardNotHeldException` | graduation |
 | `EXAM_CERTIFICATE_REGISTRATION_NOT_ELIGIBLE` | no | `ExamCertificateRegistrationNotEligibleException` | graduation |
 | `EXPORT_ROW_LIMIT_EXCEEDED` | no | `ExportRowLimitExceededException` | shared |
+| `FEEDBACK_ATTACHMENT_MISMATCH` | no | `FeedbackAttachmentMismatchException` | feedback |
 | `FEEDBACK_TOO_MANY_ATTACHMENTS` | no | `FeedbackTooManyAttachmentsException` | feedback |
 | `FIXED_TO_DIRECTOR_PERMISSION_NOT_EDITABLE` | no | `FixedToDirectorPermissionNotEditableException` | identity |
 | `FUTURE_DATE` | no | `FutureDateException` | enrollment |
