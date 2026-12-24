@@ -7,6 +7,7 @@ import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntryType;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetFilter;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetSort;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetTotals;
+import com.red_escuela.backend.crm.budget.domain.DiscountRates;
 import com.red_escuela.backend.crm.budget.dto.DiscountBudgetEntryFacetsResponse;
 import com.red_escuela.backend.crm.budget.dto.DiscountBudgetEntryResponse;
 import com.red_escuela.backend.crm.budget.dto.DiscountBudgetFacetsResponse;
@@ -18,12 +19,17 @@ import com.red_escuela.backend.crm.budget.repository.DiscountBudgetGridQuery;
 import com.red_escuela.backend.crm.budget.repository.DiscountBudgetRepository;
 import com.red_escuela.backend.crm.budget.repository.DiscountBudgetTotalsQuery;
 import com.red_escuela.backend.identity.api.PersonNameFinder;
+import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
+import com.red_escuela.backend.shared.module.AppliedDiscountQuery;
+import com.red_escuela.backend.shared.module.AppliedDiscountReadPort;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -38,15 +44,18 @@ public class DiscountBudgetReader {
     private final DiscountBudgetGridQuery gridQuery;
     private final DiscountBudgetEntryGridQuery entryGridQuery;
     private final PersonNameFinder personNameFinder;
+    private final AppliedDiscountReadPort appliedDiscountReadPort;
 
     public DiscountBudgetReader(DiscountBudgetRepository budgetRepository, DiscountBudgetTotalsQuery totalsQuery,
                                 DiscountBudgetGridQuery gridQuery, DiscountBudgetEntryGridQuery entryGridQuery,
-                                PersonNameFinder personNameFinder) {
+                                PersonNameFinder personNameFinder,
+                                AppliedDiscountReadPort appliedDiscountReadPort) {
         this.budgetRepository = budgetRepository;
         this.totalsQuery = totalsQuery;
         this.gridQuery = gridQuery;
         this.entryGridQuery = entryGridQuery;
         this.personNameFinder = personNameFinder;
+        this.appliedDiscountReadPort = appliedDiscountReadPort;
     }
 
     public DiscountBudgetResponse get(Long budgetId) {
@@ -55,7 +64,8 @@ public class DiscountBudgetReader {
         Map<Long, String> names = personNameFinder.findFullNamesByPersonId(List.of(budget.getCreatedByPersonId()));
         return DiscountBudgetResponse.of(budget.getId(), budget.getLine(), budget.getPeriodYear(),
                 budget.getPeriodStart(), budget.getPeriodEnd(), totals, budget.getVersion(),
-                budget.getCreatedByPersonId(), names.get(budget.getCreatedByPersonId()), budget.getCreatedAt());
+                budget.getCreatedByPersonId(), names.get(budget.getCreatedByPersonId()), budget.getCreatedAt(),
+                ratesOf(budget.getPeriodStart(), budget.getPeriodEnd(), budget.getLimit().currency()));
     }
 
     public PageResponse<DiscountBudgetResponse> list(DiscountBudgetFilter filter, DiscountBudgetSort sort, int page,
@@ -64,10 +74,13 @@ public class DiscountBudgetReader {
         int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);
         DiscountBudgetGridQuery.Page found = gridQuery.page(filter, sort, boundedPage, boundedSize);
         Map<Long, String> names = names(found.rows().stream().map(DiscountBudgetGridQuery.Row::createdByPersonId).toList());
+        Map<AppliedDiscountQuery, DiscountRates> ratesByPeriod = new HashMap<>();
         List<DiscountBudgetResponse> items = found.rows().stream()
                 .map(row -> DiscountBudgetResponse.of(row.id(), row.line(), row.year(),
                         row.periodStart(), row.periodEnd(), row.totals(), row.version(), row.createdByPersonId(),
-                        names.get(row.createdByPersonId()), row.createdAt()))
+                        names.get(row.createdByPersonId()), row.createdAt(),
+                        ratesByPeriod.computeIfAbsent(new AppliedDiscountQuery(row.periodStart(), row.periodEnd(),
+                                row.totals().limit().currency()), this::ratesOf)))
                 .toList();
         return new PageResponse<>(items, boundedPage, boundedSize, found.total());
     }
@@ -109,6 +122,14 @@ public class DiscountBudgetReader {
                 new DiscountBudgetEntryFacetsResponse.ExceptionFacet(true, facets.exceptional()),
                 new DiscountBudgetEntryFacetsResponse.ExceptionFacet(false, facets.ordinary()));
         return new DiscountBudgetEntryFacetsResponse(facets.total(), type, exception);
+    }
+
+    private DiscountRates ratesOf(LocalDate periodStart, LocalDate periodEnd, Currency currency) {
+        return ratesOf(new AppliedDiscountQuery(periodStart, periodEnd, currency));
+    }
+
+    private DiscountRates ratesOf(AppliedDiscountQuery query) {
+        return new DiscountRates(appliedDiscountReadPort.summarizeAppliedDiscounts(query));
     }
 
     private DiscountBudget requireBudget(Long budgetId) {
