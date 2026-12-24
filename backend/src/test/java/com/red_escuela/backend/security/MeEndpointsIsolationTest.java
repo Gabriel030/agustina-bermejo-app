@@ -89,7 +89,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "GET /me/student-discounts", "GET /me/waitlist-positions");
 
     private static final Set<String> COVERED_BY_SPECIFIC_CASES_HERE = Set.of(
-            "GET /me/exam-boards", "GET /me/notification-preferences", "PUT /me/notification-preferences",
+            "GET /me/exam-boards", "GET /me/exam-boards/registration-eligibility", "GET /me/notification-preferences", "PUT /me/notification-preferences",
             "DELETE /me/sessions");
 
     private static final Set<String> FUNCTIONAL_ONLY_WITHOUT_SECOND_USER = Set.of(

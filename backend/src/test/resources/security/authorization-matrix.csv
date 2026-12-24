@@ -324,6 +324,7 @@ GET,/me/exam-board-registrations,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/exam-board-registrations,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/exam-board-registrations/{id}/withdraw,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,exam-board-registration,
 GET,/me/exam-boards,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/me/exam-boards/registration-eligibility,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/invoices/{id}/bank-transfer-receipts,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,invoice,
 POST,/me/invoices/{id}/mp-preference,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,invoice,
 GET,/me/invoices/{id}/price-breakdown,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,invoice,
@@ -870,6 +871,7 @@ POST,/program-sections/{id}/grade-items/authorize,DENY,DENY,DENY,DENY,DENY,ALLOW
 POST,/program-sections/{id}/grade-items/return,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradeType"":""EXAM"",""sequenceNumber"":1,""reason"":""Revisar""}"
 GET,/grade-publication/inbox,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/grade-publication/inbox/summary,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+PUT,/subjects/{id}/debt-block,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""enrollmentDebtBlock"":{""mode"":""NEVER""},""reason"":""Motivo de prueba""}"
 PUT,/subjects/{id}/grade-publication-circuit,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradePublicationCircuit"":""DIRECT""}"
 PUT,/course-subjects/{id}/grade-publication-circuit,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradePublicationCircuit"":""DIRECT""}"
 GET,/grade-publication/inbox/detail,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,

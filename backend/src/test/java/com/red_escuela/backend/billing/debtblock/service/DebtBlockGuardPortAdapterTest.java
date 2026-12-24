@@ -12,10 +12,14 @@ import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import com.red_escuela.backend.shared.module.DebtBlockContext;
 import com.red_escuela.backend.shared.module.DebtBlockMode;
 import com.red_escuela.backend.shared.module.DebtBlockOverride;
+import com.red_escuela.backend.shared.domain.Currency;
+import com.red_escuela.backend.shared.domain.Money;
+import com.red_escuela.backend.shared.module.DebtBlockDecision;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,12 +28,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -200,5 +206,79 @@ class DebtBlockGuardPortAdapterTest {
         assertThatCode(() -> guard.verifyAllowedInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, 7L)).doesNotThrowAnyException();
         assertThatThrownBy(() -> guard.verifyAllowedInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, 8L))
                 .isInstanceOf(FinalExamRegistrationBlockedByDebtException.class);
+    }
+
+    private void detail(String arsAmount, boolean underReview) {
+        when(overdueDebtFinder.describeOverdueDocumentsCountingPendingReceipts(eq(STUDENT_ID), eq(TODAY), any()))
+                .thenReturn(new StudentOverdueDebtFinder.OverdueDocumentsDetail(new BigDecimal(arsAmount), underReview));
+    }
+
+    @Test
+    void decisionOverTheCapIsBlockedWithCountAmountAndReceiptFlag() {
+        rule(FINAL_EXAM, true, 1, List.of());
+        overdue(2);
+        detail("350.50", true);
+
+        DebtBlockDecision decision = guard.decideInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, null);
+
+        assertThat(decision.allowed()).isFalse();
+        assertThat(decision.overdueDocuments()).isEqualTo(2);
+        assertThat(decision.overdueAmount()).isEqualTo(Money.of(new BigDecimal("350.50"), Currency.ARS));
+        assertThat(decision.paymentUnderReview()).isTrue();
+        assertThat(decision.exceptionExpiresAt()).isNull();
+    }
+
+    @Test
+    void decisionWithinTheCapIsAllowedButKeepsTheDebtFigures() {
+        rule(FINAL_EXAM, true, 2, List.of());
+        overdue(2);
+        detail("80.00", false);
+
+        DebtBlockDecision decision = guard.decideInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, null);
+
+        assertThat(decision.allowed()).isTrue();
+        assertThat(decision.overdueDocuments()).isEqualTo(2);
+    }
+
+    @Test
+    void decisionWithNoDebtIsAllowedAndNeverAsksForTheDetail() {
+        rule(FINAL_EXAM, true, 0, List.of());
+        overdue(0);
+
+        DebtBlockDecision decision = guard.decideInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, null);
+
+        assertThat(decision.allowed()).isTrue();
+        assertThat(decision.overdueDocuments()).isZero();
+        verify(overdueDebtFinder, never()).describeOverdueDocumentsCountingPendingReceipts(any(), any(), any());
+    }
+
+    @Test
+    void decisionOffAndMirrorModesAreAllowedWithoutQueryingDebt() {
+        for (BillingMode mode : List.of(BillingMode.OFF, BillingMode.MIRROR)) {
+            when(billingMode.currentMode()).thenReturn(mode);
+            assertThat(guard.decideInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, null).allowed()).isTrue();
+        }
+        verifyNoInteractions(overdueDebtFinder);
+    }
+
+    @Test
+    void decisionWithExceptionInEffectIsAllowedAndCarriesItsExpiry() {
+        LocalDateTime expiresAt = LocalDateTime.of(2027, 4, 30, 23, 59);
+        rule(FINAL_EXAM, true, 0, List.of());
+        when(exceptionRepository.existsInEffect(eq(STUDENT_ID), eq(FINAL_EXAM), eq(7L), any())).thenReturn(true);
+        when(exceptionRepository.findLatestExpiryInEffect(eq(STUDENT_ID), eq(FINAL_EXAM), eq(7L), any())).thenReturn(Optional.of(expiresAt));
+
+        DebtBlockDecision decision = guard.decideInTerm(STUDENT_ID, FINAL_EXAM, DebtBlockOverride.GENERAL, 7L);
+
+        assertThat(decision.allowed()).isTrue();
+        assertThat(decision.exceptionExpiresAt()).isEqualTo(expiresAt);
+    }
+
+    @Test
+    void decisionWithNeverOverrideIsAllowedWithoutQueryingDebt() {
+        rule(FINAL_EXAM, true, 0, List.of());
+
+        assertThat(guard.decideInTerm(STUDENT_ID, FINAL_EXAM, new DebtBlockOverride(DebtBlockMode.NEVER, null), null).allowed()).isTrue();
+        verifyNoInteractions(overdueDebtFinder);
     }
 }

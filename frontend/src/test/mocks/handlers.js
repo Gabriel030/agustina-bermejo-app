@@ -29,7 +29,9 @@ import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
+import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
+import { annualUpfrontConfigurationHandlers } from '@/test/mocks/annualUpfrontConfigurationHandlers';
 import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
@@ -720,6 +722,11 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/curriculum-plans/:id/subjects`, () => HttpResponse.json([])),
+  http.get(`${API}/academic-resolutions`, () => HttpResponse.json([])),
+  http.get(`${API}/curriculum-plans/:id/precheck`, ({ params }) =>
+    HttpResponse.json({ planId: Number(params.id), previousPlanId: null, blocked: false, availableCredits: 0, requiredCredits: null, missingCredits: 0, totalsDefined: false, warnings: [] }),
+  ),
+  http.get(`${API}/curriculum-plans/:id/mappings`, () => HttpResponse.json([])),
   http.get(`${API}/courses`, () => HttpResponse.json([])),
   http.get(`${API}/informative-sessions`, () => HttpResponse.json([])),
   http.get(`${API}/courses/:id`, ({ params }) =>
@@ -920,6 +927,8 @@ export const handlers = [
   ...informativeSessionHandlers,
   ...newsItemHandlers,
   ...forecastHandlers,
+  ...annualUpfrontConfigurationHandlers,
+  ...examBoardRegistrationEligibilityHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
   ...billingRecipientHandlers,
