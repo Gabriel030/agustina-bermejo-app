@@ -15,6 +15,6 @@ public class RequestOwnIntermediateTitleCertificateService implements RequestOwn
 
     @Override
     public IntermediateTitleCertificateRequestResponse request(RequestIntermediateTitleCertificateCommand command) {
-        return requester.requestOwn(command.enrollmentId(), command.titleId());
+        return requester.requestOwn(command.enrollmentId(), command.titleId(), command.includePartialTranscript());
     }
 }

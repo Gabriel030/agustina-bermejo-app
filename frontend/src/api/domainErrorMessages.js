@@ -544,6 +544,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   INTERMEDIATE_TITLE_NOT_IN_PLAN: 'El título intermedio no pertenece al plan de esta matrícula.',
   INTERMEDIATE_TITLE_CERTIFICATE_PENDING_PAYMENTS: 'Tenés pagos pendientes. Regularizalos para pedir el certificado de título intermedio.',
   INTERMEDIATE_TITLE_CERTIFICATE_NOT_FOUND: 'No encontramos el certificado de título intermedio.',
+  PARTIAL_TRANSCRIPT_NOT_FOUND: 'No encontramos el analítico parcial del certificado de título intermedio.',
   INTERMEDIATE_TITLE_CERTIFICATE_REQUEST_NOT_FOUND: 'No encontramos el pedido de certificado de título intermedio.',
   INTERMEDIATE_TITLE_CERTIFICATE_ALREADY_ISSUED: 'Ya hay un certificado vigente de este título intermedio.',
   INTERMEDIATE_TITLE_CERTIFICATE_REQUEST_ALREADY_OPEN: 'Ya hay un pedido pendiente de certificado de este título intermedio.',

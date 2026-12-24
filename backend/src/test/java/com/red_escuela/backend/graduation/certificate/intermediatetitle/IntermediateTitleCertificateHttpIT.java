@@ -19,6 +19,7 @@ import com.red_escuela.backend.academicstructure.repository.ProgramSubjectReposi
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.entity.SubjectEquivalence;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.service.ProgramEnrollmentRaceFixtures;
 import com.red_escuela.backend.identity.entity.Person;
@@ -161,6 +162,40 @@ class IntermediateTitleCertificateHttpIT extends AbstractIntegrationTest {
         approveByCoursework(entries.get(0), LocalDate.of(2026, 4, 1));
         approveByCoursework(entries.get(1), LocalDate.of(2026, 7, 15));
     }
+
+private void approveByEquivalence(ProgramSubject entry, LocalDate recognizedOn) {
+    SubjectEquivalence equivalence = new SubjectEquivalence();
+    equivalence.setProgramEnrollment(enrollment);
+    equivalence.setSubjectId(entry.getSubject().getId());
+    equivalence.setOriginInstitution("Otra institución");
+    equivalence.setOriginSubjectName("Materia de origen");
+    equivalence.setOriginScore(Grade.of(new BigDecimal("9.00")));
+    equivalence.setRecognizedOn(recognizedOn);
+    equivalence.setResolutionNumber("R-1");
+    equivalence.setReason("Equivalencia de prueba");
+    equivalence.setRecordedById(enrollment.getStudent().getPerson().getId());
+    equivalence.setRecordedAt(LocalDateTime.of(2026, 5, 20, 10, 0));
+    entityManager.persist(equivalence);
+    entityManager.flush();
+}
+
+private long studentRequestsWithPartialTranscript(String studentToken) throws Exception {
+    return body(mockMvc.perform(post(ownRequestPath()).param("includePartialTranscript", "true").header("Authorization", studentToken))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.partialTranscriptRequested").value(true)))
+            .read("$.id", Number.class).longValue();
+}
+
+private String textOf(byte[] pdf) throws Exception {
+    try (PDDocument document = Loader.loadPDF(pdf)) {
+        return new PDFTextStripper().getText(document);
+    }
+}
+
+private void makeEligibleWithOneSubjectByEquivalence() {
+    approveByCoursework(entries.get(0), LocalDate.of(2026, 4, 1));
+    approveByEquivalence(entries.get(1), LocalDate.of(2026, 5, 20));
+    approveByCoursework(entries.get(2), LocalDate.of(2026, 8, 1));
+}
 
     private String ownRequestPath() {
         return "/me/program-enrollments/" + enrollment.getId() + "/intermediate-titles/" + title.getId() + "/certificate-requests";
@@ -359,5 +394,117 @@ class IntermediateTitleCertificateHttpIT extends AbstractIntegrationTest {
                         .header("Authorization", student))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("INTERMEDIATE_TITLE_NOT_IN_PLAN"));
+    }
+
+    @Test
+    void partialTranscriptListsOnlyTheTitleSubjectsWithGradeDateAndConditionAndIsADownloadApartFromTheCertificate() throws Exception {
+        makeEligibleWithOneSubjectByEquivalence();
+        String student = studentToken(enrollment);
+        long requestId = studentRequestsWithPartialTranscript(student);
+
+        long certificateId = approve(requestId).read("$.id", Number.class).longValue();
+
+        byte[] transcriptPdf = mockMvc.perform(get("/me/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId)
+                        .header("Authorization", student))
+                .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andReturn().getResponse().getContentAsByteArray();
+        String transcript = textOf(transcriptPdf);
+        assertThat(transcript).contains("ANALÍTICO PARCIAL").contains(entries.get(0).getSubject().getName())
+                .contains(entries.get(1).getSubject().getName()).doesNotContain(entries.get(2).getSubject().getName())
+                .contains("01/04/2026").contains("20/05/2026").contains("7,00").contains("9,00")
+                .contains("Aprobada").contains("Por equivalencia")
+                .contains("Este documento no reemplaza el título oficial").contains("Resolución oficial del título: Res. 1234/26");
+        byte[] certificatePdf = mockMvc.perform(get("/me/intermediate-title-certificates/{id}/pdf", certificateId)
+                        .header("Authorization", student))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        assertThat(textOf(certificatePdf)).contains("CERTIFICADO DE TÍTULO INTERMEDIO").doesNotContain("ANALÍTICO PARCIAL");
+    }
+
+    @Test
+    void partialTranscriptHasItsOwnVerifiableCodeAndAuditTrail() throws Exception {
+        makeEligible();
+        String student = studentToken(enrollment);
+        long certificateId = approve(studentRequestsWithPartialTranscript(student)).read("$.id", Number.class).longValue();
+
+        byte[] pdf = mockMvc.perform(get("/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId)
+                        .header("Authorization", staffToken("ADMINISTRATIVO")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+
+        String transcriptCode = decodeQr(pdf).substring(decodeQr(pdf).lastIndexOf('/') + 1);
+        mockMvc.perform(get("/public/documents/{code}", transcriptCode))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documentType").value("PARTIAL_TRANSCRIPT"))
+                .andExpect(jsonPath("$.status").value("VALID"));
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'PARTIAL_TRANSCRIPT_ISSUED'", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from intermediate_title_partial_transcript where certificate_id = ?", Integer.class,
+                certificateId)).isEqualTo(1);
+    }
+
+    @Test
+    void withoutTheOptionTheCertificateIsDeliveredAloneAndThereIsNoPartialTranscript() throws Exception {
+        makeEligible();
+        String student = studentToken(enrollment);
+        mockMvc.perform(post(ownRequestPath()).header("Authorization", student))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.partialTranscriptRequested").value(false));
+        long certificateId = approve(body(mockMvc.perform(get("/me/intermediate-title-certificate-requests").header("Authorization", student)))
+                .read("$[0].id", Number.class).longValue()).read("$.id", Number.class).longValue();
+
+        mockMvc.perform(get("/me/intermediate-title-certificates/{id}/pdf", certificateId).header("Authorization", student))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/me/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId).header("Authorization", student))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("PARTIAL_TRANSCRIPT_NOT_FOUND"));
+        assertThat(jdbc.queryForObject("select count(*) from intermediate_title_partial_transcript", Integer.class)).isZero();
+    }
+
+    @Test
+    void revokingTheCertificateAlsoRevokesThePartialTranscript() throws Exception {
+        makeEligible();
+        String student = studentToken(enrollment);
+        DocumentContext certificate = approve(studentRequestsWithPartialTranscript(student));
+        long certificateId = certificate.read("$.id", Number.class).longValue();
+        byte[] pdf = mockMvc.perform(get("/me/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId)
+                        .header("Authorization", student)).andReturn().getResponse().getContentAsByteArray();
+        String qr = decodeQr(pdf);
+        String transcriptCode = qr.substring(qr.lastIndexOf('/') + 1);
+
+        mockMvc.perform(post("/intermediate-title-certificates/{id}/revoke", certificateId).header("Authorization", staffToken("DIRECTOR"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Emitido por error\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/public/documents/{code}", transcriptCode)).andExpect(jsonPath("$.status").value("REVOKED"));
+        mockMvc.perform(get("/me/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId).header("Authorization", student))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId)
+                        .header("Authorization", staffToken("DIRECTOR")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anotherStudentAndNonStaffRolesCannotDownloadThePartialTranscript() throws Exception {
+        makeEligible();
+        ProgramEnrollment stranger = fixtures.programEnrollment(enrollment.getProgram());
+        entityManager.flush();
+        String owner = studentToken(enrollment);
+        long certificateId = approve(studentRequestsWithPartialTranscript(owner)).read("$.id", Number.class).longValue();
+
+        mockMvc.perform(get("/me/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId)
+                        .header("Authorization", studentToken(stranger)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId).header("Authorization", owner))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/intermediate-title-certificates/{id}/partial-transcript/pdf", certificateId)
+                        .header("Authorization", staffToken("DOCENTE")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void secretariaCanAskForThePartialTranscriptOnBehalfOfTheStudent() throws Exception {
+        makeEligible();
+        String path = "/program-enrollments/" + enrollment.getId() + "/intermediate-titles/" + title.getId() + "/certificate-requests";
+
+        mockMvc.perform(post(path).param("includePartialTranscript", "true").header("Authorization", staffToken("ADMINISTRATIVO")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.channel").value("STAFF"))
+                .andExpect(jsonPath("$.partialTranscriptRequested").value(true));
     }
 }

@@ -15,6 +15,6 @@ public class RequestIntermediateTitleCertificateForStudentService implements Req
 
     @Override
     public IntermediateTitleCertificateRequestResponse request(RequestIntermediateTitleCertificateCommand command) {
-        return requester.requestOnBehalfOfStudent(command.enrollmentId(), command.titleId());
+        return requester.requestOnBehalfOfStudent(command.enrollmentId(), command.titleId(), command.includePartialTranscript());
     }
 }

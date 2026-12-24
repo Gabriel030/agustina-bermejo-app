@@ -69,19 +69,21 @@ public class IntermediateTitleCertificateRequester {
     }
 
     @Transactional
-    public IntermediateTitleCertificateRequestResponse requestOwn(Long enrollmentId, Long titleId) {
+    public IntermediateTitleCertificateRequestResponse requestOwn(Long enrollmentId, Long titleId, boolean includePartialTranscript) {
         Long studentId = currentActorFinder.currentStudentId();
         ProgramEnrollment enrollment = programEnrollmentFinder.requireOwnedBy(enrollmentId, studentId);
-        return open(enrollment, titleId, IntermediateTitleCertificateRequestChannel.STUDENT);
+        return open(enrollment, titleId, includePartialTranscript, IntermediateTitleCertificateRequestChannel.STUDENT);
     }
 
     @Transactional
-    public IntermediateTitleCertificateRequestResponse requestOnBehalfOfStudent(Long enrollmentId, Long titleId) {
+    public IntermediateTitleCertificateRequestResponse requestOnBehalfOfStudent(Long enrollmentId, Long titleId,
+                                                                                    boolean includePartialTranscript) {
         ProgramEnrollment enrollment = programEnrollmentFinder.requireById(enrollmentId);
-        return open(enrollment, titleId, IntermediateTitleCertificateRequestChannel.STAFF);
+        return open(enrollment, titleId, includePartialTranscript, IntermediateTitleCertificateRequestChannel.STAFF);
     }
 
     private IntermediateTitleCertificateRequestResponse open(ProgramEnrollment enrollment, Long titleId,
+                                                             boolean includePartialTranscript,
                                                              IntermediateTitleCertificateRequestChannel channel) {
         LocalDateTime now = LocalDateTime.now(clock);
         Long studentId = enrollment.getStudent().getId();
@@ -103,10 +105,10 @@ public class IntermediateTitleCertificateRequester {
                 });
         String holderName = holderFactory.create(enrollment.getStudent(), "", title.name(), null, null, now.toLocalDate()).holderFullName();
         IntermediateTitleCertificateRequest saved = requestRepository.saveAndFlush(IntermediateTitleCertificateRequest.open(studentId,
-                enrollment.getId(), titleId, holderName, title.name(), currentActorFinder.currentPersonId(), now, channel));
+                enrollment.getId(), titleId, holderName, title.name(), currentActorFinder.currentPersonId(), now, channel, includePartialTranscript));
         auditTrail.record(new AuditRecord(AuditAction.INTERMEDIATE_TITLE_CERT_REQUESTED,
                 AuditEntityType.INTERMEDIATE_TITLE_CERTIFICATE_REQUEST, saved.getId(), null, "PENDING",
-                "enrollmentId=" + enrollment.getId() + ";titleId=" + titleId + ";channel=" + channel));
+                "enrollmentId=" + enrollment.getId() + ";titleId=" + titleId + ";channel=" + channel + ";partialTranscript=" + includePartialTranscript));
         return responses.of(saved);
     }
 }

@@ -60,6 +60,9 @@ public class IntermediateTitleCertificateRequest {
     @Column(name = "status", nullable = false, length = 20)
     private IntermediateTitleCertificateRequestStatus status;
 
+    @Column(name = "partial_transcript_requested", nullable = false, updatable = false)
+    private boolean partialTranscriptRequested;
+
     @Column(name = "certificate_id")
     private Long certificateId;
 
@@ -74,7 +77,8 @@ public class IntermediateTitleCertificateRequest {
 
     public static IntermediateTitleCertificateRequest open(Long studentId, Long programEnrollmentId, Long intermediateTitleId,
                                                            String holderFullName, String titleName, Long requestedById,
-                                                           LocalDateTime requestedAt, IntermediateTitleCertificateRequestChannel channel) {
+                                                           LocalDateTime requestedAt, IntermediateTitleCertificateRequestChannel channel,
+                                                           boolean partialTranscriptRequested) {
         return IntermediateTitleCertificateRequest.builder()
                 .studentId(studentId)
                 .programEnrollmentId(programEnrollmentId)
@@ -84,6 +88,7 @@ public class IntermediateTitleCertificateRequest {
                 .requestedById(requestedById)
                 .requestedAt(requestedAt)
                 .channel(channel)
+                .partialTranscriptRequested(partialTranscriptRequested)
                 .status(IntermediateTitleCertificateRequestStatus.PENDING)
                 .build();
     }
