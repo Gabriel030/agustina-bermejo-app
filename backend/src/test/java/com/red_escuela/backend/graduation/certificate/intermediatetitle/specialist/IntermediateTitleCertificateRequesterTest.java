@@ -86,7 +86,7 @@ class IntermediateTitleCertificateRequesterTest {
     void studentWithOverdueDebtUnderFullBillingIsRefusedAndNothingIsSaved() {
         when(overdueDebtProbe.hasOverdueDebt(7L)).thenReturn(true);
 
-        assertThatThrownBy(() -> requester.requestOwn(3L, 5L)).isInstanceOf(IntermediateTitleCertificatePendingPaymentsException.class);
+        assertThatThrownBy(() -> requester.requestOwn(3L, 5L, false)).isInstanceOf(IntermediateTitleCertificatePendingPaymentsException.class);
 
         verify(requestRepository, never()).saveAndFlush(any());
         verify(auditTrail, never()).record(any());
@@ -96,7 +96,7 @@ class IntermediateTitleCertificateRequesterTest {
     void studentWithoutDebtGetsAPendingStudentChannelRequest() {
         when(overdueDebtProbe.hasOverdueDebt(7L)).thenReturn(false);
 
-        requester.requestOwn(3L, 5L);
+        requester.requestOwn(3L, 5L, false);
 
         ArgumentCaptor<IntermediateTitleCertificateRequest> saved = ArgumentCaptor.forClass(IntermediateTitleCertificateRequest.class);
         verify(requestRepository).saveAndFlush(saved.capture());
@@ -108,7 +108,7 @@ class IntermediateTitleCertificateRequesterTest {
 
     @Test
     void staffRequestOnBehalfOfTheStudentNeverConsultsTheDebtProbe() {
-        requester.requestOnBehalfOfStudent(3L, 5L);
+        requester.requestOnBehalfOfStudent(3L, 5L, false);
 
         ArgumentCaptor<IntermediateTitleCertificateRequest> saved = ArgumentCaptor.forClass(IntermediateTitleCertificateRequest.class);
         verify(requestRepository).saveAndFlush(saved.capture());

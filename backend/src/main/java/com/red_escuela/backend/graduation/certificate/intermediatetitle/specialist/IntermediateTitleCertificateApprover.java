@@ -35,6 +35,7 @@ public class IntermediateTitleCertificateApprover {
     private final IntermediateTitleCertificateRequestPolicy policy;
     private final IntermediateTitleCertificateRefusals refusals;
     private final IntermediateTitleCertificateIssuer issuer;
+    private final PartialTranscriptIssuer partialTranscriptIssuer;
     private final IntermediateTitleCertificateResponses responses;
     private final CurrentActorFinder currentActorFinder;
     private final Clock clock;
@@ -47,6 +48,7 @@ public class IntermediateTitleCertificateApprover {
                                                 IntermediateTitleCertificateRequestPolicy policy,
                                                 IntermediateTitleCertificateRefusals refusals,
                                                 IntermediateTitleCertificateIssuer issuer,
+                                                PartialTranscriptIssuer partialTranscriptIssuer,
                                                 IntermediateTitleCertificateResponses responses,
                                                 CurrentActorFinder currentActorFinder, Clock clock) {
         this.requestRepository = requestRepository;
@@ -57,6 +59,7 @@ public class IntermediateTitleCertificateApprover {
         this.policy = policy;
         this.refusals = refusals;
         this.issuer = issuer;
+        this.partialTranscriptIssuer = partialTranscriptIssuer;
         this.responses = responses;
         this.currentActorFinder = currentActorFinder;
         this.clock = clock;
@@ -85,6 +88,9 @@ public class IntermediateTitleCertificateApprover {
                 .orElseThrow(IntermediateTitleNotInPlanException::new);
         Long approverId = currentActorFinder.currentPersonId();
         IntermediateTitleCertificate certificate = issuer.issue(request, enrollment, title, eligibility.eligibleSince(), approverId, now);
+        if (request.isPartialTranscriptRequested()) {
+            partialTranscriptIssuer.issue(certificate, enrollment, title, approverId, now);
+        }
         request.approve(certificate.getId(), approverId, now);
         requestRepository.saveAndFlush(request);
         return responses.of(certificate);

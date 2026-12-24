@@ -889,12 +889,14 @@ GET,/me/program-enrollments/{id}/intermediate-titles,DENY,OWNER,ALLOW,ALLOW,ALLO
 POST,/me/program-enrollments/{id}/intermediate-titles/{titleId}/certificate-requests,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,program-enrollment,
 GET,/me/intermediate-title-certificate-requests,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/intermediate-title-certificates/{id}/pdf,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/me/intermediate-title-certificates/{id}/partial-transcript/pdf,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/program-enrollments/{id}/intermediate-titles/{titleId}/certificate-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/intermediate-title-certificate-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/intermediate-title-certificate-requests/{id}/approve,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/intermediate-title-certificate-requests/{id}/reject,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
 POST,/intermediate-title-certificates/{id}/revoke,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
 GET,/intermediate-title-certificates/{id}/pdf,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/intermediate-title-certificates/{id}/partial-transcript/pdf,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/class-sessions/{id}/teacher-attendance,DENY,DENY,ALLOW,ALLOW,DENY,ALLOW,ALLOW,DENY,,
 PUT,/class-sessions/{id}/teacher-attendance/{instructorId},DENY,DENY,DENY,ALLOW,DENY,ALLOW,ALLOW,DENY,,"{""status"":""PRESENT""}"
 GET,/teacher-attendance/report,DENY,DENY,ALLOW,ALLOW,DENY,ALLOW,ALLOW,DENY,,

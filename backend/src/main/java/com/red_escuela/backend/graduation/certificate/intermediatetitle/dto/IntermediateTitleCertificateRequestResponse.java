@@ -15,6 +15,7 @@ public record IntermediateTitleCertificateRequestResponse(
         String titleName,
         IntermediateTitleCertificateRequestStatus status,
         IntermediateTitleCertificateRequestChannel channel,
+        boolean partialTranscriptRequested,
         LocalDateTime requestedAt,
         @Schema(nullable = true) Long certificateId,
         @Schema(nullable = true) String rejectionReason,

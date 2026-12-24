@@ -8,6 +8,7 @@ import com.red_escuela.backend.graduation.certificate.intermediatetitle.dto.Revo
 import com.red_escuela.backend.graduation.certificate.intermediatetitle.entity.IntermediateTitleCertificateRequestStatus;
 import com.red_escuela.backend.graduation.certificate.intermediatetitle.usecase.ApproveIntermediateTitleCertificateRequestUseCase;
 import com.red_escuela.backend.graduation.certificate.intermediatetitle.usecase.GetIntermediateTitleCertificatePdfUseCase;
+import com.red_escuela.backend.graduation.certificate.intermediatetitle.usecase.GetPartialTranscriptPdfUseCase;
 import com.red_escuela.backend.graduation.certificate.intermediatetitle.usecase.ListIntermediateTitleCertificateRequestsUseCase;
 import com.red_escuela.backend.graduation.certificate.intermediatetitle.usecase.RejectIntermediateTitleCertificateRequestUseCase;
 import com.red_escuela.backend.graduation.certificate.intermediatetitle.usecase.RequestIntermediateTitleCertificateCommand;
@@ -41,26 +42,30 @@ public class IntermediateTitleCertificateController {
     private final RejectIntermediateTitleCertificateRequestUseCase rejectUseCase;
     private final RevokeIntermediateTitleCertificateUseCase revokeUseCase;
     private final GetIntermediateTitleCertificatePdfUseCase pdfUseCase;
+    private final GetPartialTranscriptPdfUseCase partialTranscriptPdfUseCase;
 
     public IntermediateTitleCertificateController(RequestIntermediateTitleCertificateForStudentUseCase requestUseCase,
                                                   ListIntermediateTitleCertificateRequestsUseCase listUseCase,
                                                   ApproveIntermediateTitleCertificateRequestUseCase approveUseCase,
                                                   RejectIntermediateTitleCertificateRequestUseCase rejectUseCase,
                                                   RevokeIntermediateTitleCertificateUseCase revokeUseCase,
-                                                  GetIntermediateTitleCertificatePdfUseCase pdfUseCase) {
+                                                  GetIntermediateTitleCertificatePdfUseCase pdfUseCase,
+                                                  GetPartialTranscriptPdfUseCase partialTranscriptPdfUseCase) {
         this.requestUseCase = requestUseCase;
         this.listUseCase = listUseCase;
         this.approveUseCase = approveUseCase;
         this.rejectUseCase = rejectUseCase;
         this.revokeUseCase = revokeUseCase;
         this.pdfUseCase = pdfUseCase;
+        this.partialTranscriptPdfUseCase = partialTranscriptPdfUseCase;
     }
 
     @PostMapping("/program-enrollments/{id}/intermediate-titles/{titleId}/certificate-requests")
     @ResponseStatus(HttpStatus.CREATED)
     @RequiresPermission(code = PERMISSION)
-    public IntermediateTitleCertificateRequestResponse request(@PathVariable("id") Long enrollmentId, @PathVariable Long titleId) {
-        return requestUseCase.request(new RequestIntermediateTitleCertificateCommand(enrollmentId, titleId));
+    public IntermediateTitleCertificateRequestResponse request(@PathVariable("id") Long enrollmentId, @PathVariable Long titleId,
+                                                               @RequestParam(defaultValue = "false") boolean includePartialTranscript) {
+        return requestUseCase.request(new RequestIntermediateTitleCertificateCommand(enrollmentId, titleId, includePartialTranscript));
     }
 
     @GetMapping("/intermediate-title-certificate-requests")
@@ -97,6 +102,17 @@ public class IntermediateTitleCertificateController {
                 .contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
                         .filename("certificado-titulo-intermedio-" + pdf.code() + ".pdf").build().toString())
+                .body(pdf.content());
+    }
+
+    @GetMapping("/intermediate-title-certificates/{id}/partial-transcript/pdf")
+    @RequiresPermission(code = PERMISSION)
+    public ResponseEntity<byte[]> partialTranscriptPdf(@PathVariable Long id) {
+        IntermediateTitleCertificatePdf pdf = partialTranscriptPdfUseCase.pdfOf(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename("analitico-parcial-" + pdf.code() + ".pdf").build().toString())
                 .body(pdf.content());
     }
 }

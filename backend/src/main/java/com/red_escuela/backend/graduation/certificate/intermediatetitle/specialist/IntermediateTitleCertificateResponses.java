@@ -20,7 +20,7 @@ public class IntermediateTitleCertificateResponses {
     public IntermediateTitleCertificateRequestResponse of(IntermediateTitleCertificateRequest request) {
         return new IntermediateTitleCertificateRequestResponse(request.getId(), request.getStudentId(), request.getHolderFullName(),
                 request.getProgramEnrollmentId(), request.getIntermediateTitleId(), request.getTitleName(), request.getStatus(),
-                request.getChannel(), request.getRequestedAt(), request.getCertificateId(), request.getRejectionReason(),
+                request.getChannel(), request.isPartialTranscriptRequested(), request.getRequestedAt(), request.getCertificateId(), request.getRejectionReason(),
                 request.getResolvedAt());
     }
 

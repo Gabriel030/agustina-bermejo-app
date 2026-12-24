@@ -391,7 +391,7 @@ begin
       ('subject_section_instructor', 'role', array['ASSISTANT', 'GUEST', 'LAB', 'LEAD', 'PRACTICAL']),
       ('term', 'enrollment_override', array['CLOSED', 'OPEN']),
       ('term', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
-      ('verifiable_document', 'document_type', array['APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'GRADUATION_CERTIFICATE', 'INTERMEDIATE_TITLE_CERTIFICATE', 'REGULAR_STUDENT_CERTIFICATE']),
+      ('verifiable_document', 'document_type', array['APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'GRADUATION_CERTIFICATE', 'INTERMEDIATE_TITLE_CERTIFICATE', 'PARTIAL_TRANSCRIPT', 'REGULAR_STUDENT_CERTIFICATE']),
       ('whatsapp_template_mapping', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('whatsapp_template_mapping', 'template_usage', array['ACADEMIC', 'ADMISSION', 'COLLECTIONS', 'INSTITUTIONAL'])
     ) as t(tbl, col, allowed)
@@ -1336,5 +1336,7 @@ order by a.instructor_id, a.slot_id;
 \echo [V683] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo [V696] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
+
+\echo [V697] intermediate_title_partial_transcript es una tabla nueva, intermediate_title_certificate_request.partial_transcript_requested nace en false para todas las filas, y solo se amplian el CHECK verifiable_document_document_type_enum con PARTIAL_TRANSCRIPT (esta en la lista de enums de arriba) y ck_audit_log_action con PARTIAL_TRANSCRIPT_ISSUED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====

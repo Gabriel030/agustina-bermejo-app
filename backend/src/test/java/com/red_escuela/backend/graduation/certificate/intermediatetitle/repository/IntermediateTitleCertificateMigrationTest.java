@@ -141,4 +141,44 @@ class IntermediateTitleCertificateMigrationTest {
                     .containsExactly("ADMINISTRATIVO", "DIRECTOR", "SUBDIRECTOR");
         }
     }
+
+    @Test
+    void existingRequestsKeepWorkingAndDefaultToNoPartialTranscript() {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("696")) {
+            JdbcTemplate jdbc = migratedJdbc(dataSource);
+
+            insertPending(jdbc);
+
+            assertThat(jdbc.queryForObject("select partial_transcript_requested from intermediate_title_certificate_request", Boolean.class)).isFalse();
+        }
+    }
+
+    @Test
+    void partialTranscriptIsUniquePerCertificateAndItsCodeIsUnique() {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("696")) {
+            JdbcTemplate jdbc = migratedJdbc(dataSource);
+            jdbc.execute("alter table intermediate_title_partial_transcript disable trigger all");
+            String insert = "insert into intermediate_title_partial_transcript (code, certificate_id, issued_at, issued_by_id, snapshot, "
+                    + "template_ref, render_engine_version, pdf_sha256) values (?, ?, now(), 1, '{}'::jsonb, 'PARTIAL_TRANSCRIPT_BUILT_IN_V1', '1', ?)";
+            jdbc.update(insert, "CODE-A", 1L, SHA);
+
+            assertThatThrownBy(() -> jdbc.update(insert, "CODE-B", 1L, SHA)).isInstanceOf(DataIntegrityViolationException.class);
+            assertThatThrownBy(() -> jdbc.update(insert, "CODE-A", 2L, SHA)).isInstanceOf(DataIntegrityViolationException.class);
+            jdbc.update(insert, "CODE-B", 2L, SHA);
+        }
+    }
+
+    @Test
+    void verifiableDocumentRegistryAndAuditLogAcceptThePartialTranscriptValues() {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("696")) {
+            JdbcTemplate jdbc = migratedJdbc(dataSource);
+
+            jdbc.update("insert into verifiable_document (code, document_type, source_id, registered_at) values ('C2', 'PARTIAL_TRANSCRIPT', 1, now())");
+
+            assertThatThrownBy(() -> jdbc.update("insert into verifiable_document (code, document_type, source_id, registered_at) values ('C3', 'BOGUS', 1, now())"))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+            assertThat(jdbc.queryForObject("select pg_get_constraintdef(oid) from pg_constraint where conname = 'ck_audit_log_action'", String.class))
+                    .contains("PARTIAL_TRANSCRIPT_ISSUED").contains("INTERMEDIATE_TITLE_CERT_ISSUED");
+        }
+    }
 }
