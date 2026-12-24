@@ -2,9 +2,11 @@ package com.red_escuela.backend.academicstructure.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.academicstructure.entity.Subject;
+import com.red_escuela.backend.academicstructure.entity.Syllabus;
 import com.red_escuela.backend.shared.module.DebtBlockOverride;
 
 import java.util.List;
+import java.util.Optional;
 
 public record SubjectResponse(
         Long id, String code, String name, @Schema(nullable = true) String description,
@@ -50,6 +52,12 @@ public record SubjectResponse(
         return new SubjectResponse(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status,
                 rejectionReason, enrollmentDebtBlock, finalDebtBlock, evaluationSchemeId, periodType, gradePublicationCircuit,
                 regularityValidityYears, lateExamAllowed, programNames, activeSectionCount, syllabus);
+    }
+
+    public static SubjectResponse fromDetail(Subject subject) {
+        SyllabusVersionResponse current = Optional.ofNullable(subject.getSyllabus()).flatMap(Syllabus::currentVersion)
+                .map(SyllabusVersionResponse::from).orElse(null);
+        return from(subject).withSyllabus(current);
     }
 
     public SubjectResponse withSyllabus(SyllabusVersionResponse syllabus) {

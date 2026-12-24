@@ -63,8 +63,13 @@ public class Subject {
     @Column(name = "evaluation_scheme_id")
     private Long evaluationSchemeId;
 
-    @Column(name = "syllabus_id")
-    private Long syllabusId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "syllabus_id")
+    private Syllabus syllabus;
+
+    public Long getSyllabusId() {
+        return syllabus == null ? null : syllabus.getId();
+    }
 
     @Enumerated(EnumType.STRING)
     @Column(name = "period_type")

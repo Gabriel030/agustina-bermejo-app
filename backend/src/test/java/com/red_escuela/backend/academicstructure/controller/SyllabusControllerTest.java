@@ -263,7 +263,7 @@ class SyllabusControllerTest extends AbstractIntegrationTest {
         Syllabus courseSyllabus = entityManager.createQuery("from Syllabus where originKind = :kind and originId = :id", Syllabus.class)
                 .setParameter("kind", SyllabusOriginKind.COURSE_SUBJECT).setParameter("id", courseSubject.getId()).getSingleResult();
         Subject crossed = persistSubject();
-        crossed.setSyllabusId(courseSyllabus.getId());
+        crossed.setSyllabus(courseSyllabus);
         entityManager.flush();
         mockMvc.perform(put("/subjects/{id}/syllabus/association", withoutProgram.getId()).contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", token).content("{\"sourceId\":" + crossed.getId() + "}"))

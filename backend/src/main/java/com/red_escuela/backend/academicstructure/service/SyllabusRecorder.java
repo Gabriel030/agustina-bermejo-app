@@ -99,7 +99,7 @@ public class SyllabusRecorder {
             throw new SyllabusSelfAssociationException(reference);
         }
         requireNoOwnProgram(reference, holder);
-        holderDirectory.pointTo(reference, syllabus.getId());
+        holderDirectory.pointTo(reference, syllabus);
         auditTrail.record(new AuditRecord(AuditAction.SYLLABUS_ASSOCIATED, AuditEntityType.SYLLABUS, syllabus.getId(),
                 holder.syllabusId() == null ? null : String.valueOf(holder.syllabusId()),
                 reference.kind() + ":" + reference.id(), null));
@@ -124,7 +124,7 @@ public class SyllabusRecorder {
                     .orElseThrow(() -> new SyllabusWithoutPublishedVersionException(shared.getId()));
             Syllabus own = syllabusRepository.saveAndFlush(
                     Syllabus.startFromCurrentOf(reference.kind(), reference.id(), current, actorId, now));
-            holderDirectory.pointTo(reference, own.getId());
+            holderDirectory.pointTo(reference, own);
             view = syllabusReader.viewOf(own, reference);
         } else {
             holderDirectory.pointTo(reference, null);
@@ -137,7 +137,7 @@ public class SyllabusRecorder {
     private Syllabus startOwnSyllabus(SyllabusOwnerReference reference, Long actorId, LocalDateTime now) {
         Syllabus syllabus = syllabusRepository.saveAndFlush(
                 Syllabus.startFor(reference.kind(), reference.id(), actorId, now));
-        holderDirectory.pointTo(reference, syllabus.getId());
+        holderDirectory.pointTo(reference, syllabus);
         return syllabus;
     }
 

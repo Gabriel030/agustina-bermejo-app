@@ -11,7 +11,6 @@ import com.red_escuela.backend.academicstructure.exception.SyllabusNotFoundExcep
 import com.red_escuela.backend.academicstructure.exception.SyllabusVersionNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.SyllabusRepository;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,15 +47,6 @@ public class SyllabusReader {
                 .filter(candidate -> owner || candidate.isPublished())
                 .orElseThrow(() -> new SyllabusVersionNotFoundException(syllabus.getId(), versionNumber));
         return SyllabusVersionResponse.from(version);
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<SyllabusVersionResponse> currentVersionOf(Long syllabusId) {
-        if (syllabusId == null) {
-            return Optional.empty();
-        }
-        return syllabusRepository.findById(syllabusId).flatMap(Syllabus::currentVersion)
-                .map(SyllabusVersionResponse::from);
     }
 
     SyllabusViewResponse viewOf(Syllabus syllabus, SyllabusOwnerReference reference) {

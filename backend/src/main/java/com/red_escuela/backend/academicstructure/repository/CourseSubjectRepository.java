@@ -16,5 +16,5 @@ public interface CourseSubjectRepository extends JpaRepository<CourseSubject, Lo
 
     boolean existsByEvaluationSchemeId(Long evaluationSchemeId);
 
-    long countBySyllabusId(Long syllabusId);
+    long countBySyllabus_Id(Long syllabusId);
 }

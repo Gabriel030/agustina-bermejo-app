@@ -1,6 +1,8 @@
 package com.red_escuela.backend.academicstructure.dto;
 
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
+import com.red_escuela.backend.academicstructure.entity.Syllabus;
+import java.util.Optional;
 
 public record CourseSubjectResponse(
         Long id, Long courseId, String name, Integer sortOrder, Integer weeklyWorkload, String status,
@@ -17,6 +19,12 @@ public record CourseSubjectResponse(
                 courseSubject.getEvaluationSchemeId(),
                 courseSubject.getPeriodType() == null ? null : courseSubject.getPeriodType().name(),
                 courseSubject.getGradePublicationCircuit().name(), null);
+    }
+
+    public static CourseSubjectResponse fromDetail(CourseSubject courseSubject) {
+        SyllabusVersionResponse current = Optional.ofNullable(courseSubject.getSyllabus()).flatMap(Syllabus::currentVersion)
+                .map(SyllabusVersionResponse::from).orElse(null);
+        return from(courseSubject).withSyllabus(current);
     }
 
     public CourseSubjectResponse withSyllabus(SyllabusVersionResponse syllabus) {

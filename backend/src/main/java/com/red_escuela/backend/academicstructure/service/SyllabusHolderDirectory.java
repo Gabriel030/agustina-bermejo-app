@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.api.SubjectNotFoundException;
 import com.red_escuela.backend.academicstructure.domain.SyllabusOwnerReference;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.academicstructure.entity.Subject;
+import com.red_escuela.backend.academicstructure.entity.Syllabus;
 import com.red_escuela.backend.academicstructure.entity.SyllabusOriginKind;
 import com.red_escuela.backend.academicstructure.exception.CourseSubjectNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectRepository;
@@ -31,17 +32,17 @@ public class SyllabusHolderDirectory {
         };
     }
 
-    public void pointTo(SyllabusOwnerReference reference, Long syllabusId) {
+    public void pointTo(SyllabusOwnerReference reference, Syllabus syllabus) {
         switch (reference.kind()) {
-            case SUBJECT -> loadSubject(reference.id()).setSyllabusId(syllabusId);
-            case COURSE_SUBJECT -> loadCourseSubject(reference.id()).setSyllabusId(syllabusId);
+            case SUBJECT -> loadSubject(reference.id()).setSyllabus(syllabus);
+            case COURSE_SUBJECT -> loadCourseSubject(reference.id()).setSyllabus(syllabus);
         }
     }
 
     public long countPointingTo(SyllabusOriginKind kind, Long syllabusId) {
         return switch (kind) {
-            case SUBJECT -> subjectRepository.countBySyllabusId(syllabusId);
-            case COURSE_SUBJECT -> courseSubjectRepository.countBySyllabusId(syllabusId);
+            case SUBJECT -> subjectRepository.countBySyllabus_Id(syllabusId);
+            case COURSE_SUBJECT -> courseSubjectRepository.countBySyllabus_Id(syllabusId);
         };
     }
 
