@@ -275,6 +275,7 @@ class PermissionGateCoverageTest {
             "RefundPreviewController#previewOwnRefund",
             "RefundPreviewController#describeOwnRefundEligibility",
             "StudentCreditBalanceController#describeOwnCreditBalance",
+            "BillingRecipientController#changeOwn",
             "StudentPaymentController#listOwnPayments",
             "MpWebhookController#webhook",
             "AnnualUpfrontTermsController#viewCurrentTerms",
