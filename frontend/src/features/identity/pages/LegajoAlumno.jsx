@@ -186,7 +186,7 @@ export function LegajoAlumno() {
             </TabsContent>
             {financialTabVisible && (
               <TabsContent value="financiero" className="mt-4">
-                <FinancieroTab studentId={id} puedeHabilitar={['director', 'administrativo', 'subdirector'].includes(rolBase)} roleBase={rolBase} />
+                <FinancieroTab studentId={id} student={legajo} puedeHabilitar={['director', 'administrativo', 'subdirector'].includes(rolBase)} roleBase={rolBase} />
               </TabsContent>
             )}
           </Tabs>
