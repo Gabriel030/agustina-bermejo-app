@@ -56,6 +56,23 @@ describe('OwnBillingRecipientTab', () => {
     expect(screen.getByLabelText(/Correo para enviar el comprobante/)).toBeInTheDocument();
   });
 
+  it('given I pick another person, when the form opens, then the email hint says debt notices keep reaching me', async () => {
+    const user = userEvent.setup();
+    renderTab();
+
+    await chooseThirdParty(user);
+
+    expect(screen.getByText('Los avisos de deuda siguen llegando solo a vos.')).toBeInTheDocument();
+  });
+
+  it('given the tab is loaded, when it opens, then the question and options sit inside a card', async () => {
+    renderTab();
+
+    const question = await screen.findByText('¿A nombre de quién se factura?');
+
+    expect(question.closest('[class*="rounded-card"]')).not.toBeNull();
+  });
+
   it('given a CUIT with a wrong verifier digit, when I review, then the field says what to fix and no dialog opens', async () => {
     const user = userEvent.setup();
     renderTab();

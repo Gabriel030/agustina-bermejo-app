@@ -66,6 +66,7 @@ export function StudentBillingRecipientSheet({ studentId, recipient, identity, s
               idPrefix="student-billing"
               groupLabel="Se factura a"
               compact
+              emailHint="Los avisos de deuda siguen llegando solo al alumno."
               draft={form.draft}
               errors={form.errors}
               showRequiredErrors={form.showRequiredErrors}

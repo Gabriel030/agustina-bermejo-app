@@ -626,7 +626,7 @@ export function MiPerfil() {
   const { permissionCodes } = useMyPermissions();
   const showBillingTab = billingEnabled && (permissionCodes?.has('billing.read_own_billing_recipient') ?? false);
   return (
-    <PageContainer title="Mi perfil" description="Administrá tus datos personales, seguridad y notificaciones.">
+    <PageContainer title="Mi perfil" description="Tus datos personales, de seguridad y de facturación.">
       <InstallPrompt />
 
       <Card className="flex flex-col gap-6 p-5 sm:p-7">

@@ -4,6 +4,7 @@ import { describeError } from '@/api/describeError';
 import { toast } from '@/components/ui/toast-store';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Card } from '@/components/Card';
 import { ChangesBar } from '@/components/ChangesBar';
 import { ChangesTable } from '@/components/ChangesTable';
 import { DescriptionList } from '@/components/DescriptionList';
@@ -88,19 +89,25 @@ export function OwnBillingRecipientTab({ person }) {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Cargando tus datos de facturación">
+      <Card className="flex flex-col gap-3 p-5" aria-busy="true" aria-label="Cargando tus datos de facturación">
         <Skeleton className="h-11 w-full" />
         <Skeleton className="h-11 w-full" />
         <Skeleton className="h-11 w-full" />
-      </div>
+      </Card>
     );
   }
   if (isError) {
-    return <LoadErrorState bare error={error} onRetry={refetch} resource="tus datos de facturación" />;
+    return <LoadErrorState error={error} onRetry={refetch} resource="tus datos de facturación" />;
   }
 
   const identity = selfIdentityOf(person);
-  if (lockedAsMinor) return <MinorReadOnlyView recipient={recipient} identity={identity} />;
+  if (lockedAsMinor) {
+    return (
+      <Card className="p-5">
+        <MinorReadOnlyView recipient={recipient} identity={identity} />
+      </Card>
+    );
+  }
 
   const editable = roleBase === 'alumno';
   const backToSelf = form.draft.mode === 'SELF';
@@ -139,30 +146,33 @@ export function OwnBillingRecipientTab({ person }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h2 className="font-heading text-size-16 font-bold text-ink">¿A nombre de quién se factura?</h2>
-        <p className="text-size-14 text-ink-soft">Elegí quién figura en los comprobantes de tus pagos.</p>
-      </div>
+      <Card className="flex flex-col gap-4 p-5">
+        <div>
+          <h2 className="font-heading text-size-16 font-bold text-ink">¿A nombre de quién se factura?</h2>
+          <p className="text-size-14 text-ink-soft">Elegí quién figura en los comprobantes de tus pagos.</p>
+        </div>
 
-      {recipient.mode === 'THIRD_PARTY' && form.changeCount === 0 && (
-        <Notice tone="neutral" icon={Receipt}>
-          Tus próximos pagos se facturan a <b>{recipient.legalName}</b>. Los pagos ya registrados conservan los datos que tenían.
-        </Notice>
-      )}
+        {recipient.mode === 'THIRD_PARTY' && form.changeCount === 0 && (
+          <Notice tone="neutral" icon={Receipt}>
+            Tus próximos pagos se facturan a <b>{recipient.legalName}</b>. Los pagos ya registrados conservan los datos que tenían.
+          </Notice>
+        )}
 
-      <fieldset disabled={!editable} className="min-w-0">
-        <BillingRecipientEditor
-          idPrefix="own-billing"
-          groupLabel="A nombre de quién se factura"
-          draft={form.draft}
-          errors={form.errors}
-          showRequiredErrors={form.showRequiredErrors}
-          onChange={form.change}
-          authorizationNotice
-          selfOption={{ title: 'Yo, con mi DNI', description: describeRecipient({ mode: 'SELF' }, identity ?? recipient) }}
-          thirdPartyOption={{ title: 'Otra persona o empresa', description: 'Un familiar o una empresa que paga por vos.' }}
-        />
-      </fieldset>
+        <fieldset disabled={!editable} className="min-w-0">
+          <BillingRecipientEditor
+            idPrefix="own-billing"
+            groupLabel="A nombre de quién se factura"
+            draft={form.draft}
+            errors={form.errors}
+            showRequiredErrors={form.showRequiredErrors}
+            onChange={form.change}
+            authorizationNotice
+            emailHint="Los avisos de deuda siguen llegando solo a vos."
+            selfOption={{ title: 'Yo, con mi DNI', description: describeRecipient({ mode: 'SELF' }, identity ?? recipient) }}
+            thirdPartyOption={{ title: 'Otra persona o empresa', description: 'Un familiar o una empresa que paga por vos.' }}
+          />
+        </fieldset>
+      </Card>
 
       <ChangesBar
         changeCount={form.changeCount}

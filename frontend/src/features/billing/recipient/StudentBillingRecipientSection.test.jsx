@@ -138,6 +138,7 @@ describe('StudentBillingRecipientSection', () => {
     await user.click(await screen.findByRole('button', { name: 'Editar datos' }));
     const sheet = await screen.findByRole('dialog', { name: 'Editar datos de facturación' });
     expect(within(sheet).getByText('Ana Pérez · DNI 30111222')).toBeInTheDocument();
+    expect(within(sheet).getByText('Los avisos de deuda siguen llegando solo al alumno.')).toBeInTheDocument();
     const address = within(sheet).getByLabelText('Domicilio fiscal');
     await user.clear(address);
     await user.type(address, 'Av. Corrientes 1250, CABA');

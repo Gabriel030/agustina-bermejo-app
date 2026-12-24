@@ -43,6 +43,7 @@ export function BillingRecipientEditor({
   selfOption,
   thirdPartyOption,
   authorizationNotice = false,
+  emailHint,
   compact = false,
 }) {
   const isThirdParty = draft.mode === 'THIRD_PARTY';
@@ -137,7 +138,7 @@ export function BillingRecipientEditor({
               plainLabel
               optional
               error={errorOf('email')}
-              hint="Los avisos de deuda siguen llegando solo al alumno."
+              hint={emailHint}
             >
               <Input
                 id={idOf('email')}

@@ -33,6 +33,13 @@ describe('MiPerfil — solapa Facturación', () => {
     expect(await screen.findByText('¿A nombre de quién se factura?')).toBeInTheDocument();
   });
 
+  it('given the profile opens, then the subtitle mentions billing data', async () => {
+    mockAccess({ billingMode: 'FULL', permissionCodes: ['billing.read_own_billing_recipient'] });
+    renderWithProviders(<MiPerfil />, { withAuth: true });
+
+    expect(await screen.findByText('Tus datos personales, de seguridad y de facturación.')).toBeInTheDocument();
+  });
+
   it('given billing off, when the profile opens, then there is no billing tab', async () => {
     mockAccess({ billingMode: 'OFF', permissionCodes: ['billing.read_own_billing_recipient'] });
     renderWithProviders(<MiPerfil />, { withAuth: true });
