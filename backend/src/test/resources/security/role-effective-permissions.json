@@ -231,6 +231,7 @@
     "academicstructure.read_staff_assignments",
     "academicstructure.remove_section_instructor",
     "academicstructure.request_section_modification",
+    "academicstructure.resolution_apply",
     "academicstructure.resolution_manage",
     "academicstructure.resolution_map",
     "academicstructure.resolution_view",
