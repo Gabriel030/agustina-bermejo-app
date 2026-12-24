@@ -37,6 +37,11 @@ function pngFile(name = 'logo.png') {
   return new File(['x'], name, { type: 'image/png' });
 }
 
+async function applyStagedChanges(user) {
+  await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+  await user.click(await screen.findByRole('button', { name: 'Aplicar' }));
+}
+
 async function openLogosTab() {
   renderWithProviders(
     <Routes>
@@ -87,14 +92,32 @@ describe('InstitutoDetalle logos tab', () => {
 
     const user = userEvent.setup();
     await user.upload(screen.getByLabelText('Logo principal'), pngFile());
-    expect(await screen.findByText(/logo\.png · 1 KB\. Se aplica en el instituto en hasta 5 min/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Enviar' }));
+    expect(await screen.findByText(/Archivo elegido: logo\.png · 1 KB/)).toBeInTheDocument();
+    await applyStagedChanges(user);
 
     expect(await screen.findByText('Cambio pendiente', { selector: '[data-slot="status-pill"]' })).toBeInTheDocument();
     const upload = fetchSpy.mock.calls.find(([, options]) => options?.method === 'PUT')[1];
     expect(upload.body.get('file').name).toBe('logo.png');
     expect(screen.getByRole('status')).toHaveTextContent('reemplaza al pedido pendiente');
     expect(screen.getByText('Se pidió un archivo nuevo')).toBeInTheDocument();
+  });
+
+  it('discardsAChosenFileBeforeApplyingAndSendsNothing', async () => {
+    let called = false;
+    server.use(http.put(`${BRANDING_URL}/LIGHT`, () => {
+      called = true;
+      return HttpResponse.json({ commandId: 1 }, { status: 202 });
+    }));
+    await openLogosTab();
+    await screen.findByText('Logo principal');
+
+    const user = userEvent.setup();
+    await user.upload(screen.getByLabelText('Logo principal'), pngFile());
+    await user.click(await screen.findByRole('button', { name: 'Descartar logo principal elegido' }));
+
+    expect(screen.queryByText(/Archivo elegido/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toBeDisabled();
+    expect(called).toBe(false);
   });
 
   it('letsSendAnotherFileWhileAChangeIsPending', async () => {
@@ -109,9 +132,9 @@ describe('InstitutoDetalle logos tab', () => {
     expect(screen.getByRole('button', { name: 'Quitar' })).toBeEnabled();
     const user = userEvent.setup();
     await user.upload(screen.getByLabelText('Logo oscuro (opcional)'), pngFile('otro.png'));
-    await user.click(await screen.findByRole('button', { name: 'Enviar' }));
+    await applyStagedChanges(user);
 
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Enviar' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText(/Archivo elegido/)).not.toBeInTheDocument());
   });
 
   it('rejectsAFileOfTheWrongTypeWithoutCallingTheServer', async () => {
@@ -136,7 +159,7 @@ describe('InstitutoDetalle logos tab', () => {
 
     const user = userEvent.setup();
     await user.upload(screen.getByLabelText('Logo principal'), pngFile());
-    await user.click(await screen.findByRole('button', { name: 'Enviar' }));
+    await applyStagedChanges(user);
 
     expect(await screen.findByText('La imagen no cumple los requisitos: revisá el formato, el tamaño y las medidas indicadas.')).toBeInTheDocument();
   });
@@ -213,7 +236,7 @@ describe('InstitutoDetalle logos tab', () => {
 
     const user = userEvent.setup();
     await user.upload(screen.getByLabelText('Logo principal'), pngFile());
-    await user.click(await screen.findByRole('button', { name: 'Enviar' }));
+    await applyStagedChanges(user);
 
     expect(await screen.findByText('No pudimos subir el archivo. Probá de nuevo.')).toBeInTheDocument();
   });
