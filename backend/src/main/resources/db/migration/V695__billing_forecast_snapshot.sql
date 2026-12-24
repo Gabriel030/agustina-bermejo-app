@@ -60,6 +60,13 @@ insert into role_permission (role, permission_id)
 select grants.role, permission.id
 from (values
     ('ADMINISTRATIVO', 'billing.save_forecast_snapshot'),
-    ('DIRECTOR', 'billing.save_forecast_snapshot')
+    ('DIRECTOR', 'billing.save_forecast_snapshot'),
+    ('SUBDIRECTOR', 'billing.save_forecast_snapshot')
 ) as grants (role, code)
 join permission on permission.code = grants.code;
+
+insert into role_base_permission (role_id, permission_id)
+select role.id, permission.id
+from role
+join permission on permission.code = 'billing.save_forecast_snapshot'
+where role.name in ('ADMINISTRATIVO', 'DIRECTOR', 'SUBDIRECTOR');
