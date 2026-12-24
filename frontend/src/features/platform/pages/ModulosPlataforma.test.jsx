@@ -101,7 +101,7 @@ describe('ModulosPlataforma', () => {
 
     await user.click(await screen.findByRole('switch', { name: 'Pasarela de pago (Mercado Pago)' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Habilitar Pasarela de pago (Mercado Pago)' });
-    expect(within(dialog).getByText('Esto lo habilita para el instituto. El Director decide si lo prende.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Esto lo habilita para el instituto. El ADMIN decide si lo prende.')).toBeInTheDocument();
   });
 
   it('sendsTheBillingModeChangeWithTheModeAndEnabledFlag', async () => {

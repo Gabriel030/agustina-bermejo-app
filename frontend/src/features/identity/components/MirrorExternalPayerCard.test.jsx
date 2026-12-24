@@ -67,7 +67,7 @@ describe('MirrorExternalPayerCard', () => {
     const quitar = await screen.findByRole('switch', { name: 'Quitar la marca «Paga por fuera»' });
 
     expect(quitar).toBeDisabled();
-    expect(screen.getAllByText('Solo el Director puede quitar la marca.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Solo el ADMIN puede quitar la marca.').length).toBeGreaterThan(0);
   });
 
   it('asks which mark to remove when there are several active and sends the reason with the chosen mark', async () => {
