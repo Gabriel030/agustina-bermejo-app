@@ -15,8 +15,10 @@ export function ChartFrame({
   badge,
   ariaLabel,
   data,
+  tableData,
   series,
   tableSeries,
+  summary,
   unit,
   currency,
   categoryLabel,
@@ -88,12 +90,13 @@ export function ChartFrame({
       )}
       {unavailable && <EmptyState title={unavailableText} />}
       {isEmpty && showTable && toggleWhenEmpty && (
-        <ChartDataTable data={[]} series={tableSeries ?? series} unit={unit} currency={currency} categoryLabel={categoryLabel} />
+        <ChartDataTable data={tableData ?? []} series={tableSeries ?? series} unit={unit} currency={currency} categoryLabel={categoryLabel} />
       )}
       {isEmpty && <EmptyState title={emptyTitle} description={emptyDescription} />}
+      {hasContent && summary && !showTable && summary}
       {hasContent && showTable && (
         <ChartDataTable
-          data={data}
+          data={tableData ?? data}
           series={tableSeries ?? series}
           unit={unit}
           currency={currency}

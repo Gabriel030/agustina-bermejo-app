@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface DebtBlockExceptionRepository extends JpaRepository<DebtBlockException, Long> {
 
@@ -21,6 +22,14 @@ public interface DebtBlockExceptionRepository extends JpaRepository<DebtBlockExc
             """)
     boolean existsInEffect(@Param("studentId") Long studentId, @Param("context") DebtBlockContext context, @Param("termId") Long termId,
                            @Param("moment") LocalDateTime moment);
+
+    @Query("""
+            select max(e.expiresAt) from DebtBlockException e
+            where e.studentId = :studentId and e.context = :context and e.revokedAt is null and e.expiredAt is null
+              and e.expiresAt > :moment and (:termId is null or e.termId = :termId)
+            """)
+    Optional<LocalDateTime> findLatestExpiryInEffect(@Param("studentId") Long studentId, @Param("context") DebtBlockContext context, @Param("termId") Long termId,
+                                                     @Param("moment") LocalDateTime moment);
 
     @Query("""
             select distinct e.studentId from DebtBlockException e

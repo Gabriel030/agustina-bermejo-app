@@ -6,6 +6,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { cn } from '@/lib/utils';
 import { useMonthlyMetric } from '@/features/billing/hooks/useMonthlyMetric';
 import { formatShortMonth, goalStatusAt } from './dashboardMetrics';
+import { IndicatorTiles } from './IndicatorTiles';
 
 const EMPTY = [];
 
@@ -22,7 +23,7 @@ function GoalBadge({ status, month }) {
   );
 }
 
-function PartialBadge() {
+export function PartialBadge() {
   return (
     <StatusPill tone="warning" className="px-2.5 text-warning-ink">
       Último dato del mes
@@ -42,7 +43,7 @@ export function MetricPanel({ panel, filters, month, className }) {
   const query = useMonthlyMetric(panel.id, panel.currencyScoped === false ? { ...filters, currency: undefined } : filters, panel.basePath);
   const metric = query.data;
   const unavailable = metric && !metric.available ? panel.unavailableText : undefined;
-  const built = useMemo(() => (metric?.available ? withData(panel.build(metric)) : null), [panel, metric]);
+  const built = useMemo(() => (metric?.available ? withData(panel.build(metric, month)) : null), [panel, metric, month]);
   const navigate = useNavigate();
   const rolePrefix = useLocation().pathname.split('/')[1];
   const drilldown = panel.drilldown;
@@ -64,6 +65,7 @@ export function MetricPanel({ panel, filters, month, className }) {
       onCategoryClick={drilldown ? () => navigate(`/${rolePrefix}/${drilldown.path}`) : undefined}
       openLabel={drilldown?.label}
       data={built?.rows ?? EMPTY}
+      summary={built?.summary && <IndicatorTiles tiles={built.summary} />}
       series={built?.series ?? EMPTY}
       tableSeries={built?.tableSeries}
       goal={built?.goal}

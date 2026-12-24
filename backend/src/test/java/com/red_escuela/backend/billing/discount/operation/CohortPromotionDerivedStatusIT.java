@@ -71,7 +71,7 @@ class CohortPromotionDerivedStatusIT extends AbstractCohortPromotionAcquisitionI
         MutableClock.INSTANCE.setDate(DURING_THE_WINDOW);
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken("director", null, List.of(new SimpleGrantedAuthority("ROLE_DIRECTOR"))));
         try {
-            CohortPromotionStatus fromTheList = listUseCase.listDiscountDefinitions(null, null, CohortPromotionStatus.QUOTA_FULL).stream()
+            CohortPromotionStatus fromTheList = listUseCase.listDiscountDefinitions(null, null, CohortPromotionStatus.QUOTA_FULL, null).stream()
                     .filter(entry -> entry.definition().getId().equals(definitionId)).findFirst().orElseThrow().cohortPromotionStatus().orElseThrow();
             CohortPromotionStatus fromTheDetail = findUseCase.findDiscountDefinition(definitionId).cohortPromotionStatus().orElseThrow();
 
