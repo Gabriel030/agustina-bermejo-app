@@ -196,12 +196,9 @@ class DocumentDebtExceptionIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void personWithBothSubdirectorAndAdministrativeRolesIsGovernedBySubdirectorOnly() throws Exception {
+    void personWithBothSubdirectorAndAdministrativeRolesGetsTheUnionOfBothGrants() throws Exception {
         String dualToken = transactions.execute(status -> jwtService.generateAccessToken(persistPersonWithRoles("SUBDIRECTOR", "ADMINISTRATIVO")));
-        issue(dualToken, studentId, "GRADUATION_CERTIFICATE", REASON, 5).andExpect(status().isForbidden());
 
-        jdbc.update("insert into role_permission (role, permission_id) select 'SUBDIRECTOR', id from permission where code = 'document.debt-exception.issue'");
-        permissionSnapshotCache.invalidate();
         issue(dualToken, studentId, "GRADUATION_CERTIFICATE", REASON, 5).andExpect(status().isCreated());
     }
 

@@ -7,7 +7,6 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.notification.domain.ClosureNotification;
 import com.red_escuela.backend.notification.domain.NotificationTopic;
 import com.red_escuela.backend.notification.domain.PersonRecipient;
-import com.red_escuela.backend.notification.domain.RoleRecipient;
 import com.red_escuela.backend.notification.entity.NotificationType;
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
 import jakarta.persistence.EntityManager;
@@ -58,6 +57,6 @@ public class CertificateExceptionNotificationListener {
         effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_EXCEPTION_DIRECT_CREATED_HANDLER,
                 () -> eventPublisher.publishEvent(new ClosureNotification(NotificationType.CERTIFICATE_EXCEPTION_DIRECT_CREATED,
                         "El Director creó una excepción aprobada para emitir una constancia de alumno regular.",
-                        List.of(new RoleRecipient("ADMINISTRATIVO")), EXCEPTION_ENTITY_TYPE, event.exceptionId())));
+                        List.of(NotificationTopic.CERTIFICATE_EXCEPTION_SECRETARIAT), EXCEPTION_ENTITY_TYPE, event.exceptionId())));
     }
 }

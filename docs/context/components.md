@@ -116,6 +116,7 @@ Leyenda: **[ui]** = `components/ui/` (shadcn, agregar con `npx shadcn add`) · *
 | `Dialog` [ui] | Confirmaciones y acciones breves; no para flujos de varios pasos | compound |
 | `ConfirmActionDialog` [shared] | Confirmación con `alertdialog` (foco en Cancelar, Esc cierra salvo en curso); el cuerpo (resumen, lista) va como `children` | `open`, `onOpenChange`, `title`, `description`, `confirmLabel`, `confirmVariant` (`destructive` por defecto; `primary`), `cancelLabel` (por defecto «Cancelar»; «Volver» cuando el botón de confirmar también dice «Cancelar…»), `pending`, `confirmDisabled`, `buttonClassName`, `onConfirm` |
 | `DropdownMenu` `DropdownMenuTrigger` `DropdownMenuContent` `DropdownMenuItem` `DropdownMenuGroup` `DropdownMenuLabel` `DropdownMenuSeparator` [ui] | Menú de acciones por fila (flechas, foco, `disabled` real). Fijar el ancho del contenido con `className="w-72"`: por defecto toma el ancho del trigger | `DropdownMenuItem variant="destructive"` |
+| `TrayRowDecision` [domain: director] | Aprobar (primario) y Rechazar (secundario) en la fila de una bandeja de Aprobaciones, con su diálogo de confirmación y motivo; el clic no abre el detalle de la fila. Lo usan `BandejaTramites` (`renderRowActions`) y `DirectorOfertaPorAprobar` | `itemName`, `summary`, `copy` (`approveTitle`, `rejectTitle`, `rejectDescription`, `rejectPlaceholder`), `confirming`, `onApprove`, `onReject` |
 | `ModalMotivo` [domain: director] | Pide un motivo al aprobar/rechazar | `open`, `onClose`, `onConfirmar`, `confirmando`, `requerido`, `titulo`, `descripcion`, `placeholder`, `confirmarLabel`, `confirmarVariant` |
 | `MirrorExternalPayerCard` `PaidExternallyPill` [domain: identity] | Interruptor «Paga por fuera» de la ficha del alumno (pestaña Financiero): diálogo propio con motivo y alcance, historial, aviso en modo completo; la píldora sola es lo que ve el Preceptor | `studentId` |
 | `PaymentStandingPills` [domain: identity] | Situación de pago por carrera activa («Al día», «En mora», «Suspendido», «Dado de baja») que ve el Preceptor junto a la píldora «Paga por fuera»; solo con facturación en espejo o completa, y la marca no la cambia | `studentId` |
@@ -160,6 +161,7 @@ Si un segundo dominio necesita uno de estos, se sube a `components/` (regla de `
 ## 8. Contextos y hooks transversales
 - `AuthContext` (`useAuth`) y `ThemeContext` (`useTheme` → `{ tema, alternarTema }`).
 - Hooks de UI: `useSlidingIndicator`, `useOrdenamiento`, `useBreadcrumb`, `useMediaQuery(query)`.
+- `useTrayDecision({ approve, reject, approvedMessage, rejectedMessage })` (`hooks/useTrayDecision.js`): toasts de la decisión por fila de una bandeja; devuelve `approve(item)` y `reject(item, reason)`, que dan `true` cuando el diálogo puede cerrarse (éxito o trámite ya decidido por otro).
 - Hooks de datos (React Query), uno por recurso: en `hooks/` (`useAlumno`, `useBilling`, `useCatalogo`, `useDirector`, `useDocente`, `useDocenteAsistencia`, `useMateriasDelPlan`, `useMesasDeExamen`, `useNotifications`, `useSolicitudesAsistencia`) y por feature en `features/*/hooks/`.
 
 ## Cómo usar este catálogo en una spec (criterios de aceptación)
