@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
@@ -23,6 +24,8 @@ import java.util.UUID;
 
 @Service
 public class FileStorageService {
+    private static final long QR_MAX_BYTES = 2L * 1024 * 1024;
+    private static final int QR_MIN_SIDE = 200;
     private static final Map<String, String> ALLOWED_CONTENT_TYPES = Map.of(
             "application/pdf", "pdf",
             "image/jpeg", "jpg",
@@ -124,6 +127,24 @@ public class FileStorageService {
         }
     }
 
+    private static void requireValidQrImage(MultipartFile file) {
+        if (file.getSize() > QR_MAX_BYTES || !isSquareQrImage(file)) {
+            throw new InvalidQrImageException();
+        }
+    }
+
+    private static boolean isSquareQrImage(MultipartFile file) {
+        try (InputStream content = file.getInputStream()) {
+            BufferedImage image = ImageIO.read(content);
+            if (image == null) {
+                return false;
+            }
+            return image.getWidth() == image.getHeight() && image.getWidth() >= QR_MIN_SIDE;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
     private static void requireDecodableAvatarImage(String extension, MultipartFile file) {
         if (!isDecodableAvatarImage(extension, file)) {
             throw new InvalidImageException();
@@ -195,6 +216,7 @@ public class FileStorageService {
             default -> throw new UnsupportedFileTypeException(declaredContentType(file));
         };
         requireSignatureOf(extension, file);
+        requireValidQrImage(file);
         Path dir = uploadsDirectory.resolve("payment-gateway");
         try {
             Files.createDirectories(dir);

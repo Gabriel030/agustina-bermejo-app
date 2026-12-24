@@ -5,6 +5,8 @@ import com.red_escuela.backend.billing.dto.UpdatePaymentGatewayConfigRequest;
 import com.red_escuela.backend.billing.entity.PaymentGatewayConfig;
 import com.red_escuela.backend.billing.operation.PaymentGatewayConfigChangeRecordingPort;
 import com.red_escuela.backend.billing.operation.PaymentGatewayConfigSnapshot;
+import com.red_escuela.backend.billing.payment.domain.BankAlias;
+import com.red_escuela.backend.billing.payment.domain.BankCbu;
 import com.red_escuela.backend.billing.repository.PaymentGatewayConfigRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,10 +37,10 @@ public class UpdatePaymentGatewayConfigTransaction {
         PaymentGatewayConfigSnapshot before = changeRecordingPort.captureSnapshot(config);
 
         if (request.bankAlias() != null) {
-            config.setBankAlias(request.bankAlias());
+            config.setBankAlias(BankAlias.of(request.bankAlias()).value());
         }
         if (request.bankCbu() != null) {
-            config.setBankCbu(request.bankCbu());
+            config.setBankCbu(BankCbu.of(request.bankCbu()).value());
         }
         if (request.accountHolder() != null) {
             config.setAccountHolder(request.accountHolder());
