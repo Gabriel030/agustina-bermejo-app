@@ -51,7 +51,7 @@ public class DiscountOfferDecider {
     public void approve(Long offerId, long version) {
         DiscountOffer offer = lockDecidable(offerId, version);
         Long actorId = currentPersonService.resolveCurrentPerson().getId();
-        DiscountBudgetBalance balance = balanceFinder.findCurrent(offer.getCategory()).orElseThrow(DiscountOfferBudgetMissingException::new);
+        DiscountBudgetBalance balance = balanceFinder.findCurrent(offer.getBudgetLine()).orElseThrow(DiscountOfferBudgetMissingException::new);
         if (!balance.covers(offer.getEstimatedCost())) {
             throw new DiscountOfferOverBudgetException();
         }
@@ -69,7 +69,7 @@ public class DiscountOfferDecider {
         requireReason(reason);
         DiscountOffer offer = lockDecidable(offerId, version);
         Long actorId = currentPersonService.resolveCurrentPerson().getId();
-        DiscountBudgetBalance balance = balanceFinder.findCurrent(offer.getCategory()).orElseThrow(DiscountOfferBudgetMissingException::new);
+        DiscountBudgetBalance balance = balanceFinder.findCurrent(offer.getBudgetLine()).orElseThrow(DiscountOfferBudgetMissingException::new);
         String before = offer.auditSnapshot();
         String trimmed = reason.trim();
         reservation.reserve(balance.budgetId(), offer, true, trimmed, actorId);

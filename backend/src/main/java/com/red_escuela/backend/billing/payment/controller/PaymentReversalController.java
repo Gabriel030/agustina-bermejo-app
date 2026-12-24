@@ -1,11 +1,13 @@
 package com.red_escuela.backend.billing.payment.controller;
 
 import com.red_escuela.backend.shared.permission.RequiresPermission;
+import com.red_escuela.backend.billing.payment.dto.AccountCreditAllocationHistoryResponse;
 import com.red_escuela.backend.billing.payment.dto.PaymentReversalResponse;
 import com.red_escuela.backend.billing.payment.dto.UndoAccountCreditAllocationRequest;
 import com.red_escuela.backend.billing.payment.dto.UndoneAccountCreditAllocationResponse;
 import com.red_escuela.backend.billing.payment.dto.RegisterChargebackRequest;
 import com.red_escuela.backend.billing.payment.dto.RevokeBankTransferApprovalRequest;
+import com.red_escuela.backend.billing.payment.usecase.ListAccountCreditAllocationsUseCase;
 import com.red_escuela.backend.billing.payment.usecase.RegisterChargebackUseCase;
 import com.red_escuela.backend.billing.payment.usecase.ReverseChargebackUseCase;
 import com.red_escuela.backend.billing.payment.usecase.RevokeBankTransferApprovalUseCase;
@@ -16,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,13 +32,16 @@ public class PaymentReversalController {
     private final RegisterChargebackUseCase registerChargebackUseCase;
     private final ReverseChargebackUseCase reverseChargebackUseCase;
     private final UndoAccountCreditAllocationUseCase undoAccountCreditAllocationUseCase;
+    private final ListAccountCreditAllocationsUseCase listAccountCreditAllocationsUseCase;
 
     public PaymentReversalController(RevokeBankTransferApprovalUseCase revokeBankTransferApprovalUseCase, RegisterChargebackUseCase registerChargebackUseCase,
-                                     ReverseChargebackUseCase reverseChargebackUseCase, UndoAccountCreditAllocationUseCase undoAccountCreditAllocationUseCase) {
+                                     ReverseChargebackUseCase reverseChargebackUseCase, UndoAccountCreditAllocationUseCase undoAccountCreditAllocationUseCase,
+                                     ListAccountCreditAllocationsUseCase listAccountCreditAllocationsUseCase) {
         this.revokeBankTransferApprovalUseCase = revokeBankTransferApprovalUseCase;
         this.registerChargebackUseCase = registerChargebackUseCase;
         this.reverseChargebackUseCase = reverseChargebackUseCase;
         this.undoAccountCreditAllocationUseCase = undoAccountCreditAllocationUseCase;
+        this.listAccountCreditAllocationsUseCase = listAccountCreditAllocationsUseCase;
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -81,5 +87,11 @@ public class PaymentReversalController {
     public UndoneAccountCreditAllocationResponse undoAllocation(@PathVariable Long studentId, @PathVariable Long allocationId,
                                                                @Valid @RequestBody UndoAccountCreditAllocationRequest request) {
         return UndoneAccountCreditAllocationResponse.from(undoAccountCreditAllocationUseCase.undoAllocation(studentId, allocationId, request.reason()));
+    }
+
+    @GetMapping("/students/{studentId}/current-account/allocations")
+    @RequiresPermission(code = "billing.read_student_billing")
+    public AccountCreditAllocationHistoryResponse listAllocations(@PathVariable Long studentId) {
+        return AccountCreditAllocationHistoryResponse.from(listAccountCreditAllocationsUseCase.listAllocationsOfStudent(studentId));
     }
 }

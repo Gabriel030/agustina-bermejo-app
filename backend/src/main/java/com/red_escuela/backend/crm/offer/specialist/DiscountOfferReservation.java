@@ -29,10 +29,4 @@ public class DiscountOfferReservation {
                     offer.getEstimatedCost(), offer.isReservedAsException(), reason, actorPersonId));
         }
     }
-
-    @Transactional
-    public void consume(DiscountOffer offer, String reason, Long actorPersonId) {
-        ledger.record(new RecordDiscountBudgetEntryCommand(offer.getBudgetId(), DiscountBudgetEntryType.CONSUMPTION,
-                offer.getEstimatedCost(), offer.isReservedAsException(), reason, actorPersonId));
-    }
 }
