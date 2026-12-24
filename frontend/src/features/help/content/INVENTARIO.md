@@ -13,6 +13,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `first-day/sign-in-and-activate.md` | Ingresar y activar la cuenta | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/recover-password.md` | Recuperar la contraseña | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/complete-profile.md` | Completar mi perfil | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
+| `first-day/profile-photo.md` | Poner, cambiar o quitar mi foto de perfil | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/sign-in-with-passkey.md` | Ingresar con huella | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E65 |
 | `first-day/change-email.md` | Cambiar el email de la cuenta | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/switch-role.md` | Cambiar de rol | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
@@ -103,7 +104,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `/mis-solicitudes/:id` | todos | — | students/enroll-from-catalog | H |  |
 | `/no-autorizado` | todos | — | first-day/sign-in-and-activate | E | Pantalla de error de acceso |
 | `/olvide-mi-contrasena` | todos | — | first-day/recover-password | E |  |
-| `/perfil` | todos | — | first-day/complete-profile | E |  |
+| `/perfil` | todos | — | first-day/complete-profile; first-day/profile-photo | E |  |
 | `/registrarse` | todos | — | first-day/sign-in-and-activate | E |  |
 | `/revisar-cambio-email` | todos | — | first-day/change-email | E | Entrada por enlace del correo |
 | `/terminos-pago-anual` | todos | — | billing/billing-pending-redesign | J |  |
