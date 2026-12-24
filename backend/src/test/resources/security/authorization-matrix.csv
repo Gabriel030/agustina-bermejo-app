@@ -618,6 +618,7 @@ POST,/students/{studentId}/cash-payments/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW
 POST,/students/{studentId}/annual-upfront-requests/{requestId}/cash-payment,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/credit-balance,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/credit-notes,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/students/{studentId}/current-account/allocations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/students/{studentId}/current-account/allocations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/students/{studentId}/current-account/allocations/{allocationId}/undo,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/students/{studentId}/debt-block-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
