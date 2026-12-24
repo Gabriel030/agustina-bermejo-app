@@ -12,7 +12,6 @@ import org.springframework.http.MediaType;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -72,21 +71,22 @@ class BillingForecastSnapshotControllerIT extends AbstractMonthlyMetricsIT {
         assertThat(lines).isEqualTo(36);
     }
 
-    @Test
-    void administrativeSavesWhileSubdirectorAndTeacherAreForbidden() throws Exception {
-        String administrative = newStaff("ADMINISTRATIVO").token();
-        String subdirector = newStaff("SUBDIRECTOR").token();
-        String teacher = newStaff("DOCENTE").token();
-        String body = "{\"currency\":\"ARS\",\"programId\":" + seedProgram(Currency.ARS) + "}";
+@Test
+void administrativeAndSubdirectorSaveWhileTeacherIsForbidden() throws Exception {
+    String administrative = newStaff("ADMINISTRATIVO").token();
+    String subdirector = newStaff("SUBDIRECTOR").token();
+    String teacher = newStaff("DOCENTE").token();
+    String administrativeBody = "{"currency":"ARS","programId":" + seedProgram(Currency.ARS) + "}";
+    String subdirectorBody = "{"currency":"ARS","programId":" + seedProgram(Currency.ARS) + "}";
 
-        for (String forbidden : List.of(subdirector, teacher)) {
-            mockMvc.perform(post(SNAPSHOTS).header("Authorization", "Bearer " + forbidden).contentType(MediaType.APPLICATION_JSON).content(body))
-                    .andExpect(status().isForbidden());
-        }
-        mockMvc.perform(post(SNAPSHOTS).header("Authorization", "Bearer " + administrative).contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isCreated());
-        mockMvc.perform(get(SNAPSHOTS + "?currency=ARS").header("Authorization", "Bearer " + teacher)).andExpect(status().isForbidden());
-    }
+    mockMvc.perform(post(SNAPSHOTS).header("Authorization", "Bearer " + teacher).contentType(MediaType.APPLICATION_JSON).content(administrativeBody))
+            .andExpect(status().isForbidden());
+    mockMvc.perform(post(SNAPSHOTS).header("Authorization", "Bearer " + administrative).contentType(MediaType.APPLICATION_JSON).content(administrativeBody))
+            .andExpect(status().isCreated());
+    mockMvc.perform(post(SNAPSHOTS).header("Authorization", "Bearer " + subdirector).contentType(MediaType.APPLICATION_JSON).content(subdirectorBody))
+            .andExpect(status().isCreated());
+    mockMvc.perform(get(SNAPSHOTS + "?currency=ARS").header("Authorization", "Bearer " + teacher)).andExpect(status().isForbidden());
+}
 
     @Test
     void savingTheSameCurrencyScopeAndCutoffMonthTwiceIsRejectedWithConflict() throws Exception {
