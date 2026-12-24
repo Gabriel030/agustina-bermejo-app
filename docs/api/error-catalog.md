@@ -1440,6 +1440,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/subject-sections/{sectionId}/announcements` | `AnnouncementController#createForSubjectSection` |
 | POST | `/subject-sections/{sectionId}/audience-preview` | `AnnouncementController#previewForSubjectSection` |
 | POST | `/subjects` | `SubjectController#create` |
+| POST | `/subjects/evaluation-scheme-assignments` | `SubjectEvaluationSchemeAssignmentController#assign` |
+| POST | `/subjects/evaluation-scheme-assignments/preview` | `SubjectEvaluationSchemeAssignmentController#preview` |
 | POST | `/subjects/{id}/activate` | `SubjectController#reactivate` |
 | POST | `/subjects/{id}/approve` | `SubjectController#approve` |
 | POST | `/subjects/{id}/deactivate` | `SubjectController#deactivate` |

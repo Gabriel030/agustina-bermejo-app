@@ -14,6 +14,7 @@ import { sumMoney } from '@/features/billing/dashboard/dashboardMetrics';
 import { AdvanceEnrollmentFeeStaffSection } from '@/features/billing/advance-enrollment-fee/AdvanceEnrollmentFeeStaffSection';
 import { AnnualUpfrontStaffSection } from '@/features/billing/annual-upfront/AnnualUpfrontStaffSection';
 import { CashPaymentDialog } from '@/features/billing/components/CashPaymentDialog';
+import { StudentCreditAllocationsCard } from '@/features/billing/credit-allocations/StudentCreditAllocationsCard';
 import { STUDENT_PAYMENTS_ANCHOR, StudentPaymentsCard } from '@/features/billing/payment-reversals/StudentPaymentsCard';
 import { CancelInvoiceDialog } from '@/features/billing/credit-notes/CancelInvoiceDialog';
 import { InvoiceActions } from '@/features/billing/credit-notes/InvoiceActions';
@@ -376,6 +377,7 @@ export function StudentAccount({ studentId }) {
             ))}
           <StudentCreditNotesSection studentId={studentId} invoices={allInvoices} />
           <StudentPaymentsCard studentId={studentId} invoices={allInvoices} />
+          <StudentCreditAllocationsCard studentId={studentId} />
         </>
       )}
 

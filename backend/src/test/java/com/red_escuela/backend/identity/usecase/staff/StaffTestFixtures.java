@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.usecase.staff;
 
+import com.red_escuela.backend.identity.api.RoleManagementFinder;
+import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
@@ -34,6 +36,7 @@ final class StaffTestFixtures {
         when(currentPersonService.resolveCurrentPerson())
                 .thenReturn(personWithRoles(1L, StatusType.ACTIVE, actorRole));
         return new StaffRoleAssignmentPolicy(currentPersonService,
-                mock(com.red_escuela.backend.identity.specialist.EmailChangeRequester.class));
+                mock(com.red_escuela.backend.identity.specialist.EmailChangeRequester.class),
+                SeededRoleManagement.finder());
     }
 }

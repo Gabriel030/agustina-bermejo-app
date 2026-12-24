@@ -1,10 +1,15 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarClock, Download, TriangleAlert } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { useMyModules } from '@/hooks/useMyModules';
+import { useOwnCertificateException } from '../hooks/useOwnCertificateException';
 import { useProcedureEligibility } from '../hooks/useStudentProcedures';
+import { DEBT_LINE_STATES, OWN_EXCEPTION_PROCEDURE_TYPE, REQUESTABLE_STATES, isDebtReason, ownExceptionStateOf } from '../lib/ownCertificateException';
 import { isInformativeReason, reasonActionOf } from '../lib/procedures';
+import { ExceptionStatusLine } from './ExceptionStatusLine';
+import { RequestCertificateExceptionDialog } from './RequestCertificateExceptionDialog';
 
 function ReasonLine({ reason, carreraId, billingEnabled, onShowApproved }) {
   const informative = isInformativeReason(reason);
@@ -34,6 +39,26 @@ export function ProcedureRow({ procedure, carreraId, onOpen, onShowApproved }) {
   const Icon = procedure.icon;
   const eligible = data?.eligible === true;
   const reasons = data?.reasons ?? [];
+  const blockedByDebt = procedure.type === OWN_EXCEPTION_PROCEDURE_TYPE && reasons.some(isDebtReason);
+  const exceptionQuery = useOwnCertificateException(carreraId, { enabled: blockedByDebt });
+  const exceptionState = ownExceptionStateOf({
+    exception: exceptionQuery.data,
+    isLoading: exceptionQuery.isLoading,
+    isError: exceptionQuery.isError,
+  });
+  const approvedByException = blockedByDebt && exceptionState === 'approved';
+  const generable = eligible || approvedByException;
+  const visibleReasons = blockedByDebt && !DEBT_LINE_STATES.includes(exceptionState) ? reasons.filter((reason) => !isDebtReason(reason)) : reasons;
+  const [requesting, setRequesting] = useState(false);
+  const pendingStatusRef = useRef(null);
+  const focusPendingOnArrival = useRef(false);
+
+  useEffect(() => {
+    if (exceptionState === 'pending' && focusPendingOnArrival.current) {
+      pendingStatusRef.current?.focus();
+      focusPendingOnArrival.current = false;
+    }
+  }, [exceptionState]);
 
   if (isLoading) {
     return (
@@ -43,10 +68,15 @@ export function ProcedureRow({ procedure, carreraId, onOpen, onShowApproved }) {
     );
   }
 
+  function handleRequested() {
+    focusPendingOnArrival.current = true;
+    setRequesting(false);
+  }
+
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3.5">
       <span
-        className={`grid size-9 shrink-0 place-items-center rounded-card ${eligible ? 'bg-accent-soft text-primary' : 'bg-muted text-ink-faint'}`}
+        className={`grid size-9 shrink-0 place-items-center rounded-card ${generable ? 'bg-accent-soft text-primary' : 'bg-muted text-ink-faint'}`}
       >
         <Icon aria-hidden="true" className="size-[18px]" />
       </span>
@@ -64,7 +94,7 @@ export function ProcedureRow({ procedure, carreraId, onOpen, onShowApproved }) {
         )}
         {data &&
           !eligible &&
-          reasons.map((reason) => (
+          visibleReasons.map((reason) => (
             <ReasonLine
               key={reason.code}
               reason={reason}
@@ -73,12 +103,28 @@ export function ProcedureRow({ procedure, carreraId, onOpen, onShowApproved }) {
               onShowApproved={onShowApproved}
             />
           ))}
+        {blockedByDebt && (
+          <ExceptionStatusLine
+            state={exceptionState}
+            exception={exceptionQuery.data}
+            statusRef={pendingStatusRef}
+            onRetry={() => exceptionQuery.refetch()}
+          />
+        )}
       </div>
-      {eligible && (
+      {generable && (
         <Button variant="primary" className="w-full sm:w-auto" onClick={() => onOpen(procedure.type)}>
           <Download aria-hidden="true" />
           Generar
         </Button>
+      )}
+      {blockedByDebt && REQUESTABLE_STATES.includes(exceptionState) && (
+        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setRequesting(true)}>
+          {exceptionState === 'none' ? 'Pedir excepción' : 'Pedir de nuevo'}
+        </Button>
+      )}
+      {requesting && (
+        <RequestCertificateExceptionDialog enrollmentId={carreraId} onClose={() => setRequesting(false)} onRequested={handleRequested} />
       )}
     </li>
   );

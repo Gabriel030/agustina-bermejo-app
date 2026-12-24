@@ -650,7 +650,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   MFA_TEMPORARILY_LOCKED: 'Demasiados intentos. Probá de nuevo más tarde. Esto cuenta también los códigos de recuperación.',
   DISCOUNT_BUDGET_SORT_INVALID: 'El orden pedido no es válido.',
   DISCOUNT_BUDGET_NOT_FOUND: 'No encontramos el presupuesto de descuentos.',
-  DISCOUNT_BUDGET_PERIOD_OVERLAP: 'Ya existe un presupuesto para esa categoría y ese período.',
+  DISCOUNT_BUDGET_PERIOD_OVERLAP: 'Ya existe un presupuesto para esa partida y ese año.',
   DISCOUNT_BUDGET_STALE: 'El presupuesto cambió mientras lo editabas. Recargá y probá de nuevo.',
   DISCOUNT_BUDGET_LIMIT_INVALID: 'El tope debe ser mayor a cero.',
   DISCOUNT_BUDGET_CURRENCY_MISMATCH: 'La moneda no coincide con la del presupuesto.',
