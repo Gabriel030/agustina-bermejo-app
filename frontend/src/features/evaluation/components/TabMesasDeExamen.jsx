@@ -19,6 +19,7 @@ import { TIPOLOGIA_LABEL } from '@/lib/notas';
 import { INELIGIBILITY_REASON_TEXT } from '../lib/finalExamEligibility';
 import { DEBT_REASON_LABEL, registrationBlockKind } from '../lib/registrationBlock';
 import { RegistrationDebtNotice } from './RegistrationDebtNotice';
+import { DebtBlockExceptionPanel } from '@/components/DebtBlockExceptionPanel';
 
 const SUB_TABS = [
   { id: 'para-rendir', label: 'Para rendir' },
@@ -73,6 +74,7 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   const [registrationError, setRegistrationError] = useState(null);
   const ineligibilityText = eligibility?.eligible === false ? INELIGIBILITY_REASON_TEXT[eligibility.reason] : null;
   const noticeEligibility = useExamBoardRegistrationEligibility({ examBoardId: mesas?.[0]?.id, programSectionEnrollmentId });
+  const noticeBlockKind = registrationBlockKind(noticeEligibility.data);
 
   if (isLoading) {
     return (
@@ -117,6 +119,14 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   return (
     <div className="flex flex-col gap-2 border-t border-border p-4">
       <RegistrationDebtNotice eligibility={noticeEligibility.data} isError={noticeEligibility.isError} onRetry={noticeEligibility.refetch} />
+      <DebtBlockExceptionPanel
+        context="FINAL_EXAM"
+        termId={mesas[0].termId}
+        blockedByDebt={noticeBlockKind === 'DEBT'}
+        usage="inscribirte a este llamado"
+        hasRegistrationNotice
+        allowRequest={noticeBlockKind !== 'PAYMENT_UNDER_REVIEW'}
+      />
       {mesas.map((mesa) => {
         const miInscripcion = activa?.examBoard.id === mesa.id ? activa : null;
         const bloqueadaPorOtra = !!activa && !miInscripcion;
