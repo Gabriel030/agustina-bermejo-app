@@ -210,13 +210,13 @@ class SubjectEquivalenceSchemaIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void permissionsAreGrantedToPreceptorAndAdministrativeAndAreSensitiveWhenTheyWrite() {
+    void permissionsAreGrantedToPreceptorAdministrativeAndSubdirectorAndAreSensitiveWhenTheyWrite() {
         assertThat(jdbc.queryForList("select role from role_permission rp join permission p on p.id = rp.permission_id where p.code = 'enrollment.read_subject_equivalences' and rp.role <> 'DIRECTOR'", String.class))
-                .containsExactlyInAnyOrder("PRECEPTOR", "ADMINISTRATIVO");
+                .containsExactlyInAnyOrder("PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR");
         assertThat(jdbc.queryForList("select role from role_permission rp join permission p on p.id = rp.permission_id where p.code = 'enrollment.record_subject_equivalence' and rp.role <> 'DIRECTOR'", String.class))
-                .containsExactly("ADMINISTRATIVO");
+                .containsExactlyInAnyOrder("ADMINISTRATIVO", "SUBDIRECTOR");
         assertThat(jdbc.queryForList("select role from role_permission rp join permission p on p.id = rp.permission_id where p.code = 'enrollment.void_subject_equivalence' and rp.role <> 'DIRECTOR'", String.class))
-                .containsExactly("ADMINISTRATIVO");
+                .containsExactlyInAnyOrder("ADMINISTRATIVO", "SUBDIRECTOR");
         assertThat(jdbc.queryForList("select distinct p.code from role_permission rp join permission p on p.id = rp.permission_id where rp.role = 'DIRECTOR' and p.code like 'enrollment.%subject_equivalence%' order by p.code", String.class))
                 .containsExactly("enrollment.read_subject_equivalences", "enrollment.record_subject_equivalence", "enrollment.void_subject_equivalence");
         assertThat(jdbc.queryForList("select code from permission where code like 'enrollment.%subject_equivalence%' and sensitive and not fixed_to_director order by code", String.class))
