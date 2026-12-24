@@ -1,6 +1,7 @@
 package com.red_escuela.backend.evaluation.repository;
 
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
+import com.red_escuela.backend.evaluation.entity.ClosureStatus;
 import com.red_escuela.backend.evaluation.entity.CommissionClosure;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,4 +41,6 @@ public interface CommissionClosureRepository extends JpaRepository<CommissionClo
     java.util.List<SectionClosureId> findClosureIdsBySectionKindAndSectionIdIn(@Param("kind") SectionKind kind, @Param("sectionIds") java.util.Collection<Long> sectionIds);
 
     boolean existsByReportNumber(String reportNumber);
+
+    boolean existsBySectionKindAndSectionIdInAndStatus(SectionKind sectionKind, java.util.Collection<Long> sectionIds, ClosureStatus status);
 }
