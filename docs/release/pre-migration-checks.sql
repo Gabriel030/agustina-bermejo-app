@@ -1338,10 +1338,10 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
 
-select :current_version < 697 as run_block \gset
+select :current_version < 698 as run_block \gset
 \if :run_block
 \echo
-\echo [V697] Presupuesto de descuentos por partida anual (la migracion ABORTA si una partida y un ano reunen topes en monedas distintas): partidas SCHOLARSHIPS (SCHOLARSHIP_INSTALLMENTS), CAMPAIGNS (ENROLLMENT_FEE, COURSE) e INDIVIDUAL_OFFERS (RETENTION, FULL_PAYMENT); los trimestres de un ano se suman en el tope anual.
+\echo [V698] Presupuesto de descuentos por partida anual (la migracion ABORTA si una partida y un ano reunen topes en monedas distintas): partidas SCHOLARSHIPS (SCHOLARSHIP_INSTALLMENTS), CAMPAIGNS (ENROLLMENT_FEE, COURSE) e INDIVIDUAL_OFFERS (RETENTION, FULL_PAYMENT); los trimestres de un ano se suman en el tope anual.
 select case category when 'SCHOLARSHIP_INSTALLMENTS' then 'SCHOLARSHIPS' when 'ENROLLMENT_FEE' then 'CAMPAIGNS' when 'COURSE' then 'CAMPAIGNS' else 'INDIVIDUAL_OFFERS' end as budget_line,
     period_year, count(distinct currency) as currencies, count(*) as budgets_merged, sum(limit_amount) as limit_total
 from discount_budget
