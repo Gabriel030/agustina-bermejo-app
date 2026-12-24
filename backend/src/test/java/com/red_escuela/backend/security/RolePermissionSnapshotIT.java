@@ -2,8 +2,6 @@ package com.red_escuela.backend.security;
 
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.specialist.TablePermissionPolicyStore;
-import com.red_escuela.backend.shared.permission.PermissionSnapshot;
-import com.red_escuela.backend.shared.permission.RoleInheritance;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +26,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 class RolePermissionSnapshotIT extends AbstractIntegrationTest {
 
+    private static final String WITHDRAWAL_REASON = "identity.read_student_withdrawal_reason";
+    private static final Set<String> NOT_DELEGATED_TO_SUBDIRECTOR = Set.of(
+            WITHDRAWAL_REASON, "document.debt-exception.issue", "academicstructure.manage_preceptor_coverage");
     private static final Path SNAPSHOT = Path.of("src/test/resources/security/role-effective-permissions.json");
 
     @Autowired
@@ -39,6 +40,7 @@ class RolePermissionSnapshotIT extends AbstractIntegrationTest {
     void givenSeededRoles_whenReadingEffectivePermissions_thenTheyMatchTheSnapshotFile() {
         JsonNode snapshot = snapshotFile();
         Set<String> expected = pairsOf(snapshot);
+        NOT_DELEGATED_TO_SUBDIRECTOR.forEach(code -> expected.remove("SUBDIRECTOR|" + code));
         Set<String> expectedRoles = new TreeSet<>(snapshot.propertyNames());
         Set<String> seededRoles = new TreeSet<>(jdbcTemplate.queryForList("select name from role", String.class));
 
@@ -53,13 +55,32 @@ class RolePermissionSnapshotIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void givenSubdirector_whenReadingEffectivePermissions_thenAdministrativoPermissionsAreIncluded() {
+    void givenSubdirector_whenReadingPermissions_thenItHoldsEveryAdministrativoPermissionExceptTheNotDelegatedOnes() {
         Set<String> administrativo = permissionsOf("ADMINISTRATIVO");
         Set<String> subdirector = permissionsOf("SUBDIRECTOR");
+        Set<String> expectedCopy = difference(administrativo, NOT_DELEGATED_TO_SUBDIRECTOR);
 
-        assertThat(RoleInheritance.inheritedBy("SUBDIRECTOR")).contains("ADMINISTRATIVO");
         assertThat(administrativo).isNotEmpty();
-        assertThat(subdirector).containsAll(administrativo);
+        assertThat(subdirector).containsAll(expectedCopy);
+        assertThat(subdirector).doesNotContainAnyElementsOf(NOT_DELEGATED_TO_SUBDIRECTOR);
+    }
+
+    @Test
+    void givenSubdirector_whenReadingPermissions_thenItDoesNotHoldTheWithdrawalReason() {
+        assertThat(permissionsOf("ADMINISTRATIVO")).contains(WITHDRAWAL_REASON);
+        assertThat(permissionsOf("SUBDIRECTOR")).doesNotContain(WITHDRAWAL_REASON);
+    }
+
+    @Test
+    void givenAdministrativoLosesAPermission_whenReadingSubdirector_thenItKeepsIt() {
+        Set<String> administrativo = permissionsOf("ADMINISTRATIVO");
+        Set<String> subdirector = permissionsOf("SUBDIRECTOR");
+        String shared = administrativo.stream().filter(subdirector::contains).findFirst().orElseThrow();
+
+        jdbcTemplate.update("delete from role_permission where role = ? and permission_id in (select id from permission where code = ?)", "ADMINISTRATIVO", shared);
+
+        assertThat(permissionsOf("ADMINISTRATIVO")).doesNotContain(shared);
+        assertThat(permissionsOf("SUBDIRECTOR")).contains(shared);
     }
 
     @Test
@@ -81,10 +102,7 @@ class RolePermissionSnapshotIT extends AbstractIntegrationTest {
     }
 
     private Set<String> permissionsOf(String role) {
-        PermissionSnapshot snapshot = store.load();
-        Set<String> permissions = new TreeSet<>(snapshot.permissionsOf(role));
-        RoleInheritance.inheritedBy(role).forEach(inherited -> permissions.addAll(snapshot.permissionsOf(inherited)));
-        return permissions;
+        return new TreeSet<>(store.load().permissionsOf(role));
     }
 
     private Set<String> effectivePairs() {
