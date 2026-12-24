@@ -13,8 +13,6 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useInstitutes } from '@/features/platform/hooks/useInstitutes';
 import { buildInstituteColumns } from '@/features/platform/components/instituteColumns';
-import { RegisterInstituteDialog } from '@/features/platform/components/RegisterInstituteDialog';
-import { CredentialDialog } from '@/features/platform/components/CredentialDialog';
 import { ENVIRONMENT_LABELS, PLATFORM_BASE_PATH } from '@/features/platform/lib/instituteView';
 
 const DEFAULT_ENVIRONMENT = 'PROD';
@@ -45,8 +43,6 @@ export function Institutos() {
   const [search, setSearch] = useState('');
   const [state, setState] = useState(null);
   const [columnFilters, setColumnFilters] = useState([]);
-  const [registering, setRegistering] = useState(false);
-  const [registered, setRegistered] = useState(null);
   const columns = useMemo(() => buildInstituteColumns(PLATFORM_BASE_PATH), []);
   const institutes = useMemo(() => query.data ?? [], [query.data]);
   const needle = search.trim().toLowerCase();
@@ -62,9 +58,10 @@ export function Institutos() {
     setState(null);
     setColumnFilters([]);
   };
+  const goToRegister = () => navigate(`${PLATFORM_BASE_PATH}/institutos/nuevo`);
   const countOf = (value) => (query.data ? value : '–');
   const registerAction = (
-    <Button className="min-h-11" onClick={() => setRegistering(true)}>
+    <Button className="min-h-11" onClick={() => goToRegister()}>
       <Plus aria-hidden="true" />
       Registrar instituto
     </Button>
@@ -130,7 +127,7 @@ export function Institutos() {
                 title={`Todavía no registraste ningún instituto en ${ENVIRONMENT_LABELS[environment].toLowerCase()}`}
                 description="Registrá el primero para obtener su credencial."
                 action={
-                  <Button className="min-h-11" onClick={() => setRegistering(true)}>
+                  <Button className="min-h-11" onClick={() => goToRegister()}>
                     Registrar instituto
                   </Button>
                 }
@@ -139,15 +136,6 @@ export function Institutos() {
           }
         />
       </div>
-      <RegisterInstituteDialog
-        open={registering}
-        onClose={() => setRegistering(false)}
-        onRegistered={(result) => {
-          setRegistering(false);
-          setRegistered(result);
-        }}
-      />
-      <CredentialDialog registered={registered} onClose={() => setRegistered(null)} />
     </PageContainer>
   );
 }
