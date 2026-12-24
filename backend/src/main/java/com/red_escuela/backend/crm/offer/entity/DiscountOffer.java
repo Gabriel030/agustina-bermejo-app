@@ -1,6 +1,7 @@
 package com.red_escuela.backend.crm.offer.entity;
 
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.offer.domain.DiscountOfferStatus;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.domain.Percentage;
@@ -40,6 +41,10 @@ public class DiscountOffer {
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 30)
     private DiscountBudgetCategory category;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "budget_line", nullable = false, length = 30)
+    private DiscountBudgetLine budgetLine;
 
     @Column(name = "discount_definition_id", nullable = false)
     private Long discountDefinitionId;
@@ -122,12 +127,13 @@ public class DiscountOffer {
     @Column(name = "version", nullable = false)
     private long version;
 
-    public static DiscountOffer request(Long studentId, DiscountBudgetCategory category, Long discountDefinitionId, String discountName,
+    public static DiscountOffer request(Long studentId, DiscountBudgetCategory category, DiscountBudgetLine budgetLine, Long discountDefinitionId, String discountName,
                                         OfferingReference offering, int coveredInstallments, Optional<DiscountTerms> terms,
                                         Money estimatedCost, boolean overBudget, Long requestedByPersonId, LocalDateTime now) {
         DiscountOffer offer = new DiscountOffer();
         offer.studentId = studentId;
         offer.category = category;
+        offer.budgetLine = budgetLine;
         offer.discountDefinitionId = discountDefinitionId;
         offer.discountName = discountName;
         offer.programId = offering.programId();
@@ -197,6 +203,10 @@ public class DiscountOffer {
 
     public boolean holdsReservation() {
         return DiscountOfferStatus.HOLDING_RESERVATION.contains(status) && budgetId != null;
+    }
+
+    public boolean exceeds(Percentage threshold) {
+        return termsPercentage == null || termsPercentage.exceeds(threshold);
     }
 
     public boolean hasVersion(long expected) {

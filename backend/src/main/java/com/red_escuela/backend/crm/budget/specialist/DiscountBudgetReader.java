@@ -1,6 +1,6 @@
 package com.red_escuela.backend.crm.budget.specialist;
 
-import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntryFilter;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntrySort;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntryType;
@@ -28,7 +28,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 @Component
 @Transactional(readOnly = true)
@@ -54,8 +53,8 @@ public class DiscountBudgetReader {
         DiscountBudget budget = requireBudget(budgetId);
         DiscountBudgetTotals totals = totalsQuery.forBudget(budgetId, budget.getLimit());
         Map<Long, String> names = personNameFinder.findFullNamesByPersonId(List.of(budget.getCreatedByPersonId()));
-        return DiscountBudgetResponse.of(budget.getId(), budget.getCategory(), budget.getPeriodYear(),
-                budget.getPeriodQuarter(), budget.getPeriodStart(), budget.getPeriodEnd(), totals, budget.getVersion(),
+        return DiscountBudgetResponse.of(budget.getId(), budget.getLine(), budget.getPeriodYear(),
+                budget.getPeriodStart(), budget.getPeriodEnd(), totals, budget.getVersion(),
                 budget.getCreatedByPersonId(), names.get(budget.getCreatedByPersonId()), budget.getCreatedAt());
     }
 
@@ -66,7 +65,7 @@ public class DiscountBudgetReader {
         DiscountBudgetGridQuery.Page found = gridQuery.page(filter, sort, boundedPage, boundedSize);
         Map<Long, String> names = names(found.rows().stream().map(DiscountBudgetGridQuery.Row::createdByPersonId).toList());
         List<DiscountBudgetResponse> items = found.rows().stream()
-                .map(row -> DiscountBudgetResponse.of(row.id(), row.category(), row.year(), row.quarter(),
+                .map(row -> DiscountBudgetResponse.of(row.id(), row.line(), row.year(),
                         row.periodStart(), row.periodEnd(), row.totals(), row.version(), row.createdByPersonId(),
                         names.get(row.createdByPersonId()), row.createdAt()))
                 .toList();
@@ -75,16 +74,13 @@ public class DiscountBudgetReader {
 
     public DiscountBudgetFacetsResponse facets(DiscountBudgetFilter filter) {
         DiscountBudgetGridQuery.Facets facets = gridQuery.facets(filter);
-        List<DiscountBudgetFacetsResponse.CategoryFacet> category = Arrays.stream(DiscountBudgetCategory.values())
-                .map(value -> new DiscountBudgetFacetsResponse.CategoryFacet(value,
-                        facets.category().getOrDefault(value, 0L))).toList();
+        List<DiscountBudgetFacetsResponse.LineFacet> line = Arrays.stream(DiscountBudgetLine.values())
+                .map(value -> new DiscountBudgetFacetsResponse.LineFacet(value,
+                        facets.line().getOrDefault(value, 0L))).toList();
         List<DiscountBudgetFacetsResponse.NumberFacet> year = facets.year().entrySet().stream()
                 .map(entry -> new DiscountBudgetFacetsResponse.NumberFacet(entry.getKey(), entry.getValue()))
                 .sorted((left, right) -> Integer.compare(right.value(), left.value())).toList();
-        List<DiscountBudgetFacetsResponse.NumberFacet> quarter = IntStream.rangeClosed(1, 4)
-                .mapToObj(value -> new DiscountBudgetFacetsResponse.NumberFacet(value,
-                        facets.quarter().getOrDefault(value, 0L))).toList();
-        return new DiscountBudgetFacetsResponse(facets.total(), category, year, quarter);
+        return new DiscountBudgetFacetsResponse(facets.total(), line, year);
     }
 
     public PageResponse<DiscountBudgetEntryResponse> listEntries(Long budgetId, DiscountBudgetEntryFilter filter,

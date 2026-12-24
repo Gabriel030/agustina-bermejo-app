@@ -19,6 +19,7 @@ import {
 } from '@/test/fixtures/certificates';
 import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
+import { contractObject } from '@/test/fixtures/fromContract';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
@@ -831,7 +832,7 @@ export const handlers = [
     });
   }),
   http.get(`${API}/me/debt-block-exception-requests`, () =>
-    HttpResponse.json({ status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null }),
+    HttpResponse.json(contractObject('/me/debt-block-exception-requests', { status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null })),
   ),
   http.post(`${API}/me/debt-block-exception-requests`, () => HttpResponse.json({ authorizationRequestId: 1 }, { status: 202 })),
   http.get(`${API}/me/notifications`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
@@ -926,6 +927,10 @@ export const handlers = [
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
+  http.get(`${API}/me/certificate-exceptions`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/me/certificate-exceptions`, () =>
+    HttpResponse.json(contractObject('/me/certificate-exceptions', { status: 'PENDING' }), { status: 201 }),
+  ),
   ...constanciasHandlers,
   ...reportHandlers,
   ...subjectEquivalenceHandlers,

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.red_escuela.backend.config.AbstractIntegrationTest;
-import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntryType;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetPeriod;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetTotals;
@@ -82,8 +82,8 @@ class DiscountBudgetLedgerIT extends AbstractIntegrationTest {
             person.getRoles().add(role);
             entityManager.persist(person);
             actorId = person.getId();
-            budgetId = budgetRepository.saveAndFlush(DiscountBudget.open(DiscountBudgetCategory.COURSE,
-                    new DiscountBudgetPeriod(2030 + NEXT_YEAR.getAndIncrement(), 1), ars("1000.00"), actorId, LocalDateTime.now())).getId();
+            budgetId = budgetRepository.saveAndFlush(DiscountBudget.open(DiscountBudgetLine.CAMPAIGNS,
+                    new DiscountBudgetPeriod(2030 + NEXT_YEAR.getAndIncrement()), ars("1000.00"), actorId, LocalDateTime.now())).getId();
         });
     }
 
