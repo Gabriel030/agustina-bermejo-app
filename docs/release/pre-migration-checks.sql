@@ -1335,7 +1335,7 @@ order by a.instructor_id, a.slot_id;
 \echo [V688/V689] feedback_submission y feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de feedback_submission.status esta en la lista de enums de arriba.
 \echo [V683] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
-\echo [V696] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
+\echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
 
 \echo [V697] intermediate_title_partial_transcript es una tabla nueva, intermediate_title_certificate_request.partial_transcript_requested nace en false para todas las filas, y solo se amplian el CHECK verifiable_document_document_type_enum con PARTIAL_TRANSCRIPT (esta en la lista de enums de arriba) y ck_audit_log_action con PARTIAL_TRANSCRIPT_ISSUED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo.
 

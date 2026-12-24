@@ -585,6 +585,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CYCLE_NOT_PENDING_APPROVAL` | no | `CycleNotPendingApprovalException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_ALREADY_ACTIVE` | no | `DebtBlockExceptionAlreadyActiveException` | billing |
 | `DEBT_BLOCK_EXCEPTION_ALREADY_REVOKED` | no | `DebtBlockExceptionAlreadyRevokedException` | billing |
+| `DEBT_BLOCK_EXCEPTION_NOT_NEEDED` | no | `DebtBlockExceptionNotNeededException` | billing |
+| `DEBT_BLOCK_EXCEPTION_REQUEST_ALREADY_PENDING` | no | `DebtBlockExceptionRequestAlreadyPendingException` | billing |
 | `DEBT_BLOCK_EXCEPTION_TERM_ALREADY_ENDED` | no | `DebtBlockExceptionTermAlreadyEndedException` | billing |
 | `DEBT_EXCEPTION_ALREADY_USED` | no | `DebtExceptionAlreadyUsedException` | graduation |
 | `DEBT_EXCEPTION_EXPIRED` | no | `DebtExceptionExpiredException` | graduation |
@@ -1289,6 +1291,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/calendar/feed/token` | `MeCalendarFeedController#rotateMyCalendarFeedToken` |
 | POST | `/me/certificate-exceptions` | `MeCertificateExceptionController#request` |
 | POST | `/me/course-section-evaluation-configs/{courseSectionId}/submit` | `MeSectionEvaluationConfigController#submitCourseSectionForApproval` |
+| POST | `/me/debt-block-exception-requests` | `MeDebtBlockExceptionRequestController#requestException` |
 | POST | `/me/documents/{type}` | `MeOwnDocumentController#generate` |
 | POST | `/me/email-verification/resend` | `OwnEmailVerificationController#resend` |
 | POST | `/me/exam-board-registrations` | `MeExamBoardRegistrationController#register` |
