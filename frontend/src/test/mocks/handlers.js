@@ -832,7 +832,7 @@ export const handlers = [
     });
   }),
   http.get(`${API}/me/debt-block-exception-requests`, () =>
-    HttpResponse.json({ status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null }),
+    HttpResponse.json(contractObject('/me/debt-block-exception-requests', { status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null })),
   ),
   http.post(`${API}/me/debt-block-exception-requests`, () => HttpResponse.json({ authorizationRequestId: 1 }, { status: 202 })),
   http.get(`${API}/me/notifications`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
