@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { describeError } from '@/api/describeError';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { Button } from '@/components/ui/button';
@@ -6,13 +7,18 @@ import { toast } from '@/components/ui/toast-store';
 import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
 import { DisabledReason } from '@/components/DisabledReason';
+import { PlanComparisonTable } from '@/features/academic-structure/components/PlanComparisonTable';
 import { PlanMappingTable } from '@/features/academic-structure/components/PlanMappingTable';
+import { PanelCorrelativas } from '@/features/academic-structure/pages/PanelCorrelativas';
 import {
   useCurriculumPlanMapping,
   usePublishCurriculumPlanMapping,
   useRefreshCurriculumPlanMappingProposals,
   useReplaceCurriculumPlanMappingItems,
 } from '@/features/academic-structure/hooks/useCurriculumPlanMappings';
+import { useCurriculumPlanDetail } from '@/features/academic-structure/hooks/useAcademicResolutions';
+import { useCurriculumPlanSubjects } from '@/features/academic-structure/hooks/useCurriculumPlans';
+import { buildPublishComparisonRows, indexBySubjectId } from '@/features/academic-structure/lib/planMappingGrid';
 import { MAPPING_STATUS_LABELS } from '@/features/academic-structure/lib/resolutionPlan';
 
 function itemsKeyOf(items) {
@@ -23,24 +29,38 @@ function issueMessages(issues) {
   return issues.map((issue, index) => <li key={`${issue.code}-${issue.subjectId}-${index}`}>{issue.message}</li>);
 }
 
-export function PlanMappingEditor({ planId, mappingId, canMap }) {
+export function PlanMappingEditor({ plan, planId, mappingId, canMap }) {
+  const queryClient = useQueryClient();
   const mappingQuery = useCurriculumPlanMapping(mappingId);
+  const previousPlanId = mappingQuery.data?.fromPlanId ?? null;
+  const currentSubjectsQuery = useCurriculumPlanSubjects(planId);
+  const previousSubjectsQuery = useCurriculumPlanSubjects(previousPlanId);
+  const previousPlanQuery = useCurriculumPlanDetail(previousPlanId);
   const replaceItems = useReplaceCurriculumPlanMappingItems(planId, mappingId);
   const refreshProposals = useRefreshCurriculumPlanMappingProposals(planId, mappingId);
   const publish = usePublishCurriculumPlanMapping(planId, mappingId);
   const [confirmingPublish, setConfirmingPublish] = useState(false);
+  const [correlativeSubject, setCorrelativeSubject] = useState(null);
 
   if (!mappingQuery.data) return null;
   const mapping = mappingQuery.data;
   const isDraft = mapping.status === 'DRAFT';
   const canEdit = canMap && isDraft;
   const validation = mapping.validation;
+  const subjectsById = indexBySubjectId(currentSubjectsQuery.data ?? []);
+  const previousSubjectsById = indexBySubjectId(previousSubjectsQuery.data ?? []);
   const publishBlockedReason = !isDraft
     ? 'Esta versión ya está publicada: armá una versión nueva para cambiarla.'
     : !validation.publishable
       ? 'Resolvé los errores del mapeo antes de publicarlo.'
       : '';
   const isBusy = replaceItems.isPending || refreshProposals.isPending || publish.isPending;
+  const comparisonRows = buildPublishComparisonRows({
+    previousPlan: previousPlanQuery.data,
+    plan,
+    previousSubjects: previousSubjectsQuery.data ?? [],
+    subjects: currentSubjectsQuery.data ?? [],
+  });
 
   async function saveItems(items) {
     try {
@@ -68,6 +88,11 @@ export function PlanMappingEditor({ planId, mappingId, canMap }) {
     } catch (error) {
       toast.error(describeError(error).message);
     }
+  }
+
+  function closeCorrelatives() {
+    setCorrelativeSubject(null);
+    queryClient.invalidateQueries({ queryKey: ['curriculum-plan-mapping', mappingId] });
   }
 
   return (
@@ -107,10 +132,24 @@ export function PlanMappingEditor({ planId, mappingId, canMap }) {
       <PlanMappingTable
         key={`${mapping.id}-${itemsKeyOf(mapping.items)}`}
         items={mapping.items}
+        previousSubjectsById={previousSubjectsById}
+        subjectsById={subjectsById}
         canEdit={canEdit}
+        canOpenCorrelatives={canMap}
         isSaving={replaceItems.isPending}
         onSave={saveItems}
+        onOpenCorrelatives={setCorrelativeSubject}
       />
+      {correlativeSubject && (
+        <PanelCorrelativas
+          open
+          onClose={closeCorrelatives}
+          programId={plan.programId}
+          planId={planId}
+          programSubjectId={correlativeSubject.id}
+          subjectName={correlativeSubject.subjectName}
+        />
+      )}
       <ConfirmActionDialog
         open={confirmingPublish}
         onOpenChange={setConfirmingPublish}
@@ -120,7 +159,9 @@ export function PlanMappingEditor({ planId, mappingId, canMap }) {
         confirmVariant="primary"
         pending={publish.isPending}
         onConfirm={confirmPublish}
-      />
+      >
+        <PlanComparisonTable rows={comparisonRows} caption="Comparación entre la versión vigente y la nueva" />
+      </ConfirmActionDialog>
     </div>
   );
 }
