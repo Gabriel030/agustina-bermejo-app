@@ -12,6 +12,7 @@ import com.red_escuela.backend.academicstructure.repository.SubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
 import java.util.List;
 import java.util.Optional;
+import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,15 +43,20 @@ public class SubjectEvaluationSchemeAssignmentAssessor {
             return SubjectEvaluationAssignmentItem.notFound(subjectId);
         }
         Subject subject = found.get();
-        List<Long> sectionIds = subjectSectionRepository.findBySubjectId(subjectId).stream().map(SubjectSection::getId).toList();
+        List<Long> sectionIds = idsOf(subjectSectionRepository.findBySubjectId(subjectId));
+        List<Long> currentTermSectionIds = idsOf(subjectSectionRepository.findBySubjectIdAndTermStatus(subjectId, StatusType.ACTIVE));
         LoadedGradesProfile profile = evaluationFitPort.findLoadedGradesOfProgramSections(sectionIds);
-        return blockReasonOf(subject, evaluationSchemeId, sectionIds, profile, shape)
+        return blockReasonOf(subject, evaluationSchemeId, currentTermSectionIds, profile, shape)
                 .map(reason -> SubjectEvaluationAssignmentItem.blocked(subject, reason, profile))
                 .orElseGet(() -> SubjectEvaluationAssignmentItem.assignable(subject, profile));
     }
 
+    private List<Long> idsOf(List<SubjectSection> sections) {
+        return sections.stream().map(SubjectSection::getId).toList();
+    }
+
     private Optional<SubjectEvaluationAssignmentBlockReason> blockReasonOf(Subject subject, Long evaluationSchemeId,
-                                                                           List<Long> sectionIds, LoadedGradesProfile profile,
+                                                                           List<Long> currentTermSectionIds, LoadedGradesProfile profile,
                                                                            EvaluationSchemeShape shape) {
         if (subject.getStatus() == SubjectStatus.PENDING_APPROVAL) {
             return Optional.of(SubjectEvaluationAssignmentBlockReason.SUBJECT_UNDER_REVIEW);
@@ -58,7 +64,7 @@ public class SubjectEvaluationSchemeAssignmentAssessor {
         if (evaluationSchemeId.equals(subject.getEvaluationSchemeId())) {
             return Optional.of(SubjectEvaluationAssignmentBlockReason.SCHEME_ALREADY_ASSIGNED);
         }
-        if (evaluationFitPort.anyProgramSectionClosed(sectionIds)) {
+        if (evaluationFitPort.anyProgramSectionClosed(currentTermSectionIds)) {
             return Optional.of(SubjectEvaluationAssignmentBlockReason.SECTIONS_CLOSED);
         }
         if (!profile.admittedBy(shape)) {

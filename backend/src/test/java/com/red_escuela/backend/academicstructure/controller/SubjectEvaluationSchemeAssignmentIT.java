@@ -19,6 +19,9 @@ import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditLogEntry;
 import com.red_escuela.backend.shared.audit.AuditLogRepository;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.academicstructure.entity.Term;
+import com.red_escuela.backend.shared.domain.StatusType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -127,6 +130,31 @@ class SubjectEvaluationSchemeAssignmentIT extends CourseworkCharacterizationSupp
 
         send(ASSIGNMENTS + "/preview", "DIRECTOR", List.of(classroom.subject().getId()), other.getId())
                 .andExpect(jsonPath("$.items[0].reason").value("SECTIONS_CLOSED"));
+    }
+
+    @Test
+    void closedSectionOfPastTermDoesNotBlockAssignmentButClosedSectionOfCurrentTermDoes() throws Exception {
+        EvaluationScheme current = persistScheme(2, false, null);
+        EvaluationScheme other = persistScheme(3, false, null);
+        Classroom pastOnly = subjectWithSection("pv6", "7051", current);
+        pastOnly.section().getTerm().setStatus(StatusType.INACTIVE);
+        closeSectionOf(pastOnly);
+        Classroom pastAndCurrent = subjectWithSection("pv7", "7061", current);
+        closeSectionOf(pastAndCurrent);
+        SubjectSection pastSection = new SubjectSection();
+        pastSection.setName("Comision vieja");
+        pastSection.setSubject(pastAndCurrent.subject());
+        Term pastTerm = persistTerm(null, null);
+        pastTerm.setStatus(StatusType.INACTIVE);
+        pastSection.setTerm(pastTerm);
+        pastSection.setCapacity(30);
+        pastSection.setStatus(StatusType.ACTIVE);
+        entityManager.persist(pastSection);
+        entityManager.flush();
+
+        send(ASSIGNMENTS + "/preview", "DIRECTOR", List.of(pastOnly.subject().getId(), pastAndCurrent.subject().getId()), other.getId())
+                .andExpect(jsonPath("$.items[0].status").value("ASSIGNABLE"))
+                .andExpect(jsonPath("$.items[1].reason").value("SECTIONS_CLOSED"));
     }
 
     @Test
