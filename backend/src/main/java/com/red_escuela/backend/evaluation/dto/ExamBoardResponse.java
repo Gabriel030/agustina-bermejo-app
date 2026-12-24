@@ -13,10 +13,16 @@ public record ExamBoardResponse(
         LocalDateTime examDate, @Schema(nullable = true) LocalDateTime registrationStart, @Schema(nullable = true) LocalDateTime registrationEnd,
         @Schema(nullable = true) String classroom, String status, List<Long> tribunalInstructorIds, List<InstructorSummaryResponse> tribunal,
         @Schema(nullable = true) LocalDateTime canceledAt, @Schema(nullable = true) String cancelReason, @Schema(nullable = true) LocalDateTime rescheduledFrom,
-        @Schema(nullable = true) Integer registeredCount) {
+        @Schema(nullable = true) Integer registeredCount,
+        @Schema(nullable = true) String bookNumber, @Schema(nullable = true) String folioNumber,
+        @Schema(nullable = true) Long presidentInstructorId, List<ExamBoardTribunalMemberResponse> tribunalMembers) {
 
     public static ExamBoardResponse from(ExamBoard examBoard) {
         List<ExamBoardInstructor> asignaciones = examBoard.getTribunal() == null ? List.of() : examBoard.getTribunal();
+        List<ExamBoardTribunalMemberResponse> tribunalMembers = asignaciones.stream()
+                .map(ExamBoardTribunalMemberResponse::from).toList();
+        Long presidentInstructorId = asignaciones.stream().filter(ExamBoardInstructor::isPresident)
+                .map(a -> a.getInstructor().getId()).findFirst().orElse(null);
         List<Long> tribunalIds = asignaciones.stream().map(a -> a.getInstructor().getId()).toList();
         List<InstructorSummaryResponse> tribunal = asignaciones.stream()
                 .map(a -> InstructorSummaryResponse.from(a.getInstructor())).toList();
@@ -37,11 +43,16 @@ public record ExamBoardResponse(
                 examBoard.getCanceledAt(),
                 examBoard.getCancelReason(),
                 examBoard.getRescheduledFrom(),
-                null);
+                null,
+                examBoard.getBookNumber(),
+                examBoard.getFolioNumber(),
+                presidentInstructorId,
+                tribunalMembers);
     }
 
     public ExamBoardResponse withRegisteredCount(int count) {
         return new ExamBoardResponse(id, subjectId, subjectName, courseSubjectId, courseSubjectName, termId, examDate, registrationStart,
-                registrationEnd, classroom, status, tribunalInstructorIds, tribunal, canceledAt, cancelReason, rescheduledFrom, count);
+                registrationEnd, classroom, status, tribunalInstructorIds, tribunal, canceledAt, cancelReason, rescheduledFrom, count,
+                bookNumber, folioNumber, presidentInstructorId, tribunalMembers);
     }
 }

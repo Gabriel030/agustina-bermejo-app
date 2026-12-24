@@ -7,6 +7,8 @@ import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.evaluation.dto.CreateExamBoardRequest;
+import com.red_escuela.backend.evaluation.dto.ExamBoardSettingsResponse;
+import com.red_escuela.backend.evaluation.entity.ExamBoardDefaultPresidentMode;
 import com.red_escuela.backend.evaluation.entity.SectionEvaluationConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -38,13 +41,17 @@ class SectionFinalCallCreatorTest {
     private ExamBoardManager examBoardService;
     @Mock
     private SectionScheduleFinder sectionScheduleFinder;
+    @Mock
+    private ExamBoardSettingsEditor settingsEditor;
 
     private SectionFinalCallCreator creator;
     private SubjectSection section;
 
     @BeforeEach
     void setUp() {
-        creator = new SectionFinalCallCreator(examBoardService, sectionScheduleFinder);
+        lenient().when(settingsEditor.read()).thenReturn(
+                new ExamBoardSettingsResponse(2, ExamBoardDefaultPresidentMode.NONE));
+        creator = new SectionFinalCallCreator(examBoardService, sectionScheduleFinder, settingsEditor);
         Subject subject = new Subject();
         subject.setId(11L);
         Term term = TermFixtures.newTerm();
@@ -69,6 +76,17 @@ class SectionFinalCallCreatorTest {
         assertThat(request.subjectId()).isEqualTo(11L);
         assertThat(request.termId()).isEqualTo(22L);
         assertThat(request.registrationEnd()).isEqualTo(TUESDAY.minusDays(2).atTime(23, 59));
+    }
+
+    @Test
+    void closesRegistrationTheConfiguredNumberOfDaysBeforeTheExam() {
+        when(settingsEditor.read()).thenReturn(new ExamBoardSettingsResponse(5, ExamBoardDefaultPresidentMode.NONE));
+        when(sectionScheduleFinder.findProgramSectionSlots(33L)).thenReturn(List.of(
+                new SectionSlotView(DayOfWeek.TUESDAY, LocalTime.of(18, 0), LocalTime.of(20, 0), "Aula 2")));
+
+        creator.createFinalCalls(config(TUESDAY, null));
+
+        assertThat(capturedRequest(1).registrationEnd()).isEqualTo(TUESDAY.minusDays(5).atTime(23, 59));
     }
 
     @Test
@@ -126,7 +144,7 @@ class SectionFinalCallCreatorTest {
 
         creator.createFinalCalls(config(null, null));
 
-        verify(examBoardService, never()).create(any());
+        verify(examBoardService, never()).createWithDefaultPresident(any());
     }
 
     private SectionEvaluationConfig config(LocalDate firstCall, LocalDate secondCall) {
@@ -148,7 +166,7 @@ class SectionFinalCallCreatorTest {
 
     private List<CreateExamBoardRequest> capturedRequests(int expectedCount) {
         ArgumentCaptor<CreateExamBoardRequest> captor = ArgumentCaptor.forClass(CreateExamBoardRequest.class);
-        verify(examBoardService, times(expectedCount)).create(captor.capture());
+        verify(examBoardService, times(expectedCount)).createWithDefaultPresident(captor.capture());
         return captor.getAllValues();
     }
 }

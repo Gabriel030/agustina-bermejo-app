@@ -29,6 +29,14 @@ public class CurrentActorFinder {
         return Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
     }
 
+    public Optional<Long> findCurrentPersonId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {
+            return Optional.empty();
+        }
+        return Optional.of(Long.valueOf(authentication.getName()));
+    }
+
     public Person currentPerson() {
         Long personId = currentPersonId();
         return personRepository.findById(personId).orElseThrow(() -> new PersonNotFoundException(personId));
