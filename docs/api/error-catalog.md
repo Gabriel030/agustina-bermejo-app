@@ -801,8 +801,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PERSON_ALREADY_ACTIVATED` | no | `PersonAlreadyActivatedException` | identity |
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
-| `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
 | `PLAN_MAPPING_NOT_SUBMITTED` | no | `PlanMappingNotSubmittedException` | academicstructure |
+| `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
 | `PRECEPTOR_COVERAGE_BATCH_TOO_LARGE` | no | `PreceptorCoverageBatchTooLargeException` | identity |
