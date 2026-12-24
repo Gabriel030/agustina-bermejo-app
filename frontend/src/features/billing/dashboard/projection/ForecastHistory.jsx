@@ -64,6 +64,7 @@ export function ForecastHistory({ snapshots, currency, loading, error, onRetry }
             badge={mean === null ? undefined : <StatusPill tone="neutral">Desvío medio {formatPercent(mean)}</StatusPill>}
             data={rows}
             series={HISTORY_SERIES}
+            toggleableLegend
             unit="money"
             currency={currency}
             categoryLabel="Mes"

@@ -20,6 +20,7 @@ import {
 } from '@/features/academic-structure/lib/resolutionPlan';
 
 const NO_REFERENCE = 'NONE';
+const NEW_RESOLUTION = 'NEW';
 const REQUIRED_MESSAGE = 'Completá este dato.';
 
 const resolutionSchema = z
@@ -39,14 +40,21 @@ const resolutionSchema = z
   });
 
 export function PlanResolutionForm({ plan, resolution, resolutions, canManage, onSaved }) {
-  const [savedResolution, setSavedResolution] = useState(resolution);
   const currentResolutionId = resolutionIdOf(plan);
+  const unlinkedResolutions = currentResolutionId === null ? resolutions.filter((item) => item.status === 'DRAFT' && item.plans.length === 0) : [];
+  const initialResolution = resolution ?? (unlinkedResolutions.length === 1 ? unlinkedResolutions[0] : null);
+  const [savedResolution, setSavedResolution] = useState(initialResolution);
   const missingPlanFields = missingPlanFieldsForLink(plan);
   const linkBlocked = currentResolutionId === null && missingPlanFields.length > 0;
   const form = useForm({
     resolver: zodResolver(resolutionSchema),
-    defaultValues: resolutionFormDefaults(resolution),
+    defaultValues: resolutionFormDefaults(initialResolution),
   });
+  const pickUnlinkedResolution = (value) => {
+    const picked = unlinkedResolutions.find((item) => String(item.id) === value) ?? null;
+    setSavedResolution(picked);
+    form.reset(resolutionFormDefaults(picked));
+  };
   const saveResolution = useSaveAcademicResolution();
   const linkPlan = useLinkCurriculumPlanResolution(plan.id);
   const isSaving = saveResolution.isPending || linkPlan.isPending;
@@ -84,6 +92,19 @@ export function PlanResolutionForm({ plan, resolution, resolutions, canManage, o
 
   return (
     <form className="flex flex-col gap-5" onSubmit={form.handleSubmit(submit)} noValidate aria-label="Datos de la resolución">
+      {unlinkedResolutions.length > 0 && (
+        <SelectField
+          id="resolution-unlinked-pick"
+          label="Resolución cargada sin vincular"
+          value={savedResolution ? String(savedResolution.id) : NEW_RESOLUTION}
+          onChange={pickUnlinkedResolution}
+          options={[
+            { value: NEW_RESOLUTION, label: 'Nueva resolución' },
+            ...unlinkedResolutions.map((item) => ({ value: String(item.id), label: `Resolución ${item.number} (${item.issuer})` })),
+          ]}
+          disabled={!canManage}
+        />
+      )}
       {linkBlocked && (
         <Notice tone="warning" role="alert" title="Faltan datos del plan para vincular la resolución" icon={TriangleAlert}>
           Completá en Carrera → Plan de estudios: {missingPlanFields.join(', ')}. Al guardar, la resolución queda cargada aunque el plan siga incompleto. Cuando completes esos datos, volvé a guardar esta pantalla para vincularla.
