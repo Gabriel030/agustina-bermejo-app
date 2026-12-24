@@ -44,7 +44,7 @@ export function annualFieldErrors(form) {
   const errors = {};
   if (form.percent === '' || Number.isNaN(percent)) errors.percent = 'Ingresá un porcentaje.';
   else if (percent < 1 || percent > 100) errors.percent = 'El porcentaje va de 1 a 100.';
-  if (!form.deadline) errors.deadline = 'Elegí la fecha límite.';
+  if (!form.deadline) errors.deadline = 'Elegí una fecha con formato dd/mm/aaaa.';
   return errors;
 }
 
@@ -74,15 +74,16 @@ export function annualChangeRowsOf(baseline, form) {
 
 export function annualTimelineOf({ baseline, form, today }) {
   const events = [];
-  if (annualReasonRequired(baseline, form)) {
+  const reasonRequired = annualReasonRequired(baseline, form);
+  if (reasonRequired) {
     events.push({ key: 'close', date: today, label: `Se cierra la definición actual del pago anual (${toPercent(baseline.percent)} %).` });
     events.push(
       form.enabled
-        ? { key: 'open', date: today, label: `Rige la nueva definición con ${toPercent(form.percent)} %.` }
+        ? { key: 'open', date: today, label: `Rige la nueva definición con ${toPercent(form.percent)} % y términos en versión nueva.` }
         : { key: 'stop', date: today, label: 'El pago anual deja de ofrecerse a los alumnos.' },
     );
   }
-  if (deadlineChanged(baseline, form)) {
+  if (reasonRequired || deadlineChanged(baseline, form)) {
     events.push({ key: 'deadline', date: form.deadline, label: 'Último día para pedir el pago anual.' });
   }
   return events;

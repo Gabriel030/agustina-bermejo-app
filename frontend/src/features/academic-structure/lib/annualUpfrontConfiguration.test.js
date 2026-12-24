@@ -93,9 +93,26 @@ describe('annualUpfrontConfiguration', () => {
 
     expect(annualTimelineOf({ baseline, form, today: TODAY })).toEqual([
       { key: 'close', date: TODAY, label: 'Se cierra la definición actual del pago anual (12 %).' },
-      { key: 'open', date: TODAY, label: 'Rige la nueva definición con 14 %.' },
+      { key: 'open', date: TODAY, label: 'Rige la nueva definición con 14 % y términos en versión nueva.' },
       { key: 'deadline', date: '2027-03-31', label: 'Último día para pedir el pago anual.' },
     ]);
+  });
+
+  it('given only the percent changes, when building the events, then the deadline still shows the saved last day to request', () => {
+    const baseline = baselineWith();
+    const form = { ...toAnnualForm(baseline), percent: '14' };
+
+    expect(annualTimelineOf({ baseline, form, today: TODAY }).at(-1)).toEqual({
+      key: 'deadline',
+      date: '2027-02-28',
+      label: 'Último día para pedir el pago anual.',
+    });
+  });
+
+  it('given the deadline emptied, when validating the form, then asks for a date in dd/mm/aaaa format', () => {
+    const baseline = baselineWith();
+
+    expect(annualFieldErrors({ ...toAnnualForm(baseline), deadline: '' })).toEqual({ deadline: 'Elegí una fecha con formato dd/mm/aaaa.' });
   });
 
   it('given a replacement, when building its payload, then carries the rate as ratePercent and keeps the definition identity', () => {

@@ -1,25 +1,51 @@
+import { AlertTriangle } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { DatePicker } from '@/components/DatePicker';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/charts/InfoTip';
-import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { formatIso } from '@/features/academic-structure/lib/billingConfigForm';
-import { annualExampleOf, toPercent } from '@/features/academic-structure/lib/annualUpfrontConfiguration';
+import {
+  ANNUAL_UPFRONT_REASON_MIN_LENGTH,
+  annualExampleOf,
+  toPercent,
+} from '@/features/academic-structure/lib/annualUpfrontConfiguration';
 
 function TermsTipContent({ terms }) {
   const publishedBy = terms.publishedByName ? ` por ${terms.publishedByName}` : '';
   return (
-    <>
+    <div className="flex flex-col gap-1">
       <b>Términos vigentes: versión {terms.versionNumber}</b>
       <span>Publicados el {formatIso(terms.publishedAt)}{publishedBy}. Aceptaron {terms.acceptedCount} alumnos.</span>
-      <span>Quién lo recibe: alumnos que lo piden antes de la fecha límite y aceptan los términos. No se ofrece a quien tiene beca vigente ni deuda vencida.</span>
-    </>
+      <span>Si cambia el porcentaje o la fecha, se publica una versión nueva.</span>
+    </div>
+  );
+}
+
+function WhoReceivesTipContent() {
+  return (
+    <div className="flex flex-col gap-1">
+      <b>Quién lo recibe</b>
+      <span>Alumnos que lo piden antes de la fecha límite y aceptan los términos.</span>
+      <span>No se ofrece a quien tiene beca vigente ni deuda vencida.</span>
+    </div>
+  );
+}
+
+function AnnualTipContent({ terms }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {terms && <TermsTipContent terms={terms} />}
+      {terms && <hr className="w-full border-t border-border" />}
+      <WhoReceivesTipContent />
+    </div>
   );
 }
 
@@ -38,13 +64,13 @@ function ExampleTile({ label, value, detail, highlighted = false }) {
   );
 }
 
-function AnnualExample({ listPrice, percent }) {
+function AnnualExampleCard({ listPrice, percent }) {
   const percentValue = toPercent(percent) || 0;
   const example = annualExampleOf({ listPrice, percent: percentValue });
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-4">
+    <Card className="flex flex-col gap-4 p-5">
       <div className="flex flex-col gap-0.5">
-        <h4 className="font-heading text-size-17 font-semibold text-ink">Cómo queda un ejemplo</h4>
+        <h2 className="font-heading text-size-17 font-semibold text-ink">Cómo queda un ejemplo</h2>
         <p className="text-size-13 text-ink-faint">Cuota de lista de {example.installment} por {example.installmentCount} cuotas.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3" aria-live="polite">
@@ -52,11 +78,29 @@ function AnnualExample({ listPrice, percent }) {
         <ExampleTile label={`Pago anual con ${percentValue} %`} value={example.yearWithDiscount} detail="Un solo pago" highlighted />
         <ExampleTile label="Ahorro del alumno" value={example.saving} detail={`${example.savingPerInstallment} por cuota`} />
       </div>
-    </div>
+    </Card>
   );
 }
 
-export function AnnualUpfrontSettingsSection({ lectiveYear, baseline, form, listPrice, terms, errors, isLoading, isError, error, onRetry, onChange }) {
+export function AnnualReasonCard({ reason, showError, onChange }) {
+  return (
+    <Card className="flex flex-col gap-2 p-5">
+      <Label htmlFor="anio-pago-anual-motivo">Motivo del cierre de la definición actual</Label>
+      <Textarea
+        id="anio-pago-anual-motivo"
+        value={reason}
+        aria-invalid={showError}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <FieldHint
+        error={showError ? `Contá el motivo en al menos ${ANNUAL_UPFRONT_REASON_MIN_LENGTH} caracteres.` : undefined}
+        hint={`Lo pide el cierre de la definición y queda registrado. Mínimo ${ANNUAL_UPFRONT_REASON_MIN_LENGTH} caracteres.`}
+      />
+    </Card>
+  );
+}
+
+export function AnnualUpfrontSettingsSection({ lectiveYear, baseline, form, listPrice, terms, errors, isLoading, isError, onRetry, onChange }) {
   if (isLoading) {
     return (
       <Card className="flex flex-col gap-3 p-5">
@@ -68,7 +112,12 @@ export function AnnualUpfrontSettingsSection({ lectiveYear, baseline, form, list
   if (isError) {
     return (
       <Card className="p-5">
-        <LoadErrorState error={error} onRetry={onRetry} resource="el pago anual" bare />
+        <Notice tone="danger" role="alert" icon={AlertTriangle} title="No pudimos cargar el pago anual">
+          <span>Revisá tu conexión y volvé a intentar.</span>
+          <Button variant="outline" className="mt-2 self-start" onClick={onRetry}>
+            Reintentar
+          </Button>
+        </Notice>
       </Card>
     );
   }
@@ -77,7 +126,7 @@ export function AnnualUpfrontSettingsSection({ lectiveYear, baseline, form, list
       <Card className="p-5">
         <EmptyState
           title={`Todavía no hay un pago anual para ${lectiveYear}`}
-          description="Cargalo desde Descuentos y promociones para que los alumnos puedan pagar todo el año con descuento."
+          description="Creá el beneficio para que los alumnos puedan pagar todo el año con descuento."
         />
       </Card>
     );
@@ -87,61 +136,65 @@ export function AnnualUpfrontSettingsSection({ lectiveYear, baseline, form, list
   const showExample = listPrice?.listAmount && listPrice.installmentCount > 0;
 
   return (
-    <Card className="flex flex-col gap-5 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex items-center gap-1">
-            <h3 className="font-heading text-size-17 font-semibold text-ink">Pago anual</h3>
-            {terms && <InfoTip label="Términos vigentes y quién lo recibe"><TermsTipContent terms={terms} /></InfoTip>}
+    <>
+      <Card className="flex flex-col gap-5 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex items-center gap-1">
+              <h3 className="font-heading text-size-17 font-semibold text-ink">Pago anual</h3>
+              <InfoTip label="Términos vigentes y quién lo recibe">
+                <AnnualTipContent terms={terms} />
+              </InfoTip>
+            </div>
+            <p className="text-size-13 text-ink-faint">El alumno paga todo el año en un solo pago y recibe un descuento.</p>
           </div>
-          <p className="text-size-13 text-ink-faint">El alumno paga todo el año en un solo pago y recibe un descuento.</p>
+          <div className="flex min-h-11 items-center gap-3">
+            <Switch id="anio-pago-anual" aria-label="Pago anual" checked={form.enabled} onCheckedChange={(checked) => onChange('enabled', checked)} />
+            <span className="min-w-24 text-size-14 font-semibold text-ink">{form.enabled ? 'Activado' : 'Desactivado'}</span>
+          </div>
         </div>
-        <div className="flex min-h-11 items-center gap-3">
-          <Switch id="anio-pago-anual" aria-label="Pago anual" checked={form.enabled} onCheckedChange={(checked) => onChange('enabled', checked)} />
-          <span className="min-w-24 text-size-14 font-semibold text-ink">{form.enabled ? 'Activado' : 'Desactivado'}</span>
-        </div>
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="anio-pago-anual-fecha">Fecha límite de pedido</Label>
-          <DatePicker
-            id="anio-pago-anual-fecha"
-            value={form.deadline}
-            disabled={!form.enabled}
-            aria-invalid={deadlineIsInvalid}
-            onChange={(isoDate) => onChange('deadline', isoDate)}
-          />
-          <FieldHint error={errors.deadline} hint="Hasta ese día inclusive pueden pedirlo." />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="anio-pago-anual-descuento">Descuento</Label>
-          <div className="relative">
-            <Input
-              id="anio-pago-anual-descuento"
-              type="number"
-              min="1"
-              max="100"
-              step="any"
-              className="pr-9 tabular-nums"
-              value={form.percent}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="anio-pago-anual-fecha">Fecha límite de pedido</Label>
+            <DatePicker
+              id="anio-pago-anual-fecha"
+              value={form.deadline}
               disabled={!form.enabled}
-              aria-invalid={percentIsInvalid}
-              onChange={(event) => onChange('percent', event.target.value)}
+              aria-invalid={deadlineIsInvalid}
+              onChange={(isoDate) => onChange('deadline', isoDate)}
             />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-size-13 text-ink-faint">%</span>
+            <FieldHint error={errors.deadline} hint="Hasta ese día inclusive pueden pedirlo." />
           </div>
-          <FieldHint error={errors.percent} hint="Sobre el total de las cuotas del año." />
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="anio-pago-anual-descuento">Descuento</Label>
+            <div className="relative">
+              <Input
+                id="anio-pago-anual-descuento"
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                className="pr-9 tabular-nums"
+                value={form.percent}
+                disabled={!form.enabled}
+                aria-invalid={percentIsInvalid}
+                onChange={(event) => onChange('percent', event.target.value)}
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-size-13 text-ink-faint">%</span>
+            </div>
+            <FieldHint error={errors.percent} hint="Sobre el total de las cuotas del año." />
+          </div>
         </div>
-      </div>
 
-      {!form.enabled && (
-        <Notice tone="neutral" role="status">
-          Desactivado: los alumnos no ven la opción. Los pedidos ya aceptados se respetan.
-        </Notice>
-      )}
+        {!form.enabled && (
+          <Notice tone="neutral" role="status">
+            Desactivado: los alumnos no ven la opción. Los pedidos ya aceptados se respetan.
+          </Notice>
+        )}
+      </Card>
 
-      {showExample && <AnnualExample listPrice={listPrice} percent={form.percent} />}
-    </Card>
+      {showExample && <AnnualExampleCard listPrice={listPrice} percent={form.percent} />}
+    </>
   );
 }

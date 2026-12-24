@@ -9,9 +9,7 @@ import { Stepper } from '@/components/Stepper';
 import { InfoTip } from '@/components/charts/InfoTip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Textarea } from '@/components/ui/textarea';
 import { todayIsoDate } from '@/lib/billing';
 import { useUpdateYearBillingConfiguration } from '@/features/academic-structure/hooks/useCohorts';
 import { useAnnualUpfrontConfiguration, useSaveAnnualUpfrontChanges } from '@/features/academic-structure/hooks/useAnnualUpfrontConfiguration';
@@ -34,7 +32,7 @@ import {
   toAnnualForm,
 } from '@/features/academic-structure/lib/annualUpfrontConfiguration';
 import { BillingSettingRow, BillingSettingSwitch, BillingSettingsSection } from './BillingSettingRow';
-import { AnnualUpfrontSettingsSection } from './AnnualUpfrontSettingsSection';
+import { AnnualReasonCard, AnnualUpfrontSettingsSection } from './AnnualUpfrontSettingsSection';
 
 const STEPS = [
   { key: 'changes', label: 'Cambios' },
@@ -51,7 +49,7 @@ function Timeline({ events, title }) {
       <ol className="flex flex-col gap-2">
         {events.map((event) => (
           <li key={event.key} className="flex flex-wrap items-baseline gap-x-3 text-size-14">
-            <span className="w-24 shrink-0 font-semibold tabular-nums text-ink">{formatIso(event.date)}</span>
+            <span className="w-24 shrink-0 font-semibold tabular-nums text-ink">{event.date ? formatIso(event.date) : '-'}</span>
             <span className="text-ink-soft">{event.label}</span>
           </li>
         ))}
@@ -85,6 +83,7 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
   const [violations, setViolations] = useState([]);
   const [annualEdits, setAnnualEdits] = useState({});
   const [annualReason, setAnnualReason] = useState('');
+  const [annualReasonTouched, setAnnualReasonTouched] = useState(false);
   const twoFees = form.enrollmentFeeCount === '2';
   const rows = diffBillingForm(base, form);
   const annualBaseline = annual.baseline;
@@ -115,6 +114,12 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
     setViolations([]);
     setAnnualEdits({});
     setAnnualReason('');
+    setAnnualReasonTouched(false);
+  }
+
+  function changeAnnualReason(value) {
+    setAnnualReason(value);
+    setAnnualReasonTouched(true);
   }
 
   function review() {
@@ -175,8 +180,7 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
           <h3 className="font-heading text-size-17 font-semibold text-ink">Qué cambia</h3>
           {changeRows.length === 0 ? <p className="text-size-14 text-ink-soft">No hay cambios para confirmar.</p> : <ChangesTable rows={changeRows} />}
         </Card>
-        {rows.length > 0 && <Timeline events={timeline} title="Qué va a pasar" />}
-        {annualTimeline.length > 0 && <Timeline events={annualTimeline} title="Qué va a pasar con el pago anual" />}
+        <Timeline events={[...(rows.length > 0 ? timeline : []), ...annualTimeline]} title="Qué va a pasar" />
         {rows.length > 0 && (
           <Card className="flex flex-col gap-2 p-5">
             <h3 className="font-heading text-size-17 font-semibold text-ink">Para tener en cuenta</h3>
@@ -188,11 +192,7 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
           </Card>
         )}
         {annualNeedsReason && (
-          <Card className="flex flex-col gap-2 p-5">
-            <Label htmlFor="anio-pago-anual-motivo">Motivo del cierre de la definición actual</Label>
-            <Textarea id="anio-pago-anual-motivo" value={annualReason} onChange={(event) => setAnnualReason(event.target.value)} />
-            <p className="text-size-12 text-ink-faint">Lo pide el cierre de la definición y queda registrado. Mínimo {ANNUAL_UPFRONT_REASON_MIN_LENGTH} caracteres.</p>
-          </Card>
+          <AnnualReasonCard reason={annualReason} showError={annualReasonTouched && annualReasonMissing} onChange={changeAnnualReason} />
         )}
         {violationList}
         <div className="flex flex-wrap justify-end gap-2">
@@ -372,7 +372,6 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
             errors={annualErrors}
             isLoading={annual.isLoading}
             isError={annual.isError}
-            error={annual.error}
             onRetry={annual.refetch}
             onChange={setAnnualField}
           />
