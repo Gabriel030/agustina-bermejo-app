@@ -249,6 +249,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_REQUIRED` | no | `PaymentRejectionReasonRequiredException` | billing |
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
+| `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
 | `PRECEPTOR_ASSIGNMENT_TARGET_INVALID` | no | `PreceptorAssignmentTargetInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_DATES_INVALID` | no | `PreceptorCoverageDatesInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_SAME_PERSON` | no | `PreceptorCoverageSamePersonException` | identity |
@@ -447,6 +448,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_RECEIPT_FILE_NOT_FOUND` | no | `PaymentReceiptFileNotFoundException` | billing |
 | `PAYMENT_RECEIPT_NOT_FOUND` | no | `PaymentReceiptNotFoundException` | billing |
 | `PERSON_NOT_FOUND` | no | `PersonNotFoundException` | identity |
+| `PLAN_TRANSITION_BATCH_NOT_FOUND` | no | `PlanTransitionBatchNotFoundException` | enrollment |
+| `PLAN_TRANSITION_CANDIDATE_NOT_FOUND` | no | `PlanTransitionCandidateNotFoundException` | enrollment |
 | `PRECEPTOR_ASSIGNMENT_NOT_FOUND` | no | `PreceptorAssignmentNotFoundException` | identity |
 | `PRECEPTOR_ASSIGNMENT_SECTION_NOT_FOUND` | no | `PreceptorAssignmentSectionNotFoundException` | identity |
 | `PRECEPTOR_COVERAGE_NOT_FOUND` | no | `PreceptorCoverageNotFoundException` | identity |
@@ -795,6 +798,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PENDING_DEBT` | no | `PendingDebtException` | graduation |
 | `PERSON_ALREADY_ACTIVATED` | no | `PersonAlreadyActivatedException` | identity |
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
+| `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
 | `PRECEPTOR_COVERAGE_BATCH_TOO_LARGE` | no | `PreceptorCoverageBatchTooLargeException` | identity |
@@ -1336,6 +1341,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/payments/{paymentId}/approval-revocation/preview` | `PaymentReversalPreviewController#previewApprovalRevocation` |
 | POST | `/payments/{paymentId}/chargebacks` | `PaymentReversalController#registerChargeback` |
 | POST | `/payments/{paymentId}/chargebacks/preview` | `PaymentReversalPreviewController#previewChargebackRegistration` |
+| POST | `/plan-transition-batches` | `PlanTransitionBatchController#create` |
+| POST | `/plan-transition-batches/{id}/preview` | `PlanTransitionBatchController#generatePreview` |
 | POST | `/platform/event-dead-letters/{publicationId}/replay` | `PlatformEventDeadLetterController#replayEventDeadLetter` |
 | POST | `/preceptor-assignments` | `PreceptorAssignmentController#assign` |
 | POST | `/preceptor-coverage/reassign` | `PreceptorCoverageController#reassign` |
