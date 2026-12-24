@@ -2,14 +2,15 @@ package com.red_escuela.backend.academicrecord.controller;
 
 import com.red_escuela.backend.academicrecord.dto.CalendarFeedStatusResponse;
 import com.red_escuela.backend.academicrecord.dto.CalendarFeedTokenResponse;
+import com.red_escuela.backend.academicrecord.dto.CalendarOwner;
 import com.red_escuela.backend.academicrecord.dto.MyCalendarResponse;
+import com.red_escuela.backend.academicstructure.api.CurrentInstructorIdFinder;
 import com.red_escuela.backend.academicrecord.usecase.ExportMyCalendarCommand;
 import com.red_escuela.backend.academicrecord.usecase.ExportMyCalendarUseCase;
 import com.red_escuela.backend.academicrecord.usecase.ReadMyCalendarFeedStatusUseCase;
 import com.red_escuela.backend.academicrecord.usecase.ReadMyCalendarUseCase;
 import com.red_escuela.backend.academicrecord.usecase.RevokeMyCalendarFeedTokenUseCase;
 import com.red_escuela.backend.academicrecord.usecase.RotateMyCalendarFeedTokenUseCase;
-import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.specialist.CurrentStudentService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -35,6 +36,7 @@ public class MeCalendarFeedController {
     private static final MediaType TEXT_CALENDAR = MediaType.parseMediaType("text/calendar;charset=UTF-8");
 
     private final CurrentStudentService currentStudentService;
+    private final CurrentInstructorIdFinder currentInstructorIdFinder;
     private final ReadMyCalendarFeedStatusUseCase readFeedStatusUseCase;
     private final RotateMyCalendarFeedTokenUseCase rotateFeedTokenUseCase;
     private final RevokeMyCalendarFeedTokenUseCase revokeFeedTokenUseCase;
@@ -43,12 +45,14 @@ public class MeCalendarFeedController {
 
     public MeCalendarFeedController(
             CurrentStudentService currentStudentService,
+            CurrentInstructorIdFinder currentInstructorIdFinder,
             ReadMyCalendarFeedStatusUseCase readFeedStatusUseCase,
             RotateMyCalendarFeedTokenUseCase rotateFeedTokenUseCase,
             RevokeMyCalendarFeedTokenUseCase revokeFeedTokenUseCase,
             ExportMyCalendarUseCase exportCalendarUseCase,
             ReadMyCalendarUseCase readCalendarUseCase) {
         this.currentStudentService = currentStudentService;
+        this.currentInstructorIdFinder = currentInstructorIdFinder;
         this.readFeedStatusUseCase = readFeedStatusUseCase;
         this.rotateFeedTokenUseCase = rotateFeedTokenUseCase;
         this.revokeFeedTokenUseCase = revokeFeedTokenUseCase;
@@ -61,10 +65,15 @@ public class MeCalendarFeedController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             HttpServletResponse servletResponse) {
-        MyCalendarResponse response = currentStudentService.findCurrentStudent()
-                .map(Student::getId)
-                .map(studentId -> readCalendarUseCase.read(studentId, from, to))
-                .orElseGet(() -> readCalendarUseCase.readEmpty(from, to));
+        CalendarOwner studentOwner = currentStudentService.findCurrentStudent()
+                .map(student -> CalendarOwner.student(student.getId()))
+                .orElse(CalendarOwner.nobody());
+        CalendarOwner owner = currentInstructorIdFinder.findCurrentInstructorId()
+                .map(studentOwner::withInstructor)
+                .orElse(studentOwner);
+        MyCalendarResponse response = owner.isNobody()
+                ? readCalendarUseCase.readEmpty(from, to)
+                : readCalendarUseCase.read(owner, from, to);
         servletResponse.setHeader(HttpHeaders.CACHE_CONTROL, "private, max-age=60");
         return ResponseEntity.ok().header(HttpHeaders.VARY, HttpHeaders.AUTHORIZATION).body(response);
     }

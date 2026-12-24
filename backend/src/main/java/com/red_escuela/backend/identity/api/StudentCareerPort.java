@@ -10,5 +10,7 @@ public interface StudentCareerPort {
 
     Set<Long> studentIdsWithCareerName(String name);
 
+    Set<Long> studentIdsWithProgramEnrollment(Long programId, StudentProgramEnrollmentStatus status);
+
     List<String> allCareerNames();
 }

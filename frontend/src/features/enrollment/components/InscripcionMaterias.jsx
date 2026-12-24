@@ -20,19 +20,14 @@ import { useMyModules } from '@/hooks/useMyModules';
 import { AvisoMatricula } from './AvisoMatricula';
 import { obligacionPendiente, CODIGO_MATRICULA_IMPAGA } from '../lib/matricula';
 import { ESTADOS_EN_CURSO } from '@/lib/notas';
-import { horarioMockDeComision, seSuperponen } from '../lib/horarioMock';
+import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
+import { describeSchedule, schedulesOverlap } from '../lib/sectionSchedule';
 
 // Inscripción a materias (Épica 2 Fase 2) — flujo de 3 pasos EN LA MISMA
 // PANTALLA (pedido explícito del usuario, para poder anotarse a varias
 // materias seguidas sin ir y volver): elegir materia → elegir comisión →
 // confirmar. Al confirmar, vuelve al paso 1 con la lista de disponibles ya
 // actualizada (la materia recién inscripta deja de aparecer ahí).
-//
-// Horarios: MOCK (ver lib/horarioMock.js) — el campo real de horario todavía
-// no tiene día/hora estructurados en el backend, así que la validación de
-// superposición usa un horario de ejemplo determinístico por comisión, no el
-// dato real. Sirve para demostrar la UX; cuando el backend tenga horario
-// estructurado, solo cambia horarioMock.js.
 export function InscripcionMaterias({ carreraId, onCerrar }) {
   const [materiaSeleccionada, setMateriaSeleccionada] = useState(null);
   const [comisionSeleccionada, setComisionSeleccionada] = useState(null);
@@ -49,16 +44,7 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
   const disponibles = filas.filter((f) => f.estado === 'disponible' || f.estado === 'desaprobada');
 
   const { data: inscripciones } = useMisInscripciones();
-  // Horarios ya comprometidos por el alumno (cualquier carrera, no solo esta —
-  // un choque de horario es un choque real independientemente de en qué
-  // carrera esté cada comisión) — mismo mock determinístico por sectionId.
-  const horariosComprometidos = useMemo(
-    () =>
-      (inscripciones ?? [])
-        .filter((i) => ESTADOS_EN_CURSO.has(i.status))
-        .map((i) => ({ sectionName: i.sectionName, subjectName: i.subjectName, ...horarioMockDeComision(i.sectionId) })),
-    [inscripciones],
-  );
+  const inscripcionesEnCurso = useMemo(() => (inscripciones ?? []).filter((i) => ESTADOS_EN_CURSO.has(i.status)), [inscripciones]);
 
   const { data: comisiones, isLoading: cargandoComisiones } = useSeccionesDeMateria(materiaSeleccionada?.subjectId);
   const inscribirme = useInscribirmeAMateria();
@@ -163,8 +149,7 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
           ) : (
             <div className="flex flex-col gap-2">
               {comisiones.map((comision) => {
-                const horario = horarioMockDeComision(comision.id);
-                const conflicto = horariosComprometidos.find((h) => seSuperponen(h, horario));
+                const conflicto = inscripcionesEnCurso.find((inscripcion) => schedulesOverlap(comision.slots, inscripcion.slots));
                 const seleccionada = comisionSeleccionada?.id === comision.id;
                 return (
                   <Button
@@ -184,12 +169,12 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-size-13-5 font-semibold text-ink">{comision.name}</span>
-                      <span className="text-size-12 font-semibold text-ink-faint">{horario.label}</span>
+                      <span className="text-size-12 font-semibold text-ink-faint">{describeSchedule(comision.slots)}</span>
                     </div>
                     {conflicto && (
                       <div className="flex items-center gap-1.5 text-size-12 font-semibold text-danger">
                         <AlertTriangle className="h-3.5 w-3.5" />
-                        Se pisa con {conflicto.subjectName} ({conflicto.sectionName}, {conflicto.label})
+                        Se pisa con {conflicto.subjectName} ({conflicto.sectionName}, {describeSchedule(conflicto.slots)})
                       </div>
                     )}
                   </Button>
@@ -204,7 +189,7 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
 
           {inscribirme.isError && !matriculaRechazada && (
             <Notice tone="danger" role="alert">
-              No pudimos completar la inscripción. Probá de nuevo.
+              {DOMAIN_ERROR_MESSAGES[inscribirme.error?.code] ?? 'No pudimos completar la inscripción. Probá de nuevo.'}
             </Notice>
           )}
 

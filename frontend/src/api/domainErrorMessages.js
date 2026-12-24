@@ -227,6 +227,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   STANDING_EVIDENCE_INVALID: 'La nota de evidencia no puede superar los 500 caracteres.',
   STANDING_EVIDENCE_REQUIRED: 'La institución exige una nota de evidencia para emitir la constancia.',
   STANDING_NOT_CONFIRMED: 'La condición del alumno todavía no está confirmada.',
+  STUDENT_AGE_RANGE_INVALID: 'El rango de edad no es válido: la edad desde no puede superar a la edad hasta y no puede ser negativa.',
   STUDENT_LIST_SORT_INVALID: 'No se puede ordenar el listado por esa columna.',
   STUDENT_NOT_ACTIVE: 'El alumno no está activo.',
   STUDENT_NOT_CONFIRMED: 'La inscripción del alumno todavía no está confirmada.',
