@@ -452,6 +452,10 @@ export const DOMAIN_ERROR_MESSAGES = {
   EXAM_BOARD_CLOSED: 'La mesa de examen ya está cerrada.',
   EXAM_BOARD_FINAL_GRADE_ROW_REJECTED: 'No se guardó ninguna nota: una de las filas fue rechazada.',
   EXAM_BOARD_HAS_GRADES: 'La mesa de examen ya tiene notas cargadas.',
+  EXAM_BOARD_FULL: 'La mesa de examen no tiene cupo disponible.',
+  EXAM_BOARD_CAPACITY_BELOW_REGISTERED: 'El cupo no puede ser menor que la cantidad de inscriptos de la mesa.',
+  EXAM_BOARD_TRIBUNAL_MEMBER_ALREADY_ASSIGNED: 'Ese docente ya integra el tribunal de la mesa.',
+  LAST_EXAM_BOARD_TRIBUNAL_MEMBER: 'La mesa no puede quedar sin tribunal: reemplazá al docente en lugar de quitarlo.',
   EXAM_BOARD_NOT_YET_TAKEN: 'La carga se habilita después del examen.',
   EXAM_BOARD_REGISTRATION_NOT_WITHDRAWABLE: 'Ya no podés darte de baja de esta mesa de examen.',
   FEATURE_ALREADY_IN_REQUESTED_STATE: 'La función ya estaba en ese estado.',
@@ -698,5 +702,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   FEEDBACK_ATTACHMENT_TYPE_UNSUPPORTED: 'Formato de imagen no admitido. Adjuntá solo imágenes JPEG o PNG.',
   FEEDBACK_TOO_MANY_ATTACHMENTS: 'Podés adjuntar hasta 3 imágenes.',
   FEEDBACK_RATE_LIMITED: 'Llegaste al límite de envíos de feedback; probá de nuevo más tarde.',
+  RELEASE_NOTE_ROLE_NOT_HELD: 'No tenés ese rol, así que no podemos guardar qué novedades viste.',
   FEEDBACK_BACKLOG_FULL: 'Hay demasiado feedback pendiente de entrega; probá de nuevo en un rato.',
 };
