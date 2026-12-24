@@ -9672,7 +9672,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "consumed", "createdAt", "createdByName", "createdByPersonId", "discountRate", "exceeded", "id", "limit", "line", "periodEnd", "periodStart", "remaining", "reserved", "totalDiscountRate", "version", "year" ],
+        "required" : [ "consumed", "createdAt", "createdByName", "createdByPersonId", "exceeded", "id", "limit", "line", "periodEnd", "periodStart", "remaining", "reserved", "version", "year" ],
         "type" : "object"
       },
       "DiscountConsumptionResponse" : {
