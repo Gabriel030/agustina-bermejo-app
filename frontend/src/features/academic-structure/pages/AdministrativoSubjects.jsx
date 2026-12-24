@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronRight, GlobeOff, Plus } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
@@ -20,8 +20,8 @@ import { matchesSearch } from '@/lib/catalog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 import { AcademicManagementHome } from '@/features/academic-structure/components/AcademicManagementHome';
 import { useSubjects, useSubjectStatusCounts } from '@/features/academic-structure/hooks/useSubjects';
-import { periodTypeLabel } from '@/features/evaluation';
-import { NO_PROGRAM_LABEL } from '@/features/academic-structure/lib/subjectBank';
+import { periodTypeLabel, useEvaluationSchemes } from '@/features/evaluation';
+import { NO_PROGRAM_LABEL, REGIME_LABELS, hasNoEvaluation, regimeOf } from '@/features/academic-structure/lib/subjectBank';
 import { usePrograms, useSetProgramCatalogVisibility } from '@/features/academic-structure/hooks/usePrograms';
 import { useCourses, useSetCourseCatalogVisibility } from '@/features/academic-structure/hooks/useCourses';
 
@@ -35,6 +35,11 @@ const SUBJECT_TABS = [
   { id: 'PENDING_APPROVAL', label: 'Pendientes' },
   { id: 'REJECTED', label: 'Rechazadas' },
 ];
+
+const EVALUATION_FILTERS = {
+  ALL: 'ALL',
+  WITHOUT_EVALUATION: 'WITHOUT_EVALUATION',
+};
 
 const SUBJECT_STATUS_CONFIG = {
   ACTIVE: { label: 'Activa', tone: 'success' },
@@ -62,7 +67,13 @@ const COURSE_STATUS_CONFIG = {
   INACTIVE: { label: 'Inactivo', tone: 'neutral' },
 };
 
-function buildSubjectColumns() {
+function evaluationCellOf(subject, schemeById) {
+  if (hasNoEvaluation(subject)) return <StatusPill tone="warning">Sin evaluación</StatusPill>;
+  const scheme = schemeById[subject.evaluationSchemeId];
+  return <span className="text-ink-soft">{scheme ? REGIME_LABELS[regimeOf(scheme)] : 'Con evaluación'}</span>;
+}
+
+function buildSubjectColumns(schemeById) {
   return [
     {
       id: 'code',
@@ -117,6 +128,13 @@ function buildSubjectColumns() {
       meta: { align: 'right', filterable: true, filterType: 'select', filterTitle: 'Horas', filterLabel: (value) => `${value} h` },
     },
     {
+      id: 'evaluation',
+      header: 'Evaluación',
+      accessorFn: (subject) => (hasNoEvaluation(subject) ? 'Sin evaluación' : 'Con evaluación'),
+      meta: { cardBlock: true },
+      cell: ({ row }) => evaluationCellOf(row.original, schemeById),
+    },
+    {
       id: 'status',
       header: 'Estado',
       accessorKey: 'status',
@@ -134,13 +152,17 @@ function buildSubjectColumns() {
   ];
 }
 
-const SUBJECT_COLUMNS = buildSubjectColumns();
-
-function SubjectList({ status, search, navigate }) {
+function SubjectList({ status, search, evaluationFilter, onShowAllEvaluations, navigate }) {
   const { data, isLoading, isError, refetch } = useSubjects(status);
+  const schemes = useEvaluationSchemes();
   const isCompactViewport = useMediaQuery('(max-width: 767px)');
+  const schemeById = useMemo(() => Object.fromEntries((schemes.data ?? []).map((scheme) => [scheme.id, scheme])), [schemes.data]);
+  const columns = useMemo(() => buildSubjectColumns(schemeById), [schemeById]);
 
-  const filtered = (data ?? []).filter(
+  const withEvaluationFilter = (data ?? []).filter(
+    (subject) => evaluationFilter === EVALUATION_FILTERS.ALL || hasNoEvaluation(subject),
+  );
+  const filtered = withEvaluationFilter.filter(
     (s) => !search || matchesSearch(s.name, search) || matchesSearch(s.code, search),
   );
 
@@ -148,7 +170,7 @@ function SubjectList({ status, search, navigate }) {
 
   return (
     <DataTable
-      columns={SUBJECT_COLUMNS}
+      columns={columns}
       data={filtered}
       getRowId={(subject) => String(subject.id)}
       isLoading={isLoading}
@@ -156,10 +178,23 @@ function SubjectList({ status, search, navigate }) {
       initialSorting={[{ id: 'name', desc: false }]}
       pageSize={isCompactViewport ? SUBJECTS_COMPACT_PAGE_SIZE : SUBJECTS_PAGE_SIZE}
       emptyState={
-        <EmptyState
-          title="Sin resultados"
-          description={search ? 'Ninguna materia coincide con la búsqueda.' : 'No hay materias en esta categoría.'}
-        />
+        evaluationFilter === EVALUATION_FILTERS.WITHOUT_EVALUATION && !search ? (
+          <EmptyState
+            variant="filtered"
+            title="Todas las materias tienen evaluación"
+            description="No queda ninguna materia sin evaluación definida en esta categoría."
+            action={
+              <Button variant="outline" size="sm" onClick={onShowAllEvaluations}>
+                Ver todas las materias
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            title="Sin resultados"
+            description={search ? 'Ninguna materia coincide con la búsqueda.' : 'No hay materias en esta categoría.'}
+          />
+        )
       }
     />
   );
@@ -167,21 +202,51 @@ function SubjectList({ status, search, navigate }) {
 
 function SubjectBank({ activeTab, search, onTabChange, navigate }) {
   const statusCounts = useSubjectStatusCounts(SUBJECT_TABS.map((tab) => tab.id));
+  const [evaluationFilter, setEvaluationFilter] = useState(EVALUATION_FILTERS.ALL);
+  const subjectsQuery = useSubjects(activeTab);
+  const subjects = subjectsQuery.data;
+  const allCount = subjects ? subjects.length : '–';
+  const withoutEvaluationCount = subjects ? subjects.filter(hasNoEvaluation).length : '–';
+
   return (
     <div className="flex flex-col gap-3">
-      <KpiSegmentedGroup label="Filtrar materias por estado">
-        {SUBJECT_TABS.map((tab) => (
+      <div className="flex flex-col gap-2">
+        <KpiSegmentedGroup label="Filtrar materias por estado">
+          {SUBJECT_TABS.map((tab) => (
+            <KpiFilterChip
+              key={tab.id}
+              variant="segmented"
+              label={tab.label}
+              count={statusCounts[tab.id]}
+              pressed={activeTab === tab.id}
+              onClick={() => onTabChange(tab.id)}
+            />
+          ))}
+        </KpiSegmentedGroup>
+        <KpiSegmentedGroup label="Filtrar materias por evaluación">
           <KpiFilterChip
-            key={tab.id}
             variant="segmented"
-            label={tab.label}
-            count={statusCounts[tab.id]}
-            pressed={activeTab === tab.id}
-            onClick={() => onTabChange(tab.id)}
+            label="Todas"
+            count={allCount}
+            pressed={evaluationFilter === EVALUATION_FILTERS.ALL}
+            onClick={() => setEvaluationFilter(EVALUATION_FILTERS.ALL)}
           />
-        ))}
-      </KpiSegmentedGroup>
-      <SubjectList status={activeTab} search={search} navigate={navigate} />
+          <KpiFilterChip
+            variant="segmented"
+            label="Sin evaluación"
+            count={withoutEvaluationCount}
+            pressed={evaluationFilter === EVALUATION_FILTERS.WITHOUT_EVALUATION}
+            onClick={() => setEvaluationFilter(EVALUATION_FILTERS.WITHOUT_EVALUATION)}
+          />
+        </KpiSegmentedGroup>
+      </div>
+      <SubjectList
+        status={activeTab}
+        search={search}
+        evaluationFilter={evaluationFilter}
+        onShowAllEvaluations={() => setEvaluationFilter(EVALUATION_FILTERS.ALL)}
+        navigate={navigate}
+      />
     </div>
   );
 }

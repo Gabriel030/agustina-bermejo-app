@@ -83,7 +83,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
     private static final Set<String> COVERED_BY_OTHER_ISOLATION_TESTS = Set.of(
             "GET /me/annual-upfront-requests", "GET /me/bank-transfer-receipts", "GET /me/calendar",
             "GET /me/calendar/export.ics", "GET /me/calendar/feed", "DELETE /me/calendar/feed/token",
-            "POST /me/calendar/feed/token", "GET /me/certificates", "PUT /me/contact-consents", "GET /me/payments",
+            "POST /me/calendar/feed/token", "GET /me/certificate-exceptions", "POST /me/certificate-exceptions", "GET /me/certificates", "PUT /me/contact-consents", "GET /me/payments",
             "GET /me/intermediate-title-certificate-requests", "GET /me/procedures/approved", "GET /me/refunds", "GET /me/regular-certificates",
             "POST /me/regular-certificates", "GET /me/regular-certificates/eligibility",
             "GET /me/student-discounts", "GET /me/waitlist-positions");

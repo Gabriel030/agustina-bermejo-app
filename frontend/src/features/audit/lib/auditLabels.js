@@ -86,6 +86,7 @@ const ACTIONS = {
   PRECEPTOR_COVERAGE_ENDED: ['Reemplazo temporal de preceptor finalizado antes de tiempo', 'warning'],
   PRECEPTOR_COVERAGE_CANCELLED: ['Reemplazo temporal de preceptor cancelado', 'warning'],
   DOCUMENT_SETTINGS_CHANGED: ['Configuración de emisión de documentos modificada', 'accent'],
+  ATTENDANCE_RISK_THRESHOLD_CHANGED: ['Umbral de riesgo de asistencia modificado', 'accent'],
   DEBT_BLOCK_RULE_CHANGED: ['Regla general de bloqueo por deuda modificada', 'accent'],
   DEBT_BLOCK_EXCEPTION_GRANTED: ['Habilitación al bloqueo por deuda otorgada', 'accent'],
   DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],

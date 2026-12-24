@@ -33,6 +33,16 @@ describe('ApprovalsShortcut', () => {
     expect(link.querySelector('[data-slot="status-pill"]')).toHaveAttribute('data-tone', 'warning');
   });
 
+  it('showsOnlyTheCountInThePillWithTheFullWordingAsTooltipWhenCompact', () => {
+    pending.count = 120;
+    renderWithProviders(<ApprovalsShortcut to="/director/aprobaciones" compact />);
+
+    const link = screen.getByRole('link', { name: 'Aprobaciones, 120 pendientes' });
+    expect(link).toHaveTextContent(/^Aprobaciones120$/);
+    expect(link).toHaveAttribute('title', '120 pendientes');
+    expect(link.querySelector('[data-slot="status-pill"]')).toHaveTextContent(/^120$/);
+  });
+
   it('isReachableByKeyboardWithAVisibleFocusRing', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ApprovalsShortcut to="/director/aprobaciones" />);
