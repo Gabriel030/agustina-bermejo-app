@@ -678,6 +678,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   CAMPAIGN_NOT_DRAFT: 'Solo se puede editar una campaña en borrador.',
   CAMPAIGN_ENDED: 'La campaña ya terminó y no se puede activar.',
   CAMPAIGN_NOT_ACTIVE: 'Solo se puede terminar una campaña activa.',
+  CAMPAIGN_NOT_ATTRIBUTABLE: 'Solo se puede atribuir un interesado a una campaña activa.',
   DISCOUNT_OFFER_OVER_BUDGET: 'El costo supera el saldo del presupuesto. Hace falta autorizar una excepción.',
   DISCOUNT_OFFER_BUDGET_MISSING: 'No hay un presupuesto cargado para esa categoría en este período.',
   DISCOUNT_OFFER_REASON_REQUIRED: 'Indicá el motivo.',
