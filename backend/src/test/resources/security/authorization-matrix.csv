@@ -74,7 +74,7 @@ GET,/billing-configuration/collection-reminder-schedules/{group}/versions,DENY,D
 GET,/billing/configuration-alerts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/forecast,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/forecast/snapshots,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
-POST,/billing/forecast/snapshots,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""programId"":1,""courseId"":1}"
+POST,/billing/forecast/snapshots,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""programId"":1,""courseId"":1}"
 GET,/billing/metrics/first-month,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/metrics/{panel},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/cancel-email-change,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
@@ -173,7 +173,7 @@ GET,/director-approval-requests/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/director-approval-requests/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/director-approval-requests/{id}/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/discount-budgets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
-POST,/discount-budgets,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""category"":""COURSE"",""year"":2030,""quarter"":1,""limit"":{""amount"":""1.00"",""currency"":""ARS""}}"
+POST,/discount-budgets,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""line"":""CAMPAIGNS"",""year"":2030,""limit"":{""amount"":""1.00"",""currency"":""ARS""}}"
 GET,/discount-budgets/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/discount-budgets/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/discount-budgets/{id},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""limit"":{""amount"":""1.00"",""currency"":""ARS""},""version"":0}"
@@ -623,6 +623,7 @@ POST,/students/{studentId}/cash-payments/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW
 POST,/students/{studentId}/annual-upfront-requests/{requestId}/cash-payment,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/credit-balance,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/students/{studentId}/credit-notes,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/students/{studentId}/current-account/allocations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/students/{studentId}/current-account/allocations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/students/{studentId}/current-account/allocations/{allocationId}/undo,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/students/{studentId}/debt-block-exceptions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -654,6 +655,8 @@ POST,/subject-sections/{sectionId}/audience-preview,DENY,DENY,ALLOW,DENY,DENY,DE
 GET,/subject-sections/{sectionId}/audience-segments,DENY,DENY,ALLOW,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/subjects,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subjects,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/subjects/evaluation-scheme-assignments,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""subjectIds"":[0],""evaluationSchemeId"":${evaluationSchemeId}}"
+POST,/subjects/evaluation-scheme-assignments/preview,DENY,DENY,DENY,DENY,ALLOW,DENY,ALLOW,DENY,,"{""subjectIds"":[0],""evaluationSchemeId"":${evaluationSchemeId}}"
 GET,/subjects/{id},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/subjects/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subjects/{id}/activate,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

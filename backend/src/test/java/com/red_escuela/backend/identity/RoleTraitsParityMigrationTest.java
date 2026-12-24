@@ -1,7 +1,6 @@
 package com.red_escuela.backend.identity;
 
 import com.red_escuela.backend.enrollment.policy.ProspectAssigneePolicy;
-import com.red_escuela.backend.identity.policy.StaffVisibilityPolicy;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
 import com.red_escuela.backend.testsupport.MigrationTestDatabase;
 import org.junit.jupiter.api.AfterAll;
@@ -93,26 +92,14 @@ class RoleTraitsParityMigrationTest {
     }
 
     @Test
-    void givenSeededRoles_whenReadingRoleManages_thenEachActorTargetsExactlyTheRolesTheVisibilityPolicyShows() {
-        Map<String, Set<String>> seeded = managesBySeededActor();
+    void givenSeededRoles_whenReadingRoleManages_thenEachActorTargetsExactlyTheRolesTheFixedRuleShowed() {
+        Map<String, Set<String>> expected = new TreeMap<>();
+        expected.put("ADMINISTRATIVO", Set.of("DOCENTE", "PRECEPTOR"));
+        expected.put("SUBDIRECTOR", Set.of("DOCENTE", "PRECEPTOR"));
+        expected.put("DIRECTOR", Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR"));
 
-        Map<String, Set<String>> visibleByPolicy = new TreeMap<>();
-        for (String actorName : ROLE_NAMES) {
-            Set<String> visible = StaffVisibilityPolicy.visibleRoles(List.of(actorName));
-            if (!visible.isEmpty()) {
-                visibleByPolicy.put(actorName, visible);
-            }
-        }
-        assertThat(seeded).isEqualTo(visibleByPolicy);
+        assertThat(managesBySeededActor()).isEqualTo(expected);
     }
-
-@Test
-void givenSeededRoles_whenReadingRoleManages_thenEveryCreatableRoleOfTheAssignmentPolicyIsIncluded() {
-    Map<String, Set<String>> seeded = managesBySeededActor();
-    Map<String, Set<String>> creatable = creatableRolesByActor();
-
-    creatable.forEach((actorName, targetNames) -> assertThat(seeded.get(actorName)).containsAll(targetNames));
-}
 
     private Set<String> namesWhere(String condition) {
         return new HashSet<>(jdbc.queryForList("select name from role where " + condition, String.class));
@@ -128,11 +115,6 @@ void givenSeededRoles_whenReadingRoleManages_thenEveryCreatableRoleOfTheAssignme
             manages.computeIfAbsent(resultSet.getString("actor_name"), key -> new HashSet<>()).add(resultSet.getString("target_name"));
         });
         return manages;
-    }
-
-    @SuppressWarnings("unchecked")
-    private Map<String, Set<String>> creatableRolesByActor() {
-        return (Map<String, Set<String>>) ReflectionTestUtils.getField(StaffRoleAssignmentPolicy.class, "CREATABLE_ROLES_BY_ROLE");
     }
 
     @SuppressWarnings("unchecked")

@@ -1,7 +1,7 @@
 package com.red_escuela.backend.crm.budget.specialist;
 
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetBalance;
-import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.entity.DiscountBudget;
 import com.red_escuela.backend.crm.budget.repository.DiscountBudgetRepository;
 import com.red_escuela.backend.crm.budget.repository.DiscountBudgetTotalsQuery;
@@ -26,9 +26,9 @@ public class DiscountBudgetBalanceFinder {
         this.clock = clock;
     }
 
-    public Optional<DiscountBudgetBalance> findCurrent(DiscountBudgetCategory category) {
+    public Optional<DiscountBudgetBalance> findCurrent(DiscountBudgetLine line) {
         LocalDate today = LocalDate.now(clock);
-        return budgetRepository.findFirstByCategoryAndPeriodStartLessThanEqualAndPeriodEndGreaterThanEqual(category, today, today)
+        return budgetRepository.findFirstByLineAndPeriodStartLessThanEqualAndPeriodEndGreaterThanEqual(line, today, today)
                 .map(this::balanceOf);
     }
 
