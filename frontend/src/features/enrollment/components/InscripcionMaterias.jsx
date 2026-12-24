@@ -22,6 +22,9 @@ import { obligacionPendiente, CODIGO_MATRICULA_IMPAGA } from '../lib/matricula';
 import { ESTADOS_EN_CURSO } from '@/lib/notas';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 import { describeSchedule, schedulesOverlap } from '../lib/sectionSchedule';
+import { DebtBlockExceptionPanel } from '@/components/DebtBlockExceptionPanel';
+
+const SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT = 'SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT';
 
 // Inscripción a materias (Épica 2 Fase 2) — flujo de 3 pasos EN LA MISMA
 // PANTALLA (pedido explícito del usuario, para poder anotarse a varias
@@ -48,6 +51,7 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
 
   const { data: comisiones, isLoading: cargandoComisiones } = useSeccionesDeMateria(materiaSeleccionada?.subjectId);
   const inscribirme = useInscribirmeAMateria();
+  const bloqueadaPorMora = inscribirme.error?.code === SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT;
 
   function elegirMateria(fila) {
     setMateriaSeleccionada(fila);
@@ -187,7 +191,16 @@ export function InscripcionMaterias({ carreraId, onCerrar }) {
             <AvisoMatricula obligacion={pendiente} onPagar={modules.billingEnabled ? (invoiceId) => navigate(`/alumno/pagos/${invoiceId}/seleccion`, { state: paymentOriginState(`${pathname}${search}`, 'Volver a la inscripción a materias') }) : undefined} />
           )}
 
-          {inscribirme.isError && !matriculaRechazada && (
+          {comisionSeleccionada && (
+            <DebtBlockExceptionPanel
+              context="SUBJECT_ENROLLMENT"
+              termId={comisionSeleccionada.termId}
+              blockedByDebt={bloqueadaPorMora}
+              usage="confirmar tu inscripción"
+            />
+          )}
+
+          {inscribirme.isError && !matriculaRechazada && !bloqueadaPorMora && (
             <Notice tone="danger" role="alert">
               {DOMAIN_ERROR_MESSAGES[inscribirme.error?.code] ?? 'No pudimos completar la inscripción. Probá de nuevo.'}
             </Notice>
