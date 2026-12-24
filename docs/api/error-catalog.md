@@ -1377,6 +1377,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/program-subjects/{id}/corequisites` | `ProgramSubjectController#addCorequisite` |
 | POST | `/program-subjects/{id}/deactivate` | `ProgramSubjectController#deactivate` |
 | POST | `/program-subjects/{id}/prerequisites` | `ProgramSubjectController#addPrerequisite` |
+| POST | `/program-subjects/{id}/prerequisites/bulk` | `ProgramSubjectPrerequisiteController#addInBulk` |
 | POST | `/programs` | `ProgramController#create` |
 | POST | `/programs/{id}/activate` | `ProgramController#reactivate` |
 | POST | `/programs/{id}/curriculum-plans` | `CurriculumPlanController#create` |
