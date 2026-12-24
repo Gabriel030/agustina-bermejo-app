@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.usecase.student;
 
+import com.red_escuela.backend.identity.specialist.StudentSearchFilters;
 import com.red_escuela.backend.identity.specialist.StudentExportReader;
 import com.red_escuela.backend.shared.UseCase;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
@@ -21,13 +22,30 @@ public class ExportStudentsService implements ExportStudentsUseCase {
 
     @Override
     public ExportedFile exportStudents(ExportStudentsCommand command) {
+        StudentSearchFilters filters = command.filters();
         return listingExporter.export(new ListingExportRequest(
                 AuditEntityType.STUDENT_LISTING, "alumnos", "Padrón de alumnos",
                 StudentExportReader.headers(command.includePersonalData()), command.format(), command.includePersonalData(),
-                ExportFilters.describe("estado", command.status() == null ? null : command.status().name(),
-                        "alta", command.onboardingStatus(), "búsqueda", command.search(),
-                        "cohorte", command.withoutCohort() ? "sin cohorte" : command.cohort()),
-                (page, size) -> exportReader.readPage(command.status(), command.onboardingStatus(), command.search(),
-                        command.cohort(), command.withoutCohort(), page, size, command.includePersonalData())));
+                describeFilters(filters),
+                (page, size) -> exportReader.readPage(filters, page, size, command.includePersonalData())));
+    }
+
+    private static String describeFilters(StudentSearchFilters filters) {
+        return ExportFilters.describe(
+                "estado", name(filters.status()),
+                "alta", filters.onboardingStatus(),
+                "búsqueda", filters.search(),
+                "cohorte", filters.withoutCohort() ? "sin cohorte" : filters.cohort(),
+                "documentación", filters.missingDocuments() ? "con faltantes" : null,
+                "carrera", filters.career(),
+                "carrera (id)", filters.programId() == null ? null : filters.programId().toString(),
+                "estado de inscripción", filters.enrollmentStatus(),
+                "edad desde", filters.ageFrom() == null ? null : filters.ageFrom().toString(),
+                "edad hasta", filters.ageTo() == null ? null : filters.ageTo().toString(),
+                "sexo", name(filters.sex()));
+    }
+
+    private static String name(Enum<?> value) {
+        return value == null ? null : value.name();
     }
 }
