@@ -242,14 +242,16 @@ begin
       ('director_approval_request', 'type', array['LATE_EXAM', 'PREREQUISITE_WAIVER']),
       ('debt_block_exception', 'context', array['FINAL_EXAM', 'SUBJECT_ENROLLMENT']),
       ('debt_block_rule', 'context', array['FINAL_EXAM', 'SUBJECT_ENROLLMENT']),
-      ('discount_budget', 'category', array['COURSE', 'ENROLLMENT_FEE', 'FULL_PAYMENT', 'RETENTION', 'SCHOLARSHIP_INSTALLMENTS']),
+      ('discount_budget', 'budget_line', array['CAMPAIGNS', 'INDIVIDUAL_OFFERS', 'SCHOLARSHIPS']),
       ('discount_budget', 'currency', array['ARS', 'USD']),
       ('discount_budget_entry', 'currency', array['ARS', 'USD']),
       ('discount_budget_entry', 'type', array['CONSUMPTION', 'RELEASE', 'RESERVATION']),
+      ('discount_offer', 'budget_line', array['CAMPAIGNS', 'INDIVIDUAL_OFFERS', 'SCHOLARSHIPS']),
       ('discount_offer', 'category', array['COURSE', 'ENROLLMENT_FEE', 'FULL_PAYMENT', 'RETENTION', 'SCHOLARSHIP_INSTALLMENTS']),
       ('discount_offer', 'currency', array['ARS', 'USD']),
       ('discount_offer', 'status', array['APPROVED', 'AWAITING_AUTHORIZATION', 'CANCELLED', 'EXPIRED', 'GRANTED', 'GRANT_FAILED', 'REJECTED', 'REQUESTED']),
       ('discount_offer', 'terms_currency', array['ARS', 'USD']),
+      ('discount_offer_enrollment_reservation', 'currency', array['ARS', 'USD']),
       ('discount_definition_status_change', 'event', array['DEFINITION_CLOSED', 'DEFINITION_CREATED']),
       ('discount_definition_status_change', 'from_status', array['ACTIVE', 'CLOSED']),
       ('discount_definition_status_change', 'to_status', array['ACTIVE', 'CLOSED']),
@@ -316,6 +318,13 @@ begin
       ('payment_promise', 'currency', array['ARS', 'USD']),
       ('person', 'auth_provider', array['GOOGLE', 'LOCAL']),
       ('person', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
+      ('plan_transition_batch', 'status', array['APPLIED', 'APPLYING', 'APPROVED', 'CANCELLED', 'DRAFT', 'IN_REVIEW', 'PREVIEWED', 'SUBMITTED']),
+      ('plan_transition_candidate', 'decision', array['APPLY', 'EXCLUDE', 'PENDING', 'POSTPONE']),
+      ('plan_transition_candidate', 'principal_category', array['CON_APROBADAS_ELIMINADAS', 'CON_CURSADA_EN_CURSO', 'CON_FINAL_PENDIENTE_DE_MESA', 'CON_MATERIAS_NUEVAS', 'CON_REEMPLAZOS', 'CON_REGULAR_SIN_FINAL', 'DATOS_FALTANTES', 'EGRESO_EN_TRAMITE', 'FUERA_DE_PLAZO', 'PROTEGIDO_FALTA_FINAL', 'REINGRESO', 'SIN_CAMBIOS']),
+      ('plan_transition_candidate', 'recommendation', array['APPLY', 'EXCLUDE', 'POSTPONE']),
+      ('plan_transition_candidate', 'result', array['APPLIED', 'FAILED', 'SKIPPED_STALE']),
+      ('plan_transition_candidate', 'verdict', array['BLOCKED', 'CANDIDATE', 'EXCLUDED', 'PROTECTED']),
+      ('plan_transition_candidate_category', 'category', array['CON_APROBADAS_ELIMINADAS', 'CON_CURSADA_EN_CURSO', 'CON_FINAL_PENDIENTE_DE_MESA', 'CON_MATERIAS_NUEVAS', 'CON_REEMPLAZOS', 'CON_REGULAR_SIN_FINAL', 'DATOS_FALTANTES', 'EGRESO_EN_TRAMITE', 'FUERA_DE_PLAZO', 'PROTEGIDO_FALTA_FINAL', 'REINGRESO', 'SIN_CAMBIOS']),
       ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
       ('platform_institute_admin_command', 'status', array['APPLIED', 'PENDING', 'REJECTED']),
       ('platform_institute_admin_command', 'type', array['CREATE', 'DEACTIVATE', 'RESEND_ACCESS']),
@@ -1279,6 +1288,18 @@ having count(*) > 1
 order by e.student_id, l.period;
 \endif
 
+select :current_version < 699 as run_block \gset
+\if :run_block
+\echo
+\echo [V699] Presupuesto de descuentos por partida anual (la migracion ABORTA si una partida y un ano reunen topes en monedas distintas): partidas SCHOLARSHIPS (SCHOLARSHIP_INSTALLMENTS), CAMPAIGNS (ENROLLMENT_FEE, COURSE) e INDIVIDUAL_OFFERS (RETENTION, FULL_PAYMENT); los trimestres de un ano se suman en el tope anual.
+select case category when 'SCHOLARSHIP_INSTALLMENTS' then 'SCHOLARSHIPS' when 'ENROLLMENT_FEE' then 'CAMPAIGNS' when 'COURSE' then 'CAMPAIGNS' else 'INDIVIDUAL_OFFERS' end as budget_line,
+    period_year, count(distinct currency) as currencies, count(*) as budgets_merged, sum(limit_amount) as limit_total
+from discount_budget
+group by 1, period_year
+having count(distinct currency) > 1
+order by 1, period_year;
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
@@ -1337,9 +1358,10 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V688/V689] feedback_submission y feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de feedback_submission.status esta en la lista de enums de arriba.
 \echo [V683] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
+\echo [V698] plan_transition_batch, plan_transition_candidate y plan_transition_candidate_category son tablas nuevas y se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia): no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum son de tablas nuevas.
 
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
 
-\echo [V698] program_subject_prerequisite_history es una tabla nueva: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+\echo [V705] program_subject_prerequisite_history es una tabla nueva: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo ===== fin =====

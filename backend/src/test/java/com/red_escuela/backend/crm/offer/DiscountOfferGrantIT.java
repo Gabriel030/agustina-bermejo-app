@@ -23,6 +23,8 @@ import com.red_escuela.backend.shared.module.DiscountBudgetCategory;
 import com.red_escuela.backend.shared.module.DiscountCatalogItem;
 import com.red_escuela.backend.shared.module.DiscountCatalogPort;
 import com.red_escuela.backend.shared.module.DiscountCostEstimate;
+import com.red_escuela.backend.shared.module.DiscountCostQuery;
+import com.red_escuela.backend.enrollment.events.ProgramEnrollmentWithdrawnEvent;
 import com.red_escuela.backend.shared.module.DiscountOfferKind;
 import com.red_escuela.backend.shared.module.DiscountGrantOutcome;
 import com.red_escuela.backend.shared.module.DiscountGrantPort;
@@ -84,13 +86,15 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
         DiscountCatalogItem grantable = new DiscountCatalogItem(GRANTABLE_DEFINITION, "Beca parcial", DiscountBudgetCategory.INSTALLMENTS,
                 Optional.empty(), Optional.empty(), Optional.of(DiscountOfferKind.SCHOLARSHIP));
         doReturn(List.of(grantable)).when(catalogPort).listAvailable(DiscountBudgetCategory.INSTALLMENTS);
-        doAnswer(call -> DiscountCostEstimate.estimated(Money.of(new BigDecimal("400.00"), Currency.ARS))).when(catalogPort).estimateCost(any());
+        doAnswer(call -> DiscountCostEstimate.estimated(Money.of(BigDecimal.valueOf(100L * call.<DiscountCostQuery>getArgument(0).coveredInstallments()), Currency.ARS)))
+                .when(catalogPort).estimateCost(any());
         program = programOf("Carrera ofertada");
         budgetId = createBudget();
     }
 
     @AfterEach
     void cleanOffers() {
+        jdbc.update("delete from discount_offer_enrollment_reservation");
         jdbc.update("delete from discount_offer");
         jdbc.update("delete from discount_budget_entry");
         jdbc.update("delete from discount_budget");
@@ -125,10 +129,12 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
     }
 
     private long createBudget() throws Exception {
-        LocalDate today = LocalDate.now(MutableClock.INSTANCE);
-        int quarter = (today.getMonthValue() - 1) / 3 + 1;
-        String response = send(post("/discount-budgets"), director, "{\"category\":\"SCHOLARSHIP_INSTALLMENTS\",\"year\":" + today.getYear()
-                + ",\"quarter\":" + quarter + ",\"limit\":{\"amount\":\"1000.00\",\"currency\":\"ARS\"}}")
+        return createBudget(LocalDate.now(MutableClock.INSTANCE).getYear(), "1000.00");
+    }
+
+    private long createBudget(int year, String limit) throws Exception {
+        String response = send(post("/discount-budgets"), director, "{\"line\":\"SCHOLARSHIPS\",\"year\":" + year
+                + ",\"limit\":{\"amount\":\"" + limit + "\",\"currency\":\"ARS\"}}")
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(response).get("id").asLong();
     }
@@ -157,8 +163,20 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
     }
 
     private BigDecimal ledgerTotal(String type) {
+        return ledgerTotal(budgetId, type);
+    }
+
+    private BigDecimal ledgerTotal(long ofBudgetId, String type) {
         return jdbc.queryForObject("select coalesce(sum(amount), 0) from discount_budget_entry where budget_id = ? and type = ?",
-                BigDecimal.class, budgetId, type);
+                BigDecimal.class, ofBudgetId, type);
+    }
+
+    private BigDecimal netReserved(long ofBudgetId) {
+        return ledgerTotal(ofBudgetId, "RESERVATION").subtract(ledgerTotal(ofBudgetId, "RELEASE"));
+    }
+
+    private Map<String, Object> enrollmentReservationRow() {
+        return jdbc.queryForMap("select * from discount_offer_enrollment_reservation where program_enrollment_id = ?", PROGRAM_ENROLLMENT_ID);
     }
 
     private int failureTasks(Student student) {
@@ -167,7 +185,7 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
     }
 
     @Test
-    void approvedOfferIsGrantedOnEnrollmentAndItsReservationBecomesConsumption() throws Exception {
+    void approvedOfferIsGrantedOnEnrollmentAndItsReservationMovesToTheEnrollment() throws Exception {
         grantPortAnswers(new DiscountGrantOutcome.Granted(555L));
         Student student = approvedOfferStudent(program);
 
@@ -177,8 +195,10 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
         assertThat(offer.get("status")).isEqualTo("GRANTED");
         assertThat(offer.get("student_discount_id")).isEqualTo(555L);
         assertThat(offer.get("closed_at")).isNotNull();
-        assertThat(ledgerTotal("CONSUMPTION")).isEqualByComparingTo("400.00");
-        assertThat(ledgerTotal("RELEASE")).isEqualByComparingTo("0.00");
+        assertThat(ledgerTotal("CONSUMPTION")).isEqualByComparingTo("0.00");
+        assertThat(ledgerTotal("RELEASE")).isEqualByComparingTo("400.00");
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("400.00");
+        assertThat(enrollmentReservationRow().get("amount")).isEqualTo(new BigDecimal("400.00"));
         assertThat(grantRequests).hasSize(1);
         DiscountGrantRequest request = grantRequests.get(0);
         assertThat(request.enrollmentId()).isEqualTo(PROGRAM_ENROLLMENT_ID);
@@ -196,7 +216,7 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
         publishApproval(student, program, PROGRAM_ENROLLMENT_ID);
 
         assertThat(grantRequests).hasSize(1);
-        assertThat(ledgerTotal("CONSUMPTION")).isEqualByComparingTo("400.00");
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("400.00");
     }
 
     @Test
@@ -208,7 +228,7 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
 
         assertThat(offerRow(student).get("status")).isEqualTo("GRANTED");
         assertThat(offerRow(student).get("student_discount_id")).isEqualTo(556L);
-        assertThat(ledgerTotal("CONSUMPTION")).isEqualByComparingTo("400.00");
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("400.00");
     }
 
     @Test
@@ -294,5 +314,83 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
 
         assertThat(grantRequests).isEmpty();
         assertThat(offerRow(offered).get("status")).isEqualTo("APPROVED");
+    }
+
+    @Test
+    void enrollmentApprovalReservesOnlyTheInstallmentsOfTheCurrentYear() throws Exception {
+        grantPortAnswers(new DiscountGrantOutcome.Granted(555L));
+        MutableClock.INSTANCE.setDateTime(LocalDateTime.of(LocalDate.of(2027, 11, 10), LocalTime.of(10, 0)));
+        Student student = approvedOfferStudent(program);
+
+        publishApproval(student, program, PROGRAM_ENROLLMENT_ID);
+
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("200.00");
+        assertThat(enrollmentReservationRow().get("amount")).isEqualTo(new BigDecimal("200.00"));
+    }
+
+    @Test
+    void droppingTheEnrollmentReleasesItsReservationAndTheBudgetGoesBackToTheLimit() throws Exception {
+        grantPortAnswers(new DiscountGrantOutcome.Granted(555L));
+        Student student = approvedOfferStudent(program);
+        publishApproval(student, program, PROGRAM_ENROLLMENT_ID);
+
+        eventPublisher.publishEvent(ProgramEnrollmentWithdrawnEvent.withdrawn(student.getId(), PROGRAM_ENROLLMENT_ID));
+
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("0.00");
+        assertThat(enrollmentReservationRow().get("released_at")).isNotNull();
+    }
+
+    @Test
+    void droppingTheSameEnrollmentTwiceReleasesOnce() throws Exception {
+        grantPortAnswers(new DiscountGrantOutcome.Granted(555L));
+        Student student = approvedOfferStudent(program);
+        publishApproval(student, program, PROGRAM_ENROLLMENT_ID);
+
+        eventPublisher.publishEvent(ProgramEnrollmentWithdrawnEvent.withdrawn(student.getId(), PROGRAM_ENROLLMENT_ID));
+        eventPublisher.publishEvent(ProgramEnrollmentWithdrawnEvent.withdrawn(student.getId(), PROGRAM_ENROLLMENT_ID));
+
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void droppingAnEnrollmentWithoutReservationsChangesNothing() throws Exception {
+        Student student = newStudent();
+
+        eventPublisher.publishEvent(ProgramEnrollmentWithdrawnEvent.withdrawn(student.getId(), PROGRAM_ENROLLMENT_ID));
+
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void enrollmentInANewAcademicYearReservesAgainstTheNewYearLimitWithoutCarryingTheOldBalance() throws Exception {
+        grantPortAnswers(new DiscountGrantOutcome.Granted(555L));
+        MutableClock.INSTANCE.setDateTime(LocalDateTime.of(LocalDate.of(2027, 12, 20), LocalTime.of(10, 0)));
+        Student student = approvedOfferStudent(program);
+        long newYearBudgetId = createBudget(2028, "1000.00");
+        MutableClock.INSTANCE.setDateTime(LocalDateTime.of(LocalDate.of(2028, 1, 5), LocalTime.of(10, 0)));
+
+        publishApproval(student, program, PROGRAM_ENROLLMENT_ID);
+
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("0.00");
+        assertThat(netReserved(newYearBudgetId)).isEqualByComparingTo("400.00");
+        assertThat(enrollmentReservationRow().get("budget_id")).isEqualTo(newYearBudgetId);
+    }
+
+    @Test
+    void aNewYearLimitThatDoesNotCoverTheCostFailsTheGrantAndKeepsTheOfferHold() throws Exception {
+        grantPortAnswers(new DiscountGrantOutcome.Granted(555L));
+        MutableClock.INSTANCE.setDateTime(LocalDateTime.of(LocalDate.of(2027, 12, 20), LocalTime.of(10, 0)));
+        Student student = approvedOfferStudent(program);
+        long newYearBudgetId = createBudget(2028, "100.00");
+        MutableClock.INSTANCE.setDateTime(LocalDateTime.of(LocalDate.of(2028, 1, 5), LocalTime.of(10, 0)));
+
+        publishApproval(student, program, PROGRAM_ENROLLMENT_ID);
+
+        Map<String, Object> offer = offerRow(student);
+        assertThat(offer.get("status")).isEqualTo("GRANT_FAILED");
+        assertThat(offer.get("grant_failure_code")).isEqualTo("DISCOUNT_BUDGET_INSUFFICIENT");
+        assertThat(grantRequests).isEmpty();
+        assertThat(netReserved(budgetId)).isEqualByComparingTo("400.00");
+        assertThat(netReserved(newYearBudgetId)).isEqualByComparingTo("0.00");
     }
 }

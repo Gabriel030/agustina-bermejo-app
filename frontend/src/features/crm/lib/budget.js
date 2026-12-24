@@ -1,15 +1,13 @@
 import { filterValue, sortParam } from '@/features/crm/lib/gridState';
 import { moneyValue } from '@/lib/utils';
 
-export const BUDGET_CATEGORY_LABEL = {
-  ENROLLMENT_FEE: 'Matrícula',
-  SCHOLARSHIP_INSTALLMENTS: 'Cuotas (beca)',
-  FULL_PAYMENT: 'Pago completo',
-  COURSE: 'Curso',
-  RETENTION: 'Retención',
+export const BUDGET_LINE_LABEL = {
+  SCHOLARSHIPS: 'Becas',
+  CAMPAIGNS: 'Promociones de campañas',
+  INDIVIDUAL_OFFERS: 'Ofertas individuales',
 };
 
-export const BUDGET_CATEGORIES = Object.keys(BUDGET_CATEGORY_LABEL);
+export const BUDGET_LINES = Object.keys(BUDGET_LINE_LABEL);
 
 export const ENTRY_TYPE_LABEL = {
   RESERVATION: 'Reserva',
@@ -23,14 +21,7 @@ export const ENTRY_TYPE_TONE = {
   RELEASE: 'success',
 };
 
-export const QUARTER_LABEL = {
-  1: 'Ene a mar',
-  2: 'Abr a jun',
-  3: 'Jul a sep',
-  4: 'Oct a dic',
-};
-
-export const BUDGET_GRID_COLUMNS = { category: 'select', limit: 'range' };
+export const BUDGET_GRID_COLUMNS = { line: 'select', limit: 'range' };
 
 export const ENTRY_GRID_COLUMNS = { type: 'select', exception: 'select', reason: 'text', createdAt: 'range' };
 
@@ -41,32 +32,30 @@ export const FIRST_BUDGET_YEAR = 2020;
 export const LAST_BUDGET_YEAR = 2100;
 
 export function currentPeriod(now = new Date()) {
-  return { year: now.getFullYear(), quarter: Math.floor(now.getMonth() / 3) + 1 };
+  return { year: now.getFullYear() };
 }
 
-export function periodLabel({ year, quarter }) {
-  return `${QUARTER_LABEL[quarter]} ${year}`;
+export function periodLabel({ year }) {
+  return String(year);
 }
 
-export function periodSubtitle({ year, quarter }) {
-  return `Trimestre ${QUARTER_LABEL[quarter].toLowerCase()} ${year}`;
+export function periodSubtitle({ year }) {
+  return `Año ${year}`;
 }
 
-export function periodKey({ year, quarter }) {
-  return `${year}-${quarter}`;
+export function periodKey({ year }) {
+  return String(year);
 }
 
 export function readPeriod(searchParams, fallback) {
   const year = Number(searchParams.get('year'));
-  const quarter = Number(searchParams.get('quarter'));
   const validYear = Number.isInteger(year) && year >= FIRST_BUDGET_YEAR && year <= LAST_BUDGET_YEAR;
-  const validQuarter = Number.isInteger(quarter) && quarter >= 1 && quarter <= 4;
-  return validYear && validQuarter ? { year, quarter } : fallback;
+  return validYear ? { year } : fallback;
 }
 
 export function periodOptions(knownYears, current) {
   const years = [...new Set([...(knownYears ?? []), current.year, current.year + 1])].sort((a, b) => b - a);
-  return years.flatMap((year) => [4, 3, 2, 1].map((quarter) => ({ year, quarter })));
+  return years.map((year) => ({ year }));
 }
 
 export function parseAmount(raw) {
@@ -128,9 +117,8 @@ function amountRange(range) {
 export function buildBudgetParams(period, grid) {
   const limit = amountRange(filterValue(grid.columnFilters, 'limit'));
   return {
-    categories: filterValue(grid.columnFilters, 'category'),
+    lines: filterValue(grid.columnFilters, 'line'),
     years: [period.year],
-    quarters: [period.quarter],
     limitFrom: limit.from,
     limitTo: limit.to,
   };
@@ -162,7 +150,7 @@ export function buildEntryListParams(grid, size) {
 export function toBudgetFacets(data) {
   if (!data) return undefined;
   return {
-    category: data.category.map(({ value, count }) => ({ value, label: BUDGET_CATEGORY_LABEL[value] ?? value, count })),
+    line: data.line.map(({ value, count }) => ({ value, label: BUDGET_LINE_LABEL[value] ?? value, count })),
   };
 }
 
