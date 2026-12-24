@@ -34,7 +34,7 @@ const CONDITION_PRESENTATION = {
   PROMOTES: { label: 'Promociona', tone: 'success' },
   PROMOTION_CONDITIONAL: { label: 'Promoción condicionada', tone: 'warning' },
   GOES_TO_FINAL: { label: 'Va a final', tone: 'accent' },
-  FREE: { label: 'Libre', tone: 'neutral' },
+  FREE: { label: 'Libre por inasistencias', tone: 'neutral' },
   FAILED: { label: 'Desaprobado', tone: 'danger' },
 };
 
