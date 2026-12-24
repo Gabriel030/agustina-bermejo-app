@@ -1,6 +1,7 @@
-package com.red_escuela.backend.identity.dto;
+package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.api.StudentProgramEnrollmentStatus;
+import com.red_escuela.backend.identity.entity.StudentSexFilter;
 import com.red_escuela.backend.identity.exception.StudentAgeRangeInvalidException;
 import com.red_escuela.backend.shared.domain.StatusType;
 

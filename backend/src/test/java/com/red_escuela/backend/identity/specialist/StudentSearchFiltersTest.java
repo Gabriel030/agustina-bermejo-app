@@ -1,4 +1,4 @@
-package com.red_escuela.backend.identity.dto;
+package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.exception.StudentAgeRangeInvalidException;
 import org.junit.jupiter.api.Test;

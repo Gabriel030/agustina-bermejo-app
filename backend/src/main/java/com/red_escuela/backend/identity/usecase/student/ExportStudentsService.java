@@ -1,6 +1,6 @@
 package com.red_escuela.backend.identity.usecase.student;
 
-import com.red_escuela.backend.identity.dto.StudentSearchFilters;
+import com.red_escuela.backend.identity.specialist.StudentSearchFilters;
 import com.red_escuela.backend.identity.specialist.StudentExportReader;
 import com.red_escuela.backend.shared.UseCase;
 import com.red_escuela.backend.shared.audit.AuditEntityType;

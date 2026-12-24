@@ -5,7 +5,6 @@ import com.red_escuela.backend.identity.api.StudentCareerPort;
 import com.red_escuela.backend.identity.api.StudentCohortPort;
 import com.red_escuela.backend.identity.api.StudentMissingDocumentsPort;
 import com.red_escuela.backend.identity.dto.StudentResponse;
-import com.red_escuela.backend.identity.dto.StudentSearchFilters;
 import com.red_escuela.backend.identity.dto.StudentSort;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Student;
