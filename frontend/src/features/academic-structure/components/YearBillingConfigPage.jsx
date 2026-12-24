@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AlarmClock, BookOpen, CalendarDays, CalendarRange, ClipboardList, Clock, FileText, GraduationCap, Hash, Pause } from 'lucide-react';
+import { describeError } from '@/api/describeError';
 import { toast } from '@/components/ui/toast-store';
 import { ChangesBar } from '@/components/ChangesBar';
 import { ChangesTable } from '@/components/ChangesTable';
@@ -9,7 +10,9 @@ import { InfoTip } from '@/components/charts/InfoTip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { todayIsoDate } from '@/lib/billing';
 import { useUpdateYearBillingConfiguration } from '@/features/academic-structure/hooks/useCohorts';
+import { useAnnualUpfrontConfiguration, useSaveAnnualUpfrontChanges } from '@/features/academic-structure/hooks/useAnnualUpfrontConfiguration';
 import { MESES } from '@/features/academic-structure/lib/aniosLectivos';
 import {
   advanceOpeningError,
@@ -20,7 +23,16 @@ import {
   toBillingForm,
   toBillingPayload,
 } from '@/features/academic-structure/lib/billingConfigForm';
+import {
+  ANNUAL_UPFRONT_REASON_MIN_LENGTH,
+  annualChangeRowsOf,
+  annualFieldErrors,
+  annualReasonRequired,
+  annualTimelineOf,
+  toAnnualForm,
+} from '@/features/academic-structure/lib/annualUpfrontConfiguration';
 import { BillingSettingRow, BillingSettingSwitch, BillingSettingsSection } from './BillingSettingRow';
+import { AnnualReasonCard, AnnualUpfrontSettingsSection } from './AnnualUpfrontSettingsSection';
 
 const STEPS = [
   { key: 'changes', label: 'Cambios' },
@@ -37,7 +49,7 @@ function Timeline({ events, title }) {
       <ol className="flex flex-col gap-2">
         {events.map((event) => (
           <li key={event.key} className="flex flex-wrap items-baseline gap-x-3 text-size-14">
-            <span className="w-24 shrink-0 font-semibold tabular-nums text-ink">{formatIso(event.date)}</span>
+            <span className="w-24 shrink-0 font-semibold tabular-nums text-ink">{event.date ? formatIso(event.date) : '-'}</span>
             <span className="text-ink-soft">{event.label}</span>
           </li>
         ))}
@@ -62,30 +74,56 @@ function advanceTip(term) {
 
 export function YearBillingConfigPage({ template, title, term, onClose }) {
   const update = useUpdateYearBillingConfiguration();
+  const annual = useAnnualUpfrontConfiguration({ programId: template.programId, termId: template.termId, lectiveYear: term?.year });
+  const saveAnnual = useSaveAnnualUpfrontChanges();
   const base = useMemo(() => toBillingForm(template), [template]);
   const [form, setForm] = useState(base);
   const [step, setStep] = useState('changes');
   const [opensFromDate, setOpensFromDate] = useState(base.advanceEnrollmentFeeOpensOn !== '');
   const [violations, setViolations] = useState([]);
+  const [annualEdits, setAnnualEdits] = useState({});
+  const [annualReason, setAnnualReason] = useState('');
+  const [annualReasonTouched, setAnnualReasonTouched] = useState(false);
   const twoFees = form.enrollmentFeeCount === '2';
   const rows = diffBillingForm(base, form);
+  const annualBaseline = annual.baseline;
+  const annualForm = annualBaseline ? { ...toAnnualForm(annualBaseline), ...annualEdits } : null;
+  const annualRows = annualBaseline ? annualChangeRowsOf(annualBaseline, annualForm) : [];
+  const annualErrors = annualForm ? annualFieldErrors(annualForm) : {};
+  const annualHasErrors = Object.keys(annualErrors).length > 0;
+  const annualNeedsReason = annualBaseline ? annualReasonRequired(annualBaseline, annualForm) : false;
+  const annualReasonMissing = annualNeedsReason && annualReason.trim().length < ANNUAL_UPFRONT_REASON_MIN_LENGTH;
+  const annualTimeline = annualBaseline ? annualTimelineOf({ baseline: annualBaseline, form: annualForm, today: todayIsoDate() }) : [];
+  const changeRows = [...rows, ...annualRows];
   const openingError = advanceOpeningError(term, form.advanceEnrollmentFeeOpensOn);
   const secondMonthError = twoFees && Number(form.secondEnrollmentFeeMonth) <= Number(form.firstEnrollmentFeeMonth);
   const timeline = billingTimeline({ term, form });
-  const blockedReason = openingError || secondMonthError ? SECOND_MONTH_BLOCK_REASON : undefined;
+  const blockedReason = openingError || secondMonthError || annualHasErrors ? SECOND_MONTH_BLOCK_REASON : undefined;
 
   function set(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function setAnnualField(key, value) {
+    setAnnualEdits((current) => ({ ...current, [key]: value }));
   }
 
   function discard() {
     setForm(base);
     setOpensFromDate(base.advanceEnrollmentFeeOpensOn !== '');
     setViolations([]);
+    setAnnualEdits({});
+    setAnnualReason('');
+    setAnnualReasonTouched(false);
+  }
+
+  function changeAnnualReason(value) {
+    setAnnualReason(value);
+    setAnnualReasonTouched(true);
   }
 
   function review() {
-    if (openingError) return;
+    if (openingError || annualHasErrors) return;
     if (secondMonthError) {
       toast.error('El mes de la segunda matrícula tiene que ser posterior al de la primera.');
       return;
@@ -96,12 +134,22 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
   async function save() {
     setViolations([]);
     try {
-      await update.mutateAsync({ templateId: template.id, ...toBillingPayload(form) });
+      if (rows.length > 0) await update.mutateAsync({ templateId: template.id, ...toBillingPayload(form) });
+      if (annualRows.length > 0) {
+        await saveAnnual.mutateAsync({
+          programId: template.programId,
+          termId: template.termId,
+          baseline: annualBaseline,
+          form: annualForm,
+          reason: annualReason.trim(),
+          today: todayIsoDate(),
+        });
+      }
       toast.success('Configuración del año lectivo guardada.');
       onClose();
     } catch (error) {
       setViolations(error?.violations ?? []);
-      toast.error('No se pudo guardar la configuración.');
+      toast.error(describeError(error, { fallback: 'No se pudo guardar la configuración.' }).message);
     }
   }
 
@@ -130,9 +178,9 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
         {stepper}
         <Card className="flex flex-col gap-4 p-5">
           <h3 className="font-heading text-size-17 font-semibold text-ink">Qué cambia</h3>
-          {rows.length === 0 ? <p className="text-size-14 text-ink-soft">No hay cambios para confirmar.</p> : <ChangesTable rows={rows} />}
+          {changeRows.length === 0 ? <p className="text-size-14 text-ink-soft">No hay cambios para confirmar.</p> : <ChangesTable rows={changeRows} />}
         </Card>
-        {rows.length > 0 && <Timeline events={timeline} title="Qué va a pasar" />}
+        <Timeline events={[...(rows.length > 0 ? timeline : []), ...annualTimeline]} title="Qué va a pasar" />
         {rows.length > 0 && (
           <Card className="flex flex-col gap-2 p-5">
             <h3 className="font-heading text-size-17 font-semibold text-ink">Para tener en cuenta</h3>
@@ -143,12 +191,20 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
             </ul>
           </Card>
         )}
+        {annualNeedsReason && (
+          <AnnualReasonCard reason={annualReason} showError={annualReasonTouched && annualReasonMissing} onChange={changeAnnualReason} />
+        )}
         {violationList}
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" onClick={() => setStep('changes')} disabled={update.isPending}>
+          <Button variant="outline" onClick={() => setStep('changes')} disabled={update.isPending || saveAnnual.isPending}>
             Volver a los cambios
           </Button>
-          <Button variant="primary" onClick={save} disabled={rows.length === 0} loading={update.isPending}>
+          <Button
+            variant="primary"
+            onClick={save}
+            disabled={changeRows.length === 0 || annualReasonMissing}
+            loading={update.isPending || saveAnnual.isPending}
+          >
             Guardar cambios
           </Button>
         </div>
@@ -306,12 +362,25 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
               <BillingSettingSwitch id="anio-bloquea-certificados" checked={form.blocksCertificates} onCheckedChange={(checked) => set('blocksCertificates', checked)} />
             </BillingSettingRow>
           </BillingSettingsSection>
+
+          <AnnualUpfrontSettingsSection
+            lectiveYear={term?.year}
+            baseline={annualBaseline}
+            form={annualForm}
+            listPrice={annual.listPrice}
+            terms={annual.terms}
+            errors={annualErrors}
+            isLoading={annual.isLoading}
+            isError={annual.isError}
+            onRetry={annual.refetch}
+            onChange={setAnnualField}
+          />
         </div>
 
         <Timeline events={timeline} title={`Así queda el año ${title.replace('Año lectivo ', '')}`} />
       </div>
       <ChangesBar
-        changeCount={rows.length}
+        changeCount={changeRows.length}
         blockedReason={blockedReason}
         info="Primero revisás qué cambia y después confirmás con Guardar cambios."
         onDiscard={discard}

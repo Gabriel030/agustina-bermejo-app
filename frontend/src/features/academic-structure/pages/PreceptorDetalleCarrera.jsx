@@ -11,6 +11,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { usePrograma } from '@/hooks/useCatalogo';
 import { useCiclos, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
+import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { canEditOffer, offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
@@ -246,7 +247,7 @@ export function PreceptorDetalleCarrera() {
   return (
     <PageContainer
       title={programa?.name}
-      description={`${programa?.totalYears} ${programa?.totalYears === 1 ? 'año' : 'años'}`}
+      description={`${programa?.totalYears} ${programa?.totalYears === 1 ? 'año' : 'años'} · ${categoryLabel(programa?.area)}`}
       back={{ to: `${basePath}/oferta-academica?tab=carreras`, label: 'Oferta académica' }}
       action={
         (canEdit || basePath !== '/director') && (
