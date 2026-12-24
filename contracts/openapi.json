@@ -6963,18 +6963,12 @@
       },
       "CreateDiscountBudgetRequest" : {
         "properties" : {
-          "category" : {
-            "enum" : [ "ENROLLMENT_FEE", "SCHOLARSHIP_INSTALLMENTS", "FULL_PAYMENT", "COURSE", "RETENTION" ],
-            "type" : "string"
-          },
           "limit" : {
             "$ref" : "#/components/schemas/Money"
           },
-          "quarter" : {
-            "format" : "int32",
-            "maximum" : 4,
-            "minimum" : 1,
-            "type" : "integer"
+          "line" : {
+            "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
+            "type" : "string"
           },
           "year" : {
             "format" : "int32",
@@ -6983,7 +6977,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "category", "limit", "quarter", "year" ],
+        "required" : [ "limit", "line", "year" ],
         "type" : "object"
       },
       "CreateDiscountDefinitionRequest" : {
@@ -9353,15 +9347,9 @@
       },
       "DiscountBudgetFacetsResponse" : {
         "properties" : {
-          "category" : {
+          "line" : {
             "items" : {
-              "$ref" : "#/components/schemas/CategoryFacet"
-            },
-            "type" : "array"
-          },
-          "quarter" : {
-            "items" : {
-              "$ref" : "#/components/schemas/NumberFacet"
+              "$ref" : "#/components/schemas/LineFacet"
             },
             "type" : "array"
           },
@@ -9376,15 +9364,11 @@
             "type" : "array"
           }
         },
-        "required" : [ "category", "quarter", "total", "year" ],
+        "required" : [ "line", "total", "year" ],
         "type" : "object"
       },
       "DiscountBudgetResponse" : {
         "properties" : {
-          "category" : {
-            "enum" : [ "ENROLLMENT_FEE", "SCHOLARSHIP_INSTALLMENTS", "FULL_PAYMENT", "COURSE", "RETENTION" ],
-            "type" : "string"
-          },
           "consumed" : {
             "$ref" : "#/components/schemas/Money"
           },
@@ -9409,6 +9393,10 @@
           "limit" : {
             "$ref" : "#/components/schemas/Money"
           },
+          "line" : {
+            "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
+            "type" : "string"
+          },
           "periodEnd" : {
             "format" : "date",
             "type" : "string"
@@ -9416,10 +9404,6 @@
           "periodStart" : {
             "format" : "date",
             "type" : "string"
-          },
-          "quarter" : {
-            "format" : "int32",
-            "type" : "integer"
           },
           "remaining" : {
             "$ref" : "#/components/schemas/Money"
@@ -9436,7 +9420,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "category", "consumed", "createdAt", "createdByName", "createdByPersonId", "exceeded", "id", "limit", "periodEnd", "periodStart", "quarter", "remaining", "reserved", "version", "year" ],
+        "required" : [ "consumed", "createdAt", "createdByName", "createdByPersonId", "exceeded", "id", "limit", "line", "periodEnd", "periodStart", "remaining", "reserved", "version", "year" ],
         "type" : "object"
       },
       "DiscountConsumptionResponse" : {
@@ -14498,6 +14482,20 @@
           }
         },
         "required" : [ "baseAmount", "discountAmount", "finalAmount", "lineNumber", "period" ],
+        "type" : "object"
+      },
+      "LineFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
         "type" : "object"
       },
       "LoginRequest" : {
@@ -74356,11 +74354,11 @@
         "operationId" : "DiscountBudget_listDiscountBudgets",
         "parameters" : [ {
           "in" : "query",
-          "name" : "categories",
+          "name" : "lines",
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "ENROLLMENT_FEE", "SCHOLARSHIP_INSTALLMENTS", "FULL_PAYMENT", "COURSE", "RETENTION" ],
+              "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
               "type" : "string"
             },
             "type" : "array"
@@ -74368,17 +74366,6 @@
         }, {
           "in" : "query",
           "name" : "years",
-          "required" : false,
-          "schema" : {
-            "items" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
-            "type" : "array"
-          }
-        }, {
-          "in" : "query",
-          "name" : "quarters",
           "required" : false,
           "schema" : {
             "items" : {
@@ -74713,11 +74700,11 @@
         "operationId" : "DiscountBudget_getDiscountBudgetFacets",
         "parameters" : [ {
           "in" : "query",
-          "name" : "categories",
+          "name" : "lines",
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "ENROLLMENT_FEE", "SCHOLARSHIP_INSTALLMENTS", "FULL_PAYMENT", "COURSE", "RETENTION" ],
+              "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
               "type" : "string"
             },
             "type" : "array"
@@ -74725,17 +74712,6 @@
         }, {
           "in" : "query",
           "name" : "years",
-          "required" : false,
-          "schema" : {
-            "items" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
-            "type" : "array"
-          }
-        }, {
-          "in" : "query",
-          "name" : "quarters",
           "required" : false,
           "schema" : {
             "items" : {
