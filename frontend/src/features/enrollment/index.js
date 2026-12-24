@@ -29,3 +29,4 @@ export { TopNavCatalogPanel } from './components/TopNavCatalogPanel';
 export { useInformativeSessions, INFORMATIVE_SESSIONS_KEY } from './hooks/useInformativeSessions';
 export { describeSessionDate, remainingSeats, isSessionFull, ALL_PROGRAMS_LABEL } from './lib/informativeSessions';
 export { AREA_LABELS } from './lib/catalogOffering';
+export { describeSchedule } from './lib/sectionSchedule';
