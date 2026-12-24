@@ -1,89 +1,95 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
+import { SelectField } from '@/features/academic-structure/components/FormField';
+import { PlanMappingRow } from '@/features/academic-structure/components/PlanMappingRow';
 import {
-  MAPPING_KIND_OPTIONS,
-  MERGE_RULE_OPTIONS,
-  changeMappingKind,
-  kindAllowsApprovalTransfer,
-  mappingItemsEqual,
-} from '@/features/academic-structure/lib/resolutionPlan';
+  applyMergeRuleToGroup,
+  comparisonStateOf,
+  groupRuleOf,
+  mergeGroupsOf,
+  normalizeMergeRules,
+  MERGE_GROUP_OPTIONS,
+} from '@/features/academic-structure/lib/planMappingGrid';
+import { mappingItemsEqual } from '@/features/academic-structure/lib/resolutionPlan';
 
-function subjectNameOf(item, side) {
-  const name = side === 'from' ? item.fromSubjectName : item.toSubjectName;
-  if (name) return name;
-  return side === 'from' ? 'Sin origen: materia nueva' : 'Sin destino: se quita';
-}
-
-function MappingItemRow({ item, index, canEdit, onChange }) {
-  const rowLabel = `fila ${index + 1}`;
-  const allowsTransfer = kindAllowsApprovalTransfer(item.kind);
-
+function MergeGroupHeader({ targetName, memberCount, rule, canEdit, onChange, firstIndex }) {
   return (
-    <li className="grid gap-3 rounded-control border border-border bg-surface p-4 md:grid-cols-[1.2fr_1fr_1.2fr_auto_auto_1fr] md:items-end">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia de origen</span>
-        <span className="text-size-14 font-medium text-ink">{subjectNameOf(item, 'from')}</span>
-      </div>
-      <SelectField
-        id={`mapping-kind-${index}`}
-        label="Tipo"
-        value={item.kind}
-        onChange={(kind) => onChange(index, changeMappingKind(item, kind))}
-        options={MAPPING_KIND_OPTIONS}
-        disabled={!canEdit}
-        plainLabel
-      />
-      <div className="flex flex-col gap-0.5">
-        <span className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Materia nueva</span>
-        <span className="text-size-14 font-medium text-ink">{subjectNameOf(item, 'to')}</span>
-      </div>
-      <FormField id={`mapping-approval-${index}`} label="Aprueba" plainLabel>
-        <Switch
-          id={`mapping-approval-${index}`}
-          aria-label={`Pasa la aprobación, ${rowLabel}`}
-          checked={item.approvalTransfer === true}
-          disabled={!canEdit || item.kind !== 'REPLACED'}
-          onCheckedChange={(checked) => onChange(index, { ...item, approvalTransfer: checked })}
-        />
-      </FormField>
-      <FormField id={`mapping-regularity-${index}`} label="Regularidad" plainLabel>
-        <Switch
-          id={`mapping-regularity-${index}`}
-          aria-label={`Mantiene la regularidad, ${rowLabel}`}
-          checked={item.carryRegularity === true}
+    <li className="flex flex-wrap items-end justify-between gap-3 rounded-control bg-muted px-4 py-3">
+      <p className="text-size-13 text-ink">
+        Fusión en <b>{targetName}</b>: {memberCount} materias de origen.
+      </p>
+      <div className="w-56">
+        <SelectField
+          id={`merge-group-${firstIndex}`}
+          label="Regla de la fusión"
+          value={rule}
+          onChange={onChange}
+          options={MERGE_GROUP_OPTIONS}
           disabled={!canEdit}
-          onCheckedChange={(checked) => onChange(index, { ...item, carryRegularity: checked })}
+          plainLabel
         />
-      </FormField>
-      <SelectField
-        id={`mapping-merge-${index}`}
-        label="Fusión"
-        value={item.mergeRule ?? 'NONE'}
-        onChange={(mergeRule) => onChange(index, { ...item, mergeRule })}
-        options={MERGE_RULE_OPTIONS}
-        disabled={!canEdit || !allowsTransfer}
-        plainLabel
-      />
+      </div>
     </li>
   );
 }
 
-export function PlanMappingTable({ items, canEdit, isSaving, onSave }) {
+export function PlanMappingTable({ items, previousSubjectsById, subjectsById, canEdit, canOpenCorrelatives, isSaving, onSave, onOpenCorrelatives }) {
   const [draftItems, setDraftItems] = useState(items);
+  const [onlyChanged, setOnlyChanged] = useState(false);
   const hasChanges = !mappingItemsEqual(draftItems, items);
+  const groups = mergeGroupsOf(draftItems);
+  const groupByFirstIndex = new Map([...groups.values()].map((indexes) => [indexes[0], indexes]));
+  const groupedIndexes = new Set([...groups.values()].flat());
 
   function replaceItem(index, nextItem) {
-    setDraftItems((current) => current.map((item, position) => (position === index ? nextItem : item)));
+    setDraftItems((current) => normalizeMergeRules(current.map((item, position) => (position === index ? nextItem : item))));
   }
+
+  function changeGroupRule(indexes, rule) {
+    setDraftItems((current) => applyMergeRuleToGroup(current, indexes, rule));
+  }
+
+  const visibleIndexes = draftItems.map((_, index) => index).filter((index) => {
+    if (!onlyChanged) return true;
+    return comparisonStateOf(draftItems[index]).key !== 'same' || groupedIndexes.has(index);
+  });
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" size="sm" aria-pressed={onlyChanged} onClick={() => setOnlyChanged((current) => !current)}>
+          Ver solo lo que cambió
+        </Button>
+      </div>
       <ul className="flex flex-col gap-3" aria-label="Materias del mapeo">
-        {draftItems.map((item, index) => (
-          <MappingItemRow key={`${item.fromSubjectId}-${item.toSubjectId}-${index}`} item={item} index={index} canEdit={canEdit} onChange={replaceItem} />
-        ))}
+        {visibleIndexes.map((index) => {
+          const item = draftItems[index];
+          const group = groupByFirstIndex.get(index);
+          return (
+            <Fragment key={`${item.fromSubjectId}-${item.toSubjectId}-${index}`}>
+              {group && (
+                <MergeGroupHeader
+                  targetName={item.toSubjectName}
+                  memberCount={group.length}
+                  rule={groupRuleOf(draftItems, group)}
+                  canEdit={canEdit}
+                  firstIndex={index}
+                  onChange={(rule) => changeGroupRule(group, rule)}
+                />
+              )}
+              <PlanMappingRow
+                item={item}
+                index={index}
+                previousSubject={previousSubjectsById.get(item.fromSubjectId)}
+                subject={subjectsById.get(item.toSubjectId)}
+                canEdit={canEdit}
+                canOpenCorrelatives={canOpenCorrelatives}
+                onChange={replaceItem}
+                onOpenCorrelatives={onOpenCorrelatives}
+              />
+            </Fragment>
+          );
+        })}
       </ul>
       {canEdit && (
         <div className="flex flex-wrap justify-end gap-2">

@@ -831,6 +831,10 @@ export const handlers = [
       history: [],
     });
   }),
+  http.get(`${API}/me/debt-block-exception-requests`, () =>
+    HttpResponse.json({ status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null }),
+  ),
+  http.post(`${API}/me/debt-block-exception-requests`, () => HttpResponse.json({ authorizationRequestId: 1 }, { status: 202 })),
   http.get(`${API}/me/notifications`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
   http.get(`${API}/me/notifications/unread-count`, () => HttpResponse.json({ count: 0 })),
   http.get(`${API}/me/schedule`, () => HttpResponse.json({ generatedAt: '2026-11-05T12:00:00', items: [] })),
