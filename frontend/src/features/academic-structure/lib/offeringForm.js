@@ -1,3 +1,4 @@
+import { CATEGORY_REQUIRED_MESSAGE } from '@/features/academic-structure/lib/categoryOptions';
 export function fieldProps(id, error, required) {
   return {
     id,
@@ -18,8 +19,9 @@ function validateRequiredPositiveAmount(value, label) {
   return null;
 }
 
-export function validateProgramFields(values, { requireCredits, requirePrices = false }) {
+export function validateProgramFields(values, { requireCredits, requirePrices = false, requireArea = false }) {
   const errors = {};
+  if (requireArea && !values.area) errors.area = CATEGORY_REQUIRED_MESSAGE;
   if (!values.name.trim()) errors.name = 'El nombre es obligatorio.';
   if (!isWholeNumber(values.totalYears) || Number(values.totalYears) < 1 || Number(values.totalYears) > 10) {
     errors.totalYears = 'La duración debe ser un número entero de 1 a 10 años.';
@@ -45,6 +47,7 @@ export function validateCourseBasics(values) {
   const errors = {};
   if (!values.name.trim()) errors.name = 'El nombre es obligatorio.';
   if (values.termId !== undefined && !values.termId) errors.termId = 'El período académico es obligatorio.';
+  if (values.area !== undefined && !values.area) errors.area = CATEGORY_REQUIRED_MESSAGE;
   if (!isWholeNumber(values.capacity) || Number(values.capacity) < 1) {
     errors.capacity = 'El cupo debe ser un número entero de al menos 1.';
   }

@@ -28,6 +28,7 @@ import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
+import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
 import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
@@ -386,6 +387,7 @@ export const handlers = [
   ),
   http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
+  http.get(`${API}/attendance/risk-threshold-settings`, () => HttpResponse.json({ nearLimitPercent: 80 })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
@@ -919,6 +921,7 @@ export const handlers = [
   ...informativeSessionHandlers,
   ...newsItemHandlers,
   ...forecastHandlers,
+  ...examBoardRegistrationEligibilityHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
   ...feedbackHandlers,

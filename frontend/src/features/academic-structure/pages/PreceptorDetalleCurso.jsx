@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { canEditOffer, offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
@@ -228,7 +229,7 @@ export function PreceptorDetalleCurso() {
   return (
     <PageContainer
       title={curso?.name}
-      description={formatCourseDuration(curso?.durationMonths)}
+      description={`${formatCourseDuration(curso?.durationMonths)} · ${categoryLabel(curso?.area)}`}
       back={{ to: `${basePath}/oferta-academica?tab=cursos`, label: 'Oferta académica' }}
       action={
         (canEdit || basePath !== '/director') && (

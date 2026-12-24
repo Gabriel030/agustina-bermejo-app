@@ -14,10 +14,10 @@ import java.util.List;
 public class StudentUnpaidDocumentsQuery {
 
     public record UnprotectedUnpaidDocument(Long invoiceId, LocalDate dueDate, boolean markedOverdue, BigDecimal outstandingAmount,
-                                            String currency, String invoiceType) {
+                                            String currency, String invoiceType, boolean underReview) {
 
         public UnprotectedUnpaidDocument(Long invoiceId, LocalDate dueDate, boolean markedOverdue) {
-            this(invoiceId, dueDate, markedOverdue, null, null, null);
+            this(invoiceId, dueDate, markedOverdue, null, null, null, false);
         }
     }
 
@@ -57,6 +57,7 @@ public class StudentUnpaidDocumentsQuery {
                 order by a.student_id, i.id
                 """, parameters, (row, index) -> new StudentUnprotectedUnpaidDocument(row.getLong("student_id"),
                 new UnprotectedUnpaidDocument(row.getLong("id"), row.getDate("due_date").toLocalDate(),
-                        "OVERDUE".equals(row.getString("payment_status")), row.getBigDecimal("outstanding_amount"), row.getString("currency"), row.getString("invoice_type"))));
+                        "OVERDUE".equals(row.getString("payment_status")), row.getBigDecimal("outstanding_amount"), row.getString("currency"), row.getString("invoice_type"),
+                        "PAYMENT_UNDER_REVIEW".equals(row.getString("payment_status")))));
     }
 }
