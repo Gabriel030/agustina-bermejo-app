@@ -23,6 +23,7 @@ export function rolesPresentIn(grid) {
 const MODULE_LABELS = {
   announcement: 'Avisos',
   billing: 'Facturación y cobranza',
+  catalog: 'Catálogo de precios',
   academicstructure: 'Estructura académica',
   enrollment: 'Inscripciones',
   attendance: 'Asistencia',
@@ -40,7 +41,6 @@ const MODULE_LABELS = {
   informative_session: 'Reuniones informativas',
   crm: 'Comercial',
   reports: 'Reportes',
-  catalog: 'Catálogo',
   onboarding: 'Primeros pasos',
 };
 
