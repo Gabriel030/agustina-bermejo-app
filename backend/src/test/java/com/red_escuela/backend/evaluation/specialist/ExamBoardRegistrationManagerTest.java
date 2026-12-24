@@ -26,6 +26,7 @@ import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.evaluation.exception.AlreadyRegisteredInAnotherExamBoardException;
 import com.red_escuela.backend.evaluation.exception.AlreadyRegisteredInExamBoardException;
+import com.red_escuela.backend.evaluation.exception.ExamBoardFullException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardSubjectMismatchException;
 import com.red_escuela.backend.evaluation.exception.MaxExamAttemptsExceededException;
 import com.red_escuela.backend.evaluation.exception.StudentNotRegularException;
@@ -264,6 +265,46 @@ class ExamBoardRegistrationManagerTest extends AbstractIntegrationTest {
         List<ExamBoardRegistration> all = examBoardRegistrationRepository.findByExamBoardId(examBoard.getId());
         assertThat(all).hasSize(1);
     }
+
+@Test
+void aBoardWithNoSeatsLeftRejectsTheNextStudent() {
+    Subject subject = persistSubject("MateriaMesaLlena", null);
+    Term term = persistTerm();
+    SubjectSection section = persistSection(subject, term);
+    ExamBoard examBoard = persistExamBoard(subject, term);
+    examBoard.setCapacity(1);
+    Program program = persistProgram("CarreraMesaLlena");
+    Student first = persistStudent("90000101");
+    SubjectSectionEnrollment firstEnrollment = persistEnrollment(first, persistProgramEnrollment(first, program), section, EnrollmentStatus.REGULAR);
+    Student second = persistStudent("90000102");
+    SubjectSectionEnrollment secondEnrollment = persistEnrollment(second, persistProgramEnrollment(second, program), section, EnrollmentStatus.REGULAR);
+    entityManager.flush();
+    examBoardRegistrationService.registerProgramEnrollment(examBoard.getId(), firstEnrollment.getId());
+
+    assertThatThrownBy(() -> examBoardRegistrationService.registerProgramEnrollment(examBoard.getId(), secondEnrollment.getId()))
+            .isInstanceOf(ExamBoardFullException.class);
+}
+
+@Test
+void aSeatFreedByAWithdrawalAdmitsAnotherStudent() {
+    Subject subject = persistSubject("MateriaCupoLiberado", null);
+    Term term = persistTerm();
+    SubjectSection section = persistSection(subject, term);
+    ExamBoard examBoard = persistExamBoard(subject, term);
+    examBoard.setCapacity(1);
+    Program program = persistProgram("CarreraCupoLiberado");
+    Student first = persistStudent("90000103");
+    SubjectSectionEnrollment firstEnrollment = persistEnrollment(first, persistProgramEnrollment(first, program), section, EnrollmentStatus.REGULAR);
+    Student second = persistStudent("90000104");
+    SubjectSectionEnrollment secondEnrollment = persistEnrollment(second, persistProgramEnrollment(second, program), section, EnrollmentStatus.REGULAR);
+    entityManager.flush();
+    ExamBoardRegistration registration = examBoardRegistrationService.registerProgramEnrollment(examBoard.getId(), firstEnrollment.getId());
+    examBoardRegistrationService.withdraw(registration.getId());
+
+    ExamBoardRegistration admitted = examBoardRegistrationService.registerProgramEnrollment(examBoard.getId(), secondEnrollment.getId());
+
+    assertThat(admitted.getStatus()).isEqualTo(ExamBoardRegistrationStatus.REGISTERED);
+}
 
     @Test
     void registeringTwiceWithoutWithdrawingFails() {
