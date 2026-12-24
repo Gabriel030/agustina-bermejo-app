@@ -141,6 +141,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | PaymentPlanSelectionController | selectForProgram | POST | `/program-enrollments/{id}/payment-plan` | WRITE | Elige el plan de pago de una matrícula: define cómo se factura |
 | PaymentReversalController | reverseChargeback | POST | `/chargebacks/{chargebackId}/reversal` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
 | PaymentReversalController | revokeBankTransferApproval | POST | `/payments/{paymentId}/approval-revocation` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
+| PaymentReversalController | undoAllocation | POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | WRITE | Deshace una imputación suelta de saldo a favor |
 | PaymentReversalController | registerChargeback | POST | `/payments/{paymentId}/chargebacks` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
 | PaymentReversalPreviewController | previewChargebackReversal | POST | `/chargebacks/{chargebackId}/reversal/preview` | READ | Vista previa de la reversión de un contracargo: PreviewPaymentReversalService es de solo lectura |
 | PaymentReversalPreviewController | previewApprovalRevocation | POST | `/payments/{paymentId}/approval-revocation/preview` | READ | Vista previa de la revocación de una aprobación: PreviewPaymentReversalService es de solo lectura |
