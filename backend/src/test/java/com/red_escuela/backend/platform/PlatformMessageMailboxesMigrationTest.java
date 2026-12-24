@@ -17,7 +17,7 @@ class PlatformMessageMailboxesMigrationTest {
 
     @Test
     void inboundMessageIsUniquePerInstituteAndMessageAndOutboundMessageIsUniquePerMessage() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("693")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("694")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             jdbc.update("insert into address default values");
             Long addressId = jdbc.queryForObject("select max(id) from address", Long.class);
@@ -28,7 +28,7 @@ class PlatformMessageMailboxesMigrationTest {
             Long northId = jdbc.queryForObject("select id from platform_institute where name = 'Instituto Norte'", Long.class);
             Long southId = jdbc.queryForObject("select id from platform_institute where name = 'Instituto Sur'", Long.class);
 
-            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("694").load().migrate();
+            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate();
 
             String insertInbound = "insert into platform_inbound_message (institute_id, message_id, type, schema_version, created_at, received_at, status, payload) values (?, ?::uuid, 'FEEDBACK', 1, now(), now(), 'NEW', '{}'::jsonb)";
             jdbc.update(insertInbound, northId, MESSAGE_ID);
