@@ -1,6 +1,4 @@
 com.red_escuela.backend.announcement.specialist.NewsItemRecorder contains the role name literal "ALUMNO"
-com.red_escuela.backend.attendance.controller.ClassBookController contains the role name literal "DOCENTE"
-com.red_escuela.backend.attendance.controller.TeacherAttendanceController contains the role name literal "DOCENTE"
 com.red_escuela.backend.billing.configuration.service.BillingActorResolver contains the role name literal "DIRECTOR"
 com.red_escuela.backend.billing.configuration.service.BillingActorResolver contains the role name literal "SUBDIRECTOR"
 com.red_escuela.backend.billing.invoice.dto.ReceiptUploader contains the role name literal "ADMINISTRATIVO"
