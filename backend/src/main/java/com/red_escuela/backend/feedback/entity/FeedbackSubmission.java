@@ -84,6 +84,9 @@ public class FeedbackSubmission {
     @Column(name = "sent_at")
     private Instant sentAt;
 
+    @Column(name = "outbox_message_id")
+    private UUID outboxMessageId;
+
     @Column(name = "purged_at")
     private Instant purgedAt;
 }
