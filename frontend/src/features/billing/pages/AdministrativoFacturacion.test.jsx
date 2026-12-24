@@ -62,6 +62,7 @@ function renderPage(route = '/', receipts = [pendingReceipt]) {
       receipts === null ? HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 }) : HttpResponse.json(receipts),
     ),
     http.get(`${API}/students/2/payments`, () => HttpResponse.json([])),
+    http.get(`${API}/students/2/current-account/allocations`, () => HttpResponse.json({ allocations: [] })),
     http.get(`${API}/students/2`, () => HttpResponse.json(studentFixture({ id: 2, nombre: 'Martina', apellido: 'Acosta', dni: '28016166' }))),
     http.get(`${API}/students/2/credit-notes`, () => HttpResponse.json([])),
     http.get(`${API}/students/2/credit-balance`, () => HttpResponse.json(creditBalance())),
