@@ -185,6 +185,8 @@ GET,/discount-offers/catalog,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/discount-offers/estimate,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""category"":""COURSE"",""discountDefinitionId"":1}"
 GET,/discount-offers/facets,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/discount-offers/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/discount-offers/approval-threshold,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+PUT,/discount-offers/approval-threshold,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""thresholdPercent"":20}"
 POST,/discount-offers/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""version"":0}"
 POST,/discount-offers/{id}/approve-exception,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""version"":0,""reason"":""Motivo""}"
 POST,/discount-offers/{id}/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""version"":0,""reason"":""Motivo""}"

@@ -667,6 +667,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   DISCOUNT_OFFER_NOT_REQUESTED: 'La oferta ya no está pendiente de decisión.',
   DISCOUNT_OFFER_STALE: 'La oferta cambió mientras la mirabas. Recargá y probá de nuevo.',
   DISCOUNT_OFFER_SELF_APPROVAL: 'No podés decidir una oferta que pediste vos.',
+  DISCOUNT_OFFER_ABOVE_APPROVAL_THRESHOLD: 'La oferta supera el porcentaje que podés aprobar. Queda pendiente del Director.',
   DISCOUNT_OFFER_OVER_BUDGET: 'El costo supera el saldo del presupuesto. Hace falta autorizar una excepción.',
   DISCOUNT_OFFER_BUDGET_MISSING: 'No hay un presupuesto cargado para esa categoría en este período.',
   DISCOUNT_OFFER_REASON_REQUIRED: 'Indicá el motivo.',
