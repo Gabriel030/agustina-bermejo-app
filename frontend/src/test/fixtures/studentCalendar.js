@@ -57,6 +57,24 @@ export function examBoardEvent(overrides = {}) {
   };
 }
 
+export function dueDateEvent(overrides = {}) {
+  return {
+    id: 'due-date-MAT-2026-11-30',
+    type: 'DUE_DATE',
+    date: '2026-11-30',
+    startTime: null,
+    endTime: null,
+    title: 'Plazo para configurar las evaluaciones de Matemática',
+    subjectName: 'Matemática',
+    sectionName: null,
+    place: null,
+    status: 'SCHEDULED',
+    reason: null,
+    link: null,
+    ...overrides,
+  };
+}
+
 export function canceledClassEvent(overrides = {}) {
   return classEvent({
     id: 'class-PROGRAM-2-2026-11-24-10:00',

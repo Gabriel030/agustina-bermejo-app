@@ -1,11 +1,19 @@
 import { formatDayLong } from '@/features/workspace/lib/studentCalendar';
 
 const TYPE_META = {
-  CLASS: { label: 'Clase', glyph: '●', tone: 'text-primary', bar: 'border-l-primary' },
-  HOLIDAY: { label: 'Feriado', glyph: '◆', tone: 'text-warning-ink', bar: 'border-l-warning' },
-  EXAM_BOARD: { label: 'Mesa de examen', glyph: '■', tone: 'text-success-ink', bar: 'border-l-success' },
-  EVALUATION: { label: 'Evaluación', glyph: '▲', tone: 'text-highlight-ink', bar: 'border-l-highlight' },
+  CLASS: { label: 'Clase', plural: 'Clases', glyph: '●', tone: 'text-primary', bar: 'border-l-primary' },
+  HOLIDAY: { label: 'Feriado', plural: 'Feriados', glyph: '◆', tone: 'text-warning-ink', bar: 'border-l-warning' },
+  EXAM_BOARD: { label: 'Mesa de examen', plural: 'Mesas', glyph: '■', tone: 'text-success-ink', bar: 'border-l-success' },
+  EVALUATION: { label: 'Evaluación', plural: 'Evaluaciones', glyph: '▲', tone: 'text-highlight-ink', bar: 'border-l-highlight' },
+  DUE_DATE: { label: 'Plazo', plural: 'Plazos', glyph: '▼', tone: 'text-neutral-ink', bar: 'border-l-neutral-ink' },
 };
+
+export const STUDENT_FILTER_TYPES = ['CLASS', 'HOLIDAY', 'EXAM_BOARD', 'EVALUATION'];
+export const TEACHER_FILTER_TYPES = ['CLASS', 'HOLIDAY', 'EXAM_BOARD', 'DUE_DATE'];
+
+export function eventTypeMeta(type) {
+  return TYPE_META[type];
+}
 
 const CANCELED_META = { tone: 'text-danger-ink', bar: 'border-l-danger' };
 
@@ -39,6 +47,7 @@ export function eventAriaLabel(event) {
 export function eventStatusPill(event) {
   if (event.type === 'HOLIDAY') return { tone: 'warning', label: 'Feriado' };
   if (event.type === 'EVALUATION') return { tone: 'highlight', label: 'Evaluación' };
+  if (event.type === 'DUE_DATE') return { tone: 'neutral', label: 'Vence' };
   if (event.type === 'CLASS') {
     return isCanceled(event) ? { tone: 'danger', label: 'Clase cancelada' } : { tone: 'neutral', label: 'Programada' };
   }

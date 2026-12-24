@@ -254,7 +254,7 @@ export function FinancialDashboardPage() {
   );
 
   return (
-    <PageContainer title="Financiero" description={offerName ?? (scope === ALL_SCOPE ? 'Todas las ofertas' : scopeLabel)}className="gap-8">
+    <PageContainer title="Financiero" description="Cobranza y emisión del instituto." className="gap-8">
       {toolbar}
       {scopeLabel && <ScopeChip label={scopeLabel} onClear={() => setScope(ALL_SCOPE)} />}
       <MonthKpis filters={filters} month={month} />

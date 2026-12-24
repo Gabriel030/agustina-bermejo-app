@@ -3,7 +3,7 @@ import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/Notice';
-import { ResponsiveFormDialog } from '@/features/graduation/certificate-exceptions/components/ResponsiveFormDialog';
+import { ResponsiveFormDialog } from '@/components/ResponsiveFormDialog';
 import { ReasonField } from '@/features/graduation/certificate-exceptions/components/ExceptionFormFields';
 import {
   useApproveCertificateException,

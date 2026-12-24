@@ -137,6 +137,19 @@ describe('ClosureListPage', () => {
     await waitFor(() => expect(requests.at(-1)).toMatchObject({ termId: '5', page: '0' }));
   });
 
+  it('filtersByStatusFromTheStatusColumnHeaderAndSharesTheSegmentedFilter', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Cerradas 1' });
+
+    await userEvent.click(await screen.findByRole('button', { name: /Filtrar por estado/ }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Cerrada/ }));
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ status: 'CLOSED', page: '0' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('?status=CLOSED');
+    expect(screen.getByRole('button', { name: 'Cerradas 1' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('readsTheSortFromTheUrlAndMarksTheHeader', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems()));
     renderList('/administrativo/cierres-de-comision?sort=STUDENTS&descending=true');

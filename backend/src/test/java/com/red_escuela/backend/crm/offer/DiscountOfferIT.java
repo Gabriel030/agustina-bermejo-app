@@ -23,6 +23,7 @@ import com.red_escuela.backend.shared.module.DiscountCatalogItem;
 import com.red_escuela.backend.shared.module.DiscountCatalogPort;
 import com.red_escuela.backend.shared.module.DiscountCostEstimate;
 import com.red_escuela.backend.shared.module.DiscountOfferKind;
+import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import com.red_escuela.backend.shared.module.DiscountTerms;
 import com.red_escuela.backend.shared.time.MutableClock;
 import java.math.BigDecimal;
@@ -50,6 +51,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     private static final long GRANTABLE_DEFINITION = 7001L;
     private static final long NOT_GRANTABLE_DEFINITION = 7002L;
+    private static final long INDIVIDUAL_DEFINITION = 7003L;
 
     @Autowired private MockMvc mockMvc;
     @Autowired private JwtService jwtService;
@@ -57,11 +59,13 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
     @Autowired private ExpireDiscountOffersUseCase expireDiscountOffers;
 
     @Autowired private DiscountCatalogPort catalogPort;
+    @Autowired private PermissionSnapshotCache permissionSnapshotCache;
 
     private String director;
     private String otherDirector;
     private String administrative;
     private String teacher;
+    private String subdirector;
     private String student;
     private BigDecimal cost = new BigDecimal("400.00");
 
@@ -73,18 +77,26 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
         otherDirector = token("DIRECTOR");
         administrative = token("ADMINISTRATIVO");
         teacher = token("DOCENTE");
+        subdirector = token("SUBDIRECTOR");
+        jdbc.update("insert into role_permission (role, permission_id) select 'SUBDIRECTOR', id from permission where code = 'crm.approve_discount_offer'");
+        permissionSnapshotCache.invalidate();
         student = token("ALUMNO");
         DiscountCatalogItem grantable = new DiscountCatalogItem(GRANTABLE_DEFINITION, "Beca parcial", DiscountBudgetCategory.INSTALLMENTS,
                 Optional.empty(), Optional.empty(), Optional.of(DiscountOfferKind.SCHOLARSHIP));
         DiscountCatalogItem notGrantable = new DiscountCatalogItem(NOT_GRANTABLE_DEFINITION, "Pago anual", DiscountBudgetCategory.INSTALLMENTS,
                 Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("10")))), Optional.empty(), Optional.empty());
-        doReturn(List.of(grantable, notGrantable)).when(catalogPort).listAvailable(DiscountBudgetCategory.INSTALLMENTS);
+        DiscountCatalogItem individual = new DiscountCatalogItem(INDIVIDUAL_DEFINITION, "Descuento individual", DiscountBudgetCategory.INSTALLMENTS,
+                Optional.empty(), Optional.empty(), Optional.of(DiscountOfferKind.INDIVIDUAL));
+        doReturn(List.of(grantable, notGrantable, individual)).when(catalogPort).listAvailable(DiscountBudgetCategory.INSTALLMENTS);
         doReturn(List.of()).when(catalogPort).listAvailable(DiscountBudgetCategory.RETENTION);
         doAnswer(call -> DiscountCostEstimate.estimated(Money.of(cost, Currency.ARS))).when(catalogPort).estimateCost(any());
     }
 
     @AfterEach
     void cleanOffers() {
+        jdbc.update("delete from role_permission where role = 'SUBDIRECTOR' and permission_id = (select id from permission where code = 'crm.approve_discount_offer')");
+        jdbc.update("update discount_offer_approval_threshold_setting set threshold_share = 1");
+        permissionSnapshotCache.invalidate();
         jdbc.update("delete from discount_offer");
         jdbc.update("delete from discount_budget_entry");
         jdbc.update("delete from discount_budget");
@@ -103,11 +115,10 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
         return mockMvc.perform(request);
     }
 
-    private long createBudget(String category, String limit) throws Exception {
+    private long createBudget(String line, String limit) throws Exception {
         LocalDate today = LocalDate.now(MutableClock.INSTANCE);
-        int quarter = (today.getMonthValue() - 1) / 3 + 1;
-        String response = send(post("/discount-budgets"), director, "{\"category\":\"" + category + "\",\"year\":" + today.getYear()
-                + ",\"quarter\":" + quarter + ",\"limit\":{\"amount\":\"" + limit + "\",\"currency\":\"ARS\"}}")
+        String response = send(post("/discount-budgets"), director, "{\"line\":\"" + line + "\",\"year\":" + today.getYear()
+                + ",\"limit\":{\"amount\":\"" + limit + "\",\"currency\":\"ARS\"}}")
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(response).get("id").asLong();
     }
@@ -144,7 +155,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @Test
     void requestedOfferCarriesTheEstimatedCostAndTheCategoryBalance() throws Exception {
-        createBudget("SCHOLARSHIP_INSTALLMENTS", "1000.00");
+        createBudget("SCHOLARSHIPS", "1000.00");
         Student prospect = prospect();
 
         send(post("/discount-offers"), administrative, requestBody(prospect, GRANTABLE_DEFINITION)).andExpect(status().isCreated())
@@ -155,7 +166,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @Test
     void estimateShowsTheCostAndTheBalanceBeforeRequesting() throws Exception {
-        createBudget("SCHOLARSHIP_INSTALLMENTS", "300.00");
+        createBudget("SCHOLARSHIPS", "300.00");
         Student prospect = prospect();
         long courseId = newCourseEnrollment(prospect).getCourse().getId();
 
@@ -179,7 +190,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @Test
     void aSecondOpenOfferOfTheSameCategoryIsRejected() throws Exception {
-        createBudget("SCHOLARSHIP_INSTALLMENTS", "1000.00");
+        createBudget("SCHOLARSHIPS", "1000.00");
         Student prospect = prospect();
         requestOffer(prospect);
 
@@ -187,9 +198,100 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
                 .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_ALREADY_OPEN"));
     }
 
+@Test
+void anIndividualDiscountReservesTheIndividualOffersLineAndNotTheScholarships() throws Exception {
+    long scholarshipsId = createBudget("SCHOLARSHIPS", "1000.00");
+    long individualOffersId = createBudget("INDIVIDUAL_OFFERS", "1000.00");
+    long offerId = objectMapper.readTree(send(post("/discount-offers"), administrative, requestBody(prospect(), INDIVIDUAL_DEFINITION))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asLong();
+
+    send(post("/discount-offers/" + offerId + "/approve"), director, decision(offerId)).andExpect(status().isOk());
+
+    assertThat(reserved(individualOffersId)).isEqualByComparingTo("400.00");
+    assertThat(reserved(scholarshipsId)).isEqualByComparingTo("0.00");
+}
+
+@Test
+void aScholarshipReservesTheScholarshipsLineAndNotTheIndividualOffers() throws Exception {
+    long scholarshipsId = createBudget("SCHOLARSHIPS", "1000.00");
+    long individualOffersId = createBudget("INDIVIDUAL_OFFERS", "1000.00");
+    long offerId = requestOffer(prospect());
+
+    send(post("/discount-offers/" + offerId + "/approve"), director, decision(offerId)).andExpect(status().isOk());
+
+    assertThat(reserved(scholarshipsId)).isEqualByComparingTo("400.00");
+    assertThat(reserved(individualOffersId)).isEqualByComparingTo("0.00");
+}
+
+    private long requestOfferWithPercent(String percent) throws Exception {
+        Student prospect = prospect();
+        long courseId = newCourseEnrollment(prospect).getCourse().getId();
+        String body = "{\"studentId\":" + prospect.getId() + ",\"category\":\"SCHOLARSHIP_INSTALLMENTS\",\"discountDefinitionId\":" + GRANTABLE_DEFINITION
+                + ",\"courseId\":" + courseId + ",\"terms\":{\"percent\":" + percent + "},\"coveredInstallments\":4}";
+        String response = send(post("/discount-offers"), administrative, body).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(response).get("id").asLong();
+    }
+
+    private void configureThreshold(String percent) throws Exception {
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":" + percent + "}").andExpect(status().isOk());
+    }
+
+    @Test
+    void anOfferUpToTheThresholdIsApprovedByWhoHoldsTheOfferPermissionAndRecordsWhoApproved() throws Exception {
+        createBudget("SCHOLARSHIPS", "1000.00");
+        configureThreshold("20");
+        long offerId = requestOfferWithPercent("15");
+
+        send(post("/discount-offers/" + offerId + "/approve"), subdirector, decision(offerId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        assertThat(jdbc.queryForObject("select decided_by_person_id from discount_offer where id = ?", Long.class, offerId)).isNotNull();
+    }
+
+    @Test
+    void anOfferExactlyAtTheThresholdIsApprovedByWhoHoldsTheOfferPermission() throws Exception {
+        createBudget("SCHOLARSHIPS", "1000.00");
+        configureThreshold("20");
+        long offerId = requestOfferWithPercent("20");
+
+        send(post("/discount-offers/" + offerId + "/approve"), subdirector, decision(offerId)).andExpect(status().isOk());
+    }
+
+    @Test
+    void anOfferAboveTheThresholdStaysPendingForTheDirectorWhenApprovedByWhoOnlyHoldsTheOfferPermission() throws Exception {
+        long budgetId = createBudget("SCHOLARSHIPS", "1000.00");
+        configureThreshold("20");
+        long offerId = requestOfferWithPercent("25");
+
+        send(post("/discount-offers/" + offerId + "/approve"), subdirector, decision(offerId)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_ABOVE_APPROVAL_THRESHOLD"));
+
+        assertThat(jdbc.queryForObject("select status from discount_offer where id = ?", String.class, offerId)).isEqualTo("REQUESTED");
+        assertThat(reserved(budgetId)).isEqualByComparingTo("0.00");
+        send(post("/discount-offers/" + offerId + "/approve"), director, decision(offerId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+    }
+
+    @Test
+    void theThresholdIsReadableAndOnlyTheDirectorCanChangeIt() throws Exception {
+        send(get("/discount-offers/approval-threshold"), director, null).andExpect(status().isOk()).andExpect(jsonPath("$.thresholdPercent").value(100));
+        send(put("/discount-offers/approval-threshold"), subdirector, "{\"thresholdPercent\":20}").andExpect(status().isForbidden());
+        configureThreshold("20");
+        send(get("/discount-offers/approval-threshold"), subdirector, null).andExpect(status().isOk()).andExpect(jsonPath("$.thresholdPercent").value(20));
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DISCOUNT_OFFER_THRESHOLD_CHANGED' and before_value = 'thresholdPercent=100' and after_value = 'thresholdPercent=20'", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void aThresholdOutsideZeroToOneHundredIsRejected() throws Exception {
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":101}").andExpect(status().isBadRequest());
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":-1}").andExpect(status().isBadRequest());
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":0}").andExpect(status().isOk());
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":100}").andExpect(status().isOk());
+    }
+
     @Test
     void approvingReservesTheEstimatedCostAndTheRequesterCannotDecide() throws Exception {
-        long budgetId = createBudget("SCHOLARSHIP_INSTALLMENTS", "1000.00");
+        long budgetId = createBudget("SCHOLARSHIPS", "1000.00");
         long offerId = requestOffer(prospect());
 
         send(post("/discount-offers/" + offerId + "/approve"), administrative, decision(offerId)).andExpect(status().isForbidden());
@@ -203,7 +305,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @Test
     void anOfferOverTheBalanceNeedsAnExceptionWithReasonAndIsMarkedAsSuch() throws Exception {
-        long budgetId = createBudget("SCHOLARSHIP_INSTALLMENTS", "100.00");
+        long budgetId = createBudget("SCHOLARSHIPS", "100.00");
         long offerId = requestOffer(prospect());
 
         send(get("/discount-offers/" + offerId), director, null).andExpect(jsonPath("$.overBudget").value(true));
@@ -222,7 +324,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
     }
 
     @Test
-    void approvingWithoutABudgetForTheCategoryIsRejected() throws Exception {
+    void approvingWithoutABudgetForTheLineIsRejected() throws Exception {
         long offerId = requestOffer(prospect());
 
         send(post("/discount-offers/" + offerId + "/approve"), director, decision(offerId)).andExpect(status().isConflict())
@@ -231,7 +333,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @Test
     void rejectingNeedsAReasonAndReservesNothing() throws Exception {
-        long budgetId = createBudget("SCHOLARSHIP_INSTALLMENTS", "1000.00");
+        long budgetId = createBudget("SCHOLARSHIPS", "1000.00");
         long offerId = requestOffer(prospect());
 
         send(post("/discount-offers/" + offerId + "/reject"), director, "{\"version\":0}").andExpect(status().isConflict());
@@ -243,7 +345,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @Test
     void anApprovedOfferExpiresAndReleasesTheReservationOnlyOnce() throws Exception {
-        long budgetId = createBudget("SCHOLARSHIP_INSTALLMENTS", "1000.00");
+        long budgetId = createBudget("SCHOLARSHIPS", "1000.00");
         long offerId = requestOffer(prospect());
         send(post("/discount-offers/" + offerId + "/approve"), director, decision(offerId)).andExpect(status().isOk());
 
@@ -260,7 +362,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @Test
     void markingTheProspectAsLostCancelsItsOpenOffersAndReleasesTheReservation() throws Exception {
-        long budgetId = createBudget("SCHOLARSHIP_INSTALLMENTS", "1000.00");
+        long budgetId = createBudget("SCHOLARSHIPS", "1000.00");
         Student prospect = prospect();
         long offerId = requestOffer(prospect);
         send(post("/discount-offers/" + offerId + "/approve"), director, decision(offerId)).andExpect(status().isOk());
@@ -280,7 +382,7 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @Test
     void listingIsPaginatedFilterableAndNotAvailableToTeachersOrStudents() throws Exception {
-        createBudget("SCHOLARSHIP_INSTALLMENTS", "1000.00");
+        createBudget("SCHOLARSHIPS", "1000.00");
         long first = requestOffer(prospect());
         requestOffer(prospect());
         send(post("/discount-offers/" + first + "/reject"), director, decision(first)).andExpect(status().isOk());

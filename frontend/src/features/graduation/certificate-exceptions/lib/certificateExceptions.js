@@ -10,6 +10,28 @@ export const ORGANISM_OPTIONS = [
   { value: 'OTHER', label: 'Otro organismo' },
 ];
 
+export const STAFF_EXCEPTION_FORM = {
+  referenceMaxLength: 120,
+  reasonMaxLength: REASON_MAX_LENGTH,
+  copy: {
+    organismLabel: 'Tipo de organismo',
+    referenceLabel: 'Expediente o referencia',
+    referencePlaceholder: 'Por ejemplo: Exp. DC-2026-48213',
+    reasonPlaceholder: 'Contá qué reclamo se presentó y por qué corresponde la excepción',
+  },
+};
+
+export const STUDENT_EXCEPTION_FORM = {
+  referenceMaxLength: 200,
+  reasonMaxLength: 1000,
+  copy: {
+    organismLabel: '¿Para qué organismo es?',
+    referenceLabel: 'Referencia',
+    referencePlaceholder: 'Por ejemplo: OSDE 210 · afiliada 12345678',
+    reasonPlaceholder: 'Contá para qué necesitás la constancia',
+  },
+};
+
 export function organismLabelOf(kind) {
   return ORGANISM_OPTIONS.find((option) => option.value === kind)?.label ?? kind;
 }

@@ -44,6 +44,26 @@ public class InstructorActiveSectionsFinder {
                 .orElse(List.of());
     }
 
+    public List<InstructorSectionView> findCalendarSectionsOfInstructor(Long instructorId, LocalDateTime now) {
+        Stream<InstructorSectionView> programSections = programInstructorRepository
+                .findDetailedByInstructorId(instructorId).stream()
+                .filter(assignment -> isTeachingNow(assignment.getSection().getStatus(), assignment.getEndAt(), now))
+                .map(assignment -> new InstructorSectionView(SectionKind.PROGRAM, assignment.getSection().getId(),
+                        assignment.getSection().getName(), assignment.getSection().getSubject().getName(),
+                        assignment.getSection().getTerm().getId()));
+        Stream<InstructorSectionView> courseSections = courseInstructorRepository
+                .findDetailedByInstructorId(instructorId).stream()
+                .filter(assignment -> isTeachingNow(assignment.getSection().getStatus(), assignment.getEndAt(), now))
+                .map(assignment -> new InstructorSectionView(SectionKind.COURSE, assignment.getSection().getId(),
+                        assignment.getSection().getName(), assignment.getSection().getCourseSubject().getName(),
+                        assignment.getSection().getTerm().getId()));
+        return Stream.concat(programSections, courseSections).distinct().toList();
+    }
+
+    private boolean isTeachingNow(StatusType sectionStatus, LocalDateTime assignmentEnd, LocalDateTime now) {
+        return sectionStatus == StatusType.ACTIVE && (assignmentEnd == null || assignmentEnd.isAfter(now));
+    }
+
     private List<CycleSectionRef> allSectionsOf(Instructor instructor) {
         Stream<CycleSectionRef> programSections = programInstructorRepository
                 .findDetailedByInstructorId(instructor.getId()).stream()

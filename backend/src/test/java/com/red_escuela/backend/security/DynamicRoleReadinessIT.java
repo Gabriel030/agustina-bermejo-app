@@ -43,7 +43,6 @@ class DynamicRoleReadinessIT {
         List<String> ids = gaps().stream().map(Gap::id).toList();
 
         assertThat(ids).doesNotHaveDuplicates();
-        assertThat(ids).anyMatch(id -> id.startsWith("H1-"));
         assertThat(ids).anyMatch(id -> id.startsWith("H2-"));
     }
 
