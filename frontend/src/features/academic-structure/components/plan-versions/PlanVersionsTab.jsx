@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Plus, BookOpen } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -12,14 +13,21 @@ import { PlanVersionCards } from '@/features/academic-structure/components/plan-
 import { PlanVersionsHelpTip } from '@/features/academic-structure/components/plan-versions/PlanVersionsHelpTip';
 import { PlanVersionsTable } from '@/features/academic-structure/components/plan-versions/PlanVersionsTable';
 import { useCurriculumPlans } from '@/features/academic-structure/hooks/useCurriculumPlans';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
+import { RESOLUTION_PERMISSIONS } from '@/features/academic-structure/lib/resolutionPlan';
 import { currentPlanOf } from '@/features/academic-structure/lib/curriculumPlans';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { todayIsoDate } from '@/lib/billing';
 
 export function PlanVersionsTab({ programId, onViewSubjects }) {
   const compact = useMediaQuery('(max-width: 767px)');
   const { data, isLoading, isError, error, refetch } = useCurriculumPlans(programId);
   const [dialog, setDialog] = useState(null);
+  const navigate = useNavigate();
+  const basePath = useRoleBasePath();
+  const { permissionCodes } = useMyPermissions();
+  const canOpenResolution = permissionCodes?.has(RESOLUTION_PERMISSIONS.view) ?? false;
   const today = todayIsoDate();
   const plans = data ? [...data].sort((a, b) => b.versionNumber - a.versionNumber) : [];
   const closeDialog = () => setDialog(null);
@@ -34,6 +42,7 @@ export function PlanVersionsTab({ programId, onViewSubjects }) {
     onExpire: (plan) => setDialog({ kind: 'expire', plan }),
     onViewSubjects: (plan) => onViewSubjects(plan.id),
     onCreateFrom: openCreate,
+    onOpenResolution: canOpenResolution ? (plan) => navigate(`${basePath}/gestion-academica/planes/${plan.id}/resolucion`) : undefined,
   };
 
   let body;

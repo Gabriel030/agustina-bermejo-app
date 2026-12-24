@@ -18,6 +18,7 @@ describe('CarreraWizard create body', () => {
     renderWithProviders(<CarreraWizard />);
     await user.type(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'), 'Enfermería');
     await user.type(screen.getByPlaceholderText('Ej. 3'), '3');
+    await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     await user.type(await screen.findByPlaceholderText('Ej. 180'), '180');
     await user.type(screen.getByPlaceholderText('Ej. 48000'), '48000');
@@ -29,5 +30,6 @@ describe('CarreraWizard create body', () => {
     const body = createProgram.mutateAsync.mock.calls[0][0];
     expect(body.price).toEqual({ amount: '48000', currency: 'ARS' });
     expect(body.enrollmentFeeAmount).toEqual({ amount: '95000', currency: 'ARS' });
+    expect(body.area).toBe('TECHNOLOGY');
   });
 });
