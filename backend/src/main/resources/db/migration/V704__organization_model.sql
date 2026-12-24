@@ -62,3 +62,7 @@ from (values
     ('ADMINISTRATIVO', 'organization.access_all_areas')
 ) as grants (role_name, permission_code)
 join permission on permission.code = grants.permission_code;
+
+create index ix_person_area_granted_by on person_area (granted_by);
+
+create index ix_person_supervisor_assigned_by on person_supervisor (assigned_by);
