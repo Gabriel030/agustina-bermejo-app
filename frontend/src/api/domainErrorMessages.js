@@ -167,6 +167,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_EVALUATION_DATE: 'La fecha de la evaluación no es válida.',
   INVALID_EXAM_BOARD_FINAL_GRADE_ENTRY: 'Cada fila lleva una nota o la marca de ausente, y no se puede repetir un alumno.',
   INVALID_EVALUATION_SCHEME: 'El esquema de evaluación no es válido.',
+  INVALID_GRADING_RULE_SET: 'El conjunto de reglas no es válido.',
   INVALID_FORECAST_REQUEST: 'La proyección pedida no es válida: revisá los meses y el alcance.',
   INVALID_GRADE: 'La nota ingresada no es válida.',
   INVALID_GRADE_CORRECTION_REASON: 'El motivo de la corrección de la nota no es válido.',
