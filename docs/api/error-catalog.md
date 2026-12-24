@@ -434,6 +434,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NO_ACTIVE_LATE_PAYMENT_SETTINGS` | no | `NoActiveLatePaymentSettingsException` | billing |
 | `PASSKEY_NOT_AVAILABLE` | no | `PasskeyNotAvailableException` | identity |
 | `PASSKEY_NOT_FOUND` | no | `PasskeyNotFoundException` | identity |
+| `PAYMENT_ALLOCATION_NOT_FOUND` | no | `PaymentAllocationNotFoundException` | billing |
 | `PAYMENT_GATEWAY_NOT_FOUND` | no | `PaymentGatewayNotFoundException` | billing |
 | `PAYMENT_NOT_FOUND` | no | `PaymentNotFoundException` | billing |
 | `PAYMENT_PLAN_OPTION_NOT_FOUND` | no | `PaymentPlanOptionNotFoundException` | billing |
@@ -1410,6 +1411,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/students/{id}/withdraw` | `StudentController#withdraw` |
 | POST | `/students/{studentId}/cash-payments/preview` | `StudentPaymentController#previewCashPayment` |
 | POST | `/students/{studentId}/current-account/allocations` | `CurrentAccountAllocationController#allocateCredit` |
+| POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | `PaymentReversalController#undoAllocation` |
 | POST | `/students/{studentId}/debt-block-exceptions` | `DebtBlockController#grantException` |
 | POST | `/students/{studentId}/refund-requests/preview` | `RefundPreviewController#previewRefundOnBehalfOfStudent` |
 | POST | `/subject-sections/{id}/modification-request` | `AcademicOfferingCycleController#requestSectionModification` |
