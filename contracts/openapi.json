@@ -275,6 +275,18 @@
         "required" : [ "category", "granted" ],
         "type" : "object"
       },
+      "AccountCreditAllocationHistoryResponse" : {
+        "properties" : {
+          "allocations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AllocationHistoryItem"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "allocations" ],
+        "type" : "object"
+      },
       "AccountCreditAllocationResponse" : {
         "properties" : {
           "allocations" : {
@@ -946,6 +958,44 @@
           }
         },
         "required" : [ "amount", "invoiceId" ],
+        "type" : "object"
+      },
+      "AllocationHistoryItem" : {
+        "properties" : {
+          "allocatedOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "allocationId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "effectiveDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "invoiceConcept" : {
+            "type" : "string"
+          },
+          "invoiceId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "undone" : {
+            "type" : "boolean"
+          },
+          "undoneOn" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "allocatedOn", "allocationId", "amount", "effectiveDate", "invoiceConcept", "invoiceId", "invoiceNumber", "undone", "undoneOn" ],
         "type" : "object"
       },
       "AllocationItem" : {
@@ -7067,18 +7117,12 @@
       },
       "CreateDiscountBudgetRequest" : {
         "properties" : {
-          "category" : {
-            "enum" : [ "ENROLLMENT_FEE", "SCHOLARSHIP_INSTALLMENTS", "FULL_PAYMENT", "COURSE", "RETENTION" ],
-            "type" : "string"
-          },
           "limit" : {
             "$ref" : "#/components/schemas/Money"
           },
-          "quarter" : {
-            "format" : "int32",
-            "maximum" : 4,
-            "minimum" : 1,
-            "type" : "integer"
+          "line" : {
+            "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
+            "type" : "string"
           },
           "year" : {
             "format" : "int32",
@@ -7087,7 +7131,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "category", "limit", "quarter", "year" ],
+        "required" : [ "limit", "line", "year" ],
         "type" : "object"
       },
       "CreateDiscountDefinitionRequest" : {
@@ -9516,15 +9560,9 @@
       },
       "DiscountBudgetFacetsResponse" : {
         "properties" : {
-          "category" : {
+          "line" : {
             "items" : {
-              "$ref" : "#/components/schemas/CategoryFacet"
-            },
-            "type" : "array"
-          },
-          "quarter" : {
-            "items" : {
-              "$ref" : "#/components/schemas/NumberFacet"
+              "$ref" : "#/components/schemas/LineFacet"
             },
             "type" : "array"
           },
@@ -9539,15 +9577,11 @@
             "type" : "array"
           }
         },
-        "required" : [ "category", "quarter", "total", "year" ],
+        "required" : [ "line", "total", "year" ],
         "type" : "object"
       },
       "DiscountBudgetResponse" : {
         "properties" : {
-          "category" : {
-            "enum" : [ "ENROLLMENT_FEE", "SCHOLARSHIP_INSTALLMENTS", "FULL_PAYMENT", "COURSE", "RETENTION" ],
-            "type" : "string"
-          },
           "consumed" : {
             "$ref" : "#/components/schemas/Money"
           },
@@ -9572,6 +9606,10 @@
           "limit" : {
             "$ref" : "#/components/schemas/Money"
           },
+          "line" : {
+            "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
+            "type" : "string"
+          },
           "periodEnd" : {
             "format" : "date",
             "type" : "string"
@@ -9579,10 +9617,6 @@
           "periodStart" : {
             "format" : "date",
             "type" : "string"
-          },
-          "quarter" : {
-            "format" : "int32",
-            "type" : "integer"
           },
           "remaining" : {
             "$ref" : "#/components/schemas/Money"
@@ -9599,7 +9633,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "category", "consumed", "createdAt", "createdByName", "createdByPersonId", "exceeded", "id", "limit", "periodEnd", "periodStart", "quarter", "remaining", "reserved", "version", "year" ],
+        "required" : [ "consumed", "createdAt", "createdByName", "createdByPersonId", "exceeded", "id", "limit", "line", "periodEnd", "periodStart", "remaining", "reserved", "version", "year" ],
         "type" : "object"
       },
       "DiscountConsumptionResponse" : {
@@ -14703,6 +14737,20 @@
           }
         },
         "required" : [ "baseAmount", "discountAmount", "finalAmount", "lineNumber", "period" ],
+        "type" : "object"
+      },
+      "LineFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
         "type" : "object"
       },
       "LoginRequest" : {
@@ -75277,11 +75325,11 @@
         "operationId" : "DiscountBudget_listDiscountBudgets",
         "parameters" : [ {
           "in" : "query",
-          "name" : "categories",
+          "name" : "lines",
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "ENROLLMENT_FEE", "SCHOLARSHIP_INSTALLMENTS", "FULL_PAYMENT", "COURSE", "RETENTION" ],
+              "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
               "type" : "string"
             },
             "type" : "array"
@@ -75289,17 +75337,6 @@
         }, {
           "in" : "query",
           "name" : "years",
-          "required" : false,
-          "schema" : {
-            "items" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
-            "type" : "array"
-          }
-        }, {
-          "in" : "query",
-          "name" : "quarters",
           "required" : false,
           "schema" : {
             "items" : {
@@ -75634,11 +75671,11 @@
         "operationId" : "DiscountBudget_getDiscountBudgetFacets",
         "parameters" : [ {
           "in" : "query",
-          "name" : "categories",
+          "name" : "lines",
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "ENROLLMENT_FEE", "SCHOLARSHIP_INSTALLMENTS", "FULL_PAYMENT", "COURSE", "RETENTION" ],
+              "enum" : [ "SCHOLARSHIPS", "CAMPAIGNS", "INDIVIDUAL_OFFERS" ],
               "type" : "string"
             },
             "type" : "array"
@@ -75646,17 +75683,6 @@
         }, {
           "in" : "query",
           "name" : "years",
-          "required" : false,
-          "schema" : {
-            "items" : {
-              "format" : "int32",
-              "type" : "integer"
-            },
-            "type" : "array"
-          }
-        }, {
-          "in" : "query",
-          "name" : "quarters",
           "required" : false,
           "schema" : {
             "items" : {
@@ -164358,6 +164384,151 @@
       }
     },
     "/students/{studentId}/current-account/allocations" : {
+      "get" : {
+        "operationId" : "PaymentReversal_listAllocations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "studentId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountCreditAllocationHistoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "payment-reversal-controller" ]
+      },
       "post" : {
         "operationId" : "CurrentAccountAllocation_allocateCredit",
         "parameters" : [ {

@@ -9,47 +9,29 @@ import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { describeError } from '@/api/describeError';
-import { validateBrandingFile } from '@/lib/brandingSlots';
-import { useInstituteBranding, useRemoveInstituteBranding, useUploadInstituteBranding } from '@/features/platform/hooks/useInstituteBranding';
+import { useInstituteBranding, useRemoveInstituteBranding } from '@/features/platform/hooks/useInstituteBranding';
 import { BRANDING_ACTION_LABEL, BRANDING_STATE, DARK_LOGO_FALLBACK, INSTITUTE_BRANDING_SLOTS, brandingFileButtonLabel, brandingRejectionText, brandingStateOf } from '@/features/platform/lib/instituteBranding';
 import { formatDateTime } from '@/lib/billing';
-
-const UPLOAD_FAILURE_MESSAGE = 'No pudimos subir el archivo. Probá de nuevo.';
 
 function formatFileSize(bytes) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
 }
 
-function BrandingSlotRow({ instituteId, slot, entry }) {
+function BrandingSlotRow({ instituteId, slot, entry, stagedFile, stagingError, onStage, onUnstage }) {
   const inputRef = useRef(null);
   const [error, setError] = useState(null);
-  const [chosenFile, setChosenFile] = useState(null);
   const [removing, setRemoving] = useState(false);
-  const upload = useUploadInstituteBranding(instituteId);
   const remove = useRemoveInstituteBranding(instituteId);
   const status = BRANDING_STATE[entry.state];
-  const busy = upload.isPending || remove.isPending;
+  const busy = remove.isPending;
+  const shownError = stagingError ?? error;
   const errorId = `institute-branding-${slot.kind}-error`;
 
   function onFile(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
-    const problem = validateBrandingFile(slot, file);
-    setError(problem);
-    if (!problem) setChosenFile(file);
-  }
-
-  function onConfirmUpload() {
-    upload.mutate(
-      { kind: slot.kind, file: chosenFile },
-      {
-        onSuccess: () => setChosenFile(null),
-        onError: (failure) => {
-          setChosenFile(null);
-          setError(failure?.status === 400 ? describeError(failure).message : UPLOAD_FAILURE_MESSAGE);
-        },
-      },
-    );
+    setError(null);
+    onStage(slot, file);
   }
 
   function onConfirmRemove() {
@@ -80,14 +62,24 @@ function BrandingSlotRow({ instituteId, slot, entry }) {
           {entry.state === 'APPLIED' && entry.resolvedAt && <span className="text-size-12 text-ink-soft">el {formatDateTime(entry.resolvedAt)}</span>}
           {entry.state === 'REJECTED' && <span className="text-size-12 font-semibold text-danger">{brandingRejectionText(entry.rejectionCode)}</span>}
         </div>
-        {error && <FieldError id={errorId}>{error}</FieldError>}
+        {stagedFile && (
+          <span className="text-size-12 font-semibold text-ink">
+            Archivo elegido: {stagedFile.name} · {formatFileSize(stagedFile.size)}
+          </span>
+        )}
+        {shownError && <FieldError id={errorId}>{shownError}</FieldError>}
       </div>
       <div className="flex gap-2">
-        <input ref={inputRef} type="file" accept={slot.accept} className="sr-only" aria-label={slot.title} aria-describedby={error ? errorId : undefined} onChange={onFile} tabIndex={-1} />
+        <input ref={inputRef} type="file" accept={slot.accept} className="sr-only" aria-label={slot.title} aria-describedby={shownError ? errorId : undefined} onChange={onFile} tabIndex={-1} />
         <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => inputRef.current?.click()}>
           <ImageUp aria-hidden="true" />
-          {brandingFileButtonLabel(entry)}
+          {stagedFile ? 'Cambiar' : brandingFileButtonLabel(entry)}
         </Button>
+        {stagedFile && (
+          <Button type="button" variant="ghost" className="min-h-11" onClick={() => onUnstage(slot.kind)} aria-label={`Descartar ${slot.title.toLowerCase()} elegido`}>
+            Descartar
+          </Button>
+        )}
         {slot.removable && (
           <Button type="button" variant="ghost" className="min-h-11" disabled={busy} onClick={() => setRemoving(true)}>
             <Trash2 aria-hidden="true" />
@@ -95,16 +87,6 @@ function BrandingSlotRow({ instituteId, slot, entry }) {
           </Button>
         )}
       </div>
-      <ConfirmActionDialog
-        open={Boolean(chosenFile)}
-        onOpenChange={(next) => !next && setChosenFile(null)}
-        title={`¿Enviar ${slot.title.toLowerCase()}?`}
-        description={chosenFile ? `${chosenFile.name} · ${formatFileSize(chosenFile.size)}. Se aplica en el instituto en hasta 5 min.` : ''}
-        confirmLabel="Enviar"
-        confirmVariant="default"
-        pending={upload.isPending}
-        onConfirm={onConfirmUpload}
-      />
       <ConfirmActionDialog
         open={removing}
         onOpenChange={setRemoving}
@@ -118,7 +100,7 @@ function BrandingSlotRow({ instituteId, slot, entry }) {
   );
 }
 
-export function InstituteBrandingTab({ institute }) {
+export function InstituteBrandingTab({ institute, draft }) {
   const query = useInstituteBranding(institute.id);
 
   if (query.isLoading) return <Skeleton className="h-40 w-full" aria-label="Cargando logos" />;
@@ -137,7 +119,7 @@ export function InstituteBrandingTab({ institute }) {
       <Card className="p-0">
         <ul aria-label="Logos del instituto" className="divide-y divide-border">
           {INSTITUTE_BRANDING_SLOTS.map((slot) => (
-            <BrandingSlotRow key={slot.kind} instituteId={institute.id} slot={slot} entry={brandingStateOf(kinds, slot.kind)} />
+            <BrandingSlotRow key={slot.kind} instituteId={institute.id} slot={slot} entry={brandingStateOf(kinds, slot.kind)} stagedFile={draft.logos[slot.kind]} stagingError={draft.logoErrors[slot.kind]} onStage={draft.stageLogo} onUnstage={draft.unstageLogo} />
           ))}
         </ul>
       </Card>

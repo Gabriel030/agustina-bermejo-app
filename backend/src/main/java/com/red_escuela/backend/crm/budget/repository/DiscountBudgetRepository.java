@@ -1,6 +1,6 @@
 package com.red_escuela.backend.crm.budget.repository;
 
-import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.entity.DiscountBudget;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,7 +17,7 @@ public interface DiscountBudgetRepository extends JpaRepository<DiscountBudget, 
     @Query("select b from DiscountBudget b where b.id = :id")
     Optional<DiscountBudget> findLockedById(@Param("id") Long id);
 
-    Optional<DiscountBudget> findFirstByCategoryAndPeriodStartLessThanEqualAndPeriodEndGreaterThanEqual(DiscountBudgetCategory category, LocalDate start, LocalDate end);
+    Optional<DiscountBudget> findFirstByLineAndPeriodStartLessThanEqualAndPeriodEndGreaterThanEqual(DiscountBudgetLine line, LocalDate start, LocalDate end);
 
-    boolean existsByCategoryAndPeriodYearAndPeriodQuarter(DiscountBudgetCategory category, int periodYear, int periodQuarter);
+    boolean existsByLineAndPeriodYear(DiscountBudgetLine line, int periodYear);
 }

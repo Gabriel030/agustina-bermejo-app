@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { DebtBlockExceptionsSection, RefundsSection, StudentDiscountsSection } from '@/features/billing';
+import { DebtBlockExceptionsSection, RefundsSection, StudentBillingRecipientSection, StudentDiscountsSection } from '@/features/billing';
 import { useMyModules } from '@/hooks/useMyModules';
 import {
   useInscripcionesACarrera,
@@ -303,7 +303,7 @@ function DebtBlockExceptionsPanel({ studentId, roleBase }) {
   return <DebtBlockExceptionsSection studentId={studentId} roleBase={roleBase} />;
 }
 
-export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
+export function FinancieroTab({ studentId, student, puedeHabilitar = false, roleBase }) {
   const { billingMode, isLoading } = useMyModules();
   if (isLoading) {
     return <Skeleton rows={3} />;
@@ -332,6 +332,7 @@ export function FinancieroTab({ studentId, puedeHabilitar = false, roleBase }) {
   return (
     <div className="flex flex-col gap-6">
       <MirrorExternalPayerCard studentId={studentId} roleBase={roleBase} />
+      <StudentBillingRecipientSection studentId={studentId} student={student} />
       <EnrollmentFinance studentId={studentId} roleBase={roleBase} />
       <DebtBlockExceptionsPanel studentId={studentId} roleBase={roleBase} />
       <RefundsSection studentId={studentId} />

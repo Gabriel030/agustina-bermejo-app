@@ -113,10 +113,10 @@ public class DemoCommunicationsSeedStep implements DemoSeedStep {
 
     private void seedBudgets() {
         Long directorId = jdbcTemplate.queryForObject("select id from person where username = ?", Long.class, DemoPersona.DIRECTOR);
-        long enrollmentFee = createBudget("ENROLLMENT_FEE", 2026, 4, "1500000.00");
-        long scholarships = createBudget("SCHOLARSHIP_INSTALLMENTS", 2026, 4, "800000.00");
-        createBudget("COURSE", 2026, 4, "400000.00");
-        long previous = createBudget("ENROLLMENT_FEE", 2026, 3, "1200000.00");
+        long enrollmentFee = createBudget("CAMPAIGNS", 2026, "1500000.00");
+        long scholarships = createBudget("SCHOLARSHIPS", 2026, "800000.00");
+        createBudget("INDIVIDUAL_OFFERS", 2026, "400000.00");
+        long previous = createBudget("CAMPAIGNS", 2025, "1200000.00");
         addEntry(enrollmentFee, "RESERVATION", false, "600000.00", null, directorId);
         addEntry(enrollmentFee, "CONSUMPTION", false, "350000.00", null, directorId);
         addEntry(enrollmentFee, "RELEASE", false, "50000.00", null, directorId);
@@ -127,9 +127,9 @@ public class DemoCommunicationsSeedStep implements DemoSeedStep {
         addEntry(previous, "RESERVATION", true, "150000.00", "Excepción aprobada por Dirección para beca de ingreso", directorId);
     }
 
-    private long createBudget(String category, int year, int quarter, String limit) {
+    private long createBudget(String line, int year, String limit) {
         return session.api().post(DemoPersona.DIRECTOR, "/discount-budgets",
-                Map.of("category", category, "year", year, "quarter", quarter, "limit", Map.of("amount", limit, "currency", "ARS"))).get("id").asLong();
+                Map.of("line", line, "year", year, "limit", Map.of("amount", limit, "currency", "ARS"))).get("id").asLong();
     }
 
     private void addEntry(long budgetId, String type, boolean exception, String amount, String reason, long personId) {
