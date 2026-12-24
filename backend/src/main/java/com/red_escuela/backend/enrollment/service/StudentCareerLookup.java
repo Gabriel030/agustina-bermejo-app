@@ -3,10 +3,12 @@ package com.red_escuela.backend.enrollment.service;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.repository.ProgramEnrollmentRepository;
 import com.red_escuela.backend.identity.api.StudentCareerPort;
+import com.red_escuela.backend.identity.api.StudentProgramEnrollmentStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -43,6 +45,17 @@ public class StudentCareerLookup implements StudentCareerPort {
     @Override
     public Set<Long> studentIdsWithCareerName(String name) {
         return new HashSet<>(programEnrollmentRepository.findStudentIdsByProgramName(name, ProgramEnrollmentStatus.WITHDRAWN));
+    }
+
+    @Override
+    public Set<Long> studentIdsWithProgramEnrollment(Long programId, StudentProgramEnrollmentStatus status) {
+        List<ProgramEnrollmentStatus> statuses = status == null
+                ? Arrays.stream(ProgramEnrollmentStatus.values()).filter(each -> each != ProgramEnrollmentStatus.WITHDRAWN).toList()
+                : List.of(ProgramEnrollmentStatus.valueOf(status.name()));
+        if (programId == null) {
+            return new HashSet<>(programEnrollmentRepository.findStudentIdsByStatusIn(statuses));
+        }
+        return new HashSet<>(programEnrollmentRepository.findStudentIdsByProgramIdAndStatusIn(programId, statuses));
     }
 
     @Override
