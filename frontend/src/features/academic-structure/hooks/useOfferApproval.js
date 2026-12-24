@@ -30,15 +30,15 @@ function useDecisionKey() {
   };
 }
 
-function useCycleDecision(cycleId, action, buildBody) {
+function useCycleDecision(action, buildBody) {
   const queryClient = useQueryClient();
   const keyFor = useDecisionKey();
   return useMutation({
-    mutationFn: (reason) => {
+    mutationFn: ({ cycleId, reason }) => {
       const body = buildBody(reason);
       return apiFetch(`/academic-offering-cycles/${cycleId}/${action}`, {
         method: 'POST',
-        headers: { 'Idempotency-Key': keyFor(`${action}:${body ?? ''}`) },
+        headers: { 'Idempotency-Key': keyFor(`${cycleId}:${action}:${body ?? ''}`) },
         body,
       });
     },
@@ -49,10 +49,10 @@ function useCycleDecision(cycleId, action, buildBody) {
   });
 }
 
-export function useApproveCycle(cycleId) {
-  return useCycleDecision(cycleId, 'approve', () => undefined);
+export function useApproveOfferCycle() {
+  return useCycleDecision('approve', () => undefined);
 }
 
-export function useRejectCycle(cycleId) {
-  return useCycleDecision(cycleId, 'reject', (reason) => JSON.stringify({ reason }));
+export function useRejectOfferCycle() {
+  return useCycleDecision('reject', (reason) => JSON.stringify({ reason }));
 }
