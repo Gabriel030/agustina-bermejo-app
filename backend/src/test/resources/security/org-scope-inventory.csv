@@ -220,6 +220,7 @@ GET /students/{studentId}/billing-recipient,academic,student,ROLE
 GET /students/{studentId}/billing-recipient/history,academic,student,ROLE
 GET /students/{studentId}/credit-balance,academic+billing,student+payment,ROLE
 GET /students/{studentId}/credit-notes,academic+billing,student+payment,ROLE
+GET /students/{studentId}/current-account/allocations,academic+billing,student+payment,ROLE
 GET /students/{studentId}/debt-block-exceptions,academic,student,ROLE
 GET /students/{studentId}/mirror-external-payer,academic,student,ROLE
 GET /students/{studentId}/mirror-external-payer/status,academic,student,ROLE
