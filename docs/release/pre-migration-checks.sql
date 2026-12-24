@@ -195,6 +195,9 @@ begin
       ('batch_execution_log', 'status', array['FAILED', 'PARTIAL_FAILURE', 'SUCCESS']),
       ('billing_run', 'step', array['ACCOUNT_CONSISTENCY', 'ACCOUNT_CREDIT_ALLOCATION', 'ADVANCE_ENROLLMENT_FEE_EXPIRY', 'ANNUAL_UPFRONT_EXPIRY', 'COLLECTIONS_SNAPSHOT', 'COLLECTION_REMINDER_PLANNING', 'ENROLLMENT_BILLING_COMPLIANCE', 'GATEWAY_SYNC', 'LATE_FEE_ACCRUAL', 'LATE_FEE_WITHDRAWAL_CORRECTION', 'OVERDUE_DETECTION', 'TERM_END_WITHDRAWAL']),
       ('billing_run_item', 'subject_type', array['ANNUAL_UPFRONT_REQUEST', 'COURSE_ENROLLMENT', 'CURRENT_ACCOUNT', 'INVOICE', 'LATE_FEE_CHARGE', 'PROGRAM_ENROLLMENT', 'STUDENT']),
+      ('campaign', 'kind', array['COHORT_ENTRY', 'COHORT_PROMOTION']),
+      ('campaign', 'status', array['ACTIVE', 'DRAFT', 'ENDED']),
+      ('campaign_channel', 'channel', array['ACADEMIC_OFFER', 'COMMUNICATION', 'PROSPECT_CARD']),
       ('certificate_exception_approval', 'kind', array['COURSE', 'PROGRAM']),
       ('certificate_exception_approval', 'organism_kind', array['CONSUMER_DEFENSE', 'COURT', 'EDUCATION_MINISTRY', 'OTHER']),
       ('certificate_exception_approval', 'status', array['APPROVED', 'CONSUMED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
@@ -1358,5 +1361,7 @@ order by a.instructor_id, a.slot_id;
 \echo [V698] plan_transition_batch, plan_transition_candidate y plan_transition_candidate_category son tablas nuevas y se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia): no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum son de tablas nuevas.
 
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
+
+\echo [V706] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
 \echo ===== fin =====
