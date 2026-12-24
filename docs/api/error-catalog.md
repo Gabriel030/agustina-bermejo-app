@@ -160,6 +160,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_ADVANCE_PRICE` | no | `InvalidAdvancePriceException` | billing |
 | `INVALID_AD_HOC_FEE_TYPE` | no | `InvalidAdHocFeeTypeException` | billing |
 | `INVALID_ANNUAL_UPFRONT_SETTINGS` | no | `InvalidAnnualUpfrontSettingsException` | billing |
+| `INVALID_BANK_ALIAS` | no | `InvalidBankAliasException` | billing |
+| `INVALID_BANK_CBU` | no | `InvalidBankCbuException` | billing |
 | `INVALID_BILLING_RUN_RANGE` | no | `InvalidBillingRunRangeException` | billing |
 | `INVALID_BRANDING_IMAGE` | no | `InvalidBrandingImageException` | identity |
 | `INVALID_CERTIFICATE_CODE` | no | `InvalidCertificateCodeException` | graduation |
@@ -206,6 +208,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_PREREQUISITE` | no | `InvalidPrerequisiteException` | academicstructure |
 | `INVALID_PRICE_AMOUNT` | no | `InvalidPriceAmountException` | billing |
 | `INVALID_PROGRAM_SUBJECT_CATEGORY` | no | `InvalidProgramSubjectCategoryException` | academicstructure |
+| `INVALID_QR_IMAGE` | no | `InvalidQrImageException` | shared |
 | `INVALID_REGISTRATION_WINDOW` | no | `InvalidRegistrationWindowException` | academicstructure |
 | `INVALID_RESOLVED_APPLICATION_STATUS` | no | `InvalidResolvedApplicationStatusException` | enrollment |
 | `INVALID_SCHOLARSHIP_PERIOD` | no | `InvalidScholarshipPeriodException` | billing |
