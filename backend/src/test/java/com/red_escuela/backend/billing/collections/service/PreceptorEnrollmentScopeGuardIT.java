@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
@@ -46,6 +48,8 @@ class PreceptorEnrollmentScopeGuardIT extends AbstractIntegrationTest {
     @Autowired private RoleRepository roleRepository;
     @Autowired private PreceptorAssignmentRepository assignments;
     @Autowired private PreceptorEnrollmentScopeGuard guard;
+    @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private PermissionSnapshotCache permissionSnapshotCache;
 
     private PreceptorCoverageFixtures coverageFixtures;
     private AcademicReproductionFixtures academicFixtures;
@@ -65,6 +69,7 @@ class PreceptorEnrollmentScopeGuardIT extends AbstractIntegrationTest {
     @AfterEach
     void clearSecurityContext() {
         SecurityContextHolder.clearContext();
+        permissionSnapshotCache.invalidate();
     }
 
     private void authenticateAs(Long personId, String... roles) {
@@ -198,4 +203,37 @@ class PreceptorEnrollmentScopeGuardIT extends AbstractIntegrationTest {
 
         assertThatCode(() -> guard.requireEnrollmentInScopeOfCurrentUser(EnrollmentKind.PROGRAM, enrollment.getId())).doesNotThrowAnyException();
     }
-}
+
+    @Test
+    void roleWithoutReadAllPaymentStandingSeesTheEnrollmentOfItsLinksWhateverItsName() {
+        ProgramCohort assigned = coverageFixtures.cohort();
+        coverageFixtures.assignToCohort(preceptor, assigned);
+        ProgramEnrollment enrollment = programEnrollmentInCohort(assigned);
+        authenticateAs(preceptor.getId(), "AUDITOR_WITHOUT_ALL");
+
+        assertThatCode(() -> guard.requireEnrollmentInScopeOfCurrentUser(EnrollmentKind.PROGRAM, enrollment.getId())).doesNotThrowAnyException();
+    }
+
+    @Test
+    void roleWithoutReadAllPaymentStandingGetsNotFoundOutsideItsLinksWhateverItsName() {
+        coverageFixtures.assignToCohort(preceptor, coverageFixtures.cohort());
+        PreceptorCoverageFixtures otherFixtures = new PreceptorCoverageFixtures(entityManager, roleRepository, assignments);
+        ProgramEnrollment enrollment = programEnrollmentInCohort(otherFixtures.cohort());
+        authenticateAs(preceptor.getId(), "AUDITOR_WITHOUT_ALL");
+
+        assertThatThrownBy(() -> guard.requireEnrollmentInScopeOfCurrentUser(EnrollmentKind.PROGRAM, enrollment.getId()))
+                .isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
+    }
+
+    @Test
+    void administrativeWithoutReadAllPaymentStandingIsLimitedToItsLinks() {
+        ProgramEnrollment enrollment = programEnrollmentInCohort(coverageFixtures.cohort());
+        Person administrative = coverageFixtures.person("ADMINISTRATIVO");
+        jdbcTemplate.update("delete from role_permission where role = ? and permission_id in (select id from permission where code = ?)",
+                "ADMINISTRATIVO", "billing.read_payment_standing_all");
+        permissionSnapshotCache.invalidate();
+        authenticateAs(administrative.getId(), "ADMINISTRATIVO");
+
+        assertThatThrownBy(() -> guard.requireEnrollmentInScopeOfCurrentUser(EnrollmentKind.PROGRAM, enrollment.getId()))
+                .isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
+    }}
