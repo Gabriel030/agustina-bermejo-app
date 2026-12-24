@@ -144,7 +144,7 @@ export function FeatureChangeDialog({ change, features, onClose, onRefresh }) {
         )}
         {!onImpactStep && !alreadyThere && <DiffTable rows={changeRows(code, current, target)} />}
         {!onImpactStep && !alreadyThere && FEATURE_CATALOG[code].paymentMethod && target.enabled && (
-          <Notice tone="accent">Esto lo habilita para el instituto. El Director decide si lo prende.</Notice>
+          <Notice tone="accent">Esto lo habilita para el instituto. El ADMIN decide si lo prende.</Notice>
         )}
         {!onImpactStep && (
           <div className="flex flex-col gap-1.5">

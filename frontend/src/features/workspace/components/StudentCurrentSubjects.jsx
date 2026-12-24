@@ -8,6 +8,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
 import { PlanStatusPill } from '@/features/workspace/components/PlanStatusPill';
+import { describeSchedule } from '@/features/enrollment';
 import { planStatusOf } from '@/features/workspace/lib/studentHome';
 
 const SUBJECT_LINK_CLASS =
@@ -52,8 +53,8 @@ const SUBJECT_COLUMNS = [
   {
     id: 'schedule',
     header: 'Horario',
-    accessorFn: (subject) => subject.schedule,
-    cell: ({ row }) => <span className="whitespace-normal tabular-nums">{row.original.schedule ?? '—'}</span>,
+    accessorFn: (subject) => describeSchedule(subject.slots),
+    cell: ({ row }) => <span className="whitespace-normal tabular-nums">{describeSchedule(row.original.slots)}</span>,
     meta: { hideInCard: true },
     enableSorting: false,
   },

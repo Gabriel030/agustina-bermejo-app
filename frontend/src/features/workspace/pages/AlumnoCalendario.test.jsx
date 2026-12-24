@@ -55,12 +55,22 @@ describe('AlumnoCalendario', () => {
     const user = userEvent.setup();
     await renderDesktop();
 
-    await user.selectOptions(screen.getByLabelText('La semana empieza el'), 'domingo');
+    await user.click(within(screen.getByRole('group', { name: 'La semana empieza el' })).getByRole('button', { name: 'Domingo' }));
     await user.click(screen.getByRole('button', { name: 'Semana' }));
 
     expect(screen.getByRole('heading', { name: '15 al 21 de noviembre de 2026' })).toBeInTheDocument();
     expect(localStorage.getItem('calendar.weekStart')).toBe('0');
     localStorage.removeItem('calendar.weekStart');
+  });
+
+  it('jumpsToTheChosenMonthAndYear', async () => {
+    const user = userEvent.setup();
+    await renderDesktop();
+
+    await user.selectOptions(screen.getByLabelText('Mes'), 'marzo');
+    await user.selectOptions(screen.getByLabelText('Año'), '2027');
+
+    expect(await screen.findByRole('heading', { name: 'marzo de 2027' })).toBeInTheDocument();
   });
 
   it('hidesTheExportButtonForStaffRoles', async () => {
@@ -376,7 +386,7 @@ describe('AlumnoCalendario', () => {
       setViewport(true);
       renderWithProviders(<AlumnoCalendario />);
 
-      const banner = await screen.findByRole('status');
+      const banner = (await screen.findByText('Todavía no estás inscripto a ninguna materia')).closest('[role="status"]');
       expect(within(banner).getByText('Todavía no estás inscripto a ninguna materia')).toBeInTheDocument();
       expect(within(banner).getByRole('link', { name: 'Ver oferta académica' })).toHaveAttribute('href', '/catalogo');
       expect(screen.getByRole('button', { name: 'Feriado: Día de la Soberanía Nacional, Todo el día' })).toBeInTheDocument();

@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
+import { MissingHolidaysNotice } from '@/features/academic-structure';
 import { CalendarEventDetail } from '@/features/workspace/components/calendar/CalendarEventDetail';
 import { CalendarExportPanel } from '@/features/workspace/components/calendar/CalendarExportPanel';
 import { CalendarDayAgenda } from '@/features/workspace/components/calendar/CalendarDayAgenda';
@@ -75,7 +76,8 @@ function FiltersBlock({ state }) {
 }
 
 export function AlumnoCalendario() {
-  const isStudent = !STAFF_SEGMENTS.includes(useLocation().pathname.split('/')[1]);
+  const segment = useLocation().pathname.split('/')[1];
+  const isStudent = !STAFF_SEGMENTS.includes(segment);
   const state = useStudentCalendarState();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { query, view, isDesktop } = state;
@@ -134,7 +136,8 @@ export function AlumnoCalendario() {
           exportFocus.remember();
           setExportOpen(true);
         }} />}>
-      <CalendarToolbar view={view} title={title} onChangeView={state.setView} onToday={state.goToToday} onShift={state.shift} weekStart={state.weekStart} onChangeWeekStart={state.setWeekStart} />
+      <CalendarToolbar view={view} title={title} onChangeView={state.setView} onToday={state.goToToday} onShift={state.shift} selectedDate={state.selectedDate} todayYear={state.today.getFullYear()} onSelectMonth={state.selectMonth} weekStart={state.weekStart} onChangeWeekStart={state.setWeekStart} />
+      <MissingHolidaysNotice holidaysPath={`/${segment}/feriados`} />
       {!isDesktop && (
         <div className="flex flex-col gap-3">
           <Button
