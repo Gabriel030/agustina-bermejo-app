@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("migration")
 class DiscountBudgetAnnualLinesMigrationTest {
 
-    private static final String LAST_VERSION_BEFORE_LINES = "695";
+    private static final String LAST_VERSION_BEFORE_LINES = "696";
 
     private static final Map<String, String> LINE_BY_CATEGORY = Map.of(
             "SCHOLARSHIP_INSTALLMENTS", "SCHOLARSHIPS",

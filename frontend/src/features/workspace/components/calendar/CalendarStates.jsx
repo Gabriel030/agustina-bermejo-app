@@ -31,6 +31,15 @@ export function CalendarLoadError({ onRetry }) {
   );
 }
 
+export function CalendarNoTeachingBanner() {
+  return (
+    <Card className="flex flex-col gap-0.5 p-4" role="status">
+      <p className="font-heading text-size-15 font-semibold text-ink">No tenés comisiones activas</p>
+      <p className="text-size-14 text-ink-soft">Cuando te asignen una comisión, vas a ver acá sus clases.</p>
+    </Card>
+  );
+}
+
 export function CalendarNoEnrollmentsBanner() {
   return (
     <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" role="status">
