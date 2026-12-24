@@ -1,15 +1,13 @@
 package com.red_escuela.backend.announcement.specialist;
 
-import com.red_escuela.backend.academicstructure.api.CurrentInstructorIdFinder;
 import com.red_escuela.backend.academicstructure.api.SectionFinder;
-import com.red_escuela.backend.academicstructure.api.SectionTeachingFinder;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.announcement.entity.SectionType;
 import com.red_escuela.backend.announcement.exception.NotSectionInstructorException;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.identity.entity.Student;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.red_escuela.backend.shared.scope.DataScope;
+import com.red_escuela.backend.shared.scope.DataScopeResolver;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,45 +15,37 @@ import java.util.List;
 @Service
 public class SectionMembershipChecker {
 
-    private static final String DIRECTOR_AUTHORITY = "ROLE_DIRECTOR";
+    public static final String ACCESS_ALL_SECTIONS_PERMISSION = "announcement.access_all_sections";
 
-    private final SectionTeachingFinder sectionTeachingFinder;
     private final SectionEnrollmentFinder sectionEnrollmentFinder;
-    private final CurrentInstructorIdFinder currentInstructorIdFinder;
     private final SectionFinder sectionFinder;
+    private final DataScopeResolver dataScopeResolver;
 
-    public SectionMembershipChecker(SectionTeachingFinder sectionTeachingFinder,
-                             SectionEnrollmentFinder sectionEnrollmentFinder,
-                             CurrentInstructorIdFinder currentInstructorIdFinder,
-                             SectionFinder sectionFinder) {
-        this.sectionTeachingFinder = sectionTeachingFinder;
+    public SectionMembershipChecker(SectionEnrollmentFinder sectionEnrollmentFinder,
+                             SectionFinder sectionFinder,
+                             DataScopeResolver dataScopeResolver) {
         this.sectionEnrollmentFinder = sectionEnrollmentFinder;
-        this.currentInstructorIdFinder = currentInstructorIdFinder;
         this.sectionFinder = sectionFinder;
+        this.dataScopeResolver = dataScopeResolver;
     }
 
     public void requireCurrentInstructorOf(SectionType type, Long sectionId) {
-        if (currentActorIsDirector()) {
+        DataScope scope = dataScopeResolver.resolveForCurrentUser(ACCESS_ALL_SECTIONS_PERMISSION);
+        if (scope.unrestricted()) {
             sectionFinder.requireExists(kindOf(type), sectionId);
             return;
         }
-        requireInstructorOf(type, sectionId, currentInstructorIdFinder.currentInstructorId());
+        if (!scopeCovers(scope, type, sectionId)) {
+            throw new NotSectionInstructorException(sectionId);
+        }
     }
 
-    private boolean currentActorIsDirector() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(authority -> DIRECTOR_AUTHORITY.equals(authority.getAuthority()));
+    private static boolean scopeCovers(DataScope scope, SectionType type, Long sectionId) {
+        return type == SectionType.PROGRAM ? scope.coversSubjectSection(sectionId) : scope.coversCourseSection(sectionId);
     }
 
     private static SectionKind kindOf(SectionType type) {
         return type == SectionType.PROGRAM ? SectionKind.PROGRAM : SectionKind.COURSE;
-    }
-
-    public void requireInstructorOf(SectionType type, Long sectionId, Long instructorId) {
-        if (!sectionTeachingFinder.teaches(kindOf(type), sectionId, instructorId)) {
-            throw new NotSectionInstructorException(sectionId);
-        }
     }
 
     public List<Student> studentsOf(SectionType type, Long sectionId) {
