@@ -13,6 +13,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `first-day/sign-in-and-activate.md` | Ingresar y activar la cuenta | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/recover-password.md` | Recuperar la contraseña | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/complete-profile.md` | Completar mi perfil | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
+| `first-day/profile-photo.md` | Poner, cambiar o quitar mi foto de perfil | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/sign-in-with-passkey.md` | Ingresar con huella | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E65 |
 | `first-day/change-email.md` | Cambiar el email de la cuenta | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/switch-role.md` | Cambiar de rol | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
@@ -28,7 +29,9 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `roles-and-permissions/staff-management.md` | Dar de alta y gestionar al personal | Administrativo, Subdirector, Director | E |
 | `set-up-school-year/create-career.md` | Crear una carrera | Administrativo, Subdirector | F |
 | `set-up-school-year/study-plan.md` | Versionar el plan de estudios | Administrativo, Subdirector | F |
+| `set-up-school-year/offer-category.md` | Asignar la categoría a una carrera o un curso | Administrativo, Subdirector, Preceptor, Director | F |
 | `set-up-school-year/create-subject-and-course.md` | Crear una materia y un curso | Administrativo, Subdirector, Director | F |
+| `set-up-school-year/subject-evaluation.md` | Definir la evaluación de una materia y encontrar las que no la tienen | Administrativo, Subdirector | F |
 | `set-up-school-year/open-school-year.md` | Abrir el ciclo lectivo | Preceptor, Administrativo, Subdirector, Director | F |
 | `set-up-school-year/open-cohort.md` | Abrir una cohorte | Preceptor | F |
 | `set-up-school-year/assign-sections-and-preceptors.md` | Crear comisiones y asignar preceptores | Preceptor, Director | F |
@@ -104,7 +107,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `/mis-solicitudes/:id` | todos | — | students/enroll-from-catalog | H |  |
 | `/no-autorizado` | todos | — | first-day/sign-in-and-activate | E | Pantalla de error de acceso |
 | `/olvide-mi-contrasena` | todos | — | first-day/recover-password | E |  |
-| `/perfil` | todos | — | first-day/complete-profile | E |  |
+| `/perfil` | todos | — | first-day/complete-profile; first-day/profile-photo | E |  |
 | `/registrarse` | todos | — | first-day/sign-in-and-activate | E |  |
 | `/revisar-cambio-email` | todos | — | first-day/change-email | E | Entrada por enlace del correo |
 | `/terminos-pago-anual` | todos | — | billing/billing-pending-redesign | J |  |

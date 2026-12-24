@@ -2,6 +2,7 @@ package com.red_escuela.backend.crm.offer.specialist;
 
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
 import com.red_escuela.backend.crm.offer.domain.BudgetCategoryTranslator;
+import com.red_escuela.backend.crm.offer.domain.BudgetLineTranslator;
 import com.red_escuela.backend.crm.offer.dto.DiscountOfferTermsRequest;
 import com.red_escuela.backend.crm.offer.exception.DiscountOfferCostUnavailableException;
 import com.red_escuela.backend.crm.offer.exception.DiscountOfferNotEligibleException;
@@ -52,7 +53,8 @@ public class DiscountOfferEstimator {
         int installments = coveredInstallments == null ? 1 : coveredInstallments;
         DiscountCostEstimate estimate = catalogPort.estimateCost(new DiscountCostQuery(discountDefinitionId, offering, terms, installments));
         return switch (estimate.status()) {
-            case ESTIMATED -> new DiscountOfferQuote(discountDefinitionId, item.name(), offering, terms, installments, estimate.cost().orElseThrow());
+            case ESTIMATED -> new DiscountOfferQuote(discountDefinitionId, item.name(), offering, terms, installments, estimate.cost().orElseThrow(),
+                    BudgetLineTranslator.toBudgetLine(item.kind().orElseThrow()));
             case NO_EFFECTIVE_PRICE -> throw new DiscountOfferCostUnavailableException();
             case NOT_APPLICABLE, DEFINITION_NOT_FOUND -> throw new DiscountOfferNotEligibleException();
         };

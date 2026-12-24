@@ -24,7 +24,7 @@ import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { useDiscountBudgetFacets, useDiscountBudgets } from '@/features/crm/hooks/useDiscountBudgets';
 import { useGridUrlState } from '@/features/crm/hooks/useGridUrlState';
 import {
-  BUDGET_CATEGORY_LABEL,
+  BUDGET_LINE_LABEL,
   BUDGET_GRID_COLUMNS,
   BUDGET_PAGE_SIZE,
   buildBudgetListParams,
@@ -60,11 +60,11 @@ function numberColumn(id, header, accessor, extra = {}) {
 function buildColumns({ canManage, basePath, onEdit }) {
   return [
     {
-      id: 'category',
-      header: 'Categoría',
-      accessorFn: (budget) => budget.category,
-      meta: { cardTitle: true, filterable: true, filterTitle: 'categoría', keepOrder: true },
-      cell: ({ row }) => <span className="text-size-14 font-semibold text-ink">{BUDGET_CATEGORY_LABEL[row.original.category]}</span>,
+      id: 'line',
+      header: 'Partida',
+      accessorFn: (budget) => budget.line,
+      meta: { cardTitle: true, filterable: true, filterTitle: 'partida', keepOrder: true },
+      cell: ({ row }) => <span className="text-size-14 font-semibold text-ink">{BUDGET_LINE_LABEL[row.original.line]}</span>,
     },
     numberColumn('limit', 'Tope', (budget) => budget.limit, {
       filterable: true,
@@ -108,7 +108,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
       cell: ({ row }) => (
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm" className="max-md:h-11">
-            <Link to={`${basePath}/crm/presupuesto/${row.original.id}`} aria-label={`Ver movimientos de ${BUDGET_CATEGORY_LABEL[row.original.category]}`}>
+            <Link to={`${basePath}/crm/presupuesto/${row.original.id}`} aria-label={`Ver movimientos de ${BUDGET_LINE_LABEL[row.original.line]}`}>
               Movimientos
             </Link>
           </Button>
@@ -119,7 +119,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
               size="sm"
               className="max-md:h-11"
               disabled={!canManage}
-              aria-label={`Editar tope de ${BUDGET_CATEGORY_LABEL[row.original.category]}`}
+              aria-label={`Editar tope de ${BUDGET_LINE_LABEL[row.original.line]}`}
               onClick={(event) => onEdit(row.original, event.currentTarget)}
             >
               Editar tope
@@ -166,7 +166,7 @@ function CreateBudgetButton({ canManage, className, onClick }) {
 
 function Kpis({ totals, ready, isFetching }) {
   const cards = [
-    { label: 'Tope total', icon: Landmark, value: totals.limit, hint: `${totals.count} ${totals.count === 1 ? 'categoría' : 'categorías'}` },
+    { label: 'Tope total', icon: Landmark, value: totals.limit, hint: `${totals.count} ${totals.count === 1 ? 'partida' : 'partidas'}` },
     { label: 'Consumido', icon: Receipt, value: totals.consumed, hint: `${totals.consumedPercent} % del tope` },
     { label: 'Reservado', icon: Hourglass, value: totals.reserved, hint: 'En ofertas aprobadas', tone: totals.reserved > 0 ? 'text-warning-ink' : 'text-ink' },
     { label: 'Por excepción', icon: TriangleAlert, value: totals.exceeded, hint: 'Fuera del tope, aprobado por Dirección', tone: totals.exceeded > 0 ? 'text-danger' : 'text-ink' },
@@ -203,7 +203,7 @@ export function Presupuesto() {
   const [editing, setEditing] = useState(null);
 
   const knownYears = useDiscountBudgetFacets(NO_PARAMS);
-  const periodScope = useMemo(() => ({ years: [period.year], quarters: [period.quarter], size: BUDGET_PAGE_SIZE }), [period.year, period.quarter]);
+  const periodScope = useMemo(() => ({ years: [period.year], size: BUDGET_PAGE_SIZE }), [period.year]);
   const scope = useDiscountBudgets(periodScope);
   const budgets = useDiscountBudgets(buildBudgetListParams(period, grid, BUDGET_PAGE_SIZE));
   const facets = useDiscountBudgetFacets(buildBudgetParams(period, grid));
@@ -223,12 +223,11 @@ export function Presupuesto() {
   const clearFilters = useCallback(() => update({ columnFilters: [], page: 1 }), [update]);
   const changePeriod = useCallback(
     (event) => {
-      const [year, quarter] = event.target.value.split('-');
+      const year = event.target.value;
       setSearchParams(
         (previous) => {
           const next = new URLSearchParams(previous);
           next.set('year', year);
-          next.set('quarter', quarter);
           next.delete('page');
           return next;
         },
@@ -242,7 +241,7 @@ export function Presupuesto() {
   const failed = budgets.isError && !budgets.data && !forbidden;
   const emptyNode = isFiltered ? (
     <EmptyState
-      title="Ninguna categoría coincide"
+      title="Ninguna partida coincide"
       description="Probá con otros filtros."
       action={<Button variant="outline" className="max-md:h-11" onClick={clearFilters}>Limpiar todos los filtros</Button>}
     />
@@ -250,7 +249,7 @@ export function Presupuesto() {
     <EmptyState
       icon={Wallet}
       title="Todavía no hay presupuestos cargados"
-      description={canManage ? 'Cargá el tope de cada categoría para este trimestre.' : 'Cuando Dirección cargue los topes de este trimestre van a aparecer acá.'}
+      description={canManage ? 'Cargá el tope anual de cada partida.' : 'Cuando Dirección cargue los topes de este año van a aparecer acá.'}
     />
   );
 
@@ -261,7 +260,7 @@ export function Presupuesto() {
         <>
           {periodSubtitle(period)}{' '}
           <InfoTip label="Cómo funciona el presupuesto">
-            Dirección fija un tope por categoría y trimestre. Al aprobar una oferta se reserva su costo estimado; al inscribirse la persona, pasa a consumido. El saldo que sobra no se arrastra al trimestre siguiente.
+            Dirección fija un tope anual por partida: becas, promociones de campañas y ofertas individuales. Al aprobar una oferta se reserva su costo estimado; al inscribirse la persona, pasa a consumido. El saldo que sobra no se arrastra al año siguiente.
           </InfoTip>
         </>
       }
@@ -293,9 +292,9 @@ export function Presupuesto() {
             <Notice tone="accent" icon={Info}>{READ_ONLY_NOTICE}</Notice>
           )}
           <Kpis totals={totals} ready={Boolean(scope.data)} isFetching={scope.isFetching} />
-          <section aria-labelledby="budget-by-category" className="flex flex-col gap-3">
+          <section aria-labelledby="budget-by-line" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="budget-by-category" className="font-heading text-size-15 font-bold text-ink">Por categoría</h2>
+              <h2 id="budget-by-line" className="font-heading text-size-15 font-bold text-ink">Por partida</h2>
               <BudgetUsageLegend />
             </div>
             <TableToolbar activeFilters={activeFilters} onClearFilters={clearFilters} />
@@ -306,7 +305,7 @@ export function Presupuesto() {
                 manual
                 compact
                 className="w-full"
-                caption="Presupuesto por categoría"
+                caption="Presupuesto por partida"
                 columns={columns}
                 data={budgets.data?.items}
                 getRowId={(budget) => String(budget.id)}
