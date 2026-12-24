@@ -23,6 +23,7 @@ import com.red_escuela.backend.shared.module.DiscountCatalogItem;
 import com.red_escuela.backend.shared.module.DiscountCatalogPort;
 import com.red_escuela.backend.shared.module.DiscountCostEstimate;
 import com.red_escuela.backend.shared.module.DiscountOfferKind;
+import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import com.red_escuela.backend.shared.module.DiscountTerms;
 import com.red_escuela.backend.shared.time.MutableClock;
 import java.math.BigDecimal;
@@ -58,11 +59,13 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
     @Autowired private ExpireDiscountOffersUseCase expireDiscountOffers;
 
     @Autowired private DiscountCatalogPort catalogPort;
+    @Autowired private PermissionSnapshotCache permissionSnapshotCache;
 
     private String director;
     private String otherDirector;
     private String administrative;
     private String teacher;
+    private String subdirector;
     private String student;
     private BigDecimal cost = new BigDecimal("400.00");
 
@@ -74,6 +77,9 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
         otherDirector = token("DIRECTOR");
         administrative = token("ADMINISTRATIVO");
         teacher = token("DOCENTE");
+        subdirector = token("SUBDIRECTOR");
+        jdbc.update("insert into role_permission (role, permission_id) select 'SUBDIRECTOR', id from permission where code = 'crm.approve_discount_offer'");
+        permissionSnapshotCache.invalidate();
         student = token("ALUMNO");
         DiscountCatalogItem grantable = new DiscountCatalogItem(GRANTABLE_DEFINITION, "Beca parcial", DiscountBudgetCategory.INSTALLMENTS,
                 Optional.empty(), Optional.empty(), Optional.of(DiscountOfferKind.SCHOLARSHIP));
@@ -88,6 +94,9 @@ class DiscountOfferIT extends AbstractOverdueContactIT {
 
     @AfterEach
     void cleanOffers() {
+        jdbc.update("delete from role_permission where role = 'SUBDIRECTOR' and permission_id = (select id from permission where code = 'crm.approve_discount_offer')");
+        jdbc.update("update discount_offer_approval_threshold_setting set threshold_share = 1");
+        permissionSnapshotCache.invalidate();
         jdbc.update("delete from discount_offer");
         jdbc.update("delete from discount_budget_entry");
         jdbc.update("delete from discount_budget");
@@ -213,6 +222,72 @@ void aScholarshipReservesTheScholarshipsLineAndNotTheIndividualOffers() throws E
     assertThat(reserved(scholarshipsId)).isEqualByComparingTo("400.00");
     assertThat(reserved(individualOffersId)).isEqualByComparingTo("0.00");
 }
+
+    private long requestOfferWithPercent(String percent) throws Exception {
+        Student prospect = prospect();
+        long courseId = newCourseEnrollment(prospect).getCourse().getId();
+        String body = "{\"studentId\":" + prospect.getId() + ",\"category\":\"SCHOLARSHIP_INSTALLMENTS\",\"discountDefinitionId\":" + GRANTABLE_DEFINITION
+                + ",\"courseId\":" + courseId + ",\"terms\":{\"percent\":" + percent + "},\"coveredInstallments\":4}";
+        String response = send(post("/discount-offers"), administrative, body).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(response).get("id").asLong();
+    }
+
+    private void configureThreshold(String percent) throws Exception {
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":" + percent + "}").andExpect(status().isOk());
+    }
+
+    @Test
+    void anOfferUpToTheThresholdIsApprovedByWhoHoldsTheOfferPermissionAndRecordsWhoApproved() throws Exception {
+        createBudget("SCHOLARSHIPS", "1000.00");
+        configureThreshold("20");
+        long offerId = requestOfferWithPercent("15");
+
+        send(post("/discount-offers/" + offerId + "/approve"), subdirector, decision(offerId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        assertThat(jdbc.queryForObject("select decided_by_person_id from discount_offer where id = ?", Long.class, offerId)).isNotNull();
+    }
+
+    @Test
+    void anOfferExactlyAtTheThresholdIsApprovedByWhoHoldsTheOfferPermission() throws Exception {
+        createBudget("SCHOLARSHIPS", "1000.00");
+        configureThreshold("20");
+        long offerId = requestOfferWithPercent("20");
+
+        send(post("/discount-offers/" + offerId + "/approve"), subdirector, decision(offerId)).andExpect(status().isOk());
+    }
+
+    @Test
+    void anOfferAboveTheThresholdStaysPendingForTheDirectorWhenApprovedByWhoOnlyHoldsTheOfferPermission() throws Exception {
+        long budgetId = createBudget("SCHOLARSHIPS", "1000.00");
+        configureThreshold("20");
+        long offerId = requestOfferWithPercent("25");
+
+        send(post("/discount-offers/" + offerId + "/approve"), subdirector, decision(offerId)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("DISCOUNT_OFFER_ABOVE_APPROVAL_THRESHOLD"));
+
+        assertThat(jdbc.queryForObject("select status from discount_offer where id = ?", String.class, offerId)).isEqualTo("REQUESTED");
+        assertThat(reserved(budgetId)).isEqualByComparingTo("0.00");
+        send(post("/discount-offers/" + offerId + "/approve"), director, decision(offerId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+    }
+
+    @Test
+    void theThresholdIsReadableAndOnlyTheDirectorCanChangeIt() throws Exception {
+        send(get("/discount-offers/approval-threshold"), director, null).andExpect(status().isOk()).andExpect(jsonPath("$.thresholdPercent").value(100));
+        send(put("/discount-offers/approval-threshold"), subdirector, "{\"thresholdPercent\":20}").andExpect(status().isForbidden());
+        configureThreshold("20");
+        send(get("/discount-offers/approval-threshold"), subdirector, null).andExpect(status().isOk()).andExpect(jsonPath("$.thresholdPercent").value(20));
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DISCOUNT_OFFER_THRESHOLD_CHANGED' and before_value = 'thresholdPercent=100' and after_value = 'thresholdPercent=20'", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void aThresholdOutsideZeroToOneHundredIsRejected() throws Exception {
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":101}").andExpect(status().isBadRequest());
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":-1}").andExpect(status().isBadRequest());
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":0}").andExpect(status().isOk());
+        send(put("/discount-offers/approval-threshold"), director, "{\"thresholdPercent\":100}").andExpect(status().isOk());
+    }
 
     @Test
     void approvingReservesTheEstimatedCostAndTheRequesterCannotDecide() throws Exception {
