@@ -719,6 +719,11 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/curriculum-plans/:id/subjects`, () => HttpResponse.json([])),
+  http.get(`${API}/academic-resolutions`, () => HttpResponse.json([])),
+  http.get(`${API}/curriculum-plans/:id/precheck`, ({ params }) =>
+    HttpResponse.json({ planId: Number(params.id), previousPlanId: null, blocked: false, availableCredits: 0, requiredCredits: null, missingCredits: 0, totalsDefined: false, warnings: [] }),
+  ),
+  http.get(`${API}/curriculum-plans/:id/mappings`, () => HttpResponse.json([])),
   http.get(`${API}/courses`, () => HttpResponse.json([])),
   http.get(`${API}/informative-sessions`, () => HttpResponse.json([])),
   http.get(`${API}/courses/:id`, ({ params }) =>
