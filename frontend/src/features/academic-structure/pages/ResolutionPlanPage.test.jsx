@@ -17,12 +17,12 @@ import {
 } from '@/test/fixtures/academicResolutions';
 import { ResolutionPlanPage } from './ResolutionPlanPage';
 
-const PLAN_ROUTE = '/gestion-academica/planes/21/resolucion';
+const PLAN_ROUTE = '/administrativo/gestion-academica/planes/21/resolucion';
 
 function mountPage() {
   renderWithProviders(
     <Routes>
-      <Route path="/gestion-academica/planes/:planId/resolucion" element={<ResolutionPlanPage />} />
+      <Route path="/administrativo/gestion-academica/planes/:planId/resolucion" element={<ResolutionPlanPage />} />
     </Routes>,
     { route: PLAN_ROUTE },
   );
@@ -92,6 +92,58 @@ describe('ResolutionPlanPage resolution step', () => {
   });
 });
 
+describe('ResolutionPlanPage unlinked resolution', () => {
+  it('given a resolution saved but not linked to the plan, when the screen opens, then the form is prefilled and saving links it', async () => {
+    const user = userEvent.setup();
+    const linkedBodies = [];
+    mockPermissions();
+    server.use(
+      http.get(`${API_BASE}/curriculum-plans/21`, () => HttpResponse.json(planFixture())),
+      http.get(`${API_BASE}/academic-resolutions`, () => HttpResponse.json([CURRENT_RESOLUTION, DRAFT_RESOLUTION])),
+      http.put(`${API_BASE}/academic-resolutions/7`, () => HttpResponse.json(DRAFT_RESOLUTION)),
+      http.put(`${API_BASE}/curriculum-plans/21`, async ({ request }) => {
+        linkedBodies.push(await request.json());
+        return HttpResponse.json(planFixture({ resolution: { id: 7, number: '2020/25', issuer: 'Dirección de Educación Superior', dataPending: false } }));
+      }),
+    );
+
+    mountPage();
+
+    expect(await screen.findByDisplayValue('2020/25')).toBeInTheDocument();
+    expect(screen.getByLabelText('Resolución cargada sin vincular')).toHaveDisplayValue('Resolución 2020/25 (Dirección de Educación Superior)');
+    await user.click(screen.getByRole('button', { name: 'Guardar y continuar' }));
+
+    await waitFor(() => expect(linkedBodies).toEqual([expect.objectContaining({ resolutionId: 7 })]));
+  });
+});
+
+describe('ResolutionPlanPage subject shortcuts', () => {
+  it('given a precheck warning that a plan subject is not active, when shown, then it links to open that subject in another tab', async () => {
+    const user = userEvent.setup();
+    mockPermissions();
+    server.use(
+      http.get(`${API_BASE}/curriculum-plans/21`, () => HttpResponse.json(planFixture({ resolution: { id: 7, number: '2020/25', issuer: 'Dirección de Educación Superior', dataPending: false } }))),
+      http.get(`${API_BASE}/academic-resolutions`, () => HttpResponse.json([DRAFT_RESOLUTION])),
+      http.put(`${API_BASE}/academic-resolutions/7`, () => HttpResponse.json(DRAFT_RESOLUTION)),
+      http.get(`${API_BASE}/curriculum-plans/21/precheck`, () =>
+        HttpResponse.json(
+          precheckFixture({
+            warnings: [{ code: 'SUBJECT_NOT_ACTIVE', message: 'Dibujo todavía no está activa.', subjectId: 5, change: null }],
+          }),
+        ),
+      ),
+      http.get(`${API_BASE}/curriculum-plans/21/mappings`, () => HttpResponse.json([])),
+    );
+
+    mountPage();
+    await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
+
+    expect(await screen.findByText('Dibujo todavía no está activa.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abrir la materia (otra pestaña)' })).toHaveAttribute('href', '/administrativo/gestion-academica/5');
+    expect(screen.getByRole('link', { name: 'Crear materia nueva (se abre en otra pestaña)' })).toHaveAttribute('href', '/administrativo/gestion-academica/nueva');
+  });
+});
+
 describe('ResolutionPlanPage incomplete plan', () => {
   it('given a plan with null required fields, when the resolution is saved, then it is kept, the link is not sent and the missing fields are named', async () => {
     const user = userEvent.setup();
@@ -158,6 +210,8 @@ describe('ResolutionPlanPage mapping step', () => {
     await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
     await user.click(await screen.findByRole('button', { name: 'Publicar mapeo' }));
     const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByRole('table', { name: 'Comparación entre la versión vigente y la nueva' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('columnheader', { name: 'Nuevo' })).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Publicar mapeo' }));
 
     expect(await screen.findByText('Publicado')).toBeInTheDocument();
