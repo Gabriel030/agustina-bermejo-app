@@ -85,6 +85,6 @@ public class DebtBlockGuardPortAdapter implements DebtBlockGuardPort {
     private RuntimeException blockedBy(DebtBlockContext context, Long studentId, int overdue, int allowed) {
         return context == DebtBlockContext.SUBJECT_ENROLLMENT
                 ? new SubjectEnrollmentBlockedByDebtException(studentId, overdue, allowed)
-                : new FinalExamRegistrationBlockedByDebtException(studentId, overdue, allowed);
+                : new FinalExamRegistrationBlockedByDebtException();
     }
 }
