@@ -17,6 +17,10 @@ export function examBoardFixture(overrides = {}) {
     canceledAt: null,
     cancelReason: null,
     rescheduledFrom: null,
+    bookNumber: null,
+    folioNumber: null,
+    presidentInstructorId: null,
+    tribunalMembers: [],
     ...overrides,
   };
 }
