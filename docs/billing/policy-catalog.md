@@ -1215,7 +1215,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 
 ## Operación UNDO_ACCOUNT_CREDIT_ALLOCATION
 
-- Validaciones (momentos): —
+- Validaciones (momentos): PAYMENT_REJECTION
 - Pre-procesamiento (en orden): —
 - Eventos que publica: PaymentAllocationReversedEvent
 - Post-procesamiento de PaymentAllocationReversedEvent: LateFeeOnPaymentAllocationReversedListener#reconcileLateFeesOfInvoiceWithReversedPayment
