@@ -13,7 +13,7 @@ export const releaseNotesSeenHandler = (release) => http.get(SEEN, () => HttpRes
 
 export const releaseNotesSeenErrorHandler = http.get(SEEN, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 }));
 
-export const releaseNotesSeenRoleNotHeldHandler = http.get(SEEN, () => HttpResponse.json(errorBody('RELEASE_NOTE_ROLE_NOT_HELD'), { status: 403 }));
+export const releaseNotesSeenRoleNotHeldHandler = http.get(SEEN, () => HttpResponse.json(errorBody('RELEASE_NOTE_ROLE_NOT_HELD'), { status: 400 }));
 
 export const markReleaseSeenHandler = http.put(SEEN, () => new HttpResponse(null, { status: 204 }));
 

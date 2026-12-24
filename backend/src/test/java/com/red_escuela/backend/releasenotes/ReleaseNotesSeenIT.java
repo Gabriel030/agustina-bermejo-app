@@ -76,15 +76,15 @@ class ReleaseNotesSeenIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void markingAsARoleThePersonDoesNotHoldIsForbidden() throws Exception {
-        markSeen(directorId, "DIRECTOR", "DOCENTE", 56).andExpect(status().isForbidden());
+    void markingAsARoleThePersonDoesNotHoldIsBadRequest() throws Exception {
+        markSeen(directorId, "DIRECTOR", "DOCENTE", 56).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("RELEASE_NOTE_ROLE_NOT_HELD"));
 
         assertThat(jdbc.queryForObject("select count(*) from staff_release_note_seen", Integer.class)).isZero();
     }
 
     @Test
-    void readingAsARoleThePersonDoesNotHoldIsForbidden() throws Exception {
-        readSeen(directorId, "DIRECTOR", "DOCENTE").andExpect(status().isForbidden());
+    void readingAsARoleThePersonDoesNotHoldIsBadRequest() throws Exception {
+        readSeen(directorId, "DIRECTOR", "DOCENTE").andExpect(status().isBadRequest());
     }
 
     @Test
