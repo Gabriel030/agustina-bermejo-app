@@ -15,10 +15,9 @@ const money = (amount) => ({ amount, currency: 'ARS' });
 
 const budget = {
   id: 2,
-  category: 'SCHOLARSHIP_INSTALLMENTS',
+  line: 'SCHOLARSHIPS',
   year: 2026,
-  quarter: 4,
-  periodStart: '2026-10-01',
+  periodStart: '2026-01-01',
   periodEnd: '2026-12-31',
   limit: money('4800000.00'),
   reserved: money('1200000.00'),
@@ -84,7 +83,7 @@ describe('PresupuestoDetalle', () => {
     useDetail();
     renderPage();
 
-    expect(await screen.findByRole('heading', { name: /Cuotas \(beca\) · Oct a dic 2026/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Becas · 2026/ })).toBeInTheDocument();
     const table = await screen.findByRole('table');
     expect(await within(table).findByText('Oferta aprobada para Lautaro Medina')).toBeInTheDocument();
     expect(within(table).getByText('Reserva')).toBeInTheDocument();

@@ -242,14 +242,16 @@ begin
       ('director_approval_request', 'type', array['LATE_EXAM', 'PREREQUISITE_WAIVER']),
       ('debt_block_exception', 'context', array['FINAL_EXAM', 'SUBJECT_ENROLLMENT']),
       ('debt_block_rule', 'context', array['FINAL_EXAM', 'SUBJECT_ENROLLMENT']),
-      ('discount_budget', 'category', array['COURSE', 'ENROLLMENT_FEE', 'FULL_PAYMENT', 'RETENTION', 'SCHOLARSHIP_INSTALLMENTS']),
+      ('discount_budget', 'budget_line', array['CAMPAIGNS', 'INDIVIDUAL_OFFERS', 'SCHOLARSHIPS']),
       ('discount_budget', 'currency', array['ARS', 'USD']),
       ('discount_budget_entry', 'currency', array['ARS', 'USD']),
       ('discount_budget_entry', 'type', array['CONSUMPTION', 'RELEASE', 'RESERVATION']),
+      ('discount_offer', 'budget_line', array['CAMPAIGNS', 'INDIVIDUAL_OFFERS', 'SCHOLARSHIPS']),
       ('discount_offer', 'category', array['COURSE', 'ENROLLMENT_FEE', 'FULL_PAYMENT', 'RETENTION', 'SCHOLARSHIP_INSTALLMENTS']),
       ('discount_offer', 'currency', array['ARS', 'USD']),
       ('discount_offer', 'status', array['APPROVED', 'AWAITING_AUTHORIZATION', 'CANCELLED', 'EXPIRED', 'GRANTED', 'GRANT_FAILED', 'REJECTED', 'REQUESTED']),
       ('discount_offer', 'terms_currency', array['ARS', 'USD']),
+      ('discount_offer_enrollment_reservation', 'currency', array['ARS', 'USD']),
       ('discount_definition_status_change', 'event', array['DEFINITION_CLOSED', 'DEFINITION_CREATED']),
       ('discount_definition_status_change', 'from_status', array['ACTIVE', 'CLOSED']),
       ('discount_definition_status_change', 'to_status', array['ACTIVE', 'CLOSED']),
@@ -1282,6 +1284,18 @@ where l.fee_type = 'MONTHLY_INSTALLMENT' and l.charge_key_released_at is null
 group by e.student_id, e.program_id, l.period
 having count(*) > 1
 order by e.student_id, l.period;
+\endif
+
+select :current_version < 699 as run_block \gset
+\if :run_block
+\echo
+\echo [V699] Presupuesto de descuentos por partida anual (la migracion ABORTA si una partida y un ano reunen topes en monedas distintas): partidas SCHOLARSHIPS (SCHOLARSHIP_INSTALLMENTS), CAMPAIGNS (ENROLLMENT_FEE, COURSE) e INDIVIDUAL_OFFERS (RETENTION, FULL_PAYMENT); los trimestres de un ano se suman en el tope anual.
+select case category when 'SCHOLARSHIP_INSTALLMENTS' then 'SCHOLARSHIPS' when 'ENROLLMENT_FEE' then 'CAMPAIGNS' when 'COURSE' then 'CAMPAIGNS' else 'INDIVIDUAL_OFFERS' end as budget_line,
+    period_year, count(distinct currency) as currencies, count(*) as budgets_merged, sum(limit_amount) as limit_total
+from discount_budget
+group by 1, period_year
+having count(distinct currency) > 1
+order by 1, period_year;
 \endif
 
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):

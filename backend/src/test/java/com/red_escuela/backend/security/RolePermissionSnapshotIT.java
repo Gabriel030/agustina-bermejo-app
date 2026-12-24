@@ -28,7 +28,8 @@ class RolePermissionSnapshotIT extends AbstractIntegrationTest {
 
     private static final String WITHDRAWAL_REASON = "identity.read_student_withdrawal_reason";
     private static final Set<String> NOT_DELEGATED_TO_SUBDIRECTOR = Set.of(
-            WITHDRAWAL_REASON, "document.debt-exception.issue", "academicstructure.manage_preceptor_coverage");
+            WITHDRAWAL_REASON, "document.debt-exception.issue", "academicstructure.manage_preceptor_coverage",
+            "academicstructure.assign_subject_evaluation_scheme");
     private static final Path SNAPSHOT = Path.of("src/test/resources/security/role-effective-permissions.json");
 
     @Autowired

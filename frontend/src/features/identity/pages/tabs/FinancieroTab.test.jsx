@@ -148,3 +148,28 @@ describe('FinancieroTab — mirror mode', () => {
     expect(asked).toBe(false);
   });
 });
+
+describe('FinancieroTab — billing recipient', () => {
+  const student = { id: 9, nombre: 'Ana', apellido: 'Pérez', dni: '30111222', minor: false };
+
+  it('given staff who manage billing recipients, when the tab opens, then shows who the student is billed to', async () => {
+    mockStudent({ obligations: [] });
+    server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['billing.manage_any_billing_recipient'] })));
+    renderWithProviders(<FinancieroTab studentId={9} student={student} puedeHabilitar roleBase="director" />);
+
+    expect(await screen.findByRole('heading', { name: 'Datos de facturación' })).toBeInTheDocument();
+    expect(await screen.findByText('Por defecto')).toBeInTheDocument();
+  });
+
+  it('given billing off, when the tab opens, then the billing recipient block is not shown', async () => {
+    server.use(
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('OFF'))),
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['billing.manage_any_billing_recipient'] })),
+      http.get(`${API}/students/9/mirror-external-payer`, () => HttpResponse.json({ markingAvailable: false, marks: [] })),
+    );
+    renderWithProviders(<FinancieroTab studentId={9} student={student} puedeHabilitar roleBase="director" />);
+
+    await screen.findByRole('heading', { name: /Paga por fuera/ });
+    expect(screen.queryByRole('heading', { name: 'Datos de facturación' })).not.toBeInTheDocument();
+  });
+});
