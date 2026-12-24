@@ -5,6 +5,7 @@ import com.red_escuela.backend.crm.budget.domain.DiscountBudgetTotals;
 import com.red_escuela.backend.crm.budget.domain.DiscountRates;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.domain.Percentage;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,8 +21,8 @@ public record DiscountBudgetResponse(
         Money consumed,
         Money exceeded,
         Money remaining,
-        Percentage discountRate,
-        Percentage totalDiscountRate,
+        @Schema(nullable = true) Percentage discountRate,
+        @Schema(nullable = true) Percentage totalDiscountRate,
         long version,
         Long createdByPersonId,
         String createdByName,

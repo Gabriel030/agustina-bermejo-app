@@ -9615,6 +9615,16 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "discountRate" : {
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "exceeded" : {
             "$ref" : "#/components/schemas/Money"
           },
@@ -9643,6 +9653,16 @@
           "reserved" : {
             "$ref" : "#/components/schemas/Money"
           },
+          "totalDiscountRate" : {
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "version" : {
             "format" : "int64",
             "type" : "integer"
@@ -9652,7 +9672,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "consumed", "createdAt", "createdByName", "createdByPersonId", "exceeded", "id", "limit", "line", "periodEnd", "periodStart", "remaining", "reserved", "version", "year" ],
+        "required" : [ "consumed", "createdAt", "createdByName", "createdByPersonId", "discountRate", "exceeded", "id", "limit", "line", "periodEnd", "periodStart", "remaining", "reserved", "totalDiscountRate", "version", "year" ],
         "type" : "object"
       },
       "DiscountConsumptionResponse" : {
