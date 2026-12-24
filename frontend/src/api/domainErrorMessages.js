@@ -691,5 +691,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   FEEDBACK_ATTACHMENT_TYPE_UNSUPPORTED: 'Formato de imagen no admitido. Adjuntá solo imágenes JPEG o PNG.',
   FEEDBACK_TOO_MANY_ATTACHMENTS: 'Podés adjuntar hasta 3 imágenes.',
   FEEDBACK_RATE_LIMITED: 'Llegaste al límite de envíos de feedback; probá de nuevo más tarde.',
+  CHAT_PARTICIPANT_NOT_ALLOWED: 'No podés iniciar una conversación con esa persona.',
+  CHAT_CONVERSATION_NOT_FOUND: 'No encontramos esa conversación.',
+  CHAT_REVIEW_REASON_INVALID: 'Escribí un motivo de entre 10 y 500 caracteres para revisar la conversación.',
   FEEDBACK_BACKLOG_FULL: 'Hay demasiado feedback pendiente de entrega; probá de nuevo en un rato.',
 };
