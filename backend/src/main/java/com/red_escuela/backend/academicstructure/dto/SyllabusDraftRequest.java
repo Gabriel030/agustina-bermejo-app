@@ -21,16 +21,16 @@ public record SyllabusDraftRequest(
         @Min(0) @Max(10000) Integer resolutionHours,
         @Min(0) @Max(100) Integer weeklyModules,
         @Size(max = 100) List<@NotBlank @Size(max = 2000) String> learningOutcomes,
-        @Size(max = 100) List<@NotNull @Valid Unit> units,
-        @Size(max = 200) List<@NotNull @Valid Reference> references) {
+        @Size(max = 100) List<@NotNull @Valid SyllabusUnitRequest> units,
+        @Size(max = 200) List<@NotNull @Valid SyllabusReferenceRequest> references) {
 
-    public record Unit(
+    public record SyllabusUnitRequest(
             @Size(max = 300) String title,
             @Size(max = 20000) String content,
             @Size(max = 100) List<@NotBlank @Size(max = 2000) String> topics) {
     }
 
-    public record Reference(@NotNull SyllabusReferenceKind kind, @NotBlank @Size(max = 2000) String text) {
+    public record SyllabusReferenceRequest(@NotNull SyllabusReferenceKind kind, @NotBlank @Size(max = 2000) String text) {
     }
 
     public SyllabusContent toContent() {

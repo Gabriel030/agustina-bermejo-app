@@ -290,6 +290,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STUDENT_NOT_REGULAR` | no | `StudentNotRegularException` | evaluation |
 | `SUBJECT_EVALUATION_SCHEME_REQUIRED` | no | `SubjectEvaluationSchemeRequiredException` | academicstructure |
 | `SUBJECT_NOT_IN_PROGRAM_PLAN` | no | `SubjectNotInProgramPlanException` | enrollment |
+| `SYLLABUS_KIND_MISMATCH` | no | `SyllabusKindMismatchException` | academicstructure |
+| `SYLLABUS_SELF_ASSOCIATION` | no | `SyllabusSelfAssociationException` | academicstructure |
 | `TEACHER_REPORT_INSTRUCTOR_REQUIRED` | no | `TeacherReportInstructorRequiredException` | attendance |
 | `TEMPLATE_SUBJECT_REQUIRED` | no | `TemplateSubjectRequiredException` | notification |
 | `TEMPORARY_CREDENTIALS_EMAIL_MISSING` | no | `TemporaryCredentialsEmailMissingException` | identity |
@@ -474,6 +476,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STUDENT_NOT_FOUND` | no | `StudentNotFoundException` | identity |
 | `SUBJECT_EQUIVALENCE_NOT_FOUND` | no | `SubjectEquivalenceNotFoundException` | enrollment |
 | `SUBJECT_NOT_FOUND` | no | `SubjectNotFoundException` | academicstructure |
+| `SYLLABUS_DRAFT_NOT_FOUND` | no | `SyllabusDraftNotFoundException` | academicstructure |
+| `SYLLABUS_NOT_FOUND` | no | `SyllabusNotFoundException` | academicstructure |
+| `SYLLABUS_VERSION_NOT_FOUND` | no | `SyllabusVersionNotFoundException` | academicstructure |
 | `TEMPLATE_IMAGE_NOT_FOUND` | no | `TemplateImageNotFoundException` | graduation |
 | `TEMPLATE_VERSION_NOT_FOUND` | no | `TemplateVersionNotFoundException` | graduation |
 | `TERM_NOT_FOUND` | no | `TermNotFoundException` | academicstructure |
@@ -893,6 +898,14 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SUBJECT_NOT_OPENABLE_FOR_SECTIONS` | no | `SubjectNotOpenableForSectionsException` | academicstructure |
 | `SUBJECT_RECURRENCE_INCOMPATIBLE_WITH_TERM` | no | `SubjectRecurrenceIncompatibleWithTermException` | academicstructure |
 | `SUBJECT_REGULAR` | no | `SubjectRegularException` | enrollment |
+| `SYLLABUS_DRAFT_ALREADY_EXISTS` | no | `SyllabusDraftAlreadyExistsException` | academicstructure |
+| `SYLLABUS_NOT_ASSOCIATED` | no | `SyllabusNotAssociatedException` | academicstructure |
+| `SYLLABUS_OWN_PROGRAM_CANNOT_BE_REPLACED` | no | `SyllabusOwnProgramCannotBeReplacedException` | academicstructure |
+| `SYLLABUS_READ_ONLY_ASSOCIATED` | no | `SyllabusReadOnlyAssociatedException` | academicstructure |
+| `SYLLABUS_SOURCE_WITHOUT_PROGRAM` | no | `SyllabusSourceWithoutProgramException` | academicstructure |
+| `SYLLABUS_UNITS_WITHOUT_TITLE` | no | `SyllabusUnitsWithoutTitleException` | academicstructure |
+| `SYLLABUS_VERSION_PUBLISHED` | no | `SyllabusVersionPublishedException` | academicstructure |
+| `SYLLABUS_WITHOUT_PUBLISHED_VERSION` | no | `SyllabusWithoutPublishedVersionException` | academicstructure |
 | `TEMPLATE_NOTHING_TO_DISCARD` | no | `TemplateNothingToDiscardException` | graduation |
 | `TEMPLATE_NOTHING_TO_PUBLISH` | no | `TemplateNothingToPublishException` | graduation |
 | `TERM_ENROLLMENT_OVERRIDE_CLOSED` | no | `TermEnrollmentOverrideClosedException` | enrollment |
@@ -1187,6 +1200,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-sections/{sectionId}/audience-preview` | `AnnouncementController#previewForCourseSection` |
 | POST | `/course-subjects/{id}/activate` | `CourseSubjectController#reactivate` |
 | POST | `/course-subjects/{id}/deactivate` | `CourseSubjectController#deactivate` |
+| POST | `/course-subjects/{id}/syllabus/draft-from-current` | `CourseSubjectSyllabusController#createDraftFromCurrent` |
+| POST | `/course-subjects/{id}/syllabus/publish` | `CourseSubjectSyllabusController#publish` |
 | POST | `/courses` | `CourseController#create` |
 | POST | `/courses/{id}/activate` | `CourseController#reactivate` |
 | POST | `/courses/{id}/deactivate` | `CourseController#deactivate` |
@@ -1424,6 +1439,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/subjects/{id}/deactivate` | `SubjectController#deactivate` |
 | POST | `/subjects/{id}/reject` | `SubjectController#reject` |
 | POST | `/subjects/{id}/submit-for-approval` | `SubjectController#submitForApproval` |
+| POST | `/subjects/{id}/syllabus/draft-from-current` | `SubjectSyllabusController#createDraftFromCurrent` |
+| POST | `/subjects/{id}/syllabus/publish` | `SubjectSyllabusController#publish` |
 | POST | `/terms` | `TermController#create` |
 | POST | `/terms/{id}/activate` | `TermController#reactivate` |
 | POST | `/terms/{id}/deactivate` | `TermController#deactivate` |

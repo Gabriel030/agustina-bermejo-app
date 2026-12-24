@@ -5,11 +5,11 @@ import java.util.List;
 
 public record SyllabusViewResponse(
         @Schema(nullable = true) Long syllabusId, @Schema(nullable = true) String relation,
-        @Schema(nullable = true) Origin origin, int sharedByCount,
+        @Schema(nullable = true) SyllabusOriginResponse origin, int sharedByCount,
         @Schema(nullable = true) SyllabusVersionResponse current, @Schema(nullable = true) SyllabusVersionResponse draft,
         List<SyllabusVersionSummaryResponse> versions) {
 
-    public record Origin(String kind, Long id, String name) {
+    public record SyllabusOriginResponse(String kind, Long id, String name) {
     }
 
     public static SyllabusViewResponse withoutSyllabus() {

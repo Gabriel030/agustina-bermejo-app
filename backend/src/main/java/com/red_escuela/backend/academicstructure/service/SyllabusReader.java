@@ -63,7 +63,7 @@ public class SyllabusReader {
         boolean owner = syllabus.isOwnedBy(reference.kind(), reference.id());
         SyllabusRelation relation = owner ? SyllabusRelation.OWN : SyllabusRelation.ASSOCIATED;
         String originName = holderDirectory.nameOf(syllabus.getOriginKind(), syllabus.getOriginId());
-        SyllabusViewResponse.Origin origin = new SyllabusViewResponse.Origin(syllabus.getOriginKind().name(),
+        SyllabusViewResponse.SyllabusOriginResponse origin = new SyllabusViewResponse.SyllabusOriginResponse(syllabus.getOriginKind().name(),
                 syllabus.getOriginId(), originName);
         long pointing = holderDirectory.countPointingTo(syllabus.getOriginKind(), syllabus.getId());
         int sharedByCount = (int) Math.max(0, pointing - 1);
