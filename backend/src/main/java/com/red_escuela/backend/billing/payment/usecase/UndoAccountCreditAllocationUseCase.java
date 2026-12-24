@@ -1,6 +1,6 @@
-package com.red_escuela.backend.billing.account.usecase;
+package com.red_escuela.backend.billing.payment.usecase;
 
-import com.red_escuela.backend.billing.account.domain.UndoneAccountCreditAllocation;
+import com.red_escuela.backend.billing.payment.domain.UndoneAccountCreditAllocation;
 
 public interface UndoAccountCreditAllocationUseCase {
     UndoneAccountCreditAllocation undoAllocation(Long studentId, Long allocationId, String reason);

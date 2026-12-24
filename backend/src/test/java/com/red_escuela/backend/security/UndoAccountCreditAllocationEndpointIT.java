@@ -32,6 +32,6 @@ class UndoAccountCreditAllocationEndpointIT extends AuthorizationMatrixSupport {
 
     @Test
     void theDirectorMustGiveAReason() throws Exception {
-        undo(MatrixRole.DIRECTOR, 999_999_999L, " ").andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("ALLOCATION_UNDO_REASON_INVALID"));
+        undo(MatrixRole.DIRECTOR, 999_999_999L, " ").andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("PAYMENT_REJECTION_REASON_REQUIRED"));
     }
 }

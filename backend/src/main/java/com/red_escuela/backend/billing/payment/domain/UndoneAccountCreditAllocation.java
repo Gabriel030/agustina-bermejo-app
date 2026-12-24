@@ -1,4 +1,4 @@
-package com.red_escuela.backend.billing.account.domain;
+package com.red_escuela.backend.billing.payment.domain;
 
 import com.red_escuela.backend.billing.account.domain.PaymentAllocation;
 import com.red_escuela.backend.shared.domain.Money;

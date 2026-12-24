@@ -5,10 +5,10 @@ import com.red_escuela.backend.billing.account.domain.PaymentAllocation;
 import com.red_escuela.backend.billing.account.exception.PaymentAllocationNotFoundException;
 import com.red_escuela.backend.billing.account.exception.PaymentAllocationRejectedException;
 import com.red_escuela.backend.billing.invariant.BillingInvariantChecker;
-import com.red_escuela.backend.billing.account.exception.AllocationUndoReasonInvalidException;
-import com.red_escuela.backend.billing.account.domain.UndoAccountCreditAllocationCommand;
-import com.red_escuela.backend.billing.account.service.UndoAccountCreditAllocationOperation;
-import com.red_escuela.backend.billing.account.domain.UndoneAccountCreditAllocation;
+import com.red_escuela.backend.billing.payment.exception.PaymentRejectionReasonRequiredException;
+import com.red_escuela.backend.billing.payment.operation.UndoAccountCreditAllocationCommand;
+import com.red_escuela.backend.billing.payment.operation.UndoAccountCreditAllocationOperation;
+import com.red_escuela.backend.billing.payment.domain.UndoneAccountCreditAllocation;
 import com.red_escuela.backend.billing.support.BillingTestFixtures;
 import com.red_escuela.backend.shared.domain.Currency;
 import org.junit.jupiter.api.BeforeEach;
@@ -135,7 +135,7 @@ class UndoAccountCreditAllocationOperationIT extends AbstractCurrentAccountIT {
     void aBlankReasonIsRejectedAndNothingChanges() {
         PaymentAllocation allocation = allocateCreditToANewInvoice();
 
-        assertThatThrownBy(() -> undo(studentId, allocation.getId(), "  ")).isInstanceOf(AllocationUndoReasonInvalidException.class);
+        assertThatThrownBy(() -> undo(studentId, allocation.getId(), "  ")).isInstanceOf(PaymentRejectionReasonRequiredException.class);
 
         assertThat(paymentStatusOf(allocation.getInvoiceId())).isEqualTo("PAID");
         assertThat(reversalRowsOf(allocation.getId())).isEmpty();

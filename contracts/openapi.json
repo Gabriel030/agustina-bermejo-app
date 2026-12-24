@@ -25786,8 +25786,6 @@
       "UndoAccountCreditAllocationRequest" : {
         "properties" : {
           "reason" : {
-            "maxLength" : 500,
-            "minLength" : 0,
             "type" : "string"
           }
         },
@@ -161468,7 +161466,7 @@
     },
     "/students/{studentId}/current-account/allocations/{allocationId}/undo" : {
       "post" : {
-        "operationId" : "CurrentAccountAllocation_undoAllocation",
+        "operationId" : "PaymentReversal_undoAllocation",
         "parameters" : [ {
           "in" : "path",
           "name" : "studentId",
@@ -161628,7 +161626,7 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "current-account-allocation-controller" ]
+        "tags" : [ "payment-reversal-controller" ]
       }
     },
     "/students/{studentId}/debt-block-exceptions" : {

@@ -80,7 +80,6 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | CreditNoteController | listMyCreditNotes | GET | `/me/credit-notes` | READ | Lectura |
 | CreditNoteController | listCreditNotesOfStudent | GET | `/students/{studentId}/credit-notes` | READ | Lectura |
 | CurrentAccountAllocationController | allocateCredit | POST | `/students/{studentId}/current-account/allocations` | WRITE | Aplica saldo a favor a facturas |
-| CurrentAccountAllocationController | undoAllocation | POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | WRITE | Deshace una imputación suelta de saldo a favor |
 | DiscountDefinitionController | listDiscountDefinitions | GET | `/discount-definitions` | READ | Lectura |
 | DiscountDefinitionController | createDiscountDefinition | POST | `/discount-definitions` | WRITE | Configuración: crea o cierra una promoción |
 | DiscountDefinitionController | validateDiscountDefinition | POST | `/discount-definitions/validation` | READ | Validación de una promoción: ValidateDiscountDefinitionService no persiste |
@@ -137,6 +136,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | PaymentPlanSelectionController | selectForProgram | POST | `/program-enrollments/{id}/payment-plan` | WRITE | Elige el plan de pago de una matrícula: define cómo se factura |
 | PaymentReversalController | reverseChargeback | POST | `/chargebacks/{chargebackId}/reversal` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
 | PaymentReversalController | revokeBankTransferApproval | POST | `/payments/{paymentId}/approval-revocation` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
+| PaymentReversalController | undoAllocation | POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | WRITE | Deshace una imputación suelta de saldo a favor |
 | PaymentReversalController | registerChargeback | POST | `/payments/{paymentId}/chargebacks` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
 | PaymentReversalPreviewController | previewChargebackReversal | POST | `/chargebacks/{chargebackId}/reversal/preview` | READ | Vista previa de la reversión de un contracargo: PreviewPaymentReversalService es de solo lectura |
 | PaymentReversalPreviewController | previewApprovalRevocation | POST | `/payments/{paymentId}/approval-revocation/preview` | READ | Vista previa de la revocación de una aprobación: PreviewPaymentReversalService es de solo lectura |

@@ -13,7 +13,7 @@ import com.red_escuela.backend.billing.payment.domain.AccountReversalSimulation;
 import com.red_escuela.backend.billing.payment.domain.Chargeback;
 import com.red_escuela.backend.billing.payment.domain.Payment;
 import com.red_escuela.backend.billing.payment.domain.PaymentReversalEffects;
-import com.red_escuela.backend.billing.account.service.ReversedInvoiceGracePeriods;
+import com.red_escuela.backend.billing.payment.operation.ReversedInvoiceGracePeriods;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import org.springframework.stereotype.Component;
 

@@ -1,4 +1,4 @@
-package com.red_escuela.backend.billing.account.service;
+package com.red_escuela.backend.billing.payment.operation;
 
 import com.red_escuela.backend.billing.configuration.domain.LatePaymentTerms;
 import com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader;

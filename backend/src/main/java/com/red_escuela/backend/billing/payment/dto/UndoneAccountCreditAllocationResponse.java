@@ -1,6 +1,6 @@
-package com.red_escuela.backend.billing.account.dto;
+package com.red_escuela.backend.billing.payment.dto;
 
-import com.red_escuela.backend.billing.account.domain.UndoneAccountCreditAllocation;
+import com.red_escuela.backend.billing.payment.domain.UndoneAccountCreditAllocation;
 import com.red_escuela.backend.shared.domain.Money;
 
 import java.time.LocalDate;
