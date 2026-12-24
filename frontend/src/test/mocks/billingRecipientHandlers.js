@@ -36,7 +36,7 @@ export const billingRecipientChange = (overrides = {}) => ({
 });
 
 const echoRequest = async ({ request }) => {
-  const body = await request.json();
+  const body = await request.json().catch(() => ({ mode: 'SELF' }));
   if (body.mode === 'SELF') {
     return HttpResponse.json(selfBillingRecipient());
   }

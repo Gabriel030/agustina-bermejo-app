@@ -42,9 +42,23 @@ insert into role_permission (role, permission_id)
 select grants.role, permission.id
 from (values
     ('ALUMNO', 'billing.read_own_billing_recipient'),
+    ('DIRECTOR', 'billing.read_own_billing_recipient'),
     ('DIRECTOR', 'billing.manage_any_billing_recipient'),
-    ('ADMINISTRATIVO', 'billing.manage_any_billing_recipient')
+    ('ADMINISTRATIVO', 'billing.manage_any_billing_recipient'),
+    ('SUBDIRECTOR', 'billing.manage_any_billing_recipient')
 ) as grants (role, code)
+join permission on permission.code = grants.code;
+
+insert into role_base_permission (role_id, permission_id)
+select role.id, permission.id
+from (values
+    ('ALUMNO', 'billing.read_own_billing_recipient'),
+    ('DIRECTOR', 'billing.read_own_billing_recipient'),
+    ('DIRECTOR', 'billing.manage_any_billing_recipient'),
+    ('ADMINISTRATIVO', 'billing.manage_any_billing_recipient'),
+    ('SUBDIRECTOR', 'billing.manage_any_billing_recipient')
+) as grants (role_name, code)
+join role on role.name = grants.role_name
 join permission on permission.code = grants.code;
 
 do $$

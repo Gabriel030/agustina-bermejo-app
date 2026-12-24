@@ -318,6 +318,7 @@
     "billing.read_late_payment_settings",
     "billing.read_mirror_external_payer_status",
     "billing.read_overdue_contacts",
+    "billing.read_own_billing_recipient",
     "billing.read_payment_standing",
     "billing.read_payment_standing_history",
     "billing.read_prices",

@@ -54,6 +54,11 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | BillingForecastController | getForecast | GET | `/billing/forecast` | READ | Lectura |
 | BillingMetricsController | getFirstMonth | GET | `/billing/metrics/first-month` | READ | Lectura |
 | BillingMetricsController | getPanel | GET | `/billing/metrics/{panel}` | READ | Lectura |
+| BillingRecipientController | getOwn | GET | `/me/billing-recipient` | READ | Lectura |
+| BillingRecipientController | changeOwn | PUT | `/me/billing-recipient` | WRITE | Modifica a nombre de quién se factura |
+| BillingRecipientController | getStudent | GET | `/students/{studentId}/billing-recipient` | READ | Lectura |
+| BillingRecipientController | changeStudent | PUT | `/students/{studentId}/billing-recipient` | WRITE | Modifica a nombre de quién se factura |
+| BillingRecipientController | listChanges | GET | `/students/{studentId}/billing-recipient/history` | READ | Lectura |
 | BillingRunAlertController | list | GET | `/billing-run-alerts` | READ | Lectura |
 | BillingRunController | list | GET | `/billing-runs` | READ | Lectura |
 | BillingRunController | executeTodaysNightlyRun | POST | `/billing-runs/executions` | WRITE | Ejecuta la corrida nocturna de facturación |

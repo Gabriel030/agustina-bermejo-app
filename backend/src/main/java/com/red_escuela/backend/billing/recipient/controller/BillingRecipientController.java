@@ -8,6 +8,7 @@ import com.red_escuela.backend.billing.recipient.usecase.ChangeStudentBillingRec
 import com.red_escuela.backend.billing.recipient.usecase.GetOwnBillingRecipientUseCase;
 import com.red_escuela.backend.billing.recipient.usecase.GetStudentBillingRecipientUseCase;
 import com.red_escuela.backend.billing.recipient.usecase.ListStudentBillingRecipientChangesUseCase;
+import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
@@ -46,6 +47,7 @@ public class BillingRecipientController {
     }
 
     @PutMapping("/me/billing-recipient")
+    @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @PreAuthorize("hasRole('ALUMNO')")
     public BillingRecipientResponse changeOwn(@Valid @RequestBody ChangeBillingRecipientRequest request) {
         return changeOwnUseCase.changeOwnBillingRecipient(request);
@@ -58,6 +60,7 @@ public class BillingRecipientController {
     }
 
     @PutMapping("/students/{studentId}/billing-recipient")
+    @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
     @RequiresPermission(code = "billing.manage_any_billing_recipient")
     public BillingRecipientResponse changeStudent(@PathVariable Long studentId, @Valid @RequestBody ChangeBillingRecipientRequest request) {
         return changeStudentUseCase.changeStudentBillingRecipient(studentId, request);
