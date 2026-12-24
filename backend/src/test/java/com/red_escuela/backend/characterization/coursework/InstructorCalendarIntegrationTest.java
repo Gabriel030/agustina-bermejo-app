@@ -180,6 +180,35 @@ class InstructorCalendarIntegrationTest extends CourseworkCharacterizationSuppor
     }
 
     @Test
+    void instructorSeesTheEvaluationConfigDeadlineOfTheirActiveSectionAsDueDate() throws Exception {
+        clearHolidaysInRange();
+        Classroom classroom = classroom("icp", "7720010", InstructorRole.LEAD);
+        classroom.section().getTerm().setStartDate(FROM.minusDays(10).atStartOfDay());
+        entityManager.flush();
+
+        JsonNode body = bodyFor(classroom.teacher(), RANGE);
+
+        assertThat(idsOfType(body.get("events"), "DUE_DATE"))
+                .containsExactly("evaluation-config-deadline-program-" + classroom.section().getId());
+        assertThat(body.get("events").findValuesAsString("date")).contains(FROM.plusDays(5).toString());
+        assertThat(body.get("events").findValuesAsString("title"))
+                .contains("Plazo para configurar las evaluaciones de " + classroom.subject().getName());
+    }
+
+    @Test
+    void inactiveSectionProducesNoEvaluationConfigDeadline() throws Exception {
+        clearHolidaysInRange();
+        Classroom classroom = classroom("icq", "7720011", InstructorRole.LEAD);
+        classroom.section().getTerm().setStartDate(FROM.minusDays(10).atStartOfDay());
+        classroom.section().setStatus(StatusType.INACTIVE);
+        entityManager.flush();
+
+        JsonNode body = bodyFor(classroom.teacher(), RANGE);
+
+        assertThat(idsOfType(body.get("events"), "DUE_DATE")).isEmpty();
+    }
+
+    @Test
     void assistantInstructorSeesTheClassesOfTheSectionLikeTheLead() throws Exception {
         clearHolidaysInRange();
         Classroom classroom = classroom("ica", "7720002", InstructorRole.ASSISTANT);

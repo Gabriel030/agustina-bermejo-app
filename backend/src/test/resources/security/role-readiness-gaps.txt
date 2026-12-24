@@ -1,9 +1,3 @@
-H1-attendance-docente | attendance/controller/AttendanceController.java | "ROLE_DOCENTE" | un rol nuevo ve la asistencia de todas las comisiones: solo DOCENTE queda acotado
-H1-class-book-docente | attendance/controller/ClassBookController.java | AuthenticatedRoles.has(SecurityContextHolder.getContext().getAuthentication(), "DOCENTE") | un rol nuevo ve el libro de clase de todas las comisiones: solo DOCENTE queda acotado
-H1-teacher-attendance-docente | attendance/controller/TeacherAttendanceController.java | AuthenticatedRoles.has(SecurityContextHolder.getContext().getAuthentication(), "DOCENTE") | un rol nuevo ve la asistencia docente de todos: solo DOCENTE queda acotado
-H1-amounts-preceptor | shared/module/PreceptorAmountsVisibilityPolicy.java | private static final String PRECEPTOR = "PRECEPTOR"; | un rol nuevo ve los montos: solo PRECEPTOR sin otro rol los tiene ocultos
-H1-enrollment-scope-preceptor | billing/collections/service/PreceptorEnrollmentScopeGuard.java | preceptorPolicy.isScopedPreceptor(authentication) | un rol nuevo ve la situacion de pago de toda inscripcion: solo PRECEPTOR sin otro rol queda acotado
 H2-staff-roles | identity/specialist/StaffRoleAssignmentPolicy.java | STAFF_ROLES = Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR") | un rol nuevo no es personal: nadie puede asignarlo
-H2-staff-visibility | identity/policy/StaffVisibilityPolicy.java | "DIRECTOR", Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR") | un rol nuevo no aparece en los listados de personal
 H2-notification-topics | notification/domain/NotificationTopic.java | new RoleRecipient("ADMINISTRATIVO") | un rol nuevo no recibe avisos: los destinatarios son nombres de rol fijos
 H2-billing-eligibility | identity/specialist/PermissionRoleEligibility.java | BILLING_STAFF_ROLES = Set.of("DIRECTOR", "SUBDIRECTOR", "ADMINISTRATIVO", "PRECEPTOR") | un rol nuevo no admite permisos billing.*

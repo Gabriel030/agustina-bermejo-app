@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.api.RoleManagementFinder;
+import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
@@ -93,7 +95,7 @@ class StaffRoleAssignmentPolicyRoleMatrixTest {
     private StaffRoleAssignmentPolicy policyActingAs(String roleName) {
         CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
         when(currentPersonService.resolveCurrentPerson()).thenReturn(personWithRole(roleName));
-        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class));
+        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class), SeededRoleManagement.finder());
     }
 
     private Person personWithRole(String roleName) {

@@ -22,7 +22,9 @@ Para llegar, en la carrera abrí la pestaña **Versiones** y usá **Resolución 
 1. **Resolución**: completá el número, el organismo, la fecha de emisión y desde cuándo rige para los ingresantes. Si reemplaza a otra resolución, elegila en **Reemplaza a**. Al guardar, la resolución queda ligada al plan y pasás al paso 2.
 2. **Armar el plan**: revisá el chequeo previo, armá el mapeo de materias y publicalo.
 
-En el mapeo, cada fila es una materia de la versión anterior o de la nueva. Elegí el tipo: misma materia, equivalente, reemplazada, se quita o nueva. En una materia reemplazada, **Aprueba** indica si los alumnos que ya la aprobaron la siguen teniendo aprobada. **Regularidad** indica si una cursada regular sin final pasa al plan nuevo. **Fusión** sirve cuando dos materias anteriores se convierten en una sola: elegí si hace falta aprobar todas o alcanza con una.
+En el mapeo, cada fila compara una materia de la versión vigente (a la izquierda) con la materia nueva (a la derecha, resaltada). Elegí el tipo: misma materia, equivalente, reemplazada, se quita o nueva. En una materia reemplazada, **Aprueba** indica si los alumnos que ya la aprobaron la siguen teniendo aprobada. **Regularidad** indica si una cursada regular sin final pasa al plan nuevo. **Correlativas** abre las correlativas de la materia nueva.
+
+Cuando dos materias vigentes se convierten en una sola, la tabla muestra un bloque de **fusión**: elegís una vez si hace falta aprobar todas las materias de origen (**Todas aprobadas**) o alcanza con una (**Alcanza con una**). **Ver solo lo que cambió** oculta las filas sin cambios.
 
 ## Reglas
 
