@@ -222,7 +222,7 @@ describe('FinancialDashboardPage', () => {
     await userEvent.click(await screen.findByRole('tab', { name: 'Proyección' }));
 
     expect(await screen.findByText('Es un techo.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Ingresos por mes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Proyección de ingresos' })).toBeInTheDocument();
     expect(forecastQuery).toContain('currency=ARS');
     server.events.removeAllListeners();
   });
@@ -484,7 +484,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
     await screen.findByText('Pago a término', { selector: 'h3' });
     await waitFor(() => expect(requests.length).toBeGreaterThan(0));
     expect(requests.every((url) => !url.searchParams.has('programId') && !url.searchParams.has('courseId'))).toBe(true);
-    expect(screen.getByText('Todas las ofertas', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText('Cobranza y emisión del instituto.', { selector: 'p' })).toBeInTheDocument();
 
     requests.length = 0;
     await pickOffer('Tecnicatura en Diseño');
@@ -527,7 +527,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
     await pickOffer('Tecnicatura en Diseño');
     expect(await screen.findByText('Carrera: Tecnicatura en Diseño')).toBeInTheDocument();
-    expect(screen.getByText('Tecnicatura en Diseño', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText('Cobranza y emisión del instituto.', { selector: 'p' })).toBeInTheDocument();
 
     requests.length = 0;
     await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro de oferta' }));
@@ -535,7 +535,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
     await waitFor(() => expect(requests.length).toBeGreaterThanOrEqual(4));
     expect(requests.every((url) => !url.searchParams.has('programId'))).toBe(true);
     expect(screen.queryByText('Carrera: Tecnicatura en Diseño')).not.toBeInTheDocument();
-    expect(screen.getByText('Todas las ofertas', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText('Cobranza y emisión del instituto.', { selector: 'p' })).toBeInTheDocument();
   });
 
   it('removes the offer with "Quitar filtros"', async () => {

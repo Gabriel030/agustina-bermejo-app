@@ -3,7 +3,7 @@ import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 export function ReportSignatoriesReadOnly({ signers }) {
   return (
     <div className="flex flex-col gap-3">
-      <ReadOnlyNotice>Los firmantes los elige el Director.</ReadOnlyNotice>
+      <ReadOnlyNotice>Los firmantes los elige el ADMIN.</ReadOnlyNotice>
       <ul className="flex flex-col gap-2">
         {signers.map((signer) => (
           <li key={signer.id} className="flex items-center justify-between gap-3 rounded-control border border-border p-3">

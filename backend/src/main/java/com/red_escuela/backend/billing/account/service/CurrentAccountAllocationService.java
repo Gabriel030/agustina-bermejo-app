@@ -4,6 +4,7 @@ import com.red_escuela.backend.billing.account.domain.AccountCreditAllocationRes
 import com.red_escuela.backend.billing.account.domain.AccountCreditAllocationStrategy;
 import com.red_escuela.backend.billing.account.domain.ProgramAdmissionInvoicePaidFirstAllocationStrategy;
 import com.red_escuela.backend.billing.account.domain.AllocationSchedule;
+import com.red_escuela.backend.billing.account.domain.AllocationWithUndoDate;
 import com.red_escuela.backend.billing.account.domain.CreditContributions;
 import com.red_escuela.backend.billing.account.domain.NewestAllocationsReversalSelection;
 import com.red_escuela.backend.billing.account.domain.OpenInvoiceView;
@@ -36,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -163,6 +165,21 @@ public class CurrentAccountAllocationService {
         }
         lockedAccount.requireCreditCovers(accountService.creditAvailableForAllocation(lockedAccount), creditToRemove);
         return reversals;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AllocationWithUndoDate> listAllocationsWithUndoDateNewestFirst(Long studentCurrentAccountId) {
+        Map<Long, LocalDate> undoneOnByAllocationId = allocationRepository.findReversalsByAccount(studentCurrentAccountId).stream()
+                .collect(Collectors.toMap(PaymentAllocation::getReversesAllocationId, PaymentAllocation::getAllocatedOn));
+        return allocationRepository.findOriginalAllocationsByAccountNewestFirst(studentCurrentAccountId).stream()
+                .map(allocation -> new AllocationWithUndoDate(allocation, Optional.ofNullable(undoneOnByAllocationId.get(allocation.getId()))))
+                .toList();
+    }
+
+
+    @Transactional(readOnly = true)
+    public Optional<PaymentAllocation> findAllocation(Long allocationId) {
+        return allocationRepository.findById(allocationId);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

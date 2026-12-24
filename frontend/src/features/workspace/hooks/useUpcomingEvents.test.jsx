@@ -96,7 +96,7 @@ describe('useUpcomingEvents', () => {
     expect(card.events.map((event) => event.to)).toEqual(['/director/mesas-de-examen', null, '/director/mesas-de-examen']);
   });
 
-  it('points the calendar link at the role calendar and omits it for roles without one', async () => {
+  it('points the calendar link at the role calendar', async () => {
     serve();
     const director = await settledCard(renderUpcomingEvents('director'));
     const preceptor = await settledCard(renderUpcomingEvents('preceptor'));
@@ -105,7 +105,7 @@ describe('useUpcomingEvents', () => {
     expect(director.calendarTo).toBe('/director/oferta-academica/calendario');
     expect(preceptor.calendarTo).toBe('/preceptor/oferta-academica/calendario');
     expect(administrativo.calendarTo).toBe('/administrativo/calendario');
-    expect(teacher.calendarTo).toBeUndefined();
+    expect(teacher.calendarTo).toBe('/docente/calendario');
   });
 
   it('keeps an event on day 30 of the window and drops one on day 31', async () => {

@@ -34,7 +34,7 @@ public class SubjectSectionController {
     @PutMapping("/program-sections/{id}")
     @RequiresPermission(code = "academicstructure.manage_sections")
     public SubjectSectionResponse update(@PathVariable Long id, @RequestBody UpdateSectionRequest request) {
-        return SubjectSectionResponse.from(sectionService.update(id, request));
+        return sectionService.updateAsResponse(id, request);
     }
 
     @PostMapping("/program-sections/{id}/deactivate")
@@ -53,12 +53,12 @@ public class SubjectSectionController {
 
     @GetMapping("/subjects/{id}/sections")
     public List<SubjectSectionResponse> listBySubject(@PathVariable Long id, @RequestParam(required = false) StatusType status) {
-        return sectionService.listBySubject(id, status).stream().map(SubjectSectionResponse::from).toList();
+        return sectionService.listAsResponses(id, status);
     }
 
     @GetMapping("/program-sections/{id}")
     public SubjectSectionResponse get(@PathVariable Long id) {
-        return SubjectSectionResponse.from(sectionService.get(id));
+        return sectionService.getAsResponse(id);
     }
 
     @PostMapping("/program-sections/{id}/instructors")

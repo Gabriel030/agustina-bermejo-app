@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
-import { ImageUp, Trash2 } from 'lucide-react';
+import { ImageUp } from 'lucide-react';
 import { Card } from '@/components/Card';
+import ConfirmActionDialog from '@/components/ConfirmActionDialog';
+import { LoadErrorState } from '@/components/LoadErrorState';
+import { Skeleton } from '@/components/Skeleton';
 import { FieldError } from '@/components/FieldError';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast-store';
@@ -12,6 +15,7 @@ import { useInstitutionBranding, useRemoveBranding, useUploadBranding } from '..
 function BrandingSlot({ slot, branding }) {
   const inputRef = useRef(null);
   const [error, setError] = useState(null);
+  const [confirmingRemoval, setConfirmingRemoval] = useState(false);
   const upload = useUploadBranding();
   const remove = useRemoveBranding();
   const present = branding?.[slot.field] === true;
@@ -40,10 +44,14 @@ function BrandingSlot({ slot, branding }) {
     setError(null);
     remove.mutate(slot.kind, {
       onSuccess: () => {
+        setConfirmingRemoval(false);
         bumpBrandingStamp();
         toast.success(`${slot.label}: quitado.`);
       },
-      onError: (failure) => setError(describeError(failure)),
+      onError: (failure) => {
+        setConfirmingRemoval(false);
+        setError(describeError(failure));
+      },
     });
   }
 
@@ -59,7 +67,10 @@ function BrandingSlot({ slot, branding }) {
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="text-size-14 font-medium text-ink">{slot.label}</p>
+        <p className="text-size-14 font-medium text-ink">
+          {slot.label}
+          {!slot.required && <span className="font-normal text-ink-faint"> (opcional)</span>}
+        </p>
         <p className="text-size-13 text-ink-faint">{slot.hint}</p>
         {error && <FieldError id={errorId}>{error}</FieldError>}
       </div>
@@ -69,12 +80,21 @@ function BrandingSlot({ slot, branding }) {
           <ImageUp aria-hidden="true" />
           {present ? 'Reemplazar' : 'Subir'}
         </Button>
-        {present && (
-          <Button type="button" variant="ghost" disabled={busy} onClick={onRemove} aria-label={`Quitar ${slot.label.toLowerCase()}`}>
-            <Trash2 aria-hidden="true" />
+        {present && !slot.required && (
+          <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmingRemoval(true)} aria-label={`Quitar ${slot.label.toLowerCase()}`}>
+            Quitar
           </Button>
         )}
       </div>
+      <ConfirmActionDialog
+        open={confirmingRemoval}
+        onOpenChange={setConfirmingRemoval}
+        title={`¿Quitar ${slot.label.toLowerCase()}?`}
+        description="Mientras no cargues otro, el instituto se muestra sin este archivo."
+        confirmLabel="Quitar"
+        pending={remove.isPending}
+        onConfirm={onRemove}
+      />
     </div>
   );
 }
@@ -84,10 +104,11 @@ export function BrandingCard() {
   return (
     <Card className="divide-y divide-border px-5 py-2" aria-labelledby="branding-heading">
       <h2 id="branding-heading" className="pt-3 text-size-12 font-bold uppercase tracking-wide text-ink-faint">
-        Marca
+        Logos
       </h2>
-      {query.isError && <p className="py-4 text-size-14 text-ink-faint">No pudimos cargar la marca. Probá de nuevo más tarde.</p>}
-      {!query.isError && BRANDING_SLOTS.map((slot) => <BrandingSlot key={slot.kind} slot={slot} branding={query.data} />)}
+      {query.isPending && <Skeleton className="my-4 h-20 w-full motion-reduce:animate-none" aria-label="Cargando logos" />}
+      {query.isError && <LoadErrorState bare error={query.error} resource="los logos" onRetry={() => query.refetch()} />}
+      {query.data && BRANDING_SLOTS.map((slot) => <BrandingSlot key={slot.kind} slot={slot} branding={query.data} />)}
     </Card>
   );
 }
