@@ -8,7 +8,8 @@ create table platform_inbound_message (
     received_at timestamp(6) not null,
     status varchar(12) not null,
     payload jsonb not null,
-    constraint uk_platform_inbound_message unique (institute_id, message_id)
+    constraint uk_platform_inbound_message unique (institute_id, message_id),
+    constraint ck_platform_inbound_message_status check (status in ('NEW'))
 );
 
 create index ix_platform_inbound_message_type_status on platform_inbound_message (type, status, received_at desc);
