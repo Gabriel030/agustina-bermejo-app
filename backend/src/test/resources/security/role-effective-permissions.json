@@ -50,6 +50,7 @@
     "billing.grant_debt_block_exception",
     "billing.grant_student_discount",
     "billing.issue_credit_note",
+    "billing.manage_any_billing_recipient",
     "billing.manage_discount_definition",
     "billing.manage_mirror_external_payer",
     "billing.manage_reminder_config",
@@ -198,7 +199,7 @@
     "reports.read_status_matrix"
   ],
   "ALUMNO": [
-
+    "billing.read_own_billing_recipient"
   ],
   "DIRECTOR": [
     "academicstructure.assign_section_instructor",
@@ -284,6 +285,7 @@
     "billing.grant_student_discount",
     "billing.issue_credit_note",
     "billing.issue_monthly_invoices_manually",
+    "billing.manage_any_billing_recipient",
     "billing.manage_discount_definition",
     "billing.manage_mirror_external_payer",
     "billing.manage_payment_gateway",
@@ -317,6 +319,7 @@
     "billing.read_late_payment_settings",
     "billing.read_mirror_external_payer_status",
     "billing.read_overdue_contacts",
+    "billing.read_own_billing_recipient",
     "billing.read_payment_standing",
     "billing.read_payment_standing_history",
     "billing.read_prices",
@@ -532,9 +535,7 @@
     "identity.read_academic_settings",
     "platform.read_my_payment_methods"
   ],
-  "PLATFORM_ADMIN": [
-
-  ],
+  "PLATFORM_ADMIN": [],
   "PRECEPTOR": [
     "academicstructure.assign_section_instructor",
     "academicstructure.change_section_status",
@@ -659,6 +660,7 @@
     "billing.grant_debt_block_exception",
     "billing.grant_student_discount",
     "billing.issue_credit_note",
+    "billing.manage_any_billing_recipient",
     "billing.manage_discount_definition",
     "billing.manage_mirror_external_payer",
     "billing.manage_reminder_config",
