@@ -117,7 +117,13 @@ describe('AlumnoInicio — Mis materias', () => {
     mountHome(
       ...studentHomeHandlers({
         sectionEnrollments: [
-          sectionEnrollment({ id: 100 }),
+          sectionEnrollment({
+            id: 100,
+            slots: [
+              { dayOfWeek: 'MONDAY', startTime: '19:00:00', endTime: '21:00:00', classroomName: 'Aula 3' },
+              { dayOfWeek: 'WEDNESDAY', startTime: '19:00:00', endTime: '21:00:00', classroomName: 'Aula 3' },
+            ],
+          }),
           sectionEnrollment({ id: 101, subjectName: 'Programación II', status: 'REGULAR', sectionName: 'Comisión C' }),
           sectionEnrollment({ id: 102, subjectName: 'Inglés Técnico I', status: 'APPROVED' }),
           sectionEnrollment({ id: 103, subjectName: 'Redes', status: 'WAITLISTED' }),
@@ -131,7 +137,7 @@ describe('AlumnoInicio — Mis materias', () => {
     expect(within(table).getByText('Cursada regular · falta final')).toBeInTheDocument();
     expect(within(table).getByText('En lista de espera')).toBeInTheDocument();
     expect(within(table).queryByText('Inglés Técnico I')).not.toBeInTheDocument();
-    expect(within(rows[1]).getByText('Lun y Mié 19:00–21:00')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Lunes 19:00–21:00 · Miércoles 19:00–21:00')).toBeInTheDocument();
   });
 
   it('rendersShortSubjectCardsWithoutScheduleAndTeacherForNarrowScreens', async () => {

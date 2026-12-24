@@ -132,6 +132,7 @@ const ACTIONS = {
   ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
   MIRROR_EXTERNAL_PAYER_MARKED: ['Alumno marcado como que paga por fuera', 'accent'],
   MIRROR_EXTERNAL_PAYER_UNMARKED: ['Marca de pago por fuera retirada', 'neutral'],
+  BILLING_RECIPIENT_CHANGED: ['Datos de facturación cambiados', 'accent'],
 };
 
 const ENTITIES = {
@@ -176,6 +177,7 @@ const ENTITIES = {
   ACADEMIC_RESOLUTION: 'Resolución académica',
   CURRICULUM_PLAN_MAPPING: 'Mapeo entre planes',
   MIRROR_EXTERNAL_PAYER: 'Alumno que paga por fuera',
+  BILLING_RECIPIENT_PROFILE: 'Datos de facturación',
   PLATFORM_INSTITUTE: 'Instituto del panel',
   EVENT_PUBLICATION: 'Evento interno',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
