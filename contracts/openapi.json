@@ -992,7 +992,7 @@
           },
           "undoneOn" : {
             "format" : "date",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "allocatedOn", "allocationId", "amount", "effectiveDate", "invoiceConcept", "invoiceId", "invoiceNumber", "undone", "undoneOn" ],
