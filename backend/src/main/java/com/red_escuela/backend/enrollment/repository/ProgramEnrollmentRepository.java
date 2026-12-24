@@ -153,6 +153,13 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
             """)
     List<Long> findStudentIdsByProgramName(@Param("name") String name, @Param("excluded") ProgramEnrollmentStatus excluded);
 
+    @Query("select distinct e.student.id from ProgramEnrollment e where e.status in :statuses")
+    List<Long> findStudentIdsByStatusIn(@Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
+
+    @Query("select distinct e.student.id from ProgramEnrollment e where e.program.id = :programId and e.status in :statuses")
+    List<Long> findStudentIdsByProgramIdAndStatusIn(@Param("programId") Long programId,
+                                                    @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
+
     @Query("""
             select distinct p.name from ProgramEnrollment e join e.program p
             where e.status <> :excluded order by p.name

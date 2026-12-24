@@ -2,6 +2,7 @@ package com.red_escuela.backend.academicrecord.specialist;
 
 import com.red_escuela.backend.academicrecord.dto.CalendarEvent;
 import com.red_escuela.backend.academicrecord.dto.CalendarEventType;
+import com.red_escuela.backend.academicrecord.dto.CalendarOwner;
 import com.red_escuela.backend.academicstructure.api.HolidayFinder;
 import com.red_escuela.backend.enrollment.api.ActiveSectionView;
 import com.red_escuela.backend.enrollment.api.StudentActiveSectionsReader;
@@ -16,7 +17,7 @@ import java.util.stream.Collectors;
 @Component
 public class StudentCalendarProvider implements MyCalendarProvider {
 
-    private static final Comparator<CalendarEvent> EVENT_ORDER = Comparator
+    static final Comparator<CalendarEvent> EVENT_ORDER = Comparator
             .comparing(CalendarEvent::date)
             .thenComparing(CalendarEvent::startTime, Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(CalendarEvent::title)
@@ -39,7 +40,7 @@ public class StudentCalendarProvider implements MyCalendarProvider {
     }
 
     public List<CalendarEvent> institutionEvents(LocalDate from, LocalDate to) {
-        CalendarQuery query = new CalendarQuery(null, from, to, List.of(), holidayFinder.findBetween(from, to));
+        CalendarQuery query = new CalendarQuery(CalendarOwner.nobody(), from, to, List.of(), holidayFinder.findBetween(from, to));
         return sources.stream()
                 .filter(HolidayEventSource.class::isInstance)
                 .flatMap(source -> source.eventsFor(query).stream())
@@ -49,7 +50,7 @@ public class StudentCalendarProvider implements MyCalendarProvider {
 
     public StudentCalendar calendarOf(Long studentId, LocalDate from, LocalDate to) {
         List<ActiveSectionView> activeSections = activeSectionsReader.listActiveSectionsOfStudent(studentId);
-        CalendarQuery query = new CalendarQuery(studentId, from, to, activeSections, holidayFinder.findBetween(from, to));
+        CalendarQuery query = new CalendarQuery(CalendarOwner.student(studentId), from, to, activeSections, holidayFinder.findBetween(from, to));
         List<CalendarEvent> all = sources.stream().flatMap(source -> source.eventsFor(query).stream()).toList();
         Set<String> examBoardDays = all.stream()
                 .filter(event -> event.type() == CalendarEventType.EXAM_BOARD)
