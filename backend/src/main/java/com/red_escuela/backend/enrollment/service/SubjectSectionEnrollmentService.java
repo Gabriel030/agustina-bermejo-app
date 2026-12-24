@@ -323,6 +323,21 @@ public class SubjectSectionEnrollmentService {
         return subjectSectionEnrollmentRepository.findDetailedByProgramEnrollmentId(programEnrollmentId);
     }
 
+    @Transactional
+    public SectionEnrollmentResponse enrollAsResponse(Long programEnrollmentId, CreateSectionEnrollmentRequest request) {
+        return toResponse(enroll(programEnrollmentId, request));
+    }
+
+    @Transactional
+    public SectionEnrollmentResponse changeSectionAsResponse(Long id, ChangeSectionRequest request) {
+        return toResponse(changeSection(id, request));
+    }
+
+    @Transactional(readOnly = true)
+    public List<SectionEnrollmentResponse> listAsResponsesByEnrollment(Long programEnrollmentId) {
+        return toResponses(listByEnrollment(programEnrollmentId));
+    }
+
     public SectionEnrollmentResponse toResponse(SubjectSectionEnrollment enrollment) {
         return sectionEnrollmentSlotsFactory.withSlots(SectionEnrollmentResponse.from(enrollment));
     }

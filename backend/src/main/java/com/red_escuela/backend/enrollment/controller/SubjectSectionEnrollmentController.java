@@ -28,12 +28,12 @@ public class SubjectSectionEnrollmentController {
     @ResponseStatus(HttpStatus.CREATED)
     @RequiresPermission(code = "enrollment.enroll_in_subject_section")
     public SectionEnrollmentResponse enroll(@PathVariable Long id, @Valid @RequestBody CreateSectionEnrollmentRequest request) {
-        return subjectSectionEnrollmentService.toResponse(subjectSectionEnrollmentService.enroll(id, request));
+        return subjectSectionEnrollmentService.enrollAsResponse(id, request);
     }
 
     @GetMapping("/program-enrollments/{id}/section-enrollments")
     @RequiresPermission(code = "enrollment.read_program_enrollments")
     public List<SectionEnrollmentResponse> listByEnrollment(@PathVariable Long id) {
-        return subjectSectionEnrollmentService.toResponses(subjectSectionEnrollmentService.listByEnrollment(id));
+        return subjectSectionEnrollmentService.listAsResponsesByEnrollment(id);
     }
 }

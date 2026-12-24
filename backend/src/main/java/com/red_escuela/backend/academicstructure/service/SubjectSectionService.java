@@ -122,6 +122,21 @@ public class SubjectSectionService {
                 .toList();
     }
 
+    @Transactional
+    public SubjectSectionResponse updateAsResponse(Long id, UpdateSectionRequest request) {
+        return toResponse(update(id, request));
+    }
+
+    @Transactional(readOnly = true)
+    public SubjectSectionResponse getAsResponse(Long id) {
+        return toResponse(get(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<SubjectSectionResponse> listAsResponses(Long subjectId, StatusType status) {
+        return toResponses(listBySubject(subjectId, status));
+    }
+
     public SubjectSection get(Long id) {
         return findOrThrow(id);
     }

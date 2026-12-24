@@ -137,9 +137,8 @@ public class MeEnrollmentController {
         ProgramEnrollment programEnrollment = programEnrollmentService.get(request.programEnrollmentId());
         requireOwner(programEnrollment, student);
 
-        SubjectSectionEnrollment enrollment = subjectSectionEnrollmentService.enroll(
+        return subjectSectionEnrollmentService.enrollAsResponse(
                 request.programEnrollmentId(), new CreateSectionEnrollmentRequest(request.sectionId()));
-        return subjectSectionEnrollmentService.toResponse(enrollment);
     }
 
     @PostMapping("/section-enrollments/{id}/withdraw")
@@ -154,7 +153,7 @@ public class MeEnrollmentController {
     public SectionEnrollmentResponse changeMySection(@PathVariable Long id, @Valid @RequestBody ChangeSectionRequest request) {
         Student student = currentStudentService.resolveCurrentStudent();
         requireOwner(subjectSectionEnrollmentService.get(id), student);
-        return subjectSectionEnrollmentService.toResponse(subjectSectionEnrollmentService.changeSection(id, request));
+        return subjectSectionEnrollmentService.changeSectionAsResponse(id, request);
     }
 
     @GetMapping("/section-enrollments")
