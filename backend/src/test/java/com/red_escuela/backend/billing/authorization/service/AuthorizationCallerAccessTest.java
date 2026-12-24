@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.authorization.service;
 
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationInboxAccessDeniedException;
+import com.red_escuela.backend.testsupport.PermissionGates;
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest;
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequestAccessDeniedException;
 import com.red_escuela.backend.billing.authorization.domain.OwnAuthorizationRequestDecisionException;
@@ -33,7 +34,7 @@ class AuthorizationCallerAccessTest {
 
     private final InMemoryPermissionPolicyStore store = new InMemoryPermissionPolicyStore();
     private final AuthorizationCallerAccess access = new AuthorizationCallerAccess(
-            new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC())));
+            PermissionGates.withoutPersonExtensions(new PermissionSnapshotCache(store, Clock.systemUTC())));
 
     @AfterEach
     void clearContext() {
