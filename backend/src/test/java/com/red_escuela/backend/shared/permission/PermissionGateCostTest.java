@@ -1,6 +1,7 @@
 package com.red_escuela.backend.shared.permission;
 
 import com.red_escuela.backend.testsupport.NightlyTest;
+import com.red_escuela.backend.testsupport.EmptyPersonPermissionExtensionSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -38,7 +39,8 @@ class PermissionGateCostTest {
 
     @Configuration
     @EnableMethodSecurity
-    @Import({PermissionGate.class, PermissionSnapshotCache.class, InMemoryPermissionPolicyStore.class})
+    @Import({PermissionGate.class, PermissionSnapshotCache.class, InMemoryPermissionPolicyStore.class, PersonPermissionSnapshotCache.class,
+        EmptyPersonPermissionExtensionSource.class})
     static class Config {
 
         @Bean

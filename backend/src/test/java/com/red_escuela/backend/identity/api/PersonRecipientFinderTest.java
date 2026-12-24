@@ -5,7 +5,9 @@ import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import java.util.Map;
 import java.util.Set;
+import com.red_escuela.backend.identity.repository.PersonPermissionExtensionRepository;
 import com.red_escuela.backend.identity.repository.PersonRepository;
+import com.red_escuela.backend.shared.permission.PersonPermissionSnapshotCache;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,7 +20,8 @@ class PersonRecipientFinderTest {
 
     private final PersonRepository personRepository = mock(PersonRepository.class);
     private final PermissionSnapshotCache permissionSnapshotCache = mock(PermissionSnapshotCache.class);
-    private final PersonRecipientFinder finder = new PersonRecipientFinder(personRepository, permissionSnapshotCache);
+    private final PersonRecipientFinder finder = new PersonRecipientFinder(personRepository, permissionSnapshotCache,
+            mock(PersonPermissionExtensionRepository.class), mock(PersonPermissionSnapshotCache.class));
 
     @Test
     void findsPeopleHoldingTheRequestedRole() {
