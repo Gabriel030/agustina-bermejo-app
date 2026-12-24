@@ -209,6 +209,7 @@
     "academicstructure.change_section_status",
     "academicstructure.change_subject_status",
     "academicstructure.change_term_status",
+    "academicstructure.correct_locked_plan",
     "academicstructure.delete_holiday",
     "academicstructure.manage_classrooms",
     "academicstructure.manage_courses",
