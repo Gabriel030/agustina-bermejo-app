@@ -33,6 +33,17 @@ public class GradeWireSchemaCustomizer implements OpenApiCustomizer {
         if (properties == null) {
             return;
         }
-        properties.replaceAll((name, property) -> GRADE_REF.equals(property.get$ref()) ? new NumberSchema() : property);
+        properties.replaceAll((name, property) -> numberIfGrade(property));
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Schema numberIfGrade(Schema property) {
+        if (GRADE_REF.equals(property.get$ref())) {
+            return new NumberSchema();
+        }
+        if (property.getItems() != null && GRADE_REF.equals(property.getItems().get$ref())) {
+            property.setItems(new NumberSchema());
+        }
+        return property;
     }
 }

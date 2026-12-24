@@ -23935,7 +23935,7 @@
           },
           "courseworkGrades" : {
             "items" : {
-              "$ref" : "#/components/schemas/Grade"
+              "type" : "number"
             },
             "maxItems" : 20,
             "minItems" : 0,
@@ -23952,7 +23952,7 @@
           },
           "examGrades" : {
             "items" : {
-              "$ref" : "#/components/schemas/Grade"
+              "type" : "number"
             },
             "maxItems" : 4,
             "minItems" : 0,
