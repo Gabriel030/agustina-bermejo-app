@@ -383,6 +383,7 @@ begin
       ('informative_session', 'modality', array['IN_PERSON', 'ONLINE']),
       ('informative_session', 'status', array['CANCELLED', 'COMPLETED', 'SCHEDULED']),
       ('feedback_submission', 'status', array['EXPIRED', 'PENDING', 'REJECTED', 'SENT']),
+      ('platform_feedback', 'status', array['NEW', 'RESOLVED', 'SEEN']),
       ('billing_recipient_profile', 'mode', array['SELF', 'THIRD_PARTY']),
       ('billing_recipient_profile', 'document_type', array['CUIL', 'CUIT', 'DNI']),
       ('billing_recipient_profile', 'vat_condition', array['CONSUMIDOR_FINAL', 'EXENTO', 'MONOTRIBUTISTA', 'NO_ALCANZADO', 'RESPONSABLE_INSCRIPTO']),
@@ -1362,3 +1363,5 @@ order by a.instructor_id, a.slot_id;
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
 
 \echo ===== fin =====
+
+\echo [V708/V709/V710] feedback_submission.outbox_message_id y feedback_attachment.uploaded_at son columnas nuevas nullables, y platform_feedback y platform_feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de platform_feedback.status esta en la lista de enums de arriba.
