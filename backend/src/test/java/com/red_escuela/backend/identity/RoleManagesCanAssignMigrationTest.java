@@ -21,7 +21,7 @@ class RoleManagesCanAssignMigrationTest {
 
     @BeforeAll
     static void migrate() {
-        dataSource = MigrationTestDatabase.migratedTo("799");
+        dataSource = MigrationTestDatabase.migratedTo("699");
         jdbc = new JdbcTemplate(dataSource);
     }
 
