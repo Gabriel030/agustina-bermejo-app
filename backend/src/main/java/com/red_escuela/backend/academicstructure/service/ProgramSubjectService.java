@@ -7,6 +7,7 @@ import com.red_escuela.backend.academicstructure.dto.AddPrerequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
+import com.red_escuela.backend.academicstructure.domain.prerequisite.CurricularSlot;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.ElectiveGroup;
 import com.red_escuela.backend.academicstructure.entity.Program;
@@ -264,25 +265,18 @@ public class ProgramSubjectService {
     }
 
     private void validateChronologicalOrder(ProgramSubject objetivo, ProgramSubject prerequisito) {
-        if (objetivo.getCurricularYear() == null || objetivo.getCurricularTerm() == null
-                || prerequisito.getCurricularYear() == null || prerequisito.getCurricularTerm() == null) {
+        CurricularSlot targetSlot = new CurricularSlot(objetivo.getCurricularYear(), objetivo.getCurricularTerm());
+        CurricularSlot prerequisiteSlot = new CurricularSlot(prerequisito.getCurricularYear(), prerequisito.getCurricularTerm());
+        if (!targetSlot.isPlaced() || !prerequisiteSlot.isPlaced()) {
             return;
         }
-        if (finCronologico(prerequisito) >= inicioCronologico(objetivo)) {
+        if (!prerequisiteSlot.endsBeforeStartOf(targetSlot)) {
             throw new InvalidPrerequisiteException(
                     "\"" + prerequisito.getSubject().getName() + "\" no puede ser correlativa de \""
                             + objetivo.getSubject().getName()
                             + "\": tiene que cursarse y terminar antes de que empiece, no puede compartir "
                             + "cuatrimestre ni año de cursada con ella");
         }
-    }
-
-    private int inicioCronologico(ProgramSubject ps) {
-        return (ps.getCurricularYear() - 1) * 2 + (ps.getCurricularTerm() == CurricularTerm.SECOND ? 2 : 1);
-    }
-
-    private int finCronologico(ProgramSubject ps) {
-        return (ps.getCurricularYear() - 1) * 2 + (ps.getCurricularTerm() == CurricularTerm.FIRST ? 1 : 2);
     }
 
     private boolean seCreariaUnCiclo(Long programSubjectObjetivoId, Long prerequisitePropuestoId) {
