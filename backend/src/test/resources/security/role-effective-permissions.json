@@ -380,6 +380,8 @@
     "certificate.templates_view",
     "crm.approve_budget_exception",
     "crm.approve_discount_offer",
+    "crm.approve_discount_offer_above_threshold",
+    "crm.configure_discount_offer_threshold",
     "crm.manage_budget",
     "crm.manage_collection",
     "crm.read_budget",

@@ -112,6 +112,7 @@ const ACTIONS = {
   DISCOUNT_OFFER_GRANTED: ['Oferta de descuento otorgada', 'accent'],
   DISCOUNT_OFFER_GRANT_FAILED: ['Oferta de descuento no otorgada', 'accent'],
   DISCOUNT_OFFER_AWAITING_AUTHORIZATION: ['Oferta de descuento a la espera de autorización', 'accent'],
+  DISCOUNT_OFFER_THRESHOLD_CHANGED: ['Umbral de aprobación de ofertas de descuento modificado', 'accent'],
   COLLECTION_CASE_TAKEN: ['Caso de cobranza tomado', 'accent'],
   COLLECTION_CASE_REASSIGNED: ['Caso de cobranza reasignado', 'accent'],
   COLLECTION_CONTACT_REGISTERED: ['Contacto de cobranza registrado', 'accent'],
