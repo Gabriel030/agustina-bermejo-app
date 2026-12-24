@@ -866,6 +866,7 @@ POST,/program-sections/{id}/grade-items/authorize,DENY,DENY,DENY,DENY,DENY,ALLOW
 POST,/program-sections/{id}/grade-items/return,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradeType"":""EXAM"",""sequenceNumber"":1,""reason"":""Revisar""}"
 GET,/grade-publication/inbox,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/grade-publication/inbox/summary,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+PUT,/subjects/{id}/debt-block,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""enrollmentDebtBlock"":{""mode"":""NEVER""},""reason"":""Motivo de prueba""}"
 PUT,/subjects/{id}/grade-publication-circuit,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradePublicationCircuit"":""DIRECT""}"
 PUT,/course-subjects/{id}/grade-publication-circuit,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradePublicationCircuit"":""DIRECT""}"
 GET,/grade-publication/inbox/detail,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,

@@ -3,6 +3,7 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.dto.CreateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.ChangeGradePublicationCircuitRequest;
+import com.red_escuela.backend.academicstructure.dto.ChangeSubjectDebtBlockRequest;
 import com.red_escuela.backend.academicstructure.dto.SubjectResponse;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
@@ -119,6 +120,15 @@ public class SubjectService {
         Subject subject = findOrThrow(id);
         subject.setGradePublicationCircuit(request.gradePublicationCircuit());
         return SubjectResponse.from(subjectRepository.save(subject));
+    }
+
+    @Transactional
+    public SubjectResponse changeDebtBlock(Long id, ChangeSubjectDebtBlockRequest request) {
+        Subject subject = findOrThrow(id);
+        Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
+        Subject saved = subjectRepository.save(subject);
+        previousDebtBlock.ifPresent(previous -> debtBlockChanger.recordSubjectDebtBlockChange(saved, previous, request.reason()));
+        return SubjectResponse.from(saved);
     }
 
     @Transactional
