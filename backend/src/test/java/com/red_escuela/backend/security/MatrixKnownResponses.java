@@ -24,6 +24,8 @@ final class MatrixKnownResponses {
             Map.entry("GET /me/calendar/export.ics", NO_PROFILE),
             Map.entry("POST /me/calendar/feed/token", NO_PROFILE),
             Map.entry("GET /me/credit-balance", NO_PROFILE),
+            Map.entry("GET /me/debt-block-exception-requests", NO_PROFILE),
+            Map.entry("POST /me/debt-block-exception-requests", NO_PROFILE),
             Map.entry("GET /me/billing-recipient", NO_PROFILE),
             Map.entry("PUT /me/billing-recipient", NO_PROFILE),
             Map.entry("GET /me/credit-notes", NO_PROFILE),
