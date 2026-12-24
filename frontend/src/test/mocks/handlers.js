@@ -23,6 +23,7 @@ import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
+import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
@@ -933,4 +934,5 @@ export const handlers = [
   ...onboardingHandlers,
   ...billingRecipientHandlers,
   ...feedbackHandlers,
+  ...prerequisiteAuditHandlers,
 ];

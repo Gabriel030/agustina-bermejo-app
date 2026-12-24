@@ -337,6 +337,9 @@ begin
       ('program_subject', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('program_subject', 'subject_recurrence', array['ANNUAL', 'PROMOTIONAL']),
       ('program_subject_prerequisite', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite_history', 'relation_kind', array['COREQUISITE', 'PREREQUISITE']),
+      ('program_subject_prerequisite_history', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite_history', 'action', array['CREATED', 'REMOVED']),
       ('refund', 'amount_currency', array['ARS', 'USD']),
       ('regular_certificate_request', 'channel', array['STAFF', 'STUDENT_PORTAL']),
       ('regular_certificate_request', 'kind', array['COURSE', 'PROGRAM']),
@@ -1336,5 +1339,7 @@ order by a.instructor_id, a.slot_id;
 \echo [V683] Amplia el CHECK contact_consent_source_check con PROVIDER_EVENT (solo lo amplia): no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo [V696] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
+
+\echo [V698] program_subject_prerequisite_history es una tabla nueva: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo ===== fin =====

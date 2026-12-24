@@ -63,6 +63,7 @@ public class ProgramSubjectService {
     private final CurriculumPlanRepository curriculumPlanRepository;
     private final CurrentCurriculumPlanProvider currentPlanProvider;
     private final CurriculumPlanEditPolicy editPolicy;
+    private final PrerequisiteHistoryRecorder historyRecorder;
 
     public ProgramSubjectService(
             ProgramSubjectRepository programSubjectRepository,
@@ -74,7 +75,8 @@ public class ProgramSubjectService {
             ProgramSubjectCorequisiteRepository corequisiteRepository,
             CurriculumPlanRepository curriculumPlanRepository,
             CurrentCurriculumPlanProvider currentPlanProvider,
-            CurriculumPlanEditPolicy editPolicy) {
+            CurriculumPlanEditPolicy editPolicy,
+            PrerequisiteHistoryRecorder historyRecorder) {
         this.programSubjectRepository = programSubjectRepository;
         this.programRepository = programRepository;
         this.subjectRepository = subjectRepository;
@@ -85,6 +87,7 @@ public class ProgramSubjectService {
         this.curriculumPlanRepository = curriculumPlanRepository;
         this.currentPlanProvider = currentPlanProvider;
         this.editPolicy = editPolicy;
+        this.historyRecorder = historyRecorder;
     }
 
     @Transactional
@@ -239,11 +242,14 @@ public class ProgramSubjectService {
         prerequisite.setMinGrade(Grade.ofNullable(request.minGrade()));
         prerequisite.setNotes(request.notes());
 
+        ProgramSubjectPrerequisite saved;
         try {
-            return prerequisiteRepository.saveAndFlush(prerequisite);
+            saved = prerequisiteRepository.saveAndFlush(prerequisite);
         } catch (DataIntegrityViolationException e) {
             throw new PrerequisiteAlreadyExistsException(objetivo.getId(), prerequisitePropuesto.getId());
         }
+        historyRecorder.recordPrerequisiteCreated(saved);
+        return saved;
     }
 
     private void requireChronologyKeptWithPrerequisites(ProgramSubject subject) {
@@ -308,6 +314,7 @@ public class ProgramSubjectService {
         ProgramSubjectPrerequisite prerequisite = prerequisiteRepository.findById(prerequisiteId)
                 .orElseThrow(() -> new PrerequisiteNotFoundException(prerequisiteId));
         editPolicy.lockEditableStructureOf(prerequisite.getProgramSubject().getPlan().getId());
+        historyRecorder.recordPrerequisiteRemoved(prerequisite);
         prerequisiteRepository.delete(prerequisite);
     }
 
@@ -357,11 +364,14 @@ public class ProgramSubjectService {
         link.setProgramSubject(subject);
         link.setCorequisiteProgramSubject(corequisite);
 
+        ProgramSubjectCorequisite saved;
         try {
-            return corequisiteRepository.saveAndFlush(link);
+            saved = corequisiteRepository.saveAndFlush(link);
         } catch (DataIntegrityViolationException e) {
             throw new CorequisiteAlreadyExistsException(subject.getId(), corequisite.getId());
         }
+        historyRecorder.recordCorequisiteCreated(saved);
+        return saved;
     }
 
     public List<ProgramSubjectCorequisite> listCorequisites(Long programSubjectId) {
@@ -373,6 +383,7 @@ public class ProgramSubjectService {
         ProgramSubjectCorequisite link = corequisiteRepository.findById(corequisiteId)
                 .orElseThrow(() -> new CorequisiteNotFoundException(corequisiteId));
         editPolicy.lockEditableStructureOf(link.getProgramSubject().getPlan().getId());
+        historyRecorder.recordCorequisiteRemoved(link);
         corequisiteRepository.delete(link);
     }
 
