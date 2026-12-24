@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.dto;
 
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -16,8 +17,8 @@ public record SimulateGradingRuleSetRequest(
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Grade minRegularGrade,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Grade minApprovalGrade,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Grade promotionMinGrade,
-        @NotNull @Size(max = 4) List<Grade> examGrades,
-        @NotNull @Size(max = 20) List<Grade> courseworkGrades,
+        @NotNull @Size(max = 4) @ArraySchema(schema = @Schema(nullable = true)) List<Grade> examGrades,
+        @NotNull @Size(max = 20) @ArraySchema(schema = @Schema(nullable = true)) List<Grade> courseworkGrades,
         @NotNull Boolean overdueDebt,
         @NotNull Boolean documentsComplete,
         @NotNull Boolean requirementsPending,
