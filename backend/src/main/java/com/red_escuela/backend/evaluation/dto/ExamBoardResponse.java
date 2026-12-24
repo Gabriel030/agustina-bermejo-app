@@ -13,7 +13,7 @@ public record ExamBoardResponse(
         LocalDateTime examDate, @Schema(nullable = true) LocalDateTime registrationStart, @Schema(nullable = true) LocalDateTime registrationEnd,
         @Schema(nullable = true) String classroom, String status, List<Long> tribunalInstructorIds, List<InstructorSummaryResponse> tribunal,
         @Schema(nullable = true) LocalDateTime canceledAt, @Schema(nullable = true) String cancelReason, @Schema(nullable = true) LocalDateTime rescheduledFrom,
-        @Schema(nullable = true) Integer registeredCount, @Schema(nullable = true) Integer capacity) {
+        @Schema(nullable = true) Integer registeredCount, @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer capacity) {
 
     public static ExamBoardResponse from(ExamBoard examBoard) {
         List<ExamBoardInstructor> asignaciones = examBoard.getTribunal() == null ? List.of() : examBoard.getTribunal();

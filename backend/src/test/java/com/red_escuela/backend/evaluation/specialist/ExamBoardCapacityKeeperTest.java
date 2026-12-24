@@ -12,6 +12,7 @@ import com.red_escuela.backend.evaluation.repository.ExamBoardAuditRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.testsupport.TermFixtures;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -25,6 +26,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -44,8 +46,10 @@ class ExamBoardCapacityKeeperTest {
     void setUp() {
         board = new ExamBoard();
         board.setId(5L);
+        board.setTerm(TermFixtures.newTerm());
         board.setStatus(ExamBoardStatus.SCHEDULED);
         when(examBoardRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(board));
+        when(examBoardRepository.save(any(ExamBoard.class))).thenAnswer(call -> call.getArgument(0));
         when(actorFinder.currentPersonId()).thenReturn(77L);
     }
 

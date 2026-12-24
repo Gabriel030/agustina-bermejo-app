@@ -19,6 +19,7 @@ import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationReposi
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.academicstructure.api.InstructorFinder;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.testsupport.TermFixtures;
@@ -158,6 +159,10 @@ class ExamBoardTribunalEditorTest {
     private Instructor instructor(Long id) {
         Instructor instructor = new Instructor();
         instructor.setId(id);
+        Person person = new Person();
+        person.setName("Docente");
+        person.setLastname(String.valueOf(id));
+        instructor.setPerson(person);
         return instructor;
     }
 }

@@ -11120,7 +11120,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "cancelReason", "canceledAt", "capacity", "classroom", "courseSubjectId", "courseSubjectName", "examDate", "id", "registeredCount", "registrationEnd", "registrationStart", "rescheduledFrom", "status", "subjectId", "subjectName", "termId", "tribunal", "tribunalInstructorIds" ],
+        "required" : [ "cancelReason", "canceledAt", "classroom", "courseSubjectId", "courseSubjectName", "examDate", "id", "registeredCount", "registrationEnd", "registrationStart", "rescheduledFrom", "status", "subjectId", "subjectName", "termId", "tribunal", "tribunalInstructorIds" ],
         "type" : "object"
       },
       "ExamCertificateBatchItemResponse" : {
