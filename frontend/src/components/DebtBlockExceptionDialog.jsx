@@ -2,16 +2,26 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { FieldError } from '@/components/FieldError';
 import { Notice } from '@/components/Notice';
 import { ResponsiveFormDialog } from '@/components/ResponsiveFormDialog';
 
 const REASON_MIN_LENGTH = 5;
 const REASON_MAX_LENGTH = 500;
 const REASON_HINT_ID = 'debt-block-exception-reason-hint';
+const REASON_ERROR_ID = 'debt-block-exception-reason-error';
 
-export function DebtBlockExceptionDialog({ pending, errorMessage, onSubmit, onClose }) {
+function reasonErrorOf(trimmedReason) {
+  if (trimmedReason.length === 0) return null;
+  if (trimmedReason.length < REASON_MIN_LENGTH) return `El motivo tiene que tener al menos ${REASON_MIN_LENGTH} caracteres.`;
+  if (trimmedReason.length > REASON_MAX_LENGTH) return `El motivo no puede superar los ${REASON_MAX_LENGTH} caracteres.`;
+  return null;
+}
+
+export function DebtBlockExceptionDialog({ pending, errorMessage, onSubmit, onClose, onCloseAutoFocus }) {
   const [reason, setReason] = useState('');
   const trimmedReason = reason.trim();
+  const reasonError = reasonErrorOf(trimmedReason);
   const valid = trimmedReason.length >= REASON_MIN_LENGTH && trimmedReason.length <= REASON_MAX_LENGTH;
 
   function submitReason(event) {
@@ -25,6 +35,7 @@ export function DebtBlockExceptionDialog({ pending, errorMessage, onSubmit, onCl
       description="Dirección decide si podés anotarte aunque tengas cuotas vencidas."
       pending={pending}
       onClose={onClose}
+      onCloseAutoFocus={onCloseAutoFocus}
     >
       <form onSubmit={submitReason} className="flex flex-col gap-4">
         {errorMessage && (
@@ -39,11 +50,13 @@ export function DebtBlockExceptionDialog({ pending, errorMessage, onSubmit, onCl
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             maxLength={REASON_MAX_LENGTH}
-            aria-describedby={REASON_HINT_ID}
+            aria-invalid={reasonError ? true : undefined}
+            aria-describedby={reasonError ? `${REASON_HINT_ID} ${REASON_ERROR_ID}` : REASON_HINT_ID}
           />
           <span id={REASON_HINT_ID} className="text-size-12 text-ink-faint">
             De 5 a 500 caracteres.
           </span>
+          <FieldError id={REASON_ERROR_ID}>{reasonError}</FieldError>
         </div>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={pending}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -103,5 +103,51 @@ describe('DebtBlockExceptionPanel', () => {
 
     expect(await screen.findByText('Tu habilitación venció.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pedir habilitación' })).toBeInTheDocument();
+  });
+
+  it('given the request was just sent, when the dialog closes, then the pending line takes focus', async () => {
+    let requestState = { status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null };
+    server.use(
+      http.get(`${API}${REQUEST_PATH}`, () => HttpResponse.json(contractObject(REQUEST_PATH, requestState))),
+      http.post(`${API}${REQUEST_PATH}`, () => {
+        requestState = { ...requestState, status: 'PENDING', requestedAt: '2026-12-23T10:00:00Z' };
+        return HttpResponse.json({ authorizationRequestId: 77 }, { status: 202 });
+      }),
+    );
+    renderEnrollmentPanel();
+    const user = userEvent.setup();
+    const dialog = await openRequestDialog(user);
+    await user.type(within(dialog).getByRole('textbox', { name: 'Motivo' }), 'Cobro el sueldo el 5 de enero.');
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar pedido' }));
+
+    const pendingLine = (await screen.findByText('Tu pedido de habilitación está pendiente.')).closest('[role="status"]');
+    expect(pendingLine).toHaveFocus();
+  });
+
+  it('given the reason is shorter than five characters, when the student types it, then the field names the minimum and is marked invalid', async () => {
+    useRequestState({ status: 'NONE' });
+    renderEnrollmentPanel();
+    const user = userEvent.setup();
+    const dialog = await openRequestDialog(user);
+    const reasonField = within(dialog).getByRole('textbox', { name: 'Motivo' });
+
+    await user.type(reasonField, 'Sí');
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('El motivo tiene que tener al menos 5 caracteres.');
+    expect(reasonField).toBeInvalid();
+    expect(reasonField).toHaveAccessibleDescription(/El motivo tiene que tener al menos 5 caracteres\./);
+  });
+
+  it('given the reason is longer than five hundred characters, when it is set, then the field names the maximum and is marked invalid', async () => {
+    useRequestState({ status: 'NONE' });
+    renderEnrollmentPanel();
+    const user = userEvent.setup();
+    const dialog = await openRequestDialog(user);
+    const reasonField = within(dialog).getByRole('textbox', { name: 'Motivo' });
+
+    fireEvent.change(reasonField, { target: { value: 'a'.repeat(501) } });
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('El motivo no puede superar los 500 caracteres.');
+    expect(reasonField).toBeInvalid();
   });
 });

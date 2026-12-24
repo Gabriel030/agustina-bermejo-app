@@ -49,12 +49,12 @@ function debtBlockNoticeOf({ status, blockedByDebt, expiresAt, decisionReason, u
   return null;
 }
 
-export function DebtBlockExceptionNotice({ status, blockedByDebt, expiresAt, decisionReason, usage, onRequest }) {
+export function DebtBlockExceptionNotice({ status, blockedByDebt, expiresAt, decisionReason, usage, onRequest, noticeRef }) {
   const notice = debtBlockNoticeOf({ status, blockedByDebt, expiresAt, decisionReason, usage });
   if (!notice) return null;
   return (
     <div className="flex flex-col items-start gap-3">
-      <Notice tone={notice.tone} role={notice.role} icon={notice.icon} title={notice.title}>
+      <Notice ref={noticeRef} tabIndex={-1} tone={notice.tone} role={notice.role} icon={notice.icon} title={notice.title}>
         {notice.body}
       </Notice>
       {notice.actionLabel && (
