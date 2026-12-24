@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.dto.AddCorequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.AddPrerequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateProgramSubjectRequest;
+import com.red_escuela.backend.academicstructure.domain.PlanEditMode;
 import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.ElectiveGroup;
@@ -90,16 +91,21 @@ public class ProgramSubjectService {
     public ProgramSubject addSubject(Long programId, CreateProgramSubjectRequest request) {
         Program program = programRepository.findById(programId)
                 .orElseThrow(() -> new ProgramNotFoundException(programId));
-        return addSubjectTo(currentPlanProvider.currentPlanOf(program), request);
+        return addSubjectTo(currentPlanProvider.currentPlanOf(program), request, PlanEditMode.REGULAR);
     }
 
     @Transactional
     public ProgramSubject addSubjectToPlan(Long planId, CreateProgramSubjectRequest request) {
-        return addSubjectTo(findPlanOrThrow(planId), request);
+        return addSubjectToPlan(planId, request, PlanEditMode.REGULAR);
     }
 
-    private ProgramSubject addSubjectTo(CurriculumPlan plan, CreateProgramSubjectRequest request) {
-        plan = editPolicy.lockEditableStructureOf(plan.getId());
+    @Transactional
+    public ProgramSubject addSubjectToPlan(Long planId, CreateProgramSubjectRequest request, PlanEditMode mode) {
+        return addSubjectTo(findPlanOrThrow(planId), request, mode);
+    }
+
+    private ProgramSubject addSubjectTo(CurriculumPlan plan, CreateProgramSubjectRequest request, PlanEditMode mode) {
+        plan = editPolicy.lockEditableStructureOf(plan.getId(), mode);
         Program program = plan.getProgram();
         Long programId = program.getId();
         Subject subject = subjectRepository.findById(request.subjectId())
@@ -143,8 +149,13 @@ public class ProgramSubjectService {
 
     @Transactional
     public ProgramSubject update(Long id, UpdateProgramSubjectRequest request) {
+        return update(id, request, PlanEditMode.REGULAR);
+    }
+
+    @Transactional
+    public ProgramSubject update(Long id, UpdateProgramSubjectRequest request, PlanEditMode mode) {
         ProgramSubject programSubject = findOrThrow(id);
-        editPolicy.lockEditableStructureOf(programSubject.getPlan().getId());
+        editPolicy.lockEditableStructureOf(programSubject.getPlan().getId(), mode);
 
         if (request.curricularYear() != null) {
             programSubject.getProgram().requireCurricularYearWithinDuration(request.curricularYear());
@@ -194,8 +205,13 @@ public class ProgramSubjectService {
 
     @Transactional
     public void deactivate(Long id) {
+        deactivate(id, PlanEditMode.REGULAR);
+    }
+
+    @Transactional
+    public void deactivate(Long id, PlanEditMode mode) {
         ProgramSubject programSubject = findOrThrow(id);
-        editPolicy.lockEditableStructureOf(programSubject.getPlan().getId());
+        editPolicy.lockEditableStructureOf(programSubject.getPlan().getId(), mode);
         requireNoActiveDependents(programSubject);
         programSubject.setStatus(StatusType.INACTIVE);
         programSubjectRepository.save(programSubject);
@@ -211,9 +227,14 @@ public class ProgramSubjectService {
 
     @Transactional
     public ProgramSubjectPrerequisite addPrerequisite(Long programSubjectId, AddPrerequisiteRequest request) {
+        return addPrerequisite(programSubjectId, request, PlanEditMode.REGULAR);
+    }
+
+    @Transactional
+    public ProgramSubjectPrerequisite addPrerequisite(Long programSubjectId, AddPrerequisiteRequest request, PlanEditMode mode) {
         ProgramSubject objetivo = findOrThrow(programSubjectId);
         ProgramSubject prerequisitePropuesto = findOrThrow(request.prerequisiteProgramSubjectId());
-        editPolicy.lockEditableStructureOf(objetivo.getPlan().getId());
+        editPolicy.lockEditableStructureOf(objetivo.getPlan().getId(), mode);
 
         if (objetivo.getId().equals(prerequisitePropuesto.getId())) {
             throw new InvalidPrerequisiteException("Una materia no puede ser prerrequisito de sí misma");
@@ -311,9 +332,14 @@ public class ProgramSubjectService {
 
     @Transactional
     public void removePrerequisite(Long prerequisiteId) {
+        removePrerequisite(prerequisiteId, PlanEditMode.REGULAR);
+    }
+
+    @Transactional
+    public void removePrerequisite(Long prerequisiteId, PlanEditMode mode) {
         ProgramSubjectPrerequisite prerequisite = prerequisiteRepository.findById(prerequisiteId)
                 .orElseThrow(() -> new PrerequisiteNotFoundException(prerequisiteId));
-        editPolicy.lockEditableStructureOf(prerequisite.getProgramSubject().getPlan().getId());
+        editPolicy.lockEditableStructureOf(prerequisite.getProgramSubject().getPlan().getId(), mode);
         prerequisiteRepository.delete(prerequisite);
     }
 
@@ -343,9 +369,14 @@ public class ProgramSubjectService {
 
     @Transactional
     public ProgramSubjectCorequisite addCorequisite(Long programSubjectId, AddCorequisiteRequest request) {
+        return addCorequisite(programSubjectId, request, PlanEditMode.REGULAR);
+    }
+
+    @Transactional
+    public ProgramSubjectCorequisite addCorequisite(Long programSubjectId, AddCorequisiteRequest request, PlanEditMode mode) {
         ProgramSubject subject = findOrThrow(programSubjectId);
         ProgramSubject corequisite = findOrThrow(request.corequisiteProgramSubjectId());
-        editPolicy.lockEditableStructureOf(subject.getPlan().getId());
+        editPolicy.lockEditableStructureOf(subject.getPlan().getId(), mode);
 
         if (subject.getId().equals(corequisite.getId())) {
             throw new InvalidCorequisiteException("Una materia no puede ser co-requisito de sí misma");
@@ -376,9 +407,14 @@ public class ProgramSubjectService {
 
     @Transactional
     public void removeCorequisite(Long corequisiteId) {
+        removeCorequisite(corequisiteId, PlanEditMode.REGULAR);
+    }
+
+    @Transactional
+    public void removeCorequisite(Long corequisiteId, PlanEditMode mode) {
         ProgramSubjectCorequisite link = corequisiteRepository.findById(corequisiteId)
                 .orElseThrow(() -> new CorequisiteNotFoundException(corequisiteId));
-        editPolicy.lockEditableStructureOf(link.getProgramSubject().getPlan().getId());
+        editPolicy.lockEditableStructureOf(link.getProgramSubject().getPlan().getId(), mode);
         corequisiteRepository.delete(link);
     }
 
