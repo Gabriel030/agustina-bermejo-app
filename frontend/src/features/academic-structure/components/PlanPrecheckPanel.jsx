@@ -4,7 +4,7 @@ import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
 import { creditsBlockMessage } from '@/features/academic-structure/lib/resolutionPlan';
 
-const SUBJECT_ACTION_LINK_CLASS = 'text-size-13 font-medium text-accent underline underline-offset-2';
+const SUBJECT_ACTION_LINK_CLASS = 'text-size-13 font-medium text-primary underline underline-offset-2';
 
 export function PlanPrecheckPanel({ precheck, subjectsBasePath = null, canOpenSubjects = false }) {
   const blockMessage = creditsBlockMessage(precheck);

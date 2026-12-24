@@ -14,7 +14,7 @@ import { mappingItemsEqual } from '@/features/academic-structure/lib/resolutionP
 
 function MergeGroupHeader({ targetName, memberCount, rule, canEdit, onChange, firstIndex }) {
   return (
-    <li className="flex flex-wrap items-end justify-between gap-3 rounded-control bg-neutral-bg px-4 py-3">
+    <li className="flex flex-wrap items-end justify-between gap-3 rounded-control bg-muted px-4 py-3">
       <p className="text-size-13 text-ink">
         Fusión en <b>{targetName}</b>: {memberCount} materias de origen.
       </p>
