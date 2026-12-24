@@ -214,6 +214,9 @@ POST,/exam-boards/{id}/reopen,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reas
 POST,/exam-boards/{id}/registrations,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/exam-boards/{id}/reschedule,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/exam-boards/{id}/tribunal,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+DELETE,/exam-boards/{id}/tribunal/{instructorId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/exam-boards/{id}/tribunal/{instructorId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""replacementInstructorId"":2}"
+PUT,/exam-boards/{id}/capacity,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""capacity"":30}"
 POST,/fee-simulations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""enrollmentType"":""PROGRAM"",""enrollmentId"":1,""period"":""2027-04""}"
 GET,/financial-dashboard,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/financial-dashboard/debtors/page,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,

@@ -2,6 +2,7 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
+import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardAudit;
 import com.red_escuela.backend.evaluation.entity.ExamBoardAuditAction;
@@ -45,7 +46,7 @@ public class ExamBoardTribunalEditor {
     }
 
     @Transactional
-    public void remove(Long examBoardId, Long instructorId) {
+    public ExamBoardResponse remove(Long examBoardId, Long instructorId) {
         ExamBoard examBoard = editableBoard(examBoardId);
         List<ExamBoardInstructor> tribunal = tribunalOf(examBoard);
         ExamBoardInstructor member = memberOf(tribunal, examBoardId, instructorId);
@@ -54,10 +55,11 @@ public class ExamBoardTribunalEditor {
         }
         tribunal.remove(member);
         audit(examBoardId, ExamBoardAuditAction.TRIBUNAL_MEMBER_REMOVED, String.valueOf(instructorId));
+        return ExamBoardResponse.from(examBoard);
     }
 
     @Transactional
-    public void replace(Long examBoardId, Long instructorId, Long replacementId) {
+    public ExamBoardResponse replace(Long examBoardId, Long instructorId, Long replacementId) {
         ExamBoard examBoard = editableBoard(examBoardId);
         List<ExamBoardInstructor> tribunal = tribunalOf(examBoard);
         ExamBoardInstructor member = memberOf(tribunal, examBoardId, instructorId);
@@ -69,6 +71,7 @@ public class ExamBoardTribunalEditor {
         tribunal.remove(member);
         tribunal.add(assignmentOf(examBoard, replacement));
         audit(examBoardId, ExamBoardAuditAction.TRIBUNAL_MEMBER_REPLACED, instructorId + "->" + replacementId);
+        return ExamBoardResponse.from(examBoard);
     }
 
     private ExamBoard editableBoard(Long examBoardId) {

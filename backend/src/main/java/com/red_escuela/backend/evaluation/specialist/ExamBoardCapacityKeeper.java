@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardAudit;
 import com.red_escuela.backend.evaluation.entity.ExamBoardAuditAction;
@@ -50,7 +51,7 @@ public class ExamBoardCapacityKeeper {
     }
 
     @Transactional
-    public ExamBoard change(Long examBoardId, Integer capacity) {
+    public ExamBoardResponse change(Long examBoardId, Integer capacity) {
         ExamBoard examBoard = lockedBoard(examBoardId);
         if (examBoard.getStatus() != ExamBoardStatus.SCHEDULED) {
             throw new ExamBoardClosedException(examBoardId);
@@ -63,7 +64,7 @@ public class ExamBoardCapacityKeeper {
         examBoard.setCapacity(capacity);
         ExamBoard saved = examBoardRepository.save(examBoard);
         audit(examBoardId, previous + "->" + capacity);
-        return saved;
+        return ExamBoardResponse.from(saved).withRegisteredCount((int) registered);
     }
 
     private ExamBoard lockedBoard(Long examBoardId) {
