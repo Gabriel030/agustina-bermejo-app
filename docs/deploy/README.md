@@ -184,12 +184,14 @@ existen `--accept-destructive` (diagnóstico) y `--accept-drop-database` (restau
 
 Antes: poner `APP_VERSION=<tag>` en `deploy/.env` (el script falla si no coincide con el tag).
 Opciones: `--env-file <ruta>` (por defecto `deploy/.env`); `BACKUP_DIR`, `--env-file` y `--restore` pueden ser rutas relativas al directorio desde el que se corre. Variables: `BACKUP_DIR` (obligatoria),
-`SMOKE_BASE_URL` (por defecto `https://<SITE_ADDRESS>`), `DEPLOY_MIN_FREE_MB` (2048),
+`SMOKE_BASE_URL` (por defecto `https://<SITE_ADDRESS>`; con `SITE_ADDRESS=:80` es
+`http://localhost:<HTTP_PORT>`, o `http://<BIND_IP>:<HTTP_PORT>` si hay `BIND_IP`), `DEPLOY_MIN_FREE_MB` (2048),
 `DEPLOY_HEALTH_TIMEOUT` (300 s).
 
 Qué hace, en orden:
 
-1. Prechequeos: Docker y Compose v2, el tag existe (`git fetch --tags`), árbol limpio, espacio en
+1. Prechequeos: Docker y Compose v2, las reglas de red de Docker en iptables (se omite si no se
+   pueden leer), el tag existe (`git fetch --tags`), árbol limpio, espacio en
    `BACKUP_DIR` y `APP_VERSION` igual al tag.
 2. Anota la versión actual (tag de la imagen del backend en marcha) y el commit, y la versión de Flyway.
    Se niega a seguir si la versión anterior es vacía o `local`, si faltan sus imágenes locales (el
@@ -239,9 +241,29 @@ restauración falla imprime cómo seguir. `--accept-drop-database` salta la preg
   rollback automático el árbol queda en el commit anterior (cabeza separada).
 
 Los scripts son idempotentes, no escriben secretos en pantalla ni en argumentos (leen del
-`deploy/.env` solo `APP_VERSION` y `SITE_ADDRESS`) y se prueban con `docker` y `git` simulados:
+`deploy/.env` solo `APP_VERSION`, `SITE_ADDRESS`, `HTTP_PORT` y `BIND_IP`) y se prueban con `docker` y `git` simulados:
 `bash deploy/deploy.test.sh`. Una versión por workflow con SSH (opción B) se puede sumar después
 sobre los mismos scripts.
+
+### El firewall y las reglas de Docker
+
+El servicio `nftables` de Debian ejecuta `nft flush ruleset` al detenerse o reiniciarse, lo que borra
+también las reglas de red de Docker. Los contenedores en marcha siguen respondiendo, pero el
+siguiente `up` que recree uno con puertos publicados falla con `No chain/target/match by that name`.
+
+En cada servidor, crear `/etc/systemd/system/nftables.service.d/keep-docker-rules.conf` para que al
+detenerse borre solo la tabla propia (reemplazar `seguridad_iab` por la tabla de ese
+`/etc/nftables.conf`):
+
+```ini
+[Service]
+ExecStop=
+ExecStop=-/usr/sbin/nft delete table inet seguridad_iab
+```
+
+Después, `systemctl daemon-reload`. `/etc/nftables.conf` no debe contener `flush ruleset`. Si las
+reglas ya se borraron, `systemctl restart docker` las recrea (reinicia todos los contenedores).
+`deploy/preflight.sh` y `deploy/deploy.sh` verifican que estén antes de seguir.
 
 ## Actualizar a una versión nueva (con migraciones)
 

@@ -140,12 +140,38 @@ check_images_exist() {
   fi
 }
 
+published_http_url() {
+  local host port
+  host="${BIND_IP:-$(read_env_value BIND_IP)}"
+  port="${HTTP_PORT:-$(read_env_value HTTP_PORT)}"
+  case "$host" in
+    ""|0.0.0.0) host="localhost" ;;
+  esac
+  printf 'http://%s:%s' "$host" "${port:-80}"
+}
+
+docker_network_rules_state() {
+  command -v iptables >/dev/null 2>&1 || { printf 'unknown'; return 0; }
+  iptables -t nat -S >/dev/null 2>&1 || { printf 'unknown'; return 0; }
+  if iptables -t nat -S DOCKER >/dev/null 2>&1; then
+    printf 'present'
+  else
+    printf 'missing'
+  fi
+}
+
+check_docker_network_rules() {
+  [ "$(docker_network_rules_state)" != missing ] \
+    || die "Faltan las reglas de red de Docker (cadena DOCKER de iptables): los contenedores no podrían publicar puertos. Reiniciar Docker (systemctl restart docker) y repetir; ver «El firewall y las reglas de Docker» en docs/deploy/README.md."
+}
+
 resolve_smoke_url() {
   local url="${SMOKE_BASE_URL:-}" site
   if [ -z "$url" ]; then
     site="$(read_env_value SITE_ADDRESS)"
     case "$site" in
       "") die "Falta SITE_ADDRESS en $ENV_FILE o SMOKE_BASE_URL para la prueba posterior." ;;
+      :80) url="$(published_http_url)" ;;
       :*) url="http://localhost$site" ;;
       http://*|https://*) url="$site" ;;
       *) url="https://$site" ;;

@@ -120,6 +120,7 @@ trap on_exit EXIT
 
 say "== 1/6 Prechequeos =="
 check_docker
+check_docker_network_rules
 check_env_file
 check_backup_dir
 check_free_disk
