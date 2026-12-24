@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.dto;
 
+import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -20,7 +21,16 @@ public record CreateCourseRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) TeachingMode teachingMode,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime registrationStart, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime registrationEnd, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Currency currency,
         @Nullable @Positive(message = "La carga horaria debe ser mayor a cero") Integer durationHours,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<Long> responsiblePreceptorIds) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<Long> responsiblePreceptorIds,
+        @Nullable CatalogArea area) {
+
+    public CreateCourseRequest(String name, Long termId, String schedule, Integer capacity, Money price,
+                               Integer durationMonths, TeachingMode teachingMode,
+                               LocalDateTime registrationStart, LocalDateTime registrationEnd, Currency currency,
+                               Integer durationHours, List<Long> responsiblePreceptorIds) {
+        this(name, termId, schedule, capacity, price, durationMonths, teachingMode, registrationStart, registrationEnd,
+                currency, durationHours, responsiblePreceptorIds, null);
+    }
 
     public CreateCourseRequest(String name, Long termId, String schedule, Integer capacity, Money price,
                                Integer durationMonths, TeachingMode teachingMode,

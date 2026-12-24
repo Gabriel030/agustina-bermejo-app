@@ -877,6 +877,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STUDENT_HAS_ACTIVE_ENROLLMENTS` | no | `StudentHasActiveEnrollmentsException` | identity |
 | `STUDENT_HAS_DEBT` | no | `StudentHasDebtException` | graduation |
 | `STUDENT_NOT_WITHDRAWN` | no | `StudentNotWithdrawnException` | identity |
+| `STUDENT_WITHOUT_DEBT` | no | `StudentWithoutDebtException` | graduation |
 | `SUBJECT_ALREADY_APPROVED` | no | `SubjectAlreadyApprovedException` | enrollment |
 | `SUBJECT_ALREADY_EXISTS` | no | `SubjectAlreadyExistsException` | academicstructure |
 | `SUBJECT_ALREADY_REGULAR` | no | `SubjectAlreadyRegularException` | enrollment |
