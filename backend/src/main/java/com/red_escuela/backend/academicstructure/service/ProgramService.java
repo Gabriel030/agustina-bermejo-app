@@ -2,6 +2,8 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.api.CurrentCurriculumPlanProvider;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 
+import com.red_escuela.backend.academicstructure.domain.CreditsUsage;
+import com.red_escuela.backend.shared.exception.RequestFieldRequiredException;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateProgramRequest;
 import com.red_escuela.backend.identity.entity.Person;
@@ -54,10 +56,13 @@ public class ProgramService {
         requirePositive(request.price(), "la cuota");
         requirePositive(request.enrollmentFeeAmount(), "la matrícula");
         Currency currency = resolveCurrency(request.price(), request.enrollmentFeeAmount(), request.currency());
+        boolean usesCredits = request.usesCreditsOrDefault();
+        requireCreditsWhenUsed(usesCredits, request.totalCreditsRequired());
         Program program = Program.builder()
                 .name(request.name())
                 .totalYears(request.totalYears())
-                .totalCreditsRequired(request.totalCreditsRequired())
+                .usesCredits(usesCredits)
+                .totalCreditsRequired(CreditsUsage.creditsOf(usesCredits, request.totalCreditsRequired(), "totalCreditsRequired"))
                 .totalHoursRequired(request.totalHoursRequired())
                 .teachingMode(request.teachingMode())
                 .level(request.level())
@@ -80,6 +85,7 @@ public class ProgramService {
         Person actor = currentPersonService.resolveCurrentPerson();
         Optional.ofNullable(request.getName()).ifPresent(program::setName);
         boolean changesTotals = request.getTotalYears() != null || request.getTotalCreditsRequired() != null
+                || request.getUsesCredits() != null
                 || request.getTotalHoursRequired() != null;
         CurriculumPlan currentPlan = changesTotals ? currentPlanProvider.currentPlanOfAdoptingItsTotals(program) : null;
         if (currentPlan != null) {
@@ -88,7 +94,7 @@ public class ProgramService {
         Optional.ofNullable(request.getTotalYears()).ifPresent(program::setTotalYears);
         adjustIfChanged(program, OfferingFee.MONTHLY_INSTALLMENT, request.getPrice(), actor, listPriceReader.findProgramTuition(program.getId()));
         adjustIfChanged(program, OfferingFee.ENROLLMENT_FEE, request.getEnrollmentFeeAmount(), actor, listPriceReader.findProgramEnrollmentFee(program.getId()));
-        Optional.ofNullable(request.getTotalCreditsRequired()).ifPresent(program::setTotalCreditsRequired);
+        changeCreditsUsage(program, request);
         applyClearable(request.getTotalHoursRequired(), program::setTotalHoursRequired);
         if (currentPlan != null) {
             currentPlan.mirrorTotalsOf(program);
@@ -98,6 +104,21 @@ public class ProgramService {
         applyClearable(blankAsEmpty(request.getGraduationProfile()), program::setGraduationProfile);
         applyClearable(blankAsEmpty(request.getAdmissionRequirements()), program::setAdmissionRequirements);
         return withListPrices(programRepository.save(program));
+    }
+
+    private static void changeCreditsUsage(Program program, UpdateProgramRequest request) {
+        Optional.ofNullable(request.getUsesCredits()).ifPresent(program::setUsesCredits);
+        boolean creditsChanged = request.getTotalCreditsRequired() != null || !program.isUsesCredits();
+        if (creditsChanged) {
+            program.setTotalCreditsRequired(CreditsUsage.creditsOf(program.isUsesCredits(),
+                    request.getTotalCreditsRequired(), "totalCreditsRequired"));
+        }
+    }
+
+    private static void requireCreditsWhenUsed(boolean usesCredits, Integer totalCreditsRequired) {
+        if (usesCredits && totalCreditsRequired == null) {
+            throw new RequestFieldRequiredException("totalCreditsRequired es obligatorio cuando la carrera usa créditos");
+        }
     }
 
     private static <T> void applyClearable(Optional<T> requested, Consumer<T> setter) {

@@ -16,18 +16,31 @@ public record CreateProgramRequest(
         @NotNull Integer totalYears,
         @NonNegativeMoney Money price,
         @NonNegativeMoney Money enrollmentFeeAmount,
-        @NotNull @Min(0) Integer totalCreditsRequired,
+        @Min(0) Integer totalCreditsRequired,
         Integer totalHoursRequired,
         TeachingMode teachingMode,
         ProgramLevel level,
         String graduationProfile,
         String admissionRequirements,
-        Currency currency) {
+        Currency currency,
+        Boolean usesCredits) {
+
+    public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
+                                Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
+                                ProgramLevel level, String graduationProfile, String admissionRequirements,
+                                Currency currency) {
+        this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
+                level, graduationProfile, admissionRequirements, currency, null);
+    }
+
+    public boolean usesCreditsOrDefault() {
+        return usesCredits == null || usesCredits;
+    }
 
     public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
                                 Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
                                 ProgramLevel level, String graduationProfile, String admissionRequirements) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, null);
+                level, graduationProfile, admissionRequirements, null, null);
     }
 }

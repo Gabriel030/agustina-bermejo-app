@@ -9,7 +9,8 @@ import java.time.LocalDate;
 public record UpdateCurriculumPlanRequest(
         String name, LocalDate validFrom, LocalDate graduationDeadline,
         Integer totalYears, Integer totalCreditsRequired, Integer totalHoursRequired,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long resolutionId) implements SelfValidatingRequest {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long resolutionId,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean usesCredits) implements SelfValidatingRequest {
     public UpdateCurriculumPlanRequest {
         RequestLimits.requireMaxLength("name", name, RequestLimits.SHORT_TEXT);
         RequestLimits.requireAtMost("totalYears", totalYears, 20);
@@ -19,10 +20,16 @@ public record UpdateCurriculumPlanRequest(
 
     public UpdateCurriculumPlanRequest(String name, LocalDate validFrom, LocalDate graduationDeadline,
                                        Integer totalYears, Integer totalCreditsRequired, Integer totalHoursRequired) {
-        this(name, validFrom, graduationDeadline, totalYears, totalCreditsRequired, totalHoursRequired, null);
+        this(name, validFrom, graduationDeadline, totalYears, totalCreditsRequired, totalHoursRequired, null, null);
+    }
+
+    public UpdateCurriculumPlanRequest(String name, LocalDate validFrom, LocalDate graduationDeadline,
+                                       Integer totalYears, Integer totalCreditsRequired, Integer totalHoursRequired,
+                                       Long resolutionId) {
+        this(name, validFrom, graduationDeadline, totalYears, totalCreditsRequired, totalHoursRequired, resolutionId, null);
     }
 
     public boolean changesTotals() {
-        return totalYears != null || totalCreditsRequired != null || totalHoursRequired != null;
+        return totalYears != null || totalCreditsRequired != null || totalHoursRequired != null || usesCredits != null;
     }
 }
