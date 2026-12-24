@@ -1,0 +1,128 @@
+import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/test/mocks/server';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { termFixture } from '@/test/fixtures/terms';
+import { annualDiscountDefinition, annualSettingsVersion } from '@/test/fixtures/annualUpfrontConfiguration';
+import { YearBillingConfigPage } from './YearBillingConfigPage';
+
+const API = 'http://localhost:8080';
+const SETTINGS = `${API}/billing-configuration/ANNUAL_UPFRONT/programs/12/terms/7`;
+
+const TEMPLATE = {
+  id: 3, programId: 12, termId: 7, recurringFeeInvoicesCount: 10, enrollmentFeeCount: 1, firstEnrollmentFeeMonth: 2,
+  secondEnrollmentFeeMonth: null, enrollmentFeeLeadMonths: 1, lateEnrollmentFeeDueDays: 10, paysWhilePaused: false, blocksEnrollment: true, blocksExamRegistration: true,
+  blocksCertificates: true, requireEnrollmentFeeForFinalExamOnlyStudents: false,
+};
+
+function mockAnnualUpfront({ definitions = [annualDiscountDefinition()], onRequest } = {}) {
+  server.use(
+    http.get(`${API}/discount-definitions`, () => HttpResponse.json(definitions)),
+    http.get(`${SETTINGS}/versions`, () => HttpResponse.json([annualSettingsVersion()])),
+    http.post(`${SETTINGS}/changes`, async ({ request }) => {
+      onRequest?.('settings', await request.json());
+      return HttpResponse.json(annualSettingsVersion({ status: 'PROPOSED' }), { status: 200 });
+    }),
+    http.post(`${API}/discount-definitions/21/closure`, async ({ request }) => {
+      onRequest?.('closure', await request.json());
+      return HttpResponse.json({}, { status: 201 });
+    }),
+  );
+}
+
+function renderPage() {
+  return renderWithProviders(
+    <YearBillingConfigPage template={TEMPLATE} title="Año lectivo 2027" term={termFixture({ id: 7, year: 2027 })} onClose={vi.fn()} />,
+  );
+}
+
+describe('YearBillingConfigPage annual upfront block', () => {
+  it('given an active annual upfront definition, when the page loads, then shows its switch, deadline, percent and the example', async () => {
+    mockAnnualUpfront();
+    renderPage();
+
+    expect(await screen.findByRole('switch', { name: 'Pago anual' })).toBeChecked();
+    expect(screen.getByLabelText('Descuento')).toHaveValue(12);
+    expect(screen.getByLabelText('Fecha límite de pedido')).toHaveValue('28/02/2027');
+    expect(await screen.findByText('Cómo queda un ejemplo')).toBeInTheDocument();
+    expect(screen.getByText(/1\.628\.000/)).toBeInTheDocument();
+  });
+
+  it('given no active annual upfront definition, when the page loads, then says there is no annual payment for the year', async () => {
+    mockAnnualUpfront({ definitions: [] });
+    renderPage();
+
+    expect(await screen.findByText('Todavía no hay un pago anual para 2027')).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Pago anual' })).not.toBeInTheDocument();
+  });
+
+  it('given a percent outside 1 to 100, when reviewing, then the review stays blocked and the field says why', async () => {
+    mockAnnualUpfront();
+    const user = userEvent.setup();
+    renderPage();
+
+    const percent = await screen.findByLabelText('Descuento');
+    await user.clear(percent);
+    await user.type(percent, '150');
+
+    expect(await screen.findByText('El porcentaje va de 1 a 100.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('given a new percent, when reviewing, then the confirm step shows the new rate and asks for a reason', async () => {
+    mockAnnualUpfront();
+    const user = userEvent.setup();
+    renderPage();
+
+    const percent = await screen.findByLabelText('Descuento');
+    await user.clear(percent);
+    await user.type(percent, '14');
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+
+    const discountRow = screen.getByRole('group', { name: 'Descuento' });
+    expect(discountRow).toHaveTextContent('12 %');
+    expect(discountRow).toHaveTextContent('14 %');
+    expect(screen.getByLabelText('Motivo del cierre de la definición actual')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
+  });
+
+  it('given only the deadline changes, when confirming, then proposes the new deadline without asking for a reason', async () => {
+    const requests = [];
+    mockAnnualUpfront({ onRequest: (kind, body) => requests.push({ kind, body }) });
+    const user = userEvent.setup();
+    renderPage();
+
+    const deadline = await screen.findByLabelText('Fecha límite de pedido');
+    await user.clear(deadline);
+    await user.type(deadline, '15/03/2027');
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+
+    expect(screen.queryByLabelText('Motivo del cierre de la definición actual')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0]).toMatchObject({ kind: 'settings', body: { changeReason: '', values: { requestDeadline: '2027-03-15', paymentDeadlineHours: 72 } } });
+  });
+
+  it('given the annual upfront switched off, when confirming, then closes the definition only after a reason', async () => {
+    const requests = [];
+    mockAnnualUpfront({ onRequest: (kind, body) => requests.push({ kind, body }) });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('switch', { name: 'Pago anual' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+
+    const save = screen.getByRole('button', { name: 'Guardar cambios' });
+    expect(save).toBeDisabled();
+    await user.type(screen.getByLabelText('Motivo del cierre de la definición actual'), 'Se discontinúa el beneficio');
+    await waitFor(() => expect(save).toBeEnabled());
+    await user.click(save);
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0]).toEqual({ kind: 'closure', body: { reason: 'Se discontinúa el beneficio' } });
+  });
+});
