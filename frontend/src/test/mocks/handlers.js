@@ -19,6 +19,7 @@ import {
 } from '@/test/fixtures/certificates';
 import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
+import { contractObject } from '@/test/fixtures/fromContract';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
@@ -911,6 +912,10 @@ export const handlers = [
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
+  http.get(`${API}/me/certificate-exceptions`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/me/certificate-exceptions`, () =>
+    HttpResponse.json(contractObject('/me/certificate-exceptions', { status: 'PENDING' }), { status: 201 }),
+  ),
   ...constanciasHandlers,
   ...reportHandlers,
   ...subjectEquivalenceHandlers,
