@@ -26,6 +26,7 @@ export function sectionEnrollment(overrides = {}) {
       subjectName: 'Bases de Datos',
       sectionName: 'Comisión B',
       schedule: 'Lun y Mié 19:00–21:00',
+      slots: [],
       instructorTitular: 'Marcos Giménez',
       status: 'IN_PROGRESS',
       ...overrides,

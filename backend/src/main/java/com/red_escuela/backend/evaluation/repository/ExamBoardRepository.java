@@ -32,6 +32,18 @@ public interface ExamBoardRepository extends JpaRepository<ExamBoard, Long> {
     List<ExamBoard> findScheduledBoardsOfTribunalMember(@Param("personId") Long personId, @Param("now") LocalDateTime now);
 
     @Query("""
+            select distinct b from ExamBoard b join b.tribunal t
+            left join fetch b.subject
+            left join fetch b.courseSubject
+            where t.instructor.id = :instructorId
+              and b.examDate >= :start and b.examDate < :endExclusive
+            order by b.examDate, b.id
+            """)
+    List<ExamBoard> findBoardsOfTribunalInstructorBetween(
+            @Param("instructorId") Long instructorId, @Param("start") LocalDateTime start,
+            @Param("endExclusive") LocalDateTime endExclusive);
+
+    @Query("""
             select b from ExamBoard b join fetch b.subject s
             where b.status = com.red_escuela.backend.evaluation.entity.ExamBoardStatus.SCHEDULED
               and b.examDate >= :start and b.examDate < :endExclusive

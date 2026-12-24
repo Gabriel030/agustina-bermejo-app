@@ -23,6 +23,7 @@ function renderDetail(status, gradeItems = [{ id: 1, enrollmentId: 7, type: 'EXA
           status,
           instructorTitular: 'Ana Pérez',
           schedule: 'Lunes 18:00',
+          slots: [],
           instructorAdjunto: 'Luis Gómez',
           attemptNumber: 1,
           curricularTerm: 'FIRST',

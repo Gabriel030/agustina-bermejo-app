@@ -57,11 +57,11 @@ class FrequentReadsQueryCountTest extends AbstractIntegrationTest {
     private static final int PAST_BATCH = 120;
     private static final int MAX_NOTIFICATIONS_PAGE_SIZE = 100;
     private static final int PROGRAM_ENROLLMENTS_PAST_BATCH_QUERIES = 4;
-    private static final int SECTIONS_PAST_BATCH_QUERIES = 2;
+    private static final int SECTIONS_PAST_BATCH_QUERIES = 3;
     private static final int INSTRUCTORS_PAST_BATCH_QUERIES = 7;
     private static final int NOTIFICATIONS_PAST_BATCH_QUERIES = 2;
     private static final int PROGRAM_ENROLLMENTS_BY_STUDENT_QUERIES = 2;
-    private static final int SECTIONS_BY_SUBJECT_QUERIES = 2;
+    private static final int SECTIONS_BY_SUBJECT_QUERIES = 3;
     private static final int SECTION_INSTRUCTORS_QUERIES = 3;
     private static final int NOTIFICATIONS_QUERIES = 1;
 

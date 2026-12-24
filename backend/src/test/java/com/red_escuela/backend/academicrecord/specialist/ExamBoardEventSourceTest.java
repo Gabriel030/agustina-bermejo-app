@@ -1,7 +1,9 @@
 package com.red_escuela.backend.academicrecord.specialist;
 
 import com.red_escuela.backend.academicrecord.dto.CalendarEvent;
+import com.red_escuela.backend.academicrecord.dto.CalendarOwner;
 import com.red_escuela.backend.academicrecord.dto.CalendarEventStatus;
+import com.red_escuela.backend.evaluation.api.InstructorExamBoardReader;
 import com.red_escuela.backend.evaluation.api.StudentExamBoardReader;
 import com.red_escuela.backend.evaluation.api.StudentExamBoardView;
 import org.junit.jupiter.api.Test;
@@ -23,12 +25,12 @@ class ExamBoardEventSourceTest {
 
     private final StudentExamBoardReader reader = mock(StudentExamBoardReader.class);
     private final Clock clock = Clock.fixed(NOW.toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
-    private final ExamBoardEventSource source = new ExamBoardEventSource(reader, clock);
+    private final ExamBoardEventSource source = new ExamBoardEventSource(reader, mock(InstructorExamBoardReader.class), new ExamBoardEventFactory(), clock);
 
     private List<CalendarEvent> eventsOf(LocalDateTime examDate, String boardStatus, String registrationStatus) {
         when(reader.listForStudent(any(), any(), any())).thenReturn(List.of(
                 new StudentExamBoardView(7L, "Anatomia", examDate, "Aula 1", boardStatus, registrationStatus, false)));
-        return source.eventsFor(new CalendarQuery(1L, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 6, 1), List.of(), List.of()));
+        return source.eventsFor(new CalendarQuery(CalendarOwner.student(1L), LocalDate.of(2026, 4, 1), LocalDate.of(2026, 6, 1), List.of(), List.of()));
     }
 
     private CalendarEventStatus singleStatus(LocalDateTime examDate, String boardStatus, String registrationStatus) {

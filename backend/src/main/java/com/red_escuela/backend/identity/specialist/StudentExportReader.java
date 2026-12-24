@@ -40,9 +40,8 @@ public class StudentExportReader {
         return headers;
     }
 
-    public ExportPage readPage(StatusType status, String onboardingStatus, String search, String cohort,
-                               boolean withoutCohort, int page, int size, boolean includePersonalData) {
-        Page<Student> students = studentRepository.findAll(pageReader.specificationOf(status, onboardingStatus, search, cohort, withoutCohort),
+    public ExportPage readPage(StudentSearchFilters filters, int page, int size, boolean includePersonalData) {
+        Page<Student> students = studentRepository.findAll(pageReader.specificationOf(filters),
                 PageRequest.of(page, size, Sort.by("person.lastname", "person.name").and(Sort.by("id"))));
         List<List<String>> rows = students.getContent().stream().map(student -> rowOf(student, includePersonalData)).toList();
         return new ExportPage(rows, students.getTotalElements());
