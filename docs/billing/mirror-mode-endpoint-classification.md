@@ -103,6 +103,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | LatePaymentSettingsController | create | POST | `/late-payment-settings` | WRITE | Configuración: crea la regla de mora |
 | LatePaymentSettingsController | current | GET | `/late-payment-settings/current` | READ | Lectura |
 | ManualMonthlyInvoiceIssuanceController | issueMonthlyInvoicesManually | POST | `/monthly-invoice-runs/manual-issuances` | WRITE | Emite facturas mensuales de forma manual |
+| MeDebtBlockExceptionRequestController | requestException | POST | `/me/debt-block-exception-requests` | WRITE | Pide la habilitación por mora: abre una solicitud de aprobación |
+| MeDebtBlockExceptionRequestController | requestState | GET | `/me/debt-block-exception-requests` | READ | Lectura |
 | MeInvoiceController | myReceipts | GET | `/me/bank-transfer-receipts` | READ | Lectura |
 | MeInvoiceController | myCourseInstallments | GET | `/me/course-enrollments/{id}/invoices` | READ | Lectura |
 | MeInvoiceController | myPaymentStatus | GET | `/me/enrollment-payment-status` | READ | Lectura |
