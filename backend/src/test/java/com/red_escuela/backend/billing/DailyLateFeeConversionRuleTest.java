@@ -23,6 +23,7 @@ class DailyLateFeeConversionRuleTest {
     }
 
     @Test
+    @Tag("D-382")
     void migrationConvertsTheMonthlyRateDividingByThirtyRoundedToFourDecimals() throws IOException {
         Matcher conversion = CONVERSION.matcher(migration());
 

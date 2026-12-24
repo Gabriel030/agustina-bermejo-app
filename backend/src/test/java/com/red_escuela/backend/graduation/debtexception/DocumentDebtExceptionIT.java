@@ -1,5 +1,6 @@
 package com.red_escuela.backend.graduation.debtexception;
 
+import static com.red_escuela.backend.shared.domain.TestMoney.ars;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -7,6 +8,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.red_escuela.backend.academicstructure.CycleTestFixtures;
+import com.red_escuela.backend.billing.invoice.domain.FeeType;
+import com.red_escuela.backend.billing.support.BillingTestFixtures;
+import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
+import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.graduation.debtexception.port.DebtExceptionDocument;
 import com.red_escuela.backend.graduation.debtexception.port.DebtExceptionDocumentIssuer;
@@ -35,6 +41,8 @@ import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.time.MutableClock;
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -134,8 +142,8 @@ class DocumentDebtExceptionIT extends AbstractIntegrationTest {
         permissionSnapshotCache.invalidate();
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2026, 11, 10, 10, 0));
         transactions.executeWithoutResult(status -> {
-            studentId = persistStudent().getId();
-            otherStudentId = persistStudent().getId();
+            studentId = persistStudentWithDebt().getId();
+            otherStudentId = persistStudentWithDebt().getId();
             administrative = persistPerson("ADMINISTRATIVO");
             administrativeToken = jwtService.generateAccessToken(administrative);
             directorToken = jwtService.generateAccessToken(persistPerson("DIRECTOR"));
@@ -151,6 +159,17 @@ class DocumentDebtExceptionIT extends AbstractIntegrationTest {
         jdbc.update("delete from role_permission where role = 'SUBDIRECTOR' and permission_id = (select id from permission where code = 'document.debt-exception.issue')");
         permissionSnapshotCache.invalidate();
         jdbc.update("delete from document_debt_exception");
+    }
+
+    @Test
+    void studentWithoutDebtIsRejectedAndNothingIsSaved() throws Exception {
+        Long studentWithoutDebtId = transactions.execute(status -> persistStudent().getId());
+
+        issue(administrativeToken, studentWithoutDebtId, "GRADUATION_CERTIFICATE", REASON, 5)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("STUDENT_WITHOUT_DEBT"));
+
+        assertThat(jdbc.queryForObject("select count(*) from document_debt_exception", Integer.class)).isZero();
     }
 
     @Test
@@ -604,6 +623,20 @@ class DocumentDebtExceptionIT extends AbstractIntegrationTest {
 
     private void actAs(Person person) {
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(person.getId().toString(), null));
+    }
+
+    private Student persistStudentWithDebt() {
+        Student student = persistStudent();
+        ProgramEnrollment enrollment = new ProgramEnrollment();
+        enrollment.setStudent(student);
+        enrollment.setProgram(new CycleTestFixtures(entityManager).program());
+        enrollment.setStatus(ProgramEnrollmentStatus.ENROLLED);
+        enrollment.setEnrollmentDate(LocalDateTime.of(2026, 3, 1, 10, 0));
+        entityManager.persist(enrollment);
+        entityManager.flush();
+        BillingTestFixtures.invoice().forProgramEnrollment(enrollment).ofType(FeeType.MONTHLY_INSTALLMENT)
+                .forPeriod(YearMonth.of(2026, 3)).dueOn(LocalDate.of(2026, 3, 10)).withBaseAmount(ars(15000)).build();
+        return student;
     }
 
     private Student persistStudent() {
