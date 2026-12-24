@@ -15,6 +15,7 @@ import {
   CLOSURE_LIST_PAGE_SIZE,
   CLOSURE_LIST_STATUS,
   CLOSURE_SORT_BY_COLUMN,
+  CLOSURE_STATUS_FILTER_OPTIONS,
   closureColumnOfSort,
   closureSheetPath,
 } from '../lib/closureList';
@@ -74,15 +75,19 @@ export function ClosureListPage({ role }) {
 
   const columns = useMemo(() => buildClosureListColumns(role, from), [role, from]);
   const facets = useMemo(
-    () => ({ term: terms.map((term) => ({ value: String(term.id), label: term.description })) }),
+    () => ({ term: terms.map((term) => ({ value: String(term.id), label: term.description })), status: CLOSURE_STATUS_FILTER_OPTIONS }),
     [terms],
   );
-  const columnFilters = filters.termId ? [{ id: 'term', value: [filters.termId] }] : [];
+  const columnFilters = [
+    ...(filters.termId ? [{ id: 'term', value: [filters.termId] }] : []),
+    ...(filters.status ? [{ id: 'status', value: [filters.status] }] : []),
+  ];
   const hasFilters = Boolean(filters.status || filters.termId || filters.q);
 
   const changeColumnFilters = (next) => {
     const term = next.find((filter) => filter.id === 'term');
-    update({ termId: term?.value[0] ?? '' });
+    const status = next.find((filter) => filter.id === 'status');
+    update({ termId: term?.value[0] ?? '', status: status?.value[0] ?? null });
   };
   const clearFilters = () => update({ status: null, termId: '', q: '' });
   const sorting = filters.sort ? [{ id: closureColumnOfSort(filters.sort), desc: filters.descending }] : [];

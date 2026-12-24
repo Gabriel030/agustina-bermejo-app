@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Building2 } from 'lucide-react';
+import { Building2, TriangleAlert } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
+import { Notice } from '@/components/Notice';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -54,6 +55,11 @@ export function InstitutoDetalle() {
 
   return (
     <PageContainer title={institute.name} description={description} action={<StatusPill tone={state.tone} dot>{state.label}</StatusPill>}>
+      {institute.connectionState === 'OFFLINE' && (
+        <Notice tone="warning" icon={TriangleAlert} title="El instituto está sin conexión" role="status">
+          Los cambios quedan pendientes y se aplican cuando vuelva.
+        </Notice>
+      )}
       {sibling && (
         <Link to={`${PLATFORM_BASE_PATH}/institutos/${sibling.id}`} className="inline-flex min-h-11 items-center text-size-13 font-semibold text-primary hover:underline">
           También registrado en {ENVIRONMENT_LABELS[sibling.environment]}
