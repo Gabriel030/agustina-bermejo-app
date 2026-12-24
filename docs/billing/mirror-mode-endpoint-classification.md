@@ -52,8 +52,15 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | BankTransferReceiptSubmissionController | submitReceiptOnBehalfOfStudent | POST | `/students/{studentId}/bank-transfer-receipts` | WRITE | Carga un comprobante de transferencia: inicia el registro de un cobro |
 | BillingConfigurationAlertController | list | GET | `/billing/configuration-alerts` | READ | Lectura |
 | BillingForecastController | getForecast | GET | `/billing/forecast` | READ | Lectura |
+| BillingForecastSnapshotController | listSnapshots | GET | `/billing/forecast/snapshots` | READ | Lectura |
+| BillingForecastSnapshotController | saveSnapshot | POST | `/billing/forecast/snapshots` | WRITE | Guarda una foto de la proyección de ingresos |
 | BillingMetricsController | getFirstMonth | GET | `/billing/metrics/first-month` | READ | Lectura |
 | BillingMetricsController | getPanel | GET | `/billing/metrics/{panel}` | READ | Lectura |
+| BillingRecipientController | getOwn | GET | `/me/billing-recipient` | READ | Lectura |
+| BillingRecipientController | changeOwn | PUT | `/me/billing-recipient` | WRITE | Modifica a nombre de quién se factura |
+| BillingRecipientController | getStudent | GET | `/students/{studentId}/billing-recipient` | READ | Lectura |
+| BillingRecipientController | changeStudent | PUT | `/students/{studentId}/billing-recipient` | WRITE | Modifica a nombre de quién se factura |
+| BillingRecipientController | listChanges | GET | `/students/{studentId}/billing-recipient/history` | READ | Lectura |
 | BillingRunAlertController | list | GET | `/billing-run-alerts` | READ | Lectura |
 | BillingRunController | list | GET | `/billing-runs` | READ | Lectura |
 | BillingRunController | executeTodaysNightlyRun | POST | `/billing-runs/executions` | WRITE | Ejecuta la corrida nocturna de facturación |
@@ -103,6 +110,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | LatePaymentSettingsController | create | POST | `/late-payment-settings` | WRITE | Configuración: crea la regla de mora |
 | LatePaymentSettingsController | current | GET | `/late-payment-settings/current` | READ | Lectura |
 | ManualMonthlyInvoiceIssuanceController | issueMonthlyInvoicesManually | POST | `/monthly-invoice-runs/manual-issuances` | WRITE | Emite facturas mensuales de forma manual |
+| MeDebtBlockExceptionRequestController | requestException | POST | `/me/debt-block-exception-requests` | WRITE | Pide la habilitación por mora: abre una solicitud de aprobación |
+| MeDebtBlockExceptionRequestController | requestState | GET | `/me/debt-block-exception-requests` | READ | Lectura |
 | MeInvoiceController | myReceipts | GET | `/me/bank-transfer-receipts` | READ | Lectura |
 | MeInvoiceController | myCourseInstallments | GET | `/me/course-enrollments/{id}/invoices` | READ | Lectura |
 | MeInvoiceController | myPaymentStatus | GET | `/me/enrollment-payment-status` | READ | Lectura |
@@ -136,6 +145,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | PaymentPlanSelectionController | selectForProgram | POST | `/program-enrollments/{id}/payment-plan` | WRITE | Elige el plan de pago de una matrícula: define cómo se factura |
 | PaymentReversalController | reverseChargeback | POST | `/chargebacks/{chargebackId}/reversal` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
 | PaymentReversalController | revokeBankTransferApproval | POST | `/payments/{paymentId}/approval-revocation` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
+| PaymentReversalController | undoAllocation | POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | WRITE | Deshace una imputación suelta de saldo a favor |
 | PaymentReversalController | registerChargeback | POST | `/payments/{paymentId}/chargebacks` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
 | PaymentReversalPreviewController | previewChargebackReversal | POST | `/chargebacks/{chargebackId}/reversal/preview` | READ | Vista previa de la reversión de un contracargo: PreviewPaymentReversalService es de solo lectura |
 | PaymentReversalPreviewController | previewApprovalRevocation | POST | `/payments/{paymentId}/approval-revocation/preview` | READ | Vista previa de la revocación de una aprobación: PreviewPaymentReversalService es de solo lectura |

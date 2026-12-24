@@ -5,7 +5,6 @@ import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditLogEntry;
 import com.red_escuela.backend.shared.audit.AuditLogRepository;
 import com.red_escuela.backend.shared.audit.AuditRecord;
-import com.red_escuela.backend.shared.permission.RoleInheritance;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -69,7 +68,7 @@ public class AuditTrail {
                 .filter(authority -> authority.startsWith(ROLE_PREFIX))
                 .map(authority -> authority.substring(ROLE_PREFIX.length()))
                 .toList();
-        return RoleInheritance.withoutInheritedRoles(roles).stream()
+        return roles.stream()
                 .sorted()
                 .findFirst()
                 .orElse(null);

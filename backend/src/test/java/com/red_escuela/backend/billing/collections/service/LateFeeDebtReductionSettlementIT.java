@@ -41,6 +41,7 @@ class LateFeeDebtReductionSettlementIT extends AbstractLateFeeScenarioIT {
 
     @Test
     @Tag("9B2-47")
+    @Tag("D-377")
     void aPartialCreditNoteIssuesNoFinalDebitNoteAndTheMonthCloseKeepsTheFinalPriceAsBase() {
         arrange(2302);
         publishDefaults(2302);

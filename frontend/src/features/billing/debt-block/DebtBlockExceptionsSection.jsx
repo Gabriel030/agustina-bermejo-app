@@ -36,7 +36,7 @@ const GRANT_ERROR_MESSAGES = {
   DEBT_BLOCK_EXCEPTION_TERM_ALREADY_ENDED: 'El período elegido ya terminó. Elegí otro.',
 };
 
-const REVOKE_BY_DIRECTOR_ONLY = 'La otorgó el Director o el Subdirector: solo ellos pueden revocarla.';
+const REVOKE_BY_DIRECTOR_ONLY = 'La otorgó el ADMIN o el Subdirector: solo ellos pueden revocarla.';
 
 const REVOKE_ERROR_MESSAGES = {
   DEBT_BLOCK_EXCEPTION_ALREADY_REVOKED: 'La habilitación ya estaba revocada.',

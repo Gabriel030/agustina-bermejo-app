@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicrecord.specialist;
 
 import com.red_escuela.backend.academicrecord.dto.CalendarEvent;
+import com.red_escuela.backend.academicrecord.dto.CalendarOwner;
 import com.red_escuela.backend.academicstructure.api.SectionScheduleFinder;
 import com.red_escuela.backend.academicstructure.api.SectionSlotView;
 import com.red_escuela.backend.academicstructure.api.TermPeriodFinder;
@@ -38,7 +39,7 @@ class ClassEventSourceTest {
         when(scheduleFinder.findProgramSectionSlots(any(Collection.class))).thenReturn(Map.of(10L, slots));
         when(canceledFinder.findCanceled(any(), any(), any(), any())).thenReturn(List.of());
         ActiveSectionView section = new ActiveSectionView(SectionKind.PROGRAM, 10L, "Comision A", "Anatomia", 5L);
-        return source.eventsFor(new CalendarQuery(1L, MONDAY, MONDAY, List.of(section), List.of()));
+        return source.eventsFor(new CalendarQuery(CalendarOwner.student(1L), MONDAY, MONDAY, List.of(section), List.of()));
     }
 
     @Test

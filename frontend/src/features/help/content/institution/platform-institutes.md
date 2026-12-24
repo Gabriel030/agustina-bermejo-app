@@ -4,7 +4,7 @@ section: institution
 roles: [platform_admin]
 status: borrador
 screens: ["institutos", "institutos/:instituteId"]
-last_review: 2026-12-21
+last_review: 2026-12-24
 ---
 
 ## Para qué sirve
@@ -18,7 +18,7 @@ Solo el administrador de la plataforma. Se entra desde «Institutos».
 ## Pasos
 
 1. Entrá a «Institutos». Elegí el ambiente, «Producción» o «Desarrollo». Cada fila muestra el nombre, la versión instalada, la última conexión y si está conectado o sin conexión.
-2. Para sumar uno nuevo, tocá «Registrar instituto», completá el nombre, el ambiente, la dirección web y, si querés, el servidor donde corre, y confirmá.
+2. Para sumar uno nuevo, tocá «Registrar instituto», completá el nombre, el ambiente, la dirección web y, si querés, el servidor donde corre. Completá también los datos del **Primer ADMIN** (nombre, apellido, mail, tipo y número de documento) y confirmá: al instituto le llega el alta y esa persona recibe un mail con una contraseña temporal cuando la instalación se conecte.
 3. Se muestra la credencial del instituto una sola vez. Copiala y guardala antes de cerrar la ventana: después no se puede volver a ver.
 4. Para ver el detalle, tocá el instituto. Arriba figuran su dirección web, la versión, la última comunicación y si está conectado. Si el mismo instituto está registrado en el otro ambiente, un enlace lleva a él. El detalle tiene seis solapas:
    - **Datos:** cambiás el **Nombre** y la **Dirección web** (tiene que empezar con https://) y guardás con **Guardar cambios**, o tocás **Descartar**. Cambiar la dirección acá solo actualiza el registro del panel; el dominio del servidor se cambia aparte.
@@ -31,7 +31,7 @@ Solo el administrador de la plataforma. Se entra desde «Institutos».
 ## Reglas
 
 - El instituto toma el pedido en su próxima consulta, cada 5 minutos. Hasta entonces el pedido figura como pendiente.
-- Un instituto que no consulta hace más de 15 minutos figura como «Sin conexión».
+- Un instituto que no consulta hace más de 15 minutos figura como «Sin conexión». En su detalle aparece el aviso «El instituto está sin conexión»: los cambios que pidas quedan pendientes y se aplican cuando vuelva.
 - Los pedidos de ADMINs también los toma el instituto en su próxima consulta y figuran como **Cambio pendiente** hasta entonces. Pasan a **Aplicado** o **Rechazado por el instituto** (por ejemplo, si el mail ya lo usa otra persona o si era el único ADMIN activo).
 - Al revocar la credencial, el instituto deja de informar su estado y de recibir cambios de módulos hasta que se cargue la nueva en su instalación.
 - Los logos y el ícono se aplican en el instituto en hasta 5 minutos. Si enviás otro archivo del mismo logo antes, reemplaza al pedido pendiente.
