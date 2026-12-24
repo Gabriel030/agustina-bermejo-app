@@ -2,7 +2,6 @@ package com.red_escuela.backend.identity.repository;
 
 import com.red_escuela.backend.shared.persistence.LikePatterns;
 import com.red_escuela.backend.shared.domain.StatusType;
-import com.red_escuela.backend.identity.entity.StudentSexFilter;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
@@ -68,14 +67,13 @@ public final class StudentSpecifications {
         };
     }
 
-    public static Specification<Student> withSex(StudentSexFilter sex) {
-        return (root, query, cb) -> {
-            var storedSex = cb.upper(cb.trim(root.get("person").<String>get("sex")));
-            if (sex == StudentSexFilter.NO_DATA) {
-                return cb.or(cb.isNull(root.get("person").get("sex")), cb.not(storedSex.in(StudentSexFilter.knownStoredCodes())));
-            }
-            return storedSex.in(sex.storedCodes());
-        };
+    public static Specification<Student> withSexIn(java.util.Collection<String> codes) {
+        return (root, query, cb) -> cb.upper(cb.trim(root.get("person").<String>get("sex"))).in(codes);
+    }
+
+    public static Specification<Student> withSexMissingOrOutside(java.util.Collection<String> knownCodes) {
+        return (root, query, cb) -> cb.or(cb.isNull(root.get("person").get("sex")),
+                cb.not(cb.upper(cb.trim(root.get("person").<String>get("sex"))).in(knownCodes)));
     }
 
     public static Specification<Student> withSearch(String q) {

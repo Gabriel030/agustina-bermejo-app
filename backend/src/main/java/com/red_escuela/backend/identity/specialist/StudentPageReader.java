@@ -5,7 +5,9 @@ import com.red_escuela.backend.identity.api.StudentAttendanceRiskPort;
 import com.red_escuela.backend.identity.api.StudentCareerPort;
 import com.red_escuela.backend.identity.api.StudentCohortPort;
 import com.red_escuela.backend.identity.api.StudentMissingDocumentsPort;
+import com.red_escuela.backend.identity.api.StudentProgramEnrollmentStatus;
 import com.red_escuela.backend.identity.dto.StudentResponse;
+import com.red_escuela.backend.identity.dto.StudentSexFilter;
 import com.red_escuela.backend.identity.dto.StudentSort;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
@@ -65,13 +67,15 @@ public class StudentPageReader {
         }
         if (filters.programId() != null || filters.enrollmentStatus() != null) {
             spec = spec.and(StudentSpecifications.withIdIn(
-                    careerPort.studentIdsWithProgramEnrollment(filters.programId(), filters.enrollmentStatus())));
+                    careerPort.studentIdsWithProgramEnrollment(filters.programId(), enrollmentStatusOf(filters))));
         }
         if (filters.ageFrom() != null || filters.ageTo() != null) {
             spec = spec.and(StudentSpecifications.withAgeBetween(filters.ageFrom(), filters.ageTo(), ApplicationTime.today()));
         }
         if (filters.sex() != null) {
-            spec = spec.and(StudentSpecifications.withSex(filters.sex()));
+            spec = spec.and(filters.sex() == StudentSexFilter.NO_DATA
+                    ? StudentSpecifications.withSexMissingOrOutside(StudentSexFilter.knownStoredCodes())
+                    : StudentSpecifications.withSexIn(filters.sex().storedCodes()));
         }
         if (filters.missingDocuments()) {
             spec = spec.and(StudentSpecifications.withIdNotIn(missingDocumentsPort.studentIdsWithEveryRequiredDocument()));
@@ -80,6 +84,10 @@ public class StudentPageReader {
             spec = spec.and(StudentSpecifications.withRole(STUDENT_ROLE));
         }
         return spec;
+    }
+
+    private static StudentProgramEnrollmentStatus enrollmentStatusOf(StudentSearchFilters filters) {
+        return filters.enrollmentStatus() == null ? null : StudentProgramEnrollmentStatus.valueOf(filters.enrollmentStatus());
     }
 
     public PageResponse<StudentResponse> readPage(StudentSearchFilters filters, int page, int size,

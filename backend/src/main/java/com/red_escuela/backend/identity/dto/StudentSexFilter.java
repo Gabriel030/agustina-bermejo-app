@@ -1,4 +1,4 @@
-package com.red_escuela.backend.identity.entity;
+package com.red_escuela.backend.identity.dto;
 
 import java.util.Set;
 

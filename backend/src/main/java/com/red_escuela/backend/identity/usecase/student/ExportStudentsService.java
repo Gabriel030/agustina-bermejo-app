@@ -39,7 +39,7 @@ public class ExportStudentsService implements ExportStudentsUseCase {
                 "documentación", filters.missingDocuments() ? "con faltantes" : null,
                 "carrera", filters.career(),
                 "carrera (id)", filters.programId() == null ? null : filters.programId().toString(),
-                "estado de inscripción", name(filters.enrollmentStatus()),
+                "estado de inscripción", filters.enrollmentStatus(),
                 "edad desde", filters.ageFrom() == null ? null : filters.ageFrom().toString(),
                 "edad hasta", filters.ageTo() == null ? null : filters.ageTo().toString(),
                 "sexo", name(filters.sex()));

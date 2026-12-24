@@ -12,8 +12,7 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.identity.api.StudentProgramEnrollmentStatus;
-import com.red_escuela.backend.identity.specialist.StudentSearchFilters;
-import com.red_escuela.backend.identity.entity.StudentSexFilter;
+import com.red_escuela.backend.identity.dto.StudentSexFilter;
 import com.red_escuela.backend.identity.usecase.student.ExportStudentsCommand;
 import com.red_escuela.backend.identity.usecase.student.ExportStudentsUseCase;
 import com.red_escuela.backend.identity.usecase.student.GetStudentRecordUseCase;
@@ -112,10 +111,9 @@ public class StudentController {
             @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
-        StudentSearchFilters filters = new StudentSearchFilters(status, onboardingStatus == null ? null : onboardingStatus.name(),
-                search, cohort, withoutCohort, missingDocuments, career, programId, enrollmentStatus, ageFrom, ageTo, sex);
-        return listStudentsUseCase.list(new ListStudentsCommand(filters, page, size,
-                sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason(), StudentSort.parse(sort)));
+        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(),
+                search, cohort, withoutCohort, missingDocuments, career, programId, enrollmentStatus == null ? null : enrollmentStatus.name(), ageFrom, ageTo, sex,
+                page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason(), StudentSort.parse(sort)));
     }
 
     @GetMapping("/cohort-codes")
@@ -146,10 +144,10 @@ public class StudentController {
             @RequestParam(required = false) Integer ageTo,
             @RequestParam(required = false) StudentSexFilter sex,
             @RequestParam String format) {
-        StudentSearchFilters filters = new StudentSearchFilters(status, onboardingStatus == null ? null : onboardingStatus.name(),
-                search, cohort, withoutCohort, missingDocuments, career, programId, enrollmentStatus, ageFrom, ageTo, sex);
-        return ExportedFileResponse.of(exportStudentsUseCase.exportStudents(new ExportStudentsCommand(filters,
-                ExportFormat.parse(format), exportPersonalDataVisibility.currentActorSeesPersonalData())));
+        return ExportedFileResponse.of(exportStudentsUseCase.exportStudents(new ExportStudentsCommand(status,
+                onboardingStatus == null ? null : onboardingStatus.name(), search, cohort, withoutCohort, missingDocuments,
+                career, programId, enrollmentStatus == null ? null : enrollmentStatus.name(), ageFrom, ageTo, sex, ExportFormat.parse(format),
+                exportPersonalDataVisibility.currentActorSeesPersonalData())));
     }
 
     @GetMapping("/{id}")
