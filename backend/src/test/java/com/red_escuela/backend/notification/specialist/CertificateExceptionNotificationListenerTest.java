@@ -7,7 +7,6 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.notification.domain.ClosureNotification;
 import com.red_escuela.backend.notification.domain.NotificationTopic;
 import com.red_escuela.backend.notification.domain.PersonRecipient;
-import com.red_escuela.backend.notification.domain.RoleRecipient;
 import com.red_escuela.backend.notification.entity.NotificationType;
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
 import jakarta.persistence.EntityManager;
@@ -76,7 +75,7 @@ class CertificateExceptionNotificationListenerTest {
 
         ClosureNotification notification = publishedNotification();
         assertThat(notification.type()).isEqualTo(NotificationType.CERTIFICATE_EXCEPTION_DIRECT_CREATED);
-        assertThat(notification.recipients()).containsExactly(new RoleRecipient("ADMINISTRATIVO"));
+        assertThat(notification.recipients()).containsExactly(NotificationTopic.CERTIFICATE_EXCEPTION_SECRETARIAT);
         assertThat(notification.relatedEntityId()).isEqualTo(21L);
     }
 
