@@ -413,6 +413,31 @@ class DebtBlockCharacterizationTest extends EnrollmentFeeP4Support {
         assertThat(subjectDebtBlockAudits(subjectId)).isEqualTo(1);
     }
 
+    private ResultActions changeSubjectDebtBlockDedicated(String role, Long subjectId, String body) throws Exception {
+        return mockMvc.perform(put("/subjects/{id}/debt-block", subjectId).contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", "Bearer " + tokenWithRole(role)).content(body));
+    }
+
+    @Test
+    @Tag("D-552")
+    void dedicatedEndpointLetsOnlyDirectionChangeTheRuleOfAnApprovedSubjectWithReasonAndAudit() throws Exception {
+        Long subjectId = finalExamScenario().world().career().subjectId();
+        setSubjectDebtBlock(subjectId, "final", "GENERAL", null);
+        String body = "{\"finalDebtBlock\":{\"mode\":\"OWN_CAP\",\"cap\":3},\"reason\":\"Excepcion por materia\"}";
+
+        changeSubjectDebtBlockDedicated("ADMINISTRATIVO", subjectId, body).andExpect(status().isForbidden());
+        changeSubjectDebtBlockDedicated("DIRECTOR", subjectId, "{\"finalDebtBlock\":{\"mode\":\"NEVER\"}}").andExpect(status().isBadRequest());
+        assertThat(subjectDebtBlockAudits(subjectId)).isZero();
+
+        changeSubjectDebtBlockDedicated("DIRECTOR", subjectId, body).andExpect(status().isOk())
+                .andExpect(jsonPath("$.finalDebtBlock.mode").value("OWN_CAP"))
+                .andExpect(jsonPath("$.finalDebtBlock.cap").value(3));
+
+        assertThat(subjectDebtBlockAudits(subjectId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select reason from audit_log where action = 'SUBJECT_DEBT_BLOCK_CHANGED' and entity_id = ?", String.class, subjectId))
+                .isEqualTo("Excepcion por materia");
+    }
+
     private Long subjectDebtBlockAudits(Long subjectId) {
         return jdbc.queryForObject("select count(*) from audit_log where action = 'SUBJECT_DEBT_BLOCK_CHANGED' and entity_type = 'SUBJECT'"
                 + " and entity_id = ? and actor_person_id is not null", Long.class, subjectId);

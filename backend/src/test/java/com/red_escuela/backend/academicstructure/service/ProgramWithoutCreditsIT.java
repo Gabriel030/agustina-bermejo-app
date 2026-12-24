@@ -86,7 +86,7 @@ class ProgramWithoutCreditsIT extends AbstractIntegrationTest {
 
     private Program createProgram(String name, Integer credits, Boolean usesCredits) {
         return programService.create(new CreateProgramRequest(name, 3, ars("1000"), ars("500"), credits, null, null, null,
-                null, null, null, usesCredits));
+                null, null, null, null, usesCredits));
     }
 
     private Subject persistSubject(String name) {

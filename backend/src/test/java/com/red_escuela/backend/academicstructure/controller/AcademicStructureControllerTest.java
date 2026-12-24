@@ -396,6 +396,27 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
     }
 
 @Test
+void aProgramKeepsTheCategoryChosenWhenCreatedAndWhenEdited() throws Exception {
+    String directorToken = tokenWithRole("director-category-prog", "DIRECTOR");
+    String body = mockMvc.perform(post("/programs")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + directorToken)
+                    .content(objectMapper.writeValueAsString(
+                            new CreateProgramRequest("Tecnicatura Categoria", 3, com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), 100, null, null, null, null, null, null, com.red_escuela.backend.academicstructure.domain.CatalogArea.TECHNOLOGY))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.area").value("TECHNOLOGY"))
+            .andReturn().getResponse().getContentAsString();
+    Long id = objectMapper.readTree(body).get("id").asLong();
+
+    mockMvc.perform(put("/programs/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", "Bearer " + directorToken)
+                    .content("{\"area\":\"HEALTH\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.area").value("HEALTH"));
+}
+
+@Test
 void aDirectorRenamesAnExistingProgramAndAPreceptorCannot() throws Exception {
     String adminToken = tokenWithRole("admin-edit-prog", "ADMINISTRATIVO");
     String body = mockMvc.perform(post("/programs")

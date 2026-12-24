@@ -1,10 +1,12 @@
 package com.red_escuela.backend.academicstructure.dto;
 
+import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.academicstructure.entity.ProgramLevel;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.lang.Nullable;
 
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
@@ -23,6 +25,7 @@ public record CreateProgramRequest(
         String graduationProfile,
         String admissionRequirements,
         Currency currency,
+        @Nullable CatalogArea area,
         Boolean usesCredits) {
 
     public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
@@ -30,7 +33,15 @@ public record CreateProgramRequest(
                                 ProgramLevel level, String graduationProfile, String admissionRequirements,
                                 Currency currency) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, currency, null);
+                level, graduationProfile, admissionRequirements, currency, null, null);
+    }
+
+    public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
+                                Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
+                                ProgramLevel level, String graduationProfile, String admissionRequirements,
+                                Currency currency, CatalogArea area) {
+        this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
+                level, graduationProfile, admissionRequirements, currency, area, null);
     }
 
     public boolean usesCreditsOrDefault() {
@@ -41,6 +52,6 @@ public record CreateProgramRequest(
                                 Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
                                 ProgramLevel level, String graduationProfile, String admissionRequirements) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, null, null);
+                level, graduationProfile, admissionRequirements, null, null, null);
     }
 }

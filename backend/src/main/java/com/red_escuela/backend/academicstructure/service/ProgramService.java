@@ -70,6 +70,7 @@ public class ProgramService {
                 .admissionRequirements(request.admissionRequirements())
                 .status(StatusType.ACTIVE)
                 .currency(currency)
+                .catalogArea(request.area())
                 .build();
         program = programRepository.save(program);
         currentPlanProvider.createInitialPlanOf(program);
@@ -103,6 +104,7 @@ public class ProgramService {
         applyClearable(request.getLevel(), program::setLevel);
         applyClearable(blankAsEmpty(request.getGraduationProfile()), program::setGraduationProfile);
         applyClearable(blankAsEmpty(request.getAdmissionRequirements()), program::setAdmissionRequirements);
+        Optional.ofNullable(request.getArea()).ifPresent(program::assignCatalogArea);
         return withListPrices(programRepository.save(program));
     }
 

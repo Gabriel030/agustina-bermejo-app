@@ -159,4 +159,8 @@ public class Program {
         this.totalCreditsRequired = plan.getTotalCreditsRequired();
         this.totalHoursRequired = plan.getTotalHoursRequired();
     }
+
+    public void assignCatalogArea(CatalogArea area) {
+        this.catalogArea = area;
+    }
 }
