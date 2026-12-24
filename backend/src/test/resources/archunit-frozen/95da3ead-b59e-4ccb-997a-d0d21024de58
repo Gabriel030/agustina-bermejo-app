@@ -1,7 +1,3 @@
-com.red_escuela.backend.announcement.controller.AnnouncementController contains the literal "ROLE_DIRECTOR"
-com.red_escuela.backend.announcement.controller.AnnouncementController contains the literal "ROLE_PRECEPTOR"
-com.red_escuela.backend.announcement.specialist.SectionMembershipChecker contains the literal "ROLE_DIRECTOR"
-com.red_escuela.backend.attendance.controller.AttendanceController contains the literal "ROLE_DOCENTE"
 com.red_escuela.backend.billing.authorization.service.AuthorizationCallerAccess contains the literal "^ROLE_"
 com.red_escuela.backend.billing.payment.service.PaymentActorResolver contains the literal "ROLE_DIRECTOR"
 com.red_escuela.backend.platform.domain.BackupStatusViewer contains the literal "ROLE_PLATFORM_ADMIN"

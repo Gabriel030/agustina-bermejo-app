@@ -1,5 +1,6 @@
 package com.red_escuela.backend.security;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,5 +34,18 @@ class UndoAccountCreditAllocationEndpointIT extends AuthorizationMatrixSupport {
     @Test
     void theDirectorMustGiveAReason() throws Exception {
         undo(MatrixRole.DIRECTOR, 999_999_999L, " ").andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("PAYMENT_REJECTION_REASON_REQUIRED"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DIRECTOR", "ADMINISTRATIVO"})
+    void directorAndAdministrativeCanListAStudentsAllocations(MatrixRole role) throws Exception {
+        mockMvc.perform(get("/students/1/current-account/allocations").header("Authorization", "Bearer " + fixtures.tokenFor(role))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.allocations").isArray());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DOCENTE", "ALUMNO"})
+    void teachersAndStudentsCannotListAStudentsAllocations(MatrixRole role) throws Exception {
+        mockMvc.perform(get("/students/1/current-account/allocations").header("Authorization", "Bearer " + fixtures.tokenFor(role))).andExpect(status().isForbidden());
     }
 }

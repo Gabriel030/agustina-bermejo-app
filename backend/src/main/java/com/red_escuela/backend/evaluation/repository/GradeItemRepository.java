@@ -23,6 +23,16 @@ public interface GradeItemRepository extends JpaRepository<GradeItem, Long> {
             + "and g.score is not null")
     boolean existsGradedByCourseSection(@Param("sectionId") Long sectionId);
 
+    @Query("select max(g.sequenceNumber) from GradeItem g where g.programSubjectSectionEnrollment.subjectSection.id in :sectionIds "
+            + "and g.type = :type and g.score is not null")
+    Integer findHighestGradedSequenceNumberByProgramSections(@Param("sectionIds") Collection<Long> sectionIds,
+                                                             @Param("type") GradeItemType type);
+
+    @Query("select count(g) > 0 from GradeItem g where g.programSubjectSectionEnrollment.subjectSection.id in :sectionIds "
+            + "and g.type = :type and g.score is not null")
+    boolean existsGradedOfTypeByProgramSections(@Param("sectionIds") Collection<Long> sectionIds,
+                                                @Param("type") GradeItemType type);
+
     List<GradeItem> findByProgramSubjectSectionEnrollmentId(Long enrollmentId);
 
     boolean existsByProgramSubjectSectionEnrollmentId(Long enrollmentId);

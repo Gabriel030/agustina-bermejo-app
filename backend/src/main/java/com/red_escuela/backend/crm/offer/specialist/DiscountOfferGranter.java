@@ -10,6 +10,7 @@ import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
 import com.red_escuela.backend.shared.audit.service.AuditTrail;
+import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.module.DiscountEnrollmentKind;
 import com.red_escuela.backend.shared.module.DiscountGrantOutcome;
 import com.red_escuela.backend.shared.module.DiscountGrantPort;
@@ -28,10 +29,13 @@ public class DiscountOfferGranter {
 
     private static final String GRANT_REASON = "Oferta de descuento aprobada, otorgada al inscribirse";
     private static final int MAX_TASK_DESCRIPTION = 300;
-    private static final String CONSUMPTION_REASON = "Descuento otorgado al inscribirse";
+    private static final String RESERVATION_REASON = "Inscripción aprobada, descuento reservado para las cuotas del año";
+    private static final String BUDGET_UNAVAILABLE_CODE = "DISCOUNT_BUDGET_INSUFFICIENT";
+    private static final String BUDGET_UNAVAILABLE_MESSAGE = "La partida del presupuesto del año en curso no cubre el costo del descuento.";
 
     private final DiscountOfferRepository offerRepository;
-    private final DiscountOfferReservation reservation;
+    private final DiscountOfferEnrollmentReservations enrollmentReservations;
+    private final DiscountOfferEstimator estimator;
     private final DiscountGrantPort grantPort;
     private final StudentFinder studentFinder;
     private final SystemBillingPersonFinder systemPersonFinder;
@@ -39,11 +43,12 @@ public class DiscountOfferGranter {
     private final AuditTrail auditTrail;
     private final Clock clock;
 
-    public DiscountOfferGranter(DiscountOfferRepository offerRepository, DiscountOfferReservation reservation, DiscountGrantPort grantPort,
+    public DiscountOfferGranter(DiscountOfferRepository offerRepository, DiscountOfferEnrollmentReservations enrollmentReservations, DiscountOfferEstimator estimator, DiscountGrantPort grantPort,
                                 StudentFinder studentFinder, SystemBillingPersonFinder systemPersonFinder,
                                 AdmissionFollowUpTaskWriter taskWriter, AuditTrail auditTrail, Clock clock) {
         this.offerRepository = offerRepository;
-        this.reservation = reservation;
+        this.enrollmentReservations = enrollmentReservations;
+        this.estimator = estimator;
         this.grantPort = grantPort;
         this.studentFinder = studentFinder;
         this.systemPersonFinder = systemPersonFinder;
@@ -76,9 +81,10 @@ public class DiscountOfferGranter {
         String before = offer.auditSnapshot();
         LocalDateTime now = LocalDateTime.now(clock);
         Long systemPersonId = systemPersonFinder.systemBillingPersonId();
-        AuditAction action = switch (grantPort.grant(request)) {
-            case DiscountGrantOutcome.Granted granted -> markGranted(offer, granted.studentDiscountId(), now, systemPersonId);
-            case DiscountGrantOutcome.AlreadyGranted alreadyGranted -> markGranted(offer, alreadyGranted.studentDiscountId(), now, systemPersonId);
+        Money yearCost = estimator.estimateCostForYearOf(offer, LocalDate.now(clock));
+        AuditAction action = switch (grantOutcomeOf(offer, request, yearCost)) {
+            case DiscountGrantOutcome.Granted granted -> markGranted(offer, granted.studentDiscountId(), programEnrollmentId, yearCost, now, systemPersonId);
+            case DiscountGrantOutcome.AlreadyGranted alreadyGranted -> markGranted(offer, alreadyGranted.studentDiscountId(), programEnrollmentId, yearCost, now, systemPersonId);
             case DiscountGrantOutcome.AwaitingAuthorization awaiting -> markAwaitingAuthorization(offer, awaiting.authorizationRequestId());
             case DiscountGrantOutcome.Rejected rejected -> markGrantFailed(offer, rejected, studentPersonId, systemPersonId, now);
         };
@@ -87,8 +93,16 @@ public class DiscountOfferGranter {
                 offer.getGrantFailureMessage()));
     }
 
-    private AuditAction markGranted(DiscountOffer offer, Long studentDiscountId, LocalDateTime now, Long systemPersonId) {
-        reservation.consume(offer, CONSUMPTION_REASON, systemPersonId);
+    private DiscountGrantOutcome grantOutcomeOf(DiscountOffer offer, DiscountGrantRequest request, Money yearCost) {
+        if (!enrollmentReservations.canReserveForCurrentYear(offer, yearCost)) {
+            return new DiscountGrantOutcome.Rejected(BUDGET_UNAVAILABLE_CODE, BUDGET_UNAVAILABLE_MESSAGE);
+        }
+        return grantPort.grant(request);
+    }
+
+    private AuditAction markGranted(DiscountOffer offer, Long studentDiscountId, Long programEnrollmentId, Money yearCost, LocalDateTime now,
+                                    Long systemPersonId) {
+        enrollmentReservations.reserveForEnrollment(offer, programEnrollmentId, yearCost, RESERVATION_REASON, systemPersonId);
         offer.markGranted(studentDiscountId, now);
         return AuditAction.DISCOUNT_OFFER_GRANTED;
     }
