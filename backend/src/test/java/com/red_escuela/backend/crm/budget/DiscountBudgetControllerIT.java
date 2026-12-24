@@ -194,8 +194,20 @@ void invalidYearsLinesAndLimitsAreRejected() throws Exception {
                 .andExpect(jsonPath("$.consumed.amount").value("100.00"))
                 .andExpect(jsonPath("$.exceeded.amount").value("250.00"))
                 .andExpect(jsonPath("$.remaining.amount").value("200.00"))
+                .andExpect(jsonPath("$.usageLevel").value("CEILING_REACHED"))
                 .andExpect(jsonPath("$.createdByName").isNotEmpty());
         mockMvc.perform(authorized(get("/discount-budgets/" + (budgetId + 9999)))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void detailShowsTheUsageLevelAsTheCommittedAmountGrows() throws Exception {
+        long budgetId = createBudget("SCHOLARSHIPS", nextYear, "1000.00");
+        mockMvc.perform(authorized(get("/discount-budgets/" + budgetId))).andExpect(jsonPath("$.usageLevel").value("NORMAL"));
+
+        record(budgetId, DiscountBudgetEntryType.RESERVATION, "800.00", false, null);
+
+        mockMvc.perform(authorized(get("/discount-budgets/" + budgetId))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.usageLevel").value("WARNING"));
     }
 
     @Test

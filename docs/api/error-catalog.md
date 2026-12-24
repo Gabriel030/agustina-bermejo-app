@@ -596,10 +596,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DIRECTOR_APPROVAL_REQUEST_ALREADY_ACTIVE` | no | `DirectorApprovalRequestAlreadyActiveException` | enrollment |
 | `DIRECTOR_FIXED_PERMISSION_NOT_REVOCABLE` | no | `DirectorFixedPermissionNotRevocableException` | identity |
 | `DIRECTOR_ROLE_NOT_CHANGEABLE` | no | `DirectorRoleNotChangeableException` | identity |
+| `DISCOUNT_BUDGET_CEILING_REACHED` | no | `DiscountBudgetCeilingReachedException` | crm |
 | `DISCOUNT_BUDGET_ENTRY_EXCEEDS_HELD` | no | `DiscountBudgetEntryExceedsHeldException` | crm |
 | `DISCOUNT_BUDGET_EXCEPTION_NOT_NEEDED` | no | `DiscountBudgetExceptionNotNeededException` | crm |
 | `DISCOUNT_BUDGET_EXCEPTION_REASON_REQUIRED` | no | `DiscountBudgetExceptionReasonRequiredException` | crm |
-| `DISCOUNT_BUDGET_INSUFFICIENT_BALANCE` | no | `DiscountBudgetInsufficientBalanceException` | crm |
 | `DISCOUNT_BUDGET_LIMIT_BELOW_COMMITTED` | no | `DiscountBudgetLimitBelowCommittedException` | crm |
 | `DISCOUNT_BUDGET_PERIOD_OVERLAP` | no | `DiscountBudgetPeriodOverlapException` | crm |
 | `DISCOUNT_BUDGET_STALE` | no | `DiscountBudgetStaleException` | crm |
