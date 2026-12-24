@@ -316,8 +316,6 @@ begin
       ('payment_promise', 'currency', array['ARS', 'USD']),
       ('person', 'auth_provider', array['GOOGLE', 'LOCAL']),
       ('person', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
-      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
-
       ('plan_transition_batch', 'status', array['APPLIED', 'APPLYING', 'APPROVED', 'CANCELLED', 'DRAFT', 'IN_REVIEW', 'PREVIEWED', 'SUBMITTED']),
       ('plan_transition_candidate', 'decision', array['APPLY', 'EXCLUDE', 'PENDING', 'POSTPONE']),
       ('plan_transition_candidate', 'principal_category', array['CON_APROBADAS_ELIMINADAS', 'CON_CURSADA_EN_CURSO', 'CON_FINAL_PENDIENTE_DE_MESA', 'CON_MATERIAS_NUEVAS', 'CON_REEMPLAZOS', 'CON_REGULAR_SIN_FINAL', 'DATOS_FALTANTES', 'EGRESO_EN_TRAMITE', 'FUERA_DE_PLAZO', 'PROTEGIDO_FALTA_FINAL', 'REINGRESO', 'SIN_CAMBIOS']),
@@ -325,7 +323,7 @@ begin
       ('plan_transition_candidate', 'result', array['APPLIED', 'FAILED', 'SKIPPED_STALE']),
       ('plan_transition_candidate', 'verdict', array['BLOCKED', 'CANDIDATE', 'EXCLUDED', 'PROTECTED']),
       ('plan_transition_candidate_category', 'category', array['CON_APROBADAS_ELIMINADAS', 'CON_CURSADA_EN_CURSO', 'CON_FINAL_PENDIENTE_DE_MESA', 'CON_MATERIAS_NUEVAS', 'CON_REEMPLAZOS', 'CON_REGULAR_SIN_FINAL', 'DATOS_FALTANTES', 'EGRESO_EN_TRAMITE', 'FUERA_DE_PLAZO', 'PROTEGIDO_FALTA_FINAL', 'REINGRESO', 'SIN_CAMBIOS']),
-      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
       ('platform_institute_admin_command', 'status', array['APPLIED', 'PENDING', 'REJECTED']),
       ('platform_institute_admin_command', 'type', array['CREATE', 'DEACTIVATE', 'RESEND_ACCESS']),
       ('platform_institute_branding_command', 'action', array['REMOVE', 'SET']),
