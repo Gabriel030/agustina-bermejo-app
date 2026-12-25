@@ -1,6 +1,7 @@
 import { allScreenPermissionCodes } from '@/routes/permissionGating';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { http, HttpResponse } from 'msw';
+import { assignmentResponseFixture } from '@/test/fixtures/subjectEvaluationAssignment';
 import { studentFixture } from '@/test/fixtures/students';
 import { feeSimulationFixture } from '@/test/fixtures/feeSimulation';
 import { annualTerms, auditedAnnualTerms } from '@/test/fixtures/annualTerms';
@@ -24,6 +25,7 @@ import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
+import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
@@ -895,6 +897,8 @@ export const handlers = [
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
   http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([])),
+  http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
+  http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),
   http.get(`${API}/programs/:id/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id/year-billing-templates`, () => HttpResponse.json([])),
@@ -943,4 +947,5 @@ export const handlers = [
   ...onboardingHandlers,
   ...billingRecipientHandlers,
   ...feedbackHandlers,
+  ...releaseNotesHandlers,
 ];
