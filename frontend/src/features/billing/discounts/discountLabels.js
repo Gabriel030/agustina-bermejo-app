@@ -6,6 +6,7 @@ export const DEFINITION_TYPE_LABELS = {
   ANNUAL_UPFRONT: 'Pago anual',
   PAYMENT_METHOD: 'Medio de pago',
   COHORT_ENTRY: 'Ingreso de cohorte',
+  EARLY_PAYMENT: 'Pronto pago',
 };
 
 export const CATALOG_DISCOUNT_TYPES = ['SCHOLARSHIP', 'ANNUAL_UPFRONT'];

@@ -36,6 +36,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("D-097")
 @Tag("D-217")
 @Tag("D-240")
+@Tag("D-576")
 class DiscountDefinitionPoliciesTest {
     private static final PolicySet<DiscountDefinitionCheck> DEFINITION_POLICIES = new DiscountPolicySetsConfiguration().discountDefinitionPolicySet();
     private static final PolicySet<DiscountClosureCheck> CLOSURE_POLICIES = new DiscountPolicySetsConfiguration().discountDefinitionClosurePolicySet();
@@ -66,6 +67,66 @@ class DiscountDefinitionPoliciesTest {
     void aWellFormedAnnualUpfrontHasNoViolations() {
         assertThat(violationsOf(DiscountDraftBuilder.annualUpfront().withPercent("15").build())).isEmpty();
     }
+
+@Test
+void aWellFormedEarlyPaymentHasNoViolations() {
+    assertThat(violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").build())).isEmpty();
+}
+
+@ParameterizedTest
+@ValueSource(ints = {1, 10, 28})
+void anEarlyPaymentLimitDayInsideTheMonthRangeIsAccepted(int limitDay) {
+    assertThat(violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(limitDay).build())).isEmpty();
+}
+
+@ParameterizedTest
+@ValueSource(ints = {-1, 0, 29, 31})
+void anEarlyPaymentLimitDayOutsideTheMonthRangeIsRejected(int limitDay) {
+    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(limitDay).build());
+
+    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+    assertThat(violations.get(0).message()).isEqualTo("El día límite del pronto pago va del 1 al 28.");
+}
+
+@Test
+void anEarlyPaymentWithoutLimitDayIsRejected() {
+    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(null).build());
+
+    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+    assertThat(violations.get(0).message()).isEqualTo("El día límite del pronto pago va del 1 al 28.");
+}
+
+@ParameterizedTest
+@EnumSource(value = InvoiceType.class, names = {"ANNUAL_UPFRONT", "ENROLLMENT_FEE", "EXAM_FEE"})
+void anEarlyPaymentOnAnythingButAMonthlyInstallmentIsRejected(InvoiceType invoiceType) {
+    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").forInvoiceType(invoiceType).build());
+
+    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+    assertThat(violations.get(0).message()).isEqualTo("El pronto pago solo aplica a cuotas mensuales.");
+}
+
+@Test
+void anEarlyPaymentWithoutCalculationIsRejected() {
+    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withoutCalculation().build());
+
+    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+    assertThat(violations.get(0).message()).isEqualTo("El cálculo es obligatorio.");
+}
+
+@Test
+void aLimitDayOnAnyOtherTypeIsRejected() {
+    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.annualUpfront().withPercent("15").withEarlyPaymentLimitDay(10).build());
+
+    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+    assertThat(violations.get(0).message()).isEqualTo("El día límite solo aplica al pronto pago.");
+}
+
+@Test
+void anEarlyPaymentWithScopeIsRejected() {
+    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").forProgram(1L).build());
+
+    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+}
 
     @Test
     void aScholarshipMayCarryACalculation() {
@@ -263,7 +324,7 @@ class DiscountDefinitionPoliciesTest {
         DiscountDefinitionDraft course = DiscountDraftBuilder.cohortPromotion().forCourse(2L).build();
         DiscountDefinitionDraft both = new DiscountDefinitionDraft(program.name(), program.discountType(), program.applicableInvoiceType(), program.calculation(),
                 program.installmentsTotal(), program.availableFrom(), program.availableUntil(), program.priority(), program.capPerInvoice(), 1L, null, 2L,
-                program.enrollmentWindowFrom(), program.enrollmentWindowTo(), null);
+                program.enrollmentWindowFrom(), program.enrollmentWindowTo(), null, null);
 
         assertThat(codesOf(violationsOf(none))).containsExactly("INVALID_DISCOUNT_DEFINITION");
         assertThat(violationsOf(program)).isEmpty();
