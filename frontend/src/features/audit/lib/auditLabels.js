@@ -137,6 +137,9 @@ const ACTIONS = {
   MIRROR_EXTERNAL_PAYER_MARKED: ['Alumno marcado como que paga por fuera', 'accent'],
   MIRROR_EXTERNAL_PAYER_UNMARKED: ['Marca de pago por fuera retirada', 'neutral'],
   BILLING_RECIPIENT_CHANGED: ['Datos de facturación cambiados', 'accent'],
+  PLATFORM_FEEDBACK_STATUS_CHANGED: ['Estado de un feedback cambiado', 'info'],
+  PLATFORM_FEEDBACK_NOTE_ADDED: ['Nota agregada a un feedback', 'neutral'],
+  PLATFORM_FEEDBACK_EXPORTED: ['Feedback exportado a CSV', 'warning'],
 };
 
 const ENTITIES = {
@@ -185,6 +188,7 @@ const ENTITIES = {
   BILLING_RECIPIENT_PROFILE: 'Datos de facturación',
   PLATFORM_INSTITUTE: 'Instituto del panel',
   EVENT_PUBLICATION: 'Evento interno',
+  PLATFORM_FEEDBACK: 'Feedback de usuarios',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
   PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',
