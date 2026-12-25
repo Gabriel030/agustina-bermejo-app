@@ -59,7 +59,7 @@ Hay **un solo presupuesto de descuentos en el CRM**, con tres **partidas**, cada
 | B3 | Backend: reserva anual al aprobarse la inscripción y liberación si se cae | B1, evento de inscripción aprobada | Aditivo |
 | B4 | Backend: alerta al 80 %, bloqueo al 100 % y excepción registrada | B1 | Aditivo |
 | B5 | Backend: indicador «tasa de descuento» total y por partida | B1, lectura de facturación | Aditivo |
-| B6 | Facturación: acumulación (mayor beneficio entre ofertas y campañas; automáticos se suman) | Decisión de Gabriel sobre el choque con la beca y el pago anual | Sin cambio de contrato |
+| B6 | Facturación: el descuento propio (beca, oferta, campaña) se calcula sobre el precio con marketing y gana uno solo por renglón (`BestDiscountPerInvoiceLinePolicy`, sin cambio); Dirección configura la vigencia (desde y hasta, o cantidad de cuotas) y el tope por factura de cada descuento; la beca sigue bloqueada con pago anual; sin tope global | Decisión de Gabriel del 25-dic-2026; mockup aprobado para la pantalla | Sin cambio de contrato salvo que falte editar una definición |
 | S1 | Backend: campaña (CRUD, estados, validación contra el catálogo), permisos, auditoría, migración | DiscountCatalogPort, B1 | Aditivo |
 | S2 | Backend: atribución de interesados, conversión y consumo de la partida `CAMPAIGNS` | S1, B3, evento de inscripción aprobada | Aditivo |
 | S3 | Frontend: lista, alta y detalle de campañas | S1, S2, mockup aprobado | Mocks MSW y mensajes de error de dominio |
@@ -117,7 +117,7 @@ Cerradas por Gabriel el 23-dic-2026 tras una investigación de mercado (Ellucian
 7. Indicador «tasa de descuento» total y por partida, incluidos los automáticos.
 8. Atribución de campañas por canal y por carrera o cohorte y vigencia. El descuento individual ya está resuelto (#2707).
 
-**Pendiente de Gabriel:** la regla 6 choca con `ScholarshipNotAvailableWithAnnualUpfrontPolicy` (no se puede otorgar una beca con pago anual). B6 no se implementa hasta que confirme si ese bloqueo se levanta o si el pago anual solo se suma con ofertas y campañas.
+**Resuelto por Gabriel el 25-dic-2026 (reemplaza la regla 6 de acumulación):** nunca hay descuento sobre descuento; en cada renglón de la factura gana un solo descuento, como hoy. El descuento propio se calcula sobre el precio con marketing (`chargeAmount`). La beca sigue bloqueada con pago anual (`ScholarshipNotAvailableWithAnnualUpfrontPolicy`). Lo configurable por Dirección es la vigencia de cada descuento (`available_from`, `available_until` o `installments_total`) y su tope por factura (`cap_per_invoice`); no hay tope global ni matriz de combinación.
 
 ## 7. Verificación prevista
 
