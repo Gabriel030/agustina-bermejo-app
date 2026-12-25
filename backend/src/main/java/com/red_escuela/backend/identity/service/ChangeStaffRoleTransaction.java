@@ -6,7 +6,6 @@ import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.DirectorRoleNotChangeableException;
 import com.red_escuela.backend.identity.exception.InvalidStaffRoleException;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
-import com.red_escuela.backend.identity.exception.RoleNotFoundException;
 import com.red_escuela.backend.identity.exception.StaffHasActiveTeachingAssignmentsException;
 import com.red_escuela.backend.identity.exception.StaffRoleUnchangedException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
@@ -21,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ChangeStaffRoleTransaction {
     private static final String DIRECTOR_ROLE = "DIRECTOR";
-    private static final String TEACHER_ROLE = "DOCENTE";
 
     private final PersonRepository personRepository;
     private final RoleRepository roleRepository;
@@ -50,24 +48,21 @@ public class ChangeStaffRoleTransaction {
         Person person = personRepository.findByIdForUpdate(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
         requireNotDirector(person);
-        String previousRole = staffRoleAssignmentPolicy.resolveStaffRole(person);
-        if (previousRole == null) {
-            throw new PersonNotFoundException(personId);
-        }
+        Role previous = staffRoleAssignmentPolicy.findStaffRole(person)
+                .orElseThrow(() -> new PersonNotFoundException(personId));
+        String previousRole = previous.getName();
         String newRole = request.role();
-        if (!StaffRoleAssignmentPolicy.STAFF_ROLES.contains(newRole)) {
-            throw new InvalidStaffRoleException(newRole);
-        }
+        Role role = roleRepository.findByName(newRole)
+                .filter(Role::isAssignableStaff)
+                .orElseThrow(() -> new InvalidStaffRoleException(newRole));
         if (previousRole.equals(newRole)) {
             throw new StaffRoleUnchangedException(newRole);
         }
-        requireNoActiveTeachingAssignments(person, previousRole);
-        Role role = roleRepository.findByName(newRole)
-                .orElseThrow(() -> new RoleNotFoundException(newRole));
+        requireNoActiveTeachingAssignments(person, previous);
         person.getRoles().removeIf(current -> previousRole.equals(current.getName()));
         person.getRoles().add(role);
         personRepository.save(person);
-        if ("DOCENTE".equals(newRole)) {
+        if (role.isTeaches()) {
             staffInstructorProfileCreator.createInstructorProfileFor(person);
         }
         sessionRevoker.revokeAllSessions(person);
@@ -75,8 +70,8 @@ public class ChangeStaffRoleTransaction {
         return new UpdatedStaff(person, newRole);
     }
 
-    private void requireNoActiveTeachingAssignments(Person person, String previousRole) {
-        if (!TEACHER_ROLE.equals(previousRole)) {
+    private void requireNoActiveTeachingAssignments(Person person, Role previousRole) {
+        if (!previousRole.isTeaches()) {
             return;
         }
         int assignmentCount = staffTeachingAssignmentsReader.readActiveAssignments(person.getId()).size();

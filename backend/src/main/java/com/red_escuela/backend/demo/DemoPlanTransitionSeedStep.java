@@ -73,6 +73,7 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
         session.api().post(DemoPersona.DIRECTOR, "/curriculum-plan-mappings/" + mappingId + "/refresh-proposals", null);
         List<Map<String, Object>> decisions = decisionsFor(mappingId);
         session.api().put(DemoPersona.DIRECTOR, "/curriculum-plan-mappings/" + mappingId + "/items", Map.of("items", decisions));
+        session.api().post(DemoPersona.ADMIN, "/curriculum-plan-mappings/" + mappingId + "/submit", null);
         session.api().post(DemoPersona.DIRECTOR, "/curriculum-plan-mappings/" + mappingId + "/publish", null);
     }
 

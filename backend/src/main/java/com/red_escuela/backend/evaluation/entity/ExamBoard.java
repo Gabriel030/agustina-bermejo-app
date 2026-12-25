@@ -52,6 +52,9 @@ public class ExamBoard {
     @Column(name = "status", nullable = false)
     private ExamBoardStatus status;
 
+    @Column(name = "capacity")
+    private Integer capacity;
+
     @Column(name = "canceled_at")
     private LocalDateTime canceledAt;
 
