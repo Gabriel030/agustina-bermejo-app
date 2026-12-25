@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Stepper } from '@/components/Stepper';
 import { GradePublicationCircuitField } from '../components/GradePublicationCircuitField';
+import { useCanChangeGradeCircuit } from '../hooks/useCanChangeGradeCircuit';
 import { FormField } from '@/features/academic-structure/components/FormField';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
@@ -150,12 +151,6 @@ function reducer(state, action) {
 function useCanChangeDebtBlock() {
   const { usuario } = useAuth();
   return (usuario?.roles ?? []).includes('DIRECTOR');
-}
-
-function useCanChangeGradeCircuit() {
-  const { usuario } = useAuth();
-  const roles = usuario?.roles ?? [];
-  return roles.includes('DIRECTOR') || roles.includes('SUBDIRECTOR');
 }
 
 function debtBlockOf(mode, cap) {

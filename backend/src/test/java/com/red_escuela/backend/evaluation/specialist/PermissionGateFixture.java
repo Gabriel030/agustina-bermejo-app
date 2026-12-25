@@ -1,6 +1,7 @@
 package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.shared.permission.PermissionGate;
+import com.red_escuela.backend.testsupport.PermissionGates;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 
@@ -25,6 +26,6 @@ public final class PermissionGateFixture {
     private static PermissionGate gateWith(PermissionSnapshot snapshot) {
         PermissionSnapshotCache cache = mock(PermissionSnapshotCache.class);
         when(cache.current()).thenReturn(snapshot);
-        return new PermissionGate(cache);
+        return PermissionGates.withoutPersonExtensions(cache);
     }
 }

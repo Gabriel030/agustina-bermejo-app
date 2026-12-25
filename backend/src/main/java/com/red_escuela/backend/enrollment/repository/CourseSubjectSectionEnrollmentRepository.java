@@ -131,4 +131,19 @@ public interface CourseSubjectSectionEnrollmentRepository extends JpaRepository<
     List<ActiveEnrollmentLimitRow> findActiveLimitRowsByStudentIdIn(@Param("studentIds") java.util.Collection<Long> studentIds, @Param("statuses") java.util.Collection<EnrollmentStatus> statuses);
 
     long countByCourseSubjectSectionIdAndStatusInAndAttemptNumberGreaterThan(Long sectionId, Collection<EnrollmentStatus> statuses, Integer attemptNumber);
+
+    @Query("""
+            select e.id as enrollmentId, p.id as personId, p.name as name, p.lastname as lastname,
+                   p.dni as dni, ce.course.name as titleName
+            from CourseSubjectSectionEnrollment e join e.student s join s.person p join e.courseEnrollment ce
+            where e.courseSubjectSection.courseSubject.id = :courseSubjectId and e.status = :status
+              and (lower(p.lastname) like :pattern or lower(p.name) like :pattern
+                   or lower(concat(p.lastname, ' ', p.name)) like :pattern
+                   or lower(concat(p.name, ' ', p.lastname)) like :pattern
+                   or p.dni like :pattern)
+            order by p.lastname, p.name, e.id
+            """)
+    List<FinalExamCandidateRow> findFinalExamCandidates(@Param("courseSubjectId") Long courseSubjectId,
+                                                        @Param("status") EnrollmentStatus status,
+                                                        @Param("pattern") String pattern);
 }

@@ -2,11 +2,13 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
+import com.red_escuela.backend.evaluation.domain.ExamBoardTribunalChangeType;
 import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardAudit;
 import com.red_escuela.backend.evaluation.entity.ExamBoardAuditAction;
 import com.red_escuela.backend.evaluation.entity.ExamBoardInstructor;
+import com.red_escuela.backend.evaluation.entity.ExamBoardTribunalRole;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotFoundException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardTribunalMemberAlreadyAssignedException;
 import com.red_escuela.backend.evaluation.exception.LastExamBoardTribunalMemberException;
@@ -69,8 +71,12 @@ public class ExamBoardTribunalEditor {
         memberValidator.require(examBoard, replacementId);
         Instructor replacement = academicReferenceFinder.findInstructor(replacementId);
         tribunal.remove(member);
-        tribunal.add(assignmentOf(examBoard, replacement));
-        audit(examBoardId, ExamBoardAuditAction.TRIBUNAL_MEMBER_REPLACED, instructorId + "->" + replacementId);
+        examBoardRepository.flush();
+        tribunal.add(assignmentOf(examBoard, replacement, member.getRole()));
+        ExamBoardTribunalChangeType changeType = member.isPresident()
+                ? ExamBoardTribunalChangeType.PRESIDENT_REPLACED
+                : ExamBoardTribunalChangeType.MEMBER_REPLACED;
+        audit(examBoardId, changeType.auditAction(), instructorId + "->" + replacementId);
         return ExamBoardResponse.from(examBoard);
     }
 
@@ -100,10 +106,11 @@ public class ExamBoardTribunalEditor {
         return tribunal.stream().anyMatch(assignment -> assignment.getInstructor().getId().equals(instructorId));
     }
 
-    private ExamBoardInstructor assignmentOf(ExamBoard examBoard, Instructor instructor) {
+    private ExamBoardInstructor assignmentOf(ExamBoard examBoard, Instructor instructor, ExamBoardTribunalRole role) {
         ExamBoardInstructor assignment = new ExamBoardInstructor();
         assignment.setExamBoard(examBoard);
         assignment.setInstructor(instructor);
+        assignment.setRole(role);
         return assignment;
     }
 

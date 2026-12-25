@@ -90,6 +90,36 @@ describe('LlamadosDisponibles', () => {
 
     expect(await screen.findByRole('button', { name: 'Inscribirme a este llamado' })).toBeEnabled();
   });
+
+  it('given the board is full, when the llamados render, then Sin cupo shows and sign-up is disabled', async () => {
+    server.use(http.get(`${API}/me/exam-boards`, () => HttpResponse.json([examBoardFixture({ capacity: 2, registeredCount: 2 })])));
+    renderWithProviders(
+      <LlamadosDisponibles
+        subjectId={3}
+        programSectionEnrollmentId={9}
+        misInscripciones={[]}
+        eligibility={{ eligible: true, reason: null }}
+      />,
+    );
+
+    expect(await screen.findByText('Sin cupo')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeDisabled();
+  });
+
+  it('given the board has seats left, when the llamados render, then no Sin cupo shows and sign-up is enabled', async () => {
+    server.use(http.get(`${API}/me/exam-boards`, () => HttpResponse.json([examBoardFixture({ capacity: 2, registeredCount: 1 })])));
+    renderWithProviders(
+      <LlamadosDisponibles
+        subjectId={3}
+        programSectionEnrollmentId={9}
+        misInscripciones={[]}
+        eligibility={{ eligible: true, reason: null }}
+      />,
+    );
+
+    expect(await screen.findByRole('button', { name: 'Inscribirme a este llamado' })).toBeEnabled();
+    expect(screen.queryByText('Sin cupo')).not.toBeInTheDocument();
+  });
 });
 
 describe('TabMesasDeExamen', () => {

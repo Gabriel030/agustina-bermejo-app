@@ -19,6 +19,7 @@ import { readLastRole } from '@/lib/activeRole';
 import { VersionLabel } from '@/components/VersionLabel';
 import { PrimerosPasosProvider } from '@/features/onboarding';
 import { FeedbackTab } from '@/features/feedback';
+import { ReleaseNotesGate } from '@/features/release-notes/gate/ReleaseNotesGate';
 
 const HEADING_WAIT_MS = 2000;
 
@@ -89,6 +90,7 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false, 
     <PrimerosPasosProvider>
     <div className={cn('flex h-screen flex-col gap-(--shell-gap) overflow-hidden p-(--shell-pad)', !topNav && 'lg:flex-row')}>
       <SkipToContent />
+      <ReleaseNotesGate />
       {topNav ? <TopNav titulo={titulo} items={items} groups={groups} approvalsTo={approvalsTo} breakpoint={breakpoint} /> : <Sidebar titulo={titulo} items={items} groups={groups} />}
       {/* Columna de contenido junto al Sidebar, en mobile y desktop por igual —
           apila TopHeader arriba de <main>. Antes este wrapper colapsaba con
