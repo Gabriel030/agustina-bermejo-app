@@ -14,6 +14,8 @@ public interface CurriculumPlanMappingRepository extends JpaRepository<Curriculu
 
     List<CurriculumPlanMapping> findByToPlanIdOrderByFromPlanIdAscVersionDesc(Long toPlanId);
 
+    List<CurriculumPlanMapping> findByStatusOrderByIdAsc(PlanMappingStatus status);
+
     Optional<CurriculumPlanMapping> findByFromPlanIdAndToPlanIdAndStatus(Long fromPlanId, Long toPlanId,
                                                                         PlanMappingStatus status);
 

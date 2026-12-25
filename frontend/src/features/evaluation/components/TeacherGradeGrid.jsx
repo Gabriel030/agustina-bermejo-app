@@ -8,6 +8,7 @@ import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/Notice';
+import { formatearFecha } from '@/lib/comisiones';
 import { useUnsavedChangesGuard } from '@/features/evaluation/hooks/useUnsavedChangesGuard';
 import { usePublishGradeItem, useSaveGradeCells, useSubmitGradeItem, useTeacherGradeGrid } from '../hooks/useTeacherGradeGrid';
 import {
@@ -211,6 +212,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
       {columns.filter(isColumnReturned).map((column) => (
         <Notice key={`${column.type}-${column.sequenceNumber}`} tone="danger" role="alert" title={`${gradeColumnLabel(column)} fue devuelto:`}>
           {column.returnReason ? `«${column.returnReason}»` : 'Sin motivo indicado.'}
+          {column.returnedByName && ` Devuelto por ${column.returnedByName}${column.returnedAt ? ` el ${formatearFecha(column.returnedAt)}` : ''}.`}
         </Notice>
       ))}
       {(hasPublished || hasPending) && (

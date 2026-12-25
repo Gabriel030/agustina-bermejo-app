@@ -1,8 +1,9 @@
 package com.red_escuela.backend.evaluation.specialist;
 
-import com.red_escuela.backend.academicstructure.dto.InstructorSummaryResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
+import com.red_escuela.backend.evaluation.dto.ExamBoardTribunalMemberResponse;
+import com.red_escuela.backend.evaluation.entity.ExamBoardTribunalRole;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -99,9 +100,29 @@ public class ExamBoardActaPdfWriter {
         text(content, font, BODY_SIZE, MARGIN, y, "Fecha y hora: " + board.examDate().format(DATE_TIME)
                 + " · Aula: " + dashIfBlank(board.classroom()));
         y -= 14f;
-        text(content, font, BODY_SIZE, MARGIN, y, "Tribunal: " + (board.tribunal().isEmpty() ? "-"
-                : String.join(", ", board.tribunal().stream().map(InstructorSummaryResponse::name).toList())));
+        text(content, font, BODY_SIZE, MARGIN, y, "Presidente: " + presidentName(board));
+        y -= 14f;
+        text(content, font, BODY_SIZE, MARGIN, y, "Vocales: " + membersNames(board));
+        y -= 14f;
+        text(content, font, BODY_SIZE, MARGIN, y, "Libro: " + dashIfBlank(board.bookNumber())
+                + " · Folio: " + dashIfBlank(board.folioNumber()));
         return y - 22f;
+    }
+
+    private String presidentName(ExamBoardResponse board) {
+        return board.tribunalMembers().stream()
+                .filter(member -> member.role() == ExamBoardTribunalRole.PRESIDENT)
+                .map(ExamBoardTribunalMemberResponse::name)
+                .findFirst()
+                .orElse("-");
+    }
+
+    private String membersNames(ExamBoardResponse board) {
+        List<String> names = board.tribunalMembers().stream()
+                .filter(member -> member.role() == ExamBoardTribunalRole.MEMBER)
+                .map(ExamBoardTribunalMemberResponse::name)
+                .toList();
+        return names.isEmpty() ? "-" : String.join(", ", names);
     }
 
     private float drawRow(PDPageContentStream content, PDFont font, List<String> cells, float y) throws IOException {

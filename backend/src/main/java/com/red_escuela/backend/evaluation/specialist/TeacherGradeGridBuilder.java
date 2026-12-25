@@ -10,6 +10,7 @@ import com.red_escuela.backend.enrollment.api.PrerequisiteBatchQuery;
 import com.red_escuela.backend.enrollment.api.PrerequisiteBatchResult;
 import com.red_escuela.backend.enrollment.api.ProgramPrerequisiteBatchEvaluator;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
+import com.red_escuela.backend.identity.api.PersonNameFinder;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
@@ -67,6 +68,7 @@ public class TeacherGradeGridBuilder {
     private final SectionTermEndFinder sectionTermEndFinder;
     private final ApprovedCourseworkCountFinder courseworkCountFinder;
     private final ProgramPrerequisiteBatchEvaluator prerequisiteBatchEvaluator;
+    private final PersonNameFinder personNameFinder;
 
     public TeacherGradeGridBuilder(SectionTeachingFinder sectionTeachingFinder,
                                    SectionEnrollmentFinder sectionEnrollmentFinder,
@@ -80,8 +82,10 @@ public class TeacherGradeGridBuilder {
                                    SectionTermEndFinder sectionTermEndFinder,
                                    ApprovedCourseworkCountFinder courseworkCountFinder, SectionEvaluationSchemeLoader schemeLoader,
                                    SectionWithSchemeLoader sectionWithSchemeLoader,
-                                   ProgramPrerequisiteBatchEvaluator prerequisiteBatchEvaluator) {
+                                   ProgramPrerequisiteBatchEvaluator prerequisiteBatchEvaluator,
+                                   PersonNameFinder personNameFinder) {
         this.prerequisiteBatchEvaluator = prerequisiteBatchEvaluator;
+        this.personNameFinder = personNameFinder;
         this.schemeLoader = schemeLoader;
         this.sectionWithSchemeLoader = sectionWithSchemeLoader;
         this.sectionTeachingFinder = sectionTeachingFinder;
@@ -265,29 +269,48 @@ public class TeacherGradeGridBuilder {
     private List<GradeGridColumnResponse> columns(EvaluationScheme scheme, int tps, SectionEvaluationConfig config,
                                                   Map<String, LocalDateTime> publications,
                                                   Map<String, SectionGradeItemSubmission> submissions) {
+        Map<Long, String> returnerNames = returnerNamesOf(submissions);
         List<GradeGridColumnResponse> columns = new ArrayList<>();
         int exams = scheme.getExamCountExpected() == null ? 0 : scheme.getExamCountExpected();
         for (int sequence = 1; sequence <= exams; sequence++) {
-            columns.add(column(GradeItemType.EXAM, sequence, examDate(config, sequence), publications, submissions));
+            columns.add(column(GradeItemType.EXAM, sequence, examDate(config, sequence), publications, submissions, returnerNames));
         }
         for (int sequence = 1; sequence <= tps; sequence++) {
-            columns.add(column(GradeItemType.TP, sequence, tpDate(config, sequence), publications, submissions));
+            columns.add(column(GradeItemType.TP, sequence, tpDate(config, sequence), publications, submissions, returnerNames));
         }
         if (Boolean.TRUE.equals(scheme.getHasFinal())) {
             columns.add(new GradeGridColumnResponse(
-                    GradeItemType.FINAL, 1, config == null ? null : config.getFinalCall1Date(), true, null, null, null));
+                    GradeItemType.FINAL, 1, config == null ? null : config.getFinalCall1Date(), true, null, null, null, null, null));
         }
         return columns;
     }
 
     private GradeGridColumnResponse column(GradeItemType type, int sequence, LocalDate date,
                                            Map<String, LocalDateTime> publications,
-                                           Map<String, SectionGradeItemSubmission> submissions) {
+                                           Map<String, SectionGradeItemSubmission> submissions,
+                                           Map<Long, String> returnerNames) {
         LocalDateTime publishedAt = publications.get(slotKey(type, sequence));
         SectionGradeItemSubmission submission = publishedAt != null ? null : submissions.get(slotKey(type, sequence));
         return new GradeGridColumnResponse(type, sequence, date, publishedAt != null, publishedAt,
                 submission == null ? null : submission.getStatus(),
-                submission == null ? null : submission.getReturnReason());
+                submission == null ? null : submission.getReturnReason(),
+                returnerNameOf(submission, returnerNames),
+                submission == null ? null : submission.getReturnedAt());
+    }
+
+    private String returnerNameOf(SectionGradeItemSubmission submission, Map<Long, String> returnerNames) {
+        if (submission == null || submission.getReturnedById() == null) {
+            return null;
+        }
+        return returnerNames.get(submission.getReturnedById());
+    }
+
+    private Map<Long, String> returnerNamesOf(Map<String, SectionGradeItemSubmission> submissions) {
+        Set<Long> returnerIds = submissions.values().stream()
+                .map(SectionGradeItemSubmission::getReturnedById)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        return personNameFinder.findFullNamesByPersonId(returnerIds);
     }
 
     private LocalDate examDate(SectionEvaluationConfig config, int sequence) {

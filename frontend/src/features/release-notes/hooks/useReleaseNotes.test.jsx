@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { createQueryClient } from '@/api/queryClient';
@@ -78,5 +78,19 @@ describe('useReleaseNotes', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.isLoaded).toBe(false);
     expect(result.current.hasUnseen).toBe(false);
+  });
+
+  it('givenTheSeenReadFailedOnce_whenRetrying_thenItLoadsAndTheErrorClears', async () => {
+    currentRole = 'DIRECTOR';
+    grantPermissions();
+    server.use(http.get(`${API}/me/release-notes/seen`, () => new HttpResponse(null, { status: 500 })));
+    const { result } = renderNotes();
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    server.use(releaseNotesSeenHandler(54));
+    act(() => result.current.retry());
+
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+    expect(result.current.isError).toBe(false);
   });
 });

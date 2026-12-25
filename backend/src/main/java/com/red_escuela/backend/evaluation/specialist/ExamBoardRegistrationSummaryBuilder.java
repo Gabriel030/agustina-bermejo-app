@@ -2,21 +2,26 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.enrollment.api.FinalExamEligibilityResolver;
 import com.red_escuela.backend.enrollment.api.FinalExamEligibilityResponse;
+import com.red_escuela.backend.evaluation.dto.ExamBoardManualRegistrationResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.ExamBoardEnrollmentKind;
 import com.red_escuela.backend.evaluation.entity.ExamBoardFinalResult;
+import com.red_escuela.backend.evaluation.entity.ExamBoardManualRegistrationCheck;
 import com.red_escuela.backend.evaluation.entity.ExamBoardPriorCondition;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
+import com.red_escuela.backend.identity.api.PersonNameFinder;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.Grade;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @Component
@@ -27,9 +32,12 @@ public class ExamBoardRegistrationSummaryBuilder {
     private final SectionEvaluationSchemeLoader schemeLoader;
     private final GradeItemRepository gradeItemRepository;
     private final FinalExamEligibilityResolver finalExamEligibilityResolver;
+    private final PersonNameFinder personNameFinder;
 
     public ExamBoardRegistrationSummaryBuilder(
-            GradeItemRepository gradeItemRepository, FinalExamEligibilityResolver finalExamEligibilityResolver, SectionEvaluationSchemeLoader schemeLoader) {
+            GradeItemRepository gradeItemRepository, FinalExamEligibilityResolver finalExamEligibilityResolver, SectionEvaluationSchemeLoader schemeLoader,
+            PersonNameFinder personNameFinder) {
+        this.personNameFinder = personNameFinder;
         this.schemeLoader = schemeLoader;
         this.gradeItemRepository = gradeItemRepository;
         this.finalExamEligibilityResolver = finalExamEligibilityResolver;
@@ -37,10 +45,17 @@ public class ExamBoardRegistrationSummaryBuilder {
 
     public List<ExamBoardRegistrationSummaryResponse> build(Long examBoardId, List<ExamBoardRegistration> registrations) {
         List<GradeItem> grades = gradeItemRepository.findByExamBoardId(examBoardId);
-        return registrations.stream().map(registration -> build(registration, grades)).toList();
+        List<Long> actorIds = registrations.stream()
+                .map(ExamBoardRegistration::getManualActorPersonId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<Long, String> actorNames = personNameFinder.findFullNamesByPersonId(actorIds);
+        return registrations.stream().map(registration -> build(registration, grades, actorNames)).toList();
     }
 
-    private ExamBoardRegistrationSummaryResponse build(ExamBoardRegistration registration, List<GradeItem> grades) {
+    private ExamBoardRegistrationSummaryResponse build(ExamBoardRegistration registration, List<GradeItem> grades,
+                                                       Map<Long, String> actorNames) {
         boolean program = registration.getProgramSubjectSectionEnrollment() != null;
         Optional<GradeItem> graded = grades.stream()
                 .filter(grade -> sameEnrollment(grade, registration))
@@ -88,7 +103,19 @@ public class ExamBoardRegistrationSummaryBuilder {
                 minApprovalGrade,
                 graded.map(GradeItem::getId).orElse(null),
                 resultOf(registration.getStatus(), finalScore, minApprovalGrade),
-                eligibility);
+                eligibility,
+                manualRegistrationOf(registration, actorNames));
+    }
+
+    private ExamBoardManualRegistrationResponse manualRegistrationOf(ExamBoardRegistration registration,
+                                                                    Map<Long, String> actorNames) {
+        if (!registration.isManual()) {
+            return null;
+        }
+        Long actorPersonId = registration.getManualActorPersonId();
+        List<ExamBoardManualRegistrationCheck> skippedChecks = registration.getManualSkippedChecks().stream().sorted().toList();
+        return new ExamBoardManualRegistrationResponse(registration.getManualReason(), skippedChecks, actorPersonId,
+                actorPersonId == null ? null : actorNames.get(actorPersonId), registration.getRegisteredAt());
     }
 
     private ExamBoardFinalResult resultOf(ExamBoardRegistrationStatus status, Grade finalScore, Grade minApprovalGrade) {

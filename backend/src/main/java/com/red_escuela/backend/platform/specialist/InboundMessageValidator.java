@@ -22,13 +22,13 @@ public class InboundMessageValidator {
         this.typeRegistry = typeRegistry;
     }
 
-    public JsonNode validatedPayloadOf(InboundMessage message) {
+    public JsonNode validatedPayloadOf(Long instituteId, InboundMessage message) {
         PlatformMessageHandler handler = typeRegistry.handlerFor(message.type())
                 .orElseThrow(() -> new MessageRejectedException(MessageRejectionReason.UNKNOWN_TYPE));
         int payloadBytes = message.payload().toString().getBytes(StandardCharsets.UTF_8).length;
         if (payloadBytes > MAX_PAYLOAD_BYTES) {
             throw new MessageRejectedException(MessageRejectionReason.TOO_LARGE);
         }
-        return handler.accept(message);
+        return handler.accept(instituteId, message);
     }
 }

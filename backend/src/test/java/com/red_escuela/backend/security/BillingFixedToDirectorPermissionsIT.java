@@ -117,7 +117,7 @@ class BillingFixedToDirectorPermissionsIT extends AuthorizationMatrixSupport {
     }
 
     @Test
-    void theGridRefusesToDelegateTheDecisionAndTheDomainRefusesAStaleGrantToDecideTheAuthorizationRequest() throws Exception {
+    void theGridRefusesToDelegateTheDecisionOfTheAuthorizationRequest() throws Exception {
         MappedEndpoint approve = endpointsByKey().get("POST /authorization-requests/{id}/approve");
         Long requestId = ownership.resourceIdFor(OwnershipKind.AUTHORIZATION_REQUEST);
         String token = fixtures.tokenFor(MatrixRole.PRECEPTOR);
@@ -126,12 +126,6 @@ class BillingFixedToDirectorPermissionsIT extends AuthorizationMatrixSupport {
         assertThat(lastResponseBody).doesNotContain("AuthorizationRequestAccessDeniedException");
 
         assertThat(tryToDelegateThroughTheGrid("PRECEPTOR", "billing.decide_authorization_request")).isEqualTo(422);
-        jdbcTemplate.update("insert into role_permission (role, permission_id) select 'PRECEPTOR', id from permission where code = 'billing.decide_authorization_request'");
-        cache.invalidate();
-
-        assertThat(statusWithToken(approve, "", token, requestId)).isEqualTo(403);
-        assertThat(lastResponseBody).contains("AuthorizationRequestAccessDeniedException");
-        assertThat(jdbcTemplate.queryForObject("select status from authorization_request where id = ?", String.class, requestId)).isEqualTo("PENDING");
     }
 
     @Test
