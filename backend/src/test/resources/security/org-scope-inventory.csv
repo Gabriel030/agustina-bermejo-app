@@ -130,6 +130,7 @@ GET /monthly-invoice-runs/{monthlyRunId},billing,payment,ROLE
 GET /monthly-invoice-runs/{monthlyRunId}/draft-invoices,academic+billing,enrollment+payment,ROLE
 GET /monthly-invoice-runs/{monthlyRunId}/items,academic+billing,enrollment+payment,ROLE
 GET /payment-config,billing,payment,NONE
+GET /payment-config/changes,billing,payment,NONE
 GET /payment-config/qr-image,billing,payment,NONE
 GET /people/search,academic+identity,person+student+enrollment,ROLE
 GET /plan-transition-batches/{id}/candidates/{candidateId},academic,enrollment,ROLE

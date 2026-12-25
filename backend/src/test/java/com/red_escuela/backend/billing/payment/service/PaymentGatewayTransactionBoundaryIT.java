@@ -1,5 +1,8 @@
 package com.red_escuela.backend.billing.payment.service;
 
+import com.red_escuela.backend.billing.payment.domain.BankCbuFixtures;
+import com.red_escuela.backend.shared.storage.QrImageFixtures;
+
 import com.red_escuela.backend.billing.dto.UpdatePaymentGatewayConfigRequest;
 import com.red_escuela.backend.billing.operation.PaymentGatewayConfigChangeRecordingPort;
 import com.red_escuela.backend.billing.usecase.paymentgateway.UpdatePaymentGatewayConfigUseCase;
@@ -36,7 +39,7 @@ import static org.mockito.ArgumentMatchers.any;
 @ActiveProfiles("test")
 class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
 
-    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0x00};
+    private static final byte[] PNG = QrImageFixtures.squarePng(200);
 
     @Autowired
     private UpdatePaymentGatewayConfigUseCase updateConfig;
@@ -91,7 +94,7 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
                 steps.run(() -> { });
                 return null;
             }).when(changeRecordingPort).recordChangeIfDifferent(any(), any(), any(), any());
-            updateConfig.update(new UpdatePaymentGatewayConfigRequest("nuevo.alias", "1234567890123456789012", "Titular Nuevo", true), actor.getId());
+            updateConfig.update(new UpdatePaymentGatewayConfigRequest("nuevo.alias", BankCbuFixtures.valid(7), "Titular Nuevo", true), actor.getId());
         });
 
         assertThat(firstConfigRow()).isEqualTo(configBefore);
@@ -102,18 +105,18 @@ class PaymentGatewayTransactionBoundaryIT extends AbstractIntegrationTest {
         long changesBefore = count("payment_gateway_config_change");
         Map<String, Object> configBefore = firstConfigRow();
 
-        updateConfig.update(new UpdatePaymentGatewayConfigRequest("alias.ok", "1234567890123456789012", "Titular Ok", true), actor.getId());
+        updateConfig.update(new UpdatePaymentGatewayConfigRequest("alias.ok", BankCbuFixtures.valid(7), "Titular Ok", true), actor.getId());
 
         Map<String, Object> config = firstConfigRow();
-        assertThat(config.get("bank_alias")).isEqualTo("alias.ok");
-        assertThat(config.get("bank_cbu")).isEqualTo("1234567890123456789012");
+        assertThat(config.get("bank_alias")).isEqualTo("ALIAS.OK");
+        assertThat(config.get("bank_cbu")).isEqualTo(BankCbuFixtures.valid(7));
         assertThat(count("payment_gateway_config_change")).isEqualTo(changesBefore + 1);
         Map<String, Object> change = lastChangeRow();
         assertThat(change.get("changed_by_id")).isEqualTo(actor.getId());
         assertThat(change.get("bank_alias_before")).isEqualTo(configBefore.get("bank_alias"));
-        assertThat(change.get("bank_alias_after")).isEqualTo("alias.ok");
+        assertThat(change.get("bank_alias_after")).isEqualTo("ALIAS.OK");
         assertThat(change.get("bank_cbu_before")).isEqualTo(configBefore.get("bank_cbu"));
-        assertThat(change.get("bank_cbu_after")).isEqualTo("1234567890123456789012");
+        assertThat(change.get("bank_cbu_after")).isEqualTo(BankCbuFixtures.valid(7));
     }
 
     @Test

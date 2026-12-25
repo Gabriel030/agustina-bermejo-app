@@ -136,6 +136,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | MirrorExternalPayerController | unmark | DELETE | `/students/{studentId}/mirror-external-payer/{markId}` | EXCEPTION_OFF | Quitar la marca: se acepta en OFF y MIRROR, nunca en FULL (D-564) |
 | OverdueContactListController | list | GET | `/collection-reminders/contact-list` | READ | Lectura |
 | PaymentGatewayConfigController | getConfig | GET | `/payment-config` | READ | Lectura |
+| PaymentGatewayConfigController | listChanges | GET | `/payment-config/changes` | READ | Lectura |
 | PaymentGatewayConfigController | updateConfig | PUT | `/payment-config` | WRITE | Configuración: actualiza la pasarela de cobro o su QR |
 | PaymentGatewayConfigController | uploadQr | POST | `/payment-config/qr` | WRITE | Configuración: actualiza la pasarela de cobro o su QR |
 | PaymentGatewayConfigController | getQrImage | GET | `/payment-config/qr-image` | READ | Lectura |

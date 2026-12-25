@@ -18634,6 +18634,30 @@
         "required" : [ "items", "page", "size", "totalElements" ],
         "type" : "object"
       },
+      "PageResponsePaymentGatewayConfigChangeResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentGatewayConfigChangeResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements" ],
+        "type" : "object"
+      },
       "PageResponsePaymentPromiseResponse" : {
         "properties" : {
           "items" : {
@@ -19141,6 +19165,51 @@
           }
         },
         "required" : [ "registerChargeback", "reverseChargeback", "revokeApproval" ],
+        "type" : "object"
+      },
+      "PaymentGatewayConfigChangeResponse" : {
+        "properties" : {
+          "accountHolderAfter" : {
+            "type" : [ "string", "null" ]
+          },
+          "accountHolderBefore" : {
+            "type" : [ "string", "null" ]
+          },
+          "bankAliasAfter" : {
+            "type" : [ "string", "null" ]
+          },
+          "bankAliasBefore" : {
+            "type" : [ "string", "null" ]
+          },
+          "bankCbuAfter" : {
+            "type" : [ "string", "null" ]
+          },
+          "bankCbuBefore" : {
+            "type" : [ "string", "null" ]
+          },
+          "changedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "changedByPersonId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "mpEnabledAfter" : {
+            "type" : "boolean"
+          },
+          "mpEnabledBefore" : {
+            "type" : "boolean"
+          },
+          "qrChanged" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "accountHolderAfter", "accountHolderBefore", "bankAliasAfter", "bankAliasBefore", "bankCbuAfter", "bankCbuBefore", "changedAt", "changedByPersonId", "id", "mpEnabledAfter", "mpEnabledBefore", "qrChanged" ],
         "type" : "object"
       },
       "PaymentGatewayConfigResponse" : {
@@ -128459,6 +128528,163 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PaymentGatewayConfigResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "payment-gateway-config-controller" ]
+      }
+    },
+    "/payment-config/changes" : {
+      "get" : {
+        "operationId" : "PaymentGatewayConfig_listChanges",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePaymentGatewayConfigChangeResponse"
                 }
               }
             },

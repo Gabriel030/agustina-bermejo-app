@@ -143,7 +143,31 @@ class FileStorageServiceTest {
 
     @Test
     void genuineQrIsStored() {
-        assertThat(storage.storeQr(new MockMultipartFile("file", "q.jpg", "image/jpeg", JPEG))).endsWith(".jpg");
+        assertThat(storage.storeQr(new MockMultipartFile("file", "q.jpg", "image/jpeg", QrImageFixtures.squareJpeg(200)))).endsWith(".jpg");
+    }
+
+    @Test
+    void qrNotSquareIsRejected() {
+        MockMultipartFile wide = new MockMultipartFile("file", "q.png", "image/png", QrImageFixtures.png(300, 200));
+
+        assertThatThrownBy(() -> storage.storeQr(wide)).isInstanceOf(InvalidQrImageException.class);
+    }
+
+    @Test
+    void qrSmallerThanTwoHundredPixelsIsRejected() {
+        MockMultipartFile tiny = new MockMultipartFile("file", "q.png", "image/png", QrImageFixtures.squarePng(199));
+
+        assertThatThrownBy(() -> storage.storeQr(tiny)).isInstanceOf(InvalidQrImageException.class);
+    }
+
+    @Test
+    void qrLargerThanTwoMegabytesIsRejected() {
+        byte[] oversized = new byte[2 * 1024 * 1024 + 1];
+        byte[] png = QrImageFixtures.squarePng(200);
+        System.arraycopy(png, 0, oversized, 0, png.length);
+        MockMultipartFile big = new MockMultipartFile("file", "q.png", "image/png", oversized);
+
+        assertThatThrownBy(() -> storage.storeQr(big)).isInstanceOf(InvalidQrImageException.class);
     }
 
     private static byte[] image(String format, int width, int height) throws IOException {
