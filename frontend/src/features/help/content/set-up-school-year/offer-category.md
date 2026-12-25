@@ -2,7 +2,7 @@
 title: Asignar la categoría a una carrera o un curso
 section: set-up-school-year
 roles: [administrativo, subdirector, preceptor, director]
-status: borrador
+status: publicado
 screens: ["gestion-academica/carreras/nueva", "gestion-academica/carreras/:id/editar", "gestion-academica/cursos/nueva", "gestion-academica/cursos/:id/editar", "oferta-academica"]
 last_review: 2026-12-24
 ---

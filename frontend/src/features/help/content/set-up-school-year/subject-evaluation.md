@@ -2,7 +2,7 @@
 title: Definir la evaluación de una materia y encontrar las que no la tienen
 section: set-up-school-year
 roles: [administrativo, subdirector]
-status: borrador
+status: publicado
 screens: ["gestion-academica", "gestion-academica/nueva", "gestion-academica/:id"]
 last_review: 2026-12-24
 ---
