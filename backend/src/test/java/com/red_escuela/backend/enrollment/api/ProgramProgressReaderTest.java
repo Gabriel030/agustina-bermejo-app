@@ -67,6 +67,7 @@ class ProgramProgressReaderTest {
         when(plan.getId()).thenReturn(PLAN_ID);
         when(program.getId()).thenReturn(PROGRAM_ID);
         when(plan.getTotalCreditsRequired()).thenReturn(12);
+        when(plan.isUsesCredits()).thenReturn(true);
         when(curriculumFinder.findActiveProgramSubjectsOfPlan(PLAN_ID))
                 .thenReturn(List.of(mandatoryOne, mandatoryTwo, electiveOne, electiveTwo));
         when(curriculumFinder.findElectiveGroupRequirements(PROGRAM_ID))
@@ -313,6 +314,61 @@ class ProgramProgressReaderTest {
     void notOnlyFinalExamsLeftWhenProgramRequiresNoCredits() {
         markAsCoursed(mandatoryOne, mandatoryTwo, electiveOne);
         when(plan.getTotalCreditsRequired()).thenReturn(0);
+
+        assertThat(reader.hasOnlyFinalExamsLeft(ENROLLMENT_ID)).isFalse();
+    }
+
+    @Test
+    void planWithoutCreditsIsEligibleToCompleteWhenMandatoryAndElectiveGroupsAreApproved() {
+        when(plan.isUsesCredits()).thenReturn(false);
+        when(plan.getTotalCreditsRequired()).thenReturn(0);
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        markAs(mandatoryTwo, EnrollmentStatus.APPROVED);
+        markAs(electiveOne, EnrollmentStatus.APPROVED);
+
+        ProgramProgressView progress = reader.calculateProgress(ENROLLMENT_ID);
+
+        assertThat(progress.eligibleToComplete()).isTrue();
+        assertThat(progress.usesCredits()).isFalse();
+    }
+
+    @Test
+    void planWithoutCreditsIsNotEligibleToCompleteWhileAMandatorySubjectIsPending() {
+        when(plan.isUsesCredits()).thenReturn(false);
+        when(plan.getTotalCreditsRequired()).thenReturn(0);
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        markAs(electiveOne, EnrollmentStatus.APPROVED);
+
+        assertThat(reader.calculateProgress(ENROLLMENT_ID).eligibleToComplete()).isFalse();
+    }
+
+    @Test
+    void planWithCreditsKeepsTheCreditsRuleWhenSubjectsAreApproved() {
+        when(plan.getTotalCreditsRequired()).thenReturn(13);
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        markAs(mandatoryTwo, EnrollmentStatus.APPROVED);
+        markAs(electiveOne, EnrollmentStatus.APPROVED);
+
+        ProgramProgressView progress = reader.calculateProgress(ENROLLMENT_ID);
+
+        assertThat(progress.usesCredits()).isTrue();
+        assertThat(progress.eligibleToComplete()).isFalse();
+    }
+
+    @Test
+    void planWithoutCreditsHasOnlyFinalExamsLeftWhenEverythingIsCoursed() {
+        when(plan.isUsesCredits()).thenReturn(false);
+        when(plan.getTotalCreditsRequired()).thenReturn(0);
+        markAsCoursed(mandatoryOne, mandatoryTwo, electiveOne);
+
+        assertThat(reader.hasOnlyFinalExamsLeft(ENROLLMENT_ID)).isTrue();
+    }
+
+    @Test
+    void planWithoutCreditsDoesNotHaveOnlyFinalExamsLeftWhenAMandatorySubjectWasNeverCoursed() {
+        when(plan.isUsesCredits()).thenReturn(false);
+        when(plan.getTotalCreditsRequired()).thenReturn(0);
+        markAsCoursed(mandatoryOne, electiveOne);
 
         assertThat(reader.hasOnlyFinalExamsLeft(ENROLLMENT_ID)).isFalse();
     }
