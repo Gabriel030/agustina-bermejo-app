@@ -40,6 +40,7 @@ import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
 import { annualUpfrontConfigurationHandlers } from '@/test/mocks/annualUpfrontConfigurationHandlers';
+import { campaignHandlers } from '@/test/mocks/campaignHandlers';
 import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
@@ -921,6 +922,7 @@ export const handlers = [
         draftVersionNumber: null,
         updatedAt: null,
         updatedById: null,
+        family: 'GRADES',
       },
     ]),
   ),
@@ -986,6 +988,7 @@ export const handlers = [
   ...newsItemHandlers,
   ...forecastHandlers,
   ...annualUpfrontConfigurationHandlers,
+  ...campaignHandlers,
   ...examBoardRegistrationEligibilityHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,

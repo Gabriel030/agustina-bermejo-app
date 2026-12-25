@@ -9,6 +9,9 @@ const Ofertas = lazyPage(() => import('@/features/crm/pages/Ofertas'), 'Ofertas'
 const Presupuesto = lazyPage(() => import('@/features/crm/pages/Presupuesto'), 'Presupuesto');
 const PresupuestoDetalle = lazyPage(() => import('@/features/crm/pages/PresupuestoDetalle'), 'PresupuestoDetalle');
 const Cobranza = lazyPage(() => import('@/features/crm/pages/Cobranza'), 'Cobranza');
+const Campaigns = lazyPage(() => import('@/features/crm/pages/Campaigns'), 'Campaigns');
+const CampaignCreate = lazyPage(() => import('@/features/crm/pages/CampaignCreate'), 'CampaignCreate');
+const CampaignDetail = lazyPage(() => import('@/features/crm/pages/CampaignDetail'), 'CampaignDetail');
 
 const CRM_ROLES = ['preceptor', 'administrativo', 'director', 'subdirector'];
 
@@ -25,5 +28,8 @@ export const routes = {
     { roles: CRM_ROLES, path: 'crm/presupuesto', trail: [['Presupuesto']], element: <Presupuesto /> },
     { roles: CRM_ROLES, path: 'crm/presupuesto/:budgetId', trail: [['Presupuesto', 'crm/presupuesto'], ['Movimientos']], element: <PresupuestoDetalle /> },
     { roles: CRM_ROLES, path: 'crm/cobranza', trail: [['Cobranza']], element: <Cobranza /> },
+    { roles: CRM_ROLES, path: 'crm/campanias', trail: [['Campañas']], element: <Campaigns /> },
+    { roles: CRM_ROLES, path: 'crm/campanias/nueva', trail: [['Campañas', 'crm/campanias'], ['Nueva campaña']], element: <CampaignCreate /> },
+    { roles: CRM_ROLES, path: 'crm/campanias/:campaignId', trail: [['Campañas', 'crm/campanias'], ['Detalle']], element: <CampaignDetail /> },
   ],
 };

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.crm.campaign.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.crm.campaign.domain.CampaignChannel;
 import com.red_escuela.backend.crm.campaign.domain.CampaignKind;
 import com.red_escuela.backend.crm.campaign.domain.CampaignStatus;
@@ -16,7 +17,7 @@ public record CampaignResponse(
         Long discountDefinitionId,
         CampaignKind kind,
         Long programId,
-        Long programCohortId,
+        @Schema(nullable = true) Long programCohortId,
         LocalDate validFrom,
         LocalDate validTo,
         CampaignStatus status,
