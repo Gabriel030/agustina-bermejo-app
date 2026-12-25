@@ -41,6 +41,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -416,6 +418,10 @@ class ProgramSubjectPrerequisiteAuditIT extends AbstractIntegrationTest {
         CurriculumPlanMapping mapping = CurriculumPlanMapping.draft(fromPlanId, toPlanId, 1,
                 List.of(PlanMappingRow.same(target.getSubject().getId()), PlanMappingRow.same(required.getSubject().getId())),
                 now);
+        Person submitter = RequesterAuthentication.authenticateNewRequester(entityManager);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(String.valueOf(requester.getId()), null, List.of()));
+        mapping.submit(submitter.getId(), now);
         mapping.publish(requester.getId(), now, "ok");
         entityManager.persist(mapping);
         entityManager.flush();
