@@ -53,7 +53,8 @@ class ProgramSubjectCorrectionModeTest {
                 Mockito.mock(ProgramElectiveGroupRepository.class), prerequisiteRepository,
                 Mockito.mock(ProgramSubjectCorequisiteRepository.class), curriculumPlanRepository,
                 Mockito.mock(CurrentCurriculumPlanProvider.class),
-                new CurriculumPlanEditPolicy(enrollmentActivityPort, curriculumPlanRepository));
+                new CurriculumPlanEditPolicy(enrollmentActivityPort, curriculumPlanRepository),
+                Mockito.mock(PrerequisiteHistoryRecorder.class));
     }
 
     private ProgramSubject entry(long id) {
