@@ -217,6 +217,41 @@ describe('AdministrativoSubjectWizard', () => {
     expect(puts[0].code).toBe('QHA');
   });
 
+  it('offers the subject grade rounding once the subject exists and the user holds the permission', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())));
+    mount('/administrativo/gestion-academica/5');
+
+    await goToTeachingStep(user);
+
+    expect(await screen.findByRole('heading', { name: 'Redondeo de notas' })).toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: 'Nota final de cursada' })).toBeInTheDocument();
+  });
+
+  it('hides the subject grade rounding from users without the permission', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())),
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [] })),
+    );
+    mount('/administrativo/gestion-academica/5');
+
+    await goToTeachingStep(user);
+
+    await screen.findByText('Evaluación');
+    expect(screen.queryByRole('heading', { name: 'Redondeo de notas' })).not.toBeInTheDocument();
+  });
+
+  it('does not offer the grade rounding before the subject is saved', async () => {
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/nueva');
+
+    await goToTeachingStep(user);
+
+    await screen.findByText('Evaluación');
+    expect(screen.queryByRole('heading', { name: 'Redondeo de notas' })).not.toBeInTheDocument();
+  });
+
   it('locks the code of an approved subject because it can no longer change', async () => {
     server.use(http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())));
     mount('/administrativo/gestion-academica/5');
