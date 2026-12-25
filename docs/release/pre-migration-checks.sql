@@ -1364,7 +1364,7 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
 
-\echo [V706] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
+\echo [V714] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
 \echo [V707] prospect_campaign_attribution, campaign_conversion y campaign_enrollment_reservation son tablas nuevas, y solo se amplia el CHECK ck_audit_log_action con CAMPAIGN_PROSPECT_ATTRIBUTED y CAMPAIGN_RESERVATION_REJECTED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
