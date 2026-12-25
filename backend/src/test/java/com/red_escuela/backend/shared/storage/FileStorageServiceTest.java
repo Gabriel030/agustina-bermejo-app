@@ -201,6 +201,23 @@ class FileStorageServiceTest {
     }
 
     @Test
+    void feedbackImageFromRawBytesIsStoredByRealSignatureIgnoringTheDeclaredType() throws IOException {
+        java.util.UUID feedbackId = java.util.UUID.randomUUID();
+
+        StoredFeedbackImage stored = storage.storeFeedbackImage(feedbackId, JPEG, "image/png");
+
+        assertThat(stored.contentType()).isEqualTo("image/jpeg");
+        assertThat(stored.relativePath()).startsWith("feedback" + java.io.File.separator + feedbackId + java.io.File.separator).endsWith(".jpg");
+        assertThat(Files.readAllBytes(uploads.resolve(stored.relativePath()))).isEqualTo(JPEG);
+    }
+
+    @Test
+    void feedbackImageFromRawBytesRejectsContentThatIsNotAnImage() throws IOException {
+        assertThatThrownBy(() -> storage.storeFeedbackImage(java.util.UUID.randomUUID(), PDF, "image/png")).isInstanceOf(UnsupportedFileTypeException.class);
+        assertThat(filesUnder(uploads)).isEmpty();
+    }
+
+    @Test
     void feedbackImageRejectsSvgPdfHtmlAndEmptyContentAndWritesNothing() throws IOException {
         byte[] svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>".getBytes(StandardCharsets.UTF_8);
         for (byte[] content : new byte[][]{svg, PDF, HTML, new byte[0]}) {

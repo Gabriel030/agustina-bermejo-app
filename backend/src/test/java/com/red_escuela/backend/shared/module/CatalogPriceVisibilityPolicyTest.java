@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.red_escuela.backend.shared.permission.PermissionGate;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
+import com.red_escuela.backend.testsupport.PermissionGates;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
@@ -29,7 +29,7 @@ class CatalogPriceVisibilityPolicyTest {
                 "ADMINISTRATIVO", Set.of(VIEW_PRICES),
                 "NEW_ROLE", Set.of(VIEW_PRICES),
                 "ALUMNO", Set.of())));
-        return new CatalogPriceVisibilityPolicy(() -> mode, new PermissionGate(cache));
+        return new CatalogPriceVisibilityPolicy(() -> mode, PermissionGates.withoutPersonExtensions(cache));
     }
 
     @Test

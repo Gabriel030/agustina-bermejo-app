@@ -19,7 +19,8 @@ public enum NotificationTopic implements NotificationRecipient {
     CLOSURE_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
     TERM_CLOSURE_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
     CERTIFICATE_EXCEPTION_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    GRADE_PUBLICATION_AUTHORIZATION(new RoleRecipient("DIRECTOR"), new RoleRecipient("SUBDIRECTOR"));
+    GRADE_PUBLICATION_AUTHORIZATION(new RoleRecipient("DIRECTOR"), new RoleRecipient("SUBDIRECTOR")),
+    PLAN_TRANSITION_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"));
 
     private final List<NotificationRecipient> members;
 

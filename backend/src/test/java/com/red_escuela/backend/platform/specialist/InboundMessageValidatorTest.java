@@ -11,6 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -34,6 +35,8 @@ class InboundMessageValidatorTest {
         }
     };
 
+    private static final Long INSTITUTE_ID = 7L;
+
     private final InboundMessageValidator validator = new InboundMessageValidator(new PlatformMessageTypeRegistry(List.of(acceptingOnlyTexts)));
 
     private static InboundMessage messageOf(String type, JsonNode payload) {
@@ -48,7 +51,7 @@ class InboundMessageValidatorTest {
     void handlerOutputIsWhatGetsKept() {
         JsonNode sent = MAPPER.createObjectNode().put("text", "hola").put("extra", "descartado");
 
-        JsonNode kept = validator.validatedPayloadOf(messageOf("FEEDBACK", sent));
+        JsonNode kept = validator.validatedPayloadOf(INSTITUTE_ID, messageOf("FEEDBACK", sent));
 
         assertThat(kept.has("extra")).isFalse();
         assertThat(kept.get("text").asString()).isEqualTo("hola");
@@ -56,26 +59,53 @@ class InboundMessageValidatorTest {
 
     @Test
     void unregisteredTypeIsRejectedAsUnknown() {
-        assertThatThrownBy(() -> validator.validatedPayloadOf(messageOf("NEW_TYPE", payloadWithTextOfBytes(50))))
+        assertThatThrownBy(() -> validator.validatedPayloadOf(INSTITUTE_ID, messageOf("NEW_TYPE", payloadWithTextOfBytes(50))))
                 .isInstanceOfSatisfying(MessageRejectedException.class, rejection -> assertThat(rejection.reason()).isEqualTo(MessageRejectionReason.UNKNOWN_TYPE));
     }
 
     @Test
     void payloadOverSixtyFourKilobytesIsRejectedAsTooLarge() {
-        assertThatThrownBy(() -> validator.validatedPayloadOf(messageOf("FEEDBACK", payloadWithTextOfBytes(64 * 1024 + 1))))
+        assertThatThrownBy(() -> validator.validatedPayloadOf(INSTITUTE_ID, messageOf("FEEDBACK", payloadWithTextOfBytes(64 * 1024 + 1))))
                 .isInstanceOfSatisfying(MessageRejectedException.class, rejection -> assertThat(rejection.reason()).isEqualTo(MessageRejectionReason.TOO_LARGE));
     }
 
     @Test
     void payloadExactlyAtSixtyFourKilobytesIsAccepted() {
-        JsonNode kept = validator.validatedPayloadOf(messageOf("FEEDBACK", payloadWithTextOfBytes(64 * 1024)));
+        JsonNode kept = validator.validatedPayloadOf(INSTITUTE_ID, messageOf("FEEDBACK", payloadWithTextOfBytes(64 * 1024)));
 
         assertThat(kept.has("text")).isTrue();
     }
 
     @Test
     void handlerRejectionPropagatesItsReason() {
-        assertThatThrownBy(() -> validator.validatedPayloadOf(messageOf("FEEDBACK", MAPPER.createObjectNode())))
+        assertThatThrownBy(() -> validator.validatedPayloadOf(INSTITUTE_ID, messageOf("FEEDBACK", MAPPER.createObjectNode())))
                 .isInstanceOfSatisfying(MessageRejectedException.class, rejection -> assertThat(rejection.reason()).isEqualTo(MessageRejectionReason.INVALID_SCHEMA));
+    }
+
+    @Test
+    void handlerReceivesTheInstituteIdOfTheCredential() {
+        AtomicReference<Long> received = new AtomicReference<>();
+        PlatformMessageHandler instituteAware = new PlatformMessageHandler() {
+            @Override
+            public String type() {
+                return "FEEDBACK";
+            }
+
+            @Override
+            public JsonNode accept(InboundMessage message) {
+                return message.payload();
+            }
+
+            @Override
+            public JsonNode accept(Long instituteId, InboundMessage message) {
+                received.set(instituteId);
+                return message.payload();
+            }
+        };
+        InboundMessageValidator instituteAwareValidator = new InboundMessageValidator(new PlatformMessageTypeRegistry(List.of(instituteAware)));
+
+        instituteAwareValidator.validatedPayloadOf(INSTITUTE_ID, messageOf("FEEDBACK", MAPPER.createObjectNode().put("text", "hola")));
+
+        assertThat(received.get()).isEqualTo(INSTITUTE_ID);
     }
 }

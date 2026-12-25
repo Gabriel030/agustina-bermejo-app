@@ -80,8 +80,11 @@ public class FileStorageService {
     }
 
     public StoredFeedbackImage storeFeedbackImage(UUID submissionId, MultipartFile file) {
-        byte[] content = readContent(file);
-        String extension = realImageExtensionOf(content, declaredContentType(file));
+        return storeFeedbackImage(submissionId, readContent(file), declaredContentType(file));
+    }
+
+    public StoredFeedbackImage storeFeedbackImage(UUID submissionId, byte[] content, String declaredContentType) {
+        String extension = realImageExtensionOf(content, declaredContentType);
         Path directory = uploadsDirectory.resolve("feedback").resolve(submissionId.toString());
         try {
             Files.createDirectories(directory);

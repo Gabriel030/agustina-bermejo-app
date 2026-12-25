@@ -3,25 +3,32 @@ package com.red_escuela.backend.evaluation.specialist;
 import java.time.Clock;
 import com.red_escuela.backend.evaluation.dto.CreateExamBoardRequest;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
+import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
-import com.red_escuela.backend.evaluation.entity.ExamBoardInstructor;
+import com.red_escuela.backend.evaluation.domain.ExamBoardTribunalComposition;
+import com.red_escuela.backend.evaluation.entity.ExamBoardDefaultPresidentMode;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.evaluation.exception.ExamBoardCanceledException;
+import com.red_escuela.backend.evaluation.entity.ExamBoardGradeChangeStatus;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
+import com.red_escuela.backend.evaluation.exception.ExamBoardHasPendingGradeChangesException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotFoundException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardWithoutTribunalException;
+import com.red_escuela.backend.evaluation.repository.ExamBoardGradeChangeRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
 import com.red_escuela.backend.academicstructure.api.HolidayFinder;
+import com.red_escuela.backend.academicstructure.api.InstructorFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.exception.ExamDateOnHolidayException;
 import com.red_escuela.backend.evaluation.exception.NotExamBoardTribunalMemberException;
@@ -39,7 +46,10 @@ public class ExamBoardManager {
     private final ExamBoardRegistrationSummaryBuilder summaryBuilder;
     private final ExamBoardWindowValidator windowValidator;
     private final ExamBoardDateValidator rescheduleDateValidator;
-    private final ExamBoardTribunalMemberValidator tribunalMemberValidator;
+    private final ExamBoardTribunalAssigner tribunalAssigner;
+    private final ExamBoardSettingsEditor settingsEditor;
+    private final InstructorFinder instructorFinder;
+    private final ExamBoardGradeChangeRepository gradeChangeRepository;
     private final Clock clock;
 
     public ExamBoardManager(ExamBoardRepository examBoardRepository,
@@ -51,9 +61,15 @@ public class ExamBoardManager {
             ExamBoardRegistrationSummaryBuilder summaryBuilder,
             ExamBoardWindowValidator windowValidator,
             ExamBoardDateValidator rescheduleDateValidator,
-            ExamBoardTribunalMemberValidator tribunalMemberValidator,
+            ExamBoardTribunalAssigner tribunalAssigner,
+            ExamBoardSettingsEditor settingsEditor,
+            InstructorFinder instructorFinder,
+            ExamBoardGradeChangeRepository gradeChangeRepository,
             Clock clock) {
-        this.tribunalMemberValidator = tribunalMemberValidator;
+        this.gradeChangeRepository = gradeChangeRepository;
+        this.tribunalAssigner = tribunalAssigner;
+        this.settingsEditor = settingsEditor;
+        this.instructorFinder = instructorFinder;
         this.rescheduleDateValidator = rescheduleDateValidator;
         this.holidayFinder = holidayFinder;
         this.gradeItemRepository = gradeItemRepository;
@@ -99,27 +115,63 @@ public class ExamBoardManager {
     public ExamBoard createWithTribunal(CreateExamBoardRequest request) {
         rescheduleDateValidator.requireNotInPast(request.examDate());
         ExamBoard examBoard = create(request);
-        request.tribunalInstructorIdsOrEmpty()
-                .forEach(instructorId -> assignTribunal(examBoard.getId(), instructorId));
+        Optional<ExamBoardTribunalComposition> requested = requestedTribunalOf(request);
+        if (requested.isEmpty()) {
+            assignDefaultPresident(examBoard);
+            return examBoard;
+        }
+        return tribunalAssigner.replaceTribunal(examBoard.getId(), requested.get());
+    }
+
+    @Transactional
+    public ExamBoard createWithDefaultPresident(CreateExamBoardRequest request) {
+        ExamBoard examBoard = create(request);
+        assignDefaultPresident(examBoard);
         return examBoard;
+    }
+
+    private Optional<ExamBoardTribunalComposition> requestedTribunalOf(CreateExamBoardRequest request) {
+        List<Long> memberIds = request.tribunalInstructorIdsOrEmpty().stream().distinct().toList();
+        if (request.presidentInstructorId() != null) {
+            return Optional.of(ExamBoardTribunalComposition.of(request.presidentInstructorId(), memberIds));
+        }
+        if (memberIds.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(ExamBoardTribunalComposition.of(memberIds.get(0), memberIds.subList(1, memberIds.size())));
+    }
+
+    private void assignDefaultPresident(ExamBoard examBoard) {
+        if (settingsEditor.read().defaultPresidentMode() != ExamBoardDefaultPresidentMode.SUBJECT_LEAD_INSTRUCTOR) {
+            return;
+        }
+        List<Long> leadInstructorIds = examBoard.getSubject() != null
+                ? instructorFinder.findActiveLeadInstructorIdsOfSubject(examBoard.getSubject().getId())
+                : instructorFinder.findActiveLeadInstructorIdsOfCourseSubject(examBoard.getCourseSubject().getId());
+        if (leadInstructorIds.size() != 1) {
+            return;
+        }
+        tribunalAssigner.replaceTribunal(examBoard.getId(), ExamBoardTribunalComposition.of(leadInstructorIds.get(0), List.of()));
     }
 
     public List<ExamBoard> listAvailableBySubject(Long subjectId) {
         return examBoardRepository.findBySubjectIdAndStatus(subjectId, ExamBoardStatus.SCHEDULED);
     }
 
+    @Transactional(readOnly = true)
+    public List<ExamBoardResponse> listAvailableResponsesBySubject(Long subjectId) {
+        return listAvailableBySubject(subjectId).stream()
+                .map(examBoard -> ExamBoardResponse.from(examBoard).withRegisteredCount(registeredCountOf(examBoard)))
+                .toList();
+    }
+
+    private int registeredCountOf(ExamBoard examBoard) {
+        return (int) examBoardRegistrationRepository.countByExamBoardIdAndStatus(examBoard.getId(), ExamBoardRegistrationStatus.REGISTERED);
+    }
+
     @Transactional
     public void assignTribunal(Long examBoardId, Long instructorId) {
-        ExamBoard examBoard = findOrThrow(examBoardId);
-        var instructor = academicReferenceFinder.findInstructor(instructorId);
-        if (examBoardInstructorRepository.existsByExamBoardIdAndInstructorId(examBoardId, instructorId)) {
-            return;
-        }
-        tribunalMemberValidator.require(examBoard, instructorId);
-        ExamBoardInstructor assignment = new ExamBoardInstructor();
-        assignment.setExamBoard(examBoard);
-        assignment.setInstructor(instructor);
-        examBoardInstructorRepository.save(assignment);
+        tribunalAssigner.addInstructor(examBoardId, instructorId);
     }
 
     @Transactional
@@ -133,6 +185,9 @@ public class ExamBoardManager {
         examBoard.close(LocalDateTime.now(clock));
         if (!alreadyClosed && !examBoardInstructorRepository.existsByExamBoardId(examBoardId)) {
             throw new ExamBoardWithoutTribunalException(examBoardId);
+        }
+        if (gradeChangeRepository.existsByExamBoardIdAndStatus(examBoardId, ExamBoardGradeChangeStatus.PENDING_AUTHORIZATION)) {
+            throw new ExamBoardHasPendingGradeChangesException(examBoardId);
         }
         settleRegistrations(examBoardId);
         return examBoardRepository.save(examBoard);

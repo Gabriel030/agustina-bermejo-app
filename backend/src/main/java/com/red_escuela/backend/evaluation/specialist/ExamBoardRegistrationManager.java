@@ -8,6 +8,7 @@ import com.red_escuela.backend.enrollment.api.LateExamApprovalChecker;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
+import com.red_escuela.backend.evaluation.entity.ExamBoardManualRegistrationCheck;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
@@ -36,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ExamBoardRegistrationManager {
@@ -109,6 +111,12 @@ public class ExamBoardRegistrationManager {
 
     @Transactional
     public ExamBoardRegistration registerProgramEnrollment(Long examBoardId, Long enrollmentId) {
+        return registerProgramEnrollment(examBoardId, enrollmentId, Set.of());
+    }
+
+    @Transactional
+    public ExamBoardRegistration registerProgramEnrollment(Long examBoardId, Long enrollmentId,
+            Set<ExamBoardManualRegistrationCheck> skippedChecks) {
         ExamBoard examBoard = findExamBoardOrThrow(examBoardId);
         requireScheduledExamBoard(examBoard);
 
@@ -119,7 +127,11 @@ public class ExamBoardRegistrationManager {
                 termIdOf(examBoard));
         Long programEnrollmentId = enrollment.getProgramEnrollment().getId();
         Long enrollmentSubjectId = enrollment.getSubjectSection().getSubject().getId();
-        boolean lateExamRequired = !isRegistrationWindowOpen(examBoard);
+        boolean windowSkipped = skippedChecks.contains(ExamBoardManualRegistrationCheck.REGISTRATION_WINDOW);
+        boolean lateExamRequired = !windowSkipped && !isRegistrationWindowOpen(examBoard);
+        if (windowSkipped && !isRegistrationWindowOpen(examBoard)) {
+            requireBeforeExamDate(examBoard);
+        }
         if (lateExamRequired) {
             if (!enrollment.getSubjectSection().getSubject().isLateExamAllowed()
                     || !lateExamApprovalChecker.hasApprovedLateExam(programEnrollmentId, enrollmentSubjectId)) {
@@ -133,8 +145,10 @@ public class ExamBoardRegistrationManager {
         if (examBoard.getSubject() == null || !examBoard.getSubject().getId().equals(subjectId)) {
             throw new ExamBoardSubjectMismatchException(examBoardId, enrollmentId);
         }
-        finalExamPrerequisiteChecker.requireAllApprovedOrWaived(
-                enrollment.getProgramEnrollment().getId(), subjectId, enrollmentId);
+        if (!skippedChecks.contains(ExamBoardManualRegistrationCheck.PREREQUISITES)) {
+            finalExamPrerequisiteChecker.requireAllApprovedOrWaived(
+                    enrollment.getProgramEnrollment().getId(), subjectId, enrollmentId);
+        }
 
         examBoardRegistrationRepository
                 .findByProgramSubjectSectionEnrollment_ProgramEnrollment_IdAndProgramSubjectSectionEnrollment_SubjectSection_Subject_IdAndStatus(
@@ -189,8 +203,21 @@ public class ExamBoardRegistrationManager {
 
     @Transactional
     public ExamBoardRegistration registerCourseEnrollment(Long examBoardId, Long enrollmentId) {
+        return registerCourseEnrollment(examBoardId, enrollmentId, Set.of());
+    }
+
+    @Transactional
+    public ExamBoardRegistration registerCourseEnrollment(Long examBoardId, Long enrollmentId,
+            Set<ExamBoardManualRegistrationCheck> skippedChecks) {
         ExamBoard examBoard = findExamBoardOrThrow(examBoardId);
-        requireOpenExamBoard(examBoard);
+        requireScheduledExamBoard(examBoard);
+        if (skippedChecks.contains(ExamBoardManualRegistrationCheck.REGISTRATION_WINDOW)) {
+            if (!isRegistrationWindowOpen(examBoard)) {
+                requireBeforeExamDate(examBoard);
+            }
+        } else {
+            requireOpenExamBoard(examBoard);
+        }
 
         CourseSubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findCourseEnrollment(enrollmentId);
         debtBlockGuard.verifyAllowedInTerm(enrollment.getStudent().getId(), DebtBlockContext.FINAL_EXAM, DebtBlockOverride.GENERAL, termIdOf(examBoard));

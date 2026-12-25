@@ -3,16 +3,16 @@ import { formatDecimal } from '@/lib/formatNumber';
 import { pageRange } from '@/lib/pagination';
 import { cn } from '@/lib/utils';
 
-export function RangeSummary({ page, pageSize, total, busy }) {
+export function RangeSummary({ page, pageSize, total, busy, noun }) {
   const { from, to } = pageRange(page, pageSize, total);
   return (
     <p role="status" className="text-size-12-5 text-ink-faint tabular-nums">
-      {busy ? 'Actualizando…' : `Mostrando ${formatDecimal(from)}–${formatDecimal(to)} de ${formatDecimal(total)}`}
+      {busy ? 'Actualizando…' : `Mostrando ${noun ? `${noun} ` : ''}${formatDecimal(from)}–${formatDecimal(to)} de ${formatDecimal(total)}`}
     </p>
   );
 }
 
-export function Paginador({ page, totalPages, onChange, total, pageSize, busy = false, alwaysShowRange = false, className }) {
+export function Paginador({ page, totalPages, onChange, total, pageSize, busy = false, alwaysShowRange = false, rangeNoun, className }) {
   const showRange = total != null && pageSize > 0;
   if (totalPages <= 1 && !(alwaysShowRange && showRange && total > 0)) return null;
 
@@ -49,7 +49,7 @@ export function Paginador({ page, totalPages, onChange, total, pageSize, busy = 
 
   return (
     <div className={cn('flex flex-col items-center gap-2 border-t border-border px-4 py-3 sm:flex-row sm:justify-between', className)}>
-      <RangeSummary page={page} pageSize={pageSize} total={total} busy={busy} />
+      <RangeSummary page={page} pageSize={pageSize} total={total} busy={busy} noun={rangeNoun} />
       {controls && <div className="flex items-center justify-center gap-3">{controls}</div>}
     </div>
   );

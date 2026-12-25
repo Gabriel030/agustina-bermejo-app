@@ -32,15 +32,37 @@ class DirectApplicationRoleUsageTest {
 
     @Test
     void givenAuthorizationFlows_whenDecidingWhoApplies_thenEveryOneAsksForDirectorOrSubdirector() throws IOException {
-        List<String> flows = List.of("discount/service/DiscountDefinitionOperationRunner.java", "discount/service/StudentDiscountOperationRunner.java",
-                "exemption/service/EnrollmentFeeExemptionAuthorizationPortAdapter.java", "cohort/service/EnrollmentBillingTemplateChangePortAdapter.java",
-                "pricing/usecase/ProposePriceChangeService.java", "note/service/CreditNoteCommandFactory.java", "note/service/LaterChargesCancellationOnWithdrawal.java",
-                "payment/service/RefundOperationRunner.java", "configuration/usecase/ProposeBillingConfigurationChangeService.java",
-                "configuration/usecase/ValidateBillingConfigurationChangeService.java", "configuration/service/UpdateYearBillingConfigurationTransaction.java",
-                "cohort/service/CreateProgramCohortTransaction.java", "cohort/service/UpdateCohortEntryFeeDiscountTransaction.java");
+        List<String> flows = List.of("payment/service/RefundOperationRunner.java");
 
         for (String flow : flows) {
             assertThat(contains(BILLING_SOURCES.resolve(flow), "currentActorIsDirectorOrSubdirector()")).as(flow).isTrue();
+        }
+    }
+
+    @Test
+    void givenPricingAndConfigurationFlows_whenDecidingWhoApplies_thenEveryOneAsksThePermissionAndNoneAsksTheRole() throws IOException {
+        List<String> flows = List.of("pricing/usecase/ProposePriceChangeService.java", "pricing/service/PriceChangeViolationsReader.java",
+                "configuration/usecase/ProposeBillingConfigurationChangeService.java", "configuration/usecase/ValidateBillingConfigurationChangeService.java",
+                "configuration/service/UpdateYearBillingConfigurationTransaction.java", "cohort/service/CreateProgramCohortTransaction.java",
+                "cohort/service/UpdateCohortEntryFeeDiscountTransaction.java", "cohort/service/EnrollmentBillingTemplateChangePortAdapter.java");
+
+        for (String flow : flows) {
+            Path source = BILLING_SOURCES.resolve(flow);
+            assertThat(contains(source, "currentActorAppliesPricingAndConfigurationWithoutApproval()")).as(flow).isTrue();
+            assertThat(contains(source, "currentActorIsDirectorOrSubdirector()")).as(flow).isFalse();
+        }
+    }
+
+    @Test
+    void givenAdjustmentFlows_whenDecidingWhoApplies_thenEveryOneAsksThePermissionAndNoneAsksTheRole() throws IOException {
+        List<String> flows = List.of("discount/service/DiscountActorResolver.java", "discount/service/DiscountDefinitionOperationRunner.java",
+                "discount/service/StudentDiscountOperationRunner.java", "exemption/service/EnrollmentFeeExemptionAuthorizationPortAdapter.java",
+                "note/service/CreditNoteActorResolver.java", "note/service/CreditNoteCommandFactory.java", "note/service/LaterChargesCancellationOnWithdrawal.java");
+
+        for (String flow : flows) {
+            Path source = BILLING_SOURCES.resolve(flow);
+            assertThat(contains(source, "currentActorAppliesAdjustmentsWithoutApproval()")).as(flow).isTrue();
+            assertThat(contains(source, "currentActorIsDirectorOrSubdirector()")).as(flow).isFalse();
         }
     }
 
