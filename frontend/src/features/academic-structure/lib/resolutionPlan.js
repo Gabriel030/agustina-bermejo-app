@@ -137,9 +137,10 @@ export function planUpdateRequest(plan, resolutionId) {
     name: plan.name,
     validFrom: plan.validFrom,
     graduationDeadline: plan.graduationDeadline,
-    totalCreditsRequired: plan.totalCreditsRequired,
+    ...(plan.usesCredits !== false && { totalCreditsRequired: plan.totalCreditsRequired }),
     totalHoursRequired: plan.totalHoursRequired,
     totalYears: plan.totalYears,
+    usesCredits: plan.usesCredits !== false,
     resolutionId,
   };
 }
@@ -153,8 +154,12 @@ const PLAN_FIELDS_REQUIRED_FOR_LINK = [
   { field: 'totalYears', label: 'Duración en años' },
 ];
 
+function isRequiredForLink(plan, field) {
+  return field !== 'totalCreditsRequired' || plan.usesCredits !== false;
+}
+
 export function missingPlanFieldsForLink(plan) {
-  return PLAN_FIELDS_REQUIRED_FOR_LINK.filter(({ field }) => plan[field] === null || plan[field] === undefined || plan[field] === '').map(({ label }) => label);
+  return PLAN_FIELDS_REQUIRED_FOR_LINK.filter(({ field }) => isRequiredForLink(plan, field) && (plan[field] === null || plan[field] === undefined || plan[field] === '')).map(({ label }) => label);
 }
 
 export function creditsBlockMessage(precheck) {

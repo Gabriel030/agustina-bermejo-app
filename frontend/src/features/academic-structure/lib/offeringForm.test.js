@@ -100,3 +100,25 @@ describe('course validation', () => {
     expect(errors.durationHours).toBeDefined();
   });
 });
+
+describe('validateProgramFields with and without credits', () => {
+  const values = { name: 'Enfermería', totalYears: '3', totalCreditsRequired: '', totalHoursRequired: '' };
+
+  it('given a career that uses credits, when the credits are empty and required, then the credits are reported as mandatory', () => {
+    const errors = validateProgramFields(values, { requireCredits: true, usesCredits: true });
+
+    expect(errors.totalCreditsRequired).toBe('Los créditos requeridos son obligatorios.');
+  });
+
+  it('given a career without credits, when the credits are empty, then no credits error is reported', () => {
+    const errors = validateProgramFields(values, { requireCredits: true, usesCredits: false });
+
+    expect(errors).toEqual({});
+  });
+
+  it('given a career without credits, when the credits hold a malformed value, then no credits error is reported', () => {
+    const errors = validateProgramFields({ ...values, totalCreditsRequired: 'abc' }, { requireCredits: true, usesCredits: false });
+
+    expect(errors.totalCreditsRequired).toBeUndefined();
+  });
+});

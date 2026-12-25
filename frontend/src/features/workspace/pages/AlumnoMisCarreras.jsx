@@ -205,14 +205,16 @@ export function AlumnoMisCarreras() {
               {totalMateriasPlan != null && <span className="text-size-16 font-semibold text-ink-faint"> / {totalMateriasPlan}</span>}
             </div>
           </StatCard>
-          <StatCard label={<StatLabel icon={Star}>Créditos acumulados</StatLabel>}>
-            <div className="font-heading text-size-22 font-bold text-ink">
-              {summary && summary.requiredCredits > 0 ? summary.accumulatedCredits : '—'}
-              {summary?.requiredCredits > 0 && (
-                <span className="text-size-16 font-semibold text-ink-faint"> / {summary.requiredCredits}</span>
-              )}
-            </div>
-          </StatCard>
+          {summary?.usesCredits !== false && (
+            <StatCard label={<StatLabel icon={Star}>Créditos acumulados</StatLabel>}>
+              <div className="font-heading text-size-22 font-bold text-ink">
+                {summary ? summary.accumulatedCredits : '—'}
+                {summary && (
+                  <span className="text-size-16 font-semibold text-ink-faint"> / {summary.requiredCredits}</span>
+                )}
+              </div>
+            </StatCard>
+          )}
           {!showsPlanMap && (
             <StatCard label={<StatLabel icon={TrendingUp}>Avance del plan</StatLabel>}>
               <ProgressBar value={porcentajeAvance} label="Avance del plan" className="mt-1.5" />

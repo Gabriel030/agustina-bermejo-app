@@ -87,6 +87,7 @@ class FrequentReadsQueryCountTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void warmPermissionSnapshot() {
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("director", null, "ROLE_DIRECTOR"));
         permissionSnapshotCache.current();
     }
 

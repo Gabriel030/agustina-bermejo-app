@@ -18,7 +18,7 @@ public record CurriculumProgressView(
             Percentage completionPercent, int accumulatedCredits, int requiredCredits, int remainingCredits,
             int mandatoryTotal, int mandatoryApproved, StateCounts counts,
             List<ElectiveGroupProgressView> electiveGroups, int approvedByEquivalence, int creditsByEquivalence,
-            Grade averageScore, int accumulatedCreditsByCoursework) {
+            Grade averageScore, int accumulatedCreditsByCoursework, boolean usesCredits) {
     }
 
     public record StateCounts(int approved, int inProgress, int regularPendingFinal, int failed, int available,

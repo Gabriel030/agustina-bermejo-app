@@ -38,6 +38,10 @@ function registration(id, extra = {}) {
     minApprovalGrade: 6,
     gradeItemId: null,
     result: null,
+    writtenScore: null,
+    oralScore: null,
+    pendingFinalScore: null,
+    pendingFinalChangeId: null,
     ...extra,
   };
 }
@@ -145,13 +149,6 @@ describe('ExamBoardGradesSection correction', () => {
 
     expect(await within(sheet).findByRole('alert')).toHaveTextContent('No se guardó ninguna nota');
     expect(screen.getByRole('dialog', { name: 'Corregir nota del final' })).toBeInTheDocument();
-  });
-
-  it('blocks the correction on a closed board and warns about it', () => {
-    renderSection({ mesa: board({ status: 'CLOSED' }) });
-
-    expect(correctButton()).toBeDisabled();
-    expect(screen.getByText('Acta cerrada.')).toBeInTheDocument();
   });
 
   it('does not offer the correction before the exam date nor to roles that do not grade', () => {

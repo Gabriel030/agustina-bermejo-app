@@ -10,6 +10,7 @@ export function curriculumPlanFixture(overrides = {}) {
     graduationDeadline: null,
     totalYears: 3,
     totalCreditsRequired: 0,
+    usesCredits: true,
     totalHoursRequired: null,
     locked: false,
     enrolledStudentCount: 0,

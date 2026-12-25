@@ -28,6 +28,7 @@ import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
 import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
+import { platformFeedbackHandlers } from '@/test/mocks/platformFeedbackHandlers';
 import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
@@ -73,6 +74,7 @@ const curriculumProgress = (programEnrollmentId) => ({
   programEnrollmentId,
   programName: 'Tecnicatura de prueba',
   summary: {
+    usesCredits: true,
     completionPercent: 66.67,
     accumulatedCredits: 6,
     requiredCredits: 9,
@@ -636,7 +638,7 @@ export const handlers = [
   http.get(`${API}/institutions`, () => HttpResponse.json([{ id: 1, name: 'Instituto de prueba' }])),
   http.get(`${API}/programs`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id`, ({ params }) =>
-    HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0 }),
+    HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0, usesCredits: true }),
   ),
   http.get(`${API}/programs/:id/attendance-regime`, ({ params }) =>
     HttpResponse.json({ programId: Number(params.id), regime: 'PER_CLASS', classHourMinutes: null }),
@@ -725,14 +727,14 @@ export const handlers = [
     HttpResponse.json({
       id: Number(params.id), programId: 1, versionNumber: 1, name: 'Plan v1', status: 'ACTIVE',
       validFrom: '2026-03-01', validUntil: null, graduationDeadline: null,
-      totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 0,
+      totalYears: 3, totalCreditsRequired: 0, usesCredits: true, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 0,
       resolution: { id: 1, number: 'SIN-DATOS', issuer: 'SIN DATOS', dataPending: true },
     }),
   ),
   http.get(`${API}/curriculum-plans/:id/subjects`, () => HttpResponse.json([])),
   http.get(`${API}/academic-resolutions`, () => HttpResponse.json([])),
   http.get(`${API}/curriculum-plans/:id/precheck`, ({ params }) =>
-    HttpResponse.json({ planId: Number(params.id), previousPlanId: null, blocked: false, availableCredits: 0, requiredCredits: null, missingCredits: 0, totalsDefined: false, warnings: [] }),
+    HttpResponse.json({ planId: Number(params.id), previousPlanId: null, blocked: false, usesCredits: true, availableCredits: 0, requiredCredits: null, missingCredits: 0, totalsDefined: false, warnings: [] }),
   ),
   http.get(`${API}/curriculum-plans/:id/mappings`, () => HttpResponse.json([])),
   http.get(`${API}/courses`, () => HttpResponse.json([])),
@@ -851,7 +853,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.configure_exam_board_settings'] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },
@@ -905,6 +907,20 @@ export const handlers = [
   http.post(`${API}/grading-rule-sets/simulations`, () =>
     HttpResponse.json({ missing: [], outcome: 'IN_PROGRESS', pending: false, condition: null, appliedRuleName: null }),
   ),
+  http.get(`${API}/grading-rule-sets`, () =>
+    HttpResponse.json([
+      {
+        id: null,
+        name: 'Plantilla por defecto del sistema',
+        systemDefault: true,
+        status: 'ACTIVE',
+        publishedVersionNumber: 1,
+        draftVersionNumber: null,
+        updatedAt: null,
+        updatedById: null,
+      },
+    ]),
+  ),
   http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
   http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),
   http.get(`${API}/programs/:id/elective-groups`, () => HttpResponse.json([])),
@@ -956,5 +972,6 @@ export const handlers = [
   ...billingRecipientHandlers,
   ...feedbackHandlers,
   ...prerequisiteAuditHandlers,
+  ...platformFeedbackHandlers,
   ...releaseNotesHandlers,
 ];

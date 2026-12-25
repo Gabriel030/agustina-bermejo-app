@@ -20,7 +20,7 @@ function averageWith(subjects, extraScore) {
 }
 
 function progressPercent(summary, approvedMandatory, accumulatedCredits) {
-  if (summary.requiredCredits > 0) return Math.min(100, (accumulatedCredits / summary.requiredCredits) * 100);
+  if (summary.usesCredits !== false) return Math.min(100, (accumulatedCredits / summary.requiredCredits) * 100);
   return summary.mandatoryTotal > 0 ? (approvedMandatory / summary.mandatoryTotal) * 100 : 0;
 }
 
@@ -46,6 +46,7 @@ export function computeEquivalenceEffect(progress, programSubjectId, originScore
     statusBefore: CURRICULUM_STATE_TO_PLAN_STATUS[subject.state],
     approvedBefore: summary.counts.approved,
     approvedAfter: summary.counts.approved + 1,
+    usesCredits: summary.usesCredits !== false,
     creditsBefore: summary.accumulatedCredits,
     creditsAfter: accumulatedAfter,
     percentBefore: progressPercent(summary, summary.mandatoryApproved, summary.accumulatedCredits),
