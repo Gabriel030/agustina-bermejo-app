@@ -1396,7 +1396,6 @@ order by a.instructor_id, a.slot_id;
 \echo [V732] exam_board_registration suma written_score y oral_score (nullables, con CHECK de rango 1 a 10 que las filas existentes cumplen al ser nulas) y exam_board_grade_change es una tabla nueva: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo [V735] grade_rounding_setting es una tabla nueva, commission_closure suma coursework_rounding (nullable, con CHECK que las filas existentes cumplen al ser nulas), se agrega un permiso y se amplia ck_audit_log_action con GRADE_ROUNDING_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
-
 \echo [V736] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
 \echo [V740] prospect_campaign_attribution, campaign_conversion y campaign_enrollment_reservation son tablas nuevas, y solo se amplia el CHECK ck_audit_log_action con CAMPAIGN_PROSPECT_ATTRIBUTED y CAMPAIGN_RESERVATION_REJECTED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
