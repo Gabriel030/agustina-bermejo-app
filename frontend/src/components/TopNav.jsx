@@ -20,12 +20,15 @@ import { useAuth } from '@/context/AuthContext';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useTopNavMenus } from '@/hooks/useTopNavMenus';
 import { TOP_NAV_BREAKPOINTS } from '@/components/topNavBreakpoint';
+import { NavItemCount } from '@/components/NavItemCount';
+import { navItemAriaLabel } from '@/lib/navItemAriaLabel';
 import { buildTopNavEntries, isPathWithin } from '@/routes/navModel';
 
 function BarLink({ item, compact }) {
   return (
-    <NavLink to={item.to} className={({ isActive }) => cn(TOP_NAV_BUTTON, compact && TOP_NAV_BUTTON_COMPACT, isActive && TOP_NAV_BUTTON_ACTIVE)}>
+    <NavLink to={item.to} aria-label={navItemAriaLabel(item)} className={({ isActive }) => cn(TOP_NAV_BUTTON, compact && TOP_NAV_BUTTON_COMPACT, isActive && TOP_NAV_BUTTON_ACTIVE)}>
       {item.label}
+      <NavItemCount item={item} />
     </NavLink>
   );
 }

@@ -26,6 +26,7 @@ import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
 import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
+import { platformFeedbackHandlers } from '@/test/mocks/platformFeedbackHandlers';
 import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
@@ -952,5 +953,6 @@ export const handlers = [
   ...billingRecipientHandlers,
   ...feedbackHandlers,
   ...prerequisiteAuditHandlers,
+  ...platformFeedbackHandlers,
   ...releaseNotesHandlers,
 ];
