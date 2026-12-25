@@ -220,6 +220,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_SHIFT_RANGES` | no | `InvalidShiftRangesException` | academicstructure |
 | `INVALID_STAFF_ROLE` | no | `InvalidStaffRoleException` | identity |
 | `INVALID_STUDENT_DISCOUNT` | no | `InvalidStudentDiscountException` | billing |
+| `INVALID_SUPERVISION` | no | `InvalidSupervisionException` | organization |
 | `INVALID_TEACHER_REPORT_PERIOD` | no | `InvalidTeacherReportPeriodException` | attendance |
 | `INVALID_TERM_DATES` | no | `InvalidTermDatesException` | academicstructure |
 | `INVALID_UI_STATE_KEY` | no | `InvalidUiStateKeyException` | identity |
@@ -271,6 +272,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `REFUND_FAILURE_REASON_INVALID` | no | `RefundFailureReasonInvalidException` | billing |
 | `REJECTION_REASON_INVALID` | no | `RejectionReasonInvalidException` | graduation |
 | `REJECTION_REASON_REQUIRED` | no | `RejectionReasonRequiredException` | billing |
+| `RELEASE_NOTE_ROLE_NOT_HELD` | no | `ReleaseNoteRoleNotHeldException` | releasenotes |
 | `REQUEST_FIELD_OUT_OF_RANGE` | no | `RequestFieldOutOfRangeException` | shared |
 | `REQUEST_FIELD_REQUIRED` | no | `RequestFieldRequiredException` | shared |
 | `REQUEST_FIELD_TOO_LONG` | no | `RequestFieldTooLongException` | shared |

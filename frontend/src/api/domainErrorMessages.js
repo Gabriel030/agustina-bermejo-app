@@ -15,6 +15,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   BILLING_RECIPIENT_DNI_REQUIRES_FINAL_CONSUMER: 'El DNI solo se admite para consumidor final.',
   INVALID_BILLING_DOCUMENT_NUMBER: 'El número de documento no es válido.',
   INVALID_CUIT: 'El CUIT no es válido.',
+  INVALID_SUPERVISION: 'Esa asignación no es válida: la persona no puede quedar a cargo de sí misma, ni formar un ciclo, ni superar los cuatro niveles del organigrama.',
   BIRTH_DATE_REQUIRED: 'Falta la fecha de nacimiento.',
   CERTIFICATE_EXCEPTION_ALREADY_OPEN: 'Ya hay una excepción pendiente o aprobada para esta inscripción.',
   CERTIFICATE_EXCEPTION_DECISION_REASON_INVALID: 'El motivo de la decisión debe tener entre 10 y 500 caracteres.',
@@ -702,5 +703,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   FEEDBACK_ATTACHMENT_TYPE_UNSUPPORTED: 'Formato de imagen no admitido. Adjuntá solo imágenes JPEG o PNG.',
   FEEDBACK_TOO_MANY_ATTACHMENTS: 'Podés adjuntar hasta 3 imágenes.',
   FEEDBACK_RATE_LIMITED: 'Llegaste al límite de envíos de feedback; probá de nuevo más tarde.',
+  RELEASE_NOTE_ROLE_NOT_HELD: 'No tenés ese rol, así que no podemos guardar qué novedades viste.',
   FEEDBACK_BACKLOG_FULL: 'Hay demasiado feedback pendiente de entrega; probá de nuevo en un rato.',
 };

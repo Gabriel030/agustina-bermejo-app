@@ -2,10 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
 export const FORECAST_MONTHS = 12;
-export const CEILING_ASSUMPTIONS = { moraPercent: 0, dropPercent: 0, scheduledIncreases: true };
 
-export function forecastKey({ currency, programId, courseId }, { moraPercent, dropPercent, scheduledIncreases }) {
-  return ['billing-forecast', currency ?? null, programId ?? null, courseId ?? null, moraPercent, dropPercent, scheduledIncreases];
+export function forecastKey({ currency, programId, courseId }, { moraPercent, dropPercentYear, increasePercent, increaseFrom }) {
+  return ['billing-forecast', currency ?? null, programId ?? null, courseId ?? null, moraPercent, dropPercentYear, increasePercent, increaseFrom];
 }
 
 const SCOPE_KEY_LENGTH = 4;
@@ -19,8 +18,9 @@ export function useForecast(scope, assumptions) {
   const params = new URLSearchParams({
     months: String(FORECAST_MONTHS),
     moraPercent: String(assumptions.moraPercent),
-    dropPercent: String(assumptions.dropPercent),
-    scheduledIncreases: String(assumptions.scheduledIncreases),
+    dropPercentYear: String(assumptions.dropPercentYear),
+    increasePercent: String(assumptions.increasePercent),
+    increaseFrom: assumptions.increaseFrom,
   });
   if (currency) params.set('currency', currency);
   if (programId) params.set('programId', programId);
