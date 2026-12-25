@@ -1364,4 +1364,4 @@ order by a.instructor_id, a.slot_id;
 
 \echo ===== fin =====
 
-\echo [V709/V710/V711] feedback_submission.outbox_message_id y feedback_attachment.uploaded_at son columnas nuevas nullables, y platform_feedback y platform_feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de platform_feedback.status esta en la lista de enums de arriba.
+\echo [V717/V718/V719] feedback_submission.outbox_message_id y feedback_attachment.uploaded_at son columnas nuevas nullables, y platform_feedback y platform_feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de platform_feedback.status esta en la lista de enums de arriba.
