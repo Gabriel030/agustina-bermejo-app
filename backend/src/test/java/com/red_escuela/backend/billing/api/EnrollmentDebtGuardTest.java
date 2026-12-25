@@ -349,8 +349,8 @@ class EnrollmentDebtGuardTest extends AbstractIntegrationTest {
 
     private Long persistPendingRequestOn(Invoice invoice, Person requester) {
         Long requestId = jdbc.queryForObject("""
-                insert into authorization_request (operation_type, operation_payload, required_role, reason, status, requested_by_id, requested_at)
-                values ('CANCEL_INVOICE', '{}'::jsonb, 'DIRECTOR', 'Baja', 'PENDING', ?, now()) returning id
+                insert into authorization_request (operation_type, operation_payload, required_permission, reason, status, requested_by_id, requested_at)
+                values ('CANCEL_INVOICE', '{}'::jsonb, 'billing.decide_authorization_request', 'Baja', 'PENDING', ?, now()) returning id
                 """, Long.class, requester.getId());
         jdbc.update("insert into authorization_request_invoice (authorization_request_id, invoice_id) values (?, ?)", requestId, invoice.getId());
         return requestId;
