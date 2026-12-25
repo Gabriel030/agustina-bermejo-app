@@ -42,11 +42,24 @@ gh api "repos/Gabriel030/agustina-bermejo-app/actions/runs/<id>/jobs?per_page=10
 |---|---|---|
 | `backend-tests` ×8 | 45 (5 a 9 c/u) | Backend relevante, PR y push |
 | `frontend-tests` ×3 | 18 (4 a 7 c/u) | Frontend relevante |
-| `demo-seed` | 7 | PR que toca demo o migraciones |
+| `demo-seed` | 7 | PR con la etiqueta `ci-demo-seed` o `ci-full`; además corre en la nightly |
 | `frontend-lighthouse` | 3 a 4 | Antes: cada push de PR de frontend. Ahora: push a develop/master, dispatch y `ci-full` (costo 2) |
 | `frontend-screen-budget` / `frontend-checks` | 3 / 2 | Frontend relevante |
 | `changes`, `secret-scan-pr`, `backend-contract`, `test-report`, `test-report-comment`, `backend`, `frontend` | 1 c/u (7 en total) | Casi siempre: cuestan el mínimo de 1 min aunque duren segundos |
 | `Architecture tests on develop` | 4 | Push a develop con cambios de backend (~10 por día) |
+
+## Línea base de tiempos (25-dic-2026)
+
+`ruby scripts/ci-metrics.rb --last 8` (últimas 8 corridas verdes de PR, medianas):
+
+| Métrica | Valor |
+|---|---|
+| Reloj de la corrida | 694 s |
+| Minutos facturables | 95 |
+| Mayor espera en cola de un job | 104 s (hasta 705 s) |
+| Duración de un shard de backend | 417 s |
+| De eso, compilación | 79 s |
+| De eso, tests | 320 s |
 
 ## Lo que la medición descartó
 
