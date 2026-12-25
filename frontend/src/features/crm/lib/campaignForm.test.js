@@ -4,6 +4,7 @@ import { campaignRequestOf, emptyCampaignDraft, validateCampaignDraft } from '@/
 const completeDraft = {
   name: '  Promo Diseño Gráfico Agosto 2027 ',
   discountDefinitionId: '11',
+  scope: 'COHORT',
   programId: '3',
   programCohortId: '21',
   validFrom: '2027-04-01',
@@ -50,6 +51,18 @@ describe('campaign draft validation', () => {
     expect(errors.validTo).toBe('El fin no puede ser posterior al de la definición (31 de dic de 2027).');
   });
 
+  it('does not ask for a cohort when the campaign covers the whole career', () => {
+    const errors = validateCampaignDraft({ ...completeDraft, scope: 'CAREER', programCohortId: '' }, { ...definition, programCohortId: null });
+
+    expect(errors).toEqual({});
+  });
+
+  it('rejects a whole-career campaign on a definition bound to one cohort', () => {
+    const errors = validateCampaignDraft({ ...completeDraft, scope: 'CAREER', programCohortId: '' }, { ...definition, programCohortId: 21 });
+
+    expect(errors.scope).toBe('Esta definición solo aplica a una cohorte.');
+  });
+
   it('rejects a cohort that the definition does not cover', () => {
     const errors = validateCampaignDraft(completeDraft, { ...definition, programCohortId: 99 });
 
@@ -74,5 +87,9 @@ describe('campaign request', () => {
       validTo: '2027-06-30',
       channels: ['PROSPECT_CARD'],
     });
+  });
+
+  it('sends no cohort when the campaign covers the whole career', () => {
+    expect(campaignRequestOf({ ...completeDraft, scope: 'CAREER', programCohortId: '' }).programCohortId).toBeNull();
   });
 });

@@ -85,3 +85,10 @@ export function daysUntil(isoDate, today = new Date()) {
 export function channelsText(channels) {
   return channels.map((channel) => CAMPAIGN_CHANNEL_LABEL[channel]).join(', ');
 }
+
+export const WHOLE_CAREER_LABEL = 'Todas las cohortes';
+
+export function cohortLabelOf(campaign, cohortLabels) {
+  if (campaign.programCohortId == null) return WHOLE_CAREER_LABEL;
+  return cohortLabels.get(campaign.programCohortId) ?? '—';
+}

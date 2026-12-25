@@ -34,6 +34,10 @@ export function useCampaignCreation() {
     updateDraft({ programId, programCohortId: '' });
   }
 
+  function changeScope(scope) {
+    updateDraft({ scope, programCohortId: '' });
+  }
+
   function toggleChannel(channel, checked) {
     updateDraft({ channels: checked ? [...draft.channels, channel] : draft.channels.filter((item) => item !== channel) });
   }
@@ -76,6 +80,7 @@ export function useCampaignCreation() {
     pending,
     updateDraft,
     changeProgram,
+    changeScope,
     toggleChannel,
     saveDraft: () => saveCampaign({ activateNow: false }),
     saveAndActivate: () => saveCampaign({ activateNow: true }),
