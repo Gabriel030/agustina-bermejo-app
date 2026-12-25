@@ -174,6 +174,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `gestion-academica/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan | F |  |
 | `gestion-academica/planes/:planId/resolucion` | administrativo, director | — | set-up-school-year/resolution-and-plan-mapping | F |  |
+| `gestion-academica/asignar-evaluacion` | administrativo, director | — | set-up-school-year/subject-evaluation | F |  |
 | `gestion-academica/carreras/:id/editar` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/carreras/nueva` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/cursos/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
