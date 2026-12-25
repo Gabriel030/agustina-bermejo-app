@@ -22,5 +22,6 @@ export {
   periodTypeLabel,
   REGIME_OPTIONS,
 } from './evaluationRegime';
-export { GradeRoundingSettings, useCanConfigureGradeRounding } from './components/GradeRoundingSettings';
+export { GradeRoundingSettings } from './components/GradeRoundingSettings';
+export { useCanConfigureGradeRounding } from './hooks/useCanConfigureGradeRounding';
 export { ClosureRoundingLine } from './components/ClosureRoundingLine';

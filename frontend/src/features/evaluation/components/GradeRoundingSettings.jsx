@@ -12,10 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toast-store';
-import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { useCanConfigureGradeRounding } from '../hooks/useCanConfigureGradeRounding';
 import { useChangeGradeRounding, useGradeRounding } from '../hooks/useGradeRounding';
 import {
-  CONFIGURE_GRADE_ROUNDING_PERMISSION,
   FINAL_DECIMALS_OPTIONS,
   GRADE_ROUNDING_MODES,
   GRADE_ROUNDING_MODE_LABEL,
@@ -185,14 +184,6 @@ function GradeRoundingEditor({ overview, subjectId, idPrefix }) {
       </div>
     </>
   );
-}
-
-export function useCanConfigureGradeRounding() {
-  const { permissionCodes } = useMyPermissions();
-  return {
-    resolved: permissionCodes !== null,
-    allowed: permissionCodes?.has(CONFIGURE_GRADE_ROUNDING_PERMISSION) ?? false,
-  };
 }
 
 export function GradeRoundingSettings({ subjectId = null, hideWithoutPermission = false, idPrefix = 'grade-rounding' }) {
