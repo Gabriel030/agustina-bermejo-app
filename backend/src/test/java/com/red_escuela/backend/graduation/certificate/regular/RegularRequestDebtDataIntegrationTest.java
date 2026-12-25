@@ -49,7 +49,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -107,7 +106,7 @@ class RegularRequestDebtDataIntegrationTest extends AbstractIntegrationTest {
     private RejectCertificateExceptionUseCase rejectUseCase;
     @Autowired
     private CreateDirectCertificateExceptionUseCase createDirectUseCase;
-    @MockitoSpyBean
+    @Autowired
     private StudentOverdueDebtFinder debtFinder;
 
     private Person staff;

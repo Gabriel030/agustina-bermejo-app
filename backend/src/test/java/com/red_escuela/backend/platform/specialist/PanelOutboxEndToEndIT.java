@@ -2,7 +2,6 @@ package com.red_escuela.backend.platform.specialist;
 
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.platform.TestNoteMessageHandlerConfiguration;
 import com.red_escuela.backend.platform.model.OutboxStatus;
 import com.red_escuela.backend.platform.api.PlatformOutbox;
 import com.red_escuela.backend.shared.domain.Address;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -42,7 +40,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "app.platform.panel-client.credential=ic_outbox-credential",
         "app.platform.panel-client.tick=PT1H",
         "app.platform.panel-client.initial-delay=PT1H"})
-@Import(TestNoteMessageHandlerConfiguration.class)
 class PanelOutboxEndToEndIT extends AbstractIntegrationTest {
 
     private static final int PORT = freePort();

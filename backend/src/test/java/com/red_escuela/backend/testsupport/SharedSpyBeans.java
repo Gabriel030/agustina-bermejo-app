@@ -1,5 +1,20 @@
 package com.red_escuela.backend.testsupport;
 
+import com.red_escuela.backend.graduation.certificate.approvedsubjects.specialist.ApprovedSubjectsEnrollmentCertificateRevoker;
+import com.red_escuela.backend.notification.specialist.InAppNotificationChannel;
+import com.red_escuela.backend.billing.collections.service.StudentOverdueDebtFinder;
+import com.red_escuela.backend.graduation.certificate.specialist.VerifiableDocumentRegistry;
+import com.red_escuela.backend.graduation.certificate.specialist.CertificateDigest;
+import com.red_escuela.backend.graduation.certificate.engine.CertificatePdfRenderer;
+import com.red_escuela.backend.shared.audit.service.AuditTrail;
+import com.red_escuela.backend.identity.specialist.ContactChangeRecorder;
+import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
+import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
+import com.red_escuela.backend.identity.specialist.LegalRegistrationCompleter;
+import com.red_escuela.backend.identity.repository.PersonRepository;
+import com.red_escuela.backend.shared.storage.FileStorageService;
+import com.red_escuela.backend.identity.specialist.OwnDocumentChanger;
+import com.red_escuela.backend.identity.specialist.SessionRevoker;
 import com.red_escuela.backend.shared.module.OnlinePaymentDependencyPort;
 import com.red_escuela.backend.billing.account.service.CurrentAccountAllocationService;
 import com.red_escuela.backend.billing.operation.CohortPromotionAcquirer;
@@ -56,7 +71,22 @@ import java.lang.annotation.Target;
         WaitlistExpiryRefundRequester.class,
         CourseEnrollmentNonpaymentWithdrawalPort.class,
         DiscountCatalogPort.class,
-        DiscountGrantPort.class
+        DiscountGrantPort.class,
+        SessionRevoker.class,
+        OwnDocumentChanger.class,
+        FileStorageService.class,
+        PersonRepository.class,
+        LegalRegistrationCompleter.class,
+        AuthTokenIssuer.class,
+        IdentityAuditRecorder.class,
+        ContactChangeRecorder.class,
+        AuditTrail.class,
+        CertificatePdfRenderer.class,
+        CertificateDigest.class,
+        VerifiableDocumentRegistry.class,
+        StudentOverdueDebtFinder.class,
+        InAppNotificationChannel.class,
+        ApprovedSubjectsEnrollmentCertificateRevoker.class
 }, reset = MockReset.AFTER)
 public @interface SharedSpyBeans {
 }
