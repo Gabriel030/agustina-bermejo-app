@@ -14,6 +14,7 @@ import { readLastRole, writeLastRole } from '@/lib/activeRole';
 let currentUser;
 
 vi.mock('@/components/UserAvatar', () => ({ UserAvatar: () => null }));
+vi.mock('@/features/release-notes/hooks/useReleaseNotesBadge', () => ({ useReleaseNotesBadge: () => ({ canSee: false, hasUnseen: false }) }));
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: currentUser, logout: vi.fn() }),

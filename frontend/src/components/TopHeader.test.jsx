@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -9,6 +9,10 @@ import { menuItemsFor } from '@/routes/roleMenu';
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { id: 7, nombre: 'Ana', apellido: 'Pérez', roles: ['DIRECTOR'] }, roles: ['DIRECTOR'], logout: vi.fn() }),
 }));
+
+const badge = { canSee: true, hasUnseen: false };
+
+vi.mock('@/features/release-notes/hooks/useReleaseNotesBadge', () => ({ useReleaseNotesBadge: () => badge }));
 
 vi.mock('@/features/workspace/hooks/usePendingApprovalsCount', () => ({
   usePendingApprovalsCount: () => 4,
@@ -25,6 +29,24 @@ function renderHeader(props = {}) {
 }
 
 describe('TopHeader', () => {
+  beforeEach(() => {
+    badge.hasUnseen = false;
+  });
+
+  it('marksTheAccountLinkWithAHiddenDotAndAnnouncesUnseenNotes', () => {
+    badge.hasUnseen = true;
+    renderHeader();
+
+    const account = screen.getByRole('link', { name: /Mi cuenta, hay novedades sin ver/ });
+    expect(account.querySelector('[data-testid="release-notes-dot"]')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('showsNoDotWhenEverythingWasSeen', () => {
+    renderHeader();
+
+    expect(screen.getByRole('link', { name: /Mi cuenta/ }).querySelector('[data-testid="release-notes-dot"]')).toBeNull();
+  });
+
   it('keepsTheMobileControlsInTheCanvasOrderWithoutApprovalsAndTheAvatarLast', async () => {
     renderHeader({ approvalsTo: '/director/aprobaciones', showName: false });
 

@@ -201,6 +201,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "shared|-|/catalogo|Catalogo",
   "shared|-|/mis-solicitudes/:id|DetalleSolicitud",
   "shared|-|/mis-solicitudes|Navigate",
+  "shared|-|/novedades|ReleaseNotesPage",
   "shared|-|/perfil|MiPerfil",
   "shared|-|/terminos-pago-anual/:versionNumber|AnnualTermsPage",
   "shared|-|/terminos-pago-anual|AnnualTermsPage",
