@@ -20,7 +20,7 @@ Preceptor y Director. En el menú aparece como «Ciclos y comisiones», dentro d
 ## Pasos
 
 1. Entrá a «Ciclos y comisiones».
-2. Elegí la solapa «Carreras» o «Cursos». Para encontrar una, usá el buscador «Buscar carrera…» o «Buscar curso…».
+2. Elegí la solapa «Carreras» o «Cursos». La columna «Categoría» tiene un filtro en la cabecera (ver «Asignar la categoría a una carrera o un curso»). Para encontrar una, usá el buscador «Buscar carrera…» o «Buscar curso…».
 3. Tocá la carrera o el curso para abrir su ficha.
 4. Elegí «Actuales» para ver los ciclos en construcción, en revisión o aprobados. «Anteriores» muestra los rechazados y los cerrados.
 5. Cada ciclo muestra el período, su estado y quién lo creó. Debajo, la lista de comisiones con materia, titular, día, horario y aula, el cupo, los preceptores y su estado «Activa» o «Inactiva».

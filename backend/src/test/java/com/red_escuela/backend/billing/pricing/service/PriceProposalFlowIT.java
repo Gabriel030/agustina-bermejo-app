@@ -152,7 +152,7 @@ class PriceProposalFlowIT extends AbstractIntegrationTest {
         assertThat(versionStatusOf(requestId)).isEqualTo("PROPOSED");
         assertThat(jdbc.queryForObject("select proposed_by_id from price_version where authorization_request_id = ?", Long.class, requestId)).isEqualTo(administrative.getId());
         assertThat(jdbc.queryForObject("select status from authorization_request where id = ?", String.class, requestId)).isEqualTo("PENDING");
-        assertThat(jdbc.queryForObject("select required_role from authorization_request where id = ?", String.class, requestId)).isEqualTo("DIRECTOR");
+        assertThat(jdbc.queryForObject("select required_permission from authorization_request where id = ?", String.class, requestId)).isEqualTo("billing.decide_authorization_request");
         assertThat(jdbc.queryForObject("select expires_on from authorization_request where id = ?", LocalDate.class, requestId)).isEqualTo(SEPTEMBER_FIRST);
         assertThat(amountOn(TODAY)).isEqualTo(100000);
         assertThat(amountOn(SEPTEMBER_FIRST)).isEqualTo(100000);

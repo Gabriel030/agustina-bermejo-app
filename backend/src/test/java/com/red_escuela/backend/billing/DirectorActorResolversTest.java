@@ -1,10 +1,9 @@
 package com.red_escuela.backend.billing;
 
 import com.red_escuela.backend.billing.configuration.service.BillingActorResolver;
-import com.red_escuela.backend.billing.discount.service.DiscountActorResolver;
-import com.red_escuela.backend.billing.note.service.CreditNoteActorResolver;
 import com.red_escuela.backend.billing.payment.service.PaymentActorResolver;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.shared.permission.PermissionGate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,7 +26,7 @@ import static org.mockito.Mockito.mock;
 @Tag("D-560")
 class DirectorActorResolversTest {
     private static final CurrentActorFinder PEOPLE = mock(CurrentActorFinder.class);
-    private static final BillingActorResolver BILLING = new BillingActorResolver(PEOPLE);
+    private static final BillingActorResolver BILLING = new BillingActorResolver(PEOPLE, mock(PermissionGate.class));
 
     @AfterEach
     void clearContext() {
@@ -37,9 +36,7 @@ class DirectorActorResolversTest {
     static Stream<Arguments> resolvers() {
         return Stream.of(
                 Arguments.of("billing", (BooleanSupplier) BILLING::currentActorIsDirectorOrSubdirector),
-                Arguments.of("discount", (BooleanSupplier) new DiscountActorResolver(PEOPLE, BILLING)::currentActorIsDirectorOrSubdirector),
-                Arguments.of("payment", (BooleanSupplier) new PaymentActorResolver(PEOPLE, BILLING)::currentActorIsDirectorOrSubdirector),
-                Arguments.of("credit note", (BooleanSupplier) new CreditNoteActorResolver(PEOPLE, BILLING)::currentActorIsDirectorOrSubdirector));
+                Arguments.of("payment", (BooleanSupplier) new PaymentActorResolver(PEOPLE, BILLING)::currentActorIsDirectorOrSubdirector));
     }
 
     private static void callerWithRoles(String... roles) {

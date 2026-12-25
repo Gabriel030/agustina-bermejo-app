@@ -8,11 +8,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record AuthorizationRequestedEvent(UUID eventId, String correlationId, Instant occurredAt, Long authorizationRequestId,
-                                          String operationType, String requiredRole, String reason, Long requestedByPersonId) implements DeduplicableDomainEvent {
+                                          String operationType, String requiredPermission, String reason, Long requestedByPersonId) implements DeduplicableDomainEvent {
 
-    public static AuthorizationRequestedEvent requestedFor(Long authorizationRequestId, String operationType, String requiredRole, String reason,
+    public static AuthorizationRequestedEvent requestedFor(Long authorizationRequestId, String operationType, String requiredPermission, String reason,
                                                           Long requestedByPersonId) {
         return new AuthorizationRequestedEvent(UUID.randomUUID(), CorrelationIds.current(), ApplicationTime.instant(), authorizationRequestId,
-                operationType, requiredRole, reason, requestedByPersonId);
+                operationType, requiredPermission, reason, requestedByPersonId);
     }
 }

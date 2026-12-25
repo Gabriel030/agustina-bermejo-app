@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -88,10 +87,10 @@ class OperationRegistriesTest {
     @Test
     void preProcessingResultsRejectIncompleteData() {
         assertThatThrownBy(() -> PreProcessingResult.requireAuthorization(null, "r")).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, null)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> PreProcessingResult.requireAuthorizationUntil(AuthorizationRole.DIRECTOR, "r", null)).isInstanceOf(NullPointerException.class);
-        assertThat(PreProcessingResult.requireAuthorizationUntil(AuthorizationRole.DIRECTOR, "r", LocalDate.of(2026, 1, 1)))
-                .isEqualTo(new PreProcessingResult.RequiresAuthorization(AuthorizationRole.DIRECTOR, "r", LocalDate.of(2026, 1, 1)));
+        assertThatThrownBy(() -> PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, null)).isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> PreProcessingResult.requireAuthorizationUntil(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "r", null)).isInstanceOf(NullPointerException.class);
+        assertThat(PreProcessingResult.requireAuthorizationUntil(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "r", LocalDate.of(2026, 1, 1)))
+                .isEqualTo(new PreProcessingResult.RequiresAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "r", LocalDate.of(2026, 1, 1)));
         assertThat(PreProcessingResult.proceed()).isSameAs(PreProcessingResult.Proceed.INSTANCE);
     }
 
@@ -119,12 +118,7 @@ class OperationRegistriesTest {
     }
 
     @Test
-    void authorizationRolesAcceptOnlyTheirOwnRoleNames() {
-        assertThat(AuthorizationRole.DIRECTOR.isSatisfiedByAnyOf(Set.of("DIRECTOR"))).isTrue();
-        assertThat(AuthorizationRole.DIRECTOR.isSatisfiedByAnyOf(Set.of("ADMINISTRATIVO", "DOCENTE"))).isFalse();
-        assertThat(AuthorizationRole.DIRECTOR.isSatisfiedByAnyOf(Set.of())).isFalse();
-        assertThat(AuthorizationRole.DIRECTOR_OR_ADMINISTRATIVE.isSatisfiedByAnyOf(Set.of("ADMINISTRATIVO"))).isTrue();
-        assertThat(AuthorizationRole.DIRECTOR_OR_ADMINISTRATIVE.isSatisfiedByAnyOf(Set.of("DOCENTE"))).isFalse();
-        assertThat(AuthorizationRole.DIRECTOR_OR_ADMINISTRATIVE.allowedRoleNames()).containsExactlyInAnyOrder("DIRECTOR", "ADMINISTRATIVO");
+    void decideAuthorizationRequestPermissionCarriesTheGridPermissionCode() {
+        assertThat(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST.code()).isEqualTo("billing.decide_authorization_request");
     }
 }

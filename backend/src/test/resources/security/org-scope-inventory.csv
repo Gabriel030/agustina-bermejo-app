@@ -58,6 +58,7 @@ GET /discount-definitions/{id},billing,payment,ROLE
 GET /exam-boards,identity,person,ROLE
 GET /exam-boards/{id},identity,person,ROLE
 GET /exam-boards/{id}/registrations,academic,enrollment,ROLE
+GET /exam-boards/{id}/manual-registration-candidates,academic,enrollment,ROLE
 GET /financial-dashboard/debtors/page,billing,payment,ROLE
 GET /grade-items/{id}/audit,academic,student,ROLE
 GET /grade-publication/inbox,academic,student,ROLE

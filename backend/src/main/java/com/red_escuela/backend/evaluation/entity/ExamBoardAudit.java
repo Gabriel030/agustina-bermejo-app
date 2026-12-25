@@ -34,7 +34,7 @@ public class ExamBoardAudit {
     @Column(name = "action", nullable = false)
     private ExamBoardAuditAction action;
 
-    @Column(name = "actor_person_id", nullable = false)
+    @Column(name = "actor_person_id")
     private Long actorPersonId;
 
     @Column(name = "reason", length = 500)

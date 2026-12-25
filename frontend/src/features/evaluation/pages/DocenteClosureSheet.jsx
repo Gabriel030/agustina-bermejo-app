@@ -12,7 +12,8 @@ import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { formatearFecha } from '@/lib/comisiones';
 import { useClosureSheet, useConfirmClosure } from '../hooks/useClosureSheet';
-import { CLOSURE_STATUS, activeStudents, blockedMessage, columnLabel, toggleResultKpi, unpublishedColumns, withdrawnCount } from '../lib/closureSheet';
+import { CLOSURE_STATUS, activeStudents, blockedMessage, columnLabel, pendingEvaluationsOf, toggleResultKpi, unpublishedColumns, withdrawnCount } from '../lib/closureSheet';
+import { ClosurePendingPublicationNotice } from '../components/ClosurePendingPublicationNotice';
 import { ClosureNoAbsenceLimitNotice } from '../components/ClosureNoAbsenceLimitNotice';
 import { ClosurePrerequisitesSheet } from '../components/ClosurePrerequisitesSheet';
 import { ClosureSheetTable } from '../components/ClosureSheetTable';
@@ -57,17 +58,21 @@ export function DocenteClosureSheet() {
   const confirm = useConfirmClosure(sectionId, kind);
   const [columnFilters, setColumnFilters] = useState([]);
   const [prerequisitesFor, setPrerequisitesFor] = useState(null);
+  const [pendingPublication, setPendingPublication] = useState(null);
   const closePrerequisites = useCallback(() => setPrerequisitesFor(null), []);
   const back = `/docente/mis-comisiones/${sectionId}${kind === 'COURSE' ? '?type=COURSE' : ''}`;
 
   async function confirmClosure() {
     try {
       await confirm.mutateAsync();
+      setPendingPublication(null);
       toast.success('Entregaste la planilla de cierre.');
       return true;
     } catch (err) {
       toast.error(describeError(err).message);
-      return false;
+      const evaluations = pendingEvaluationsOf(err);
+      setPendingPublication(evaluations);
+      return evaluations !== null;
     }
   }
 
@@ -108,6 +113,8 @@ export function DocenteClosureSheet() {
           Hasta publicarlo, {pendingCount} {pendingCount === 1 ? 'alumno queda Pendiente' : 'alumnos quedan Pendientes'} y no se puede confirmar el cierre.
         </Notice>
       )}
+
+      <ClosurePendingPublicationNotice evaluations={pendingPublication} />
 
       {sheet.status !== 'CLOSED' && <ClosureNoAbsenceLimitNotice sheet={sheet} />}
 

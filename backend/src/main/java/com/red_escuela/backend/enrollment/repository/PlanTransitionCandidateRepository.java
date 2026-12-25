@@ -32,6 +32,8 @@ public interface PlanTransitionCandidateRepository
 
     long countByBatchId(Long batchId);
 
+    long countByBatchIdAndRecommendation(Long batchId, PlanTransitionRecommendation recommendation);
+
     @Query("""
             select cat as category, count(c) as total from PlanTransitionCandidate c join c.categories cat
             where c.batchId = :batchId group by cat

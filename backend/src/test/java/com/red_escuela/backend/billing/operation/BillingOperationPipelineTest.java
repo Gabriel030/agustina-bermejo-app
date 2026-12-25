@@ -78,7 +78,7 @@ class BillingOperationPipelineTest {
     @Tag("D-051")
     void authorizationRequiredStopsBeforeProcessing() {
         BillingOperationPipeline pipeline = pipelineWith(
-                RecordingOperationFixtures.handler(calls, "pre1", PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, "needs director"), seenAuthorizations),
+                RecordingOperationFixtures.handler(calls, "pre1", PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "needs director"), seenAuthorizations),
                 RecordingOperationFixtures.handler(calls, "pre2", PreProcessingResult.proceed(), seenAuthorizations));
 
         BillingOperationOutcome<String> outcome = pipeline.runOperation(operation, CONTEXT);
@@ -89,7 +89,7 @@ class BillingOperationPipelineTest {
         assertThat(openedRequests).singleElement().satisfies(opened -> {
             assertThat(opened[0]).isEqualTo(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS);
             assertThat(opened[1]).isSameAs(CONTEXT);
-            assertThat(opened[2]).isEqualTo(AuthorizationRole.DIRECTOR);
+            assertThat(opened[2]).isEqualTo(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST);
             assertThat(opened[3]).isEqualTo("needs director");
             assertThat(opened[4]).isNull();
         });
@@ -100,12 +100,11 @@ class BillingOperationPipelineTest {
     void authorizationExpiryIsHandedToTheRequest() {
         LocalDate expiry = LocalDate.of(2026, 12, 1);
         BillingOperationPipeline pipeline = pipelineWith(RecordingOperationFixtures.handler(calls, "pre1",
-                PreProcessingResult.requireAuthorizationUntil(AuthorizationRole.DIRECTOR_OR_ADMINISTRATIVE, "r", expiry), seenAuthorizations));
+                PreProcessingResult.requireAuthorizationUntil(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "r", expiry), seenAuthorizations));
 
         pipeline.runOperation(operation, CONTEXT);
 
         assertThat(openedRequests.get(0)[4]).isEqualTo(expiry);
-        assertThat(openedRequests.get(0)[2]).isEqualTo(AuthorizationRole.DIRECTOR_OR_ADMINISTRATIVE);
     }
 
     @Test
@@ -178,7 +177,7 @@ class BillingOperationPipelineTest {
     @Tag("D-136")
     void everyHandlerIsToldTheAuthorizationRequestWhenTheOperationWaitsForApproval() {
         BillingOperationPipeline pipeline = pipelineWith(hookedHandler("first", PreProcessingResult.proceed()),
-                hookedHandler("second", PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, "needs approval")));
+                hookedHandler("second", PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "needs approval")));
 
         BillingOperationOutcome<String> outcome = pipeline.runOperation(operation, CONTEXT);
 
@@ -189,7 +188,7 @@ class BillingOperationPipelineTest {
     @Test
     @Tag("D-136")
     void handlersThatNeverRanAreNotToldTheOperationIsAwaitingAuthorization() {
-        BillingOperationPipeline pipeline = pipelineWith(hookedHandler("first", PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, "needs approval")),
+        BillingOperationPipeline pipeline = pipelineWith(hookedHandler("first", PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "needs approval")),
                 hookedHandler("second", PreProcessingResult.proceed()));
 
         pipeline.runOperation(operation, CONTEXT);

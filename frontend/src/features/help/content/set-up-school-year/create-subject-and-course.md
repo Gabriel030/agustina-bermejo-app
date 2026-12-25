@@ -26,7 +26,7 @@ Crear una materia (Administrativo o Subdirector):
 2. Tocá «Nueva materia».
 3. Paso «Identificación»: completá «Código» (hasta 4 caracteres) y «Nombre».
 4. Paso «Detalle programático»: cargá las «Horas semanales teóricas» o las «Horas semanales prácticas». Alcanza con una de las dos. Podés sumar una «Descripción».
-5. Paso «Dictado y evaluación»: elegí la «Modalidad de calificación» (Numérica 1–10 o Aprobado / Desaprobado). Si querés, indicá los «Intentos máximos de examen final».
+5. Paso «Dictado y evaluación»: elegí la «Modalidad de calificación» (Numérica 1–10 o Aprobado / Desaprobado) y completá el bloque «Evaluación» (obligatorio; ver «Definir la evaluación de una materia»). Si querés, indicá los «Intentos máximos de examen final».
 6. Tocá «Guardar borrador». Si falta algo, debajo del botón dice «Para guardar falta completar:» y lo que falta.
 7. En el paso «Aprobación» tocá «Enviar a aprobación».
 
@@ -41,7 +41,7 @@ Dar de baja o reactivar una materia: en su ficha, «Dar de baja» y «Reactivar�
 Crear un curso (Administrativo o Subdirector):
 
 1. En «Carreras y materias» elegí la solapa «Cursos» y tocá «Nuevo curso».
-2. Paso «Datos básicos»: completá «Nombre del curso», «Período académico», «Cupo», «Cuota mensual» y «Responsable». Si querés, elegí la «Modalidad».
+2. Paso «Datos básicos»: completá «Nombre del curso», «Período académico», «Cupo», «Cuota mensual» y «Responsable». Elegí la «Categoría» (obligatoria) y, si querés, la «Modalidad». Ver «Asignar la categoría a una carrera o un curso».
 3. En «Responsable» elegí al menos un preceptor. Es el preceptor de todo el curso.
 4. Tocá «Continuar».
 5. Paso «Detalle»: completá «Duración (meses)». Si querés, agregá «Horario», «Carga horaria (horas)», «Inicio de inscripción» y «Cierre de inscripción».

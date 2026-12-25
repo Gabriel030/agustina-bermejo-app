@@ -22,6 +22,6 @@ public record AuthorizationRequestListItemResponse(Long id, String operationType
                 family.name(), family.label(), request.getStatus().name(), request.getResumeOutcome() == null ? null : request.getResumeOutcome().name(),
                 entry.description().summary(), entry.description().studentName(), entry.description().amount(),
                 AuthorizationRequestPersonResponse.of(request.getRequestedByPersonId(), personNames, entry.requesterRoles()), request.getRequestedAt(), request.getExpiresOn(),
-                request.getRequiredRole().name(), request.getDecidedAt());
+                request.getRequiredPermission(), request.getDecidedAt());
     }
 }
