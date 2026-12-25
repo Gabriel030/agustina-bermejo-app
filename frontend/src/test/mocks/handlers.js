@@ -920,6 +920,7 @@ export const handlers = [
         draftVersionNumber: null,
         updatedAt: null,
         updatedById: null,
+        family: 'GRADES',
       },
     ]),
   ),
