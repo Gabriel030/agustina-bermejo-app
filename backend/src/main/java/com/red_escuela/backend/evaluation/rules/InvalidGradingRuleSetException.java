@@ -31,4 +31,8 @@ public class InvalidGradingRuleSetException extends BadRequestException {
     public static InvalidGradingRuleSetException noInstances() {
         return new InvalidGradingRuleSetException("la materia no tiene parciales ni trabajos prácticos");
     }
+
+    public static InvalidGradingRuleSetException conflictingSources() {
+        return new InvalidGradingRuleSetException("se puede copiar otro conjunto o partir de la plantilla del sistema, pero no las dos cosas");
+    }
 }

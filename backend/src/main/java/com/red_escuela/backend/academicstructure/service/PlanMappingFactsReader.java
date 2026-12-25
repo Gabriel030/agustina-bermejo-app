@@ -61,7 +61,7 @@ public class PlanMappingFactsReader {
     }
 
     public PlanCredits creditsOf(CurriculumPlan plan, List<PlanSubjectEntry> entries) {
-        return PlanCredits.of(plan.getTotalYears(), plan.getTotalCreditsRequired(), entries);
+        return PlanCredits.of(plan.getTotalYears(), plan.getTotalCreditsRequired(), plan.isUsesCredits(), entries);
     }
 
     public PlanMappingFacts factsOf(Long fromPlanId, Long toPlanId, List<PlanMappingRow> rows) {

@@ -234,6 +234,7 @@ function ProgramRecord({ studentId, option, programEnrollmentId, onViewGrades, a
 
   const data = progress.data;
   const creditsPercent = data && data.creditosRequeridos > 0 ? (data.creditosAcumulados / data.creditosRequeridos) * 100 : 0;
+  const usesCredits = data?.usesCredits !== false;
 
   const canWithdrawProgram = permissions.canWithdrawProgram && isEnrollmentActionable(option.status);
 
@@ -275,11 +276,17 @@ function ProgramRecord({ studentId, option, programEnrollmentId, onViewGrades, a
           [1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24 w-full rounded-card" />)
         ) : (
           <>
-            <StatCard label="Créditos">
-              <span className={BIG_NUMBER}>{data.creditosAcumulados}</span>
-              <span className="text-size-13 text-ink-faint"> / {data.creditosRequeridos}</span>
-              <ProgressBar value={creditsPercent} showValue={false} className="mt-2" label="Avance de créditos" />
-            </StatCard>
+            {usesCredits ? (
+              <StatCard label="Créditos">
+                <span className={BIG_NUMBER}>{data.creditosAcumulados}</span>
+                <span className="text-size-13 text-ink-faint"> / {data.creditosRequeridos}</span>
+                <ProgressBar value={creditsPercent} showValue={false} className="mt-2" label="Avance de créditos" />
+              </StatCard>
+            ) : (
+              <StatCard label="Obligatorias pendientes">
+                <span className={BIG_NUMBER}>{data.obligatoriasPendientes.length}</span>
+              </StatCard>
+            )}
             <StatCard label="Promedio general">
               <span className={BIG_NUMBER}>{formatDecimal(data.promedioGeneral)}</span>
             </StatCard>

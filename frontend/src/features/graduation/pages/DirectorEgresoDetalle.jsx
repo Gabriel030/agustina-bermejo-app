@@ -56,6 +56,7 @@ export function DirectorEgresoDetalle() {
   const pillEstadoTramite = ESTADO_TRAMITE_LABEL[egreso.status] ?? { label: egreso.status, tone: 'warning' };
   const pillPago = pago ? (ESTADO_PAGO_LABEL[pago.standing] ?? { label: pago.standing, tone: 'neutral' }) : null;
   const missingMandatorySubjects = progreso?.obligatoriasPendientes ?? [];
+  const usesCredits = progreso?.usesCredits !== false;
   const meetsRequirements = !progresoFailed && progreso?.elegibleParaCompletar !== false;
   const deciding = aprobar.isPending || rechazar.isPending;
 
@@ -109,11 +110,13 @@ export function DirectorEgresoDetalle() {
       }
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <StatCard label="Créditos">
-          <div className="font-heading text-size-22 font-bold text-ink">
-            {cargandoProgreso ? '—' : `${progreso?.creditosAcumulados ?? 0} / ${progreso?.creditosRequeridos ?? 0}`}
-          </div>
-        </StatCard>
+        {usesCredits && (
+          <StatCard label="Créditos">
+            <div className="font-heading text-size-22 font-bold text-ink">
+              {cargandoProgreso ? '—' : `${progreso?.creditosAcumulados ?? 0} / ${progreso?.creditosRequeridos ?? 0}`}
+            </div>
+          </StatCard>
+        )}
         <StatCard label="Promedio general">
           <div className="font-heading text-size-22 font-bold text-ink">
             {cargandoProgreso || progreso?.promedioGeneral == null ? '—' : progreso.promedioGeneral.toFixed(2)}
@@ -209,7 +212,7 @@ export function DirectorEgresoDetalle() {
           <>
             <div className="font-semibold">{egreso.studentName}</div>
             <div>{egreso.programName}</div>
-            <div>Créditos: {progreso?.creditosAcumulados ?? 0} / {progreso?.creditosRequeridos ?? 0}</div>
+            {usesCredits && <div>Créditos: {progreso?.creditosAcumulados ?? 0} / {progreso?.creditosRequeridos ?? 0}</div>}
           </>
         }
       />

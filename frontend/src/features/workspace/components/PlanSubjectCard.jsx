@@ -10,7 +10,7 @@ import {
   formatFinalScore,
 } from '@/features/workspace/lib/curriculumPlan';
 
-export function PlanSubjectCard({ row }) {
+export function PlanSubjectCard({ row, usesCredits }) {
   return (
     <Card
       role="group"
@@ -21,12 +21,14 @@ export function PlanSubjectCard({ row }) {
         <div className="min-w-0 font-semibold text-ink">{row.subjectName}</div>
         <PlanStatusPill status={row.estado} />
       </div>
-      <div className="flex justify-between gap-2 text-size-13 text-ink-soft">
-        <span>Créditos</span>
-        <span className="font-semibold tabular-nums text-ink">
-          {formatEarnedCredits(row)}
-        </span>
-      </div>
+      {usesCredits && (
+        <div className="flex justify-between gap-2 text-size-13 text-ink-soft">
+          <span>Créditos</span>
+          <span className="font-semibold tabular-nums text-ink">
+            {formatEarnedCredits(row)}
+          </span>
+        </div>
+      )}
       <div className="flex justify-between gap-2 text-size-13 text-ink-soft">
         <span>Nota</span>
         <span className="font-semibold tabular-nums text-ink">{formatFinalScore(row.finalScore)}</span>

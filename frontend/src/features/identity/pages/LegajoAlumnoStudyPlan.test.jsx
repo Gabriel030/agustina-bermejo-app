@@ -52,6 +52,7 @@ function progress(programEnrollmentId, subjects, programName = 'Tecnicatura en G
     programName,
     subjects,
     summary: {
+      usesCredits: true,
       completionPercent: 50,
       accumulatedCredits: 3,
       requiredCredits: 6,

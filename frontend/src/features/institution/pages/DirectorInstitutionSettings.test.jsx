@@ -252,4 +252,12 @@ describe('DirectorInstitutionSettings', () => {
     await user.click(screen.getByRole('link', { name: 'Inicio' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
+
+  it('shows the grade rounding card with the rounding in force', async () => {
+    await openScreen();
+
+    expect(await screen.findByRole('heading', { name: 'Redondeo de notas' })).toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: 'Nota final de cursada' })).toBeInTheDocument();
+    expect(screen.getByText('Sin configurar')).toBeInTheDocument();
+  });
 });

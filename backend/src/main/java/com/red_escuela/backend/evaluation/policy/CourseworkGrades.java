@@ -3,6 +3,7 @@ package com.red_escuela.backend.evaluation.policy;
 import com.red_escuela.backend.evaluation.entity.GradeAggregationMethod;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,13 +27,13 @@ final class CourseworkGrades {
         return !items.isEmpty() && items.stream().allMatch(i -> i.getScore() != null && i.getScore().meets(threshold));
     }
 
-    static Optional<Grade> aggregate(GradeAggregationMethod method, List<GradeItem> items) {
+    static Optional<Grade> aggregate(GradeAggregationMethod method, List<GradeItem> items, GradeRoundingRule rounding) {
         List<Grade> scores = items.stream().map(GradeItem::getScore).filter(Objects::nonNull).toList();
         if (scores.isEmpty() || method == null) {
             return Optional.empty();
         }
         return switch (method) {
-            case SIMPLE_AVERAGE -> Grade.average(scores);
+            case SIMPLE_AVERAGE -> Grade.average(scores, rounding);
             case WEIGHTED_AVERAGE -> {
                 BigDecimal weightedSum = BigDecimal.ZERO;
                 BigDecimal weightSum = BigDecimal.ZERO;
@@ -45,8 +46,8 @@ final class CourseworkGrades {
                     weightSum = weightSum.add(weight);
                 }
                 yield weightSum.signum() == 0
-                        ? Grade.average(scores)
-                        : Optional.of(Grade.averageOf(weightedSum.divide(weightSum, WORKING_SCALE, RoundingMode.HALF_UP)));
+                        ? Grade.average(scores, rounding)
+                        : Optional.of(Grade.averageOf(weightedSum.divide(weightSum, WORKING_SCALE, RoundingMode.HALF_UP), rounding));
             }
             case MAX_SCORE -> scores.stream().max(Comparator.naturalOrder());
             case LAST_ATTEMPT -> items.stream()

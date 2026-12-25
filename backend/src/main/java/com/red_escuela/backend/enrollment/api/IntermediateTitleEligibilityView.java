@@ -3,7 +3,8 @@ package com.red_escuela.backend.enrollment.api;
 import java.time.LocalDate;
 import java.util.List;
 
-public record IntermediateTitleEligibilityView(Long programEnrollmentId, Long planId, List<TitleEligibility> titles) {
+public record IntermediateTitleEligibilityView(Long programEnrollmentId, Long planId, boolean usesCredits,
+                                             List<TitleEligibility> titles) {
 
     public record TitleEligibility(Long titleId, String name, LocalDate validFrom, LocalDate validTo,
                                    Integer minCredits, boolean eligible, LocalDate eligibleSince,

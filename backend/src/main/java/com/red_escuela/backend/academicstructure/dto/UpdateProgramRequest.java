@@ -27,6 +27,7 @@ public class UpdateProgramRequest {
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Money enrollmentFeeAmount;
     @Min(0)
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Integer totalCreditsRequired;
+    @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Boolean usesCredits;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<Integer> totalHoursRequired;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<TeachingMode> teachingMode;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<ProgramLevel> level;

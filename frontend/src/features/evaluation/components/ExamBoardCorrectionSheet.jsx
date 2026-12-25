@@ -11,6 +11,8 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { CORRECTION_REASON_MAX, CORRECTION_REASON_MIN } from '../lib/gradeCorrection';
 import { boardCorrectionForm, correctionChangeRows } from '../lib/examBoardGrades';
+import { describeGradeChange } from '../lib/examBoardGradeChanges';
+import { formatearFecha } from '@/lib/comisiones';
 import { formatScore } from '../lib/gradeGrid';
 import { Notice } from '@/components/Notice';
 
@@ -19,7 +21,27 @@ const STEPS = [
   { key: 'confirm', label: 'Confirmar' },
 ];
 
-function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
+function CorrectionHistory({ history }) {
+  if (!history.length) return null;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-size-12 font-semibold uppercase text-ink-soft">Historial</span>
+      <ul className="flex flex-col divide-y divide-border">
+        {history.map((change) => (
+          <li key={change.id} className="flex gap-3 py-2 text-size-13">
+            <time className="min-w-24 shrink-0 text-size-12-5 text-ink-faint">{formatearFecha(change.changedAt)}</time>
+            <span className="text-ink">
+              <b className="font-semibold">{describeGradeChange(change)}</b>
+              {change.actorName && <span className="text-ink-soft">{` · ${change.actorName}`}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function CorrectionSteps({ row, closedBoard, history, saving, failure, onClose, onConfirm }) {
   const [step, setStep] = useState('data');
   const [scoreText, setScoreText] = useState('');
   const [absent, setAbsent] = useState(false);
@@ -58,18 +80,20 @@ function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
               />
             </div>
           </div>
-          <Toggle
-            variant="outline"
-            pressed={absent}
-            aria-label={`Marcar Ausente a ${row.studentName}`}
-            onPressedChange={(pressed) => {
-              setAbsent(pressed);
-              setScoreText('');
-            }}
-            className="h-10 w-fit px-3"
-          >
-            {absent ? 'Ausente ✓' : 'Marcar Ausente'}
-          </Toggle>
+          {!closedBoard && (
+            <Toggle
+              variant="outline"
+              pressed={absent}
+              aria-label={`Marcar Ausente a ${row.studentName}`}
+              onPressedChange={(pressed) => {
+                setAbsent(pressed);
+                setScoreText('');
+              }}
+              className="h-10 w-fit px-3"
+            >
+              {absent ? 'Ausente ✓' : 'Marcar Ausente'}
+            </Toggle>
+          )}
           {form.scoreInvalid && <p className="text-size-12 text-danger">Ingresá una nota de 1 a 10 con hasta dos decimales.</p>}
           {form.unchanged && <p className="text-size-12 text-danger">La nota nueva es igual a la actual.</p>}
           {absent && <p className="text-size-12 text-ink-soft">Se quita la nota y queda en el historial. Después solo se puede volver a cargar una nota.</p>}
@@ -85,6 +109,7 @@ function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
             />
             <span className={cn('text-right text-size-12', counterBad ? 'text-danger' : 'text-ink-faint')}>{`${reasonText.length}/${CORRECTION_REASON_MAX} · mínimo ${CORRECTION_REASON_MIN}`}</span>
           </div>
+          <CorrectionHistory history={history} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose} className="min-h-11 md:min-h-8">
               Cancelar
@@ -102,7 +127,9 @@ function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
             <p className="whitespace-pre-wrap border-l-[3px] border-primary pl-3 text-size-13 text-ink-soft">{form.reason}</p>
           </div>
           <p className="border-l-[3px] border-border pl-3 text-size-12-5 leading-relaxed text-ink-soft">
-            Se aplica al confirmar y queda en el historial. Hasta que se cierre el acta podés volver a corregirla.
+            {closedBoard
+              ? 'Si la materia publica con autorización, queda pendiente de Dirección y la nota publicada no cambia hasta entonces. Si no, se aplica al confirmar. En ambos casos queda en el historial.'
+              : 'Se aplica al confirmar y queda en el historial. Hasta que se cierre el acta podés volver a corregirla.'}
           </p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" disabled={saving} onClick={() => setStep('data')} className="min-h-11 md:min-h-8">
@@ -118,7 +145,7 @@ function CorrectionSteps({ row, saving, failure, onClose, onConfirm }) {
   );
 }
 
-export function ExamBoardCorrectionSheet({ row, saving, failure, onClose, onConfirm }) {
+export function ExamBoardCorrectionSheet({ row, closedBoard = false, history = [], saving, failure, onClose, onConfirm }) {
   const compact = useMediaQuery('(max-width: 767px)');
   return (
     <Sheet open={Boolean(row)} onOpenChange={(open) => !open && !saving && onClose()}>
@@ -129,7 +156,7 @@ export function ExamBoardCorrectionSheet({ row, saving, failure, onClose, onConf
               <SheetTitle>Corregir nota del final</SheetTitle>
               <SheetDescription>{`${row.studentName} · DNI ${row.dni}`}</SheetDescription>
             </SheetHeader>
-            <CorrectionSteps key={row.id} row={row} saving={saving} failure={failure} onClose={onClose} onConfirm={onConfirm} />
+            <CorrectionSteps key={row.id} row={row} closedBoard={closedBoard} history={history} saving={saving} failure={failure} onClose={onClose} onConfirm={onConfirm} />
           </>
         )}
       </SheetContent>

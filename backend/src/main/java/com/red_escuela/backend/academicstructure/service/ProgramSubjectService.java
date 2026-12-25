@@ -4,6 +4,8 @@ import com.red_escuela.backend.academicstructure.api.CurrentCurriculumPlanProvid
 import com.red_escuela.backend.shared.domain.Grade;
 import com.red_escuela.backend.academicstructure.dto.AddCorequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.AddPrerequisiteRequest;
+import com.red_escuela.backend.academicstructure.domain.CreditsUsage;
+import com.red_escuela.backend.shared.exception.RequestFieldRequiredException;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
@@ -132,7 +134,7 @@ public class ProgramSubjectService {
         programSubject.setCategory(request.category());
         programSubject.setCurricularYear(request.curricularYear());
         programSubject.setCurricularTerm(request.curricularTerm());
-        programSubject.setCredits(request.credits());
+        programSubject.setCredits(creditsOfNewEntry(plan, request));
         programSubject.setSubjectRecurrence(request.subjectRecurrence());
         programSubject.setSortOrder(request.sortOrder());
         programSubject.setElectiveGroup(electiveGroup);
@@ -143,6 +145,13 @@ public class ProgramSubjectService {
         } catch (DataIntegrityViolationException e) {
             throw new ProgramSubjectAlreadyExistsException(programId, request.subjectId());
         }
+    }
+
+    private static int creditsOfNewEntry(CurriculumPlan plan, CreateProgramSubjectRequest request) {
+        if (plan.isUsesCredits() && request.credits() == null) {
+            throw new RequestFieldRequiredException("credits es obligatorio cuando la carrera usa créditos");
+        }
+        return CreditsUsage.creditsOf(plan.isUsesCredits(), request.credits(), "credits");
     }
 
     @Transactional
@@ -158,7 +167,8 @@ public class ProgramSubjectService {
             programSubject.setCurricularTerm(request.curricularTerm());
         }
         if (request.credits() != null) {
-            programSubject.setCredits(request.credits());
+            programSubject.setCredits(CreditsUsage.creditsOf(programSubject.getPlan().isUsesCredits(),
+                    request.credits(), "credits"));
         }
         if (request.subjectRecurrence() != null) {
             programSubject.setSubjectRecurrence(request.subjectRecurrence());

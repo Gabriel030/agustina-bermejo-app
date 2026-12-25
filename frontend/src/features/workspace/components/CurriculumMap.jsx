@@ -50,7 +50,7 @@ function MapStatusChips({ subjects, value, onChange }) {
   );
 }
 
-function MapSection({ section, audience, creditsDefined, selectedId, highlight, onSelect, registerCard, compact, open, onToggle }) {
+function MapSection({ section, audience, usesCredits, selectedId, highlight, onSelect, registerCard, compact, open, onToggle }) {
   const title = section.key === ELECTIVES_SECTION_KEY ? 'Electivas' : `${section.year}° año`;
   return (
     <CurriculumYearAccordion
@@ -65,7 +65,7 @@ function MapSection({ section, audience, creditsDefined, selectedId, highlight, 
           <li key={subject.programSubjectId}>
             <MapSubjectCard
               subject={subject}
-              creditsDefined={creditsDefined}
+              usesCredits={usesCredits}
               audience={audience}
               selected={selectedId === subject.programSubjectId}
               relation={highlight.relations.get(subject.programSubjectId) ?? null}
@@ -84,7 +84,7 @@ export function CurriculumMap({
   subjects,
   statusFilter,
   onStatusFilterChange,
-  creditsDefined = true,
+  usesCredits = true,
   audience = 'student',
   onViewEnrollment,
 }) {
@@ -228,7 +228,7 @@ export function CurriculumMap({
                     key={section.key}
                     section={section}
                     audience={audience}
-                    creditsDefined={creditsDefined}
+                    usesCredits={usesCredits}
                     selectedId={selectedId}
                     highlight={highlight}
                     onSelect={selectSubject}
@@ -246,7 +246,7 @@ export function CurriculumMap({
               <MapSection
                 section={electivesSection}
                 audience={audience}
-                creditsDefined={creditsDefined}
+                usesCredits={usesCredits}
                 selectedId={selectedId}
                 highlight={highlight}
                 onSelect={selectSubject}
@@ -262,7 +262,7 @@ export function CurriculumMap({
       <SubjectDetailSheet
         subject={selectedSubject}
         relationIndex={relationIndex}
-        creditsDefined={creditsDefined}
+        usesCredits={usesCredits}
         audience={audience}
         onViewEnrollment={onViewEnrollment}
         getReturnFocusTarget={() => cardRefs.current.get(selectedId)}

@@ -4,6 +4,7 @@ import {
   creditsBlockMessage,
   mappingItemsEqual,
   missingPlanFieldsForLink,
+  planUpdateRequest,
   pickWorkingMapping,
   resolutionIdOf,
   toAcademicResolutionRequest,
@@ -83,7 +84,7 @@ describe('creditsBlockMessage', () => {
   });
 
   it('given a blocked precheck, when read, then the message says how many credits are missing', () => {
-    expect(creditsBlockMessage({ blocked: true, missingCredits: 12, availableCredits: 188, requiredCredits: 200 })).toBe(
+    expect(creditsBlockMessage({ blocked: true, missingCredits: 12, usesCredits: true, availableCredits: 188, requiredCredits: 200 })).toBe(
       'Faltan 12 créditos: las materias del plan suman 188 y el plan exige 200.',
     );
   });
@@ -139,5 +140,24 @@ describe('toAcademicResolutionRequest', () => {
       issuedOn: '2025-03-01',
       effectiveFrom: '2025-03-01',
     });
+  });
+});
+
+describe('plan link and update without credits', () => {
+  const plan = { name: 'Plan 2027', validFrom: '2027-03-01', graduationDeadline: '2031-12-31', totalHoursRequired: 2400, totalYears: 4, totalCreditsRequired: null };
+
+  it('given a plan that does not use credits, when checking the link, then the credits field is not required', () => {
+    expect(missingPlanFieldsForLink({ ...plan, usesCredits: false })).toEqual([]);
+  });
+
+  it('given a plan that uses credits without the amount, when checking the link, then the credits field is reported missing', () => {
+    expect(missingPlanFieldsForLink({ ...plan, usesCredits: true })).toEqual(['Créditos requeridos']);
+  });
+
+  it('given a plan that does not use credits, when building the update, then the request omits the credits and says so', () => {
+    const request = planUpdateRequest({ ...plan, usesCredits: false }, 7);
+
+    expect(request).not.toHaveProperty('totalCreditsRequired');
+    expect(request).toMatchObject({ usesCredits: false, resolutionId: 7 });
   });
 });

@@ -24,7 +24,8 @@ public record CurriculumProgressResponse(
             @Schema(nullable = true) Percentage completionPercent, int accumulatedCredits, int requiredCredits,
             int remainingCredits, int mandatoryTotal, int mandatoryApproved, CurriculumStateCountsResponse counts,
             List<CurriculumElectiveGroupResponse> electiveGroups, int approvedByEquivalence, int creditsByEquivalence,
-            @Schema(nullable = true) BigDecimal averageScore, int accumulatedCreditsByCoursework) {
+            @Schema(nullable = true) BigDecimal averageScore, int accumulatedCreditsByCoursework,
+            boolean usesCredits) {
     }
 
     public record CurriculumStateCountsResponse(int approved, int inProgress, int regularPendingFinal, int failed, int available,
@@ -81,7 +82,7 @@ public record CurriculumProgressResponse(
                                 .toList(),
                         summary.approvedByEquivalence(), summary.creditsByEquivalence(),
                         Optional.ofNullable(summary.averageScore()).map(Grade::value).orElse(null),
-                        summary.accumulatedCreditsByCoursework()),
+                        summary.accumulatedCreditsByCoursework(), summary.usesCredits()),
                 view.subjects().stream().map(CurriculumProgressResponse::subjectOf).toList(),
                 view.warnings().stream().map(warning -> new CurriculumWarningResponse(warning.code(), warning.message()))
                         .toList());

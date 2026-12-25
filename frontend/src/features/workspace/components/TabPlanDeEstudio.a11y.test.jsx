@@ -90,6 +90,7 @@ function progressBody(items, summaryOverrides = {}) {
     programName: 'Tecnicatura',
     subjects: items,
     summary: {
+      usesCredits: true,
       completionPercent: 50,
       accumulatedCredits: 3,
       requiredCredits: 6,

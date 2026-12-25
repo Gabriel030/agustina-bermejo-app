@@ -1,13 +1,12 @@
 package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
-import com.red_escuela.backend.enrollment.entity.FinalGradeType;
 import com.red_escuela.backend.evaluation.api.PaymentsStanding;
-import com.red_escuela.backend.evaluation.domain.CourseworkOutcome;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSimulationResponse;
 import com.red_escuela.backend.evaluation.dto.SimulateGradingRuleSetRequest;
 import com.red_escuela.backend.evaluation.entity.ClosureFinalCondition;
 import com.red_escuela.backend.evaluation.policy.ClosureConditionPolicy;
+import com.red_escuela.backend.evaluation.policy.RuleEvaluationOutcomePolicy;
 import com.red_escuela.backend.evaluation.rules.DefaultGradingRuleSet;
 import com.red_escuela.backend.evaluation.rules.GradeSheet;
 import com.red_escuela.backend.evaluation.rules.GradingRule;
@@ -30,6 +29,7 @@ public class GradingRuleSimulator {
 
     private final RuleSetEvaluator evaluator = new RuleSetEvaluator();
     private final ClosureConditionPolicy closurePolicy = new ClosureConditionPolicy();
+    private final RuleEvaluationOutcomePolicy outcomePolicy = new RuleEvaluationOutcomePolicy();
 
     public GradingRuleSimulationResponse simulate(SimulateGradingRuleSetRequest request) {
         int exams = request.examCountExpected();
@@ -78,20 +78,7 @@ public class GradingRuleSimulator {
     private Optional<ClosureFinalCondition> closureConditionOf(RuleEvaluation evaluation, SimulateGradingRuleSetRequest request) {
         PaymentsStanding payments = request.overdueDebt() ? PaymentsStanding.NOT_OK : PaymentsStanding.OK;
         return closurePolicy.decideFinalCondition(
-                courseworkOutcomeOf(evaluation), false, EnrollmentStatus.IN_PROGRESS, request.freeByAbsences(),
+                outcomePolicy.courseworkOutcomeOf(evaluation), false, EnrollmentStatus.IN_PROGRESS, request.freeByAbsences(),
                 payments, request.documentsComplete(), request.requirementsPending());
-    }
-
-    private static Optional<CourseworkOutcome> courseworkOutcomeOf(RuleEvaluation evaluation) {
-        if (evaluation.isPending()) {
-            return Optional.empty();
-        }
-        return switch (evaluation.outcome()) {
-            case FAILED -> Optional.of(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
-            case GOES_TO_FINAL -> Optional.of(new CourseworkOutcome(EnrollmentStatus.REGULAR, null, null));
-            case PROMOTES -> Optional.of(new CourseworkOutcome(
-                    EnrollmentStatus.APPROVED, evaluation.finalGrade().orElseThrow(), FinalGradeType.PROMOTION));
-            case IN_PROGRESS -> Optional.empty();
-        };
     }
 }

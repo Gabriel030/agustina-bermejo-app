@@ -9,7 +9,7 @@ last_review: 2026-12-21
 
 ## Para qué sirve
 
-Ver de un vistazo cómo estás en el instituto: tus datos, cuántas materias cursás, tus créditos, los próximos eventos, los avisos de tus docentes y las novedades del instituto. Es la primera pantalla que ves al ingresar como alumno.
+Ver de un vistazo cómo estás en el instituto: tus datos, cuántas materias cursás, tu avance, los próximos eventos, los avisos de tus docentes y las novedades del instituto. Es la primera pantalla que ves al ingresar como alumno.
 
 ## Quién puede
 
@@ -20,7 +20,7 @@ Ver de un vistazo cómo estás en el instituto: tus datos, cuántas materias cur
 1. Ingresá a la app y tocá **Inicio** en el menú.
 2. Arriba, si el instituto publicó novedades para el alumnado, ves el carrusel **Novedades del instituto**. Con varias, rota solo; podés pausarlo con **Pausar rotación automática**. El botón **Ver más** abre el enlace de la novedad, si tiene.
 3. Debajo está tu tarjeta de identidad: tu nombre y apellido, tu número de legajo y el nombre de tu carrera. A la derecha pueden aparecer etiquetas de estado, por ejemplo **Pagos al día**.
-4. Los dos indicadores muestran **Materias en curso** (con el acceso **Ver mis materias**) y **Créditos** acumulados sobre los requeridos, con una barra de avance. Si tenés más de una carrera, el avance es el de la carrera que estás cursando.
+4. Los dos indicadores muestran **Materias en curso** (con el acceso **Ver mis materias**) y **Créditos** acumulados sobre los requeridos, con una barra de avance. Si la carrera no usa créditos, el segundo indicador es **Obligatorias pendientes**. Si tenés más de una carrera, el avance es el de la carrera que estás cursando.
 5. Si cursás cursos, una línea te dice cuántos tenés en curso o en lista de espera; **Ver mis cursos →** te lleva a **Mis cursos**.
 6. En **Próximos eventos** ves lo que viene en los próximos 14 días: clases, mesas de examen, evaluaciones, feriados y entregas. Se muestran de a cinco; usá **Siguiente** y **Anterior** para recorrer la lista y **Ver calendario** para abrir el **Calendario** completo.
 7. En **Avisos** leés lo que te escribieron tus docentes y los recordatorios del instituto. Tocá el título de un aviso para abrirlo; con **Ver todos** mostrás la lista completa y con **Mostrar menos avisos** la volvés a achicar.

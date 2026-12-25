@@ -29,6 +29,12 @@ function rowOf(name) {
 }
 
 describe('DocenteClosureSheet', () => {
+  it('showsTheCourseworkRoundingInForceOnAnOpenSheet', async () => {
+    renderSheet(closureSheet({ scheme: { ...closureSheet().scheme, courseworkRounding: 'NEAREST_INTEGER' } }));
+
+    expect(await screen.findByText(/Redondeo de la cursada/)).toHaveTextContent('al entero más cercano');
+  });
+
   it('showsOneResultPillPerStudentRowAndStrikesWithdrawnStudents', async () => {
     renderSheet();
 

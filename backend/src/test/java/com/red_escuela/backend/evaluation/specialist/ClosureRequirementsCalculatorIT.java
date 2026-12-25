@@ -24,6 +24,12 @@ import com.red_escuela.backend.evaluation.domain.ClosureAlert;
 import com.red_escuela.backend.evaluation.domain.ClosureSnapshotResult;
 import com.red_escuela.backend.evaluation.domain.ClosureStudentAssessment;
 import com.red_escuela.backend.evaluation.entity.ClosureFinalCondition;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
+import com.red_escuela.backend.shared.domain.GradeRounding;
+import com.red_escuela.backend.evaluation.entity.GradeRoundingSetting;
+import com.red_escuela.backend.evaluation.domain.ClosureViewerProfile;
+import com.red_escuela.backend.evaluation.dto.ClosureSheetStudentResponse;
+import com.red_escuela.backend.evaluation.dto.ClosureSheetResponse;
 import com.red_escuela.backend.evaluation.entity.ClosureStatus;
 import com.red_escuela.backend.evaluation.entity.CommissionClosure;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
@@ -82,6 +88,9 @@ class ClosureRequirementsCalculatorIT extends AbstractIntegrationTest {
 
     @Autowired
     private CommissionClosureSnapshotRecorder snapshotRecorder;
+
+    @Autowired
+    private ClosureSheetAssembler sheetAssembler;
 
     @Autowired
     private CommissionClosureStudentRepository closureStudentRepository;
@@ -292,6 +301,115 @@ class ClosureRequirementsCalculatorIT extends AbstractIntegrationTest {
 
         assertThat(hugeCount).isEqualTo(smallCount).isLessThanOrEqualTo(QUERY_CEILING);
     }
+
+private void persistRounding(Long subjectId, int year, GradeRounding courseworkMode) {
+    GradeRoundingSetting setting = GradeRoundingSetting.scheduled(subjectId, year);
+    setting.change(GradeRoundingRule.of(courseworkMode, GradeRounding.NONE, 2), LocalDateTime.now(), null);
+    entityManager.persist(setting);
+}
+
+private List<Grade> promotionGradesOf(SubjectSection section) {
+    return calculator.calculate(SectionKind.PROGRAM, section.getId()).stream()
+            .map(ClosureStudentAssessment::promotionGrade)
+            .toList();
+}
+
+@Test
+void givenInstituteRoundingForTheCycle_whenCalculating_thenPromotionGradeIsRounded() {
+    SubjectSection section = persistCommission(SMALL_SECTION);
+    persistRounding(null, 2026, GradeRounding.NEAREST_INTEGER);
+
+    List<Grade> grades = promotionGradesOf(section);
+
+    assertThat(grades).isNotEmpty().allSatisfy(grade -> assertThat(grade).isEqualTo(Grade.of(BigDecimal.valueOf(9))));
+}
+
+@Test
+void givenSubjectRoundingForTheSameCycle_whenCalculating_thenItBeatsTheInstituteOne() {
+    SubjectSection section = persistCommission(SMALL_SECTION);
+    persistRounding(null, 2026, GradeRounding.NEAREST_INTEGER);
+    persistRounding(target.getId(), 2026, GradeRounding.NONE);
+
+    List<Grade> grades = promotionGradesOf(section);
+
+    assertThat(grades).isNotEmpty().allSatisfy(grade -> assertThat(grade).isEqualTo(Grade.of(new BigDecimal("8.50"))));
+}
+
+@Test
+void givenRoundingFromALaterCycle_whenCalculatingAnEarlierSection_thenItDoesNotApply() {
+    SubjectSection section = persistCommission(SMALL_SECTION);
+    persistRounding(null, 2027, GradeRounding.NEAREST_INTEGER);
+
+    List<Grade> grades = promotionGradesOf(section);
+
+    assertThat(grades).isNotEmpty().allSatisfy(grade -> assertThat(grade).isEqualTo(Grade.of(new BigDecimal("8.50"))));
+}
+
+@Test
+void givenRounding_whenRecordingTheSnapshot_thenTheClosureKeepsTheModeAndTheRoundedGrade() {
+    SubjectSection section = persistCommission(SMALL_SECTION);
+    persistRounding(null, 2026, GradeRounding.NEAREST_INTEGER);
+    CommissionClosure closure = persistClosure(section, ClosureStatus.DRAFT_AVAILABLE);
+
+    snapshotRecorder.recordSnapshot(closure.getId());
+
+    assertThat(closure.getCourseworkRounding()).isEqualTo(GradeRounding.NEAREST_INTEGER);
+    assertThat(closureStudentRepository.findByClosureId(closure.getId()))
+            .extracting(row -> row.getPromotionGrade())
+            .isNotEmpty()
+            .allSatisfy(grade -> assertThat(grade).isEqualTo(Grade.of(BigDecimal.valueOf(9))));
+}
+
+@Test
+void givenAConfirmedClosureCalculatedWithRounding_whenTheCycleRoundingChanges_thenTheSheetKeepsTheOriginalOne() {
+    SubjectSection section = persistCommission(SMALL_SECTION);
+    CommissionClosure closure = persistClosure(section, ClosureStatus.CLOSED);
+    closure.recordCourseworkRounding(GradeRounding.NEAREST_INTEGER);
+    persistRounding(null, 2026, GradeRounding.NONE);
+
+    ClosureSheetResponse sheet = sheetOf(closure, section);
+
+    assertThat(sheet.scheme().courseworkRounding()).isEqualTo(GradeRounding.NEAREST_INTEGER);
+    assertThat(averagesOf(sheet)).isNotEmpty().allSatisfy(average -> assertThat(average).isEqualTo(Grade.of(BigDecimal.valueOf(9))));
+}
+
+@Test
+void givenAnOpenClosure_whenTheCycleRoundingChanges_thenTheSheetShowsTheCurrentOne() {
+    SubjectSection section = persistCommission(SMALL_SECTION);
+    CommissionClosure closure = persistClosure(section, ClosureStatus.DRAFT_AVAILABLE);
+    closure.recordCourseworkRounding(GradeRounding.NEAREST_INTEGER);
+    persistRounding(null, 2026, GradeRounding.NONE);
+
+    ClosureSheetResponse sheet = sheetOf(closure, section);
+
+    assertThat(sheet.scheme().courseworkRounding()).isEqualTo(GradeRounding.NONE);
+    assertThat(averagesOf(sheet)).isNotEmpty().allSatisfy(average -> assertThat(average).isEqualTo(Grade.of(new BigDecimal("8.50"))));
+}
+
+private CommissionClosure persistClosure(SubjectSection section, ClosureStatus status) {
+    CommissionClosure.CommissionClosureBuilder builder = CommissionClosure.builder()
+            .sectionKind(SectionKind.PROGRAM).sectionId(section.getId()).status(status).lockVersion(0L);
+    if (status == ClosureStatus.CLOSED) {
+        builder.reportNumber("ACTA-1").book("Libro 1").folio("1").closedById(persistStudent().getPerson().getId())
+                .closedAt(LocalDateTime.now());
+    }
+    CommissionClosure closure = builder.build();
+    entityManager.persist(closure);
+    entityManager.flush();
+    return closure;
+}
+
+private ClosureSheetResponse sheetOf(CommissionClosure closure, SubjectSection section) {
+    List<ClosureStudentAssessment> assessments = calculator.calculate(SectionKind.PROGRAM, section.getId());
+    return sheetAssembler.assemble(closure, assessments, ClosureViewerProfile.STAFF);
+}
+
+private List<Grade> averagesOf(ClosureSheetResponse sheet) {
+    return sheet.students().stream()
+            .map(ClosureSheetStudentResponse::average)
+            .filter(average -> average != null)
+            .toList();
+}
 
     @Test
     void requirementsAreAssessedPerStudentInTheWholeCommission() {

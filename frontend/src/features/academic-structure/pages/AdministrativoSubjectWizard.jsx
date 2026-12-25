@@ -24,12 +24,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ChoiceChip } from '@/components/ChoiceChip';
 import {
   EvaluationFields,
+  GradeRoundingSettings,
   PERIOD_TYPE_OPTIONS,
   defaultEvaluation,
   evaluationFromScheme,
   evaluationSchemePayload,
   findMatchingScheme,
   isEvaluationValid,
+  useCanConfigureGradeRounding,
   useCrearEsquema,
   useEvaluationSchemes,
 } from '@/features/evaluation';
@@ -272,6 +274,19 @@ function Step2DetalleProgramatico({ state, dispatch }) {
   );
 }
 
+function GradeRoundingSection({ subjectId }) {
+  const { resolved, allowed } = useCanConfigureGradeRounding();
+  if (!resolved || !allowed) return null;
+  return (
+    <section aria-labelledby="subject-grade-rounding-title" className="flex flex-col gap-4 border-t border-neutral-bg pt-5">
+      <h3 id="subject-grade-rounding-title" className="text-size-14 font-semibold text-ink">
+        Redondeo de notas
+      </h3>
+      <GradeRoundingSettings subjectId={subjectId} hideWithoutPermission idPrefix="subject-grade-rounding" />
+    </section>
+  );
+}
+
 function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
   const { billingMode } = useMyModules();
   const canChangeDebtBlock = useCanChangeDebtBlock();
@@ -337,6 +352,9 @@ function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
       </div>
       {canChangeGradeCircuit && state.savedSubjectId && (
         <GradePublicationCircuitField subjectId={state.savedSubjectId} initial={state.gradePublicationCircuit} />
+      )}
+      {state.savedSubjectId && (
+        <GradeRoundingSection subjectId={state.savedSubjectId} />
       )}
       {billingMode === 'FULL' && (
         <SubjectDebtBlockFields

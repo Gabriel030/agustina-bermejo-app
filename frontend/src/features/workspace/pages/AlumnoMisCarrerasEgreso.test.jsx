@@ -52,6 +52,7 @@ function mockEgreso({ own = ownRequest(), post } = {}) {
       HttpResponse.json({
         programEnrollmentId: 5,
         creditosAcumulados: 100,
+        usesCredits: true,
         creditosRequeridos: 144,
         obligatoriasPendientes: [],
         gruposElectivos: [],

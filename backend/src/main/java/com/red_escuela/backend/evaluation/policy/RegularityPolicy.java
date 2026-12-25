@@ -6,6 +6,7 @@ import com.red_escuela.backend.evaluation.domain.CourseworkOutcome;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,25 +20,26 @@ public final class RegularityPolicy {
                 && !CourseworkGrades.allApprovedIndividually(coursework, scheme.getMinRegularGrade());
     }
 
-    public boolean failsRegularIndividually(EvaluationScheme scheme, List<GradeItem> exams) {
+    public boolean failsRegularIndividually(EvaluationScheme scheme, List<GradeItem> exams, GradeRoundingRule rounding) {
         if (scheme.getMinRegularGrade() == null || exams.isEmpty()) {
             return false;
         }
         if (CourseworkGrades.examsJudgedIndividually(scheme.getAggregationMethod())) {
             return !CourseworkGrades.allApprovedIndividually(exams, scheme.getMinRegularGrade());
         }
-        return CourseworkGrades.aggregate(scheme.getAggregationMethod(), exams)
+        return CourseworkGrades.aggregate(scheme.getAggregationMethod(), exams, rounding)
                 .map(aggregate -> !aggregate.meets(scheme.getMinRegularGrade()))
                 .orElse(false);
     }
 
     public Optional<CourseworkOutcome> evaluateWithFinal(
             EvaluationScheme scheme, List<GradeItem> exams, boolean allCourseworkLoaded, GradeItem lastFinal,
-            int finalAttemptsUsed, EnrollmentStatus currentStatus, Integer maxFinalExamAttempts) {
+            int finalAttemptsUsed, EnrollmentStatus currentStatus, Integer maxFinalExamAttempts,
+            GradeRoundingRule rounding) {
         boolean regularReached = currentStatus == EnrollmentStatus.REGULAR;
 
         if (allCourseworkLoaded && scheme.getMinRegularGrade() != null) {
-            if (failsRegularIndividually(scheme, exams)) {
+            if (failsRegularIndividually(scheme, exams, rounding)) {
                 return Optional.of(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
             }
             regularReached = true;

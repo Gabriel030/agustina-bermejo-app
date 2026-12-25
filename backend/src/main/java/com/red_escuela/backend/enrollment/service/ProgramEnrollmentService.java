@@ -214,7 +214,7 @@ public class ProgramEnrollmentService {
                 progress.programEnrollmentId(), progress.accumulatedCredits(), progress.requiredCredits(),
                 progress.pendingMandatorySubjects(), electiveGroups, progress.eligibleToComplete(),
                 Optional.ofNullable(progress.overallAverage()).map(Grade::value).orElse(null),
-                progress.hasActiveCoursework());
+                progress.hasActiveCoursework(), progress.usesCredits());
     }
 
     public boolean hasOnlyFinalExamsLeft(Long id) {

@@ -44,6 +44,25 @@ class CurriculumPlanPrecheckTest {
     }
 
     @Test
+    void planWithoutCreditsIsNotBlockedEvenWithoutRequiredCredits() {
+        List<PlanSubjectEntry> entries = List.of(entry(1L, "Anatomía", SubjectStatus.ACTIVE, 0, 1));
+
+        CurriculumPlanPrecheck precheck = CurriculumPlanPrecheck.of(entries, entries, PlanCredits.of(3, null, false, entries));
+
+        assertThat(precheck.blocked()).isFalse();
+        assertThat(precheck.credits().missingCredits()).isZero();
+    }
+
+    @Test
+    void planWithCreditsIsBlockedWhenSubjectsDoNotReachTheRequiredCredits() {
+        List<PlanSubjectEntry> entries = List.of(entry(1L, "Anatomía", SubjectStatus.ACTIVE, 0, 1));
+
+        CurriculumPlanPrecheck precheck = CurriculumPlanPrecheck.of(entries, entries, PlanCredits.of(3, 10, true, entries));
+
+        assertThat(precheck.blocked()).isTrue();
+    }
+
+    @Test
     void inactiveSubjectsOnlyWarn() {
         List<PlanSubjectEntry> entries = List.of(entry(2L, "Bioética", SubjectStatus.PENDING_APPROVAL, 8, 1));
 

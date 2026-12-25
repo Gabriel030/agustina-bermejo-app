@@ -287,6 +287,73 @@ class GraduationProjectionPolicyTest {
         assertThat(policy.graduationYearOf(AUGUST, 2)).isEqualTo(2027);
     }
 
+    @Test
+    void planWithoutCreditsProjectsBySubjectCount() {
+        List<ProjectionSubject> subjects = new ArrayList<>();
+        subjects.addAll(subjectsOf(1, 10, CurriculumSubjectState.APPROVED));
+        subjects.addAll(subjectsOf(11, 10, CurriculumSubjectState.AVAILABLE));
+        GraduationProjectionInput input = inputOf(subjects, 0, 3, 2);
+
+        GraduationProjection withoutCredits = policy.project(input.countingSubjectsAsCredits(10));
+
+        assertThat(withoutCredits.status()).isEqualTo(ProjectionStatus.PROJECTED);
+        assertThat(withoutCredits.basis().remainingCredits()).isEqualTo(10);
+        assertThat(withoutCredits.basis().creditsPerPeriod()).isEqualByComparingTo("5.00");
+        assertThat(withoutCredits.estimatedPeriods()).isEqualTo(2);
+    }
+
+    @Test
+    void planWithoutCreditsCountsOnlyMinimumOfElectivesTowardsRequirement() {
+        List<ProjectionSubject> subjects = new ArrayList<>();
+        subjects.add(subject(1, 0, CurriculumSubjectState.APPROVED, null, null));
+        subjects.add(subject(2, 0, CurriculumSubjectState.AVAILABLE, null, null));
+        subjects.add(subject(3, 0, CurriculumSubjectState.APPROVED, null, 7L));
+        subjects.add(subject(4, 0, CurriculumSubjectState.APPROVED, null, 7L));
+        subjects.add(subject(5, 0, CurriculumSubjectState.AVAILABLE, null, 7L));
+        List<ProjectionElectiveGroup> groups = List.of(new ProjectionElectiveGroup(7L, 1, 2, true));
+        GraduationProjectionInput input = inputOf(subjects, 0, 2, 0, groups);
+
+        GraduationProjectionInput counted = input.countingSubjectsAsCredits(0);
+
+        assertThat(counted.requiredCredits()).isEqualTo(3);
+        assertThat(counted.accumulatedCredits()).isEqualTo(2);
+        assertThat(counted.remainingCredits()).isEqualTo(1);
+    }
+
+    @Test
+    void planWithoutCreditsAndNoSubjectsToGetRequirementsIsMetWhenAllMandatoryAreApproved() {
+        List<ProjectionSubject> subjects = subjectsOf(1, 4, CurriculumSubjectState.APPROVED);
+
+        GraduationProjection projection = policy.project(inputOf(subjects, 0, 2, 4).countingSubjectsAsCredits(4));
+
+        assertThat(projection.status()).isEqualTo(ProjectionStatus.REQUIREMENTS_MET);
+    }
+
+    @Test
+    void planWithCreditsAndZeroRequiredCreditsStillCannotBeProjected() {
+        List<ProjectionSubject> subjects = subjectsOf(1, 4, CurriculumSubjectState.AVAILABLE);
+
+        GraduationProjection projection = policy.project(inputOf(subjects, 0, 2, 0));
+
+        assertThat(projection.reasons()).contains(ProjectionBlockReason.PLAN_WITHOUT_CREDITS);
+    }
+
+    private GraduationProjectionInput inputOf(List<ProjectionSubject> subjects, int requiredCredits, int totalYears,
+            int closedPeriods) {
+        return inputOf(subjects, requiredCredits, totalYears, closedPeriods, List.of());
+    }
+
+    private GraduationProjectionInput inputOf(List<ProjectionSubject> subjects, int requiredCredits, int totalYears,
+            int closedPeriods, List<ProjectionElectiveGroup> groups) {
+        int approved = (int) subjects.stream().filter(subject -> subject.state() == CurriculumSubjectState.APPROVED).count();
+        int mandatoryTotal = (int) subjects.stream().filter(subject -> subject.electiveGroupId() == null).count();
+        int mandatoryApproved = (int) subjects.stream().filter(subject -> subject.electiveGroupId() == null
+                && subject.state() == CurriculumSubjectState.APPROVED).count();
+        return new GraduationProjectionInput(1L, ProgramEnrollmentStatus.ENROLLED, totalYears, closedPeriods, MARCH, 0,
+                requiredCredits, requiredCredits, mandatoryTotal, mandatoryApproved, approved, false, false, subjects,
+                groups, 0);
+    }
+
     private GraduationProjection project(List<ProjectionSubject> subjects, int requiredCredits,
             List<ProjectionElectiveGroup> groups, Integer totalYears, int closedPeriods, LocalDate today) {
         return project(subjects, requiredCredits, groups, totalYears, closedPeriods, today, ProgramEnrollmentStatus.ENROLLED);

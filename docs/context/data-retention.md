@@ -7,6 +7,8 @@ Jobs nocturnos con ShedLock que borran datos operativos viejos en lotes. Nunca t
 | `IdentityDataRetentionJob` | 03:40 | `refresh_token` (incluidos los rotados), `password_reset_token` y `email_verification_token` vencidos (`expires_at < ahora`); `login_attempt` con más de 12 meses |
 | `NotificationDataRetentionJob` | 03:50 | `notification_delivery` en estado terminal (`SENT`, `SENT_SIMULATED`, `SUPPRESSED`, `DISCARDED`, `FAILED`) con `scheduled_for` de más de 12 meses; `notification` de más de 12 meses |
 | `ProcessedEffectRetentionJob` | 03:45 | `processed_effect` (deduplicación de efectos de eventos) con `processed_at` de más de 6 meses |
+| `FeedbackDataRetentionJob` | 03:55 | Feedback del instituto (`feedback_submission`): a los 30 días de `SENT` (`sent_at`) o de `REJECTED`/`EXPIRED` (`created_at`, no hay fecha de cierre) borra del disco y de `feedback_attachment` las imágenes y vacía `title`, `detail`, `client_context` y `recent_errors` dejando la fila mínima con `purged_at`. Corre en toda instalación, no toca `PENDING` y no reprocesa filas ya purgadas |
+| `PlatformFeedbackRetentionJob` | 04:10 | Feedback de la central (`platform_feedback`, solo con `app.platform.panel.enabled`): a los 12 meses del paso a `RESOLVED` (`status_changed_at`) borra la fila, sus notas y sus imágenes (filas y archivos), incluidos nombre y mail del remitente. Si no está en `RESOLVED` (nunca se resolvió o se reabrió) cuenta 12 meses desde `received_at` |
 
 ## Qué se conserva
 
@@ -23,7 +25,7 @@ Propiedades `app.retention.*` (variable de entorno entre paréntesis), con valor
 
 | Propiedad | Defecto |
 |---|---|
-| `app.retention.enabled` (`RETENTION_ENABLED`) | `true`. Con `false` ningún job borra |
+| `app.retention.enabled` (`RETENTION_ENABLED`) | `true`. Con `false` ningún job borra (también los de feedback) |
 | `app.retention.login-attempt-months` (`RETENTION_LOGIN_ATTEMPT_MONTHS`) | 12 |
 | `app.retention.notification-months` (`RETENTION_NOTIFICATION_MONTHS`) | 12 |
 | `app.retention.notification-delivery-months` (`RETENTION_NOTIFICATION_DELIVERY_MONTHS`) | 12 |
@@ -31,8 +33,15 @@ Propiedades `app.retention.*` (variable de entorno entre paréntesis), con valor
 | `app.retention.processed-effect-months` (`RETENTION_PROCESSED_EFFECT_MONTHS`) | 6 |
 | `app.retention.batch-size` (`RETENTION_BATCH_SIZE`) | 1000 filas por transacción |
 | `app.retention.max-batches-per-run` (`RETENTION_MAX_BATCHES_PER_RUN`) | 1000 lotes por tabla y corrida |
+| `app.feedback.retention.enabled` (`FEEDBACK_RETENTION_ENABLED`) | `true`. Con `false` ninguno de los dos jobs de feedback borra |
+| `app.feedback.retention.institute-days` (`FEEDBACK_RETENTION_INSTITUTE_DAYS`) | 30 |
+| `app.feedback.retention.central-months` (`FEEDBACK_RETENTION_CENTRAL_MONTHS`) | 12 |
 
 Valores menores a 1 hacen fallar el arranque. Para acortar el plazo de las entregas de cobranza por debajo de 36 meses hay que reducir también `MonthWindow.MAXIMUM_MONTHS`.
+
+## Feedback (Épica 67)
+
+El plazo del instituto es inclusivo: un envío con exactamente 30 días de antigüedad ya se purga. Los rechazados y vencidos cuentan desde `created_at` porque el modelo no guarda cuándo pasaron a ese estado (vencen a los 14 días de creados, así que se purgan entre 16 y 30 días después de quedar en ese estado). Los jobs procesan por lotes (`app.retention.batch-size`, `app.retention.max-batches-per-run`) con una transacción por fila; un archivo que ya no está en el disco no frena la purga. Cada corrida registra en el log solo la cantidad purgada, sin textos ni datos del remitente. El borrado de archivos ocurre después del commit.
 
 ## Observabilidad
 

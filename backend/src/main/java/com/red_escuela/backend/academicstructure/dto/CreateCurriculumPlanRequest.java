@@ -15,7 +15,8 @@ public record CreateCurriculumPlanRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer totalCreditsRequired,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer totalHoursRequired,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long copyFromPlanId,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long resolutionId) implements SelfValidatingRequest {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long resolutionId,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean usesCredits) implements SelfValidatingRequest {
     public CreateCurriculumPlanRequest {
         RequestLimits.requireMaxLength("name", name, RequestLimits.SHORT_TEXT);
         RequestLimits.requireAtMost("totalYears", totalYears, 20);
@@ -24,7 +25,12 @@ public record CreateCurriculumPlanRequest(
     }
 
     public CreateCurriculumPlanRequest(String name, LocalDate validFrom, Integer totalYears, Integer totalCreditsRequired,
+                                       Integer totalHoursRequired, Long copyFromPlanId, Long resolutionId) {
+        this(name, validFrom, totalYears, totalCreditsRequired, totalHoursRequired, copyFromPlanId, resolutionId, null);
+    }
+
+    public CreateCurriculumPlanRequest(String name, LocalDate validFrom, Integer totalYears, Integer totalCreditsRequired,
                                        Integer totalHoursRequired, Long copyFromPlanId) {
-        this(name, validFrom, totalYears, totalCreditsRequired, totalHoursRequired, copyFromPlanId, null);
+        this(name, validFrom, totalYears, totalCreditsRequired, totalHoursRequired, copyFromPlanId, null, null);
     }
 }

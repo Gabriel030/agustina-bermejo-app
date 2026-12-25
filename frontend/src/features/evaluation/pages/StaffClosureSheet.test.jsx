@@ -240,6 +240,12 @@ it('marksClosingWithoutTeacherConfirmationWhenTheTeacherDidNotConfirm', async ()
     await waitFor(() => expect(called).toBe(true));
   });
 
+  it('showsWhichCourseworkRoundingAConfirmedClosureWasCalculatedWith', async () => {
+    renderSheet('director', closedClosureSheet({ scheme: { ...closureSheet().scheme, courseworkRounding: 'HALF_POINT' } }));
+
+    expect(await screen.findByText(/Calculado con redondeo de la cursada/)).toHaveTextContent('a 0,50');
+  });
+
   it('hidesExceptionActionsOnAClosedSheetAndReopensWithAReason', async () => {
     const user = userEvent.setup();
     let body = null;

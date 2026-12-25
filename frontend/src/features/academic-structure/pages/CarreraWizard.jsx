@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useCreateProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
+import { UsesCreditsField } from '@/features/academic-structure/components/UsesCreditsField';
 import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import {
@@ -46,6 +47,7 @@ function estadoInicial() {
     level: '',
     teachingMode: '',
     area: '',
+    usesCredits: true,
     totalCreditsRequired: '',
     price: '',
     enrollmentFee: '',
@@ -131,6 +133,8 @@ function Paso1Datos({ state, dispatch, onCancel }) {
         options={TEACHING_MODE_OPTIONS}
       />
 
+      <UsesCreditsField value={state.usesCredits} onChange={(valor) => dispatch({ type: 'SET', campo: 'usesCredits', valor })} />
+
       <SelectField
         id="program-area"
         label="Categoría"
@@ -168,7 +172,7 @@ function Paso2Contenido({ state, dispatch }) {
   const basePath = useRoleBasePath();
 
   async function handleCrear() {
-    const found = validateProgramFields(state, { requireCredits: true, requirePrices: true });
+    const found = validateProgramFields(state, { requireCredits: true, usesCredits: state.usesCredits, requirePrices: true });
     setErrors(found);
     setSubmitError(null);
     if (countErrors(found) > 0) return;
@@ -179,7 +183,8 @@ function Paso2Contenido({ state, dispatch }) {
         ...(state.level && { level: state.level }),
         ...(state.teachingMode && { teachingMode: state.teachingMode }),
         area: state.area,
-        totalCreditsRequired: parseInt(state.totalCreditsRequired),
+        usesCredits: state.usesCredits,
+        ...(state.usesCredits && { totalCreditsRequired: parseInt(state.totalCreditsRequired) }),
         price: { amount: String(parseFloat(state.price)), currency: 'ARS' },
         enrollmentFeeAmount: { amount: String(parseFloat(state.enrollmentFee)), currency: 'ARS' },
         ...(state.totalHoursRequired && { totalHoursRequired: parseInt(state.totalHoursRequired) }),
@@ -197,16 +202,18 @@ function Paso2Contenido({ state, dispatch }) {
   return (
     <Card className="flex flex-col gap-5 p-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField id="program-credits" label="Créditos requeridos" required error={errors.totalCreditsRequired}>
-          <Input
-            {...fieldProps('program-credits', errors.totalCreditsRequired, true)}
-            type="number"
-            min={0}
-            value={state.totalCreditsRequired}
-            onChange={(e) => dispatch({ type: 'SET', campo: 'totalCreditsRequired', valor: e.target.value })}
-            placeholder="Ej. 180"
-          />
-        </FormField>
+        {state.usesCredits && (
+          <FormField id="program-credits" label="Créditos requeridos" required error={errors.totalCreditsRequired}>
+            <Input
+              {...fieldProps('program-credits', errors.totalCreditsRequired, true)}
+              type="number"
+              min={0}
+              value={state.totalCreditsRequired}
+              onChange={(e) => dispatch({ type: 'SET', campo: 'totalCreditsRequired', valor: e.target.value })}
+              placeholder="Ej. 180"
+            />
+          </FormField>
+        )}
         <FormField id="program-price" label="Cuota mensual" required error={errors.price}>
           <Input
             {...fieldProps('program-price', errors.price, true)}
@@ -290,6 +297,7 @@ const FIELD_KEYS = [
   'level',
   'teachingMode',
   'area',
+  'usesCredits',
   'totalCreditsRequired',
   'price',
   'enrollmentFee',

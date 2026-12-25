@@ -1,6 +1,8 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.enrollment.api.ApprovalSource;
 import com.red_escuela.backend.enrollment.api.CurriculumProgressView;
+import com.red_escuela.backend.enrollment.policy.CurriculumSubjectState;
 import com.red_escuela.backend.enrollment.policy.GraduationProjection;
 import com.red_escuela.backend.enrollment.policy.GraduationProjectionInput.ProjectionElectiveGroup;
 import com.red_escuela.backend.enrollment.policy.GraduationProjectionInput.ProjectionSubject;
@@ -63,7 +65,7 @@ public class GraduationProjectionReader {
                 .map(start -> start.toLocalDate()).orElse(null);
         CurriculumProgressView progress = curriculumProgressReader.readProgress(enrollment.getId());
         CurriculumProgressView.Summary summary = progress.summary();
-        return projectionPolicy.project(new GraduationProjectionInput(enrollment.getId(), enrollment.getStatus(),
+        GraduationProjectionInput input = new GraduationProjectionInput(enrollment.getId(), enrollment.getStatus(),
                 enrollment.getPlan().getTotalYears(), projectionPolicy.closedPeriodsBetween(firstCourseStart, today),
                 today, summary.accumulatedCredits(), summary.requiredCredits(), summary.remainingCredits(),
                 summary.mandatoryTotal(), summary.mandatoryApproved(), summary.counts().approved(),
@@ -72,7 +74,14 @@ public class GraduationProjectionReader {
                 progress.subjects().stream().map(this::projectionSubjectOf).toList(),
                 summary.electiveGroups().stream().map(group -> new ProjectionElectiveGroup(group.electiveGroupId(),
                         group.minRequired(), group.maxAllowed(), group.fulfilled())).toList(),
-                summary.accumulatedCreditsByCoursework()));
+                summary.accumulatedCreditsByCoursework());
+        if (enrollment.getPlan().isUsesCredits()) {
+            return projectionPolicy.project(input);
+        }
+        int courseworkSubjects = (int) progress.subjects().stream()
+                .filter(subject -> subject.state() == CurriculumSubjectState.APPROVED)
+                .filter(subject -> subject.approvalSource() != ApprovalSource.EQUIVALENCE).count();
+        return projectionPolicy.project(input.countingSubjectsAsCredits(courseworkSubjects));
     }
 
     private ProjectionSubject projectionSubjectOf(CurriculumProgressView.SubjectView subject) {

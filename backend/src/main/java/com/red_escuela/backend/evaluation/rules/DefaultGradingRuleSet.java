@@ -2,6 +2,7 @@ package com.red_escuela.backend.evaluation.rules;
 
 import com.red_escuela.backend.shared.domain.Grade;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntFunction;
@@ -10,6 +11,12 @@ import java.util.stream.IntStream;
 public final class DefaultGradingRuleSet {
 
     private DefaultGradingRuleSet() {
+    }
+
+    public static GradingRuleSet systemTemplate() {
+        GradingThresholds thresholds = new GradingThresholds(
+                Grade.of(new BigDecimal("4")), Grade.of(new BigDecimal("7")), Grade.of(new BigDecimal("7")));
+        return of(thresholds, true, 2, 1);
     }
 
     public static GradingRuleSet of(GradingThresholds thresholds, boolean hasFinal, int exams, int coursework) {

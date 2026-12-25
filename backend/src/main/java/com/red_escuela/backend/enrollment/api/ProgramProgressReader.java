@@ -70,7 +70,7 @@ public class ProgramProgressReader {
 
         boolean eligibleToComplete = !entries.isEmpty()
                 && pendingMandatory.isEmpty()
-                && accumulatedCredits >= requiredCredits
+                && (!plan.isUsesCredits() || accumulatedCredits >= requiredCredits)
                 && electiveGroups.stream().allMatch(ElectiveGroupProgressView::fulfilled);
 
         List<Grade> approvedScores = approved.stream()
@@ -80,7 +80,8 @@ public class ProgramProgressReader {
 
         return new ProgramProgressView(
                 enrollment.getId(), accumulatedCredits, requiredCredits, pendingMandatory, electiveGroups,
-                eligibleToComplete, hasActiveCoursework(programEnrollmentId), Grade.average(approvedScores).orElse(null));
+                eligibleToComplete, hasActiveCoursework(programEnrollmentId), Grade.average(approvedScores).orElse(null),
+                plan.isUsesCredits());
     }
 
     public boolean hasOnlyFinalExamsLeft(Long programEnrollmentId) {
@@ -102,8 +103,9 @@ public class ProgramProgressReader {
         int coursedCredits = coursed.stream().mapToInt(ProgramSubjectView::credits).sum();
         boolean electiveGroupsMet = programCurriculumFinder.findElectiveGroupRequirements(program.getId()).stream()
                 .allMatch(group -> countElectivesOfGroup(coursed, group) >= group.minRequired());
-        return !coursed.isEmpty() && plan.getTotalCreditsRequired() > 0
-                && !mandatoryPending && coursedCredits >= plan.getTotalCreditsRequired() && electiveGroupsMet;
+        boolean creditsMet = !plan.isUsesCredits()
+                || (plan.getTotalCreditsRequired() > 0 && coursedCredits >= plan.getTotalCreditsRequired());
+        return !coursed.isEmpty() && !mandatoryPending && creditsMet && electiveGroupsMet;
     }
 
     public boolean hasActiveCoursework(Long programEnrollmentId) {

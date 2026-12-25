@@ -132,6 +132,26 @@ class PlanMappingValidatorTest {
     }
 
     @Test
+    void planWithoutCreditsIgnoresMissingCreditsWhenValidating() {
+        List<PlanSubjectEntry> subjects = List.of(entry(MATH_1, "Matemática 1", 0));
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(PlanMappingFacts.of(subjects, subjects,
+                List.of(PlanMappingRow.same(MATH_1)), Map.of(), PlanCredits.of(3, null, false, subjects)));
+
+        assertThat(codes(validation.errors())).isEmpty();
+    }
+
+    @Test
+    void planWithCreditsStillReportsInsufficientCreditsWhenValidating() {
+        List<PlanSubjectEntry> subjects = List.of(entry(MATH_1, "Matemática 1", 0));
+
+        PlanMappingValidation validation = PlanMappingValidator.validate(PlanMappingFacts.of(subjects, subjects,
+                List.of(PlanMappingRow.same(MATH_1)), Map.of(), PlanCredits.of(3, 10, true, subjects)));
+
+        assertThat(codes(validation.errors())).containsExactly(PlanMappingIssueCode.CREDITS_INSUFFICIENT);
+    }
+
+    @Test
     void undefinedTotalsBlockPublication() {
         List<PlanSubjectEntry> subjects = List.of(entry(MATH_1, "Matemática 1", 10));
 

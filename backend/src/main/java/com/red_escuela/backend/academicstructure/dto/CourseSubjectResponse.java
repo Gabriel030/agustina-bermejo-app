@@ -6,7 +6,8 @@ public record CourseSubjectResponse(
         Long id, Long courseId, String name, Integer sortOrder, Integer weeklyWorkload, String status,
         @io.swagger.v3.oas.annotations.media.Schema(nullable = true) Long evaluationSchemeId,
         @io.swagger.v3.oas.annotations.media.Schema(nullable = true) String periodType,
-        String gradePublicationCircuit) {
+        String gradePublicationCircuit,
+        @io.swagger.v3.oas.annotations.media.Schema(nullable = true) Long gradingRuleSetId) {
 
     public static CourseSubjectResponse from(CourseSubject courseSubject) {
         return new CourseSubjectResponse(
@@ -15,6 +16,6 @@ public record CourseSubjectResponse(
                 courseSubject.getStatus() == null ? null : courseSubject.getStatus().name(),
                 courseSubject.getEvaluationSchemeId(),
                 courseSubject.getPeriodType() == null ? null : courseSubject.getPeriodType().name(),
-                courseSubject.getGradePublicationCircuit().name());
+                courseSubject.getGradePublicationCircuit().name(), courseSubject.getGradingRuleSetId());
     }
 }

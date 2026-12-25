@@ -59,6 +59,7 @@ function mockStudent({ programs = [PROGRAM_ENROLLMENT], courses = [] } = {}) {
       HttpResponse.json({
         programEnrollmentId: 4,
         creditosAcumulados: 62,
+        usesCredits: true,
         creditosRequeridos: 120,
         promedioGeneral: 7.84,
         hasActiveCoursework: true,

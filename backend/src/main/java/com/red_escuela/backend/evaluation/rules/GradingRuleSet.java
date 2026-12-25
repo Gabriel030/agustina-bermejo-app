@@ -15,6 +15,10 @@ public record GradingRuleSet(List<GradingRule> rules) {
         return rules.stream().flatMap(GradingRuleSet::instancesOf).distinct().toList();
     }
 
+    public void validateAgainstMaximumShape() {
+        validateAgainst(GradingRuleLimits.MAX_EXAMS, GradingRuleLimits.MAX_COURSEWORK);
+    }
+
     public void validateAgainst(int examsExpected, int courseworkExpected) {
         GradeSheet shape = new GradeSheet(examsExpected, courseworkExpected, Map.of());
         for (GradingRule rule : rules) {

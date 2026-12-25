@@ -16,6 +16,7 @@ public record CurriculumPlanResponse(
         @Schema(nullable = true) LocalDate validUntil,
         @Schema(nullable = true) LocalDate graduationDeadline,
         @Schema(nullable = true) Integer totalYears,
+        boolean usesCredits,
         Integer totalCreditsRequired,
         @Schema(nullable = true) Integer totalHoursRequired,
         boolean locked,
@@ -27,7 +28,7 @@ public record CurriculumPlanResponse(
         int subjectCount) {
         return new CurriculumPlanResponse(plan.getId(), plan.getProgram().getId(), plan.getVersionNumber(),
                 plan.getName(), plan.getStatus(), plan.getValidFrom(), plan.getValidUntil(),
-                plan.getGraduationDeadline(), plan.getTotalYears(), plan.getTotalCreditsRequired(),
+                plan.getGraduationDeadline(), plan.getTotalYears(), plan.isUsesCredits(), plan.getTotalCreditsRequired(),
                 plan.getTotalHoursRequired(), !plan.isDraft() && enrolledStudentCount > 0, enrolledStudentCount,
                 subjectCount, plan.getResolution() == null ? null : CurriculumPlanResolutionSummary.from(plan.getResolution()));
     }

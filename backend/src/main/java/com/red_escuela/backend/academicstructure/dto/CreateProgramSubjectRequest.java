@@ -14,7 +14,7 @@ public record CreateProgramSubjectRequest(
         @NotNull ProgramSubjectCategory category,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer curricularYear,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) CurricularTerm curricularTerm,
-        @NotNull @Min(0) Integer credits,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Min(0) Integer credits,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) SubjectRecurrence subjectRecurrence,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer sortOrder,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long electiveGroupId) implements SelfValidatingRequest {

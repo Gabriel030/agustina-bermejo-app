@@ -25,6 +25,7 @@ export function useInstructores() {
 function invalidarMesa(queryClient, id) {
   queryClient.invalidateQueries({ queryKey: ['exam-boards', 'detalle', id] });
   queryClient.invalidateQueries({ queryKey: ['exam-boards', id, 'registrations'] });
+  queryClient.invalidateQueries({ queryKey: ['exam-boards', id, 'grade-changes'] });
   queryClient.invalidateQueries({ queryKey: ['exam-boards', 'ALL'] });
 }
 
@@ -88,7 +89,7 @@ export function useCancelarMesa(id) {
 
 export function useDescargarActaMesa(id) {
   return useMutation({
-    mutationFn: () => apiFetchBlob(`/exam-boards/${id}/acta`),
+    mutationFn: (format = 'pdf') => apiFetchBlob(`/exam-boards/${id}/acta?format=${format}`),
   });
 }
 

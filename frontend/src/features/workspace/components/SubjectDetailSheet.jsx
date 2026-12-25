@@ -117,11 +117,11 @@ function SubjectDetailContent({ subject, relationIndex, audience, onViewEnrollme
   );
 }
 
-export function SubjectDetailSheet({ subject, relationIndex, creditsDefined = true, audience = 'student', onViewEnrollment, getReturnFocusTarget, open, onOpenChange, onCloseAutoFocus }) {
+export function SubjectDetailSheet({ subject, relationIndex, usesCredits = true, audience = 'student', onViewEnrollment, getReturnFocusTarget, open, onOpenChange, onCloseAutoFocus }) {
   const compact = useMediaQuery('(max-width: 767px)');
   if (!subject) return null;
   const term = describeCurricularTerm(subject.curricularTerm);
-  const facts = [subject.subjectCode, term, creditsDefined ? `${formatCredits(subject.credits)} cr.` : null].filter(Boolean);
+  const facts = [subject.subjectCode, term, usesCredits ? `${formatCredits(subject.credits)} cr.` : null].filter(Boolean);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
