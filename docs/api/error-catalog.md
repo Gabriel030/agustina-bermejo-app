@@ -254,6 +254,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
 | `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
+| `PLATFORM_FEEDBACK_REQUEST_INVALID` | no | `PlatformFeedbackRequestInvalidException` | feedback |
 | `PRECEPTOR_ASSIGNMENT_TARGET_INVALID` | no | `PreceptorAssignmentTargetInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_DATES_INVALID` | no | `PreceptorCoverageDatesInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_SAME_PERSON` | no | `PreceptorCoverageSamePersonException` | identity |
@@ -458,6 +459,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PERSON_NOT_FOUND` | no | `PersonNotFoundException` | identity |
 | `PLAN_TRANSITION_BATCH_NOT_FOUND` | no | `PlanTransitionBatchNotFoundException` | enrollment |
 | `PLAN_TRANSITION_CANDIDATE_NOT_FOUND` | no | `PlanTransitionCandidateNotFoundException` | enrollment |
+| `PLATFORM_FEEDBACK_ATTACHMENT_NOT_FOUND` | no | `PlatformFeedbackAttachmentNotFoundException` | feedback |
+| `PLATFORM_FEEDBACK_ENTRY_NOT_FOUND` | no | `PlatformFeedbackEntryNotFoundException` | feedback |
 | `PLATFORM_FEEDBACK_NOT_FOUND` | no | `PlatformFeedbackNotFoundException` | feedback |
 | `PRECEPTOR_ASSIGNMENT_NOT_FOUND` | no | `PreceptorAssignmentNotFoundException` | identity |
 | `PRECEPTOR_ASSIGNMENT_SECTION_NOT_FOUND` | no | `PreceptorAssignmentSectionNotFoundException` | identity |
@@ -570,6 +573,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COHORT_PROMOTION_ALREADY_ACQUIRED` | no | `CohortPromotionAlreadyAcquiredException` | billing |
 | `COLLECTION_CASE_ALREADY_ASSIGNED` | no | `CollectionCaseAlreadyAssignedException` | crm |
 | `COLLECTION_CASE_STALE` | no | `CollectionCaseStaleException` | crm |
+| `COMMISSION_CLOSURE_PENDING_GRADE_PUBLICATION` | no | `CommissionClosurePendingGradePublicationException` | evaluation |
 | `CONCURRENT_REGULAR_CERTIFICATE_ISSUE` | no | `ConcurrentRegularCertificateIssueException` | graduation |
 | `COREQUISITE_ALREADY_EXISTS` | no | `CorequisiteAlreadyExistsException` | academicstructure |
 | `COURSE_ADMISSION_ALREADY_CHARGED` | no | `CourseAdmissionAlreadyChargedException` | enrollment |
@@ -814,6 +818,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
 | `PLAN_MAPPING_NOT_SUBMITTED` | no | `PlanMappingNotSubmittedException` | academicstructure |
 | `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
+| `PLATFORM_FEEDBACK_STATUS_TRANSITION_INVALID` | no | `PlatformFeedbackStatusTransitionInvalidException` | feedback |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
 | `PRECEPTOR_COVERAGE_BATCH_TOO_LARGE` | no | `PreceptorCoverageBatchTooLargeException` | identity |
@@ -1409,6 +1414,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/program-subjects/{id}/corequisites` | `ProgramSubjectController#addCorequisite` |
 | POST | `/program-subjects/{id}/deactivate` | `ProgramSubjectController#deactivate` |
 | POST | `/program-subjects/{id}/prerequisites` | `ProgramSubjectController#addPrerequisite` |
+| POST | `/program-subjects/{id}/prerequisites/bulk` | `ProgramSubjectPrerequisiteController#addInBulk` |
 | POST | `/programs` | `ProgramController#create` |
 | POST | `/programs/{id}/activate` | `ProgramController#reactivate` |
 | POST | `/programs/{id}/curriculum-plans` | `CurriculumPlanController#create` |

@@ -2,7 +2,7 @@
 title: Ver las novedades del sistema
 section: institution
 roles: [docente, preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["novedades"]
 last_review: 2026-12-25
 ---
