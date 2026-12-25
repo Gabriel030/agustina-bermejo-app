@@ -39,6 +39,7 @@ public class ExamBoardClosedFinalCorrector {
     private final ExamBoardFinalScoreApplier finalScoreApplier;
     private final AcademicReferenceFinder academicReferenceFinder;
     private final ExamBoardGradeChangeReader changeReader;
+    private final GradeRoundingResolver gradeRoundingResolver;
 
     public ExamBoardClosedFinalCorrector(ExamBoardRepository examBoardRepository,
                                          ExamBoardInstructorRepository examBoardInstructorRepository,
@@ -48,8 +49,10 @@ public class ExamBoardClosedFinalCorrector {
                                          ExamBoardGradeCircuitResolver circuitResolver,
                                          ExamBoardFinalScoreApplier finalScoreApplier,
                                          AcademicReferenceFinder academicReferenceFinder,
-                                         ExamBoardGradeChangeReader changeReader) {
+                                         ExamBoardGradeChangeReader changeReader,
+                                         GradeRoundingResolver gradeRoundingResolver) {
         this.changeReader = changeReader;
+        this.gradeRoundingResolver = gradeRoundingResolver;
         this.examBoardRepository = examBoardRepository;
         this.examBoardInstructorRepository = examBoardInstructorRepository;
         this.registrationRepository = registrationRepository;
@@ -61,13 +64,14 @@ public class ExamBoardClosedFinalCorrector {
     }
 
     @Transactional
-    public ExamBoardGradeChangeResponse correct(Long examBoardId, Long registrationId, Long instructorId, Grade newScore, String reason) {
+    public ExamBoardGradeChangeResponse correct(Long examBoardId, Long registrationId, Long instructorId, Grade enteredScore, String reason) {
         ExamBoard examBoard = examBoardRepository.findByIdForUpdate(examBoardId)
                 .orElseThrow(() -> new ExamBoardNotFoundException(examBoardId));
         requireTribunalMember(examBoardId, instructorId);
         if (examBoard.getStatus() != ExamBoardStatus.CLOSED) {
             throw new ExamBoardNotClosedException(examBoardId);
         }
+        Grade newScore = gradeRoundingResolver.ofExamBoard(examBoard).finalGrade(enteredScore);
         ExamBoardRegistration registration = lockRegistration(examBoardId, registrationId);
         GradeItem existing = finalScoreApplier.existingFinalOf(examBoard, registration)
                 .orElseThrow(() -> new ExamBoardRegistrationWithoutFinalGradeException(registrationId));

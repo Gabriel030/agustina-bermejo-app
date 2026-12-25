@@ -149,6 +149,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   EXAM_BOARD_TRIBUNAL_PRESIDENT_REQUIRED: 'El tribunal necesita un presidente.',
   EXAM_BOARD_TRIBUNAL_DUPLICATE_INSTRUCTOR: 'Un docente no puede figurar dos veces en el tribunal.',
   EXAM_BOARD_MANUAL_REGISTRATION_REASON_REQUIRED: 'Para inscribir a mano hay que escribir el motivo.',
+  GRADE_ROUNDING_YEAR_IN_THE_PAST: 'Ese ciclo lectivo ya pasó: el redondeo solo se puede fijar desde el ciclo actual.',
   EXAM_BOARD_GRADE_CHANGE_NOT_FOUND: 'No encontramos ese cambio de nota en la mesa.',
   EXAM_BOARD_GRADE_CHANGE_NOT_PENDING: 'Ese cambio de nota ya fue resuelto.',
   EXAM_BOARD_GRADE_CHANGE_PENDING: 'Ese alumno ya tiene una nota final pendiente de autorizar. Esperá a que Dirección la resuelva.',
