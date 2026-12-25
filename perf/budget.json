@@ -26,5 +26,5 @@
   "screen:/director/constancias": {"requests": 14, "duplicates": 0},
   "screen:/director/personal": {"requests": 13, "duplicates": 0},
   "screen:/director/importacion-inicial": {"requests": 12, "duplicates": 0},
-  "screen:/director/ajustes-del-instituto": {"requests": 13, "duplicates": 0}
+  "screen:/director/ajustes-del-instituto": {"requests": 14, "duplicates": 0}
 }
