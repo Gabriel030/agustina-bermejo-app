@@ -5,13 +5,16 @@ import com.red_escuela.backend.platform.domain.InstanceLastReport;
 import com.red_escuela.backend.platform.domain.InstanceLastReportView;
 import com.red_escuela.backend.platform.domain.InstanceMetricsReport;
 import com.red_escuela.backend.shared.domain.Percentage;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.lang.Nullable;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public record InstanceLastReportResponse(@Nullable ReportResponse report, @Nullable LastHourResponse lastHour) {
+public record InstanceLastReportResponse(
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable ReportResponse report,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable LastHourResponse lastHour) {
 
     public record ReportResponse(
             LocalDateTime sampledAt,
@@ -54,7 +57,7 @@ public record InstanceLastReportResponse(@Nullable ReportResponse report, @Nulla
             @Nullable Integer p95Ms,
             @Nullable Integer p99Ms,
             List<RouteResponse> topRoutes,
-            List<ErrorCodeResponse> topErrorCodes) {
+            List<TopErrorCodeResponse> topErrorCodes) {
     }
 
     public record RouteResponse(
@@ -62,7 +65,7 @@ public record InstanceLastReportResponse(@Nullable ReportResponse report, @Nulla
             @Nullable Integer errors5xx, @Nullable Integer p95Ms) {
     }
 
-    public record ErrorCodeResponse(@Nullable Integer status, String code, @Nullable Integer count) {
+    public record TopErrorCodeResponse(@Nullable Integer status, String code, @Nullable Integer count) {
     }
 
     public record DatabaseResponse(
@@ -135,8 +138,8 @@ public record InstanceLastReportResponse(@Nullable ReportResponse report, @Nulla
         return new RouteResponse(route.method(), route.route(), route.count(), route.errors4xx(), route.errors5xx(), route.p95Ms());
     }
 
-    private static ErrorCodeResponse errorCodeOf(InstanceMetricsReport.ErrorCodeCount errorCode) {
-        return new ErrorCodeResponse(errorCode.status(), errorCode.code(), errorCode.count());
+    private static TopErrorCodeResponse errorCodeOf(InstanceMetricsReport.ErrorCodeCount errorCode) {
+        return new TopErrorCodeResponse(errorCode.status(), errorCode.code(), errorCode.count());
     }
 
     private static DatabaseResponse databaseOf(InstanceLastReport.Database database) {

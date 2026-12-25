@@ -14272,7 +14272,7 @@
           },
           "topErrorCodes" : {
             "items" : {
-              "$ref" : "#/components/schemas/ErrorCodeResponse"
+              "$ref" : "#/components/schemas/TopErrorCodeResponse"
             },
             "type" : "array"
           },
@@ -14682,10 +14682,18 @@
       "InstanceLastReportResponse" : {
         "properties" : {
           "lastHour" : {
-            "$ref" : "#/components/schemas/LastHourResponse"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LastHourResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "report" : {
-            "$ref" : "#/components/schemas/ReportResponse"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ReportResponse"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "type" : "object"
@@ -28940,6 +28948,23 @@
           }
         },
         "required" : [ "accumulatedCredits", "eligible", "eligibleSince", "minCredits", "missingCredits", "missingSubjects", "name", "titleId", "validFrom", "validTo" ],
+        "type" : "object"
+      },
+      "TopErrorCodeResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "code" ],
         "type" : "object"
       },
       "TypeFacet" : {
