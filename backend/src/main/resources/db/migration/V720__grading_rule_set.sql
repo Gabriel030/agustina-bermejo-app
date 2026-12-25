@@ -80,7 +80,7 @@ create table grading_rule_final_grade_instance (
     primary key (rule_id, position),
     constraint fk_grading_rule_final_grade_instance_rule foreign key (rule_id) references grading_rule (id) on delete cascade,
     constraint ck_grading_rule_final_grade_instance_number check (instance_number >= 0),
-    constraint grading_rule_final_grade_instance_kind_enum check (instance_kind in ('EXAM', 'COURSEWORK', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE'))
+    constraint grading_rule_final_grade_instance_instance_kind_enum check (instance_kind in ('EXAM', 'COURSEWORK', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE'))
 );
 
 do $$

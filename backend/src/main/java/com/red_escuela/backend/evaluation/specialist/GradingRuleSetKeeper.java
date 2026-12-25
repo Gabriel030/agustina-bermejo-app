@@ -2,6 +2,7 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetEntity;
 import com.red_escuela.backend.evaluation.exception.GradingRuleSetNotFoundException;
+import com.red_escuela.backend.evaluation.exception.GradingRuleSetRetiredException;
 import com.red_escuela.backend.evaluation.exception.GradingRuleSetRevisionMismatchException;
 import com.red_escuela.backend.evaluation.repository.GradingRuleSetRepository;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -18,6 +19,14 @@ public class GradingRuleSetKeeper {
 
     public GradingRuleSetEntity findRequired(Long ruleSetId) {
         return repository.findById(ruleSetId).orElseThrow(() -> GradingRuleSetNotFoundException.of(ruleSetId));
+    }
+
+    public GradingRuleSetEntity findEditable(Long ruleSetId) {
+        GradingRuleSetEntity ruleSet = findRequired(ruleSetId);
+        if (ruleSet.isRetired()) {
+            throw GradingRuleSetRetiredException.of(ruleSetId);
+        }
+        return ruleSet;
     }
 
     public GradingRuleSetEntity saveChanges(GradingRuleSetEntity ruleSet) {

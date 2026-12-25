@@ -32,7 +32,7 @@ public class GradingRuleSetDraftSaver {
 
     @Transactional
     public GradingRuleSetDetailResponse save(Long ruleSetId, SaveGradingRuleSetDraftRequest request) {
-        GradingRuleSetEntity ruleSet = keeper.findRequired(ruleSetId);
+        GradingRuleSetEntity ruleSet = keeper.findEditable(ruleSetId);
         if (!ruleSet.getRevision().equals(request.revision())) {
             throw GradingRuleSetRevisionMismatchException.of(ruleSetId);
         }

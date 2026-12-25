@@ -3,6 +3,7 @@ package com.red_escuela.backend.evaluation.specialist;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetDetailResponse;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetEntity;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetVersionEntity;
+import com.red_escuela.backend.evaluation.exception.GradingRuleSetHasNoDraftException;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,8 +31,8 @@ public class GradingRuleSetPublisher {
 
     @Transactional
     public GradingRuleSetDetailResponse publish(Long ruleSetId) {
-        GradingRuleSetEntity ruleSet = keeper.findRequired(ruleSetId);
-        GradingRuleSetVersionEntity draft = ruleSet.requirePublishableDraft();
+        GradingRuleSetEntity ruleSet = keeper.findEditable(ruleSetId);
+        GradingRuleSetVersionEntity draft = ruleSet.draftVersion().orElseThrow(() -> GradingRuleSetHasNoDraftException.of(ruleSetId));
         mapper.toRuleSet(draft).validateAgainstMaximumShape();
         String before = auditor.describeStatus(ruleSet);
         ruleSet.publishDraft(currentActorFinder.currentPersonId(), LocalDateTime.now(clock));

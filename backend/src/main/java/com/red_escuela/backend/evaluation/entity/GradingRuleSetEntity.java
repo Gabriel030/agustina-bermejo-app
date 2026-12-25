@@ -1,7 +1,5 @@
 package com.red_escuela.backend.evaluation.entity;
 
-import com.red_escuela.backend.evaluation.exception.GradingRuleSetHasNoDraftException;
-import com.red_escuela.backend.evaluation.exception.GradingRuleSetRetiredException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -113,27 +111,20 @@ public class GradingRuleSetEntity {
     }
 
     public void replaceDraft(String newName, List<GradingRuleEntity> rules, Long actorId, LocalDateTime now) {
-        requireNotRetired();
         GradingRuleSetVersionEntity draft = draftVersion().orElseGet(this::startDraft);
         draft.replaceRules(rules);
         this.name = newName;
         touch(actorId, now);
     }
 
-    public GradingRuleSetVersionEntity requirePublishableDraft() {
-        requireNotRetired();
-        return draftVersion().orElseThrow(() -> GradingRuleSetHasNoDraftException.of(id));
-    }
-
     public void publishDraft(Long actorId, LocalDateTime now) {
-        GradingRuleSetVersionEntity draft = requirePublishableDraft();
+        GradingRuleSetVersionEntity draft = draftVersion().orElseThrow();
         draft.publish(actorId, now);
         this.status = GradingRuleSetStatus.ACTIVE;
         touch(actorId, now);
     }
 
     public void retire(Long actorId, LocalDateTime now) {
-        requireNotRetired();
         this.status = GradingRuleSetStatus.RETIRED;
         touch(actorId, now);
     }
@@ -142,12 +133,6 @@ public class GradingRuleSetEntity {
         GradingRuleSetVersionEntity draft = GradingRuleSetVersionEntity.draftOf(this, latestVersion().getNumber() + 1, List.of());
         versions.add(draft);
         return draft;
-    }
-
-    private void requireNotRetired() {
-        if (isRetired()) {
-            throw GradingRuleSetRetiredException.of(id);
-        }
     }
 
     private void touch(Long actorId, LocalDateTime now) {

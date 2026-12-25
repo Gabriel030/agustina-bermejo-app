@@ -29,7 +29,7 @@ public class GradingRuleSetRetirer {
 
     @Transactional
     public GradingRuleSetDetailResponse retire(Long ruleSetId) {
-        GradingRuleSetEntity ruleSet = keeper.findRequired(ruleSetId);
+        GradingRuleSetEntity ruleSet = keeper.findEditable(ruleSetId);
         String before = auditor.describeStatus(ruleSet);
         ruleSet.retire(currentActorFinder.currentPersonId(), LocalDateTime.now(clock));
         GradingRuleSetEntity saved = keeper.saveChanges(ruleSet);
