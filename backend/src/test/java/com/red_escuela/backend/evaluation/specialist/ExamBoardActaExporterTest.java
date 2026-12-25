@@ -38,7 +38,7 @@ class ExamBoardActaExporterTest {
     }
 
     private ExamBoardRegistrationSummaryResponse registrant(String name, String status) {
-        return new ExamBoardRegistrationSummaryResponse(1L, name, "30111222", "Carrera", 1, status, null, 1L, null, null, null, null, null, null);
+        return new ExamBoardRegistrationSummaryResponse(1L, name, "30111222", "Carrera", 1, status, null, 1L, null, null, null, null, null, null, null);
     }
 
     @Test

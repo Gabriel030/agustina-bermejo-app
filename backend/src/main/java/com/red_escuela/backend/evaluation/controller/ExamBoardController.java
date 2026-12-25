@@ -6,6 +6,9 @@ import com.red_escuela.backend.evaluation.dto.CreateExamBoardRequest;
 import com.red_escuela.backend.evaluation.dto.ExamBoardListFilter;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
+import com.red_escuela.backend.evaluation.dto.ExamBoardTribunalChangeResponse;
+import com.red_escuela.backend.evaluation.dto.ReplaceExamBoardTribunalRequest;
+import com.red_escuela.backend.evaluation.dto.UpdateExamBoardBookAndFolioRequest;
 import com.red_escuela.backend.evaluation.dto.ReplaceTribunalMemberRequest;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
 import com.red_escuela.backend.evaluation.usecase.examboard.AssignExamBoardTribunalCommand;
@@ -16,7 +19,12 @@ import com.red_escuela.backend.evaluation.usecase.examboard.CloseExamBoardUseCas
 import com.red_escuela.backend.evaluation.usecase.examboard.CreateExamBoardUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.GetExamBoardUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.ListExamBoardRegistrantsUseCase;
+import com.red_escuela.backend.evaluation.usecase.examboard.ListExamBoardTribunalChangesUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.ListExamBoardsUseCase;
+import com.red_escuela.backend.evaluation.usecase.examboard.RecordExamBoardBookAndFolioCommand;
+import com.red_escuela.backend.evaluation.usecase.examboard.RecordExamBoardBookAndFolioUseCase;
+import com.red_escuela.backend.evaluation.usecase.examboard.ReplaceExamBoardTribunalCommand;
+import com.red_escuela.backend.evaluation.usecase.examboard.ReplaceExamBoardTribunalUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.RemoveExamBoardTribunalMemberCommand;
 import com.red_escuela.backend.evaluation.usecase.examboard.RemoveExamBoardTribunalMemberUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.ReplaceExamBoardTribunalMemberCommand;
@@ -45,6 +53,9 @@ public class ExamBoardController {
     private final AssignExamBoardTribunalUseCase assignExamBoardTribunalUseCase;
     private final CloseExamBoardUseCase closeExamBoardUseCase;
     private final ListExamBoardRegistrantsUseCase listExamBoardRegistrantsUseCase;
+    private final ReplaceExamBoardTribunalUseCase replaceExamBoardTribunalUseCase;
+    private final ListExamBoardTribunalChangesUseCase listExamBoardTribunalChangesUseCase;
+    private final RecordExamBoardBookAndFolioUseCase recordExamBoardBookAndFolioUseCase;
     private final RemoveExamBoardTribunalMemberUseCase removeTribunalMemberUseCase;
     private final ReplaceExamBoardTribunalMemberUseCase replaceTribunalMemberUseCase;
     private final ChangeExamBoardCapacityUseCase changeCapacityUseCase;
@@ -56,6 +67,9 @@ public class ExamBoardController {
             AssignExamBoardTribunalUseCase assignExamBoardTribunalUseCase,
             CloseExamBoardUseCase closeExamBoardUseCase,
             ListExamBoardRegistrantsUseCase listExamBoardRegistrantsUseCase,
+            ReplaceExamBoardTribunalUseCase replaceExamBoardTribunalUseCase,
+            ListExamBoardTribunalChangesUseCase listExamBoardTribunalChangesUseCase,
+            RecordExamBoardBookAndFolioUseCase recordExamBoardBookAndFolioUseCase,
             RemoveExamBoardTribunalMemberUseCase removeTribunalMemberUseCase,
             ReplaceExamBoardTribunalMemberUseCase replaceTribunalMemberUseCase,
             ChangeExamBoardCapacityUseCase changeCapacityUseCase) {
@@ -65,6 +79,9 @@ public class ExamBoardController {
         this.assignExamBoardTribunalUseCase = assignExamBoardTribunalUseCase;
         this.closeExamBoardUseCase = closeExamBoardUseCase;
         this.listExamBoardRegistrantsUseCase = listExamBoardRegistrantsUseCase;
+        this.replaceExamBoardTribunalUseCase = replaceExamBoardTribunalUseCase;
+        this.listExamBoardTribunalChangesUseCase = listExamBoardTribunalChangesUseCase;
+        this.recordExamBoardBookAndFolioUseCase = recordExamBoardBookAndFolioUseCase;
         this.removeTribunalMemberUseCase = removeTribunalMemberUseCase;
         this.replaceTribunalMemberUseCase = replaceTribunalMemberUseCase;
         this.changeCapacityUseCase = changeCapacityUseCase;
@@ -94,6 +111,24 @@ public class ExamBoardController {
     @RequiresPermission(code = "evaluation.manage_exam_boards")
     public void assignTribunal(@PathVariable Long id, @Valid @RequestBody AssignTribunalRequest request) {
         assignExamBoardTribunalUseCase.assign(new AssignExamBoardTribunalCommand(id, request.instructorId()));
+    }
+
+    @PutMapping("/exam-boards/{id}/tribunal")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
+    public ExamBoardResponse replaceTribunal(@PathVariable Long id, @Valid @RequestBody ReplaceExamBoardTribunalRequest request) {
+        return replaceExamBoardTribunalUseCase.replace(new ReplaceExamBoardTribunalCommand(id, request));
+    }
+
+    @GetMapping("/exam-boards/{id}/tribunal-changes")
+    @RequiresPermission(code = "evaluation.read_exam_boards")
+    public List<ExamBoardTribunalChangeResponse> listTribunalChanges(@PathVariable Long id) {
+        return listExamBoardTribunalChangesUseCase.list(id);
+    }
+
+    @PutMapping("/exam-boards/{id}/book-and-folio")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
+    public ExamBoardResponse recordBookAndFolio(@PathVariable Long id, @Valid @RequestBody UpdateExamBoardBookAndFolioRequest request) {
+        return recordExamBoardBookAndFolioUseCase.record(new RecordExamBoardBookAndFolioCommand(id, request));
     }
 
     @DeleteMapping("/exam-boards/{id}/tribunal/{instructorId}")
