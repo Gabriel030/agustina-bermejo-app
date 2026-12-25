@@ -18,6 +18,7 @@ import com.red_escuela.backend.evaluation.repository.ExamBoardAuditRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
+import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.evaluation.repository.SectionGradeItemPublicationRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.junit.jupiter.api.Test;
@@ -76,7 +77,8 @@ class ExamBoardReopenAndAutoCloseCycleTest {
             registrationRepository, auditRepository, instructorRepository);
     private final TermEndEscalationJob job = new TermEndEscalationJob(review, mock(CommissionClosureAutoCloser.class), mock(CommissionClosureReminderRepository.class),
             examBoardManager, registrationRepository, examBoardRepository, instructorRepository, eventPublisher, TransactionOperations.withoutTransaction(), clock, new ScheduledJobItemCounter(new SimpleMeterRegistry()));
-    private final ExamBoardReopener reopener = new ExamBoardReopener(examBoardRepository, auditRepository, actorFinder, clock);
+    private final ExamBoardReopener reopener = new ExamBoardReopener(examBoardRepository, auditRepository, actorFinder,
+            new ExamBoardChangeChecker(registrationRepository, mock(GradeItemRepository.class)), clock);
 
     private void wire() {
         Subject subject = new Subject();

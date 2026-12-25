@@ -30,8 +30,8 @@ public class DiscountOfferGranter {
     private static final String GRANT_REASON = "Oferta de descuento aprobada, otorgada al inscribirse";
     private static final int MAX_TASK_DESCRIPTION = 300;
     private static final String RESERVATION_REASON = "Inscripción aprobada, descuento reservado para las cuotas del año";
-    private static final String BUDGET_UNAVAILABLE_CODE = "DISCOUNT_BUDGET_INSUFFICIENT";
-    private static final String BUDGET_UNAVAILABLE_MESSAGE = "La partida del presupuesto del año en curso no cubre el costo del descuento.";
+    private static final String BUDGET_UNAVAILABLE_CODE = "DISCOUNT_BUDGET_CEILING_REACHED";
+    private static final String BUDGET_UNAVAILABLE_MESSAGE = "La partida del presupuesto del año en curso llegó a su tope y no cubre el costo del descuento.";
 
     private final DiscountOfferRepository offerRepository;
     private final DiscountOfferEnrollmentReservations enrollmentReservations;

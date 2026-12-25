@@ -33,7 +33,6 @@ public class PreceptorCoverageReassigner {
 
     public static final int MAX_TARGETS_PER_BATCH = 200;
 
-    private static final String PRECEPTOR_ROLE = "PRECEPTOR";
 
     private final PersonRepository personRepository;
     private final PreceptorAssignmentRepository preceptorAssignmentRepository;
@@ -150,7 +149,7 @@ public class PreceptorCoverageReassigner {
         Person person = personRepository.findAllWithRolesByIdIn(List.of(personId)).stream()
                 .findFirst()
                 .orElseThrow(() -> new PreceptorCoverageDestinationInvalidException(personId));
-        boolean isPreceptor = person.getRoles().stream().anyMatch(role -> PRECEPTOR_ROLE.equals(role.getName()));
+        boolean isPreceptor = person.admitsPreceptorAssignment();
         if (!isPreceptor || person.getStatus() != StatusType.ACTIVE) {
             throw new PreceptorCoverageDestinationInvalidException(personId);
         }
