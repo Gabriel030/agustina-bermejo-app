@@ -110,7 +110,7 @@ export function GradingRuleSetListPage() {
           compact
           columns={columns}
           data={ruleSets}
-          getRowId={(ruleSet) => { if (!ruleSet) console.log("NULLROW", new Error().stack.split("\n").slice(1,6).join(" / ")); return String(ruleSet.id ?? ruleSet.name); }}
+          getRowId={(ruleSet) => String(ruleSet.id)}
           minWidth={640}
           isLoading={listQuery.isPending}
           caption="Conjuntos de reglas de aprobación"
