@@ -13,6 +13,11 @@ public record ProgramSubjectView(Long id, Long subjectId, String subjectName, In
         this(id, subjectId, subjectName, credits, curricularYear, curricularTerm, electiveGroupId, false, false);
     }
 
+    public ProgramSubjectView withExcludedFromGraduation(boolean excluded) {
+        return new ProgramSubjectView(id, subjectId, subjectName, credits, curricularYear, curricularTerm, electiveGroupId,
+                excluded, excludedFromAverage);
+    }
+
     public boolean isElective() {
         return electiveGroupId != null;
     }

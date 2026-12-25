@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -46,11 +47,22 @@ public class ProgramProgressReader {
     }
 
     public ProgramProgressView calculateProgress(Long programEnrollmentId) {
+        return calculateProgress(programEnrollmentId, UnaryOperator.identity());
+    }
+
+    public boolean wouldBeEligibleToComplete(Long programEnrollmentId, Long subjectId, boolean excludedFromGraduation) {
+        UnaryOperator<ProgramSubjectView> withRequestedOption = view -> view.subjectId().equals(subjectId)
+                ? view.withExcludedFromGraduation(excludedFromGraduation)
+                : view;
+        return calculateProgress(programEnrollmentId, withRequestedOption).eligibleToComplete();
+    }
+
+    private ProgramProgressView calculateProgress(Long programEnrollmentId, UnaryOperator<ProgramSubjectView> adjustment) {
         ProgramEnrollment enrollment = findOrThrow(programEnrollmentId);
         Program program = enrollment.getProgram();
         CurriculumPlan plan = enrollment.getPlan();
 
-        List<ProgramSubjectView> entries = graduationEntriesOf(plan.getId());
+        List<ProgramSubjectView> entries = graduationEntriesOf(plan.getId(), adjustment);
         Map<Long, SubjectStanding> standings = standingsOf(programEnrollmentId, entries, List.of(EnrollmentStatus.APPROVED));
         Set<Long> approvedSubjectIds = subjectIdsMatching(standings, SubjectStanding::isApproved);
         List<ProgramSubjectView> approved = entriesOfSubjects(entries, approvedSubjectIds);
@@ -177,7 +189,12 @@ public class ProgramProgressReader {
     }
 
     private List<ProgramSubjectView> graduationEntriesOf(Long planId) {
+        return graduationEntriesOf(planId, UnaryOperator.identity());
+    }
+
+    private List<ProgramSubjectView> graduationEntriesOf(Long planId, UnaryOperator<ProgramSubjectView> adjustment) {
         return programCurriculumFinder.findActiveProgramSubjectsOfPlan(planId).stream()
+                .map(adjustment)
                 .filter(ProgramSubjectView::countsTowardGraduation)
                 .toList();
     }
