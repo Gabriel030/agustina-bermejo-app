@@ -40,6 +40,7 @@ import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandl
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
 import { permissionCatalog, permissionGrid } from '@/test/fixtures/permissions';
+import { gradingRuleSetHandlers } from '@/test/mocks/gradingRuleSetHandlers';
 
 const API = 'http://localhost:8080';
 
@@ -231,6 +232,7 @@ export const handlers = [
   ),
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
+  ...gradingRuleSetHandlers,
   http.get(`${API}/grade-publication/inbox/summary`, () => HttpResponse.json({ enabled: false, pendingCount: 0 })),
   http.get(`${API}/approvals/pending-count`, () =>
     HttpResponse.json({ total: 0, graduations: 0, offerings: 0, evaluationConfigs: 0, exceptions: 0, gradePublications: 0, billingAuthorizations: 0 }),
@@ -899,20 +901,6 @@ export const handlers = [
   http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([])),
   http.post(`${API}/grading-rule-sets/simulations`, () =>
     HttpResponse.json({ missing: [], outcome: 'IN_PROGRESS', pending: false, condition: null, appliedRuleName: null }),
-  ),
-  http.get(`${API}/grading-rule-sets`, () =>
-    HttpResponse.json([
-      {
-        id: null,
-        name: 'Plantilla por defecto del sistema',
-        systemDefault: true,
-        status: 'ACTIVE',
-        publishedVersionNumber: 1,
-        draftVersionNumber: null,
-        updatedAt: null,
-        updatedById: null,
-      },
-    ]),
   ),
   http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
   http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),
