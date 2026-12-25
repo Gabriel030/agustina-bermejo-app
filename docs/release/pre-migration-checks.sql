@@ -1382,7 +1382,7 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V736] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
-\echo [V715] prospect_campaign_attribution, campaign_conversion y campaign_enrollment_reservation son tablas nuevas, y solo se amplia el CHECK ck_audit_log_action con CAMPAIGN_PROSPECT_ATTRIBUTED y CAMPAIGN_RESERVATION_REJECTED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
+\echo [V740] prospect_campaign_attribution, campaign_conversion y campaign_enrollment_reservation son tablas nuevas, y solo se amplia el CHECK ck_audit_log_action con CAMPAIGN_PROSPECT_ATTRIBUTED y CAMPAIGN_RESERVATION_REJECTED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
 \echo ===== fin =====
 
