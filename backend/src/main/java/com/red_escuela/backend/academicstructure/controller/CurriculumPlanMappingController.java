@@ -5,6 +5,7 @@ import com.red_escuela.backend.academicstructure.dto.CurriculumPlanMappingRespon
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanMappingSummaryResponse;
 import com.red_escuela.backend.academicstructure.dto.CurriculumPlanPrecheckResponse;
 import com.red_escuela.backend.academicstructure.dto.ReplaceCurriculumPlanMappingItemsRequest;
+import com.red_escuela.backend.academicstructure.dto.ReturnCurriculumPlanMappingRequest;
 import com.red_escuela.backend.academicstructure.usecase.planmapping.CreateCurriculumPlanMappingCommand;
 import com.red_escuela.backend.academicstructure.usecase.planmapping.CreateCurriculumPlanMappingUseCase;
 import com.red_escuela.backend.academicstructure.usecase.planmapping.GetCurriculumPlanMappingUseCase;
@@ -14,6 +15,9 @@ import com.red_escuela.backend.academicstructure.usecase.planmapping.PublishCurr
 import com.red_escuela.backend.academicstructure.usecase.planmapping.RefreshCurriculumPlanMappingProposalsUseCase;
 import com.red_escuela.backend.academicstructure.usecase.planmapping.ReplaceCurriculumPlanMappingItemsCommand;
 import com.red_escuela.backend.academicstructure.usecase.planmapping.ReplaceCurriculumPlanMappingItemsUseCase;
+import com.red_escuela.backend.academicstructure.usecase.planmapping.ReturnCurriculumPlanMappingCommand;
+import com.red_escuela.backend.academicstructure.usecase.planmapping.ReturnCurriculumPlanMappingUseCase;
+import com.red_escuela.backend.academicstructure.usecase.planmapping.SubmitCurriculumPlanMappingUseCase;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -36,6 +40,8 @@ public class CurriculumPlanMappingController {
     private final ReplaceCurriculumPlanMappingItemsUseCase replaceCurriculumPlanMappingItemsUseCase;
     private final RefreshCurriculumPlanMappingProposalsUseCase refreshCurriculumPlanMappingProposalsUseCase;
     private final PublishCurriculumPlanMappingUseCase publishCurriculumPlanMappingUseCase;
+    private final SubmitCurriculumPlanMappingUseCase submitCurriculumPlanMappingUseCase;
+    private final ReturnCurriculumPlanMappingUseCase returnCurriculumPlanMappingUseCase;
 
     public CurriculumPlanMappingController(GetCurriculumPlanPrecheckUseCase getCurriculumPlanPrecheckUseCase,
                                            ListCurriculumPlanMappingsUseCase listCurriculumPlanMappingsUseCase,
@@ -43,7 +49,9 @@ public class CurriculumPlanMappingController {
                                            GetCurriculumPlanMappingUseCase getCurriculumPlanMappingUseCase,
                                            ReplaceCurriculumPlanMappingItemsUseCase replaceCurriculumPlanMappingItemsUseCase,
                                            RefreshCurriculumPlanMappingProposalsUseCase refreshCurriculumPlanMappingProposalsUseCase,
-                                           PublishCurriculumPlanMappingUseCase publishCurriculumPlanMappingUseCase) {
+                                           PublishCurriculumPlanMappingUseCase publishCurriculumPlanMappingUseCase,
+                                           SubmitCurriculumPlanMappingUseCase submitCurriculumPlanMappingUseCase,
+                                           ReturnCurriculumPlanMappingUseCase returnCurriculumPlanMappingUseCase) {
         this.getCurriculumPlanPrecheckUseCase = getCurriculumPlanPrecheckUseCase;
         this.listCurriculumPlanMappingsUseCase = listCurriculumPlanMappingsUseCase;
         this.createCurriculumPlanMappingUseCase = createCurriculumPlanMappingUseCase;
@@ -51,6 +59,8 @@ public class CurriculumPlanMappingController {
         this.replaceCurriculumPlanMappingItemsUseCase = replaceCurriculumPlanMappingItemsUseCase;
         this.refreshCurriculumPlanMappingProposalsUseCase = refreshCurriculumPlanMappingProposalsUseCase;
         this.publishCurriculumPlanMappingUseCase = publishCurriculumPlanMappingUseCase;
+        this.submitCurriculumPlanMappingUseCase = submitCurriculumPlanMappingUseCase;
+        this.returnCurriculumPlanMappingUseCase = returnCurriculumPlanMappingUseCase;
     }
 
     @GetMapping("/curriculum-plans/{id}/precheck")
@@ -94,9 +104,23 @@ public class CurriculumPlanMappingController {
         return refreshCurriculumPlanMappingProposalsUseCase.refreshCurriculumPlanMappingProposals(id);
     }
 
-    @PostMapping("/curriculum-plan-mappings/{id}/publish")
+    @PostMapping("/curriculum-plan-mappings/{id}/submit")
     @RequiresPermission(code = "academicstructure.resolution_map")
+    public CurriculumPlanMappingResponse submit(@PathVariable Long id) {
+        return submitCurriculumPlanMappingUseCase.submitCurriculumPlanMapping(id);
+    }
+
+    @PostMapping("/curriculum-plan-mappings/{id}/publish")
+    @RequiresPermission(code = "academicstructure.resolution_apply")
     public CurriculumPlanMappingResponse publish(@PathVariable Long id) {
         return publishCurriculumPlanMappingUseCase.publishCurriculumPlanMapping(id);
+    }
+
+    @PostMapping("/curriculum-plan-mappings/{id}/return")
+    @RequiresPermission(code = "academicstructure.resolution_apply")
+    public CurriculumPlanMappingResponse returnToDraft(@PathVariable Long id,
+                                                       @Valid @RequestBody ReturnCurriculumPlanMappingRequest request) {
+        return returnCurriculumPlanMappingUseCase.returnCurriculumPlanMapping(
+                new ReturnCurriculumPlanMappingCommand(id, request.notes()));
     }
 }

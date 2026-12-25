@@ -86,6 +86,10 @@ Con la mezcla medida (supuesto: 40 % backend 54 min, 35 % frontend 31 min, 25 % 
 
 La mezcla real hay que medirla con los primeros 15 días de facturación; el supuesto es solo para dimensionar.
 
+## Release note check (E73 S5)
+
+Job `release-note` de `.github/workflows/release-note-check.yml`: un runner `ubuntu-latest`, dos pasos de Ruby y una llamada a `gh api` (segundos de trabajo, 1 minuto facturable por corrida porque GitHub redondea cada job). Corre en `opened`, `reopened`, `synchronize`, `edited`, `labeled` y `unlabeled` de PRs contra `develop`, con `concurrency` que cancela la corrida anterior del mismo PR. Estimación sin medir: 3 a 4 corridas por PR. Medirlo con el comando de arriba tras los primeros PRs y corregir esta línea.
+
 ## Decisión del dueño: cero gasto en GitHub (19-dic-2026)
 
 El dueño descartó pagar minutos de Actions. Con el repo privado y el límite de gasto en USD 0, el techo es el plan gratis: **2.000 min/mes**, y al agotarlos el CI se detiene. No hay presupuesto ni tope que configurar.
