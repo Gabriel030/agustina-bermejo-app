@@ -72,4 +72,27 @@ export const examBoardTribunalHandlers = [
     ),
     { apiBase: API },
   ),
+  withContract(
+    http.get(`${API}/exam-boards/:id/manual-registration-candidates`, ({ request }) => {
+      const query = new URL(request.url).searchParams.get('query') ?? '';
+      const items =
+        query.trim().length < 2
+          ? []
+          : [
+              {
+                personId: 31,
+                name: 'Zulema',
+                lastname: 'Quintanilla',
+                dni: '30111222',
+                enrollmentKind: 'PROGRAM',
+                programSectionEnrollmentId: 900,
+                courseSectionEnrollmentId: null,
+                programOrCourseName: 'Tecnicatura en Análisis de Sistemas',
+                alreadyRegistered: false,
+              },
+            ];
+      return HttpResponse.json({ items, page: 0, size: 25, totalElements: items.length });
+    }),
+    { apiBase: API },
+  ),
 ];
