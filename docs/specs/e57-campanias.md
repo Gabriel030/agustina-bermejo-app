@@ -59,7 +59,7 @@ Hay **un solo presupuesto de descuentos en el CRM**, con tres **partidas**, cada
 | B3 | Backend: reserva anual al aprobarse la inscripción y liberación si se cae | B1, evento de inscripción aprobada | Aditivo |
 | B4 | Backend: alerta al 80 %, bloqueo al 100 % y excepción registrada | B1 | Aditivo |
 | B5 | Backend: indicador «tasa de descuento» total y por partida | B1, lectura de facturación | Aditivo |
-| B6 | Facturación: el descuento propio (beca, oferta, campaña) se calcula sobre el precio con marketing y gana uno solo por renglón (`BestDiscountPerInvoiceLinePolicy`, sin cambio); Dirección configura la vigencia (desde y hasta, o cantidad de cuotas) y el tope por factura de cada descuento; la beca sigue bloqueada con pago anual; sin tope global | Decisión de Gabriel del 25-dic-2026; mockup aprobado para la pantalla | Sin cambio de contrato salvo que falte editar una definición |
+| B6 | Cerrada sin código (Gabriel, 25-dic-2026): el motor ya deja un solo descuento por renglón y Dirección ya configura vigencia y tope al crear la definición; para cambiarlos se cierra el descuento y se crea otro. Sin edición de definiciones ni pantalla nueva | n/a | Sin cambio de contrato |
 | S1 | Backend: campaña (CRUD, estados, validación contra el catálogo), permisos, auditoría, migración | DiscountCatalogPort, B1 | Aditivo |
 | S2 | Backend: atribución de interesados, conversión y consumo de la partida `CAMPAIGNS` | S1, B3, evento de inscripción aprobada | Aditivo |
 | S3 | Frontend: lista, alta y detalle de campañas | S1, S2, mockup aprobado | Mocks MSW y mensajes de error de dominio |
