@@ -73,9 +73,14 @@ public class GradingRuleSetEntity {
     private List<GradingRuleSetVersionEntity> versions = new ArrayList<>();
 
     public static GradingRuleSetEntity createDraft(String name, List<GradingRuleEntity> rules, Long actorId, LocalDateTime now) {
+        return createDraft(name, GradingRuleFamily.GRADES, rules, actorId, now);
+    }
+
+    public static GradingRuleSetEntity createDraft(
+            String name, GradingRuleFamily family, List<GradingRuleEntity> rules, Long actorId, LocalDateTime now) {
         GradingRuleSetEntity ruleSet = GradingRuleSetEntity.builder()
                 .name(name)
-                .family(GradingRuleFamily.GRADES)
+                .family(family)
                 .status(GradingRuleSetStatus.DRAFT)
                 .createdById(actorId)
                 .createdAt(now)
@@ -89,7 +94,7 @@ public class GradingRuleSetEntity {
     public static GradingRuleSetEntity copyOf(GradingRuleSetEntity original, Long actorId, LocalDateTime now) {
         String fullName = COPY_PREFIX + original.name;
         String copyName = fullName.length() <= MAX_NAME_LENGTH ? fullName : fullName.substring(0, MAX_NAME_LENGTH);
-        return createDraft(copyName, original.latestVersion().copyRules(), actorId, now);
+        return createDraft(copyName, original.family, original.latestVersion().copyRules(), actorId, now);
     }
 
     public Optional<GradingRuleSetVersionEntity> draftVersion() {
@@ -117,9 +122,13 @@ public class GradingRuleSetEntity {
         touch(actorId, now);
     }
 
-    public void publishDraft(Long actorId, LocalDateTime now) {
+    public boolean hasPublishedVersion() {
+        return latestPublishedVersion().isPresent();
+    }
+
+    public void publishDraft(Long actorId, LocalDateTime now, Long validFromCycleId) {
         GradingRuleSetVersionEntity draft = draftVersion().orElseThrow();
-        draft.publish(actorId, now);
+        draft.publish(actorId, now, validFromCycleId);
         this.status = GradingRuleSetStatus.ACTIVE;
         touch(actorId, now);
     }

@@ -19,6 +19,7 @@ export function gradingRuleSetVersionFixture(number, rules, state = 'PUBLISHED')
     state,
     publishedAt: state === 'PUBLISHED' ? TIMESTAMP : null,
     publishedById: state === 'PUBLISHED' ? 3 : null,
+    validFromCycleId: null,
     rules,
   };
 }
@@ -86,6 +87,7 @@ export function gradingRuleSetSummaryFixtures() {
       draftVersionNumber: null,
       updatedAt: null,
       updatedById: null,
+      family: 'GRADES',
     },
     {
       id: 2,
@@ -96,6 +98,7 @@ export function gradingRuleSetSummaryFixtures() {
       draftVersionNumber: null,
       updatedAt: TIMESTAMP,
       updatedById: 3,
+      family: 'GRADES',
     },
     {
       id: 5,
@@ -106,6 +109,7 @@ export function gradingRuleSetSummaryFixtures() {
       draftVersionNumber: 1,
       updatedAt: '2026-12-20T09:00:00',
       updatedById: 3,
+      family: 'GRADES',
     },
     {
       id: 6,
@@ -116,6 +120,7 @@ export function gradingRuleSetSummaryFixtures() {
       draftVersionNumber: null,
       updatedAt: '2026-03-03T11:00:00',
       updatedById: 4,
+      family: 'GRADES',
     },
   ];
 }

@@ -53,7 +53,7 @@ public class GradingRuleEntity {
     private String name;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "result", nullable = false, length = 20)
+    @Column(name = "result", nullable = false, length = 30)
     private RuleOutcome result;
 
     @Column(name = "otherwise", nullable = false)

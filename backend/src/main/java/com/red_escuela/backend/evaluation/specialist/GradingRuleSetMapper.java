@@ -8,12 +8,19 @@ import com.red_escuela.backend.evaluation.dto.GradingRuleSetVersionResponse;
 import com.red_escuela.backend.evaluation.dto.RuleConditionDto;
 import com.red_escuela.backend.evaluation.dto.RuleInstanceDto;
 import com.red_escuela.backend.evaluation.entity.GradingRuleConditionEntity;
+import com.red_escuela.backend.evaluation.entity.GradingRuleFamily;
 import com.red_escuela.backend.evaluation.entity.GradingRuleEntity;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetEntity;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetStatus;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetVersionEntity;
 import com.red_escuela.backend.evaluation.entity.PersistedRuleInstance;
+import com.red_escuela.backend.evaluation.rules.AttendanceCondition;
+import com.red_escuela.backend.evaluation.rules.AttendanceRule;
+import com.red_escuela.backend.evaluation.rules.AttendanceRuleSet;
 import com.red_escuela.backend.evaluation.rules.Connector;
+import com.red_escuela.backend.evaluation.rules.DefaultAttendanceRuleSet;
+import com.red_escuela.backend.evaluation.rules.DefaultGradingRuleSet;
+import com.red_escuela.backend.evaluation.rules.InvalidGradingRuleSetException;
 import com.red_escuela.backend.evaluation.rules.GradingRule;
 import com.red_escuela.backend.evaluation.rules.GradingRuleSet;
 import com.red_escuela.backend.evaluation.rules.RuleCondition;
@@ -28,9 +35,46 @@ import java.util.stream.IntStream;
 public class GradingRuleSetMapper {
 
     public static final String SYSTEM_DEFAULT_NAME = "Plantilla por defecto del sistema";
+    public static final String ATTENDANCE_SYSTEM_DEFAULT_NAME = "Plantilla de asistencia del sistema";
 
     public GradingRuleSet toRuleSet(List<GradingRuleRequest> requests) {
         return new GradingRuleSet(requests.stream().map(this::toRule).toList());
+    }
+
+    public List<GradingRuleEntity> toValidatedRuleEntities(GradingRuleFamily family, List<GradingRuleRequest> requests) {
+        if (family == GradingRuleFamily.ATTENDANCE) {
+            return toAttendanceRuleEntities(toAttendanceRuleSet(requests));
+        }
+        GradingRuleSet ruleSet = toRuleSet(requests);
+        ruleSet.validateAgainstMaximumShape();
+        return toRuleEntities(ruleSet);
+    }
+
+    public void validateForPublishing(GradingRuleFamily family, GradingRuleSetVersionEntity version) {
+        if (family == GradingRuleFamily.ATTENDANCE) {
+            toAttendanceRuleSet(version);
+            return;
+        }
+        toRuleSet(version).validateAgainstMaximumShape();
+    }
+
+    public List<GradingRuleEntity> systemTemplateEntities(GradingRuleFamily family) {
+        if (family == GradingRuleFamily.ATTENDANCE) {
+            return toAttendanceRuleEntities(DefaultAttendanceRuleSet.systemTemplate());
+        }
+        return toRuleEntities(DefaultGradingRuleSet.systemTemplate());
+    }
+
+    public AttendanceRuleSet toAttendanceRuleSet(List<GradingRuleRequest> requests) {
+        return new AttendanceRuleSet(requests.stream().map(this::toAttendanceRule).toList());
+    }
+
+    public AttendanceRuleSet toAttendanceRuleSet(GradingRuleSetVersionEntity version) {
+        return new AttendanceRuleSet(version.getRules().stream().map(this::toAttendanceRule).toList());
+    }
+
+    public List<GradingRuleEntity> toAttendanceRuleEntities(AttendanceRuleSet ruleSet) {
+        return ruleSet.rules().stream().map(this::toAttendanceRuleEntity).toList();
     }
 
     public GradingRuleSet toRuleSet(GradingRuleSetVersionEntity version) {
@@ -65,11 +109,13 @@ public class GradingRuleSetMapper {
                 ruleSet.latestPublishedVersion().map(GradingRuleSetVersionEntity::getNumber).orElse(null),
                 ruleSet.draftVersion().map(GradingRuleSetVersionEntity::getNumber).orElse(null),
                 ruleSet.getUpdatedAt(),
-                ruleSet.getUpdatedById());
+                ruleSet.getUpdatedById(),
+                ruleSet.getFamily());
     }
 
-    public GradingRuleSetSummaryResponse systemDefaultSummary() {
-        return new GradingRuleSetSummaryResponse(null, SYSTEM_DEFAULT_NAME, true, GradingRuleSetStatus.ACTIVE, 1, null, null, null);
+    public GradingRuleSetSummaryResponse systemDefaultSummary(GradingRuleFamily family) {
+        String name = family == GradingRuleFamily.ATTENDANCE ? ATTENDANCE_SYSTEM_DEFAULT_NAME : SYSTEM_DEFAULT_NAME;
+        return new GradingRuleSetSummaryResponse(null, name, true, GradingRuleSetStatus.ACTIVE, 1, null, null, null, family);
     }
 
     private GradingRule toRule(GradingRuleRequest request) {
@@ -84,7 +130,42 @@ public class GradingRuleSetMapper {
     private RuleCondition toCondition(GradingRuleRequest request, int index, RuleInstance instance) {
         RuleConditionDto condition = request.conditions().get(index);
         Connector connector = index == 0 ? Connector.AND : request.connector();
+        if (condition.threshold() == null || condition.thresholdPercent() != null) {
+            throw InvalidGradingRuleSetException.invalidThreshold(request.name());
+        }
         return new RuleCondition(connector, instance, condition.operator(), condition.threshold());
+    }
+
+    private AttendanceRule toAttendanceRule(GradingRuleRequest request) {
+        List<AttendanceCondition> conditions = IntStream.range(0, request.conditions().size())
+                .mapToObj(index -> toAttendanceCondition(request, index))
+                .toList();
+        return new AttendanceRule(request.name(), conditions, request.outcome());
+    }
+
+    private AttendanceCondition toAttendanceCondition(GradingRuleRequest request, int index) {
+        RuleConditionDto condition = request.conditions().get(index);
+        if (condition.thresholdPercent() == null || condition.threshold() != null) {
+            throw InvalidGradingRuleSetException.invalidThreshold(request.name());
+        }
+        Connector connector = index == 0 ? Connector.AND : request.connector();
+        return new AttendanceCondition(connector, condition.instance().kind(), condition.operator(), condition.thresholdPercent());
+    }
+
+    private AttendanceRule toAttendanceRule(GradingRuleEntity rule) {
+        List<AttendanceCondition> conditions = rule.getConditions().stream().map(this::toAttendanceCondition).toList();
+        return new AttendanceRule(rule.getName(), conditions, rule.getResult());
+    }
+
+    private AttendanceCondition toAttendanceCondition(GradingRuleConditionEntity condition) {
+        Connector connector = condition.getPosition() == 1 ? Connector.AND : condition.getRule().getConnector();
+        return new AttendanceCondition(connector, condition.getInstance().getKind(), condition.getOperator(), condition.getPercentThreshold());
+    }
+
+    private GradingRuleEntity toAttendanceRuleEntity(AttendanceRule rule) {
+        List<GradingRuleConditionEntity> conditions = rule.conditions().stream().map(GradingRuleConditionEntity::of).toList();
+        Connector connector = rule.conditions().size() < 2 ? Connector.AND : rule.conditions().get(1).connector();
+        return GradingRuleEntity.of(rule.name(), rule.outcome(), connector, conditions, List.of());
     }
 
     private GradingRule toRule(GradingRuleEntity rule) {
@@ -119,7 +200,8 @@ public class GradingRuleSetMapper {
     private GradingRuleSetVersionResponse toVersionResponse(GradingRuleSetVersionEntity version) {
         List<GradingRuleResponse> rules = version.getRules().stream().map(this::toRuleResponse).toList();
         return new GradingRuleSetVersionResponse(
-                version.getNumber(), version.getState(), version.getPublishedAt(), version.getPublishedById(), rules);
+                version.getNumber(), version.getState(), version.getPublishedAt(), version.getPublishedById(),
+                version.getValidFromCycleId(), rules);
     }
 
     private GradingRuleResponse toRuleResponse(GradingRuleEntity rule) {
@@ -130,7 +212,8 @@ public class GradingRuleSetMapper {
     }
 
     private RuleConditionDto toConditionDto(GradingRuleConditionEntity condition) {
-        return new RuleConditionDto(toInstanceDto(condition.getInstance()), condition.getOperator(), condition.getThreshold());
+        return new RuleConditionDto(
+                toInstanceDto(condition.getInstance()), condition.getOperator(), condition.getThreshold(), condition.getPercentThreshold());
     }
 
     private RuleInstanceDto toInstanceDto(PersistedRuleInstance instance) {

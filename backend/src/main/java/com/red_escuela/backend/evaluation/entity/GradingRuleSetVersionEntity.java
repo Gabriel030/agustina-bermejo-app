@@ -94,8 +94,9 @@ public class GradingRuleSetVersionEntity {
         return rules.stream().map(GradingRuleEntity::copy).toList();
     }
 
-    void publish(Long actorId, LocalDateTime now) {
+    void publish(Long actorId, LocalDateTime now, Long validFromCycleId) {
         this.state = GradingRuleSetVersionState.PUBLISHED;
+        this.validFromCycleId = validFromCycleId;
         this.publishedAt = now;
         this.publishedById = actorId;
     }
