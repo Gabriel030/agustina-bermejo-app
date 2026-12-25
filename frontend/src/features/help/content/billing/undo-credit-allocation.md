@@ -2,7 +2,7 @@
 title: Deshacer una imputación de saldo a favor
 section: billing
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["facturacion"]
 last_review: 2026-12-25
 ---
@@ -31,6 +31,7 @@ Dejar sin efecto una imputación de saldo a favor que se aplicó a una factura p
 - Se deshace una imputación por vez.
 - No se vuelve a imputar solo: el importe queda como saldo a favor sin imputar hasta que lo apliques.
 - Queda registrado quién la deshizo y cuándo.
+- Solo está disponible con la facturación completa.
 
 ## Qué pasa después
 
@@ -42,6 +43,4 @@ La imputación pasa a «Deshecha el…» y deja de contar. Se avisa «Imputació
 - «Esta imputación ya estaba deshecha. Actualizá la lista para ver el estado actual.»: otra persona la deshizo antes; tocá «Actualizar lista».
 - «La imputación ya no existe. Actualizamos la lista.»: refrescá y revisá el estado de cuenta.
 - «No pudimos deshacer la imputación. Probá de nuevo en unos segundos.»: reintentá; si sigue, avisá a Administración.
-- No ves «Deshacer imputación»: solo el Director tiene esa acción.
-
-Pendiente de verificar: si el Subdirector ve la acción en pantalla (el código solo la habilita para el Director) y si la cobranza sigue gateada por el módulo de facturación.
+- No ves «Deshacer imputación»: solo el Director tiene esa acción; el Administrativo y el Subdirector no la ven.

@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.authorization.domain;
 
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 import jakarta.persistence.CascadeType;
@@ -45,9 +45,8 @@ public class AuthorizationRequest {
     @Column(name = "operation_payload", nullable = false, columnDefinition = "jsonb")
     private String operationPayload;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "required_role", nullable = false)
-    private AuthorizationRole requiredRole;
+    @Column(name = "required_permission", nullable = false)
+    private String requiredPermission;
 
     @Column(name = "reason", nullable = false)
     private String reason;
@@ -86,12 +85,12 @@ public class AuthorizationRequest {
     @OrderBy("id asc")
     private List<AuthorizationRequestStatusChange> statusChanges = new ArrayList<>();
 
-    public static AuthorizationRequest open(BillingOperationType operationType, String operationPayload, AuthorizationRole requiredRole,
+    public static AuthorizationRequest open(BillingOperationType operationType, String operationPayload, AuthorizationPermission requiredPermission,
                                             String reason, Long requestedByPersonId, LocalDate expiresOn, Instant now) {
         AuthorizationRequest request = new AuthorizationRequest();
         request.operationType = operationType;
         request.operationPayload = operationPayload;
-        request.requiredRole = requiredRole;
+        request.requiredPermission = requiredPermission.code();
         request.reason = reason;
         request.requestedByPersonId = requestedByPersonId;
         request.requestedAt = now;

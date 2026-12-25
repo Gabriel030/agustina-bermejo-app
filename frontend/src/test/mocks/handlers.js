@@ -1,5 +1,6 @@
 import { allScreenPermissionCodes } from '@/routes/permissionGating';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
+import { examBoardTribunalHandlers } from '@/test/mocks/examBoardTribunalHandlers';
 import { http, HttpResponse } from 'msw';
 import { assignmentResponseFixture } from '@/test/fixtures/subjectEvaluationAssignment';
 import { studentFixture } from '@/test/fixtures/students';
@@ -25,6 +26,7 @@ import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
+import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
 import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
@@ -393,6 +395,7 @@ export const handlers = [
   http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/attendance/risk-threshold-settings`, () => HttpResponse.json({ nearLimitPercent: 80 })),
+  ...examBoardTribunalHandlers,
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
@@ -846,7 +849,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: allScreenPermissionCodes() })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.configure_exam_board_settings'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },
@@ -964,5 +967,6 @@ export const handlers = [
   ...onboardingHandlers,
   ...billingRecipientHandlers,
   ...feedbackHandlers,
+  ...prerequisiteAuditHandlers,
   ...releaseNotesHandlers,
 ];

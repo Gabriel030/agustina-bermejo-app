@@ -7,7 +7,7 @@ import com.red_escuela.backend.billing.authorization.repository.AuthorizationReq
 import com.red_escuela.backend.billing.events.AuthorizationRequestedEvent;
 import com.red_escuela.backend.billing.operation.AuthorizationRequestPort;
 import com.red_escuela.backend.billing.operation.AuthorizationRequestObservers;
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.context.ApplicationEventPublisher;
@@ -39,10 +39,10 @@ public class AuthorizationRequestOpener implements AuthorizationRequestPort {
 
     @Override
     @Transactional
-    public Long openAuthorizationRequest(BillingOperationType type, Object context, AuthorizationRole requiredRole, String reason, LocalDate expiresOn) {
-        AuthorizationRequest request = repository.save(AuthorizationRequest.open(type, serialize(context), requiredRole, reason,
+    public Long openAuthorizationRequest(BillingOperationType type, Object context, AuthorizationPermission requiredPermission, String reason, LocalDate expiresOn) {
+        AuthorizationRequest request = repository.save(AuthorizationRequest.open(type, serialize(context), requiredPermission, reason,
                 currentActorFinder.currentPersonId(), expiresOn, Instant.now(clock)));
-        eventPublisher.publishEvent(AuthorizationRequestedEvent.requestedFor(request.getId(), type.name(), requiredRole.name(), reason,
+        eventPublisher.publishEvent(AuthorizationRequestedEvent.requestedFor(request.getId(), type.name(), requiredPermission.code(), reason,
                 request.getRequestedByPersonId()));
         observers.afterOpened(request.getId(), type, context);
         return request.getId();

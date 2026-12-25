@@ -21,13 +21,11 @@ class BillingRoleDecisionClassificationTest {
     private static final Path BILLING_ROOT = backendDirectory().resolve("src/main/java/com/red_escuela/backend/billing");
 
     private static final Pattern ROLE_DECISION = Pattern.compile(
-            "\"ROLE_(DIRECTOR|ADMINISTRATIVO|SUBDIRECTOR)\"|AuthorizationRole\\.DIRECTOR|getAuthorities\\(\\)|isUserInRole|hasAuthority|"
+            "\"ROLE_(DIRECTOR|ADMINISTRATIVO|SUBDIRECTOR)\"|AuthorizationPermission\\.DIRECTOR|getAuthorities\\(\\)|isUserInRole|hasAuthority|"
                     + "AuthenticatedRoles\\.has\\(|"
                     + "@PreAuthorize\\(\"has(Any)?Role\\([^)]*'(DIRECTOR|SUBDIRECTOR|ADMINISTRATIVO|PRECEPTOR|DOCENTE)'");
 
     private static final Set<String> MONETARY_FIXED_TO_DIRECTOR = Set.of(
-            "authorization/service/AuthorizationCallerAccess.java",
-            "authorization/service/DirectorAuthorizationHandler.java",
             "payment/service/PaymentActorResolver.java");
 
     private static final Set<String> MONETARY_DIRECTOR_OR_SUBDIRECTOR = Set.of("configuration/service/BillingActorResolver.java");
@@ -51,8 +49,7 @@ class BillingRoleDecisionClassificationTest {
 
     @Test
     void givenSubdirectorAppliesDirectly_whenInspectingDelegatingResolvers_thenTheyAskTheSingleResolver() throws IOException {
-        for (String resolver : List.of("discount/service/DiscountActorResolver.java", "note/service/CreditNoteActorResolver.java",
-                "payment/service/PaymentActorResolver.java")) {
+        for (String resolver : List.of("payment/service/PaymentActorResolver.java")) {
             assertThat(Files.readString(BILLING_ROOT.resolve(resolver))).contains("billingActorResolver.currentActorIsDirectorOrSubdirector()");
         }
     }
