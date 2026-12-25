@@ -46,7 +46,7 @@ class PrerequisiteRequirementByMomentMigrationTest {
             assertThat(rows).extracting(row -> row.get("exam_requirement_type")).containsOnly("APPROVED");
             assertThat(rows).extracting(row -> row.get("promotion_requirement_type")).containsOnly("APPROVED");
             assertThat((BigDecimal) rows.get(0).get("min_grade")).isEqualByComparingTo("7");
-            assertThat(rows.get(1).get("min_grade")).isNull();
+            assertThat((BigDecimal) rows.get(1).get("min_grade")).isEqualByComparingTo("6");
             List<Map<String, Object>> history = jdbc.queryForList(
                     "select relation_kind, exam_requirement_type, promotion_requirement_type "
                             + "from program_subject_prerequisite_history order by id");

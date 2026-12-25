@@ -3,10 +3,6 @@ alter table course_subject_prerequisite
     add constraint course_subject_prerequisite_requirement_type_enum
     check (requirement_type in ('APPROVED', 'PASSED_COURSEWORK', 'NOT_REQUIRED'));
 
-update program_subject_prerequisite
-set min_grade = null
-where requirement_type = 'PASSED_COURSEWORK' and min_grade is not null;
-
 alter table program_subject_prerequisite
     add column if not exists exam_requirement_type varchar(30) not null default 'APPROVED',
     add column if not exists promotion_requirement_type varchar(30) not null default 'APPROVED';
