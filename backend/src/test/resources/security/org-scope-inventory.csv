@@ -243,3 +243,5 @@ GET /terms/{id},academic,enrollment,NONE
 GET /terms/{id}/classrooms/availability,academic,section,ROLE
 GET /waitlists/{kind}/{id},academic,student,ROLE
 GET /exam-boards/{id}/grade-changes,academic,student,ROLE
+GET /course-sections/{id}/grading-rule-set,academic,section,NONE
+GET /program-sections/{id}/grading-rule-set,academic,section,NONE

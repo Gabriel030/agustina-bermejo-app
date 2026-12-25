@@ -54,6 +54,15 @@ public class CommissionClosureStudent {
     @Column(name = "correlatives_ok")
     private Boolean correlativesOk;
 
+    @Column(name = "grading_rule_set_version_id")
+    private Long gradingRuleSetVersionId;
+
+    @Column(name = "applied_rule_position")
+    private Integer appliedRulePosition;
+
+    @Column(name = "applied_rule_name", length = 120)
+    private String appliedRuleName;
+
     @Column(name = "teacher_observation", length = 500)
     private String teacherObservation;
 

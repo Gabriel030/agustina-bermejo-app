@@ -63,6 +63,9 @@ public class Subject {
     @Column(name = "evaluation_scheme_id")
     private Long evaluationSchemeId;
 
+    @Column(name = "grading_rule_set_id")
+    private Long gradingRuleSetId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "period_type")
     private SubjectPeriodType periodType;
