@@ -17,7 +17,9 @@ import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
 import { formatAmount, formatMoney } from '@/lib/utils';
+import { formatPercent } from '@/lib/formatNumber';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { BudgetUsageAlerts } from '@/features/crm/components/BudgetUsageAlerts';
 import { BudgetUsageBar, BudgetUsageLegend } from '@/features/crm/components/BudgetUsageBar';
 import { CreateBudgetDialog, EditLimitDialog } from '@/features/crm/components/BudgetDialogs';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
@@ -37,6 +39,7 @@ import {
   readPeriod,
   sumBudgets,
   toBudgetFacets,
+  totalDiscountRateOf,
 } from '@/features/crm/lib/budget';
 import { totalPagesOf } from '@/features/crm/lib/prospectCrm';
 import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
@@ -92,6 +95,13 @@ function buildColumns({ canManage, basePath, onEdit }) {
       accessorFn: (budget) => budget.remaining,
       meta: { align: 'right' },
       cell: ({ row }) => <span className="text-size-13 font-bold tabular-nums text-ink">{formatMoney(row.original.remaining)}</span>,
+    },
+    {
+      id: 'discountRate',
+      header: 'Descuento',
+      enableSorting: false,
+      meta: { align: 'right' },
+      cell: ({ row }) => <span className="text-size-13 tabular-nums text-ink">{formatPercent(row.original.discountRate) || '—'}</span>,
     },
     {
       id: 'usage',
@@ -213,7 +223,9 @@ export function Presupuesto() {
     [knownYears.data, current],
   );
   const years = useMemo(() => [...new Set(options.map((option) => option.year))], [options]);
-  const totals = useMemo(() => sumBudgets(scope.data?.items ?? []), [scope.data]);
+  const periodItems = useMemo(() => scope.data?.items ?? [], [scope.data]);
+  const totals = useMemo(() => sumBudgets(periodItems), [periodItems]);
+  const totalDiscountRate = totalDiscountRateOf(periodItems);
   const gridFacets = useMemo(() => toBudgetFacets(facets.data), [facets.data]);
   const openEdit = useCallback((budget, trigger) => setEditing({ budget, trigger }), []);
   const columns = useMemo(() => buildColumns({ canManage, basePath, onEdit: openEdit }), [canManage, basePath, openEdit]);
@@ -292,9 +304,15 @@ export function Presupuesto() {
             <Notice tone="accent" icon={Info}>{READ_ONLY_NOTICE}</Notice>
           )}
           <Kpis totals={totals} ready={Boolean(scope.data)} isFetching={scope.isFetching} />
+          <BudgetUsageAlerts budgets={periodItems} />
           <section aria-labelledby="budget-by-line" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="budget-by-line" className="font-heading text-size-15 font-bold text-ink">Por partida</h2>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 id="budget-by-line" className="font-heading text-size-15 font-bold text-ink">Por partida</h2>
+                <p className="text-size-13 text-ink-soft">
+                  Descuento total <span className="font-bold tabular-nums text-ink">{formatPercent(totalDiscountRate) || '—'}</span>
+                </p>
+              </div>
               <BudgetUsageLegend />
             </div>
             <TableToolbar activeFilters={activeFilters} onClearFilters={clearFilters} />
