@@ -21,11 +21,7 @@ Administrativo y Subdirector. Entran por «Carreras y materias», en el menú «
 
 1. Entrá a «Carreras y materias» y elegí la solapa «Carreras».
 2. Tocá «Nueva carrera».
-<<<<<<< HEAD
-3. En el paso «Datos básicos» completá el «Nombre de la carrera» y la «Duración (años)». Si querés, elegí el «Nivel» (Pregrado, De grado, Posgrado, Extensión o Diplomatura) y la «Modalidad» (Presencial, Virtual o Híbrido). Después elegí en «Créditos» si la carrera usa créditos («Con créditos») o no («Sin créditos»).
-=======
-3. En el paso «Datos básicos» completá el «Nombre de la carrera» y la «Duración (años)». Elegí la «Categoría» (obligatoria; ver «Asignar la categoría a una carrera o un curso»). Si querés, elegí el «Nivel» (Pregrado, De grado, Posgrado, Extensión o Diplomatura) y la «Modalidad» (Presencial, Virtual o Híbrido).
->>>>>>> origin/develop
+3. En el paso «Datos básicos» completá el «Nombre de la carrera» y la «Duración (años)». Elegí la «Categoría» (obligatoria; ver «Asignar la categoría a una carrera o un curso»). Si querés, elegí el «Nivel» (Pregrado, De grado, Posgrado, Extensión o Diplomatura) y la «Modalidad» (Presencial, Virtual o Híbrido). Después elegí en «Créditos» si la carrera usa créditos («Con créditos») o no («Sin créditos»).
 4. Tocá «Continuar».
 5. En el paso «Contenido académico» completá «Créditos requeridos» (solo si la carrera usa créditos), «Cuota mensual» y «Matrícula». Podés sumar «Horas requeridas», «Perfil del egresado» y «Requisitos de admisión».
 6. Tocá «Crear carrera». Aparece «Carrera creada» y se abre la ficha de la carrera.
