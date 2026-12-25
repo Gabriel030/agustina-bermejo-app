@@ -33,6 +33,6 @@ public class SubmitFeedbackService implements SubmitFeedbackUseCase {
         List<MultipartFile> images = command.images();
         List<Long> imageSizes = images.stream().map(MultipartFile::getSize).toList();
         FeedbackDraft draft = FeedbackSubmissionPolicy.requireValidDraft(command.request(), submitter, imageSizes);
-        return storeFeedbackSubmissionTransaction.storeSubmission(submitter.personId(), draft, images);
+        return storeFeedbackSubmissionTransaction.storeSubmission(submitter, draft, images);
     }
 }
