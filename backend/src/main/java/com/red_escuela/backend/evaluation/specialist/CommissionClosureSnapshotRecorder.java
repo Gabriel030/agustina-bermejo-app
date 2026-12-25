@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.evaluation.domain.AppliedGradingRule;
 import com.red_escuela.backend.evaluation.domain.ClosureSnapshotResult;
 import com.red_escuela.backend.evaluation.domain.ClosureStudentAssessment;
 import com.red_escuela.backend.evaluation.entity.ClosureStatus;
@@ -69,6 +70,9 @@ public class CommissionClosureSnapshotRecorder {
                 .administrativeOk(assessment.administrativeOk())
                 .documentsComplete(assessment.documentsComplete())
                 .correlativesOk(assessment.correlativesOk())
+                .gradingRuleSetVersionId(assessment.appliedRule().map(AppliedGradingRule::ruleSetVersionId).orElse(null))
+                .appliedRulePosition(assessment.appliedRule().map(AppliedGradingRule::position).orElse(null))
+                .appliedRuleName(assessment.appliedRule().map(AppliedGradingRule::name).orElse(null))
                 .teacherObservation(previous == null ? null : previous.getTeacherObservation())
                 .build();
     }

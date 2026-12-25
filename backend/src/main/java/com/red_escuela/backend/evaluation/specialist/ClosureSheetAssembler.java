@@ -14,6 +14,7 @@ import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.api.StudentDocumentsStanding;
 import com.red_escuela.backend.enrollment.api.StudentRequiredDocumentsFinder;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.evaluation.domain.AppliedGradingRule;
 import com.red_escuela.backend.evaluation.domain.ClosureAlert;
 import com.red_escuela.backend.evaluation.domain.ClosureBlockedReason;
 import com.red_escuela.backend.evaluation.domain.ClosureStudentAssessment;
@@ -146,7 +147,7 @@ public class ClosureSheetAssembler {
                 new ClosureSheetRequirementsResponse(null, null, null, null),
                 new ClosureSheetAdministrativeResponse(PaymentsStanding.NOT_VERIFIED, false,
                         viewer.seesAdministrativeDetail() ? List.of() : null),
-                List.of(), false, null, false, List.of(), attemptNumber, cohortCode);
+                List.of(), false, null, false, List.of(), attemptNumber, cohortCode, null);
     }
 
     private ClosureSheetAvailabilityResponse availabilityOf(CommissionClosure closure,
@@ -206,7 +207,15 @@ public class ClosureSheetAssembler {
                 assessment.prerequisites().map(prerequisites -> prerequisites.outcome() == PrerequisiteOutcome.WAIVED)
                         .orElse(false),
                 snapshot == null ? null : snapshot.getTeacherObservation(), promotionExempted,
-                pendingRequirementsOf(assessment, result), enrollment.attemptNumber(), enrollment.cohortCode());
+                pendingRequirementsOf(assessment, result), enrollment.attemptNumber(), enrollment.cohortCode(),
+                appliedRuleOf(assessment, snapshot, closure));
+    }
+
+    private String appliedRuleOf(ClosureStudentAssessment assessment, CommissionClosureStudent snapshot, CommissionClosure closure) {
+        if (!closure.isOpenForTeacher() && snapshot != null) {
+            return snapshot.getAppliedRuleName();
+        }
+        return assessment.appliedRule().map(AppliedGradingRule::name).orElse(null);
     }
 
     private List<String> pendingRequirementsOf(ClosureStudentAssessment assessment, ClosureSuggestedResult result) {

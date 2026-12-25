@@ -31,12 +31,16 @@ public final class CourseworkOutcomeCalculator {
                 || (status == EnrollmentStatus.APPROVED && finalGradeType == FinalGradeType.PROMOTION);
     }
 
+    public static boolean isCalculable(EnrollmentStatus status) {
+        return status == EnrollmentStatus.ENROLLED
+                || status == EnrollmentStatus.IN_PROGRESS
+                || status == EnrollmentStatus.REGULAR;
+    }
+
     public Optional<CourseworkOutcome> calculate(
             EvaluationScheme scheme, int courseworkCountExpected, List<GradeItem> items, EnrollmentStatus currentStatus,
             Integer maxFinalExamAttempts) {
-        if (currentStatus != EnrollmentStatus.ENROLLED
-                && currentStatus != EnrollmentStatus.IN_PROGRESS
-                && currentStatus != EnrollmentStatus.REGULAR) {
+        if (!isCalculable(currentStatus)) {
             return Optional.empty();
         }
 
