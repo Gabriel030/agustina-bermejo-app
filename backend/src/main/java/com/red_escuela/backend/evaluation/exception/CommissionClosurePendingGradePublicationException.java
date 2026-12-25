@@ -19,6 +19,9 @@ public class CommissionClosurePendingGradePublicationException extends ConflictE
 
     @Override
     public Map<String, Object> details() {
+        if (pendingEvaluations == null) {
+            return Map.of();
+        }
         return Map.of("pendingEvaluations", pendingEvaluations);
     }
 }
