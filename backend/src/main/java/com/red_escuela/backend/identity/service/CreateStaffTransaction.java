@@ -6,7 +6,6 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.DniAlreadyExistsException;
 import com.red_escuela.backend.identity.exception.InvalidStaffRoleException;
-import com.red_escuela.backend.identity.exception.RoleNotFoundException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
@@ -44,9 +43,9 @@ public class CreateStaffTransaction {
     @Transactional
     public Person create(CreateStaffRequest request) {
         String requestedRole = request.role();
-        if (!StaffRoleAssignmentPolicy.STAFF_ROLES.contains(requestedRole)) {
-            throw new InvalidStaffRoleException(requestedRole);
-        }
+        Role role = roleRepository.findByName(requestedRole)
+                .filter(Role::isAssignableStaff)
+                .orElseThrow(() -> new InvalidStaffRoleException(requestedRole));
         staffRoleAssignmentPolicy.requireCanAssign(requestedRole);
 
         Person person = personFactory.createBasePerson(request.nombre(), request.apellido(), request.email());
@@ -62,8 +61,6 @@ public class CreateStaffTransaction {
         address.setPostalCode(request.postalCode());
         address.setCountry(request.country());
 
-        Role role = roleRepository.findByName(requestedRole)
-                .orElseThrow(() -> new RoleNotFoundException(requestedRole));
         person.getRoles().add(role);
 
         try {
@@ -72,7 +69,7 @@ public class CreateStaffTransaction {
             throw new DniAlreadyExistsException(person.getDocumentType(), person.getDni());
         }
 
-        if ("DOCENTE".equals(requestedRole)) {
+        if (role.isTeaches()) {
             staffInstructorProfileCreator.createInstructorProfileFor(person);
         }
 

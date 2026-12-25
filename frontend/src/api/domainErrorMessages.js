@@ -662,7 +662,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   DISCOUNT_BUDGET_LIMIT_INVALID: 'El tope debe ser mayor a cero.',
   DISCOUNT_BUDGET_CURRENCY_MISMATCH: 'La moneda no coincide con la del presupuesto.',
   DISCOUNT_BUDGET_LIMIT_BELOW_COMMITTED: 'El tope no puede ser menor a lo ya reservado y consumido.',
-  DISCOUNT_BUDGET_INSUFFICIENT_BALANCE: 'El presupuesto no tiene saldo suficiente. Podés pedir una excepción.',
+  DISCOUNT_BUDGET_CEILING_REACHED: 'La partida llegó a su tope. Podés pedir una excepción.',
   DISCOUNT_OFFER_NOT_FOUND: 'No encontramos la oferta de descuento.',
   DISCOUNT_OFFER_SORT_INVALID: 'El orden pedido no es válido.',
   DISCOUNT_OFFER_NOT_ELIGIBLE: 'Ese descuento no está disponible para ofrecer.',
@@ -705,6 +705,9 @@ export const DOMAIN_ERROR_MESSAGES = {
   FEEDBACK_ATTACHMENT_TYPE_UNSUPPORTED: 'Formato de imagen no admitido. Adjuntá solo imágenes JPEG o PNG.',
   FEEDBACK_TOO_MANY_ATTACHMENTS: 'Podés adjuntar hasta 3 imágenes.',
   FEEDBACK_RATE_LIMITED: 'Llegaste al límite de envíos de feedback; probá de nuevo más tarde.',
+  CHAT_PARTICIPANT_NOT_ALLOWED: 'No podés iniciar una conversación con esa persona.',
+  CHAT_CONVERSATION_NOT_FOUND: 'No encontramos esa conversación.',
+  CHAT_REVIEW_REASON_INVALID: 'Escribí un motivo de entre 10 y 500 caracteres para revisar la conversación.',
   RELEASE_NOTE_ROLE_NOT_HELD: 'No tenés ese rol, así que no podemos guardar qué novedades viste.',
   FEEDBACK_BACKLOG_FULL: 'Hay demasiado feedback pendiente de entrega; probá de nuevo en un rato.',
 };
