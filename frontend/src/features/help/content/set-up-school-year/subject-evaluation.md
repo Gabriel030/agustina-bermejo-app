@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["gestion-academica", "gestion-academica/nueva", "gestion-academica/:id", "gestion-academica/asignar-evaluacion"]
-last_review: 2026-12-24
+last_review: 2026-12-25
 ---
 
 ## Para qué sirve
@@ -44,7 +44,7 @@ Administrativo y Subdirector crean y editan materias. El filtro «Sin evaluació
 
 - No se puede crear una materia sin evaluación: el sistema responde «La materia necesita una evaluación definida.»
 - La evaluación se define en la materia y las comisiones la heredan.
-- Una vez que hay comisiones con notas cargadas, la evaluación de la materia ya no se puede cambiar: «No se puede cambiar la evaluación: ya hay comisiones con notas cargadas.»
+- Desde la ficha de una materia, la evaluación no se puede cambiar si alguna de sus comisiones ya tiene notas cargadas: «No se puede cambiar la evaluación: ya hay comisiones con notas cargadas.» La asignación masiva sí lo permite cuando el esquema nuevo admite las notas que ya están cargadas; si no las admite, la materia queda bloqueada con «Notas incompatibles».
 - La asignación masiva deja afuera, y lo explica en la tabla, las materias con «Cursada cerrada», «En revisión», «Ya tiene este esquema» y «Notas incompatibles» (tienen más parciales cargados de los que admite el esquema nuevo).
 - Si hay materias con notas cargadas que el esquema nuevo sí admite, no se pierde ninguna nota; las condiciones de aprobación de los alumnos se recalculan con las reglas nuevas.
 - Si no queda ninguna materia que admita el cambio, el botón queda deshabilitado y la pantalla dice «Nada para asignar».
