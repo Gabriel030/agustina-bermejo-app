@@ -38,7 +38,7 @@ import com.red_escuela.backend.announcement.entity.AnnouncementRecipient;
 import com.red_escuela.backend.announcement.entity.AnnouncementStatus;
 import com.red_escuela.backend.announcement.entity.AudienceSpec;
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest;
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.entity.SectionEvaluationConfig;
@@ -483,7 +483,7 @@ final class OwnershipFixtures {
 
     private Long persistAuthorizationRequest(Person requester) {
         AuthorizationRequest request = AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}",
-                AuthorizationRole.DIRECTOR, "Pedido de matriz", requester.getId(), null, Instant.now());
+                AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "Pedido de matriz", requester.getId(), null, Instant.now());
         entityManager.persist(request);
         entityManager.flush();
         return request.getId();

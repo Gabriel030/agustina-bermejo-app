@@ -33,7 +33,7 @@ export function PrimerosPasosProvider({ children }) {
   const openDialog = useCallback(() => setIsOpen(true), []);
   const canOpen = canSeePrimerosPasos(roleBase);
   useAutoOpen(roleBase, openDialog);
-  const value = useMemo(() => ({ canOpen, open: openDialog }), [canOpen, openDialog]);
+  const value = useMemo(() => ({ canOpen, isOpen, open: openDialog }), [canOpen, isOpen, openDialog]);
 
   return (
     <PrimerosPasosContext.Provider value={value}>

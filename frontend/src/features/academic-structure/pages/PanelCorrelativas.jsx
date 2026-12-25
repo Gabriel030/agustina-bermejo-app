@@ -1,12 +1,21 @@
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { AlertTriangle, CircleCheck, Info, Trash2 } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/Card';
 import { FormField } from '@/features/academic-structure/components/FormField';
 import { Skeleton } from '@/components/Skeleton';
+import ConfirmActionDialog from '@/components/ConfirmActionDialog';
+import { Notice } from '@/components/Notice';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
+import { StatusPill } from '@/components/StatusPill';
+import { BulkPrerequisiteForm } from '@/features/academic-structure/components/BulkPrerequisiteForm';
+import { PrerequisiteHistoryList } from '@/features/academic-structure/components/PrerequisiteHistoryList';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { formatDate } from '@/lib/billing';
+import { joinNames, lastCreation, pluralize, requirementLabel } from '@/features/academic-structure/lib/prerequisiteLabels';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import {
   usePrerequisites,
@@ -16,19 +25,12 @@ import {
   useAddCorequisite,
   useRemoveCorequisite,
   useProgramSubjects,
+  usePrerequisiteHistory,
+  usePrerequisiteRemovalPreview,
 } from '@/features/academic-structure/hooks/usePrograms';
 import { useCurriculumPlanSubjects } from '@/features/academic-structure/hooks/useCurriculumPlans';
 import { NativeSelect } from '@/components/ui/native-select';
-
-const REQUIREMENT_TYPE_OPTIONS = [
-  { value: 'APPROVED', label: 'Aprobada' },
-  { value: 'PASSED_COURSEWORK', label: 'Cursada regular o aprobada' },
-];
-
-const REQUIREMENT_TYPE_LABELS = {
-  APPROVED: 'Aprobada',
-  PASSED_COURSEWORK: 'Cursada regular o aprobada',
-};
+import { REQUIREMENT_TYPE_OPTIONS } from '@/features/academic-structure/lib/prerequisiteLabels';
 
 const PREREQUISITE_ERROR_MESSAGES = {
   INVALID_PREREQUISITE: 'La correlativa tiene que ser una materia anterior del mismo plan.',
@@ -243,7 +245,116 @@ function FormAgregarCorequisito({ programId, planId, programSubjectId, onCancel 
   );
 }
 
-export function PanelCorrelativas({ open, onClose, programId, planId = null, programSubjectId, subjectName }) {
+const MANAGE_PROGRAMS_PERMISSION = 'academicstructure.manage_programs';
+
+function RemoveButton({ label, onClick, disabled }) {
+  return (
+    <Button
+      variant="ghost-destructive"
+      size="icon"
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="size-11 shrink-0"
+    >
+      <Trash2 className="size-4" aria-hidden="true" />
+    </Button>
+  );
+}
+
+function RemovalAffectedPlansNotice({ preview, planLabel }) {
+  const plans = preview?.affectedPlans ?? [];
+  if (plans.length === 0) return null;
+  const names = joinNames(plans.map((plan) => plan.planName));
+  return (
+    <Notice tone="warning" icon={Info} title="Otros planes la usan por mapeo">
+      <span>
+        {pluralize(plans.length, 'El plan', 'Los planes')} {names} de la carrera {pluralize(plans.length, 'mapea', 'mapean')} esta
+        materia. El cambio rige solo para {planLabel ? `el plan ${planLabel}` : 'este plan'}.
+      </span>
+    </Notice>
+  );
+}
+
+function RemovalDialog({ target, subjectName, planLabel, onClose }) {
+  const removePrerequisite = useRemovePrerequisite();
+  const removeCorequisite = useRemoveCorequisite();
+  const isPrerequisite = target?.kind === 'prerequisite';
+  const preview = usePrerequisiteRemovalPreview(isPrerequisite ? target.item.id : null);
+  const [failed, setFailed] = useState(false);
+  const mutation = isPrerequisite ? removePrerequisite : removeCorequisite;
+  const noun = isPrerequisite ? 'correlativa' : 'co-requisito';
+
+  function close() {
+    setFailed(false);
+    onClose();
+  }
+
+  async function confirm() {
+    setFailed(false);
+    try {
+      await mutation.mutateAsync(target.item.id);
+      toast.success(isPrerequisite ? 'Correlativa eliminada' : 'Co-requisito eliminado');
+      onClose();
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  const description = !target
+    ? ''
+    : isPrerequisite
+      ? `${subjectName} ya no va a exigir ${target.item.prerequisiteSubjectName} (${requirementLabel(target.item)}).`
+      : `${subjectName} ya no va a exigir cursar ${target.item.corequisiteSubjectName} al mismo tiempo.`;
+
+  return (
+    <ConfirmActionDialog
+      open={target !== null}
+      onOpenChange={(open) => !open && close()}
+      title={isPrerequisite ? '¿Quitar la correlativa?' : '¿Quitar el co-requisito?'}
+      description={description}
+      confirmLabel={`Quitar ${noun}`}
+      pending={mutation.isPending}
+      confirmDisabled={isPrerequisite && preview.isLoading}
+      buttonClassName="min-h-11"
+      onConfirm={confirm}
+    >
+      <div className="flex flex-col gap-3">
+        {isPrerequisite && <RemovalAffectedPlansNotice preview={preview.data} planLabel={planLabel} />}
+        <p className="text-size-12 text-ink-faint">Queda en el historial quién lo hizo y cuándo.</p>
+        {failed && (
+          <Notice tone="danger" icon={AlertTriangle} role="alert" title={`No pudimos quitar ${isPrerequisite ? 'la correlativa' : 'el co-requisito'}`}>
+            <span>No se cambió nada. Probá de nuevo.</span>
+          </Notice>
+        )}
+      </div>
+    </ConfirmActionDialog>
+  );
+}
+
+function PrerequisiteRow({ prerequisite, creation, canEdit, onRemove }) {
+  return (
+    <li className="flex items-center justify-between gap-3 py-2">
+      <div className="flex min-w-0 flex-col gap-1">
+        <b className="break-words text-size-13-5 font-bold text-ink">{prerequisite.prerequisiteSubjectName}</b>
+        <StatusPill tone="accent" icon={null}>
+          {requirementLabel(prerequisite)}
+        </StatusPill>
+        {creation && (
+          <span className="text-size-12 text-ink-faint">
+            Cargada por {creation.actorName} el {formatDate(creation.occurredAt)}
+          </span>
+        )}
+      </div>
+      {canEdit && (
+        <RemoveButton label={`Quitar correlativa ${prerequisite.prerequisiteSubjectName}`} onClick={() => onRemove(prerequisite)} />
+      )}
+    </li>
+  );
+}
+
+export function PanelCorrelativas({ open, onClose, programId, planId = null, programSubjectId, subjectName, planLabel }) {
   const { data: prerequisites, isLoading, isError, error, refetch } = usePrerequisites(programSubjectId);
   const {
     data: corequisites,
@@ -252,159 +363,193 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
     error: corequisitesError,
     refetch: refetchCorequisites,
   } = useCorequisites(programSubjectId);
-  const removePrerequisite = useRemovePrerequisite();
-  const removeCorequisite = useRemoveCorequisite();
+  const historyQuery = usePrerequisiteHistory(programSubjectId);
+  const { permissionCodes, isLoading: loadingPermissions } = useMyPermissions();
+  const canEdit = permissionCodes?.has(MANAGE_PROGRAMS_PERMISSION) ?? false;
   const [showForm, setShowForm] = useState(false);
+  const [showBulkForm, setShowBulkForm] = useState(false);
   const [showCoreqForm, setShowCoreqForm] = useState(false);
+  const [removalTarget, setRemovalTarget] = useState(null);
+  const [bulkResult, setBulkResult] = useState(null);
+  const [footerNode, setFooterNode] = useState(null);
 
-  async function handleRemove(id) {
-    try {
-      await removePrerequisite.mutateAsync(id);
-      toast.success('Correlativa eliminada');
-    } catch {
-      toast.error('No se pudo eliminar la correlativa.');
-    }
-  }
-
-  async function handleRemoveCorequisite(id) {
-    try {
-      await removeCorequisite.mutateAsync(id);
-      toast.success('Co-requisito eliminado');
-    } catch {
-      toast.error('No se pudo eliminar el co-requisito.');
-    }
-  }
+  const existingPrerequisiteIds = new Set((prerequisites ?? []).map((p) => p.prerequisiteProgramSubjectId));
+  const historyItems = historyQuery.data?.items;
 
   function handleClose() {
     setShowForm(false);
+    setShowBulkForm(false);
     setShowCoreqForm(false);
+    setBulkResult(null);
     onClose();
+  }
+
+  function handleBulkCreated(result) {
+    setShowBulkForm(false);
+    setBulkResult(result);
   }
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && handleClose()}>
-      <SheetContent className="flex flex-col gap-4 overflow-y-auto">
+      <SheetContent className="flex flex-col gap-0 overflow-hidden">
         <SheetHeader>
           <SheetTitle>Correlativas y co-requisitos</SheetTitle>
+          {subjectName && (
+            <SheetDescription>
+              {subjectName}
+              {planLabel ? ` · ${planLabel}` : ''}
+            </SheetDescription>
+          )}
         </SheetHeader>
 
-        {subjectName && (
-          <p className="text-size-13 text-ink-faint">
-            Para <span className="font-medium text-ink">{subjectName}</span>
-          </p>
-        )}
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
+          {!loadingPermissions && !canEdit && (
+            <ReadOnlyNotice>Para cambiar correlativas hace falta el permiso de Gestión académica.</ReadOnlyNotice>
+          )}
 
-        <div className="flex flex-col gap-1">
-          <p className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Correlativas</p>
-          <p className="text-size-12 text-ink-faint">Condición previa para cursar esta materia.</p>
+          <div className="flex flex-col gap-1">
+            <p className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Correlativas</p>
+            <p className="text-size-12 text-ink-faint">Condición previa para cursar esta materia.</p>
+          </div>
+
+          {isLoading && <Skeleton rows={3} />}
+
+          {isError && <LoadErrorState error={error} onRetry={refetch} resource="las correlativas" bare />}
+
+          {!isLoading && !isError && (prerequisites ?? []).length === 0 && (
+            <p className="text-size-13 text-ink-faint">Esta materia todavía no tiene correlativas.</p>
+          )}
+
+          {!isLoading && !isError && (prerequisites ?? []).length > 0 && (
+            <ul className="flex flex-col divide-y divide-neutral-bg">
+              {prerequisites.map((p) => (
+                <PrerequisiteRow
+                  key={p.id}
+                  prerequisite={p}
+                  creation={lastCreation(historyItems, p.prerequisiteProgramSubjectId)}
+                  canEdit={canEdit}
+                  onRemove={(item) => setRemovalTarget({ kind: 'prerequisite', item })}
+                />
+              ))}
+            </ul>
+          )}
+
+          {bulkResult && (
+            <Notice
+              tone="success"
+              icon={CircleCheck}
+              title={`Se ${pluralize(bulkResult.created, 'creó', 'crearon')} ${bulkResult.created} ${pluralize(bulkResult.created, 'correlativa', 'correlativas')}`}
+            >
+              {bulkResult.skipped > 0 && (
+                <span>
+                  Se {pluralize(bulkResult.skipped, 'omitió', 'omitieron')} {bulkResult.skipped}{' '}
+                  {pluralize(bulkResult.skipped, 'que ya existía.', 'que ya existían.')}
+                </span>
+              )}
+            </Notice>
+          )}
+
+          {canEdit && showBulkForm && (
+            <BulkPrerequisiteForm
+              programId={programId}
+              planId={planId}
+              programSubjectId={programSubjectId}
+              existingPrerequisiteIds={existingPrerequisiteIds}
+              footerNode={footerNode}
+              onCancel={() => setShowBulkForm(false)}
+              onCreated={handleBulkCreated}
+            />
+          )}
+
+          {canEdit && showForm && (
+            <FormAgregarCorrelativa
+              programId={programId}
+              planId={planId}
+              programSubjectId={programSubjectId}
+              onCancel={() => setShowForm(false)}
+            />
+          )}
+
+          {canEdit && !showForm && !showBulkForm && (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                className="min-h-11"
+                disabled={isError}
+                onClick={() => {
+                  setBulkResult(null);
+                  setShowBulkForm(true);
+                }}
+              >
+                Agregar varias
+              </Button>
+              <Button variant="outline" className="min-h-11" disabled={isError} onClick={() => setShowForm(true)}>
+                Agregar una
+              </Button>
+            </div>
+          )}
+
+          <div className="my-1 border-t border-neutral-bg" />
+
+          <div className="flex flex-col gap-1">
+            <p className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Co-requisitos</p>
+            <p className="text-size-12 text-ink-faint">Materia que debe cursarse simultáneamente.</p>
+          </div>
+
+          {loadingCorequisites && <Skeleton rows={2} />}
+
+          {corequisitesFailed && (
+            <LoadErrorState error={corequisitesError} onRetry={refetchCorequisites} resource="los co-requisitos" bare />
+          )}
+
+          {!loadingCorequisites && !corequisitesFailed && (corequisites ?? []).length === 0 && (
+            <p className="text-size-13 text-ink-faint">Sin co-requisitos definidos.</p>
+          )}
+
+          {!loadingCorequisites && !corequisitesFailed && (corequisites ?? []).length > 0 && (
+            <ul className="flex flex-col divide-y divide-neutral-bg">
+              {corequisites.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 py-2">
+                  <b className="min-w-0 break-words text-size-13-5 font-bold text-ink">{c.corequisiteSubjectName}</b>
+                  {canEdit && (
+                    <RemoveButton
+                      label={`Quitar co-requisito ${c.corequisiteSubjectName}`}
+                      onClick={() => setRemovalTarget({ kind: 'corequisite', item: c })}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {canEdit && showCoreqForm && (
+            <FormAgregarCorequisito
+              programId={programId}
+              planId={planId}
+              programSubjectId={programSubjectId}
+              onCancel={() => setShowCoreqForm(false)}
+            />
+          )}
+
+          {canEdit && !showCoreqForm && (
+            <Button variant="outline" className="min-h-11 self-start" disabled={corequisitesFailed} onClick={() => setShowCoreqForm(true)}>
+              Agregar co-requisito
+            </Button>
+          )}
+
+          <div className="my-1 border-t border-neutral-bg" />
+
+          <PrerequisiteHistoryList historyQuery={historyQuery} />
         </div>
 
-        {isLoading && <Skeleton rows={3} />}
+        <div ref={setFooterNode} />
 
-        {isError && <LoadErrorState error={error} onRetry={refetch} resource="las correlativas" bare />}
-
-        {!isLoading && !isError && (prerequisites ?? []).length === 0 && !showForm && (
-          <p className="text-size-13 text-ink-faint">Sin correlativas definidas.</p>
-        )}
-
-        {!isLoading && !isError && (prerequisites ?? []).length > 0 && (
-          <div className="flex flex-col divide-y divide-neutral-bg">
-            {prerequisites.map((p) => (
-              <div key={p.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0">
-                  <span className="block text-size-12 font-bold uppercase tracking-widest text-ink-faint">
-                    {p.prerequisiteSubjectCode}
-                  </span>
-                  <span className="block truncate text-size-13-5 font-medium text-ink">
-                    {p.prerequisiteSubjectName}
-                  </span>
-                  <span className="text-size-12 text-ink-faint">
-                    {REQUIREMENT_TYPE_LABELS[p.requirementType] ?? p.requirementType}
-                    {p.minGrade != null && ` · nota mín. ${p.minGrade}`}
-                  </span>
-                </div>
-                <Button
-                  variant="ghost-destructive"
-                  size="icon-sm"
-                  type="button"
-                  onClick={() => handleRemove(p.id)}
-                  disabled={removePrerequisite.isPending}
-                  className="shrink-0">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {showForm ? (
-          <FormAgregarCorrelativa
-            programId={programId}
-            planId={planId}
-            programSubjectId={programSubjectId}
-            onCancel={() => setShowForm(false)}
-          />
-        ) : (
-          <Button variant="outline" size="sm" disabled={isError} onClick={() => setShowForm(true)} className="self-start">
-            + Agregar correlativa
-          </Button>
-        )}
-
-        <div className="my-1 border-t border-neutral-bg" />
-
-        <div className="flex flex-col gap-1">
-          <p className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Co-requisitos</p>
-          <p className="text-size-12 text-ink-faint">Materia que debe cursarse simultáneamente.</p>
-        </div>
-
-        {loadingCorequisites && <Skeleton rows={2} />}
-
-        {corequisitesFailed && (
-          <LoadErrorState error={corequisitesError} onRetry={refetchCorequisites} resource="los co-requisitos" bare />
-        )}
-
-        {!loadingCorequisites && !corequisitesFailed && (corequisites ?? []).length === 0 && !showCoreqForm && (
-          <p className="text-size-13 text-ink-faint">Sin co-requisitos definidos.</p>
-        )}
-
-        {!loadingCorequisites && !corequisitesFailed && (corequisites ?? []).length > 0 && (
-          <div className="flex flex-col divide-y divide-neutral-bg">
-            {corequisites.map((c) => (
-              <div key={c.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0">
-                  <span className="block text-size-12 font-bold uppercase tracking-widest text-ink-faint">
-                    {c.corequisiteSubjectCode}
-                  </span>
-                  <span className="block truncate text-size-13-5 font-medium text-ink">
-                    {c.corequisiteSubjectName}
-                  </span>
-                </div>
-                <Button
-                  variant="ghost-destructive"
-                  size="icon-sm"
-                  type="button"
-                  onClick={() => handleRemoveCorequisite(c.id)}
-                  disabled={removeCorequisite.isPending}
-                  className="shrink-0">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {showCoreqForm ? (
-          <FormAgregarCorequisito
-            programId={programId}
-            planId={planId}
-            programSubjectId={programSubjectId}
-            onCancel={() => setShowCoreqForm(false)}
-          />
-        ) : (
-          <Button variant="outline" size="sm" disabled={corequisitesFailed} onClick={() => setShowCoreqForm(true)} className="self-start">
-            + Agregar co-requisito
-          </Button>
-        )}
+        <RemovalDialog
+          target={removalTarget}
+          subjectName={subjectName}
+          planLabel={planLabel}
+          onClose={() => setRemovalTarget(null)}
+        />
       </SheetContent>
     </Sheet>
   );

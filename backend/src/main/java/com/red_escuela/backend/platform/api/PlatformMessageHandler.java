@@ -8,4 +8,8 @@ public abstract class PlatformMessageHandler {
     public abstract String type();
 
     public abstract JsonNode accept(InboundMessage message);
+
+    public JsonNode accept(Long instituteId, InboundMessage message) {
+        return accept(message);
+    }
 }

@@ -615,6 +615,7 @@ export function CarreraDetalle() {
         planId={shownPlan?.id ?? null}
         programSubjectId={correlativaPs?.id}
         subjectName={correlativaPs?.subjectName}
+        planLabel={shownPlan ? `versión ${shownPlan.versionNumber}` : undefined}
       />
 
       <ConfirmActionDialog

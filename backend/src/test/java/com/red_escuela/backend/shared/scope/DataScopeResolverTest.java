@@ -1,6 +1,7 @@
 package com.red_escuela.backend.shared.scope;
 
 import com.red_escuela.backend.shared.permission.PermissionGate;
+import com.red_escuela.backend.testsupport.PermissionGates;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ class DataScopeResolverTest {
     private DataScopeResolver resolverGranting(Map<String, Set<String>> permissionsByRole) {
         PermissionSnapshotCache cache = mock(PermissionSnapshotCache.class);
         when(cache.current()).thenReturn(new PermissionSnapshot(permissionsByRole));
-        return new DataScopeResolver(new PermissionGate(cache), List.of(teachingSource, preceptorSource));
+        return new DataScopeResolver(PermissionGates.withoutPersonExtensions(cache), List.of(teachingSource, preceptorSource));
     }
 
     private static Authentication personWithRoles(String... roles) {
@@ -63,7 +64,7 @@ class DataScopeResolverTest {
     void givenRoleWithoutAnyPermissionAndNoLinks_whenResolving_thenNothingIsCovered() {
         PermissionSnapshotCache cache = mock(PermissionSnapshotCache.class);
         when(cache.current()).thenReturn(new PermissionSnapshot(Map.of()));
-        DataScopeResolver resolver = new DataScopeResolver(new PermissionGate(cache), List.of(personId -> DataScopeLinks.none()));
+        DataScopeResolver resolver = new DataScopeResolver(PermissionGates.withoutPersonExtensions(cache), List.of(personId -> DataScopeLinks.none()));
 
         DataScope scope = resolver.resolve(personWithRoles("ROLE_PROBE"), PERMISSION);
 

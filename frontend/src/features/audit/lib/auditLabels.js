@@ -87,6 +87,7 @@ const ACTIONS = {
   PRECEPTOR_COVERAGE_CANCELLED: ['Reemplazo temporal de preceptor cancelado', 'warning'],
   DOCUMENT_SETTINGS_CHANGED: ['Configuración de emisión de documentos modificada', 'accent'],
   ATTENDANCE_RISK_THRESHOLD_CHANGED: ['Umbral de riesgo de asistencia modificado', 'accent'],
+  EXAM_BOARD_SETTINGS_CHANGED: ['Parámetros de mesas de examen modificados', 'accent'],
   DEBT_BLOCK_RULE_CHANGED: ['Regla general de bloqueo por deuda modificada', 'accent'],
   DEBT_BLOCK_EXCEPTION_GRANTED: ['Habilitación al bloqueo por deuda otorgada', 'accent'],
   DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],
@@ -131,6 +132,11 @@ const ACTIONS = {
   PLAN_TRANSITION_BATCH_PREVIEWED: ['Vista previa de pase de plan generada', 'info'],
   PLAN_MAPPING_SUBMITTED: ['Mapeo entre planes enviado al Director', 'info'],
   PLAN_MAPPING_RETURNED: ['Mapeo entre planes devuelto con observaciones', 'warning'],
+  PERSON_PERMISSION_EXTENDED: ['Permiso agregado a una persona', 'info'],
+  PERSON_PERMISSION_REDUCED: ['Permiso quitado a una persona', 'warning'],
+  PERSON_PERMISSION_REVOKED: ['Permiso de una persona revocado', 'warning'],
+  PERSON_PERMISSION_EXPIRED: ['Permiso de una persona vencido', 'neutral'],
+  PERSON_PERMISSIONS_RESTORED: ['Permisos de una persona restaurados a los de su rol', 'info'],
   DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
   WHATSAPP_DAILY_LIMIT_CHANGED: ['Tope diario de WhatsApp modificado', 'warning'],
@@ -141,6 +147,9 @@ const ACTIONS = {
   MIRROR_EXTERNAL_PAYER_MARKED: ['Alumno marcado como que paga por fuera', 'accent'],
   MIRROR_EXTERNAL_PAYER_UNMARKED: ['Marca de pago por fuera retirada', 'neutral'],
   BILLING_RECIPIENT_CHANGED: ['Datos de facturación cambiados', 'accent'],
+  PLATFORM_FEEDBACK_STATUS_CHANGED: ['Estado de un feedback cambiado', 'info'],
+  PLATFORM_FEEDBACK_NOTE_ADDED: ['Nota agregada a un feedback', 'neutral'],
+  PLATFORM_FEEDBACK_EXPORTED: ['Feedback exportado a CSV', 'warning'],
 };
 
 const ENTITIES = {
@@ -190,6 +199,7 @@ const ENTITIES = {
   BILLING_RECIPIENT_PROFILE: 'Datos de facturación',
   PLATFORM_INSTITUTE: 'Instituto del panel',
   EVENT_PUBLICATION: 'Evento interno',
+  PLATFORM_FEEDBACK: 'Feedback de usuarios',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
   PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',

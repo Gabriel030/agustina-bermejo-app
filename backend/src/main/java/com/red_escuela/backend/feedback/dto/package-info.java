@@ -1,5 +1,5 @@
 /**
- * <b>Qué es</b>: los DTO de request y response del feedback.
+ * <b>Qué es</b>: los DTO de request y response del feedback del recibo de una imagen en la central y de la bandeja del dueño.
  *
  * <p><b>Expone</b>: nada fuera del módulo {@code feedback}.
  *
