@@ -5,6 +5,8 @@ import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.api.SubjectNotFoundException;
 import com.red_escuela.backend.e34b.ReproductionFixture;
+import com.red_escuela.backend.enrollment.api.ProgramProgressReader;
+import com.red_escuela.backend.enrollment.api.ProgramProgressView;
 import com.red_escuela.backend.enrollment.dto.SubjectGraduationImpactResponse;
 import com.red_escuela.backend.enrollment.dto.SubjectGraduationImpactResponse.GraduationImpactEnrollmentResponse;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
@@ -28,6 +30,8 @@ class SubjectGraduationImpactIT extends ReproductionFixture {
 
     @Autowired
     private PreviewSubjectGraduationImpactUseCase previewSubjectGraduationImpactUseCase;
+    @Autowired
+    private ProgramProgressReader programProgressReader;
 
     private Program program;
     private Subject algebra;
@@ -133,6 +137,31 @@ class SubjectGraduationImpactIT extends ReproductionFixture {
                 .isInstanceOf(SubjectNotFoundException.class);
     }
 
+    @Test
+    void givenSubjectStoredAsExcludedFromGraduation_whenProgress_thenTheEnrollmentIsEligibleWithoutIt() {
+        history.setExcludedFromGraduation(true);
+        ProgramEnrollment enrollment = enrollmentApproving(ProgramEnrollmentStatus.ENROLLED, algebra);
+
+        ProgramProgressView progress = programProgressReader.calculateProgress(enrollment.getId());
+
+        assertThat(progress.pendingMandatorySubjects()).isEmpty();
+        assertThat(progress.eligibleToComplete()).isTrue();
+    }
+
+    @Test
+    void givenSubjectStoredAsExcludedFromAverage_whenProgress_thenItsScoreIsNotAveraged() {
+        history.setExcludedFromAverage(true);
+        ProgramEnrollment enrollment = programEnrollment(student(), program, ProgramEnrollmentStatus.ENROLLED);
+        approve(enrollment, algebra, "8.00");
+        approve(enrollment, history, "2.00");
+        flushAndClear();
+
+        ProgramProgressView progress = programProgressReader.calculateProgress(enrollment.getId());
+
+        assertThat(progress.overallAverage().value()).isEqualByComparingTo("8.00");
+        assertThat(progress.eligibleToComplete()).isTrue();
+    }
+
     private ProgramEnrollment enrollmentApproving(ProgramEnrollmentStatus status, Subject... approved) {
         ProgramEnrollment enrollment = programEnrollment(student(), program, status);
         for (Subject subject : approved) {
@@ -143,8 +172,12 @@ class SubjectGraduationImpactIT extends ReproductionFixture {
     }
 
     private void approve(ProgramEnrollment enrollment, Subject subject) {
+        approve(enrollment, subject, "8.00");
+    }
+
+    private void approve(ProgramEnrollment enrollment, Subject subject, String score) {
         var sectionEnrollment = sectionEnrollment(enrollment, section(subject, term), EnrollmentStatus.APPROVED);
-        sectionEnrollment.setFinalScore(Grade.of(new BigDecimal("8.00")));
+        sectionEnrollment.setFinalScore(Grade.of(new BigDecimal(score)));
         sectionEnrollment.setFinalScoreDate(LocalDate.of(2026, 7, 1));
     }
 }
