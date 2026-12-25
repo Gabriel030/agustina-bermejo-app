@@ -33,7 +33,7 @@ public class InstituteMessageReceiver {
 
     private InboundMessageResult receiveOne(Long instituteId, InboundMessage message) {
         try {
-            JsonNode payloadToKeep = messageValidator.validatedPayloadOf(message);
+            JsonNode payloadToKeep = messageValidator.validatedPayloadOf(instituteId, message);
             return messageRecorder.recordOnce(instituteId, message, payloadToKeep);
         } catch (MessageRejectedException rejection) {
             return InboundMessageResult.rejected(message.messageId(), rejection.reason());

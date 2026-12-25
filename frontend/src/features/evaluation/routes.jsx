@@ -10,6 +10,7 @@ const DocenteClosureSheet = lazyPage(() => import('@/features/evaluation/pages/D
 const ClosureListPage = lazyPage(() => import('@/features/evaluation/pages/ClosureListPage'), 'ClosureListPage');
 const StaffClosureSheet = lazyPage(() => import('@/features/evaluation/pages/StaffClosureSheet'), 'StaffClosureSheet');
 const DirectorSectionGrades = lazyPage(() => import('@/features/evaluation/pages/DirectorSectionGrades'), 'DirectorSectionGrades');
+const GradingRuleSimulatorPage = lazyPage(() => import('@/features/evaluation/pages/GradingRuleSimulatorPage'), 'GradingRuleSimulatorPage');
 
 export const routes = {
   public: [],
@@ -30,6 +31,7 @@ export const routes = {
     { roles: ['administrativo'], path: 'cierres-de-comision', trail: [['Cierres de comisión']], element: <ClosureListPage role="administrativo" /> },
     { roles: ['director'], path: 'cierres-de-comision', trail: [['Cierres de comisión']], element: <ClosureListPage role="director" /> },
     { roles: ['director'], path: 'esquemas-evaluacion', trail: [['Esquemas de evaluación']], element: <DirectorEsquemasEvaluacion /> },
+    { roles: ['director', 'subdirector'], path: 'reglas-de-aprobacion', trail: [['Reglas de aprobación']], element: <GradingRuleSimulatorPage /> },
     { roles: ['director'], path: 'revisar-configuracion/:sectionId', trail: HOOK_TRAIL, element: <DirectorRevisarConfiguracion /> },
     { roles: ['director'], path: 'aprobaciones/configuracion-evaluacion', trail: [['Aprobaciones', 'aprobaciones'], ['Configuración de evaluación']], element: <ApprovalsTypeRedirect type="configuracion-evaluacion" /> },
     { roles: ['director'], path: 'aprobaciones/notas-por-publicar', trail: [['Aprobaciones', 'aprobaciones'], ['Notas por publicar']], element: <ApprovalsTypeRedirect type="notas-por-publicar" /> },

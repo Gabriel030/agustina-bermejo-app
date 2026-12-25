@@ -8,6 +8,7 @@ import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest
 import com.red_escuela.backend.academicstructure.dto.UpdateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.domain.PlanEditMode;
 import com.red_escuela.backend.academicstructure.domain.CurricularTerm;
+import com.red_escuela.backend.academicstructure.domain.prerequisite.CurricularSlot;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.ElectiveGroup;
 import com.red_escuela.backend.academicstructure.entity.Program;
@@ -63,6 +64,7 @@ public class ProgramSubjectService {
     private final CurriculumPlanRepository curriculumPlanRepository;
     private final CurrentCurriculumPlanProvider currentPlanProvider;
     private final CurriculumPlanEditPolicy editPolicy;
+    private final PrerequisiteHistoryRecorder historyRecorder;
 
     public ProgramSubjectService(
             ProgramSubjectRepository programSubjectRepository,
@@ -74,7 +76,8 @@ public class ProgramSubjectService {
             ProgramSubjectCorequisiteRepository corequisiteRepository,
             CurriculumPlanRepository curriculumPlanRepository,
             CurrentCurriculumPlanProvider currentPlanProvider,
-            CurriculumPlanEditPolicy editPolicy) {
+            CurriculumPlanEditPolicy editPolicy,
+            PrerequisiteHistoryRecorder historyRecorder) {
         this.programSubjectRepository = programSubjectRepository;
         this.programRepository = programRepository;
         this.subjectRepository = subjectRepository;
@@ -85,6 +88,7 @@ public class ProgramSubjectService {
         this.curriculumPlanRepository = curriculumPlanRepository;
         this.currentPlanProvider = currentPlanProvider;
         this.editPolicy = editPolicy;
+        this.historyRecorder = historyRecorder;
     }
 
     @Transactional
@@ -259,11 +263,14 @@ public class ProgramSubjectService {
         prerequisite.setMinGrade(Grade.ofNullable(request.minGrade()));
         prerequisite.setNotes(request.notes());
 
+        ProgramSubjectPrerequisite saved;
         try {
-            return prerequisiteRepository.saveAndFlush(prerequisite);
+            saved = prerequisiteRepository.saveAndFlush(prerequisite);
         } catch (DataIntegrityViolationException e) {
             throw new PrerequisiteAlreadyExistsException(objetivo.getId(), prerequisitePropuesto.getId());
         }
+        historyRecorder.recordPrerequisiteCreated(saved);
+        return saved;
     }
 
     private void requireChronologyKeptWithPrerequisites(ProgramSubject subject) {
@@ -285,25 +292,18 @@ public class ProgramSubjectService {
     }
 
     private void validateChronologicalOrder(ProgramSubject objetivo, ProgramSubject prerequisito) {
-        if (objetivo.getCurricularYear() == null || objetivo.getCurricularTerm() == null
-                || prerequisito.getCurricularYear() == null || prerequisito.getCurricularTerm() == null) {
+        CurricularSlot targetSlot = new CurricularSlot(objetivo.getCurricularYear(), objetivo.getCurricularTerm());
+        CurricularSlot prerequisiteSlot = new CurricularSlot(prerequisito.getCurricularYear(), prerequisito.getCurricularTerm());
+        if (!targetSlot.isPlaced() || !prerequisiteSlot.isPlaced()) {
             return;
         }
-        if (finCronologico(prerequisito) >= inicioCronologico(objetivo)) {
+        if (!prerequisiteSlot.endsBeforeStartOf(targetSlot)) {
             throw new InvalidPrerequisiteException(
                     "\"" + prerequisito.getSubject().getName() + "\" no puede ser correlativa de \""
                             + objetivo.getSubject().getName()
                             + "\": tiene que cursarse y terminar antes de que empiece, no puede compartir "
                             + "cuatrimestre ni año de cursada con ella");
         }
-    }
-
-    private int inicioCronologico(ProgramSubject ps) {
-        return (ps.getCurricularYear() - 1) * 2 + (ps.getCurricularTerm() == CurricularTerm.SECOND ? 2 : 1);
-    }
-
-    private int finCronologico(ProgramSubject ps) {
-        return (ps.getCurricularYear() - 1) * 2 + (ps.getCurricularTerm() == CurricularTerm.FIRST ? 1 : 2);
     }
 
     private boolean seCreariaUnCiclo(Long programSubjectObjetivoId, Long prerequisitePropuestoId) {
@@ -340,6 +340,7 @@ public class ProgramSubjectService {
         ProgramSubjectPrerequisite prerequisite = prerequisiteRepository.findById(prerequisiteId)
                 .orElseThrow(() -> new PrerequisiteNotFoundException(prerequisiteId));
         editPolicy.lockEditableStructureOf(prerequisite.getProgramSubject().getPlan().getId(), mode);
+        historyRecorder.recordPrerequisiteRemoved(prerequisite);
         prerequisiteRepository.delete(prerequisite);
     }
 
@@ -394,11 +395,14 @@ public class ProgramSubjectService {
         link.setProgramSubject(subject);
         link.setCorequisiteProgramSubject(corequisite);
 
+        ProgramSubjectCorequisite saved;
         try {
-            return corequisiteRepository.saveAndFlush(link);
+            saved = corequisiteRepository.saveAndFlush(link);
         } catch (DataIntegrityViolationException e) {
             throw new CorequisiteAlreadyExistsException(subject.getId(), corequisite.getId());
         }
+        historyRecorder.recordCorequisiteCreated(saved);
+        return saved;
     }
 
     public List<ProgramSubjectCorequisite> listCorequisites(Long programSubjectId) {
@@ -415,6 +419,7 @@ public class ProgramSubjectService {
         ProgramSubjectCorequisite link = corequisiteRepository.findById(corequisiteId)
                 .orElseThrow(() -> new CorequisiteNotFoundException(corequisiteId));
         editPolicy.lockEditableStructureOf(link.getProgramSubject().getPlan().getId(), mode);
+        historyRecorder.recordCorequisiteRemoved(link);
         corequisiteRepository.delete(link);
     }
 

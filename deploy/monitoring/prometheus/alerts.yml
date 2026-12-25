@@ -166,6 +166,14 @@ groups:
           summary: "Hay una publicacion de eventos (outbox) sin completar hace mas de 1 hora: algun consumidor no se recupera"
           description: "Antiguedad de la mas vieja: {{ $value | humanizeDuration }}. Si pasa a dead-letter avisa EventDeadLetterNotEmpty. Ver el log del backend (publicaciones incompletas) y EventPublicationResubmissionJob."
 
+      - alert: FeedbackAttachmentUploadStuck
+        expr: feedback_attachment_upload_oldest_seconds{job="backend"} > 86400
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: "Hay una imagen de feedback sin subir a la central hace mas de 24 horas"
+          description: "Antiguedad de la mas vieja: {{ $value | humanizeDuration }}. Ver el log del backend (FeedbackAttachmentUploadJob), el estado de PanelOutboxSenderJob y si la central acepta la credencial del instituto."
+
       - alert: MpWebhookBacklog
         expr: scheduled_job_backlog_seconds{job="backend",exported_job="MpWebhookReceivedEventReprocessingJob"} > 3600
         for: 10m

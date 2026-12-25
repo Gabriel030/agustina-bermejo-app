@@ -5,7 +5,7 @@ import com.red_escuela.backend.billing.payment.exception.IdempotencyKeyConflictE
 import com.red_escuela.backend.billing.payment.service.IdempotencyRecordCleanupJob;
 import com.red_escuela.backend.billing.payment.service.IdempotencyRecordService;
 import tools.jackson.databind.ObjectMapper;
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperation;
 import com.red_escuela.backend.billing.operation.BillingOperationOutcome;
 import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
@@ -192,7 +192,7 @@ class IdempotencyKeyHandlerIT extends AbstractIntegrationTest {
     private BillingOperationPipeline pipelineThatMayRequireAuthorization() {
         com.red_escuela.backend.billing.operation.PreProcessingHandler<TestCommand> authorization = (type, context, prior) ->
                 authorizationRequired.get() && prior == PriorAuthorization.ABSENT
-                        ? PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, "needs the director")
+                        ? PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "needs the director")
                         : PreProcessingResult.proceed();
         com.red_escuela.backend.billing.operation.OperationHandlerRegistry registry = new com.red_escuela.backend.billing.operation.OperationHandlerRegistry(List.of(
                 new OperationPreHandlers(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS,

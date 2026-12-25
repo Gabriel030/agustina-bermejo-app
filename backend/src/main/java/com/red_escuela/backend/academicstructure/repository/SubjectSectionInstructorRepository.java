@@ -17,6 +17,9 @@ public interface SubjectSectionInstructorRepository extends JpaRepository<Subjec
 
     List<SubjectSectionInstructor> findByInstructorId(Long instructorId);
 
+    @Query("select distinct l.instructor.id from SubjectSectionInstructor l where l.section.subject.id = :subjectId and l.role = :role order by l.instructor.id")
+    List<Long> findDistinctInstructorIdsBySubjectIdAndRole(@Param("subjectId") Long subjectId, @Param("role") InstructorRole role);
+
     boolean existsByInstructorIdAndSectionSubjectId(Long instructorId, Long subjectId);
 
     boolean existsBySectionIdAndInstructorId(Long sectionId, Long instructorId);

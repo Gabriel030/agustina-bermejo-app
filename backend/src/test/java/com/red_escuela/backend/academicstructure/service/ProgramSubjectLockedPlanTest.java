@@ -61,7 +61,8 @@ class ProgramSubjectLockedPlanTest {
                 Mockito.mock(SubjectRepository.class), Mockito.mock(ElectiveGroupRepository.class),
                 Mockito.mock(ProgramElectiveGroupRepository.class), prerequisiteRepository, corequisiteRepository,
                 curriculumPlanRepository, Mockito.mock(CurrentCurriculumPlanProvider.class),
-                new CurriculumPlanEditPolicy(enrollmentActivityPort, curriculumPlanRepository));
+                new CurriculumPlanEditPolicy(enrollmentActivityPort, curriculumPlanRepository),
+                Mockito.mock(PrerequisiteHistoryRecorder.class));
     }
 
     private CurriculumPlan plan(long id, CurriculumPlanStatus status) {
