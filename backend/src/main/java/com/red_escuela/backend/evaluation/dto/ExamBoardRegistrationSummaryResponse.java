@@ -25,5 +25,9 @@ public record ExamBoardRegistrationSummaryResponse(
         @Schema(nullable = true) Long gradeItemId,
         @Schema(nullable = true) ExamBoardFinalResult result,
         FinalExamEligibilityResponse finalExamEligibility,
-        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) ExamBoardManualRegistrationResponse manualRegistration) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) ExamBoardManualRegistrationResponse manualRegistration,
+        @Schema(nullable = true) Grade writtenScore,
+        @Schema(nullable = true) Grade oralScore,
+        @Schema(nullable = true) Grade pendingFinalScore,
+        @Schema(nullable = true) Long pendingFinalChangeId) {
 }

@@ -1,8 +1,12 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
+import com.red_escuela.backend.evaluation.domain.ExamBoardGradeChangeDraft;
 import com.red_escuela.backend.evaluation.dto.ExamBoardFinalGradeEntryRequest;
 import com.red_escuela.backend.evaluation.dto.ExamBoardFinalGradesResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
+import com.red_escuela.backend.evaluation.entity.ExamBoardGradeChangeStatus;
+import com.red_escuela.backend.evaluation.entity.ExamBoardGradeField;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
@@ -10,15 +14,18 @@ import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.exception.ExamBoardCanceledException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardClosedException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardFinalGradeRowRejectedException;
+import com.red_escuela.backend.evaluation.exception.ExamBoardGradeChangePendingException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotFoundException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardRegistrationNotFoundException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardRegistrationWithdrawnException;
 import com.red_escuela.backend.evaluation.exception.InvalidExamBoardFinalGradeEntryException;
 import com.red_escuela.backend.evaluation.exception.NotExamBoardTribunalMemberException;
+import com.red_escuela.backend.evaluation.repository.ExamBoardGradeChangeRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
+import com.red_escuela.backend.shared.domain.Grade;
 import com.red_escuela.backend.shared.exception.BadRequestException;
 import com.red_escuela.backend.shared.exception.ConflictException;
 import com.red_escuela.backend.shared.exception.ErrorCodeResponse;
@@ -32,6 +39,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -47,6 +55,10 @@ public class ExamBoardFinalGradesRecorder {
     private final ExamBoardRegistrationSummaryBuilder summaryBuilder;
     private final ExamBoardTakenChecker takenChecker;
     private final ExamBoardFinalScoreApplier finalScoreApplier;
+    private final ExamBoardGradeChangeRecorder changeRecorder;
+    private final ExamBoardGradeChangeRepository changeRepository;
+    private final ExamBoardGradeCircuitResolver circuitResolver;
+    private final AcademicReferenceFinder academicReferenceFinder;
 
     public ExamBoardFinalGradesRecorder(
             ExamBoardRepository examBoardRepository,
@@ -56,7 +68,11 @@ public class ExamBoardFinalGradesRecorder {
             GradeItemRecorder gradeItemRecorder,
             ExamBoardRegistrationSummaryBuilder summaryBuilder,
             ExamBoardTakenChecker takenChecker,
-            ExamBoardFinalScoreApplier finalScoreApplier) {
+            ExamBoardFinalScoreApplier finalScoreApplier,
+            ExamBoardGradeChangeRecorder changeRecorder,
+            ExamBoardGradeChangeRepository changeRepository,
+            ExamBoardGradeCircuitResolver circuitResolver,
+            AcademicReferenceFinder academicReferenceFinder) {
         this.examBoardRepository = examBoardRepository;
         this.examBoardInstructorRepository = examBoardInstructorRepository;
         this.examBoardRegistrationRepository = examBoardRegistrationRepository;
@@ -65,6 +81,10 @@ public class ExamBoardFinalGradesRecorder {
         this.summaryBuilder = summaryBuilder;
         this.takenChecker = takenChecker;
         this.finalScoreApplier = finalScoreApplier;
+        this.changeRecorder = changeRecorder;
+        this.changeRepository = changeRepository;
+        this.circuitResolver = circuitResolver;
+        this.academicReferenceFinder = academicReferenceFinder;
     }
 
     @Transactional
@@ -74,13 +94,14 @@ public class ExamBoardFinalGradesRecorder {
                 .orElseThrow(() -> new ExamBoardNotFoundException(examBoardId));
         requireOpenBoardOfTribunalMember(board, instructorId);
         requireDistinctRegistrations(entries);
+        Long actorPersonId = academicReferenceFinder.findInstructor(instructorId).getPerson().getId();
 
         Map<Long, ExamBoardRegistration> registrations = lockRegistrations(examBoardId, entries);
         List<GradeItem> boardGrades = gradeItemRepository.findByExamBoardId(examBoardId);
         entries.stream()
                 .sorted(Comparator.comparing((ExamBoardFinalGradeEntryRequest entry) -> isCourse(registrations.get(entry.registrationId())))
                         .thenComparing(entry -> enrollmentIdOf(registrations.get(entry.registrationId()))))
-                .forEach(entry -> recordRow(board, instructorId, entry, registrations, boardGrades));
+                .forEach(entry -> recordRow(board, instructorId, actorPersonId, entry, registrations, boardGrades));
 
         List<ExamBoardRegistration> touched = entries.stream()
                 .map(entry -> registrations.get(entry.registrationId()))
@@ -126,9 +147,10 @@ public class ExamBoardFinalGradesRecorder {
     }
 
     private void recordRow(
-            ExamBoard board, Long instructorId, ExamBoardFinalGradeEntryRequest entry,
+            ExamBoard board, Long instructorId, Long actorPersonId, ExamBoardFinalGradeEntryRequest entry,
             Map<Long, ExamBoardRegistration> registrations, List<GradeItem> boardGrades) {
         ExamBoardRegistration registration = registrations.get(entry.registrationId());
+        RowContext context = new RowContext(board, instructorId, actorPersonId, registration, entry.reason());
         try {
             if (registration.getStatus() == ExamBoardRegistrationStatus.WITHDRAWN) {
                 throw new ExamBoardRegistrationWithdrawnException(registration.getId());
@@ -138,35 +160,87 @@ public class ExamBoardFinalGradesRecorder {
                     .findFirst()
                     .orElse(null);
             if (entry.markedAbsent()) {
-                markAbsent(board, instructorId, entry, registration, existing);
+                markAbsent(context, existing);
             } else {
-                loadScore(board, instructorId, entry, registration, existing);
+                loadScores(context, entry, existing);
             }
         } catch (BadRequestException | ConflictException | ForbiddenException | NotFoundException failure) {
             throw rejected(entry.registrationId(), failure);
         }
     }
 
-    private void markAbsent(
-            ExamBoard board, Long instructorId, ExamBoardFinalGradeEntryRequest entry,
-            ExamBoardRegistration registration, GradeItem existing) {
+    private void markAbsent(RowContext context, GradeItem existing) {
+        ExamBoardRegistration registration = context.registration();
         if (existing != null && existing.getScore() != null) {
+            Grade previousFinal = existing.getScore();
             if (isCourse(registration)) {
                 gradeItemRecorder.clearCourseEnrollmentFinal(
-                        enrollmentIdOf(registration), instructorId, board.getId(), entry.reason());
+                        enrollmentIdOf(registration), context.instructorId(), context.board().getId(), context.reason());
             } else {
                 gradeItemRecorder.clearProgramEnrollmentFinal(
-                        enrollmentIdOf(registration), instructorId, board.getId(), entry.reason());
+                        enrollmentIdOf(registration), context.instructorId(), context.board().getId(), context.reason());
             }
+            recordApplied(context, ExamBoardGradeField.FINAL, previousFinal, null);
         }
+        recordApplied(context, ExamBoardGradeField.WRITTEN, registration.getWrittenScore(), null);
+        recordApplied(context, ExamBoardGradeField.ORAL, registration.getOralScore(), null);
+        registration.clearPartialScores();
         registration.setStatus(ExamBoardRegistrationStatus.ABSENT);
     }
 
-    private void loadScore(
-            ExamBoard board, Long instructorId, ExamBoardFinalGradeEntryRequest entry,
-            ExamBoardRegistration registration, GradeItem existing) {
-        finalScoreApplier.apply(board, registration, existing, entry.score(), entry.reason(), instructorId);
+    private void loadScores(RowContext context, ExamBoardFinalGradeEntryRequest entry, GradeItem existing) {
+        ExamBoardRegistration registration = context.registration();
+        if (entry.writtenScore() != null) {
+            recordApplied(context, ExamBoardGradeField.WRITTEN, registration.getWrittenScore(), entry.writtenScore());
+            registration.setWrittenScore(entry.writtenScore());
+        }
+        if (entry.oralScore() != null) {
+            recordApplied(context, ExamBoardGradeField.ORAL, registration.getOralScore(), entry.oralScore());
+            registration.setOralScore(entry.oralScore());
+        }
+        if (entry.score() != null) {
+            loadFinal(context, entry.score(), existing);
+        }
         registration.setStatus(ExamBoardRegistrationStatus.REGISTERED);
+    }
+
+    private void loadFinal(RowContext context, Grade score, GradeItem existing) {
+        Grade previousFinal = existing == null ? null : existing.getScore();
+        boolean changes = !score.equals(previousFinal);
+        if (changes && circuitResolver.requiresAuthorization(context.board())) {
+            proposeFinal(context, previousFinal, score);
+            return;
+        }
+        finalScoreApplier.apply(context.board(), context.registration(), existing, score, context.reason(), context.instructorId());
+        recordApplied(context, ExamBoardGradeField.FINAL, previousFinal, score);
+    }
+
+    private void proposeFinal(RowContext context, Grade previousFinal, Grade score) {
+        Long registrationId = context.registration().getId();
+        if (changeRepository.existsByRegistrationIdAndFieldAndStatus(
+                registrationId, ExamBoardGradeField.FINAL, ExamBoardGradeChangeStatus.PENDING_AUTHORIZATION)) {
+            throw new ExamBoardGradeChangePendingException(registrationId);
+        }
+        if (previousFinal != null) {
+            PublishedGradeCorrector.requireValidReason(context.reason());
+        }
+        changeRecorder.recordPending(draftOf(context, ExamBoardGradeField.FINAL, previousFinal, score));
+    }
+
+    private void recordApplied(RowContext context, ExamBoardGradeField field, Grade previousScore, Grade newScore) {
+        if (Objects.equals(previousScore, newScore)) {
+            return;
+        }
+        changeRecorder.recordApplied(draftOf(context, field, previousScore, newScore));
+    }
+
+    private ExamBoardGradeChangeDraft draftOf(RowContext context, ExamBoardGradeField field, Grade previousScore, Grade newScore) {
+        return new ExamBoardGradeChangeDraft(context.board().getId(), context.registration().getId(), field, previousScore,
+                newScore, context.reason(), context.actorPersonId(), context.instructorId());
+    }
+
+    private record RowContext(ExamBoard board, Long instructorId, Long actorPersonId, ExamBoardRegistration registration,
+                              String reason) {
     }
 
     private ExamBoardFinalGradeRowRejectedException rejected(Long registrationId, RuntimeException failure) {

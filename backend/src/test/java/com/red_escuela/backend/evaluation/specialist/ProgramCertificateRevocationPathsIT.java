@@ -251,7 +251,7 @@ class ProgramCertificateRevocationPathsIT extends AbstractIntegrationTest {
         entityManager.flush();
 
         examBoardFinalGradesRecorder.record(board.getId(), withdrawn.instructor().getId(),
-                List.of(new ExamBoardFinalGradeEntryRequest(remainingRegistration.getId(), Grade.of(BigDecimal.valueOf(8.0)), null, null)));
+                List.of(new ExamBoardFinalGradeEntryRequest(remainingRegistration.getId(), Grade.of(BigDecimal.valueOf(8.0)), null, null, null, null)));
         entityManager.flush();
         entityManager.clear();
 
