@@ -27,6 +27,7 @@ import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
 import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
+import { platformFeedbackHandlers } from '@/test/mocks/platformFeedbackHandlers';
 import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
@@ -849,7 +850,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.configure_exam_board_settings'] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },
@@ -954,5 +955,6 @@ export const handlers = [
   ...billingRecipientHandlers,
   ...feedbackHandlers,
   ...prerequisiteAuditHandlers,
+  ...platformFeedbackHandlers,
   ...releaseNotesHandlers,
 ];

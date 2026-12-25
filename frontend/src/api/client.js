@@ -223,5 +223,5 @@ export async function apiFetchBlob(path, options = {}) {
   const response = await fetchWithAuth(path, { timeoutMs: UPLOAD_TIMEOUT_MS, ...options });
   const filename = response.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] ?? 'archivo';
   const blob = await response.blob();
-  return { blob, filename };
+  return { blob, filename, headers: response.headers };
 }

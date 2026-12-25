@@ -28,6 +28,8 @@ import { ReabrirMesaDialog } from '@/features/evaluation/components/ReabrirMesaD
 import { ExamBoardTribunalSection } from '@/features/evaluation/components/ExamBoardTribunalSection';
 import { ManualRegistrationDialog } from '@/features/evaluation/components/ManualRegistrationDialog';
 import { boardRoleCaps } from '@/features/evaluation/lib/examBoardGrades';
+import { ExamBoardCorrectionsCard } from '@/features/evaluation/components/ExamBoardCorrectionsCard';
+import { AUTHORIZE_GRADE_PERMISSION } from '@/features/evaluation/lib/examBoardGradeChanges';
 import { ExamBoardGradesSection } from '@/features/evaluation/components/ExamBoardGradesSection';
 import { ExamCertificatesSection } from '@/features/evaluation/components/ExamCertificatesSection';
 import { canCreateExamBoard } from '@/features/evaluation/lib/examBoardForm';
@@ -45,6 +47,7 @@ const ESTADO_MESA = {
 const MENSAJES_ERROR_MESA = {
   EXAM_BOARD_NOT_YET_TAKEN: 'Todavía no se tomó el examen: el acta se cierra después de la fecha de la mesa.',
   EXAM_BOARD_CLOSED: 'La mesa ya está cerrada: no se puede modificar.',
+  EXAM_BOARD_HAS_PENDING_GRADE_CHANGES: 'No se puede cerrar la mesa: hay notas pendientes de autorizar.',
   EXAM_BOARD_HAS_GRADES: 'Hay alumnos con nota final cargada: no se puede reprogramar ni cancelar la mesa.',
   EXAM_DATE_ON_HOLIDAY: 'La fecha elegida es feriado o no es un día hábil. Elegí otra fecha.',
   EXAM_BOARD_NOT_FOUND: 'No encontramos la mesa. Puede haber sido eliminada; actualizá la pantalla.',
@@ -145,7 +148,11 @@ function DetalleMesa({ mesaId, role, onBack }) {
   const motivoEdicionTribunal = !puedeGestionarMesas ? 'Para cambiar el tribunal hace falta el permiso de gestión de mesas.' : motivoNoModificable ?? (conNotaFinal ? 'Con notas cargadas no se puede modificar el tribunal.' : null);
   const motivoLibroYFolio = !puedeGestionarMesas ? 'Para cambiar el libro y el folio hace falta el permiso de gestión de mesas.' : cancelada ? motivoSoloLectura : null;
   const motivoReabrir = conNotaFinal ? 'No se puede reabrir: hay notas cargadas.' : null;
-  const motivoCierre = (soloLectura ? motivoSoloLectura : null) ?? (examenPendiente ? 'El acta se cierra después del examen.' : null);
+  const conNotasPorAutorizar = (anotados ?? []).some((a) => a.pendingFinalChangeId != null);
+  const motivoCierre =
+    (soloLectura ? motivoSoloLectura : null) ??
+    (examenPendiente ? 'El acta se cierra después del examen.' : null) ??
+    (conNotasPorAutorizar ? 'Hay notas pendientes de autorizar.' : null);
   const ventanaAbierta = soloLectura
     ? false
     : mesa.registrationStart && mesa.registrationEnd
@@ -164,10 +171,10 @@ function DetalleMesa({ mesaId, role, onBack }) {
     }
   }
 
-  async function descargarActaPdf() {
+  async function descargarActaEnFormato(formato) {
     try {
-      const { blob, filename } = await descargarActa.mutateAsync();
-      saveBlob(blob, filename === 'archivo' ? 'acta-mesa-de-examen.pdf' : filename);
+      const { blob, filename } = await descargarActa.mutateAsync(formato);
+      saveBlob(blob, filename === 'archivo' ? `acta-mesa-de-examen.${formato}` : filename);
     } catch (e) {
       toast.error(mensajeErrorMesa(e));
     }
@@ -269,8 +276,13 @@ function DetalleMesa({ mesaId, role, onBack }) {
           <div className="font-heading text-size-16 font-semibold text-ink">Alumnos anotados</div>
           <div className="flex flex-wrap gap-2">
             {!cancelada && (
-              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={descargarActa.isPending} onClick={descargarActaPdf}>
+              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={descargarActa.isPending} onClick={() => descargarActaEnFormato('pdf')}>
                 Descargar acta
+              </Button>
+            )}
+            {!cancelada && (
+              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={descargarActa.isPending} onClick={() => descargarActaEnFormato('xlsx')}>
+                Descargar Excel
               </Button>
             )}
             {edita && (
@@ -306,7 +318,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
                 </Button>
               </DisabledReason>
               <DisabledReason reason={motivoCierre}>
-                <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente} onClick={() => setConfirmarCierre(true)}>
+                <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente || conNotasPorAutorizar} onClick={() => setConfirmarCierre(true)}>
                   Cerrar acta
                 </Button>
               </DisabledReason>
@@ -330,6 +342,10 @@ function DetalleMesa({ mesaId, role, onBack }) {
           withdrawing={darDeBaja.isPending}
         />
       </Card>
+
+      {!cancelada && (
+        <ExamBoardCorrectionsCard boardId={mesaId} closed={mesa.status === 'CLOSED'} canAuthorize={permissionCodes?.has(AUTHORIZE_GRADE_PERMISSION) ?? false} />
+      )}
 
       {certificateCaps(role).issues && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} role={role} onBack={onBack} />}
 
