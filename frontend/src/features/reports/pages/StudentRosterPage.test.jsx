@@ -74,8 +74,8 @@ describe('StudentRosterPage', () => {
     expect(screen.getByRole('columnheader', { name: 'Materias en curso' })).toBeInTheDocument();
     const acosta = within(rowOf('Acosta, Lucía'));
     expect(acosta.getByText('27456121')).toBeInTheDocument();
-    expect(acosta.getByText('Regular')).toBeInTheDocument();
-    expect(within(rowOf('Benítez, Martín')).getByText('No regular')).toBeInTheDocument();
+    expect(acosta.getByText('Alumno regular')).toBeInTheDocument();
+    expect(within(rowOf('Benítez, Martín')).getByText('Alumno no regular')).toBeInTheDocument();
   });
 
   it('asks the server for regular students by default', async () => {

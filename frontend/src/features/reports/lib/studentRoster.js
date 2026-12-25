@@ -5,14 +5,14 @@ export const STUDENT_ROSTER_PAGE_SIZE = 50;
 export const DEFAULT_STUDENT_CONDITION = 'REGULAR';
 
 export const STUDENT_CONDITION_OPTIONS = [
-  { value: 'REGULAR', label: 'Regulares' },
-  { value: 'NOT_REGULAR', label: 'No regulares' },
+  { value: 'REGULAR', label: 'Alumnos regulares' },
+  { value: 'NOT_REGULAR', label: 'Alumnos no regulares' },
   { value: 'ALL', label: 'Todos' },
 ];
 
 export const STUDENT_CONDITION_PILLS = {
-  REGULAR: { label: 'Regular', tone: 'success' },
-  NOT_REGULAR: { label: 'No regular', tone: 'warning' },
+  REGULAR: { label: 'Alumno regular', tone: 'success' },
+  NOT_REGULAR: { label: 'Alumno no regular', tone: 'warning' },
 };
 
 export function readStudentRosterFilters(searchParams) {
