@@ -1,7 +1,7 @@
 package com.red_escuela.backend.academicstructure.dto;
 
 import com.red_escuela.backend.academicstructure.domain.SyllabusContent;
-import com.red_escuela.backend.academicstructure.entity.SyllabusReferenceKind;
+import com.red_escuela.backend.academicstructure.domain.SyllabusReferenceKind;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

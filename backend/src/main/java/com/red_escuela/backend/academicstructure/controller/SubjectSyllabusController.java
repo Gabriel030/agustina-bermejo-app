@@ -1,11 +1,11 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.academicstructure.domain.SyllabusOriginKind;
 import com.red_escuela.backend.academicstructure.domain.SyllabusOwnerReference;
 import com.red_escuela.backend.academicstructure.dto.AssociateSyllabusRequest;
 import com.red_escuela.backend.academicstructure.dto.SyllabusDraftRequest;
 import com.red_escuela.backend.academicstructure.dto.SyllabusVersionResponse;
 import com.red_escuela.backend.academicstructure.dto.SyllabusViewResponse;
-import com.red_escuela.backend.academicstructure.entity.SyllabusOriginKind;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.AssociateSyllabusCommand;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.AssociateSyllabusUseCase;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.CreateSyllabusDraftFromCurrentUseCase;
@@ -17,6 +17,7 @@ import com.red_escuela.backend.academicstructure.usecase.syllabus.GetSyllabusVer
 import com.red_escuela.backend.academicstructure.usecase.syllabus.PublishSyllabusDraftUseCase;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.SaveSyllabusDraftCommand;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.SaveSyllabusDraftUseCase;
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -61,11 +62,13 @@ public class SubjectSyllabusController {
         return SyllabusOwnerReference.of(SyllabusOriginKind.SUBJECT, id);
     }
 
+    @OpenToAuthenticated
     @GetMapping
     public SyllabusViewResponse get(@PathVariable Long id) {
         return getSyllabusUseCase.getSyllabus(owner(id));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/versions/{number}")
     public SyllabusVersionResponse getVersion(@PathVariable Long id, @PathVariable int number) {
         return getSyllabusVersionUseCase.getSyllabusVersion(new GetSyllabusVersionCommand(owner(id), number));

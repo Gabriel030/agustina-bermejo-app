@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import com.red_escuela.backend.academicstructure.domain.SyllabusOriginKind;
 import com.red_escuela.backend.academicstructure.domain.SyllabusContent;
 import com.red_escuela.backend.academicstructure.exception.SyllabusDraftAlreadyExistsException;
 import com.red_escuela.backend.academicstructure.exception.SyllabusDraftNotFoundException;

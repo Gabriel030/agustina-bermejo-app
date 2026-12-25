@@ -14,7 +14,7 @@ import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.academicstructure.entity.GradeMode;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.Syllabus;
-import com.red_escuela.backend.academicstructure.entity.SyllabusOriginKind;
+import com.red_escuela.backend.academicstructure.domain.SyllabusOriginKind;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;

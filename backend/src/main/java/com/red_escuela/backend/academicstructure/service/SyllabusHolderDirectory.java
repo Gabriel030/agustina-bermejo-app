@@ -5,7 +5,7 @@ import com.red_escuela.backend.academicstructure.domain.SyllabusOwnerReference;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.Syllabus;
-import com.red_escuela.backend.academicstructure.entity.SyllabusOriginKind;
+import com.red_escuela.backend.academicstructure.domain.SyllabusOriginKind;
 import com.red_escuela.backend.academicstructure.exception.CourseSubjectNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectRepository;

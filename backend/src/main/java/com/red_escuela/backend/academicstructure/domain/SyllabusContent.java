@@ -1,6 +1,6 @@
 package com.red_escuela.backend.academicstructure.domain;
 
-import com.red_escuela.backend.academicstructure.entity.SyllabusReferenceKind;
+import com.red_escuela.backend.academicstructure.domain.SyllabusReferenceKind;
 import java.util.List;
 
 public record SyllabusContent(

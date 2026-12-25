@@ -1,5 +1,7 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import com.red_escuela.backend.academicstructure.domain.SyllabusReferenceKind;
+import com.red_escuela.backend.academicstructure.domain.SyllabusOriginKind;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

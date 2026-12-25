@@ -1,6 +1,6 @@
 package com.red_escuela.backend.academicstructure.domain;
 
-import com.red_escuela.backend.academicstructure.entity.SyllabusOriginKind;
+import com.red_escuela.backend.academicstructure.domain.SyllabusOriginKind;
 
 public record SyllabusOwnerReference(SyllabusOriginKind kind, Long id) {
 
