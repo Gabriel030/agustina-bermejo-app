@@ -112,13 +112,15 @@ public class ProgramCurriculumFinder {
     private ProgramSubjectView toProgramSubjectView(ProgramSubject entry) {
         return new ProgramSubjectView(entry.getId(), entry.getSubject().getId(), entry.getSubject().getName(),
                 entry.getCredits(), entry.getCurricularYear(), entry.getCurricularTerm(),
-                entry.getElectiveGroup() == null ? null : entry.getElectiveGroup().getId());
+                entry.getElectiveGroup() == null ? null : entry.getElectiveGroup().getId(),
+                entry.getSubject().isExcludedFromGraduation(), entry.getSubject().isExcludedFromAverage());
     }
 
     private ProgramCurriculumEntryView toCurriculumEntryView(ProgramSubject entry) {
         return new ProgramCurriculumEntryView(entry.getId(), entry.getSubject().getId(), entry.getSubject().getCode(),
                 entry.getSubject().getName(), entry.getCredits(), entry.getCurricularYear(), entry.getCurricularTerm(),
-                entry.getCategory(), entry.getElectiveGroup() == null ? null : entry.getElectiveGroup().getId());
+                entry.getCategory(), entry.getElectiveGroup() == null ? null : entry.getElectiveGroup().getId(),
+                entry.getSubject().isExcludedFromGraduation(), entry.getSubject().isExcludedFromAverage());
     }
 
     private ProgramCorequisiteView toCorequisiteView(ProgramSubjectCorequisite corequisite) {

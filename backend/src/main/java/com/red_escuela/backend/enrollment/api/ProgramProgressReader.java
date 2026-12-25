@@ -50,7 +50,7 @@ public class ProgramProgressReader {
         Program program = enrollment.getProgram();
         CurriculumPlan plan = enrollment.getPlan();
 
-        List<ProgramSubjectView> entries = programCurriculumFinder.findActiveProgramSubjectsOfPlan(plan.getId());
+        List<ProgramSubjectView> entries = graduationEntriesOf(plan.getId());
         Map<Long, SubjectStanding> standings = standingsOf(programEnrollmentId, entries, List.of(EnrollmentStatus.APPROVED));
         Set<Long> approvedSubjectIds = subjectIdsMatching(standings, SubjectStanding::isApproved);
         List<ProgramSubjectView> approved = entriesOfSubjects(entries, approvedSubjectIds);
@@ -74,6 +74,7 @@ public class ProgramProgressReader {
                 && electiveGroups.stream().allMatch(ElectiveGroupProgressView::fulfilled);
 
         List<Grade> approvedScores = approved.stream()
+                .filter(ProgramSubjectView::countsInAverage)
                 .map(entry -> standings.get(entry.subjectId()).approvedScore())
                 .filter(Objects::nonNull)
                 .toList();
@@ -88,7 +89,7 @@ public class ProgramProgressReader {
         ProgramEnrollment enrollment = findOrThrow(programEnrollmentId);
         Program program = enrollment.getProgram();
         CurriculumPlan plan = enrollment.getPlan();
-        List<ProgramSubjectView> entries = programCurriculumFinder.findActiveProgramSubjectsOfPlan(plan.getId());
+        List<ProgramSubjectView> entries = graduationEntriesOf(plan.getId());
         if (entries.isEmpty()
                 || subjectSectionEnrollmentRepository.existsByProgramEnrollmentIdAndStatusIn(
                         programEnrollmentId, EnrollmentStatus.attending())) {
@@ -123,13 +124,14 @@ public class ProgramProgressReader {
 
     public List<ApprovedSubjectView> listApprovedSubjectsWithSource(Long programEnrollmentId) {
         ProgramEnrollment enrollment = findOrThrow(programEnrollmentId);
-        List<ProgramSubjectView> entries = programCurriculumFinder.findActiveProgramSubjectsOfPlan(enrollment.getPlan().getId());
+        List<ProgramSubjectView> planEntries = programCurriculumFinder.findActiveProgramSubjectsOfPlan(enrollment.getPlan().getId());
+        List<ProgramSubjectView> entries = planEntries.stream().filter(ProgramSubjectView::countsTowardGraduation).toList();
         Map<Long, SubjectStanding> standings = standingsOf(programEnrollmentId, entries, List.of(EnrollmentStatus.APPROVED));
         List<ApprovedSubjectView> inPlan = entries.stream()
                 .filter(entry -> standings.getOrDefault(entry.subjectId(), SubjectStanding.NONE).isApproved())
                 .map(entry -> ApprovedSubjectView.inPlan(entry, standings.get(entry.subjectId()).approvalSource()))
                 .toList();
-        Set<Long> planSubjectIds = entries.stream().map(ProgramSubjectView::subjectId).collect(Collectors.toSet());
+        Set<Long> planSubjectIds = planEntries.stream().map(ProgramSubjectView::subjectId).collect(Collectors.toSet());
         return Stream.concat(inPlan.stream(), listKeptOutOfPlan(programEnrollmentId, planSubjectIds).stream()).toList();
     }
 
@@ -172,6 +174,12 @@ public class ProgramProgressReader {
 
     private List<ProgramSubjectView> entriesOfSubjects(List<ProgramSubjectView> entries, Set<Long> subjectIds) {
         return entries.stream().filter(entry -> subjectIds.contains(entry.subjectId())).toList();
+    }
+
+    private List<ProgramSubjectView> graduationEntriesOf(Long planId) {
+        return programCurriculumFinder.findActiveProgramSubjectsOfPlan(planId).stream()
+                .filter(ProgramSubjectView::countsTowardGraduation)
+                .toList();
     }
 
     private ProgramEnrollment findOrThrow(Long id) {

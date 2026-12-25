@@ -388,4 +388,100 @@ class ProgramProgressReaderTest {
         assertThatThrownBy(() -> reader.listApprovedSubjects(77L)).isInstanceOf(ProgramEnrollmentNotFoundException.class);
         assertThatThrownBy(() -> reader.hasOnlyFinalExamsLeft(77L)).isInstanceOf(ProgramEnrollmentNotFoundException.class);
     }
+
+    private static ProgramSubjectView excludedFromGraduation(ProgramSubjectView view) {
+        return new ProgramSubjectView(view.id(), view.subjectId(), view.subjectName(), view.credits(), view.curricularYear(),
+                view.curricularTerm(), view.electiveGroupId(), true, view.excludedFromAverage());
+    }
+
+    private static ProgramSubjectView excludedFromAverage(ProgramSubjectView view) {
+        return new ProgramSubjectView(view.id(), view.subjectId(), view.subjectName(), view.credits(), view.curricularYear(),
+                view.curricularTerm(), view.electiveGroupId(), view.excludedFromGraduation(), true);
+    }
+
+    private void planIs(ProgramSubjectView... views) {
+        when(curriculumFinder.findActiveProgramSubjectsOfPlan(PLAN_ID)).thenReturn(List.of(views));
+    }
+
+    @Test
+    void givenPendingMandatoryExcludedFromGraduation_whenProgress_thenItDoesNotBlockNorAppearsAsPending() {
+        ProgramSubjectView excluded = excludedFromGraduation(mandatoryTwo);
+        planIs(mandatoryOne, excluded, electiveOne, electiveTwo);
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        markAs(electiveOne, EnrollmentStatus.APPROVED);
+        when(plan.getTotalCreditsRequired()).thenReturn(6);
+
+        ProgramProgressView progress = reader.calculateProgress(ENROLLMENT_ID);
+
+        assertThat(progress.pendingMandatorySubjects()).isEmpty();
+        assertThat(progress.eligibleToComplete()).isTrue();
+    }
+
+    @Test
+    void givenApprovedSubjectExcludedFromGraduation_whenProgress_thenItsCreditsDoNotSum() {
+        ProgramSubjectView excluded = excludedFromGraduation(mandatoryTwo);
+        planIs(mandatoryOne, excluded, electiveOne, electiveTwo);
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        markAs(excluded, EnrollmentStatus.APPROVED);
+        markAs(electiveOne, EnrollmentStatus.APPROVED);
+
+        ProgramProgressView progress = reader.calculateProgress(ENROLLMENT_ID);
+
+        assertThat(progress.accumulatedCredits()).isEqualTo(6);
+        assertThat(progress.eligibleToComplete()).isFalse();
+    }
+
+    @Test
+    void givenEveryMandatorySubjectApproved_whenNoneExcluded_thenBehaviorIsUnchanged() {
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        markAs(mandatoryTwo, EnrollmentStatus.APPROVED);
+        markAs(electiveOne, EnrollmentStatus.APPROVED);
+
+        assertThat(reader.calculateProgress(ENROLLMENT_ID).eligibleToComplete()).isTrue();
+    }
+
+    @Test
+    void givenSubjectExcludedFromAverage_whenProgress_thenItsScoreLeavesTheAverageButItStaysApproved() {
+        ProgramSubjectView excluded = excludedFromAverage(mandatoryTwo);
+        planIs(mandatoryOne, excluded, electiveOne, electiveTwo);
+        markApprovedWithScore(mandatoryOne, "8.00");
+        markApprovedWithScore(excluded, "2.00");
+
+        ProgramProgressView progress = reader.calculateProgress(ENROLLMENT_ID);
+
+        assertThat(progress.overallAverage().value()).isEqualByComparingTo("8.00");
+        assertThat(progress.accumulatedCredits()).isEqualTo(10);
+    }
+
+    @Test
+    void givenPendingMandatoryExcludedFromGraduation_whenOnlyFinalExamsLeft_thenItIsIgnored() {
+        ProgramSubjectView excluded = excludedFromGraduation(mandatoryTwo);
+        planIs(mandatoryOne, excluded, electiveOne, electiveTwo);
+        markAsCoursed(mandatoryOne, electiveOne);
+        when(plan.getTotalCreditsRequired()).thenReturn(6);
+
+        assertThat(reader.hasOnlyFinalExamsLeft(ENROLLMENT_ID)).isTrue();
+    }
+
+    @Test
+    void givenApprovedSubjectExcludedFromGraduation_whenListApproved_thenItIsOmittedFromTheTranscript() {
+        ProgramSubjectView excluded = excludedFromGraduation(mandatoryTwo);
+        planIs(mandatoryOne, excluded);
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        markAs(excluded, EnrollmentStatus.APPROVED);
+
+        assertThat(reader.listApprovedSubjectsWithSource(ENROLLMENT_ID)).extracting(view -> view.subject().subjectId())
+                .containsExactly(mandatoryOne.subjectId());
+    }
+
+    @Test
+    void givenApprovedSubjectExcludedFromAverage_whenListApproved_thenItStaysListedAndFlagged() {
+        ProgramSubjectView excluded = excludedFromAverage(mandatoryTwo);
+        planIs(mandatoryOne, excluded);
+        markAs(mandatoryOne, EnrollmentStatus.APPROVED);
+        markAs(excluded, EnrollmentStatus.APPROVED);
+
+        assertThat(reader.listApprovedSubjectsWithSource(ENROLLMENT_ID)).extracting(view -> view.subject().excludedFromAverage())
+                .containsExactlyInAnyOrder(false, true);
+    }
 }
