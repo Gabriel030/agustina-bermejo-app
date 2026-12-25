@@ -1,5 +1,6 @@
 package com.red_escuela.backend.shared.permission;
 
+import com.red_escuela.backend.testsupport.EmptyPersonPermissionExtensionSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @ActiveProfiles("gate-probe")
 @WebMvcTest(GateProbeController.class)
-@Import({PermissionGate.class, PermissionSnapshotCache.class, InMemoryPermissionPolicyStore.class,
+@Import({PermissionGate.class, PermissionSnapshotCache.class, InMemoryPermissionPolicyStore.class, PersonPermissionSnapshotCache.class,
+        EmptyPersonPermissionExtensionSource.class,
         GateProbeService.class, GateProbeController.class, PermissionGateWebTest.ProbeConfig.class})
 class PermissionGateWebTest {
 

@@ -660,3 +660,5 @@ resultaron no existir (ejemplo real: `GET /me` no existía, solo había `PUT /me
 se agregó recién en la Fase 1 del frontend). **Grepeá el controller real antes de
 escribir contra un endpoint** — no confíes en lo que diga una spec vieja de
 Obsidian sin verificar.
+
+Permisos extendidos por persona (E70 R22 y R23): `PermissionGate` suma y resta al permiso del rol las extensiones vigentes de `person_permission_extension` (`ADDED` agrega, `REDUCED` quita). La lectura pasa por `PersonPermissionSnapshotCache`, que guarda el snapshot de cada persona 30 segundos: un permiso agregado, quitado o vencido puede tardar hasta 30 s en verse en otra sesión, salvo que se invalide la entrada de esa persona después del commit (lo registra R24). La propiedad `app.person-permissions.enabled` (`PERSON_PERMISSIONS_ENABLED`, por defecto `true`) apaga la evaluación de extensiones.
