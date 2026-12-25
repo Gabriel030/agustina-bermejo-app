@@ -207,7 +207,7 @@ class FinalExamApprovedPrerequisitesTest extends ExamBoardChangeFixture {
         entityManager.flush();
 
         assertThatThrownBy(() -> finalGradesRecorder.record(setup.board().getId(), setup.tribunal().getId(),
-                List.of(new ExamBoardFinalGradeEntryRequest(registration.getId(), Grade.of(new BigDecimal("8")), null, null))))
+                List.of(new ExamBoardFinalGradeEntryRequest(registration.getId(), Grade.of(new BigDecimal("8")), null, null, null, null))))
                 .isInstanceOf(ExamBoardFinalGradeRowRejectedException.class)
                 .satisfies(failure -> assertThat(((ExamBoardFinalGradeRowRejectedException) failure).details())
                         .containsEntry("causeCode", "FINAL_EXAM_PREREQUISITES_NOT_APPROVED"));
@@ -231,7 +231,7 @@ class FinalExamApprovedPrerequisitesTest extends ExamBoardChangeFixture {
         entityManager.flush();
 
         assertThatThrownBy(() -> finalGradesRecorder.record(setup.board().getId(), setup.tribunal().getId(),
-                List.of(new ExamBoardFinalGradeEntryRequest(registration.getId(), Grade.of(new BigDecimal("8")), null, null))))
+                List.of(new ExamBoardFinalGradeEntryRequest(registration.getId(), Grade.of(new BigDecimal("8")), null, null, null, null))))
                 .isInstanceOf(ExamBoardFinalGradeRowRejectedException.class)
                 .satisfies(failure -> assertThat(((ExamBoardFinalGradeRowRejectedException) failure).details())
                         .containsEntry("registrationId", registration.getId())
@@ -246,14 +246,14 @@ class FinalExamApprovedPrerequisitesTest extends ExamBoardChangeFixture {
         entityManager.flush();
 
         finalGradesRecorder.record(setup.board().getId(), setup.tribunal().getId(),
-                List.of(new ExamBoardFinalGradeEntryRequest(registration.getId(), Grade.of(new BigDecimal("8")), null, null)));
+                List.of(new ExamBoardFinalGradeEntryRequest(registration.getId(), Grade.of(new BigDecimal("8")), null, null, null, null)));
 
         assertThat(gradeItemRecorder.listByProgramEnrollment(setup.enrollment().getId())).hasSize(1);
     }
 
     private void loadFinal(Setup setup, ExamBoardRegistration registration, String score) {
         finalGradesRecorder.record(setup.board().getId(), setup.tribunal().getId(),
-                List.of(new ExamBoardFinalGradeEntryRequest(registration.getId(), Grade.of(new BigDecimal(score)), null, null)));
+                List.of(new ExamBoardFinalGradeEntryRequest(registration.getId(), Grade.of(new BigDecimal(score)), null, null, null, null)));
     }
 
     private void correctFinal(Setup setup, double score) {

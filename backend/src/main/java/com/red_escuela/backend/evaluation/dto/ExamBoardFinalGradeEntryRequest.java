@@ -12,13 +12,19 @@ public record ExamBoardFinalGradeEntryRequest(
         @NotNull Long registrationId,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Grade score,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Boolean absent,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String reason) implements SelfValidatingRequest {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String reason,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Grade writtenScore,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Grade oralScore) implements SelfValidatingRequest {
     public ExamBoardFinalGradeEntryRequest {
         RequestLimits.requireMaxLength("reason", reason, 500);
         boolean markedAbsent = Boolean.TRUE.equals(absent);
-        if (markedAbsent == (score != null)) {
-            throw new InvalidExamBoardFinalGradeEntryException("Cada fila lleva una nota o la marca de ausente, no ambas ni ninguna");
+        if (markedAbsent == carriesAnyScore(score, writtenScore, oralScore)) {
+            throw new InvalidExamBoardFinalGradeEntryException("Cada fila lleva alguna nota o la marca de ausente, no ambas ni ninguna");
         }
+    }
+
+    private static boolean carriesAnyScore(Grade score, Grade writtenScore, Grade oralScore) {
+        return score != null || writtenScore != null || oralScore != null;
     }
 
     public boolean markedAbsent() {

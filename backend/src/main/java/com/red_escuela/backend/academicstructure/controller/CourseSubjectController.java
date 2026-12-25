@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.CourseSubjectResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateCourseSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCourseSubjectRequest;
@@ -41,11 +42,13 @@ public class CourseSubjectController {
         return CourseSubjectResponse.from(courseSubjectService.update(id, request));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/courses/{id}/subjects")
     public List<CourseSubjectResponse> listByCourse(@PathVariable Long id, @RequestParam(required = false) StatusType status) {
         return courseSubjectService.listByCourse(id, status).stream().map(CourseSubjectResponse::from).toList();
     }
 
+    @OpenToAuthenticated
     @GetMapping("/course-subjects/{id}")
     public CourseSubjectResponse get(@PathVariable Long id) {
         return CourseSubjectResponse.from(courseSubjectService.get(id));
