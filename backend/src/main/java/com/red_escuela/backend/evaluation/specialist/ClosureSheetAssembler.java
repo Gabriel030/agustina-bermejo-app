@@ -41,6 +41,8 @@ import com.red_escuela.backend.evaluation.repository.CommissionClosureStudentRep
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRounding;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 import com.red_escuela.backend.shared.domain.Percentage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,6 +61,7 @@ import java.util.stream.Collectors;
 public class ClosureSheetAssembler {
 
     private final SectionEvaluationSchemeLoader schemeLoader;
+    private final GradeRoundingResolver gradeRoundingResolver;
     private final SectionFinder sectionFinder;
     private final SectionEnrollmentFinder sectionEnrollmentFinder;
     private final SectionInstructorFinder sectionInstructorFinder;
@@ -79,7 +82,9 @@ public class ClosureSheetAssembler {
             PublishedGradeItemSelector publishedGradeItemSelector,
             CommissionClosureStudentRepository closureStudentRepository, ClosureColumnsFinder closureColumnsFinder,
             CommissionClosureExceptionRepository exceptionRepository,
-            ApprovedCourseworkCountFinder courseworkCountFinder, SectionEvaluationSchemeLoader schemeLoader) {
+            ApprovedCourseworkCountFinder courseworkCountFinder, SectionEvaluationSchemeLoader schemeLoader,
+            GradeRoundingResolver gradeRoundingResolver) {
+        this.gradeRoundingResolver = gradeRoundingResolver;
         this.schemeLoader = schemeLoader;
         this.sectionFinder = sectionFinder;
         this.sectionEnrollmentFinder = sectionEnrollmentFinder;
@@ -101,6 +106,7 @@ public class ClosureSheetAssembler {
         SectionKind kind = closure.getSectionKind();
         Long sectionId = closure.getSectionId();
         SectionContext context = contextOf(kind, sectionId);
+        GradeRoundingRule rounding = roundingOf(closure);
         List<ClosureSheetColumnResponse> columns = closureColumnsFinder.findColumns(kind, sectionId);
         Map<Long, CommissionClosureStudent> snapshotRows = closureStudentRepository.findByClosureId(closure.getId()).stream()
                 .collect(Collectors.toMap(CommissionClosureStudent::getEnrollmentId, Function.identity()));
@@ -115,7 +121,7 @@ public class ClosureSheetAssembler {
                 .map(exception -> exception.getEnrollmentId()).collect(Collectors.toSet());
         List<ClosureSheetStudentResponse> students = assessments.stream()
                 .map(assessment -> studentRow(assessment, context, columns, published, snapshotRows, presence, documents,
-                        viewer, closure, exemptedIds.contains(assessment.enrollmentId())))
+                        viewer, closure, exemptedIds.contains(assessment.enrollmentId()), rounding))
                 .collect(Collectors.toCollection(ArrayList::new));
         students.addAll(withdrawnOf(kind, sectionId, viewer));
         students.sort(Comparator.comparing((ClosureSheetStudentResponse row) -> row.lastname().toLowerCase())
@@ -123,7 +129,7 @@ public class ClosureSheetAssembler {
         return new ClosureSheetResponse(closure.getId(), sectionId, context.sectionName(), context.subjectName(),
                 context.programName(), context.termLabel(), sectionTermEndFinder.termEndDate(kind, sectionId),
                 instructorsOf(kind, sectionId), closure.getStatus(),
-                availabilityOf(closure, columns, viewer), schemeOf(context), columns, students, summaryOf(students),
+                availabilityOf(closure, columns, viewer), schemeOf(context, rounding.courseworkMode()), columns, students, summaryOf(students),
                 closure.getReportNumber(), closure.getClosedAt(), closure.getReportVersion(), closure.getBook(),
                 closure.getFolio(), context.code());
     }
@@ -164,14 +170,21 @@ public class ClosureSheetAssembler {
         return new ClosureSheetAvailabilityResponse(!staff, staff, null);
     }
 
-    private ClosureSheetSchemeResponse schemeOf(SectionContext context) {
+    private GradeRoundingRule roundingOf(CommissionClosure closure) {
+        if (closure.isOpenForTeacher()) {
+            return gradeRoundingResolver.ofSection(closure.getSectionKind(), closure.getSectionId());
+        }
+        return GradeRoundingRule.of(closure.courseworkRoundingUsed(), GradeRounding.NONE, GradeRoundingRule.MAX_FINAL_DECIMALS);
+    }
+
+    private ClosureSheetSchemeResponse schemeOf(SectionContext context, GradeRounding courseworkRounding) {
         EvaluationScheme scheme = context.scheme();
         if (scheme == null) {
-            return new ClosureSheetSchemeResponse(null, null, null, 0, 0, 0, context.maxAbsenceRate());
+            return new ClosureSheetSchemeResponse(null, null, null, 0, 0, 0, context.maxAbsenceRate(), courseworkRounding);
         }
         return new ClosureSheetSchemeResponse(scheme.getMinRegularGrade(), scheme.getMinApprovalGrade(),
                 scheme.getPromotionMinGrade(), countOf(scheme.getExamCountExpected()), context.courseworkCountExpected(),
-                scheme.getRecoveryQuota(), context.maxAbsenceRate());
+                scheme.getRecoveryQuota(), context.maxAbsenceRate(), courseworkRounding);
     }
 
     private List<SectionInstructorSummary> instructorsOf(SectionKind kind, Long sectionId) {
@@ -186,7 +199,7 @@ public class ClosureSheetAssembler {
             List<ClosureSheetColumnResponse> columns, Map<Long, List<GradeItem>> published,
             Map<Long, CommissionClosureStudent> snapshotRows, Map<Long, Percentage> presence,
             Map<Long, StudentDocumentsStanding> documents, ClosureViewerProfile viewer, CommissionClosure closure,
-            boolean promotionExempted) {
+            boolean promotionExempted, GradeRoundingRule rounding) {
         Long enrollmentId = assessment.enrollmentId();
         EnrollmentRow enrollment = context.enrollmentsById().get(enrollmentId);
         List<GradeItem> items = published.getOrDefault(enrollmentId, List.of());
@@ -199,7 +212,7 @@ public class ClosureSheetAssembler {
         return new ClosureSheetStudentResponse(enrollmentId, enrollment.person().getLastname(), enrollment.person().getName(),
                 enrollment.person().getDni(), enrollment.status(), grades,
                 (int) items.stream().filter(item -> item.getType() == GradeItemType.EXAM && item.isRecovered()).count(),
-                averageOf(context.scheme(), items).orElse(null), presence.get(enrollmentId), result,
+                averageOf(context.scheme(), items, rounding).orElse(null), presence.get(enrollmentId), result,
                 new ClosureSheetRequirementsResponse(coursework, assessment.correlativesOk(), assessment.attendanceOk(),
                         assessment.gradeOk()),
                 administrativeOf(assessment, documents, viewer), alertsOf(assessment, context.scheme(), context.courseworkCountExpected(), items, coursework),
@@ -242,13 +255,13 @@ public class ClosureSheetAssembler {
         return grades;
     }
 
-    private Optional<Grade> averageOf(EvaluationScheme scheme, List<GradeItem> items) {
+    private Optional<Grade> averageOf(EvaluationScheme scheme, List<GradeItem> items, GradeRoundingRule rounding) {
         List<Grade> exams = items.stream().filter(item -> item.getType() == GradeItemType.EXAM && item.getScore() != null)
                 .map(GradeItem::getScore).toList();
         if (scheme == null || exams.size() < countOf(scheme.getExamCountExpected()) || exams.isEmpty()) {
             return Optional.empty();
         }
-        return Grade.average(exams);
+        return Grade.average(exams, rounding);
     }
 
     private Boolean courseworkOf(EvaluationScheme scheme, int expected, List<GradeItem> items) {
