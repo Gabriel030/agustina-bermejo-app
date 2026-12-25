@@ -17,6 +17,8 @@ import com.red_escuela.backend.shared.module.DiscountCatalogItem;
 import com.red_escuela.backend.shared.module.DiscountCatalogPort;
 import com.red_escuela.backend.shared.module.DiscountCostEstimate;
 import com.red_escuela.backend.shared.module.DiscountCostQuery;
+import com.red_escuela.backend.shared.module.DiscountDefinitionKind;
+import com.red_escuela.backend.shared.module.DiscountDefinitionSummary;
 import com.red_escuela.backend.shared.module.DiscountTerms;
 import com.red_escuela.backend.shared.pricing.OfferingReference;
 import org.springframework.stereotype.Component;
@@ -70,6 +72,18 @@ public class DiscountCatalogPortAdapter implements DiscountCatalogPort {
         }
         NonNegativeMoney saving = DiscountSavingCalculator.calculateSavingOnFinalPrice(calculation.get(), price.get(), Optional.ofNullable(definition.getCapPerInvoice()));
         return DiscountCostEstimate.estimated(saving.value().multipliedBy(uses));
+    }
+
+    @Override
+    public Optional<DiscountDefinitionSummary> findDefinition(Long discountDefinitionId) {
+        return repository.findById(discountDefinitionId).map(DiscountCatalogPortAdapter::toSummary);
+    }
+
+    private static DiscountDefinitionSummary toSummary(DiscountDefinition definition) {
+        DiscountDefinitionKind kind = DiscountDefinitionKind.valueOf(definition.getDiscountType().name());
+        boolean archived = definition.getStatus() == DiscountDefinitionStatus.CLOSED;
+        return new DiscountDefinitionSummary(definition.getId(), definition.getName(), kind, archived,
+                Optional.ofNullable(definition.getEnrollmentWindowFrom()), Optional.ofNullable(definition.getEnrollmentWindowTo()));
     }
 
     private static int usesOf(DiscountDefinition definition, DiscountCostQuery query) {

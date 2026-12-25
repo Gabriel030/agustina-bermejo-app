@@ -195,6 +195,9 @@ begin
       ('batch_execution_log', 'status', array['FAILED', 'PARTIAL_FAILURE', 'SUCCESS']),
       ('billing_run', 'step', array['ACCOUNT_CONSISTENCY', 'ACCOUNT_CREDIT_ALLOCATION', 'ADVANCE_ENROLLMENT_FEE_EXPIRY', 'ANNUAL_UPFRONT_EXPIRY', 'COLLECTIONS_SNAPSHOT', 'COLLECTION_REMINDER_PLANNING', 'ENROLLMENT_BILLING_COMPLIANCE', 'GATEWAY_SYNC', 'LATE_FEE_ACCRUAL', 'LATE_FEE_WITHDRAWAL_CORRECTION', 'OVERDUE_DETECTION', 'TERM_END_WITHDRAWAL']),
       ('billing_run_item', 'subject_type', array['ANNUAL_UPFRONT_REQUEST', 'COURSE_ENROLLMENT', 'CURRENT_ACCOUNT', 'INVOICE', 'LATE_FEE_CHARGE', 'PROGRAM_ENROLLMENT', 'STUDENT']),
+      ('campaign', 'kind', array['COHORT_ENTRY', 'COHORT_PROMOTION']),
+      ('campaign', 'status', array['ACTIVE', 'DRAFT', 'ENDED']),
+      ('campaign_channel', 'channel', array['ACADEMIC_OFFER', 'COMMUNICATION', 'PROSPECT_CARD']),
       ('certificate_exception_approval', 'kind', array['COURSE', 'PROGRAM']),
       ('certificate_exception_approval', 'organism_kind', array['CONSUMER_DEFENSE', 'COURT', 'EDUCATION_MINISTRY', 'OTHER']),
       ('certificate_exception_approval', 'status', array['APPROVED', 'CONSUMED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
@@ -1391,6 +1394,7 @@ order by a.instructor_id, a.slot_id;
 \echo [V732] exam_board_registration suma written_score y oral_score (nullables, con CHECK de rango 1 a 10 que las filas existentes cumplen al ser nulas) y exam_board_grade_change es una tabla nueva: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo [V735] grade_rounding_setting es una tabla nueva, commission_closure suma coursework_rounding (nullable, con CHECK que las filas existentes cumplen al ser nulas), se agrega un permiso y se amplia ck_audit_log_action con GRADE_ROUNDING_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+\echo [V736] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
 \echo ===== fin =====
 
