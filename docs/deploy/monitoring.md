@@ -96,6 +96,8 @@ El backend publica, por cada `@Scheduled` con `@SchedulerLock` (47 jobs), tres s
 
 Las publicaciones que agotan reintentos y pasan a dead-letter las avisa `EventDeadLetterNotEmpty` (E58, `critical`); `OutboxOldestPublicationStuck` es el aviso previo, mientras todavía se reintentan.
 
+Las imágenes de feedback que no llegan a la central las avisa `FeedbackAttachmentUploadStuck` (E67 S4, `warning`): la más vieja pendiente supera 24 h (`feedback_attachment_upload_oldest_seconds`). Junto con `feedback_attachment_upload_pending`, `feedback_submission_rejected_total{reason}` y `feedback_submission_expired_total` se diagnostica el envío; no hay reintento manual de un feedback rechazado o vencido.
+
 Limitaciones conocidas: un job que corre una vez por mes se detecta tarde por la regla de atraso (31 d × 1,25); para facturación mensual lo vigila además `MissedMonthlyInvoiceRunAlertJob`. Un contador de Micrometer nace en el primer fallo y `increase()` no lo ve; por eso las reglas de fallos agregan «la serie es nueva en la ventana».
 
 Para probar cada alerta con el servidor delante (simulando la falla y viendo llegar el aviso): [runbook-prueba-de-alertas.md](runbook-prueba-de-alertas.md).
