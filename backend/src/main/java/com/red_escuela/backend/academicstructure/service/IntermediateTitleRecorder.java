@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.domain.CreditsUsage;
 import com.red_escuela.backend.academicstructure.dto.SaveIntermediateTitleRequest;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlanIntermediateTitle;
@@ -68,6 +69,7 @@ public class IntermediateTitleRecorder {
         if (request.validTo() != null && request.validTo().isBefore(request.validFrom())) {
             throw new InvalidIntermediateTitleValidityException();
         }
+        CreditsUsage.creditsOf(plan.isUsesCredits(), request.minCredits(), "minCredits");
         Set<Long> requested = new LinkedHashSet<>(request.programSubjectIds());
         if (requested.isEmpty() && request.minCredits() == null) {
             throw new IntermediateTitleWithoutRequirementsException();

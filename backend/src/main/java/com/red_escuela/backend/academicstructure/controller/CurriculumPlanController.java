@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.ActivateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCurriculumPlanRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
@@ -59,6 +60,7 @@ public class CurriculumPlanController {
         this.listCurriculumPlanSubjectsUseCase = listCurriculumPlanSubjectsUseCase;
     }
 
+    @OpenToAuthenticated
     @GetMapping("/programs/{id}/curriculum-plans")
     public List<CurriculumPlanResponse> listByProgram(@PathVariable("id") Long programId) {
         return listCurriculumPlansUseCase.listByProgram(programId);
@@ -71,6 +73,7 @@ public class CurriculumPlanController {
         return createCurriculumPlanUseCase.createDraftVersion(programId, request);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/curriculum-plans/{id}")
     public CurriculumPlanResponse get(@PathVariable Long id) {
         return getCurriculumPlanUseCase.get(id);
@@ -95,6 +98,7 @@ public class CurriculumPlanController {
         return expireCurriculumPlanUseCase.expire(id, request);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/curriculum-plans/{id}/subjects")
     public List<ProgramSubjectResponse> listSubjects(@PathVariable Long id) {
         return listCurriculumPlanSubjectsUseCase.listSubjects(id);

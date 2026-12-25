@@ -213,6 +213,7 @@ begin
       ('chargeback', 'amount_currency', array['ARS', 'USD']),
       ('class_session', 'status', array['CANCELED', 'HELD', 'SCHEDULED']),
       ('classroom', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
+      ('commission_closure', 'coursework_rounding', array['HALF_POINT', 'NEAREST_INTEGER', 'NONE', 'UP_TO_INTEGER']),
       ('commission_closure_reminder', 'section_kind', array['COURSE', 'PROGRAM']),
       ('configuration_version_status_change', 'event', array['APPROVE_FOR_FUTURE', 'APPROVE_FOR_TODAY', 'CANCEL', 'EXPIRE', 'PROPOSE', 'PUBLISH_FOR_FUTURE', 'PUBLISH_FOR_TODAY', 'REACH_START', 'REJECT', 'SUPERSEDE', 'WITHDRAW']),
       ('configuration_version_status_change', 'from_status', array['CANCELLED', 'EFFECTIVE', 'EXPIRED', 'PROPOSED', 'REJECTED', 'SCHEDULED', 'SUPERSEDED', 'WITHDRAWN']),
@@ -263,6 +264,8 @@ begin
       ('document_debt_exception', 'status', array['ACTIVE', 'EXPIRED', 'USED']),
       ('evaluation_scheme', 'aggregation_method', array['LAST_ATTEMPT', 'MAX_SCORE', 'SIMPLE_AVERAGE', 'WEIGHTED_AVERAGE']),
       ('exam_board', 'status', array['CANCELED', 'CLOSED', 'SCHEDULED']),
+      ('exam_board_grade_change', 'field', array['WRITTEN', 'ORAL', 'FINAL']),
+      ('exam_board_grade_change', 'status', array['APPLIED', 'PENDING_AUTHORIZATION', 'REJECTED']),
       ('exam_board_instructor', 'role', array['MEMBER', 'PRESIDENT']),
       ('exam_board_registration', 'status', array['ABSENT', 'GRADED', 'REGISTERED', 'WITHDRAWN']),
       ('exam_board_registration_skipped_check', 'check_code', array['PREREQUISITES', 'REGISTRATION_WINDOW']),
@@ -276,6 +279,16 @@ begin
       ('grade_item_audit', 'grade_item_type', array['EXAM', 'FINAL', 'TP']),
       ('grade_item_audit', 'kind', array['CORRECTION', 'FINAL_REVERT', 'RECOVERY', 'SYSTEM_REVERT']),
       ('grade_item_audit', 'section_kind', array['COURSE', 'PROGRAM']),
+      ('grade_rounding_setting', 'coursework_mode', array['HALF_POINT', 'NEAREST_INTEGER', 'NONE', 'UP_TO_INTEGER']),
+      ('grade_rounding_setting', 'final_mode', array['HALF_POINT', 'NEAREST_INTEGER', 'NONE', 'UP_TO_INTEGER']),
+      ('grading_rule', 'connector', array['AND', 'OR']),
+      ('grading_rule', 'result', array['FAILED', 'GOES_TO_FINAL', 'IN_PROGRESS', 'PROMOTES']),
+      ('grading_rule_condition', 'instance_kind', array['COURSEWORK', 'EXAM', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE']),
+      ('grading_rule_condition', 'operator', array['EQUAL', 'GREATER', 'GREATER_OR_EQUAL', 'LESS', 'LESS_OR_EQUAL']),
+      ('grading_rule_final_grade_instance', 'instance_kind', array['COURSEWORK', 'EXAM', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE']),
+      ('grading_rule_set', 'family', array['GRADES']),
+      ('grading_rule_set', 'status', array['ACTIVE', 'DRAFT', 'RETIRED']),
+      ('grading_rule_set_version', 'state', array['DRAFT', 'PUBLISHED']),
       ('graduation_certificate_registry_counter', 'kind', array['COURSE', 'PROGRAM']),
       ('graduation_request', 'certificate_review_status', array['DISABLED', 'ENABLED', 'NOT_REQUIRED', 'PENDING_REVIEW']),
       ('graduation_request', 'status', array['ADMIN_VERIFIED', 'APPROVED', 'REJECTED', 'REQUESTED']),
@@ -1374,11 +1387,15 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
 \echo [V716] curriculum_plan_mapping suma submitted_by_id, submitted_at, returned_by_id, returned_at y returned_notes (nullables), amplia el CHECK de status con SUBMITTED, reemplaza el indice unico de borrador por uno que cuenta tambien SUBMITTED, amplia ck_audit_log_action con PLAN_MAPPING_SUBMITTED y PLAN_MAPPING_RETURNED y agrega el permiso academicstructure.resolution_apply para DIRECTOR: ninguna fila existente puede hacerla fallar, no requiere chequeo previo.
+\echo [V734] grading_rule_set, grading_rule_set_version, grading_rule, grading_rule_condition y grading_rule_final_grade_instance son tablas nuevas, se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia) y se agrega el permiso evaluation.manage_grading_rules para DIRECTOR y SUBDIRECTOR: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
 \echo [V725] program_subject_prerequisite_history es una tabla nueva: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo [V728] exam_board_instructor suma role (default MEMBER; marca PRESIDENT al docente de menor id de cada mesa con tribunal), un indice unico parcial de un presidente por mesa, exam_board suma book_number y folio_number (nullables), exam_board_audit.actor_person_id pasa a nullable y se amplia ck_exam_board_audit_action (sin entrada en la lista de enums: no es un CHECK _enum): ninguna fila existente puede hacerla fallar, no requiere chequeo previo. El CHECK de role esta en la lista de enums de arriba.
 \echo [V729] exam_board_settings y exam_board_registration_skipped_check son tablas nuevas, exam_board_registration suma manual_reason y manual_actor_person_id (nullables, con un CHECK de par que las filas existentes cumplen al ser ambas nulas), se agrega un permiso y se amplia ck_audit_log_action con EXAM_BOARD_SETTINGS_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+\echo [V732] exam_board_registration suma written_score y oral_score (nullables, con CHECK de rango 1 a 10 que las filas existentes cumplen al ser nulas) y exam_board_grade_change es una tabla nueva: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+
+\echo [V735] grade_rounding_setting es una tabla nueva, commission_closure suma coursework_rounding (nullable, con CHECK que las filas existentes cumplen al ser nulas), se agrega un permiso y se amplia ck_audit_log_action con GRADE_ROUNDING_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo [V736] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 

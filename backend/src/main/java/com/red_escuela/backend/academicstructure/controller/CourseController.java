@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.CoursePricingResponse;
 import com.red_escuela.backend.academicstructure.dto.CourseReadinessResponse;
 import com.red_escuela.backend.academicstructure.dto.CourseResponse;
@@ -104,6 +105,7 @@ public class CourseController {
         reactivateCourse.execute(id);
     }
 
+    @OpenToAuthenticated
     @GetMapping
     public List<CourseResponse> list(@RequestParam(required = false) StatusType status,
             @RequestParam(required = false) Boolean visibleInCatalog,
@@ -118,11 +120,13 @@ public class CourseController {
         return setCatalogVisibility.execute(new SetCatalogVisibilityCommand(id, request.visible(), request.area()));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/{id}")
     public CourseResponse get(@PathVariable Long id) {
         return getCourse.execute(id);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/{id}/pricing")
     public CoursePricingResponse getPricing(@PathVariable Long id) {
         return getCoursePricing.execute(id);

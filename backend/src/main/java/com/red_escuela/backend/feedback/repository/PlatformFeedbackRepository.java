@@ -4,6 +4,7 @@ import com.red_escuela.backend.feedback.domain.PlatformFeedbackInstituteFacet;
 import com.red_escuela.backend.feedback.domain.PlatformFeedbackScreenFacet;
 import com.red_escuela.backend.feedback.entity.PlatformFeedback;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -42,4 +43,10 @@ public interface PlatformFeedbackRepository extends JpaRepository<PlatformFeedba
 
     @Query("select distinct f.activeRole from PlatformFeedback f order by f.activeRole")
     List<String> findDistinctActiveRoles();
+
+    @Query("select f.id from PlatformFeedback f where "
+            + "(f.status = com.red_escuela.backend.feedback.domain.PlatformFeedbackStatus.RESOLVED and f.statusChangedAt <= :cutoff) or "
+            + "(f.status <> com.red_escuela.backend.feedback.domain.PlatformFeedbackStatus.RESOLVED and f.receivedAt <= :cutoff) "
+            + "order by f.receivedAt")
+    List<UUID> findIdsToPurgeUpTo(@Param("cutoff") Instant cutoff, Pageable pageable);
 }

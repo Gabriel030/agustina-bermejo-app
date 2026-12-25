@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.Set;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
+import com.red_escuela.backend.shared.domain.Grade;
 
 @Getter
 @Setter
@@ -48,6 +49,12 @@ public class ExamBoardRegistration {
     @Column(name = "manual_actor_person_id")
     private Long manualActorPersonId;
 
+    @Column(name = "written_score")
+    private Grade writtenScore;
+
+    @Column(name = "oral_score")
+    private Grade oralScore;
+
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "exam_board_registration_skipped_check", joinColumns = @JoinColumn(name = "registration_id"))
     @Enumerated(EnumType.STRING)
@@ -62,6 +69,11 @@ public class ExamBoardRegistration {
         manualReason = reason;
         manualActorPersonId = actorPersonId;
         manualSkippedChecks = new HashSet<>(skippedChecks);
+    }
+
+    public void clearPartialScores() {
+        writtenScore = null;
+        oralScore = null;
     }
 
     @PrePersist

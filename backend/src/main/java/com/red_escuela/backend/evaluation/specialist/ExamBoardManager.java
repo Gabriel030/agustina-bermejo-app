@@ -11,9 +11,12 @@ import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.evaluation.exception.ExamBoardCanceledException;
+import com.red_escuela.backend.evaluation.entity.ExamBoardGradeChangeStatus;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
+import com.red_escuela.backend.evaluation.exception.ExamBoardHasPendingGradeChangesException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotFoundException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardWithoutTribunalException;
+import com.red_escuela.backend.evaluation.repository.ExamBoardGradeChangeRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
@@ -46,6 +49,7 @@ public class ExamBoardManager {
     private final ExamBoardTribunalAssigner tribunalAssigner;
     private final ExamBoardSettingsEditor settingsEditor;
     private final InstructorFinder instructorFinder;
+    private final ExamBoardGradeChangeRepository gradeChangeRepository;
     private final Clock clock;
 
     public ExamBoardManager(ExamBoardRepository examBoardRepository,
@@ -60,7 +64,9 @@ public class ExamBoardManager {
             ExamBoardTribunalAssigner tribunalAssigner,
             ExamBoardSettingsEditor settingsEditor,
             InstructorFinder instructorFinder,
+            ExamBoardGradeChangeRepository gradeChangeRepository,
             Clock clock) {
+        this.gradeChangeRepository = gradeChangeRepository;
         this.tribunalAssigner = tribunalAssigner;
         this.settingsEditor = settingsEditor;
         this.instructorFinder = instructorFinder;
@@ -179,6 +185,9 @@ public class ExamBoardManager {
         examBoard.close(LocalDateTime.now(clock));
         if (!alreadyClosed && !examBoardInstructorRepository.existsByExamBoardId(examBoardId)) {
             throw new ExamBoardWithoutTribunalException(examBoardId);
+        }
+        if (gradeChangeRepository.existsByExamBoardIdAndStatus(examBoardId, ExamBoardGradeChangeStatus.PENDING_AUTHORIZATION)) {
+            throw new ExamBoardHasPendingGradeChangesException(examBoardId);
         }
         settleRegistrations(examBoardId);
         return examBoardRepository.save(examBoard);

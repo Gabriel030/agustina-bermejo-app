@@ -3,6 +3,7 @@ package com.red_escuela.backend.evaluation.policy;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.GradeAggregationMethod;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -22,6 +23,6 @@ class EvaluationSchemeCountsReproductionTest {
         scheme.setAggregationMethod(GradeAggregationMethod.SIMPLE_AVERAGE);
         scheme.setMinRegularGrade(grade("4"));
 
-        assertThat(new RegularityPolicy().failsRegularIndividually(scheme, List.of())).isFalse();
+        assertThat(new RegularityPolicy().failsRegularIndividually(scheme, List.of(), GradeRoundingRule.UNROUNDED)).isFalse();
     }
 }
