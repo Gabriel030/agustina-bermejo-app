@@ -284,6 +284,8 @@ begin
       ('institute_setting', 'code', array['BILLING_NOTIFICATIONS', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WHATSAPP_API']),
       ('institute_setting_change_log', 'code', array['BILLING_NOTIFICATIONS', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WHATSAPP_API']),
       ('institution_branding', 'kind', array['DARK', 'ICON', 'LIGHT']),
+      ('broadcast_recipient', 'exclusion_reason', array['MISSING_TEMPLATE_VARIABLE', 'NO_CHANNEL_ADDRESS', 'NO_CONSENT', 'NO_VALID_PHONE', 'NO_VERIFIED_EMAIL', 'OPTED_OUT', 'SUPPRESSED_HARD_BOUNCE']),
+      ('suppressed_email_address', 'reason', array['BLOCKED', 'DELIVERED', 'HARD_BOUNCE', 'IGNORED', 'INVALID_ADDRESS', 'PROVIDER_ERROR', 'SPAM_COMPLAINT']),
       ('invitation_wave', 'status', array['CANCELLED', 'COMPLETED', 'DRAFT', 'PAUSED', 'RUNNING']),
       ('invitation_wave_recipient', 'exclusion_reason', array['ALREADY_ACTIVE', 'IN_OTHER_WAVE', 'NOT_ELIGIBLE', 'NO_EMAIL', 'SHARED_EMAIL', 'WAVE_CANCELLED']),
       ('invitation_wave_recipient', 'last_error_code', array['BULKHEAD_FULL', 'CIRCUIT_OPEN', 'PROVIDER_REJECTED', 'PROVIDER_UNAVAILABLE', 'TOKEN_ISSUE_FAILED', 'UNKNOWN']),
