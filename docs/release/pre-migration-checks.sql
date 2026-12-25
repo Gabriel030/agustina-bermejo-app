@@ -269,6 +269,14 @@ begin
       ('grade_item_audit', 'grade_item_type', array['EXAM', 'FINAL', 'TP']),
       ('grade_item_audit', 'kind', array['CORRECTION', 'FINAL_REVERT', 'RECOVERY', 'SYSTEM_REVERT']),
       ('grade_item_audit', 'section_kind', array['COURSE', 'PROGRAM']),
+      ('grading_rule', 'connector', array['AND', 'OR']),
+      ('grading_rule', 'result', array['FAILED', 'GOES_TO_FINAL', 'IN_PROGRESS', 'PROMOTES']),
+      ('grading_rule_condition', 'instance_kind', array['COURSEWORK', 'EXAM', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE']),
+      ('grading_rule_condition', 'operator', array['EQUAL', 'GREATER', 'GREATER_OR_EQUAL', 'LESS', 'LESS_OR_EQUAL']),
+      ('grading_rule_final_grade_instance', 'instance_kind', array['COURSEWORK', 'EXAM', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE']),
+      ('grading_rule_set', 'family', array['GRADES']),
+      ('grading_rule_set', 'status', array['ACTIVE', 'DRAFT', 'RETIRED']),
+      ('grading_rule_set_version', 'state', array['DRAFT', 'PUBLISHED']),
       ('graduation_certificate_registry_counter', 'kind', array['COURSE', 'PROGRAM']),
       ('graduation_request', 'certificate_review_status', array['DISABLED', 'ENABLED', 'NOT_REQUIRED', 'PENDING_REVIEW']),
       ('graduation_request', 'status', array['ADMIN_VERIFIED', 'APPROVED', 'REJECTED', 'REQUESTED']),
@@ -1361,5 +1369,6 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
 \echo [V716] curriculum_plan_mapping suma submitted_by_id, submitted_at, returned_by_id, returned_at y returned_notes (nullables), amplia el CHECK de status con SUBMITTED, reemplaza el indice unico de borrador por uno que cuenta tambien SUBMITTED, amplia ck_audit_log_action con PLAN_MAPPING_SUBMITTED y PLAN_MAPPING_RETURNED y agrega el permiso academicstructure.resolution_apply para DIRECTOR: ninguna fila existente puede hacerla fallar, no requiere chequeo previo.
+\echo [V720] grading_rule_set, grading_rule_set_version, grading_rule, grading_rule_condition y grading_rule_final_grade_instance son tablas nuevas, se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia) y se agrega el permiso evaluation.manage_grading_rules para DIRECTOR y SUBDIRECTOR: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
 \echo ===== fin =====
