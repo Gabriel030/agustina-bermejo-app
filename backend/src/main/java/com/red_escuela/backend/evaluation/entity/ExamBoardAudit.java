@@ -40,6 +40,9 @@ public class ExamBoardAudit {
     @Column(name = "reason", length = 500)
     private String reason;
 
+    @Column(name = "detail", length = 500)
+    private String detail;
+
     @Column(name = "occurred_at", nullable = false)
     private LocalDateTime occurredAt;
 }

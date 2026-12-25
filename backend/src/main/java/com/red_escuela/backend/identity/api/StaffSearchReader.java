@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class StaffSearchReader {
 
     private final PersonRepository personRepository;
-    private static final Set<String> STAFF_ROLES = Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR");
 
     private final RoleManagementFinder roleManagementFinder;
 
@@ -47,6 +46,6 @@ public class StaffSearchReader {
     }
 
     private String staffRoleOf(Person person) {
-        return person.getRoles().stream().map(Role::getName).filter(STAFF_ROLES::contains).findFirst().orElse(null);
+        return person.getRoles().stream().filter(Role::isAssignableStaff).map(Role::getName).findFirst().orElse(null);
     }
 }
