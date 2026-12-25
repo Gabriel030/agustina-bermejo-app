@@ -84,6 +84,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `institution/register-institute-and-pending-changes.md` | Registrar un instituto y aplicar cambios en bloque | Admin de plataforma | J |
 | `institution/first-director.md` | Crear el primer director | Admin de plataforma | J |
 | `institution/whatsapp-api.md` | Encender o apagar WhatsApp | Director | J |
+| `institution/release-notes.md` | Ver las novedades del sistema | Docente, Preceptor, Administrativo, Subdirector, Director | E73 |
 | `billing/billing-pending-redesign.md` | Cobranza (pendiente de rediseño) | Alumno, Administrativo, Subdirector, Director | J |
 
 ## 2. Pantallas y rutas reales (tabla principal)
@@ -374,6 +375,7 @@ Se llegan desde otra pantalla o desde una notificación. Si la entrada no está 
 Entradas por enlace, correo, QR o pie. El personal no las busca en el menú, pero el manual debe explicarlas si el personal las guía a alguien.
 
 - Públicas: `/login`, `/registrarse`, `/olvide-mi-contrasena`, `/activar`, `/verificar-email`, `/revisar-cambio-email`, `/cancelar-cambio-email`, `/baja` (desde el correo), `/no-autorizado`, `/verificar/:code` (QR), `/legal/terminos` y `/legal/privacidad` (pie; fuera del manual).
+- `/novedades` (Novedades) no está en el menú de rol sino en el menú de usuario, con un aviso al ingresar: se cubre en `institution/release-notes`.
 - `/perfil` (Mi perfil) no está en el menú de rol sino en el menú de usuario: se cubre en `first-day/complete-profile`.
 - `/confirmar-responsable`: no tiene entrada en ningún menú ni enlace encontrado en esta lectura. Hay que confirmar quién llega y para qué; hasta entonces queda como «SIN SECCIÓN (verificar)».
 - `corridas-de-facturacion`: no está en el menú (oculta) y se llega desde Facturación y desde notificaciones. Pendiente de rediseño.
