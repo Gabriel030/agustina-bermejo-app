@@ -3,6 +3,7 @@ package com.red_escuela.backend.billing.reporting.service;
 import com.red_escuela.backend.billing.reporting.domain.ForecastEnrollmentRef;
 import com.red_escuela.backend.billing.reporting.domain.ForecastIssuedFact;
 import com.red_escuela.backend.billing.reporting.domain.ForecastOffer;
+import com.red_escuela.backend.billing.reporting.domain.ForecastOfferPaidFact;
 import com.red_escuela.backend.billing.reporting.domain.ForecastOfferType;
 import com.red_escuela.backend.billing.reporting.domain.ForecastPaidFact;
 import com.red_escuela.backend.billing.reporting.domain.MetricFilter;
@@ -24,6 +25,14 @@ public class ForecastFactsReader {
     private static final String COURSE_ENROLLMENTS = "select ce.id as enrollment_id, c.id as offer_id, c.name from course_enrollment ce "
             + "join course c on c.id = ce.course_id where ce.status = 'ENROLLED' and c.currency = :currency";
 
+    private static final String LINE_OFFER = "line_offer as ("
+            + "select l.invoice_id, 'PROGRAM' as offer_type, pe.program_id as offer_id, sum(l.amount) as line_amount from invoice_line l "
+            + "join program_enrollment pe on pe.id = l.program_enrollment_id group by l.invoice_id, pe.program_id "
+            + "union all "
+            + "select l.invoice_id, 'COURSE' as offer_type, ce.course_id as offer_id, sum(l.amount) as line_amount from invoice_line l "
+            + "join course_enrollment ce on ce.id = l.course_enrollment_id group by l.invoice_id, ce.course_id), "
+            + "line_total as (select invoice_id, sum(line_amount) as line_total from line_offer group by invoice_id)";
+
     private final NamedParameterJdbcTemplate jdbc;
 
     public ForecastFactsReader(NamedParameterJdbcTemplate jdbc) {
@@ -37,6 +46,24 @@ public class ForecastFactsReader {
                         + "from current_allocation ca join invoice i on i.id = ca.invoice_id "
                         + "where ca.effective_date >= :from and ca.effective_date < :to" + scope.conditions() + " group by 1 order by 1",
                 scope.parameters(), (row, index) -> new ForecastPaidFact(MonthlyRows.monthOf(row), MonthlyRows.moneyOf(row, "paid", filter.currency())));
+    }
+
+    public List<ForecastOfferPaidFact> findPaidByOffer(MetricFilter filter) {
+        InvoiceScope scope = InvoiceScope.of(filter, "i");
+        StringBuilder offerScope = new StringBuilder();
+        filter.program().ifPresent(programId -> offerScope.append(" and lo.offer_type = 'PROGRAM' and lo.offer_id = :programId"));
+        filter.course().ifPresent(courseId -> offerScope.append(" and lo.offer_type = 'COURSE' and lo.offer_id = :courseId"));
+        return jdbc.query("with current_allocation as (" + OnTimePaymentMetricQuery.CURRENT_ALLOCATION + "), " + LINE_OFFER + " "
+                        + "select lo.offer_type, lo.offer_id, coalesce(p.name, c.name) as name, sum(ca.amount * lo.line_amount / lt.line_total) as paid "
+                        + "from current_allocation ca join invoice i on i.id = ca.invoice_id "
+                        + "join line_offer lo on lo.invoice_id = i.id join line_total lt on lt.invoice_id = i.id "
+                        + "left join program p on lo.offer_type = 'PROGRAM' and p.id = lo.offer_id "
+                        + "left join course c on lo.offer_type = 'COURSE' and c.id = lo.offer_id "
+                        + "where ca.effective_date >= :from and ca.effective_date < :to" + scope.conditions() + offerScope
+                        + " group by lo.offer_type, lo.offer_id, coalesce(p.name, c.name) order by lo.offer_type, lo.offer_id",
+                scope.parameters(), (row, index) -> new ForecastOfferPaidFact(
+                        new ForecastOffer(ForecastOfferType.valueOf(row.getString("offer_type")), row.getLong("offer_id"), row.getString("name")),
+                        MonthlyRows.moneyOf(row, "paid", filter.currency())));
     }
 
     public List<ForecastIssuedFact> findIssuedPending(MetricFilter filter) {
