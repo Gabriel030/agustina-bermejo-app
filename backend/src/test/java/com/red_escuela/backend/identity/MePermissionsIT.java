@@ -87,7 +87,7 @@ class MePermissionsIT extends AbstractIntegrationTest {
     void studentGetsOnlyItsOwnBillingRecipientAndViewAmountsPermissions() throws Exception {
         mockMvc.perform(get("/me/permissions").with(user("4").roles("ALUMNO")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.permissionCodes").value(containsInAnyOrder("billing.read_own_billing_recipient", "billing.view_amounts")));
+                .andExpect(jsonPath("$.permissionCodes").value(containsInAnyOrder("billing.read_own_billing_recipient", "billing.view_amounts", "chat.use")));
     }
 
     @Test

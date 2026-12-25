@@ -25,8 +25,8 @@ class ModularityTest {
     private static final String UPDATE_PROPERTY = "modulith.baseline.update";
 
     private static final List<String> EXPECTED_MODULES = List.of(
-            "academicrecord", "academicstructure", "analytics", "announcement", "approvals", "attendance", "billing", "config", "crm", "dataimport",
-            "demo", "enrollment", "evaluation", "feedback", "graduation", "identity", "notification", "onboarding", "platform", "releasenotes", "reports", "shared");
+            "academicrecord", "academicstructure", "analytics", "announcement", "approvals", "attendance", "billing", "chat", "config", "crm", "dataimport",
+            "demo", "enrollment", "evaluation", "feedback", "graduation", "identity", "notification", "onboarding", "organization", "platform", "releasenotes", "reports", "shared");
 
     private final ApplicationModules modules = ImportedApplicationClasses.modules();
 

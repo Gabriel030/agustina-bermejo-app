@@ -19,19 +19,19 @@ public class StaffSetupCounter {
     }
 
     public long countActiveAdministrativeStaff() {
-        return personRepository.count(activeWithRole("ADMINISTRATIVO").or(activeWithRole("SUBDIRECTOR")));
+        return personRepository.count(active(PersonSpecifications.withAdministrativeRole()));
     }
 
     public long countActiveTeachers() {
-        return personRepository.count(activeWithRole("DOCENTE"));
+        return personRepository.count(active(PersonSpecifications.withTeachingRole()));
     }
 
     public long countActivePreceptors() {
-        return personRepository.count(activeWithRole("PRECEPTOR"));
+        return personRepository.count(active(PersonSpecifications.withPreceptorAssignmentRole()));
     }
 
-    private Specification<Person> activeWithRole(String roleName) {
-        return Specification.where(PersonSpecifications.withRoleNamed(roleName))
+    private Specification<Person> active(Specification<Person> withRole) {
+        return Specification.where(withRole)
                 .and(PersonSpecifications.withStatus(StatusType.ACTIVE));
     }
 }
