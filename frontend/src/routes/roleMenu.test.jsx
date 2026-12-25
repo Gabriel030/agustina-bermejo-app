@@ -169,7 +169,7 @@ describe('role menu manifest', () => {
 
   it('builds the director offering grid with the curriculum and the calendar', () => {
     expect(sectionView(sectionsOf('director', 'offering'))).toEqual([
-      ['Qué se dicta', ['Ciclos y comisiones', 'Carreras y materias', 'Aulas', 'Esquemas de evaluación']],
+      ['Qué se dicta', ['Ciclos y comisiones', 'Carreras y materias', 'Aulas', 'Esquemas de evaluación', 'Reglas de aprobación']],
       ['Calendario', ['Períodos', 'Feriados', 'Turnos de cursada', 'Calendario']],
     ]);
   });
@@ -302,7 +302,7 @@ describe('role menu manifest', () => {
   it('builds the subdirector offering in sections and the billing grid without the approvals entry', () => {
     const offering = groupMenuItems('subdirector', menuItemsFor('subdirector')).find((group) => group.id === 'offering');
     expect(sectionView(offering.sections)).toEqual([
-      ['Qué se dicta', ['Carreras y materias', 'Aulas']],
+      ['Qué se dicta', ['Carreras y materias', 'Aulas', 'Reglas de aprobación']],
       ['Calendario', ['Períodos', 'Feriados', 'Calendario']],
     ]);
     expect(sectionView(sectionsOf('subdirector', 'billing'))).toEqual([

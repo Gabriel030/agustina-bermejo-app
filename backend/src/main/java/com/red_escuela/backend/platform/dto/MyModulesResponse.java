@@ -13,7 +13,8 @@ public record MyModulesResponse(
         List<PaymentMethodAvailability> paymentMethods,
         EnabledFlag billingNotifications,
         EnabledFlag externalBilling,
-        EnabledFlag crm) {
+        EnabledFlag crm,
+        EnabledFlag chat) {
 
     public record BillingModule(BillingMode mode) {
     }
@@ -35,6 +36,7 @@ public record MyModulesResponse(
                         new PaymentMethodAvailability("GATEWAY", modules.availableWithBilling(FeatureCode.PAYMENT_METHOD_GATEWAY))),
                 new EnabledFlag(modules.availableWithBilling(FeatureCode.BILLING_NOTIFICATIONS)),
                 new EnabledFlag(modules.availableWithBilling(FeatureCode.EXTERNAL_BILLING)),
-                new EnabledFlag(modules.crmEnabled()));
+                new EnabledFlag(modules.crmEnabled()),
+                new EnabledFlag(modules.chatEnabled()));
     }
 }

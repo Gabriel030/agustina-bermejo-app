@@ -107,7 +107,7 @@ describe('AdministrativoSubjectWizard', () => {
   });
 
   it('hides the debt block options when billing is off', async () => {
-    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true } })));
+    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true }, chat: { enabled: true } })));
     const user = userEvent.setup();
     mount('/administrativo/gestion-academica/nueva');
     await goToTeachingStep(user);

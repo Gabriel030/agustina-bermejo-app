@@ -1,7 +1,7 @@
 /**
- * <b>Qué es</b>: enums compartidos de plataforma: códigos de switches, de ajustes y de medios de pago, y tipo de actor del cambio.
+ * <b>Qué es</b>: vocabulario compartido de plataforma: códigos de switches, de ajustes y de medios de pago, tipo de actor del cambio y los tipos del buzón de mensajes instancia-centro (estado de la cola, motivos de rechazo, mensaje entrante y su excepción).
  *
- * <p><b>Expone</b>: enums de código.
+ * <p><b>Expone</b>: enums de código y los tipos que viajan por {@code PlatformOutbox} y {@code PlatformMessageHandler}.
  *
  * <p><b>No hacer</b>: agregar lógica de negocio.
  *
