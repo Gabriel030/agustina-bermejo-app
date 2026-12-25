@@ -688,6 +688,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   CAMPAIGN_SCOPE_INVALID: 'La carrera o la cohorte de la campaña no existe.',
   CAMPAIGN_STALE: 'La campaña cambió mientras la mirabas. Recargá y probá de nuevo.',
   CAMPAIGN_NOT_DRAFT: 'Solo se puede editar una campaña en borrador.',
+  CAMPAIGN_NOT_FOUND: 'La campaña no existe.',
   CAMPAIGN_ENDED: 'La campaña ya terminó y no se puede activar.',
   CAMPAIGN_NOT_ACTIVE: 'Solo se puede terminar una campaña activa.',
   DISCOUNT_OFFER_OVER_BUDGET: 'El costo supera el saldo del presupuesto. Hace falta autorizar una excepción.',

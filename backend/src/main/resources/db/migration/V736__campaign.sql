@@ -65,6 +65,7 @@ insert into role_permission (role, permission_id)
 select grants.role, permission.id
 from (values
     ('ADMINISTRATIVO', 'crm.read_campaign'),
+    ('SUBDIRECTOR', 'crm.read_campaign'),
     ('DIRECTOR', 'crm.read_campaign'),
     ('DIRECTOR', 'crm.manage_campaign')
 ) as grants (role, code)
