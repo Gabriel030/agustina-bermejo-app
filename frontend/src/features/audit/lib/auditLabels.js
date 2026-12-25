@@ -125,6 +125,8 @@ const ACTIONS = {
   RESOLUTION_UPDATED: ['Resolución académica modificada', 'info'],
   PLAN_MAPPING_PUBLISHED: ['Mapeo entre planes publicado', 'success'],
   PLAN_TRANSITION_BATCH_PREVIEWED: ['Vista previa de pase de plan generada', 'info'],
+  PLAN_MAPPING_SUBMITTED: ['Mapeo entre planes enviado al Director', 'info'],
+  PLAN_MAPPING_RETURNED: ['Mapeo entre planes devuelto con observaciones', 'warning'],
   DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
   WHATSAPP_DAILY_LIMIT_CHANGED: ['Tope diario de WhatsApp modificado', 'warning'],
