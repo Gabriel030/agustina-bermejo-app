@@ -12116,6 +12116,13 @@
           "returnReason" : {
             "type" : [ "string", "null" ]
           },
+          "returnedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "returnedByName" : {
+            "type" : [ "string", "null" ]
+          },
           "sequenceNumber" : {
             "format" : "int32",
             "type" : "integer"
