@@ -2,7 +2,7 @@
 title: Ver la proyección de ingresos
 section: billing
 roles: [administrativo, subdirector, director]
-status: publicado
+status: borrador
 screens: ["financiero"]
 last_review: 2026-12-24
 ---
