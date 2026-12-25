@@ -36,6 +36,8 @@ public class SectionGradeItemSubmitter {
     private final SectionGradeItemSubmissionAuditRepository auditRepository;
     private final Clock clock;
     private final ApplicationEventPublisher eventPublisher;
+    private final GradePublicationAuthorityChecker authorityChecker;
+    private final SectionGradeItemAuthorizer authorizer;
 
     public SectionGradeItemSubmitter(SectionFinder sectionFinder,
                                      SectionTeachingFinder sectionTeachingFinder,
@@ -44,7 +46,9 @@ public class SectionGradeItemSubmitter {
                                      SectionGradeItemSubmissionRepository submissionRepository,
                                      SectionGradeItemSubmissionAuditRepository auditRepository,
                                      Clock clock,
-                                     ApplicationEventPublisher eventPublisher) {
+                                     ApplicationEventPublisher eventPublisher,
+                                     GradePublicationAuthorityChecker authorityChecker,
+                                     SectionGradeItemAuthorizer authorizer) {
         this.sectionFinder = sectionFinder;
         this.sectionTeachingFinder = sectionTeachingFinder;
         this.publisher = publisher;
@@ -53,6 +57,8 @@ public class SectionGradeItemSubmitter {
         this.auditRepository = auditRepository;
         this.clock = clock;
         this.eventPublisher = eventPublisher;
+        this.authorityChecker = authorityChecker;
+        this.authorizer = authorizer;
     }
 
     @Transactional
@@ -76,6 +82,9 @@ public class SectionGradeItemSubmitter {
         sectionTeachingFinder.requireTeaches(kind, sectionId, instructorId);
         if (sectionFinder.gradePublicationCircuitOf(kind, sectionId) != GradePublicationCircuit.SECRETARIAT_AUTHORIZATION) {
             throw new GradePublicationCircuitIsDirectException(sectionId);
+        }
+        if (authorityChecker.currentActorCanAuthorize()) {
+            return authorizer.publishDirectly(kind, sectionId, personId, type, sequenceNumber);
         }
         if (publicationRepository.existsBySectionKindAndSectionIdAndGradeItemTypeAndSequenceNumber(
                 kind, sectionId, type, sequenceNumber)) {

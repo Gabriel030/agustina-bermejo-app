@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.controller;
 
+import com.red_escuela.backend.shared.export.ExportFormat;
 import com.red_escuela.backend.evaluation.dto.ExamBoardActaFile;
 import com.red_escuela.backend.evaluation.exception.ExamBoardCanceledException;
 import com.red_escuela.backend.evaluation.exception.NotExamBoardTribunalMemberException;
@@ -35,7 +36,7 @@ class ExamBoardActaControllerTest {
 
     @Test
     void givenUseCaseReturnsActa_whenDownload_thenPdfIsServed() throws Exception {
-        when(useCase.generate(new GenerateExamBoardActaCommand(5L))).thenReturn(new ExamBoardActaFile("acta-mesa-5.pdf", new byte[] {1, 2, 3}));
+        when(useCase.generate(new GenerateExamBoardActaCommand(5L, ExportFormat.PDF))).thenReturn(new ExamBoardActaFile("acta-mesa-5.pdf", new byte[] {1, 2, 3}, "application/pdf"));
 
         mockMvc.perform(get("/exam-boards/5/acta"))
                 .andExpect(status().isOk())
@@ -46,17 +47,33 @@ class ExamBoardActaControllerTest {
 
     @Test
     void givenUseCaseRejectsNonTribunalMember_whenDownload_thenNotFound() throws Exception {
-        when(useCase.generate(new GenerateExamBoardActaCommand(5L))).thenThrow(new NotExamBoardTribunalMemberException(9L, 5L));
+        when(useCase.generate(new GenerateExamBoardActaCommand(5L, ExportFormat.PDF))).thenThrow(new NotExamBoardTribunalMemberException(9L, 5L));
 
         mockMvc.perform(get("/exam-boards/5/acta")).andExpect(status().isNotFound());
     }
 
     @Test
     void givenCanceledBoard_whenDownload_thenConflictByCode() throws Exception {
-        when(useCase.generate(new GenerateExamBoardActaCommand(5L))).thenThrow(new ExamBoardCanceledException(5L));
+        when(useCase.generate(new GenerateExamBoardActaCommand(5L, ExportFormat.PDF))).thenThrow(new ExamBoardCanceledException(5L));
 
         mockMvc.perform(get("/exam-boards/5/acta"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("EXAM_BOARD_CANCELED"));
+    }
+    @Test
+    void givenXlsxFormat_whenDownload_thenSpreadsheetIsServedWithItsOwnContentType() throws Exception {
+        String xlsx = ExportFormat.XLSX.contentType();
+        when(useCase.generate(new GenerateExamBoardActaCommand(5L, ExportFormat.XLSX)))
+                .thenReturn(new ExamBoardActaFile("acta-mesa-5.xlsx", new byte[] {4}, xlsx));
+
+        mockMvc.perform(get("/exam-boards/5/acta").param("format", "xlsx"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(xlsx))
+                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("acta-mesa-5.xlsx")));
+    }
+
+    @Test
+    void givenUnknownFormat_whenDownload_thenBadRequest() throws Exception {
+        mockMvc.perform(get("/exam-boards/5/acta").param("format", "docx")).andExpect(status().isBadRequest());
     }
 }

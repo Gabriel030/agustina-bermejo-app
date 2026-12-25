@@ -1,4 +1,4 @@
-import { DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign, Percent } from 'lucide-react';
+import { Inbox, DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign, Percent } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -21,6 +21,7 @@ const billingItems = [
   { slug: 'emision-mensual', label: 'Emisión mensual', icon: CalendarClock },
 ];
 const [invoicing, discounts, prices, reminders, runs, monthlyRun] = billingItems;
+const feedbackInbox = { slug: 'feedback', label: 'Feedback', icon: Inbox };
 const debtBlock = { slug: 'bloqueo-por-deuda', label: 'Bloqueo por deuda', icon: ShieldAlert };
 const feeSimulator = { slug: 'simulador-de-cuota', label: 'Simulador de cuota', icon: Calculator };
 const paymentMethods = { slug: 'medios-de-pago', label: 'Medios de pago', icon: Wallet };
@@ -48,6 +49,7 @@ const reports = { slug: 'reportes', label: 'Reportes', icon: FileChartColumn };
 const academicOffering = { slug: 'oferta-academica', label: 'Ciclos y comisiones', icon: BookMarked };
 const closures = { slug: 'cierres-de-comision', label: 'Cierres de comisión', icon: FileSignature };
 const examBoards = { slug: 'mesas-de-examen', label: 'Mesas de examen (finales)', icon: FileCheck2 };
+const approvalRules = { slug: 'reglas-de-aprobacion', label: 'Reglas de aprobación', icon: ListChecks };
 const preceptorCoverage = { slug: 'preceptores', label: 'Cobertura de preceptores', icon: UserRoundCheck };
 const broadcasts = { slug: 'comunicaciones', label: 'Comunicaciones', icon: Megaphone };
 const invitations = { slug: 'invitaciones', label: 'Invitaciones para activar la cuenta', icon: MailPlus };
@@ -149,6 +151,7 @@ export const ROLE_MENU = {
     ...administrativeMenu
       .filter((entry) => entry !== debtExceptionCertificates && entry !== preceptorCoverage)
       .flatMap((entry) => (entry === cohortRetention ? [entry, combinedRisk] : [entry])),
+    approvalRules,
     permissions,
   ],
   director: [
@@ -175,6 +178,7 @@ export const ROLE_MENU = {
     graduationSignatories,
     academicManagement,
     { slug: 'esquemas-evaluacion', label: 'Esquemas de evaluación', icon: ClipboardCheck },
+    approvalRules,
     examBoards,
     closures,
     solicitudes,
@@ -209,7 +213,7 @@ export const ROLE_MENU = {
     holidays,
     shifts,
   ],
-  platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus, hidden: true }, audit, backups],
+  platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, feedbackInbox, { slug: 'primer-director', label: 'Primer director', icon: UserPlus, hidden: true }, audit, backups],
 };
 
 export function pagesFor(role) {
@@ -244,6 +248,11 @@ const administrativeIntakeSections = [
 const administrativeOfferingSections = [
   { id: 'curriculum', label: 'Qué se dicta', slugs: ['gestion-academica', 'aulas'] },
   { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'feriados', 'calendario'] },
+];
+
+const subdirectorOfferingSections = [
+  { id: 'curriculum', label: 'Qué se dicta', slugs: ['gestion-academica', 'aulas', 'reglas-de-aprobacion'] },
+  administrativeOfferingSections[1],
 ];
 
 const administrativeGraduationSections = [
@@ -319,7 +328,7 @@ const MENU_GROUPS = {
       ],
     },
     { id: 'billing', label: 'Cobranza', sections: administrativeBillingSections },
-    { id: 'offering', label: 'Oferta y calendario', sections: administrativeOfferingSections },
+    { id: 'offering', label: 'Oferta y calendario', sections: subdirectorOfferingSections },
     {
       id: 'graduation',
       label: 'Títulos',
@@ -379,7 +388,7 @@ const MENU_GROUPS = {
       id: 'offering',
       label: 'Oferta y calendario',
       sections: [
-        { id: 'curriculum', label: 'Qué se dicta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'esquemas-evaluacion'] },
+        { id: 'curriculum', label: 'Qué se dicta', slugs: ['oferta-academica', 'gestion-academica', 'aulas', 'esquemas-evaluacion', 'reglas-de-aprobacion'] },
         { id: 'calendar', label: 'Calendario', slugs: ['periodos', 'feriados', 'turnos', 'calendario'] },
       ],
     },

@@ -9,6 +9,7 @@ import com.red_escuela.backend.evaluation.domain.UnmetApprovalRequirements;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,26 +19,27 @@ import java.util.function.Supplier;
 public final class PromotionPolicy {
 
     public Optional<CourseworkOutcome> promoteByExamGrades(
-            EvaluationScheme scheme, List<GradeItem> exams, boolean allCourseworkLoaded, int examCountExpected) {
+            EvaluationScheme scheme, List<GradeItem> exams, boolean allCourseworkLoaded, int examCountExpected,
+            GradeRoundingRule rounding) {
         if (!allCourseworkLoaded || examCountExpected == 0 || scheme.getPromotionMinGrade() == null) {
             return Optional.empty();
         }
         if (!CourseworkGrades.allApprovedIndividually(exams, scheme.getPromotionMinGrade())) {
             return Optional.empty();
         }
-        Grade average = Grade.average(exams.stream().map(GradeItem::getScore).toList()).orElseThrow();
+        Grade average = Grade.average(exams.stream().map(GradeItem::getScore).toList(), rounding).orElseThrow();
         return Optional.of(new CourseworkOutcome(EnrollmentStatus.APPROVED, average, FinalGradeType.PROMOTION));
     }
 
     public Optional<CourseworkOutcome> decideByExamGrades(
-            EvaluationScheme scheme, List<GradeItem> exams, List<GradeItem> items) {
+            EvaluationScheme scheme, List<GradeItem> exams, List<GradeItem> items, GradeRoundingRule rounding) {
         if (scheme.getMinApprovalGrade() == null) {
             return Optional.empty();
         }
         boolean examsApproved = exams.isEmpty()
                 || !CourseworkGrades.examsJudgedIndividually(scheme.getAggregationMethod())
                 || CourseworkGrades.allApprovedIndividually(exams, scheme.getMinApprovalGrade());
-        return CourseworkGrades.aggregate(scheme.getAggregationMethod(), items)
+        return CourseworkGrades.aggregate(scheme.getAggregationMethod(), items, rounding)
                 .map(aggregate -> examsApproved && aggregate.meets(scheme.getMinApprovalGrade())
                         ? new CourseworkOutcome(EnrollmentStatus.APPROVED, aggregate, FinalGradeType.PROMOTION)
                         : new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));

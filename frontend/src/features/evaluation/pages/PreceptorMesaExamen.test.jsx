@@ -510,7 +510,7 @@ describe('PreceptorMesaExamen', () => {
     expect(screen.getByRole('button', { name: 'Reprogramar' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cancelar mesa' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cancelar mesa' }).parentElement).toHaveAccessibleDescription('Solo se puede cambiar una mesa programada.');
-    expect(screen.getByRole('button', { name: 'Asignar tribunal' }).parentElement).toHaveAccessibleDescription('La mesa está cancelada.');
+    expect((await screen.findByRole('button', { name: 'Inscribir a mano' })).parentElement).toHaveAccessibleDescription('La mesa está cancelada.');
   });
 
   describe('acta download', () => {
@@ -541,6 +541,92 @@ describe('PreceptorMesaExamen', () => {
 
       await waitFor(() => expect(saveBlob).toHaveBeenCalledTimes(1));
       expect(saveBlob.mock.calls[0][1]).toBe('acta-mesa-6.pdf');
+    });
+
+    it('given the Excel button, when clicked, then it asks the acta in xlsx and saves it', async () => {
+      vi.mocked(saveBlob).mockClear();
+      serveBoard(mesa({ status: 'CLOSED' }));
+      let requestedFormat = null;
+      server.use(
+        http.get(`${API}/exam-boards/6/acta`, ({ request }) => {
+          requestedFormat = new URL(request.url).searchParams.get('format');
+          return new HttpResponse(new Uint8Array([0x50, 0x4b]), {
+            headers: {
+              'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'Content-Disposition': 'attachment; filename="acta-mesa-6.xlsx"',
+            },
+          });
+        }),
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen role="preceptor" />);
+
+      await abrirMesa(user, 'Cerradas');
+      await user.click(await screen.findByRole('button', { name: 'Descargar Excel' }));
+
+      await waitFor(() => expect(saveBlob).toHaveBeenCalledTimes(1));
+      expect(requestedFormat).toBe('xlsx');
+      expect(saveBlob.mock.calls[0][1]).toBe('acta-mesa-6.xlsx');
+    });
+
+    it('given a registration with a final awaiting authorization, then closing the acta is disabled with the reason', async () => {
+      serveBoard(mesa());
+      server.use(
+        http.get(`${API}/exam-boards/6/registrations`, () =>
+          HttpResponse.json([{ ...anotado(1, 'REGISTERED'), writtenScore: 6, oralScore: 7, pendingFinalScore: 7, pendingFinalChangeId: 40 }]),
+        ),
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen role="preceptor" />);
+
+      await abrirMesa(user);
+
+      expect(await screen.findByRole('button', { name: 'Cerrar acta' })).toBeDisabled();
+      expect(await screen.findByText('Hay notas pendientes de autorizar')).toBeInTheDocument();
+    });
+
+    it('given a closed board with a pending correction and the permission, then Dirección sees the actions to authorize', async () => {
+      serveBoard(mesa({ status: 'CLOSED' }));
+      server.use(
+        http.get(`${API}/exam-boards/6/grade-changes`, () =>
+          HttpResponse.json([
+            {
+              id: 2, registrationId: 1, studentName: 'Alumno 1', field: 'FINAL', previousScore: 6, newScore: 7, status: 'PENDING_AUTHORIZATION',
+              reason: 'Error de carga', actorPersonId: 5, actorName: 'Pablo Ledesma', changedAt: '2027-02-16T10:00:00',
+              resolvedByPersonId: null, resolvedByName: null, resolvedAt: null, resolutionReason: null,
+            },
+          ]),
+        ),
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen role="director" />);
+
+      await abrirMesa(user, 'Cerradas');
+
+      expect(await screen.findByRole('button', { name: 'Autorizar la corrección de Alumno 1' })).toBeInTheDocument();
+    });
+
+    it('given a closed board and a user without the authorize permission, then the pending correction has no actions', async () => {
+      serveBoard(mesa({ status: 'CLOSED' }));
+      server.use(
+        http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['evaluation.read_exam_boards'] })),
+        http.get(`${API}/exam-boards/6/grade-changes`, () =>
+          HttpResponse.json([
+            {
+              id: 2, registrationId: 1, studentName: 'Alumno 1', field: 'FINAL', previousScore: 6, newScore: 7, status: 'PENDING_AUTHORIZATION',
+              reason: 'Error de carga', actorPersonId: 5, actorName: 'Pablo Ledesma', changedAt: '2027-02-16T10:00:00',
+              resolvedByPersonId: null, resolvedByName: null, resolvedAt: null, resolutionReason: null,
+            },
+          ]),
+        ),
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<PreceptorMesaExamen role="director" />);
+
+      await abrirMesa(user, 'Cerradas');
+
+      await screen.findByText('Final de 6 a 7');
+      expect(screen.queryByRole('button', { name: /Autorizar la corrección/ })).not.toBeInTheDocument();
     });
 
     it('hides the acta button when the board is canceled', async () => {

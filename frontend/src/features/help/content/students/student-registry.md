@@ -28,7 +28,7 @@ El **Padrón de alumnos** lista a todos; el legajo muestra la ficha completa de 
 
 ## Reglas
 
-- En **Académico** ves créditos, promedio, condición y, por materia, si es elegible para egresar.
+- En **Académico** ves créditos (o las obligatorias pendientes, si la carrera no usa créditos), promedio, condición y, por materia, si es elegible para egresar.
 - Una materia puede figurar como **Promocionada · falta aprobar**: queda pendiente mientras falte aprobar una correlativa. Se aprueba sola cuando se aprueba esa correlativa.
 - Pendiente de #1775: la promoción pendiente vence a los 5 años por defecto (configurable). Esta frase no vale hasta que se mergee ese PR.
 - Un alumno menor de edad lleva la marca **Menor de edad**.

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.ClassroomAvailabilityResponse;
 import com.red_escuela.backend.academicstructure.dto.ClassroomOccupancyResponse;
 import com.red_escuela.backend.academicstructure.dto.ClassroomResponse;
@@ -15,7 +16,6 @@ import com.red_escuela.backend.academicstructure.usecase.classroom.ListClassroom
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -68,7 +68,7 @@ public class ClassroomController {
     }
 
     @GetMapping("/classrooms")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public List<ClassroomResponse> list(@RequestParam(defaultValue = "false") boolean includeInactive) {
         return listClassrooms.list(includeInactive);
     }
@@ -93,7 +93,7 @@ public class ClassroomController {
     }
 
     @GetMapping("/terms/{id}/classrooms/availability")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public List<ClassroomAvailabilityResponse> availability(
             @PathVariable Long id,
             @RequestParam DayOfWeek dayOfWeek,

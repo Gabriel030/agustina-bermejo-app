@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.StreamSupport;
 import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
@@ -32,9 +33,14 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
     private static final int CREDITS_PER_SUBJECT = 5;
 
     private final DemoSeedSession session;
+    private final JdbcTemplate jdbcTemplate;
+    private final DemoPlanTransitionStudentsSeeder studentsSeeder;
 
-    public DemoPlanTransitionSeedStep(DemoSeedSession session) {
+    public DemoPlanTransitionSeedStep(DemoSeedSession session, JdbcTemplate jdbcTemplate,
+                                      DemoPlanTransitionStudentsSeeder studentsSeeder) {
         this.session = session;
+        this.jdbcTemplate = jdbcTemplate;
+        this.studentsSeeder = studentsSeeder;
     }
 
     @Override
@@ -44,16 +50,46 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
 
     @Override
     public String label() {
-        return "resoluciones académicas y mapeo entre planes";
+        return "resoluciones académicas, mapeo entre planes y alumnos del pase";
     }
 
     @Override
     public void seed(DemoDataset dataset) {
-        if (resolutionExists(NEW_RESOLUTION)) {
-            return;
-        }
-        LocalDate today = ApplicationTime.today();
         String programName = dataset.programs().getFirst().name();
+        if (!resolutionExists(NEW_RESOLUTION)) {
+            seedResolutionsAndMapping(programName);
+        }
+        long currentPlanId = planIdOfResolution(CURRENT_RESOLUTION);
+        long newPlanId = planIdOfResolution(NEW_RESOLUTION);
+        studentsSeeder.seedStudents(programName, currentPlanId);
+        refreshPreviewOfTheBatch(currentPlanId, newPlanId);
+    }
+
+    private long planIdOfResolution(String resolutionNumber) {
+        return jdbcTemplate.queryForObject("""
+                select cp.id from curriculum_plan cp join academic_resolution ar on ar.id = cp.resolution_id
+                where ar.number = ?
+                """, Long.class, resolutionNumber);
+    }
+
+    private void refreshPreviewOfTheBatch(long currentPlanId, long newPlanId) {
+        List<Long> batchIds = jdbcTemplate.queryForList(
+                "select id from plan_transition_batch where from_plan_id = ? and to_plan_id = ? order by id", Long.class,
+                currentPlanId, newPlanId);
+        long batchId = batchIds.isEmpty() ? createBatch(currentPlanId, newPlanId) : batchIds.getFirst();
+        session.api().post(DemoPersona.DIRECTOR, "/plan-transition-batches/" + batchId + "/preview", null);
+    }
+
+    private long createBatch(long currentPlanId, long newPlanId) {
+        Map<String, Object> batch = new LinkedHashMap<>();
+        batch.put("fromPlanId", currentPlanId);
+        batch.put("toPlanId", newPlanId);
+        batch.put("notes", "Vista previa de demostración del pase a la resolución " + NEW_RESOLUTION);
+        return session.api().post(DemoPersona.DIRECTOR, "/plan-transition-batches", batch).get("id").asLong();
+    }
+
+    private void seedResolutionsAndMapping(String programName) {
+        LocalDate today = ApplicationTime.today();
         long programId = session.programIdsByName().get(programName);
         long currentPlanId = activePlanOf(programId);
         long currentResolutionId = createResolution(CURRENT_RESOLUTION, today.minusYears(4), today.minusYears(4), null);
