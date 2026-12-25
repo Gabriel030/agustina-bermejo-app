@@ -19,6 +19,9 @@ public interface TermRepository extends JpaRepository<Term, Long> {
 
     List<Term> findByStatusAndEndDateLessThan(StatusType status, java.time.LocalDateTime before);
 
+    boolean existsByStatusAndEndDateGreaterThanEqualAndEndDateLessThan(StatusType status, java.time.LocalDateTime fromInclusive,
+                                                                       java.time.LocalDateTime untilExclusive);
+
     boolean existsByYearAndTypeAndStatus(Integer year, TermType type, StatusType status);
 
     boolean existsByYearAndTypeAndStatusAndIdNot(Integer year, TermType type, StatusType status, Long id);
