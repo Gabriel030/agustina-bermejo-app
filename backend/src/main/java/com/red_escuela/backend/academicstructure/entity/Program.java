@@ -142,14 +142,20 @@ public class Program {
     @Column(name = "version")
     private Long version;
 
+    @Builder.Default
+    @Column(name = "uses_credits", nullable = false)
+    private boolean usesCredits = true;
+
     public boolean hasCurriculumTotalsOf(CurriculumPlan plan) {
         return Objects.equals(totalYears, plan.getTotalYears())
+                && usesCredits == plan.isUsesCredits()
                 && Objects.equals(totalCreditsRequired, plan.getTotalCreditsRequired())
                 && Objects.equals(totalHoursRequired, plan.getTotalHoursRequired());
     }
 
     public void adoptCurriculumTotals(CurriculumPlan plan) {
         this.totalYears = plan.getTotalYears();
+        this.usesCredits = plan.isUsesCredits();
         this.totalCreditsRequired = plan.getTotalCreditsRequired();
         this.totalHoursRequired = plan.getTotalHoursRequired();
     }

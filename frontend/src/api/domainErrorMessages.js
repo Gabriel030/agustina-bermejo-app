@@ -117,6 +117,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   CLASS_DAY_WITHOUT_SCHEDULE_SLOT: 'La comisión no tiene clase ese día de la semana.',
   CURRENCY_MISMATCH: 'La moneda no coincide con la del registro.',
   CURRICULAR_YEAR_OUT_OF_RANGE: 'El año de cursada está fuera del rango del plan.',
+  CREDITS_NOT_ALLOWED: 'La carrera no usa créditos: dejá los créditos vacíos o en 0.',
   CYCLE_DECISION_IDEMPOTENCY_KEY_INVALID: 'No se pudo identificar la decisión. Recargá la pantalla e intentá de nuevo.',
   CYCLE_INCOMPLETE: 'El ciclo todavía tiene datos sin completar.',
   DIRECTOR_APPROVAL_SUBJECT_REQUIRED: 'Indicá la materia a la que corresponde el pedido de aprobación.',

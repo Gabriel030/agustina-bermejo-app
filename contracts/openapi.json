@@ -7260,6 +7260,9 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "usesCredits" : {
+            "type" : "boolean"
+          },
           "validFrom" : {
             "format" : "date",
             "type" : "string"
@@ -7968,9 +7971,12 @@
           "totalYears" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "usesCredits" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "admissionRequirements", "currency", "enrollmentFeeAmount", "graduationProfile", "level", "name", "price", "teachingMode", "totalCreditsRequired", "totalHoursRequired", "totalYears" ],
+        "required" : [ "admissionRequirements", "currency", "enrollmentFeeAmount", "graduationProfile", "level", "name", "price", "teachingMode", "totalHoursRequired", "totalYears" ],
         "type" : "object"
       },
       "CreateProgramSubjectRequest" : {
@@ -8009,7 +8015,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "category", "credits", "subjectId" ],
+        "required" : [ "category", "subjectId" ],
         "type" : "object"
       },
       "CreateProgramTermCohortRequest" : {
@@ -8767,6 +8773,9 @@
           "totalsDefined" : {
             "type" : "boolean"
           },
+          "usesCredits" : {
+            "type" : "boolean"
+          },
           "warnings" : {
             "items" : {
               "$ref" : "#/components/schemas/PrecheckWarningResponse"
@@ -8774,7 +8783,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "availableCredits", "blocked", "missingCredits", "planId", "previousPlanId", "requiredCredits", "totalsDefined", "warnings" ],
+        "required" : [ "availableCredits", "blocked", "missingCredits", "planId", "previousPlanId", "requiredCredits", "totalsDefined", "usesCredits", "warnings" ],
         "type" : "object"
       },
       "CurriculumPlanResolutionSummary" : {
@@ -8847,6 +8856,9 @@
             "format" : "int32",
             "type" : [ "integer", "null" ]
           },
+          "usesCredits" : {
+            "type" : "boolean"
+          },
           "validFrom" : {
             "format" : "date",
             "type" : "string"
@@ -8860,7 +8872,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "enrolledStudentCount", "graduationDeadline", "id", "locked", "name", "programId", "resolution", "status", "subjectCount", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom", "validUntil", "versionNumber" ],
+        "required" : [ "enrolledStudentCount", "graduationDeadline", "id", "locked", "name", "programId", "resolution", "status", "subjectCount", "totalCreditsRequired", "totalHoursRequired", "totalYears", "usesCredits", "validFrom", "validUntil", "versionNumber" ],
         "type" : "object"
       },
       "CurriculumProgressResponse" : {
@@ -9063,9 +9075,12 @@
           "requiredCredits" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "usesCredits" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "accumulatedCredits", "accumulatedCreditsByCoursework", "approvedByEquivalence", "averageScore", "completionPercent", "counts", "creditsByEquivalence", "electiveGroups", "mandatoryApproved", "mandatoryTotal", "remainingCredits", "requiredCredits" ],
+        "required" : [ "accumulatedCredits", "accumulatedCreditsByCoursework", "approvedByEquivalence", "averageScore", "completionPercent", "counts", "creditsByEquivalence", "electiveGroups", "mandatoryApproved", "mandatoryTotal", "remainingCredits", "requiredCredits", "usesCredits" ],
         "type" : "object"
       },
       "CurriculumWarningResponse" : {
@@ -14748,9 +14763,12 @@
               "$ref" : "#/components/schemas/TitleEligibility"
             },
             "type" : "array"
+          },
+          "usesCredits" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "planId", "programEnrollmentId", "titles" ],
+        "required" : [ "planId", "programEnrollmentId", "titles", "usesCredits" ],
         "type" : "object"
       },
       "IntermediateTitleResponse" : {
@@ -21976,9 +21994,12 @@
           },
           "promedioGeneral" : {
             "type" : "number"
+          },
+          "usesCredits" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "creditosAcumulados", "creditosRequeridos", "elegibleParaCompletar", "gruposElectivos", "obligatoriasPendientes", "programEnrollmentId", "promedioGeneral" ],
+        "required" : [ "creditosAcumulados", "creditosRequeridos", "elegibleParaCompletar", "gruposElectivos", "obligatoriasPendientes", "programEnrollmentId", "promedioGeneral", "usesCredits" ],
         "type" : "object"
       },
       "ProgramResponse" : {
@@ -22029,6 +22050,9 @@
           "totalYears" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "usesCredits" : {
+            "type" : "boolean"
           },
           "visibleInCatalog" : {
             "type" : "boolean"
@@ -28608,12 +28632,15 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "usesCredits" : {
+            "type" : "boolean"
+          },
           "validFrom" : {
             "format" : "date",
             "type" : "string"
           }
         },
-        "required" : [ "graduationDeadline", "name", "totalCreditsRequired", "totalHoursRequired", "totalYears", "validFrom" ],
+        "required" : [ "graduationDeadline", "name", "totalHoursRequired", "totalYears", "validFrom" ],
         "type" : "object"
       },
       "UpdateDiscountOfferApprovalThresholdRequest" : {
@@ -28937,6 +28964,9 @@
             "format" : "int32",
             "minimum" : 1,
             "type" : [ "integer", "null" ]
+          },
+          "usesCredits" : {
+            "type" : [ "boolean", "null" ]
           }
         },
         "type" : "object"
