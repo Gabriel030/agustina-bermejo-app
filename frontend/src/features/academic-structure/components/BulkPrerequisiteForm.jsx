@@ -4,7 +4,6 @@ import { AlertTriangle, CircleCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Notice } from '@/components/Notice';
@@ -13,10 +12,12 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { FormField } from '@/features/academic-structure/components/FormField';
 import { useAddPrerequisitesInBulk, useProgramSubjects } from '@/features/academic-structure/hooks/usePrograms';
 import { useCurriculumPlanSubjects } from '@/features/academic-structure/hooks/useCurriculumPlans';
+import { PrerequisiteMomentFields } from '@/features/academic-structure/components/PrerequisiteMomentFields';
+import { SheetFooterBar } from '@/features/academic-structure/components/SheetFooterBar';
 import {
-  REQUIREMENT_TYPE_OPTIONS,
   joinNames,
   pluralize,
+  promotionBelowCourse,
 } from '@/features/academic-structure/lib/prerequisiteLabels';
 
 const REJECTION_TITLES = {
@@ -51,7 +52,11 @@ export function BulkPrerequisiteForm({
   const addInBulk = useAddPrerequisitesInBulk(programSubjectId);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [chosenYear, setChosenYear] = useState(null);
-  const [requirementType, setRequirementType] = useState('APPROVED');
+  const [moments, setMoments] = useState({
+    requirementType: 'APPROVED',
+    examRequirementType: 'APPROVED',
+    promotionRequirementType: 'APPROVED',
+  });
   const [minGrade, setMinGrade] = useState('');
   const [rejected, setRejected] = useState([]);
   const [failed, setFailed] = useState(false);
@@ -68,6 +73,7 @@ export function BulkPrerequisiteForm({
   const selectedInYear = selectableInYear.filter((subject) => selectedIds.has(subject.id));
   const selectedCount = selectedIds.size;
   const blockingRejections = rejected.filter((entry) => selectedIds.has(entry.prerequisiteProgramSubjectId));
+  const incoherent = promotionBelowCourse(moments);
   const blocked = blockingRejections.length > 0;
   const hasCycle = blockingRejections.some((entry) => entry.reason === 'CYCLE');
 
@@ -94,7 +100,7 @@ export function BulkPrerequisiteForm({
     try {
       const result = await addInBulk.mutateAsync({
         prerequisiteProgramSubjectIds: [...selectedIds],
-        requirementType,
+        ...moments,
         ...(minGrade && { minGrade: parseFloat(minGrade) }),
       });
       if (result.rejected?.length > 0) {
@@ -115,24 +121,21 @@ export function BulkPrerequisiteForm({
     : `Se ${pluralize(selectedCount, 'crea', 'crean')} ${selectedCount} ${pluralize(selectedCount, 'correlativa', 'correlativas')}`;
 
   const bar = (
-    <div className="flex flex-col gap-2 border-t border-border bg-popover px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] md:flex-row md:items-center md:justify-between">
-      <b className="text-size-13 tabular-nums text-ink">{barSummary}</b>
-      <div className="flex gap-2 md:justify-end">
-        <Button type="button" variant="outline" className="min-h-11 max-md:flex-1" onClick={onCancel}>
-          Cancelar
-        </Button>
-        <Button
-          type="button"
-          variant="primary"
-          className="min-h-11 max-md:flex-1"
-          disabled={selectedCount === 0 || blocked}
-          loading={addInBulk.isPending}
-          onClick={submit}
-        >
-          {createLabel}
-        </Button>
-      </div>
-    </div>
+    <SheetFooterBar summary={barSummary}>
+      <Button type="button" variant="outline" className="min-h-11 max-md:flex-1" onClick={onCancel}>
+        Cancelar
+      </Button>
+      <Button
+        type="button"
+        variant="primary"
+        className="min-h-11 max-md:flex-1"
+        disabled={selectedCount === 0 || blocked || incoherent}
+        loading={addInBulk.isPending}
+        onClick={submit}
+      >
+        {createLabel}
+      </Button>
+    </SheetFooterBar>
   );
 
   return (
@@ -192,18 +195,11 @@ export function BulkPrerequisiteForm({
             )}
           </ul>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="bulk-requirement-type" className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">
-              Condición para todas
-            </label>
-            <NativeSelect id="bulk-requirement-type" value={requirementType} onChange={(event) => setRequirementType(event.target.value)}>
-              {REQUIREMENT_TYPE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
+          <PrerequisiteMomentFields
+            idPrefix="bulk-prerequisite"
+            values={moments}
+            onChange={(field, value) => setMoments((current) => ({ ...current, [field]: value }))}
+          />
 
           <FormField id="bulk-prerequisite-min-grade" label="Nota mínima" optional>
             <Input
