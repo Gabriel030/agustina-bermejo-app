@@ -24,14 +24,14 @@ export const platformFeedbackListFailingHandler = http.get(LIST, () => failure(5
 export const platformFeedbackDetailHandler = (detail = platformFeedbackDetail()) => http.get(DETAIL, () => HttpResponse.json(detail));
 
 export const platformFeedbackStatusHandler = http.put(STATUS, async ({ request }) => {
-  const { status } = await request.json();
+  const { status = 'SEEN' } = await request.json().catch(() => ({}));
   return HttpResponse.json({ id: FEEDBACK_ID, status, statusChangedAt: '2026-12-22T09:00:00Z' });
 });
 
 export const platformFeedbackStatusInvalidTransitionHandler = http.put(STATUS, () => failure(409, 'PLATFORM_FEEDBACK_STATUS_TRANSITION_INVALID'));
 
 export const platformFeedbackNoteHandler = http.post(NOTES, async ({ request }) => {
-  const { body } = await request.json();
+  const { body = 'Nota' } = await request.json().catch(() => ({}));
   return HttpResponse.json(platformFeedbackNote({ body }));
 });
 
