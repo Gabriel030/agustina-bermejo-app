@@ -411,6 +411,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ENROLLMENT_PAYMENT_STANDING_NOT_FOUND` | no | `EnrollmentPaymentStandingNotFoundException` | billing |
 | `EVALUATION_SCHEME_NOT_FOUND` | no | `EvaluationSchemeNotFoundException` | evaluation |
 | `EVENT_DEAD_LETTER_NOT_FOUND` | no | `EventDeadLetterNotFoundException` | shared |
+| `EXAM_BOARD_GRADE_CHANGE_NOT_FOUND` | no | `ExamBoardGradeChangeNotFoundException` | evaluation |
 | `EXAM_BOARD_NOT_FOUND` | no | `ExamBoardNotFoundException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_NOT_FOUND` | no | `ExamBoardRegistrationNotFoundException` | evaluation |
 | `EXAM_CERTIFICATE_NOT_FOUND` | no | `ExamCertificateNotFoundException` | graduation |
@@ -661,12 +662,16 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXAM_BOARD_CLOSED` | no | `ExamBoardClosedException` | evaluation |
 | `EXAM_BOARD_FINAL_GRADE_ROW_REJECTED` | no | `ExamBoardFinalGradeRowRejectedException` | evaluation |
 | `EXAM_BOARD_FULL` | no | `ExamBoardFullException` | evaluation |
+| `EXAM_BOARD_GRADE_CHANGE_NOT_PENDING` | no | `ExamBoardGradeChangeNotPendingException` | evaluation |
+| `EXAM_BOARD_GRADE_CHANGE_PENDING` | no | `ExamBoardGradeChangePendingException` | evaluation |
 | `EXAM_BOARD_HAS_GRADES` | no | `ExamBoardHasGradesException` | evaluation |
+| `EXAM_BOARD_HAS_PENDING_GRADE_CHANGES` | no | `ExamBoardHasPendingGradeChangesException` | evaluation |
 | `EXAM_BOARD_NOT_CLOSED` | no | `ExamBoardNotClosedException` | evaluation |
 | `EXAM_BOARD_NOT_YET_TAKEN` | no | `ExamBoardNotYetTakenException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_AFTER_EXAM_DATE` | no | `ExamBoardRegistrationAfterExamDateException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_NOT_WITHDRAWABLE` | no | `ExamBoardRegistrationNotWithdrawableException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_WITHDRAWN` | no | `ExamBoardRegistrationWithdrawnException` | evaluation |
+| `EXAM_BOARD_REGISTRATION_WITHOUT_FINAL_GRADE` | no | `ExamBoardRegistrationWithoutFinalGradeException` | evaluation |
 | `EXAM_BOARD_TRIBUNAL_MEMBER_ALREADY_ASSIGNED` | no | `ExamBoardTribunalMemberAlreadyAssignedException` | evaluation |
 | `EXAM_BOARD_WITHOUT_TRIBUNAL` | no | `ExamBoardWithoutTribunalException` | evaluation |
 | `EXAM_CERTIFICATE_ALREADY_ISSUED` | no | `ExamCertificateAlreadyIssuedException` | graduation |
@@ -1292,8 +1297,11 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/exam-boards/{id}/cancel` | `ExamBoardChangeController#cancel` |
 | POST | `/exam-boards/{id}/close` | `ExamBoardController#close` |
 | POST | `/exam-boards/{id}/exam-certificates/batch` | `ExamBoardCertificateController#issueBatch` |
+| POST | `/exam-boards/{id}/grade-changes/{changeId}/authorize` | `ExamBoardGradeChangeController#authorize` |
+| POST | `/exam-boards/{id}/grade-changes/{changeId}/reject` | `ExamBoardGradeChangeController#reject` |
 | POST | `/exam-boards/{id}/manual-registrations` | `ManualExamBoardRegistrationController#register` |
 | POST | `/exam-boards/{id}/registrations` | `ExamBoardRegistrationController#register` |
+| POST | `/exam-boards/{id}/registrations/{registrationId}/final-correction` | `ExamBoardGradeChangeController#correctFinalGrade` |
 | POST | `/exam-boards/{id}/reopen` | `ExamBoardChangeController#reopen` |
 | POST | `/exam-boards/{id}/reschedule` | `ExamBoardChangeController#reschedule` |
 | POST | `/exam-boards/{id}/tribunal` | `ExamBoardController#assignTribunal` |

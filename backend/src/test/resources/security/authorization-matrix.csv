@@ -970,3 +970,7 @@ GET,/conversations/{conversationId}/messages,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,
 POST,/conversations/{conversationId}/messages,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""clientKey"":""k"",""body"":""Hola""}"
 POST,/conversations/{conversationId}/read,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""upToNumber"":1}"
 POST,/conversations/{conversationId}/reviews,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+GET,/exam-boards/{id}/grade-changes,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,exam-board-tribunal,
+POST,/exam-boards/{id}/registrations/{registrationId}/final-correction,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,exam-board-tribunal,"{""newScore"":7,""reason"":""Motivo suficiente""}"
+POST,/exam-boards/{id}/grade-changes/{changeId}/authorize,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/exam-boards/{id}/grade-changes/{changeId}/reject,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"

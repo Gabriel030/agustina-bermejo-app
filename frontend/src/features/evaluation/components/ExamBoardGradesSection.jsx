@@ -11,11 +11,14 @@ import { ERROR_MESSAGES, describeError } from '@/api/describeError';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { formatearFecha } from '@/lib/comisiones';
 import { useUnsavedChangesGuard } from '@/features/evaluation/hooks/useUnsavedChangesGuard';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { useCorrectClosedFinalGrade, useExamBoardGradeChanges } from '../hooks/useExamBoardGradeChanges';
 import { useSaveFinalGrades } from '../hooks/useMesasDeExamen';
 import {
   boardAccess,
   boardChangeRows,
   boardChanges,
+  buildClosedCorrectionPayload,
   buildCorrectionPayload,
   buildFinalGradesPayload,
   correctionAccess,
@@ -25,6 +28,7 @@ import {
   summarizeBoard,
   summarizeBoardSave,
 } from '../lib/examBoardGrades';
+import { RECORD_FINAL_GRADES_PERMISSION, correctionOutcomeMessage, registrationChanges } from '../lib/examBoardGradeChanges';
 import { formatScore } from '../lib/gradeGrid';
 import { ExamBoardCorrectionSheet } from './ExamBoardCorrectionSheet';
 import { GradeGridTable } from './GradeGridTable';
@@ -82,6 +86,11 @@ function ReviewSheet({ open, changes, failure, saving, onClose, onConfirm, onDro
 
 export function ExamBoardGradesSection({ mesa, rows, role, canWithdraw, onWithdraw, withdrawing }) {
   const saveFinalGrades = useSaveFinalGrades(mesa.id);
+  const correctClosedFinal = useCorrectClosedFinalGrade(mesa.id);
+  const gradeChanges = useExamBoardGradeChanges(mesa.id);
+  const { permissionCodes } = useMyPermissions();
+  const closedBoard = mesa.status === 'CLOSED';
+  const canCorrectClosed = permissionCodes?.has(RECORD_FINAL_GRADES_PERMISSION) ?? false;
   const [drafts, setDrafts] = useState({});
   const [reviewing, setReviewing] = useState(false);
   const [failure, setFailure] = useState(null);
@@ -114,10 +123,11 @@ export function ExamBoardGradesSection({ mesa, rows, role, canWithdraw, onWithdr
   function confirmSave() {
     const saved = changes;
     saveFinalGrades.mutate(buildFinalGradesPayload(gradeRows, drafts), {
-      onSuccess: () => {
+      onSuccess: (response) => {
+        const awaiting = (response?.registrations ?? []).some((registration) => registration.pendingFinalChangeId != null);
         setDrafts({});
         closeReview();
-        toast.success(summarizeBoardSave(saved));
+        toast.success(awaiting ? `${summarizeBoardSave(saved)} Las notas finales quedaron pendientes de autorizar.` : summarizeBoardSave(saved));
       },
       onError: (error) => setFailure(batchFailure(error, gradeRows)),
     });
@@ -128,7 +138,25 @@ export function ExamBoardGradesSection({ mesa, rows, role, canWithdraw, onWithdr
     setCorrectionFailure(null);
   }
 
+  function confirmClosedCorrection(form) {
+    const target = correcting;
+    correctClosedFinal.mutate(
+      { registrationId: target.id, ...buildClosedCorrectionPayload(form) },
+      {
+        onSuccess: (change) => {
+          closeCorrection();
+          toast.success(correctionOutcomeMessage(change, target.studentName));
+        },
+        onError: (error) => setCorrectionFailure(describeError(error).message),
+      },
+    );
+  }
+
   function confirmCorrection(form) {
+    if (closedBoard) {
+      confirmClosedCorrection(form);
+      return;
+    }
     const target = correcting;
     saveFinalGrades.mutate(buildCorrectionPayload(target, form), {
       onSuccess: () => {
@@ -165,6 +193,7 @@ export function ExamBoardGradesSection({ mesa, rows, role, canWithdraw, onWithdr
         <span><b className="text-ink">{summary.graded}</b> con nota</span>
         <span><b className="text-ink">{summary.absent}</b> ausentes</span>
         <span><b className="text-ink">{summary.pending}</b> pendientes</span>
+        {summary.awaiting > 0 && <span><b className="text-ink">{summary.awaiting}</b> por autorizar</span>}
       </p>
       {mode === 'locked' && (
         <Notice tone="warning" title={lockedReason}>
@@ -174,8 +203,15 @@ export function ExamBoardGradesSection({ mesa, rows, role, canWithdraw, onWithdr
       {mode === 'read' && mesa.status === 'SCHEDULED' && role !== 'docente' && (
         <ReadOnlyNotice>Las notas las carga el tribunal de la mesa.</ReadOnlyNotice>
       )}
-      {mesa.status === 'CLOSED' && (
-        <Notice title="Acta cerrada.">Las notas quedaron firmes y ya no se pueden corregir. Si hay un error, hablá con Dirección.</Notice>
+      {summary.awaiting > 0 && (
+        <Notice tone="warning" title="Hay notas pendientes de autorizar" role="status">
+          Dirección tiene que autorizarlas antes de que se publiquen.
+        </Notice>
+      )}
+      {closedBoard && (
+        <Notice title="Acta cerrada.">
+          {role === 'docente' ? 'Las notas están firmes. Si hay un error, el tribunal puede corregirlas con un motivo.' : 'Las notas están firmes. Las correcciones las envía el tribunal de la mesa.'}
+        </Notice>
       )}
       <GradeGridTable
         mode="board"
@@ -189,7 +225,10 @@ export function ExamBoardGradesSection({ mesa, rows, role, canWithdraw, onWithdr
           canWithdraw,
           onWithdraw,
           withdrawing,
-          correctionAccess: (row) => correctionAccess({ role, mesa, row }),
+          correctionAccess: (row) => {
+            const access = correctionAccess({ role, mesa, row });
+            return access === 'enabled' && closedBoard && !canCorrectClosed ? 'no-permission' : access;
+          },
           onCorrect: (row) => setCorrecting(row),
         }}
       />
@@ -219,7 +258,9 @@ export function ExamBoardGradesSection({ mesa, rows, role, canWithdraw, onWithdr
       />
       <ExamBoardCorrectionSheet
         row={correcting}
-        saving={saveFinalGrades.isPending}
+        closedBoard={closedBoard}
+        history={correcting ? registrationChanges(gradeChanges.data ?? [], correcting.id) : []}
+        saving={saveFinalGrades.isPending || correctClosedFinal.isPending}
         failure={correctionFailure}
         onClose={closeCorrection}
         onConfirm={confirmCorrection}

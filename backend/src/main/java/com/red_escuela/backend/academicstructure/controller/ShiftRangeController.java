@@ -1,11 +1,11 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.ShiftRangeResponse;
 import com.red_escuela.backend.academicstructure.dto.UpdateShiftRangesRequest;
 import com.red_escuela.backend.academicstructure.usecase.shift.ListShiftRangesUseCase;
 import com.red_escuela.backend.academicstructure.usecase.shift.UpdateShiftRangesUseCase;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -26,7 +26,7 @@ public class ShiftRangeController {
     }
 
     @GetMapping("/shift-ranges")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public List<ShiftRangeResponse> list() {
         return listShiftRanges.list();
     }

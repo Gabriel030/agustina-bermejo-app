@@ -6,6 +6,7 @@ import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardTribunalMemberResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoardTribunalRole;
 import com.red_escuela.backend.evaluation.entity.ExamBoardFinalResult;
+import com.red_escuela.backend.shared.domain.Grade;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -30,7 +31,7 @@ class ExamBoardActaPdfWriterTest {
     }
 
     private ExamBoardRegistrationSummaryResponse registrant(String name, String dni, String status, BigDecimal score, ExamBoardFinalResult result) {
-        return new ExamBoardRegistrationSummaryResponse(1L, name, dni, "Carrera", 1, status, score, 1L, null, null, null, null, result, null, null);
+        return new ExamBoardRegistrationSummaryResponse(1L, name, dni, "Carrera", 1, status, score, 1L, null, null, null, null, result, null, null, null, null, null, null);
     }
 
     private String textOf(byte[] content) throws IOException {
@@ -69,5 +70,15 @@ class ExamBoardActaPdfWriterTest {
             assertThat(document.getNumberOfPages()).isGreaterThan(1);
         }
         assertThat(textOf(pdf)).contains("Alumno 79", "Firma del tribunal");
+    }
+    @Test
+    void actaShowsWrittenOralAndFinalScoresInTheirOwnColumns() throws IOException {
+        ExamBoardRegistrationSummaryResponse withPartials = new ExamBoardRegistrationSummaryResponse(1L, "Muñoz, Ana", "30111222", "Carrera", 1,
+                "GRADED", new BigDecimal("8.00"), 1L, null, null, null, null, ExamBoardFinalResult.PASSED, null, null,
+                Grade.of(new BigDecimal("6.50")), Grade.of(new BigDecimal("9.25")), null, null);
+
+        String text = textOf(writer.write(board(), List.of(withPartials)));
+
+        assertThat(text).contains("Escrita", "Oral", "Final", "6.50", "9.25", "8.00");
     }
 }

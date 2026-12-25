@@ -1,7 +1,20 @@
 import { StatusPill } from '@/components/StatusPill';
 import { multiSelectFilter } from '@/components/table/multiSelectFilter';
 import { BOARD_RESULT, boardRowResult } from '../lib/examBoardGrades';
-import { ExamBoardCorrectButton, ExamBoardGradeCell, ExamBoardStudentCell, ExamBoardWithdrawButton } from './ExamBoardGradeCell';
+import { ExamBoardCorrectButton, ExamBoardGradeCell, ExamBoardPartialScoreCell, ExamBoardStudentCell, ExamBoardWithdrawButton } from './ExamBoardGradeCell';
+
+function partialColumn(field, header) {
+  return {
+    id: field,
+    header,
+    enableSorting: false,
+    meta: { align: 'left' },
+    cell: ({ row, table }) => {
+      const { drafts, mode, lockedReason, onChange } = table.options.meta.board;
+      return <ExamBoardPartialScoreCell row={row.original} draft={drafts[row.original.id]} mode={mode} lockedReason={lockedReason} field={field} onChange={onChange} />;
+    },
+  };
+}
 
 export function buildBoardColumns() {
   return [
@@ -14,9 +27,11 @@ export function buildBoardColumns() {
       meta: { sticky: 'left' },
       cell: ({ row }) => <ExamBoardStudentCell row={row.original} />,
     },
+    partialColumn('written', 'Escrita'),
+    partialColumn('oral', 'Oral'),
     {
       id: 'grade',
-      header: 'Nota del final / Ausente',
+      header: 'Final / Ausente',
       enableSorting: false,
       meta: { align: 'left' },
       cell: ({ row, table }) => {
