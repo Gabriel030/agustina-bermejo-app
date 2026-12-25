@@ -31,6 +31,8 @@ import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.evaluation.entity.SectionGradeItemPublication;
 import com.red_escuela.backend.evaluation.exception.ClosureAlreadyConfirmedException;
 import com.red_escuela.backend.evaluation.exception.ClosureNotAvailableException;
+import com.red_escuela.backend.evaluation.exception.CommissionClosurePendingGradePublicationException;
+import com.red_escuela.backend.evaluation.entity.SectionGradeItemSubmission;
 import com.red_escuela.backend.evaluation.exception.PublishedGradesIncompleteException;
 import com.red_escuela.backend.evaluation.repository.CommissionClosureRepository;
 import com.red_escuela.backend.evaluation.repository.CommissionClosureStudentRepository;
@@ -56,6 +58,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -288,8 +291,25 @@ class CommissionClosureSheetIT extends AbstractIntegrationTest {
                 .isInstanceOf(ClosureAlreadyConfirmedException.class);
     }
 
-    @Test
-    void teacherObservationSurvivesARecalculationAndIsRejectedAfterConfirmation() {
+@Test
+void confirmIsRejectedListingTheEvaluationsPendingAuthorization() {
+    SubjectSection section = persistCommission();
+    publishExam(section.getId(), 1);
+    entityManager.persist(SectionGradeItemSubmission.pending(
+            SectionKind.PROGRAM, section.getId(), GradeItemType.EXAM, 2, LocalDateTime.now(), teacherPersonId));
+    entityManager.flush();
+    entityManager.clear();
+    sheetReader.readSheet(ClosureSectionKind.PROGRAM, section.getId(), ClosureViewerProfile.TEACHER, teacherInstructorId);
+    actAsTeacher();
+
+    assertThatThrownBy(() -> teacherConfirmer.confirmClosure(ClosureSectionKind.PROGRAM, section.getId(), teacherInstructorId))
+            .isInstanceOfSatisfying(CommissionClosurePendingGradePublicationException.class, exception ->
+                    assertThat(exception.details()).containsEntry("pendingEvaluations",
+                            List.of(Map.of("gradeType", "EXAM", "sequenceNumber", 2))));
+}
+
+@Test
+void teacherObservationSurvivesARecalculationAndIsRejectedAfterConfirmation() {
         SubjectSection section = persistCommission();
         publishExam(section.getId(), 1);
         publishExam(section.getId(), 2);

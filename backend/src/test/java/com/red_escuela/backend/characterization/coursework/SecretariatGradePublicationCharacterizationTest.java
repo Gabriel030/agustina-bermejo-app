@@ -202,4 +202,31 @@ class SecretariatGradePublicationCharacterizationTest extends CourseworkCharacte
 
         getAs(classroom.teacher(), gridPath).andExpect(jsonPath("$.gradePublicationCircuit").value("SECRETARIAT_AUTHORIZATION"));
     }
+
+    private Classroom directorTeacherClassroom(String key, String dniBase) {
+        Classroom classroom = classroom(key, dniBase, true);
+        classroom.teacher().getRoles().add(roleRepository.findByName("DIRECTOR").orElseThrow());
+        entityManager.flush();
+        return classroom;
+    }
+
+    private void assertPublishedDirectlyBy(Person actor, Classroom classroom) throws Exception {
+        assertThat(count("SectionGradeItemSubmission", classroom)).isZero();
+        assertThat(count("SectionGradeItemPublication", classroom)).isEqualTo(1);
+        assertThat(count("SectionGradeItemSubmissionAudit", classroom)).isEqualTo(1);
+        assertThat(countRows("SectionGradeItemSubmissionAudit",
+                "e.sectionId = " + classroom.section().getId() + " and e.action = 'PUBLISHED' and e.actorPersonId = " + actor.getId()))
+                .isEqualTo(1);
+        getAs(classroom.student(), studentGradesPath(classroom)).andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void directorWhoLoadsOwnGradesPublishesThroughSubmitWithoutPassingThroughTheInbox() throws Exception {
+        Classroom classroom = directorTeacherClassroom("sgp12", "7800012");
+        load(classroom, 1, "7").andExpect(status().isCreated());
+
+        action(classroom.teacher(), classroom, "submit").andExpect(status().isOk());
+
+        assertPublishedDirectlyBy(classroom.teacher(), classroom);
+    }
 }

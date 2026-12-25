@@ -141,7 +141,24 @@ describe('DocenteClosureSheet', () => {
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
-  it('hidesTheConfirmationBarOnceTheClosureIsClosed', async () => {
+it('listsTheEvaluationsPendingAuthorizationAndClosesTheDialogWhenConfirmationIsRejected', async () => {
+  const user = userEvent.setup();
+  renderSheet();
+  server.use(http.post(closureConfirmPath(), () =>
+    HttpResponse.json(errorBody('COMMISSION_CLOSURE_PENDING_GRADE_PUBLICATION', {
+      details: { pendingEvaluations: [{ gradeType: 'EXAM', sequenceNumber: 2 }, { gradeType: 'TP', sequenceNumber: 1 }] },
+    }), { status: 409 })));
+  await screen.findByRole('rowheader', { name: 'Acosta, Lucía' });
+
+  await user.click(screen.getByRole('button', { name: 'Confirmar cierre' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Confirmar cierre' }));
+
+  const notice = await screen.findByText('No se puede cerrar: hay notas sin publicar.');
+  expect(notice.parentElement).toHaveTextContent('2.° parcial, 1.° trabajo práctico');
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+});
+
+it('hidesTheConfirmationBarOnceTheClosureIsClosed', async () => {
     renderSheet(closureSheet({ status: 'CLOSED', availability: { canConfirm: false, canApprove: false, blockedReason: 'ALREADY_CLOSED' } }));
 
     expect(await screen.findByText('Cerrado')).toBeInTheDocument();
