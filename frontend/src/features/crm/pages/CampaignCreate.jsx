@@ -63,11 +63,7 @@ function FormSection({ title, info, help, children }) {
 
 function DefinitionConditions({ definition, programNames, cohortLabel, basePath }) {
   return (
-    <div className="flex flex-col gap-3 rounded-card bg-neutral-bg p-4">
-      <p className="flex items-center gap-2 text-size-13 font-semibold text-ink">
-        <Lock aria-hidden="true" className="size-4" />
-        Condiciones definidas en Facturación · solo lectura
-      </p>
+    <Notice tone="neutral" title="Condiciones definidas en Facturación · solo lectura" icon={Lock} className="flex-col">
       <DescriptionList
         labelWidth="10rem"
         items={[
@@ -79,10 +75,10 @@ function DefinitionConditions({ definition, programNames, cohortLabel, basePath 
           { label: 'Cohortes', value: definition.programCohortId == null ? 'Todas' : cohortLabel ?? '—' },
         ]}
       />
-      <Link to={`${basePath}/descuentos`} className="inline-flex w-fit items-center gap-1.5 text-size-13 font-semibold text-accent underline">
+      <Link to={`${basePath}/descuentos`} className="inline-flex w-fit items-center gap-1.5 text-size-13 font-semibold text-accent-ink underline">
         Ver la regla en Facturación
       </Link>
-    </div>
+    </Notice>
   );
 }
 
