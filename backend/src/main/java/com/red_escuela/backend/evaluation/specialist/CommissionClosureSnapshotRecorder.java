@@ -24,9 +24,12 @@ public class CommissionClosureSnapshotRecorder {
     private final CommissionClosureRepository closureRepository;
     private final CommissionClosureStudentRepository closureStudentRepository;
     private final ClosureRequirementsCalculator requirementsCalculator;
+    private final GradeRoundingResolver gradeRoundingResolver;
 
     public CommissionClosureSnapshotRecorder(CommissionClosureRepository closureRepository,
-            CommissionClosureStudentRepository closureStudentRepository, ClosureRequirementsCalculator requirementsCalculator) {
+            CommissionClosureStudentRepository closureStudentRepository, ClosureRequirementsCalculator requirementsCalculator,
+            GradeRoundingResolver gradeRoundingResolver) {
+        this.gradeRoundingResolver = gradeRoundingResolver;
         this.closureRepository = closureRepository;
         this.closureStudentRepository = closureStudentRepository;
         this.requirementsCalculator = requirementsCalculator;
@@ -40,6 +43,8 @@ public class CommissionClosureSnapshotRecorder {
             throw new ClosureSnapshotNotRecalculableException(closureId);
         }
         List<ClosureStudentAssessment> assessments = requirementsCalculator.calculate(closure.getSectionKind(), closure.getSectionId());
+        closure.recordCourseworkRounding(
+                gradeRoundingResolver.ofSection(closure.getSectionKind(), closure.getSectionId()).courseworkMode());
         Map<Long, CommissionClosureStudent> existing = closureStudentRepository.findByClosureId(closureId).stream()
                 .collect(Collectors.toMap(CommissionClosureStudent::getEnrollmentId, Function.identity()));
         Set<Long> assessedIds = assessments.stream().map(ClosureStudentAssessment::enrollmentId).collect(Collectors.toSet());

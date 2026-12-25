@@ -330,6 +330,7 @@ La aplicación **no avisa** al usuario cuando el feedback se resuelve. Quien qui
 
 - **Instituto:** a los **30 días de `SENT`** (o de `REJECTED`/`EXPIRED`) un job nocturno (`FeedbackDataRetentionJob`, 03:55, ShedLock) borra adjuntos del disco y vacía `title`/`detail`/`client_context`/`recent_errors` dejando la fila mínima (`purged_at`). Se documenta en `docs/context/data-retention.md`.
 - **Central:** **12 meses** desde `RESOLVED` (decisión del dueño, P4). Un feedback que nunca se resuelve se borra a los 12 meses de recibido. El job (`PlatformFeedbackRetentionJob`) borra fila, notas y adjuntos.
+- **Implementación (S6):** el plazo de la central usa `status_changed_at` de una fila en `RESOLVED` (reabrir la mueve a `SEEN` y vuelve a contar desde `received_at`); en el instituto, `REJECTED`/`EXPIRED` cuentan desde `created_at` porque no hay columna con la fecha del cambio. Propiedades `app.feedback.retention.*` (ver `docs/context/data-retention.md`).
 
 ## 7. Dónde se muestra y dónde no
 

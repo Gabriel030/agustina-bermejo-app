@@ -33,6 +33,7 @@ import com.red_escuela.backend.evaluation.policy.ClosureConditionPolicy;
 import com.red_escuela.backend.evaluation.policy.CourseworkOutcomeCalculator;
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,6 +51,7 @@ import java.util.function.Function;
 public class ClosureRequirementsCalculator {
 
     private final SectionEvaluationSchemeLoader schemeLoader;
+    private final GradeRoundingResolver gradeRoundingResolver;
     private final CourseworkOutcomeCalculator outcomeCalculator = new CourseworkOutcomeCalculator();
     private final ClosureConditionPolicy closureConditionPolicy = new ClosureConditionPolicy();
     private final SectionFinder sectionFinder;
@@ -75,10 +77,12 @@ public class ClosureRequirementsCalculator {
             StudentPaymentsStandingPort studentPaymentsStandingPort, Clock clock,
             ApprovedCourseworkCountFinder courseworkCountFinder, SectionEvaluationSchemeLoader schemeLoader,
             ApprovalRequirementsEvaluator approvalRequirementsEvaluator, SectionGradingRuleSetResolver ruleSetResolver,
-            ClosureGradingRuleDecider ruleDecider, SectionTermEndFinder sectionTermEndFinder) {
+            ClosureGradingRuleDecider ruleDecider, SectionTermEndFinder sectionTermEndFinder,
+            GradeRoundingResolver gradeRoundingResolver) {
         this.ruleSetResolver = ruleSetResolver;
         this.ruleDecider = ruleDecider;
         this.sectionTermEndFinder = sectionTermEndFinder;
+        this.gradeRoundingResolver = gradeRoundingResolver;
         this.approvalRequirementsEvaluator = approvalRequirementsEvaluator;
         this.schemeLoader = schemeLoader;
         this.sectionFinder = sectionFinder;
@@ -116,7 +120,8 @@ public class ClosureRequirementsCalculator {
                 .toList();
         return assess(rows, SectionKind.PROGRAM, sectionId, schemeLoader.ofProgramSection(section),
                 section.getSubject().getMaxFinalExamAttempts(), items, free, prerequisites,
-                resolveRuleSet(SectionKind.PROGRAM, sectionId, section.effectiveGradingRuleSetId()));
+                resolveRuleSet(SectionKind.PROGRAM, sectionId, section.effectiveGradingRuleSetId()),
+                gradeRoundingResolver.ofProgramSection(section));
     }
 
     private List<ClosureStudentAssessment> calculateCourseSection(Long sectionId) {
@@ -133,7 +138,8 @@ public class ClosureRequirementsCalculator {
                 .toList();
         return assess(rows, SectionKind.COURSE, sectionId, schemeLoader.ofCourseSection(section),
                 section.getCourseSubject().getMaxFinalExamAttempts(), items, free, Map.of(),
-                resolveRuleSet(SectionKind.COURSE, sectionId, section.effectiveGradingRuleSetId()));
+                resolveRuleSet(SectionKind.COURSE, sectionId, section.effectiveGradingRuleSetId()),
+                gradeRoundingResolver.ofCourseSection(section));
     }
 
     private Optional<ResolvedGradingRuleSet> resolveRuleSet(SectionKind kind, Long sectionId, Long gradingRuleSetId) {
@@ -146,7 +152,7 @@ public class ClosureRequirementsCalculator {
     private List<ClosureStudentAssessment> assess(List<EnrollmentRow> rows, SectionKind kind, Long sectionId,
             EvaluationScheme scheme, Integer maxFinalExamAttempts, Map<Long, List<GradeItem>> itemsByEnrollment,
             Set<Long> freeEnrollmentIds, Map<Long, PrerequisiteBatchResult> prerequisites,
-            Optional<ResolvedGradingRuleSet> resolvedRules) {
+            Optional<ResolvedGradingRuleSet> resolvedRules, GradeRoundingRule rounding) {
         List<Long> studentIds = rows.stream().map(EnrollmentRow::studentId).distinct().toList();
         Map<Long, PaymentsStanding> payments = studentPaymentsStandingPort.findPaymentsStanding(studentIds, LocalDate.now(clock));
         Map<Long, StudentDocumentsStanding> documents = studentRequiredDocumentsFinder.findStandingOf(studentIds);
@@ -158,7 +164,7 @@ public class ClosureRequirementsCalculator {
             assessments.add(assessRow(row, scheme, courseworkCount, maxFinalExamAttempts, published.getOrDefault(row.enrollmentId(), List.of()),
                     freeEnrollmentIds.contains(row.enrollmentId()), Optional.ofNullable(prerequisites.get(row.enrollmentId())), resolvedRules,
                     payments.getOrDefault(row.studentId(), PaymentsStanding.NOT_VERIFIED),
-                    documents.get(row.studentId()).complete()));
+                    documents.get(row.studentId()).complete(), rounding));
         }
         return assessments;
     }
@@ -166,7 +172,8 @@ public class ClosureRequirementsCalculator {
     private ClosureStudentAssessment assessRow(EnrollmentRow row, EvaluationScheme scheme, int courseworkCount,
             Integer maxFinalExamAttempts,
             List<GradeItem> items, boolean free, Optional<PrerequisiteBatchResult> prerequisites,
-            Optional<ResolvedGradingRuleSet> resolvedRules, PaymentsStanding payments, boolean documentsComplete) {
+            Optional<ResolvedGradingRuleSet> resolvedRules, PaymentsStanding payments, boolean documentsComplete,
+            GradeRoundingRule rounding) {
         boolean prerequisitesMet = prerequisites.map(PrerequisiteBatchResult::met).orElse(true);
         Boolean correlativesOk = prerequisites.map(PrerequisiteBatchResult::met).orElse(null);
         EnrollmentStatus current = CourseworkOutcomeCalculator.isRebuildable(row.status(), row.finalGradeType())
@@ -175,7 +182,7 @@ public class ClosureRequirementsCalculator {
         Optional<CourseworkOutcome> calculated = scheme == null ? Optional.empty()
                 : outcomeCalculator.promotionPolicy().discardExpiredPromotion(
                         resolvedRules.isPresent() ? ruleDecision.outcome()
-                                : outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts),
+                                : outcomeCalculator.calculate(scheme, courseworkCount, items, current, maxFinalExamAttempts, rounding),
                         row.promotionExpired());
         RequirementGatedOutcome gated = outcomeCalculator.promotionPolicy()
                 .holdApprovalUntilRequirementsMet(calculated, () -> approvalRequirementsEvaluator.evaluate(

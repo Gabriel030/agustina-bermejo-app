@@ -59,6 +59,7 @@ public class ExamBoardFinalGradesRecorder {
     private final ExamBoardGradeChangeRepository changeRepository;
     private final ExamBoardGradeCircuitResolver circuitResolver;
     private final AcademicReferenceFinder academicReferenceFinder;
+    private final GradeRoundingResolver gradeRoundingResolver;
 
     public ExamBoardFinalGradesRecorder(
             ExamBoardRepository examBoardRepository,
@@ -72,7 +73,8 @@ public class ExamBoardFinalGradesRecorder {
             ExamBoardGradeChangeRecorder changeRecorder,
             ExamBoardGradeChangeRepository changeRepository,
             ExamBoardGradeCircuitResolver circuitResolver,
-            AcademicReferenceFinder academicReferenceFinder) {
+            AcademicReferenceFinder academicReferenceFinder,
+            GradeRoundingResolver gradeRoundingResolver) {
         this.examBoardRepository = examBoardRepository;
         this.examBoardInstructorRepository = examBoardInstructorRepository;
         this.examBoardRegistrationRepository = examBoardRegistrationRepository;
@@ -85,6 +87,7 @@ public class ExamBoardFinalGradesRecorder {
         this.changeRepository = changeRepository;
         this.circuitResolver = circuitResolver;
         this.academicReferenceFinder = academicReferenceFinder;
+        this.gradeRoundingResolver = gradeRoundingResolver;
     }
 
     @Transactional
@@ -204,7 +207,8 @@ public class ExamBoardFinalGradesRecorder {
         registration.setStatus(ExamBoardRegistrationStatus.REGISTERED);
     }
 
-    private void loadFinal(RowContext context, Grade score, GradeItem existing) {
+    private void loadFinal(RowContext context, Grade enteredScore, GradeItem existing) {
+        Grade score = gradeRoundingResolver.ofExamBoard(context.board()).finalGrade(enteredScore);
         Grade previousFinal = existing == null ? null : existing.getScore();
         boolean changes = !score.equals(previousFinal);
         if (changes && circuitResolver.requiresAuthorization(context.board())) {

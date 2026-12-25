@@ -28,6 +28,7 @@ import { CLOSURE_STATUS, STAFF_STATUS_DESCRIPTION, activeStudents, columnLabel, 
 import { ClosureActionBar } from '../components/ClosureActionBar';
 import { ClosurePendingPublicationNotice } from '../components/ClosurePendingPublicationNotice';
 import { ClosureNoAbsenceLimitNotice } from '../components/ClosureNoAbsenceLimitNotice';
+import { ClosureRoundingLine } from '../components/ClosureRoundingLine';
 import { ClosureExportMenu } from '../components/ClosureExportMenu';
 import { ClosurePrerequisitesSheet } from '../components/ClosurePrerequisitesSheet';
 import { ClosureRowActions } from '../components/ClosureRowActions';
@@ -149,6 +150,7 @@ export function StaffClosureSheet({ role }) {
         </p>
         <p className="text-size-12 text-ink-faint">{STAFF_STATUS_DESCRIPTION[sheet.status]}</p>
         <ReportLine sheet={sheet} />
+        <ClosureRoundingLine sheet={sheet} />
       </div>
 
       {showDraftBanner && (
