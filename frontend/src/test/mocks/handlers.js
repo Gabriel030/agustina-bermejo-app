@@ -849,7 +849,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.configure_exam_board_settings'] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },

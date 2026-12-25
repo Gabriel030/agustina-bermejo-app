@@ -45,6 +45,10 @@ function registration(id, extra = {}) {
     minApprovalGrade: 6,
     gradeItemId: null,
     result: null,
+    writtenScore: null,
+    oralScore: null,
+    pendingFinalScore: null,
+    pendingFinalChangeId: null,
     ...extra,
   };
 }
@@ -122,7 +126,7 @@ describe('ExamBoardGradesSection', () => {
     server.use(
       http.put(`${API}/exam-boards/6/final-grades`, async ({ request }) => {
         body = await request.json();
-        return HttpResponse.json({ registrations: [registration(1, { finalScore: 7.5, gradeItemId: 9, result: 'PASSED', status: 'REGISTERED' }), registration(2, { status: 'ABSENT', result: 'ABSENT' })] });
+        return HttpResponse.json({ registrations: [] });
       }),
     );
     const user = userEvent.setup();
@@ -197,7 +201,7 @@ describe('ExamBoardGradesSection', () => {
     renderSection({ mesa: board({ status: 'CLOSED' }), rows: [registration(1, { status: 'GRADED', finalScore: 8, result: 'PASSED' })] });
 
     expect(screen.queryByLabelText(/Nota del final de/)).not.toBeInTheDocument();
-    expect(screen.getByText('Las notas quedaron firmes y ya no se pueden corregir. Si hay un error, hablá con Dirección.')).toBeInTheDocument();
+    expect(screen.getByText('Las notas están firmes. Si hay un error, el tribunal puede corregirlas con un motivo.')).toBeInTheDocument();
     expect(screen.getByText('8')).toBeInTheDocument();
   });
 
