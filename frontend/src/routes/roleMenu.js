@@ -1,4 +1,4 @@
-import { DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign, Percent } from 'lucide-react';
+import { Inbox, DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign, Percent } from 'lucide-react';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -21,6 +21,7 @@ const billingItems = [
   { slug: 'emision-mensual', label: 'Emisión mensual', icon: CalendarClock },
 ];
 const [invoicing, discounts, prices, reminders, runs, monthlyRun] = billingItems;
+const feedbackInbox = { slug: 'feedback', label: 'Feedback', icon: Inbox };
 const debtBlock = { slug: 'bloqueo-por-deuda', label: 'Bloqueo por deuda', icon: ShieldAlert };
 const feeSimulator = { slug: 'simulador-de-cuota', label: 'Simulador de cuota', icon: Calculator };
 const paymentMethods = { slug: 'medios-de-pago', label: 'Medios de pago', icon: Wallet };
@@ -212,7 +213,7 @@ export const ROLE_MENU = {
     holidays,
     shifts,
   ],
-  platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, { slug: 'primer-director', label: 'Primer director', icon: UserPlus, hidden: true }, audit, backups],
+  platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, feedbackInbox, { slug: 'primer-director', label: 'Primer director', icon: UserPlus, hidden: true }, audit, backups],
 };
 
 export function pagesFor(role) {

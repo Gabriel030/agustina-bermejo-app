@@ -39,6 +39,7 @@ export function DetalleCarrera() {
   const planQuery = useProgramaPlanDeEstudio(id);
   const viewer = useProgramViewerStatus(id);
   const programa = programQuery.data;
+  const usesCredits = programa?.usesCredits !== false;
 
   if (programQuery.isError) {
     return (
@@ -125,7 +126,7 @@ export function DetalleCarrera() {
             items={group.items.map((subject) => ({
               id: subject.id,
               title: subject.subjectName,
-              detail: formatCredits(subject.credits),
+              detail: usesCredits ? formatCredits(subject.credits) : null,
               tag: subjectTag(subject),
             }))}
           />
