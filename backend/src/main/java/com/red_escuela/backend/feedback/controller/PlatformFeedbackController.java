@@ -130,6 +130,9 @@ public class PlatformFeedbackController {
                 new ChangePlatformFeedbackStatusCommand(id, request.status())));
     }
 
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "La nota quedó guardada", content = @Content(schema = @Schema(implementation = PlatformFeedbackNoteResponse.class)))
+    })
     @PostMapping("/platform/feedback/{id}/notes")
     public ResponseEntity<PlatformFeedbackNoteResponse> addFeedbackNote(@PathVariable UUID id, @RequestBody AddPlatformFeedbackNoteRequest request) {
         PlatformFeedbackNoteResponse note = PlatformFeedbackNoteResponse.of(addPlatformFeedbackNoteUseCase.addPlatformFeedbackNote(
