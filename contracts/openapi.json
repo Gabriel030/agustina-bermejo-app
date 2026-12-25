@@ -7811,6 +7811,10 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "family" : {
+            "enum" : [ "GRADES", "ATTENDANCE", null ],
+            "type" : [ "string", "null" ]
+          },
           "fromSystemDefault" : {
             "type" : [ "boolean", "null" ]
           },
@@ -13183,7 +13187,7 @@
             "type" : "string"
           },
           "outcome" : {
-            "enum" : [ "PROMOTES", "GOES_TO_FINAL", "FAILED", "IN_PROGRESS" ],
+            "enum" : [ "PROMOTES", "GOES_TO_FINAL", "FAILED", "IN_PROGRESS", "REGULAR", "REGULAR_NO_PROMOTION", "REINCORPORATES", "RETAKES", "FREE" ],
             "type" : "string"
           }
         },
@@ -13215,7 +13219,7 @@
             "type" : "boolean"
           },
           "outcome" : {
-            "enum" : [ "PROMOTES", "GOES_TO_FINAL", "FAILED", "IN_PROGRESS" ],
+            "enum" : [ "PROMOTES", "GOES_TO_FINAL", "FAILED", "IN_PROGRESS", "REGULAR", "REGULAR_NO_PROMOTION", "REINCORPORATES", "RETAKES", "FREE" ],
             "type" : "string"
           },
           "position" : {
@@ -13262,7 +13266,7 @@
             } ]
           },
           "family" : {
-            "enum" : [ "GRADES" ],
+            "enum" : [ "GRADES", "ATTENDANCE" ],
             "type" : "string"
           },
           "id" : {
@@ -13305,6 +13309,10 @@
             "format" : "int32",
             "type" : [ "integer", "null" ]
           },
+          "family" : {
+            "enum" : [ "GRADES", "ATTENDANCE" ],
+            "type" : "string"
+          },
           "id" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
@@ -13332,7 +13340,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "draftVersionNumber", "id", "name", "publishedVersionNumber", "status", "systemDefault", "updatedAt", "updatedById" ],
+        "required" : [ "draftVersionNumber", "family", "id", "name", "publishedVersionNumber", "status", "systemDefault", "updatedAt", "updatedById" ],
         "type" : "object"
       },
       "GradingRuleSetVersionResponse" : {
@@ -13386,7 +13394,7 @@
             "type" : "array"
           },
           "outcome" : {
-            "enum" : [ "PROMOTES", "GOES_TO_FINAL", "FAILED", "IN_PROGRESS" ],
+            "enum" : [ "PROMOTES", "GOES_TO_FINAL", "FAILED", "IN_PROGRESS", "REGULAR", "REGULAR_NO_PROMOTION", "REINCORPORATES", "RETAKES", "FREE" ],
             "type" : "string"
           },
           "pending" : {
@@ -25537,15 +25545,25 @@
           },
           "threshold" : {
             "type" : "number"
+          },
+          "thresholdPercent" : {
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "instance", "operator", "threshold" ],
+        "required" : [ "instance", "operator" ],
         "type" : "object"
       },
       "RuleInstanceDto" : {
         "properties" : {
           "kind" : {
-            "enum" : [ "EXAM", "COURSEWORK", "EXAMS_AVERAGE", "TOTAL_AVERAGE" ],
+            "enum" : [ "EXAM", "COURSEWORK", "EXAMS_AVERAGE", "TOTAL_AVERAGE", "ABSENCE_TOTAL" ],
             "type" : "string"
           },
           "number" : {
@@ -93486,6 +93504,15 @@
     "/grading-rule-sets" : {
       "get" : {
         "operationId" : "GradingRuleSet_list",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "family",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "GRADES", "ATTENDANCE" ],
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {

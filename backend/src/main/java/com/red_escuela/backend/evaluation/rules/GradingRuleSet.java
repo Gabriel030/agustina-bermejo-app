@@ -9,6 +9,7 @@ public record GradingRuleSet(List<GradingRule> rules) {
     public GradingRuleSet {
         rules = List.copyOf(rules);
         requireOtherwiseRuleLastAndOnly(rules);
+        requireOutcomesOfGradesFamily(rules);
     }
 
     public List<RuleInstance> referencedInstances() {
@@ -34,6 +35,15 @@ public record GradingRuleSet(List<GradingRule> rules) {
     private static Stream<RuleInstance> instancesOf(GradingRule rule) {
         Stream<RuleInstance> inConditions = rule.conditions().stream().map(RuleCondition::instance);
         return Stream.concat(inConditions, rule.finalGradeFrom().stream());
+    }
+
+    private static void requireOutcomesOfGradesFamily(List<GradingRule> rules) {
+        rules.stream()
+                .filter(rule -> rule.outcome().isAttendance())
+                .findFirst()
+                .ifPresent(rule -> {
+                    throw InvalidGradingRuleSetException.outcomeNotAllowed(rule.name(), "de notas");
+                });
     }
 
     private static void requireOtherwiseRuleLastAndOnly(List<GradingRule> rules) {
