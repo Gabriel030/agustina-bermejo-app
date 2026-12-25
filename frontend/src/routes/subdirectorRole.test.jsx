@@ -49,6 +49,7 @@ describe('SUBDIRECTOR inherits ADMINISTRATIVO', () => {
       ...labelsOf('administrativo')
         .filter((label) => label !== DENIED_LABEL && label !== PRECEPTOR_COVERAGE_LABEL)
         .flatMap((label) => (label === 'Retención por cohorte' ? [label, 'Riesgo combinado'] : [label])),
+      'Reglas de aprobación',
       'Roles y permisos',
     ]);
   });

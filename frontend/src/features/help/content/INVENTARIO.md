@@ -160,6 +160,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `egresos-por-verificar/:id` | administrativo, subdirector | — | exams-and-graduation/verify-graduation | I |  |
 | `emision-mensual` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `emision-mensual/:runId/borradores` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
+| `reglas-de-aprobacion` | director, subdirector | director, subdirector | set-up-school-year/grading-rules-simulator | E54 |  |
 | `esquemas-evaluacion` | director | director | students/grades-and-evaluation | H |  |
 | `facturacion` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `simulador-de-cuota` | administrativo, subdirector, director | administrativo, subdirector, director | billing/fee-simulator | J |  |
@@ -173,6 +174,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `gestion-academica/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan | F |  |
 | `gestion-academica/planes/:planId/resolucion` | administrativo, director | — | set-up-school-year/resolution-and-plan-mapping | F |  |
+| `gestion-academica/asignar-evaluacion` | administrativo, director | — | set-up-school-year/subject-evaluation | F |  |
 | `gestion-academica/carreras/:id/editar` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/carreras/nueva` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/cursos/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
