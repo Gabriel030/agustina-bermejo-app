@@ -12431,6 +12431,35 @@
         "required" : [ "gradeType", "sectionId", "sectionKind", "sequenceNumber" ],
         "type" : "object"
       },
+      "GradingRuleSimulationResponse" : {
+        "properties" : {
+          "appliedRuleName" : {
+            "type" : [ "string", "null" ]
+          },
+          "condition" : {
+            "enum" : [ "PROMOTES", "PROMOTION_CONDITIONAL", "GOES_TO_FINAL", "FREE", "FAILED", null ],
+            "type" : [ "string", "null" ]
+          },
+          "finalGrade" : {
+            "type" : "number"
+          },
+          "missing" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "outcome" : {
+            "enum" : [ "PROMOTES", "GOES_TO_FINAL", "FAILED", "IN_PROGRESS" ],
+            "type" : "string"
+          },
+          "pending" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "missing", "outcome", "pending" ],
+        "type" : "object"
+      },
       "GraduationCertificateBatchItemResponse" : {
         "properties" : {
           "certificate" : {
@@ -25046,6 +25075,64 @@
           }
         },
         "required" : [ "documentType", "status", "templateName", "versionNumber" ],
+        "type" : "object"
+      },
+      "SimulateGradingRuleSetRequest" : {
+        "properties" : {
+          "courseworkCountExpected" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "courseworkGrades" : {
+            "items" : {
+              "type" : [ "number", "null" ]
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "documentsComplete" : {
+            "type" : "boolean"
+          },
+          "examCountExpected" : {
+            "format" : "int32",
+            "maximum" : 4,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "examGrades" : {
+            "items" : {
+              "type" : [ "number", "null" ]
+            },
+            "maxItems" : 4,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "freeByAbsences" : {
+            "type" : "boolean"
+          },
+          "hasFinal" : {
+            "type" : "boolean"
+          },
+          "minApprovalGrade" : {
+            "type" : "number"
+          },
+          "minRegularGrade" : {
+            "type" : "number"
+          },
+          "overdueDebt" : {
+            "type" : "boolean"
+          },
+          "promotionMinGrade" : {
+            "type" : "number"
+          },
+          "requirementsPending" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "courseworkCountExpected", "courseworkGrades", "documentsComplete", "examCountExpected", "examGrades", "freeByAbsences", "hasFinal", "overdueDebt", "requirementsPending" ],
         "type" : "object"
       },
       "SimulatedChargeResponse" : {
@@ -88013,6 +88100,154 @@
           }
         },
         "tags" : [ "grade-publication-inbox-controller" ]
+      }
+    },
+    "/grading-rule-sets/simulations" : {
+      "post" : {
+        "operationId" : "GradingRuleSimulation_simulate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SimulateGradingRuleSetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GradingRuleSimulationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "grading-rule-simulation-controller" ]
       }
     },
     "/graduation-certificate-reviews" : {
