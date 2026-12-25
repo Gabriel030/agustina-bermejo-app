@@ -7,7 +7,7 @@ import { usePlatformFeedbackAttachment } from '@/features/platform/hooks/usePlat
 
 function UnavailableImage({ number, reason }) {
   return (
-    <div className="flex h-20 w-28 flex-col items-center justify-center gap-1 rounded-control border border-dashed border-border bg-neutral-bg px-2 text-center text-size-12 text-ink-soft">
+    <div className="flex h-20 w-28 flex-col items-center justify-center gap-1 rounded-control border border-dashed border-border bg-muted px-2 text-center text-size-12 text-ink-soft">
       <ImageOff aria-hidden="true" className="size-4" />
       <span>{reason}</span>
       <span className="sr-only">Imagen {number}</span>

@@ -23,7 +23,7 @@ export function FeedbackNotes({ feedbackId, notes }) {
       {notes.length > 0 && (
         <ul className="flex flex-col gap-2">
           {notes.map((note) => (
-            <li key={note.id} className="rounded-control border border-border bg-neutral-bg px-2.5 py-2 text-size-13">
+            <li key={note.id} className="rounded-control border border-border bg-muted px-2.5 py-2 text-size-13">
               <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{note.body}</p>
               <p className="mt-1 text-size-12 text-ink-faint">
                 {note.authorName} · <span className="tabular-nums">{formatFeedbackMoment(note.createdAt)}</span>
