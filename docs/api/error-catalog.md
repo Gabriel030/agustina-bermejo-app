@@ -419,6 +419,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `FEEDBACK_DISABLED` | no | `FeedbackDisabledException` | feedback |
 | `GOOGLE_ACCOUNT_NOT_LINKED` | no | `GoogleAccountNotLinkedException` | identity |
 | `GRADE_ITEM_NOT_FOUND` | no | `GradeItemNotFoundException` | evaluation |
+| `GRADING_RULE_SET_NOT_FOUND` | no | `GradingRuleSetNotFoundException` | evaluation |
 | `GRADUATION_CERTIFICATE_NOT_FOUND` | no | `GraduationCertificateNotFoundException` | graduation |
 | `GRADUATION_REQUEST_NOT_FOUND` | no | `GraduationRequestNotFoundException` | graduation |
 | `HOLIDAY_NOT_FOUND` | no | `HolidayNotFoundException` | academicstructure |
@@ -693,6 +694,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `GRADE_ITEM_SUBMISSION_NOT_PENDING` | no | `GradeItemSubmissionNotPendingException` | evaluation |
 | `GRADE_PUBLICATION_CIRCUIT_IS_DIRECT` | no | `GradePublicationCircuitIsDirectException` | evaluation |
 | `GRADE_PUBLICATION_REQUIRES_AUTHORIZATION` | no | `GradePublicationRequiresAuthorizationException` | evaluation |
+| `GRADING_RULE_SET_HAS_NO_DRAFT` | no | `GradingRuleSetHasNoDraftException` | evaluation |
+| `GRADING_RULE_SET_RETIRED` | no | `GradingRuleSetRetiredException` | evaluation |
+| `GRADING_RULE_SET_REVISION_MISMATCH` | no | `GradingRuleSetRevisionMismatchException` | evaluation |
 | `GRADUATION_CERTIFICATE_ALREADY_ISSUED` | no | `GraduationCertificateAlreadyIssuedException` | graduation |
 | `GRADUATION_CERTIFICATE_BLOCKED_BY_DEBT` | no | `GraduationCertificateBlockedByDebtException` | graduation |
 | `GRADUATION_CERTIFICATE_NOT_AVAILABLE` | no | `GraduationCertificateNotAvailableException` | graduation |
@@ -1299,7 +1303,11 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/grade-items/{id}/corrections` | `GradeCorrectionController#correctPublishedGrade` |
 | POST | `/grade-items/{id}/recovery` | `ExamRecoveryController#recordExamRecovery` |
 | POST | `/grade-publication/inbox/authorize` | `GradePublicationInboxController#authorizeAll` |
+| POST | `/grading-rule-sets` | `GradingRuleSetController#create` |
 | POST | `/grading-rule-sets/simulations` | `GradingRuleSimulationController#simulate` |
+| POST | `/grading-rule-sets/{id}/copy` | `GradingRuleSetController#copy` |
+| POST | `/grading-rule-sets/{id}/publish` | `GradingRuleSetController#publish` |
+| POST | `/grading-rule-sets/{id}/retire` | `GradingRuleSetController#retire` |
 | POST | `/graduation-certificate-reviews/batch` | `GraduationCertificateReviewController#decideBatch` |
 | POST | `/graduation-certificate-reviews/{graduationRequestId}/disable` | `GraduationCertificateReviewController#disable` |
 | POST | `/graduation-certificate-reviews/{graduationRequestId}/enable` | `GraduationCertificateReviewController#enable` |

@@ -905,6 +905,20 @@ export const handlers = [
   http.post(`${API}/grading-rule-sets/simulations`, () =>
     HttpResponse.json({ missing: [], outcome: 'IN_PROGRESS', pending: false, condition: null, appliedRuleName: null }),
   ),
+  http.get(`${API}/grading-rule-sets`, () =>
+    HttpResponse.json([
+      {
+        id: null,
+        name: 'Plantilla por defecto del sistema',
+        systemDefault: true,
+        status: 'ACTIVE',
+        publishedVersionNumber: 1,
+        draftVersionNumber: null,
+        updatedAt: null,
+        updatedById: null,
+      },
+    ]),
+  ),
   http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
   http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),
   http.get(`${API}/programs/:id/elective-groups`, () => HttpResponse.json([])),
