@@ -4,4 +4,4 @@ title: Nómina de alumnos y regulares sin materias en curso
 roles: [administrativo, director]
 epic: E51
 ---
-En Reportes sumamos la nómina de alumnos y el listado de alumnos regulares que no están cursando materias. Los filtrás por carrera, plan, cohorte y condición, y los exportás a Excel o PDF con los firmantes del reporte.
+En Reportes sumamos la nómina de alumnos y los regulares sin materias en curso. Filtralos por plan, cohorte y condición, y exportalos a Excel o PDF.
