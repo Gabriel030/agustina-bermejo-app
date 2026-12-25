@@ -2,9 +2,13 @@ package com.red_escuela.backend.feedback.repository;
 
 import com.red_escuela.backend.feedback.domain.FeedbackStatus;
 import com.red_escuela.backend.feedback.entity.FeedbackSubmission;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,4 +25,13 @@ public interface FeedbackSubmissionRepository extends JpaRepository<FeedbackSubm
     long countBySubmittedByPersonIdAndStatus(Long submittedByPersonId, FeedbackStatus status);
 
     long countByStatus(FeedbackStatus status);
+
+    @Query("select s.id from FeedbackSubmission s where s.status = :status and s.outboxMessageId is not null and s.nextAttemptAt <= :now order by s.nextAttemptAt")
+    List<UUID> findDueIdsByStatus(@Param("status") FeedbackStatus status, @Param("now") Instant now, Pageable pageable);
+
+    List<FeedbackSubmission> findByStatusAndCreatedAtBefore(FeedbackStatus status, Instant createdAtBefore);
+
+    @Query("select min(s.createdAt) from FeedbackSubmission s where s.status = :status "
+            + "and exists (select 1 from FeedbackAttachment a where a.submissionId = s.id and a.uploadedAt is null)")
+    Optional<Instant> findOldestCreatedAtWithPendingImageByStatus(@Param("status") FeedbackStatus status);
 }
