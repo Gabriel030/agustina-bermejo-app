@@ -106,7 +106,7 @@ describe('InscripcionMaterias', () => {
   it('shows the unpaid fee notice without the pay button when billing is off', async () => {
     useStudentWithOpenSection();
     server.use(
-      http.get(`${API}/me/modules`, () => HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true } })),
+      http.get(`${API}/me/modules`, () => HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true }, chat: { enabled: true } })),
       http.get(`${API}/me/program-enrollments/:id/enrollment-fee-status`, () =>
         HttpResponse.json([{ templateId: 1, periodFrom: '2026-03-01', periodTo: '2026-12-01', satisfied: false, slot: 1, slotCount: 1, status: 'PENDING', invoiceId: 55, remainingBalance: { amount: '1000.00', currency: 'ARS' }, dueDate: '2026-12-01' }]),
       ),
