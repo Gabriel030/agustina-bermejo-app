@@ -662,7 +662,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   DISCOUNT_BUDGET_LIMIT_INVALID: 'El tope debe ser mayor a cero.',
   DISCOUNT_BUDGET_CURRENCY_MISMATCH: 'La moneda no coincide con la del presupuesto.',
   DISCOUNT_BUDGET_LIMIT_BELOW_COMMITTED: 'El tope no puede ser menor a lo ya reservado y consumido.',
-  DISCOUNT_BUDGET_INSUFFICIENT_BALANCE: 'El presupuesto no tiene saldo suficiente. Podés pedir una excepción.',
+  DISCOUNT_BUDGET_CEILING_REACHED: 'La partida llegó a su tope. Podés pedir una excepción.',
   DISCOUNT_OFFER_NOT_FOUND: 'No encontramos la oferta de descuento.',
   DISCOUNT_OFFER_SORT_INVALID: 'El orden pedido no es válido.',
   DISCOUNT_OFFER_NOT_ELIGIBLE: 'Ese descuento no está disponible para ofrecer.',

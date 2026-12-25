@@ -9696,6 +9696,10 @@
               "type" : "null"
             } ]
           },
+          "usageLevel" : {
+            "enum" : [ "NORMAL", "WARNING", "CEILING_REACHED" ],
+            "type" : "string"
+          },
           "version" : {
             "format" : "int64",
             "type" : "integer"
@@ -9705,7 +9709,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "consumed", "createdAt", "createdByName", "createdByPersonId", "exceeded", "id", "limit", "line", "periodEnd", "periodStart", "remaining", "reserved", "version", "year" ],
+        "required" : [ "consumed", "createdAt", "createdByName", "createdByPersonId", "exceeded", "id", "limit", "line", "periodEnd", "periodStart", "remaining", "reserved", "usageLevel", "version", "year" ],
         "type" : "object"
       },
       "DiscountConsumptionResponse" : {
