@@ -17,15 +17,17 @@ import java.util.Optional;
 @Service
 public class SectionFinalCallCreator {
 
-    private static final int REGISTRATION_CLOSES_DAYS_BEFORE_EXAM = 2;
     private static final LocalTime REGISTRATION_CLOSING_TIME = LocalTime.of(23, 59);
 
     private final ExamBoardManager examBoardService;
     private final SectionScheduleFinder sectionScheduleFinder;
+    private final ExamBoardSettingsEditor settingsEditor;
 
-    public SectionFinalCallCreator(ExamBoardManager examBoardService, SectionScheduleFinder sectionScheduleFinder) {
+    public SectionFinalCallCreator(ExamBoardManager examBoardService, SectionScheduleFinder sectionScheduleFinder,
+                                   ExamBoardSettingsEditor settingsEditor) {
         this.examBoardService = examBoardService;
         this.sectionScheduleFinder = sectionScheduleFinder;
+        this.settingsEditor = settingsEditor;
     }
 
     public void createFinalCalls(SectionEvaluationConfig config) {
@@ -33,19 +35,20 @@ public class SectionFinalCallCreator {
         List<SectionSlotView> slots = section.isCourse()
                 ? sectionScheduleFinder.findCourseSectionSlots(section.id())
                 : sectionScheduleFinder.findProgramSectionSlots(section.id());
-        createFinalCall(config, slots, config.getFinalCall1Date(), config.getReviewedAt());
-        createFinalCall(config, slots, config.getFinalCall2Date(), config.getReviewedAt());
+        int registrationClosesDaysBefore = settingsEditor.read().registrationClosesDaysBefore();
+        createFinalCall(config, slots, config.getFinalCall1Date(), config.getReviewedAt(), registrationClosesDaysBefore);
+        createFinalCall(config, slots, config.getFinalCall2Date(), config.getReviewedAt(), registrationClosesDaysBefore);
     }
 
     private void createFinalCall(SectionEvaluationConfig config, List<SectionSlotView> slots, LocalDate examDay,
-                                 LocalDateTime approvedAt) {
+                                 LocalDateTime approvedAt, int registrationClosesDaysBefore) {
         if (examDay == null) {
             return;
         }
         Optional<SectionSlotView> slot = slotFor(slots, examDay);
         LocalDateTime examDate = slot.map(s -> examDay.atTime(s.startTime())).orElse(examDay.atStartOfDay());
         String classroom = slot.map(SectionSlotView::classroomName).orElse(null);
-        LocalDateTime registrationEnd = examDay.minusDays(REGISTRATION_CLOSES_DAYS_BEFORE_EXAM).atTime(REGISTRATION_CLOSING_TIME);
+        LocalDateTime registrationEnd = examDay.minusDays(registrationClosesDaysBefore).atTime(REGISTRATION_CLOSING_TIME);
         LocalDateTime registrationStart = approvedAt;
         if (registrationStart != null && registrationStart.isAfter(registrationEnd)) {
             registrationEnd = examDate;
@@ -53,7 +56,7 @@ public class SectionFinalCallCreator {
                 registrationStart = examDate;
             }
         }
-        examBoardService.create(new CreateExamBoardRequest(
+        examBoardService.createWithDefaultPresident(new CreateExamBoardRequest(
                 config.subjectId(), config.courseSubjectId(), config.term().getId(),
                 examDate, registrationStart, registrationEnd, classroom));
     }

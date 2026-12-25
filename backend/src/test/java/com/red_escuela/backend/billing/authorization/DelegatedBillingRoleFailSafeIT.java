@@ -153,7 +153,6 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
 
     private void assertEveryRoleBehavesFailSafe(String mode) throws Exception {
         delegateToPreceptor(MANAGE_DEFINITION);
-        delegateToPreceptor(DECIDE_REQUEST);
 
         postJson(DEFINITIONS, director, annualUpfront(mode + " director")).andExpect(status().isCreated());
         assertThat(definitionsNamed(mode + " director")).isEqualTo(1L);

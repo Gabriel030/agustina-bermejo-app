@@ -98,11 +98,11 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
     }
 
     private ExamBoardFinalGradeEntryRequest score(Row row, String score, String reason) {
-        return new ExamBoardFinalGradeEntryRequest(row.registration().getId(), Grade.of(new BigDecimal(score)), null, reason);
+        return new ExamBoardFinalGradeEntryRequest(row.registration().getId(), Grade.of(new BigDecimal(score)), null, reason, null, null);
     }
 
     private ExamBoardFinalGradeEntryRequest absent(Row row, String reason) {
-        return new ExamBoardFinalGradeEntryRequest(row.registration().getId(), null, true, reason);
+        return new ExamBoardFinalGradeEntryRequest(row.registration().getId(), null, true, reason, null, null);
     }
 
     private ExamBoardFinalGradesResponse record(Board board, ExamBoardFinalGradeEntryRequest... entries) {
@@ -203,7 +203,7 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
         ExamBoardRegistration secondRegistration = registration(second, student.enrollment());
         Board secondBoard = new Board(second, tribunalMember(second, "74000043"), first.subject(), first.term());
 
-        record(secondBoard, new ExamBoardFinalGradeEntryRequest(secondRegistration.getId(), Grade.of(new BigDecimal("8")), null, null));
+        record(secondBoard, new ExamBoardFinalGradeEntryRequest(secondRegistration.getId(), Grade.of(new BigDecimal("8")), null, null, null, null));
 
         List<GradeItem> finals = items(student);
         assertThat(finals).extracting(GradeItem::getSequenceNumber).containsExactlyInAnyOrder(1, 2);
@@ -332,9 +332,9 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
 
     @Test
     void anEntryNeedsEitherAScoreOrTheAbsentMark() {
-        assertThatThrownBy(() -> new ExamBoardFinalGradeEntryRequest(1L, Grade.of(new BigDecimal("7")), true, null))
+        assertThatThrownBy(() -> new ExamBoardFinalGradeEntryRequest(1L, Grade.of(new BigDecimal("7")), true, null, null, null))
                 .isInstanceOf(InvalidExamBoardFinalGradeEntryException.class);
-        assertThatThrownBy(() -> new ExamBoardFinalGradeEntryRequest(1L, null, null, null))
+        assertThatThrownBy(() -> new ExamBoardFinalGradeEntryRequest(1L, null, null, null, null, null))
                 .isInstanceOf(InvalidExamBoardFinalGradeEntryException.class);
     }
 
