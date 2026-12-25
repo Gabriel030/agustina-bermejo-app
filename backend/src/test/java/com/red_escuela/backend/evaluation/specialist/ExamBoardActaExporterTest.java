@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.shared.export.ExportFormat;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.evaluation.dto.ExamBoardActaFile;
@@ -25,7 +26,7 @@ class ExamBoardActaExporterTest {
 
     private final ExamBoardManager manager = mock(ExamBoardManager.class);
     private final ExamBoardActaPdfWriter writer = mock(ExamBoardActaPdfWriter.class);
-    private final ExamBoardActaExporter exporter = new ExamBoardActaExporter(manager, writer);
+    private final ExamBoardActaExporter exporter = new ExamBoardActaExporter(manager, writer, mock(ExamBoardActaWorkbookWriter.class));
 
     private ExamBoard board(ExamBoardStatus status) {
         ExamBoard board = new ExamBoard();
@@ -38,14 +39,14 @@ class ExamBoardActaExporterTest {
     }
 
     private ExamBoardRegistrationSummaryResponse registrant(String name, String status) {
-        return new ExamBoardRegistrationSummaryResponse(1L, name, "30111222", "Carrera", 1, status, null, 1L, null, null, null, null, null, null, null);
+        return new ExamBoardRegistrationSummaryResponse(1L, name, "30111222", "Carrera", 1, status, null, 1L, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     @Test
     void canceledBoardIsAConflictAndNeverWritesAPdf() {
         when(manager.get(5L)).thenReturn(board(ExamBoardStatus.CANCELED));
 
-        assertThatThrownBy(() -> exporter.export(5L, null)).isInstanceOf(ExamBoardCanceledException.class);
+        assertThatThrownBy(() -> exporter.export(5L, null, ExportFormat.PDF)).isInstanceOf(ExamBoardCanceledException.class);
 
         verify(writer, never()).write(any(), any());
     }
@@ -54,7 +55,7 @@ class ExamBoardActaExporterTest {
     void teacherOutsideTheTribunalNeverWritesAPdf() {
         org.mockito.Mockito.doThrow(new NotExamBoardTribunalMemberException(9L, 5L)).when(manager).requireTribunalMember(5L, 9L);
 
-        assertThatThrownBy(() -> exporter.export(5L, 9L)).isInstanceOf(NotExamBoardTribunalMemberException.class);
+        assertThatThrownBy(() -> exporter.export(5L, 9L, ExportFormat.PDF)).isInstanceOf(NotExamBoardTribunalMemberException.class);
 
         verify(writer, never()).write(any(), any());
     }
@@ -65,7 +66,7 @@ class ExamBoardActaExporterTest {
         when(manager.listRegistrantsWithDetail(5L)).thenReturn(List.of(registrant("Activo", "REGISTERED"), registrant("Baja", "WITHDRAWN")));
         when(writer.write(any(), any())).thenReturn(new byte[] {1});
 
-        ExamBoardActaFile file = exporter.export(5L, null);
+        ExamBoardActaFile file = exporter.export(5L, null, ExportFormat.PDF);
 
         assertThat(file.fileName()).isEqualTo("acta-mesa-5.pdf");
         verify(writer).write(any(), org.mockito.ArgumentMatchers.argThat(list -> list.size() == 1 && list.get(0).studentName().equals("Activo")));
