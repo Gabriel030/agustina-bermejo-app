@@ -7,6 +7,7 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -33,6 +34,18 @@ public class SignedPercentageWireSchemaCustomizer implements OpenApiCustomizer {
         if (properties == null) {
             return;
         }
-        properties.replaceAll((name, property) -> SIGNED_PERCENTAGE_REF.equals(property.get$ref()) ? new NumberSchema() : property);
+        properties.replaceAll((name, property) -> wireSchemaOf(property));
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Schema wireSchemaOf(Schema property) {
+        if (SIGNED_PERCENTAGE_REF.equals(property.get$ref())) {
+            return new NumberSchema();
+        }
+        List<Schema> alternatives = property.getOneOf();
+        if (alternatives != null) {
+            alternatives.replaceAll(alternative -> SIGNED_PERCENTAGE_REF.equals(alternative.get$ref()) ? new NumberSchema() : alternative);
+        }
+        return property;
     }
 }
