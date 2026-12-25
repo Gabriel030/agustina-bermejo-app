@@ -6,7 +6,7 @@ import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.api.SubjectNotFoundException;
 import com.red_escuela.backend.e34b.ReproductionFixture;
 import com.red_escuela.backend.enrollment.dto.SubjectGraduationImpactResponse;
-import com.red_escuela.backend.enrollment.dto.SubjectGraduationImpactResponse.AffectedEnrollmentResponse;
+import com.red_escuela.backend.enrollment.dto.SubjectGraduationImpactResponse.GraduationImpactEnrollmentResponse;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
@@ -52,7 +52,7 @@ class SubjectGraduationImpactIT extends ReproductionFixture {
                 .previewSubjectGraduationImpact(history.getId(), true);
 
         assertThat(response.affectedCount()).isEqualTo(1);
-        AffectedEnrollmentResponse affected = response.affected().get(0);
+        GraduationImpactEnrollmentResponse affected = response.affected().get(0);
         assertThat(affected.programEnrollmentId()).isEqualTo(enrollment.getId());
         assertThat(affected.subjectApproved()).isFalse();
         assertThat(affected.eligibleToCompleteNow()).isFalse();

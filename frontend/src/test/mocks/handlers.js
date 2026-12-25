@@ -905,6 +905,14 @@ export const handlers = [
   http.get(`${API}/terms`, () => HttpResponse.json([])),
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
+  http.get(`${API}/subjects/:subjectId/graduation-impact`, ({ params, request }) =>
+    HttpResponse.json({
+      subjectId: Number(params.subjectId),
+      excludedFromGraduation: new URL(request.url).searchParams.get('excludedFromGraduation') === 'true',
+      affectedCount: 0,
+      affected: [],
+    }),
+  ),
   http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([])),
   http.post(`${API}/grading-rule-sets/simulations`, () =>
     HttpResponse.json({ missing: [], outcome: 'IN_PROGRESS', pending: false, condition: null, appliedRuleName: null }),

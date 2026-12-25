@@ -8255,8 +8255,17 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "excludedFromAverage" : {
+            "type" : "boolean"
+          },
+          "excludedFromGraduation" : {
+            "type" : "boolean"
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
+          },
+          "freeExamAllowed" : {
+            "type" : "boolean"
           },
           "gradeMode" : {
             "enum" : [ "NUMERIC", "PASS_FAIL" ],
@@ -13491,6 +13500,28 @@
           }
         },
         "required" : [ "installments", "mustCheckDebt", "totalDue" ],
+        "type" : "object"
+      },
+      "GraduationImpactEnrollmentResponse" : {
+        "properties" : {
+          "eligibleToCompleteAfter" : {
+            "type" : "boolean"
+          },
+          "eligibleToCompleteNow" : {
+            "type" : "boolean"
+          },
+          "programEnrollmentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "subjectApproved" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "eligibleToCompleteAfter", "eligibleToCompleteNow", "programEnrollmentId", "studentName", "subjectApproved" ],
         "type" : "object"
       },
       "GraduationProjectionResponse" : {
@@ -27780,6 +27811,29 @@
         "required" : [ "acceptedCount", "blockedCount", "evaluationSchemeId", "items" ],
         "type" : "object"
       },
+      "SubjectGraduationImpactResponse" : {
+        "properties" : {
+          "affected" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GraduationImpactEnrollmentResponse"
+            },
+            "type" : "array"
+          },
+          "affectedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "excludedFromGraduation" : {
+            "type" : "boolean"
+          },
+          "subjectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "affected", "affectedCount", "excludedFromGraduation", "subjectId" ],
+        "type" : "object"
+      },
       "SubjectResponse" : {
         "properties" : {
           "activeSectionCount" : {
@@ -27799,8 +27853,17 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "excludedFromAverage" : {
+            "type" : "boolean"
+          },
+          "excludedFromGraduation" : {
+            "type" : "boolean"
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingResponse"
+          },
+          "freeExamAllowed" : {
+            "type" : "boolean"
           },
           "gradeMode" : {
             "type" : "string"
@@ -27850,7 +27913,7 @@
             "type" : [ "integer", "null" ]
           }
         },
-        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "finalDebtBlock", "gradeMode", "gradePublicationCircuit", "id", "lateExamAllowed", "maxFinalExamAttempts", "name", "periodType", "regularityValidityYears", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
+        "required" : [ "code", "description", "enrollmentDebtBlock", "evaluationSchemeId", "excludedFromAverage", "excludedFromGraduation", "finalDebtBlock", "freeExamAllowed", "gradeMode", "gradePublicationCircuit", "id", "lateExamAllowed", "maxFinalExamAttempts", "name", "periodType", "regularityValidityYears", "rejectionReason", "status", "weeklyHours", "weeklyHoursLab" ],
         "type" : "object"
       },
       "SubjectSectionResponse" : {
@@ -29322,8 +29385,17 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "excludedFromAverage" : {
+            "type" : "boolean"
+          },
+          "excludedFromGraduation" : {
+            "type" : "boolean"
+          },
           "finalDebtBlock" : {
             "$ref" : "#/components/schemas/DebtBlockSettingRequest"
+          },
+          "freeExamAllowed" : {
+            "type" : "boolean"
           },
           "gradeMode" : {
             "enum" : [ "NUMERIC", "PASS_FAIL" ],
@@ -180294,6 +180366,160 @@
           }
         },
         "tags" : [ "grade-rounding-controller" ]
+      }
+    },
+    "/subjects/{subjectId}/graduation-impact" : {
+      "get" : {
+        "operationId" : "SubjectGraduationImpact_previewGraduationImpact",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subjectId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "excludedFromGraduation",
+          "required" : true,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubjectGraduationImpactResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "subject-graduation-impact-controller" ]
       }
     },
     "/teacher-attendance/report" : {
