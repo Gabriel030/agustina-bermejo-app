@@ -11310,10 +11310,10 @@
             "type" : "integer"
           },
           "newScore" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "previousScore" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "reason" : {
             "type" : [ "string", "null" ]
@@ -11508,14 +11508,14 @@
             "type" : "number"
           },
           "oralScore" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "pendingFinalChangeId" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
           "pendingFinalScore" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "priorCondition" : {
             "deprecated" : true,
@@ -11534,7 +11534,7 @@
             "type" : "string"
           },
           "writtenScore" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           }
         },
         "required" : [ "attemptNumber", "carrera", "dni", "enrollmentId", "enrollmentKind", "finalExamEligibility", "finalScore", "gradeItemId", "id", "minApprovalGrade", "oralScore", "pendingFinalChangeId", "pendingFinalScore", "priorCondition", "result", "status", "studentName", "writtenScore" ],

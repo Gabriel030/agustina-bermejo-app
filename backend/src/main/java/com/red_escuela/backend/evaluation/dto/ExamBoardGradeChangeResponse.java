@@ -6,6 +6,7 @@ import com.red_escuela.backend.evaluation.entity.ExamBoardGradeField;
 import com.red_escuela.backend.shared.domain.Grade;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record ExamBoardGradeChangeResponse(
@@ -13,8 +14,8 @@ public record ExamBoardGradeChangeResponse(
         Long registrationId,
         String studentName,
         ExamBoardGradeField field,
-        @Schema(nullable = true) Grade previousScore,
-        @Schema(nullable = true) Grade newScore,
+        @Schema(implementation = BigDecimal.class, nullable = true) Grade previousScore,
+        @Schema(implementation = BigDecimal.class, nullable = true) Grade newScore,
         ExamBoardGradeChangeStatus status,
         @Schema(nullable = true) String reason,
         Long actorPersonId,
