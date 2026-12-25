@@ -5,7 +5,7 @@ import com.red_escuela.backend.shared.exception.ReportsErrorDetails;
 import java.util.Map;
 
 public class SyllabusUnitsWithoutTitleException extends ConflictException implements ReportsErrorDetails {
-    private final int unitsWithoutTitle;
+    private final Integer unitsWithoutTitle;
 
     public SyllabusUnitsWithoutTitleException(int unitsWithoutTitle) {
         super(unitsWithoutTitle + " unidades no tienen título: completalo antes de publicar");
@@ -14,6 +14,9 @@ public class SyllabusUnitsWithoutTitleException extends ConflictException implem
 
     @Override
     public Map<String, Object> details() {
+        if (unitsWithoutTitle == null) {
+            return Map.of();
+        }
         return Map.of("unitsWithoutTitle", unitsWithoutTitle);
     }
 }
