@@ -12,7 +12,8 @@ public enum FeatureCode {
     PAYMENT_METHOD_GATEWAY,
     BILLING_NOTIFICATIONS,
     EXTERNAL_BILLING,
-    CRM;
+    CRM,
+    CHAT;
 
     public boolean hasMode() {
         return this == BILLING;

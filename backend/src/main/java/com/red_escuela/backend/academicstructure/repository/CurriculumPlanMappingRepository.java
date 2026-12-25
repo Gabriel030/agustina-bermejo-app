@@ -17,6 +17,9 @@ public interface CurriculumPlanMappingRepository extends JpaRepository<Curriculu
     Optional<CurriculumPlanMapping> findByFromPlanIdAndToPlanIdAndStatus(Long fromPlanId, Long toPlanId,
                                                                         PlanMappingStatus status);
 
+    Optional<CurriculumPlanMapping> findByFromPlanIdAndToPlanIdAndStatusIn(Long fromPlanId, Long toPlanId,
+                                                                          List<PlanMappingStatus> statuses);
+
     @Query("select coalesce(max(m.version), 0) from CurriculumPlanMapping m "
             + "where m.fromPlanId = :fromPlanId and m.toPlanId = :toPlanId")
     int findLastVersion(@Param("fromPlanId") Long fromPlanId, @Param("toPlanId") Long toPlanId);

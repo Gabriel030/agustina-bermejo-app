@@ -216,6 +216,9 @@ POST,/exam-boards/{id}/reopen,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reas
 POST,/exam-boards/{id}/registrations,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/exam-boards/{id}/reschedule,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/exam-boards/{id}/tribunal,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+DELETE,/exam-boards/{id}/tribunal/{instructorId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/exam-boards/{id}/tribunal/{instructorId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""replacementInstructorId"":2}"
+PUT,/exam-boards/{id}/capacity,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""capacity"":30}"
 POST,/fee-simulations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""enrollmentType"":""PROGRAM"",""enrollmentId"":1,""period"":""2027-04""}"
 GET,/financial-dashboard,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/financial-dashboard/debtors/page,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
@@ -374,6 +377,8 @@ GET,/me/refund-eligibility,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,DENY,,
 GET,/me/refund-requests,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,DENY,,
 POST,/me/refund-requests,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,DENY,,
 POST,/me/refund-requests/preview,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,DENY,,
+GET,/me/release-notes/seen,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/me/release-notes/seen,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/refunds,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,DENY,,
 GET,/me/schedule,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/ui-state/{key},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -691,12 +696,14 @@ POST,/curriculum-plans/{id}/mappings,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,
 GET,/curriculum-plan-mappings/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/curriculum-plan-mappings/{id}/items,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""items"":[]}"
 POST,/curriculum-plan-mappings/{id}/refresh-proposals,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
-POST,/curriculum-plan-mappings/{id}/publish,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/plan-transition-batches,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""fromPlanId"":1,""toPlanId"":1}"
 POST,/plan-transition-batches/{id}/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/plan-transition-batches/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/plan-transition-batches/{id}/candidates,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/plan-transition-batches/{id}/candidates/{candidateId},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/curriculum-plan-mappings/{id}/submit,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/curriculum-plan-mappings/{id}/publish,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+POST,/curriculum-plan-mappings/{id}/return,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""notes"":""Revisar""}"
 POST,/cohorts/{id}/open,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/cohorts/{id}/responsible-preceptors,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""responsiblePreceptorIds"":[1]}"
 PATCH,/year-billing-templates/{id}/configuration,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
@@ -942,3 +949,10 @@ GET,/curriculum-plans/{id}/prerequisite-history,DENY,DENY,DENY,DENY,ALLOW,ALLOW,
 GET,/program-subjects/{id}/prerequisite-history,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-subjects/prerequisites/{id}/removal-preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/program-subjects/{id}/prerequisites/bulk,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""requirementType"":""APPROVED"",""curricularYear"":1}"
+POST,/conversations,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""participantPersonId"":1}"
+GET,/conversations,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/conversations/unread-count,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/conversations/{conversationId}/messages,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/conversations/{conversationId}/messages,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""clientKey"":""k"",""body"":""Hola""}"
+POST,/conversations/{conversationId}/read,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""upToNumber"":1}"
+POST,/conversations/{conversationId}/reviews,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"

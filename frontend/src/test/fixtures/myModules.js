@@ -7,5 +7,6 @@ export function myModulesFixture(billingMode) {
     billingNotifications: { enabled: false },
     externalBilling: { enabled: false },
     crm: { enabled: true },
+    chat: { enabled: true },
   };
 }
