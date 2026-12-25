@@ -19,6 +19,7 @@ export function gradingRuleSetVersionFixture(number, rules, state = 'PUBLISHED')
     state,
     publishedAt: state === 'PUBLISHED' ? TIMESTAMP : null,
     publishedById: state === 'PUBLISHED' ? 3 : null,
+    validFromCycleId: null,
     rules,
   };
 }
