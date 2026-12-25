@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.usecase.staff;
 
+import com.red_escuela.backend.identity.api.SeededRoles;
 import com.red_escuela.backend.identity.dto.CreateStaffRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
@@ -47,8 +48,7 @@ class CreateStaffServiceAuditTest {
         base.setAddress(new Address());
         when(personFactory.createBasePerson(any(), any(), any())).thenReturn(base);
         for (String roleName : new String[]{"DOCENTE", "ADMINISTRATIVO"}) {
-            Role role = new Role();
-            role.setName(roleName);
+            Role role = SeededRoles.role(roleName);
             when(roleRepository.findByName(roleName)).thenReturn(Optional.of(role));
         }
         return new CreateStaffService(new CreateStaffTransaction(personRepository, mock(StaffInstructorProfileCreator.class),
