@@ -235,21 +235,23 @@ begin
       ('current_account_entry', 'currency', array['ARS', 'USD']),
       ('current_account_entry', 'running_balance_amount_currency', array['ARS', 'USD']),
       ('curriculum_plan', 'status', array['ACTIVE', 'DRAFT', 'EXPIRED']),
-      ('curriculum_plan_mapping', 'status', array['DRAFT', 'PUBLISHED', 'SUPERSEDED']),
+      ('curriculum_plan_mapping', 'status', array['DRAFT', 'PUBLISHED', 'SUBMITTED', 'SUPERSEDED']),
       ('curriculum_plan_mapping_item', 'kind', array['ADDED', 'EQUIVALENT', 'REMOVED', 'REPLACED', 'SAME']),
       ('curriculum_plan_mapping_item', 'merge_rule', array['ALL', 'ANY']),
       ('director_approval_request', 'status', array['APPROVED', 'REJECTED', 'REQUESTED']),
       ('director_approval_request', 'type', array['LATE_EXAM', 'PREREQUISITE_WAIVER']),
       ('debt_block_exception', 'context', array['FINAL_EXAM', 'SUBJECT_ENROLLMENT']),
       ('debt_block_rule', 'context', array['FINAL_EXAM', 'SUBJECT_ENROLLMENT']),
-      ('discount_budget', 'category', array['COURSE', 'ENROLLMENT_FEE', 'FULL_PAYMENT', 'RETENTION', 'SCHOLARSHIP_INSTALLMENTS']),
+      ('discount_budget', 'budget_line', array['CAMPAIGNS', 'INDIVIDUAL_OFFERS', 'SCHOLARSHIPS']),
       ('discount_budget', 'currency', array['ARS', 'USD']),
       ('discount_budget_entry', 'currency', array['ARS', 'USD']),
       ('discount_budget_entry', 'type', array['CONSUMPTION', 'RELEASE', 'RESERVATION']),
+      ('discount_offer', 'budget_line', array['CAMPAIGNS', 'INDIVIDUAL_OFFERS', 'SCHOLARSHIPS']),
       ('discount_offer', 'category', array['COURSE', 'ENROLLMENT_FEE', 'FULL_PAYMENT', 'RETENTION', 'SCHOLARSHIP_INSTALLMENTS']),
       ('discount_offer', 'currency', array['ARS', 'USD']),
       ('discount_offer', 'status', array['APPROVED', 'AWAITING_AUTHORIZATION', 'CANCELLED', 'EXPIRED', 'GRANTED', 'GRANT_FAILED', 'REJECTED', 'REQUESTED']),
       ('discount_offer', 'terms_currency', array['ARS', 'USD']),
+      ('discount_offer_enrollment_reservation', 'currency', array['ARS', 'USD']),
       ('discount_definition_status_change', 'event', array['DEFINITION_CLOSED', 'DEFINITION_CREATED']),
       ('discount_definition_status_change', 'from_status', array['ACTIVE', 'CLOSED']),
       ('discount_definition_status_change', 'to_status', array['ACTIVE', 'CLOSED']),
@@ -261,10 +263,9 @@ begin
       ('exam_board_registration', 'status', array['ABSENT', 'GRADED', 'REGISTERED', 'WITHDRAWN']),
       ('exam_board_registration_skipped_check', 'check_code', array['PREREQUISITES', 'REGISTRATION_WINDOW']),
       ('exam_board_settings', 'default_president_mode', array['NONE', 'SUBJECT_LEAD_INSTRUCTOR']),
-      ('exam_board_tribunal_change', 'change_type', array['MEMBER_ADDED', 'MEMBER_REMOVED', 'PRESIDENT_ASSIGNED', 'PRESIDENT_REPLACED']),
       ('exam_registration_certificate', 'recipient_type', array['EMPLOYER', 'HEALTH_INSURANCE', 'OTHER', 'STUDENT_TRANSPORT']),
       ('exam_registration_certificate', 'status', array['EXPIRED', 'REPLACED', 'REVOKED', 'VALID']),
-      ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
       ('gateway_checkout', 'currency', array['ARS', 'USD']),
       ('gateway_checkout', 'gateway', array['DLOCAL', 'MANUAL', 'MERCADO_PAGO']),
       ('grade_item', 'type', array['EXAM', 'FINAL', 'TP']),
@@ -286,6 +287,8 @@ begin
       ('institute_setting', 'code', array['BILLING_NOTIFICATIONS', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WHATSAPP_API']),
       ('institute_setting_change_log', 'code', array['BILLING_NOTIFICATIONS', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WHATSAPP_API']),
       ('institution_branding', 'kind', array['DARK', 'ICON', 'LIGHT']),
+      ('broadcast_recipient', 'exclusion_reason', array['MISSING_TEMPLATE_VARIABLE', 'NO_CHANNEL_ADDRESS', 'NO_CONSENT', 'NO_VALID_PHONE', 'NO_VERIFIED_EMAIL', 'OPTED_OUT', 'SUPPRESSED_HARD_BOUNCE']),
+      ('suppressed_email_address', 'reason', array['BLOCKED', 'DELIVERED', 'HARD_BOUNCE', 'IGNORED', 'INVALID_ADDRESS', 'PROVIDER_ERROR', 'SPAM_COMPLAINT']),
       ('invitation_wave', 'status', array['CANCELLED', 'COMPLETED', 'DRAFT', 'PAUSED', 'RUNNING']),
       ('invitation_wave_recipient', 'exclusion_reason', array['ALREADY_ACTIVE', 'IN_OTHER_WAVE', 'NOT_ELIGIBLE', 'NO_EMAIL', 'SHARED_EMAIL', 'WAVE_CANCELLED']),
       ('invitation_wave_recipient', 'last_error_code', array['BULKHEAD_FULL', 'CIRCUIT_OPEN', 'PROVIDER_REJECTED', 'PROVIDER_UNAVAILABLE', 'TOKEN_ISSUE_FAILED', 'UNKNOWN']),
@@ -306,7 +309,7 @@ begin
       ('legal_acceptance', 'document_type', array['PRIVACY', 'TERMS']),
       ('legal_document_publication', 'document_type', array['PRIVACY', 'TERMS']),
       ('monthly_invoice_simulation_line', 'total_currency', array['ARS', 'USD']),
-      ('notification', 'type', array['ANNOUNCEMENT_PUBLISHED', 'ANNOUNCEMENT_UPDATED', 'ATTENDANCE_CHANGE_REQUEST_APPROVED', 'ATTENDANCE_CHANGE_REQUEST_REJECTED', 'ATTENDANCE_JUSTIFICATION_APPROVED', 'ATTENDANCE_JUSTIFICATION_REJECTED', 'AUTHORIZATION_REQUESTED', 'AUTHORIZATION_REQUEST_EXPIRED', 'CERTIFICATE_EXCEPTION_DECIDED', 'CERTIFICATE_EXCEPTION_DIRECT_CREATED', 'CERTIFICATE_EXCEPTION_REQUESTED', 'CERTIFICATE_INVALIDATED', 'CLOSURE_APPROVED', 'CLOSURE_APPROVED_SUMMARY', 'CLOSURE_CONFIRMATION_REMINDER', 'CLOSURE_EXCEPTION_GRANTED', 'CLOSURE_EXCEPTION_GRANTED_TEACHER', 'CLOSURE_REOPENED', 'COLLECTION_REMINDER', 'CONFIGURATION_CHANGE_APPROVED', 'CONFIGURATION_CHANGE_REJECTED', 'CONFIGURATION_VERSION_CANCELLED', 'COURSE_WAITLIST_EXPIRED', 'CREDIT_NOTE_ISSUED', 'DIRECTOR_APPROVAL_REQUEST_APPROVED', 'DIRECTOR_APPROVAL_REQUEST_REJECTED', 'DISCOUNT_QUOTA_EXHAUSTED', 'DRAFT_INVOICES_AWAITING_REVIEW', 'ENROLLMENT_FEE_EXEMPTION_GRANTED', 'ENROLLMENT_FEE_EXEMPTION_REVOKED', 'EXAM_BOARD_AUTO_CLOSED', 'EXAM_BOARD_CANCELED', 'EXAM_BOARD_RESCHEDULED', 'EXAM_CERTIFICATE_ISSUED', 'GATEWAY_PAYMENT_WITH_GATEWAY_OFF', 'GRADES_PUBLISHED', 'GRADES_RETURNED', 'GRADES_SUBMITTED_FOR_AUTHORIZATION', 'GRADE_CORRECTED', 'GRADUATION_CERTIFICATE_ISSUED', 'GRADUATION_CERTIFICATE_REISSUED', 'GRADUATION_CERTIFICATE_REVOKED', 'GRADUATION_REQUEST_APPROVED', 'GRADUATION_REQUEST_CREATED', 'GRADUATION_REQUEST_DEBT_BLOCKED', 'GRADUATION_REQUEST_OUTDATED', 'GRADUATION_REQUEST_PENDING_REVIEW', 'GRADUATION_REQUEST_REJECTED', 'GRADUATION_REQUEST_VERIFIED', 'HOLIDAYS_MISSING_FOR_NEXT_YEAR', 'INCONSISTENT_ACCOUNT_DETECTED', 'INFORMATIVE_SESSION_CANCELLED', 'INFORMATIVE_SESSION_CHANGED', 'LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW', 'LATE_FEE_ISSUED', 'LATE_FEE_ISSUED_AFTER_FISCAL_WINDOW', 'LATE_PAYMENT_SETTINGS_CREATED', 'MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED', 'MONTHLY_INVOICE_RUN_MISSED', 'NIGHTLY_RUN_COMPLETED_WITH_ERRORS', 'NIGHTLY_RUN_FAILED', 'NIGHTLY_RUN_MISSED', 'OFFER_CYCLE_APPROVED', 'OFFER_CYCLE_REJECTED', 'OFFER_CYCLE_SUBMITTED', 'OVERDUE_CONTACT_LIST_UPDATED', 'PAYMENT_CHARGED_BACK', 'PAYMENT_LEFT_AS_ACCOUNT_CREDIT', 'PAYMENT_RECEIPT_APPLIED_TO_OLDER_DEBT', 'PAYMENT_RECEIPT_APPROVED', 'PAYMENT_RECEIPT_REJECTED', 'PAYMENT_RECEIPT_REVIEW_OVERDUE', 'PRECEPTOR_COVERAGE_EXPIRED', 'PRECEPTOR_WITHDRAWN', 'PRICE_CHANGE_APPROVED', 'PRICE_CHANGE_REJECTED', 'PROGRAM_APPLICATION_APPROVED', 'PROGRAM_APPLICATION_RECEIVED', 'PROGRAM_APPLICATION_REJECTED', 'PROGRAM_ENROLLMENT_STALLED', 'REGULAR_CERTIFICATE_READY', 'REGULAR_CERTIFICATE_REJECTED', 'SECTION_CHANGED', 'SECTION_CHANGED_TEACHER', 'SECTION_EVAL_CONFIG_APPROVED', 'SECTION_EVAL_CONFIG_PROPOSED', 'SECTION_EVAL_CONFIG_REJECTED', 'SECTION_EVAL_CONFIG_REMINDER', 'SECTION_MODIFICATION_APPROVED', 'SECTION_MODIFICATION_REJECTED', 'SECTION_MODIFICATION_REQUESTED', 'STUDENT_REACTIVATED', 'SUBJECT_APPROVAL_REVERTED', 'SUBJECT_EQUIVALENCE_RECORDED', 'SUBJECT_EQUIVALENCE_VOIDED', 'SUBJECT_WITHDRAWN', 'SUBJECT_WITHDRAWN_TEACHER', 'SUSPENSION_LIFTED', 'TERM_CLOSURE_OVERDUE', 'WAITLIST_ENTRY_EXPIRED', 'WAITLIST_EXPIRING_SOON', 'WAITLIST_PAUSED_BY_SCHEDULE_OVERLAP', 'WAITLIST_PROMOTED', 'WAITLIST_REMOVED_BY_STAFF']),
+      ('notification', 'type', array['ANNOUNCEMENT_PUBLISHED', 'ANNOUNCEMENT_UPDATED', 'ATTENDANCE_CHANGE_REQUEST_APPROVED', 'ATTENDANCE_CHANGE_REQUEST_REJECTED', 'ATTENDANCE_JUSTIFICATION_APPROVED', 'ATTENDANCE_JUSTIFICATION_REJECTED', 'AUTHORIZATION_REQUESTED', 'AUTHORIZATION_REQUEST_EXPIRED', 'CERTIFICATE_EXCEPTION_DECIDED', 'CERTIFICATE_EXCEPTION_DIRECT_CREATED', 'CERTIFICATE_EXCEPTION_REQUESTED', 'CERTIFICATE_INVALIDATED', 'CLOSURE_APPROVED', 'CLOSURE_APPROVED_SUMMARY', 'CLOSURE_CONFIRMATION_REMINDER', 'CLOSURE_EXCEPTION_GRANTED', 'CLOSURE_EXCEPTION_GRANTED_TEACHER', 'CLOSURE_REOPENED', 'COLLECTION_REMINDER', 'CONFIGURATION_CHANGE_APPROVED', 'CONFIGURATION_CHANGE_REJECTED', 'CONFIGURATION_VERSION_CANCELLED', 'COURSE_WAITLIST_EXPIRED', 'CREDIT_NOTE_ISSUED', 'DIRECTOR_APPROVAL_REQUEST_APPROVED', 'DIRECTOR_APPROVAL_REQUEST_REJECTED', 'DISCOUNT_QUOTA_EXHAUSTED', 'DRAFT_INVOICES_AWAITING_REVIEW', 'ENROLLMENT_FEE_EXEMPTION_GRANTED', 'ENROLLMENT_FEE_EXEMPTION_REVOKED', 'EXAM_BOARD_AUTO_CLOSED', 'EXAM_BOARD_CANCELED', 'EXAM_BOARD_RESCHEDULED', 'EXAM_CERTIFICATE_ISSUED', 'GATEWAY_PAYMENT_WITH_GATEWAY_OFF', 'GRADES_PUBLISHED', 'GRADES_RETURNED', 'GRADES_SUBMITTED_FOR_AUTHORIZATION', 'GRADE_CORRECTED', 'GRADUATION_CERTIFICATE_ISSUED', 'GRADUATION_CERTIFICATE_REISSUED', 'GRADUATION_CERTIFICATE_REVOKED', 'GRADUATION_REQUEST_APPROVED', 'GRADUATION_REQUEST_CREATED', 'GRADUATION_REQUEST_DEBT_BLOCKED', 'GRADUATION_REQUEST_OUTDATED', 'GRADUATION_REQUEST_PENDING_REVIEW', 'GRADUATION_REQUEST_REJECTED', 'GRADUATION_REQUEST_VERIFIED', 'HOLIDAYS_MISSING_FOR_NEXT_YEAR', 'INCONSISTENT_ACCOUNT_DETECTED', 'INFORMATIVE_SESSION_CANCELLED', 'INFORMATIVE_SESSION_CHANGED', 'LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW', 'LATE_FEE_ISSUED', 'LATE_FEE_ISSUED_AFTER_FISCAL_WINDOW', 'LATE_PAYMENT_SETTINGS_CREATED', 'MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED', 'MONTHLY_INVOICE_RUN_MISSED', 'NIGHTLY_RUN_COMPLETED_WITH_ERRORS', 'NIGHTLY_RUN_FAILED', 'NIGHTLY_RUN_MISSED', 'OFFER_CYCLE_APPROVED', 'OFFER_CYCLE_REJECTED', 'OFFER_CYCLE_SUBMITTED', 'OVERDUE_CONTACT_LIST_UPDATED', 'PAYMENT_CHARGED_BACK', 'PAYMENT_LEFT_AS_ACCOUNT_CREDIT', 'PAYMENT_RECEIPT_APPLIED_TO_OLDER_DEBT', 'PAYMENT_RECEIPT_APPROVED', 'PAYMENT_RECEIPT_REJECTED', 'PAYMENT_RECEIPT_REVIEW_OVERDUE', 'PLAN_TRANSITION_BATCH_SUGGESTED', 'PRECEPTOR_COVERAGE_EXPIRED', 'PRECEPTOR_WITHDRAWN', 'PRICE_CHANGE_APPROVED', 'PRICE_CHANGE_REJECTED', 'PROGRAM_APPLICATION_APPROVED', 'PROGRAM_APPLICATION_RECEIVED', 'PROGRAM_APPLICATION_REJECTED', 'PROGRAM_ENROLLMENT_STALLED', 'REGULAR_CERTIFICATE_READY', 'REGULAR_CERTIFICATE_REJECTED', 'SECTION_CHANGED', 'SECTION_CHANGED_TEACHER', 'SECTION_EVAL_CONFIG_APPROVED', 'SECTION_EVAL_CONFIG_PROPOSED', 'SECTION_EVAL_CONFIG_REJECTED', 'SECTION_EVAL_CONFIG_REMINDER', 'SECTION_MODIFICATION_APPROVED', 'SECTION_MODIFICATION_REJECTED', 'SECTION_MODIFICATION_REQUESTED', 'STUDENT_REACTIVATED', 'SUBJECT_APPROVAL_REVERTED', 'SUBJECT_EQUIVALENCE_RECORDED', 'SUBJECT_EQUIVALENCE_VOIDED', 'SUBJECT_WITHDRAWN', 'SUBJECT_WITHDRAWN_TEACHER', 'SUSPENSION_LIFTED', 'TERM_CLOSURE_OVERDUE', 'WAITLIST_ENTRY_EXPIRED', 'WAITLIST_EXPIRING_SOON', 'WAITLIST_PAUSED_BY_SCHEDULE_OVERLAP', 'WAITLIST_PROMOTED', 'WAITLIST_REMOVED_BY_STAFF']),
       ('notification_delivery', 'status', array['DEFERRED', 'DELIVERED', 'DISCARDED', 'FAILED', 'QUEUED', 'READ', 'SENT', 'SENT_SIMULATED', 'SUPPRESSED']),
       ('notification_delivery', 'pricing_category', array['MARKETING', 'UTILITY']),
       ('notification_preference', 'channel', array['APP', 'EMAIL']),
@@ -320,6 +323,7 @@ begin
       ('payment_promise', 'currency', array['ARS', 'USD']),
       ('person', 'auth_provider', array['GOOGLE', 'LOCAL']),
       ('person', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
+      ('person_permission_extension', 'effect', array['ADDED', 'REDUCED']),
       ('plan_transition_batch', 'status', array['APPLIED', 'APPLYING', 'APPROVED', 'CANCELLED', 'DRAFT', 'IN_REVIEW', 'PREVIEWED', 'SUBMITTED']),
       ('plan_transition_candidate', 'decision', array['APPLY', 'EXCLUDE', 'PENDING', 'POSTPONE']),
       ('plan_transition_candidate', 'principal_category', array['CON_APROBADAS_ELIMINADAS', 'CON_CURSADA_EN_CURSO', 'CON_FINAL_PENDIENTE_DE_MESA', 'CON_MATERIAS_NUEVAS', 'CON_REEMPLAZOS', 'CON_REGULAR_SIN_FINAL', 'DATOS_FALTANTES', 'EGRESO_EN_TRAMITE', 'FUERA_DE_PLAZO', 'PROTEGIDO_FALTA_FINAL', 'REINGRESO', 'SIN_CAMBIOS']),
@@ -327,7 +331,7 @@ begin
       ('plan_transition_candidate', 'result', array['APPLIED', 'FAILED', 'SKIPPED_STALE']),
       ('plan_transition_candidate', 'verdict', array['BLOCKED', 'CANDIDATE', 'EXCLUDED', 'PROTECTED']),
       ('plan_transition_candidate_category', 'category', array['CON_APROBADAS_ELIMINADAS', 'CON_CURSADA_EN_CURSO', 'CON_FINAL_PENDIENTE_DE_MESA', 'CON_MATERIAS_NUEVAS', 'CON_REEMPLAZOS', 'CON_REGULAR_SIN_FINAL', 'DATOS_FALTANTES', 'EGRESO_EN_TRAMITE', 'FUERA_DE_PLAZO', 'PROTEGIDO_FALTA_FINAL', 'REINGRESO', 'SIN_CAMBIOS']),
-      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
       ('platform_institute_admin_command', 'status', array['APPLIED', 'PENDING', 'REJECTED']),
       ('platform_institute_admin_command', 'type', array['CREATE', 'DEACTIVATE', 'RESEND_ACCESS']),
       ('platform_institute_branding_command', 'action', array['REMOVE', 'SET']),
@@ -348,6 +352,9 @@ begin
       ('program_subject', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('program_subject', 'subject_recurrence', array['ANNUAL', 'PROMOTIONAL']),
       ('program_subject_prerequisite', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite_history', 'relation_kind', array['COREQUISITE', 'PREREQUISITE']),
+      ('program_subject_prerequisite_history', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite_history', 'action', array['CREATED', 'REMOVED']),
       ('refund', 'amount_currency', array['ARS', 'USD']),
       ('regular_certificate_request', 'channel', array['STAFF', 'STUDENT_PORTAL']),
       ('regular_certificate_request', 'kind', array['COURSE', 'PROGRAM']),
@@ -383,6 +390,7 @@ begin
       ('informative_session', 'modality', array['IN_PERSON', 'ONLINE']),
       ('informative_session', 'status', array['CANCELLED', 'COMPLETED', 'SCHEDULED']),
       ('feedback_submission', 'status', array['EXPIRED', 'PENDING', 'REJECTED', 'SENT']),
+      ('platform_feedback', 'status', array['NEW', 'RESOLVED', 'SEEN']),
       ('billing_recipient_profile', 'mode', array['SELF', 'THIRD_PARTY']),
       ('billing_recipient_profile', 'document_type', array['CUIL', 'CUIT', 'DNI']),
       ('billing_recipient_profile', 'vat_condition', array['CONSUMIDOR_FINAL', 'EXENTO', 'MONOTRIBUTISTA', 'NO_ALCANZADO', 'RESPONSABLE_INSCRIPTO']),
@@ -1287,6 +1295,18 @@ having count(*) > 1
 order by e.student_id, l.period;
 \endif
 
+select :current_version < 699 as run_block \gset
+\if :run_block
+\echo
+\echo [V699] Presupuesto de descuentos por partida anual (la migracion ABORTA si una partida y un ano reunen topes en monedas distintas): partidas SCHOLARSHIPS (SCHOLARSHIP_INSTALLMENTS), CAMPAIGNS (ENROLLMENT_FEE, COURSE) e INDIVIDUAL_OFFERS (RETENTION, FULL_PAYMENT); los trimestres de un ano se suman en el tope anual.
+select case category when 'SCHOLARSHIP_INSTALLMENTS' then 'SCHOLARSHIPS' when 'ENROLLMENT_FEE' then 'CAMPAIGNS' when 'COURSE' then 'CAMPAIGNS' else 'INDIVIDUAL_OFFERS' end as budget_line,
+    period_year, count(distinct currency) as currencies, count(*) as budgets_merged, sum(limit_amount) as limit_total
+from discount_budget
+group by 1, period_year
+having count(distinct currency) > 1
+order by 1, period_year;
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
@@ -1348,5 +1368,13 @@ order by a.instructor_id, a.slot_id;
 \echo [V698] plan_transition_batch, plan_transition_candidate y plan_transition_candidate_category son tablas nuevas y se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia): no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum son de tablas nuevas.
 
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
+\echo [V716] curriculum_plan_mapping suma submitted_by_id, submitted_at, returned_by_id, returned_at y returned_notes (nullables), amplia el CHECK de status con SUBMITTED, reemplaza el indice unico de borrador por uno que cuenta tambien SUBMITTED, amplia ck_audit_log_action con PLAN_MAPPING_SUBMITTED y PLAN_MAPPING_RETURNED y agrega el permiso academicstructure.resolution_apply para DIRECTOR: ninguna fila existente puede hacerla fallar, no requiere chequeo previo.
+
+\echo [V725] program_subject_prerequisite_history es una tabla nueva: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+
+\echo [V728] exam_board_instructor suma role (default MEMBER; marca PRESIDENT al docente de menor id de cada mesa con tribunal), un indice unico parcial de un presidente por mesa, exam_board suma book_number y folio_number (nullables), exam_board_audit.actor_person_id pasa a nullable y se amplia ck_exam_board_audit_action (sin entrada en la lista de enums: no es un CHECK _enum): ninguna fila existente puede hacerla fallar, no requiere chequeo previo. El CHECK de role esta en la lista de enums de arriba.
+\echo [V729] exam_board_settings y exam_board_registration_skipped_check son tablas nuevas, exam_board_registration suma manual_reason y manual_actor_person_id (nullables, con un CHECK de par que las filas existentes cumplen al ser ambas nulas), se agrega un permiso y se amplia ck_audit_log_action con EXAM_BOARD_SETTINGS_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo ===== fin =====
+
+\echo [V721/V722/V723] feedback_submission.outbox_message_id y feedback_attachment.uploaded_at son columnas nuevas nullables, y platform_feedback y platform_feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de platform_feedback.status esta en la lista de enums de arriba.

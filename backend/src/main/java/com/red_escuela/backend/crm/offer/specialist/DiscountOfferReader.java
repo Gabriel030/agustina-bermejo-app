@@ -2,6 +2,7 @@ package com.red_escuela.backend.crm.offer.specialist;
 
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetBalance;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.specialist.DiscountBudgetBalanceFinder;
 import com.red_escuela.backend.crm.offer.domain.DiscountOfferFilter;
 import com.red_escuela.backend.crm.offer.domain.DiscountOfferSort;
@@ -95,7 +96,7 @@ public class DiscountOfferReader {
     public DiscountOfferEstimateResponse estimate(DiscountBudgetCategory category, Long discountDefinitionId, Long programId, Long courseId,
                                                   DiscountOfferTermsRequest terms, Integer coveredInstallments) {
         DiscountOfferQuote quote = estimator.quote(category, discountDefinitionId, programId, courseId, terms, coveredInstallments);
-        Optional<DiscountBudgetBalance> balance = balanceFinder.findCurrent(category);
+        Optional<DiscountBudgetBalance> balance = balanceFinder.findCurrent(quote.budgetLine());
         boolean comparable = balance.map(found -> found.remaining().currency() == quote.cost().currency()).orElse(false);
         boolean overBudget = comparable && !balance.get().covers(quote.cost());
         return new DiscountOfferEstimateResponse(quote.cost(), balance.isPresent(), balance.map(DiscountBudgetBalance::remaining).orElse(null), overBudget);
@@ -122,11 +123,11 @@ public class DiscountOfferReader {
             }
         });
         Map<Long, String> personNames = personNameFinder.findFullNamesByPersonId(personIds);
-        Map<DiscountBudgetCategory, Optional<Money>> balances = new EnumMap<>(DiscountBudgetCategory.class);
+        Map<DiscountBudgetLine, Optional<Money>> balances = new EnumMap<>(DiscountBudgetLine.class);
         List<DiscountOfferResponse> responses = new ArrayList<>();
         for (DiscountOffer offer : offers) {
             Money balance = offer.getStatus() == DiscountOfferStatus.REQUESTED
-                    ? balances.computeIfAbsent(offer.getCategory(), category -> balanceFinder.findCurrent(category).map(DiscountBudgetBalance::remaining))
+                    ? balances.computeIfAbsent(offer.getBudgetLine(), line -> balanceFinder.findCurrent(line).map(DiscountBudgetBalance::remaining))
                             .orElse(null)
                     : null;
             responses.add(toResponse(offer, studentNames, personNames, balance));

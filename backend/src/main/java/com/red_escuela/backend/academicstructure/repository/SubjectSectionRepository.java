@@ -27,6 +27,8 @@ public interface SubjectSectionRepository extends JpaRepository<SubjectSection, 
 
     List<SubjectSection> findBySubjectId(Long subjectId);
 
+    List<SubjectSection> findBySubjectIdAndTermStatus(Long subjectId, StatusType termStatus);
+
     boolean existsBySubjectId(Long subjectId);
 
     List<SubjectSection> findByAcademicOfferingCycleId(Long cycleId);

@@ -4,16 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.red_escuela.backend.config.AbstractIntegrationTest;
-import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntryType;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetPeriod;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetTotals;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetUsageLevel;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetCurrencyMismatchException;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetEntryAmountInvalidException;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetEntryExceedsHeldException;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetExceptionNotNeededException;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetExceptionReasonRequiredException;
-import com.red_escuela.backend.crm.budget.exception.DiscountBudgetInsufficientBalanceException;
+import com.red_escuela.backend.crm.budget.exception.DiscountBudgetCeilingReachedException;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetNotFoundException;
 import com.red_escuela.backend.crm.budget.entity.DiscountBudget;
 import com.red_escuela.backend.crm.budget.repository.DiscountBudgetRepository;
@@ -27,6 +28,7 @@ import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.shared.exception.ErrorCodeResponse;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -82,8 +84,8 @@ class DiscountBudgetLedgerIT extends AbstractIntegrationTest {
             person.getRoles().add(role);
             entityManager.persist(person);
             actorId = person.getId();
-            budgetId = budgetRepository.saveAndFlush(DiscountBudget.open(DiscountBudgetCategory.COURSE,
-                    new DiscountBudgetPeriod(2030 + NEXT_YEAR.getAndIncrement(), 1), ars("1000.00"), actorId, LocalDateTime.now())).getId();
+            budgetId = budgetRepository.saveAndFlush(DiscountBudget.open(DiscountBudgetLine.CAMPAIGNS,
+                    new DiscountBudgetPeriod(2030 + NEXT_YEAR.getAndIncrement()), ars("1000.00"), actorId, LocalDateTime.now())).getId();
         });
     }
 
@@ -124,11 +126,31 @@ class DiscountBudgetLedgerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void reservationThatReachesEightyPercentIsRecordedAndTheBudgetShowsWarning() {
+        record(DiscountBudgetEntryType.RESERVATION, "700.00", false, null);
+
+        record(DiscountBudgetEntryType.RESERVATION, "100.00", false, null);
+
+        DiscountBudgetTotals totals = totals();
+        assertThat(totals.reserved()).isEqualTo(ars("800.00"));
+        assertThat(totals.usageLevel()).isEqualTo(DiscountBudgetUsageLevel.WARNING);
+    }
+
+    @Test
+    void reservationAtTheCeilingIsRejectedWithTheCeilingReachedCode() {
+        record(DiscountBudgetEntryType.RESERVATION, "1000.00", false, null);
+
+        assertThatThrownBy(() -> record(DiscountBudgetEntryType.RESERVATION, "0.01", false, null))
+                .isInstanceOf(DiscountBudgetCeilingReachedException.class);
+        assertThat(ErrorCodeResponse.codeOf(DiscountBudgetCeilingReachedException.class)).isEqualTo("DISCOUNT_BUDGET_CEILING_REACHED");
+    }
+
+    @Test
     void reservationBiggerThanTheBalanceIsRejectedAndNothingIsRecorded() {
         record(DiscountBudgetEntryType.RESERVATION, "900.00", false, null);
 
         assertThatThrownBy(() -> record(DiscountBudgetEntryType.RESERVATION, "100.01", false, null))
-                .isInstanceOf(DiscountBudgetInsufficientBalanceException.class);
+                .isInstanceOf(DiscountBudgetCeilingReachedException.class);
 
         assertThat(totals().reserved()).isEqualTo(ars("900.00"));
         assertThat(jdbc.queryForObject("select count(*) from discount_budget_entry where budget_id = ?", Long.class,
@@ -208,7 +230,7 @@ class DiscountBudgetLedgerIT extends AbstractIntegrationTest {
                 try {
                     record(DiscountBudgetEntryType.RESERVATION, "500.00", false, null);
                     return "entered";
-                } catch (DiscountBudgetInsufficientBalanceException rejected) {
+                } catch (DiscountBudgetCeilingReachedException rejected) {
                     return rejected;
                 }
             });
@@ -226,7 +248,7 @@ class DiscountBudgetLedgerIT extends AbstractIntegrationTest {
         pool.shutdown();
 
         assertThat(outcomes.stream().filter("entered"::equals)).hasSize(1);
-        assertThat(outcomes.stream().filter(DiscountBudgetInsufficientBalanceException.class::isInstance)).hasSize(1);
+        assertThat(outcomes.stream().filter(DiscountBudgetCeilingReachedException.class::isInstance)).hasSize(1);
         DiscountBudgetTotals totals = totals();
         assertThat(totals.reserved()).isEqualTo(ars("800.00"));
         assertThat(totals.remaining()).isEqualTo(ars("200.00"));

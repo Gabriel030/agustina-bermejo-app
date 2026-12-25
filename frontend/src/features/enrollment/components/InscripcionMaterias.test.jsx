@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
+import { contractObject } from '@/test/fixtures/fromContract';
 import { InscripcionMaterias } from './InscripcionMaterias';
 
 const API = 'http://localhost:8080';
@@ -105,7 +106,7 @@ describe('InscripcionMaterias', () => {
   it('shows the unpaid fee notice without the pay button when billing is off', async () => {
     useStudentWithOpenSection();
     server.use(
-      http.get(`${API}/me/modules`, () => HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true } })),
+      http.get(`${API}/me/modules`, () => HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true }, chat: { enabled: true } })),
       http.get(`${API}/me/program-enrollments/:id/enrollment-fee-status`, () =>
         HttpResponse.json([{ templateId: 1, periodFrom: '2026-03-01', periodTo: '2026-12-01', satisfied: false, slot: 1, slotCount: 1, status: 'PENDING', invoiceId: 55, remainingBalance: { amount: '1000.00', currency: 'ARS' }, dueDate: '2026-12-01' }]),
       ),
@@ -184,5 +185,46 @@ describe('InscripcionMaterias', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'El horario de la comisión elegida se superpone con otra cursada del alumno.',
     );
+  });
+
+  it('given the enrollment is blocked by debt, when the student confirms, then offers asking for a habilitación and keeps confirm enabled', async () => {
+    useStudentWithOpenSection([SECTION_B]);
+    server.use(
+      http.post(`${API}/me/section-enrollments`, () => HttpResponse.json(errorBody('SUBJECT_ENROLLMENT_BLOCKED_BY_DEBT'), { status: 409 })),
+    );
+    renderWithProviders(<InscripcionMaterias carreraId={7} onCerrar={() => {}} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Modelado I/ }));
+    await user.click(await screen.findByRole('button', { name: /Comisión B/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar inscripción' }));
+
+    expect(await screen.findByText('No podés anotarte: tenés cuotas vencidas por encima de lo permitido.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pedir habilitación' })).toBeInTheDocument();
+    expect(screen.queryByText('No pudimos completar la inscripción. Probá de nuevo.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar inscripción' })).toBeEnabled();
+  });
+
+  it('given the habilitación was approved for the period, when the student picks a section, then shows it approved until its expiry', async () => {
+    useStudentWithOpenSection([SECTION_B]);
+    server.use(
+      http.get(`${API}/me/debt-block-exception-requests`, () =>
+        HttpResponse.json(
+          contractObject('/me/debt-block-exception-requests', {
+            status: 'APPROVED',
+            expiresAt: '2027-02-28T23:59:59Z',
+            requestedAt: '2026-12-23T10:00:00Z',
+            decisionReason: null,
+          }),
+        ),
+      ),
+    );
+    renderWithProviders(<InscripcionMaterias carreraId={7} onCerrar={() => {}} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Modelado I/ }));
+    await user.click(await screen.findByRole('button', { name: /Comisión B/ }));
+
+    expect(await screen.findByText('Habilitada hasta el 28/02/2027.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pedir habilitación' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar inscripción' })).toBeEnabled();
   });
 });

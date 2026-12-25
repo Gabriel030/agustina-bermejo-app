@@ -1,6 +1,7 @@
 package com.red_escuela.backend.evaluation.controller;
 
 import com.red_escuela.backend.evaluation.dto.AssignTribunalRequest;
+import com.red_escuela.backend.evaluation.dto.ChangeExamBoardCapacityRequest;
 import com.red_escuela.backend.evaluation.dto.CreateExamBoardRequest;
 import com.red_escuela.backend.evaluation.dto.ExamBoardListFilter;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
@@ -8,9 +9,12 @@ import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardTribunalChangeResponse;
 import com.red_escuela.backend.evaluation.dto.ReplaceExamBoardTribunalRequest;
 import com.red_escuela.backend.evaluation.dto.UpdateExamBoardBookAndFolioRequest;
+import com.red_escuela.backend.evaluation.dto.ReplaceTribunalMemberRequest;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
 import com.red_escuela.backend.evaluation.usecase.examboard.AssignExamBoardTribunalCommand;
 import com.red_escuela.backend.evaluation.usecase.examboard.AssignExamBoardTribunalUseCase;
+import com.red_escuela.backend.evaluation.usecase.examboard.ChangeExamBoardCapacityCommand;
+import com.red_escuela.backend.evaluation.usecase.examboard.ChangeExamBoardCapacityUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.CloseExamBoardUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.CreateExamBoardUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.GetExamBoardUseCase;
@@ -21,9 +25,14 @@ import com.red_escuela.backend.evaluation.usecase.examboard.RecordExamBoardBookA
 import com.red_escuela.backend.evaluation.usecase.examboard.RecordExamBoardBookAndFolioUseCase;
 import com.red_escuela.backend.evaluation.usecase.examboard.ReplaceExamBoardTribunalCommand;
 import com.red_escuela.backend.evaluation.usecase.examboard.ReplaceExamBoardTribunalUseCase;
+import com.red_escuela.backend.evaluation.usecase.examboard.RemoveExamBoardTribunalMemberCommand;
+import com.red_escuela.backend.evaluation.usecase.examboard.RemoveExamBoardTribunalMemberUseCase;
+import com.red_escuela.backend.evaluation.usecase.examboard.ReplaceExamBoardTribunalMemberCommand;
+import com.red_escuela.backend.evaluation.usecase.examboard.ReplaceExamBoardTribunalMemberUseCase;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,6 +56,9 @@ public class ExamBoardController {
     private final ReplaceExamBoardTribunalUseCase replaceExamBoardTribunalUseCase;
     private final ListExamBoardTribunalChangesUseCase listExamBoardTribunalChangesUseCase;
     private final RecordExamBoardBookAndFolioUseCase recordExamBoardBookAndFolioUseCase;
+    private final RemoveExamBoardTribunalMemberUseCase removeTribunalMemberUseCase;
+    private final ReplaceExamBoardTribunalMemberUseCase replaceTribunalMemberUseCase;
+    private final ChangeExamBoardCapacityUseCase changeCapacityUseCase;
 
     public ExamBoardController(
             CreateExamBoardUseCase createExamBoardUseCase,
@@ -57,7 +69,10 @@ public class ExamBoardController {
             ListExamBoardRegistrantsUseCase listExamBoardRegistrantsUseCase,
             ReplaceExamBoardTribunalUseCase replaceExamBoardTribunalUseCase,
             ListExamBoardTribunalChangesUseCase listExamBoardTribunalChangesUseCase,
-            RecordExamBoardBookAndFolioUseCase recordExamBoardBookAndFolioUseCase) {
+            RecordExamBoardBookAndFolioUseCase recordExamBoardBookAndFolioUseCase,
+            RemoveExamBoardTribunalMemberUseCase removeTribunalMemberUseCase,
+            ReplaceExamBoardTribunalMemberUseCase replaceTribunalMemberUseCase,
+            ChangeExamBoardCapacityUseCase changeCapacityUseCase) {
         this.createExamBoardUseCase = createExamBoardUseCase;
         this.listExamBoardsUseCase = listExamBoardsUseCase;
         this.getExamBoardUseCase = getExamBoardUseCase;
@@ -67,6 +82,9 @@ public class ExamBoardController {
         this.replaceExamBoardTribunalUseCase = replaceExamBoardTribunalUseCase;
         this.listExamBoardTribunalChangesUseCase = listExamBoardTribunalChangesUseCase;
         this.recordExamBoardBookAndFolioUseCase = recordExamBoardBookAndFolioUseCase;
+        this.removeTribunalMemberUseCase = removeTribunalMemberUseCase;
+        this.replaceTribunalMemberUseCase = replaceTribunalMemberUseCase;
+        this.changeCapacityUseCase = changeCapacityUseCase;
     }
 
     @PostMapping("/exam-boards")
@@ -111,6 +129,25 @@ public class ExamBoardController {
     @RequiresPermission(code = "evaluation.manage_exam_boards")
     public ExamBoardResponse recordBookAndFolio(@PathVariable Long id, @Valid @RequestBody UpdateExamBoardBookAndFolioRequest request) {
         return recordExamBoardBookAndFolioUseCase.record(new RecordExamBoardBookAndFolioCommand(id, request));
+    }
+
+    @DeleteMapping("/exam-boards/{id}/tribunal/{instructorId}")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
+    public ExamBoardResponse removeTribunalMember(@PathVariable Long id, @PathVariable Long instructorId) {
+        return removeTribunalMemberUseCase.remove(new RemoveExamBoardTribunalMemberCommand(id, instructorId));
+    }
+
+    @PutMapping("/exam-boards/{id}/tribunal/{instructorId}")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
+    public ExamBoardResponse replaceTribunalMember(@PathVariable Long id, @PathVariable Long instructorId,
+                                                   @Valid @RequestBody ReplaceTribunalMemberRequest request) {
+        return replaceTribunalMemberUseCase.replace(new ReplaceExamBoardTribunalMemberCommand(id, instructorId, request.replacementInstructorId()));
+    }
+
+    @PutMapping("/exam-boards/{id}/capacity")
+    @RequiresPermission(code = "evaluation.manage_exam_boards")
+    public ExamBoardResponse changeCapacity(@PathVariable Long id, @Valid @RequestBody ChangeExamBoardCapacityRequest request) {
+        return changeCapacityUseCase.change(new ChangeExamBoardCapacityCommand(id, request.capacity()));
     }
 
     @PostMapping("/exam-boards/{id}/close")

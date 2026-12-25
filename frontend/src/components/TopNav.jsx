@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
 import { ApprovalsShortcut } from '@/components/ApprovalsShortcut';
+import { StatusPill } from '@/components/StatusPill';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserAvatar } from '@/components/UserAvatar';
 import { MENU_ROW, MenuLink, TOP_NAV_BUTTON, TOP_NAV_BUTTON_ACTIVE, TOP_NAV_BUTTON_COMPACT, TopNavMenu } from '@/components/TopNavMenu';
@@ -12,6 +13,7 @@ import { TopNavCatalogPanel } from '@/features/enrollment';
 import { NotificationBell } from '@/features/notifications';
 import { usePrimerosPasos } from '@/features/onboarding';
 import { PeopleSearch } from '@/features/people-search';
+import { ReleaseNotesDot, useReleaseNotesBadge } from '@/features/release-notes';
 import { CircleHelp } from 'lucide-react';
 import { canReadHelp } from '@/lib/helpAccess';
 import { useAuth } from '@/context/AuthContext';
@@ -112,6 +114,7 @@ function HelpMenu({ menus }) {
 function UserMenu({ titulo, usuario, menus }) {
   const { logout } = useAuth();
   const { canSwitch, roleBase } = useActiveRole();
+  const { canSee: canSeeReleaseNotes, hasUnseen } = useReleaseNotesBadge();
   return (
     <TopNavMenu
       id="user"
@@ -121,8 +124,11 @@ function UserMenu({ titulo, usuario, menus }) {
       chevron={false}
       trigger={
         <>
-          <UserAvatar usuario={usuario} />
-          <span className="sr-only">Mi cuenta</span>
+          <span className="relative flex">
+            <UserAvatar usuario={usuario} />
+            {hasUnseen && <ReleaseNotesDot />}
+          </span>
+          <span className="sr-only">{hasUnseen ? 'Mi cuenta, hay novedades sin ver' : 'Mi cuenta'}</span>
         </>
       }
     >
@@ -137,6 +143,16 @@ function UserMenu({ titulo, usuario, menus }) {
       <Link to="/perfil" onClick={menus.close} className={MENU_ROW}>
         Mi perfil
       </Link>
+      {canSeeReleaseNotes && (
+        <Link to="/novedades" onClick={menus.close} className={MENU_ROW}>
+          Novedades
+          {hasUnseen && (
+            <StatusPill tone="highlight" icon={null} className="ml-auto">
+              Nueva
+            </StatusPill>
+          )}
+        </Link>
+      )}
       {canReadHelp(roleBase) && (
         <Link to="/ayuda" onClick={menus.close} className={MENU_ROW}>
           Ayuda

@@ -38,19 +38,20 @@ export const manualRegistrationFixture = (overrides = {}) => ({
 export const examBoardTribunalHandlers = [
   withContract(http.get(`${API}/exam-board-settings`, () => HttpResponse.json(examBoardSettingsFixture())), { apiBase: API }),
   withContract(
-    http.put(`${API}/exam-board-settings`, async ({ request }) => HttpResponse.json(examBoardSettingsFixture(await request.json()))),
+    http.put(`${API}/exam-board-settings`, async ({ request }) => HttpResponse.json(examBoardSettingsFixture(await request.json().catch(() => ({}))))),
     { apiBase: API },
   ),
   withContract(
     http.put(`${API}/exam-boards/:id/tribunal`, async ({ params, request }) => {
-      const body = await request.json();
+      const body = await request.json().catch(() => ({}));
+      const presidentInstructorId = body.presidentInstructorId ?? PRESIDENT.instructorId;
       const memberIds = body.memberInstructorIds ?? [];
       return HttpResponse.json(
         examBoardFixture({
           id: Number(params.id),
-          presidentInstructorId: body.presidentInstructorId,
-          tribunalMembers: [{ ...PRESIDENT, instructorId: body.presidentInstructorId }, ...memberIds.map((id) => ({ ...MEMBER, instructorId: id }))],
-          tribunalInstructorIds: [body.presidentInstructorId, ...memberIds],
+          presidentInstructorId,
+          tribunalMembers: [{ ...PRESIDENT, instructorId: presidentInstructorId }, ...memberIds.map((id) => ({ ...MEMBER, instructorId: id }))],
+          tribunalInstructorIds: [presidentInstructorId, ...memberIds],
         }),
       );
     }),
@@ -61,7 +62,7 @@ export const examBoardTribunalHandlers = [
   }),
   withContract(
     http.put(`${API}/exam-boards/:id/book-and-folio`, async ({ params, request }) =>
-      HttpResponse.json(examBoardFixture({ id: Number(params.id), ...(await request.json()) })),
+      HttpResponse.json(examBoardFixture({ id: Number(params.id), ...(await request.json().catch(() => ({}))) })),
     ),
     { apiBase: API },
   ),

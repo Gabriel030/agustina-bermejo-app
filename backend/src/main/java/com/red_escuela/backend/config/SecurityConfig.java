@@ -121,6 +121,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/public/unsubscribe/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/public/monitoring/tunnel").permitAll()
                 .requestMatchers(HttpMethod.POST, "/platform-sync/heartbeat").permitAll()
+                .requestMatchers(HttpMethod.POST, "/platform-sync/messages").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/platform-sync/feedback/*/attachments/*").permitAll()
                 .requestMatchers("/platform/**").hasRole(PLATFORM_ADMIN_ROLE)
                 .requestMatchers("/me/modules").authenticated()
                 .requestMatchers("/me/mfa/**").authenticated()

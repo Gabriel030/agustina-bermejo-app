@@ -14,5 +14,7 @@ public record GradeGridColumnResponse(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean published,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) LocalDateTime publishedAt,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) GradeItemSubmissionStatus submissionStatus,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String returnReason) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String returnReason,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String returnedByName,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) LocalDateTime returnedAt) {
 }

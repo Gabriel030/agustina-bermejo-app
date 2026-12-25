@@ -13,7 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -84,10 +84,10 @@ class MePermissionsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void studentGetsOnlyItsOwnBillingRecipientPermission() throws Exception {
+    void studentGetsOnlyItsOwnBillingRecipientAndViewAmountsPermissions() throws Exception {
         mockMvc.perform(get("/me/permissions").with(user("4").roles("ALUMNO")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.permissionCodes").value(contains("billing.read_own_billing_recipient")));
+                .andExpect(jsonPath("$.permissionCodes").value(containsInAnyOrder("billing.read_own_billing_recipient", "billing.view_amounts", "chat.use")));
     }
 
     @Test

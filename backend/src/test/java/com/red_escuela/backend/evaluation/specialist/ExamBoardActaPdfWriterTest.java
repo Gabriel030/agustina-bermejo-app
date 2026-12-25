@@ -25,7 +25,7 @@ class ExamBoardActaPdfWriterTest {
 
     private ExamBoardResponse board() {
         return new ExamBoardResponse(5L, 1L, "Teorías Socioculturales", null, null, 2L, LocalDateTime.of(2026, 12, 10, 18, 30),
-                null, null, "Aula 3", "SCHEDULED", List.of(7L), List.of(new InstructorSummaryResponse(7L, "Ñandú Pérez")), null, null, null, null,
+                null, null, "Aula 3", "SCHEDULED", List.of(7L), List.of(new InstructorSummaryResponse(7L, "Ñandú Pérez")), null, null, null, null, null,
                 null, null, 7L, List.of(new ExamBoardTribunalMemberResponse(7L, "Ñandú Pérez", ExamBoardTribunalRole.PRESIDENT)));
     }
 

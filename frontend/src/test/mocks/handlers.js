@@ -2,6 +2,7 @@ import { allScreenPermissionCodes } from '@/routes/permissionGating';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { examBoardTribunalHandlers } from '@/test/mocks/examBoardTribunalHandlers';
 import { http, HttpResponse } from 'msw';
+import { assignmentResponseFixture } from '@/test/fixtures/subjectEvaluationAssignment';
 import { studentFixture } from '@/test/fixtures/students';
 import { feeSimulationFixture } from '@/test/fixtures/feeSimulation';
 import { annualTerms, auditedAnnualTerms } from '@/test/fixtures/annualTerms';
@@ -20,10 +21,13 @@ import {
 } from '@/test/fixtures/certificates';
 import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
+import { contractObject } from '@/test/fixtures/fromContract';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
+import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
+import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
@@ -833,7 +837,7 @@ export const handlers = [
     });
   }),
   http.get(`${API}/me/debt-block-exception-requests`, () =>
-    HttpResponse.json({ status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null }),
+    HttpResponse.json(contractObject('/me/debt-block-exception-requests', { status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null })),
   ),
   http.post(`${API}/me/debt-block-exception-requests`, () => HttpResponse.json({ authorizationRequestId: 1 }, { status: 202 })),
   http.get(`${API}/me/notifications`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
@@ -859,6 +863,7 @@ export const handlers = [
       billingNotifications: { enabled: false },
       externalBilling: { enabled: false },
       crm: { enabled: true },
+      chat: { enabled: true },
     }),
   ),
   http.get(`${API}/students/:id/debt-block-exceptions`, () => HttpResponse.json([])),
@@ -895,6 +900,11 @@ export const handlers = [
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
   http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([])),
+  http.post(`${API}/grading-rule-sets/simulations`, () =>
+    HttpResponse.json({ missing: [], outcome: 'IN_PROGRESS', pending: false, condition: null, appliedRuleName: null }),
+  ),
+  http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
+  http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),
   http.get(`${API}/programs/:id/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id/year-billing-templates`, () => HttpResponse.json([])),
@@ -925,6 +935,10 @@ export const handlers = [
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
+  http.get(`${API}/me/certificate-exceptions`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/me/certificate-exceptions`, () =>
+    HttpResponse.json(contractObject('/me/certificate-exceptions', { status: 'PENDING' }), { status: 201 }),
+  ),
   ...constanciasHandlers,
   ...reportHandlers,
   ...subjectEquivalenceHandlers,
@@ -939,4 +953,6 @@ export const handlers = [
   ...onboardingHandlers,
   ...billingRecipientHandlers,
   ...feedbackHandlers,
+  ...prerequisiteAuditHandlers,
+  ...releaseNotesHandlers,
 ];

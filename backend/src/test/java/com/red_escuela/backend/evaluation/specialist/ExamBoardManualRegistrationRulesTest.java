@@ -59,7 +59,8 @@ class ExamBoardManualRegistrationRulesTest {
         Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
         manager = new ExamBoardRegistrationManager(registrationRepository, examBoardRepository, sectionEnrollmentFinder,
                 mock(LateExamApprovalChecker.class), mock(FinalExamEligibilityEvaluator.class), prerequisiteChecker,
-                mock(EnrollmentFeeRequirementPort.class), mock(GradeItemRepository.class), debtGuard, clock);
+                mock(EnrollmentFeeRequirementPort.class), mock(GradeItemRepository.class), debtGuard,
+                mock(ExamBoardCapacityKeeper.class), clock);
         subject = new Subject();
         subject.setId(3L);
         board = new ExamBoard();

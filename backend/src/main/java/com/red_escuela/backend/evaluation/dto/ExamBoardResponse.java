@@ -13,9 +13,11 @@ public record ExamBoardResponse(
         LocalDateTime examDate, @Schema(nullable = true) LocalDateTime registrationStart, @Schema(nullable = true) LocalDateTime registrationEnd,
         @Schema(nullable = true) String classroom, String status, List<Long> tribunalInstructorIds, List<InstructorSummaryResponse> tribunal,
         @Schema(nullable = true) LocalDateTime canceledAt, @Schema(nullable = true) String cancelReason, @Schema(nullable = true) LocalDateTime rescheduledFrom,
-        @Schema(nullable = true) Integer registeredCount,
-        @Schema(nullable = true) String bookNumber, @Schema(nullable = true) String folioNumber,
-        @Schema(nullable = true) Long presidentInstructorId, List<ExamBoardTribunalMemberResponse> tribunalMembers) {
+        @Schema(nullable = true) Integer registeredCount, @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer capacity,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String bookNumber,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String folioNumber,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long presidentInstructorId,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<ExamBoardTribunalMemberResponse> tribunalMembers) {
 
     public static ExamBoardResponse from(ExamBoard examBoard) {
         List<ExamBoardInstructor> asignaciones = examBoard.getTribunal() == null ? List.of() : examBoard.getTribunal();
@@ -44,6 +46,7 @@ public record ExamBoardResponse(
                 examBoard.getCancelReason(),
                 examBoard.getRescheduledFrom(),
                 null,
+                examBoard.getCapacity(),
                 examBoard.getBookNumber(),
                 examBoard.getFolioNumber(),
                 presidentInstructorId,
@@ -52,7 +55,7 @@ public record ExamBoardResponse(
 
     public ExamBoardResponse withRegisteredCount(int count) {
         return new ExamBoardResponse(id, subjectId, subjectName, courseSubjectId, courseSubjectName, termId, examDate, registrationStart,
-                registrationEnd, classroom, status, tribunalInstructorIds, tribunal, canceledAt, cancelReason, rescheduledFrom, count,
+                registrationEnd, classroom, status, tribunalInstructorIds, tribunal, canceledAt, cancelReason, rescheduledFrom, count, capacity,
                 bookNumber, folioNumber, presidentInstructorId, tribunalMembers);
     }
 }

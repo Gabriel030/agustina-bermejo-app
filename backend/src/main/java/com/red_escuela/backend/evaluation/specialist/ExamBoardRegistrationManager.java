@@ -54,6 +54,7 @@ public class ExamBoardRegistrationManager {
     private final EnrollmentFeeRequirementPort enrollmentFeeRequirementPort;
     private final GradeItemRepository gradeItemRepository;
     private final DebtBlockGuardPort debtBlockGuard;
+    private final ExamBoardCapacityKeeper capacityKeeper;
     private final Clock clock;
 
     public ExamBoardRegistrationManager(ExamBoardRegistrationRepository examBoardRegistrationRepository,
@@ -65,6 +66,7 @@ public class ExamBoardRegistrationManager {
             EnrollmentFeeRequirementPort enrollmentFeeRequirementPort,
             GradeItemRepository gradeItemRepository,
             DebtBlockGuardPort debtBlockGuard,
+            ExamBoardCapacityKeeper capacityKeeper,
             Clock clock) {
         this.enrollmentFeeRequirementPort = enrollmentFeeRequirementPort;
         this.examBoardRegistrationRepository = examBoardRegistrationRepository;
@@ -75,6 +77,7 @@ public class ExamBoardRegistrationManager {
         this.finalExamPrerequisiteChecker = finalExamPrerequisiteChecker;
         this.gradeItemRepository = gradeItemRepository;
         this.debtBlockGuard = debtBlockGuard;
+        this.capacityKeeper = capacityKeeper;
         this.clock = clock;
     }
 
@@ -172,6 +175,8 @@ public class ExamBoardRegistrationManager {
             }
         }
 
+        capacityKeeper.requireRoom(examBoardId);
+
         if (lateExamRequired
                 && !lateExamApprovalChecker.consumeApprovedLateExam(programEnrollmentId, enrollmentSubjectId)) {
             throw new ExamBoardRegistrationWindowClosedException(examBoard.getId());
@@ -244,6 +249,8 @@ public class ExamBoardRegistrationManager {
                 throw new MaxExamAttemptsExceededException(courseSubjectId, maxAttempts);
             }
         }
+
+        capacityKeeper.requireRoom(examBoardId);
 
         if (existing.isPresent()) {
             ExamBoardRegistration registration = existing.get();

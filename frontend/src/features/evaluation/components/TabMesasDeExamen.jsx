@@ -19,6 +19,7 @@ import { TIPOLOGIA_LABEL } from '@/lib/notas';
 import { INELIGIBILITY_REASON_TEXT } from '../lib/finalExamEligibility';
 import { DEBT_REASON_LABEL, registrationBlockKind } from '../lib/registrationBlock';
 import { RegistrationDebtNotice } from './RegistrationDebtNotice';
+import { DebtBlockExceptionPanel } from '@/components/DebtBlockExceptionPanel';
 
 const SUB_TABS = [
   { id: 'para-rendir', label: 'Para rendir' },
@@ -40,7 +41,7 @@ const REGISTRATION_ERROR_MESSAGES = {
   FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT: 'No pudimos inscribirte: tenés deuda pendiente. Regularizala desde Pagos.',
 };
 
-function RegistrationAction({ mesaId, programSectionEnrollmentId, blockedByOther, ineligibilityText, registrationError, isPending, onRegister }) {
+function RegistrationAction({ mesaId, boardFull, programSectionEnrollmentId, blockedByOther, ineligibilityText, registrationError, isPending, onRegister }) {
   const { data: eligibility } = useExamBoardRegistrationEligibility({ examBoardId: mesaId, programSectionEnrollmentId });
   const blockKind = registrationBlockKind(eligibility);
   const reasonId = `registration-reason-${mesaId}`;
@@ -50,7 +51,7 @@ function RegistrationAction({ mesaId, programSectionEnrollmentId, blockedByOther
       <Button
         variant="primary"
         onClick={onRegister}
-        disabled={isPending || blockedByOther || !!reason}
+        disabled={isPending || blockedByOther || boardFull || !!reason}
         aria-describedby={reason ? reasonId : undefined}
         className="min-h-11 md:min-h-8"
       >
@@ -73,6 +74,7 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   const [registrationError, setRegistrationError] = useState(null);
   const ineligibilityText = eligibility?.eligible === false ? INELIGIBILITY_REASON_TEXT[eligibility.reason] : null;
   const noticeEligibility = useExamBoardRegistrationEligibility({ examBoardId: mesas?.[0]?.id, programSectionEnrollmentId });
+  const noticeBlockKind = registrationBlockKind(noticeEligibility.data);
 
   if (isLoading) {
     return (
@@ -117,9 +119,18 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   return (
     <div className="flex flex-col gap-2 border-t border-border p-4">
       <RegistrationDebtNotice eligibility={noticeEligibility.data} isError={noticeEligibility.isError} onRetry={noticeEligibility.refetch} />
+      <DebtBlockExceptionPanel
+        context="FINAL_EXAM"
+        termId={mesas[0].termId}
+        blockedByDebt={noticeBlockKind === 'DEBT'}
+        usage="inscribirte a este llamado"
+        hasRegistrationNotice
+        allowRequest={noticeBlockKind !== 'PAYMENT_UNDER_REVIEW'}
+      />
       {mesas.map((mesa) => {
         const miInscripcion = activa?.examBoard.id === mesa.id ? activa : null;
         const bloqueadaPorOtra = !!activa && !miInscripcion;
+        const sinCupo = mesa.capacity != null && mesa.registeredCount >= mesa.capacity;
         return (
           <div
             key={mesa.id}
@@ -128,7 +139,10 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
             }`}
           >
             <div>
-              <div className="text-size-13-5 font-semibold text-ink">{formatearFecha(mesa.examDate)}</div>
+              <div className="flex items-center gap-2 text-size-13-5 font-semibold text-ink">
+                {formatearFecha(mesa.examDate)}
+                {sinCupo && !miInscripcion && <StatusPill tone="warning">Sin cupo</StatusPill>}
+              </div>
               {mesa.classroom && (
                 <div className="flex items-center gap-1 text-size-12 text-ink-faint">
                   <MapPin className="h-3 w-3" /> {mesa.classroom}
@@ -150,6 +164,7 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
             ) : (
               <RegistrationAction
                 mesaId={mesa.id}
+                boardFull={sinCupo}
                 programSectionEnrollmentId={programSectionEnrollmentId}
                 blockedByOther={bloqueadaPorOtra}
                 ineligibilityText={ineligibilityText}

@@ -36,7 +36,7 @@ public class PlanMappingDrafter {
     @Transactional
     public Long draft(Long fromPlanId, Long toPlanId) {
         requireImmediatePreviousVersion(factsReader.planOf(fromPlanId), factsReader.planOf(toPlanId));
-        mappingRepository.findByFromPlanIdAndToPlanIdAndStatus(fromPlanId, toPlanId, PlanMappingStatus.DRAFT)
+        mappingRepository.findByFromPlanIdAndToPlanIdAndStatusIn(fromPlanId, toPlanId, PlanMappingStatus.openDraftStatuses())
                 .ifPresent(existing -> {
                     throw new CurriculumPlanMappingDraftExistsException(fromPlanId, toPlanId);
                 });

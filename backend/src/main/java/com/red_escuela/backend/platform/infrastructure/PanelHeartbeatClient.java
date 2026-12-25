@@ -1,9 +1,15 @@
 package com.red_escuela.backend.platform.infrastructure;
 
+import com.fasterxml.jackson.annotation.JsonRawValue;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeat;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeatReply;
+import com.red_escuela.backend.platform.domain.OutboundDeliveryReply;
+import com.red_escuela.backend.platform.domain.OutboundMessage;
+import com.red_escuela.backend.platform.domain.OutboxBatch;
+import com.red_escuela.backend.platform.model.PanelUploadReply;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -12,7 +18,11 @@ import org.springframework.web.client.RestClient;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -22,6 +32,7 @@ import java.util.stream.IntStream;
 public class PanelHeartbeatClient {
 
     private static final String HEARTBEAT_PATH = "/platform-sync/heartbeat";
+    private static final String MESSAGES_PATH = "/platform-sync/messages";
     private static final String CREDENTIAL_HEADER = "X-Institute-Credential";
     private static final Pattern IPV4_LITERAL = Pattern.compile("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$");
     private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1", "::1", "[::1]");
@@ -59,6 +70,51 @@ public class PanelHeartbeatClient {
             throw new IllegalStateException("El panel central respondió sin cuerpo");
         }
         return reply;
+    }
+
+    public OutboundDeliveryReply sendMessages(OutboxBatch batch) {
+        OutboundDeliveryReply reply = restClient.post()
+                .uri(MESSAGES_PATH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(new OutboundMessagesRequest(batch.messages().stream().map(OutboundMessageRequest::of).toList()))
+                .retrieve()
+                .body(OutboundDeliveryReply.class);
+        if (reply == null) {
+            throw new IllegalStateException("El panel central respondió sin cuerpo");
+        }
+        return reply;
+    }
+
+    public PanelUploadReply putBinary(String path, String contentType, Map<String, String> extraHeaders, byte[] content) {
+        return restClient.put()
+                .uri(path)
+                .contentType(MediaType.parseMediaType(contentType))
+                .headers(headers -> extraHeaders.forEach(headers::set))
+                .body(content)
+                .exchange((request, response) -> new PanelUploadReply(response.getStatusCode().value(), retryAfterOf(response.getHeaders())));
+    }
+
+    private static Duration retryAfterOf(HttpHeaders headers) {
+        String retryAfter = headers.getFirst(HttpHeaders.RETRY_AFTER);
+        if (retryAfter == null) {
+            return Duration.ZERO;
+        }
+        try {
+            return Duration.ofSeconds(Math.max(0L, Long.parseLong(retryAfter.strip())));
+        } catch (NumberFormatException notSeconds) {
+            return Duration.ZERO;
+        }
+    }
+
+    private record OutboundMessagesRequest(List<OutboundMessageRequest> messages) {
+    }
+
+    private record OutboundMessageRequest(UUID messageId, String type, int schemaVersion, LocalDateTime createdAt, @JsonRawValue String payload) {
+
+        static OutboundMessageRequest of(OutboundMessage message) {
+            return new OutboundMessageRequest(message.messageId(), message.type(), message.schemaVersion(), message.createdAt(), message.payloadJson());
+        }
     }
 
     private static URI requireSecurePanelUri(String url) {

@@ -2,11 +2,13 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
 import com.red_escuela.backend.academicstructure.dto.InstructorSummaryResponse;
+import com.red_escuela.backend.evaluation.domain.ExamBoardTribunalChangeType;
+import com.red_escuela.backend.evaluation.domain.ExamBoardTribunalPlannedChange;
 import com.red_escuela.backend.evaluation.dto.ExamBoardTribunalChangeResponse;
-import com.red_escuela.backend.evaluation.entity.ExamBoardTribunalChange;
+import com.red_escuela.backend.evaluation.entity.ExamBoardAudit;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotFoundException;
+import com.red_escuela.backend.evaluation.repository.ExamBoardAuditRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
-import com.red_escuela.backend.evaluation.repository.ExamBoardTribunalChangeRepository;
 import com.red_escuela.backend.identity.api.PersonNameFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,16 +21,16 @@ import java.util.Objects;
 public class ExamBoardTribunalHistoryReader {
 
     private final ExamBoardRepository examBoardRepository;
-    private final ExamBoardTribunalChangeRepository tribunalChangeRepository;
+    private final ExamBoardAuditRepository auditRepository;
     private final AcademicReferenceFinder academicReferenceFinder;
     private final PersonNameFinder personNameFinder;
 
     public ExamBoardTribunalHistoryReader(ExamBoardRepository examBoardRepository,
-            ExamBoardTribunalChangeRepository tribunalChangeRepository,
+            ExamBoardAuditRepository auditRepository,
             AcademicReferenceFinder academicReferenceFinder,
             PersonNameFinder personNameFinder) {
         this.examBoardRepository = examBoardRepository;
-        this.tribunalChangeRepository = tribunalChangeRepository;
+        this.auditRepository = auditRepository;
         this.academicReferenceFinder = academicReferenceFinder;
         this.personNameFinder = personNameFinder;
     }
@@ -38,24 +40,28 @@ public class ExamBoardTribunalHistoryReader {
         if (!examBoardRepository.existsById(examBoardId)) {
             throw new ExamBoardNotFoundException(examBoardId);
         }
-        List<ExamBoardTribunalChange> changes = tribunalChangeRepository.findByExamBoardIdOrderByOccurredAtAscIdAsc(examBoardId);
-        List<Long> actorIds = changes.stream().map(ExamBoardTribunalChange::getActorPersonId).filter(Objects::nonNull).distinct().toList();
+        List<ExamBoardAudit> tribunalAudits = auditRepository.findByExamBoardIdOrderByOccurredAtAscIdAsc(examBoardId).stream()
+                .filter(audit -> ExamBoardTribunalChangeType.of(audit.getAction()).isPresent())
+                .toList();
+        List<Long> actorIds = tribunalAudits.stream().map(ExamBoardAudit::getActorPersonId).filter(Objects::nonNull).distinct().toList();
         Map<Long, String> actorNames = personNameFinder.findFullNamesByPersonId(actorIds);
-        return changes.stream().map(change -> toResponse(change, actorNames)).toList();
+        return tribunalAudits.stream().map(audit -> toResponse(audit, actorNames)).toList();
     }
 
-    private ExamBoardTribunalChangeResponse toResponse(ExamBoardTribunalChange change, Map<Long, String> actorNames) {
-        Long previousInstructorId = change.getPreviousInstructorId();
+    private ExamBoardTribunalChangeResponse toResponse(ExamBoardAudit audit, Map<Long, String> actorNames) {
+        ExamBoardTribunalChangeType type = ExamBoardTribunalChangeType.of(audit.getAction()).orElseThrow();
+        ExamBoardTribunalPlannedChange change = ExamBoardTribunalPlannedChange.fromAudit(type, audit.getDetail());
+        Long previousInstructorId = change.previousInstructorId();
         return new ExamBoardTribunalChangeResponse(
-                change.getId(),
-                change.getChangeType(),
-                change.getInstructorId(),
-                instructorName(change.getInstructorId()),
+                audit.getId(),
+                type,
+                change.instructorId(),
+                instructorName(change.instructorId()),
                 previousInstructorId,
                 previousInstructorId == null ? null : instructorName(previousInstructorId),
-                change.getActorPersonId(),
-                change.getActorPersonId() == null ? null : actorNames.get(change.getActorPersonId()),
-                change.getOccurredAt());
+                audit.getActorPersonId(),
+                audit.getActorPersonId() == null ? null : actorNames.get(audit.getActorPersonId()),
+                audit.getOccurredAt());
     }
 
     private String instructorName(Long instructorId) {

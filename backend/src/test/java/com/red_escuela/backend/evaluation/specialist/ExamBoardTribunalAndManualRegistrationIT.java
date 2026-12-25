@@ -61,6 +61,8 @@ class ExamBoardTribunalAndManualRegistrationIT extends AbstractIntegrationTest {
     @Autowired
     private ExamBoardTribunalAssigner tribunalAssigner;
     @Autowired
+    private ExamBoardTribunalEditor tribunalEditor;
+    @Autowired
     private ExamBoardTribunalHistoryReader historyReader;
     @Autowired
     private ExamBoardBookAndFolioRecorder bookAndFolioRecorder;
@@ -240,6 +242,31 @@ class ExamBoardTribunalAndManualRegistrationIT extends AbstractIntegrationTest {
         assertThat(replacement.previousInstructorId()).isEqualTo(first.getId());
         assertThat(replacement.occurredAt()).isNotNull();
     }
+
+@Test
+void replacingThePresidentMemberThroughTheEditorKeepsThePresidentRoleAndShowsInTheHistory() {
+    World world = world();
+    ExamBoard board = board(world, null);
+    Person actor = persistPerson("Secretaria");
+    actAs(actor);
+    Instructor first = teachingInstructor(world, InstructorRole.LEAD);
+    Instructor second = teachingInstructor(world, InstructorRole.ASSISTANT);
+    Instructor replacement = teachingInstructor(world, InstructorRole.ASSISTANT);
+    tribunalAssigner.replaceTribunal(board.getId(), ExamBoardTribunalComposition.of(first.getId(), List.of(second.getId())));
+    entityManager.refresh(board);
+
+    tribunalEditor.replace(board.getId(), first.getId(), replacement.getId());
+
+    ExamBoardInstructor president = examBoardInstructorRepository.findByExamBoardId(board.getId()).stream()
+            .filter(ExamBoardInstructor::isPresident).findFirst().orElseThrow();
+    assertThat(president.getInstructor().getId()).isEqualTo(replacement.getId());
+    List<ExamBoardTribunalChangeResponse> history = historyReader.read(board.getId());
+    ExamBoardTribunalChangeResponse last = history.get(history.size() - 1);
+    assertThat(last.type()).isEqualTo(ExamBoardTribunalChangeType.PRESIDENT_REPLACED);
+    assertThat(last.instructorId()).isEqualTo(replacement.getId());
+    assertThat(last.previousInstructorId()).isEqualTo(first.getId());
+    assertThat(last.actorPersonId()).isEqualTo(actor.getId());
+}
 
     @Test
     void addingTheFirstInstructorThroughTheLegacyPathMakesThemPresident() {

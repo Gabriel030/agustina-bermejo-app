@@ -11,22 +11,34 @@ import { Buscador } from '@/components/Buscador';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { StatusPill } from '@/components/StatusPill';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
+import { StickyActionBar } from '@/components/StickyActionBar';
 import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { DataTable } from '@/components/table/DataTable';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { matchesSearch } from '@/lib/catalog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 import { AcademicManagementHome } from '@/features/academic-structure/components/AcademicManagementHome';
 import { useSubjects, useSubjectStatusCounts } from '@/features/academic-structure/hooks/useSubjects';
 import { periodTypeLabel, useEvaluationSchemes } from '@/features/evaluation';
 import { NO_PROGRAM_LABEL, REGIME_LABELS, hasNoEvaluation, regimeOf } from '@/features/academic-structure/lib/subjectBank';
+import { SubjectSelectionCheckbox } from '@/features/academic-structure/components/evaluation-assignment/SubjectSelectionCheckbox';
+import {
+  ASSIGN_SUBJECT_EVALUATION_SCHEME_PERMISSION,
+  parseSelectedSubjectIds,
+  serializeSelectedSubjectIds,
+  toggleSubjectIds,
+} from '@/features/academic-structure/lib/subjectEvaluationAssignment';
+import { pluralize } from '@/features/academic-structure/lib/preceptorCoverage';
 import { usePrograms, useSetProgramCatalogVisibility } from '@/features/academic-structure/hooks/usePrograms';
 import { useCourses, useSetCourseCatalogVisibility } from '@/features/academic-structure/hooks/useCourses';
 
 const SUBJECTS_PAGE_SIZE = 10;
 const SUBJECTS_COMPACT_PAGE_SIZE = 5;
+const ASSIGN_EVALUATION_PATH = '/administrativo/gestion-academica/asignar-evaluacion';
 
 const SUBJECT_TABS = [
   { id: 'ACTIVE', label: 'Activas' },
@@ -73,7 +85,7 @@ function evaluationCellOf(subject, schemeById) {
   return <span className="text-ink-soft">{scheme ? REGIME_LABELS[regimeOf(scheme)] : 'Con evaluación'}</span>;
 }
 
-function buildSubjectColumns(schemeById) {
+function buildSubjectDataColumns(schemeById) {
   return [
     {
       id: 'code',
@@ -152,12 +164,48 @@ function buildSubjectColumns(schemeById) {
   ];
 }
 
-function SubjectList({ status, search, evaluationFilter, onShowAllEvaluations, navigate }) {
+function buildSelectionColumn({ selectedIds, onChange }) {
+  return {
+    id: 'select',
+    header: '',
+    enableSorting: false,
+    cell: ({ row }) => (
+      <SubjectSelectionCheckbox
+        label={`Seleccionar ${row.original.name}`}
+        checked={selectedIds.includes(row.original.id)}
+        onToggle={() => onChange(toggleSubjectIds(selectedIds, [row.original.id]))}
+      />
+    ),
+  };
+}
+
+function buildSubjectColumns(schemeById, selection) {
+  const dataColumns = buildSubjectDataColumns(schemeById);
+  return selection ? [buildSelectionColumn({ selectedIds: selection.selectedIds, onChange: selection.onChange }), ...dataColumns] : dataColumns;
+}
+
+function SelectAllSubjectsRow({ selection, visibleIds }) {
+  const selectedVisibleCount = visibleIds.filter((id) => selection.selectedIds.includes(id)).length;
+  const allVisibleSelected = visibleIds.length > 0 && selectedVisibleCount === visibleIds.length;
+  return (
+    <div className="flex min-h-11 items-center gap-3 px-1 text-size-13 text-ink-soft">
+      <SubjectSelectionCheckbox
+        label="Seleccionar todas"
+        checked={allVisibleSelected}
+        indeterminate={selectedVisibleCount > 0 && !allVisibleSelected}
+        onToggle={() => selection.onChange(toggleSubjectIds(selection.selectedIds, visibleIds))}
+      />
+      <span>Seleccionar todas ({visibleIds.length})</span>
+    </div>
+  );
+}
+
+function SubjectList({ status, search, evaluationFilter, onShowAllEvaluations, navigate, selection }) {
   const { data, isLoading, isError, refetch } = useSubjects(status);
   const schemes = useEvaluationSchemes();
   const isCompactViewport = useMediaQuery('(max-width: 767px)');
   const schemeById = useMemo(() => Object.fromEntries((schemes.data ?? []).map((scheme) => [scheme.id, scheme])), [schemes.data]);
-  const columns = useMemo(() => buildSubjectColumns(schemeById), [schemeById]);
+  const columns = useMemo(() => buildSubjectColumns(schemeById, selection), [schemeById, selection]);
 
   const withEvaluationFilter = (data ?? []).filter(
     (subject) => evaluationFilter === EVALUATION_FILTERS.ALL || hasNoEvaluation(subject),
@@ -169,44 +217,50 @@ function SubjectList({ status, search, evaluationFilter, onShowAllEvaluations, n
   if (isError) return <LoadErrorState onRetry={refetch} resource="las materias" bare />;
 
   return (
-    <DataTable
-      columns={columns}
-      data={filtered}
-      getRowId={(subject) => String(subject.id)}
-      isLoading={isLoading}
-      onRowClick={(subject) => navigate(`/administrativo/gestion-academica/${subject.id}`)}
-      initialSorting={[{ id: 'name', desc: false }]}
-      pageSize={isCompactViewport ? SUBJECTS_COMPACT_PAGE_SIZE : SUBJECTS_PAGE_SIZE}
-      emptyState={
-        evaluationFilter === EVALUATION_FILTERS.WITHOUT_EVALUATION && !search ? (
-          <EmptyState
-            variant="filtered"
-            title="Todas las materias tienen evaluación"
-            description="No queda ninguna materia sin evaluación definida en esta categoría."
-            action={
-              <Button variant="outline" size="sm" onClick={onShowAllEvaluations}>
-                Ver todas las materias
-              </Button>
-            }
-          />
-        ) : (
-          <EmptyState
-            title="Sin resultados"
-            description={search ? 'Ninguna materia coincide con la búsqueda.' : 'No hay materias en esta categoría.'}
-          />
-        )
-      }
-    />
+    <>
+      {selection && <SelectAllSubjectsRow selection={selection} visibleIds={filtered.map((subject) => subject.id)} />}
+      <DataTable
+        columns={columns}
+        data={filtered}
+        getRowId={(subject) => String(subject.id)}
+        isLoading={isLoading}
+        onRowClick={(subject) => navigate(`/administrativo/gestion-academica/${subject.id}`)}
+        initialSorting={[{ id: 'name', desc: false }]}
+        pageSize={isCompactViewport ? SUBJECTS_COMPACT_PAGE_SIZE : SUBJECTS_PAGE_SIZE}
+        emptyState={
+          evaluationFilter === EVALUATION_FILTERS.WITHOUT_EVALUATION && !search ? (
+            <EmptyState
+              variant="filtered"
+              title="Todas las materias tienen evaluación"
+              description="No queda ninguna materia sin evaluación definida en esta categoría."
+              action={
+                <Button variant="outline" size="sm" onClick={onShowAllEvaluations}>
+                  Ver todas las materias
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title="Sin resultados"
+              description={search ? 'Ninguna materia coincide con la búsqueda.' : 'No hay materias en esta categoría.'}
+            />
+          )
+        }
+      />
+    </>
   );
 }
 
-function SubjectBank({ activeTab, search, onTabChange, navigate }) {
+function SubjectBank({ activeTab, search, onTabChange, navigate, selection, isReadOnly }) {
   const statusCounts = useSubjectStatusCounts(SUBJECT_TABS.map((tab) => tab.id));
   const [evaluationFilter, setEvaluationFilter] = useState(EVALUATION_FILTERS.ALL);
   const subjectsQuery = useSubjects(activeTab);
   const subjects = subjectsQuery.data;
   const allCount = subjects ? subjects.length : '–';
   const withoutEvaluationCount = subjects ? subjects.filter(hasNoEvaluation).length : '–';
+  const selectedWithoutEvaluationCount = (subjects ?? []).filter(
+    (subject) => selection?.selectedIds.includes(subject.id) && hasNoEvaluation(subject),
+  ).length;
 
   return (
     <div className="flex flex-col gap-3">
@@ -240,13 +294,28 @@ function SubjectBank({ activeTab, search, onTabChange, navigate }) {
           />
         </KpiSegmentedGroup>
       </div>
+      {isReadOnly && <ReadOnlyNotice>La evaluación de cada materia la definen Dirección y Administración.</ReadOnlyNotice>}
       <SubjectList
         status={activeTab}
         search={search}
         evaluationFilter={evaluationFilter}
         onShowAllEvaluations={() => setEvaluationFilter(EVALUATION_FILTERS.ALL)}
         navigate={navigate}
+        selection={selection}
       />
+      {selection && selection.selectedIds.length > 0 && (
+        <StickyActionBar
+          summary={`${selection.selectedIds.length} ${pluralize(selection.selectedIds.length, 'seleccionada', 'seleccionadas')}`}
+          hint={`${selectedWithoutEvaluationCount} sin evaluación`}
+        >
+          <Button type="button" variant="outline" onClick={() => selection.onChange([])}>
+            Quitar selección
+          </Button>
+          <Button type="button" variant="primary" onClick={selection.onAssign}>
+            Asignar evaluación…
+          </Button>
+        </StickyActionBar>
+      )}
     </div>
   );
 }
@@ -579,6 +648,30 @@ export function AdministrativoSubjects() {
   const section = searchParams.get('section') ?? 'materias';
   const activeTab = searchParams.get('tab') ?? 'ACTIVE';
   const [lastSubjectTab, setLastSubjectTab] = useState(activeTab);
+  const { permissionCodes } = useMyPermissions();
+  const canAssignEvaluation = Boolean(permissionCodes?.has(ASSIGN_SUBJECT_EVALUATION_SCHEME_PERMISSION));
+  const isReadOnlyEvaluation = Boolean(permissionCodes) && !canAssignEvaluation;
+  const selectedSubjectIds = parseSelectedSubjectIds(searchParams.get('seleccion'));
+
+  function handleSelectionChange(subjectIds) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (subjectIds.length) next.set('seleccion', serializeSelectedSubjectIds(subjectIds));
+        else next.delete('seleccion');
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  function goToEvaluationAssignment() {
+    navigate(`${ASSIGN_EVALUATION_PATH}?seleccion=${serializeSelectedSubjectIds(selectedSubjectIds)}`);
+  }
+
+  const evaluationSelection = canAssignEvaluation
+    ? { selectedIds: selectedSubjectIds, onChange: handleSelectionChange, onAssign: goToEvaluationAssignment }
+    : null;
 
   function handleSectionChange(s) {
     setSearchParams(s === 'materias' ? { section: s, tab: lastSubjectTab } : { section: s });
@@ -612,7 +705,14 @@ export function AdministrativoSubjects() {
           <Buscador value={search} onChange={setSearch} placeholder={searchPlaceholder} ariaLabel="Buscar" />
         )}
         {section === 'materias' ? (
-          <SubjectBank activeTab={activeTab} search={search} onTabChange={handleTabChange} navigate={navigate} />
+          <SubjectBank
+            activeTab={activeTab}
+            search={search}
+            onTabChange={handleTabChange}
+            navigate={navigate}
+            selection={evaluationSelection}
+            isReadOnly={isReadOnlyEvaluation}
+          />
         ) : (
           <Card className="p-4">
             {section === 'oferta' ? (

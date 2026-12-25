@@ -30,17 +30,19 @@ public class DiscountOfferDecider {
     private final DiscountOfferRepository offerRepository;
     private final DiscountBudgetBalanceFinder balanceFinder;
     private final DiscountOfferReservation reservation;
+    private final DiscountOfferApprovalAuthority approvalAuthority;
     private final CurrentPersonService currentPersonService;
     private final AuditTrail auditTrail;
     private final Clock clock;
     private final int validityDays;
 
     public DiscountOfferDecider(DiscountOfferRepository offerRepository, DiscountBudgetBalanceFinder balanceFinder,
-                                DiscountOfferReservation reservation, CurrentPersonService currentPersonService, AuditTrail auditTrail,
+                                DiscountOfferReservation reservation, DiscountOfferApprovalAuthority approvalAuthority, CurrentPersonService currentPersonService, AuditTrail auditTrail,
                                 Clock clock, @Value("${app.crm.discount-offer.validity-days:30}") int validityDays) {
         this.offerRepository = offerRepository;
         this.balanceFinder = balanceFinder;
         this.reservation = reservation;
+        this.approvalAuthority = approvalAuthority;
         this.currentPersonService = currentPersonService;
         this.auditTrail = auditTrail;
         this.clock = clock;
@@ -50,8 +52,9 @@ public class DiscountOfferDecider {
     @Transactional
     public void approve(Long offerId, long version) {
         DiscountOffer offer = lockDecidable(offerId, version);
+        approvalAuthority.requireCanApprove(offer);
         Long actorId = currentPersonService.resolveCurrentPerson().getId();
-        DiscountBudgetBalance balance = balanceFinder.findCurrent(offer.getCategory()).orElseThrow(DiscountOfferBudgetMissingException::new);
+        DiscountBudgetBalance balance = balanceFinder.findCurrent(offer.getBudgetLine()).orElseThrow(DiscountOfferBudgetMissingException::new);
         if (!balance.covers(offer.getEstimatedCost())) {
             throw new DiscountOfferOverBudgetException();
         }
@@ -69,7 +72,7 @@ public class DiscountOfferDecider {
         requireReason(reason);
         DiscountOffer offer = lockDecidable(offerId, version);
         Long actorId = currentPersonService.resolveCurrentPerson().getId();
-        DiscountBudgetBalance balance = balanceFinder.findCurrent(offer.getCategory()).orElseThrow(DiscountOfferBudgetMissingException::new);
+        DiscountBudgetBalance balance = balanceFinder.findCurrent(offer.getBudgetLine()).orElseThrow(DiscountOfferBudgetMissingException::new);
         String before = offer.auditSnapshot();
         String trimmed = reason.trim();
         reservation.reserve(balance.budgetId(), offer, true, trimmed, actorId);
