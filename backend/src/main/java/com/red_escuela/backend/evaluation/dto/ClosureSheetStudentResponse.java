@@ -28,5 +28,6 @@ public record ClosureSheetStudentResponse(
         boolean promotionExempted,
         List<String> pendingRequirements,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Integer attemptNumber,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String cohortCode) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String cohortCode,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String appliedRule) {
 }

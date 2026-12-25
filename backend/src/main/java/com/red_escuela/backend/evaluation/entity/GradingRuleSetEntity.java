@@ -117,9 +117,13 @@ public class GradingRuleSetEntity {
         touch(actorId, now);
     }
 
-    public void publishDraft(Long actorId, LocalDateTime now) {
+    public boolean hasPublishedVersion() {
+        return latestPublishedVersion().isPresent();
+    }
+
+    public void publishDraft(Long actorId, LocalDateTime now, Long validFromCycleId) {
         GradingRuleSetVersionEntity draft = draftVersion().orElseThrow();
-        draft.publish(actorId, now);
+        draft.publish(actorId, now, validFromCycleId);
         this.status = GradingRuleSetStatus.ACTIVE;
         touch(actorId, now);
     }

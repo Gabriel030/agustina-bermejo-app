@@ -1,6 +1,7 @@
 import { allScreenPermissionCodes } from '@/routes/permissionGating';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { examBoardTribunalHandlers } from '@/test/mocks/examBoardTribunalHandlers';
+import { gradeRoundingHandlers } from '@/test/mocks/gradeRoundingHandlers';
 import { http, HttpResponse } from 'msw';
 import { assignmentResponseFixture } from '@/test/fixtures/subjectEvaluationAssignment';
 import { studentFixture } from '@/test/fixtures/students';
@@ -43,6 +44,7 @@ import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandl
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
 import { permissionCatalog, permissionGrid } from '@/test/fixtures/permissions';
+import { gradingRuleSetHandlers } from '@/test/mocks/gradingRuleSetHandlers';
 
 const API = 'http://localhost:8080';
 
@@ -235,6 +237,7 @@ export const handlers = [
   ),
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
+  ...gradingRuleSetHandlers,
   http.get(`${API}/grade-publication/inbox/summary`, () => HttpResponse.json({ enabled: false, pendingCount: 0 })),
   http.get(`${API}/approvals/pending-count`, () =>
     HttpResponse.json({ total: 0, graduations: 0, offerings: 0, evaluationConfigs: 0, exceptions: 0, gradePublications: 0, billingAuthorizations: 0 }),
@@ -398,6 +401,7 @@ export const handlers = [
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/attendance/risk-threshold-settings`, () => HttpResponse.json({ nearLimitPercent: 80 })),
   ...examBoardTribunalHandlers,
+  ...gradeRoundingHandlers,
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
@@ -851,7 +855,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings'] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },
@@ -918,6 +922,23 @@ export const handlers = [
         updatedById: null,
       },
     ]),
+  ),
+  http.post(`${API}/subjects/grading-rule-set-assignments/preview`, () => HttpResponse.json({ gradingRuleSetId: null, acceptedCount: 0, blockedCount: 0, items: [] })),
+  http.post(`${API}/subjects/grading-rule-set-assignments`, () => HttpResponse.json({ gradingRuleSetId: null, acceptedCount: 0, blockedCount: 0, items: [] })),
+  http.put(`${API}/course-subjects/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.put(`${API}/program-sections/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.put(`${API}/course-sections/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.get(`${API}/program-sections/:id/grading-rule-set`, () =>
+    HttpResponse.json({ gradingRuleSetId: null, gradingRuleSetName: 'Plantilla por defecto del sistema', source: 'SYSTEM_TEMPLATE', versionNumber: null, validFromCycleId: null }),
+  ),
+  http.get(`${API}/course-sections/:id/grading-rule-set`, () =>
+    HttpResponse.json({ gradingRuleSetId: null, gradingRuleSetName: 'Plantilla por defecto del sistema', source: 'SYSTEM_TEMPLATE', versionNumber: null, validFromCycleId: null }),
   ),
   http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
   http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),

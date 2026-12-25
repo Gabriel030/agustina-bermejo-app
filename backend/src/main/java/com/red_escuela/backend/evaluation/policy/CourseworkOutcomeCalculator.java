@@ -6,6 +6,7 @@ import com.red_escuela.backend.evaluation.domain.CourseworkOutcome;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,12 +32,16 @@ public final class CourseworkOutcomeCalculator {
                 || (status == EnrollmentStatus.APPROVED && finalGradeType == FinalGradeType.PROMOTION);
     }
 
+    public static boolean isCalculable(EnrollmentStatus status) {
+        return status == EnrollmentStatus.ENROLLED
+                || status == EnrollmentStatus.IN_PROGRESS
+                || status == EnrollmentStatus.REGULAR;
+    }
+
     public Optional<CourseworkOutcome> calculate(
             EvaluationScheme scheme, int courseworkCountExpected, List<GradeItem> items, EnrollmentStatus currentStatus,
-            Integer maxFinalExamAttempts) {
-        if (currentStatus != EnrollmentStatus.ENROLLED
-                && currentStatus != EnrollmentStatus.IN_PROGRESS
-                && currentStatus != EnrollmentStatus.REGULAR) {
+            Integer maxFinalExamAttempts, GradeRoundingRule rounding) {
+        if (!isCalculable(currentStatus)) {
             return Optional.empty();
         }
 
@@ -56,26 +61,27 @@ public final class CourseworkOutcomeCalculator {
         }
 
         if (!Boolean.TRUE.equals(scheme.getHasFinal())) {
-            return calculateWithoutFinal(scheme, exams, coursework, allCourseworkLoaded);
+            return calculateWithoutFinal(scheme, exams, coursework, allCourseworkLoaded, rounding);
         }
 
         Optional<CourseworkOutcome> promotion =
-                promotionPolicy.promoteByExamGrades(scheme, exams, allCourseworkLoaded, examCountExpected);
+                promotionPolicy.promoteByExamGrades(scheme, exams, allCourseworkLoaded, examCountExpected, rounding);
         if (promotion.isPresent()) {
             return promotion;
         }
 
         return regularityPolicy.evaluateWithFinal(
-                scheme, exams, allCourseworkLoaded, lastFinal, finals.size(), currentStatus, maxFinalExamAttempts);
+                scheme, exams, allCourseworkLoaded, lastFinal, finals.size(), currentStatus, maxFinalExamAttempts, rounding);
     }
 
     private Optional<CourseworkOutcome> calculateWithoutFinal(
-            EvaluationScheme scheme, List<GradeItem> exams, List<GradeItem> coursework, boolean allCourseworkLoaded) {
+            EvaluationScheme scheme, List<GradeItem> exams, List<GradeItem> coursework, boolean allCourseworkLoaded,
+            GradeRoundingRule rounding) {
         if (!allCourseworkLoaded) {
             return Optional.empty();
         }
         List<GradeItem> all = new ArrayList<>(exams);
         all.addAll(coursework);
-        return promotionPolicy.decideByExamGrades(scheme, exams, all);
+        return promotionPolicy.decideByExamGrades(scheme, exams, all, rounding);
     }
 }
