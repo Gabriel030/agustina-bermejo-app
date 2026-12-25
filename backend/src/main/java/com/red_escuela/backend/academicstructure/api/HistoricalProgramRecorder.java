@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.api;
 
+import com.red_escuela.backend.academicstructure.domain.CreditsUsage;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectPrerequisite;
@@ -56,6 +57,11 @@ public class HistoricalProgramRecorder {
     }
 
     @Transactional(readOnly = true)
+    public Optional<Boolean> programUsesCredits(String name) {
+        return programRepository.findFirstByName(name).map(Program::isUsesCredits);
+    }
+
+    @Transactional(readOnly = true)
     public Optional<Long> findProgramIdByName(String name) {
         return programRepository.findFirstByName(name).map(Program::getId);
     }
@@ -93,7 +99,8 @@ public class HistoricalProgramRecorder {
         requirePositive(historical.tuition());
         requirePositive(historical.enrollmentFee());
         Program program = programRepository.save(Program.builder().name(historical.name()).level(historical.level())
-                .totalYears(historical.totalYears()).totalCreditsRequired(historical.totalCreditsRequired())
+                .totalYears(historical.totalYears()).usesCredits(historical.usesCredits())
+                .totalCreditsRequired(CreditsUsage.creditsOf(historical.usesCredits(), historical.totalCreditsRequired(), "totalCreditsRequired"))
                 .totalHoursRequired(historical.totalHours()).teachingMode(historical.teachingMode())
                 .graduationProfile(historical.graduationProfile())
                 .status(historical.active() ? StatusType.ACTIVE : StatusType.INACTIVE)
@@ -126,7 +133,7 @@ public class HistoricalProgramRecorder {
         planEntry.setProgram(program);
         planEntry.setPlan(currentPlanProvider.currentPlanOf(program));
         planEntry.setSubject(subject);
-        planEntry.setCredits(entry.credits());
+        planEntry.setCredits(CreditsUsage.creditsOf(program.isUsesCredits(), entry.credits(), "credits"));
         planEntry.setCurricularYear(entry.curricularYear());
         planEntry.setCurricularTerm(entry.curricularTerm());
         planEntry.setSortOrder(entry.sortOrder());

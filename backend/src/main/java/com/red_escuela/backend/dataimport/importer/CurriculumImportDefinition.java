@@ -11,8 +11,10 @@ import com.red_escuela.backend.dataimport.specialist.ImportEntityDefinition;
 import com.red_escuela.backend.dataimport.specialist.ImportReference;
 import com.red_escuela.backend.dataimport.specialist.ImportRowReader;
 import com.red_escuela.backend.dataimport.specialist.ImportValueParser;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -57,7 +59,7 @@ public class CurriculumImportDefinition implements ImportEntityDefinition {
         reader.requiredText("subjectCode", 4);
         reader.integer("curricularYear", false, 1, 15);
         reader.enumValue("curricularTerm", CurricularTerm.class, false);
-        reader.integer("credits", true, 0, 1000);
+        reader.integer("credits", false, 0, 1000);
         reader.enumValue("category", ProgramSubjectCategory.class, false);
         reader.enumValue("recurrence", SubjectRecurrence.class, false);
         reader.integer("sortOrder", false, 0, 10000);
@@ -73,11 +75,29 @@ public class CurriculumImportDefinition implements ImportEntityDefinition {
 
     @Override
     public BaseCheck checkAgainstBase(Map<String, String> payload) {
-        boolean exists = recorder.planEntryExists(ImportValueParser.cleanText(payload.get("programName")),
-                ImportValueParser.cleanText(payload.get("subjectCode")));
-        return new BaseCheck(exists, exists
-                ? List.of(new ImportRowError("subjectCode", "PLAN_ENTRY_ALREADY_EXISTS", "La materia ya está en el plan de la carrera"))
-                : List.of());
+        String programName = ImportValueParser.cleanText(payload.get("programName"));
+        boolean exists = recorder.planEntryExists(programName, ImportValueParser.cleanText(payload.get("subjectCode")));
+        List<ImportRowError> errors = new ArrayList<>(creditErrors(payload, programName));
+        if (exists) {
+            errors.add(new ImportRowError("subjectCode", "PLAN_ENTRY_ALREADY_EXISTS", "La materia ya está en el plan de la carrera"));
+        }
+        return new BaseCheck(exists, errors);
+    }
+
+    private List<ImportRowError> creditErrors(Map<String, String> payload, String programName) {
+        Optional<Boolean> usesCredits = recorder.programUsesCredits(programName);
+        if (usesCredits.isEmpty()) {
+            return List.of();
+        }
+        ImportRowReader reader = new ImportRowReader(payload);
+        Integer credits = reader.integer("credits", false, 0, 1000);
+        if (usesCredits.get() && credits == null) {
+            return List.of(new ImportRowError("credits", "CREDITS_REQUIRED", "La carrera usa créditos: la columna es obligatoria"));
+        }
+        if (!usesCredits.get() && credits != null && credits > 0) {
+            return List.of(new ImportRowError("credits", "CREDITS_NOT_ALLOWED", "La carrera no usa créditos: dejá la columna vacía o en 0"));
+        }
+        return List.of();
     }
 
     @Override
@@ -92,7 +112,7 @@ public class CurriculumImportDefinition implements ImportEntityDefinition {
         return recorder.recordPlanEntry(new HistoricalPlanEntry(reader.text("programName"), reader.text("subjectCode"),
                 reader.integer("curricularYear", false, 1, 15),
                 reader.enumValue("curricularTerm", CurricularTerm.class, false).orElse(null),
-                reader.integer("credits", true, 0, 1000),
+                reader.integer("credits", false, 0, 1000),
                 reader.enumValue("category", ProgramSubjectCategory.class, false).orElse(ProgramSubjectCategory.MANDATORY),
                 reader.enumValue("recurrence", SubjectRecurrence.class, false).orElse(null),
                 reader.integer("sortOrder", false, 0, 10000)));

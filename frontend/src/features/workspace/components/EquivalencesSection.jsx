@@ -21,7 +21,7 @@ import {
 import { formatFinalScore } from '@/features/workspace/lib/curriculumPlan';
 import { EquivalenceRecordButton } from '@/features/workspace/components/EquivalenceRecordButton';
 import { useEquivalenceActions } from '@/features/workspace/hooks/EquivalenceActionsContext';
-import { useSubjectEquivalences } from '@/features/enrollment';
+import { useCurriculumProgressFor, useSubjectEquivalences } from '@/features/enrollment';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatDate, formatDateTime } from '@/lib/billing';
 
@@ -168,6 +168,7 @@ function EquivalenceCards({ equivalences, onOpen }) {
 export function EquivalencesSection({ programEnrollmentId, readOnlyNotice = false }) {
   const compact = useMediaQuery('(max-width: 767px)');
   const actions = useEquivalenceActions();
+  const { data: progress } = useCurriculumProgressFor('staff', programEnrollmentId);
   const [filterId, setFilterId] = useState('vigentes');
   const [selectedId, setSelectedId] = useState(null);
   const triggerRef = useRef(null);
@@ -251,6 +252,7 @@ export function EquivalencesSection({ programEnrollmentId, readOnlyNotice = fals
       )}
       <EquivalenceDetailSheet
         equivalence={selected}
+        usesCredits={progress?.summary.usesCredits !== false}
         open={selected != null}
         onOpenChange={(next) => !next && setSelectedId(null)}
         onCloseAutoFocus={returnFocusToTrigger}

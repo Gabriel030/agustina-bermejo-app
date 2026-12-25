@@ -231,6 +231,13 @@ GET,/financial-dashboard/debtors/page,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/billing/account-statements,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/billing/account-statements/summary,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/grading-rule-sets/simulations,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/grading-rule-sets,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/grading-rule-sets/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/grading-rule-sets,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+PUT,/grading-rule-sets/{id}/draft,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/grading-rule-sets/{id}/publish,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/grading-rule-sets/{id}/copy,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/grading-rule-sets/{id}/retire,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests/{id}/debt-summary,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
@@ -954,6 +961,10 @@ GET,/billing-configuration/ANNUAL_UPFRONT/current-terms,DENY,DENY,DENY,DENY,ALLO
 POST,/discount-definitions/{id}/annual-upfront-replacement,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/exam-board-settings,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 PUT,/exam-board-settings,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""registrationClosesDaysBefore"":2,""defaultPresidentMode"":""NONE""}"
+GET,/grade-rounding/institute,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+PUT,/grade-rounding/institute/{effectiveFromYear},DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""courseworkMode"":""NONE"",""finalMode"":""NONE"",""finalDecimals"":2}"
+GET,/subjects/{subjectId}/grade-rounding,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+PUT,/subjects/{subjectId}/grade-rounding/{effectiveFromYear},DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""courseworkMode"":""NONE"",""finalMode"":""NONE"",""finalDecimals"":2}"
 PUT,/exam-boards/{id}/tribunal,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""presidentInstructorId"":1}"
 GET,/exam-boards/{id}/tribunal-changes,DENY,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,DENY,exam-board-tribunal,
 PUT,/exam-boards/{id}/book-and-folio,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""bookNumber"":""1"",""folioNumber"":""2""}"

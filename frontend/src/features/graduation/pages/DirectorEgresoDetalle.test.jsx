@@ -29,6 +29,7 @@ function graduation(overrides = {}) {
 function progress(overrides = {}) {
   return {
     creditosAcumulados: 144,
+    usesCredits: true,
     creditosRequeridos: 144,
     promedioGeneral: 7.5,
     obligatoriasPendientes: [],
