@@ -43,7 +43,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @ActiveProfiles("test")
 class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
-    private static final RequestPostProcessor ADMINISTRATIVO = user("8").roles("ADMINISTRATIVO");
     private static final AtomicInteger DNI = new AtomicInteger(97000000);
     private static final LocalDateTime WEDNESDAY_EXAM = LocalDateTime.of(2026, 11, 25, 18, 0);
     private static final LocalDateTime SATURDAY_EXAM = LocalDateTime.of(2026, 11, 28, 10, 0);
@@ -69,6 +68,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
     private Long outsiderInstructorId;
     private Long inactiveInstructorId;
     private String subdirectorToken;
+    private Long actorPersonId;
 
     @BeforeEach
     void seedReferences() {
@@ -100,7 +100,9 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
             teach(section, inactiveInstructorId);
             entityManager.flush();
             jdbc.update("update person set status = 'INACTIVE' where id = (select person_id from instructor where id = ?)", inactiveInstructorId);
-            subdirectorToken = jwtService.generateAccessToken(persistSubdirector());
+            Person subdirector = persistSubdirector();
+            actorPersonId = subdirector.getId();
+            subdirectorToken = jwtService.generateAccessToken(subdirector);
         });
     }
 
@@ -159,6 +161,10 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
         return instructor.getId();
     }
 
+    private RequestPostProcessor administrativo() {
+        return user(String.valueOf(actorPersonId)).roles("ADMINISTRATIVO");
+    }
+
     private ResultActions createBoard(RequestPostProcessor authentication, LocalDateTime examDate, List<Long> instructorIds) throws Exception {
         String tribunal = instructorIds == null ? "" : ",\"tribunalInstructorIds\":" + instructorIds;
         String body = "{\"subjectId\":" + subjectId + ",\"termId\":" + termId
@@ -184,7 +190,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenTribunalInstructorIds_whenCreatingExamBoard_thenBoardAndTribunalAreStoredTogether() throws Exception {
-        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, List.of(firstInstructorId, secondInstructorId))
+        createBoard(administrativo(), WEDNESDAY_EXAM, List.of(firstInstructorId, secondInstructorId))
                 .andExpect(status().isCreated());
 
         assertThat(boardCount()).isEqualTo(1);
@@ -193,7 +199,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenNoTribunalField_whenCreatingExamBoard_thenBoardIsCreatedWithoutTribunal() throws Exception {
-        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, null).andExpect(status().isCreated());
+        createBoard(administrativo(), WEDNESDAY_EXAM, null).andExpect(status().isCreated());
 
         assertThat(boardCount()).isEqualTo(1);
         assertThat(tribunalCount()).isZero();
@@ -201,7 +207,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenRepeatedInstructorId_whenCreatingExamBoard_thenInstructorIsAssignedOnce() throws Exception {
-        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, List.of(firstInstructorId, firstInstructorId))
+        createBoard(administrativo(), WEDNESDAY_EXAM, List.of(firstInstructorId, firstInstructorId))
                 .andExpect(status().isCreated());
 
         assertThat(tribunalCount()).isEqualTo(1);
@@ -209,7 +215,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenUnknownInstructorAfterValidOne_whenCreatingExamBoard_thenNothingIsStored() throws Exception {
-        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, List.of(firstInstructorId, 999999999L))
+        createBoard(administrativo(), WEDNESDAY_EXAM, List.of(firstInstructorId, 999999999L))
                 .andExpect(status().is4xxClientError());
 
         assertThat(boardCount()).isZero();
@@ -218,7 +224,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenPastExamDate_whenCreatingExamBoard_thenRejectedWithDateInPastCode() throws Exception {
-        createBoard(ADMINISTRATIVO, PAST_EXAM, List.of(firstInstructorId))
+        createBoard(administrativo(), PAST_EXAM, List.of(firstInstructorId))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("EXAM_BOARD_DATE_IN_PAST"));
 
@@ -227,7 +233,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenWeekendExamDate_whenCreatingExamBoard_thenItIsAccepted() throws Exception {
-        createBoard(ADMINISTRATIVO, SATURDAY_EXAM, List.of(firstInstructorId)).andExpect(status().isCreated());
+        createBoard(administrativo(), SATURDAY_EXAM, List.of(firstInstructorId)).andExpect(status().isCreated());
 
         assertThat(boardCount()).isEqualTo(1);
     }
@@ -241,7 +247,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenInstructorWhoDoesNotTeachTheSubject_whenCreatingExamBoardWithTribunal_thenRejectedAndNothingIsStored() throws Exception {
-        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, List.of(firstInstructorId, outsiderInstructorId))
+        createBoard(administrativo(), WEDNESDAY_EXAM, List.of(firstInstructorId, outsiderInstructorId))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("EXAM_BOARD_TRIBUNAL_INSTRUCTOR_NOT_QUALIFIED"));
 
@@ -251,7 +257,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenInactiveInstructor_whenCreatingExamBoardWithTribunal_thenRejectedAndNothingIsStored() throws Exception {
-        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, List.of(inactiveInstructorId))
+        createBoard(administrativo(), WEDNESDAY_EXAM, List.of(inactiveInstructorId))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("EXAM_BOARD_TRIBUNAL_INSTRUCTOR_INACTIVE"));
 
@@ -260,10 +266,10 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @Test
     void givenInstructorWhoDoesNotTeachTheSubject_whenAssigningTribunalToExistingBoard_thenRejected() throws Exception {
-        createBoard(ADMINISTRATIVO, WEDNESDAY_EXAM, null).andExpect(status().isCreated());
+        createBoard(administrativo(), WEDNESDAY_EXAM, null).andExpect(status().isCreated());
         Long boardId = jdbc.queryForObject("select id from exam_board where subject_id = ?", Long.class, subjectId);
 
-        mockMvc.perform(post("/exam-boards/" + boardId + "/tribunal").with(ADMINISTRATIVO)
+        mockMvc.perform(post("/exam-boards/" + boardId + "/tribunal").with(administrativo())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"instructorId\":" + outsiderInstructorId + "}"))
                 .andExpect(status().isUnprocessableEntity())
