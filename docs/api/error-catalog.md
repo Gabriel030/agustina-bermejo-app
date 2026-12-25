@@ -695,6 +695,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `GRADE_PUBLICATION_CIRCUIT_IS_DIRECT` | no | `GradePublicationCircuitIsDirectException` | evaluation |
 | `GRADE_PUBLICATION_REQUIRES_AUTHORIZATION` | no | `GradePublicationRequiresAuthorizationException` | evaluation |
 | `GRADING_RULE_SET_HAS_NO_DRAFT` | no | `GradingRuleSetHasNoDraftException` | evaluation |
+| `GRADING_RULE_SET_INCOMPATIBLE_WITH_SCHEME` | no | `GradingRuleSetIncompatibleWithSchemeException` | academicstructure |
+| `GRADING_RULE_SET_NOT_PUBLISHED` | no | `GradingRuleSetNotPublishedException` | evaluation |
+| `GRADING_RULE_SET_NO_UPCOMING_CYCLE` | no | `GradingRuleSetNoUpcomingCycleException` | evaluation |
 | `GRADING_RULE_SET_RETIRED` | no | `GradingRuleSetRetiredException` | evaluation |
 | `GRADING_RULE_SET_REVISION_MISMATCH` | no | `GradingRuleSetRevisionMismatchException` | evaluation |
 | `GRADUATION_CERTIFICATE_ALREADY_ISSUED` | no | `GraduationCertificateAlreadyIssuedException` | graduation |
@@ -1493,6 +1496,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/subjects` | `SubjectController#create` |
 | POST | `/subjects/evaluation-scheme-assignments` | `SubjectEvaluationSchemeAssignmentController#assign` |
 | POST | `/subjects/evaluation-scheme-assignments/preview` | `SubjectEvaluationSchemeAssignmentController#preview` |
+| POST | `/subjects/grading-rule-set-assignments` | `GradingRuleSetAssignmentController#assignToSubjects` |
+| POST | `/subjects/grading-rule-set-assignments/preview` | `GradingRuleSetAssignmentController#previewSubjects` |
 | POST | `/subjects/{id}/activate` | `SubjectController#reactivate` |
 | POST | `/subjects/{id}/approve` | `SubjectController#approve` |
 | POST | `/subjects/{id}/deactivate` | `SubjectController#deactivate` |
