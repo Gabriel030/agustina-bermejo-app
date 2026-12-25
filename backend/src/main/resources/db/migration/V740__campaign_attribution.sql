@@ -47,6 +47,7 @@ create unique index uq_campaign_enrollment_reservation_held
     on campaign_enrollment_reservation (campaign_id, program_enrollment_id) where released_at is null;
 create index ix_campaign_enrollment_reservation_enrollment on campaign_enrollment_reservation (program_enrollment_id);
 create index ix_campaign_enrollment_reservation_budget on campaign_enrollment_reservation (budget_id);
+create index ix_campaign_enrollment_reservation_campaign on campaign_enrollment_reservation (campaign_id);
 
 do $$
 declare
