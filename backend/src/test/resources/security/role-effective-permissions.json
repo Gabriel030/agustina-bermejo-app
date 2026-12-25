@@ -778,6 +778,7 @@
     "chat.use",
     "crm.manage_collection",
     "crm.read_budget",
+    "crm.read_campaign",
     "crm.read_collection",
     "crm.request_discount_offer",
     "document.debt-exception.issue",
