@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { Buscador } from '@/components/Buscador';
 import { DataTable } from '@/components/table/DataTable';
 import { Notice } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
@@ -118,8 +119,11 @@ export function DirectorAprobacionesNotas({ embedded = false }) {
   const [publishing, setPublishing] = useState(null);
   const [publishError, setPublishError] = useState(null);
   const [returning, setReturning] = useState(null);
+  const [returnError, setReturnError] = useState(null);
 
   const rows = list.data ?? NO_ROWS;
+  const pendingCount = all.data?.length ?? 0;
+  const pendingPill = pendingCount > 0 && <StatusPill tone="accent">{pendingCount === 1 ? '1 pendiente' : `${pendingCount} pendientes`}</StatusPill>;
   const terms = useMemo(() => uniqueOptions(all.data ?? NO_ROWS, 'termId', 'termLabel'), [all.data]);
   const submitters = useMemo(() => uniqueOptions(all.data ?? NO_ROWS, 'submittedById', 'submittedByName'), [all.data]);
   const selected = useMemo(() => new Set(rows.map(slotId).filter((id) => selectedIds.has(id))), [rows, selectedIds]);
@@ -160,6 +164,7 @@ export function DirectorAprobacionesNotas({ embedded = false }) {
   }
 
   async function confirmReturn(reason) {
+    setReturnError(null);
     try {
       await returnItem.mutateAsync({ slot: returning, reason });
       toast.success('Devuelta al docente');
@@ -167,7 +172,7 @@ export function DirectorAprobacionesNotas({ embedded = false }) {
       setOpened(null);
       return true;
     } catch (error) {
-      toast.error(describeError(error).message);
+      setReturnError(describeError(error).message);
       return false;
     }
   }
@@ -175,7 +180,7 @@ export function DirectorAprobacionesNotas({ embedded = false }) {
   const filtered = Object.values(filters).some(Boolean);
 
   return (
-    <EmbeddablePage embedded={embedded} title="Notas por publicar" description="Evaluaciones que los docentes enviaron a autorización" back={{ to: '/director/aprobaciones', label: 'Aprobaciones' }}>
+    <EmbeddablePage embedded={embedded} title="Notas por publicar" titleHelp={pendingPill || undefined} description="Evaluaciones que los docentes enviaron a autorización" back={{ to: '/director/aprobaciones', label: 'Aprobaciones' }}>
       {list.isLoading ? (
         <Card className="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Cargando la bandeja">
           <Skeleton className="h-10 w-full" />
@@ -247,7 +252,11 @@ export function DirectorAprobacionesNotas({ embedded = false }) {
       </ConfirmActionDialog>
       <ModalMotivo
         open={Boolean(returning)}
-        onClose={() => setReturning(null)}
+        onClose={() => {
+          setReturning(null);
+          setReturnError(null);
+        }}
+        errorMessage={returnError}
         onConfirmar={confirmReturn}
         confirmando={returnItem.isPending}
         requerido

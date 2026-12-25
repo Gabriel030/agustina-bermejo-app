@@ -12,6 +12,8 @@ import { toast } from '@/components/ui/toast-store';
 
 vi.mock('@/components/ui/toast-store', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['ADMINISTRATIVO'] } }) }));
+
 const API = 'http://localhost:8080';
 
 vi.setConfig({ testTimeout: 20000 });
