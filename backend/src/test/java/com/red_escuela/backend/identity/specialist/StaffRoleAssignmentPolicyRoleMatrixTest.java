@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.api.SeededRoles;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
@@ -99,8 +100,7 @@ class StaffRoleAssignmentPolicyRoleMatrixTest {
     }
 
     private Person personWithRole(String roleName) {
-        Role role = new Role();
-        role.setName(roleName);
+        Role role = SeededRoles.role(roleName);
         Person person = new Person();
         person.getRoles().add(role);
         return person;

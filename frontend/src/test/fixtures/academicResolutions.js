@@ -125,6 +125,11 @@ export function mappingFixture(overrides = {}) {
     createdAt: '2026-12-01T10:00:00',
     publishedAt: null,
     publishedById: null,
+    submittedById: null,
+    submittedAt: null,
+    returnedById: null,
+    returnedAt: null,
+    returnedNotes: null,
     validationSnapshot: null,
     outdated: false,
     fromPlan: { id: 20, name: 'Plan 2022', resolutionNumber: '1010/22', versionNumber: 1 },
@@ -152,4 +157,5 @@ export const PERMISSIONS_ALL = [
   'academicstructure.resolution_view',
   'academicstructure.resolution_manage',
   'academicstructure.resolution_map',
+  'academicstructure.resolution_apply',
 ];

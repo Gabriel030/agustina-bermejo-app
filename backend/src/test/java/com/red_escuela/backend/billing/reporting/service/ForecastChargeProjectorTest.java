@@ -16,6 +16,7 @@ import com.red_escuela.backend.billing.planning.service.ProgramMonthlyInvoicePla
 import com.red_escuela.backend.billing.reporting.domain.ForecastAssumptions;
 import com.red_escuela.backend.billing.reporting.domain.ForecastCharge;
 import com.red_escuela.backend.billing.reporting.domain.ForecastEnrollmentRef;
+import com.red_escuela.backend.billing.reporting.domain.ForecastEnrollmentStanding;
 import com.red_escuela.backend.billing.reporting.domain.ForecastOffer;
 import com.red_escuela.backend.billing.reporting.domain.ForecastOfferType;
 import com.red_escuela.backend.billing.reporting.domain.ForecastPossibleFact;
@@ -123,6 +124,22 @@ class ForecastChargeProjectorTest {
         assertThat(projection.charges()).extracting(ForecastCharge::amount).containsOnly(Money.of(new BigDecimal("900"), Currency.ARS));
         assertThat(projection.charges()).extracting(ForecastCharge::month).containsExactly(YearMonth.of(2026, 10), YearMonth.of(2026, 11), YearMonth.of(2026, 12));
         assertThat(projection.possibles()).isEmpty();
+    }
+
+    @Test
+    void settledEnrollmentFeeIsReportedInTheEnrollmentStanding() {
+        ForecastProjection projection = project(true);
+
+        assertThat(projection.enrollments()).containsExactly(new ForecastEnrollmentStanding(OFFER, 10L, true));
+    }
+
+    @Test
+    void unpaidEnrollmentFeeIsReportedInTheEnrollmentStanding() {
+        when(enrollmentFeeService.statusOf(programEnrollmentFinder.requireBilling(10L))).thenReturn(List.of(obligation(false)));
+
+        ForecastProjection projection = project(true);
+
+        assertThat(projection.enrollments()).containsExactly(new ForecastEnrollmentStanding(OFFER, 10L, false));
     }
 
     @Test

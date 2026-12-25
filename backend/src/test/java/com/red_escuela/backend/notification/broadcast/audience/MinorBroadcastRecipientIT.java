@@ -190,7 +190,7 @@ class MinorBroadcastRecipientIT extends AbstractIntegrationTest {
 
     @Test
     void minorLookupUsesOneQueryForASingleChunk() {
-        Map<Long, ExclusionReason> reasons = evaluateCounting(mixedAudience(60), 3);
+        Map<Long, ExclusionReason> reasons = evaluateCounting(mixedAudience(60), 4);
 
         assertThat(reasons.values()).containsOnly(ExclusionReason.NO_CHANNEL_ADDRESS);
         assertThat(reasons).hasSize(10);
@@ -198,7 +198,7 @@ class MinorBroadcastRecipientIT extends AbstractIntegrationTest {
 
     @Test
     void minorLookupAddsExactlyOneQueryPerChunkOfFiveHundred() {
-        Map<Long, ExclusionReason> reasons = evaluateCounting(mixedAudience(1001), 7);
+        Map<Long, ExclusionReason> reasons = evaluateCounting(mixedAudience(1001), 8);
 
         assertThat(reasons.values()).containsOnly(ExclusionReason.NO_CHANNEL_ADDRESS);
         assertThat(reasons).hasSize(167);

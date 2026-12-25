@@ -184,9 +184,9 @@ describe('ResolutionPlanPage incomplete plan', () => {
 });
 
 describe('ResolutionPlanPage mapping step', () => {
-  function mockLinkedPlanWithMapping({ mapping, onPublish }) {
+  function mockLinkedPlanWithMapping({ mapping, permissions = PERMISSIONS_ALL, onSubmit = vi.fn(), onReturn = vi.fn(), onPublish = vi.fn() }) {
     let current = mapping;
-    mockPermissions();
+    mockPermissions(permissions);
     server.use(
       http.get(`${API_BASE}/curriculum-plans/21`, () => HttpResponse.json(planFixture({ resolution: { id: 7, number: '2020/25', issuer: 'Dirección de Educación Superior', dataPending: false } }))),
       http.get(`${API_BASE}/academic-resolutions`, () => HttpResponse.json([CURRENT_RESOLUTION, DRAFT_RESOLUTION])),
@@ -194,21 +194,35 @@ describe('ResolutionPlanPage mapping step', () => {
       http.get(`${API_BASE}/curriculum-plans/21/precheck`, () => HttpResponse.json(precheckFixture())),
       http.get(`${API_BASE}/curriculum-plans/21/mappings`, () => HttpResponse.json([mappingSummaryFixture({ status: current.status })])),
       http.get(`${API_BASE}/curriculum-plan-mappings/40`, () => HttpResponse.json(current)),
+      http.post(`${API_BASE}/curriculum-plan-mappings/40/submit`, () => {
+        onSubmit();
+        current = mappingFixture({ status: 'SUBMITTED', validation: null });
+        return HttpResponse.json(current);
+      }),
+      http.post(`${API_BASE}/curriculum-plan-mappings/40/return`, async ({ request }) => {
+        const body = await request.json();
+        onReturn(body);
+        current = mappingFixture({ status: 'DRAFT', returnedNotes: body.notes, returnedAt: '2026-12-23T11:00:00' });
+        return HttpResponse.json(current);
+      }),
       http.post(`${API_BASE}/curriculum-plan-mappings/40/publish`, () => {
         onPublish();
-        current = mappingFixture({ status: 'PUBLISHED', publishedAt: '2026-12-23T10:00:00' });
+        current = mappingFixture({ status: 'PUBLISHED', publishedAt: '2026-12-23T10:00:00', validation: null });
         return HttpResponse.json(current);
       }),
     );
   }
 
-  it('given a publishable draft, when the publication is confirmed, then the mapping becomes published', async () => {
+  it('given a publishable draft, when it is sent to the Director and the Director publishes it, then the mapping becomes published', async () => {
     const user = userEvent.setup();
+    const onSubmit = vi.fn();
     const onPublish = vi.fn();
-    mockLinkedPlanWithMapping({ mapping: mappingFixture(), onPublish });
+    mockLinkedPlanWithMapping({ mapping: mappingFixture(), onSubmit, onPublish });
 
     mountPage();
     await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
+    await user.click(await screen.findByRole('button', { name: 'Enviar al Director' }));
+    expect(await screen.findByText('Enviado al Director')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Publicar mapeo' }));
     const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByRole('table', { name: 'Comparación entre la versión vigente y la nueva' })).toBeInTheDocument();
@@ -216,10 +230,11 @@ describe('ResolutionPlanPage mapping step', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Publicar mapeo' }));
 
     expect(await screen.findByText('Publicado')).toBeInTheDocument();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onPublish).toHaveBeenCalledTimes(1);
   });
 
-  it('given a draft with blocking errors, when shown, then the publish button stays disabled and the errors are listed', async () => {
+  it('given a draft with blocking errors, when shown, then the send to the Director stays disabled and the errors are listed', async () => {
     const user = userEvent.setup();
     mockLinkedPlanWithMapping({
       mapping: mappingFixture({
@@ -229,13 +244,71 @@ describe('ResolutionPlanPage mapping step', () => {
           warnings: [],
         },
       }),
-      onPublish: vi.fn(),
     });
 
     mountPage();
     await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
 
     expect(await screen.findByText('La materia Dibujo no tiene destino.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Publicar mapeo' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Enviar al Director' })).toBeDisabled();
+  });
+
+  it('given a submitted mapping and a user who can map but cannot apply, when shown, then it is read-only without publish or return actions', async () => {
+    const user = userEvent.setup();
+    mockLinkedPlanWithMapping({
+      mapping: mappingFixture({ status: 'SUBMITTED', validation: null }),
+      permissions: ['academicstructure.resolution_view', 'academicstructure.resolution_manage', 'academicstructure.resolution_map'],
+    });
+
+    mountPage();
+    await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
+
+    expect(await screen.findByText('Enviado al Director')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publicar mapeo' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Devolver con observaciones' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enviar al Director' })).not.toBeInTheDocument();
+  });
+
+  it('given a submitted mapping and a Director, when the mapping is returned without observations, then the return is blocked until they are written', async () => {
+    const user = userEvent.setup();
+    const onReturn = vi.fn();
+    mockLinkedPlanWithMapping({ mapping: mappingFixture({ status: 'SUBMITTED', validation: null }), onReturn });
+
+    mountPage();
+    await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
+    await user.click(await screen.findByRole('button', { name: 'Devolver con observaciones' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Devolver con observaciones' }));
+
+    expect(await within(dialog).findByText('Escribí qué hay que corregir.')).toBeInTheDocument();
+    expect(onReturn).not.toHaveBeenCalled();
+  });
+
+  it('given a submitted mapping and a Director, when the mapping is returned with observations, then the draft shows them to Administración', async () => {
+    const user = userEvent.setup();
+    const onReturn = vi.fn();
+    mockLinkedPlanWithMapping({ mapping: mappingFixture({ status: 'SUBMITTED', validation: null }), onReturn });
+
+    mountPage();
+    await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
+    await user.click(await screen.findByRole('button', { name: 'Devolver con observaciones' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.type(within(dialog).getByLabelText('Observaciones'), 'Falta asignar la materia Dibujo.');
+    await user.click(within(dialog).getByRole('button', { name: 'Devolver con observaciones' }));
+
+    expect(await screen.findByText('El Director devolvió el mapeo')).toBeInTheDocument();
+    expect(screen.getByText('Falta asignar la materia Dibujo.')).toBeInTheDocument();
+    expect(onReturn).toHaveBeenCalledWith({ notes: 'Falta asignar la materia Dibujo.' });
+  });
+
+  it('given a published mapping without live validation, when shown, then the page renders without errors', async () => {
+    const user = userEvent.setup();
+    mockLinkedPlanWithMapping({ mapping: mappingFixture({ status: 'PUBLISHED', validation: null }) });
+
+    mountPage();
+    await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
+
+    expect(await screen.findByText('Publicado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enviar al Director' })).not.toBeInTheDocument();
   });
 });
