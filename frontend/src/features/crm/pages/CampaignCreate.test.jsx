@@ -49,16 +49,16 @@ function renderCreate() {
 }
 
 async function fillCampaign(user) {
-  await user.type(await screen.findByLabelText('Nombre'), 'Promo Diseño Gráfico Agosto 2027');
+  await user.type(await screen.findByLabelText(/^Nombre/), 'Promo Diseño Gráfico Agosto 2027');
   await screen.findByRole('option', { name: 'Promoción de cohorte · Promo Diseño Gráfico 15 %' });
-  await user.selectOptions(screen.getByLabelText('Definición'), '11');
+  await user.selectOptions(screen.getByLabelText(/^Definición/), '11');
   await screen.findByRole('option', { name: 'Tecnicatura en Diseño Gráfico' });
-  await user.selectOptions(screen.getByLabelText('Carrera'), '3');
+  await user.selectOptions(screen.getByLabelText(/^Carrera/), '3');
   await screen.findByRole('option', { name: 'Agosto 2027' });
-  await user.selectOptions(screen.getByLabelText('Cohorte'), '21');
+  await user.selectOptions(screen.getByLabelText(/^Cohorte/), '21');
   await user.type(screen.getByLabelText('Fecha de inicio'), '01/04/2027');
   await user.type(screen.getByLabelText('Fecha de fin'), '30/06/2027');
-  await user.click(screen.getByRole('checkbox', { name: 'Ficha del interesado' }));
+  await user.click(screen.getByRole('checkbox', { name: /^Ficha del interesado/ }));
 }
 
 describe('CampaignCreate', () => {
@@ -113,15 +113,15 @@ it('saves a whole-career campaign without a cohort', async () => {
   renderCreate();
 
   await screen.findByRole('option', { name: 'Promoción de cohorte · Promo Diseño Gráfico 15 %' });
-  await user.type(screen.getByLabelText('Nombre'), 'Promo toda la carrera');
-  await user.selectOptions(screen.getByLabelText('Definición'), '11');
-  await user.click(screen.getByRole('radio', { name: 'Toda la carrera' }));
+  await user.type(screen.getByLabelText(/^Nombre/), 'Promo toda la carrera');
+  await user.selectOptions(screen.getByLabelText(/^Definición/), '11');
+  await user.click(screen.getByRole('radio', { name: /^Toda la carrera/ }));
   await screen.findByRole('option', { name: 'Tecnicatura en Diseño Gráfico' });
-  await user.selectOptions(screen.getByLabelText('Carrera'), '3');
-  expect(screen.queryByLabelText('Cohorte')).not.toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText(/^Carrera/), '3');
+  expect(screen.queryByLabelText(/^Cohorte/)).not.toBeInTheDocument();
   await user.type(screen.getByLabelText('Fecha de inicio'), '01/04/2027');
   await user.type(screen.getByLabelText('Fecha de fin'), '30/06/2027');
-  await user.click(screen.getByRole('checkbox', { name: 'Ficha del interesado' }));
+  await user.click(screen.getByRole('checkbox', { name: /^Ficha del interesado/ }));
   await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
 
   expect(await screen.findByText('Detalle de la campaña')).toBeInTheDocument();

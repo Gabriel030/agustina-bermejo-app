@@ -6,7 +6,7 @@ import { useProgramas } from '@/hooks/useCatalogo';
 import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { useProgramCohorts } from '@/features/academic-structure';
 import { useActivateCampaign, useCreateCampaign, useDiscountCatalog } from '@/features/crm/hooks/useCampaigns';
-import { isCampaignDefinition } from '@/features/crm/lib/campaign';
+import { CAMPAIGN_ACTIVATION_SUCCESS, isCampaignDefinition, serverActivationMessage } from '@/features/crm/lib/campaign';
 import { campaignRequestOf, emptyCampaignDraft, validateCampaignDraft } from '@/features/crm/lib/campaignForm';
 
 export function useCampaignCreation() {
@@ -14,6 +14,8 @@ export function useCampaignCreation() {
   const basePath = useReviewBasePath();
   const [draft, setDraft] = useState(emptyCampaignDraft);
   const [showErrors, setShowErrors] = useState(false);
+  const [createdCampaignId, setCreatedCampaignId] = useState(null);
+  const [serverNotice, setServerNotice] = useState(null);
   const programs = useProgramas();
   const definitions = useDiscountCatalog();
   const cohorts = useProgramCohorts(draft.programId);
@@ -46,33 +48,49 @@ export function useCampaignCreation() {
     navigate(`${basePath}/crm/campanias/${campaignId}`);
   }
 
-  async function saveCampaign({ activateNow }) {
+  async function ensureDraft() {
+    if (createdCampaignId) return createdCampaignId;
+    const campaign = await createCampaign.mutateAsync(campaignRequestOf(draft));
+    setCreatedCampaignId(campaign.id);
+    return campaign.id;
+  }
+
+  async function saveDraft() {
     setShowErrors(true);
     if (Object.keys(errors).length > 0) return;
-    let campaign;
     try {
-      campaign = await createCampaign.mutateAsync(campaignRequestOf(draft));
-    } catch (error) {
-      toast.error(describeError(error).message);
-      return;
-    }
-    if (!activateNow) {
+      const campaignId = await ensureDraft();
       toast.success('Borrador guardado.');
-      goToDetail(campaign.id);
-      return;
-    }
-    try {
-      await activateCampaign.mutateAsync(campaign.id);
-      toast.success('Campaña activada.');
+      goToDetail(campaignId);
     } catch (error) {
       toast.error(describeError(error).message);
     }
-    goToDetail(campaign.id);
+  }
+
+  async function saveAndActivate() {
+    setShowErrors(true);
+    if (Object.keys(errors).length > 0) return;
+    setServerNotice(null);
+    let campaignId;
+    try {
+      campaignId = await ensureDraft();
+    } catch (error) {
+      toast.error(describeError(error).message);
+      return;
+    }
+    try {
+      await activateCampaign.mutateAsync(campaignId);
+      toast.success(CAMPAIGN_ACTIVATION_SUCCESS);
+      goToDetail(campaignId);
+    } catch (error) {
+      setServerNotice(serverActivationMessage(error, { definition: selectedDefinition }));
+    }
   }
 
   return {
     draft,
     errors: visibleErrors,
+    serverNotice,
     programs: programs.data ?? [],
     cohorts: cohorts.data ?? [],
     campaignDefinitions,
@@ -82,8 +100,8 @@ export function useCampaignCreation() {
     changeProgram,
     changeScope,
     toggleChannel,
-    saveDraft: () => saveCampaign({ activateNow: false }),
-    saveAndActivate: () => saveCampaign({ activateNow: true }),
+    saveDraft,
+    saveAndActivate,
     cancel: () => navigate(`${basePath}/crm/campanias`),
   };
 }

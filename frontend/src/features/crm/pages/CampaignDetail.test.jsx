@@ -59,7 +59,7 @@ it('shows that a whole-career campaign has no single cohort', async () => {
   useCampaign({ campaign: campaignFixture({ programCohortId: null }) });
   renderDetail();
 
-  expect(await screen.findByText('Todas las cohortes')).toBeInTheDocument();
+  expect(await screen.findByText('Todas')).toBeInTheDocument();
 });
 
   it('offers activation only for a draft to a user who can manage campaigns', async () => {
