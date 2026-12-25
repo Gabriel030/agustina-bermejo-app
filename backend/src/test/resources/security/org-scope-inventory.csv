@@ -241,3 +241,4 @@ GET /terms,academic,enrollment,NONE
 GET /terms/{id},academic,enrollment,NONE
 GET /terms/{id}/classrooms/availability,academic,section,ROLE
 GET /waitlists/{kind}/{id},academic,student,ROLE
+GET /exam-boards/{id}/grade-changes,academic,student,ROLE

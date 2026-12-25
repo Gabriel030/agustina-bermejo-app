@@ -27,6 +27,7 @@ import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.evaluation.exception.ExamBoardClosedException;
+import com.red_escuela.backend.evaluation.exception.ExamBoardRegistrationWithoutFinalGradeException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotFoundException;
 import com.red_escuela.backend.evaluation.exception.FinalGradeRequiresExamBoardException;
 import com.red_escuela.backend.academicstructure.api.AcademicReferenceFinder;
@@ -223,6 +224,44 @@ public class GradeItemRecorder {
         revertFinalToAbsent(existing.get(), reason, instructorId, SectionKind.COURSE,
                 enrollment.getCourseSubjectSection().getId(), enrollmentId);
         applyCourseEnrollmentCondition(enrollment, true, false);
+    }
+
+    @Transactional
+    public void correctProgramFinalOfClosedBoard(Long enrollmentId, Long examBoardId, Grade newScore, String reason, Long actorPersonId) {
+        sectionEnrollmentFinder.lockProgramEnrollment(enrollmentId);
+        SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
+        GradeItem gradeItem = gradeItemRepository
+                .findByExamBoardIdAndProgramSubjectSectionEnrollmentId(examBoardId, enrollmentId).stream()
+                .filter(item -> item.getType() == GradeItemType.FINAL)
+                .findFirst()
+                .orElseThrow(() -> new ExamBoardRegistrationWithoutFinalGradeException(enrollmentId));
+        Grade previousScore = gradeItem.getScore();
+        Long sectionId = enrollment.getSubjectSection().getId();
+        finalGradeRevertAuditor.recordRevert(gradeItem, newScore, reason, SectionKind.PROGRAM, sectionId, enrollmentId, actorPersonId);
+        gradeItem.setScore(newScore);
+        gradeItemRepository.save(gradeItem);
+        applyProgramEnrollmentCondition(enrollment, true, false);
+        announceFinalSaved(gradeItem, previousScore, true, reason, sectionId, enrollment.getSubjectSection().getName(),
+                enrollment.getStudent().getPerson().getId());
+    }
+
+    @Transactional
+    public void correctCourseFinalOfClosedBoard(Long enrollmentId, Long examBoardId, Grade newScore, String reason, Long actorPersonId) {
+        sectionEnrollmentFinder.lockCourseEnrollment(enrollmentId);
+        CourseSubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findCourseEnrollment(enrollmentId);
+        GradeItem gradeItem = gradeItemRepository
+                .findByExamBoardIdAndCourseSubjectSectionEnrollmentId(examBoardId, enrollmentId).stream()
+                .filter(item -> item.getType() == GradeItemType.FINAL)
+                .findFirst()
+                .orElseThrow(() -> new ExamBoardRegistrationWithoutFinalGradeException(enrollmentId));
+        Grade previousScore = gradeItem.getScore();
+        Long sectionId = enrollment.getCourseSubjectSection().getId();
+        finalGradeRevertAuditor.recordRevert(gradeItem, newScore, reason, SectionKind.COURSE, sectionId, enrollmentId, actorPersonId);
+        gradeItem.setScore(newScore);
+        gradeItemRepository.save(gradeItem);
+        applyCourseEnrollmentCondition(enrollment, true, false);
+        announceFinalSaved(gradeItem, previousScore, true, reason, sectionId, enrollment.getCourseSubjectSection().getName(),
+                enrollment.getStudent().getPerson().getId());
     }
 
     private void revertFinalToAbsent(GradeItem existing, String reason, Long instructorId, SectionKind kind,

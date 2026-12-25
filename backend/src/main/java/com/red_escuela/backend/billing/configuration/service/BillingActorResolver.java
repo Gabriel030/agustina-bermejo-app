@@ -32,6 +32,11 @@ public class BillingActorResolver {
         return permissionGate.allows(authentication, DirectApplicationPermission.PRICING_AND_CONFIGURATION.code());
     }
 
+    public boolean currentActorAppliesAdjustmentsWithoutApproval() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return permissionGate.allows(authentication, DirectApplicationPermission.ADJUSTMENTS.code());
+    }
+
     public boolean currentActorIsDirectorOrSubdirector() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null && (AuthenticatedRoles.has(authentication, "DIRECTOR") || AuthenticatedRoles.has(authentication, "SUBDIRECTOR"));

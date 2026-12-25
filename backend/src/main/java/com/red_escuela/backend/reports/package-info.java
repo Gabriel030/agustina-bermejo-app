@@ -3,7 +3,8 @@
  * categoría, la plantilla común de exportación (logo, filtros, fecha y hora de emisión, firmantes) y la elección de
  * firmantes por tipo de reporte.
  *
- * <p><b>Expone</b>: nada hacia otros módulos; solo endpoints bajo {@code /reports}.
+ * <p><b>Expone</b>: hacia otros módulos solo el marco de exportación, por el puerto {@code ExportFrameProvider} de
+ * {@code shared.export}; endpoints bajo {@code /reports}.
  *
  * <p><b>No hacer</b>: acceder a repositorios o entidades de otro módulo; leer facturación; recalcular una regla que
  * ya vive en el módulo dueño del dato.
