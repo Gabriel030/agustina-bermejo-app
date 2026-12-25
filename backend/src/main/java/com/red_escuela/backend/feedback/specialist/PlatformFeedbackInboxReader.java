@@ -50,10 +50,9 @@ public class PlatformFeedbackInboxReader {
     }
 
     private Map<PlatformFeedbackStatus, Long> countsByStatus(PlatformFeedbackFilter filter, PlatformFeedbackInstitutes institutes) {
-        PlatformFeedbackFilter ignoringStatus = filter.withoutStatus();
         Map<PlatformFeedbackStatus, Long> counts = new EnumMap<>(PlatformFeedbackStatus.class);
         for (PlatformFeedbackStatus status : PlatformFeedbackStatus.values()) {
-            counts.put(status, platformFeedbackFinder.countMatching(ignoringStatus.withStatus(status), institutes));
+            counts.put(status, platformFeedbackFinder.countMatching(filter.withStatus(status), institutes));
         }
         return counts;
     }
