@@ -27,6 +27,9 @@ Un `429` lleva `Retry-After` (segundos), `code=REQUEST_RATE_LIMIT_EXCEEDED` y `r
 | Pedidos autenticados de escritura | usuario | `user-write.*` | 120 |
 | `POST /feedback` (autenticado, además del de escritura) | usuario | `feedback.capacity`, `feedback.refill-per-hour` (`RATE_LIMIT_FEEDBACK_PER_HOUR`) | 5 por hora; el `429` lleva `code=FEEDBACK_RATE_LIMITED` |
 | `/auth/login`, `/auth/google`, `/auth/register`, `/auth/forgot-password`, `/auth/verify-reset-code` | IP | `auth.rate-limit.*` (preexistente) | ver `application.properties` |
+| `PUT /platform-sync/feedback/{messageId}/attachments/{position}` (sin sesión, credencial de instituto) | IP | los de `/platform-sync/**` (`refresh.capacity`, `refresh.refill-per-minute`) | 30 por minuto por IP; imagen de hasta 5 MB (`413 FEEDBACK_ATTACHMENT_TOO_LARGE`) |
+
+El handler `FEEDBACK` de la central cuenta en base (`platform_feedback.received_at`) lo recibido por instituto en la última hora: `app.rate-limit.feedback-ingest.capacity` (`RATE_LIMIT_FEEDBACK_INGEST_CAPACITY`, 60). Al superarlo el mensaje queda rechazado con `TOO_LARGE` y no se reintenta; un mensaje repetido (mismo `messageId`) no cuenta.
 
 Los topes de feedback que no son del filtro se cuentan en base (`feedback_submission`) y responden `429` con `Retry-After`: `app.feedback.daily-limit` (`FEEDBACK_DAILY_LIMIT`, 20 envíos por persona en las últimas 24 horas, `code=FEEDBACK_RATE_LIMITED`), `app.feedback.pending-per-person-limit` (`FEEDBACK_PENDING_PER_PERSON_LIMIT`, 20) y `app.feedback.pending-global-limit` (`FEEDBACK_PENDING_GLOBAL_LIMIT`, 500 en toda la instalación), ambos con `code=FEEDBACK_BACKLOG_FULL`. Un envío idéntico (mismo título y detalle de la misma persona) en 24 horas responde `200` con el id existente y no cuenta contra ningún tope. `app.feedback.enabled` (`FEEDBACK_ENABLED`, `false` por defecto) apaga el módulo: `POST /feedback` responde `404` y `GET /me/feedback-config` devuelve `enabled:false`.
 

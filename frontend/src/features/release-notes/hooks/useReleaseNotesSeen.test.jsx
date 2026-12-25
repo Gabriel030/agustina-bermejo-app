@@ -76,6 +76,23 @@ describe('useReleaseNotesSeen', () => {
     expect(result.current.lastSeenRelease).toBeNull();
   });
 
+it('givenTheFirstMarkAttemptFails_whenItRetries_thenTheSecondOneStoresTheRelease', async () => {
+  let attempts = 0;
+  server.use(
+    http.put(`${API}/me/release-notes/seen`, () => {
+      attempts += 1;
+      return attempts === 1 ? new HttpResponse(null, { status: 500 }) : new HttpResponse(null, { status: 204 });
+    }),
+  );
+  const { result } = renderSeen();
+  await waitFor(() => expect(result.current.isLoaded).toBe(true));
+
+  await act(() => result.current.markSeen(56));
+
+  expect(attempts).toBe(2);
+  await waitFor(() => expect(result.current.lastSeenRelease).toBe(56));
+});
+
   it('givenTheReadFails_whenLoaded_thenItIsNotLoadedAndReportsTheError', async () => {
     server.use(releaseNotesSeenErrorHandler);
     const { result } = renderSeen();

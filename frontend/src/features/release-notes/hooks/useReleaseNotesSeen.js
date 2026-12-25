@@ -16,6 +16,8 @@ export function useReleaseNotesSeen(role) {
   const mutation = useMutation({
     mutationFn: (release) => apiFetch('/me/release-notes/seen', { method: 'PUT', body: JSON.stringify({ role, release }) }),
     meta: { handlesOwnError: true },
+    retry: 1,
+    retryDelay: 300,
     onSuccess: (_data, release) => {
       queryClient.setQueryData(seenKey(role), (current) => ({
         lastSeenRelease: Math.max(current?.lastSeenRelease ?? 0, release),

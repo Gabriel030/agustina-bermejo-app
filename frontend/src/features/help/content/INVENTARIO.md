@@ -162,7 +162,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `emision-mensual/:runId/borradores` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `reglas-de-aprobacion` | director, subdirector | director, subdirector | set-up-school-year/grading-rules-simulator | E54 |  |
 | `esquemas-evaluacion` | director | director | students/grades-and-evaluation | H |  |
-| `facturacion` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
+| `facturacion` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign; billing/undo-credit-allocation (tarjeta Imputaciones) | J |  |
 | `simulador-de-cuota` | administrativo, subdirector, director | administrativo, subdirector, director | billing/fee-simulator | J |  |
 | `facturacion/alumnos/:studentId/cargar-comprobante` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `facturacion/cuotas/:invoiceId/nota-de-credito` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
@@ -205,7 +205,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `medios-de-pago` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `mesas-de-examen` | docente, preceptor, administrativo, subdirector, director | docente, preceptor, administrativo, subdirector, director | exams-and-graduation/exam-boards | I |  |
 | `mesas-de-examen/nuevo` | preceptor, administrativo, subdirector, director | — | exams-and-graduation/exam-boards | I | Botón Nuevo llamado; el docente ve «No tenés acceso a esta pantalla» |
-| `mis-carreras` | alumno | alumno | students/student-courses-and-careers | H |  |
+| `mis-carreras` | alumno | alumno | students/student-courses-and-careers; students/request-exceptions-as-student (Trámites) | H |  |
 | `mis-carreras/materias/:id` | alumno | — | students/student-courses-and-careers; students/student-evaluation-dates | H |  |
 | `mis-carreras` (botón «Inscribirme a materias») | alumno | — | students/enroll-in-subjects | H | Dentro de la pantalla de Mis carreras |
 | `mis-certificados` | alumno | alumno | exams-and-graduation/student-certificates | I |  |
