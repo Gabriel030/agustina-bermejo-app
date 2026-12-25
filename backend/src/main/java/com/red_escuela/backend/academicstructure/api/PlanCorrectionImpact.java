@@ -1,6 +1,4 @@
-package com.red_escuela.backend.academicstructure.domain;
-
-import com.red_escuela.backend.academicstructure.api.StudentPlanStanding;
+package com.red_escuela.backend.academicstructure.api;
 
 import java.util.List;
 import java.util.Map;

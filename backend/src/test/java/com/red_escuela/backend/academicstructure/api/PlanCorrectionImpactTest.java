@@ -1,6 +1,5 @@
-package com.red_escuela.backend.academicstructure.domain;
+package com.red_escuela.backend.academicstructure.api;
 
-import com.red_escuela.backend.academicstructure.api.StudentPlanStanding;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

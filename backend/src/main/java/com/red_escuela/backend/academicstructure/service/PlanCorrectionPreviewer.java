@@ -2,7 +2,7 @@ package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.api.PlanStudentStandingsPort;
 import com.red_escuela.backend.academicstructure.api.StudentPlanStanding;
-import com.red_escuela.backend.academicstructure.domain.PlanCorrectionImpact;
+import com.red_escuela.backend.academicstructure.api.PlanCorrectionImpact;
 import com.red_escuela.backend.academicstructure.dto.PlanCorrectionPreviewResponse;
 import com.red_escuela.backend.academicstructure.dto.PlanCorrectionRequest;
 import jakarta.persistence.EntityManager;

@@ -1,7 +1,7 @@
 package com.red_escuela.backend.academicstructure.dto;
 
-import com.red_escuela.backend.academicstructure.domain.PlanCorrectionImpact;
-import com.red_escuela.backend.academicstructure.domain.PlanCorrectionImpact.StudentImpact;
+import com.red_escuela.backend.academicstructure.api.PlanCorrectionImpact;
+import com.red_escuela.backend.academicstructure.api.PlanCorrectionImpact.StudentImpact;
 import com.red_escuela.backend.academicstructure.domain.PlanCorrectionType;
 
 import java.util.List;
