@@ -11,6 +11,8 @@ export const prerequisiteHistoryEntry = (overrides = {}) => ({
   prerequisiteSubjectName: 'Anatomía',
   relationKind: 'PREREQUISITE',
   requirementType: 'APPROVED',
+  examRequirementType: 'APPROVED',
+  promotionRequirementType: 'APPROVED',
   action: 'CREATED',
   actorPersonId: 7,
   actorName: 'Laura Gómez',
@@ -33,6 +35,8 @@ export const bulkPrerequisiteResult = (overrides = {}) => ({
       prerequisiteSubjectCode: 'ANAT',
       prerequisiteSubjectName: 'Anatomía',
       requirementType: 'APPROVED',
+      examRequirementType: 'APPROVED',
+      promotionRequirementType: 'APPROVED',
       minGrade: 6,
       notes: 'Previa obligatoria',
     },
@@ -66,6 +70,14 @@ export const addPrerequisitesInBulkHandler = http.post(`${API}/program-subjects/
   HttpResponse.json(bulkPrerequisiteResult()),
 );
 
+export const updatePrerequisiteRequirementsHandler = http.put(
+  `${API}/program-subjects/prerequisites/:id/requirements`,
+  async ({ request }) => {
+    const body = await request.json();
+    return HttpResponse.json({ ...bulkPrerequisiteResult().created[0], ...body });
+  },
+);
+
 export const prerequisiteRemovalPreviewHandler = http.get(`${API}/program-subjects/prerequisites/:id/removal-preview`, () =>
   HttpResponse.json(prerequisiteRemovalPreview()),
 );
@@ -74,5 +86,6 @@ export const prerequisiteAuditHandlers = [
   planPrerequisiteHistoryHandler,
   programSubjectPrerequisiteHistoryHandler,
   addPrerequisitesInBulkHandler,
+  updatePrerequisiteRequirementsHandler,
   prerequisiteRemovalPreviewHandler,
 ];

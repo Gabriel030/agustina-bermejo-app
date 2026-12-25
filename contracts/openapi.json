@@ -532,6 +532,10 @@
       },
       "AddPrerequisiteRequest" : {
         "properties" : {
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "minGrade" : {
             "type" : "number"
           },
@@ -542,8 +546,12 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
@@ -556,6 +564,10 @@
             "exclusiveMinimum" : 0,
             "format" : "int32",
             "type" : "integer"
+          },
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
           },
           "minGrade" : {
             "type" : "number"
@@ -570,8 +582,12 @@
             },
             "type" : "array"
           },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
@@ -5082,7 +5098,7 @@
             "type" : "boolean"
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           },
           "studentStatus" : {
@@ -8420,7 +8436,7 @@
             "type" : [ "number", "null" ]
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           },
           "standing" : {
@@ -20785,7 +20801,7 @@
       "PrerequisiteHistoryEntryResponse" : {
         "properties" : {
           "action" : {
-            "enum" : [ "CREATED", "REMOVED" ],
+            "enum" : [ "CREATED", "REMOVED", "UPDATED" ],
             "type" : "string"
           },
           "actorName" : {
@@ -20794,6 +20810,10 @@
           "actorPersonId" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
           },
           "id" : {
             "format" : "int64",
@@ -20821,16 +20841,20 @@
           "programSubjectName" : {
             "type" : "string"
           },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "relationKind" : {
             "enum" : [ "PREREQUISITE", "COREQUISITE" ],
             "type" : "string"
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
-        "required" : [ "action", "actorName", "actorPersonId", "id", "occurredAt", "planId", "prerequisiteProgramSubjectId", "prerequisiteSubjectName", "programSubjectId", "programSubjectName", "relationKind", "requirementType" ],
+        "required" : [ "action", "actorName", "actorPersonId", "examRequirementType", "id", "occurredAt", "planId", "prerequisiteProgramSubjectId", "prerequisiteSubjectName", "programSubjectId", "programSubjectName", "promotionRequirementType", "relationKind", "requirementType" ],
         "type" : "object"
       },
       "PrerequisiteRemovalPreviewResponse" : {
@@ -20864,7 +20888,7 @@
             "type" : "string"
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
@@ -20873,6 +20897,10 @@
       },
       "PrerequisiteResponse" : {
         "properties" : {
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -20893,12 +20921,16 @@
           "prerequisiteSubjectName" : {
             "type" : "string"
           },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
-        "required" : [ "id", "minGrade", "notes", "prerequisiteProgramSubjectId", "prerequisiteSubjectCode", "prerequisiteSubjectName", "requirementType" ],
+        "required" : [ "examRequirementType", "id", "minGrade", "notes", "prerequisiteProgramSubjectId", "prerequisiteSubjectCode", "prerequisiteSubjectName", "promotionRequirementType", "requirementType" ],
         "type" : "object"
       },
       "PreviewCertificateTemplateRequest" : {
@@ -28622,6 +28654,24 @@
           }
         },
         "required" : [ "changes", "reason" ],
+        "type" : "object"
+      },
+      "UpdatePrerequisiteRequirementsRequest" : {
+        "properties" : {
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
+          "requirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "examRequirementType", "promotionRequirementType", "requirementType" ],
         "type" : "object"
       },
       "UpdateProgramRequest" : {
@@ -150291,6 +150341,163 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PrerequisiteRemovalPreviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "program-subject-prerequisite-controller" ]
+      }
+    },
+    "/program-subjects/prerequisites/{id}/requirements" : {
+      "put" : {
+        "operationId" : "ProgramSubjectPrerequisite_updateRequirements",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePrerequisiteRequirementsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrerequisiteResponse"
                 }
               }
             },

@@ -22,6 +22,19 @@ describe('prerequisite audit default handlers', () => {
     expect(await response.json()).toEqual(bulkPrerequisiteResult());
   });
 
+  it('requirementsUpdateEchoesTheRequirementOfEachMoment', async () => {
+    const response = await fetch(`${API}/program-subjects/prerequisites/900/requirements`, {
+      method: 'PUT',
+      body: JSON.stringify({ requirementType: 'PASSED_COURSEWORK', examRequirementType: 'APPROVED', promotionRequirementType: 'APPROVED' }),
+    });
+    expect(await response.json()).toMatchObject({
+      id: 900,
+      requirementType: 'PASSED_COURSEWORK',
+      examRequirementType: 'APPROVED',
+      promotionRequirementType: 'APPROVED',
+    });
+  });
+
   it('removalPreviewDefaultsToNoAffectedPlans', async () => {
     const response = await fetch(`${API}/program-subjects/prerequisites/900/removal-preview`);
     expect((await response.json()).affectedPlans).toEqual([]);
