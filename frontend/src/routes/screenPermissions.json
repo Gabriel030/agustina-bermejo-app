@@ -146,6 +146,11 @@
         "evaluation.read_evaluation_settings"
       ]
     },
+    "reglas-de-aprobacion": {
+      "codes": [
+        "evaluation.read_evaluation_settings"
+      ]
+    },
     "facturacion": {
       "codes": [
         "billing.read_student_billing_overview",
