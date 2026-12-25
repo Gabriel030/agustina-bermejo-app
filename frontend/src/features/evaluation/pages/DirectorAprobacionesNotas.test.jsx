@@ -113,4 +113,37 @@ describe('DirectorAprobacionesNotas', () => {
     await waitFor(() => expect(posted).toEqual([{ gradeType: 'EXAM', sequenceNumber: 1, reason: 'Faltan recuperatorios' }]));
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Devuelta al docente'));
   });
+  it('shows the pending count as a pill next to the title', async () => {
+    useInbox();
+    renderWithProviders(<DirectorAprobacionesNotas />);
+
+    expect(await screen.findByText('2 pendientes')).toBeInTheDocument();
+  });
+
+  it('shows the pending pill in singular when one evaluation is waiting', async () => {
+    useInbox([row({})]);
+    renderWithProviders(<DirectorAprobacionesNotas />);
+
+    expect(await screen.findByText('1 pendiente')).toBeInTheDocument();
+  });
+
+  it('shows the error inside the return dialog and keeps it open when returning fails', async () => {
+    useInbox();
+    server.use(
+      http.get(`${API}/grade-publication/inbox/detail`, () => HttpResponse.json([{ dni: '40111222', studentName: 'Acosta, Lucía', score: '8' }])),
+      http.get(`${API}/grade-publication/inbox/history`, () => HttpResponse.json([])),
+      http.post(`${API}/program-sections/7/grade-items/return`, () => HttpResponse.json(errorBody('GRADE_ITEM_SUBMISSION_NOT_PENDING'), { status: 409 })),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<DirectorAprobacionesNotas />);
+
+    await user.click((await screen.findAllByRole('button', { name: 'Revisar' }))[0]);
+    await user.click(await screen.findByRole('button', { name: 'Devolver al docente' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Devolver al docente' });
+    await user.type(within(dialog).getByRole('textbox'), 'Faltan recuperatorios');
+    await user.click(within(dialog).getByRole('button', { name: 'Devolver' }));
+
+    expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
+    expect(toastMock.error).not.toHaveBeenCalled();
+  });
 });

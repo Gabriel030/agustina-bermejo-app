@@ -1,4 +1,5 @@
 import { Lock, Pencil, UserMinus } from 'lucide-react';
+import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Toggle } from '@/components/ui/toggle';
@@ -49,6 +50,11 @@ export function ExamBoardStudentCell({ row }) {
           </TooltipProvider>
         )}
       </span>
+      {row.manualRegistration && (
+        <StatusPill tone="accent" icon={null}>
+          Manual · con motivo
+        </StatusPill>
+      )}
       <span className="text-size-12 font-normal text-ink-faint">
         DNI {row.dni} · {row.attemptNumber}.º intento
       </span>

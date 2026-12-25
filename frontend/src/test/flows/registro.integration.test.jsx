@@ -111,6 +111,7 @@ describe('flujo de registro end-to-end', { timeout: E2E_FLOW_TIMEOUT_MS }, () =>
           billingNotifications: { enabled: false },
           externalBilling: { enabled: false },
           crm: { enabled: true },
+          chat: { enabled: true },
         }),
       ),
     );

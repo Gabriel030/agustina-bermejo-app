@@ -85,6 +85,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CHANGE_REASON_REQUIRED` | no | `ChangeReasonRequiredException` | billing |
 | `CHARGEBACK_DATE_INVALID` | no | `ChargebackDateInvalidException` | billing |
 | `CHARGEBACK_REFERENCE_INVALID` | no | `ChargebackReferenceInvalidException` | billing |
+| `CHAT_REVIEW_REASON_INVALID` | no | `ChatReviewReasonInvalidException` | chat |
 | `CIRCULAR_PREREQUISITE` | no | `CircularPrerequisiteException` | academicstructure |
 | `CLASS_DATE_AFTER_TERM_END` | no | `ClassDateAfterTermEndException` | attendance |
 | `CLASS_DATE_BEFORE_TERM_START` | no | `ClassDateBeforeTermStartException` | attendance |
@@ -134,13 +135,17 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EVENT_DEAD_LETTER_REASON_INVALID` | no | `EventDeadLetterReasonInvalidException` | shared |
 | `EXAM_BOARD_DATE_IN_PAST` | no | `ExamBoardDateInPastException` | evaluation |
 | `EXAM_BOARD_DATE_ON_WEEKEND` | no | `ExamBoardDateOnWeekendException` | evaluation |
+| `EXAM_BOARD_MANUAL_REGISTRATION_REASON_REQUIRED` | no | `ExamBoardManualRegistrationReasonRequiredException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_END_AFTER_EXAM` | no | `ExamBoardRegistrationEndAfterExamException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_WINDOW_CLOSED` | no | `ExamBoardRegistrationWindowClosedException` | evaluation |
 | `EXAM_BOARD_SUBJECT_MISMATCH` | no | `ExamBoardSubjectMismatchException` | evaluation |
+| `EXAM_BOARD_TRIBUNAL_DUPLICATE_INSTRUCTOR` | no | `ExamBoardTribunalDuplicateInstructorException` | evaluation |
+| `EXAM_BOARD_TRIBUNAL_PRESIDENT_REQUIRED` | no | `ExamBoardTribunalPresidentRequiredException` | evaluation |
 | `EXAM_DATE_ON_HOLIDAY` | no | `ExamDateOnHolidayException` | evaluation |
 | `FEATURE_CHANGE_NOT_SUPPORTED_FROM_PANEL` | no | `FeatureChangeNotSupportedFromPanelException` | platform |
 | `FEATURE_CHANGE_REASON_INVALID` | no | `FeatureChangeReasonInvalidException` | platform |
 | `FEATURE_VALUE_INVALID` | no | `FeatureValueInvalidException` | platform |
+| `FEEDBACK_ATTACHMENT_REQUEST_INVALID` | no | `FeedbackAttachmentRequestInvalidException` | feedback |
 | `FEEDBACK_INVALID` | no | `FeedbackInvalidException` | feedback |
 | `FINAL_CALL_NOT_AFTER_LAST_EXAM` | no | `FinalCallNotAfterLastExamException` | evaluation |
 | `FINAL_EXAM_REQUIRES_REGULAR_STUDENT` | no | `FinalExamRequiresRegularStudentException` | evaluation |
@@ -194,6 +199,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_GRADE` | no | `InvalidGradeException` | shared |
 | `INVALID_GRADE_CORRECTION_REASON` | no | `InvalidGradeCorrectionReasonException` | evaluation |
 | `INVALID_GRADE_ITEM_WEIGHT` | no | `InvalidGradeItemWeightException` | evaluation |
+| `INVALID_GRADING_RULE_SET` | no | `InvalidGradingRuleSetException` | evaluation |
 | `INVALID_GUARDIAN_CONFIRMATION_TOKEN` | no | `InvalidGuardianConfirmationTokenException` | identity |
 | `INVALID_IMAGE` | no | `InvalidImageException` | shared |
 | `INVALID_ISSUANCE_SETTINGS` | no | `InvalidIssuanceSettingsException` | billing |
@@ -220,6 +226,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_SHIFT_RANGES` | no | `InvalidShiftRangesException` | academicstructure |
 | `INVALID_STAFF_ROLE` | no | `InvalidStaffRoleException` | identity |
 | `INVALID_STUDENT_DISCOUNT` | no | `InvalidStudentDiscountException` | billing |
+| `INVALID_SUPERVISION` | no | `InvalidSupervisionException` | organization |
 | `INVALID_TEACHER_REPORT_PERIOD` | no | `InvalidTeacherReportPeriodException` | attendance |
 | `INVALID_TERM_DATES` | no | `InvalidTermDatesException` | academicstructure |
 | `INVALID_UI_STATE_KEY` | no | `InvalidUiStateKeyException` | identity |
@@ -250,6 +257,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
 | `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
+| `PLATFORM_FEEDBACK_REQUEST_INVALID` | no | `PlatformFeedbackRequestInvalidException` | feedback |
 | `PRECEPTOR_ASSIGNMENT_TARGET_INVALID` | no | `PreceptorAssignmentTargetInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_DATES_INVALID` | no | `PreceptorCoverageDatesInvalidException` | identity |
 | `PRECEPTOR_COVERAGE_SAME_PERSON` | no | `PreceptorCoverageSamePersonException` | identity |
@@ -271,6 +279,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `REFUND_FAILURE_REASON_INVALID` | no | `RefundFailureReasonInvalidException` | billing |
 | `REJECTION_REASON_INVALID` | no | `RejectionReasonInvalidException` | graduation |
 | `REJECTION_REASON_REQUIRED` | no | `RejectionReasonRequiredException` | billing |
+| `RELEASE_NOTE_ROLE_NOT_HELD` | no | `ReleaseNoteRoleNotHeldException` | releasenotes |
 | `REQUEST_FIELD_OUT_OF_RANGE` | no | `RequestFieldOutOfRangeException` | shared |
 | `REQUEST_FIELD_REQUIRED` | no | `RequestFieldRequiredException` | shared |
 | `REQUEST_FIELD_TOO_LONG` | no | `RequestFieldTooLongException` | shared |
@@ -342,6 +351,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NOT_SECTION_LEAD_INSTRUCTOR` | no | `NotSectionLeadInstructorException` | evaluation |
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
 | `PERMISSION_GRID_FORBIDDEN` | no | `PermissionGridForbiddenException` | identity |
+| `PLAN_MAPPING_NOT_SEGREGATED` | no | `PlanMappingNotSegregatedException` | academicstructure |
 | `REFRESH_CSRF_REJECTED` | no | `RefreshCsrfRejectedException` | identity |
 | `ROLE_NOT_ASSIGNABLE_BY_ACTOR` | no | `RoleNotAssignableByActorException` | identity |
 | `SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN` | no | `SubjectDebtBlockChangeForbiddenException` | academicstructure |
@@ -370,6 +380,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CERTIFICATE_EXCEPTION_NOT_FOUND` | no | `CertificateExceptionNotFoundException` | graduation |
 | `CERTIFICATE_NOT_FOUND` | no | `CertificateNotFoundException` | graduation |
 | `CHARGEBACK_NOT_FOUND` | no | `ChargebackNotFoundException` | billing |
+| `CHAT_CONVERSATION_NOT_FOUND` | no | `ChatConversationNotFoundException` | chat |
 | `CLASSROOM_NOT_FOUND` | no | `ClassroomNotFoundException` | academicstructure |
 | `CLASS_SESSION_NOT_FOUND` | no | `ClassSessionNotFoundException` | attendance |
 | `CLOSURE_EXCEPTION_NOT_FOUND` | no | `ClosureExceptionNotFoundException` | evaluation |
@@ -452,6 +463,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PERSON_NOT_FOUND` | no | `PersonNotFoundException` | identity |
 | `PLAN_TRANSITION_BATCH_NOT_FOUND` | no | `PlanTransitionBatchNotFoundException` | enrollment |
 | `PLAN_TRANSITION_CANDIDATE_NOT_FOUND` | no | `PlanTransitionCandidateNotFoundException` | enrollment |
+| `PLATFORM_FEEDBACK_ATTACHMENT_NOT_FOUND` | no | `PlatformFeedbackAttachmentNotFoundException` | feedback |
+| `PLATFORM_FEEDBACK_ENTRY_NOT_FOUND` | no | `PlatformFeedbackEntryNotFoundException` | feedback |
+| `PLATFORM_FEEDBACK_NOT_FOUND` | no | `PlatformFeedbackNotFoundException` | feedback |
 | `PRECEPTOR_ASSIGNMENT_NOT_FOUND` | no | `PreceptorAssignmentNotFoundException` | identity |
 | `PRECEPTOR_ASSIGNMENT_SECTION_NOT_FOUND` | no | `PreceptorAssignmentSectionNotFoundException` | identity |
 | `PRECEPTOR_COVERAGE_NOT_FOUND` | no | `PreceptorCoverageNotFoundException` | identity |
@@ -568,6 +582,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COHORT_PROMOTION_ALREADY_ACQUIRED` | no | `CohortPromotionAlreadyAcquiredException` | billing |
 | `COLLECTION_CASE_ALREADY_ASSIGNED` | no | `CollectionCaseAlreadyAssignedException` | crm |
 | `COLLECTION_CASE_STALE` | no | `CollectionCaseStaleException` | crm |
+| `COMMISSION_CLOSURE_PENDING_GRADE_PUBLICATION` | no | `CommissionClosurePendingGradePublicationException` | evaluation |
 | `CONCURRENT_REGULAR_CERTIFICATE_ISSUE` | no | `ConcurrentRegularCertificateIssueException` | graduation |
 | `COREQUISITE_ALREADY_EXISTS` | no | `CorequisiteAlreadyExistsException` | academicstructure |
 | `COURSE_ADMISSION_ALREADY_CHARGED` | no | `CourseAdmissionAlreadyChargedException` | enrollment |
@@ -603,10 +618,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DIRECTOR_APPROVAL_REQUEST_ALREADY_ACTIVE` | no | `DirectorApprovalRequestAlreadyActiveException` | enrollment |
 | `DIRECTOR_FIXED_PERMISSION_NOT_REVOCABLE` | no | `DirectorFixedPermissionNotRevocableException` | identity |
 | `DIRECTOR_ROLE_NOT_CHANGEABLE` | no | `DirectorRoleNotChangeableException` | identity |
+| `DISCOUNT_BUDGET_CEILING_REACHED` | no | `DiscountBudgetCeilingReachedException` | crm |
 | `DISCOUNT_BUDGET_ENTRY_EXCEEDS_HELD` | no | `DiscountBudgetEntryExceedsHeldException` | crm |
 | `DISCOUNT_BUDGET_EXCEPTION_NOT_NEEDED` | no | `DiscountBudgetExceptionNotNeededException` | crm |
 | `DISCOUNT_BUDGET_EXCEPTION_REASON_REQUIRED` | no | `DiscountBudgetExceptionReasonRequiredException` | crm |
-| `DISCOUNT_BUDGET_INSUFFICIENT_BALANCE` | no | `DiscountBudgetInsufficientBalanceException` | crm |
 | `DISCOUNT_BUDGET_LIMIT_BELOW_COMMITTED` | no | `DiscountBudgetLimitBelowCommittedException` | crm |
 | `DISCOUNT_BUDGET_PERIOD_OVERLAP` | no | `DiscountBudgetPeriodOverlapException` | crm |
 | `DISCOUNT_BUDGET_STALE` | no | `DiscountBudgetStaleException` | crm |
@@ -643,14 +658,17 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EQUIVALENCE_ALREADY_VOIDED` | no | `EquivalenceAlreadyVoidedException` | enrollment |
 | `EVALUATION_SCHEME_IN_USE` | no | `EvaluationSchemeInUseException` | evaluation |
 | `EXAM_BOARD_CANCELED` | no | `ExamBoardCanceledException` | evaluation |
+| `EXAM_BOARD_CAPACITY_BELOW_REGISTERED` | no | `ExamBoardCapacityBelowRegisteredException` | evaluation |
 | `EXAM_BOARD_CLOSED` | no | `ExamBoardClosedException` | evaluation |
 | `EXAM_BOARD_FINAL_GRADE_ROW_REJECTED` | no | `ExamBoardFinalGradeRowRejectedException` | evaluation |
+| `EXAM_BOARD_FULL` | no | `ExamBoardFullException` | evaluation |
 | `EXAM_BOARD_HAS_GRADES` | no | `ExamBoardHasGradesException` | evaluation |
 | `EXAM_BOARD_NOT_CLOSED` | no | `ExamBoardNotClosedException` | evaluation |
 | `EXAM_BOARD_NOT_YET_TAKEN` | no | `ExamBoardNotYetTakenException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_AFTER_EXAM_DATE` | no | `ExamBoardRegistrationAfterExamDateException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_NOT_WITHDRAWABLE` | no | `ExamBoardRegistrationNotWithdrawableException` | evaluation |
 | `EXAM_BOARD_REGISTRATION_WITHDRAWN` | no | `ExamBoardRegistrationWithdrawnException` | evaluation |
+| `EXAM_BOARD_TRIBUNAL_MEMBER_ALREADY_ASSIGNED` | no | `ExamBoardTribunalMemberAlreadyAssignedException` | evaluation |
 | `EXAM_BOARD_WITHOUT_TRIBUNAL` | no | `ExamBoardWithoutTribunalException` | evaluation |
 | `EXAM_CERTIFICATE_ALREADY_ISSUED` | no | `ExamCertificateAlreadyIssuedException` | graduation |
 | `EXAM_CERTIFICATE_NOT_REVOCABLE` | no | `ExamCertificateNotRevocableException` | graduation |
@@ -758,6 +776,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `LAST_ACTIVE_ADMIN` | no | `LastActiveAdminException` | platform |
 | `LAST_ACTIVE_DIRECTOR` | no | `LastActiveDirectorException` | identity |
 | `LAST_DIGITAL_PAYMENT_METHOD_REQUIRED` | no | `LastDigitalPaymentMethodRequiredException` | platform |
+| `LAST_EXAM_BOARD_TRIBUNAL_MEMBER` | no | `LastExamBoardTribunalMemberException` | evaluation |
 | `LATE_FEE_CORRECTION_REJECTED` | no | `LateFeeCorrectionRejectedException` | billing |
 | `LATE_FEE_ISSUING_REJECTED` | no | `LateFeeIssuingRejectedException` | billing |
 | `LEGACY_RECEIPT_PENDING_ON_INVOICE` | no | `LegacyReceiptPendingOnInvoiceException` | billing |
@@ -806,7 +825,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PERSON_ALREADY_ACTIVATED` | no | `PersonAlreadyActivatedException` | identity |
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
+| `PLAN_MAPPING_NOT_SUBMITTED` | no | `PlanMappingNotSubmittedException` | academicstructure |
 | `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
+| `PLATFORM_FEEDBACK_STATUS_TRANSITION_INVALID` | no | `PlatformFeedbackStatusTransitionInvalidException` | feedback |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
 | `PRECEPTOR_COVERAGE_BATCH_TOO_LARGE` | no | `PreceptorCoverageBatchTooLargeException` | identity |
@@ -960,6 +981,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CAMPAIGN_OUTSIDE_DEFINITION_WINDOW` | no | `CampaignOutsideDefinitionWindowException` | crm |
 | `CAMPAIGN_PERIOD_INVALID` | no | `CampaignPeriodInvalidException` | crm |
 | `CAMPAIGN_SCOPE_INVALID` | no | `CampaignScopeInvalidException` | crm |
+| `CHAT_PARTICIPANT_NOT_ALLOWED` | no | `ChatParticipantNotAllowedException` | chat |
 | `CLASS_HOUR_MINUTES_REQUIRED` | no | `ClassHourMinutesRequiredException` | academicstructure |
 | `CLASS_SESSION_OBSERVATIONS_TOO_LONG` | no | `ClassSessionObservationsTooLongException` | attendance |
 | `CLASS_SESSION_TOPIC_TOO_LONG` | no | `ClassSessionTopicTooLongException` | attendance |
@@ -979,6 +1001,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `EXAM_CERTIFICATE_BOARD_NOT_HELD` | no | `ExamCertificateBoardNotHeldException` | graduation |
 | `EXAM_CERTIFICATE_REGISTRATION_NOT_ELIGIBLE` | no | `ExamCertificateRegistrationNotEligibleException` | graduation |
 | `EXPORT_ROW_LIMIT_EXCEEDED` | no | `ExportRowLimitExceededException` | shared |
+| `FEEDBACK_ATTACHMENT_MISMATCH` | no | `FeedbackAttachmentMismatchException` | feedback |
 | `FEEDBACK_TOO_MANY_ATTACHMENTS` | no | `FeedbackTooManyAttachmentsException` | feedback |
 | `FIXED_TO_DIRECTOR_PERMISSION_NOT_EDITABLE` | no | `FixedToDirectorPermissionNotEditableException` | identity |
 | `FUTURE_DATE` | no | `FutureDateException` | enrollment |
@@ -1047,6 +1070,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INTERNAL_ERROR` | no | `InvalidBackupStatusFileException` | platform |
 | `INTERNAL_ERROR` | no | `InvalidInvoiceAmountsException` | billing |
 | `INTERNAL_ERROR` | no | `InvoiceStatusInconsistentWithAmountsException` | billing |
+| `INTERNAL_ERROR` | no | `MessageRejectedException` | platform |
 | `INTERNAL_ERROR` | no | `MfaChallengeRequiredException` | identity |
 | `INTERNAL_ERROR` | no | `PaymentSourceIntegrityException` | billing |
 | `INTERNAL_ERROR` | no | `UnsupportedGatewayOperationException` | billing |
@@ -1191,6 +1215,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/collection-cases/{studentId}/tasks` | `CollectionCaseController#createCollectionTask` |
 | POST | `/collection-cases/{studentId}/tasks/{taskId}/complete` | `CollectionCaseController#completeCollectionTask` |
 | POST | `/collection-reminders/impact` | `CollectionReminderImpactController#getImpact` |
+| POST | `/conversations` | `ChatController#startConversation` |
+| POST | `/conversations/{conversationId}/messages` | `ChatController#sendMessage` |
+| POST | `/conversations/{conversationId}/read` | `ChatController#markMessagesAsRead` |
+| POST | `/conversations/{conversationId}/reviews` | `ChatController#reviewConversation` |
 | POST | `/course-enrollments/{id}/payment-plan` | `PaymentPlanSelectionController#selectForCourse` |
 | POST | `/course-enrollments/{id}/student-discounts` | `StudentDiscountController#grantForCourseEnrollment` |
 | POST | `/course-enrollments/{id}/student-discounts/preview` | `StudentDiscountController#previewForCourseEnrollment` |
@@ -1228,6 +1256,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/courses/{id}/subjects` | `CourseSubjectController#addModule` |
 | POST | `/curriculum-plan-mappings/{id}/publish` | `CurriculumPlanMappingController#publish` |
 | POST | `/curriculum-plan-mappings/{id}/refresh-proposals` | `CurriculumPlanMappingController#refreshProposals` |
+| POST | `/curriculum-plan-mappings/{id}/return` | `CurriculumPlanMappingController#returnToDraft` |
+| POST | `/curriculum-plan-mappings/{id}/submit` | `CurriculumPlanMappingController#submit` |
 | POST | `/curriculum-plans/{id}/activate` | `CurriculumPlanController#activate` |
 | POST | `/curriculum-plans/{id}/expire` | `CurriculumPlanController#expire` |
 | POST | `/curriculum-plans/{id}/mappings` | `CurriculumPlanMappingController#create` |
@@ -1264,6 +1294,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/exam-boards/{id}/cancel` | `ExamBoardChangeController#cancel` |
 | POST | `/exam-boards/{id}/close` | `ExamBoardController#close` |
 | POST | `/exam-boards/{id}/exam-certificates/batch` | `ExamBoardCertificateController#issueBatch` |
+| POST | `/exam-boards/{id}/manual-registrations` | `ManualExamBoardRegistrationController#register` |
 | POST | `/exam-boards/{id}/registrations` | `ExamBoardRegistrationController#register` |
 | POST | `/exam-boards/{id}/reopen` | `ExamBoardChangeController#reopen` |
 | POST | `/exam-boards/{id}/reschedule` | `ExamBoardChangeController#reschedule` |
@@ -1274,6 +1305,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/grade-items/{id}/corrections` | `GradeCorrectionController#correctPublishedGrade` |
 | POST | `/grade-items/{id}/recovery` | `ExamRecoveryController#recordExamRecovery` |
 | POST | `/grade-publication/inbox/authorize` | `GradePublicationInboxController#authorizeAll` |
+| POST | `/grading-rule-sets/simulations` | `GradingRuleSimulationController#simulate` |
 | POST | `/graduation-certificate-reviews/batch` | `GraduationCertificateReviewController#decideBatch` |
 | POST | `/graduation-certificate-reviews/{graduationRequestId}/disable` | `GraduationCertificateReviewController#disable` |
 | POST | `/graduation-certificate-reviews/{graduationRequestId}/enable` | `GraduationCertificateReviewController#enable` |
@@ -1401,6 +1433,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/program-subjects/{id}/corequisites` | `ProgramSubjectController#addCorequisite` |
 | POST | `/program-subjects/{id}/deactivate` | `ProgramSubjectController#deactivate` |
 | POST | `/program-subjects/{id}/prerequisites` | `ProgramSubjectController#addPrerequisite` |
+| POST | `/program-subjects/{id}/prerequisites/bulk` | `ProgramSubjectPrerequisiteController#addInBulk` |
 | POST | `/programs` | `ProgramController#create` |
 | POST | `/programs/{id}/activate` | `ProgramController#reactivate` |
 | POST | `/programs/{id}/curriculum-plans` | `CurriculumPlanController#create` |

@@ -29,7 +29,7 @@ public class BillingOperationNotificationListener {
     static final String PRICE_DECIDED_HANDLER = "BillingOperationNotificationListener.notifyPriceChangeDecided";
     static final String CONFIGURATION_CANCELLED_HANDLER = "BillingOperationNotificationListener.notifyConfigurationVersionCancelled";
     static final String DISCOUNT_QUOTA_EXHAUSTED_HANDLER = "BillingOperationNotificationListener.notifyDiscountQuotaExhausted";
-    private static final String DIRECTOR_ROLE = "DIRECTOR";
+    private static final String DECIDE_AUTHORIZATION_PERMISSION = "billing.decide_authorization_request";
 
     private final ProcessedEffectGuard effectGuard;
     private final ApplicationEventPublisher eventPublisher;
@@ -49,7 +49,7 @@ public class BillingOperationNotificationListener {
 
     @ApplicationModuleListener
     public void notifyAuthorizationRequested(AuthorizationRequestedEvent event) {
-        NotificationRecipient recipient = DIRECTOR_ROLE.equals(event.requiredRole())
+        NotificationRecipient recipient = DECIDE_AUTHORIZATION_PERMISSION.equals(event.requiredPermission())
                 ? NotificationTopic.DIRECTOR_APPROVALS : new RequesterRecipient(event.requestedByPersonId());
         sendOnce(event, AUTHORIZATION_REQUESTED_HANDLER, new BillingOperationNotification(
                 NotificationType.AUTHORIZATION_REQUESTED,

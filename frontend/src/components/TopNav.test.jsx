@@ -13,6 +13,9 @@ vi.mock('@/features/people-search/hooks/usePeopleSearchAccess', () => ({ usePeop
 
 const logout = vi.fn();
 const authState = { roles: ['DIRECTOR'] };
+const badge = { canSee: true, hasUnseen: false };
+
+vi.mock('@/features/release-notes/hooks/useReleaseNotesBadge', () => ({ useReleaseNotesBadge: () => badge }));
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
@@ -25,6 +28,8 @@ vi.mock('@/context/AuthContext', () => ({
 afterEach(() => {
   logout.mockClear();
   authState.roles = ['DIRECTOR'];
+  badge.canSee = true;
+  badge.hasUnseen = false;
 });
 
 function renderTopNav({ role = 'director', route = '/director/inicio', filter = () => true, approvalsTo, breakpoint } = {}) {
@@ -349,6 +354,32 @@ describe('TopNav', () => {
     expect(screen.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/perfil');
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
   });
+
+it('offersTheNovedadesEntryInTheUserMenuToThoseWhoCanSeeReleaseNotes', async () => {
+  const user = userEvent.setup();
+  renderTopNav();
+
+  await user.click(trigger(/Mi cuenta/));
+  expect(screen.getByRole('link', { name: 'Novedades' })).toHaveAttribute('href', '/novedades');
+  expect(trigger(/Mi cuenta/).querySelector('[data-testid="release-notes-dot"]')).toBeNull();
+});
+
+it('hidesTheNovedadesEntryWhenTheRoleCannotSeeReleaseNotes', async () => {
+  const user = userEvent.setup();
+  badge.canSee = false;
+  renderTopNav();
+
+  await user.click(trigger(/Mi cuenta/));
+  expect(screen.queryByRole('link', { name: 'Novedades' })).not.toBeInTheDocument();
+});
+
+it('marksTheAvatarWithAHiddenDotAndAnAnnouncedLabelWhenThereAreUnseenNotes', () => {
+  badge.hasUnseen = true;
+  renderTopNav();
+
+  const account = trigger('Mi cuenta, hay novedades sin ver');
+  expect(account.querySelector('[data-testid="release-notes-dot"]')).toHaveAttribute('aria-hidden', 'true');
+});
 
   it('offersTheHelpEntryInTheUserMenuToStaffButNotToStudents', async () => {
     const user = userEvent.setup();

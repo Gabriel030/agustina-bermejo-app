@@ -9,11 +9,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.Set;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class StaffRoleAssignmentPolicy {
-    public static final Set<String> STAFF_ROLES = Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR");
-
     private final CurrentPersonService currentPersonService;
 
     private final EmailChangeRequester emailChangeRequester;
@@ -58,10 +57,12 @@ public class StaffRoleAssignmentPolicy {
     }
 
     public String resolveStaffRole(Person person) {
+        return findStaffRole(person).map(Role::getName).orElse(null);
+    }
+
+    public Optional<Role> findStaffRole(Person person) {
         return person.getRoles().stream()
-                .map(Role::getName)
-                .filter(STAFF_ROLES::contains)
-                .findFirst()
-                .orElse(null);
+                .filter(Role::isAssignableStaff)
+                .findFirst();
     }
 }

@@ -3,6 +3,8 @@ package com.red_escuela.backend.evaluation.specialist;
 import com.red_escuela.backend.academicstructure.dto.InstructorSummaryResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
+import com.red_escuela.backend.evaluation.dto.ExamBoardTribunalMemberResponse;
+import com.red_escuela.backend.evaluation.entity.ExamBoardTribunalRole;
 import com.red_escuela.backend.evaluation.entity.ExamBoardFinalResult;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -23,11 +25,12 @@ class ExamBoardActaPdfWriterTest {
 
     private ExamBoardResponse board() {
         return new ExamBoardResponse(5L, 1L, "Teorías Socioculturales", null, null, 2L, LocalDateTime.of(2026, 12, 10, 18, 30),
-                null, null, "Aula 3", "SCHEDULED", List.of(7L), List.of(new InstructorSummaryResponse(7L, "Ñandú Pérez")), null, null, null, null);
+                null, null, "Aula 3", "SCHEDULED", List.of(7L), List.of(new InstructorSummaryResponse(7L, "Ñandú Pérez")), null, null, null, null, null,
+                null, null, 7L, List.of(new ExamBoardTribunalMemberResponse(7L, "Ñandú Pérez", ExamBoardTribunalRole.PRESIDENT)));
     }
 
     private ExamBoardRegistrationSummaryResponse registrant(String name, String dni, String status, BigDecimal score, ExamBoardFinalResult result) {
-        return new ExamBoardRegistrationSummaryResponse(1L, name, dni, "Carrera", 1, status, score, 1L, null, null, null, null, result, null);
+        return new ExamBoardRegistrationSummaryResponse(1L, name, dni, "Carrera", 1, status, score, 1L, null, null, null, null, result, null, null);
     }
 
     private String textOf(byte[] content) throws IOException {

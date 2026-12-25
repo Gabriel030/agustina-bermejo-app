@@ -46,6 +46,7 @@ public class CommissionClosureApprover {
     private final ClosureSectionEnrollmentLocker enrollmentLocker;
     private final CommissionClosureSnapshotRecorder snapshotRecorder;
     private final ClosureColumnsFinder closureColumnsFinder;
+    private final ClosurePendingPublicationChecker pendingPublicationChecker;
     private final ClosureOutcomeApplier outcomeApplier;
     private final ClosureReportNumberAllocator reportNumberAllocator;
     private final CurrentActorFinder currentActorFinder;
@@ -57,7 +58,7 @@ public class CommissionClosureApprover {
             CommissionClosureStudentRepository closureStudentRepository,
             CommissionClosureExceptionRepository exceptionRepository, ClosureSectionEnrollmentLocker enrollmentLocker,
             CommissionClosureSnapshotRecorder snapshotRecorder, ClosureColumnsFinder closureColumnsFinder,
-            ClosureOutcomeApplier outcomeApplier, ClosureReportNumberAllocator reportNumberAllocator,
+            ClosurePendingPublicationChecker pendingPublicationChecker, ClosureOutcomeApplier outcomeApplier, ClosureReportNumberAllocator reportNumberAllocator,
             CurrentActorFinder currentActorFinder, ApplicationEventPublisher eventPublisher, Clock clock) {
         this.sectionFinder = sectionFinder;
         this.sectionTermEndFinder = sectionTermEndFinder;
@@ -68,6 +69,7 @@ public class CommissionClosureApprover {
         this.enrollmentLocker = enrollmentLocker;
         this.snapshotRecorder = snapshotRecorder;
         this.closureColumnsFinder = closureColumnsFinder;
+        this.pendingPublicationChecker = pendingPublicationChecker;
         this.outcomeApplier = outcomeApplier;
         this.reportNumberAllocator = reportNumberAllocator;
         this.currentActorFinder = currentActorFinder;
@@ -87,6 +89,7 @@ public class CommissionClosureApprover {
         requireApprovable(closure, withoutConfirmation && !closeWithoutTeacherConfirmation);
         LocalDateTime now = LocalDateTime.now(clock);
         requireTermEnded(kind, sectionId, now.toLocalDate());
+        pendingPublicationChecker.requireNoPendingPublication(kind, sectionId);
         if (!closureColumnsFinder.allPublished(closureColumnsFinder.findColumns(kind, sectionId))) {
             throw new PublishedGradesIncompleteException(sectionId);
         }

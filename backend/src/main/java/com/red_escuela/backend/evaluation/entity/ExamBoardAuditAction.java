@@ -1,5 +1,11 @@
 package com.red_escuela.backend.evaluation.entity;
 
 public enum ExamBoardAuditAction {
-    REOPENED
+    REOPENED,
+    TRIBUNAL_MEMBER_REMOVED,
+    TRIBUNAL_MEMBER_REPLACED,
+    CAPACITY_CHANGED,
+    TRIBUNAL_PRESIDENT_ASSIGNED,
+    TRIBUNAL_PRESIDENT_REPLACED,
+    TRIBUNAL_MEMBER_ADDED
 }
