@@ -65,7 +65,7 @@ public class LaterChargesCancellationOnWithdrawal {
         invoiceAccess.discardDraftInvoices(plan.draftInvoiceIds(), DRAFT_DISCARD_REASON, StatusChangeActor.ofProcess(DRAFT_DISCARD_PROCESS));
         if (!plan.requestItems().isEmpty()) {
             pipeline.runOperation(operation, new CancelInvoicesAfterWithdrawalCommand(plan.requestItems(), facts.effectiveDate(), actorResolver.currentPersonId(),
-                    actorResolver.currentActorIsDirectorOrSubdirector(), null));
+                    actorResolver.currentActorAppliesAdjustmentsWithoutApproval(), null));
         }
         plan.automaticInvoiceIds().forEach(invoiceId -> pipeline.runOperation(cancelInvoiceOperation,
                 CancelInvoiceCommand.bySystem(invoiceId, SystemCancellationOrigin.FUTURE_ENROLLMENT_FEE_ON_WITHDRAWAL, FEE_CANCELLATION_JUSTIFICATION)));
