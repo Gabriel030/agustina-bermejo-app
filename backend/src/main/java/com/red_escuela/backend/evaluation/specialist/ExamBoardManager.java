@@ -3,6 +3,7 @@ package com.red_escuela.backend.evaluation.specialist;
 import java.time.Clock;
 import com.red_escuela.backend.evaluation.dto.CreateExamBoardRequest;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
+import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardInstructor;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
@@ -106,6 +107,17 @@ public class ExamBoardManager {
 
     public List<ExamBoard> listAvailableBySubject(Long subjectId) {
         return examBoardRepository.findBySubjectIdAndStatus(subjectId, ExamBoardStatus.SCHEDULED);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ExamBoardResponse> listAvailableResponsesBySubject(Long subjectId) {
+        return listAvailableBySubject(subjectId).stream()
+                .map(examBoard -> ExamBoardResponse.from(examBoard).withRegisteredCount(registeredCountOf(examBoard)))
+                .toList();
+    }
+
+    private int registeredCountOf(ExamBoard examBoard) {
+        return (int) examBoardRegistrationRepository.countByExamBoardIdAndStatus(examBoard.getId(), ExamBoardRegistrationStatus.REGISTERED);
     }
 
     @Transactional
