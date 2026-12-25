@@ -55,6 +55,13 @@ describe('CampaignDetail', () => {
     expect(screen.getByText('Vigente')).toBeInTheDocument();
   });
 
+it('shows that a whole-career campaign has no single cohort', async () => {
+  useCampaign({ campaign: campaignFixture({ programCohortId: null }) });
+  renderDetail();
+
+  expect(await screen.findByText('Todas las cohortes')).toBeInTheDocument();
+});
+
   it('offers activation only for a draft to a user who can manage campaigns', async () => {
     useCampaign({ campaign: campaignFixture({ status: 'DRAFT' }), codes: ['crm.read_campaign'] });
     renderDetail();

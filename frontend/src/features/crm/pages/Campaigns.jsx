@@ -20,6 +20,7 @@ import {
   CAMPAIGN_STATUS_TONE,
   CAMPAIGN_KIND_LABEL,
   campaignPeriodText,
+  cohortLabelOf,
 } from '@/features/crm/lib/campaign';
 import { totalPagesOf } from '@/features/crm/lib/prospectCrm';
 
@@ -58,7 +59,7 @@ function buildColumns({ programNames, definitionNames, cohortLabels }) {
       cell: ({ row }) => (
         <div className="flex flex-col">
           <span className="text-size-13 font-semibold text-ink">{programNames.get(row.original.programId) ?? '—'}</span>
-          <span className="text-size-12 text-ink-soft">{cohortLabels.get(row.original.programCohortId) ?? '—'}</span>
+          <span className="text-size-12 text-ink-soft">{cohortLabelOf(row.original, cohortLabels)}</span>
         </div>
       ),
     },

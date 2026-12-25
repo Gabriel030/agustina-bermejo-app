@@ -5,6 +5,7 @@ import { FieldError } from '@/components/FieldError';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -18,7 +19,7 @@ import {
   definitionWindowText,
   discountValueText,
 } from '@/features/crm/lib/campaign';
-import { CAMPAIGN_NAME_MAX_LENGTH } from '@/features/crm/lib/campaignForm';
+import { CAMPAIGN_NAME_MAX_LENGTH, CAMPAIGN_SCOPES } from '@/features/crm/lib/campaignForm';
 
 function FieldBlock({ id, label, error, children }) {
   return (
@@ -95,6 +96,21 @@ export function CampaignCreate() {
 
           <Card className="flex flex-col gap-4 p-5">
             <h2 className="text-size-16 font-semibold text-ink">Alcance</h2>
+            <RadioGroup
+              aria-label="Alcance"
+              value={draft.scope}
+              onValueChange={creation.changeScope}
+              className="grid gap-2 md:grid-cols-2"
+            >
+              <Label className="flex items-center gap-2.5 text-size-14 text-ink">
+                <RadioGroupItem value={CAMPAIGN_SCOPES.CAREER} />
+                Toda la carrera
+              </Label>
+              <Label className="flex items-center gap-2.5 text-size-14 text-ink">
+                <RadioGroupItem value={CAMPAIGN_SCOPES.COHORT} />
+                Una cohorte
+              </Label>
+            </RadioGroup>
             <div className="grid gap-4 md:grid-cols-2">
               <FieldBlock id="campaign-program" label="Carrera" error={errors.programId}>
                 <NativeSelect
@@ -111,22 +127,24 @@ export function CampaignCreate() {
                   ))}
                 </NativeSelect>
               </FieldBlock>
-              <FieldBlock id="campaign-cohort" label="Cohorte" error={errors.programCohortId}>
-                <NativeSelect
-                  id="campaign-cohort"
-                  value={draft.programCohortId}
-                  disabled={!draft.programId}
-                  aria-invalid={Boolean(errors.programCohortId)}
-                  onChange={(event) => creation.updateDraft({ programCohortId: event.target.value })}
-                >
-                  <NativeSelectOption value="">Elegí una cohorte</NativeSelectOption>
-                  {creation.cohorts.map((cohort) => (
-                    <NativeSelectOption key={cohort.id} value={String(cohort.id)}>
-                      {cohort.label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </FieldBlock>
+              {creation.draft.scope === CAMPAIGN_SCOPES.COHORT && (
+                <FieldBlock id="campaign-cohort" label="Cohorte" error={errors.programCohortId}>
+                  <NativeSelect
+                    id="campaign-cohort"
+                    value={draft.programCohortId}
+                    disabled={!draft.programId}
+                    aria-invalid={Boolean(errors.programCohortId)}
+                    onChange={(event) => creation.updateDraft({ programCohortId: event.target.value })}
+                  >
+                    <NativeSelectOption value="">Elegí una cohorte</NativeSelectOption>
+                    {creation.cohorts.map((cohort) => (
+                      <NativeSelectOption key={cohort.id} value={String(cohort.id)}>
+                        {cohort.label}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
+                </FieldBlock>
+              )}
             </div>
           </Card>
 

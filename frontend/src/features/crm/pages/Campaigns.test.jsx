@@ -78,6 +78,14 @@ describe('Campaigns list', () => {
     expect(within(table).getByText('Borrador')).toBeInTheDocument();
   });
 
+it('shows that a whole-career campaign applies to every cohort', async () => {
+  useCatalog({ campaigns: [campaignFixture({ id: 3, name: 'Promo toda la carrera', programCohortId: null, status: 'ACTIVE' })] });
+  renderPage();
+
+  await screen.findByText('Promo toda la carrera');
+  expect(screen.getByText('Todas las cohortes')).toBeInTheDocument();
+});
+
   it('asks the server for the status of the segment chosen in the URL', async () => {
     const statusesSeen = [];
     useCatalog();
