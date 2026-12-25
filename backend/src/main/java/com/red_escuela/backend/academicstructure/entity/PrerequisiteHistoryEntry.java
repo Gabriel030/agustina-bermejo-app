@@ -49,6 +49,14 @@ public class PrerequisiteHistoryEntry {
     private RequirementType requirementType;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "exam_requirement_type", updatable = false)
+    private RequirementType examRequirementType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "promotion_requirement_type", updatable = false)
+    private RequirementType promotionRequirementType;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "action", nullable = false, updatable = false)
     private PrerequisiteHistoryAction action;
 

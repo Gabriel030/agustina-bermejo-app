@@ -142,7 +142,7 @@ public class CurriculumPlanService {
                 ProgramSubjectPrerequisite copy = new ProgramSubjectPrerequisite();
                 copy.setProgramSubject(copiesBySourceEntryId.get(entry.getId()));
                 copy.setPrerequisiteProgramSubject(copiesBySourceEntryId.get(prerequisite.getPrerequisiteProgramSubject().getId()));
-                copy.setRequirementType(prerequisite.getRequirementType());
+                copy.applyRequirements(prerequisite.requirements());
                 copy.setMinGrade(prerequisite.getMinGrade());
                 copy.setNotes(prerequisite.getNotes());
                 prerequisiteRepository.save(copy);

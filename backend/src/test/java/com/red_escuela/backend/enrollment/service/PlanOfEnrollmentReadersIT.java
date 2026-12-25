@@ -250,7 +250,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         ProgramSubject algebraEntry = addToProgram(program, algebra, 1);
         ProgramSubject analysisEntry = addToProgram(program, analysis, 2);
         programSubjectService.addPrerequisite(analysisEntry.getId(),
-                new AddPrerequisiteRequest(algebraEntry.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(algebraEntry.getId(), RequirementType.APPROVED, null, null, null, null));
         ProgramCohort cohort = persistOpenCohort(program);
         Student student = persistStudent("72000001");
         entityManager.flush();
@@ -282,7 +282,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
                 onlyInNewPlan.getId(), ProgramSubjectCategory.MANDATORY, 2, CurricularTerm.FIRST, 300, null, null, null));
         Long algebraEntryInNewPlan = programCurriculumFinder.findProgramSubjectOfPlan(draft.id(), algebra.getId()).orElseThrow().id();
         programSubjectService.addPrerequisite(newEntry.getId(),
-                new AddPrerequisiteRequest(algebraEntryInNewPlan, RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(algebraEntryInNewPlan, RequirementType.APPROVED, null, null, null, null));
         activateCurriculumPlanUseCase.activate(draft.id(), ActivateCurriculumPlanRequest.empty());
         entityManager.flush();
 
@@ -300,7 +300,7 @@ class PlanOfEnrollmentReadersIT extends AbstractIntegrationTest {
         ProgramSubject algebraEntry = addToProgram(program, algebra, 1);
         ProgramSubject analysisEntry = addToProgram(program, analysis, 2);
         programSubjectService.addPrerequisite(analysisEntry.getId(),
-                new AddPrerequisiteRequest(algebraEntry.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(algebraEntry.getId(), RequirementType.APPROVED, null, null, null, null));
         ProgramCohort cohort = persistOpenCohort(program);
         Student student = persistStudent("72000004");
         entityManager.flush();

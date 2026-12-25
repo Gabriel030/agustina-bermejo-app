@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.academicstructure.domain.PrerequisiteMoment;
 import com.red_escuela.backend.enrollment.api.PrerequisiteAssessment;
 import com.red_escuela.backend.enrollment.api.ProgramPrerequisiteEvaluator;
 import com.red_escuela.backend.evaluation.exception.FinalExamPrerequisitesNotApprovedException;
@@ -19,7 +20,7 @@ public class FinalExamPrerequisiteChecker {
 
     public void requireAllApprovedOrWaived(Long programEnrollmentId, Long subjectId, Long enrollmentId) {
         List<Map<String, Object>> pending = programPrerequisiteEvaluator
-                .findUnmetForFinalExamOrEmptyOutsidePlan(programEnrollmentId, subjectId).stream()
+                .findUnmetAtOrEmptyOutsidePlan(programEnrollmentId, subjectId, PrerequisiteMoment.EXAM).stream()
                 .map(FinalExamPrerequisiteChecker::pendingPrerequisiteOf)
                 .toList();
         if (!pending.isEmpty()) {
