@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  applyStatusMatrixFilterChanges,
-  cohortsOfPlan,
-  countActiveStatusMatrixFilters,
-  readStatusMatrixFilters,
-  statusMatrixSearchParams,
-} from '@/features/reports/lib/statusMatrix';
+import { applyReportFilterChanges, cohortsOfPlan } from '@/features/reports/lib/reportFilters';
+import { countActiveStatusMatrixFilters, readStatusMatrixFilters, statusMatrixSearchParams } from '@/features/reports/lib/statusMatrix';
 
 describe('statusMatrix filters', () => {
   it('reads an empty URL as the default filters with name order', () => {
@@ -25,7 +20,7 @@ describe('statusMatrix filters', () => {
   it('removes a filter from the URL when it goes back to its empty value', () => {
     const current = new URLSearchParams('planId=12&pendingFinals=true&cell=RETAKE');
 
-    const next = applyStatusMatrixFilterChanges(current, { pendingFinals: false, cell: '' });
+    const next = applyReportFilterChanges(current, { pendingFinals: false, cell: '' });
 
     expect(next.toString()).toBe('planId=12');
     expect(current.get('pendingFinals')).toBe('true');
@@ -34,7 +29,7 @@ describe('statusMatrix filters', () => {
   it('sends only the active filters to the server and omits empty ones', () => {
     const filters = readStatusMatrixFilters(new URLSearchParams('planId=12&retakes=true&entryYear=2024'));
 
-    expect(statusMatrixSearchParams(filters, '  Acosta ').toString()).toBe('planId=12&sort=NAME&q=Acosta&entryYear=2024&retakes=true');
+    expect(statusMatrixSearchParams(filters, '  Acosta ').toString()).toBe('planId=12&q=Acosta&entryYear=2024&sort=NAME&retakes=true');
   });
 
   it('counts the active filters and the search text together', () => {

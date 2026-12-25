@@ -1,6 +1,8 @@
+import { commonReportSearchParams, countActiveCommonReportFilters, readCommonReportFilters } from '@/features/reports/lib/reportFilters';
+
 export const STATUS_MATRIX_REPORT_TYPE = 'STATUS_MATRIX';
+export const STATUS_MATRIX_REPORT_PATH = 'status-matrix';
 export const STATUS_MATRIX_PAGE_SIZE = 25;
-export const STATUS_MATRIX_SEARCH_DEBOUNCE_MS = 300;
 
 export const CELL_STATUS = {
   APPROVED: { label: 'Aprobada', tone: 'success' },
@@ -21,21 +23,11 @@ export const STATUS_MATRIX_SORT_OPTIONS = [
   { value: 'PROGRESS', label: 'Por avance' },
 ];
 
-export const PLAN_STATUS_LABELS = { ACTIVE: 'Vigente', DRAFT: 'Borrador', EXPIRED: 'Vencido' };
-
-export const EXPORT_FORMAT_LABELS = {
-  PDF: { option: 'PDF con membrete', description: 'Con logo, filtros, fecha de emisión y firmas', busy: 'Generando PDF…', noun: 'el PDF' },
-  XLSX: { option: 'Planilla', description: 'Archivo .xlsx para seguir trabajando los datos', busy: 'Generando planilla…', noun: 'la planilla' },
-};
-
 const FLAG_FILTERS = ['remainingSubjects', 'pendingFinals', 'retakes'];
 
 export function readStatusMatrixFilters(searchParams) {
   return {
-    planId: searchParams.get('planId') ?? '',
-    programId: searchParams.get('programId') ?? '',
-    cohortId: searchParams.get('cohortId') ?? '',
-    entryYear: searchParams.get('entryYear') ?? '',
+    ...readCommonReportFilters(searchParams),
     cell: searchParams.get('cell') ?? '',
     sort: searchParams.get('sort') ?? 'NAME',
     remainingSubjects: searchParams.get('remainingSubjects') === 'true',
@@ -44,21 +36,9 @@ export function readStatusMatrixFilters(searchParams) {
   };
 }
 
-export function applyStatusMatrixFilterChanges(searchParams, changes) {
-  const next = new URLSearchParams(searchParams);
-  Object.entries(changes).forEach(([key, value]) => {
-    if (value === '' || value === false || value == null) next.delete(key);
-    else next.set(key, String(value));
-  });
-  return next;
-}
-
 export function statusMatrixSearchParams(filters, search) {
-  const params = new URLSearchParams({ planId: filters.planId, sort: filters.sort });
-  const trimmedSearch = search.trim();
-  if (trimmedSearch) params.set('q', trimmedSearch);
-  if (filters.cohortId) params.set('cohortId', filters.cohortId);
-  if (filters.entryYear) params.set('entryYear', filters.entryYear);
+  const params = commonReportSearchParams(filters, search);
+  params.set('sort', filters.sort);
   if (filters.cell) params.set('cell', filters.cell);
   FLAG_FILTERS.forEach((flag) => {
     if (filters[flag]) params.set(flag, 'true');
@@ -68,10 +48,5 @@ export function statusMatrixSearchParams(filters, search) {
 
 export function countActiveStatusMatrixFilters(filters, search) {
   const flags = FLAG_FILTERS.filter((flag) => filters[flag]).length;
-  return flags + [filters.cohortId, filters.entryYear, filters.cell, search.trim()].filter(Boolean).length;
-}
-
-export function cohortsOfPlan(cohorts, planId) {
-  if (!planId) return [];
-  return (cohorts ?? []).filter((cohort) => String(cohort.planId) === planId);
+  return flags + (filters.cell ? 1 : 0) + countActiveCommonReportFilters(filters, search);
 }
