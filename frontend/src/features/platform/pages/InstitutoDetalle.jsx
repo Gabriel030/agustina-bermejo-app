@@ -16,6 +16,7 @@ import { PendingChangesBar } from '@/features/platform/components/PendingChanges
 import { useInstituteDraft } from '@/features/platform/hooks/useInstituteDraft';
 import { InstituteDataTab } from '@/features/platform/components/InstituteDataTab';
 import { InstituteModulesTab } from '@/features/platform/components/InstituteModulesTab';
+import { InstituteHealthTab } from '@/features/platform/components/InstituteHealthTab';
 import { InstituteHistoryTab } from '@/features/platform/components/InstituteHistoryTab';
 import { InstituteCredentialTab } from '@/features/platform/components/InstituteCredentialTab';
 import { InstituteFeatureDialog } from '@/features/platform/components/InstituteFeatureDialog';
@@ -46,6 +47,7 @@ function InstituteDetail({ institute, institutes }) {
           <TabsTrigger value="admins">ADMINs</TabsTrigger>
           <TabsTrigger value="branding">Logos</TabsTrigger>
           <TabsTrigger value="modules">Módulos</TabsTrigger>
+          <TabsTrigger value="health">Salud</TabsTrigger>
           <TabsTrigger value="history">Historial</TabsTrigger>
           <TabsTrigger value="credential">Credencial</TabsTrigger>
         </TabsList>
@@ -60,6 +62,9 @@ function InstituteDetail({ institute, institutes }) {
         </TabsContent>
         <TabsContent value="modules" className="pt-4">
           <InstituteModulesTab rows={moduleRowsOf(institute)} onToggle={(code, enabled) => setChange({ code, enabled })} />
+        </TabsContent>
+        <TabsContent value="health" className="pt-4">
+          <InstituteHealthTab instituteId={institute.id} />
         </TabsContent>
         <TabsContent value="history" className="pt-4">
           <InstituteHistoryTab instituteId={institute.id} />
