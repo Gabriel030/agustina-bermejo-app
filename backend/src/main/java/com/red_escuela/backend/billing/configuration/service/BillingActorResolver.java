@@ -1,7 +1,9 @@
 package com.red_escuela.backend.billing.configuration.service;
 
+import com.red_escuela.backend.billing.operation.DirectApplicationPermission;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
+import com.red_escuela.backend.shared.permission.PermissionGate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -9,9 +11,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class BillingActorResolver {
     private final CurrentActorFinder currentActorFinder;
+    private final PermissionGate permissionGate;
 
-    public BillingActorResolver(CurrentActorFinder currentActorFinder) {
+    public BillingActorResolver(CurrentActorFinder currentActorFinder, PermissionGate permissionGate) {
         this.currentActorFinder = currentActorFinder;
+        this.permissionGate = permissionGate;
     }
 
     public Long currentPersonId() {
@@ -21,6 +25,11 @@ public class BillingActorResolver {
     public Long currentPersonIdOr(Long fallbackPersonId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication == null || !authentication.isAuthenticated() ? fallbackPersonId : currentPersonId();
+    }
+
+    public boolean currentActorAppliesPricingAndConfigurationWithoutApproval() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return permissionGate.allows(authentication, DirectApplicationPermission.PRICING_AND_CONFIGURATION.code());
     }
 
     public boolean currentActorIsDirectorOrSubdirector() {

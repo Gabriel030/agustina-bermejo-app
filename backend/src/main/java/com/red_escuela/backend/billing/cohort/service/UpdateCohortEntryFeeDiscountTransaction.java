@@ -43,7 +43,7 @@ public class UpdateCohortEntryFeeDiscountTransaction {
         LocalDate today = LocalDate.now(clock);
         if (!discount.equals(configurationReader.cohortEntryDiscountEffectiveOn(cohortId, today))) {
             pipeline.runOperation(operation, new ChangeBillingConfigurationCommand(ConfigurationTopic.ofCohortEntry(cohortId), new CohortEntryDiscount(discount),
-                            today, CHANGE_REASON, actorResolver.currentPersonIdOr(cohort.createdByPersonId()), actorResolver.currentActorIsDirectorOrSubdirector()))
+                            today, CHANGE_REASON, actorResolver.currentPersonIdOr(cohort.createdByPersonId()), actorResolver.currentActorAppliesPricingAndConfigurationWithoutApproval()))
                     .resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);
         }
         return cohort;
