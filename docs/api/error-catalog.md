@@ -344,6 +344,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NOT_SECTION_LEAD_INSTRUCTOR` | no | `NotSectionLeadInstructorException` | evaluation |
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
 | `PERMISSION_GRID_FORBIDDEN` | no | `PermissionGridForbiddenException` | identity |
+| `PLAN_MAPPING_NOT_SEGREGATED` | no | `PlanMappingNotSegregatedException` | academicstructure |
 | `REFRESH_CSRF_REJECTED` | no | `RefreshCsrfRejectedException` | identity |
 | `ROLE_NOT_ASSIGNABLE_BY_ACTOR` | no | `RoleNotAssignableByActorException` | identity |
 | `SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN` | no | `SubjectDebtBlockChangeForbiddenException` | academicstructure |
@@ -806,6 +807,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PERSON_ALREADY_ACTIVATED` | no | `PersonAlreadyActivatedException` | identity |
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
+| `PLAN_MAPPING_NOT_SUBMITTED` | no | `PlanMappingNotSubmittedException` | academicstructure |
 | `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
@@ -1220,6 +1222,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/courses/{id}/subjects` | `CourseSubjectController#addModule` |
 | POST | `/curriculum-plan-mappings/{id}/publish` | `CurriculumPlanMappingController#publish` |
 | POST | `/curriculum-plan-mappings/{id}/refresh-proposals` | `CurriculumPlanMappingController#refreshProposals` |
+| POST | `/curriculum-plan-mappings/{id}/return` | `CurriculumPlanMappingController#returnToDraft` |
+| POST | `/curriculum-plan-mappings/{id}/submit` | `CurriculumPlanMappingController#submit` |
 | POST | `/curriculum-plans/{id}/activate` | `CurriculumPlanController#activate` |
 | POST | `/curriculum-plans/{id}/expire` | `CurriculumPlanController#expire` |
 | POST | `/curriculum-plans/{id}/mappings` | `CurriculumPlanMappingController#create` |
