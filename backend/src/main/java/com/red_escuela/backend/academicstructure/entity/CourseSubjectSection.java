@@ -46,6 +46,16 @@ public class CourseSubjectSection {
         return courseSubject != null && courseSubject.getEvaluationSchemeId() != null ? courseSubject.getEvaluationSchemeId() : evaluationSchemeId;
     }
 
+    @Column(name = "grading_rule_set_id")
+    private Long gradingRuleSetId;
+
+    public Long effectiveGradingRuleSetId() {
+        if (gradingRuleSetId != null) {
+            return gradingRuleSetId;
+        }
+        return courseSubject == null ? null : courseSubject.getGradingRuleSetId();
+    }
+
     @Column(name = "schedule")
     private String schedule;
 

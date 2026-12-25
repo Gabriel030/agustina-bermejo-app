@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.usecase;
 
+import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.evaluation.dto.CreateGradingRuleSetRequest;
 import com.red_escuela.backend.evaluation.dto.GradingRuleRequest;
@@ -11,6 +12,7 @@ import com.red_escuela.backend.evaluation.dto.SaveGradingRuleSetDraftRequest;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetStatus;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetVersionState;
 import com.red_escuela.backend.evaluation.exception.GradingRuleSetHasNoDraftException;
+import com.red_escuela.backend.evaluation.exception.GradingRuleSetNoUpcomingCycleException;
 import com.red_escuela.backend.evaluation.exception.GradingRuleSetNotFoundException;
 import com.red_escuela.backend.evaluation.exception.GradingRuleSetRetiredException;
 import com.red_escuela.backend.evaluation.exception.GradingRuleSetRevisionMismatchException;
@@ -35,6 +37,7 @@ import com.red_escuela.backend.shared.audit.AuditLogRepository;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.Grade;
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.testsupport.TermFixtures;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +50,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -99,6 +103,16 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
     @AfterEach
     void clearAuthentication() {
         SecurityContextHolder.clearContext();
+    }
+
+    private Term persistTerm(String description, LocalDateTime start, StatusType status) {
+        Term term = TermFixtures.newTerm();
+        term.setYear(start.getYear());
+        term.setDescription(description);
+        term.setStatus(status);
+        term.setStartDate(start);
+        entityManager.persist(term);
+        return term;
     }
 
     private static Grade grade(String value) {
@@ -261,6 +275,7 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
         GradingRuleSetDetailResponse created = createFromSystemDefault("Original");
         GradingRuleSetDetailResponse published = publishUseCase.publishGradingRuleSet(created.id());
         GradingRuleSetDetailResponse edited = saveDraft(published, "Original", failsOrGoesToFinal());
+        persistTerm("2999-1C", LocalDateTime.of(2999, 3, 1, 0, 0), StatusType.ACTIVE);
 
         GradingRuleSetDetailResponse republished = publishUseCase.publishGradingRuleSet(edited.id());
 
@@ -272,6 +287,43 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
                 "select count(v) from GradingRuleSetVersionEntity v where v.ruleSet.id = :id", Long.class)
                 .setParameter("id", created.id()).getSingleResult();
         assertThat(storedVersions).isEqualTo(2L);
+    }
+
+    @Test
+    void givenTheFirstPublication_whenPublished_thenTheVersionIsInForceFromAlways() {
+        GradingRuleSetDetailResponse created = createFromSystemDefault("Original");
+
+        GradingRuleSetDetailResponse published = publishUseCase.publishGradingRuleSet(created.id());
+
+        assertThat(published.publishedVersion().validFromCycleId()).isNull();
+    }
+
+    @Test
+    void givenAPublishedSetAndSeveralTerms_whenANewVersionIsPublished_thenItRulesFromTheNearestUpcomingActiveTerm() {
+        GradingRuleSetDetailResponse created = createFromSystemDefault("Original");
+        GradingRuleSetDetailResponse published = publishUseCase.publishGradingRuleSet(created.id());
+        GradingRuleSetDetailResponse edited = saveDraft(published, "Original", failsOrGoesToFinal());
+        persistTerm("2000-1C", LocalDateTime.of(2000, 3, 1, 0, 0), StatusType.ACTIVE);
+        persistTerm("2998-1C", LocalDateTime.of(2998, 3, 1, 0, 0), StatusType.INACTIVE);
+        Term nearest = persistTerm("2999-1C", LocalDateTime.of(2999, 3, 1, 0, 0), StatusType.ACTIVE);
+        persistTerm("2999-2C", LocalDateTime.of(2999, 8, 1, 0, 0), StatusType.ACTIVE);
+
+        GradingRuleSetDetailResponse republished = publishUseCase.publishGradingRuleSet(edited.id());
+
+        assertThat(republished.publishedVersion().validFromCycleId()).isEqualTo(nearest.getId());
+    }
+
+    @Test
+    void givenAPublishedSetAndNoUpcomingTerm_whenANewVersionIsPublished_thenIsRejectedAndTheDraftIsKept() {
+        GradingRuleSetDetailResponse created = createFromSystemDefault("Original");
+        GradingRuleSetDetailResponse published = publishUseCase.publishGradingRuleSet(created.id());
+        GradingRuleSetDetailResponse edited = saveDraft(published, "Original", failsOrGoesToFinal());
+        persistTerm("2000-1C", LocalDateTime.of(2000, 3, 1, 0, 0), StatusType.ACTIVE);
+
+        assertThatThrownBy(() -> publishUseCase.publishGradingRuleSet(edited.id()))
+                .isInstanceOf(GradingRuleSetNoUpcomingCycleException.class);
+
+        assertThat(getUseCase.getGradingRuleSet(created.id()).draftVersion().number()).isEqualTo(2);
     }
 
     @Test

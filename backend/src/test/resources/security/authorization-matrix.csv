@@ -239,6 +239,13 @@ PUT,/grading-rule-sets/{id}/draft,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 POST,/grading-rule-sets/{id}/publish,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 POST,/grading-rule-sets/{id}/copy,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
 POST,/grading-rule-sets/{id}/retire,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/subjects/grading-rule-set-assignments,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""subjectIds"":[0],""gradingRuleSetId"":null}"
+POST,/subjects/grading-rule-set-assignments/preview,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""subjectIds"":[0],""gradingRuleSetId"":null}"
+PUT,/course-subjects/{id}/grading-rule-set,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradingRuleSetId"":null}"
+PUT,/program-sections/{id}/grading-rule-set,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradingRuleSetId"":null}"
+PUT,/course-sections/{id}/grading-rule-set,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradingRuleSetId"":null}"
+GET,/program-sections/{id}/grading-rule-set,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/course-sections/{id}/grading-rule-set,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/graduation-requests/{id}/debt-summary,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

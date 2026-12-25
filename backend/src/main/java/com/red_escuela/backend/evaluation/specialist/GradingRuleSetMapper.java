@@ -119,7 +119,8 @@ public class GradingRuleSetMapper {
     private GradingRuleSetVersionResponse toVersionResponse(GradingRuleSetVersionEntity version) {
         List<GradingRuleResponse> rules = version.getRules().stream().map(this::toRuleResponse).toList();
         return new GradingRuleSetVersionResponse(
-                version.getNumber(), version.getState(), version.getPublishedAt(), version.getPublishedById(), rules);
+                version.getNumber(), version.getState(), version.getPublishedAt(), version.getPublishedById(),
+                version.getValidFromCycleId(), rules);
     }
 
     private GradingRuleResponse toRuleResponse(GradingRuleEntity rule) {

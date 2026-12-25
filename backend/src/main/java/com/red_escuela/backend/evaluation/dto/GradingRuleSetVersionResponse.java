@@ -11,5 +11,6 @@ public record GradingRuleSetVersionResponse(
         GradingRuleSetVersionState state,
         @Schema(nullable = true) LocalDateTime publishedAt,
         @Schema(nullable = true) Long publishedById,
+        @Schema(nullable = true) Long validFromCycleId,
         List<GradingRuleResponse> rules) {
 }
