@@ -100,7 +100,7 @@ class AuthorizationCallerAccessTest {
 
     @Test
     void givenDelegatedReader_whenScopingTheInbox_thenSeesOnlyOwnRequests() {
-        useGrid(preceptorDelegatedReadAndDecide());
+        useGrid(Map.of("ADMINISTRATIVO", Set.of(READ), "PRECEPTOR", Set.of(READ)));
         callerWithRoles("PRECEPTOR");
 
         assertSeesOnlyOwnRequests();
@@ -131,12 +131,44 @@ class AuthorizationCallerAccessTest {
     }
 
     @Test
-    void givenAdministrativeSubdirectorOrDelegate_whenDecidingARequest_thenIsRefusedEvenWithTheGridGrant() {
+    void givenAdministrativeOrSubdirectorWithoutTheDecideGrant_whenDecidingARequest_thenIsRefused() {
         useGrid(preceptorDelegatedReadAndDecide());
-        for (String[] roles : new String[][]{{"ADMINISTRATIVO"}, {"SUBDIRECTOR", "ADMINISTRATIVO"}, {"PRECEPTOR"}}) {
+        for (String[] roles : new String[][]{{"ADMINISTRATIVO"}, {"SUBDIRECTOR", "ADMINISTRATIVO"}}) {
             callerWithRoles(roles);
 
             assertThatThrownBy(() -> access.requireMayDecide(requestedBy(REQUESTER_ID), DECIDER_ID)).isInstanceOf(AuthorizationRequestAccessDeniedException.class);
         }
+    }
+
+    @Test
+    void givenDelegateWithTheDecideGrant_whenDecidingARequestOfSomeoneElse_thenIsAllowed() {
+        useGrid(preceptorDelegatedReadAndDecide());
+        callerWithRoles("PRECEPTOR");
+
+        access.requireMayDecide(requestedBy(REQUESTER_ID), DECIDER_ID);
+    }
+
+    @Test
+    void givenDelegateWithTheDecideGrant_whenDecidingOwnRequest_thenIsRefused() {
+        useGrid(preceptorDelegatedReadAndDecide());
+        callerWithRoles("PRECEPTOR");
+
+        assertThatThrownBy(() -> access.requireMayDecide(requestedBy(DECIDER_ID), DECIDER_ID)).isInstanceOf(OwnAuthorizationRequestDecisionException.class);
+    }
+
+    @Test
+    void givenDelegateWithTheDecideGrant_whenScopingTheInbox_thenSeesEveryRequest() {
+        useGrid(preceptorDelegatedReadAndDecide());
+        callerWithRoles("PRECEPTOR");
+
+        assertThat(access.scopeOfCurrentCaller().includes(requestedBy(REQUESTER_ID))).isTrue();
+    }
+
+    @Test
+    void givenRoleNamedDirectorWithoutTheDecideGrant_whenDecidingARequest_thenIsRefused() {
+        store.replace(new PermissionSnapshot(Map.of("DIRECTOR", Set.of(READ))));
+        callerWithRoles("DIRECTOR");
+
+        assertThatThrownBy(() -> access.requireMayDecide(requestedBy(REQUESTER_ID), DECIDER_ID)).isInstanceOf(AuthorizationRequestAccessDeniedException.class);
     }
 }

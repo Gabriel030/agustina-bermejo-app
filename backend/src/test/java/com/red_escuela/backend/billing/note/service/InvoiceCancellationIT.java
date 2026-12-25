@@ -168,8 +168,8 @@ class InvoiceCancellationIT extends AbstractInvoiceCancellationIT {
         MvcResult pending = requestCancellation(scenario.invoiceId(), newStaff("ADMINISTRATIVO"), cancellationBody("BILLING_ERROR", "Error"), 202);
 
         long requestId = pendingRequestId(pending);
-        assertThat(jdbc.queryForMap("select status, operation_type, required_role from authorization_request where id = ?", requestId))
-                .containsEntry("status", "PENDING").containsEntry("operation_type", "CANCEL_INVOICE").containsEntry("required_role", "DIRECTOR");
+        assertThat(jdbc.queryForMap("select status, operation_type, required_permission from authorization_request where id = ?", requestId))
+                .containsEntry("status", "PENDING").containsEntry("operation_type", "CANCEL_INVOICE").containsEntry("required_permission", "billing.decide_authorization_request");
         assertThat(creditNoteCount()).isEqualTo(notesBefore);
         assertThat(ledgerEntryCount(scenario.accountId())).isEqualTo(entriesBefore);
         assertThat(paymentStatusOf(scenario.invoiceId())).isEqualTo("PENDING");
