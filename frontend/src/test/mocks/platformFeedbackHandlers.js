@@ -32,7 +32,7 @@ export const platformFeedbackStatusInvalidTransitionHandler = http.put(STATUS, (
 
 export const platformFeedbackNoteHandler = http.post(NOTES, async ({ request }) => {
   const { body = 'Nota' } = await request.json().catch(() => ({}));
-  return HttpResponse.json(platformFeedbackNote({ body }));
+  return HttpResponse.json(platformFeedbackNote({ body }), { status: 201 });
 });
 
 export const platformFeedbackAttachmentHandler = http.get(ATTACHMENT, () => new HttpResponse(PNG_BYTES, { headers: { 'Content-Type': 'image/png' } }));

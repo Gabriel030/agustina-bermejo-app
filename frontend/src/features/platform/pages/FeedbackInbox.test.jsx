@@ -176,7 +176,7 @@ describe('FeedbackInbox', () => {
       http.post(`${API}/platform/feedback/:id/notes`, async ({ request }) => {
         const body = await request.json();
         noteBodies.push(body);
-        return HttpResponse.json({ id: '7d1d0a52-5f0a-4b53-9a52-9a7d1d2f3c12', body: body.body, authorName: 'Gabriel Antonietti', createdAt: '2026-12-22T10:00:00Z' });
+        return HttpResponse.json({ id: '7d1d0a52-5f0a-4b53-9a52-9a7d1d2f3c12', body: body.body, authorName: 'Gabriel Antonietti', createdAt: '2026-12-22T10:00:00Z' }, { status: 201 });
       }),
     );
     const user = userEvent.setup();
