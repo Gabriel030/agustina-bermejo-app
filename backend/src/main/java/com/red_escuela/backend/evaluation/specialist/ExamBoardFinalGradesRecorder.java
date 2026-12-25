@@ -1,6 +1,5 @@
 package com.red_escuela.backend.evaluation.specialist;
 
-import com.red_escuela.backend.evaluation.dto.CreateGradeItemRequest;
 import com.red_escuela.backend.evaluation.dto.ExamBoardFinalGradeEntryRequest;
 import com.red_escuela.backend.evaluation.dto.ExamBoardFinalGradesResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
@@ -8,7 +7,6 @@ import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
-import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.evaluation.exception.ExamBoardCanceledException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardClosedException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardFinalGradeRowRejectedException;
@@ -34,7 +32,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -49,6 +46,7 @@ public class ExamBoardFinalGradesRecorder {
     private final GradeItemRecorder gradeItemRecorder;
     private final ExamBoardRegistrationSummaryBuilder summaryBuilder;
     private final ExamBoardTakenChecker takenChecker;
+    private final ExamBoardFinalScoreApplier finalScoreApplier;
 
     public ExamBoardFinalGradesRecorder(
             ExamBoardRepository examBoardRepository,
@@ -57,7 +55,8 @@ public class ExamBoardFinalGradesRecorder {
             GradeItemRepository gradeItemRepository,
             GradeItemRecorder gradeItemRecorder,
             ExamBoardRegistrationSummaryBuilder summaryBuilder,
-            ExamBoardTakenChecker takenChecker) {
+            ExamBoardTakenChecker takenChecker,
+            ExamBoardFinalScoreApplier finalScoreApplier) {
         this.examBoardRepository = examBoardRepository;
         this.examBoardInstructorRepository = examBoardInstructorRepository;
         this.examBoardRegistrationRepository = examBoardRegistrationRepository;
@@ -65,6 +64,7 @@ public class ExamBoardFinalGradesRecorder {
         this.gradeItemRecorder = gradeItemRecorder;
         this.summaryBuilder = summaryBuilder;
         this.takenChecker = takenChecker;
+        this.finalScoreApplier = finalScoreApplier;
     }
 
     @Transactional
@@ -165,31 +165,8 @@ public class ExamBoardFinalGradesRecorder {
     private void loadScore(
             ExamBoard board, Long instructorId, ExamBoardFinalGradeEntryRequest entry,
             ExamBoardRegistration registration, GradeItem existing) {
-        Long enrollmentId = enrollmentIdOf(registration);
-        List<GradeItem> enrollmentItems = isCourse(registration)
-                ? gradeItemRecorder.listByCourseEnrollment(enrollmentId)
-                : gradeItemRecorder.listByProgramEnrollment(enrollmentId);
-        int sequenceNumber = existing != null && existing.getSequenceNumber() != null
-                ? existing.getSequenceNumber()
-                : nextFinalSequence(enrollmentItems);
-        CreateGradeItemRequest request = new CreateGradeItemRequest(
-                GradeItemType.FINAL, sequenceNumber, null, board.getExamDate(), entry.score().value(), null,
-                board.getId(), entry.reason());
-        if (isCourse(registration)) {
-            gradeItemRecorder.loadCourseEnrollmentGrade(enrollmentId, instructorId, request);
-        } else {
-            gradeItemRecorder.loadProgramEnrollmentGrade(enrollmentId, instructorId, request);
-        }
+        finalScoreApplier.apply(board, registration, existing, entry.score(), entry.reason(), instructorId);
         registration.setStatus(ExamBoardRegistrationStatus.REGISTERED);
-    }
-
-    private int nextFinalSequence(List<GradeItem> enrollmentItems) {
-        return enrollmentItems.stream()
-                .filter(item -> item.getType() == GradeItemType.FINAL)
-                .map(GradeItem::getSequenceNumber)
-                .filter(Objects::nonNull)
-                .max(Comparator.naturalOrder())
-                .orElse(0) + 1;
     }
 
     private ExamBoardFinalGradeRowRejectedException rejected(Long registrationId, RuntimeException failure) {
