@@ -2,7 +2,7 @@
 title: Pedir una excepción de constancia o una habilitación por deuda
 section: students
 roles: [alumno]
-status: borrador
+status: publicado
 screens: ["mis-carreras"]
 last_review: 2026-12-25
 ---
@@ -41,12 +41,10 @@ Anotarte a materias o a un llamado de mesa:
 
 ## Qué pasa después
 
-El Director recibe el pedido: el de constancia en «Excepciones por reclamo» y el de habilitación en «Aprobaciones», en Facturación. Lo aprueba o lo rechaza con un motivo y te avisamos.
+El Director recibe el pedido: el de constancia en «Excepciones por reclamo» y el de habilitación en «Aprobaciones», en «Facturación», como «Habilitar al alumno… pese al bloqueo por deuda», con el alumno, el período y el motivo. Lo aprueba o lo rechaza con un motivo y te avisamos.
 
 ## Errores comunes
 
 - «No pudimos revisar si podés generarla.» o «No pudimos revisar si podés pedir una excepción.»: tocá «Reintentar».
 - Motivo demasiado corto: en la constancia pide 20 caracteres como mínimo, y en la habilitación, 5.
 - Esperar que Administración lo resuelva: el pedido del alumno lo decide el Director.
-
-Pendiente de verificar: en qué pantalla exacta de «Aprobaciones» ve el Director el pedido de habilitación por deuda.
