@@ -73,7 +73,7 @@ export const addPrerequisitesInBulkHandler = http.post(`${API}/program-subjects/
 export const updatePrerequisiteRequirementsHandler = http.put(
   `${API}/program-subjects/prerequisites/:id/requirements`,
   async ({ request }) => {
-    const body = await request.json();
+    const body = await request.json().catch(() => ({}));
     return HttpResponse.json({ ...bulkPrerequisiteResult().created[0], ...body });
   },
 );
