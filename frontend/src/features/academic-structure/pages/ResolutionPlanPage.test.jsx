@@ -67,6 +67,7 @@ describe('ResolutionPlanPage resolution step', () => {
         HttpResponse.json(
           precheckFixture({
             blocked: true,
+            usesCredits: true,
             availableCredits: 188,
             requiredCredits: 200,
             missingCredits: 12,

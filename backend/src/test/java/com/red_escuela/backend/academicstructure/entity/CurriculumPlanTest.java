@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import com.red_escuela.backend.academicstructure.domain.CreditsNotAllowedException;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotOpenForNewStudentsException;
 import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanDatesException;
 import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanTransitionException;
@@ -173,5 +174,56 @@ class CurriculumPlanTest {
         assertThat(plan.getTotalYears()).isEqualTo(4);
         assertThat(plan.getTotalCreditsRequired()).isEqualTo(150);
         assertThat(plan.getTotalHoursRequired()).isNull();
+    }
+
+    @Test
+    void changingToPlanWithoutCreditsResetsRequiredCreditsToZero() {
+        CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.DRAFT);
+        plan.setTotalCreditsRequired(100);
+
+        plan.changeTotals(null, null, null, false);
+
+        assertThat(plan.isUsesCredits()).isFalse();
+        assertThat(plan.getTotalCreditsRequired()).isZero();
+    }
+
+    @Test
+    void planWithoutCreditsRejectsPositiveRequiredCredits() {
+        CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.DRAFT);
+        plan.setUsesCredits(false);
+
+        assertThatThrownBy(() -> plan.changeTotals(null, 120, null)).isInstanceOf(CreditsNotAllowedException.class);
+    }
+
+    @Test
+    void planWithCreditsAcceptsRequiredCredits() {
+        CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.DRAFT);
+
+        plan.changeTotals(null, 120, null, true);
+
+        assertThat(plan.getTotalCreditsRequired()).isEqualTo(120);
+    }
+
+    @Test
+    void draftVersionOfProgramWithoutCreditsInheritsTheFlagAndZeroCredits() {
+        Program program = Program.builder().id(1L).name("Tecnicatura").usesCredits(false).build();
+
+        CurriculumPlan draft = CurriculumPlan.draftVersionOf(program, 2, "Plan 2", TODAY, 3, null, null);
+
+        assertThat(draft.isUsesCredits()).isFalse();
+        assertThat(draft.getTotalCreditsRequired()).isZero();
+    }
+
+    @Test
+    void programAdoptsTheCreditsFlagOfItsCurrentPlan() {
+        CurriculumPlan plan = planWithStatus(CurriculumPlanStatus.ACTIVE);
+        plan.changeTotals(3, null, null, false);
+        Program program = Program.builder().id(1L).totalYears(3).totalCreditsRequired(0).build();
+
+        assertThat(program.hasCurriculumTotalsOf(plan)).isFalse();
+        program.adoptCurriculumTotals(plan);
+
+        assertThat(program.isUsesCredits()).isFalse();
+        assertThat(program.hasCurriculumTotalsOf(plan)).isTrue();
     }
 }

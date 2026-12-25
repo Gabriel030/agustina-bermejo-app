@@ -39,6 +39,7 @@ function progress(subjects, overrides = {}) {
     programName: 'Tecnicatura',
     subjects,
     summary: {
+      usesCredits: true,
       completionPercent: 50,
       accumulatedCredits: 3,
       requiredCredits: 6,
@@ -216,14 +217,23 @@ describe('TabPlanDeEstudio', () => {
     expect(screen.getByRole('combobox', { name: 'Filtrar por estado' })).toHaveTextContent('Todas');
   });
 
-  it('shows a dash instead of 0 / 0 credits when the plan defines no credits', async () => {
+  it('hides the credits column when the plan does not use credits', async () => {
     const base = progress([subject({ credits: 0, finalScore: null, state: 'AVAILABLE' })]);
-    useProgress({ ...base, summary: { ...base.summary, requiredCredits: 0, accumulatedCredits: 0, completionPercent: null } });
+    useProgress({ ...base, summary: { ...base.summary, requiredCredits: 0, accumulatedCredits: 0, usesCredits: false, completionPercent: null } });
     renderWithProviders(<TabPlanDeEstudio carreraId={5} />);
 
     const row = (await screen.findByText('Matemática I')).closest('tr');
-    expect(within(row).queryByText('0 / 0')).not.toBeInTheDocument();
-    expect(within(row).getAllByText('—').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('columnheader', { name: 'Créditos' })).not.toBeInTheDocument();
+    expect(within(row).queryByText(/créditos|0 \/ 0/)).not.toBeInTheDocument();
+  });
+
+  it('shows the credits column when the plan uses credits', async () => {
+    const base = progress([subject({ credits: 6, finalScore: null, state: 'AVAILABLE' })]);
+    useProgress({ ...base, summary: { ...base.summary, usesCredits: true } });
+    renderWithProviders(<TabPlanDeEstudio carreraId={5} />);
+
+    await screen.findByText('Matemática I');
+    expect(screen.getByRole('columnheader', { name: 'Créditos' })).toBeInTheDocument();
   });
 
   it('does not retry when the plan progress is forbidden', async () => {
@@ -428,8 +438,8 @@ describe('TabPlanDeEstudio summary and mobile accordion', () => {
     expect(await screen.findByRole('button', { name: /^Matemática I/ })).toBeInTheDocument();
   });
 
-  it('hides the credits bar when the plan defines no required credits and measures mandatory subjects', async () => {
-    useProgress(plan({ requiredCredits: 0, completionPercent: 0 }));
+  it('hides the credits bar when the plan does not use credits and measures mandatory subjects', async () => {
+    useProgress(plan({ requiredCredits: 0, usesCredits: false, completionPercent: 0 }));
     renderWithProviders(<TabPlanDeEstudio carreraId={5} />, { route: '/?vista=mapa' });
 
     const summary = await screen.findByRole('region', { name: 'Tu avance en el plan' });

@@ -41,7 +41,7 @@ const STANDING_LABEL = {
   WAIVED: 'eximida',
 };
 
-export function toPlanRow(subject, creditsDefined = true) {
+export function toPlanRow(subject) {
   const estado = CURRICULUM_STATE_TO_PLAN_STATUS[subject.state];
   return {
     key: `plan-${subject.programSubjectId}`,
@@ -50,7 +50,6 @@ export function toPlanRow(subject, creditsDefined = true) {
     curricularYear: subject.curricularYear,
     curricularTerm: subject.curricularTerm,
     credits: subject.credits,
-    creditsDefined,
     earnedCredits: subject.state === 'APPROVED' ? subject.credits : 0,
     finalScore: subject.finalScore,
     category: subject.category,
@@ -69,8 +68,8 @@ export function comparePlanRows(a, b) {
   return (a.subjectCode ?? '').localeCompare(b.subjectCode ?? '');
 }
 
-export function buildPlanRows(subjects, creditsDefined = true) {
-  return (subjects ?? []).map((subject) => toPlanRow(subject, creditsDefined)).sort(comparePlanRows);
+export function buildPlanRows(subjects) {
+  return (subjects ?? []).map(toPlanRow).sort(comparePlanRows);
 }
 
 export function filterPlanRows(rows, statusFilter) {
@@ -96,7 +95,6 @@ export function formatFinalScore(score) {
 }
 
 export function formatEarnedCredits(row) {
-  if (!row.creditsDefined) return '—';
   return `${formatCredits(row.earnedCredits)} / ${formatCredits(row.credits)}`;
 }
 

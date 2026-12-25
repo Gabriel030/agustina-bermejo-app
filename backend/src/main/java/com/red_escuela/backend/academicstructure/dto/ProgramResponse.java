@@ -18,6 +18,7 @@ public class ProgramResponse implements CatalogPriced<ProgramResponse> {
     private final Money price;
     private final Money enrollmentFeeAmount;
     private final String status;
+    private final boolean usesCredits;
     private final Integer totalCreditsRequired;
     private final Integer totalHoursRequired;
     private final boolean visibleInCatalog;
@@ -45,6 +46,7 @@ public class ProgramResponse implements CatalogPriced<ProgramResponse> {
                 .price(price)
                 .enrollmentFeeAmount(enrollmentFeeAmount)
                 .status(program.getStatus() == null ? null : program.getStatus().name())
+                .usesCredits(program.isUsesCredits())
                 .totalCreditsRequired(program.getTotalCreditsRequired())
                 .totalHoursRequired(program.getTotalHoursRequired())
                 .visibleInCatalog(program.isVisibleInCatalog())

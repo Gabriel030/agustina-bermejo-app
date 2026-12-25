@@ -4,6 +4,7 @@ import com.red_escuela.backend.enrollment.repository.SubjectEquivalenceRepositor
 import com.red_escuela.backend.enrollment.api.SubjectApprovalLookup;
 import com.red_escuela.backend.academicstructure.api.PrerequisiteView;
 import com.red_escuela.backend.enrollment.api.CurriculumProgressView;
+import com.red_escuela.backend.academicstructure.api.ElectiveGroupRequirementView;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumEntryView;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
@@ -68,6 +69,7 @@ class CurriculumProgressReaderTest {
         when(program.getId()).thenReturn(PROGRAM_ID);
         when(program.getName()).thenReturn("Tecnicatura");
         when(curriculumPlan.getTotalCreditsRequired()).thenReturn(12);
+        when(curriculumPlan.isUsesCredits()).thenReturn(true);
         when(curriculumFinder.findCorequisitesOfPlan(PLAN_ID)).thenReturn(Map.of());
         when(curriculumFinder.findElectiveGroupRequirements(PROGRAM_ID)).thenReturn(List.of());
         when(approvalRepository.findSubjectIdsWithRequest(any(), any(), any())).thenReturn(List.of());
@@ -83,6 +85,11 @@ class CurriculumProgressReaderTest {
     private static ProgramCurriculumEntryView entry(Long id, int credits) {
         return new ProgramCurriculumEntryView(id, id, "S" + id, "Materia " + id, credits, 1, null,
                 ProgramSubjectCategory.MANDATORY, null);
+    }
+
+    private static ProgramCurriculumEntryView electiveEntry(Long id, Long groupId) {
+        return new ProgramCurriculumEntryView(id, id, "S" + id, "Materia " + id, 0, 1, null,
+                ProgramSubjectCategory.ELECTIVE, groupId);
     }
 
     private static PrerequisiteView requires(Long subjectId, RequirementType type) {
@@ -143,6 +150,36 @@ class CurriculumProgressReaderTest {
 
         assertThat(view.summary().completionPercent()).isNull();
         assertThat(view.warnings()).extracting(CurriculumProgressView.Warning::code).containsExactly("PLAN_WITHOUT_CREDITS");
+    }
+
+    @Test
+    void planWithoutCreditsMeasuresCompletionBySubjectsAndDoesNotWarn() {
+        when(curriculumPlan.isUsesCredits()).thenReturn(false);
+        when(curriculumPlan.getTotalCreditsRequired()).thenReturn(0);
+        plan = List.of(entry(1L, 0), entry(2L, 0), entry(3L, 0), entry(4L, 0));
+        mark(1L, EnrollmentStatus.APPROVED, null);
+
+        CurriculumProgressView view = read();
+
+        assertThat(view.summary().usesCredits()).isFalse();
+        assertThat(view.summary().completionPercent().points()).isEqualByComparingTo("25.00");
+        assertThat(view.warnings()).isEmpty();
+    }
+
+    @Test
+    void planWithoutCreditsCountsOnlyTheMinimumOfEachElectiveGroup() {
+        when(curriculumPlan.isUsesCredits()).thenReturn(false);
+        when(curriculumPlan.getTotalCreditsRequired()).thenReturn(0);
+        when(curriculumFinder.findElectiveGroupRequirements(PROGRAM_ID))
+                .thenReturn(List.of(new ElectiveGroupRequirementView(70L, "Optativas", 1, 2)));
+        plan = List.of(entry(1L, 0), electiveEntry(2L, 70L), electiveEntry(3L, 70L));
+        mark(1L, EnrollmentStatus.APPROVED, null);
+        mark(2L, EnrollmentStatus.APPROVED, null);
+        mark(3L, EnrollmentStatus.APPROVED, null);
+
+        CurriculumProgressView view = read();
+
+        assertThat(view.summary().completionPercent().points()).isEqualByComparingTo("100.00");
     }
 
     @Test

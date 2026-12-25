@@ -19,7 +19,7 @@ Ver tu avance, tus materias, notas, asistencia, mesas de examen y trámites en u
 
 ## Pasos
 
-1. Entrá a **Mis carreras**. Arriba ves el progreso del plan: materias aprobadas, créditos acumulados y avance.
+1. Entrá a **Mis carreras**. Arriba ves el progreso del plan: materias aprobadas, créditos acumulados (si la carrera los usa) y avance.
 2. Las pestañas son: **Materias**, **Notas**, **Mesas de examen**, **Asistencia**, **Plan de estudio** y **Trámites**.
 3. Abrí una materia para ver su detalle.
 4. En **Mis cursos** ves los cursos **En curso** y los terminados. **Ver detalle** muestra sus materias.
