@@ -18,7 +18,7 @@ public class CreditNoteActorResolver {
         return currentActorFinder.currentPersonId();
     }
 
-    public boolean currentActorIsDirectorOrSubdirector() {
-        return billingActorResolver.currentActorIsDirectorOrSubdirector();
+    public boolean currentActorAppliesAdjustmentsWithoutApproval() {
+        return billingActorResolver.currentActorAppliesAdjustmentsWithoutApproval();
     }
 }
