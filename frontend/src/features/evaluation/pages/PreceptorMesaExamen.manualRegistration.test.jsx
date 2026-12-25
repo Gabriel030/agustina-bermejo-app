@@ -88,7 +88,8 @@ describe('PreceptorMesaExamen: manual registration', () => {
     await openBoard(user);
     await user.click(await screen.findByRole('button', { name: 'Inscribir a mano' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByLabelText(/N\.º de inscripción/), '900');
+    await user.type(within(dialog).getByLabelText(/Alumno/), 'Quin');
+    await user.click(await within(dialog).findByRole('button', { name: /Elegir a Quintanilla, Zulema/ }));
     await user.click(within(dialog).getByRole('checkbox', { name: /Ventana de inscripción/ }));
     await user.type(within(dialog).getByLabelText(/Motivo/), 'Presentó la documentación fuera de término');
     await user.click(within(dialog).getByRole('button', { name: 'Inscribir' }));
@@ -113,7 +114,8 @@ describe('PreceptorMesaExamen: manual registration', () => {
     await openBoard(user);
     await user.click(await screen.findByRole('button', { name: 'Inscribir a mano' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByLabelText(/N\.º de inscripción/), '900');
+    await user.type(within(dialog).getByLabelText(/Alumno/), 'Quin');
+    await user.click(await within(dialog).findByRole('button', { name: /Elegir a Quintanilla, Zulema/ }));
     await user.type(within(dialog).getByLabelText(/Motivo/), 'Motivo');
     await user.click(within(dialog).getByRole('button', { name: 'Inscribir' }));
 

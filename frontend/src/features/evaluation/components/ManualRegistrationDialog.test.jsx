@@ -1,30 +1,127 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/test/mocks/server';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { errorBody } from '@/test/fixtures/errors';
 import { ManualRegistrationDialog } from './ManualRegistrationDialog';
+
+const API = 'http://localhost:8080';
+
+function candidate(overrides = {}) {
+  return {
+    personId: 31,
+    name: 'Zulema',
+    lastname: 'Quintanilla',
+    dni: '30111222',
+    enrollmentKind: 'PROGRAM',
+    programSectionEnrollmentId: 900,
+    courseSectionEnrollmentId: null,
+    programOrCourseName: 'Tecnicatura en Análisis de Sistemas',
+    alreadyRegistered: false,
+    ...overrides,
+  };
+}
+
+function mockCandidates(items) {
+  const queries = [];
+  server.use(
+    http.get(`${API}/exam-boards/6/manual-registration-candidates`, ({ request }) => {
+      queries.push(new URL(request.url).searchParams.get('query'));
+      return HttpResponse.json({ items, page: 0, size: 25, totalElements: items.length });
+    }),
+  );
+  return queries;
+}
 
 function renderDialog(props = {}) {
   const onSubmit = vi.fn().mockResolvedValue(true);
   const user = userEvent.setup();
-  render(<ManualRegistrationDialog open onClose={() => {}} onSubmit={onSubmit} submitting={false} error={null} {...props} />);
+  renderWithProviders(<ManualRegistrationDialog boardId="6" open onClose={() => {}} onSubmit={onSubmit} submitting={false} error={null} {...props} />);
   return { user, onSubmit };
 }
 
+async function pickStudent(user, term = 'Quin') {
+  await user.type(screen.getByLabelText(/Alumno/), term);
+  await user.click(await screen.findByRole('button', { name: /Elegir a Quintanilla, Zulema/ }));
+}
+
 describe('ManualRegistrationDialog', () => {
-  it('given no reason, when submitting, then it asks for the reason and does not submit', async () => {
+  it('given one typed character, then it does not search', async () => {
+    const queries = mockCandidates([candidate()]);
+    const { user } = renderDialog();
+
+    await user.type(screen.getByLabelText(/Alumno/), 'Q');
+    await new Promise((resolve) => setTimeout(resolve, 450));
+
+    expect(queries).toEqual([]);
+    expect(screen.queryByRole('list', { name: 'Alumnos encontrados' })).not.toBeInTheDocument();
+  });
+
+  it('given two characters, then it lists the matches with their program', async () => {
+    mockCandidates([candidate()]);
+    const { user } = renderDialog();
+
+    await user.type(screen.getByLabelText(/Alumno/), 'Quin');
+
+    expect(await screen.findByText('DNI 30111222 · Tecnicatura en Análisis de Sistemas')).toBeInTheDocument();
+  });
+
+  it('given a student already registered, then the row is disabled and says Ya inscripto', async () => {
+    mockCandidates([candidate({ alreadyRegistered: true })]);
+    const { user } = renderDialog();
+
+    await user.type(screen.getByLabelText(/Alumno/), 'Quin');
+
+    expect(await screen.findByRole('button', { name: /Elegir a Quintanilla, Zulema/ })).toBeDisabled();
+    expect(screen.getByText('Ya inscripto')).toBeInTheDocument();
+  });
+
+  it('given no matches, then it says there are no students', async () => {
+    mockCandidates([]);
+    const { user } = renderDialog();
+
+    await user.type(screen.getByLabelText(/Alumno/), 'Zzz');
+
+    expect(await screen.findByText('No encontramos alumnos con ese nombre o DNI.')).toBeInTheDocument();
+  });
+
+  it('given the search fails, then it shows an error', async () => {
+    server.use(http.get(`${API}/exam-boards/6/manual-registration-candidates`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
+    const { user } = renderDialog();
+
+    await user.type(screen.getByLabelText(/Alumno/), 'Quin');
+
+    expect(await screen.findByText('No pudimos buscar alumnos. Probá de nuevo.')).toBeInTheDocument();
+  });
+
+  it('given no student, when submitting, then it asks to pick one and does not submit', async () => {
     const { user, onSubmit } = renderDialog();
 
-    await user.type(screen.getByLabelText(/N\.º de inscripción/), '900');
+    await user.type(screen.getByLabelText(/Motivo/), 'Fuera de término');
+    await user.click(screen.getByRole('button', { name: 'Inscribir' }));
+
+    expect(await screen.findByText('Elegí al alumno que querés inscribir.')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('given a student but no reason, when submitting, then it asks for the reason', async () => {
+    mockCandidates([candidate()]);
+    const { user, onSubmit } = renderDialog();
+
+    await pickStudent(user);
     await user.click(screen.getByRole('button', { name: 'Inscribir' }));
 
     expect(await screen.findByText('Escribí el motivo para poder inscribir.')).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('given a blank reason made of spaces, when submitting, then it is still required', async () => {
+  it('given a blank reason made of spaces, then it is still required', async () => {
+    mockCandidates([candidate()]);
     const { user, onSubmit } = renderDialog();
 
-    await user.type(screen.getByLabelText(/N\.º de inscripción/), '900');
+    await pickStudent(user);
     await user.type(screen.getByLabelText(/Motivo/), '   ');
     await user.click(screen.getByRole('button', { name: 'Inscribir' }));
 
@@ -32,20 +129,12 @@ describe('ManualRegistrationDialog', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('given no enrollment number, when submitting, then it asks for it', async () => {
+  it('given a program student and skipped checks, when submitting, then the payload uses the program enrollment', async () => {
+    mockCandidates([candidate()]);
     const { user, onSubmit } = renderDialog();
 
-    await user.type(screen.getByLabelText(/Motivo/), 'Fuera de término');
-    await user.click(screen.getByRole('button', { name: 'Inscribir' }));
-
-    expect(await screen.findByText('Indicá el número de la inscripción a la cursada.')).toBeInTheDocument();
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it('given a reason and skipped checks, when submitting, then the payload lists the skipped checks', async () => {
-    const { user, onSubmit } = renderDialog();
-
-    await user.type(screen.getByLabelText(/N\.º de inscripción/), '900');
+    await pickStudent(user);
+    expect(screen.getByText('Quintanilla, Zulema')).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /Correlativas/ }));
     expect(screen.getByText('Se omitirán: Correlativas.')).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /Ventana de inscripción/ }));
@@ -59,15 +148,25 @@ describe('ManualRegistrationDialog', () => {
     });
   });
 
-  it('given a course enrollment, when submitting, then the course field is used', async () => {
+  it('given a course student, when submitting, then the payload uses the course enrollment', async () => {
+    mockCandidates([candidate({ enrollmentKind: 'COURSE', programSectionEnrollmentId: null, courseSectionEnrollmentId: 7, programOrCourseName: 'Curso de Oratoria' })]);
     const { user, onSubmit } = renderDialog();
 
-    await user.selectOptions(screen.getByLabelText('Tipo de cursada'), 'COURSE');
-    await user.type(screen.getByLabelText(/N\.º de inscripción/), '7');
+    await pickStudent(user);
     await user.type(screen.getByLabelText(/Motivo/), 'Motivo');
     await user.click(screen.getByRole('button', { name: 'Inscribir' }));
 
     expect(onSubmit).toHaveBeenCalledWith({ courseSectionEnrollmentId: 7, reason: 'Motivo', skippedChecks: [] });
+  });
+
+  it('given a chosen student, when changing it, then the search field comes back', async () => {
+    mockCandidates([candidate()]);
+    const { user } = renderDialog();
+
+    await pickStudent(user);
+    await user.click(screen.getByRole('button', { name: 'Cambiar alumno' }));
+
+    expect(screen.getByLabelText(/Alumno/)).toHaveValue('');
   });
 
   it('given debt and attempts, then they are always controlled and cannot be skipped', () => {

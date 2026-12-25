@@ -346,6 +346,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
       {reabriendo && <ReabrirMesaDialog open onClose={() => setReabriendo(false)} enviando={reabrir.isPending} onConfirmar={reabrirConMotivo} />}
       {inscribiendoAMano && (
         <ManualRegistrationDialog
+          boardId={mesaId}
           open
           onClose={() => { manualRegistration.reset(); setInscribiendoAMano(false); }}
           onSubmit={inscribirAMano}

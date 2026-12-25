@@ -37,3 +37,14 @@ export function useCreateManualRegistration(id) {
     onSuccess: () => invalidateBoard(queryClient, id),
   });
 }
+
+export const CANDIDATE_SEARCH_MIN_LENGTH = 2;
+
+export function useManualRegistrationCandidates(id, term) {
+  const query = term.trim();
+  return useQuery({
+    queryKey: ['exam-boards', id, 'manual-registration-candidates', query],
+    queryFn: () => apiFetch(`/exam-boards/${id}/manual-registration-candidates?query=${encodeURIComponent(query)}&page=0&size=25`),
+    enabled: !!id && query.length >= CANDIDATE_SEARCH_MIN_LENGTH,
+  });
+}

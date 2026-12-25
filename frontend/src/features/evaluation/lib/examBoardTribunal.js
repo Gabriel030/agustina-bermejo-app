@@ -56,8 +56,19 @@ export function bookAndFolioPayload(draft) {
   return { bookNumber: draft.bookNumber.trim() || null, folioNumber: draft.folioNumber.trim() || null };
 }
 
-export function manualRegistrationPayload({ enrollmentKind, enrollmentId, reason, skipPrerequisites, skipRegistrationWindow }) {
+export function manualRegistrationPayload({ candidate, reason, skipPrerequisites, skipRegistrationWindow }) {
   const skippedChecks = [skipPrerequisites && 'PREREQUISITES', skipRegistrationWindow && 'REGISTRATION_WINDOW'].filter(Boolean);
-  const enrollmentField = enrollmentKind === 'COURSE' ? 'courseSectionEnrollmentId' : 'programSectionEnrollmentId';
-  return { [enrollmentField]: Number(enrollmentId), reason: reason.trim(), skippedChecks };
+  const enrollment =
+    candidate.enrollmentKind === 'COURSE'
+      ? { courseSectionEnrollmentId: candidate.courseSectionEnrollmentId }
+      : { programSectionEnrollmentId: candidate.programSectionEnrollmentId };
+  return { ...enrollment, reason: reason.trim(), skippedChecks };
+}
+
+export function candidateDisplayName(candidate) {
+  return `${candidate.lastname}, ${candidate.name}`;
+}
+
+export function candidateKey(candidate) {
+  return `${candidate.enrollmentKind}-${candidate.programSectionEnrollmentId ?? candidate.courseSectionEnrollmentId}`;
 }
