@@ -125,7 +125,7 @@ public class ExamBoardManager {
     }
 
     private Optional<ExamBoardTribunalComposition> requestedTribunalOf(CreateExamBoardRequest request) {
-        List<Long> memberIds = request.tribunalInstructorIdsOrEmpty();
+        List<Long> memberIds = request.tribunalInstructorIdsOrEmpty().stream().distinct().toList();
         if (request.presidentInstructorId() != null) {
             return Optional.of(ExamBoardTribunalComposition.of(request.presidentInstructorId(), memberIds));
         }

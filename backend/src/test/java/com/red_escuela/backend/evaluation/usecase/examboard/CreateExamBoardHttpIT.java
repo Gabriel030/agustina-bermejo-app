@@ -106,6 +106,7 @@ class CreateExamBoardHttpIT extends AbstractIntegrationTest {
 
     @AfterEach
     void cleanUp() {
+        jdbc.update("delete from exam_board_audit where exam_board_id in (select id from exam_board where subject_id = ?)", subjectId);
         jdbc.update("delete from exam_board_instructor where exam_board_id in (select id from exam_board where subject_id = ?)", subjectId);
         jdbc.update("delete from exam_board where subject_id = ?", subjectId);
         jdbc.update("delete from subject_section_instructor where program_section_id in (select id from subject_section where subject_id = ?)", subjectId);
