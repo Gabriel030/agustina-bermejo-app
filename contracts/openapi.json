@@ -3749,7 +3749,7 @@
           },
           "programCohortId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "programId" : {
             "format" : "int64",
@@ -7208,7 +7208,7 @@
           },
           "programCohortId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "programId" : {
             "format" : "int64",
@@ -28897,7 +28897,7 @@
           },
           "programCohortId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "programId" : {
             "format" : "int64",

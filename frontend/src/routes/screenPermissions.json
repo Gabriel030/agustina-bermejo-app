@@ -115,6 +115,16 @@
         "crm.read_budget"
       ]
     },
+    "crm/campanias": {
+      "codes": [
+        "crm.read_campaign"
+      ]
+    },
+    "crm/campanias/nueva": {
+      "codes": [
+        "crm.manage_campaign"
+      ]
+    },
     "crm/cobranza": {
       "codes": [
         "billing.read_overdue_contacts"
