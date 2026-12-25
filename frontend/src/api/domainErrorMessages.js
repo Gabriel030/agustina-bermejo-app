@@ -522,6 +522,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   NO_DEBT_TO_EXCEPT: 'El alumno no tiene deuda: no hace falta una excepción.',
   PENDING_COURSE_ENROLLMENT_APPLICATION: 'Hay una inscripción al curso pendiente de aprobación.',
   PREREQUISITE_ALREADY_EXISTS: 'Esa correlatividad ya existe.',
+  COMMISSION_CLOSURE_PENDING_GRADE_PUBLICATION: 'Hay notas esperando la autorización de Dirección: no se puede cerrar hasta que se publiquen.',
   PUBLISHED_GRADES_INCOMPLETE: 'Faltan publicar evaluaciones: no se puede confirmar el cierre todavía.',
   ACADEMIC_RESOLUTION_NOT_FOUND: 'No encontramos la resolución académica.',
   ACADEMIC_RESOLUTION_EFFECTIVE_BEFORE_ISSUE: 'La vigencia no puede ser anterior a la fecha de emisión. Corregí una de las dos fechas.',
