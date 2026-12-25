@@ -259,7 +259,10 @@ begin
       ('document_debt_exception', 'status', array['ACTIVE', 'EXPIRED', 'USED']),
       ('evaluation_scheme', 'aggregation_method', array['LAST_ATTEMPT', 'MAX_SCORE', 'SIMPLE_AVERAGE', 'WEIGHTED_AVERAGE']),
       ('exam_board', 'status', array['CANCELED', 'CLOSED', 'SCHEDULED']),
+      ('exam_board_instructor', 'role', array['MEMBER', 'PRESIDENT']),
       ('exam_board_registration', 'status', array['ABSENT', 'GRADED', 'REGISTERED', 'WITHDRAWN']),
+      ('exam_board_registration_skipped_check', 'check_code', array['PREREQUISITES', 'REGISTRATION_WINDOW']),
+      ('exam_board_settings', 'default_president_mode', array['NONE', 'SUBJECT_LEAD_INSTRUCTOR']),
       ('exam_registration_certificate', 'recipient_type', array['EMPLOYER', 'HEALTH_INSURANCE', 'OTHER', 'STUDENT_TRANSPORT']),
       ('exam_registration_certificate', 'status', array['EXPIRED', 'REPLACED', 'REVOKED', 'VALID']),
       ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
@@ -1368,6 +1371,9 @@ order by a.instructor_id, a.slot_id;
 \echo [V716] curriculum_plan_mapping suma submitted_by_id, submitted_at, returned_by_id, returned_at y returned_notes (nullables), amplia el CHECK de status con SUBMITTED, reemplaza el indice unico de borrador por uno que cuenta tambien SUBMITTED, amplia ck_audit_log_action con PLAN_MAPPING_SUBMITTED y PLAN_MAPPING_RETURNED y agrega el permiso academicstructure.resolution_apply para DIRECTOR: ninguna fila existente puede hacerla fallar, no requiere chequeo previo.
 
 \echo [V725] program_subject_prerequisite_history es una tabla nueva: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+
+\echo [V728] exam_board_instructor suma role (default MEMBER; marca PRESIDENT al docente de menor id de cada mesa con tribunal), un indice unico parcial de un presidente por mesa, exam_board suma book_number y folio_number (nullables), exam_board_audit.actor_person_id pasa a nullable y se amplia ck_exam_board_audit_action (sin entrada en la lista de enums: no es un CHECK _enum): ninguna fila existente puede hacerla fallar, no requiere chequeo previo. El CHECK de role esta en la lista de enums de arriba.
+\echo [V729] exam_board_settings y exam_board_registration_skipped_check son tablas nuevas, exam_board_registration suma manual_reason y manual_actor_person_id (nullables, con un CHECK de par que las filas existentes cumplen al ser ambas nulas), se agrega un permiso y se amplia ck_audit_log_action con EXAM_BOARD_SETTINGS_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo ===== fin =====
 
