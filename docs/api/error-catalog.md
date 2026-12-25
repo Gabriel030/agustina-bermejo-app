@@ -378,6 +378,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `BRANDING_NOT_FOUND` | no | `BrandingNotFoundException` | identity |
 | `BROADCAST_NOT_FOUND` | no | `BroadcastNotFoundException` | notification |
 | `CALENDAR_FEED_NOT_FOUND` | no | `CalendarFeedNotFoundException` | academicrecord |
+| `CAMPAIGN_NOT_FOUND` | no | `CampaignNotFoundException` | crm |
 | `CERTIFICATE_EXCEPTION_NOT_FOUND` | no | `CertificateExceptionNotFoundException` | graduation |
 | `CERTIFICATE_NOT_FOUND` | no | `CertificateNotFoundException` | graduation |
 | `CHARGEBACK_NOT_FOUND` | no | `ChargebackNotFoundException` | billing |
@@ -548,6 +549,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `BILLING_ACTIVATION_BLOCKED_BY_COHORTS_WITHOUT_TEMPLATE` | no | `BillingActivationBlockedByCohortsWithoutTemplateException` | platform |
 | `BILLING_CONFIGURATION_FROZEN` | no | `BillingConfigurationFrozenException` | billing |
 | `BILLING_MODE_NOT_OFF` | no | `BillingModeNotOffException` | dataimport |
+| `CAMPAIGN_ENDED` | no | `CampaignEndedException` | crm |
+| `CAMPAIGN_NOT_ACTIVE` | no | `CampaignNotActiveException` | crm |
+| `CAMPAIGN_NOT_DRAFT` | no | `CampaignNotDraftException` | crm |
+| `CAMPAIGN_STALE` | no | `CampaignStaleException` | crm |
 | `CANNOT_CHANGE_AUDIENCE_OF_SENT_ANNOUNCEMENT` | no | `CannotChangeAudienceOfSentAnnouncementException` | announcement |
 | `CANNOT_JUSTIFY` | no | `CannotJustifyException` | attendance |
 | `CANNOT_WITHDRAW` | no | `CannotWithdrawException` | enrollment |
@@ -981,6 +986,11 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 |---|---|---|---|
 | `APPROVED_SUBJECTS_GRADE_UNAVAILABLE` | no | `ApprovedSubjectsGradeUnavailableException` | graduation |
 | `ATTENDANCE_NOT_ABSENCE` | no | `AttendanceNotAbsenceException` | attendance |
+| `CAMPAIGN_DEFINITION_TYPE_NOT_ALLOWED` | no | `CampaignDefinitionTypeNotAllowedException` | crm |
+| `CAMPAIGN_DEFINITION_UNAVAILABLE` | no | `CampaignDefinitionUnavailableException` | crm |
+| `CAMPAIGN_OUTSIDE_DEFINITION_WINDOW` | no | `CampaignOutsideDefinitionWindowException` | crm |
+| `CAMPAIGN_PERIOD_INVALID` | no | `CampaignPeriodInvalidException` | crm |
+| `CAMPAIGN_SCOPE_INVALID` | no | `CampaignScopeInvalidException` | crm |
 | `CHAT_PARTICIPANT_NOT_ALLOWED` | no | `ChatParticipantNotAllowedException` | chat |
 | `CLASS_HOUR_MINUTES_REQUIRED` | no | `ClassHourMinutesRequiredException` | academicstructure |
 | `CLASS_SESSION_OBSERVATIONS_TOO_LONG` | no | `ClassSessionObservationsTooLongException` | attendance |
@@ -1184,6 +1194,9 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/broadcasts/audience-preview` | `BroadcastAudienceController#previewBroadcastAudience` |
 | POST | `/broadcasts/{id}/cancel` | `BroadcastLifecycleController#cancelBroadcast` |
 | POST | `/broadcasts/{id}/confirm` | `BroadcastLifecycleController#confirmBroadcast` |
+| POST | `/campaigns` | `CampaignController#createCampaign` |
+| POST | `/campaigns/{id}/activate` | `CampaignController#activateCampaign` |
+| POST | `/campaigns/{id}/end` | `CampaignController#endCampaign` |
 | POST | `/cancel-email-change` | `CancelEmailChangeController#cancelEmailChange` |
 | POST | `/certificate-exceptions` | `CertificateExceptionController#request` |
 | POST | `/certificate-exceptions/direct` | `CertificateExceptionController#createDirect` |
