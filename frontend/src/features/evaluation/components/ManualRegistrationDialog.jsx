@@ -35,7 +35,7 @@ function CheckRow({ id, label, hint, checked, onChange }) {
 
 function LockedRow({ label }) {
   return (
-    <div className="flex min-h-11 items-start gap-3 rounded-control border border-border bg-neutral-bg px-3 py-2">
+    <div className="flex min-h-11 items-start gap-3 rounded-control border border-border bg-surface px-3 py-2">
       <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-soft" />
       <span className="flex-1 text-size-14 text-ink">
         {label}
