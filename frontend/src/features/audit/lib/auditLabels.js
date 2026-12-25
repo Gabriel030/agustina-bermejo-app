@@ -133,6 +133,7 @@ const ACTIONS = {
   PERSON_PERMISSION_REVOKED: ['Permiso de una persona revocado', 'warning'],
   PERSON_PERMISSION_EXPIRED: ['Permiso de una persona vencido', 'neutral'],
   PERSON_PERMISSIONS_RESTORED: ['Permisos de una persona restaurados a los de su rol', 'info'],
+  GRADE_ROUNDING_CHANGED: ['Redondeo de notas modificado', 'accent'],
   DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
   WHATSAPP_DAILY_LIMIT_CHANGED: ['Tope diario de WhatsApp modificado', 'warning'],

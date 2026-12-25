@@ -148,6 +148,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   EXAM_BOARD_TRIBUNAL_PRESIDENT_REQUIRED: 'El tribunal necesita un presidente.',
   EXAM_BOARD_TRIBUNAL_DUPLICATE_INSTRUCTOR: 'Un docente no puede figurar dos veces en el tribunal.',
   EXAM_BOARD_MANUAL_REGISTRATION_REASON_REQUIRED: 'Para inscribir a mano hay que escribir el motivo.',
+  GRADE_ROUNDING_YEAR_IN_THE_PAST: 'Ese ciclo lectivo ya pasó: el redondeo solo se puede fijar desde el ciclo actual.',
   EXAM_BOARD_NOT_CLOSED: 'Solo se puede reabrir un acta que ya está cerrada.',
   FEATURE_CHANGE_REASON_INVALID: 'El motivo del cambio no es válido.',
   FEATURE_VALUE_INVALID: 'El valor indicado para esta función no es válido.',

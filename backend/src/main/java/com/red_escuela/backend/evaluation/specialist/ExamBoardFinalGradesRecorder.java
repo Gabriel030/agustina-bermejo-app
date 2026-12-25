@@ -21,6 +21,7 @@ import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorReposito
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
 import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
+import com.red_escuela.backend.shared.domain.Grade;
 import com.red_escuela.backend.shared.exception.BadRequestException;
 import com.red_escuela.backend.shared.exception.ConflictException;
 import com.red_escuela.backend.shared.exception.ErrorCodeResponse;
@@ -49,6 +50,7 @@ public class ExamBoardFinalGradesRecorder {
     private final GradeItemRecorder gradeItemRecorder;
     private final ExamBoardRegistrationSummaryBuilder summaryBuilder;
     private final ExamBoardTakenChecker takenChecker;
+    private final GradeRoundingResolver gradeRoundingResolver;
 
     public ExamBoardFinalGradesRecorder(
             ExamBoardRepository examBoardRepository,
@@ -57,7 +59,9 @@ public class ExamBoardFinalGradesRecorder {
             GradeItemRepository gradeItemRepository,
             GradeItemRecorder gradeItemRecorder,
             ExamBoardRegistrationSummaryBuilder summaryBuilder,
-            ExamBoardTakenChecker takenChecker) {
+            ExamBoardTakenChecker takenChecker,
+            GradeRoundingResolver gradeRoundingResolver) {
+        this.gradeRoundingResolver = gradeRoundingResolver;
         this.examBoardRepository = examBoardRepository;
         this.examBoardInstructorRepository = examBoardInstructorRepository;
         this.examBoardRegistrationRepository = examBoardRegistrationRepository;
@@ -172,8 +176,9 @@ public class ExamBoardFinalGradesRecorder {
         int sequenceNumber = existing != null && existing.getSequenceNumber() != null
                 ? existing.getSequenceNumber()
                 : nextFinalSequence(enrollmentItems);
+        Grade roundedScore = gradeRoundingResolver.ofExamBoard(board).finalGrade(entry.score());
         CreateGradeItemRequest request = new CreateGradeItemRequest(
-                GradeItemType.FINAL, sequenceNumber, null, board.getExamDate(), entry.score().value(), null,
+                GradeItemType.FINAL, sequenceNumber, null, board.getExamDate(), roundedScore.value(), null,
                 board.getId(), entry.reason());
         if (isCourse(registration)) {
             gradeItemRecorder.loadCourseEnrollmentGrade(enrollmentId, instructorId, request);

@@ -16,6 +16,7 @@ import com.red_escuela.backend.evaluation.dto.SectionInstructorSummary;
 import com.red_escuela.backend.evaluation.entity.ClosureStatus;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRounding;
 import com.red_escuela.backend.shared.domain.Percentage;
 
 import java.math.BigDecimal;
@@ -39,7 +40,7 @@ final class ClosureSheetFixtures {
         return new ClosureSheetResponse(5L, 9L, "Comisión Única", "Teorías Socioculturales", "Tecnicatura en Educación Inicial",
                 "Cuatrimestre 2026", LocalDate.of(2026, 12, 10), List.of(new SectionInstructorSummary("Zoé Gómez", "LEAD")), status,
                 new ClosureSheetAvailabilityResponse(false, false, null),
-                new ClosureSheetSchemeResponse(null, null, null, 2, 0, 1, null), columns, students,
+                new ClosureSheetSchemeResponse(null, null, null, 2, 0, 1, null, GradeRounding.NONE), columns, students,
                 new ClosureSheetSummaryResponse(1, 1, 0, 0, 0, 0), closed ? "ACTA-2026-0042" : null,
                 closed ? LocalDateTime.of(2026, 12, 20, 10, 0) : null, 1, closed ? "Libro 3" : null, closed ? "Folio 12" : null, "TS01-2026A-01");
     }

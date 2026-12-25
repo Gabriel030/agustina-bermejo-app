@@ -209,6 +209,7 @@ begin
       ('chargeback', 'amount_currency', array['ARS', 'USD']),
       ('class_session', 'status', array['CANCELED', 'HELD', 'SCHEDULED']),
       ('classroom', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
+      ('commission_closure', 'coursework_rounding', array['HALF_POINT', 'NEAREST_INTEGER', 'NONE', 'UP_TO_INTEGER']),
       ('commission_closure_reminder', 'section_kind', array['COURSE', 'PROGRAM']),
       ('configuration_version_status_change', 'event', array['APPROVE_FOR_FUTURE', 'APPROVE_FOR_TODAY', 'CANCEL', 'EXPIRE', 'PROPOSE', 'PUBLISH_FOR_FUTURE', 'PUBLISH_FOR_TODAY', 'REACH_START', 'REJECT', 'SUPERSEDE', 'WITHDRAW']),
       ('configuration_version_status_change', 'from_status', array['CANCELLED', 'EFFECTIVE', 'EXPIRED', 'PROPOSED', 'REJECTED', 'SCHEDULED', 'SUPERSEDED', 'WITHDRAWN']),
@@ -272,6 +273,8 @@ begin
       ('grade_item_audit', 'grade_item_type', array['EXAM', 'FINAL', 'TP']),
       ('grade_item_audit', 'kind', array['CORRECTION', 'FINAL_REVERT', 'RECOVERY', 'SYSTEM_REVERT']),
       ('grade_item_audit', 'section_kind', array['COURSE', 'PROGRAM']),
+      ('grade_rounding_setting', 'coursework_mode', array['HALF_POINT', 'NEAREST_INTEGER', 'NONE', 'UP_TO_INTEGER']),
+      ('grade_rounding_setting', 'final_mode', array['HALF_POINT', 'NEAREST_INTEGER', 'NONE', 'UP_TO_INTEGER']),
       ('graduation_certificate_registry_counter', 'kind', array['COURSE', 'PROGRAM']),
       ('graduation_request', 'certificate_review_status', array['DISABLED', 'ENABLED', 'NOT_REQUIRED', 'PENDING_REVIEW']),
       ('graduation_request', 'status', array['ADMIN_VERIFIED', 'APPROVED', 'REJECTED', 'REQUESTED']),
@@ -1374,6 +1377,8 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V728] exam_board_instructor suma role (default MEMBER; marca PRESIDENT al docente de menor id de cada mesa con tribunal), un indice unico parcial de un presidente por mesa, exam_board suma book_number y folio_number (nullables), exam_board_audit.actor_person_id pasa a nullable y se amplia ck_exam_board_audit_action (sin entrada en la lista de enums: no es un CHECK _enum): ninguna fila existente puede hacerla fallar, no requiere chequeo previo. El CHECK de role esta en la lista de enums de arriba.
 \echo [V729] exam_board_settings y exam_board_registration_skipped_check son tablas nuevas, exam_board_registration suma manual_reason y manual_actor_person_id (nullables, con un CHECK de par que las filas existentes cumplen al ser ambas nulas), se agrega un permiso y se amplia ck_audit_log_action con EXAM_BOARD_SETTINGS_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+
+\echo [V735] grade_rounding_setting es una tabla nueva, commission_closure suma coursework_rounding (nullable, con CHECK que las filas existentes cumplen al ser nulas), se agrega un permiso y se amplia ck_audit_log_action con GRADE_ROUNDING_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo ===== fin =====
 

@@ -1,6 +1,7 @@
 package com.red_escuela.backend.evaluation.entity;
 
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
+import com.red_escuela.backend.shared.domain.GradeRounding;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -74,9 +75,21 @@ public class CommissionClosure {
     @Column(name = "closed_automatically", nullable = false)
     private boolean closedAutomatically;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "coursework_rounding")
+    private GradeRounding courseworkRounding;
+
     @Version
     @Column(name = "lock_version", nullable = false)
     private Long lockVersion;
+
+    public void recordCourseworkRounding(GradeRounding rounding) {
+        this.courseworkRounding = rounding;
+    }
+
+    public GradeRounding courseworkRoundingUsed() {
+        return courseworkRounding == null ? GradeRounding.NONE : courseworkRounding;
+    }
 
     public boolean isOpenForTeacher() {
         return status == ClosureStatus.DRAFT_AVAILABLE || status == ClosureStatus.REOPENED;

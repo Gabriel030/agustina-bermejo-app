@@ -8,6 +8,7 @@ import com.red_escuela.backend.evaluation.entity.GradeAggregationMethod;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -66,7 +67,7 @@ class IndividualExamGradesCasesTest {
         if (finalScore != null) {
             items.add(item(GradeItemType.FINAL, 1, finalScore));
         }
-        return calculator.calculate(scheme, 0, items, EnrollmentStatus.IN_PROGRESS, 3);
+        return calculator.calculate(scheme, 0, items, EnrollmentStatus.IN_PROGRESS, 3, GradeRoundingRule.UNROUNDED);
     }
 
     private static CourseworkOutcome approvedBy(String score, FinalGradeType type) {
