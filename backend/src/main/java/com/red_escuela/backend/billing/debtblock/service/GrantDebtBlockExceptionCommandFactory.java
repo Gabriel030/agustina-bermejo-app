@@ -16,6 +16,6 @@ public class GrantDebtBlockExceptionCommandFactory {
 
     public GrantDebtBlockExceptionCommand buildForCurrentUser(Long studentId, GrantDebtBlockExceptionRequest request) {
         return new GrantDebtBlockExceptionCommand(studentId, request.context(), request.termId(), request.reason().trim(), actorResolver.currentPersonId(),
-                actorResolver.currentActorIsDirectorOrSubdirector());
+                actorResolver.currentActorAppliesRefundsAndDebtBlocksWithoutApproval());
     }
 }

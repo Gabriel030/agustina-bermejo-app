@@ -22,7 +22,7 @@ public class CashPaymentOperationRunner {
 
     public CashPaymentRegistrationResult runRegistration(Long studentId, RegisterCashPaymentRequest request, String idempotencyKey) {
         RegisterCashPaymentCommand command = new RegisterCashPaymentCommand(studentId, request.amount(), request.paidOn(), request.receiptNumber(),
-                request.backdateReason(), request.previewFingerprint(), actorResolver.currentActorIsDirector(), idempotencyKey,
+                request.backdateReason(), request.previewFingerprint(), actorResolver.currentActorMayRegisterBackdatedCashPayments(), idempotencyKey,
                 actorResolver.currentPersonAsActor());
         return pipeline.runOperation(operation, command).resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);
     }
