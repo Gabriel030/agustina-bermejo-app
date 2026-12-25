@@ -91,7 +91,8 @@ it('shows that a whole-career campaign applies to every cohort', async () => {
     useCatalog();
     server.use(
       http.get(`${API}/campaigns`, ({ request }) => {
-        statusesSeen.push(new URL(request.url).searchParams.getAll('statuses'));
+        const params = new URL(request.url).searchParams;
+        if (params.get('size') === '25') statusesSeen.push(params.getAll('statuses'));
         return HttpResponse.json(campaignPageFixture([promotion]));
       }),
     );
@@ -108,12 +109,12 @@ it('shows that a whole-career campaign applies to every cohort', async () => {
     expect(await screen.findByRole('button', { name: 'Nueva campaña' })).toBeInTheDocument();
   });
 
-  it('hides the new campaign action and explains the read-only role', async () => {
+  it('shows the new campaign action locked for the read-only role', async () => {
     useCatalog({ codes: READ_ONLY });
     renderPage();
 
-    expect(await screen.findByText('Tu rol puede ver las campañas, pero las gestiona Dirección.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Nueva campaña' })).not.toBeInTheDocument();
+    const locked = await screen.findByRole('button', { name: 'Nueva campaña' });
+    expect(locked).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('explains that the user has no access when the campaigns permission is missing', async () => {
@@ -138,8 +139,36 @@ it('shows that a whole-career campaign applies to every cohort', async () => {
     );
     renderPage();
 
-    expect(await screen.findByText('No pudimos cargar las campañas')).toBeInTheDocument();
+    expect(await screen.findByText(/No pudimos cargar las campañas/)).toBeInTheDocument();
   });
+
+it('shows how many campaigns each status has in its segment', async () => {
+  useCatalog();
+  server.use(
+    http.get(`${API}/campaigns`, ({ request }) => {
+      const statuses = new URL(request.url).searchParams.getAll('statuses');
+      const totals = { '': 3, DRAFT: 1, ACTIVE: 2, ENDED: 0 };
+      return HttpResponse.json({ ...campaignPageFixture([promotion]), totalElements: totals[statuses.join(',')] });
+    }),
+  );
+  renderPage();
+
+  const vigentes = await screen.findByRole('button', { name: /Vigentes/ });
+  await waitFor(() => expect(within(vigentes).getByText('2')).toBeInTheDocument());
+  expect(within(screen.getByRole('button', { name: /Todas/ })).getByText('3')).toBeInTheDocument();
+});
+
+it('narrows the loaded campaigns by name or career as the user types', async () => {
+  const user = userEvent.setup();
+  useCatalog();
+  renderPage();
+
+  await screen.findByText('Promo Enfermería Marzo 2027');
+  await user.type(screen.getByRole('searchbox', { name: 'Buscar por campaña o carrera' }), 'diseño');
+
+  expect(screen.getByText('Promo Diseño Gráfico Agosto 2027')).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText('Promo Enfermería Marzo 2027')).not.toBeInTheDocument(), { timeout: 3000 });
+});
 
   it('opens the detail of a campaign when its row is clicked', async () => {
     const user = userEvent.setup();

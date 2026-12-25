@@ -1,3 +1,4 @@
+import { describeError } from '@/api/describeError';
 import { formatearFecha } from '@/lib/comisiones';
 import { formatPercent } from '@/lib/formatNumber';
 
@@ -91,4 +92,43 @@ export const WHOLE_CAREER_LABEL = 'Todas las cohortes';
 export function cohortLabelOf(campaign, cohortLabels) {
   if (campaign.programCohortId == null) return WHOLE_CAREER_LABEL;
   return cohortLabels.get(campaign.programCohortId) ?? '—';
+}
+
+export const CAMPAIGN_CHANNEL_DESCRIPTION = {
+  PROSPECT_CARD: 'Muestra la campaña en la ficha, junto a la carrera de interés.',
+  ACADEMIC_OFFER: 'Muestra el aviso en la carrera dentro de la oferta académica.',
+  COMMUNICATION: 'Incluye la campaña en los mensajes de seguimiento a interesados.',
+};
+
+export function campaignSearchMatches(campaign, search, { programNames, cohortLabels }) {
+  const query = search.trim().toLowerCase();
+  if (!query) return true;
+  const haystack = [campaign.name, programNames.get(campaign.programId), cohortLabelOf(campaign, cohortLabels)]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(query);
+}
+
+export const CAMPAIGN_ACTIVATION_SUCCESS = 'Campaña activada. Ya se está difundiendo.';
+
+export function serverActivationMessage(error, { definition }) {
+  const code = error?.code;
+  if (code === 'CAMPAIGN_OUTSIDE_DEFINITION_WINDOW' && definition) {
+    return {
+      title: 'No pudimos activar la campaña.',
+      message: `Las fechas quedan fuera de la ventana de la definición de Facturación (del ${formatearFecha(definition.enrollmentWindowFrom)} al ${formatearFecha(definition.enrollmentWindowTo)}). Corregí el inicio o el fin y volvé a activar.`,
+    };
+  }
+  if (code === 'CAMPAIGN_DEFINITION_UNAVAILABLE') {
+    return {
+      title: 'No pudimos activar la campaña.',
+      message: `La definición «${definition?.name ?? ''}» ya no está disponible en Facturación: la dieron de baja o venció. Elegí otra definición del catálogo y volvé a activar. No perdiste lo que cargaste.`,
+    };
+  }
+  return { title: 'No pudimos activar la campaña.', message: describeError(error).message };
+}
+
+export function formatCampaignDate(isoDate) {
+  return formatearFecha(isoDate);
 }

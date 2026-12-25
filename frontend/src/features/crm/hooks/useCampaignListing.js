@@ -3,8 +3,14 @@ import { useQueries } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useProgramas } from '@/hooks/useCatalogo';
 import { programCohortsQueryOptions } from '@/features/academic-structure';
-import { useCampaigns, useDiscountCatalog } from '@/features/crm/hooks/useCampaigns';
-import { CAMPAIGN_PAGE_SIZE, CAMPAIGN_SEGMENT_PARAM, DEFAULT_CAMPAIGN_SEGMENT, segmentOf } from '@/features/crm/lib/campaign';
+import { useCampaignStatusCounts, useCampaigns, useDiscountCatalog } from '@/features/crm/hooks/useCampaigns';
+import {
+  CAMPAIGN_PAGE_SIZE,
+  CAMPAIGN_SEGMENT_PARAM,
+  DEFAULT_CAMPAIGN_SEGMENT,
+  campaignSearchMatches,
+  segmentOf,
+} from '@/features/crm/lib/campaign';
 
 function namesById(items, labelOf) {
   return new Map((items ?? []).map((item) => [item.id, labelOf(item)]));
@@ -17,8 +23,10 @@ function distinctProgramIds(campaigns) {
 export function useCampaignListing() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
   const segment = segmentOf(searchParams.get(CAMPAIGN_SEGMENT_PARAM) ?? DEFAULT_CAMPAIGN_SEGMENT);
   const campaigns = useCampaigns({ statuses: segment.statuses, page: page - 1, size: CAMPAIGN_PAGE_SIZE });
+  const counts = useCampaignStatusCounts();
   const programs = useProgramas();
   const definitions = useDiscountCatalog();
   const cohortQueries = useQueries({
@@ -30,6 +38,10 @@ export function useCampaignListing() {
   );
   const programNames = useMemo(() => namesById(programs.data, (program) => program.name), [programs.data]);
   const definitionNames = useMemo(() => namesById(definitions.data, (definition) => definition.name), [definitions.data]);
+  const visibleItems = useMemo(
+    () => (campaigns.data?.items ?? []).filter((campaign) => campaignSearchMatches(campaign, search, { programNames, cohortLabels })),
+    [campaigns.data, search, programNames, cohortLabels],
+  );
 
   function changeSegment(key) {
     setPage(1);
@@ -44,5 +56,18 @@ export function useCampaignListing() {
     );
   }
 
-  return { segment, campaigns, page, setPage, changeSegment, programNames, definitionNames, cohortLabels };
+  return {
+    segment,
+    campaigns,
+    counts,
+    visibleItems,
+    search,
+    setSearch,
+    page,
+    setPage,
+    changeSegment,
+    programNames,
+    definitionNames,
+    cohortLabels,
+  };
 }

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 import { toQuery } from '@/features/crm/hooks/useProspectCrm';
 
@@ -41,4 +41,15 @@ export function useActivateCampaign() {
     mutationFn: (campaignId) => apiFetch(`/campaigns/${campaignId}/activate`, { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CAMPAIGN_KEY }),
   });
+}
+
+export function useCampaignStatusCounts() {
+  const counts = useQueries({
+    queries: [undefined, 'DRAFT', 'ACTIVE', 'ENDED'].map((status) => ({
+      queryKey: [...CAMPAIGN_KEY, 'count', status ?? 'all'],
+      queryFn: () => apiFetch(`/campaigns?${toQuery({ statuses: status ? [status] : [], page: 0, size: 1 })}`),
+    })),
+  });
+  const [all, draft, active, ended] = counts.map((query) => query.data?.totalElements);
+  return { all, DRAFT: draft, ACTIVE: active, ENDED: ended };
 }
