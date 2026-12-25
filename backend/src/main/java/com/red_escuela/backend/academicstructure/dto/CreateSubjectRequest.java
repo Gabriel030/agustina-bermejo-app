@@ -23,15 +23,25 @@ public record CreateSubjectRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long evaluationSchemeId,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) SubjectPeriodType periodType,
         @PositiveOrZero @Max(20) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer regularityValidityYears,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean lateExamAllowed) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean lateExamAllowed,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean excludedFromGraduation,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean excludedFromAverage,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean freeExamAllowed) {
+
+    public CreateSubjectRequest(String name, String code, String description, Integer weeklyHours, Integer weeklyHoursLab, GradeMode gradeMode,
+                                Integer maxFinalExamAttempts, DebtBlockSettingRequest enrollmentDebtBlock, DebtBlockSettingRequest finalDebtBlock,
+                                Long evaluationSchemeId, SubjectPeriodType periodType, Integer regularityValidityYears, Boolean lateExamAllowed) {
+        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, enrollmentDebtBlock, finalDebtBlock,
+                evaluationSchemeId, periodType, regularityValidityYears, lateExamAllowed, null, null, null);
+    }
 
     public CreateSubjectRequest(String name, String code, String description, Integer weeklyHours, Integer weeklyHoursLab, GradeMode gradeMode,
                                 Integer maxFinalExamAttempts, DebtBlockSettingRequest enrollmentDebtBlock, DebtBlockSettingRequest finalDebtBlock) {
-        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, enrollmentDebtBlock, finalDebtBlock, null, null, null, null);
+        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, enrollmentDebtBlock, finalDebtBlock, null, null, null, null, null, null, null);
     }
 
     public CreateSubjectRequest(String name, String code, String description, Integer weeklyHours, Integer weeklyHoursLab, GradeMode gradeMode,
                                 Integer maxFinalExamAttempts) {
-        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, null, null, null, null, null, null);
+        this(name, code, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, null, null, null, null, null, null, null, null, null);
     }
 }

@@ -14,6 +14,7 @@ public record SubjectResponse(
         @Schema(nullable = true) Long evaluationSchemeId, @Schema(nullable = true) String periodType,
         String gradePublicationCircuit,
         @Schema(nullable = true) Integer regularityValidityYears, boolean lateExamAllowed,
+        boolean excludedFromGraduation, boolean excludedFromAverage, boolean freeExamAllowed,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> programNames,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long activeSectionCount) {
 
@@ -21,7 +22,7 @@ public record SubjectResponse(
                            Integer maxFinalExamAttempts, String status, String rejectionReason,
                            DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock) {
         this(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status, rejectionReason,
-                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT", null, true, null, null);
+                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT", null, true, false, false, false, null, null);
     }
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
@@ -42,12 +43,14 @@ public record SubjectResponse(
                 DebtBlockSettingResponse.from(subject.enrollmentDebtBlock()), DebtBlockSettingResponse.from(subject.finalDebtBlock()),
                 subject.getEvaluationSchemeId(),
                 subject.getPeriodType() == null ? null : subject.getPeriodType().name(),
-                subject.getGradePublicationCircuit().name(), subject.getRegularityValidityYears(), subject.isLateExamAllowed(), null, null);
+                subject.getGradePublicationCircuit().name(), subject.getRegularityValidityYears(), subject.isLateExamAllowed(),
+                subject.isExcludedFromGraduation(), subject.isExcludedFromAverage(), subject.isFreeExamAllowed(), null, null);
     }
 
     public SubjectResponse withUsage(List<String> programNames, long activeSectionCount) {
         return new SubjectResponse(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status,
                 rejectionReason, enrollmentDebtBlock, finalDebtBlock, evaluationSchemeId, periodType, gradePublicationCircuit,
-                regularityValidityYears, lateExamAllowed, programNames, activeSectionCount);
+                regularityValidityYears, lateExamAllowed, excludedFromGraduation, excludedFromAverage, freeExamAllowed, programNames,
+                activeSectionCount);
     }
 }

@@ -19,15 +19,25 @@ public record UpdateSubjectRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long evaluationSchemeId,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) SubjectPeriodType periodType,
         @PositiveOrZero @Max(20) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Integer regularityValidityYears,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean lateExamAllowed) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean lateExamAllowed,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean excludedFromGraduation,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean excludedFromAverage,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean freeExamAllowed) {
+
+    public UpdateSubjectRequest(String name, String description, Integer weeklyHours, Integer weeklyHoursLab, GradeMode gradeMode,
+                                Integer maxFinalExamAttempts, String code, DebtBlockSettingRequest enrollmentDebtBlock, DebtBlockSettingRequest finalDebtBlock,
+                                Long evaluationSchemeId, SubjectPeriodType periodType, Integer regularityValidityYears, Boolean lateExamAllowed) {
+        this(name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, code, enrollmentDebtBlock, finalDebtBlock,
+                evaluationSchemeId, periodType, regularityValidityYears, lateExamAllowed, null, null, null);
+    }
 
     public UpdateSubjectRequest(String name, String description, Integer weeklyHours, Integer weeklyHoursLab, GradeMode gradeMode,
                                 Integer maxFinalExamAttempts, String code, DebtBlockSettingRequest enrollmentDebtBlock, DebtBlockSettingRequest finalDebtBlock) {
-        this(name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, code, enrollmentDebtBlock, finalDebtBlock, null, null, null, null);
+        this(name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, code, enrollmentDebtBlock, finalDebtBlock, null, null, null, null, null, null, null);
     }
 
     public UpdateSubjectRequest(String name, String description, Integer weeklyHours, Integer weeklyHoursLab, GradeMode gradeMode,
                                 Integer maxFinalExamAttempts, String code) {
-        this(name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, code, null, null, null, null, null, null);
+        this(name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, code, null, null, null, null, null, null, null, null, null);
     }
 }

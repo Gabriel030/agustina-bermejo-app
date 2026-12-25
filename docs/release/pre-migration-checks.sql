@@ -1392,6 +1392,8 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V735] grade_rounding_setting es una tabla nueva, commission_closure suma coursework_rounding (nullable, con CHECK que las filas existentes cumplen al ser nulas), se agrega un permiso y se amplia ck_audit_log_action con GRADE_ROUNDING_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
+\echo [V742] subject suma excluded_from_graduation, excluded_from_average y free_exam_allowed como boolean not null default false: las filas existentes quedan con el comportamiento actual (la materia cuenta para egresar, entra al promedio y no se rinde libre), no requiere chequeo previo.
+
 \echo ===== fin =====
 
 \echo [V721/V722/V723] feedback_submission.outbox_message_id y feedback_attachment.uploaded_at son columnas nuevas nullables, y platform_feedback y platform_feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de platform_feedback.status esta en la lista de enums de arriba.
