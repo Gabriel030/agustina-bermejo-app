@@ -26,6 +26,25 @@ export const examBoardTribunalChangeFixture = (overrides = {}) => ({
   ...overrides,
 });
 
+export const examBoardGradeChangeFixture = (overrides = {}) => ({
+  id: 1,
+  registrationId: 501,
+  studentName: 'Julián Ortega',
+  field: 'FINAL',
+  previousScore: 3,
+  newScore: 4,
+  status: 'APPLIED',
+  reason: 'Error de carga: la nota oral era 4',
+  actorPersonId: 5,
+  actorName: 'Marcela Suárez',
+  changedAt: '2027-02-16T10:00:00',
+  resolvedByPersonId: null,
+  resolvedByName: null,
+  resolvedAt: null,
+  resolutionReason: null,
+  ...overrides,
+});
+
 export const manualRegistrationFixture = (overrides = {}) => ({
   reason: 'Presentó la documentación fuera de término',
   skippedChecks: ['REGISTRATION_WINDOW'],
@@ -36,6 +55,38 @@ export const manualRegistrationFixture = (overrides = {}) => ({
 });
 
 export const examBoardTribunalHandlers = [
+  withContract(http.get(`${API}/exam-boards/:id/grade-changes`, () => HttpResponse.json([examBoardGradeChangeFixture()])), { apiBase: API }),
+  withContract(
+    http.post(`${API}/exam-boards/:id/registrations/:registrationId/final-correction`, async ({ params, request }) => {
+      const body = await request.json().catch(() => ({}));
+      return HttpResponse.json(
+        examBoardGradeChangeFixture({ registrationId: Number(params.registrationId), newScore: body.newScore ?? 4, reason: body.reason ?? null }),
+      );
+    }),
+    { apiBase: API },
+  ),
+  withContract(
+    http.post(`${API}/exam-boards/:id/grade-changes/:changeId/authorize`, ({ params }) =>
+      HttpResponse.json(examBoardGradeChangeFixture({ id: Number(params.changeId), resolvedByPersonId: 9, resolvedByName: "Pablo Ledesma", resolvedAt: "2027-02-17T09:00:00" })),
+    ),
+    { apiBase: API },
+  ),
+  withContract(
+    http.post(`${API}/exam-boards/:id/grade-changes/:changeId/reject`, async ({ params, request }) => {
+      const body = await request.json().catch(() => ({}));
+      return HttpResponse.json(
+        examBoardGradeChangeFixture({
+          id: Number(params.changeId),
+          status: "REJECTED",
+          resolvedByPersonId: 9,
+          resolvedByName: "Pablo Ledesma",
+          resolvedAt: "2027-02-17T09:00:00",
+          resolutionReason: body.reason ?? null,
+        }),
+      );
+    }),
+    { apiBase: API },
+  ),
   withContract(http.get(`${API}/exam-board-settings`, () => HttpResponse.json(examBoardSettingsFixture())), { apiBase: API }),
   withContract(
     http.put(`${API}/exam-board-settings`, async ({ request }) => HttpResponse.json(examBoardSettingsFixture(await request.json().catch(() => ({}))))),
