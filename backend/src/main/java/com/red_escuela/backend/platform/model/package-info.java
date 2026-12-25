@@ -7,4 +7,7 @@
  *
  * <p><b>Ejemplo</b>: {@code FeatureCode}.
  */
+@NamedInterface("model")
 package com.red_escuela.backend.platform.model;
+
+import org.springframework.modulith.NamedInterface;

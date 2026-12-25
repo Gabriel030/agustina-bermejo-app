@@ -76,8 +76,8 @@ public class WithdrawStaffTransaction {
 
     private String staffRole(Person person) {
         return person.getRoles().stream()
+                .filter(Role::isAssignableStaff)
                 .map(Role::getName)
-                .filter(StaffRoleAssignmentPolicy.STAFF_ROLES::contains)
                 .findFirst()
                 .orElseThrow(() -> new PersonNotFoundException(person.getId()));
     }

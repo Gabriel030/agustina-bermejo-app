@@ -24,6 +24,7 @@ const MODULE_LABELS = {
   announcement: 'Avisos',
   billing: 'Facturación y cobranza',
   catalog: 'Catálogo de precios',
+  chat: 'Mensajes',
   academicstructure: 'Estructura académica',
   enrollment: 'Inscripciones',
   attendance: 'Asistencia',

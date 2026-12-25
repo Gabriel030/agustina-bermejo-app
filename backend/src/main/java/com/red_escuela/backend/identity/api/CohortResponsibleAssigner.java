@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
 @Component
 public class CohortResponsibleAssigner {
 
-    private static final String PRECEPTOR_ROLE = "PRECEPTOR";
 
     private final PreceptorAssignmentRepository preceptorAssignmentRepository;
     private final PersonRepository personRepository;
@@ -128,7 +127,7 @@ public class CohortResponsibleAssigner {
                 .collect(Collectors.toMap(Person::getId, Function.identity()));
         for (Long personId : distinctIds) {
             Person person = peopleById.get(personId);
-            boolean isPreceptor = person != null && person.getRoles().stream().anyMatch(role -> PRECEPTOR_ROLE.equals(role.getName()));
+            boolean isPreceptor = person != null && person.admitsPreceptorAssignment();
             if (!isPreceptor) {
                 throw new PreceptorRoleRequiredException(personId);
             }

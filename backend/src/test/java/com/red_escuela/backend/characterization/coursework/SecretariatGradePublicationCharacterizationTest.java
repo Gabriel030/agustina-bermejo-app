@@ -184,7 +184,9 @@ class SecretariatGradePublicationCharacterizationTest extends CourseworkCharacte
         giveBack(director, classroom, "Revisar la nota").andExpect(status().isNoContent());
         getAs(classroom.teacher(), gridPath)
                 .andExpect(jsonPath("$.columns[0].submissionStatus").value("RETURNED"))
-                .andExpect(jsonPath("$.columns[0].returnReason").value("Revisar la nota"));
+                .andExpect(jsonPath("$.columns[0].returnReason").value("Revisar la nota"))
+                .andExpect(jsonPath("$.columns[0].returnedByName").value(director.getName() + " " + director.getLastname()))
+                .andExpect(jsonPath("$.columns[0].returnedAt").isNotEmpty());
     }
 
     @Test

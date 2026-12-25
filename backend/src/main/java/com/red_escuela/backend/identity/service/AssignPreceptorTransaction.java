@@ -22,7 +22,6 @@ import java.util.List;
 @Service
 public class AssignPreceptorTransaction {
 
-    private static final String PRECEPTOR_ROLE = "PRECEPTOR";
 
     private final PersonRepository personRepository;
     private final PreceptorAssignmentRepository preceptorAssignmentRepository;
@@ -48,7 +47,7 @@ public class AssignPreceptorTransaction {
         Person person = personRepository.findAllWithRolesByIdIn(List.of(command.personId())).stream()
                 .findFirst()
                 .orElseThrow(() -> new PersonNotFoundException(command.personId()));
-        if (person.getRoles().stream().noneMatch(role -> PRECEPTOR_ROLE.equals(role.getName()))) {
+        if (!person.admitsPreceptorAssignment()) {
             throw new PreceptorRoleRequiredException(command.personId());
         }
         requireNotAssigned(command);

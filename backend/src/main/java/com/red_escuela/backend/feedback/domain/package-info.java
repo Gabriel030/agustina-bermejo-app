@@ -1,5 +1,5 @@
 /**
- * <b>Qué es</b>: los valores y estados del feedback: estado de entrega, remitente, borrador validado, contexto del cliente y comprobante de recepción.
+ * <b>Qué es</b>: los valores y estados del feedback: estado de entrega, remitente, borrador validado, contexto del cliente, comprobante de recepción, resultado de una subida y lo recibido en la central.
  *
  * <p><b>Expone</b>: nada fuera del módulo {@code feedback}.
  *
