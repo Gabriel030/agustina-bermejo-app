@@ -47,6 +47,26 @@ class BillingActorResolverTest {
         assertThat(resolver.currentActorAppliesPricingAndConfigurationWithoutApproval()).isFalse();
     }
 
+    @Test
+    void givenCallerWithThePermission_whenAskingIfAdjustmentsApplyWithoutApproval_thenIsTrue() {
+        Authentication caller = callerAs("ROLE_PRECEPTOR");
+        when(permissionGate.allows(caller, DirectApplicationPermission.ADJUSTMENTS.code())).thenReturn(true);
+
+        assertThat(resolver.currentActorAppliesAdjustmentsWithoutApproval()).isTrue();
+    }
+
+    @Test
+    void givenDirectorWithoutThePermission_whenAskingIfAdjustmentsApplyWithoutApproval_thenIsFalse() {
+        callerAs("ROLE_DIRECTOR");
+
+        assertThat(resolver.currentActorAppliesAdjustmentsWithoutApproval()).isFalse();
+    }
+
+    @Test
+    void givenNoAuthentication_whenAskingIfAdjustmentsApplyWithoutApproval_thenIsFalse() {
+        assertThat(resolver.currentActorAppliesAdjustmentsWithoutApproval()).isFalse();
+    }
+
     private static Authentication callerAs(String authority) {
         Authentication authentication = new UsernamePasswordAuthenticationToken("1", "n/a", AuthorityUtils.createAuthorityList(authority));
         SecurityContextHolder.getContext().setAuthentication(authentication);

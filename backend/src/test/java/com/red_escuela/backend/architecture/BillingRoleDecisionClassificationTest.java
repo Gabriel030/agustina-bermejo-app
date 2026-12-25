@@ -49,8 +49,7 @@ class BillingRoleDecisionClassificationTest {
 
     @Test
     void givenSubdirectorAppliesDirectly_whenInspectingDelegatingResolvers_thenTheyAskTheSingleResolver() throws IOException {
-        for (String resolver : List.of("discount/service/DiscountActorResolver.java", "note/service/CreditNoteActorResolver.java",
-                "payment/service/PaymentActorResolver.java")) {
+        for (String resolver : List.of("payment/service/PaymentActorResolver.java")) {
             assertThat(Files.readString(BILLING_ROOT.resolve(resolver))).contains("billingActorResolver.currentActorIsDirectorOrSubdirector()");
         }
     }
