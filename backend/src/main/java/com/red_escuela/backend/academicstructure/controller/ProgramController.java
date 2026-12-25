@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramRequest;
 import com.red_escuela.backend.academicstructure.dto.ProgramPricingResponse;
 import com.red_escuela.backend.academicstructure.dto.ProgramResponse;
@@ -71,6 +72,7 @@ public class ProgramController {
         programService.reactivate(id);
     }
 
+    @OpenToAuthenticated
     @GetMapping
     public List<ProgramResponse> list(@RequestParam(required = false) StatusType status,
             @RequestParam(required = false) Boolean visibleInCatalog,
@@ -86,11 +88,13 @@ public class ProgramController {
         return setCatalogVisibility.execute(new SetCatalogVisibilityCommand(id, request.visible(), request.area()));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/{id}")
     public ProgramResponse get(@PathVariable Long id) {
         return ProgramResponse.from(programService.get(id));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/{id}/pricing")
     public ProgramPricingResponse getPricing(@PathVariable Long id) {
         var program = programService.get(id);

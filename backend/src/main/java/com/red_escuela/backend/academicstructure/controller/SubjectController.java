@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.CreateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.RejectSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.SubjectResponse;
@@ -76,11 +77,13 @@ public class SubjectController {
         subjectService.reactivate(id);
     }
 
+    @OpenToAuthenticated
     @GetMapping
     public List<SubjectResponse> list(@RequestParam(required = false) SubjectStatus status) {
         return subjectService.listWithUsage(status);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/{id}")
     public SubjectResponse get(@PathVariable Long id) {
         return SubjectResponse.from(subjectService.get(id));
