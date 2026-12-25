@@ -920,8 +920,26 @@ export const handlers = [
         draftVersionNumber: null,
         updatedAt: null,
         updatedById: null,
+        family: 'GRADES',
       },
     ]),
+  ),
+  http.post(`${API}/subjects/grading-rule-set-assignments/preview`, () => HttpResponse.json({ gradingRuleSetId: null, acceptedCount: 0, blockedCount: 0, items: [] })),
+  http.post(`${API}/subjects/grading-rule-set-assignments`, () => HttpResponse.json({ gradingRuleSetId: null, acceptedCount: 0, blockedCount: 0, items: [] })),
+  http.put(`${API}/course-subjects/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.put(`${API}/program-sections/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.put(`${API}/course-sections/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.get(`${API}/program-sections/:id/grading-rule-set`, () =>
+    HttpResponse.json({ gradingRuleSetId: null, gradingRuleSetName: 'Plantilla por defecto del sistema', source: 'SYSTEM_TEMPLATE', versionNumber: null, validFromCycleId: null }),
+  ),
+  http.get(`${API}/course-sections/:id/grading-rule-set`, () =>
+    HttpResponse.json({ gradingRuleSetId: null, gradingRuleSetName: 'Plantilla por defecto del sistema', source: 'SYSTEM_TEMPLATE', versionNumber: null, validFromCycleId: null }),
   ),
   http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
   http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),

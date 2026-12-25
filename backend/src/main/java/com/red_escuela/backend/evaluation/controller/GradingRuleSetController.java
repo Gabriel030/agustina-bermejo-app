@@ -1,7 +1,9 @@
 package com.red_escuela.backend.evaluation.controller;
 
 import com.red_escuela.backend.evaluation.dto.CreateGradingRuleSetRequest;
+import com.red_escuela.backend.evaluation.entity.GradingRuleFamily;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetDetailResponse;
+import com.red_escuela.backend.evaluation.dto.GradingRuleSetFilter;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetSummaryResponse;
 import com.red_escuela.backend.evaluation.dto.SaveGradingRuleSetDraftRequest;
 import com.red_escuela.backend.evaluation.usecase.gradingrules.CopyGradingRuleSetUseCase;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -54,8 +57,8 @@ public class GradingRuleSetController {
 
     @GetMapping("/grading-rule-sets")
     @RequiresPermission(code = READ)
-    public List<GradingRuleSetSummaryResponse> list() {
-        return listUseCase.listGradingRuleSets();
+    public List<GradingRuleSetSummaryResponse> list(@RequestParam(required = false) GradingRuleFamily family) {
+        return listUseCase.listGradingRuleSets(new GradingRuleSetFilter(family));
     }
 
     @GetMapping("/grading-rule-sets/{id}")

@@ -111,7 +111,7 @@ class DefaultGradingRuleSetCharacterizationTest {
             case FAILED -> Optional.of(new CourseworkOutcome(EnrollmentStatus.FAILED, null, null));
             case GOES_TO_FINAL -> Optional.of(new CourseworkOutcome(EnrollmentStatus.REGULAR, null, null));
             case PROMOTES -> Optional.of(new CourseworkOutcome(EnrollmentStatus.APPROVED, evaluation.finalGrade().orElseThrow(), FinalGradeType.PROMOTION));
-            case IN_PROGRESS -> Optional.empty();
+            case IN_PROGRESS, REGULAR, REGULAR_NO_PROMOTION, REINCORPORATES, RETAKES, FREE -> Optional.empty();
         };
     }
 
