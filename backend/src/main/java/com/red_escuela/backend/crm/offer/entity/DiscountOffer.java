@@ -205,6 +205,10 @@ public class DiscountOffer {
         return DiscountOfferStatus.HOLDING_RESERVATION.contains(status) && budgetId != null;
     }
 
+    public boolean exceeds(Percentage threshold) {
+        return termsPercentage == null || termsPercentage.exceeds(threshold);
+    }
+
     public boolean hasVersion(long expected) {
         return version == expected;
     }

@@ -11,15 +11,7 @@ Formato de las secciones (el script lee los títulos `### P-` de «Pendientes»;
 
 Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se confirma al abrirlas: algunas pueden haberse resuelto en una conversación que no quedó escrita. Al preguntarlas, agrupar de a 4 con `AskUserQuestion` (skill `cell-decisions`).
 
-### P-13 · `JWT_ACCEPT_MISSING_AUDIENCE` en el release 32
-- Pregunta: ¿qué valor lleva `JWT_ACCEPT_MISSING_AUDIENCE` al desplegar el release 32, dado que master todavía no emite `aud`?
-- Opciones: A) `true` en este release y `false` en el siguiente, como dice el README (Recomendado) · B) `false` ya, aceptando desloguear a todos unos 15 minutos
-- Contexto: `docs/cell/handoffs/2026-11-28/release-32-dossier.md` (riesgos de despliegue). El despliegue es de Gabriel; confirmar si el release 32 ya se desplegó antes de preguntar.
-
-### P-14 · Permisos base del rol Director de área (E74-D12)
-- Pregunta: ¿qué puede hacer un Director apenas lo crea el ADMIN, antes de cualquier delegación?
-- Opciones: A) lo del Administrativo para gestión académica y de personas, sin `billing.*`, sin CRM de cobranza y sin administrar roles, grilla ni organigrama; el dinero llega solo por delegación (Recomendado) · B) lo del Subdirector completo
-- Contexto: Issue #2902 (sección 6, D12); lo bloquea la rebanada A4. La lista exacta de permisos la fija A4 contra la grilla real.
+Sin pendientes abiertas al 24-dic-2026.
 
 ## Resueltas
 
@@ -239,4 +231,15 @@ Sembradas el 2-dic-2026 desde los docs del repo, sin inventar. Su vigencia se co
 | DC-212 | 24-dic-2026 | E70-B (enmienda #2933) y mockup M4, D-X3: se pueden ampliar permisos de alcance total que estén marcados como sensibles | Gabriel | Mensaje del coordinador del 24-dic (aprobación de la enmienda E70-B y del mockup M4) |
 | DC-213 | 24-dic-2026 | #2392 reportes financieros exportables: mockup aprobado (artifact https://claude.ai/artifact/GtV9LVnJuPhF3BRu7SBpFJ). El Libro de cobranzas y la Facturación emitida los ve solo Dirección; el Administrativo no | Gabriel | Mensaje del coordinador del 24-dic (aprobación del mockup de #2392) |
 | DC-214 | 24-dic-2026 | E74 D12 (spec #2902): los permisos base del Director de área son los del Administrativo para gestión académica y de personas, sin `billing.*`, sin CRM de cobranza y sin administrar roles, grilla ni organigrama; el dinero le llega solo por delegación del ADMIN (D8). La lista exacta la fija A4 contra la grilla real | Gabriel | Mensaje del coordinador del 24-dic (resolución de D12 con la recomendación (a)) |
-| DC-215 | 24-dic-2026 | E41: el mockup se rechazó por no seguir el criterio de Dirección B; lo rehace la sesión MOCK-B2 y vuelve a pasar por aprobación. Los PRs de diseño #11, #12 y #13 del repo de diseño ya están mergeados | Gabriel | Mensaje del coordinador del 24-dic (rechazo del mockup de E41) |
+| DC-215 | 24-dic-2026 | E41: el mockup se rechazó por no seguir el criterio de Dirección B; lo rehizo la sesión MOCK-B2 y el rehecho quedó aprobado (DC-217). Los PRs de diseño #11, #12 y #13 del repo de diseño ya están mergeados | Gabriel | Mensaje del coordinador del 24-dic (rechazo del mockup de E41; luego aprobación del rehecho) |
+| DC-217 | 24-dic-2026 | E41: mockup rehecho en Dirección B, aprobado (artifact https://claude.ai/artifact/ETd9mkbjuNWXGvLk6dwCFm) | Gabriel | Mensaje del coordinador del 24-dic (aprobación del mockup rehecho de E41) |
+| DC-218 | 24-dic-2026 | E41: los menores de 18 en el hilo de una comisión solo leen y le escriben al docente en privado. Reversible: es una regla de servidor y una pantalla | Gabriel | Mensaje del coordinador del 24-dic (decisión sobre menores en el chat) |
+| DC-219 | 24-dic-2026 | E3 F6, contrato de plata de C4: el KPI «Dejan de pagar» entra en el contrato | Gabriel | Mensaje del coordinador del 24-dic (decisiones sobre el contrato de C4) |
+| DC-220 | 24-dic-2026 | E3 F6, contrato de plata de C4: el ranking suma las columnas Activos, Matrícula paga y Vs. 12 meses anteriores | Gabriel | Mensaje del coordinador del 24-dic (decisiones sobre el contrato de C4) |
+| DC-221 | 24-dic-2026 | E3 F6, contrato de plata de C4: manda el mockup en los supuestos (bajas en % a 12 meses; aumento con % y mes de inicio), con campos nuevos aditivos en el contrato | Gabriel | Mensaje del coordinador del 24-dic (decisiones sobre el contrato de C4) |
+| DC-222 | 24-dic-2026 | Cierra P-13 (`JWT_ACCEPT_MISSING_AUDIENCE` en el release 32) por vencida: ya se va por el release 55 y la pregunta dejó de aplicar | Gabriel | Mensaje del coordinador del 24-dic (decisión de Gabriel) |
+| DC-223 | 24-dic-2026 | E76: Gabriel aprueba publicar los 9 artículos del manual que están en borrador (7 nuevos y 2 actualizados; lista en el comentario 8040432748 del #2906) | Gabriel | Mensaje del coordinador del 24-dic (aprobación del manual) |
+| DC-225 | 24-dic-2026 | E70: el Director (futuro ADMIN) asigna Docente y Preceptor además de verlos | Gabriel | Mensaje del coordinador del 24-dic (decisiones de E70) |
+| DC-226 | 24-dic-2026 | E70: `billing.view_amounts` queda para Docente y Alumno hasta revisarlo en R12 | Gabriel | Mensaje del coordinador del 24-dic (decisiones de E70) |
+| DC-227 | 24-dic-2026 | E70 R3: el Preceptor sin `view_read_receipts` recibe 200 con los destinatarios sin horas de lectura | Gabriel | Mensaje del coordinador del 24-dic (decisiones de E70) |
+| DC-228 | 24-dic-2026 | E70 R10: se acepta perder el caso del fail-safe «preceptor con permiso insertado a mano»; la protección es `fixed_to_director` más la grilla hasta R12. Decisión técnica del coordinador: R10 renombra la columna de forma directa porque el despliegue tiene ventana de corte (`docs/deploy/README.md`) | Gabriel (decisión técnica del coordinador) | Mensaje del coordinador del 24-dic (decisiones de E70) |
