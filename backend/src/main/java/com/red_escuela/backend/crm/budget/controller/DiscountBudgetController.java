@@ -1,7 +1,7 @@
 package com.red_escuela.backend.crm.budget.controller;
 
 import com.red_escuela.backend.shared.module.RequiresModule;
-import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntryFilter;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntrySort;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetEntryType;
@@ -76,8 +76,8 @@ public class DiscountBudgetController {
     @ResponseStatus(HttpStatus.CREATED)
     @RequiresPermission(code = "crm.manage_budget")
     public DiscountBudgetResponse createDiscountBudget(@Valid @RequestBody CreateDiscountBudgetRequest request) {
-        return createUseCase.createDiscountBudget(new CreateDiscountBudgetCommand(request.category(), request.year(),
-                request.quarter(), request.limit()));
+        return createUseCase.createDiscountBudget(new CreateDiscountBudgetCommand(request.line(), request.year(),
+                request.limit()));
     }
 
     @PutMapping("/{id}")
@@ -97,29 +97,27 @@ public class DiscountBudgetController {
     @GetMapping
     @RequiresPermission(code = "crm.read_budget")
     public PageResponse<DiscountBudgetResponse> listDiscountBudgets(
-            @RequestParam(required = false) List<DiscountBudgetCategory> categories,
+            @RequestParam(required = false) List<DiscountBudgetLine> lines,
             @RequestParam(required = false) List<Integer> years,
-            @RequestParam(required = false) List<Integer> quarters,
             @RequestParam(required = false) BigDecimal limitFrom,
             @RequestParam(required = false) BigDecimal limitTo,
             @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
         return listUseCase.listDiscountBudgets(new ListDiscountBudgetsCommand(
-                DiscountBudgetFilter.of(categories, years, quarters, limitFrom, limitTo), DiscountBudgetSort.parse(sort),
+                DiscountBudgetFilter.of(lines, years, limitFrom, limitTo), DiscountBudgetSort.parse(sort),
                 page, size));
     }
 
     @GetMapping("/facets")
     @RequiresPermission(code = "crm.read_budget")
     public DiscountBudgetFacetsResponse getDiscountBudgetFacets(
-            @RequestParam(required = false) List<DiscountBudgetCategory> categories,
+            @RequestParam(required = false) List<DiscountBudgetLine> lines,
             @RequestParam(required = false) List<Integer> years,
-            @RequestParam(required = false) List<Integer> quarters,
             @RequestParam(required = false) BigDecimal limitFrom,
             @RequestParam(required = false) BigDecimal limitTo) {
         return facetsUseCase.getDiscountBudgetFacets(
-                DiscountBudgetFilter.of(categories, years, quarters, limitFrom, limitTo));
+                DiscountBudgetFilter.of(lines, years, limitFrom, limitTo));
     }
 
     @GetMapping("/{id}/entries")

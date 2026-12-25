@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -98,5 +99,70 @@ class BillingForecastControllerIT extends AbstractMonthlyMetricsIT {
         mockMvc.perform(get("/billing/forecast?moraPercent=101&currency=ARS").header("Authorization", "Bearer " + directorToken))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_PERCENTAGE"));
+    }
+
+    @Test
+    void newAssumptionsAreEchoedAndDefaultToNoYearlyDropAndNoIncrease() throws Exception {
+        YearMonth increaseFrom = YearMonth.from(ApplicationTime.today()).plusMonths(1);
+        String path = "/billing/forecast?months=3&currency=ARS&programId=" + seedProgram(Currency.ARS);
+
+        mockMvc.perform(get(path).header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.assumptions.yearlyDropPercent").value(nullValue()))
+                .andExpect(jsonPath("$.assumptions.increasePercent").value(0.0))
+                .andExpect(jsonPath("$.assumptions.increaseFrom").value(nullValue()))
+                .andExpect(jsonPath("$.endings.people").value(0))
+                .andExpect(jsonPath("$.endings.monthlyAmount.amount").value("0.00"))
+                .andExpect(jsonPath("$.endings.firstMonth").value(nullValue()));
+        mockMvc.perform(get(path + "&dropPercentYear=40&increasePercent=10&increaseFrom=" + increaseFrom).header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.assumptions.yearlyDropPercent").value(40.0))
+                .andExpect(jsonPath("$.assumptions.increasePercent").value(10.0))
+                .andExpect(jsonPath("$.assumptions.increaseFrom").value(increaseFrom.toString()))
+                .andExpect(jsonPath("$.ceiling").value(false));
+    }
+
+    @Test
+    void increaseWithoutStartMonthStartsAtTheFirstMonthOfTheHorizon() throws Exception {
+        YearMonth currentMonth = YearMonth.from(ApplicationTime.today());
+        String path = "/billing/forecast?months=3&currency=ARS&increasePercent=10&programId=" + seedProgram(Currency.ARS);
+
+        mockMvc.perform(get(path).header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.assumptions.increaseFrom").value(currentMonth.toString()));
+    }
+
+    @Test
+    void monthlyAndYearlyDropTogetherAreRejectedAndYearlyDropAndIncreaseKeepTheirRange() throws Exception {
+        mockMvc.perform(get("/billing/forecast?currency=ARS&dropPercent=5&dropPercentYear=20").header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_FORECAST_REQUEST"));
+        for (String query : List.of("dropPercentYear=101", "dropPercentYear=-1", "increasePercent=101", "increasePercent=-1")) {
+            mockMvc.perform(get("/billing/forecast?currency=ARS&" + query).header("Authorization", "Bearer " + directorToken))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_PERCENTAGE"));
+        }
+    }
+
+    @Test
+    void offerReportsWhatItCollectedInThePreviousTwelveMonths() throws Exception {
+        LocalDate today = ApplicationTime.today();
+        Long recent = seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, today.minusMonths(2),
+                today.minusMonths(2), "PAID", "500.00", "0.00", null);
+        Long programId = seedProgramEnrollmentOn(recent, Currency.ARS);
+        seedAllocation(arsAccountId, recent, Currency.ARS, "500.00", today.minusMonths(2));
+        Long tooOld = seedInvoice(arsAccountId, Currency.ARS, InvoiceType.MONTHLY_INSTALLMENT, InvoiceIssuingReason.MONTHLY_RUN, today.minusMonths(14),
+                today.minusMonths(14), "PAID", "70.00", "0.00", null);
+        enrollInvoiceStudentInProgram(tooOld, programId);
+        seedAllocation(arsAccountId, tooOld, Currency.ARS, "70.00", today.minusMonths(13));
+        jdbc.update("update program_enrollment set status = 'COMPLETED', completion_date = current_date where program_id = ?", programId);
+
+        mockMvc.perform(get("/billing/forecast?months=3&currency=ARS&programId=" + programId).header("Authorization", "Bearer " + directorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.byOffer.length()").value(1))
+                .andExpect(jsonPath("$.byOffer[0].offerId").value(programId))
+                .andExpect(jsonPath("$.byOffer[0].activeStudents").value(0))
+                .andExpect(jsonPath("$.byOffer[0].previousTwelveMonthsPaid.amount").value("500.00"))
+                .andExpect(jsonPath("$.byOffer[0].changeVsPreviousPercent").isNumber());
     }
 }

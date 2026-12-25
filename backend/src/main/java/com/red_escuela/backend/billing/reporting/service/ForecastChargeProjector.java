@@ -13,6 +13,7 @@ import com.red_escuela.backend.billing.planning.service.ProgramMonthlyInvoicePla
 import com.red_escuela.backend.billing.reporting.domain.ForecastAssumptions;
 import com.red_escuela.backend.billing.reporting.domain.ForecastCharge;
 import com.red_escuela.backend.billing.reporting.domain.ForecastEnrollmentRef;
+import com.red_escuela.backend.billing.reporting.domain.ForecastEnrollmentStanding;
 import com.red_escuela.backend.billing.reporting.domain.ForecastOfferType;
 import com.red_escuela.backend.billing.reporting.domain.ForecastPossibleFact;
 import com.red_escuela.backend.billing.reporting.domain.ForecastProjection;
@@ -71,18 +72,21 @@ public class ForecastChargeProjector {
         List<ForecastCharge> charges = new ArrayList<>();
         List<ForecastPossibleFact> possibles = new ArrayList<>();
         Set<ForecastSkip> skipped = new LinkedHashSet<>();
+        List<ForecastEnrollmentStanding> standings = new ArrayList<>();
         for (ForecastEnrollmentRef ref : enrollments) {
             Projected projected = ref.offer().type() == ForecastOfferType.PROGRAM
                     ? projectProgramEnrollment(ref, from, to, assumptions, cutoff)
                     : projectCourseEnrollment(ref, from, to, assumptions, cutoff);
             charges.addAll(projected.charges());
+            standings.add(new ForecastEnrollmentStanding(ref.offer(), ref.enrollmentId(), projected.enrollmentFeeSettled()));
             projected.possible().ifPresent(possibles::add);
             projected.skipCodes().forEach(code -> skipped.add(new ForecastSkip(ref.enrollmentId(), code)));
         }
-        return new ForecastProjection(charges, possibles, new ArrayList<>(skipped));
+        return new ForecastProjection(charges, possibles, new ArrayList<>(skipped), standings);
     }
 
-    private record Projected(List<ForecastCharge> charges, Optional<ForecastPossibleFact> possible, Set<String> skipCodes) {
+    private record Projected(List<ForecastCharge> charges, Optional<ForecastPossibleFact> possible, Set<String> skipCodes,
+                             boolean enrollmentFeeSettled) {
     }
 
     private record Quote(Money amount, String skipCode) {
@@ -127,7 +131,7 @@ public class ForecastChargeProjector {
                 possible = Optional.of(new ForecastPossibleFact(ForecastPossibleFact.UNPAID_REQUEST, 1, quote.amount()));
             }
         }
-        return new Projected(charges, possible, skipCodes);
+        return new Projected(charges, possible, skipCodes, enrollmentFeeSettled);
     }
 
     private Quote quoteOf(PlannedInvoice charge, ForecastAssumptions assumptions, LocalDate cutoff,

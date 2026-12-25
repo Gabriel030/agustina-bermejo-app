@@ -1,10 +1,12 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.api.SeededRoles;
+import com.red_escuela.backend.identity.api.RoleManagementFinder;
+import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.exception.RoleNotAssignableByActorException;
-import com.red_escuela.backend.identity.policy.StaffVisibilityPolicy;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,19 +44,18 @@ class StaffRoleAssignmentPolicySubdirectorTest {
 
     @Test
     void subdirectorIsStaffAndOnlyTheDirectorSeesIt() {
-        assertThat(StaffRoleAssignmentPolicy.STAFF_ROLES).contains("SUBDIRECTOR");
+        assertThat(SeededRoles.role("SUBDIRECTOR").isAssignableStaff()).isTrue();
         assertThat(policyActingAs("DIRECTOR").visibleRolesForCurrentActor()).contains("SUBDIRECTOR");
         assertThat(policyActingAs("ADMINISTRATIVO").visibleRolesForCurrentActor()).doesNotContain("SUBDIRECTOR");
     }
 
     private StaffRoleAssignmentPolicy policyActingAs(String roleName) {
-        Role role = new Role();
-        role.setName(roleName);
+        Role role = SeededRoles.role(roleName);
         Person actor = new Person();
         actor.getRoles().add(role);
         CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
         when(currentPersonService.resolveCurrentPerson()).thenReturn(actor);
-        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class));
+        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class), SeededRoleManagement.finder());
     }
 
     @Test
@@ -96,14 +97,13 @@ class StaffRoleAssignmentPolicySubdirectorTest {
     @Test
     void subdirectorSeesOnlyTeacherAndPreceptor() {
         assertThat(policyActingAs("SUBDIRECTOR").visibleRolesForCurrentActor()).containsExactlyInAnyOrder("DOCENTE", "PRECEPTOR");
-        assertThat(StaffVisibilityPolicy.visibleRoles(java.util.List.of("SUBDIRECTOR"))).containsExactlyInAnyOrder("DOCENTE", "PRECEPTOR");
-        assertThat(StaffVisibilityPolicy.canView(java.util.List.of("SUBDIRECTOR"), java.util.List.of("SUBDIRECTOR"))).isFalse();
-        assertThat(StaffVisibilityPolicy.canView(java.util.List.of("DIRECTOR"), java.util.List.of("SUBDIRECTOR"))).isTrue();
+        RoleManagementFinder finder = SeededRoleManagement.finder();
+        assertThat(finder.canView(java.util.List.of("SUBDIRECTOR"), java.util.List.of("SUBDIRECTOR"))).isFalse();
+        assertThat(finder.canView(java.util.List.of("DIRECTOR"), java.util.List.of("SUBDIRECTOR"))).isTrue();
     }
 
     private Person personWithRole(String roleName) {
-        Role role = new Role();
-        role.setName(roleName);
+        Role role = SeededRoles.role(roleName);
         Person person = new Person();
         person.getRoles().add(role);
         return person;

@@ -1,6 +1,6 @@
 package com.red_escuela.backend.crm.budget.specialist;
 
-import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetPeriod;
 import com.red_escuela.backend.crm.budget.entity.DiscountBudget;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetLimitInvalidException;
@@ -36,14 +36,14 @@ public class DiscountBudgetCreator {
     }
 
     @Transactional
-    public Long create(DiscountBudgetCategory category, DiscountBudgetPeriod period, Money limit) {
+    public Long create(DiscountBudgetLine line, DiscountBudgetPeriod period, Money limit) {
         if (limit.isNegative() || limit.isZero()) {
             throw new DiscountBudgetLimitInvalidException();
         }
-        if (budgetRepository.existsByCategoryAndPeriodYearAndPeriodQuarter(category, period.year(), period.quarter())) {
+        if (budgetRepository.existsByLineAndPeriodYear(line, period.year())) {
             throw new DiscountBudgetPeriodOverlapException();
         }
-        DiscountBudget budget = DiscountBudget.open(category, period, limit,
+        DiscountBudget budget = DiscountBudget.open(line, period, limit,
                 currentPersonService.resolveCurrentPerson().getId(), LocalDateTime.now(clock));
         try {
             budgetRepository.saveAndFlush(budget);

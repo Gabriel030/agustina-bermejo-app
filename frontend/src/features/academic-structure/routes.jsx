@@ -2,6 +2,7 @@ import { lazyPage } from '@/routes/lazyPage';
 import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { PAGE_TRAIL } from '@/routes/trails';
 const AdministrativoSubjects = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjects'), 'AdministrativoSubjects');
+const AdministrativoEvaluationAssignment = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoEvaluationAssignment'), 'AdministrativoEvaluationAssignment');
 const AdministrativoSubjectWizard = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjectWizard'), 'AdministrativoSubjectWizard');
 const CarreraWizard = lazyPage(() => import('@/features/academic-structure/pages/CarreraWizard'), 'CarreraWizard');
 const DirectorAniosLectivos = lazyPage(() => import('@/features/academic-structure/pages/DirectorAniosLectivos'), 'DirectorAniosLectivos');
@@ -23,6 +24,7 @@ const DirectorOfertaCicloDetalle = lazyPage(() => import('@/features/academic-st
 const Classrooms = lazyPage(() => import('@/features/academic-structure/pages/Classrooms'), 'Classrooms');
 const Shifts = lazyPage(() => import('@/features/academic-structure/pages/Shifts'), 'Shifts');
 const PreceptorCoverage = lazyPage(() => import('@/features/academic-structure/pages/PreceptorCoverage'), 'PreceptorCoverage');
+const ResolutionPlanPage = lazyPage(() => import('@/features/academic-structure/pages/ResolutionPlanPage'), 'ResolutionPlanPage');
 
 export const routes = {
   public: [],
@@ -32,6 +34,7 @@ export const routes = {
     { roles: ['director'], path: 'aprobaciones/oferta-academica/:id', trail: PAGE_TRAIL, element: <DirectorOfertaCicloDetalle /> },
     { roles: ['administrativo'], path: 'gestion-academica', trail: [['Gestión académica']], element: <AdministrativoSubjects /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/nueva', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/asignar-evaluacion', trail: [['Gestión académica', 'gestion-academica'], ['Asignar evaluación']], element: <AdministrativoEvaluationAssignment /> },
     { roles: ['administrativo'], path: 'gestion-academica/:id', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/nueva', trail: PAGE_TRAIL, element: <CarreraWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/carreras/:id', trail: PAGE_TRAIL, element: <CarreraDetalle /> },
@@ -48,6 +51,7 @@ export const routes = {
     { roles: ['preceptor', 'director'], path: 'oferta-academica/cursos/:cursoId', trail: PAGE_TRAIL, element: <PreceptorDetalleCurso /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/calendario', trail: PAGE_TRAIL, element: <PreceptorCalendario /> },
     { roles: ['preceptor'], path: 'oferta-academica/nuevo-ciclo', trail: PAGE_TRAIL, element: <PreceptorNuevoCiclo /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/planes/:planId/resolucion', trail: [['Gestión académica', 'gestion-academica'], ['Resolución y mapeo del plan']], element: <ResolutionPlanPage /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'aulas', trail: [['Aulas']], element: <Classrooms /> },
     { roles: ['director'], path: 'turnos', trail: [['Turnos']], element: <Shifts /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos', trail: [['Períodos']], element: <PreceptorPeriodos /> },

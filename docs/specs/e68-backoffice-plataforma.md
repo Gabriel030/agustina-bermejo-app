@@ -461,8 +461,9 @@ E67 (feedback del dueño) genera datos **en cada instancia** que deben verse en 
 **Instancia (productor).** Un caso de uso de E67 escribe una fila en `platform_outbound_message` (V639) **en la misma transacción** que guarda su propio dato (patrón outbox: nunca se pierde un mensaje por una caída entre el guardado y el envío). Campos: `message_id` (UUID v4 generado en el alta; es la clave de idempotencia), `type` (p. ej. `FEEDBACK`), `schema_version`, `payload` (JSON). Un job `PanelOutboxSenderJob` corre en el tick del latido, con `@SchedulerLock`, y envía los pendientes en lotes.
 
 ```java
-public interface PlatformOutbox {
-    void enqueue(String type, int schemaVersion, JsonNode payload);
+public class PlatformOutbox {
+    public UUID enqueue(String type, int schemaVersion, JsonNode payload);
+    public Optional<OutboxStatus> statusOf(UUID messageId);
 }
 ```
 

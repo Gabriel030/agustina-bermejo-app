@@ -19,6 +19,56 @@ import java.util.Optional;
 public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnrollment, Long> {
     boolean existsByIdAndProgramCohortIdIn(Long id, Collection<Long> programCohortIds);
 
+    interface TransitionSourceRow {
+        Long getEnrollmentId();
+
+        Long getStudentId();
+
+        Long getProgramId();
+
+        ProgramEnrollmentStatus getStatus();
+
+        java.time.LocalDate getCursadaStart();
+
+        Integer getEntryYear();
+    }
+
+    interface TransitionEnrollmentRow {
+        Long getEnrollmentId();
+
+        String getLastname();
+
+        String getName();
+
+        Long getCohortId();
+
+        String getCohortCode();
+
+        java.time.LocalDate getCursadaStart();
+
+        Integer getEntryYear();
+    }
+
+    @Query("""
+            select e.id as enrollmentId, e.student.id as studentId, e.program.id as programId, e.status as status,
+                   c.cursadaStart as cursadaStart, e.entryYear as entryYear
+            from ProgramEnrollment e left join e.programCohort c
+            where e.plan.id = :planId and e.status in :statuses
+            order by e.id
+            """)
+    List<TransitionSourceRow> findTransitionSources(@Param("planId") Long planId,
+                                                    @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
+
+    @Query("""
+            select e.id as enrollmentId, p.lastname as lastname, p.name as name, c.id as cohortId, c.code as cohortCode,
+                   c.cursadaStart as cursadaStart, e.entryYear as entryYear
+            from ProgramEnrollment e join e.student s join s.person p left join e.programCohort c
+            where e.id in :ids
+            """)
+    List<TransitionEnrollmentRow> findTransitionEnrollmentRows(@Param("ids") Collection<Long> ids);
+
+    boolean existsByStudentIdAndProgramIdAndIdNot(Long studentId, Long programId, Long id);
+
     interface PlanIdOfEnrollment {
         Long getEnrollmentId();
 
@@ -152,6 +202,13 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
             where p.name = :name and e.status <> :excluded
             """)
     List<Long> findStudentIdsByProgramName(@Param("name") String name, @Param("excluded") ProgramEnrollmentStatus excluded);
+
+    @Query("select distinct e.student.id from ProgramEnrollment e where e.status in :statuses")
+    List<Long> findStudentIdsByStatusIn(@Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
+
+    @Query("select distinct e.student.id from ProgramEnrollment e where e.program.id = :programId and e.status in :statuses")
+    List<Long> findStudentIdsByProgramIdAndStatusIn(@Param("programId") Long programId,
+                                                    @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
 
     @Query("""
             select distinct p.name from ProgramEnrollment e join e.program p

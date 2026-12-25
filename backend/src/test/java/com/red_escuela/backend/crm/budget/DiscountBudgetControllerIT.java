@@ -73,18 +73,18 @@ class DiscountBudgetControllerIT extends AbstractIntegrationTest {
         });
     }
 
-    private String body(String category, int year, int quarter, String limit) {
-        return "{\"category\":\"" + category + "\",\"year\":" + year + ",\"quarter\":" + quarter
+    private String body(String line, int year, String limit) {
+        return "{\"line\":\"" + line + "\",\"year\":" + year
                 + ",\"limit\":{\"amount\":\"" + limit + "\",\"currency\":\"ARS\"}}";
     }
 
-    private ResultActions create(String token, String category, int year, int quarter, String limit) throws Exception {
+    private ResultActions create(String token, String line, int year, String limit) throws Exception {
         return mockMvc.perform(post("/discount-budgets").header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON).content(body(category, year, quarter, limit)));
+                .contentType(MediaType.APPLICATION_JSON).content(body(line, year, limit)));
     }
 
-    private long createBudget(String category, int year, int quarter, String limit) throws Exception {
-        String response = create(directorToken, category, year, quarter, limit).andExpect(status().isCreated())
+    private long createBudget(String line, int year, String limit) throws Exception {
+        String response = create(directorToken, line, year, limit).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(response).get("id").asLong();
     }
@@ -123,16 +123,18 @@ class DiscountBudgetControllerIT extends AbstractIntegrationTest {
 
     @Test
     void directorCreatesABudgetWithItsPeriodAndItIsAudited() throws Exception {
-        String response = create(directorToken, "ENROLLMENT_FEE", nextYear, 2, "1500000.00")
+        String response = create(directorToken, "CAMPAIGNS", nextYear, "1500000.00")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.category").value("ENROLLMENT_FEE"))
-                .andExpect(jsonPath("$.periodStart").value(nextYear + "-04-01"))
-                .andExpect(jsonPath("$.periodEnd").value(nextYear + "-06-30"))
+                .andExpect(jsonPath("$.line").value("CAMPAIGNS"))
+                .andExpect(jsonPath("$.periodStart").value(nextYear + "-01-01"))
+                .andExpect(jsonPath("$.periodEnd").value(nextYear + "-12-31"))
                 .andExpect(jsonPath("$.limit.amount").value("1500000.00"))
                 .andExpect(jsonPath("$.reserved.amount").value("0.00"))
                 .andExpect(jsonPath("$.consumed.amount").value("0.00"))
                 .andExpect(jsonPath("$.exceeded.amount").value("0.00"))
-                .andExpect(jsonPath("$.remaining.amount").value("1500000.00")).andReturn().getResponse().getContentAsString();
+                .andExpect(jsonPath("$.remaining.amount").value("1500000.00"))
+                .andExpect(jsonPath("$.discountRate").doesNotExist())
+                .andExpect(jsonPath("$.totalDiscountRate").doesNotExist()).andReturn().getResponse().getContentAsString();
         long budgetId = objectMapper.readTree(response).get("id").asLong();
 
         assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'DISCOUNT_BUDGET_CREATED'"
@@ -141,10 +143,10 @@ class DiscountBudgetControllerIT extends AbstractIntegrationTest {
 
     @Test
     void onlyTheDirectorCanCreateOrChangeABudget() throws Exception {
-        create(administrativeToken, "COURSE", nextYear, 1, "100.00").andExpect(status().isForbidden());
-        create(preceptorToken, "COURSE", nextYear, 1, "100.00").andExpect(status().isForbidden());
-        create(teacherToken, "COURSE", nextYear, 1, "100.00").andExpect(status().isForbidden());
-        long budgetId = createBudget("COURSE", nextYear, 1, "100.00");
+        create(administrativeToken, "SCHOLARSHIPS", nextYear, "100.00").andExpect(status().isForbidden());
+        create(preceptorToken, "SCHOLARSHIPS", nextYear, "100.00").andExpect(status().isForbidden());
+        create(teacherToken, "SCHOLARSHIPS", nextYear, "100.00").andExpect(status().isForbidden());
+        long budgetId = createBudget("SCHOLARSHIPS", nextYear, "100.00");
 
         mockMvc.perform(put("/discount-budgets/" + budgetId).header("Authorization", "Bearer " + administrativeToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -154,7 +156,7 @@ class DiscountBudgetControllerIT extends AbstractIntegrationTest {
 
     @Test
     void readersSeeTheBudgetsAndTeachersDoNot() throws Exception {
-        long budgetId = createBudget("COURSE", nextYear, 1, "100.00");
+        long budgetId = createBudget("SCHOLARSHIPS", nextYear, "100.00");
 
         for (String token : List.of(administrativeToken, preceptorToken)) {
             mockMvc.perform(get("/discount-budgets/" + budgetId).header("Authorization", "Bearer " + token))
@@ -165,25 +167,25 @@ class DiscountBudgetControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void aSecondBudgetForTheSameCategoryAndQuarterIsRejectedButOtherCategoriesAndQuartersAreFine() throws Exception {
-        createBudget("COURSE", nextYear, 1, "100.00");
+    void aSecondBudgetForTheSameLineAndYearIsRejectedButOtherLinesAndYearsAreFine() throws Exception {
+        createBudget("SCHOLARSHIPS", nextYear, "100.00");
 
-        create(directorToken, "COURSE", nextYear, 1, "300.00").andExpect(status().isConflict());
-        create(directorToken, "COURSE", nextYear, 2, "300.00").andExpect(status().isCreated());
-        create(directorToken, "FULL_PAYMENT", nextYear, 1, "300.00").andExpect(status().isCreated());
+        create(directorToken, "SCHOLARSHIPS", nextYear, "300.00").andExpect(status().isConflict());
+        create(directorToken, "SCHOLARSHIPS", nextYear + 30, "300.00").andExpect(status().isCreated());
+        create(directorToken, "CAMPAIGNS", nextYear, "300.00").andExpect(status().isCreated());
     }
 
-    @Test
-    void invalidPeriodsAndLimitsAreRejected() throws Exception {
-        create(directorToken, "COURSE", nextYear, 5, "100.00").andExpect(status().isBadRequest());
-        create(directorToken, "COURSE", 1999, 1, "100.00").andExpect(status().isBadRequest());
-        create(directorToken, "COURSE", nextYear, 1, "0.00").andExpect(status().isUnprocessableEntity());
-        create(directorToken, "COURSE", nextYear, 1, "-5.00").andExpect(status().isUnprocessableEntity());
-    }
+@Test
+void invalidYearsLinesAndLimitsAreRejected() throws Exception {
+    create(directorToken, "SCHOLARSHIPS", 1999, "100.00").andExpect(status().isBadRequest());
+    create(directorToken, "SCHOLARSHIPS", nextYear, "0.00").andExpect(status().isUnprocessableEntity());
+    create(directorToken, "SCHOLARSHIPS", nextYear, "-5.00").andExpect(status().isUnprocessableEntity());
+        create(directorToken, "COURSE", nextYear, "100.00").andExpect(status().isBadRequest());
+}
 
     @Test
     void detailShowsTheLimitReservedConsumedExceededAndTheRemainingFromTheMovements() throws Exception {
-        long budgetId = createBudget("SCHOLARSHIP_INSTALLMENTS", nextYear, 3, "500.00");
+        long budgetId = createBudget("SCHOLARSHIPS", nextYear, "500.00");
         record(budgetId, DiscountBudgetEntryType.RESERVATION, "300.00", false, null);
         record(budgetId, DiscountBudgetEntryType.CONSUMPTION, "100.00", false, null);
         record(budgetId, DiscountBudgetEntryType.RESERVATION, "250.00", true, "Caso especial aprobado");
@@ -194,13 +196,25 @@ class DiscountBudgetControllerIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.consumed.amount").value("100.00"))
                 .andExpect(jsonPath("$.exceeded.amount").value("250.00"))
                 .andExpect(jsonPath("$.remaining.amount").value("200.00"))
+                .andExpect(jsonPath("$.usageLevel").value("CEILING_REACHED"))
                 .andExpect(jsonPath("$.createdByName").isNotEmpty());
         mockMvc.perform(authorized(get("/discount-budgets/" + (budgetId + 9999)))).andExpect(status().isNotFound());
     }
 
     @Test
+    void detailShowsTheUsageLevelAsTheCommittedAmountGrows() throws Exception {
+        long budgetId = createBudget("SCHOLARSHIPS", nextYear, "1000.00");
+        mockMvc.perform(authorized(get("/discount-budgets/" + budgetId))).andExpect(jsonPath("$.usageLevel").value("NORMAL"));
+
+        record(budgetId, DiscountBudgetEntryType.RESERVATION, "800.00", false, null);
+
+        mockMvc.perform(authorized(get("/discount-budgets/" + budgetId))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.usageLevel").value("WARNING"));
+    }
+
+    @Test
     void changingTheLimitChecksTheVersionTheCommittedAmountAndIsAudited() throws Exception {
-        long budgetId = createBudget("COURSE", nextYear, 4, "500.00");
+        long budgetId = createBudget("CAMPAIGNS", nextYear, "500.00");
         record(budgetId, DiscountBudgetEntryType.RESERVATION, "300.00", false, null);
         record(budgetId, DiscountBudgetEntryType.CONSUMPTION, "100.00", false, null);
 
@@ -222,59 +236,61 @@ class DiscountBudgetControllerIT extends AbstractIntegrationTest {
                 + " and entity_id = ?", Long.class, budgetId)).isEqualTo(1L);
     }
 
-    @Test
-    void listingIsPaginatedFilteredAndSortedOnTheServer() throws Exception {
-        long courseQ1 = createBudget("COURSE", nextYear, 1, "100.00");
-        long courseQ2 = createBudget("COURSE", nextYear, 2, "300.00");
-        long fullQ1 = createBudget("FULL_PAYMENT", nextYear, 1, "200.00");
-        long retentionQ3 = createBudget("RETENTION", nextYear, 3, "400.00");
-        long feeQ4 = createBudget("ENROLLMENT_FEE", nextYear, 4, "50.00");
-        record(courseQ2, DiscountBudgetEntryType.RESERVATION, "280.00", false, null);
+@Test
+void listingIsPaginatedFilteredAndSortedOnTheServer() throws Exception {
+    int otherYear = nextYear + 30;
+    long scholarships = createBudget("SCHOLARSHIPS", nextYear, "100.00");
+    long campaigns = createBudget("CAMPAIGNS", nextYear, "300.00");
+    long individualOffers = createBudget("INDIVIDUAL_OFFERS", nextYear, "200.00");
+    long scholarshipsOtherYear = createBudget("SCHOLARSHIPS", otherYear, "400.00");
+    long campaignsOtherYear = createBudget("CAMPAIGNS", otherYear, "50.00");
+    record(campaigns, DiscountBudgetEntryType.RESERVATION, "280.00", false, null);
 
-        JsonNode firstPage = json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear,
-                "sort", "limit,desc", "size", "2")));
-        assertThat(ids(firstPage)).containsExactly(retentionQ3, courseQ2);
-        assertThat(firstPage.get("totalElements").asLong()).isEqualTo(5);
-        JsonNode secondPage = json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear,
-                "sort", "limit,desc", "size", "2", "page", "1")));
-        assertThat(ids(secondPage)).containsExactly(fullQ1, courseQ1);
+    JsonNode firstPage = json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear,
+            "years", "" + otherYear, "sort", "limit,desc", "size", "2")));
+    assertThat(ids(firstPage)).containsExactly(scholarshipsOtherYear, campaigns);
+    assertThat(firstPage.get("totalElements").asLong()).isEqualTo(5);
+    JsonNode secondPage = json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear,
+            "years", "" + otherYear, "sort", "limit,desc", "size", "2", "page", "1")));
+    assertThat(ids(secondPage)).containsExactly(individualOffers, scholarships);
 
-        assertThat(ids(json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear, "categories",
-                "COURSE", "sort", "period,asc"))))).containsExactly(courseQ1, courseQ2);
-        assertThat(ids(json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear, "quarters",
-                "1", "quarters", "4", "sort", "category,asc"))))).containsExactly(courseQ1, feeQ4, fullQ1);
-        assertThat(ids(json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear, "limitFrom",
-                "150", "limitTo", "350", "sort", "remaining,asc"))))).containsExactly(courseQ2, fullQ1);
-        mockMvc.perform(authorized(get("/discount-budgets"), "sort", "unknown,asc")).andExpect(status().isBadRequest());
-        mockMvc.perform(authorized(get("/discount-budgets"), "sort", "limit,sideways")).andExpect(status().isBadRequest());
-    }
+    assertThat(ids(json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear,
+            "years", "" + otherYear, "lines", "CAMPAIGNS", "sort", "period,asc"))))).containsExactly(campaigns, campaignsOtherYear);
+    assertThat(ids(json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + otherYear, "sort",
+            "line,asc"))))).containsExactly(campaignsOtherYear, scholarshipsOtherYear);
+    assertThat(ids(json(mockMvc.perform(authorized(get("/discount-budgets"), "years", "" + nextYear, "years",
+            "" + otherYear, "limitFrom", "150", "limitTo", "350", "sort", "remaining,asc"))))).containsExactly(campaigns, individualOffers);
+    mockMvc.perform(authorized(get("/discount-budgets"), "sort", "unknown,asc")).andExpect(status().isBadRequest());
+    mockMvc.perform(authorized(get("/discount-budgets"), "sort", "limit,sideways")).andExpect(status().isBadRequest());
+}
 
-    @Test
-    void facetsCountEachColumnApplyingTheOtherFiltersButNotItsOwn() throws Exception {
-        createBudget("COURSE", nextYear, 1, "100.00");
-        createBudget("COURSE", nextYear, 2, "300.00");
-        createBudget("FULL_PAYMENT", nextYear, 1, "200.00");
-        createBudget("RETENTION", nextYear, 3, "400.00");
+@Test
+void facetsCountEachColumnApplyingTheOtherFiltersButNotItsOwn() throws Exception {
+    int otherYear = nextYear + 30;
+    createBudget("SCHOLARSHIPS", nextYear, "100.00");
+    createBudget("CAMPAIGNS", nextYear, "300.00");
+    createBudget("INDIVIDUAL_OFFERS", nextYear, "200.00");
+    createBudget("CAMPAIGNS", otherYear, "400.00");
 
-        JsonNode all = json(mockMvc.perform(authorized(get("/discount-budgets/facets"), "years", "" + nextYear)));
-        assertThat(all.get("total").asLong()).isEqualTo(4);
-        assertThat(facetCount(all, "category", "COURSE")).isEqualTo(2);
-        assertThat(facetCount(all, "category", "ENROLLMENT_FEE")).isZero();
-        assertThat(facetCount(all, "year", "" + nextYear)).isEqualTo(1 + 3);
+    JsonNode all = json(mockMvc.perform(authorized(get("/discount-budgets/facets"), "years", "" + nextYear,
+            "years", "" + otherYear)));
+    assertThat(all.get("total").asLong()).isEqualTo(4);
+    assertThat(facetCount(all, "line", "CAMPAIGNS")).isEqualTo(2);
+    assertThat(facetCount(all, "line", "SCHOLARSHIPS")).isEqualTo(1);
+    assertThat(facetCount(all, "year", "" + nextYear)).isEqualTo(3);
 
-        JsonNode cascaded = json(mockMvc.perform(authorized(get("/discount-budgets/facets"), "years", "" + nextYear,
-                "categories", "COURSE", "quarters", "1")));
-        assertThat(cascaded.get("total").asLong()).isEqualTo(1);
-        assertThat(facetCount(cascaded, "category", "COURSE")).isEqualTo(1);
-        assertThat(facetCount(cascaded, "category", "FULL_PAYMENT")).isEqualTo(1);
-        assertThat(facetCount(cascaded, "quarter", "1")).isEqualTo(1);
-        assertThat(facetCount(cascaded, "quarter", "2")).isEqualTo(1);
-        assertThat(facetCount(cascaded, "quarter", "3")).isZero();
-    }
+    JsonNode cascaded = json(mockMvc.perform(authorized(get("/discount-budgets/facets"), "years", "" + nextYear,
+            "years", "" + otherYear, "lines", "CAMPAIGNS")));
+    assertThat(cascaded.get("total").asLong()).isEqualTo(2);
+    assertThat(facetCount(cascaded, "line", "CAMPAIGNS")).isEqualTo(2);
+    assertThat(facetCount(cascaded, "line", "INDIVIDUAL_OFFERS")).isEqualTo(1);
+    assertThat(facetCount(cascaded, "year", "" + nextYear)).isEqualTo(1);
+    assertThat(facetCount(cascaded, "year", "" + otherYear)).isEqualTo(1);
+}
 
     @Test
     void entriesArePaginatedFilteredSortedAndFacetedAndTheTotalsMatchTheirSum() throws Exception {
-        long budgetId = createBudget("COURSE", nextYear, 1, "1000.00");
+        long budgetId = createBudget("SCHOLARSHIPS", nextYear, "1000.00");
         record(budgetId, DiscountBudgetEntryType.RESERVATION, "400.00", false, null);
         record(budgetId, DiscountBudgetEntryType.RESERVATION, "300.00", false, null);
         record(budgetId, DiscountBudgetEntryType.CONSUMPTION, "100.00", false, null);

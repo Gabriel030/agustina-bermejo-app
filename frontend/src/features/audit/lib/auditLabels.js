@@ -92,6 +92,7 @@ const ACTIONS = {
   DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],
   LISTING_EXPORTED: ['Listado exportado', 'neutral'],
   SUBJECT_DEBT_BLOCK_CHANGED: ['Bloqueo por deuda de una materia modificado', 'accent'],
+  SUBJECT_EVALUATION_SCHEME_CHANGED: ['Esquema de evaluación de una materia modificado', 'accent'],
   PROSPECT_FOLLOW_UP_CHANGED: ['Seguimiento de un interesado modificado', 'accent'],
   PROSPECT_CONTACT_REGISTERED: ['Contacto con un interesado registrado', 'accent'],
   PROSPECT_TASK_CREATED: ['Tarea de un interesado creada', 'accent'],
@@ -111,6 +112,7 @@ const ACTIONS = {
   DISCOUNT_OFFER_GRANTED: ['Oferta de descuento otorgada', 'accent'],
   DISCOUNT_OFFER_GRANT_FAILED: ['Oferta de descuento no otorgada', 'accent'],
   DISCOUNT_OFFER_AWAITING_AUTHORIZATION: ['Oferta de descuento a la espera de autorización', 'accent'],
+  DISCOUNT_OFFER_THRESHOLD_CHANGED: ['Umbral de aprobación de ofertas de descuento modificado', 'accent'],
   COLLECTION_CASE_TAKEN: ['Caso de cobranza tomado', 'accent'],
   COLLECTION_CASE_REASSIGNED: ['Caso de cobranza reasignado', 'accent'],
   COLLECTION_CONTACT_REGISTERED: ['Contacto de cobranza registrado', 'accent'],
@@ -122,6 +124,9 @@ const ACTIONS = {
   RESOLUTION_CREATED: ['Resolución académica cargada', 'success'],
   RESOLUTION_UPDATED: ['Resolución académica modificada', 'info'],
   PLAN_MAPPING_PUBLISHED: ['Mapeo entre planes publicado', 'success'],
+  PLAN_TRANSITION_BATCH_PREVIEWED: ['Vista previa de pase de plan generada', 'info'],
+  PLAN_MAPPING_SUBMITTED: ['Mapeo entre planes enviado al Director', 'info'],
+  PLAN_MAPPING_RETURNED: ['Mapeo entre planes devuelto con observaciones', 'warning'],
   DEBT_BLOCK_EXCEPTION_EXPIRED: ['Habilitación al bloqueo por deuda vencida', 'neutral'],
   INSTITUTE_CREDENTIAL_REGENERATED: ['Credencial de un instituto regenerada', 'warning'],
   WHATSAPP_DAILY_LIMIT_CHANGED: ['Tope diario de WhatsApp modificado', 'warning'],
@@ -131,6 +136,7 @@ const ACTIONS = {
   ENROLLMENT_BILLING_TEMPLATE_CHANGED: ['Plantilla de cobro de una inscripción cambiada', 'warning'],
   MIRROR_EXTERNAL_PAYER_MARKED: ['Alumno marcado como que paga por fuera', 'accent'],
   MIRROR_EXTERNAL_PAYER_UNMARKED: ['Marca de pago por fuera retirada', 'neutral'],
+  BILLING_RECIPIENT_CHANGED: ['Datos de facturación cambiados', 'accent'],
 };
 
 const ENTITIES = {
@@ -174,7 +180,9 @@ const ENTITIES = {
   MONTHLY_INVOICE_RUN: 'Corrida mensual de facturación',
   ACADEMIC_RESOLUTION: 'Resolución académica',
   CURRICULUM_PLAN_MAPPING: 'Mapeo entre planes',
+  PLAN_TRANSITION_BATCH: 'Lote de pase de plan',
   MIRROR_EXTERNAL_PAYER: 'Alumno que paga por fuera',
+  BILLING_RECIPIENT_PROFILE: 'Datos de facturación',
   PLATFORM_INSTITUTE: 'Instituto del panel',
   EVENT_PUBLICATION: 'Evento interno',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
