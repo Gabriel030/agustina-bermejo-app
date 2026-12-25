@@ -11,7 +11,7 @@ public enum CampaignKind {
         return switch (definitionKind) {
             case COHORT_PROMOTION -> COHORT_PROMOTION;
             case COHORT_ENTRY -> COHORT_ENTRY;
-            case SCHOLARSHIP, ANNUAL_UPFRONT, PAYMENT_METHOD, INDIVIDUAL ->
+            case SCHOLARSHIP, ANNUAL_UPFRONT, PAYMENT_METHOD, INDIVIDUAL, EARLY_PAYMENT ->
                     throw new CampaignDefinitionTypeNotAllowedException();
         };
     }

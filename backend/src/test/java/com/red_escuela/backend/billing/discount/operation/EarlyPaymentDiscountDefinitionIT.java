@@ -100,6 +100,11 @@ class EarlyPaymentDiscountDefinitionIT extends AbstractStudentDiscountIssuingIT 
     }
 
     @Test
+    void theDatabaseRejectsAnEarlyPaymentOnAnnualUpfront() {
+        assertThatThrownBy(() -> jdbc.update(INSERT_WITH_LIMIT_DAY.replace("'MONTHLY_INSTALLMENT'", "'ANNUAL_UPFRONT'"), "EARLY_PAYMENT", 10)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
     void theDatabaseRejectsALimitDayOnAnotherType() {
         assertThatThrownBy(() -> jdbc.update(INSERT_WITH_LIMIT_DAY, "ANNUAL_UPFRONT", 10)).isInstanceOf(DataIntegrityViolationException.class);
     }

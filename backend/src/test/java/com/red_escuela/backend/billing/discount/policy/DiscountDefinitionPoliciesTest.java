@@ -68,65 +68,74 @@ class DiscountDefinitionPoliciesTest {
         assertThat(violationsOf(DiscountDraftBuilder.annualUpfront().withPercent("15").build())).isEmpty();
     }
 
-@Test
-void aWellFormedEarlyPaymentHasNoViolations() {
-    assertThat(violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").build())).isEmpty();
-}
+    @Test
+    void aWellFormedEarlyPaymentHasNoViolations() {
+        assertThat(violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").build())).isEmpty();
+    }
 
-@ParameterizedTest
-@ValueSource(ints = {1, 10, 28})
-void anEarlyPaymentLimitDayInsideTheMonthRangeIsAccepted(int limitDay) {
-    assertThat(violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(limitDay).build())).isEmpty();
-}
+    @ParameterizedTest
+    @ValueSource(ints = {1, 10, 28})
+    void anEarlyPaymentLimitDayInsideTheMonthRangeIsAccepted(int limitDay) {
+        assertThat(violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(limitDay).build())).isEmpty();
+    }
 
-@ParameterizedTest
-@ValueSource(ints = {-1, 0, 29, 31})
-void anEarlyPaymentLimitDayOutsideTheMonthRangeIsRejected(int limitDay) {
-    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(limitDay).build());
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 29, 31})
+    void anEarlyPaymentLimitDayOutsideTheMonthRangeIsRejected(int limitDay) {
+        List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(limitDay).build());
 
-    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
-    assertThat(violations.get(0).message()).isEqualTo("El día límite del pronto pago va del 1 al 28.");
-}
+        assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+        assertThat(violations.get(0).message()).isEqualTo("El día límite del pronto pago va del 1 al 28.");
+    }
 
-@Test
-void anEarlyPaymentWithoutLimitDayIsRejected() {
-    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(null).build());
+    @Test
+    void anEarlyPaymentWithoutLimitDayIsRejected() {
+        List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(null).build());
 
-    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
-    assertThat(violations.get(0).message()).isEqualTo("El día límite del pronto pago va del 1 al 28.");
-}
+        assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+        assertThat(violations.get(0).message()).isEqualTo("El día límite del pronto pago va del 1 al 28.");
+    }
 
-@ParameterizedTest
-@EnumSource(value = InvoiceType.class, names = {"ANNUAL_UPFRONT", "ENROLLMENT_FEE", "EXAM_FEE"})
-void anEarlyPaymentOnAnythingButAMonthlyInstallmentIsRejected(InvoiceType invoiceType) {
-    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").forInvoiceType(invoiceType).build());
+    @ParameterizedTest
+    @EnumSource(value = InvoiceType.class, names = {"ANNUAL_UPFRONT", "ENROLLMENT_FEE", "EXAM_FEE"})
+    void anEarlyPaymentOnAnythingButAMonthlyInstallmentIsRejected(InvoiceType invoiceType) {
+        List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").forInvoiceType(invoiceType).build());
 
-    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
-    assertThat(violations.get(0).message()).isEqualTo("El pronto pago solo aplica a cuotas mensuales.");
-}
+        assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+        assertThat(violations.get(0).message()).isEqualTo("El pronto pago solo aplica a cuotas mensuales.");
+    }
 
-@Test
-void anEarlyPaymentWithoutCalculationIsRejected() {
-    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withoutCalculation().build());
+    @Test
+    void anEarlyPaymentWithoutCalculationIsRejected() {
+        List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withoutCalculation().build());
 
-    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
-    assertThat(violations.get(0).message()).isEqualTo("El cálculo es obligatorio.");
-}
+        assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+        assertThat(violations.get(0).message()).isEqualTo("El cálculo es obligatorio.");
+    }
 
-@Test
-void aLimitDayOnAnyOtherTypeIsRejected() {
-    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.annualUpfront().withPercent("15").withEarlyPaymentLimitDay(10).build());
+    @Test
+    void aLimitDayOnAnyOtherTypeIsRejected() {
+        List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.annualUpfront().withPercent("15").withEarlyPaymentLimitDay(10).build());
 
-    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
-    assertThat(violations.get(0).message()).isEqualTo("El día límite solo aplica al pronto pago.");
-}
+        assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+        assertThat(violations.get(0).message()).isEqualTo("El día límite solo aplica al pronto pago.");
+    }
 
-@Test
-void anEarlyPaymentWithScopeIsRejected() {
-    List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").forProgram(1L).build());
+    @Test
+    void anEarlyPaymentWithScopeIsRejected() {
+        List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").forProgram(1L).build());
 
-    assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
-}
+        assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+        assertThat(violations.get(0).message()).isEqualTo("El alcance, la ventana de inscripción y el cupo solo aplican a las promociones de cohorte o marketing.");
+    }
+
+    @Test
+    void anEarlyPaymentWithQuotaIsRejected() {
+        List<PolicyViolation> violations = violationsOf(DiscountDraftBuilder.earlyPayment().withPercent("5").withQuota(10).build());
+
+        assertThat(codesOf(violations)).containsExactly("INVALID_DISCOUNT_DEFINITION");
+        assertThat(violations.get(0).message()).isEqualTo("El alcance, la ventana de inscripción y el cupo solo aplican a las promociones de cohorte o marketing.");
+    }
 
     @Test
     void aScholarshipMayCarryACalculation() {
