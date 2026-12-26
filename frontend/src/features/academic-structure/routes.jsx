@@ -25,6 +25,8 @@ const Classrooms = lazyPage(() => import('@/features/academic-structure/pages/Cl
 const Shifts = lazyPage(() => import('@/features/academic-structure/pages/Shifts'), 'Shifts');
 const PreceptorCoverage = lazyPage(() => import('@/features/academic-structure/pages/PreceptorCoverage'), 'PreceptorCoverage');
 const ResolutionPlanPage = lazyPage(() => import('@/features/academic-structure/pages/ResolutionPlanPage'), 'ResolutionPlanPage');
+const SubjectSyllabusPage = lazyPage(() => import('@/features/academic-structure/pages/SubjectSyllabusPage'), 'SubjectSyllabusPage');
+const CourseSubjectSyllabusPage = lazyPage(() => import('@/features/academic-structure/pages/CourseSubjectSyllabusPage'), 'CourseSubjectSyllabusPage');
 
 export const routes = {
   public: [],
@@ -36,11 +38,13 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'gestion-academica/nueva', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/asignar-evaluacion', trail: [['Gestión académica', 'gestion-academica'], ['Asignar evaluación']], element: <AdministrativoEvaluationAssignment /> },
     { roles: ['administrativo'], path: 'gestion-academica/:id', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
+    { roles: ['administrativo'], path: 'gestion-academica/:id/programa', trail: [['Gestión académica', 'gestion-academica'], ['Programa de la materia']], element: <SubjectSyllabusPage /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/nueva', trail: PAGE_TRAIL, element: <CarreraWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/carreras/:id', trail: PAGE_TRAIL, element: <CarreraDetalle /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/:id/editar', trail: PAGE_TRAIL, element: <CarreraEditarDatos /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/cursos/nueva', trail: PAGE_TRAIL, element: <CursoWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/cursos/:id', trail: PAGE_TRAIL, element: <CursoDetalle /> },
+    { roles: ['administrativo'], path: 'gestion-academica/cursos/:courseId/modulos/:courseSubjectId/programa', trail: [['Gestión académica', 'gestion-academica'], ['Programa del módulo']], element: <CourseSubjectSyllabusPage /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/cursos/:id/editar', trail: PAGE_TRAIL, element: <CursoEditarDatos /> },
     { roles: ['administrativo', 'director'], path: 'feriados', trail: [['Feriados']], element: <AdministrativoHolidays /> },
     { roles: ['director'], path: 'gestion-academica', trail: [['Gestión académica']], element: <DirectorAcademicManagement /> },

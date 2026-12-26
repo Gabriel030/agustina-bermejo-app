@@ -47,6 +47,7 @@ import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandl
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
 import { permissionCatalog, permissionGrid } from '@/test/fixtures/permissions';
 import { gradingRuleSetHandlers } from '@/test/mocks/gradingRuleSetHandlers';
+import { syllabusHandlers } from '@/test/mocks/syllabusHandlers';
 
 const API = 'http://localhost:8080';
 
@@ -240,6 +241,7 @@ export const handlers = [
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
   ...gradingRuleSetHandlers,
+  ...syllabusHandlers,
   http.get(`${API}/grade-publication/inbox/summary`, () => HttpResponse.json({ enabled: false, pendingCount: 0 })),
   http.get(`${API}/approvals/pending-count`, () =>
     HttpResponse.json({ total: 0, graduations: 0, offerings: 0, evaluationConfigs: 0, exceptions: 0, gradePublications: 0, billingAuthorizations: 0 }),
