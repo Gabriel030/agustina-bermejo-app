@@ -615,6 +615,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CURRICULUM_PLAN_WITHOUT_SUBJECTS` | no | `CurriculumPlanWithoutSubjectsException` | academicstructure |
 | `CYCLE_ALREADY_IN_PROGRESS` | no | `CycleAlreadyInProgressException` | academicstructure |
 | `CYCLE_DECISION_IDEMPOTENCY_KEY_CONFLICT` | no | `CycleDecisionIdempotencyKeyConflictException` | academicstructure |
+| `CYCLE_HAS_SECTIONS` | no | `CycleHasSectionsException` | academicstructure |
 | `CYCLE_NOT_EDITABLE` | no | `CycleNotEditableException` | academicstructure |
 | `CYCLE_NOT_PENDING_APPROVAL` | no | `CycleNotPendingApprovalException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_ALREADY_ACTIVE` | no | `DebtBlockExceptionAlreadyActiveException` | billing |
