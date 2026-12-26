@@ -907,6 +907,10 @@ GET,/reports/{type}/signatories,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/reports/{type}/signatories,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{}"
 GET,/reports/status-matrix,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/reports/status-matrix/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/reports/student-roster,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/reports/student-roster/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/reports/regular-not-attending,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/reports/regular-not-attending/export,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-sections/{id}/grade-items/submit,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,course-section-instructor,"{""gradeType"":""EXAM"",""sequenceNumber"":1}"
 POST,/course-sections/{id}/grade-items/authorize,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradeType"":""EXAM"",""sequenceNumber"":1}"
 POST,/course-sections/{id}/grade-items/return,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,"{""gradeType"":""EXAM"",""sequenceNumber"":1,""reason"":""Revisar""}"

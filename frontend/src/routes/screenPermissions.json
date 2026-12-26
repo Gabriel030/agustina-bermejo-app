@@ -228,6 +228,16 @@
         "reports.read_status_matrix"
       ]
     },
+    "reportes/nomina-de-alumnos": {
+      "codes": [
+        "reports.read_student_roster"
+      ]
+    },
+    "reportes/regulares-sin-cursar": {
+      "codes": [
+        "reports.read_regular_not_attending"
+      ]
+    },
     "plantilla-de-certificados": {
       "codes": [
         "certificate.templates_view"

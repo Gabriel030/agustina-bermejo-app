@@ -219,6 +219,8 @@ const ENTITIES = {
   PROSPECT_CONTACT: 'Contacto con un interesado',
   PROSPECT_TASK: 'Tarea de un interesado',
   STATUS_MATRIX_LISTING: 'Matriz de estados',
+  STUDENT_ROSTER_LISTING: 'Nómina de alumnos',
+  REGULAR_NOT_ATTENDING_LISTING: 'Alumnos regulares sin materias en curso',
 };
 
 const ROLES = {

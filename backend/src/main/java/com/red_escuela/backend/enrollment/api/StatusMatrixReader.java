@@ -14,13 +14,11 @@ import com.red_escuela.backend.enrollment.repository.SubjectSectionEnrollmentRep
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -62,7 +60,7 @@ public class StatusMatrixReader {
         Map<Long, Set<Long>> equivalences = equivalencesOf(query.planId());
         List<StatusMatrixRowView> rows = new ArrayList<>();
         for (StatusMatrixStudentRow student : programEnrollmentRepository.findStatusMatrixStudents(query.planId(), STUDENT_STATUSES)) {
-            if (!matchesStudent(student, query)) {
+            if (!StatusMatrixStudentMatcher.matches(student, query.cohortId(), query.entryYear(), query.search())) {
                 continue;
             }
             StatusMatrixRowView row = rowOf(student, subjects, coursework.getOrDefault(student.getEnrollmentId(), Map.of()),
@@ -110,21 +108,6 @@ public class StatusMatrixReader {
                 student.getName(), student.getDocumentNumber(), student.getCohortCode(), student.getEntryYear(), cells, approved);
     }
 
-    private boolean matchesStudent(StatusMatrixStudentRow student, StatusMatrixQuery query) {
-        if (query.cohortId() != null && !query.cohortId().equals(student.getCohortId())) {
-            return false;
-        }
-        if (query.entryYear() != null && !query.entryYear().equals(student.getEntryYear())) {
-            return false;
-        }
-        if (query.search() == null || query.search().isBlank()) {
-            return true;
-        }
-        String needle = normalized(query.search());
-        return normalized(student.getLastname() + " " + student.getName()).contains(needle)
-                || (student.getDocumentNumber() != null && student.getDocumentNumber().contains(query.search().trim()));
-    }
-
     private boolean matchesCells(StatusMatrixRowView row, List<StatusMatrixSubjectView> subjects, StatusMatrixQuery query) {
         if (query.remainingSubjects() && row.approvedCount() == subjects.size()) {
             return false;
@@ -148,16 +131,11 @@ public class StatusMatrixReader {
 
     private Comparator<StatusMatrixRowView> comparatorOf(StatusMatrixSort sort) {
         Comparator<StatusMatrixRowView> byName = Comparator
-                .comparing((StatusMatrixRowView row) -> normalized(row.lastname()))
-                .thenComparing(row -> normalized(row.name()))
+                .comparing((StatusMatrixRowView row) -> StatusMatrixStudentMatcher.normalized(row.lastname()))
+                .thenComparing(row -> StatusMatrixStudentMatcher.normalized(row.name()))
                 .thenComparing(StatusMatrixRowView::enrollmentId);
         return sort == StatusMatrixSort.PROGRESS
                 ? Comparator.comparingInt(StatusMatrixRowView::approvedCount).reversed().thenComparing(byName)
                 : byName;
-    }
-
-    private static String normalized(String value) {
-        return value == null ? "" : Normalizer.normalize(value, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
     }
 }

@@ -1,9 +1,9 @@
 import { ChevronDown, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { EXPORT_FORMAT_LABELS } from '@/features/reports/lib/statusMatrix';
+import { EXPORT_FORMAT_LABELS } from '@/features/reports/lib/reportExport';
 
-export function StatusMatrixExportMenu({ canExport, canReadPersonalData, exporting, pendingFormat, onExport }) {
+export function ReportExportMenu({ canExport, canReadPersonalData, exporting, pendingFormat, onExport }) {
   return (
     <div className="flex flex-col items-end gap-1">
       <DropdownMenu>

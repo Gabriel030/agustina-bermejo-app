@@ -192,6 +192,7 @@ GET /prospects/{id}/documents,academic,student,ROLE
 GET /prospects/{id}/follow-up,academic,student,ROLE
 GET /prospects/{id}/tasks,academic,student,ROLE
 GET /regular-certificates/eligibility,billing,payment,ROLE
+GET /reports/student-roster,academic,student,ROLE
 GET /section-enrollments/{id}/attendance,academic,student+enrollment+section,LINK
 GET /section-enrollments/{id}/attendance/risk,academic,student+enrollment+section,LINK
 GET /section-enrollments/{id}/change-section-candidates,academic,enrollment+section,ROLE

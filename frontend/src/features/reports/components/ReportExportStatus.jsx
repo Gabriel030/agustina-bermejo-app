@@ -1,8 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/Notice';
-import { EXPORT_FORMAT_LABELS } from '@/features/reports/lib/statusMatrix';
+import { EXPORT_FORMAT_LABELS } from '@/features/reports/lib/reportExport';
 
-export function StatusMatrixExportStatus({ state, format, filename, onRetry }) {
+export function ReportExportStatus({ state, format, filename, onRetry }) {
   if (state === 'busy') {
     return (
       <Notice tone="neutral" role="status">

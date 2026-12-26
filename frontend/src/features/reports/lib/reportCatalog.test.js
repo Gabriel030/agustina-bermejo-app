@@ -9,8 +9,8 @@ describe('reportCatalog', () => {
   });
 
   it('keeps a report unavailable while the frontend has no screen for it', () => {
-    const studentRoster = { type: 'STUDENT_ROSTER', label: 'Nómina de alumnos', available: true };
-    expect(isReportReady(studentRoster)).toBe(false);
+    const approvedSubjects = { type: 'APPROVED_SUBJECTS', label: 'Materias aprobadas', available: true };
+    expect(isReportReady(approvedSubjects)).toBe(false);
   });
 
   it('sorts the ready reports of a category first', () => {
