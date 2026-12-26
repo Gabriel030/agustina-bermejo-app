@@ -29,6 +29,7 @@ import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers'
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
 import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
 import { platformFeedbackHandlers } from '@/test/mocks/platformFeedbackHandlers';
+import { platformInstanceReportHandlers } from '@/test/mocks/platformInstanceReportHandlers';
 import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
@@ -39,6 +40,7 @@ import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
 import { annualUpfrontConfigurationHandlers } from '@/test/mocks/annualUpfrontConfigurationHandlers';
+import { campaignHandlers } from '@/test/mocks/campaignHandlers';
 import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
@@ -905,6 +907,14 @@ export const handlers = [
   http.get(`${API}/terms`, () => HttpResponse.json([])),
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
+  http.get(`${API}/subjects/:subjectId/graduation-impact`, ({ params, request }) =>
+    HttpResponse.json({
+      subjectId: Number(params.subjectId),
+      excludedFromGraduation: new URL(request.url).searchParams.get('excludedFromGraduation') === 'true',
+      affectedCount: 0,
+      affected: [],
+    }),
+  ),
   http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([])),
   http.post(`${API}/grading-rule-sets/simulations`, () =>
     HttpResponse.json({ missing: [], outcome: 'IN_PROGRESS', pending: false, condition: null, appliedRuleName: null }),
@@ -920,6 +930,7 @@ export const handlers = [
         draftVersionNumber: null,
         updatedAt: null,
         updatedById: null,
+        family: 'GRADES',
       },
     ]),
   ),
@@ -985,6 +996,7 @@ export const handlers = [
   ...newsItemHandlers,
   ...forecastHandlers,
   ...annualUpfrontConfigurationHandlers,
+  ...campaignHandlers,
   ...examBoardRegistrationEligibilityHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
@@ -992,5 +1004,6 @@ export const handlers = [
   ...feedbackHandlers,
   ...prerequisiteAuditHandlers,
   ...platformFeedbackHandlers,
+  ...platformInstanceReportHandlers,
   ...releaseNotesHandlers,
 ];

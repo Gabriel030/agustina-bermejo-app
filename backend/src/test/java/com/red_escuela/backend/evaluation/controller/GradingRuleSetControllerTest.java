@@ -1,7 +1,9 @@
 package com.red_escuela.backend.evaluation.controller;
 
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetDetailResponse;
+import com.red_escuela.backend.evaluation.dto.GradingRuleSetFilter;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetSummaryResponse;
+import com.red_escuela.backend.evaluation.entity.GradingRuleFamily;
 import com.red_escuela.backend.evaluation.entity.GradingRuleFamily;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetStatus;
 import com.red_escuela.backend.evaluation.exception.GradingRuleSetNotFoundException;
@@ -72,8 +74,8 @@ class GradingRuleSetControllerTest {
 
     @Test
     void givenStoredSets_whenListed_thenAnswersTheSummaries() throws Exception {
-        when(listUseCase.listGradingRuleSets()).thenReturn(List.of(
-                new GradingRuleSetSummaryResponse(null, "Plantilla por defecto del sistema", true, GradingRuleSetStatus.ACTIVE, 1, null, null, null)));
+        when(listUseCase.listGradingRuleSets(GradingRuleSetFilter.all())).thenReturn(List.of(
+                new GradingRuleSetSummaryResponse(null, "Plantilla por defecto del sistema", true, GradingRuleSetStatus.ACTIVE, 1, null, null, null, GradingRuleFamily.GRADES)));
 
         mockMvc.perform(get("/grading-rule-sets"))
                 .andExpect(status().isOk())

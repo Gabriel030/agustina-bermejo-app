@@ -135,6 +135,14 @@ describe('InstitutoDetalle', () => {
     expect(await within(dialog).findByText('La función ya estaba en ese estado.')).toBeInTheDocument();
   });
 
+  it('showsTheLastReportOfTheInstanceInTheHealthTab', async () => {
+    renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Salud' }));
+
+    expect(await screen.findByRole('heading', { name: /Último reporte hace/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Servidor' })).toBeInTheDocument();
+  });
+
   it('listsTheHistoryWithTheRejectedResult', async () => {
     const user = userEvent.setup();
     renderPage();

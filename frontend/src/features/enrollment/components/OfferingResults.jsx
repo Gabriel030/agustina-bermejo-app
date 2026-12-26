@@ -9,11 +9,17 @@ import { CATALOG_PATH, groupOfferingByArea } from '@/features/enrollment/lib/cat
 
 const GRID_CLASS = 'grid grid-cols-1 gap-3 md:grid-cols-2';
 
-function OfferingGrid({ items, badges }) {
+function OfferingGrid({ items, badges, campaigns }) {
   return (
     <ul className={GRID_CLASS}>
       {items.map((item) => (
-        <OfferingCard key={item.key} item={item} badge={badges[item.key]} />
+        <OfferingCard
+          key={item.key}
+          item={item}
+          badge={badges[item.key]}
+          campaign={campaigns?.byKey[item.key]}
+          campaignPending={campaigns?.pending ?? false}
+        />
       ))}
     </ul>
   );
@@ -29,7 +35,7 @@ function OfferingSkeleton() {
   );
 }
 
-export function OfferingResults({ status, items, badges, filtered, onRetry, error }) {
+export function OfferingResults({ status, items, badges, campaigns, filtered, onRetry, error }) {
   if (status === 'loading') return <OfferingSkeleton />;
   if (status === 'error') return <LoadErrorState error={error} onRetry={onRetry} resource="la oferta" />;
   if (items.length === 0 && filtered) {
@@ -57,7 +63,7 @@ export function OfferingResults({ status, items, badges, filtered, onRetry, erro
       </Card>
     );
   }
-  if (filtered) return <OfferingGrid items={items} badges={badges} />;
+  if (filtered) return <OfferingGrid items={items} badges={badges} campaigns={campaigns} />;
   return (
     <div className="flex flex-col gap-6">
       {groupOfferingByArea(items).map((group) => (
@@ -65,7 +71,7 @@ export function OfferingResults({ status, items, badges, filtered, onRetry, erro
           <h2 id={`offering-area-${group.key}`} className="font-heading text-size-16 font-semibold text-ink">
             {group.label}
           </h2>
-          <OfferingGrid items={group.items} badges={badges} />
+          <OfferingGrid items={group.items} badges={badges} campaigns={campaigns} />
         </section>
       ))}
     </div>

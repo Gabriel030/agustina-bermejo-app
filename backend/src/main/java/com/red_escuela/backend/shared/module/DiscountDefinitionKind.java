@@ -6,5 +6,6 @@ public enum DiscountDefinitionKind {
     ANNUAL_UPFRONT,
     PAYMENT_METHOD,
     COHORT_ENTRY,
-    INDIVIDUAL
+    INDIVIDUAL,
+    EARLY_PAYMENT
 }

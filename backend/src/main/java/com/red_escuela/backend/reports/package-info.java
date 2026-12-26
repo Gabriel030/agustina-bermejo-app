@@ -13,7 +13,7 @@
  * {@code ReportSignatorySettingWriter}, que valida los firmantes con {@code ReportSignatoryReader} de
  * {@code graduation.api}. Spec: épica E51.
  */
-@ApplicationModule(displayName = "Reports", allowedDependencies = {"shared", "identity :: *", "graduation :: api", "enrollment :: api"})
+@ApplicationModule(displayName = "Reports", allowedDependencies = {"shared", "identity :: *", "graduation :: api", "enrollment :: api", "attendance :: api"})
 package com.red_escuela.backend.reports;
 
 import org.springframework.modulith.ApplicationModule;

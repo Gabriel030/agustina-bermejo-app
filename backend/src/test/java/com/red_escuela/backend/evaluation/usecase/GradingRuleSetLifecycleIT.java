@@ -5,6 +5,7 @@ import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.evaluation.dto.CreateGradingRuleSetRequest;
 import com.red_escuela.backend.evaluation.dto.GradingRuleRequest;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetDetailResponse;
+import com.red_escuela.backend.evaluation.dto.GradingRuleSetFilter;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetSummaryResponse;
 import com.red_escuela.backend.evaluation.dto.RuleConditionDto;
 import com.red_escuela.backend.evaluation.dto.RuleInstanceDto;
@@ -120,7 +121,7 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
     }
 
     private static RuleConditionDto examBelow(int number, String threshold) {
-        return new RuleConditionDto(new RuleInstanceDto(RuleInstanceKind.EXAM, number), ComparisonOperator.LESS, grade(threshold));
+        return new RuleConditionDto(new RuleInstanceDto(RuleInstanceKind.EXAM, number), ComparisonOperator.LESS, grade(threshold), null);
     }
 
     private static List<GradingRuleRequest> failsOrGoesToFinal() {
@@ -132,7 +133,7 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
     }
 
     private GradingRuleSetDetailResponse createFromSystemDefault(String name) {
-        return createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest(name, null, true));
+        return createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest(name, null, true, null));
     }
 
     private GradingRuleSetDetailResponse saveDraft(GradingRuleSetDetailResponse current, String name, List<GradingRuleRequest> rules) {
@@ -162,14 +163,14 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
 
     @Test
     void givenNoSource_whenCreated_thenTheDraftStartsWithoutRules() {
-        GradingRuleSetDetailResponse created = createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest("Desde cero", null, null));
+        GradingRuleSetDetailResponse created = createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest("Desde cero", null, null, null));
 
         assertThat(created.draftVersion().rules()).isEmpty();
     }
 
     @Test
     void givenTwoSources_whenCreated_thenIsRejected() {
-        assertThatThrownBy(() -> createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest("Ambiguo", 1L, true)))
+        assertThatThrownBy(() -> createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest("Ambiguo", 1L, true, null)))
                 .isInstanceOf(InvalidGradingRuleSetException.class);
     }
 
@@ -177,7 +178,7 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
     void givenAnExistingSet_whenCreatedAsACopyOfIt_thenTheCopyHasTheSameRulesAsADraft() {
         GradingRuleSetDetailResponse original = createFromSystemDefault("Original");
 
-        GradingRuleSetDetailResponse copy = createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest("Derivado", original.id(), null));
+        GradingRuleSetDetailResponse copy = createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest("Derivado", original.id(), null, null));
 
         assertThat(copy.id()).isNotEqualTo(original.id());
         assertThat(copy.draftVersion().rules()).hasSize(4);
@@ -242,7 +243,7 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
 
     @Test
     void givenADraftWithoutRules_whenPublished_thenIsRejectedAndTheSetStaysADraft() {
-        GradingRuleSetDetailResponse created = createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest("Vacío", null, null));
+        GradingRuleSetDetailResponse created = createUseCase.createGradingRuleSet(new CreateGradingRuleSetRequest("Vacío", null, null, null));
 
         assertThatThrownBy(() -> publishUseCase.publishGradingRuleSet(created.id())).isInstanceOf(InvalidGradingRuleSetException.class);
         assertThat(getUseCase.getGradingRuleSet(created.id()).status()).isEqualTo(GradingRuleSetStatus.DRAFT);
@@ -395,7 +396,7 @@ class GradingRuleSetLifecycleIT extends AbstractIntegrationTest {
         publishUseCase.publishGradingRuleSet(published.id());
         GradingRuleSetDetailResponse draftOnly = createFromSystemDefault("Solo borrador");
 
-        List<GradingRuleSetSummaryResponse> rows = listUseCase.listGradingRuleSets();
+        List<GradingRuleSetSummaryResponse> rows = listUseCase.listGradingRuleSets(GradingRuleSetFilter.all());
 
         assertThat(rows.get(0).systemDefault()).isTrue();
         assertThat(rows.get(0).id()).isNull();

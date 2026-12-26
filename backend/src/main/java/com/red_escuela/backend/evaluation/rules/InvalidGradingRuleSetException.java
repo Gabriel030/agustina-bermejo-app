@@ -24,6 +24,25 @@ public class InvalidGradingRuleSetException extends BadRequestException {
                 "la regla «%s» usa «%s», que la materia no tiene".formatted(ruleName, instanceLabel));
     }
 
+    public static InvalidGradingRuleSetException outcomeNotAllowed(String ruleName, String familyLabel) {
+        return new InvalidGradingRuleSetException(
+                "la regla «%s» tiene un resultado que no corresponde a un conjunto %s".formatted(ruleName, familyLabel));
+    }
+
+    public static InvalidGradingRuleSetException instanceNotAllowed(String ruleName, String instanceLabel) {
+        return new InvalidGradingRuleSetException(
+                "la regla «%s» usa «%s», que no corresponde a un conjunto de asistencia".formatted(ruleName, instanceLabel));
+    }
+
+    public static InvalidGradingRuleSetException familyMismatch(String expectedFamilyLabel) {
+        return new InvalidGradingRuleSetException("el conjunto de origen no es un conjunto %s".formatted(expectedFamilyLabel));
+    }
+
+    public static InvalidGradingRuleSetException invalidThreshold(String ruleName) {
+        return new InvalidGradingRuleSetException(
+                "la regla «%s» tiene un umbral que no corresponde a su tipo de condición".formatted(ruleName));
+    }
+
     public static InvalidGradingRuleSetException missingThreshold(String thresholdName) {
         return new InvalidGradingRuleSetException("falta la nota %s en el esquema de evaluación".formatted(thresholdName));
     }

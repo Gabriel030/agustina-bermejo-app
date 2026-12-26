@@ -21,7 +21,7 @@ import lombok.Setter;
 public class PersistedRuleInstance {
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "instance_kind", nullable = false, length = 20)
+    @Column(name = "instance_kind", nullable = false, length = 30)
     private RuleInstanceKind kind;
 
     @Column(name = "instance_number", nullable = false)
@@ -29,6 +29,10 @@ public class PersistedRuleInstance {
 
     public static PersistedRuleInstance of(RuleInstance instance) {
         return new PersistedRuleInstance(instance.kind(), instance.number());
+    }
+
+    public static PersistedRuleInstance of(RuleInstanceKind kind) {
+        return new PersistedRuleInstance(kind, 0);
     }
 
     public RuleInstance toRuleInstance() {

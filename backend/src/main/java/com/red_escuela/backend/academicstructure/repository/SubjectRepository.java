@@ -20,4 +20,6 @@ public interface SubjectRepository extends JpaRepository<Subject, Long> {
     Optional<Subject> findTopByOrderByCodeDesc();
 
     boolean existsByEvaluationSchemeId(Long evaluationSchemeId);
+
+    long countBySyllabus_Id(Long syllabusId);
 }

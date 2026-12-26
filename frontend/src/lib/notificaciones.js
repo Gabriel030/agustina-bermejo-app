@@ -1,4 +1,6 @@
 export const TIPO_NOTIFICACION_LABEL = {
+  PLAN_CORRECTION_STUDENT: 'Cambió el plan de tu carrera',
+  PLAN_CORRECTION_PRECEPTOR: 'Se corrigió el plan de una carrera con alumnos tuyos',
   SECTION_EVAL_CONFIG_PROPOSED: 'Nueva propuesta pendiente',
   SECTION_EVAL_CONFIG_APPROVED: 'Configuración aprobada',
   SECTION_EVAL_CONFIG_REJECTED: 'Configuración rechazada',
@@ -107,6 +109,8 @@ export const TIPO_NOTIFICACION_LABEL = {
 };
 
 export const TONO_NOTIFICACION = {
+  PLAN_CORRECTION_STUDENT: 'accent',
+  PLAN_CORRECTION_PRECEPTOR: 'accent',
   SECTION_EVAL_CONFIG_PROPOSED: 'warning',
   SECTION_EVAL_CONFIG_APPROVED: 'success',
   SECTION_EVAL_CONFIG_REJECTED: 'danger',

@@ -63,6 +63,13 @@ public class Subject {
     @Column(name = "evaluation_scheme_id")
     private Long evaluationSchemeId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "syllabus_id")
+    private Syllabus syllabus;
+
+    public Long getSyllabusId() {
+        return syllabus == null ? null : syllabus.getId();
+    }
     @Column(name = "grading_rule_set_id")
     private Long gradingRuleSetId;
 
@@ -212,6 +219,18 @@ public class Subject {
     @Builder.Default
     @Column(name = "late_exam_allowed", nullable = false)
     private boolean lateExamAllowed = true;
+
+    @Builder.Default
+    @Column(name = "excluded_from_graduation", nullable = false)
+    private boolean excludedFromGraduation = false;
+
+    @Builder.Default
+    @Column(name = "excluded_from_average", nullable = false)
+    private boolean excludedFromAverage = false;
+
+    @Builder.Default
+    @Column(name = "free_exam_allowed", nullable = false)
+    private boolean freeExamAllowed = false;
 
     public void changeRegularityValidityYears(Integer years) {
         regularityValidityYears = years == null || years <= 0 ? null : years;

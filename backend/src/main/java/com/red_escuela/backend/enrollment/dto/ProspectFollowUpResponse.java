@@ -16,10 +16,17 @@ public record ProspectFollowUpResponse(
         @Schema(nullable = true) Long assignedPersonId,
         @Schema(nullable = true) String assignedPersonName,
         Long version,
-        LocalDateTime updatedAt) {
+        LocalDateTime updatedAt,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long programId,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long programCohortId) {
 
     public static ProspectFollowUpResponse from(ProspectFollowUp followUp, String assignedPersonName) {
         return new ProspectFollowUpResponse(followUp.getStudentId(), followUp.getStage(), followUp.getSource(),
-                followUp.getLossReason(), followUp.getAssignedPersonId(), assignedPersonName, followUp.getVersion(), followUp.getUpdatedAt());
+                followUp.getLossReason(), followUp.getAssignedPersonId(), assignedPersonName, followUp.getVersion(), followUp.getUpdatedAt(), null, null);
+    }
+
+    public ProspectFollowUpResponse withInterest(Long interestProgramId, Long interestProgramCohortId) {
+        return new ProspectFollowUpResponse(studentId, stage, source, lossReason, assignedPersonId, assignedPersonName, version, updatedAt,
+                interestProgramId, interestProgramCohortId);
     }
 }

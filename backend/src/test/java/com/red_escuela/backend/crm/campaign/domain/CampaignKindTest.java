@@ -22,7 +22,7 @@ class CampaignKindTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = DiscountDefinitionKind.class, names = {"SCHOLARSHIP", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "INDIVIDUAL"})
+    @EnumSource(value = DiscountDefinitionKind.class, names = {"SCHOLARSHIP", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "INDIVIDUAL", "EARLY_PAYMENT"})
     void givenOtherDefinitionType_whenResolvingKind_thenTypeIsNotAllowed(DiscountDefinitionKind definitionKind) {
         assertThatThrownBy(() -> CampaignKind.of(definitionKind)).isInstanceOf(CampaignDefinitionTypeNotAllowedException.class);
     }

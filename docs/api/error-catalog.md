@@ -258,6 +258,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_REQUIRED` | no | `PaymentRejectionReasonRequiredException` | billing |
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
+| `PLAN_CORRECTION_INVALID` | no | `PlanCorrectionInvalidException` | academicstructure |
 | `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
 | `PLATFORM_FEEDBACK_REQUEST_INVALID` | no | `PlatformFeedbackRequestInvalidException` | feedback |
 | `PRECEPTOR_ASSIGNMENT_TARGET_INVALID` | no | `PreceptorAssignmentTargetInvalidException` | identity |
@@ -307,6 +308,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STUDENT_NOT_REGULAR` | no | `StudentNotRegularException` | evaluation |
 | `SUBJECT_EVALUATION_SCHEME_REQUIRED` | no | `SubjectEvaluationSchemeRequiredException` | academicstructure |
 | `SUBJECT_NOT_IN_PROGRAM_PLAN` | no | `SubjectNotInProgramPlanException` | enrollment |
+| `SYLLABUS_KIND_MISMATCH` | no | `SyllabusKindMismatchException` | academicstructure |
+| `SYLLABUS_SELF_ASSOCIATION` | no | `SyllabusSelfAssociationException` | academicstructure |
 | `TEACHER_REPORT_INSTRUCTOR_REQUIRED` | no | `TeacherReportInstructorRequiredException` | attendance |
 | `TEMPLATE_SUBJECT_REQUIRED` | no | `TemplateSubjectRequiredException` | notification |
 | `TEMPORARY_CREDENTIALS_EMAIL_MISSING` | no | `TemporaryCredentialsEmailMissingException` | identity |
@@ -504,6 +507,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `STUDENT_NOT_FOUND` | no | `StudentNotFoundException` | identity |
 | `SUBJECT_EQUIVALENCE_NOT_FOUND` | no | `SubjectEquivalenceNotFoundException` | enrollment |
 | `SUBJECT_NOT_FOUND` | no | `SubjectNotFoundException` | academicstructure |
+| `SYLLABUS_DRAFT_NOT_FOUND` | no | `SyllabusDraftNotFoundException` | academicstructure |
+| `SYLLABUS_NOT_FOUND` | no | `SyllabusNotFoundException` | academicstructure |
+| `SYLLABUS_VERSION_NOT_FOUND` | no | `SyllabusVersionNotFoundException` | academicstructure |
 | `TEMPLATE_IMAGE_NOT_FOUND` | no | `TemplateImageNotFoundException` | graduation |
 | `TEMPLATE_VERSION_NOT_FOUND` | no | `TemplateVersionNotFoundException` | graduation |
 | `TERM_NOT_FOUND` | no | `TermNotFoundException` | academicstructure |
@@ -551,6 +557,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `BILLING_MODE_NOT_OFF` | no | `BillingModeNotOffException` | dataimport |
 | `CAMPAIGN_ENDED` | no | `CampaignEndedException` | crm |
 | `CAMPAIGN_NOT_ACTIVE` | no | `CampaignNotActiveException` | crm |
+| `CAMPAIGN_NOT_ATTRIBUTABLE` | no | `CampaignNotAttributableException` | crm |
 | `CAMPAIGN_NOT_DRAFT` | no | `CampaignNotDraftException` | crm |
 | `CAMPAIGN_STALE` | no | `CampaignStaleException` | crm |
 | `CANNOT_CHANGE_AUDIENCE_OF_SENT_ANNOUNCEMENT` | no | `CannotChangeAudienceOfSentAnnouncementException` | announcement |
@@ -837,6 +844,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PENDING_DEBT` | no | `PendingDebtException` | graduation |
 | `PERSON_ALREADY_ACTIVATED` | no | `PersonAlreadyActivatedException` | identity |
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
+| `PLAN_CORRECTION_STALE_PREVIEW` | no | `PlanCorrectionStalePreviewException` | academicstructure |
+| `PLAN_HAS_OPEN_TRANSFER_BATCH` | no | `PlanHasOpenTransferBatchException` | academicstructure |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
 | `PLAN_MAPPING_NOT_SUBMITTED` | no | `PlanMappingNotSubmittedException` | academicstructure |
 | `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
@@ -950,6 +959,14 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SUBJECT_NOT_OPENABLE_FOR_SECTIONS` | no | `SubjectNotOpenableForSectionsException` | academicstructure |
 | `SUBJECT_RECURRENCE_INCOMPATIBLE_WITH_TERM` | no | `SubjectRecurrenceIncompatibleWithTermException` | academicstructure |
 | `SUBJECT_REGULAR` | no | `SubjectRegularException` | enrollment |
+| `SYLLABUS_DRAFT_ALREADY_EXISTS` | no | `SyllabusDraftAlreadyExistsException` | academicstructure |
+| `SYLLABUS_NOT_ASSOCIATED` | no | `SyllabusNotAssociatedException` | academicstructure |
+| `SYLLABUS_OWN_PROGRAM_CANNOT_BE_REPLACED` | no | `SyllabusOwnProgramCannotBeReplacedException` | academicstructure |
+| `SYLLABUS_READ_ONLY_ASSOCIATED` | no | `SyllabusReadOnlyAssociatedException` | academicstructure |
+| `SYLLABUS_SOURCE_WITHOUT_PROGRAM` | no | `SyllabusSourceWithoutProgramException` | academicstructure |
+| `SYLLABUS_UNITS_WITHOUT_TITLE` | no | `SyllabusUnitsWithoutTitleException` | academicstructure |
+| `SYLLABUS_VERSION_PUBLISHED` | no | `SyllabusVersionPublishedException` | academicstructure |
+| `SYLLABUS_WITHOUT_PUBLISHED_VERSION` | no | `SyllabusWithoutPublishedVersionException` | academicstructure |
 | `TEMPLATE_NOTHING_TO_DISCARD` | no | `TemplateNothingToDiscardException` | graduation |
 | `TEMPLATE_NOTHING_TO_PUBLISH` | no | `TemplateNothingToPublishException` | graduation |
 | `TERM_ENROLLMENT_OVERRIDE_CLOSED` | no | `TermEnrollmentOverrideClosedException` | enrollment |
@@ -1199,6 +1216,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/broadcasts/{id}/confirm` | `BroadcastLifecycleController#confirmBroadcast` |
 | POST | `/campaigns` | `CampaignController#createCampaign` |
 | POST | `/campaigns/{id}/activate` | `CampaignController#activateCampaign` |
+| POST | `/campaigns/{id}/attributions` | `CampaignController#attributeProspect` |
 | POST | `/campaigns/{id}/end` | `CampaignController#endCampaign` |
 | POST | `/cancel-email-change` | `CancelEmailChangeController#cancelEmailChange` |
 | POST | `/certificate-exceptions` | `CertificateExceptionController#request` |
@@ -1260,6 +1278,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-sections/{sectionId}/audience-preview` | `AnnouncementController#previewForCourseSection` |
 | POST | `/course-subjects/{id}/activate` | `CourseSubjectController#reactivate` |
 | POST | `/course-subjects/{id}/deactivate` | `CourseSubjectController#deactivate` |
+| POST | `/course-subjects/{id}/syllabus/draft-from-current` | `CourseSubjectSyllabusController#createDraftFromCurrent` |
+| POST | `/course-subjects/{id}/syllabus/publish` | `CourseSubjectSyllabusController#publish` |
 | POST | `/courses` | `CourseController#create` |
 | POST | `/courses/{id}/activate` | `CourseController#reactivate` |
 | POST | `/courses/{id}/deactivate` | `CourseController#deactivate` |
@@ -1271,6 +1291,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/curriculum-plan-mappings/{id}/return` | `CurriculumPlanMappingController#returnToDraft` |
 | POST | `/curriculum-plan-mappings/{id}/submit` | `CurriculumPlanMappingController#submit` |
 | POST | `/curriculum-plans/{id}/activate` | `CurriculumPlanController#activate` |
+| POST | `/curriculum-plans/{id}/corrections` | `PlanCorrectionController#confirm` |
+| POST | `/curriculum-plans/{id}/corrections/preview` | `PlanCorrectionController#preview` |
 | POST | `/curriculum-plans/{id}/expire` | `CurriculumPlanController#expire` |
 | POST | `/curriculum-plans/{id}/mappings` | `CurriculumPlanMappingController#create` |
 | POST | `/curriculum-plans/{id}/subjects` | `CurriculumPlanController#addSubject` |
@@ -1517,6 +1539,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/subjects/{id}/deactivate` | `SubjectController#deactivate` |
 | POST | `/subjects/{id}/reject` | `SubjectController#reject` |
 | POST | `/subjects/{id}/submit-for-approval` | `SubjectController#submitForApproval` |
+| POST | `/subjects/{id}/syllabus/draft-from-current` | `SubjectSyllabusController#createDraftFromCurrent` |
+| POST | `/subjects/{id}/syllabus/publish` | `SubjectSyllabusController#publish` |
 | POST | `/terms` | `TermController#create` |
 | POST | `/terms/{id}/activate` | `TermController#reactivate` |
 | POST | `/terms/{id}/deactivate` | `TermController#deactivate` |

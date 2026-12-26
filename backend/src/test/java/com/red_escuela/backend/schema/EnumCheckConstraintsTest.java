@@ -57,7 +57,7 @@ class EnumCheckConstraintsTest {
     private static final Map<String, Set<String>> INTENTIONAL_DIFFERENCES = Map.of(
             "discount_definition.applicable_invoice_type", Set.of("ADMINISTRATIVE_FEE", "ANNUAL_UPFRONT", "DEGREE_ISSUANCE_FEE", "ENROLLMENT_FEE", "EXAM_FEE", "MONTHLY_INSTALLMENT", "RETAKEN_SUBJECT_FEE"),
             "student_discount.applicable_invoice_type", Set.of("ADMINISTRATIVE_FEE", "ANNUAL_UPFRONT", "DEGREE_ISSUANCE_FEE", "ENROLLMENT_FEE", "EXAM_FEE", "MONTHLY_INSTALLMENT", "RETAKEN_SUBJECT_FEE"),
-            "discount_definition.discount_type", Set.of("ANNUAL_UPFRONT", "COHORT_PROMOTION", "INDIVIDUAL", "PAYMENT_METHOD", "SCHOLARSHIP"),
+            "discount_definition.discount_type", Set.of("ANNUAL_UPFRONT", "COHORT_PROMOTION", "EARLY_PAYMENT", "INDIVIDUAL", "PAYMENT_METHOD", "SCHOLARSHIP"),
             "student_discount.discount_type", Set.of("ANNUAL_UPFRONT", "COHORT_ENTRY", "COHORT_PROMOTION", "INDIVIDUAL", "SCHOLARSHIP"),
             "invoice_discount.discount_type", Set.of("ANNUAL_UPFRONT", "COHORT_ENTRY", "COHORT_PROMOTION", "INDIVIDUAL", "SCHOLARSHIP"),
             "invoice.issuing_reason", Set.of("AD_HOC_CHARGE", "ANNUAL_UPFRONT_PAYMENT", "CATCH_UP", "COURSE_ADMISSION", "COURSE_MONTHLY_RUN", "ENROLLMENT_FEE_ADVANCE",

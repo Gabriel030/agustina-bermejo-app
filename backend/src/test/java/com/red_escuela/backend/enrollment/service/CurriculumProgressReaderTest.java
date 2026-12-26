@@ -436,4 +436,46 @@ class CurriculumProgressReaderTest {
 
         assertThatThrownBy(() -> reader.readProgress(404L)).isInstanceOf(ProgramEnrollmentNotFoundException.class);
     }
+
+    private static ProgramCurriculumEntryView excluded(ProgramCurriculumEntryView entry, boolean fromGraduation, boolean fromAverage) {
+        return new ProgramCurriculumEntryView(entry.programSubjectId(), entry.subjectId(), entry.subjectCode(), entry.subjectName(),
+                entry.credits(), entry.curricularYear(), entry.curricularTerm(), entry.category(), entry.electiveGroupId(),
+                fromGraduation, fromAverage);
+    }
+
+    @Test
+    void givenSubjectExcludedFromGraduation_whenSummary_thenItDoesNotCountInTotalsNorPercent() {
+        plan = List.of(entry(1L, 3), excluded(entry(2L, 3), true, false), entry(3L, 3), entry(4L, 3));
+        mark(1L, EnrollmentStatus.APPROVED, Grade.of(BigDecimal.valueOf(8)));
+        mark(2L, EnrollmentStatus.APPROVED, Grade.of(BigDecimal.valueOf(7)));
+        when(curriculumPlan.getTotalCreditsRequired()).thenReturn(9);
+
+        CurriculumProgressView.Summary summary = read().summary();
+
+        assertThat(summary.accumulatedCredits()).isEqualTo(3);
+        assertThat(summary.mandatoryTotal()).isEqualTo(3);
+        assertThat(summary.mandatoryApproved()).isEqualTo(1);
+        assertThat(summary.counts().approved()).isEqualTo(1);
+        assertThat(summary.completionPercent().points()).isEqualByComparingTo("33.33");
+    }
+
+    @Test
+    void givenSubjectExcludedFromGraduation_whenRead_thenItStaysListedForTheStudent() {
+        plan = List.of(entry(1L, 3), excluded(entry(2L, 3), true, false));
+
+        assertThat(read().subjects()).extracting(CurriculumProgressView.SubjectView::subjectId).containsExactly(1L, 2L);
+    }
+
+    @Test
+    void givenSubjectExcludedFromAverage_whenSummary_thenScoreLeavesTheAverageButCreditsStay() {
+        plan = List.of(entry(1L, 3), excluded(entry(2L, 3), false, true));
+        mark(1L, EnrollmentStatus.APPROVED, Grade.of(BigDecimal.valueOf(8)));
+        mark(2L, EnrollmentStatus.APPROVED, Grade.of(BigDecimal.valueOf(2)));
+
+        CurriculumProgressView.Summary summary = read().summary();
+
+        assertThat(summary.averageScore().value()).isEqualByComparingTo("8.00");
+        assertThat(summary.accumulatedCredits()).isEqualTo(6);
+        assertThat(subjectOf(read(), 2L).state()).isEqualTo(CurriculumSubjectState.APPROVED);
+    }
 }

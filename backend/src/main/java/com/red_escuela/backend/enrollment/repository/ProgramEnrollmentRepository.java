@@ -67,6 +67,26 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
             """)
     List<TransitionEnrollmentRow> findTransitionEnrollmentRows(@Param("ids") Collection<Long> ids);
 
+    interface GraduationImpactCandidateRow {
+        Long getEnrollmentId();
+
+        String getLastname();
+
+        String getName();
+    }
+
+    @Query("""
+            select e.id as enrollmentId, p.lastname as lastname, p.name as name
+            from ProgramEnrollment e join e.student s join s.person p
+            where e.status in :statuses
+              and e.plan.id in (select ps.plan.id from ProgramSubject ps
+                                where ps.subject.id = :subjectId
+                                  and (ps.status is null or ps.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE))
+            order by p.lastname, p.name, e.id
+            """)
+    List<GraduationImpactCandidateRow> findGraduationImpactCandidates(@Param("subjectId") Long subjectId,
+                                                                    @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
+
     boolean existsByStudentIdAndProgramIdAndIdNot(Long studentId, Long programId, Long id);
 
     interface PlanIdOfEnrollment {
@@ -143,6 +163,10 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
     int deleteByIdIn(@Param("ids") Collection<Long> ids);
 
     boolean existsByProgramIdAndStatusIn(Long programId, Collection<ProgramEnrollmentStatus> statuses);
+
+    @Query("select e from ProgramEnrollment e left join fetch e.programCohort where e.plan.id = :planId and e.status in :statuses order by e.id")
+    List<ProgramEnrollment> findByPlanIdAndStatusInWithCohort(@Param("planId") Long planId,
+            @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
 
     boolean existsByPlanIdAndStatusIn(Long planId, Collection<ProgramEnrollmentStatus> statuses);
 

@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
+import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +20,7 @@ import {
   appliesToLabel,
   formatCalculation,
   formatCalculationWithInstallments,
+  formatEarlyPaymentDay,
   formatIsoDate,
   formatQuota,
   formatRange,
@@ -98,6 +100,9 @@ export function DiscountDefinitionDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             {promotion ? <PromotionStatusPill status={definition.cohortPromotionStatus} /> : <DiscountStatusPill entry={definition} />}
+            {definition.earlyPaymentLimitDay != null && (
+              <StatusPill tone="accent">{formatEarlyPaymentDay(definition.earlyPaymentLimitDay)}</StatusPill>
+            )}
             <span className="text-sm text-ink-faint">
               {typeLabel(definition.discountType)} · creado el {formatIsoDate(definition.createdAt)}
               {definition.directPublication ? '' : ' · aprobado por el ADMIN'}

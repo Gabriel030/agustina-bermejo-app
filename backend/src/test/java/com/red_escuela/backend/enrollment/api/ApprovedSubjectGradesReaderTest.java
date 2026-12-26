@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -75,6 +76,20 @@ class ApprovedSubjectGradesReaderTest {
             assertThat(grade.hasGrade()).isTrue();
             assertThat(grade.hasApprovalDate()).isTrue();
         });
+    }
+
+    @Test
+    void givenSubjectExcludedFromAverage_whenListGrades_thenItIsFlaggedOutOfAverage() {
+        ProgramSubjectView excluded = new ProgramSubjectView(1L, 1L, "Algebra", 4, 1, null, null, false, true);
+        approve(excluded, ApprovalSource.COURSEWORK);
+        approve(subject(2L, "Historia", 1), ApprovalSource.COURSEWORK);
+        coursework(1L, "8.50", LocalDate.of(2026, 7, 10));
+        coursework(2L, "7.00", LocalDate.of(2026, 7, 11));
+
+        List<ApprovedSubjectGrade> result = reader.listApprovedSubjectGrades(STUDENT_ID, ENROLLMENT_ID);
+
+        assertThat(result).extracting(ApprovedSubjectGrade::subjectName, ApprovedSubjectGrade::outOfAverage)
+                .containsExactlyInAnyOrder(tuple("Algebra", true), tuple("Historia", false));
     }
 
     @Test

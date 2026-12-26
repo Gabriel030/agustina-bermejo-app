@@ -7,9 +7,11 @@ import {
   annualExampleOf,
   annualFieldErrors,
   annualReasonRequired,
+  annualTermsErrorOf,
   annualTimelineOf,
   replacementPayloadOf,
   settingsChangePayloadOf,
+  termsPayloadOf,
   toAnnualForm,
 } from './annualUpfrontConfiguration';
 
@@ -93,9 +95,57 @@ describe('annualUpfrontConfiguration', () => {
 
     expect(annualTimelineOf({ baseline, form, today: TODAY })).toEqual([
       { key: 'close', date: TODAY, label: 'Se cierra la definición actual del pago anual (12 %).' },
-      { key: 'open', date: TODAY, label: 'Rige la nueva definición con 14 % y términos en versión nueva.' },
+      { key: 'open', date: TODAY, label: 'Rige la nueva definición con 14 %.' },
       { key: 'deadline', date: '2027-03-31', label: 'Último día para pedir el pago anual.' },
     ]);
+  });
+
+  it('given a changed percent and terms text, when building the events, then shows that a new terms version is published', () => {
+    const baseline = baselineWith();
+    const form = { ...toAnnualForm(baseline), percent: '14', termsText: 'Texto nuevo de los términos del pago anual para el año.' };
+
+    expect(annualTimelineOf({ baseline, form, today: TODAY })).toContainEqual({
+      key: 'terms',
+      date: TODAY,
+      label: 'Se publica una versión nueva de los términos. Quien aceptó la anterior y todavía no pidió el pago anual tendrá que aceptar la nueva.',
+    });
+  });
+
+  it('given terms text without a percent change, when validating the terms, then no error and no payload is produced', () => {
+    const baseline = baselineWith();
+    const form = { ...toAnnualForm(baseline), termsText: 'corto' };
+
+    expect(annualTermsErrorOf({ baseline, form })).toBeUndefined();
+    expect(termsPayloadOf({ baseline, form })).toEqual({});
+  });
+
+  it('given a changed percent and terms text of 49 characters, when validating the terms, then asks for at least 50 characters', () => {
+    const baseline = baselineWith();
+    const form = { ...toAnnualForm(baseline), percent: '14', termsText: 'a'.repeat(49) };
+
+    expect(annualTermsErrorOf({ baseline, form })).toBe('Los términos nuevos van de 50 a 20000 caracteres.');
+  });
+
+  it('given a changed percent and terms text of exactly 50 characters, when validating the terms, then there is no error', () => {
+    const baseline = baselineWith();
+    const form = { ...toAnnualForm(baseline), percent: '14', termsText: 'a'.repeat(50) };
+
+    expect(annualTermsErrorOf({ baseline, form })).toBeUndefined();
+  });
+
+  it('given a changed percent and blank terms text, when building the payload, then sends no termsText', () => {
+    const baseline = baselineWith();
+    const form = { ...toAnnualForm(baseline), percent: '14', termsText: '   ' };
+
+    expect(termsPayloadOf({ baseline, form })).toEqual({});
+  });
+
+  it('given a changed percent and terms text with spaces around, when building the payload, then sends the trimmed text', () => {
+    const baseline = baselineWith();
+    const text = 'a'.repeat(50);
+    const form = { ...toAnnualForm(baseline), percent: '14', termsText: `  ${text}  ` };
+
+    expect(termsPayloadOf({ baseline, form })).toEqual({ termsText: text });
   });
 
   it('given only the percent changes, when building the events, then the deadline still shows the saved last day to request', () => {

@@ -1,9 +1,13 @@
 package com.red_escuela.backend.evaluation.entity;
 
+import com.red_escuela.backend.evaluation.rules.AttendanceCondition;
 import com.red_escuela.backend.evaluation.rules.ComparisonOperator;
 import com.red_escuela.backend.evaluation.rules.RuleCondition;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.Percentage;
+import com.red_escuela.backend.shared.persistence.PercentageConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -48,8 +52,12 @@ public class GradingRuleConditionEntity {
     @Column(name = "operator", nullable = false, length = 20)
     private ComparisonOperator operator;
 
-    @Column(name = "threshold", nullable = false)
+    @Column(name = "threshold")
     private Grade threshold;
+
+    @Convert(converter = PercentageConverter.class)
+    @Column(name = "percent_threshold", precision = 7, scale = 6)
+    private Percentage percentThreshold;
 
     public static GradingRuleConditionEntity of(RuleCondition condition) {
         return GradingRuleConditionEntity.builder()
@@ -59,11 +67,20 @@ public class GradingRuleConditionEntity {
                 .build();
     }
 
+    public static GradingRuleConditionEntity of(AttendanceCondition condition) {
+        return GradingRuleConditionEntity.builder()
+                .instance(PersistedRuleInstance.of(condition.kind()))
+                .operator(condition.operator())
+                .percentThreshold(condition.threshold())
+                .build();
+    }
+
     public GradingRuleConditionEntity copy() {
         return GradingRuleConditionEntity.builder()
                 .instance(PersistedRuleInstance.of(instance.toRuleInstance()))
                 .operator(operator)
                 .threshold(threshold)
+                .percentThreshold(percentThreshold)
                 .build();
     }
 

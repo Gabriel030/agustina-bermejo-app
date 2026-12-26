@@ -70,7 +70,8 @@ public class StartProspectApplicationTransaction {
         }
         return new ProspectApplicationResponse(application.getId(), application.getProgram().getId(),
                 application.getProgram().getName(), application.getProgramCohort().getId(), application.getStatus(),
-                alreadyExisted, ProspectFollowUpResponse.from(followUp, assigneeName(followUp.getAssignedPersonId())));
+                alreadyExisted, ProspectFollowUpResponse.from(followUp, assigneeName(followUp.getAssignedPersonId()))
+                .withInterest(application.getProgram().getId(), application.getProgramCohort().getId()));
     }
 
     private String assigneeName(Long personId) {

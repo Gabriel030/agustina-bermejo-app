@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.usecase.gradingrules;
 
+import com.red_escuela.backend.evaluation.dto.GradingRuleSetFilter;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetSummaryResponse;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public class ListGradingRuleSetsService implements ListGradingRuleSetsUseCase {
     }
 
     @Override
-    public List<GradingRuleSetSummaryResponse> listGradingRuleSets() {
-        return reader.list();
+    public List<GradingRuleSetSummaryResponse> listGradingRuleSets(GradingRuleSetFilter filter) {
+        return reader.list(filter);
     }
 }

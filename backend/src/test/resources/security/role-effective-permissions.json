@@ -205,7 +205,9 @@
     "platform.read_my_payment_methods",
     "reports.export",
     "reports.read",
-    "reports.read_status_matrix"
+    "reports.read_regular_not_attending",
+    "reports.read_status_matrix",
+    "reports.read_student_roster"
   ],
   "ALUMNO": [
     "billing.read_own_billing_recipient",
@@ -221,6 +223,7 @@
     "academicstructure.change_section_status",
     "academicstructure.change_subject_status",
     "academicstructure.change_term_status",
+    "academicstructure.correct_locked_plan",
     "academicstructure.delete_holiday",
     "academicstructure.manage_classrooms",
     "academicstructure.manage_courses",
@@ -540,7 +543,9 @@
     "reports.configure_signatories",
     "reports.export",
     "reports.read",
-    "reports.read_status_matrix"
+    "reports.read_regular_not_attending",
+    "reports.read_status_matrix",
+    "reports.read_student_roster"
   ],
   "DOCENTE": [
     "academicstructure.read_staff_assignments",
@@ -868,6 +873,8 @@
     "platform.read_my_payment_methods",
     "reports.export",
     "reports.read",
-    "reports.read_status_matrix"
+    "reports.read_regular_not_attending",
+    "reports.read_status_matrix",
+    "reports.read_student_roster"
   ]
 }

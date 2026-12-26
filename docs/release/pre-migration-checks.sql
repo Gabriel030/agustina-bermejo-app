@@ -198,6 +198,7 @@ begin
       ('campaign', 'kind', array['COHORT_ENTRY', 'COHORT_PROMOTION']),
       ('campaign', 'status', array['ACTIVE', 'DRAFT', 'ENDED']),
       ('campaign_channel', 'channel', array['ACADEMIC_OFFER', 'COMMUNICATION', 'PROSPECT_CARD']),
+      ('campaign_enrollment_reservation', 'currency', array['ARS', 'USD']),
       ('certificate_exception_approval', 'kind', array['COURSE', 'PROGRAM']),
       ('certificate_exception_approval', 'organism_kind', array['CONSUMER_DEFENSE', 'COURT', 'EDUCATION_MINISTRY', 'OTHER']),
       ('certificate_exception_approval', 'status', array['APPROVED', 'CONSUMED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
@@ -227,7 +228,7 @@ begin
       ('course_subject', 'curricular_term', array['ANNUAL', 'FIRST', 'SECOND']),
       ('course_subject', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('course_subject', 'subject_recurrence', array['ANNUAL', 'PROMOTIONAL']),
-      ('course_subject_prerequisite', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
+      ('course_subject_prerequisite', 'requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
       ('credit_note', 'free_credit_amount_currency', array['ARS', 'USD']),
       ('credit_note', 'offset_amount_currency', array['ARS', 'USD']),
       ('credit_note', 'total_amount_currency', array['ARS', 'USD']),
@@ -281,11 +282,11 @@ begin
       ('grade_rounding_setting', 'coursework_mode', array['HALF_POINT', 'NEAREST_INTEGER', 'NONE', 'UP_TO_INTEGER']),
       ('grade_rounding_setting', 'final_mode', array['HALF_POINT', 'NEAREST_INTEGER', 'NONE', 'UP_TO_INTEGER']),
       ('grading_rule', 'connector', array['AND', 'OR']),
-      ('grading_rule', 'result', array['FAILED', 'GOES_TO_FINAL', 'IN_PROGRESS', 'PROMOTES']),
-      ('grading_rule_condition', 'instance_kind', array['COURSEWORK', 'EXAM', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE']),
+      ('grading_rule', 'result', array['FAILED', 'FREE', 'GOES_TO_FINAL', 'IN_PROGRESS', 'PROMOTES', 'REGULAR', 'REGULAR_NO_PROMOTION', 'REINCORPORATES', 'RETAKES']),
+      ('grading_rule_condition', 'instance_kind', array['ABSENCE_TOTAL', 'COURSEWORK', 'EXAM', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE']),
       ('grading_rule_condition', 'operator', array['EQUAL', 'GREATER', 'GREATER_OR_EQUAL', 'LESS', 'LESS_OR_EQUAL']),
-      ('grading_rule_final_grade_instance', 'instance_kind', array['COURSEWORK', 'EXAM', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE']),
-      ('grading_rule_set', 'family', array['GRADES']),
+      ('grading_rule_final_grade_instance', 'instance_kind', array['ABSENCE_TOTAL', 'COURSEWORK', 'EXAM', 'EXAMS_AVERAGE', 'TOTAL_AVERAGE']),
+      ('grading_rule_set', 'family', array['ATTENDANCE', 'GRADES']),
       ('grading_rule_set', 'status', array['ACTIVE', 'DRAFT', 'RETIRED']),
       ('grading_rule_set_version', 'state', array['DRAFT', 'PUBLISHED']),
       ('graduation_certificate_registry_counter', 'kind', array['COURSE', 'PROGRAM']),
@@ -325,7 +326,7 @@ begin
       ('legal_acceptance', 'document_type', array['PRIVACY', 'TERMS']),
       ('legal_document_publication', 'document_type', array['PRIVACY', 'TERMS']),
       ('monthly_invoice_simulation_line', 'total_currency', array['ARS', 'USD']),
-      ('notification', 'type', array['ANNOUNCEMENT_PUBLISHED', 'ANNOUNCEMENT_UPDATED', 'ATTENDANCE_CHANGE_REQUEST_APPROVED', 'ATTENDANCE_CHANGE_REQUEST_REJECTED', 'ATTENDANCE_JUSTIFICATION_APPROVED', 'ATTENDANCE_JUSTIFICATION_REJECTED', 'AUTHORIZATION_REQUESTED', 'AUTHORIZATION_REQUEST_EXPIRED', 'CERTIFICATE_EXCEPTION_DECIDED', 'CERTIFICATE_EXCEPTION_DIRECT_CREATED', 'CERTIFICATE_EXCEPTION_REQUESTED', 'CERTIFICATE_INVALIDATED', 'CLOSURE_APPROVED', 'CLOSURE_APPROVED_SUMMARY', 'CLOSURE_CONFIRMATION_REMINDER', 'CLOSURE_EXCEPTION_GRANTED', 'CLOSURE_EXCEPTION_GRANTED_TEACHER', 'CLOSURE_REOPENED', 'COLLECTION_REMINDER', 'CONFIGURATION_CHANGE_APPROVED', 'CONFIGURATION_CHANGE_REJECTED', 'CONFIGURATION_VERSION_CANCELLED', 'COURSE_WAITLIST_EXPIRED', 'CREDIT_NOTE_ISSUED', 'DIRECTOR_APPROVAL_REQUEST_APPROVED', 'DIRECTOR_APPROVAL_REQUEST_REJECTED', 'DISCOUNT_QUOTA_EXHAUSTED', 'DRAFT_INVOICES_AWAITING_REVIEW', 'ENROLLMENT_FEE_EXEMPTION_GRANTED', 'ENROLLMENT_FEE_EXEMPTION_REVOKED', 'EXAM_BOARD_AUTO_CLOSED', 'EXAM_BOARD_CANCELED', 'EXAM_BOARD_RESCHEDULED', 'EXAM_CERTIFICATE_ISSUED', 'GATEWAY_PAYMENT_WITH_GATEWAY_OFF', 'GRADES_PUBLISHED', 'GRADES_RETURNED', 'GRADES_SUBMITTED_FOR_AUTHORIZATION', 'GRADE_CORRECTED', 'GRADUATION_CERTIFICATE_ISSUED', 'GRADUATION_CERTIFICATE_REISSUED', 'GRADUATION_CERTIFICATE_REVOKED', 'GRADUATION_REQUEST_APPROVED', 'GRADUATION_REQUEST_CREATED', 'GRADUATION_REQUEST_DEBT_BLOCKED', 'GRADUATION_REQUEST_OUTDATED', 'GRADUATION_REQUEST_PENDING_REVIEW', 'GRADUATION_REQUEST_REJECTED', 'GRADUATION_REQUEST_VERIFIED', 'HOLIDAYS_MISSING_FOR_NEXT_YEAR', 'INCONSISTENT_ACCOUNT_DETECTED', 'INFORMATIVE_SESSION_CANCELLED', 'INFORMATIVE_SESSION_CHANGED', 'LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW', 'LATE_FEE_ISSUED', 'LATE_FEE_ISSUED_AFTER_FISCAL_WINDOW', 'LATE_PAYMENT_SETTINGS_CREATED', 'MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED', 'MONTHLY_INVOICE_RUN_MISSED', 'NIGHTLY_RUN_COMPLETED_WITH_ERRORS', 'NIGHTLY_RUN_FAILED', 'NIGHTLY_RUN_MISSED', 'OFFER_CYCLE_APPROVED', 'OFFER_CYCLE_REJECTED', 'OFFER_CYCLE_SUBMITTED', 'OVERDUE_CONTACT_LIST_UPDATED', 'PAYMENT_CHARGED_BACK', 'PAYMENT_LEFT_AS_ACCOUNT_CREDIT', 'PAYMENT_RECEIPT_APPLIED_TO_OLDER_DEBT', 'PAYMENT_RECEIPT_APPROVED', 'PAYMENT_RECEIPT_REJECTED', 'PAYMENT_RECEIPT_REVIEW_OVERDUE', 'PLAN_TRANSITION_BATCH_SUGGESTED', 'PRECEPTOR_COVERAGE_EXPIRED', 'PRECEPTOR_WITHDRAWN', 'PRICE_CHANGE_APPROVED', 'PRICE_CHANGE_REJECTED', 'PROGRAM_APPLICATION_APPROVED', 'PROGRAM_APPLICATION_RECEIVED', 'PROGRAM_APPLICATION_REJECTED', 'PROGRAM_ENROLLMENT_STALLED', 'REGULAR_CERTIFICATE_READY', 'REGULAR_CERTIFICATE_REJECTED', 'SECTION_CHANGED', 'SECTION_CHANGED_TEACHER', 'SECTION_EVAL_CONFIG_APPROVED', 'SECTION_EVAL_CONFIG_PROPOSED', 'SECTION_EVAL_CONFIG_REJECTED', 'SECTION_EVAL_CONFIG_REMINDER', 'SECTION_MODIFICATION_APPROVED', 'SECTION_MODIFICATION_REJECTED', 'SECTION_MODIFICATION_REQUESTED', 'STUDENT_REACTIVATED', 'SUBJECT_APPROVAL_REVERTED', 'SUBJECT_EQUIVALENCE_RECORDED', 'SUBJECT_EQUIVALENCE_VOIDED', 'SUBJECT_WITHDRAWN', 'SUBJECT_WITHDRAWN_TEACHER', 'SUSPENSION_LIFTED', 'TERM_CLOSURE_OVERDUE', 'WAITLIST_ENTRY_EXPIRED', 'WAITLIST_EXPIRING_SOON', 'WAITLIST_PAUSED_BY_SCHEDULE_OVERLAP', 'WAITLIST_PROMOTED', 'WAITLIST_REMOVED_BY_STAFF']),
+      ('notification', 'type', array['ANNOUNCEMENT_PUBLISHED', 'ANNOUNCEMENT_UPDATED', 'ATTENDANCE_CHANGE_REQUEST_APPROVED', 'ATTENDANCE_CHANGE_REQUEST_REJECTED', 'ATTENDANCE_JUSTIFICATION_APPROVED', 'ATTENDANCE_JUSTIFICATION_REJECTED', 'AUTHORIZATION_REQUESTED', 'AUTHORIZATION_REQUEST_EXPIRED', 'CERTIFICATE_EXCEPTION_DECIDED', 'CERTIFICATE_EXCEPTION_DIRECT_CREATED', 'CERTIFICATE_EXCEPTION_REQUESTED', 'CERTIFICATE_INVALIDATED', 'CLOSURE_APPROVED', 'CLOSURE_APPROVED_SUMMARY', 'CLOSURE_CONFIRMATION_REMINDER', 'CLOSURE_EXCEPTION_GRANTED', 'CLOSURE_EXCEPTION_GRANTED_TEACHER', 'CLOSURE_REOPENED', 'COLLECTION_REMINDER', 'CONFIGURATION_CHANGE_APPROVED', 'CONFIGURATION_CHANGE_REJECTED', 'CONFIGURATION_VERSION_CANCELLED', 'COURSE_WAITLIST_EXPIRED', 'CREDIT_NOTE_ISSUED', 'DIRECTOR_APPROVAL_REQUEST_APPROVED', 'DIRECTOR_APPROVAL_REQUEST_REJECTED', 'DISCOUNT_QUOTA_EXHAUSTED', 'DRAFT_INVOICES_AWAITING_REVIEW', 'ENROLLMENT_FEE_EXEMPTION_GRANTED', 'ENROLLMENT_FEE_EXEMPTION_REVOKED', 'EXAM_BOARD_AUTO_CLOSED', 'EXAM_BOARD_CANCELED', 'EXAM_BOARD_RESCHEDULED', 'EXAM_CERTIFICATE_ISSUED', 'GATEWAY_PAYMENT_WITH_GATEWAY_OFF', 'GRADES_PUBLISHED', 'GRADES_RETURNED', 'GRADES_SUBMITTED_FOR_AUTHORIZATION', 'GRADE_CORRECTED', 'GRADUATION_CERTIFICATE_ISSUED', 'GRADUATION_CERTIFICATE_REISSUED', 'GRADUATION_CERTIFICATE_REVOKED', 'GRADUATION_REQUEST_APPROVED', 'GRADUATION_REQUEST_CREATED', 'GRADUATION_REQUEST_DEBT_BLOCKED', 'GRADUATION_REQUEST_OUTDATED', 'GRADUATION_REQUEST_PENDING_REVIEW', 'GRADUATION_REQUEST_REJECTED', 'GRADUATION_REQUEST_VERIFIED', 'HOLIDAYS_MISSING_FOR_NEXT_YEAR', 'INCONSISTENT_ACCOUNT_DETECTED', 'INFORMATIVE_SESSION_CANCELLED', 'INFORMATIVE_SESSION_CHANGED', 'LATE_FEE_CORRECTION_AFTER_FISCAL_WINDOW', 'LATE_FEE_ISSUED', 'LATE_FEE_ISSUED_AFTER_FISCAL_WINDOW', 'LATE_PAYMENT_SETTINGS_CREATED', 'MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED', 'MONTHLY_INVOICE_RUN_MISSED', 'NIGHTLY_RUN_COMPLETED_WITH_ERRORS', 'NIGHTLY_RUN_FAILED', 'NIGHTLY_RUN_MISSED', 'OFFER_CYCLE_APPROVED', 'OFFER_CYCLE_REJECTED', 'OFFER_CYCLE_SUBMITTED', 'OVERDUE_CONTACT_LIST_UPDATED', 'PAYMENT_CHARGED_BACK', 'PAYMENT_LEFT_AS_ACCOUNT_CREDIT', 'PAYMENT_RECEIPT_APPLIED_TO_OLDER_DEBT', 'PAYMENT_RECEIPT_APPROVED', 'PAYMENT_RECEIPT_REJECTED', 'PAYMENT_RECEIPT_REVIEW_OVERDUE', 'PLAN_CORRECTION_PRECEPTOR', 'PLAN_CORRECTION_STUDENT', 'PLAN_TRANSITION_BATCH_SUGGESTED', 'PRECEPTOR_COVERAGE_EXPIRED', 'PRECEPTOR_WITHDRAWN', 'PRICE_CHANGE_APPROVED', 'PRICE_CHANGE_REJECTED', 'PROGRAM_APPLICATION_APPROVED', 'PROGRAM_APPLICATION_RECEIVED', 'PROGRAM_APPLICATION_REJECTED', 'PROGRAM_ENROLLMENT_STALLED', 'REGULAR_CERTIFICATE_READY', 'REGULAR_CERTIFICATE_REJECTED', 'SECTION_CHANGED', 'SECTION_CHANGED_TEACHER', 'SECTION_EVAL_CONFIG_APPROVED', 'SECTION_EVAL_CONFIG_PROPOSED', 'SECTION_EVAL_CONFIG_REJECTED', 'SECTION_EVAL_CONFIG_REMINDER', 'SECTION_MODIFICATION_APPROVED', 'SECTION_MODIFICATION_REJECTED', 'SECTION_MODIFICATION_REQUESTED', 'STUDENT_REACTIVATED', 'SUBJECT_APPROVAL_REVERTED', 'SUBJECT_EQUIVALENCE_RECORDED', 'SUBJECT_EQUIVALENCE_VOIDED', 'SUBJECT_WITHDRAWN', 'SUBJECT_WITHDRAWN_TEACHER', 'SUSPENSION_LIFTED', 'TERM_CLOSURE_OVERDUE', 'WAITLIST_ENTRY_EXPIRED', 'WAITLIST_EXPIRING_SOON', 'WAITLIST_PAUSED_BY_SCHEDULE_OVERLAP', 'WAITLIST_PROMOTED', 'WAITLIST_REMOVED_BY_STAFF']),
       ('notification_delivery', 'status', array['DEFERRED', 'DELIVERED', 'DISCARDED', 'FAILED', 'QUEUED', 'READ', 'SENT', 'SENT_SIMULATED', 'SUPPRESSED']),
       ('notification_delivery', 'pricing_category', array['MARKETING', 'UTILITY']),
       ('notification_preference', 'channel', array['APP', 'EMAIL']),
@@ -367,10 +368,13 @@ begin
       ('program_subject', 'curricular_term', array['ANNUAL', 'FIRST', 'SECOND']),
       ('program_subject', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('program_subject', 'subject_recurrence', array['ANNUAL', 'PROMOTIONAL']),
-      ('program_subject_prerequisite', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite', 'exam_requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite', 'promotion_requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite', 'requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
       ('program_subject_prerequisite_history', 'relation_kind', array['COREQUISITE', 'PREREQUISITE']),
-      ('program_subject_prerequisite_history', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
-      ('program_subject_prerequisite_history', 'action', array['CREATED', 'REMOVED']),
+      ('program_subject_prerequisite_history', 'exam_requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite_history', 'requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite_history', 'action', array['CREATED', 'REMOVED', 'UPDATED']),
       ('refund', 'amount_currency', array['ARS', 'USD']),
       ('regular_certificate_request', 'channel', array['STAFF', 'STUDENT_PORTAL']),
       ('regular_certificate_request', 'kind', array['COURSE', 'PROGRAM']),
@@ -420,10 +424,14 @@ begin
       ('person_contact_note', 'type', array['CALL', 'MESSAGE', 'NOTE', 'VISIT']),
       ('person_follow_up_task', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
       ('person_follow_up_task', 'status', array['DONE', 'OPEN']),
+      ('prospect_campaign_attribution', 'channel', array['ACADEMIC_OFFER', 'COMMUNICATION', 'PROSPECT_CARD']),
       ('prospect_follow_up', 'loss_reason', array['COST', 'NO_RESPONSE', 'OTHER', 'OTHER_INSTITUTION', 'SCHEDULE']),
       ('prospect_follow_up', 'source', array['INFORMATIVE_SESSION', 'OTHER', 'REFERRAL', 'SOCIAL_MEDIA', 'WALK_IN', 'WEB']),
       ('prospect_follow_up', 'stage', array['APPLICATION_SUBMITTED', 'CONTACTED', 'DOCUMENTATION', 'ENROLLED', 'LOST', 'MEETING', 'NEW']),
       ('subject_section_instructor', 'role', array['ASSISTANT', 'GUEST', 'LAB', 'LEAD', 'PRACTICAL']),
+      ('syllabus', 'origin_kind', array['COURSE_SUBJECT', 'SUBJECT']),
+      ('syllabus_reference', 'kind', array['BASIC', 'COMPLEMENTARY']),
+      ('syllabus_version', 'status', array['DRAFT', 'PUBLISHED']),
       ('term', 'enrollment_override', array['CLOSED', 'OPEN']),
       ('term', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('verifiable_document', 'document_type', array['APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'GRADUATION_CERTIFICATE', 'INTERMEDIATE_TITLE_CERTIFICATE', 'REGULAR_STUDENT_CERTIFICATE']),
@@ -1385,6 +1393,7 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V697] billing_recipient_profile y billing_recipient_profile_change son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con BILLING_RECIPIENT_CHANGED y BILLING_RECIPIENT_PROFILE: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Los CHECK de los enums de billing_recipient_profile estan en la lista de enums de arriba.
 \echo [V716] curriculum_plan_mapping suma submitted_by_id, submitted_at, returned_by_id, returned_at y returned_notes (nullables), amplia el CHECK de status con SUBMITTED, reemplaza el indice unico de borrador por uno que cuenta tambien SUBMITTED, amplia ck_audit_log_action con PLAN_MAPPING_SUBMITTED y PLAN_MAPPING_RETURNED y agrega el permiso academicstructure.resolution_apply para DIRECTOR: ninguna fila existente puede hacerla fallar, no requiere chequeo previo.
+\echo [V738] grading_rule_set.family suma ATTENDANCE, grading_rule.result y las instancias de condicion suman valores de asistencia (solo amplian CHECK), grading_rule_condition suma percent_threshold (nullable) y threshold pasa a nullable con un CHECK que las filas existentes cumplen (todas con nota y sin porcentaje): no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 \echo [V737] subject, course_subject, subject_section y course_section suman grading_rule_set_id (nullable, FK), grading_rule_set_version.valid_from_cycle_id suma FK a term (las versiones existentes la tienen en null) y commission_closure_student suma grading_rule_set_version_id y la regla aplicada (nullables) con un CHECK que las filas existentes cumplen al ser nulas; se amplian los CHECK de audit_log (solo los amplia): no requiere chequeo previo.
 \echo [V734] grading_rule_set, grading_rule_set_version, grading_rule, grading_rule_condition y grading_rule_final_grade_instance son tablas nuevas, se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia) y se agrega el permiso evaluation.manage_grading_rules para DIRECTOR y SUBDIRECTOR: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
@@ -1392,10 +1401,16 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V728] exam_board_instructor suma role (default MEMBER; marca PRESIDENT al docente de menor id de cada mesa con tribunal), un indice unico parcial de un presidente por mesa, exam_board suma book_number y folio_number (nullables), exam_board_audit.actor_person_id pasa a nullable y se amplia ck_exam_board_audit_action (sin entrada en la lista de enums: no es un CHECK _enum): ninguna fila existente puede hacerla fallar, no requiere chequeo previo. El CHECK de role esta en la lista de enums de arriba.
 \echo [V729] exam_board_settings y exam_board_registration_skipped_check son tablas nuevas, exam_board_registration suma manual_reason y manual_actor_person_id (nullables, con un CHECK de par que las filas existentes cumplen al ser ambas nulas), se agrega un permiso y se amplia ck_audit_log_action con EXAM_BOARD_SETTINGS_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+\echo [V741] program_subject_prerequisite suma exam_requirement_type y promotion_requirement_type (NOT NULL, default APPROVED: reproduce lo que se evaluaba antes al rendir y al promocionar) y amplia los CHECK de requirement_type con NOT_REQUIRED; el historial suma las mismas columnas (backfill APPROVED en las filas PREREQUISITE). Solo amplia CHECK y las filas existentes los cumplen: no requiere chequeo previo.
 \echo [V732] exam_board_registration suma written_score y oral_score (nullables, con CHECK de rango 1 a 10 que las filas existentes cumplen al ser nulas) y exam_board_grade_change es una tabla nueva: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo [V735] grade_rounding_setting es una tabla nueva, commission_closure suma coursework_rounding (nullable, con CHECK que las filas existentes cumplen al ser nulas), se agrega un permiso y se amplia ck_audit_log_action con GRADE_ROUNDING_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 \echo [V736] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
+
+\echo [V744] subject suma excluded_from_graduation, excluded_from_average y free_exam_allowed como boolean not null default false: las filas existentes quedan con el comportamiento actual (la materia cuenta para egresar, entra al promedio y no se rinde libre), no requiere chequeo previo.
+\echo [V740] prospect_campaign_attribution, campaign_conversion y campaign_enrollment_reservation son tablas nuevas, y solo se amplia el CHECK ck_audit_log_action con CAMPAIGN_PROSPECT_ATTRIBUTED y CAMPAIGN_RESERVATION_REJECTED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
+
+\echo [V745] Crea las tablas syllabus, syllabus_version y sus hijos, agrega subject.syllabus_id y course_subject.syllabus_id (nulas) y amplia los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia): no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====
 

@@ -97,7 +97,7 @@ class ProgramSubjectServiceIT extends AbstractIntegrationTest {
     }
 
     private static AddPrerequisiteRequest prerequisite(ProgramSubject prerequisite) {
-        return new AddPrerequisiteRequest(prerequisite.getId(), RequirementType.APPROVED, null, null);
+        return new AddPrerequisiteRequest(prerequisite.getId(), RequirementType.APPROVED, null, null, null, null);
     }
 
     @Test
@@ -301,7 +301,7 @@ class ProgramSubjectServiceIT extends AbstractIntegrationTest {
         ProgramSubject late = addMandatory(program, 2, CurricularTerm.FIRST);
 
         ProgramSubjectPrerequisite stored = service.addPrerequisite(late.getId(),
-                new AddPrerequisiteRequest(early.getId(), RequirementType.PASSED_COURSEWORK, new BigDecimal("7"), "Con cursada"));
+                new AddPrerequisiteRequest(early.getId(), RequirementType.PASSED_COURSEWORK, null, null, new BigDecimal("7"), "Con cursada"));
 
         assertThat(stored.getProgramSubject().getId()).isEqualTo(late.getId());
         assertThat(stored.getPrerequisiteProgramSubject().getId()).isEqualTo(early.getId());
@@ -385,7 +385,7 @@ class ProgramSubjectServiceIT extends AbstractIntegrationTest {
         assertThatThrownBy(() -> service.addPrerequisite(late.getId(), prerequisite(early)))
                 .isInstanceOf(PrerequisiteAlreadyExistsException.class);
         assertThat(service.addPrerequisite(late.getId(),
-                new AddPrerequisiteRequest(early.getId(), RequirementType.PASSED_COURSEWORK, null, null))).isNotNull();
+                new AddPrerequisiteRequest(early.getId(), RequirementType.PASSED_COURSEWORK, null, null, null, null))).isNotNull();
     }
 
     @Test
@@ -420,7 +420,7 @@ class ProgramSubjectServiceIT extends AbstractIntegrationTest {
         assertThatThrownBy(() -> service.addPrerequisite(MISSING_ID, prerequisite(existing)))
                 .isInstanceOf(ProgramSubjectNotFoundException.class);
         assertThatThrownBy(() -> service.addPrerequisite(existing.getId(),
-                new AddPrerequisiteRequest(MISSING_ID, RequirementType.APPROVED, null, null)))
+                new AddPrerequisiteRequest(MISSING_ID, RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(ProgramSubjectNotFoundException.class);
     }
 

@@ -109,6 +109,6 @@ class GradingRuleSetMapperTest {
     }
 
     private static RuleConditionDto condition(RuleInstanceKind kind, int number, String threshold) {
-        return new RuleConditionDto(new RuleInstanceDto(kind, number), ComparisonOperator.LESS, grade(threshold));
+        return new RuleConditionDto(new RuleInstanceDto(kind, number), ComparisonOperator.LESS, grade(threshold), null);
     }
 }

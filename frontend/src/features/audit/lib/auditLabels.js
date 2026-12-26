@@ -118,6 +118,8 @@ const ACTIONS = {
   CAMPAIGN_UPDATED: ['Campaña modificada', 'accent'],
   CAMPAIGN_ACTIVATED: ['Campaña activada', 'accent'],
   CAMPAIGN_ENDED: ['Campaña terminada', 'accent'],
+  CAMPAIGN_PROSPECT_ATTRIBUTED: ['Interesado atribuido a campaña', 'accent'],
+  CAMPAIGN_RESERVATION_REJECTED: ['Reserva de campaña rechazada', 'danger'],
   COLLECTION_CASE_TAKEN: ['Caso de cobranza tomado', 'accent'],
   COLLECTION_CASE_REASSIGNED: ['Caso de cobranza reasignado', 'accent'],
   COLLECTION_CONTACT_REGISTERED: ['Contacto de cobranza registrado', 'accent'],
@@ -129,6 +131,10 @@ const ACTIONS = {
   RESOLUTION_CREATED: ['Resolución académica cargada', 'success'],
   RESOLUTION_UPDATED: ['Resolución académica modificada', 'info'],
   PLAN_MAPPING_PUBLISHED: ['Mapeo entre planes publicado', 'success'],
+  SYLLABUS_DRAFT_SAVED: ['Borrador de programa guardado', 'info'],
+  SYLLABUS_PUBLISHED: ['Programa publicado', 'success'],
+  SYLLABUS_ASSOCIATED: ['Programa asociado a otra materia', 'accent'],
+  SYLLABUS_DISSOCIATED: ['Programa desasociado', 'warning'],
   GRADING_RULE_SET_CREATED: ['Conjunto de reglas de aprobación creado', 'info'],
   GRADING_RULE_SET_DRAFT_SAVED: ['Borrador de reglas de aprobación guardado', 'info'],
   GRADING_RULE_SET_PUBLISHED: ['Conjunto de reglas de aprobación publicado', 'success'],
@@ -200,6 +206,7 @@ const ENTITIES = {
   COLLECTION_TASK: 'Tarea de cobranza',
   MONTHLY_INVOICE_RUN: 'Corrida mensual de facturación',
   ACADEMIC_RESOLUTION: 'Resolución académica',
+  SYLLABUS: 'Programa',
   CURRICULUM_PLAN_MAPPING: 'Mapeo entre planes',
   GRADING_RULE_SET: 'Conjunto de reglas de aprobación',
   COURSE_SUBJECT: 'Materia de curso',
@@ -217,6 +224,8 @@ const ENTITIES = {
   PROSPECT_CONTACT: 'Contacto con un interesado',
   PROSPECT_TASK: 'Tarea de un interesado',
   STATUS_MATRIX_LISTING: 'Matriz de estados',
+  STUDENT_ROSTER_LISTING: 'Nómina de alumnos',
+  REGULAR_NOT_ATTENDING_LISTING: 'Alumnos regulares sin materias en curso',
 };
 
 const ROLES = {

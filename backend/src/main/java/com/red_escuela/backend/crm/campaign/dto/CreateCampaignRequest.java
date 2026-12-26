@@ -1,5 +1,6 @@
 package com.red_escuela.backend.crm.campaign.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.crm.campaign.domain.CampaignChannel;
 import com.red_escuela.backend.crm.campaign.domain.CampaignTerms;
 import jakarta.validation.constraints.NotBlank;
@@ -13,7 +14,7 @@ public record CreateCampaignRequest(
         @NotBlank @Size(max = 200) String name,
         @NotNull Long discountDefinitionId,
         @NotNull Long programId,
-        Long programCohortId,
+        @Schema(nullable = true) Long programCohortId,
         @NotNull LocalDate validFrom,
         @NotNull LocalDate validTo,
         @NotNull Set<CampaignChannel> channels) {

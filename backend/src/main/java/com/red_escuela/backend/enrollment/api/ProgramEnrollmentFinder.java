@@ -46,6 +46,10 @@ public class ProgramEnrollmentFinder {
                 .map(ProgramEnrollment::getId).sorted().toList();
     }
 
+    public Optional<ProgramEnrollmentBilling> findBilling(Long id) {
+        return programEnrollmentRepository.findById(id).map(ProgramEnrollmentFinder::billingOf);
+    }
+
     public ProgramEnrollmentBilling requireBilling(Long id) {
         return billingOf(find(id));
     }

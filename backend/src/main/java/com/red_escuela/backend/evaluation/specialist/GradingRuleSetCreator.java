@@ -3,8 +3,8 @@ package com.red_escuela.backend.evaluation.specialist;
 import com.red_escuela.backend.evaluation.dto.CreateGradingRuleSetRequest;
 import com.red_escuela.backend.evaluation.dto.GradingRuleSetDetailResponse;
 import com.red_escuela.backend.evaluation.entity.GradingRuleEntity;
+import com.red_escuela.backend.evaluation.entity.GradingRuleFamily;
 import com.red_escuela.backend.evaluation.entity.GradingRuleSetEntity;
-import com.red_escuela.backend.evaluation.rules.DefaultGradingRuleSet;
 import com.red_escuela.backend.evaluation.rules.InvalidGradingRuleSetException;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.stereotype.Service;
@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class GradingRuleSetCreator {
@@ -38,20 +39,33 @@ public class GradingRuleSetCreator {
         if (fromSystemDefault && request.copyOf() != null) {
             throw InvalidGradingRuleSetException.conflictingSources();
         }
-        List<GradingRuleEntity> rules = rulesFor(request, fromSystemDefault);
+        GradingRuleFamily family = familyOf(request);
+        List<GradingRuleEntity> rules = rulesFor(request, family, fromSystemDefault);
         GradingRuleSetEntity ruleSet = GradingRuleSetEntity.createDraft(
-                request.name(), rules, currentActorFinder.currentPersonId(), LocalDateTime.now(clock));
+                request.name(), family, rules, currentActorFinder.currentPersonId(), LocalDateTime.now(clock));
         GradingRuleSetEntity saved = keeper.saveChanges(ruleSet);
         auditor.recordCreated(saved, sourceOf(request, fromSystemDefault));
         return mapper.toDetailResponse(saved);
     }
 
-    private List<GradingRuleEntity> rulesFor(CreateGradingRuleSetRequest request, boolean fromSystemDefault) {
+    private GradingRuleFamily familyOf(CreateGradingRuleSetRequest request) {
+        GradingRuleFamily requested = Optional.ofNullable(request.family()).orElse(GradingRuleFamily.GRADES);
+        if (request.copyOf() == null) {
+            return requested;
+        }
+        GradingRuleFamily originalFamily = keeper.findRequired(request.copyOf()).getFamily();
+        if (request.family() != null && request.family() != originalFamily) {
+            throw InvalidGradingRuleSetException.familyMismatch(originalFamily == GradingRuleFamily.ATTENDANCE ? "de asistencia" : "de notas");
+        }
+        return originalFamily;
+    }
+
+    private List<GradingRuleEntity> rulesFor(CreateGradingRuleSetRequest request, GradingRuleFamily family, boolean fromSystemDefault) {
         if (request.copyOf() != null) {
             return keeper.findRequired(request.copyOf()).latestVersion().copyRules();
         }
         if (fromSystemDefault) {
-            return mapper.toRuleEntities(DefaultGradingRuleSet.systemTemplate());
+            return mapper.systemTemplateEntities(family);
         }
         return List.of();
     }

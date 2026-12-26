@@ -120,13 +120,28 @@ public class CurriculumProgressReader {
                     allByProgramSubject.get(entry.programSubjectId()), currentEnrollmentIdOf(standing.coursework())));
         }
 
+        List<ProgramCurriculumEntryView> graduationEntries = entries.stream()
+                .filter(ProgramCurriculumEntryView::countsTowardGraduation)
+                .toList();
+        Set<Long> graduationProgramSubjectIds = graduationEntries.stream()
+                .map(ProgramCurriculumEntryView::programSubjectId)
+                .collect(Collectors.toSet());
+        Set<Long> averagedProgramSubjectIds = entries.stream()
+                .filter(ProgramCurriculumEntryView::countsInAverage)
+                .map(ProgramCurriculumEntryView::programSubjectId)
+                .collect(Collectors.toSet());
+        List<CurriculumProgressView.SubjectView> graduationSubjects = subjects.stream()
+                .filter(subject -> graduationProgramSubjectIds.contains(subject.programSubjectId()))
+                .toList();
+
         return new CurriculumProgressView(enrollment.getId(), program.getName(),
-                summaryOf(plan, entries, subjects, programId),
+                summaryOf(plan, graduationEntries, graduationSubjects, averagedProgramSubjectIds, programId),
                 subjects, warningsOf(plan, entries, standings));
     }
 
     private CurriculumProgressView.Summary summaryOf(CurriculumPlan plan, List<ProgramCurriculumEntryView> entries,
-            List<CurriculumProgressView.SubjectView> subjects, Long programId) {
+            List<CurriculumProgressView.SubjectView> subjects, Set<Long> averagedProgramSubjectIds,
+            Long programId) {
         int requiredCredits = plan.getTotalCreditsRequired();
         List<CurriculumProgressView.SubjectView> approved = subjects.stream()
                 .filter(subject -> subject.state() == CurriculumSubjectState.APPROVED).toList();
@@ -147,8 +162,12 @@ public class CurriculumProgressReader {
         List<CurriculumProgressView.SubjectView> approvedByEquivalence = approved.stream()
                 .filter(subject -> subject.approvalSource() == ApprovalSource.EQUIVALENCE).toList();
         int creditsByEquivalence = approvedByEquivalence.stream().mapToInt(CurriculumProgressView.SubjectView::credits).sum();
-        Grade averageScore = Grade.average(approved.stream().map(CurriculumProgressView.SubjectView::finalScore)
-                .filter(Objects::nonNull).toList()).orElse(null);
+        List<Grade> averagedScores = approved.stream()
+                .filter(subject -> averagedProgramSubjectIds.contains(subject.programSubjectId()))
+                .map(CurriculumProgressView.SubjectView::finalScore)
+                .filter(Objects::nonNull)
+                .toList();
+        Grade averageScore = Grade.average(averagedScores).orElse(null);
         return new CurriculumProgressView.Summary(completion, accumulatedCredits, requiredCredits,
                 Math.max(0, requiredCredits - accumulatedCredits), (int) mandatoryTotal, (int) mandatoryApproved,
                 countsOf(subjects), groups, approvedByEquivalence.size(), creditsByEquivalence, averageScore,

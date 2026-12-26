@@ -16,6 +16,7 @@ final class CreditNoteReasonLabels {
             case LATE_FEE_CORRECTION -> "Corrección de recargo";
             case ADVANCE_ENROLLMENT_FEE_EXPIRED -> "Matrícula anticipada vencida";
             case WAITLIST_EXPIRED -> "Lista de espera vencida";
+            case EARLY_PAYMENT_DISCOUNT -> "Descuento por pronto pago";
         };
     }
 }

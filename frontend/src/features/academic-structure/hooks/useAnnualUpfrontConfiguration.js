@@ -6,6 +6,7 @@ import {
   percentChanged,
   replacementPayloadOf,
   settingsChangePayloadOf,
+  termsPayloadOf,
 } from '@/features/academic-structure/lib/annualUpfrontConfiguration';
 
 const CONFIGURATION_KEY = 'annual-upfront-configuration';
@@ -66,7 +67,11 @@ async function saveAnnualUpfrontChanges({ programId, termId, baseline, form, rea
   if (percentChanged(baseline, form)) {
     await apiFetch(`/discount-definitions/${baseline.definition.id}/annual-upfront-replacement`, {
       method: 'POST',
-      body: JSON.stringify({ closeReason: reason, replacement: replacementPayloadOf({ baseline, form, today }) }),
+      body: JSON.stringify({
+        closeReason: reason,
+        replacement: replacementPayloadOf({ baseline, form, today }),
+        ...termsPayloadOf({ baseline, form }),
+      }),
     });
   }
 }

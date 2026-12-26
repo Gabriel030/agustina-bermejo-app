@@ -36,6 +36,8 @@ const INFORMATIVE_SESSIONS = alumnoOrUnknown('/alumno/reuniones-informativas');
 const PAYMENT_PROOF_BILLING = billingStaff('facturacion');
 
 export const NOTIFICATION_DESTINATIONS = {
+  PLAN_CORRECTION_STUDENT: [STUDY_PLAN_TAB],
+  PLAN_CORRECTION_PRECEPTOR: [staff(['preceptor'], 'oferta-academica')],
   SECTION_EVAL_CONFIG_PROPOSED: [forRoles(['director'], toPath('/director/aprobaciones/configuracion-evaluacion'))],
   SECTION_EVAL_CONFIG_APPROVED: [TEACHER_SECTIONS],
   SECTION_EVAL_CONFIG_REJECTED: [TEACHER_SECTIONS],

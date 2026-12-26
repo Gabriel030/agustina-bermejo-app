@@ -64,6 +64,9 @@ public class SubjectService {
         subject.setMaxFinalExamAttempts(request.maxFinalExamAttempts());
         subject.changeRegularityValidityYears(request.regularityValidityYears());
         subject.setLateExamAllowed(request.lateExamAllowed() == null || request.lateExamAllowed());
+        subject.setExcludedFromGraduation(Boolean.TRUE.equals(request.excludedFromGraduation()));
+        subject.setExcludedFromAverage(Boolean.TRUE.equals(request.excludedFromAverage()));
+        subject.setFreeExamAllowed(Boolean.TRUE.equals(request.freeExamAllowed()));
         Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
             Subject saved = subjectRepository.saveAndFlush(subject);
@@ -97,6 +100,9 @@ public class SubjectService {
         Optional.ofNullable(request.periodType()).ifPresent(subject::setPeriodType);
         Optional.ofNullable(request.regularityValidityYears()).ifPresent(subject::changeRegularityValidityYears);
         Optional.ofNullable(request.lateExamAllowed()).ifPresent(subject::setLateExamAllowed);
+        Optional.ofNullable(request.excludedFromGraduation()).ifPresent(subject::setExcludedFromGraduation);
+        Optional.ofNullable(request.excludedFromAverage()).ifPresent(subject::setExcludedFromAverage);
+        Optional.ofNullable(request.freeExamAllowed()).ifPresent(subject::setFreeExamAllowed);
         Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
             Subject saved = subjectRepository.saveAndFlush(subject);

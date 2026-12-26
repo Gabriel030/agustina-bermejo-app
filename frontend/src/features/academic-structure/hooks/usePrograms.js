@@ -159,6 +159,21 @@ export function useAddPrerequisitesInBulk(programSubjectId) {
   });
 }
 
+export function useUpdatePrerequisiteRequirements() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) =>
+      apiFetch(`/program-subjects/prerequisites/${id}/requirements`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prerequisites'] });
+      queryClient.invalidateQueries({ queryKey: ['prerequisite-history'] });
+    },
+  });
+}
+
 export function useRemovePrerequisite() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -256,5 +271,13 @@ export function useRemoveElectiveGroup(programId) {
     mutationFn: (groupId) =>
       apiFetch(`/programs/${programId}/elective-groups/${groupId}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-elective-groups', programId] }),
+  });
+}
+
+export function useUpdateElectiveGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) => apiFetch(`/elective-groups/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['elective-groups'] }),
   });
 }

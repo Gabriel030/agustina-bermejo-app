@@ -214,6 +214,13 @@ class DiscountCatalogPortAdapterTest {
     }
 
     @Test
+    void findingAnEarlyPaymentDefinitionReportsItsKind() {
+        when(repository.findById(8L)).thenReturn(Optional.of(definitionOf(8L, DiscountDraftBuilder.earlyPayment().withPercent("5"))));
+
+        assertThat(adapter.findDefinition(8L).orElseThrow().kind()).isEqualTo(DiscountDefinitionKind.EARLY_PAYMENT);
+    }
+
+    @Test
     void findingAMissingDefinitionReturnsEmpty() {
         when(repository.findById(7L)).thenReturn(Optional.empty());
 

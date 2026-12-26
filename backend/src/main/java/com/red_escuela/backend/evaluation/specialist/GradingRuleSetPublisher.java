@@ -38,7 +38,7 @@ public class GradingRuleSetPublisher {
     public GradingRuleSetDetailResponse publish(Long ruleSetId) {
         GradingRuleSetEntity ruleSet = keeper.findEditable(ruleSetId);
         GradingRuleSetVersionEntity draft = ruleSet.draftVersion().orElseThrow(() -> GradingRuleSetHasNoDraftException.of(ruleSetId));
-        mapper.toRuleSet(draft).validateAgainstMaximumShape();
+        mapper.validateForPublishing(ruleSet.getFamily(), draft);
         String before = auditor.describeStatus(ruleSet);
         LocalDateTime now = LocalDateTime.now(clock);
         Long validFromCycleId = validFromCycleIdOf(ruleSet, now);

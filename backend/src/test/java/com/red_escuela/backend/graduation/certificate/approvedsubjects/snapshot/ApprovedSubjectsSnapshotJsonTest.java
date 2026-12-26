@@ -29,4 +29,13 @@ class ApprovedSubjectsSnapshotJsonTest {
         assertThat(restored).isEqualTo(snapshot);
         assertThat(restored.subjects()).extracting(ApprovedSubjectLine::name).containsExactly("Anatomía", "Ética");
     }
+
+    @Test
+    void givenLineStoredBeforeTheAverageOption_whenRead_thenItCountsInTheAverage() {
+        String legacyLine = "{\"name\":\"Ética\",\"year\":2,\"grade\":7.50,\"approvedOn\":\"2026-07-01\",\"keptOutOfPlan\":false}";
+
+        ApprovedSubjectLine restored = objectMapper.readValue(legacyLine, ApprovedSubjectLine.class);
+
+        assertThat(restored.outOfAverage()).isFalse();
+    }
 }
