@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -109,5 +110,42 @@ class StudentOverdueDebtFinderTest {
 
         assertThat(finder.countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of(), Set.of())).isEqualTo(3);
         assertThat(finder.countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of(), Set.of(1L, 3L))).isEqualTo(1);
+    }
+
+    @Test
+    @Tag("D-549")
+    void overdueDocumentWithAReceiptUnderReviewStillCountsAsDebt() {
+        LocalDate dueDate = TODAY.minusDays(30);
+        graceOf(dueDate, 0);
+        when(query.findUnprotectedDueBefore(STUDENT_ID, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                new UnprotectedUnpaidDocument(1L, dueDate, true, new BigDecimal("100.00"), "ARS", "INSTALLMENT", true)));
+
+        assertThat(finder.countOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of(), Set.of())).isEqualTo(1);
+    }
+
+    @Test
+    void overdueDetailSumsOnlyArsAmountsOfCountedTypesAndFlagsDocumentsUnderReview() {
+        LocalDate dueDate = TODAY.minusDays(30);
+        graceOf(dueDate, 0);
+        when(query.findUnprotectedDueBefore(STUDENT_ID, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                new UnprotectedUnpaidDocument(1L, dueDate, true, new BigDecimal("100.50"), "ARS", "INSTALLMENT", false),
+                new UnprotectedUnpaidDocument(2L, dueDate, false, new BigDecimal("200.25"), "ARS", "INSTALLMENT", true),
+                new UnprotectedUnpaidDocument(3L, dueDate, true, new BigDecimal("50.00"), "USD", "INSTALLMENT", false),
+                new UnprotectedUnpaidDocument(4L, dueDate, true, new BigDecimal("999.00"), "ARS", "LATE_FEE", false)));
+
+        StudentOverdueDebtFinder.OverdueDocumentsDetail detail = finder.describeOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of("INSTALLMENT"));
+
+        assertThat(detail.arsOutstandingAmount()).isEqualByComparingTo("300.75");
+        assertThat(detail.anyUnderReview()).isTrue();
+    }
+
+    @Test
+    void overdueDetailWithoutDocumentsIsZeroAndNotUnderReview() {
+        when(query.findUnprotectedDueBefore(STUDENT_ID, TODAY, TODAY.plusDays(1))).thenReturn(List.of());
+
+        StudentOverdueDebtFinder.OverdueDocumentsDetail detail = finder.describeOverdueDocumentsCountingPendingReceipts(STUDENT_ID, TODAY, Set.of());
+
+        assertThat(detail.arsOutstandingAmount()).isEqualByComparingTo("0");
+        assertThat(detail.anyUnderReview()).isFalse();
     }
 }

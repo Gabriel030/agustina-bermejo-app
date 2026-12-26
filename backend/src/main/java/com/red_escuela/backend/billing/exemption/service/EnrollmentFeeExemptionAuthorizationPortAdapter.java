@@ -29,13 +29,13 @@ public class EnrollmentFeeExemptionAuthorizationPortAdapter implements Enrollmen
     @Override
     public EnrollmentFeeExemptionRequestOutcome requestGrant(Long programEnrollmentId, Long templateId, int slot, String reason) {
         return outcomeOf(pipeline.runOperation(grantOperation, GrantEnrollmentFeeExemptionCommand.byPerson(programEnrollmentId, templateId, slot, reason,
-                actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector())));
+                actorResolver.currentPersonId(), actorResolver.currentActorAppliesAdjustmentsWithoutApproval())));
     }
 
     @Override
     public EnrollmentFeeExemptionRequestOutcome requestRevocation(Long exemptionId, String notes) {
         return outcomeOf(pipeline.runOperation(revokeOperation, RevokeEnrollmentFeeExemptionCommand.byPerson(exemptionId, notes,
-                actorResolver.currentPersonId(), actorResolver.currentActorIsDirectorOrSubdirector())));
+                actorResolver.currentPersonId(), actorResolver.currentActorAppliesAdjustmentsWithoutApproval())));
     }
 
     private EnrollmentFeeExemptionRequestOutcome outcomeOf(BillingOperationOutcome<Long> outcome) {

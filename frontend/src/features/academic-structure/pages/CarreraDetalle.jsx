@@ -72,11 +72,11 @@ const PS_STATUS_CONFIG = {
   INACTIVE: { label: 'Inactiva', tone: 'neutral' },
 };
 
-function SubjectRow({ ps, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
+function SubjectRow({ ps, usesCredits, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
   const cfg = PS_STATUS_CONFIG[ps.status] ?? { label: ps.status, tone: 'neutral' };
   const meta = [
     ps.curricularTerm ? TERM_LABELS[ps.curricularTerm] : null,
-    ps.credits != null ? `${ps.credits} créditos` : null,
+    usesCredits && ps.credits != null ? `${ps.credits} créditos` : null,
     CATEGORY_LABELS[ps.category],
   ]
     .filter(Boolean)
@@ -142,7 +142,7 @@ function yearBlockTitle(year, totalYears) {
   return `${year}.° año`;
 }
 
-function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
+function YearBlock({ year, totalYears, subjects, usesCredits, onAgregar, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
   const outOfRange = year > totalYears;
   return (
     <Card className="p-4" data-year-block={year}>
@@ -170,6 +170,7 @@ function YearBlock({ year, totalYears, subjects, onAgregar, onCorrelativas, onRe
             <SubjectRow
               key={ps.id}
               ps={ps}
+              usesCredits={usesCredits}
               onCorrelativas={onCorrelativas}
               onRemove={onRemove}
               onRestore={onRestore}
@@ -220,6 +221,7 @@ export function CarreraDetalle() {
   const subjectsUnavailable = shownSubjects.isError && !shownSubjects.data;
   const noOpenPlan = planList.length > 0 && !planList.some((plan) => isOpenToday(plan, today));
   const planEditable = canEditSubjects(shownPlan);
+  const usesCredits = (shownPlan ?? program)?.usesCredits !== false;
   const tabsListRef = useRef(null);
   const { maskImage: tabsMask } = useScrollEdgeMask(tabsListRef);
   const shownPlanId = shownPlan?.id;
@@ -350,7 +352,8 @@ export function CarreraDetalle() {
     program.level ? LEVEL_LABELS[program.level] : null,
     program.teachingMode ? TEACHING_MODE_LABELS[program.teachingMode] : null,
     program.totalYears ? `${program.totalYears} ${program.totalYears === 1 ? 'año' : 'años'}` : null,
-    program.totalCreditsRequired ? `${program.totalCreditsRequired} créditos` : null,
+    program.usesCredits === false && 'Sin créditos',
+    program.usesCredits !== false && program.totalCreditsRequired ? `${program.totalCreditsRequired} créditos` : null,
   ].filter(Boolean);
 
   const allSubjects = shownSubjects.data ?? [];
@@ -557,6 +560,7 @@ export function CarreraDetalle() {
                       year={y}
                       totalYears={totalYears}
                       subjects={subjectsByYear[y] ?? []}
+                      usesCredits={usesCredits}
                       onAgregar={handleAgregar}
                       onCorrelativas={handleCorrelativas}
                       onRemove={setSubjectToRemove}
@@ -606,6 +610,7 @@ export function CarreraDetalle() {
         planId={shownPlan?.id ?? null}
         defaultYear={panelYear}
         totalYears={program.totalYears}
+        usesCredits={usesCredits}
       />
 
       <PanelCorrelativas
@@ -615,6 +620,7 @@ export function CarreraDetalle() {
         planId={shownPlan?.id ?? null}
         programSubjectId={correlativaPs?.id}
         subjectName={correlativaPs?.subjectName}
+        planLabel={shownPlan ? `versión ${shownPlan.versionNumber}` : undefined}
       />
 
       <ConfirmActionDialog

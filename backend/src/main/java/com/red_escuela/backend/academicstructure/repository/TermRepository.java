@@ -19,6 +19,9 @@ public interface TermRepository extends JpaRepository<Term, Long> {
 
     List<Term> findByStatusAndEndDateLessThan(StatusType status, java.time.LocalDateTime before);
 
+    boolean existsByStatusAndEndDateGreaterThanEqualAndEndDateLessThan(StatusType status, java.time.LocalDateTime fromInclusive,
+                                                                       java.time.LocalDateTime untilExclusive);
+
     boolean existsByYearAndTypeAndStatus(Integer year, TermType type, StatusType status);
 
     boolean existsByYearAndTypeAndStatusAndIdNot(Integer year, TermType type, StatusType status, Long id);
@@ -28,6 +31,8 @@ public interface TermRepository extends JpaRepository<Term, Long> {
             where ps.subject = ss.subject and ps.program.id = :programId and ss.term is not null
             """)
     List<Term> findTermsOfProgram(@Param("programId") Long programId);
+
+    java.util.Optional<Term> findFirstByStatusAndStartDateGreaterThanOrderByStartDateAsc(StatusType status, java.time.LocalDateTime moment);
 
     java.util.Optional<Term> findFirstByYearAndTypeOrderByIdAsc(Integer year, com.red_escuela.backend.academicstructure.domain.TermType type);
 }

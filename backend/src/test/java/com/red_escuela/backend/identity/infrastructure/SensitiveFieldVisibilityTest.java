@@ -1,6 +1,7 @@
 package com.red_escuela.backend.identity.infrastructure;
 
 import com.red_escuela.backend.shared.permission.InMemoryPermissionPolicyStore;
+import com.red_escuela.backend.testsupport.PermissionGates;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
@@ -25,7 +26,7 @@ class SensitiveFieldVisibilityTest {
 
     private final InMemoryPermissionPolicyStore store = new InMemoryPermissionPolicyStore();
     private final SensitiveFieldVisibility visibility = new SensitiveFieldVisibility(
-            new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC())));
+            PermissionGates.withoutPersonExtensions(new PermissionSnapshotCache(store, Clock.systemUTC())));
 
     @AfterEach
     void clearSecurityContext() {
@@ -68,11 +69,11 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
-    void givenSeededGrid_whenDeputyDirectorAlsoHoldsAdministrativeRole_thenDoesNotSeeWithdrawalReason() {
+    void givenSeededGrid_whenDeputyDirectorAlsoHoldsAdministrativeRole_thenSeesWithdrawalReasonThroughAdministrative() {
         gridIs(Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("SUBDIRECTOR", "ADMINISTRATIVO");
 
-        assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
+        assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
     }
 
     @Test
@@ -101,9 +102,9 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
-    void givenEnforceMode_whenGridGrantsWithdrawalReasonToAdministrative_thenDeputyDirectorStillDoesNotInheritIt() {
+    void givenEnforceMode_whenGridGrantsWithdrawalReasonToAdministrative_thenDeputyDirectorAloneDoesNotSeeIt() {
         gridIs(Map.of("ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
-        actAs("SUBDIRECTOR", "ADMINISTRATIVO");
+        actAs("SUBDIRECTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
     }

@@ -184,6 +184,10 @@ umbral 90 % solo en paquetes de dominio puro, exclusiones únicamente en
 Detalle: Obsidian, "Arquitectura y patrones - Motor de facturación v2" (§1, §2,
 §4) y "Estrategia de pruebas - Motor de facturación v2".
 
+### Datos de facturación de un tercero (E53 S1)
+
+`billing/recipient` guarda a nombre de quién se factura a una persona: un solo pagador por persona (`billing_recipient_profile`, `person_id` único) y su historial (`billing_recipient_profile_change`, con valores anteriores y nuevos en JSON y el autor). Sin fila se lee como `SELF` con nombre y DNI de `Person`; guardar `SELF` borra los datos del tercero y cuenta como un cambio. Las reglas viven en `BillingRecipientValues.thirdParty`: responsable inscripto o monotributista exige `CUIT` (400 `BILLING_RECIPIENT_CUIT_REQUIRED`), `DNI` solo con consumidor final (400 `BILLING_RECIPIENT_DNI_REQUIRES_FINAL_CONSUMER`), el CUIT/CUIL pasa por el VO `Cuit` (módulo 11, prefijos 20, 23 a 27, 30, 33 y 34; 400 `INVALID_CUIT`) y la condición frente al IVA es el enum cerrado `VatCondition`. `GET`/`PUT /me/billing-recipient` (alumno; el menor de edad lee pero no escribe: 403) y `GET`/`PUT /students/{id}/billing-recipient` más `/history` (permiso `billing.manage_any_billing_recipient`, solo Administrativo, Subdirector y Director; Docente y Preceptor no reciben el dato). Un cambio que deja los mismos valores no escribe historial ni auditoría. La auditoría `BILLING_RECIPIENT_CHANGED` guarda modo, tipo de documento, número enmascarado (últimos 3 dígitos) y condición de IVA, porque `audit_log.before_value`/`after_value` admiten 100 caracteres; el detalle legible está solo en el historial propio.
+
 ## Paquete por feature: `academicstructure`
 
 Institución/Programa/Curso/Materia/Comisión/Período (`Institution`, `Program`,
@@ -223,6 +227,10 @@ una operación que un actor pide hacer.
 service ni controller — parecen legacy sin uso, quedaron en
 `com.red_escuela.backend.entity` a la espera de una decisión explícita
 sobre si se eliminan.
+
+### Opciones de materia (E47 S6)
+
+`subject` guarda tres booleanos (V742, `false` por defecto: con ellos nadie cambia de resultado): `excluded_from_graduation` (no cuenta para egresar), `excluded_from_average` (fuera del promedio) y `free_exam_allowed` (se puede rendir libre; hoy solo se guarda y se expone, la inscripción libre es una rebanada aparte). Viven en la materia, no en el plan: valen para todos los planes que la usan, y se editan con `CreateSubjectRequest`/`UpdateSubjectRequest` (campos opcionales; omitido = no se toca). `ProgramCurriculumFinder` los copia a `ProgramSubjectView` y `ProgramCurriculumEntryView`, y los lee `ProgramProgressReader` (egreso, créditos, pendientes, grupos de optativas, solo-finales, analítico y promedio general), `CurriculumProgressReader` (resumen de avance) y `ApprovedSubjectsSnapshotFactory` (promedio del certificado). Una materia que no cuenta para egresar sigue visible en la lista de materias del alumno, pero no suma al avance ni al egreso. `GET /subjects/{subjectId}/graduation-impact?excludedFromGraduation=` (permiso `academicstructure.manage_subjects`) lista las matrículas abiertas (`ENROLLED`, `PAUSED`) cuyo egreso cambiaría con el valor pedido, para confirmar antes de aplicar (CA-24); las ya egresadas no se recalculan.
 
 ## Paquete por feature: `enrollment`
 
@@ -656,3 +664,5 @@ resultaron no existir (ejemplo real: `GET /me` no existía, solo había `PUT /me
 se agregó recién en la Fase 1 del frontend). **Grepeá el controller real antes de
 escribir contra un endpoint** — no confíes en lo que diga una spec vieja de
 Obsidian sin verificar.
+
+Permisos extendidos por persona (E70 R22 y R23): `PermissionGate` suma y resta al permiso del rol las extensiones vigentes de `person_permission_extension` (`ADDED` agrega, `REDUCED` quita). La lectura pasa por `PersonPermissionSnapshotCache`, que guarda el snapshot de cada persona 30 segundos: un permiso agregado, quitado o vencido puede tardar hasta 30 s en verse en otra sesión, salvo que se invalide la entrada de esa persona después del commit (lo registra R24). La propiedad `app.person-permissions.enabled` (`PERSON_PERMISSIONS_ENABLED`, por defecto `true`) apaga la evaluación de extensiones.

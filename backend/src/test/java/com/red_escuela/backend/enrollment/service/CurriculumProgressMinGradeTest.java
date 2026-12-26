@@ -128,6 +128,7 @@ class CurriculumProgressMinGradeTest {
         when(program.getId()).thenReturn(PROGRAM_ID);
         when(program.getName()).thenReturn("Tecnicatura");
         when(plan.getTotalCreditsRequired()).thenReturn(8);
+        when(plan.isUsesCredits()).thenReturn(true);
         when(curriculumFinder.findCorequisitesOfPlan(PLAN_ID)).thenReturn(Map.of());
         when(curriculumFinder.findElectiveGroupRequirements(PROGRAM_ID)).thenReturn(List.of());
         when(curriculumFinder.findActiveCurriculumEntriesOfPlan(PLAN_ID)).thenReturn(List.of(entry(1L), entry(2L)));

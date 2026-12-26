@@ -6,6 +6,7 @@ import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
 import com.red_escuela.backend.evaluation.exception.ExamBoardCanceledException;
+import com.red_escuela.backend.shared.export.ExportFormat;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,14 +17,17 @@ public class ExamBoardActaExporter {
 
     private final ExamBoardManager examBoardManager;
     private final ExamBoardActaPdfWriter pdfWriter;
+    private final ExamBoardActaWorkbookWriter workbookWriter;
 
-    public ExamBoardActaExporter(ExamBoardManager examBoardManager, ExamBoardActaPdfWriter pdfWriter) {
+    public ExamBoardActaExporter(ExamBoardManager examBoardManager, ExamBoardActaPdfWriter pdfWriter,
+                                 ExamBoardActaWorkbookWriter workbookWriter) {
         this.examBoardManager = examBoardManager;
         this.pdfWriter = pdfWriter;
+        this.workbookWriter = workbookWriter;
     }
 
     @Transactional(readOnly = true)
-    public ExamBoardActaFile export(Long examBoardId, Long requiredTribunalInstructorId) {
+    public ExamBoardActaFile export(Long examBoardId, Long requiredTribunalInstructorId, ExportFormat format) {
         if (requiredTribunalInstructorId != null) {
             examBoardManager.requireTribunalMember(examBoardId, requiredTribunalInstructorId);
         }
@@ -34,6 +38,8 @@ public class ExamBoardActaExporter {
         List<ExamBoardRegistrationSummaryResponse> registrants = examBoardManager.listRegistrantsWithDetail(examBoardId).stream()
                 .filter(registrant -> !"WITHDRAWN".equals(registrant.status()))
                 .toList();
-        return new ExamBoardActaFile("acta-mesa-" + examBoardId + ".pdf", pdfWriter.write(ExamBoardResponse.from(examBoard), registrants));
+        ExamBoardResponse board = ExamBoardResponse.from(examBoard);
+        byte[] content = format == ExportFormat.XLSX ? workbookWriter.write(board, registrants) : pdfWriter.write(board, registrants);
+        return new ExamBoardActaFile("acta-mesa-" + examBoardId + "." + format.extension(), content, format.contentType());
     }
 }

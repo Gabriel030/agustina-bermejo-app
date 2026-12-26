@@ -25,6 +25,7 @@ describe('CarreraWizard — stepper and exit protection', () => {
 
     await user.type(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'), 'Enfermería');
     await user.type(screen.getByPlaceholderText('Ej. 3'), '3');
+    await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     await user.click(await screen.findByRole('button', { name: 'Datos básicos' }));
     await user.clear(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'));

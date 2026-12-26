@@ -155,7 +155,7 @@ describe('role menu manifest', () => {
   it('builds the director intake grid with the CRM tasks before the summary', () => {
     expect(sectionView(sectionsOf('director', 'intake'))).toEqual([
       ['Solicitudes y espera', ['Listas de espera', 'Reuniones informativas']],
-      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Presupuesto de descuentos', 'Cobranza']],
+      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Campañas', 'Presupuesto de descuentos', 'Cobranza']],
     ]);
   });
 
@@ -169,7 +169,7 @@ describe('role menu manifest', () => {
 
   it('builds the director offering grid with the curriculum and the calendar', () => {
     expect(sectionView(sectionsOf('director', 'offering'))).toEqual([
-      ['Qué se dicta', ['Ciclos y comisiones', 'Carreras y materias', 'Aulas', 'Esquemas de evaluación']],
+      ['Qué se dicta', ['Ciclos y comisiones', 'Carreras y materias', 'Aulas', 'Esquemas de evaluación', 'Reglas de aprobación']],
       ['Calendario', ['Períodos', 'Feriados', 'Turnos de cursada', 'Calendario']],
     ]);
   });
@@ -261,7 +261,7 @@ describe('role menu manifest', () => {
   it('builds the administrative intake grid with requests and the CRM tasks', () => {
     expect(sectionView(sectionsOf('administrativo', 'intake'))).toEqual([
       ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera']],
-      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Presupuesto de descuentos', 'Cobranza']],
+      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Campañas', 'Presupuesto de descuentos', 'Cobranza']],
     ]);
   });
 
@@ -302,7 +302,7 @@ describe('role menu manifest', () => {
   it('builds the subdirector offering in sections and the billing grid without the approvals entry', () => {
     const offering = groupMenuItems('subdirector', menuItemsFor('subdirector')).find((group) => group.id === 'offering');
     expect(sectionView(offering.sections)).toEqual([
-      ['Qué se dicta', ['Carreras y materias', 'Aulas']],
+      ['Qué se dicta', ['Carreras y materias', 'Aulas', 'Reglas de aprobación']],
       ['Calendario', ['Períodos', 'Feriados', 'Calendario']],
     ]);
     expect(sectionView(sectionsOf('subdirector', 'billing'))).toEqual([
@@ -383,6 +383,6 @@ describe('role menu manifest', () => {
   });
 
   it('hides the platform admin home from the menu', () => {
-    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Institutos', 'Módulos', 'Auditoría', 'Backups']);
+    expect(menuItemsFor('platform_admin').map((item) => item.label)).toEqual(['Institutos', 'Módulos', 'Feedback', 'Auditoría', 'Backups']);
   });
 });

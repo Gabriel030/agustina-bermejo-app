@@ -1,6 +1,7 @@
 package com.red_escuela.backend.enrollment.api;
 
 import com.red_escuela.backend.academicstructure.api.PrerequisiteView;
+import com.red_escuela.backend.academicstructure.domain.PrerequisiteMoment;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramSubjectView;
 import com.red_escuela.backend.enrollment.entity.DirectorApprovalRequestStatus;
@@ -93,7 +94,8 @@ public class ProgramPrerequisiteBatchEvaluator {
             Grade approvedScore) {
         return new PrerequisiteDetail(prerequisite.prerequisiteSubjectId(), prerequisite.prerequisiteSubjectCode(),
                 prerequisite.prerequisiteSubjectName(), prerequisite.requirementType(), standing,
-                requirementPolicy.isMetForApproval(standing), prerequisite.minGrade(), approvedScore);
+                requirementPolicy.isMet(prerequisite.requirementAt(PrerequisiteMoment.PROMOTION), standing),
+                prerequisite.minGrade(), approvedScore);
     }
 
     private Grade approvedScoreOf(Map<Long, Map<Long, SubjectStanding>> standingsByEnrollment,

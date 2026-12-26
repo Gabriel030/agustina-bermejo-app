@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCycleSectionRequest;
@@ -22,7 +23,6 @@ import com.red_escuela.backend.academicstructure.usecase.cycle.RequestSectionMod
 import com.red_escuela.backend.academicstructure.usecase.cycle.SubmitCycleForApprovalUseCase;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -87,7 +87,7 @@ public class AcademicOfferingCycleController {
     }
 
     @GetMapping("/academic-offering-cycles")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public List<AcademicOfferingCycleResponse> list(
             @RequestParam(required = false) Long programId,
             @RequestParam(required = false) Long courseId,
@@ -97,7 +97,7 @@ public class AcademicOfferingCycleController {
     }
 
     @GetMapping("/academic-offering-cycles/{id}")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public AcademicOfferingCycleResponse get(@PathVariable Long id) {
         return getCycle.get(id);
     }
@@ -132,7 +132,7 @@ public class AcademicOfferingCycleController {
     }
 
     @GetMapping("/academic-offering-cycles/{id}/sections")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public List<CycleSectionResponse> getSections(@PathVariable Long id) {
         return getCycleSections.getSections(id);
     }

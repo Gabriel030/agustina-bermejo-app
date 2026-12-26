@@ -18,18 +18,27 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useRoleBasePath } from '@/features/academic-structure';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { saveBlob } from '@/lib/saveBlob';
 import { formatearFecha } from '@/lib/comisiones';
 import { ReprogramarMesaDialog } from '@/features/evaluation/components/ReprogramarMesaDialog';
 import { CancelarMesaDialog } from '@/features/evaluation/components/CancelarMesaDialog';
+import { CupoMesaDialog } from '@/features/evaluation/components/CupoMesaDialog';
+import { ReabrirMesaDialog } from '@/features/evaluation/components/ReabrirMesaDialog';
+import { ExamBoardTribunalSection } from '@/features/evaluation/components/ExamBoardTribunalSection';
+import { ManualRegistrationDialog } from '@/features/evaluation/components/ManualRegistrationDialog';
 import { boardRoleCaps } from '@/features/evaluation/lib/examBoardGrades';
+import { ExamBoardCorrectionsCard } from '@/features/evaluation/components/ExamBoardCorrectionsCard';
+import { AUTHORIZE_GRADE_PERMISSION } from '@/features/evaluation/lib/examBoardGradeChanges';
 import { ExamBoardGradesSection } from '@/features/evaluation/components/ExamBoardGradesSection';
 import { ExamCertificatesSection } from '@/features/evaluation/components/ExamCertificatesSection';
 import { canCreateExamBoard } from '@/features/evaluation/lib/examBoardForm';
 import { certificateCaps } from '@/features/evaluation/lib/examCertificates';
 import { buildExamBoardListColumns } from '@/features/evaluation/components/examBoardListColumns';
 import { EXAM_BOARD_EMPTY_TITLE, EXAM_BOARD_SEGMENTS, countExamBoardsByStatus, examBoardSegment, filterExamBoards } from '@/features/evaluation/lib/examBoardList';
-import { useMesas, useMesa, useAnotados, useInstructores, useAsignarTribunal, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
+import { useMesas, useMesa, useAnotados, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa, useCambiarCupoMesa, useReabrirMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
+import { useCreateManualRegistration } from '@/features/evaluation/hooks/useExamBoardTribunal';
+import { MANAGE_EXAM_BOARDS_PERMISSION } from '@/features/evaluation/lib/examBoardTribunal';
 
 const ESTADO_MESA = {
   SCHEDULED: { label: 'Agendada', tone: 'accent' }, CLOSED: { label: 'Cerrada', tone: 'neutral' },
@@ -38,6 +47,7 @@ const ESTADO_MESA = {
 const MENSAJES_ERROR_MESA = {
   EXAM_BOARD_NOT_YET_TAKEN: 'Todavía no se tomó el examen: el acta se cierra después de la fecha de la mesa.',
   EXAM_BOARD_CLOSED: 'La mesa ya está cerrada: no se puede modificar.',
+  EXAM_BOARD_HAS_PENDING_GRADE_CHANGES: 'No se puede cerrar la mesa: hay notas pendientes de autorizar.',
   EXAM_BOARD_HAS_GRADES: 'Hay alumnos con nota final cargada: no se puede reprogramar ni cancelar la mesa.',
   EXAM_DATE_ON_HOLIDAY: 'La fecha elegida es feriado o no es un día hábil. Elegí otra fecha.',
   EXAM_BOARD_NOT_FOUND: 'No encontramos la mesa. Puede haber sido eliminada; actualizá la pantalla.',
@@ -79,59 +89,28 @@ function AvatarTribunal({ tribunal }) {
   );
 }
 
-function ModalAsignarTribunal({ open, onClose, onAsignar, asignando }) {
-  const { data: instructores } = useInstructores();
-  const [instructorId, setInstructorId] = useState('');
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Asignar tribunal</DialogTitle>
-          <DialogDescription>Elegí un docente para sumarlo al tribunal de esta mesa.</DialogDescription>
-        </DialogHeader>
-        <Select value={instructorId} onValueChange={setInstructorId}>
-          <SelectTrigger><SelectValue placeholder="Elegí un docente" /></SelectTrigger>
-          <SelectContent>
-            {(instructores ?? []).map((i) => <SelectItem key={i.id} value={String(i.id)}>{i.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="min-h-11 md:min-h-8">Cerrar</Button>
-          <Button
-            variant="primary"
-            disabled={!instructorId || asignando}
-            onClick={() => {
-              onAsignar(Number(instructorId));
-              setInstructorId('');
-            }}
-            className="min-h-11 md:min-h-8"
-          >
-            Agregar al tribunal
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function DetalleMesa({ mesaId, role, onBack }) {
   const mesaQuery = useMesa(mesaId);
   const anotadosQuery = useAnotados(mesaId);
   const { data: mesa, isLoading: cargandoMesa } = mesaQuery;
   const { data: anotados, isLoading: cargandoAnotados } = anotadosQuery;
-  const asignarTribunal = useAsignarTribunal(mesaId);
   const cerrarActa = useCerrarActa(mesaId);
   const darDeBaja = useDarDeBajaInscripcion(mesaId);
   const reprogramar = useReprogramarMesa(mesaId);
   const cancelar = useCancelarMesa(mesaId);
   const descargarActa = useDescargarActaMesa(mesaId);
+  const cambiarCupo = useCambiarCupoMesa(mesaId);
+  const reabrir = useReabrirMesa(mesaId);
+  const manualRegistration = useCreateManualRegistration(mesaId);
+  const { permissionCodes } = useMyPermissions();
 
-  const [modalTribunal, setModalTribunal] = useState(false);
   const [confirmarCierre, setConfirmarCierre] = useState(false);
   const [cerrando, setCerrando] = useState(false);
   const [reprogramando, setReprogramando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
+  const [editandoCupo, setEditandoCupo] = useState(false);
+  const [reabriendo, setReabriendo] = useState(false);
+  const [inscribiendoAMano, setInscribiendoAMano] = useState(false);
 
   const fallida = mesaQuery.isError ? mesaQuery : anotadosQuery.isError ? anotadosQuery : null;
   if (fallida) {
@@ -160,8 +139,20 @@ function DetalleMesa({ mesaId, role, onBack }) {
   const motivoNoModificable = modificable ? null : 'Solo se puede cambiar una mesa programada.';
   const motivoNotaFinal = conNotaFinal ? 'Hay alumnos con nota final cargada.' : null;
   const motivoReprogramarOCancelar = motivoNoModificable ?? motivoNotaFinal;
-  const motivoTribunal = soloLectura ? motivoSoloLectura : null;
-  const motivoCierre = (soloLectura ? motivoSoloLectura : null) ?? (examenPendiente ? 'El acta se cierra después del examen.' : null);
+  const puedeGestionarMesas = permissionCodes?.has(MANAGE_EXAM_BOARDS_PERMISSION) ?? false;
+  const edita = gestiona || role === 'director';
+  const puedeInscribirAMano = edita && puedeGestionarMesas;
+  const reabre = role === 'director' && mesa.status === 'CLOSED';
+  const capacity = mesa.capacity ?? null;
+  const sinCupo = capacity !== null && inscriptos >= capacity;
+  const motivoEdicionTribunal = !puedeGestionarMesas ? 'Para cambiar el tribunal hace falta el permiso de gestión de mesas.' : motivoNoModificable ?? (conNotaFinal ? 'Con notas cargadas no se puede modificar el tribunal.' : null);
+  const motivoLibroYFolio = !puedeGestionarMesas ? 'Para cambiar el libro y el folio hace falta el permiso de gestión de mesas.' : cancelada ? motivoSoloLectura : null;
+  const motivoReabrir = conNotaFinal ? 'No se puede reabrir: hay notas cargadas.' : null;
+  const conNotasPorAutorizar = (anotados ?? []).some((a) => a.pendingFinalChangeId != null);
+  const motivoCierre =
+    (soloLectura ? motivoSoloLectura : null) ??
+    (examenPendiente ? 'El acta se cierra después del examen.' : null) ??
+    (conNotasPorAutorizar ? 'Hay notas pendientes de autorizar.' : null);
   const ventanaAbierta = soloLectura
     ? false
     : mesa.registrationStart && mesa.registrationEnd
@@ -180,10 +171,10 @@ function DetalleMesa({ mesaId, role, onBack }) {
     }
   }
 
-  async function descargarActaPdf() {
+  async function descargarActaEnFormato(formato) {
     try {
-      const { blob, filename } = await descargarActa.mutateAsync();
-      saveBlob(blob, filename === 'archivo' ? 'acta-mesa-de-examen.pdf' : filename);
+      const { blob, filename } = await descargarActa.mutateAsync(formato);
+      saveBlob(blob, filename === 'archivo' ? `acta-mesa-de-examen.${formato}` : filename);
     } catch (e) {
       toast.error(mensajeErrorMesa(e));
     }
@@ -194,6 +185,37 @@ function DetalleMesa({ mesaId, role, onBack }) {
       onSuccess: () => {
         setReprogramando(false);
         toast.success('Mesa reprogramada.');
+      },
+      onError: (e) => toast.error(mensajeErrorMesa(e)),
+    });
+  }
+
+  function guardarCupo(nuevoCupo) {
+    cambiarCupo.mutate(nuevoCupo, {
+      onSuccess: () => {
+        setEditandoCupo(false);
+        toast.success('Cupo actualizado.');
+      },
+      onError: (e) => toast.error(mensajeErrorMesa(e)),
+    });
+  }
+
+  async function inscribirAMano(payload) {
+    try {
+      await manualRegistration.mutateAsync(payload);
+      setInscribiendoAMano(false);
+      toast.success('Alumno inscripto a mano.');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function reabrirConMotivo(motivo) {
+    reabrir.mutate(motivo, {
+      onSuccess: () => {
+        setReabriendo(false);
+        toast.success('Mesa reabierta.');
       },
       onError: (e) => toast.error(mensajeErrorMesa(e)),
     });
@@ -232,7 +254,10 @@ function DetalleMesa({ mesaId, role, onBack }) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Inscriptos">
-          <div className="font-heading text-size-22 font-bold text-ink">{inscriptos}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="font-heading text-size-22 font-bold text-ink">{capacity === null ? inscriptos : `${inscriptos} de ${capacity}`}</div>
+            {sinCupo && <StatusPill tone="warning">Sin cupo</StatusPill>}
+          </div>
         </StatCard>
         <StatCard label="Tribunal">
           <AvatarTribunal tribunal={mesa.tribunal} />
@@ -244,14 +269,42 @@ function DetalleMesa({ mesaId, role, onBack }) {
         </StatCard>
       </div>
 
+      {edita && <ExamBoardTribunalSection board={mesa} tribunalReason={motivoEdicionTribunal} bookReason={motivoLibroYFolio} />}
+
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="font-heading text-size-16 font-semibold text-ink">Alumnos anotados</div>
           <div className="flex flex-wrap gap-2">
             {!cancelada && (
-              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={descargarActa.isPending} onClick={descargarActaPdf}>
+              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={descargarActa.isPending} onClick={() => descargarActaEnFormato('pdf')}>
                 Descargar acta
               </Button>
+            )}
+            {!cancelada && (
+              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={descargarActa.isPending} onClick={() => descargarActaEnFormato('xlsx')}>
+                Descargar Excel
+              </Button>
+            )}
+            {edita && (
+              <DisabledReason reason={motivoNoModificable}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={!modificable} onClick={() => setEditandoCupo(true)}>
+                  Cupo
+                </Button>
+              </DisabledReason>
+            )}
+            {reabre && (
+              <DisabledReason reason={motivoReabrir}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={conNotaFinal} onClick={() => setReabriendo(true)}>
+                  Reabrir
+                </Button>
+              </DisabledReason>
+            )}
+            {puedeInscribirAMano && (
+              <DisabledReason reason={soloLectura ? motivoSoloLectura : null}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura} onClick={() => setInscribiendoAMano(true)}>
+                  Inscribir a mano
+                </Button>
+              </DisabledReason>
             )}
             {gestiona && <>
               <DisabledReason reason={motivoReprogramarOCancelar}>
@@ -264,13 +317,8 @@ function DetalleMesa({ mesaId, role, onBack }) {
                   Cancelar mesa
                 </Button>
               </DisabledReason>
-              <DisabledReason reason={motivoTribunal}>
-                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura} onClick={() => setModalTribunal(true)}>
-                  Asignar tribunal
-                </Button>
-              </DisabledReason>
               <DisabledReason reason={motivoCierre}>
-                <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente} onClick={() => setConfirmarCierre(true)}>
+                <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente || conNotasPorAutorizar} onClick={() => setConfirmarCierre(true)}>
                   Cerrar acta
                 </Button>
               </DisabledReason>
@@ -295,6 +343,10 @@ function DetalleMesa({ mesaId, role, onBack }) {
         />
       </Card>
 
+      {!cancelada && (
+        <ExamBoardCorrectionsCard boardId={mesaId} closed={mesa.status === 'CLOSED'} canAuthorize={permissionCodes?.has(AUTHORIZE_GRADE_PERMISSION) ?? false} />
+      )}
+
       {certificateCaps(role).issues && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} role={role} onBack={onBack} />}
 
       {reprogramando && (
@@ -304,12 +356,20 @@ function DetalleMesa({ mesaId, role, onBack }) {
         <CancelarMesaDialog open onClose={() => setCancelando(false)} enviando={cancelar.isPending} inscriptos={inscriptos} onConfirmar={enviarCancelacion} />
       )}
 
-      <ModalAsignarTribunal
-        open={modalTribunal}
-        onClose={() => setModalTribunal(false)}
-        asignando={asignarTribunal.isPending}
-        onAsignar={(instructorId) => asignarTribunal.mutate(instructorId, { onError: (e) => toast.error(mensajeErrorMesa(e)) })}
-      />
+      {editandoCupo && (
+        <CupoMesaDialog open onClose={() => setEditandoCupo(false)} enviando={cambiarCupo.isPending} capacity={capacity} inscriptos={inscriptos} onGuardar={guardarCupo} />
+      )}
+      {reabriendo && <ReabrirMesaDialog open onClose={() => setReabriendo(false)} enviando={reabrir.isPending} onConfirmar={reabrirConMotivo} />}
+      {inscribiendoAMano && (
+        <ManualRegistrationDialog
+          boardId={mesaId}
+          open
+          onClose={() => { manualRegistration.reset(); setInscribiendoAMano(false); }}
+          onSubmit={inscribirAMano}
+          submitting={manualRegistration.isPending}
+          error={manualRegistration.error}
+        />
+      )}
 
       <Dialog open={confirmarCierre} onOpenChange={setConfirmarCierre}>
         <DialogContent>

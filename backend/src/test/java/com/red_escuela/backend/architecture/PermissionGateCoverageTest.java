@@ -1,5 +1,6 @@
 package com.red_escuela.backend.architecture;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.shared.permission.RequiresPermissionWithoutInheritance;
 import org.junit.jupiter.api.Test;
@@ -56,6 +57,7 @@ class PermissionGateCoverageTest {
             ROOT + ".platform.controller.InstituteSyncController",
             ROOT + ".notification.controller.MeNotificationController",
             ROOT + ".feedback.controller.FeedbackController",
+            ROOT + ".releasenotes.controller.ReleaseNotesController",
             ROOT + ".notification.broadcast.controller.ContactConsentController",
             ROOT + ".notification.broadcast.controller.PublicUnsubscribeController",
             ROOT + ".shared.errortracking.SentryTunnelController",
@@ -68,6 +70,7 @@ class PermissionGateCoverageTest {
             ROOT + ".graduation.procedure.controller.MeProcedureController",
             ROOT + ".graduation.procedure.controller.MeOwnDocumentController",
             ROOT + ".evaluation.controller.MeExamBoardRegistrationController",
+            ROOT + ".evaluation.controller.MeExamBoardRegistrationEligibilityController",
             ROOT + ".graduation.certificate.verification.controller.PublicDocumentController",
             ROOT + ".enrollment.controller.MeCourseAdmissionPreviewController",
             ROOT + ".enrollment.controller.MeCourseEnrollmentController",
@@ -96,6 +99,9 @@ class PermissionGateCoverageTest {
 
 
     private static final Set<String> ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE = Set.of(
+            "MeTeachingSectionController#mine");
+
+    private static final Set<String> OPEN_TO_AUTHENTICATED_ENDPOINTS = Set.of(
             "AcademicOfferingCycleController#list",
             "AcademicOfferingCycleController#get",
             "AcademicOfferingCycleController#getSections",
@@ -113,7 +119,6 @@ class PermissionGateCoverageTest {
             "ElectiveGroupController#get",
             "ElectiveGroupController#listByProgram",
             "HolidayController#list",
-            "MeTeachingSectionController#mine",
             "ProgramController#list",
             "ProgramController#get",
             "ProgramController#getPricing",
@@ -256,6 +261,8 @@ class PermissionGateCoverageTest {
             "AnnualUpfrontRequestViewController#listRequestsOfCurrentStudent",
             "AnnualUpfrontRequestViewController#viewRequestOfCurrentStudent",
             "AnnualUpfrontRequestViewController#listRequestsOfEnrollmentOfCurrentStudent",
+            "MeDebtBlockExceptionRequestController#requestException",
+            "MeDebtBlockExceptionRequestController#requestState",
             "MeInvoiceController#priceBreakdown",
             "MeInvoiceController#createMpPreference",
             "MeInvoiceController#uploadReceipt",
@@ -272,6 +279,7 @@ class PermissionGateCoverageTest {
             "RefundPreviewController#previewOwnRefund",
             "RefundPreviewController#describeOwnRefundEligibility",
             "StudentCreditBalanceController#describeOwnCreditBalance",
+            "BillingRecipientController#changeOwn",
             "StudentPaymentController#listOwnPayments",
             "MpWebhookController#webhook",
             "AnnualUpfrontTermsController#viewCurrentTerms",
@@ -310,6 +318,9 @@ class PermissionGateCoverageTest {
                 }
                 String endpoint = controller.getSimpleName() + "#" + method.getName();
                 if (ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE.contains(endpoint) || ENROLLMENT_ENDPOINTS_FIXED_TO_STUDENT.contains(endpoint) || ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE.contains(endpoint) || BILLING_ENDPOINTS_WITHOUT_GRID_RULE.contains(endpoint)) {
+                    continue;
+                }
+                if (AnnotatedElementUtils.findMergedAnnotation(method, OpenToAuthenticated.class) != null) {
                     continue;
                 }
                 if (!usesGate(method, controller)) {
@@ -386,6 +397,27 @@ class PermissionGateCoverageTest {
     }
 
     @Test
+    void openToAuthenticatedEndpointsAreExactlyTheExplicitReadOnlyWhitelist() throws Exception {
+        Set<String> annotated = new HashSet<>();
+        List<String> notReads = new ArrayList<>();
+        for (Class<?> controller : controllers()) {
+            for (Method method : controller.getDeclaredMethods()) {
+                if (method.getAnnotation(OpenToAuthenticated.class) == null) {
+                    continue;
+                }
+                String endpoint = controller.getSimpleName() + "#" + method.getName();
+                annotated.add(endpoint);
+                RequestMapping mapping = AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class);
+                if (mapping == null || !java.util.Arrays.equals(mapping.method(), new org.springframework.web.bind.annotation.RequestMethod[]{org.springframework.web.bind.annotation.RequestMethod.GET})) {
+                    notReads.add(endpoint);
+                }
+            }
+        }
+        assertThat(notReads).as("open-to-authenticated endpoints must be GET reads").isEmpty();
+        assertThat(annotated).isEqualTo(OPEN_TO_AUTHENTICATED_ENDPOINTS);
+    }
+
+    @Test
     void academicstructureEndpointsExemptFromTheGridKeepOnlyTheirFixedRule() throws Exception {
         List<String> violations = new ArrayList<>();
         Set<String> declared = new HashSet<>();
@@ -417,7 +449,8 @@ class PermissionGateCoverageTest {
                 continue;
             }
             for (Method method : controller.getDeclaredMethods()) {
-                if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) != null && !usesGate(method, controller)) {
+                if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) != null && !usesGate(method, controller)
+                        && method.getAnnotation(OpenToAuthenticated.class) == null) {
                     withoutGate.add(controller.getSimpleName() + "#" + method.getName());
                 }
             }

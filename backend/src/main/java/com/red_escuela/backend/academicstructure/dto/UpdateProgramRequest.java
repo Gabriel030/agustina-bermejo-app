@@ -2,6 +2,7 @@ package com.red_escuela.backend.academicstructure.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.academicstructure.entity.ProgramLevel;
 import jakarta.validation.constraints.Min;
@@ -26,9 +27,11 @@ public class UpdateProgramRequest {
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Money enrollmentFeeAmount;
     @Min(0)
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Integer totalCreditsRequired;
+    @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Boolean usesCredits;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<Integer> totalHoursRequired;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<TeachingMode> teachingMode;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<ProgramLevel> level;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<String> graduationProfile;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<String> admissionRequirements;
+    @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private CatalogArea area;
 }

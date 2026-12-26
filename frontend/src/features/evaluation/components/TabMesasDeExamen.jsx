@@ -13,9 +13,13 @@ import {
   useMisInscripcionesAMesas,
   useInscribirmeAMesa,
   useDarmeDeBajaDeMesa,
+  useExamBoardRegistrationEligibility,
 } from '@/features/evaluation/hooks/useStudentExams';
 import { TIPOLOGIA_LABEL } from '@/lib/notas';
 import { INELIGIBILITY_REASON_TEXT } from '../lib/finalExamEligibility';
+import { DEBT_REASON_LABEL, registrationBlockKind } from '../lib/registrationBlock';
+import { RegistrationDebtNotice } from './RegistrationDebtNotice';
+import { DebtBlockExceptionPanel } from '@/components/DebtBlockExceptionPanel';
 
 const SUB_TABS = [
   { id: 'para-rendir', label: 'Para rendir' },
@@ -34,7 +38,34 @@ function formatearFecha(iso) {
 // pestaña) y bloquear los demás llamados hasta que se dé de baja del que tiene activo.
 const REGISTRATION_ERROR_MESSAGES = {
   STUDENT_FREE_BY_ABSENCES: 'Superaste el máximo de inasistencias: justificalas para poder inscribirte al final.',
+  FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT: 'No pudimos inscribirte: tenés deuda pendiente. Regularizala desde Pagos.',
 };
+
+function RegistrationAction({ mesaId, boardFull, programSectionEnrollmentId, blockedByOther, ineligibilityText, registrationError, isPending, onRegister }) {
+  const { data: eligibility } = useExamBoardRegistrationEligibility({ examBoardId: mesaId, programSectionEnrollmentId });
+  const blockKind = registrationBlockKind(eligibility);
+  const reasonId = `registration-reason-${mesaId}`;
+  const reason = blockKind ? DEBT_REASON_LABEL[blockKind] : ineligibilityText;
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <Button
+        variant="primary"
+        onClick={onRegister}
+        disabled={isPending || blockedByOther || boardFull || !!reason}
+        aria-describedby={reason ? reasonId : undefined}
+        className="min-h-11 md:min-h-8"
+      >
+        {blockedByOther ? 'Ya estás inscripto a otro llamado' : isPending ? 'Inscribiendo…' : 'Inscribirme a este llamado'}
+      </Button>
+      {reason && (
+        <span id={reasonId} className={`max-w-xs text-right text-size-12 font-medium ${blockKind === 'PAYMENT_UNDER_REVIEW' ? 'text-warning' : 'text-danger'}`}>
+          {reason}
+        </span>
+      )}
+      {registrationError && <span className="text-size-12 font-medium text-danger">{registrationError}</span>}
+    </div>
+  );
+}
 
 export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, misInscripciones, eligibility }) {
   const { data: mesas, isLoading, isError, error, refetch } = useMesasDisponibles(subjectId);
@@ -42,6 +73,8 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   const darmeDeBaja = useDarmeDeBajaDeMesa();
   const [registrationError, setRegistrationError] = useState(null);
   const ineligibilityText = eligibility?.eligible === false ? INELIGIBILITY_REASON_TEXT[eligibility.reason] : null;
+  const noticeEligibility = useExamBoardRegistrationEligibility({ examBoardId: mesas?.[0]?.id, programSectionEnrollmentId });
+  const noticeBlockKind = registrationBlockKind(noticeEligibility.data);
 
   if (isLoading) {
     return (
@@ -85,9 +118,19 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
 
   return (
     <div className="flex flex-col gap-2 border-t border-border p-4">
+      <RegistrationDebtNotice eligibility={noticeEligibility.data} isError={noticeEligibility.isError} onRetry={noticeEligibility.refetch} />
+      <DebtBlockExceptionPanel
+        context="FINAL_EXAM"
+        termId={mesas[0].termId}
+        blockedByDebt={noticeBlockKind === 'DEBT'}
+        usage="inscribirte a este llamado"
+        hasRegistrationNotice
+        allowRequest={noticeBlockKind !== 'PAYMENT_UNDER_REVIEW'}
+      />
       {mesas.map((mesa) => {
         const miInscripcion = activa?.examBoard.id === mesa.id ? activa : null;
         const bloqueadaPorOtra = !!activa && !miInscripcion;
+        const sinCupo = mesa.capacity != null && mesa.registeredCount >= mesa.capacity;
         return (
           <div
             key={mesa.id}
@@ -96,7 +139,10 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
             }`}
           >
             <div>
-              <div className="text-size-13-5 font-semibold text-ink">{formatearFecha(mesa.examDate)}</div>
+              <div className="flex items-center gap-2 text-size-13-5 font-semibold text-ink">
+                {formatearFecha(mesa.examDate)}
+                {sinCupo && !miInscripcion && <StatusPill tone="warning">Sin cupo</StatusPill>}
+              </div>
               {mesa.classroom && (
                 <div className="flex items-center gap-1 text-size-12 text-ink-faint">
                   <MapPin className="h-3 w-3" /> {mesa.classroom}
@@ -116,15 +162,16 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
                 </Button>
               </div>
             ) : (
-              <div className="flex flex-col items-end gap-1">
-                <Button variant="primary" onClick={() => inscribirseA(mesa.id)} disabled={inscribirme.isPending || bloqueadaPorOtra || ineligibilityText != null} className="min-h-11 md:min-h-8">
-                  {bloqueadaPorOtra ? 'Ya estás inscripto a otro llamado' : inscribirme.isPending ? 'Inscribiendo…' : 'Inscribirme a este llamado'}
-                </Button>
-                {ineligibilityText && <span className="max-w-xs text-right text-size-12 font-medium text-danger">{ineligibilityText}</span>}
-                {registrationError?.examBoardId === mesa.id && (
-                  <span className="text-size-12 font-medium text-danger">{registrationError.message}</span>
-                )}
-              </div>
+              <RegistrationAction
+                mesaId={mesa.id}
+                boardFull={sinCupo}
+                programSectionEnrollmentId={programSectionEnrollmentId}
+                blockedByOther={bloqueadaPorOtra}
+                ineligibilityText={ineligibilityText}
+                registrationError={registrationError?.examBoardId === mesa.id ? registrationError.message : null}
+                isPending={inscribirme.isPending}
+                onRegister={() => inscribirseA(mesa.id)}
+              />
             )}
           </div>
         );

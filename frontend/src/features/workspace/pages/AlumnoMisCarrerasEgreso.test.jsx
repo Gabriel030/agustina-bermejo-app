@@ -52,6 +52,7 @@ function mockEgreso({ own = ownRequest(), post } = {}) {
       HttpResponse.json({
         programEnrollmentId: 5,
         creditosAcumulados: 100,
+        usesCredits: true,
         creditosRequeridos: 144,
         obligatoriasPendientes: [],
         gruposElectivos: [],
@@ -89,6 +90,7 @@ function mockEgreso({ own = ownRequest(), post } = {}) {
         billingNotifications: { enabled: false },
         externalBilling: { enabled: false },
         crm: { enabled: true },
+        chat: { enabled: true },
       }),
     ),
     ...curriculumProgressHandlers,

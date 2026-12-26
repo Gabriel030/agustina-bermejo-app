@@ -12,6 +12,10 @@ public interface ImportEntityDefinition {
 
     List<String> columns();
 
+    default List<String> optionalColumns() {
+        return List.of();
+    }
+
     String naturalKey(Map<String, String> payload);
 
     List<ImportRowError> validateFormat(Map<String, String> payload);

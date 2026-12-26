@@ -2,7 +2,7 @@ export { useComisionesDictadas } from './hooks/useTeachingSections';
 export { usePrograms } from './hooks/usePrograms';
 export { useCurriculumPlans } from './hooks/useCurriculumPlans';
 export { useCourses } from './hooks/useCourses';
-export { useProgramCohorts } from './hooks/useCohorts';
+export { programCohortsQueryOptions, useProgramCohorts } from './hooks/useCohorts';
 export { useCycle, useCicloSecciones } from './hooks/useCiclos';
 export { useRoleBasePath } from './hooks/useRoleBasePath';
 export { FormField, SelectField } from './components/FormField';

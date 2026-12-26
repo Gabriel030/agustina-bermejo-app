@@ -161,6 +161,12 @@ class AttendanceStaffRulesIT extends AbstractIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staff.getId().toString(), null));
     }
 
+    private void actAsPersonWithoutLinks() {
+        Person unlinked = fixtures.person();
+        entityManager.flush();
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(unlinked.getId().toString(), null));
+    }
+
     private CreateAttendanceChangeRequestRequest changeToPresent() {
         return new CreateAttendanceChangeRequestRequest(AttendanceStatus.PRESENT, "student arrived late and was marked absent");
     }
@@ -235,6 +241,8 @@ class AttendanceStaffRulesIT extends AbstractIntegrationTest {
         submitProof.submit(new SubmitAttendanceProofCommand(absence.getId(), "medical visit", "students/1/proof.pdf"));
         actAsStaffMember();
         rejectJustification.reject(new RejectAttendanceJustificationCommand(absence.getId(), "illegible proof"));
+
+        actAsPersonWithoutLinks();
 
         assertThatThrownBy(() -> historyCellOfTheAbsenceSeenBy(stranger.getId()))
                 .isInstanceOf(NotOwnSectionException.class);

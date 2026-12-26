@@ -37,6 +37,12 @@ import com.red_escuela.backend.shared.domain.Grade;
 import com.red_escuela.backend.shared.domain.Percentage;
 import com.red_escuela.backend.shared.domain.StatusType;
 import jakarta.persistence.EntityManager;
+import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.entity.CourseSubject;
+import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
+import com.red_escuela.backend.academicstructure.entity.CourseSubjectSectionInstructor;
+import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -59,7 +65,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ActiveProfiles("test")
 @TestPropertySource(properties = "app.scheduling.enabled=false")
 @Transactional
-abstract class CourseworkCharacterizationSupport extends AbstractIntegrationTest {
+public abstract class CourseworkCharacterizationSupport extends AbstractIntegrationTest {
 
     @Autowired
     protected JdbcTemplate jdbcTemplate;
@@ -251,6 +257,52 @@ abstract class CourseworkCharacterizationSupport extends AbstractIntegrationTest
         entityManager.persist(enrollment);
         entityManager.flush();
         return new Classroom(teacher, instructor, studentPerson, section, enrollment, programEnrollment, subject);
+    }
+
+    protected record CourseClassroom(Person teacher, CourseSubjectSection section, CourseSubjectSectionEnrollment enrollment) {
+    }
+
+    protected CourseClassroom courseClassroom(String key, String dniBase, EvaluationScheme scheme) {
+        Person teacher = persistPerson(key + ".teacher", dniBase + "1", "DOCENTE");
+        Instructor instructor = persistInstructor(teacher);
+        Student student = persistStudent(persistPerson(key + ".student", dniBase + "2", "ALUMNO"));
+        Term term = persistTerm(null, null);
+        Course course = new Course();
+        course.setName("Curso " + key);
+        course.setTerm(term);
+        entityManager.persist(course);
+        CourseSubject courseSubject = new CourseSubject();
+        courseSubject.setCourse(course);
+        courseSubject.setName("Modulo " + key);
+        entityManager.persist(courseSubject);
+        CourseSubjectSection section = new CourseSubjectSection();
+        section.setName("Comision " + key);
+        section.setCourseSubject(courseSubject);
+        section.setTerm(term);
+        section.setStatus(StatusType.ACTIVE);
+        section.setEvaluationSchemeId(scheme == null ? null : scheme.getId());
+        entityManager.persist(section);
+        CourseSubjectSectionInstructor assignment = new CourseSubjectSectionInstructor();
+        assignment.setSection(section);
+        assignment.setInstructor(instructor);
+        assignment.setRole(InstructorRole.LEAD);
+        entityManager.persist(assignment);
+        CourseEnrollment courseEnrollment = new CourseEnrollment();
+        courseEnrollment.setStudent(student);
+        courseEnrollment.setCourse(course);
+        courseEnrollment.setStatus(EnrollmentStatus.IN_PROGRESS);
+        courseEnrollment.setEnrollmentDate(LocalDateTime.now());
+        entityManager.persist(courseEnrollment);
+        CourseSubjectSectionEnrollment enrollment = new CourseSubjectSectionEnrollment();
+        enrollment.setStudent(student);
+        enrollment.setCourseEnrollment(courseEnrollment);
+        enrollment.setCourseSubjectSection(section);
+        enrollment.setStatus(EnrollmentStatus.IN_PROGRESS);
+        enrollment.setEnrolledAt(LocalDateTime.now());
+        enrollment.setAttemptNumber(1);
+        entityManager.persist(enrollment);
+        entityManager.flush();
+        return new CourseClassroom(teacher, section, enrollment);
     }
 
     protected Person persistPreceptorAssignedToEverySection(String username, String dni) {

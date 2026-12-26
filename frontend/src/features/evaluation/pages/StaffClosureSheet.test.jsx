@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
+import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import {
   closedClosureSheet,
@@ -146,7 +147,27 @@ describe('StaffClosureSheet', () => {
     expect(screen.queryByRole('button', { name: 'Aprobar y cerrar' })).not.toBeInTheDocument();
   });
 
-  it('marksClosingWithoutTeacherConfirmationWhenTheTeacherDidNotConfirm', async () => {
+it('listsTheEvaluationsPendingAuthorizationWhenTheApprovalIsRejected', async () => {
+  const user = userEvent.setup();
+  renderSheet('administrativo', confirmedSheet());
+  server.use(
+    http.post(closureActionPath('approve'), () =>
+      HttpResponse.json(errorBody('COMMISSION_CLOSURE_PENDING_GRADE_PUBLICATION', {
+        details: { pendingEvaluations: [{ gradeType: 'EXAM', sequenceNumber: 1 }] },
+      }), { status: 409 })),
+  );
+
+  await user.click(await screen.findByRole('button', { name: 'Aprobar y cerrar' }));
+  await user.type(screen.getByLabelText('Libro'), 'L28');
+  await user.type(screen.getByLabelText('Folio'), '93');
+  await user.click(screen.getByRole('button', { name: 'Continuar' }));
+  await user.click(screen.getByRole('button', { name: 'Aprobar y cerrar' }));
+
+  const notice = await screen.findByText('No se puede cerrar: hay notas sin publicar.');
+  expect(notice.parentElement).toHaveTextContent('1.° parcial');
+});
+
+it('marksClosingWithoutTeacherConfirmationWhenTheTeacherDidNotConfirm', async () => {
     const user = userEvent.setup();
     let body = null;
     renderSheet('administrativo', closureSheet({ availability: { canConfirm: true, canApprove: true } }));
@@ -217,6 +238,12 @@ describe('StaffClosureSheet', () => {
     await user.click(screen.getAllByRole('button', { name: 'Quitar excepción' }).at(-1));
 
     await waitFor(() => expect(called).toBe(true));
+  });
+
+  it('showsWhichCourseworkRoundingAConfirmedClosureWasCalculatedWith', async () => {
+    renderSheet('director', closedClosureSheet({ scheme: { ...closureSheet().scheme, courseworkRounding: 'HALF_POINT' } }));
+
+    expect(await screen.findByText(/Calculado con redondeo de la cursada/)).toHaveTextContent('a 0,50');
   });
 
   it('hidesExceptionActionsOnAClosedSheetAndReopensWithAReason', async () => {

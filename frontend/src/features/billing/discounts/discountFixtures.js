@@ -25,6 +25,7 @@ export function definition(overrides) {
     enrollmentWindowFrom: null,
     enrollmentWindowTo: null,
     quota: null,
+    earlyPaymentLimitDay: null,
     status: 'ACTIVE',
     directPublication: true,
     authorizationRequestId: null,

@@ -59,15 +59,16 @@ public class IntermediateTitleEligibilityFinder {
 
     private IntermediateTitleEligibilityView readOf(ProgramEnrollment enrollment) {
         Long planId = enrollment.getPlan().getId();
+        boolean usesCredits = enrollment.getPlan().isUsesCredits();
         List<IntermediateTitleView> titles = intermediateTitleFinder.findActiveOfPlan(planId);
         if (titles.isEmpty()) {
-            return new IntermediateTitleEligibilityView(enrollment.getId(), planId, List.of());
+            return new IntermediateTitleEligibilityView(enrollment.getId(), planId, usesCredits, List.of());
         }
         List<PlanEntryApproval> planEntries = approvalsOf(enrollment.getId(), planId);
         List<IntermediateTitleEligibilityView.TitleEligibility> evaluated = titles.stream()
-                .map(title -> toView(policy.evaluate(requirementOf(title), planEntries)))
+                .map(title -> toView(policy.evaluate(requirementOf(title, usesCredits), planEntries)))
                 .toList();
-        return new IntermediateTitleEligibilityView(enrollment.getId(), planId, evaluated);
+        return new IntermediateTitleEligibilityView(enrollment.getId(), planId, usesCredits, evaluated);
     }
 
     private List<PlanEntryApproval> approvalsOf(Long programEnrollmentId, Long planId) {
@@ -107,8 +108,8 @@ public class IntermediateTitleEligibilityFinder {
                 missing, result.accumulatedCredits(), result.missingCredits());
     }
 
-    private IntermediateTitleRequirement requirementOf(IntermediateTitleView title) {
+    private IntermediateTitleRequirement requirementOf(IntermediateTitleView title, boolean usesCredits) {
         return new IntermediateTitleRequirement(title.id(), title.name(), title.validFrom(), title.validTo(),
-                title.minCredits(), title.programSubjectIds());
+                usesCredits ? title.minCredits() : null, title.programSubjectIds());
     }
 }

@@ -81,7 +81,7 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
     }
 
     private static final Set<String> COVERED_BY_OTHER_ISOLATION_TESTS = Set.of(
-            "GET /me/annual-upfront-requests", "GET /me/bank-transfer-receipts", "GET /me/calendar",
+            "GET /me/annual-upfront-requests", "GET /me/debt-block-exception-requests", "GET /me/bank-transfer-receipts", "GET /me/calendar",
             "GET /me/calendar/export.ics", "GET /me/calendar/feed", "DELETE /me/calendar/feed/token",
             "POST /me/calendar/feed/token", "GET /me/certificate-exceptions", "POST /me/certificate-exceptions", "GET /me/certificates", "PUT /me/contact-consents", "GET /me/payments",
             "GET /me/intermediate-title-certificate-requests", "GET /me/procedures/approved", "GET /me/refunds", "GET /me/regular-certificates",
@@ -89,21 +89,21 @@ class MeEndpointsIsolationTest extends AuthorizationMatrixSupport {
             "GET /me/student-discounts", "GET /me/waitlist-positions");
 
     private static final Set<String> COVERED_BY_SPECIFIC_CASES_HERE = Set.of(
-            "GET /me/exam-boards", "GET /me/notification-preferences", "PUT /me/notification-preferences",
+            "GET /me/exam-boards", "GET /me/exam-boards/registration-eligibility", "GET /me/notification-preferences", "PUT /me/notification-preferences",
             "DELETE /me/sessions");
 
     private static final Set<String> FUNCTIONAL_ONLY_WITHOUT_SECOND_USER = Set.of(
             "GET /me", "PUT /me", "GET /me/passkeys", "PUT /me/passkeys/settings", "POST /me/passkeys/registration/options", "POST /me/passkeys/registration/verify", "GET /me/mfa", "POST /me/mfa/disable", "POST /me/mfa/enrollment/confirm", "POST /me/mfa/enrollment/start", "POST /me/mfa/recovery-codes/regenerate", "POST /me/approved-subjects-certificates", "GET /me/attendance-change-requests",
             "GET /me/avatar", "POST /me/avatar", "DELETE /me/avatar", "POST /me/bank-transfer-receipts", "GET /me/contact-consents",
             "GET /me/course-enrollment-preview", "POST /me/course-enrollments", "GET /me/credit-balance",
-            "GET /me/credit-notes", "GET /me/documents", "POST /me/exam-board-registrations",
+            "GET /me/billing-recipient", "PUT /me/billing-recipient", "GET /me/credit-notes", "POST /me/debt-block-exception-requests", "GET /me/documents", "POST /me/exam-board-registrations",
             "POST /me/legal-acceptances", "POST /me/legal-acceptances/guardian-confirmation/resend", "POST /me/email-verification/resend",
             "GET /me/legal-acceptances/pending", "GET /me/modules", "GET /me/permissions", "GET /me/news-items", "GET /me/newsletter-preference",
             "PUT /me/newsletter-preference", "PUT /me/password", "GET /me/payment-methods",
             "GET /me/program-enrollment-applications", "POST /me/program-enrollment-applications",
             "POST /me/program-enrollment-applications/with-documents", "GET /me/refund-eligibility",
             "GET /me/refund-requests", "POST /me/refund-requests", "POST /me/refund-requests/preview",
-            "GET /me/feedback-config", "GET /me/people-search-access", "GET /me/schedule", "POST /me/section-enrollments");
+            "GET /me/feedback-config", "GET /me/release-notes/seen", "PUT /me/release-notes/seen", "GET /me/people-search-access", "GET /me/schedule", "POST /me/section-enrollments");
 
     private MockHttpServletResponse call(String uri, String token) throws Exception {
         return mockMvc.perform(get(uri).header("Authorization", "Bearer " + token)).andReturn().getResponse();

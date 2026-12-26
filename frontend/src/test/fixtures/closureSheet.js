@@ -10,6 +10,7 @@ const SCHEME = {
   tpCountExpected: 2,
   retakeQuota: 1,
   maxAbsenceRate: 25,
+  courseworkRounding: 'NONE',
 };
 
 const COLUMNS_PUBLISHED_ALL = [

@@ -34,6 +34,7 @@ function section(overrides) {
     status: 'APPROVED',
     finalScore: 8.5,
     schedule: 'Lun 18:30-21:30',
+    slots: [],
     instructorTitular: 'Marcos Peña',
     instructorAdjunto: 'Sin adjunto',
     finalGradeType: 'FINAL_EXAM',
@@ -58,6 +59,7 @@ function mockStudent({ programs = [PROGRAM_ENROLLMENT], courses = [] } = {}) {
       HttpResponse.json({
         programEnrollmentId: 4,
         creditosAcumulados: 62,
+        usesCredits: true,
         creditosRequeridos: 120,
         promedioGeneral: 7.84,
         hasActiveCoursework: true,

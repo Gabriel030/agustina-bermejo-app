@@ -56,6 +56,21 @@ class RequestRateLimitFilterTest {
     }
 
     @Test
+    void platformMessagesAreLimitedPerIp() throws Exception {
+        assertLimited("POST", "/platform-sync/messages");
+    }
+
+    @Test
+    void platformFeedbackAttachmentUploadsAreLimitedPerIpAcrossMessagesAndPositions() throws Exception {
+        assertThat(call("PUT", "/platform-sync/feedback/6f1c2a9e-5d34-4a1b-9a60-0c1d6a3d7c11/attachments/1", "10.0.0.1").getStatus()).isEqualTo(200);
+        assertThat(call("PUT", "/platform-sync/feedback/6f1c2a9e-5d34-4a1b-9a60-0c1d6a3d7c11/attachments/2", "10.0.0.1").getStatus()).isEqualTo(200);
+        MockHttpServletResponse limited = call("PUT", "/platform-sync/feedback/0a0a0a0a-5d34-4a1b-9a60-0c1d6a3d7c11/attachments/1", "10.0.0.1");
+        assertThat(limited.getStatus()).isEqualTo(429);
+        assertThat(Long.parseLong(limited.getHeader("Retry-After"))).isPositive();
+        assertThat(call("PUT", "/platform-sync/feedback/6f1c2a9e-5d34-4a1b-9a60-0c1d6a3d7c11/attachments/1", "10.0.0.2").getStatus()).isEqualTo(200);
+    }
+
+    @Test
     void monitoringTunnelIsLimitedPerIp() throws Exception {
         assertLimited("POST", "/public/monitoring/tunnel");
     }

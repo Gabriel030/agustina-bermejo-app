@@ -19,7 +19,11 @@ class BillingDecisionCoverageRulesTest {
     }
 
     private static String row(String id, String status, String implementation) {
-        return "| " + id + " | Mora | Texto | " + status + " | no | " + implementation + " | Dado A, entonces B. |";
+        return "| " + id + " | Avisos | Texto | " + status + " | no | " + implementation + " | Dado A, entonces B. |";
+    }
+
+    private static String moneyRow(String id, String implementation) {
+        return "| " + id + " | Mora | Texto | vigente | no | " + implementation + " | Dado A, entonces B. |";
     }
 
     private static List<TaggedTestUse> scan(String source) {
@@ -31,7 +35,7 @@ class BillingDecisionCoverageRulesTest {
         List<String> violations = DecisionCoverageRules.findViolations(
                 registry(row("D-059", "vigente", "implementada")), List.of());
 
-        assertThat(violations).containsExactly("R1 D-059 (Mora) sin test: Dado A, entonces B.");
+        assertThat(violations).containsExactly("R1 D-059 (Avisos) sin test: Dado A, entonces B.");
     }
 
     @Test
@@ -407,5 +411,67 @@ class BillingDecisionCoverageRulesTest {
 
         assertThat(uses).extracting(TaggedTestUse::tag).containsExactly("D-001", "D-002");
         assertThat(uses).allMatch(use -> !use.disabled());
+    }
+
+    @Test
+    void r7FailsWhenAMoneyDecisionIsCoveredOnlyByAClassLevelTag() {
+        List<TaggedTestUse> uses = scan("""
+                @Tag("D-059")
+                class FixtureTest {
+                    @Test
+                    void case1() {
+                    }
+                }
+                """);
+
+        assertThat(DecisionCoverageRules.findViolations(registry(moneyRow("D-059", "implementada")), uses))
+                .hasSize(1).first().asString().startsWith("R7 D-059");
+    }
+
+    @Test
+    void r7DoesNotFailWhenAMoneyDecisionHasAMethodLevelTag() {
+        List<TaggedTestUse> uses = scan("""
+                @Tag("D-059")
+                class FixtureTest {
+                    @Test
+                    @Tag("D-059")
+                    void case1() {
+                    }
+                }
+                """);
+
+        assertThat(DecisionCoverageRules.findViolations(registry(moneyRow("D-059", "implementada")), uses)).isEmpty();
+    }
+
+    @Test
+    void r7FailsWhenTheOnlyMethodLevelTagIsDisabled() {
+        List<TaggedTestUse> uses = scan("""
+                @Tag("D-059")
+                class FixtureTest {
+                    @Disabled
+                    @Test
+                    @Tag("D-059")
+                    void case1() {
+                    }
+                }
+                """);
+
+        assertThat(DecisionCoverageRules.findViolations(registry(moneyRow("D-059", "implementada")), uses))
+                .anySatisfy(violation -> assertThat(violation).startsWith("R7 D-059"));
+    }
+
+    @Test
+    void r7DoesNotApplyToAreasThatAreNotMoney() {
+        List<TaggedTestUse> uses = scan("""
+                @Tag("D-059")
+                class FixtureTest {
+                    @Test
+                    void case1() {
+                    }
+                }
+                """);
+        String attendanceRow = row("D-059", "vigente", "implementada");
+
+        assertThat(DecisionCoverageRules.findViolations(registry(attendanceRow), uses)).isEmpty();
     }
 }

@@ -23,6 +23,8 @@ export function rolesPresentIn(grid) {
 const MODULE_LABELS = {
   announcement: 'Avisos',
   billing: 'Facturación y cobranza',
+  catalog: 'Catálogo de precios',
+  chat: 'Mensajes',
   academicstructure: 'Estructura académica',
   enrollment: 'Inscripciones',
   attendance: 'Asistencia',
@@ -41,6 +43,7 @@ const MODULE_LABELS = {
   crm: 'Comercial',
   reports: 'Reportes',
   onboarding: 'Primeros pasos',
+  organization: 'Organigrama',
 };
 
 export function moduleLabel(module) {

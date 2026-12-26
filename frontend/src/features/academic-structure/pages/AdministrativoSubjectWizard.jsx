@@ -8,7 +8,10 @@ import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Stepper } from '@/components/Stepper';
 import { GradePublicationCircuitField } from '../components/GradePublicationCircuitField';
+import { useCanChangeGradeCircuit } from '../hooks/useCanChangeGradeCircuit';
 import { FormField } from '@/features/academic-structure/components/FormField';
+import { SubjectOptionsFields } from '@/features/academic-structure/components/SubjectOptionsFields';
+import { SubjectGraduationImpactPreview } from '@/features/academic-structure/components/SubjectGraduationImpactPreview';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 import { Button } from '@/components/ui/button';
@@ -23,12 +26,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ChoiceChip } from '@/components/ChoiceChip';
 import {
   EvaluationFields,
+  GradeRoundingSettings,
   PERIOD_TYPE_OPTIONS,
   defaultEvaluation,
   evaluationFromScheme,
   evaluationSchemePayload,
   findMatchingScheme,
   isEvaluationValid,
+  useCanConfigureGradeRounding,
   useCrearEsquema,
   useEvaluationSchemes,
 } from '@/features/evaluation';
@@ -37,6 +42,7 @@ import {
   useCreateSubject,
   useUpdateSubject,
   useSubmitForApproval,
+  useSubjectGraduationImpact,
 } from '@/features/academic-structure/hooks/useSubjects';
 
 const STEPS = [
@@ -72,7 +78,7 @@ function mapApprovalStatus(subject) {
   return map[subject.status] ?? 'locked';
 }
 
-const FORM_FIELDS = ['code', 'name', 'weeklyHours', 'weeklyHoursLab', 'description', 'gradeMode', 'maxFinalExamAttempts', 'periodType', 'evaluation', 'enrollmentDebtMode', 'enrollmentDebtCap', 'finalDebtMode', 'finalDebtCap'];
+const FORM_FIELDS = ['code', 'name', 'weeklyHours', 'weeklyHoursLab', 'description', 'gradeMode', 'maxFinalExamAttempts', 'periodType', 'evaluation', 'enrollmentDebtMode', 'enrollmentDebtCap', 'finalDebtMode', 'finalDebtCap', 'excludedFromGraduation', 'excludedFromAverage', 'freeExamAllowed'];
 
 function pickFormFields(state) {
   return Object.fromEntries(FORM_FIELDS.map((key) => [key, state[key]]));
@@ -109,6 +115,9 @@ function initialState(subject) {
     enrollmentDebtCap: subject?.enrollmentDebtBlock?.cap != null ? String(subject.enrollmentDebtBlock.cap) : '0',
     finalDebtMode: subject?.finalDebtBlock?.mode ?? 'GENERAL',
     finalDebtCap: subject?.finalDebtBlock?.cap != null ? String(subject.finalDebtBlock.cap) : '0',
+    excludedFromGraduation: subject?.excludedFromGraduation ?? false,
+    excludedFromAverage: subject?.excludedFromAverage ?? false,
+    freeExamAllowed: subject?.freeExamAllowed ?? false,
   });
 }
 
@@ -150,12 +159,6 @@ function reducer(state, action) {
 function useCanChangeDebtBlock() {
   const { usuario } = useAuth();
   return (usuario?.roles ?? []).includes('DIRECTOR');
-}
-
-function useCanChangeGradeCircuit() {
-  const { usuario } = useAuth();
-  const roles = usuario?.roles ?? [];
-  return roles.includes('DIRECTOR') || roles.includes('SUBDIRECTOR');
 }
 
 function debtBlockOf(mode, cap) {
@@ -277,6 +280,19 @@ function Step2DetalleProgramatico({ state, dispatch }) {
   );
 }
 
+function GradeRoundingSection({ subjectId }) {
+  const { resolved, allowed } = useCanConfigureGradeRounding();
+  if (!resolved || !allowed) return null;
+  return (
+    <section aria-labelledby="subject-grade-rounding-title" className="flex flex-col gap-4 border-t border-neutral-bg pt-5">
+      <h3 id="subject-grade-rounding-title" className="text-size-14 font-semibold text-ink">
+        Redondeo de notas
+      </h3>
+      <GradeRoundingSettings subjectId={subjectId} hideWithoutPermission idPrefix="subject-grade-rounding" />
+    </section>
+  );
+}
+
 function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
   const { billingMode } = useMyModules();
   const canChangeDebtBlock = useCanChangeDebtBlock();
@@ -340,8 +356,14 @@ function Step3DictadoEvaluacion({ state, dispatch, evaluation, schemes }) {
           <p className="text-size-13 text-ink-faint">Cargando la evaluación…</p>
         )}
       </div>
+      <div className="border-t border-neutral-bg pt-5">
+        <SubjectOptionsSection state={state} dispatch={dispatch} />
+      </div>
       {canChangeGradeCircuit && state.savedSubjectId && (
         <GradePublicationCircuitField subjectId={state.savedSubjectId} initial={state.gradePublicationCircuit} />
+      )}
+      {state.savedSubjectId && (
+        <GradeRoundingSection subjectId={state.savedSubjectId} />
       )}
       {billingMode === 'FULL' && (
         <SubjectDebtBlockFields
@@ -456,6 +478,26 @@ function Step4Aprobacion({ state, onSubmit, isSubmitting, onStatusChanged }) {
   return null;
 }
 
+function SubjectOptionsSection({ state, dispatch }) {
+  const graduationChanged = state.excludedFromGraduation !== state.baseline.excludedFromGraduation;
+  const impact = useSubjectGraduationImpact({
+    subjectId: state.savedSubjectId,
+    excludedFromGraduation: state.excludedFromGraduation,
+    enabled: graduationChanged && !!state.savedSubjectId,
+  });
+  return (
+    <div className="flex flex-col gap-5">
+      <SubjectOptionsFields
+        state={state}
+        onChange={(field, value) => dispatch({ type: 'UPDATE_FIELD', field, value })}
+      />
+      {graduationChanged && state.savedSubjectId && (
+        <SubjectGraduationImpactPreview impact={impact.data} isPending={impact.isPending} error={impact.error} />
+      )}
+    </div>
+  );
+}
+
 function ReviewLockNotice() {
   return (
     <div role="status" className="mb-5 flex items-start gap-3 rounded-card border border-warning/30 bg-warning/10 px-4 py-3">
@@ -547,6 +589,9 @@ function WizardForm({ isEdit, existingSubject }) {
       maxFinalExamAttempts: state.maxFinalExamAttempts ? Number(state.maxFinalExamAttempts) : undefined,
       periodType: state.periodType || undefined,
       evaluationSchemeId: evaluationSchemeId ?? undefined,
+      excludedFromGraduation: state.excludedFromGraduation,
+      excludedFromAverage: state.excludedFromAverage,
+      freeExamAllowed: state.freeExamAllowed,
       ...(canChangeDebtBlock && {
         enrollmentDebtBlock: debtBlockOf(state.enrollmentDebtMode, state.enrollmentDebtCap),
         finalDebtBlock: debtBlockOf(state.finalDebtMode, state.finalDebtCap),

@@ -3,7 +3,7 @@ package com.red_escuela.backend.billing.payment.operation;
 import tools.jackson.databind.JsonNode;
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest;
 import com.red_escuela.backend.billing.authorization.repository.AuthorizationRequestRepository;
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.testsupport.SlowTest;
@@ -51,7 +51,7 @@ class AuthorizationRequestInboxIT extends AbstractRefundIT {
     }
 
     private long seededRequest(Person requester, BillingOperationType type, LocalDate expiresOn) {
-        long id = inTransaction(() -> authorizationRequests.save(AuthorizationRequest.open(type, "{}", AuthorizationRole.DIRECTOR, "Pedido sembrado " + type, requester.getId(),
+        long id = inTransaction(() -> authorizationRequests.save(AuthorizationRequest.open(type, "{}", AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "Pedido sembrado " + type, requester.getId(),
                 expiresOn, Instant.now())).getId());
         seededRequestIds.add(id);
         return id;
@@ -173,7 +173,7 @@ class AuthorizationRequestInboxIT extends AbstractRefundIT {
         assertThat(request.get("operationType").asString("")).isEqualTo("ISSUE_REFUND");
         assertThat(request.get("family").asString("")).isEqualTo("REFUNDS");
         assertThat(request.get("status").asString("")).isEqualTo("PENDING");
-        assertThat(request.get("requiredRole").asString("")).isEqualTo("DIRECTOR");
+        assertThat(request.get("requiredRole").asString("")).isEqualTo("billing.decide_authorization_request");
         assertThat(request.get("requestedBy").get("id").asLong()).isEqualTo(administrative.getId());
         assertThat(request.get("requestedBy").get("name").asString("")).isNotBlank();
         assertThat(request.get("requestedBy").get("roles")).extracting(JsonNode::asText).contains("ADMINISTRATIVO");

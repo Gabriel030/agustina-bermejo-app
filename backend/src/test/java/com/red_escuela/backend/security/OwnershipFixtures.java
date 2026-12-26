@@ -38,7 +38,7 @@ import com.red_escuela.backend.announcement.entity.AnnouncementRecipient;
 import com.red_escuela.backend.announcement.entity.AnnouncementStatus;
 import com.red_escuela.backend.announcement.entity.AudienceSpec;
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest;
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.entity.SectionEvaluationConfig;
@@ -96,6 +96,7 @@ final class OwnershipFixtures {
     private Long courseEnrollmentId;
     private Long courseSectionEnrollmentId;
     private Long sectionId;
+    private Long evaluationSchemeId;
     private Long attendanceId;
     private Long announcementId;
     private Long announcementToDeleteId;
@@ -268,6 +269,7 @@ final class OwnershipFixtures {
         scheme.setMinRegularGrade(Grade.of(BigDecimal.valueOf(4.0)));
         scheme.setMinApprovalGrade(Grade.of(BigDecimal.valueOf(6.0)));
         entityManager.persist(scheme);
+        evaluationSchemeId = scheme.getId();
 
         SubjectSection section = new SubjectSection();
         section.setName("Comision matriz");
@@ -481,7 +483,7 @@ final class OwnershipFixtures {
 
     private Long persistAuthorizationRequest(Person requester) {
         AuthorizationRequest request = AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}",
-                AuthorizationRole.DIRECTOR, "Pedido de matriz", requester.getId(), null, Instant.now());
+                AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "Pedido de matriz", requester.getId(), null, Instant.now());
         entityManager.persist(request);
         entityManager.flush();
         return request.getId();
@@ -590,6 +592,7 @@ final class OwnershipFixtures {
         return body.replace("${programPlanOptionId}", String.valueOf(programPlanOptionId))
                 .replace("${coursePlanOptionId}", String.valueOf(coursePlanOptionId))
                 .replace("${sectionId}", String.valueOf(sectionId))
+                .replace("${evaluationSchemeId}", String.valueOf(evaluationSchemeId))
                 .replace("${sectionEnrollmentId}", String.valueOf(sectionEnrollmentId))
                 .replace("${courseSectionEnrollmentId}", String.valueOf(courseSectionEnrollmentId));
     }

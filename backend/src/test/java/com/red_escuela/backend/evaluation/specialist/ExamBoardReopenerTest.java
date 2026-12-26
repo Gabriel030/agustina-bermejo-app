@@ -6,11 +6,15 @@ import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardAudit;
 import com.red_escuela.backend.evaluation.entity.ExamBoardAuditAction;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
+import com.red_escuela.backend.evaluation.entity.GradeItem;
+import com.red_escuela.backend.evaluation.exception.ExamBoardHasGradesException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotClosedException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardNotFoundException;
 import com.red_escuela.backend.evaluation.exception.InvalidExamBoardReopenReasonException;
 import com.red_escuela.backend.evaluation.repository.ExamBoardAuditRepository;
+import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
+import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +24,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,7 +40,9 @@ class ExamBoardReopenerTest {
     private final ExamBoardRepository examBoardRepository = mock(ExamBoardRepository.class);
     private final ExamBoardAuditRepository auditRepository = mock(ExamBoardAuditRepository.class);
     private final CurrentActorFinder actorFinder = mock(CurrentActorFinder.class);
-    private final ExamBoardReopener reopener = new ExamBoardReopener(examBoardRepository, auditRepository, actorFinder,
+    private final GradeItemRepository gradeItemRepository = mock(GradeItemRepository.class);
+    private final ExamBoardChangeChecker changeChecker = new ExamBoardChangeChecker(mock(ExamBoardRegistrationRepository.class), gradeItemRepository);
+    private final ExamBoardReopener reopener = new ExamBoardReopener(examBoardRepository, auditRepository, actorFinder, changeChecker,
             Clock.fixed(Instant.parse("2026-12-20T10:00:00Z"), ZoneOffset.UTC));
 
     private ExamBoard board;
@@ -84,6 +91,16 @@ class ExamBoardReopenerTest {
 
         assertThatThrownBy(() -> reopener.reopen(5L, "Error de carga en el acta"))
                 .isInstanceOf(ExamBoardNotClosedException.class);
+        verify(auditRepository, never()).save(any());
+    }
+
+    @Test
+    void aClosedBoardWithGradesCannotBeReopened() {
+        when(gradeItemRepository.findByExamBoardId(5L)).thenReturn(List.of(new GradeItem()));
+
+        assertThatThrownBy(() -> reopener.reopen(5L, "Error de carga en el acta"))
+                .isInstanceOf(ExamBoardHasGradesException.class);
+        assertThat(board.getStatus()).isEqualTo(ExamBoardStatus.CLOSED);
         verify(auditRepository, never()).save(any());
     }
 

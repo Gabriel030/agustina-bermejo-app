@@ -5,6 +5,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { setupStatusCompleteHandler, setupStatusHalfwayHandler, uiStateSavedHandler } from '@/test/mocks/onboardingHandlers';
 import { PrimerosPasosProvider } from '@/features/onboarding/PrimerosPasosProvider';
+import { usePrimerosPasos } from '@/features/onboarding/primerosPasosContext';
 
 let currentUser;
 
@@ -12,11 +13,16 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: currentUser }),
 }));
 
+function OpenProbe() {
+  return <p>{usePrimerosPasos().isOpen ? 'abierto' : 'cerrado'}</p>;
+}
+
 function renderProvider(role) {
   currentUser = { id: 7, nombre: 'Ana', apellido: 'Pérez', roles: [role] };
   renderWithProviders(
     <PrimerosPasosProvider>
       <p>Inicio</p>
+      <OpenProbe />
     </PrimerosPasosProvider>,
     { route: `/${role.toLowerCase()}/inicio` },
   );
@@ -32,6 +38,12 @@ describe('PrimerosPasosProvider', () => {
     renderProvider('DIRECTOR');
 
     expect(await screen.findByRole('dialog', { name: 'Primeros pasos' })).toBeInTheDocument();
+  });
+
+  it('tellsItsConsumersWhenTheDialogIsOpen', async () => {
+    renderProvider('DIRECTOR');
+
+    expect(await screen.findByText('abierto')).toBeInTheDocument();
   });
 
   it('doesNotOpenAgainInTheSameSessionOnceShown', async () => {

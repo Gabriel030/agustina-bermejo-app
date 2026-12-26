@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.CreateTermRequest;
 import com.red_escuela.backend.academicstructure.dto.TermResponse;
 import com.red_escuela.backend.academicstructure.dto.UpdateTermRequest;
@@ -87,11 +88,13 @@ public class TermController {
         activateTermUseCase.activate(id);
     }
 
+    @OpenToAuthenticated
     @GetMapping
     public List<TermResponse> list(@RequestParam(required = false) StatusType status) {
         return listTermsUseCase.list(status).stream().map(TermResponse::from).toList();
     }
 
+    @OpenToAuthenticated
     @GetMapping("/{id}")
     public TermResponse get(@PathVariable Long id) {
         return TermResponse.from(getTermUseCase.get(id));

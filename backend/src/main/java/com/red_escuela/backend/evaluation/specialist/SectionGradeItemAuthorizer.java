@@ -62,6 +62,17 @@ public class SectionGradeItemAuthorizer {
         return new AuthorizedGradeItemsSummary(slots.size(), gradeCount, studentCount);
     }
 
+@Transactional
+public PublishedGradesSummary publishDirectly(
+        SectionKind kind, Long sectionId, Long personId, GradeItemType type, Integer sequenceNumber) {
+    submissionRepository
+            .findBySectionKindAndSectionIdAndGradeItemTypeAndSequenceNumber(kind, sectionId, type, sequenceNumber)
+            .ifPresent(submissionRepository::delete);
+    auditRepository.save(SectionGradeItemSubmissionAudit.of(kind, sectionId, type, sequenceNumber,
+            GradeItemSubmissionAction.PUBLISHED, personId, LocalDateTime.now(clock), null));
+    return publisher.publishSlot(kind, sectionId, personId, type, sequenceNumber);
+}
+
     private PublishedGradesSummary authorize(
             SectionKind kind, Long sectionId, Long personId, GradeItemType type, Integer sequenceNumber) {
         SectionGradeItemSubmission submission = submissionRepository

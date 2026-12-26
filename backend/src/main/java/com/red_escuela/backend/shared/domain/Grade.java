@@ -37,18 +37,28 @@ public record Grade(BigDecimal value) implements Comparable<Grade> {
     }
 
     public static Grade averageOf(BigDecimal rawAverage) {
+        return averageOf(rawAverage, GradeRoundingRule.UNROUNDED);
+    }
+
+    public static Grade averageOf(BigDecimal rawAverage, GradeRoundingRule rounding) {
         Objects.requireNonNull(rawAverage, "rawAverage");
-        return new Grade(rawAverage.setScale(SCALE, RoundingMode.HALF_UP));
+        Objects.requireNonNull(rounding, "rounding");
+        return rounding.courseworkGrade(rawAverage);
     }
 
     public static Optional<Grade> average(Collection<Grade> grades) {
+        return average(grades, GradeRoundingRule.UNROUNDED);
+    }
+
+    public static Optional<Grade> average(Collection<Grade> grades, GradeRoundingRule rounding) {
         Objects.requireNonNull(grades, "grades");
+        Objects.requireNonNull(rounding, "rounding");
         if (grades.isEmpty()) {
             return Optional.empty();
         }
         BigDecimal sum = grades.stream().map(Grade::value).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal rawAverage = sum.divide(BigDecimal.valueOf(grades.size()), AVERAGE_WORKING_SCALE, RoundingMode.HALF_UP);
-        return Optional.of(averageOf(rawAverage));
+        return Optional.of(rounding.courseworkGrade(rawAverage));
     }
 
     public boolean meets(Grade threshold) {

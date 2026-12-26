@@ -3,6 +3,7 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.dto.CreateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.ChangeGradePublicationCircuitRequest;
+import com.red_escuela.backend.academicstructure.dto.ChangeSubjectDebtBlockRequest;
 import com.red_escuela.backend.academicstructure.dto.SubjectResponse;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
@@ -63,6 +64,9 @@ public class SubjectService {
         subject.setMaxFinalExamAttempts(request.maxFinalExamAttempts());
         subject.changeRegularityValidityYears(request.regularityValidityYears());
         subject.setLateExamAllowed(request.lateExamAllowed() == null || request.lateExamAllowed());
+        subject.setExcludedFromGraduation(Boolean.TRUE.equals(request.excludedFromGraduation()));
+        subject.setExcludedFromAverage(Boolean.TRUE.equals(request.excludedFromAverage()));
+        subject.setFreeExamAllowed(Boolean.TRUE.equals(request.freeExamAllowed()));
         Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
             Subject saved = subjectRepository.saveAndFlush(subject);
@@ -96,6 +100,9 @@ public class SubjectService {
         Optional.ofNullable(request.periodType()).ifPresent(subject::setPeriodType);
         Optional.ofNullable(request.regularityValidityYears()).ifPresent(subject::changeRegularityValidityYears);
         Optional.ofNullable(request.lateExamAllowed()).ifPresent(subject::setLateExamAllowed);
+        Optional.ofNullable(request.excludedFromGraduation()).ifPresent(subject::setExcludedFromGraduation);
+        Optional.ofNullable(request.excludedFromAverage()).ifPresent(subject::setExcludedFromAverage);
+        Optional.ofNullable(request.freeExamAllowed()).ifPresent(subject::setFreeExamAllowed);
         Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
         try {
             Subject saved = subjectRepository.saveAndFlush(subject);
@@ -119,6 +126,15 @@ public class SubjectService {
         Subject subject = findOrThrow(id);
         subject.setGradePublicationCircuit(request.gradePublicationCircuit());
         return SubjectResponse.from(subjectRepository.save(subject));
+    }
+
+    @Transactional
+    public SubjectResponse changeDebtBlock(Long id, ChangeSubjectDebtBlockRequest request) {
+        Subject subject = findOrThrow(id);
+        Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
+        Subject saved = subjectRepository.save(subject);
+        previousDebtBlock.ifPresent(previous -> debtBlockChanger.recordSubjectDebtBlockChange(saved, previous, request.reason()));
+        return SubjectResponse.from(saved);
     }
 
     @Transactional

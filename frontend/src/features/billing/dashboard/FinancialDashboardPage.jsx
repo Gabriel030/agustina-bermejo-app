@@ -24,6 +24,7 @@ import { CollectionsBarPanel } from './CollectionsBarPanel';
 import { MonthKpis, TodayKpis } from './KpiBlocks';
 import { ALL_SCOPE, OfferCombobox } from './OfferCombobox';
 import { MetricPanel } from './MetricPanel';
+import { SnapshotDonutPanel } from './SnapshotDonutPanel';
 import { ProjectionTab } from './projection/ProjectionTab';
 
 const ALL_TYPES = 'ALL';
@@ -253,7 +254,7 @@ export function FinancialDashboardPage() {
   );
 
   return (
-    <PageContainer title="Financiero" description={offerName ?? (scope === ALL_SCOPE ? 'Todas las ofertas' : scopeLabel)}className="gap-8">
+    <PageContainer title="Financiero" description="Cobranza y emisión del instituto." className="gap-8">
       {toolbar}
       {scopeLabel && <ScopeChip label={scopeLabel} onClear={() => setScope(ALL_SCOPE)} />}
       <MonthKpis filters={filters} month={month} />
@@ -285,9 +286,13 @@ export function FinancialDashboardPage() {
             )}
             {tab.value !== 'PROJECTION' && (
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-                {FINANCIAL_PANELS.filter((panel) => panel.tab === tab.value).map((panel) => (
-                  <MetricPanel key={panel.id} panel={panel} filters={filters} month={month} />
-                ))}
+                {FINANCIAL_PANELS.filter((panel) => panel.tab === tab.value).map((panel) =>
+                  panel.chart === 'donut' ? (
+                    <SnapshotDonutPanel key={panel.id} panel={panel} filters={filters} month={month} />
+                  ) : (
+                    <MetricPanel key={panel.id} panel={panel} filters={filters} month={month} />
+                  ),
+                )}
               </div>
             )}
           </TabsContent>

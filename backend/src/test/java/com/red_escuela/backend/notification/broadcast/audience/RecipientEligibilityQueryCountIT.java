@@ -33,7 +33,7 @@ class RecipientEligibilityQueryCountIT extends AbstractIntegrationTest {
 
     private static final int FEW = 50;
     private static final int MANY = 500;
-    private static final int CONSENT_NEWSLETTER_AND_MINOR_QUERIES = 3;
+    private static final int CONSENT_NEWSLETTER_AND_MINOR_QUERIES = 4;
 
     @Autowired
     private RecipientEligibilityEvaluator evaluator;

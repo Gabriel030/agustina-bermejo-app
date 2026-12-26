@@ -61,7 +61,8 @@ class ProgramSubjectLockedPlanTest {
                 Mockito.mock(SubjectRepository.class), Mockito.mock(ElectiveGroupRepository.class),
                 Mockito.mock(ProgramElectiveGroupRepository.class), prerequisiteRepository, corequisiteRepository,
                 curriculumPlanRepository, Mockito.mock(CurrentCurriculumPlanProvider.class),
-                new CurriculumPlanEditPolicy(enrollmentActivityPort, curriculumPlanRepository));
+                new CurriculumPlanEditPolicy(enrollmentActivityPort, curriculumPlanRepository),
+                Mockito.mock(PrerequisiteHistoryRecorder.class));
     }
 
     private CurriculumPlan plan(long id, CurriculumPlanStatus status) {
@@ -141,7 +142,7 @@ class ProgramSubjectLockedPlanTest {
         entry(10L, locked);
         entry(11L, locked);
 
-        assertThatThrownBy(() -> service.addPrerequisite(10L, new AddPrerequisiteRequest(11L, RequirementType.APPROVED, null, null)))
+        assertThatThrownBy(() -> service.addPrerequisite(10L, new AddPrerequisiteRequest(11L, RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(CurriculumPlanLockedException.class);
     }
 

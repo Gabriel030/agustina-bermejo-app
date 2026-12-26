@@ -2,67 +2,68 @@ package com.red_escuela.backend.shared.permission;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Collectors;
 
 @Component("permissionGate")
 public class PermissionGate {
 
-    private static final String ROLE_PREFIX = "ROLE_";
-
     private final PermissionSnapshotCache cache;
+    private final PersonPermissionSnapshotCache extensionCache;
 
-    public PermissionGate(PermissionSnapshotCache cache) {
+    public PermissionGate(PermissionSnapshotCache cache, PersonPermissionSnapshotCache extensionCache) {
         this.cache = cache;
+        this.extensionCache = extensionCache;
     }
 
     public boolean allows(Authentication authentication, String permission) {
-        return decide(authentication, permission, false);
+        return decide(authentication, permission);
     }
 
     public boolean allowsWithoutInheritance(Authentication authentication, String permission) {
-        return decide(authentication, permission, true);
+        return allows(authentication, permission);
     }
 
     public Set<String> grantedTo(Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+        if (isNotAuthenticated(authentication)) {
             return Set.of();
         }
         PermissionSnapshot snapshot = cache.current();
-        return AuthenticatedRoles.namesOf(authentication).stream()
-                .flatMap(role -> snapshot.permissionsOf(role).stream())
-                .collect(Collectors.toCollection(TreeSet::new));
+        Long personId = personIdOf(authentication);
+        Set<String> granted = new TreeSet<>();
+        for (String role : AuthenticatedRoles.namesOf(authentication)) {
+            PersonPermissionSnapshot extensions = extensionCache.current(personId, role);
+            granted.addAll(extensions.effectiveOver(snapshot.permissionsOf(role)));
+        }
+        return granted;
     }
 
-    private boolean decide(Authentication authentication, String permission, boolean ignoreInheritedRoles) {
-        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+    private boolean decide(Authentication authentication, String permission) {
+        if (isNotAuthenticated(authentication)) {
             return false;
         }
         PermissionSnapshot snapshot = cache.current();
-        Set<String> inherited = ignoreInheritedRoles ? inheritedRolesOf(authentication) : Set.of();
-        for (GrantedAuthority authority : authentication.getAuthorities()) {
-            String name = authority.getAuthority();
-            if (name == null || !name.startsWith(ROLE_PREFIX)) {
-                continue;
-            }
-            String role = name.substring(ROLE_PREFIX.length());
-            if (!inherited.contains(role) && snapshot.grants(role, permission)) {
+        Long personId = personIdOf(authentication);
+        for (String role : AuthenticatedRoles.namesOf(authentication)) {
+            PersonPermissionSnapshot extensions = extensionCache.current(personId, role);
+            if (extensions.allows(permission, snapshot.grants(role, permission))) {
                 return true;
             }
         }
         return false;
     }
 
-    private static Set<String> inheritedRolesOf(Authentication authentication) {
-        return authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(name -> name != null && name.startsWith(ROLE_PREFIX))
-                .flatMap(name -> RoleInheritance.inheritedBy(name.substring(ROLE_PREFIX.length())).stream())
-                .collect(Collectors.toUnmodifiableSet());
+    private boolean isNotAuthenticated(Authentication authentication) {
+        return authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken;
     }
 
+    private Long personIdOf(Authentication authentication) {
+        try {
+            return Long.valueOf(authentication.getName());
+        } catch (NumberFormatException notAPerson) {
+            return null;
+        }
+    }
 }

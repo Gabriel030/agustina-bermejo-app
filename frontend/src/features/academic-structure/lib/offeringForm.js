@@ -1,3 +1,4 @@
+import { CATEGORY_REQUIRED_MESSAGE } from '@/features/academic-structure/lib/categoryOptions';
 export function fieldProps(id, error, required) {
   return {
     id,
@@ -18,17 +19,23 @@ function validateRequiredPositiveAmount(value, label) {
   return null;
 }
 
-export function validateProgramFields(values, { requireCredits, requirePrices = false }) {
+function creditsError(totalCreditsRequired, requireCredits) {
+  if (totalCreditsRequired === '') return requireCredits ? 'Los créditos requeridos son obligatorios.' : null;
+  if (!isWholeNumber(totalCreditsRequired) || Number(totalCreditsRequired) < 0) {
+    return 'Los créditos deben ser un número entero mayor o igual a 0.';
+  }
+  return null;
+}
+
+export function validateProgramFields(values, { requireCredits, usesCredits = true, requirePrices = false, requireArea = false }) {
   const errors = {};
+  if (requireArea && !values.area) errors.area = CATEGORY_REQUIRED_MESSAGE;
   if (!values.name.trim()) errors.name = 'El nombre es obligatorio.';
   if (!isWholeNumber(values.totalYears) || Number(values.totalYears) < 1 || Number(values.totalYears) > 10) {
     errors.totalYears = 'La duración debe ser un número entero de 1 a 10 años.';
   }
-  if (values.totalCreditsRequired === '') {
-    if (requireCredits) errors.totalCreditsRequired = 'Los créditos requeridos son obligatorios.';
-  } else if (!isWholeNumber(values.totalCreditsRequired) || Number(values.totalCreditsRequired) < 0) {
-    errors.totalCreditsRequired = 'Los créditos deben ser un número entero mayor o igual a 0.';
-  }
+  const totalCreditsError = usesCredits ? creditsError(values.totalCreditsRequired, requireCredits) : null;
+  if (totalCreditsError) errors.totalCreditsRequired = totalCreditsError;
   if (values.totalHoursRequired !== '' && (!isWholeNumber(values.totalHoursRequired) || Number(values.totalHoursRequired) < 0)) {
     errors.totalHoursRequired = 'Las horas deben ser un número entero mayor o igual a 0.';
   }
@@ -45,6 +52,7 @@ export function validateCourseBasics(values) {
   const errors = {};
   if (!values.name.trim()) errors.name = 'El nombre es obligatorio.';
   if (values.termId !== undefined && !values.termId) errors.termId = 'El período académico es obligatorio.';
+  if (values.area !== undefined && !values.area) errors.area = CATEGORY_REQUIRED_MESSAGE;
   if (!isWholeNumber(values.capacity) || Number(values.capacity) < 1) {
     errors.capacity = 'El cupo debe ser un número entero de al menos 1.';
   }

@@ -26,6 +26,7 @@ export function sectionEnrollment(overrides = {}) {
       subjectName: 'Bases de Datos',
       sectionName: 'Comisión B',
       schedule: 'Lun y Mié 19:00–21:00',
+      slots: [],
       instructorTitular: 'Marcos Giménez',
       status: 'IN_PROGRESS',
       ...overrides,
@@ -36,7 +37,7 @@ export function sectionEnrollment(overrides = {}) {
 export function studentHomeHandlers({
   enrollments = [programEnrollment()],
   sectionEnrollments = [],
-  progress = contractObject('/me/program-enrollments/{id}/progress', { creditosAcumulados: 30, creditosRequeridos: 60 }),
+  progress = contractObject('/me/program-enrollments/{id}/progress', { creditosAcumulados: 30, creditosRequeridos: 60, usesCredits: true }),
   regularity = contractObject('/me/regular-certificates/eligibility', { institutionallyRegular: true, paymentStanding: 'VERIFIED', reasons: [] }),
   courses = [],
   calendar = calendarHandler(() => HttpResponse.json(calendarResponse({ events: [] }))),

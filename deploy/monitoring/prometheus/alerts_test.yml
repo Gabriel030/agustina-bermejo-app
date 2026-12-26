@@ -164,3 +164,22 @@ tests:
               severity: critical
             exp_annotations:
               summary: "La ultima prueba de restauracion exitosa tiene mas de 8 dias (corre los domingos): un backup sin restaurar no es un backup"
+
+  - interval: 1m
+    input_series:
+      - series: 'feedback_attachment_upload_oldest_seconds{job="backend",instance="b:8080"}'
+        values: '90000x120'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: FeedbackAttachmentUploadStuck
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: FeedbackAttachmentUploadStuck
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: backend
+              instance: "b:8080"
+            exp_annotations:
+              summary: "Hay una imagen de feedback sin subir a la central hace mas de 24 horas"
+              description: "Antiguedad de la mas vieja: 1d 1h 0m 0s. Ver el log del backend (FeedbackAttachmentUploadJob), el estado de PanelOutboxSenderJob y si la central acepta la credencial del instituto."

@@ -65,6 +65,14 @@ describe('DiscountDefinitionDetailPage', () => {
     expect(screen.getByLabelText('Aplica a')).toHaveAttribute('readonly');
   });
 
+it('shows the limit day of an early payment discount', async () => {
+  mockDefinition(definition({ id: 3, name: 'Pronto pago 2027', discountType: 'EARLY_PAYMENT', earlyPaymentLimitDay: 10 }));
+  renderDetail(3);
+
+  expect(await screen.findByRole('heading', { name: 'Pronto pago 2027' }, { timeout: 5000 })).toBeInTheDocument();
+  expect(screen.getByText('Paga hasta el día 10')).toBeInTheDocument();
+});
+
   it('closes a promotion directly for the ADMIN with a required reason', async () => {
     mockDefinition(promotion());
     let body;

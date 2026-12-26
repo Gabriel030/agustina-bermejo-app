@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.AssignInstructorRequest;
 import com.red_escuela.backend.academicstructure.dto.SectionInstructorResponse;
 import com.red_escuela.backend.academicstructure.dto.SubjectSectionResponse;
@@ -34,7 +35,7 @@ public class SubjectSectionController {
     @PutMapping("/program-sections/{id}")
     @RequiresPermission(code = "academicstructure.manage_sections")
     public SubjectSectionResponse update(@PathVariable Long id, @RequestBody UpdateSectionRequest request) {
-        return SubjectSectionResponse.from(sectionService.update(id, request));
+        return sectionService.updateAsResponse(id, request);
     }
 
     @PostMapping("/program-sections/{id}/deactivate")
@@ -51,14 +52,16 @@ public class SubjectSectionController {
         sectionService.reactivate(id);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/subjects/{id}/sections")
     public List<SubjectSectionResponse> listBySubject(@PathVariable Long id, @RequestParam(required = false) StatusType status) {
-        return sectionService.listBySubject(id, status).stream().map(SubjectSectionResponse::from).toList();
+        return sectionService.listAsResponses(id, status);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/program-sections/{id}")
     public SubjectSectionResponse get(@PathVariable Long id) {
-        return SubjectSectionResponse.from(sectionService.get(id));
+        return sectionService.getAsResponse(id);
     }
 
     @PostMapping("/program-sections/{id}/instructors")
@@ -69,6 +72,7 @@ public class SubjectSectionController {
         return toResponse(assignment);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/program-sections/{id}/instructors")
     public List<SectionInstructorResponse> listInstructors(@PathVariable Long id) {
         return sectionService.listInstructors(id).stream().map(this::toResponse).toList();

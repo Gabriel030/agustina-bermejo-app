@@ -13,6 +13,7 @@ import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBase
 import { offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useProgram, useUpdateProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
+import { UsesCreditsField } from '@/features/academic-structure/components/UsesCreditsField';
 import {
   countErrors,
   describeSaveError,
@@ -20,6 +21,7 @@ import {
   invalidFieldsSummary,
   validateProgramFields,
 } from '@/features/academic-structure/lib/offeringForm';
+import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 
@@ -69,6 +71,8 @@ function CarreraEditarDatosForm({ id, program }) {
   const [totalYears, setTotalYears] = useState(program.totalYears?.toString() ?? '');
   const [level, setLevel] = useState(program.level ?? '');
   const [teachingMode, setTeachingMode] = useState(program.teachingMode ?? '');
+  const [area, setArea] = useState(program.area ?? '');
+  const [usesCredits, setUsesCredits] = useState(program.usesCredits !== false);
   const [totalCreditsRequired, setTotalCreditsRequired] = useState(program.totalCreditsRequired?.toString() ?? '');
   const [totalHoursRequired, setTotalHoursRequired] = useState(program.totalHoursRequired?.toString() ?? '');
   const [graduationProfile, setGraduationProfile] = useState(program.graduationProfile ?? '');
@@ -81,6 +85,8 @@ function CarreraEditarDatosForm({ id, program }) {
     totalYears !== (program.totalYears?.toString() ?? '') ||
     level !== (program.level ?? '') ||
     teachingMode !== (program.teachingMode ?? '') ||
+    area !== (program.area ?? '') ||
+    usesCredits !== (program.usesCredits !== false) ||
     totalCreditsRequired !== (program.totalCreditsRequired?.toString() ?? '') ||
     totalHoursRequired !== (program.totalHoursRequired?.toString() ?? '') ||
     graduationProfile !== (program.graduationProfile ?? '') ||
@@ -90,7 +96,7 @@ function CarreraEditarDatosForm({ id, program }) {
   async function handleGuardar() {
     const found = validateProgramFields(
       { name, totalYears, totalCreditsRequired, totalHoursRequired },
-      { requireCredits: false },
+      { requireCredits: false, usesCredits },
     );
     setErrors(found);
     setSubmitError(null);
@@ -101,7 +107,9 @@ function CarreraEditarDatosForm({ id, program }) {
         totalYears: parseInt(totalYears),
         level: level || null,
         teachingMode: teachingMode || null,
-        ...(totalCreditsRequired && { totalCreditsRequired: parseInt(totalCreditsRequired) }),
+        ...(area && { area }),
+        usesCredits,
+        ...(usesCredits && totalCreditsRequired && { totalCreditsRequired: parseInt(totalCreditsRequired) }),
         totalHoursRequired: totalHoursRequired ? parseInt(totalHoursRequired) : null,
         graduationProfile: graduationProfile.trim() || null,
         admissionRequirements: admissionRequirements.trim() || null,
@@ -139,15 +147,18 @@ function CarreraEditarDatosForm({ id, program }) {
                 onChange={(e) => setTotalYears(e.target.value)}
               />
             </FormField>
-            <FormField id="program-credits" label="Créditos requeridos" optional error={errors.totalCreditsRequired}>
-              <Input
-                {...fieldProps('program-credits', errors.totalCreditsRequired)}
-                type="number"
-                min={0}
-                value={totalCreditsRequired}
-                onChange={(e) => setTotalCreditsRequired(e.target.value)}
-              />
-            </FormField>
+            <UsesCreditsField value={usesCredits} onChange={setUsesCredits} />
+            {usesCredits && (
+              <FormField id="program-credits" label="Créditos requeridos" optional error={errors.totalCreditsRequired}>
+                <Input
+                  {...fieldProps('program-credits', errors.totalCreditsRequired)}
+                  type="number"
+                  min={0}
+                  value={totalCreditsRequired}
+                  onChange={(e) => setTotalCreditsRequired(e.target.value)}
+                />
+              </FormField>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -158,6 +169,14 @@ function CarreraEditarDatosForm({ id, program }) {
               value={teachingMode}
               onChange={setTeachingMode}
               options={TEACHING_MODE_OPTIONS}
+            />
+
+            <SelectField
+              id="program-area"
+              label="Categoría"
+              value={area}
+              onChange={setArea}
+              options={CATEGORY_OPTIONS}
             />
           </div>
 

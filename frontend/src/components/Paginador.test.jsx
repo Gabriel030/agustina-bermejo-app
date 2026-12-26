@@ -53,4 +53,10 @@ describe('Paginador', () => {
 
     expect(screen.getByRole('status').parentElement).toHaveClass('flex-col', 'sm:flex-row', 'sm:justify-between', 'border-t');
   });
+
+  it('names the counted unit in the summary when a noun is given', () => {
+    render(<Paginador page={2} totalPages={3} onChange={vi.fn()} total={25} pageSize={10} rangeNoun="versiones" alwaysShowRange />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando versiones 11–20 de 25');
+  });
 });

@@ -46,6 +46,16 @@ public class SubjectSection {
         return subject != null && subject.getEvaluationSchemeId() != null ? subject.getEvaluationSchemeId() : evaluationSchemeId;
     }
 
+    @Column(name = "grading_rule_set_id")
+    private Long gradingRuleSetId;
+
+    public Long effectiveGradingRuleSetId() {
+        if (gradingRuleSetId != null) {
+            return gradingRuleSetId;
+        }
+        return subject == null ? null : subject.getGradingRuleSetId();
+    }
+
     @Column(name = "schedule")
     private String schedule;
 
@@ -85,6 +95,10 @@ public class SubjectSection {
 
     public boolean isOpenForEnrollment() {
         return getStatus() == StatusType.ACTIVE && (academicOfferingCycle == null || academicOfferingCycle.isOpenForEnrollment());
+    }
+
+    public boolean hasApprovedSchedule() {
+        return academicOfferingCycle != null && academicOfferingCycle.getStatus() == AcademicOfferingCycleStatus.APPROVED;
     }
 
     public boolean isOfferingApproved() {

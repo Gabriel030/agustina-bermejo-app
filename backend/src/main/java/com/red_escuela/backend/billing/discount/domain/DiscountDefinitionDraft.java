@@ -9,7 +9,7 @@ import java.time.LocalDate;
 public record DiscountDefinitionDraft(String name, DiscountDefinitionType discountType, InvoiceType applicableInvoiceType, MonetaryAdjustment calculation,
                                       Integer installmentsTotal, LocalDate availableFrom, LocalDate availableUntil, int priority, Money capPerInvoice,
                                       Long programId, Long programCohortId, Long courseId, LocalDate enrollmentWindowFrom, LocalDate enrollmentWindowTo,
-                                      Integer quota) {
+                                      Integer quota, Integer earlyPaymentLimitDay) {
 
     public boolean hasOfferingScope() {
         return programId != null || courseId != null;

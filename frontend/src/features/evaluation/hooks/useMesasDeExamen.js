@@ -25,6 +25,7 @@ export function useInstructores() {
 function invalidarMesa(queryClient, id) {
   queryClient.invalidateQueries({ queryKey: ['exam-boards', 'detalle', id] });
   queryClient.invalidateQueries({ queryKey: ['exam-boards', id, 'registrations'] });
+  queryClient.invalidateQueries({ queryKey: ['exam-boards', id, 'grade-changes'] });
   queryClient.invalidateQueries({ queryKey: ['exam-boards', 'ALL'] });
 }
 
@@ -88,6 +89,45 @@ export function useCancelarMesa(id) {
 
 export function useDescargarActaMesa(id) {
   return useMutation({
-    mutationFn: () => apiFetchBlob(`/exam-boards/${id}/acta`),
+    mutationFn: (format = 'pdf') => apiFetchBlob(`/exam-boards/${id}/acta?format=${format}`),
+  });
+}
+
+export function useQuitarMiembroTribunal(id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (instructorId) => apiFetch(`/exam-boards/${id}/tribunal/${instructorId}`, { method: 'DELETE' }),
+    onSuccess: () => invalidarMesa(queryClient, id),
+  });
+}
+
+export function useReemplazarMiembroTribunal(id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ instructorId, replacementInstructorId }) =>
+      apiFetch(`/exam-boards/${id}/tribunal/${instructorId}`, { method: 'PUT', body: JSON.stringify({ replacementInstructorId }) }),
+    onSuccess: () => invalidarMesa(queryClient, id),
+  });
+}
+
+export function useCambiarCupoMesa(id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (capacity) => apiFetch(`/exam-boards/${id}/capacity`, { method: 'PUT', body: JSON.stringify({ capacity }) }),
+    onSuccess: () => {
+      invalidarMesa(queryClient, id);
+      invalidarListas(queryClient);
+    },
+  });
+}
+
+export function useReabrirMesa(id) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reason) => apiFetch(`/exam-boards/${id}/reopen`, { method: 'POST', body: JSON.stringify({ reason }) }),
+    onSuccess: () => {
+      invalidarMesa(queryClient, id);
+      invalidarListas(queryClient);
+    },
   });
 }
