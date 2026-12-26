@@ -7718,8 +7718,12 @@
             } ]
           },
           "capPerInvoice" : {
-            "$ref" : "#/components/schemas/Money",
-            "description" : "Opcional; puede venir null"
+            "description" : "Opcional; puede venir null",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           },
           "courseId" : {
             "format" : "int64",
@@ -10405,8 +10409,12 @@
             } ]
           },
           "capPerInvoice" : {
-            "$ref" : "#/components/schemas/Money",
-            "description" : "Opcional; puede venir null"
+            "description" : "Opcional; puede venir null",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           },
           "closedAt" : {
             "format" : "date-time",
@@ -10542,8 +10550,12 @@
             } ]
           },
           "capPerInvoice" : {
-            "$ref" : "#/components/schemas/Money",
-            "description" : "Opcional; puede venir null"
+            "description" : "Opcional; puede venir null",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           },
           "closedAt" : {
             "format" : "date-time",
@@ -17214,7 +17226,6 @@
         "required" : [ "moduleId", "moduleName", "sectionEnrollmentId", "sectionName", "status" ],
         "type" : "object"
       },
-      "MonetaryAdjustment" : { },
       "MonetaryAdjustmentRequest" : {
         "properties" : {
           "amount" : {
@@ -18192,17 +18203,17 @@
         "type" : "object"
       },
       "Nominal" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/MonetaryAdjustment"
-        }, {
-          "properties" : {
-            "amount" : {
-              "$ref" : "#/components/schemas/Money"
-            }
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
           },
-          "type" : "object"
-        } ],
-        "required" : [ "amount" ]
+          "type" : {
+            "enum" : [ "NOMINAL" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "type" ],
+        "type" : "object"
       },
       "NotificationPreferencesResponse" : {
         "properties" : {
@@ -23243,20 +23254,20 @@
         "type" : "object"
       },
       "Proportional" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/MonetaryAdjustment"
-        }, {
-          "properties" : {
-            "rate" : {
-              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
-              "maximum" : 100,
-              "minimum" : 0,
-              "type" : "number"
-            }
+        "properties" : {
+          "ratePercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
           },
-          "type" : "object"
-        } ],
-        "required" : [ "rate" ]
+          "type" : {
+            "enum" : [ "PROPORTIONAL" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "ratePercent", "type" ],
+        "type" : "object"
       },
       "ProspectApplicationResponse" : {
         "properties" : {
@@ -28023,7 +28034,11 @@
             } ]
           },
           "capPerInvoice" : {
-            "$ref" : "#/components/schemas/Money"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           },
           "courseEnrollmentId" : {
             "format" : "int64",
