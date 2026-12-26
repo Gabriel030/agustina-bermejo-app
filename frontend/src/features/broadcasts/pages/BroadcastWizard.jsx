@@ -16,7 +16,19 @@ import { AudienceStep } from '../components/AudienceStep';
 import { MessageStep } from '../components/MessageStep';
 import { ReviewStep } from '../components/ReviewStep';
 import { useAudiencePreview, useConfirmBroadcast, useCreateBroadcast, useSegmentCatalog } from '../hooks/useBroadcasts';
-import { CHANNEL_LABELS, INITIAL_WIZARD_STATE, buildCreatePayload, clearDraft, estimateSendingDays, loadDraft, saveDraft, toSegmentSpec, validateMessage } from '../lib/broadcastWizard';
+import {
+  CAMPAIGN_WITHOUT_RECIPIENTS_NOTICE_ID,
+  CHANNEL_LABELS,
+  INITIAL_WIZARD_STATE,
+  buildCreatePayload,
+  campaignHasNoRecipients,
+  clearDraft,
+  estimateSendingDays,
+  loadDraft,
+  saveDraft,
+  toSegmentSpec,
+  validateMessage,
+} from '../lib/broadcastWizard';
 
 const STEPS = [
   { key: 1, label: 'Canal y categoría' },
@@ -53,6 +65,7 @@ export function BroadcastWizard() {
   const hasCriteria = segmentSpec.criteria.length > 0;
   const previewQuery = useAudiencePreview(previewParams, hasCriteria);
   const preview = hasCriteria ? previewQuery.data : undefined;
+  const campaignWithoutRecipients = campaignHasNoRecipients(state.criteria, catalogKeys, preview);
 
   useEffect(() => {
     if (!created) saveDraft(userId, state);
@@ -143,6 +156,7 @@ export function BroadcastWizard() {
           onCriteria={patchCriteria}
           catalogKeys={catalogKeys}
           preview={preview}
+          campaignWithoutRecipients={campaignWithoutRecipients}
           previewState={{
             isError: previewQuery.isError,
             error: previewQuery.error,
@@ -170,7 +184,13 @@ export function BroadcastWizard() {
           </Button>
         )}
         {state.step < 4 ? (
-          <Button type="button" variant="primary" disabled={!canAdvance} onClick={() => goTo(state.step + 1)}>
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!canAdvance}
+            aria-describedby={state.step === 2 && campaignWithoutRecipients ? CAMPAIGN_WITHOUT_RECIPIENTS_NOTICE_ID : undefined}
+            onClick={() => goTo(state.step + 1)}
+          >
             Siguiente
           </Button>
         ) : (
