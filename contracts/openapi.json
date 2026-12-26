@@ -26856,7 +26856,7 @@
       "SegmentCatalogEntry" : {
         "properties" : {
           "key" : {
-            "enum" : [ "PROGRAM", "SUBJECT", "ENROLLMENT_STATUS", "OVERDUE_DEBT", "STAFF_ROLE" ],
+            "enum" : [ "PROGRAM", "SUBJECT", "ENROLLMENT_STATUS", "OVERDUE_DEBT", "STAFF_ROLE", "CAMPAIGN" ],
             "type" : "string"
           },
           "parameters" : {
@@ -26872,7 +26872,7 @@
       "SegmentCriterionRequest" : {
         "properties" : {
           "key" : {
-            "enum" : [ "PROGRAM", "SUBJECT", "ENROLLMENT_STATUS", "OVERDUE_DEBT", "STAFF_ROLE" ],
+            "enum" : [ "PROGRAM", "SUBJECT", "ENROLLMENT_STATUS", "OVERDUE_DEBT", "STAFF_ROLE", "CAMPAIGN" ],
             "type" : "string"
           },
           "value" : {
