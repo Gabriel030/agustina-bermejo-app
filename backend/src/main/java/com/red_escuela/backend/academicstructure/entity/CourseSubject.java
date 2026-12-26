@@ -62,6 +62,13 @@ public class CourseSubject {
     @Column(name = "evaluation_scheme_id")
     private Long evaluationSchemeId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "syllabus_id")
+    private Syllabus syllabus;
+
+    public Long getSyllabusId() {
+        return syllabus == null ? null : syllabus.getId();
+    }
     @Column(name = "grading_rule_set_id")
     private Long gradingRuleSetId;
 

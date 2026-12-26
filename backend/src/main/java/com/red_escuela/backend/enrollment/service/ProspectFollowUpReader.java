@@ -26,8 +26,11 @@ public class ProspectFollowUpReader {
 
     private final ProspectFollowUpRepository followUpRepository;
     private final PersonNameFinder personNameFinder;
+    private final ProspectInterestFinder interestFinder;
 
-    public ProspectFollowUpReader(ProspectFollowUpRepository followUpRepository, PersonNameFinder personNameFinder) {
+    public ProspectFollowUpReader(ProspectFollowUpRepository followUpRepository, PersonNameFinder personNameFinder,
+                                  ProspectInterestFinder interestFinder) {
+        this.interestFinder = interestFinder;
         this.followUpRepository = followUpRepository;
         this.personNameFinder = personNameFinder;
     }
@@ -42,12 +45,15 @@ public class ProspectFollowUpReader {
         Set<Long> assigneeIds = stored.values().stream().map(ProspectFollowUp::getAssignedPersonId)
                 .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
         Map<Long, String> assigneeNames = personNameFinder.findFullNamesByPersonId(assigneeIds);
+        Map<Long, ProspectInterest> interests = interestFinder.findByStudentIds(studentIds);
         Map<Long, ProspectFollowUpResponse> responses = new HashMap<>();
         for (Long studentId : new HashSet<>(studentIds)) {
             ProspectFollowUp followUp = stored.get(studentId);
-            responses.put(studentId, followUp == null
-                    ? new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, null, INITIAL_VERSION, null)
-                    : ProspectFollowUpResponse.from(followUp, assigneeNameOf(followUp, assigneeNames)));
+            ProspectFollowUpResponse response = followUp == null
+                    ? new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, null, INITIAL_VERSION, null, null, null)
+                    : ProspectFollowUpResponse.from(followUp, assigneeNameOf(followUp, assigneeNames));
+            ProspectInterest interest = interests.get(studentId);
+            responses.put(studentId, interest == null ? response : response.withInterest(interest.programId(), interest.programCohortId()));
         }
         return responses;
     }

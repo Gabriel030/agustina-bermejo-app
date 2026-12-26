@@ -540,4 +540,132 @@ describe('AdministrativoSubjectWizard', () => {
       expect(toastMock.error).toHaveBeenCalledWith('No se puede cambiar la evaluación: ya hay comisiones con notas cargadas.'),
     );
   });
+
+  it('shows the three subject options switched off for a subject that has none', async () => {
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/nueva');
+    await goToTeachingStep(user);
+
+    expect(await screen.findByRole('switch', { name: 'No cuenta para egresar' })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('switch', { name: 'Fuera del promedio' })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('switch', { name: 'Se puede rendir libre' })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('shows the options as they are stored in the subject', async () => {
+    server.use(
+      http.get(`${API}/subjects/5`, () =>
+        HttpResponse.json(subject({ excludedFromGraduation: true, excludedFromAverage: true, freeExamAllowed: false })),
+      ),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/5');
+    await goToTeachingStep(user);
+
+    expect(await screen.findByRole('switch', { name: 'No cuenta para egresar' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('switch', { name: 'Fuera del promedio' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('switch', { name: 'Se puede rendir libre' })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('sends the three subject options when saving', async () => {
+    const puts = [];
+    server.use(
+      http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())),
+      http.put(`${API}/subjects/5`, async ({ request }) => {
+        puts.push(await request.json());
+        return HttpResponse.json(subject());
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/5');
+    await goToTeachingStep(user);
+
+    await user.click(await screen.findByRole('switch', { name: 'No cuenta para egresar' }));
+    await user.click(screen.getByRole('switch', { name: 'Fuera del promedio' }));
+    await user.click(screen.getByRole('switch', { name: 'Se puede rendir libre' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(puts).toHaveLength(1));
+    expect(puts[0]).toMatchObject({ excludedFromGraduation: true, excludedFromAverage: true, freeExamAllowed: true });
+  });
+
+  it('does not preview the graduation impact when only the average option changes', async () => {
+    const impactQueries = [];
+    server.use(
+      http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())),
+      http.get(`${API}/subjects/5/graduation-impact`, ({ request }) => {
+        impactQueries.push(new URL(request.url).searchParams.get('excludedFromGraduation'));
+        return HttpResponse.json({ subjectId: 5, excludedFromGraduation: true, affectedCount: 0, affected: [] });
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/5');
+    await goToTeachingStep(user);
+
+    await user.click(await screen.findByRole('switch', { name: 'Fuera del promedio' }));
+
+    expect(await screen.findByRole('switch', { name: 'Fuera del promedio' })).toHaveAttribute('aria-checked', 'true');
+    expect(impactQueries).toEqual([]);
+    expect(screen.queryByText('Los créditos requeridos del plan no se ajustan solos')).toBeNull();
+  });
+
+  it('previews the students whose graduation status changes when the subject stops counting for graduation', async () => {
+    const impactQueries = [];
+    server.use(
+      http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())),
+      http.get(`${API}/subjects/5/graduation-impact`, ({ request }) => {
+        impactQueries.push(new URL(request.url).searchParams.get('excludedFromGraduation'));
+        return HttpResponse.json({
+          subjectId: 5,
+          excludedFromGraduation: true,
+          affectedCount: 2,
+          affected: [
+            { programEnrollmentId: 1, studentName: 'Valeria Domínguez', subjectApproved: true, eligibleToCompleteNow: false, eligibleToCompleteAfter: true },
+            { programEnrollmentId: 2, studentName: 'Lucía Benítez', subjectApproved: false, eligibleToCompleteNow: true, eligibleToCompleteAfter: true },
+          ],
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/5');
+    await goToTeachingStep(user);
+
+    await user.click(await screen.findByRole('switch', { name: 'No cuenta para egresar' }));
+
+    expect(await screen.findByText('Valeria Domínguez')).toBeInTheDocument();
+    expect(screen.getByText('Lucía Benítez')).toBeInTheDocument();
+    expect(screen.getByText('2 matrículas cambian')).toBeInTheDocument();
+    expect(screen.getByText('Los créditos requeridos del plan no se ajustan solos')).toBeInTheDocument();
+    expect(impactQueries).toEqual(['true']);
+  });
+
+  it('says that no enrollment changes when the subject stops counting for graduation and nobody is affected', async () => {
+    server.use(http.get(`${API}/subjects/5`, () => HttpResponse.json(subject())));
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/5');
+    await goToTeachingStep(user);
+
+    await user.click(await screen.findByRole('switch', { name: 'No cuenta para egresar' }));
+
+    expect(await screen.findByText('Ninguna matrícula cambia de estado con esta opción.')).toBeInTheDocument();
+  });
+
+  it('does not preview the graduation impact before the subject is saved', async () => {
+    const impactQueries = [];
+    server.use(
+      http.get(`${API}/subjects/9/graduation-impact`, ({ request }) => {
+        impactQueries.push(new URL(request.url).searchParams.get('excludedFromGraduation'));
+        return HttpResponse.json({ subjectId: 9, excludedFromGraduation: true, affectedCount: 0, affected: [] });
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/administrativo/gestion-academica/nueva');
+    await user.type(screen.getByPlaceholderText('MAT1'), 'QGA');
+    await user.type(screen.getByPlaceholderText('Matemática I'), 'Química');
+    await user.type(screen.getByPlaceholderText('3'), '4');
+    await goToTeachingStep(user);
+    await user.click(await screen.findByRole('switch', { name: 'No cuenta para egresar' }));
+
+    expect(screen.queryByText('Los créditos requeridos del plan no se ajustan solos')).toBeNull();
+    expect(impactQueries).toEqual([]);
+  });
 });
