@@ -32,7 +32,7 @@ const MODULE_STATUS_CONFIG = {
   INACTIVE: { label: 'Inactivo', tone: 'neutral' },
 };
 
-function ModuleRow({ mod }) {
+function ModuleRow({ mod, courseId }) {
   const cfg = MODULE_STATUS_CONFIG[mod.status] ?? { label: mod.status, tone: 'neutral' };
   return (
     <div className="flex w-full items-center gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60">
@@ -49,6 +49,9 @@ function ModuleRow({ mod }) {
         )}
       </div>
       {mod.status === 'INACTIVE' && <StatusPill tone={cfg.tone}>{cfg.label}</StatusPill>}
+      <Button variant="outline" size="sm" asChild>
+        <Link to={`/administrativo/gestion-academica/cursos/${courseId}/modulos/${mod.id}/programa`}>Programa</Link>
+      </Button>
     </div>
   );
 }
@@ -265,7 +268,7 @@ export function CursoDetalle() {
           <Card className="p-2">
             <div className="divide-y divide-neutral-bg">
               {sortedModules.map((mod) => (
-                <ModuleRow key={mod.id} mod={mod} />
+                <ModuleRow key={mod.id} mod={mod} courseId={id} />
               ))}
             </div>
           </Card>
