@@ -166,6 +166,14 @@ class CreditNoteIssuingPoliciesTest {
     }
 
     @Test
+    void earlyPaymentDiscountIsAllowedOnlyOnAPaidInvoiceThatCreditsFreeBalance() {
+        Policy<CreditNoteIssuingContext> policy = new CreditNoteReasonAllowedPolicy();
+
+        assertThat(allows(policy, context(command(CreditNoteReason.EARLY_PAYMENT_DISCOUNT, "x", CreditNoteDestination.FREE_CREDIT, "1.00"), reducedByFortyThousandAndPaid()))).isTrue();
+        assertThat(allows(policy, context(command(CreditNoteReason.EARLY_PAYMENT_DISCOUNT, "x", CreditNoteDestination.DEBT_OFFSET, "1.00"), unpaid()))).isFalse();
+    }
+
+    @Test
     void waitlistExpiredIsAllowedOnlyOnAPaidInvoiceThatCreditsFreeBalance() {
         Policy<CreditNoteIssuingContext> policy = new CreditNoteReasonAllowedPolicy();
 
