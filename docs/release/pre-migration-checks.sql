@@ -429,6 +429,9 @@ begin
       ('prospect_follow_up', 'source', array['INFORMATIVE_SESSION', 'OTHER', 'REFERRAL', 'SOCIAL_MEDIA', 'WALK_IN', 'WEB']),
       ('prospect_follow_up', 'stage', array['APPLICATION_SUBMITTED', 'CONTACTED', 'DOCUMENTATION', 'ENROLLED', 'LOST', 'MEETING', 'NEW']),
       ('subject_section_instructor', 'role', array['ASSISTANT', 'GUEST', 'LAB', 'LEAD', 'PRACTICAL']),
+      ('syllabus', 'origin_kind', array['COURSE_SUBJECT', 'SUBJECT']),
+      ('syllabus_reference', 'kind', array['BASIC', 'COMPLEMENTARY']),
+      ('syllabus_version', 'status', array['DRAFT', 'PUBLISHED']),
       ('term', 'enrollment_override', array['CLOSED', 'OPEN']),
       ('term', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('verifiable_document', 'document_type', array['APPROVED_SUBJECTS_CERTIFICATE', 'EXAM_CERTIFICATE', 'EXAM_REGISTRATION_CERTIFICATE', 'GRADUATION_CERTIFICATE', 'INTERMEDIATE_TITLE_CERTIFICATE', 'REGULAR_STUDENT_CERTIFICATE']),
@@ -1406,6 +1409,8 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V744] subject suma excluded_from_graduation, excluded_from_average y free_exam_allowed como boolean not null default false: las filas existentes quedan con el comportamiento actual (la materia cuenta para egresar, entra al promedio y no se rinde libre), no requiere chequeo previo.
 \echo [V740] prospect_campaign_attribution, campaign_conversion y campaign_enrollment_reservation son tablas nuevas, y solo se amplia el CHECK ck_audit_log_action con CAMPAIGN_PROSPECT_ATTRIBUTED y CAMPAIGN_RESERVATION_REJECTED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
+
+\echo [V745] Crea las tablas syllabus, syllabus_version y sus hijos, agrega subject.syllabus_id y course_subject.syllabus_id (nulas) y amplia los CHECK ck_audit_log_action y ck_audit_log_entity_type (solo los amplia): no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo.
 
 \echo ===== fin =====
 
