@@ -36,13 +36,14 @@ public class PlanCorrectionConfirmer {
     private final CurrentActorFinder currentActorFinder;
     private final ObjectMapper objectMapper;
     private final EntityManager entityManager;
+    private final PlanCorrectionAnnouncer announcer;
     private final Clock clock;
 
     public PlanCorrectionConfirmer(PlanStudentStandingsPort standingsPort,
             PlanOpenTransferBatchPort openTransferBatchPort, PlanCorrectionApplier applier,
             PlanStructureFingerprinter fingerprinter, PlanStructureCorrectionRepository correctionRepository,
             CurrentActorFinder currentActorFinder, ObjectMapper objectMapper, EntityManager entityManager,
-            Clock clock) {
+            PlanCorrectionAnnouncer announcer, Clock clock) {
         this.standingsPort = standingsPort;
         this.openTransferBatchPort = openTransferBatchPort;
         this.applier = applier;
@@ -51,6 +52,7 @@ public class PlanCorrectionConfirmer {
         this.currentActorFinder = currentActorFinder;
         this.objectMapper = objectMapper;
         this.entityManager = entityManager;
+        this.announcer = announcer;
         this.clock = clock;
     }
 
@@ -83,6 +85,7 @@ public class PlanCorrectionConfirmer {
                 .affectedEnrollmentIds(objectMapper.writeValueAsString(affectedEnrollmentIds(impact)))
                 .createdAt(LocalDateTime.now(clock))
                 .build());
+        announcer.announce(correction.getId(), planId, request.type(), impact);
         return PlanCorrectionConfirmResponse.of(correction, fingerprinter.of(planId));
     }
 
