@@ -57,6 +57,11 @@ public class CurriculumPlanEnrollmentActivityLookup implements CurriculumPlanEnr
     }
 
     @Override
+    public boolean hasEnrollmentsInCohort(Long cohortId) {
+        return programEnrollmentRepository.existsByProgramCohortId(cohortId);
+    }
+
+    @Override
     public Map<Long, SubjectStudentActivity> countStudentsBySubject(Long planId, Collection<Long> subjectIds) {
         List<Long> enrollmentIds = programEnrollmentRepository.findIdsByPlanIdAndStatusIn(planId, STATUSES_BOUND_TO_PLAN);
         Map<Long, Map<Long, SubjectStanding>> standings = subjectApprovalLookup.findStandings(enrollmentIds, subjectIds,
