@@ -19,6 +19,7 @@ import { ContactDialog } from '@/features/crm/components/ContactDialog';
 import { LossDialog, ReopenDialog } from '@/features/crm/components/StageActionDialogs';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { CrmNotice } from '@/features/crm/components/CrmNotice';
+import { ProspectCampaignBanner } from '@/features/crm/components/ProspectCampaignBanner';
 import { TaskDialog } from '@/features/crm/components/TaskDialog';
 import {
   useChangeFollowUp,
@@ -179,6 +180,7 @@ function PanelContent({ prospectId, prospectName, followUp, reload, assignees, c
   return (
     <>
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+        <ProspectCampaignBanner programId={followUp.programId} cohortId={followUp.programCohortId} />
         {!canManage && (
           <ReadOnlyNotice>Tu rol puede ver este interesado pero no modificarlo. Para cambiarlo pedile acceso a un ADMIN.</ReadOnlyNotice>
         )}
