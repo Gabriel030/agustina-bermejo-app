@@ -38,6 +38,8 @@ import { todayIsoDate } from '@/lib/billing';
 import { useMyModules } from '@/hooks/useMyModules';
 import { PanelAgregarMateria } from './PanelAgregarMateria';
 import { PanelCorrelativas } from './PanelCorrelativas';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { PlanCorrectionHistory } from '@/features/academic-structure/components/PlanCorrectionHistory';
 import { ProgramSubjectSheet } from '@/features/academic-structure/components/ProgramSubjectSheet';
 import { PlanDetailsSheet } from '@/features/academic-structure/components/PlanDetailsSheet';
 import { ElectiveGroupSheet } from '@/features/academic-structure/components/ElectiveGroupSheet';
@@ -233,6 +235,8 @@ export function CarreraDetalle() {
   const subjectsUnavailable = shownSubjects.isError && !shownSubjects.data;
   const noOpenPlan = planList.length > 0 && !planList.some((plan) => isOpenToday(plan, today));
   const planEditable = canEditSubjects(shownPlan);
+  const { permissionCodes } = useMyPermissions();
+  const canManagePrograms = permissionCodes?.has('academicstructure.manage_programs') ?? false;
   const canOpenSubject = planEditable || Boolean(shownPlan?.locked);
   const usesCredits = (shownPlan ?? program)?.usesCredits !== false;
   const tabsListRef = useRef(null);
@@ -614,6 +618,7 @@ export function CarreraDetalle() {
                       </div>
                     </Card>
                   )}
+                  {shownPlan?.locked && canManagePrograms && <PlanCorrectionHistory planId={shownPlan.id} />}
                   {yearBlocks.length === 0 && (
                     <Card className="p-6">
                       <EmptyState
@@ -682,6 +687,7 @@ export function CarreraDetalle() {
         onClose={() => setCorrelativasOpen(false)}
         programId={id}
         planId={shownPlan?.id ?? null}
+        plan={shownPlan}
         programSubjectId={correlativaPs?.id}
         subjectName={correlativaPs?.subjectName}
         planLabel={shownPlan ? `versión ${shownPlan.versionNumber}` : undefined}

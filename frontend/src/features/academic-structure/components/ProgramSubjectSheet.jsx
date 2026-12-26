@@ -8,6 +8,7 @@ import { Notice } from '@/components/Notice';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
 import { useElectiveGroups, useProgramElectiveGroups, useUpdateProgramSubject } from '@/features/academic-structure/hooks/usePrograms';
+import { PlanCorrectionDialog } from '@/features/academic-structure/components/PlanCorrectionDialog';
 import { useCanCorrectLockedPlan } from '@/features/academic-structure/hooks/useCanCorrectLockedPlan';
 import {
   TERM_OPTIONS,
@@ -40,7 +41,7 @@ function LockedNotice({ plan, canCorrect }) {
   return (
     <div className="flex flex-col gap-2">
       <Notice tone="warning" icon={Lock} title={describeEnrolledStudentsNotice(plan.enrolledStudentCount)}>
-        Los datos están en solo lectura.
+        {canCorrect ? 'Cada cambio pasa por una revisión de impacto antes de aplicarse.' : 'Los datos están en solo lectura.'}
       </Notice>
       {!canCorrect && <p className="text-size-12 text-ink-faint">{NON_DIRECTOR_REASON}</p>}
     </div>
@@ -53,10 +54,12 @@ export function ProgramSubjectSheet({ open, onClose, programSubject, programId, 
   const groupOptions = useGroupOptions(programId);
   const [form, setForm] = useState(() => subjectFormOf(programSubject));
   const [failure, setFailure] = useState(null);
+  const [correcting, setCorrecting] = useState(false);
   const locked = Boolean(plan?.locked);
+  const readOnly = locked && !canCorrect;
   const errors = validateSubjectForm({ programSubject, form, totalYears, usesCredits });
   const hasErrors = Object.keys(errors).length > 0;
-  const canSave = !locked && hasSubjectChanges(programSubject, form) && !hasErrors;
+  const canSave = hasSubjectChanges(programSubject, form) && !hasErrors;
   const hasYearAndTerm = programSubject.category !== 'ADDITIONAL_MANDATORY';
   const isElective = programSubject.category === 'ELECTIVE';
 
@@ -94,7 +97,7 @@ export function ProgramSubjectSheet({ open, onClose, programSubject, programId, 
                   min={1}
                   max={totalYears ?? 10}
                   value={form.curricularYear}
-                  readOnly={locked}
+                  readOnly={readOnly}
                   onChange={(event) => setField('curricularYear', event.target.value)}
                 />
               </FormField>
@@ -104,7 +107,7 @@ export function ProgramSubjectSheet({ open, onClose, programSubject, programId, 
                 id="subject-term"
                 label="Cuatrimestre"
                 value={form.curricularTerm}
-                disabled={locked}
+                disabled={readOnly}
                 onChange={(value) => setField('curricularTerm', value)}
                 options={TERM_OPTIONS}
               />
@@ -121,7 +124,7 @@ export function ProgramSubjectSheet({ open, onClose, programSubject, programId, 
                   type="number"
                   min={0}
                   value={form.credits}
-                  readOnly={locked}
+                  readOnly={readOnly}
                   onChange={(event) => setField('credits', event.target.value)}
                 />
               </FormField>
@@ -134,7 +137,7 @@ export function ProgramSubjectSheet({ open, onClose, programSubject, programId, 
                 type="number"
                 min={0}
                 value={form.sortOrder}
-                readOnly={locked}
+                readOnly={readOnly}
                 onChange={(event) => setField('sortOrder', event.target.value)}
               />
             </FormField>
@@ -146,7 +149,7 @@ export function ProgramSubjectSheet({ open, onClose, programSubject, programId, 
             id="subject-elective-group"
             label="Grupo electivo"
             value={form.electiveGroupId}
-            disabled={locked}
+            disabled={readOnly}
             onChange={(value) => setField('electiveGroupId', value)}
             options={groupOptions}
           />
@@ -160,14 +163,29 @@ export function ProgramSubjectSheet({ open, onClose, programSubject, programId, 
 
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={onClose}>
-            {locked ? 'Cerrar' : 'Cancelar'}
+            {readOnly ? 'Cerrar' : 'Cancelar'}
           </Button>
           {!locked && (
             <Button variant="primary" loading={updateSubject.isPending} disabled={!canSave} onClick={handleSave}>
               Guardar
             </Button>
           )}
+          {locked && canCorrect && (
+            <Button variant="primary" disabled={!canSave} onClick={() => setCorrecting(true)}>
+              Revisar impacto
+            </Button>
+          )}
         </div>
+        {correcting && (
+          <PlanCorrectionDialog
+            open
+            onClose={() => setCorrecting(false)}
+            planId={plan.id}
+            correction={{ type: 'UPDATE_SUBJECT', targetId: programSubject.id, subjectChange: changedSubjectBody(programSubject, form) }}
+            title={`Modificar ${programSubject.subjectName}`}
+            context={`${programSubject.subjectName} · ${plan.name}.`}
+          />
+        )}
       </SheetContent>
     </Sheet>
   );
