@@ -70,6 +70,32 @@ describe('CarreraDetalle confirmations', () => {
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
+  it('asks for a reason when the program has students enrolled and sends it with the deactivation', async () => {
+    const bodies = [];
+    const onDeactivate = async ({ request }) => {
+      const text = await request.text();
+      bodies.push(text ? JSON.parse(text) : null);
+      if (bodies.length === 1) return HttpResponse.json(errorBody('PROGRAM_HAS_ENROLLED_STUDENTS'), { status: 409 });
+      return new HttpResponse(null, { status: 204 });
+    };
+    mount({ onDeactivate });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Desactivar' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Desactivar' }));
+
+    const reasonField = await within(dialog).findByLabelText('Motivo (obligatorio)');
+    const confirm = within(dialog).getByRole('button', { name: 'Desactivar' });
+    expect(confirm).toBeDisabled();
+    await user.type(reasonField, 'Cierre por baja matrícula');
+    await user.click(confirm);
+
+    await waitFor(() => expect(bodies).toEqual([null, { reason: 'Cierre por baja matrícula' }]));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(toast.success).toHaveBeenCalledWith('Carrera desactivada');
+  });
+
   it('asks before retiring from the catalog and only calls the API on confirm', async () => {
     const onCatalog = vi.fn(() => HttpResponse.json(PROGRAM));
     mount({ onCatalog });

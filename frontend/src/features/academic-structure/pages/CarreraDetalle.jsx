@@ -15,7 +15,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   useProgram,
   useProgramSubjects,
-  useDeactivateProgram,
   useActivateProgram,
   useSetProgramCatalogVisibility,
   useDeactivateProgramSubject,
@@ -47,6 +46,7 @@ import { AniosLectivosSection } from '@/features/academic-structure/components/A
 import { ProgramAttendanceRegimeCard } from '@/features/academic-structure/components/ProgramAttendanceRegimeCard';
 import { CohortesSection } from '@/features/academic-structure/components/CohortesSection';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
+import { ProgramDeactivateDialog } from '@/features/academic-structure/components/ProgramDeactivateDialog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 
 const CATEGORY_LABELS = {
@@ -254,7 +254,6 @@ export function CarreraDetalle() {
       { replace: true },
     );
   }, [activeTab, shownPlanId, requestedVersion, setSearchParams]);
-  const deactivateProgram = useDeactivateProgram();
   const activateProgram = useActivateProgram();
   const setCatalogVisibility = useSetProgramCatalogVisibility();
   const deactivateProgramSubject = useDeactivateProgramSubject();
@@ -331,17 +330,10 @@ export function CarreraDetalle() {
     }
   }
 
-  async function handleToggleStatus() {
-    const isActive = program?.status === 'ACTIVE';
+  async function handleActivate() {
     try {
-      if (isActive) {
-        await deactivateProgram.mutateAsync(id);
-        toast.success('Carrera desactivada');
-        setConfirmAction(null);
-      } else {
-        await activateProgram.mutateAsync(id);
-        toast.success('Carrera activada');
-      }
+      await activateProgram.mutateAsync(id);
+      toast.success('Carrera activada');
     } catch {
       toast.error('No se pudo cambiar el estado de la carrera.');
     }
@@ -436,8 +428,8 @@ export function CarreraDetalle() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => (isActive ? setConfirmAction('deactivate') : handleToggleStatus())}
-                loading={deactivateProgram.isPending || activateProgram.isPending}
+                onClick={() => (isActive ? setConfirmAction('deactivate') : handleActivate())}
+                loading={activateProgram.isPending}
                 className={isActive ? 'text-danger hover:border-danger/50 hover:text-danger' : ''}
               >
                 {isActive ? (
@@ -703,14 +695,11 @@ export function CarreraDetalle() {
         onConfirm={handleConfirmRemove}
       />
 
-      <ConfirmActionDialog
+      <ProgramDeactivateDialog
         open={confirmAction === 'deactivate'}
+        programId={id}
         onOpenChange={(o) => !o && setConfirmAction(null)}
-        title="Desactivar carrera"
-        description="La carrera va a quedar inactiva. Podés volver a activarla más adelante."
-        confirmLabel="Desactivar"
-        pending={deactivateProgram.isPending}
-        onConfirm={handleToggleStatus}
+        onDeactivated={() => toast.success('Carrera desactivada')}
       />
 
       <ConfirmActionDialog
