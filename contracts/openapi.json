@@ -12518,6 +12518,10 @@
             "enum" : [ "PROGRAM", "COURSE" ],
             "type" : "string"
           },
+          "paymentDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "period" : {
             "type" : "string"
           }
@@ -27339,6 +27343,13 @@
             "format" : "date",
             "type" : "string"
           },
+          "earlyPayment" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SimulatedEarlyPaymentResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "existingInvoiceId" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
@@ -27386,7 +27397,7 @@
             } ]
           }
         },
-        "required" : [ "discounts", "dueDate", "existingInvoiceId", "feeType", "listPrice", "marketingDiscount", "outcome", "priceWithMarketing", "rejectionCodes", "total" ],
+        "required" : [ "discounts", "dueDate", "earlyPayment", "existingInvoiceId", "feeType", "listPrice", "marketingDiscount", "outcome", "priceWithMarketing", "rejectionCodes", "total" ],
         "type" : "object"
       },
       "SimulatedDiscountResponse" : {
@@ -27416,6 +27427,38 @@
           }
         },
         "required" : [ "discardCode", "discardReason", "discountType", "name", "priority", "saving", "winner" ],
+        "type" : "object"
+      },
+      "SimulatedEarlyPaymentResponse" : {
+        "properties" : {
+          "appliedDiscount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "applies" : {
+            "type" : "boolean"
+          },
+          "credit" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "discardCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "discountDefinitionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "limitDay" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "saving" : {
+            "$ref" : "#/components/schemas/Money"
+          }
+        },
+        "required" : [ "appliedDiscount", "applies", "credit", "discardCode", "discountDefinitionId", "limitDay", "name", "saving" ],
         "type" : "object"
       },
       "SkippedPrerequisite" : {

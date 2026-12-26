@@ -45,6 +45,7 @@ export function feeSimulationCharge(overrides = {}) {
     priceWithMarketing: simulationMoney('72000.00'),
     total: simulationMoney('50400.00'),
     rejectionCodes: [],
+    earlyPayment: null,
     discounts: [
       feeSimulationDiscount(),
       feeSimulationDiscount({
