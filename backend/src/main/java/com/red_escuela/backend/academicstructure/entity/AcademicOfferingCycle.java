@@ -70,12 +70,6 @@ public class AcademicOfferingCycle {
         }
     }
 
-    public void ensureDraft() {
-        if (status != AcademicOfferingCycleStatus.DRAFT) {
-            throw new CycleNotEditableException(id, status);
-        }
-    }
-
     public void submitForApproval() {
         ensureEditable();
         status = AcademicOfferingCycleStatus.PENDING_APPROVAL;

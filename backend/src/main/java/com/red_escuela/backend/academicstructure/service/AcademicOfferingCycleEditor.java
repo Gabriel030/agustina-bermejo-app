@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.exception.CycleAlreadyInProgressException;
 import com.red_escuela.backend.academicstructure.exception.CycleHasSectionsException;
+import com.red_escuela.backend.academicstructure.exception.CycleNotEditableException;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
@@ -63,7 +64,9 @@ public class AcademicOfferingCycleEditor {
     private AcademicOfferingCycle lockDraftWithoutSections(Long cycleId) {
         AcademicOfferingCycle cycle = cycleRepository.findByIdForUpdate(cycleId)
                 .orElseThrow(() -> new CycleNotFoundException(cycleId));
-        cycle.ensureDraft();
+        if (cycle.getStatus() != AcademicOfferingCycleStatus.DRAFT) {
+            throw new CycleNotEditableException(cycleId, cycle.getStatus());
+        }
         boolean hasSections = !subjectSectionRepository.findByAcademicOfferingCycleId(cycleId).isEmpty()
                 || !courseSectionRepository.findByAcademicOfferingCycleId(cycleId).isEmpty();
         if (hasSections) {
