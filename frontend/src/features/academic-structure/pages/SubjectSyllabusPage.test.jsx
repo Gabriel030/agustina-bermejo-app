@@ -64,18 +64,17 @@ describe('SubjectSyllabusPage', () => {
     vi.clearAllMocks();
   });
 
-  it('given an own program with a draft, when it opens, then the draft content is shown and can be published', async () => {
+  it('given an own program with a draft, when it opens, then the draft is editable and the publish action names its version', async () => {
     mockSubjectAndPermissions();
     mockStatefulProgram(ownProgramView());
     mountSubjectProgram();
 
-    expect(await screen.findByLabelText('Síntesis')).toHaveValue('Síntesis en borrador');
-    expect(screen.getByRole('button', { name: 'Publicar' })).toBeEnabled();
-    expect(screen.getByText('Vigente: versión 1')).toBeInTheDocument();
-    expect(screen.getByText('Borrador en curso')).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: 'Síntesis introductoria' })).toHaveValue('Síntesis en borrador');
+    expect(screen.getByText('Borrador · versión 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publicar versión 2' })).toBeEnabled();
   });
 
-  it('given a published program without draft, when the user creates a draft, then the form becomes editable', async () => {
+  it('given a published program, when the user edits it, then a draft is created from the current version and the form becomes editable', async () => {
     const user = userEvent.setup();
     mockSubjectAndPermissions();
     let view = ownProgramView({ draft: null, versions: [syllabusVersionSummaryFixture(publishedVersion)] });
@@ -88,38 +87,45 @@ describe('SubjectSyllabusPage', () => {
     );
     mountSubjectProgram();
 
-    expect(await screen.findByLabelText('Síntesis')).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: 'Crear borrador' }));
+    expect(await screen.findByText('Síntesis publicada')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Editar programa' }));
 
-    await waitFor(() => expect(screen.getByLabelText('Síntesis')).toBeEnabled());
+    expect(await screen.findByRole('textbox', { name: 'Síntesis introductoria' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeInTheDocument();
   });
 
-  it('given an unsaved edit, when the user looks at publishing, then publishing waits until the draft is saved', async () => {
+  it('given an unsaved edit, when the user saves the draft, then the confirmation is shown and the status reflects the save', async () => {
     const user = userEvent.setup();
     mockSubjectAndPermissions();
     mockStatefulProgram(ownProgramView());
     mountSubjectProgram();
 
-    const introduction = await screen.findByLabelText('Síntesis');
+    const introduction = await screen.findByRole('textbox', { name: 'Síntesis introductoria' });
     await user.type(introduction, ' revisada');
-    expect(screen.getByRole('button', { name: 'Publicar' })).toBeDisabled();
+    expect(screen.getByText('Hay cambios sin guardar')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Publicar' })).toBeEnabled());
-    expect(toastMock.success).toHaveBeenCalledWith('Borrador guardado');
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Borrador guardado.'));
+    expect(screen.getByText('Borrador guardado, sin cambios pendientes')).toBeInTheDocument();
   });
 
-  it('given a unit without title, when the draft is open, then publishing is blocked with the reason', async () => {
+  it('given a unit without title, when the user publishes, then the form explains the problem and the dialog does not open', async () => {
+    const user = userEvent.setup();
     mockSubjectAndPermissions();
     mockStatefulProgram(
-      ownProgramView({ draft: syllabusVersionFixture({ id: 102, number: 2, status: 'DRAFT', publishedAt: null, units: [{ title: '', content: '', topics: [] }] }) }),
+      ownProgramView({
+        draft: syllabusVersionFixture({ id: 102, number: 2, status: 'DRAFT', publishedAt: null, units: [{ title: '', content: 'Texto', topics: [] }] }),
+      }),
     );
     mountSubjectProgram();
 
-    expect(await screen.findByRole('button', { name: 'Publicar' })).toBeDisabled();
-    expect(screen.getByText('Falta el título de una unidad.')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Publicar versión 2' }));
+
+    expect(await screen.findByText('No se puede publicar todavía')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Título de la unidad' })).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Poné un título para poder publicar.')).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
   it('given a draft ready to publish, when the user confirms, then the publish request runs and the version is announced', async () => {
@@ -135,13 +141,42 @@ describe('SubjectSyllabusPage', () => {
     );
     mountSubjectProgram();
 
-    await user.click(await screen.findByRole('button', { name: 'Publicar' }));
+    await user.click(await screen.findByRole('button', { name: 'Publicar versión 2' }));
     const dialog = await screen.findByRole('alertdialog');
-    expect(within(dialog).getByText(/Lo comparten 2 materias/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+    expect(within(dialog).getByRole('heading', { name: '¿Publicar la versión 2?' })).toBeInTheDocument();
+    expect(within(dialog).getByText('Vigente hoy: v1')).toBeInTheDocument();
+    expect(within(dialog).getByText(/La van a ver 2 materias apenas publiques/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar versión 2' }));
 
     await waitFor(() => expect(publishRequests).toBe(1));
-    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Versión 2 publicada'));
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Se publicó la versión 2. Ya la ven 2 materias.'));
+  });
+
+  it('given unsaved changes, when the user confirms the publish, then the draft is saved before publishing', async () => {
+    const user = userEvent.setup();
+    let saveRequests = 0;
+    let publishRequests = 0;
+    mockSubjectAndPermissions();
+    mockStatefulProgram(ownProgramView());
+    server.use(
+      http.put(`${API}/subjects/7/syllabus/draft`, () => {
+        saveRequests += 1;
+        return HttpResponse.json(draftVersion);
+      }),
+      http.post(`${API}/subjects/7/syllabus/publish`, () => {
+        publishRequests += 1;
+        return HttpResponse.json(syllabusVersionFixture({ number: 2 }));
+      }),
+    );
+    mountSubjectProgram();
+
+    await user.type(await screen.findByRole('textbox', { name: 'Síntesis introductoria' }), ' final');
+    await user.click(screen.getByRole('button', { name: 'Publicar versión 2' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar versión 2' }));
+
+    await waitFor(() => expect(publishRequests).toBe(1));
+    expect(saveRequests).toBe(1);
   });
 
   it('given the server refuses the publish, when the user confirms, then the domain message is shown and the dialog stays open', async () => {
@@ -155,15 +190,41 @@ describe('SubjectSyllabusPage', () => {
     );
     mountSubjectProgram();
 
-    await user.click(await screen.findByRole('button', { name: 'Publicar' }));
+    await user.click(await screen.findByRole('button', { name: 'Publicar versión 2' }));
     const dialog = await screen.findByRole('alertdialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar versión 2' }));
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('Hay unidades sin título: completalo antes de publicar.'));
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
-  it('given a program associated to another subject, when it opens, then it is read-only and points to the origin', async () => {
+  it('given a draft, when the user discards it from the more menu, then the draft request runs and the published version is shown again', async () => {
+    const user = userEvent.setup();
+    let discardRequests = 0;
+    let view = ownProgramView();
+    mockSubjectAndPermissions();
+    server.use(
+      http.get(`${API}/subjects/7/syllabus`, () => HttpResponse.json(view)),
+      http.delete(`${API}/subjects/7/syllabus/draft`, () => {
+        discardRequests += 1;
+        view = ownProgramView({ draft: null, versions: [syllabusVersionSummaryFixture(publishedVersion)] });
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    mountSubjectProgram();
+
+    await user.click(await screen.findByRole('button', { name: 'Más acciones' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Descartar borrador' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(/Se pierden los cambios del borrador de la versión 2/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Descartar borrador' }));
+
+    await waitFor(() => expect(discardRequests).toBe(1));
+    expect(await screen.findByText('Síntesis publicada')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar borrador' })).not.toBeInTheDocument();
+  });
+
+  it('given a program associated to another subject, when it opens, then it is read-only and offers to stop using it', async () => {
     mockSubjectAndPermissions();
     server.use(
       http.get(`${API}/subjects/7/syllabus`, () =>
@@ -180,19 +241,33 @@ describe('SubjectSyllabusPage', () => {
     );
     mountSubjectProgram();
 
-    expect(await screen.findByText(/Lo edita «Anatomía general»/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Síntesis')).toBeDisabled();
+    expect(await screen.findByText('Programa de Anatomía general')).toBeInTheDocument();
+    expect(screen.getByText('Asociado')).toBeInTheDocument();
+    expect(screen.getByText('Síntesis publicada')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Guardar borrador' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Dejar de asociar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dejar de usar este programa' })).toBeInTheDocument();
   });
 
-  it('given a user who cannot manage subjects, when the program opens, then it shows the read-only notice and no publishing actions', async () => {
+  it('given a user who cannot manage subjects, when the program opens, then it shows the read-only notice and no editing actions', async () => {
     mockSubjectAndPermissions([]);
-    mockStatefulProgram(ownProgramView());
+    mockStatefulProgram(ownProgramView({ draft: null, versions: [syllabusVersionSummaryFixture(publishedVersion)] }));
     mountSubjectProgram();
 
     expect(await screen.findByText('Tu rol puede ver el programa pero no cambiarlo.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Síntesis')).toBeDisabled();
-    expect(screen.queryByRole('button', { name: 'Publicar' })).not.toBeInTheDocument();
+    expect(screen.getByText('Síntesis publicada')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar programa' })).not.toBeInTheDocument();
+  });
+
+  it('given a subject without program, when the user starts loading one, then the blank editor opens with the empty draft', async () => {
+    const user = userEvent.setup();
+    mockSubjectAndPermissions();
+    mockStatefulProgram(syllabusViewFixture({ relation: 'OWN', current: null, draft: null, versions: [], syllabusId: null }));
+    mountSubjectProgram();
+
+    expect(await screen.findByText('Esta materia todavía no tiene programa')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Empezar a cargar el programa' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Síntesis introductoria' })).toHaveValue('');
+    expect(screen.getByText('Borrador · versión 1')).toBeInTheDocument();
   });
 });

@@ -2,224 +2,211 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Ellipsis } from 'lucide-react';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
-import { DisabledReason } from '@/components/DisabledReason';
 import { Notice } from '@/components/Notice';
-import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
-import { StatusPill } from '@/components/StatusPill';
 import { StickyActionBar } from '@/components/StickyActionBar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import {
-  SYLLABUS_RELATION_LABELS,
-  syllabusPublishBlockedReason,
+  syllabusChanges,
+  syllabusSharingLabel,
   syllabusValuesFromVersion,
+  syllabusVersionRows,
   unitsWithoutTitleCount,
 } from '@/features/academic-structure/lib/syllabus';
-import { SyllabusAssociateDialog } from './SyllabusAssociateDialog';
-import { SyllabusDissociateDialog } from './SyllabusDissociateDialog';
-import { SyllabusEditorForm } from './SyllabusEditorForm';
-import { VersionsList } from './VersionsList';
+import { syllabusBlocksFor } from '@/features/academic-structure/lib/syllabusBlocks';
+import { SyllabusAside } from './SyllabusAside';
+import { SyllabusBlocksPanel } from './SyllabusBlocksPanel';
+import { SyllabusPublishDialog } from './SyllabusPublishDialog';
 
-function ProgramStatusPills({ syllabus, hasDraft }) {
-  const relation = syllabus.relation;
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {relation && <StatusPill tone={relation === 'OWN' ? 'accent' : 'neutral'}>{SYLLABUS_RELATION_LABELS[relation]}</StatusPill>}
-      {syllabus.current ? (
-        <StatusPill tone="success">Vigente: versión {syllabus.current.number}</StatusPill>
-      ) : (
-        <StatusPill tone="neutral">Sin versión publicada</StatusPill>
-      )}
-      {hasDraft && <StatusPill tone="warning">Borrador en curso</StatusPill>}
-    </div>
-  );
+function untitledUnitsLabel(count) {
+  return `${count} ${count === 1 ? 'unidad sin título' : 'unidades sin título'}`;
 }
 
-function AssociatedNotice({ originName, canManage, onDissociate }) {
-  return (
-    <ReadOnlyNotice>
-      <span className="flex flex-wrap items-center gap-3">
-        Lo edita «{originName}». Cada versión que publique llega acá sola.
-        {canManage && (
-          <Button type="button" variant="outline" size="sm" onClick={onDissociate}>
-            Dejar de asociar
-          </Button>
-        )}
-      </span>
-    </ReadOnlyNotice>
-  );
+function saveStatusText({ isSaving, isDirty, untitledUnits }) {
+  const base = isSaving ? 'Guardando el borrador…' : isDirty ? 'Hay cambios sin guardar' : 'Borrador guardado, sin cambios pendientes';
+  if (isSaving || untitledUnits === 0) return base;
+  return `${base} · ${untitledUnitsLabel(untitledUnits)}`;
 }
 
-function CurrentVersionNotice({ versionNumber, loading, onCreateDraft }) {
+function UntitledUnitsNotice({ count, showErrors }) {
+  if (showErrors) {
+    return (
+      <Notice tone="danger" title="No se puede publicar todavía">
+        {`Hay ${untitledUnitsLabel(count)}. Podés guardar el borrador, pero para publicar cada unidad necesita un título.`}
+      </Notice>
+    );
+  }
   return (
-    <Notice tone="neutral" title={`Estás viendo la versión ${versionNumber}`}>
-      <span className="flex flex-wrap items-center gap-3">
-        Para cambiarla, creá un borrador a partir de ella.
-        <Button type="button" variant="primary" size="sm" loading={loading} onClick={onCreateDraft}>
-          Crear borrador
-        </Button>
-      </span>
+    <Notice tone="warning" title={untitledUnitsLabel(count)}>
+      No bloquea el guardado del borrador, pero hay que completarla antes de publicar.
     </Notice>
   );
 }
 
-function ShownVersionNotice({ versionNumber, onBack }) {
+function DraftNotice({ program, kind }) {
+  if (!program.hasCurrent) {
+    return <Notice tone="accent" title="Estás armando la versión 1">Nadie la ve hasta que la publiques.</Notice>;
+  }
+  const sharing = program.sharedCount > 0 ? ` Lo comparten ${syllabusSharingLabel(kind, program.sharedCount)}.` : '';
   return (
-    <Notice tone="neutral" title={`Versión ${versionNumber} · solo lectura`}>
-      <span className="flex flex-wrap items-center gap-3">
-        Estás mirando una versión anterior del historial.
-        <Button type="button" variant="outline" size="sm" onClick={onBack}>
-          Volver al programa actual
-        </Button>
-      </span>
+    <Notice tone="accent" title={`Estás editando el borrador de la versión ${program.draftNumber}`}>
+      {`La versión ${program.syllabus.current.number} sigue vigente para todos hasta que publiques.${sharing}`}
     </Notice>
   );
 }
 
-function AssociateAction({ program, canManage, onAssociate }) {
-  if (!canManage || program.isAssociated) return null;
-  const ownProgramReason = program.hasCurrent || program.hasDraft ? 'Ya tiene un programa propio y no se puede reemplazar.' : '';
-  return (
-    <DisabledReason reason={ownProgramReason}>
-      <Button type="button" variant="outline" disabled={Boolean(ownProgramReason)} onClick={onAssociate}>
-        Asociar a otro programa
-      </Button>
-    </DisabledReason>
-  );
+function usageFor({ program, kind, nounOne }) {
+  if (program.isAssociated) return { kind: null };
+  if (program.sharedCount > 0) {
+    const help = program.isEditing
+      ? `Al publicar la versión ${program.draftNumber} la ven también, en solo lectura. Si cambia acá, cambia allá.`
+      : 'Lo ven en solo lectura. Solo se edita desde acá.';
+    return { kind: 'shared', title: `Lo usan ${syllabusSharingLabel(kind, program.sharedCount)}`, help };
+  }
+  if (program.hasCurrent || program.isEditing) return { kind: 'own', text: `Todavía no lo usa ningún otro ${nounOne}.` };
+  return { kind: null };
 }
 
-function ProgramMoreMenu({ isDirty, onDiscard }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="icon" aria-label="Más acciones del programa">
-          <Ellipsis aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem disabled={!isDirty} onSelect={onDiscard}>
-          Descartar cambios sin guardar
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+function publishDescription({ program, kind, nounOne }) {
+  if (!program.hasCurrent) {
+    return `Todavía no la ve ninguna otra ${nounOne}. Una vez publicada no se edita: para cambiarla se crea una versión nueva.`;
+  }
+  const sharedText =
+    program.sharedCount > 0 ? `La van a ver ${syllabusSharingLabel(kind, program.sharedCount)} apenas publiques.` : `Todavía no la ve ninguna otra ${nounOne}.`;
+  return `${sharedText} La versión ${program.syllabus.current.number} queda en el historial.`;
 }
 
-function PublishDialog({ open, draftNumber, sharedCount, pending, onOpenChange, onConfirm }) {
-  return (
-    <ConfirmActionDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={`Publicar la versión ${draftNumber}`}
-      description="Pasa a ser la versión vigente. Las anteriores quedan en el historial."
-      confirmLabel="Publicar"
-      confirmVariant="primary"
-      pending={pending}
-      onConfirm={onConfirm}
-    >
-      {sharedCount > 0 && (
-        <Notice tone="accent">
-          Lo comparten {sharedCount} {sharedCount === 1 ? 'materia' : 'materias'}: verán esta versión al publicarla.
-        </Notice>
-      )}
-    </ConfirmActionDialog>
-  );
+function discardDescription(program) {
+  const current = program.hasCurrent ? ` La versión ${program.syllabus.current.number} sigue vigente y no se toca.` : '';
+  return `Se pierden los cambios del borrador de la versión ${program.draftNumber}.${current}`;
 }
 
-function ProgramActionBar({ hasDraft, isDirty, isSaving, isPublishing, publishReason, onSave, onPublishRequest }) {
-  const summary = hasDraft ? (isDirty ? 'Cambios sin guardar' : 'Borrador al día') : 'Sin borrador';
-  return (
-    <StickyActionBar summary={summary} hint="Los cambios quedan en borrador hasta que lo publiques.">
-      <Button type="button" variant="outline" loading={isSaving} onClick={onSave}>
-        Guardar borrador
-      </Button>
-      <DisabledReason reason={publishReason}>
-        <Button type="button" variant="primary" disabled={Boolean(publishReason)} loading={isPublishing} onClick={onPublishRequest}>
-          Publicar
-        </Button>
-      </DisabledReason>
-    </StickyActionBar>
-  );
-}
-
-export function SyllabusProgramEditor({ owner, canManage, program }) {
-  const { syllabus } = program;
+export function SyllabusProgramEditor({ owner, program }) {
   const form = useForm({ defaultValues: syllabusValuesFromVersion(program.shownVersion) });
-  const [publishOpen, setPublishOpen] = useState(false);
-  const [associationMode, setAssociationMode] = useState(null);
+  const formValues = useWatch({ control: form.control });
+  const [openUnitIndex, setOpenUnitIndex] = useState(-1);
+  const [showUnitErrors, setShowUnitErrors] = useState(false);
+  const [isPublishOpen, setIsPublishOpen] = useState(false);
+  const [publishChanges, setPublishChanges] = useState([]);
+  const [isDiscardOpen, setIsDiscardOpen] = useState(false);
 
+  const { isEditing, syllabus } = program;
+  const values = isEditing ? formValues : syllabusValuesFromVersion(program.shownVersion);
   const isDirty = form.formState.isDirty;
-  const units = useWatch({ control: form.control, name: 'units' });
-  const untitledUnits = unitsWithoutTitleCount(units);
-  const publishReason = syllabusPublishBlockedReason({ hasDraft: program.hasDraft, isDirty, untitledUnits });
-  const showEditable = canManage && program.isEditable;
+  const untitledUnits = unitsWithoutTitleCount(values.units);
+  const nounOne = owner.kind === 'course-subject' ? 'módulo' : 'materia';
+  const { primary, secondary } = syllabusBlocksFor(owner.fieldsProfile);
+  const isBusy = program.isSaving || program.isPublishing || program.isDiscarding;
+  
+  async function saveDraft() {
+    const draftValues = form.getValues();
+    const saved = await program.saveValues(draftValues);
+    if (saved) form.reset(draftValues);
+  }
 
-  async function saveDraft(values) {
-    const saved = await program.saveValues(values);
-    if (saved) form.reset(values);
+  function requestPublish() {
+    const draftValues = form.getValues();
+    const firstUntitled = draftValues.units.findIndex((unit) => unit.title.trim().length === 0);
+    if (firstUntitled !== -1) {
+      setShowUnitErrors(true);
+      setOpenUnitIndex(firstUntitled);
+      return;
+    }
+    setPublishChanges(syllabusChanges(syllabusValuesFromVersion(syllabus.current), draftValues));
+    setIsPublishOpen(true);
   }
 
   async function confirmPublish() {
+    const draftValues = form.getValues();
+    if (isDirty) {
+      const saved = await program.saveValues(draftValues);
+      if (!saved) return;
+      form.reset(draftValues);
+    }
     const published = await program.publishDraft();
-    if (published) setPublishOpen(false);
+    if (published) setIsPublishOpen(false);
   }
+
+  async function discardDraft() {
+    const discarded = await program.discardDraft();
+    if (discarded) setIsDiscardOpen(false);
+  }
+
+  const versionRows = syllabusVersionRows({
+    syllabus,
+    isEditing,
+    isDirty,
+    selectedNumber: program.selectedVersionNumber,
+  });
+  const usage = usageFor({ program, kind: owner.kind, nounOne });
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <ProgramStatusPills syllabus={syllabus} hasDraft={program.hasDraft} />
-        <div className="flex items-center gap-2">
-          <AssociateAction program={program} canManage={canManage} onAssociate={() => setAssociationMode('associate')} />
-          {canManage && <ProgramMoreMenu isDirty={isDirty} onDiscard={() => form.reset(syllabusValuesFromVersion(program.shownVersion))} />}
-        </div>
-      </div>
-
-      {program.isAssociated && (
-        <AssociatedNotice originName={syllabus.origin?.name ?? ''} canManage={canManage} onDissociate={() => setAssociationMode('dissociate')} />
-      )}
-      {!canManage && <ReadOnlyNotice>Tu rol puede ver el programa pero no cambiarlo.</ReadOnlyNotice>}
-      {program.isViewingVersion && <ShownVersionNotice versionNumber={program.selectedVersionNumber} onBack={program.showCurrentWork} />}
-      {program.canStartDraft && (
-        <CurrentVersionNotice versionNumber={syllabus.current.number} loading={program.isStartingDraft} onCreateDraft={program.startDraftFromCurrent} />
-      )}
+      {isEditing && <DraftNotice program={program} kind={owner.kind} />}
+      {isEditing && untitledUnits > 0 && <UntitledUnitsNotice count={untitledUnits} showErrors={showUnitErrors} />}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <SyllabusEditorForm form={form} fieldsProfile={owner.fieldsProfile} readOnly={!showEditable} />
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
-          <VersionsList
-            versions={syllabus.versions}
-            currentNumber={syllabus.current?.number ?? null}
-            selectedNumber={program.selectedVersionNumber}
-            onSelect={program.selectVersion}
-          />
-        </aside>
+        <SyllabusBlocksPanel
+          primaryBlocks={primary}
+          secondaryBlocks={secondary}
+          isEditing={isEditing}
+          values={values}
+          form={form}
+          disabled={isBusy}
+          unitsState={{ openUnitIndex, showErrors: showUnitErrors, onOpenUnitChange: setOpenUnitIndex }}
+        />
+        <SyllabusAside
+          historyHelp={program.isAssociated ? `Es el historial del programa de ${syllabus.origin?.name ?? 'otra materia'}.` : 'Cada publicación crea una versión nueva; las anteriores se pueden consultar.'}
+          versionRows={versionRows}
+          disabled={program.isSaving}
+          onView={program.selectVersion}
+          usage={usage}
+        />
       </div>
 
-      {showEditable && (
-        <ProgramActionBar
-          hasDraft={program.hasDraft}
-          isDirty={isDirty}
-          isSaving={program.isSaving}
-          isPublishing={program.isPublishing}
-          publishReason={publishReason}
-          onSave={form.handleSubmit(saveDraft)}
-          onPublishRequest={() => setPublishOpen(true)}
-        />
+      {isEditing && (
+        <StickyActionBar summary={saveStatusText({ isSaving: program.isSaving, isDirty, untitledUnits })} aria-label="Acciones del borrador">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" size="icon" aria-label="Más acciones" disabled={isBusy}>
+                <Ellipsis aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setIsDiscardOpen(true)}>Descartar borrador</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button type="button" variant="outline" loading={program.isSaving} disabled={isBusy} onClick={saveDraft}>
+            {program.isSaving ? 'Guardando…' : 'Guardar borrador'}
+          </Button>
+          <Button type="button" variant="primary" loading={program.isPublishing} disabled={isBusy} onClick={requestPublish}>
+            {`Publicar versión ${program.draftNumber}`}
+          </Button>
+        </StickyActionBar>
       )}
 
-      {program.hasDraft && syllabus.draft && (
-        <PublishDialog
-          open={publishOpen}
-          draftNumber={syllabus.draft.number}
-          sharedCount={syllabus.sharedByCount}
-          pending={program.isPublishing}
-          onOpenChange={setPublishOpen}
-          onConfirm={confirmPublish}
-        />
-      )}
-      {associationMode === 'associate' && <SyllabusAssociateDialog owner={owner} onClose={() => setAssociationMode(null)} />}
-      {associationMode === 'dissociate' && (
-        <SyllabusDissociateDialog owner={owner} originName={syllabus.origin?.name ?? ''} onClose={() => setAssociationMode(null)} />
+      {isEditing && (
+        <>
+          <SyllabusPublishDialog
+            open={isPublishOpen}
+            currentNumber={syllabus.current?.number ?? null}
+            draftNumber={program.draftNumber}
+            description={publishDescription({ program, kind: owner.kind, nounOne })}
+            changes={publishChanges}
+            pending={program.isPublishing}
+            onOpenChange={setIsPublishOpen}
+            onConfirm={confirmPublish}
+          />
+          <ConfirmActionDialog
+            open={isDiscardOpen}
+            onOpenChange={setIsDiscardOpen}
+            title="¿Descartar el borrador?"
+            description={discardDescription(program)}
+            confirmLabel="Descartar borrador"
+            pending={program.isDiscarding}
+            onConfirm={discardDraft}
+          />
+        </>
       )}
     </div>
   );

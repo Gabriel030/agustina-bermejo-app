@@ -58,14 +58,15 @@ describe('SubjectSyllabusPage association', () => {
     );
     mountSubjectProgram();
 
-    await user.click(await screen.findByRole('button', { name: 'Asociar a otro programa' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).queryByText('Química')).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Usar el programa de otra materia o versión' }));
+    expect(await screen.findByRole('button', { name: /Fisiología/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Química/ })).not.toBeInTheDocument();
 
-    await user.click(within(dialog).getByRole('button', { name: /Fisiología/ }));
-    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+    await user.click(screen.getByRole('button', { name: /Fisiología/ }));
+    await user.click(screen.getByRole('button', { name: 'Usar este programa' }));
+    const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText('Solo lectura: lo edita la materia de origen')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Asociar programa' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Usar este programa' }));
 
     await waitFor(() => expect(associatedSourceId).toBe(9));
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Ahora usa el programa de «Fisiología»'));
@@ -94,7 +95,7 @@ describe('SubjectSyllabusPage association', () => {
     );
     mountSubjectProgram();
 
-    await user.click(await screen.findByRole('button', { name: 'Dejar de asociar' }));
+    await user.click(await screen.findByRole('button', { name: 'Dejar de usar este programa' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: /Copiar la versión vigente/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));

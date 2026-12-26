@@ -68,3 +68,11 @@ export function useDissociateSyllabus(owner) {
     onSuccess: invalidate,
   });
 }
+
+export function useDiscardSyllabusDraft(owner) {
+  const invalidate = useInvalidateSyllabus(owner);
+  return useMutation({
+    mutationFn: () => apiFetch(`${syllabusApiPath(owner)}/draft`, { method: 'DELETE' }),
+    onSuccess: invalidate,
+  });
+}

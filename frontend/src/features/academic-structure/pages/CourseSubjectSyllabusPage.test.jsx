@@ -42,7 +42,7 @@ function mockCourseModule(view) {
 }
 
 describe('CourseSubjectSyllabusPage', () => {
-  it('given a course module with a published program, when it opens, then the core fields show and the rest of the fields sit under Más rubros', async () => {
+  it('given a course module with a published program, when it opens, then the core rubros show and the rest sit under Más rubros', async () => {
     const user = userEvent.setup();
     const published = syllabusVersionFixture({ number: 1, introduction: 'Síntesis del módulo' });
     mockCourseModule(
@@ -55,21 +55,27 @@ describe('CourseSubjectSyllabusPage', () => {
     );
     mountCourseModule();
 
-    expect(await screen.findByText('Primeros auxilios · Reanimación')).toBeInTheDocument();
-    expect(await screen.findByLabelText('Síntesis')).toHaveValue('Síntesis del módulo');
-    expect(screen.queryByLabelText('Campo de formación o trayecto')).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Reanimación' })).toBeInTheDocument();
+    expect(await screen.findByText('Síntesis del módulo')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Más rubros' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('Formación, carga horaria, prácticas, entorno y perfil docente · 2 de 5 cargados')).toBeInTheDocument();
+    expect(screen.queryByText('Perfil docente')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Más rubros' }));
 
-    expect(screen.getByLabelText('Campo de formación o trayecto')).toBeInTheDocument();
-    expect(screen.getByLabelText('Perfil docente')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ocultar más rubros' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Perfil docente')).toBeInTheDocument();
   });
 
-  it('given a course module without any program, when it opens, then publishing is disabled until a draft is saved', async () => {
+  it('given a course module without any program, when the user starts loading one, then the blank editor opens', async () => {
+    const user = userEvent.setup();
     mockCourseModule(syllabusViewFixture());
     mountCourseModule();
 
-    expect(await screen.findByRole('button', { name: 'Publicar' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeEnabled();
+    expect(await screen.findByText('Este módulo todavía no tiene programa')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Empezar a cargar el programa' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Síntesis introductoria' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Publicar versión 1' })).toBeEnabled();
   });
 });

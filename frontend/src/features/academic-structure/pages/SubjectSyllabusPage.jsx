@@ -24,7 +24,7 @@ export function SubjectSyllabusPage() {
   }
 
   return (
-    <PageContainer title="Programa de la materia" description={subjectQuery.data.name}>
+    <PageContainer title={subjectQuery.data.name} description="Programa de la materia">
       <SyllabusProgramScreen owner={owner} canManage={permissionCodes?.has(owner.permission) ?? false} />
     </PageContainer>
   );

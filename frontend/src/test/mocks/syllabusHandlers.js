@@ -28,5 +28,6 @@ export const syllabusHandlers = OWNER_PATHS.flatMap((path) => [
       }),
     ),
   ),
+  http.delete(`${API}/${path}/draft`, () => new HttpResponse(null, { status: 204 })),
   http.delete(`${API}/${path}/association`, () => HttpResponse.json(syllabusViewFixture({ relation: 'OWN', syllabusId: 34 }))),
 ]);

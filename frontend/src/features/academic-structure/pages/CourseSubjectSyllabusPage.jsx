@@ -35,7 +35,7 @@ export function CourseSubjectSyllabusPage() {
   }
 
   return (
-    <PageContainer title="Programa del módulo" description={`${courseQuery.data.name} · ${courseModule.name}`}>
+    <PageContainer title={courseModule.name} description={`Programa del módulo · ${courseQuery.data.name}`}>
       <SyllabusProgramScreen owner={owner} canManage={permissionCodes?.has(owner.permission) ?? false} />
     </PageContainer>
   );
