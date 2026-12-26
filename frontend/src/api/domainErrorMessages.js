@@ -457,6 +457,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   COURSE_NOT_AVAILABLE: 'El curso no está disponible.',
   CYCLE_ALREADY_IN_PROGRESS: 'El ciclo ya está en curso.',
   CYCLE_NOT_EDITABLE: 'El ciclo ya no se puede editar.',
+  CYCLE_HAS_SECTIONS: 'El ciclo ya tiene comisiones cargadas: no se puede cambiar el período ni eliminar.',
   CYCLE_DECISION_IDEMPOTENCY_KEY_CONFLICT: 'Esa decisión ya se registró con otro contenido. Recargá la pantalla e intentá de nuevo.',
   CYCLE_NOT_PENDING_APPROVAL: 'El ciclo no está pendiente de aprobación.',
   DIRECTOR_ALREADY_EXISTS: 'La institución ya tiene un ADMIN.',
