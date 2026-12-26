@@ -33,7 +33,7 @@ export const CAMPAIGN_FILTER_RULES_HINT = 'Solo campañas en borrador o activas,
 
 export const CAMPAIGN_FILTER_LOADING_REASON = 'Cargando campañas…';
 
-export const CAMPAIGN_FILTER_EMPTY_REASON ='No hay campañas vigentes para filtrar.';
+export const CAMPAIGN_FILTER_EMPTY_REASON = 'No hay campañas vigentes para filtrar.';
 
 export const CAMPAIGN_FILTER_ERROR_REASON = 'No pudimos cargar las campañas.';
 
@@ -41,7 +41,7 @@ export const CAMPAIGN_WITHOUT_RECIPIENTS_NOTICE_ID = 'broadcast-campaign-without
 
 export const CAMPAIGN_WITHOUT_RECIPIENTS_TEXT = 'Esta campaña todavía no tiene interesados atribuidos por comunicación.';
 
-export const TEMPLATE_VARIABLES =['nombre', 'apellido', 'carrera', 'materia', 'comision', 'institucion', 'linkBaja'];
+export const TEMPLATE_VARIABLES = ['nombre', 'apellido', 'carrera', 'materia', 'comision', 'institucion', 'linkBaja'];
 
 export const INITIAL_WIZARD_STATE = {
   step: 1,
