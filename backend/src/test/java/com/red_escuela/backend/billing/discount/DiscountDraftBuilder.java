@@ -27,6 +27,7 @@ public final class DiscountDraftBuilder {
     private LocalDate enrollmentWindowFrom;
     private LocalDate enrollmentWindowTo;
     private Integer quota;
+    private Integer earlyPaymentLimitDay;
 
     private DiscountDraftBuilder() {
     }
@@ -45,6 +46,15 @@ public final class DiscountDraftBuilder {
 
     public static DiscountDraftBuilder annualUpfront() {
         return new DiscountDraftBuilder().ofType(DiscountDefinitionType.ANNUAL_UPFRONT).forInvoiceType(InvoiceType.ANNUAL_UPFRONT).withoutScope().withoutInstallments();
+    }
+
+    public static DiscountDraftBuilder earlyPayment() {
+        return new DiscountDraftBuilder().ofType(DiscountDefinitionType.EARLY_PAYMENT).withoutScope().withoutInstallments().withEarlyPaymentLimitDay(10);
+    }
+
+    public DiscountDraftBuilder withEarlyPaymentLimitDay(Integer value) {
+        this.earlyPaymentLimitDay = value;
+        return this;
     }
 
     public DiscountDraftBuilder named(String value) {
@@ -144,6 +154,6 @@ public final class DiscountDraftBuilder {
 
     public DiscountDefinitionDraft build() {
         return new DiscountDefinitionDraft(name, discountType, applicableInvoiceType, calculation, installmentsTotal, availableFrom, availableUntil, priority,
-                capPerInvoice, programId, programCohortId, courseId, enrollmentWindowFrom, enrollmentWindowTo, quota);
+                capPerInvoice, programId, programCohortId, courseId, enrollmentWindowFrom, enrollmentWindowTo, quota, earlyPaymentLimitDay);
     }
 }

@@ -17,7 +17,8 @@ import java.util.Optional;
 public record DiscountDefinitionResponse(Long id, String name, DiscountDefinitionType discountType, InvoiceType applicableInvoiceType, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, description = "Obligatorio salvo en becas, donde lo fija cada otorgamiento; en respuestas puede venir null") MonetaryAdjustment calculation,
                                          @Nullable Integer installmentsTotal, LocalDate availableFrom, @Nullable LocalDate availableUntil, int priority, @Schema(description = "Opcional; puede venir null") @Nullable Money capPerInvoice,
                                          @Nullable Long programId, @Nullable Long programCohortId, @Nullable Long courseId, @Nullable LocalDate enrollmentWindowFrom,
-                                         @Nullable LocalDate enrollmentWindowTo, @Nullable Integer quota, DiscountDefinitionStatus status, boolean directPublication,
+                                         @Nullable LocalDate enrollmentWindowTo, @Nullable Integer quota,
+                                         @Schema(description = "Solo en pronto pago: día del mes hasta el cual se paga a tiempo; en otros tipos viene null") @Nullable Integer earlyPaymentLimitDay, DiscountDefinitionStatus status, boolean directPublication,
                                          @Nullable Long authorizationRequestId, @Nullable Long createdById, Instant createdAt, @Nullable Long closedById, @Nullable Instant closedAt,
                                          @Nullable String closureReason) {
 
@@ -25,7 +26,7 @@ public record DiscountDefinitionResponse(Long id, String name, DiscountDefinitio
         return new DiscountDefinitionResponse(definition.getId(), definition.getName(), definition.getDiscountType(), definition.getApplicableInvoiceType(),
                 definition.getCalculation(), definition.getInstallmentsTotal(), definition.getAvailableFrom(), definition.getAvailableUntil(), definition.getPriority(),
                 Optional.ofNullable(definition.getCapPerInvoice()).map(cap -> cap.value()).orElse(null), definition.getProgramId(), definition.getProgramCohortId(),
-                definition.getCourseId(), definition.getEnrollmentWindowFrom(), definition.getEnrollmentWindowTo(), definition.getQuota(), definition.getStatus(),
+                definition.getCourseId(), definition.getEnrollmentWindowFrom(), definition.getEnrollmentWindowTo(), definition.getQuota(), definition.getEarlyPaymentLimitDay(), definition.getStatus(),
                 definition.isDirectPublication(), definition.getAuthorizationRequestId(), definition.getCreatedById(), definition.getCreatedAt(),
                 definition.getClosedById(), definition.getClosedAt(), definition.getClosureReason());
     }

@@ -7558,8 +7558,13 @@
             "type" : [ "integer", "null" ]
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
+          },
+          "earlyPaymentLimitDay" : {
+            "description" : "Solo en pronto pago: día del mes hasta el cual se paga a tiempo (1 a 28); en otros tipos va null",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "enrollmentWindowFrom" : {
             "format" : "date",
@@ -10217,8 +10222,13 @@
             "type" : "boolean"
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
+          },
+          "earlyPaymentLimitDay" : {
+            "description" : "Solo en pronto pago: día del mes hasta el cual se paga a tiempo; en otros tipos viene null",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "enrollmentWindowFrom" : {
             "format" : "date",
@@ -10344,8 +10354,13 @@
             "type" : "boolean"
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
+          },
+          "earlyPaymentLimitDay" : {
+            "description" : "Solo en pronto pago: día del mes hasta el cual se paga a tiempo; en otros tipos viene null",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "enrollmentWindowFrom" : {
             "format" : "date",
@@ -27307,7 +27322,7 @@
             "type" : [ "string", "null" ]
           },
           "definitionType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", null ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT", null ],
             "type" : [ "string", "null" ]
           },
           "discountDefinitionId" : {
@@ -81829,7 +81844,7 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
           }
         }, {
@@ -171510,7 +171525,7 @@
           "name" : "definitionType",
           "required" : false,
           "schema" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
           }
         }, {
