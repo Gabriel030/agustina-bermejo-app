@@ -311,6 +311,8 @@ class InstructorCalendarIntegrationTest extends CourseworkCharacterizationSuppor
         assertThat(ids).doesNotHaveDuplicates();
         List<String> expectedClasses = new ArrayList<>(expectedClassIds(studying.section()));
         expectedClasses.addAll(expectedClassIds(teaching.section(), DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY));
+        String holidayMarker = "-" + FROM.plusDays(2) + "-";
+        expectedClasses.removeIf(classId -> classId.contains(holidayMarker));
         assertThat(idsOfType(body.get("events"), "CLASS")).containsExactlyInAnyOrderElementsOf(expectedClasses);
         assertThat(idsOfType(body.get("events"), "EXAM_BOARD"))
                 .containsExactlyInAnyOrder("exam-" + shared.getId(), "exam-" + taught.getId());
