@@ -20939,6 +20939,53 @@
         "required" : [ "canNowEnrollCount", "createdAt", "graduationBrokenCount", "hardens", "id", "newFingerprint", "nowFailingCount", "planId", "type" ],
         "type" : "object"
       },
+      "PlanCorrectionHistoryEntryResponse" : {
+        "properties" : {
+          "actorName" : {
+            "type" : "string"
+          },
+          "actorPersonId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "canNowEnrollCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "graduationBrokenCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "hardens" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "nowFailingCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "planId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "actorName", "actorPersonId", "canNowEnrollCount", "createdAt", "graduationBrokenCount", "hardens", "id", "nowFailingCount", "planId", "reason", "type" ],
+        "type" : "object"
+      },
       "PlanCorrectionPreviewResponse" : {
         "properties" : {
           "canNowEnroll" : {
@@ -78598,6 +78645,154 @@
       }
     },
     "/curriculum-plans/{id}/corrections" : {
+      "get" : {
+        "operationId" : "PlanCorrection_list",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlanCorrectionHistoryEntryResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-correction-controller" ]
+      },
       "post" : {
         "operationId" : "PlanCorrection_confirm",
         "parameters" : [ {
