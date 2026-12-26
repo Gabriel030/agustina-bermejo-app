@@ -30651,7 +30651,6 @@
             "type" : "string"
           }
         },
-        "required" : [ "credits", "curricularTerm", "curricularYear", "electiveGroupId", "sortOrder", "subjectRecurrence" ],
         "type" : "object"
       },
       "UpdateRegularCertificateSettingsRequest" : {

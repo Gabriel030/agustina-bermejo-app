@@ -71,3 +71,11 @@ export function useExpireCurriculumPlan(programId) {
     onSuccess: () => invalidatePlanData(queryClient, programId),
   });
 }
+
+export function useUpdateCurriculumPlan(programId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ planId, ...body }) => apiFetch(`/curriculum-plans/${planId}`, { method: 'PUT', body: JSON.stringify(body) }),
+    onSuccess: () => invalidatePlanData(queryClient, programId),
+  });
+}
