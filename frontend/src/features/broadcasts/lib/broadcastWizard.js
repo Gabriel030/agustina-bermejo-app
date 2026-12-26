@@ -27,7 +27,21 @@ export const STAFF_ROLE_LABELS = {
   DOCENTE: 'Docencia',
 };
 
-export const TEMPLATE_VARIABLES = ['nombre', 'apellido', 'carrera', 'materia', 'comision', 'institucion', 'linkBaja'];
+export const CAMPAIGN_STATUS_LABELS = { ACTIVE: 'Activa', DRAFT: 'Borrador' };
+
+export const CAMPAIGN_FILTER_RULES_HINT = 'Solo campañas en borrador o activas, con interesados atribuidos por comunicación.';
+
+export const CAMPAIGN_FILTER_LOADING_REASON = 'Cargando campañas…';
+
+export const CAMPAIGN_FILTER_EMPTY_REASON ='No hay campañas vigentes para filtrar.';
+
+export const CAMPAIGN_FILTER_ERROR_REASON = 'No pudimos cargar las campañas.';
+
+export const CAMPAIGN_WITHOUT_RECIPIENTS_NOTICE_ID = 'broadcast-campaign-without-recipients';
+
+export const CAMPAIGN_WITHOUT_RECIPIENTS_TEXT = 'Esta campaña todavía no tiene interesados atribuidos por comunicación.';
+
+export const TEMPLATE_VARIABLES =['nombre', 'apellido', 'carrera', 'materia', 'comision', 'institucion', 'linkBaja'];
 
 export const INITIAL_WIZARD_STATE = {
   step: 1,
@@ -39,6 +53,7 @@ export const INITIAL_WIZARD_STATE = {
     statuses: [],
     overdueDebt: false,
     staffRoles: [],
+    campaignId: null,
   },
   excludeMissingVariables: false,
   templateId: null,
@@ -55,7 +70,19 @@ export function toSegmentSpec(criteria, catalogKeys) {
   criteria.statuses.forEach((status) => spec.push({ key: 'ENROLLMENT_STATUS', value: status }));
   if (criteria.overdueDebt && catalogKeys.includes('OVERDUE_DEBT')) spec.push({ key: 'OVERDUE_DEBT', value: '' });
   criteria.staffRoles.forEach((role) => spec.push({ key: 'STAFF_ROLE', value: role }));
+  if (criteria.campaignId != null && catalogKeys.includes('CAMPAIGN')) spec.push({ key: 'CAMPAIGN', value: String(criteria.campaignId) });
   return { version: SEGMENT_SPEC_VERSION, quantifier: 'ALL', criteria: spec };
+}
+
+export function campaignFilterOptions(campaigns) {
+  return campaigns.map((campaign) => ({
+    value: campaign.id,
+    label: `${campaign.name} · ${CAMPAIGN_STATUS_LABELS[campaign.status]}`,
+  }));
+}
+
+export function campaignHasNoRecipients(criteria, catalogKeys, preview) {
+  return criteria.campaignId != null && catalogKeys.includes('CAMPAIGN') && preview?.total === 0;
 }
 
 export function findUnknownVariables(text) {

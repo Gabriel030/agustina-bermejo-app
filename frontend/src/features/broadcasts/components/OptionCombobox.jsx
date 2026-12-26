@@ -1,18 +1,28 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 
-export function OptionCombobox({ label, options, value, onChange, placeholder = 'Todas', disabled }) {
+export function OptionCombobox({ label, options, value, onChange, placeholder = 'Todas', disabled, hint }) {
   const [open, setOpen] = useState(false);
+  const hintId = useId();
   const selected = options.find((option) => option.value === value);
   return (
     <div className="flex min-w-[200px] flex-1 flex-col gap-1.5">
       <span className="text-size-13 font-semibold text-ink">{label}</span>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="outline" role="combobox" aria-expanded={open} aria-label={label} disabled={disabled} className="h-auto min-h-9 justify-between py-1.5 whitespace-normal">
+          <Button
+            type="button"
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            aria-label={label}
+            aria-describedby={hint ? hintId : undefined}
+            disabled={disabled}
+            className="h-auto min-h-9 justify-between py-1.5 whitespace-normal"
+          >
             <span className="min-w-0 text-left break-words">{selected?.label ?? placeholder}</span>
             <ChevronsUpDown className="size-4 shrink-0 opacity-60" />
           </Button>
@@ -50,6 +60,11 @@ export function OptionCombobox({ label, options, value, onChange, placeholder = 
           </Command>
         </PopoverContent>
       </Popover>
+      {hint && (
+        <p id={hintId} className="text-size-12 text-ink-faint">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,21 +1,32 @@
 import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
+import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
+import { TriangleAlert } from 'lucide-react';
 import { usePrograms, useSubjects } from '@/features/academic-structure';
 import { OptionCombobox } from './OptionCombobox';
 import { AudienceCounter } from './AudienceCounter';
-import { ENROLLMENT_STATUS_LABELS, EXCLUSION_REASON_LABELS, STAFF_ROLE_LABELS } from '../lib/broadcastWizard';
+import { useCampaignFilter } from '../hooks/useCampaignFilter';
+import {
+  CAMPAIGN_FILTER_RULES_HINT,
+  CAMPAIGN_WITHOUT_RECIPIENTS_NOTICE_ID,
+  CAMPAIGN_WITHOUT_RECIPIENTS_TEXT,
+  ENROLLMENT_STATUS_LABELS,
+  EXCLUSION_REASON_LABELS,
+  STAFF_ROLE_LABELS,
+} from '../lib/broadcastWizard';
 import { useState } from 'react';
 
 function toggled(values, key) {
   return values.includes(key) ? values.filter((value) => value !== key) : [...values, key];
 }
 
-export function AudienceStep({ state, onCriteria, catalogKeys, preview, previewState }) {
+export function AudienceStep({ state, onCriteria, catalogKeys, preview, previewState, campaignWithoutRecipients }) {
   const { criteria } = state;
   const [reasonFilter, setReasonFilter] = useState(null);
   const { data: programs = [] } = usePrograms('ACTIVE');
   const { data: subjects = [] } = useSubjects('ACTIVE');
+  const campaignFilter = useCampaignFilter({ catalogHasCampaigns: catalogKeys.includes('CAMPAIGN') });
   const sample = (preview?.sample ?? []).filter((row) => !reasonFilter || row.exclusionReason === reasonFilter);
 
   return (
@@ -34,7 +45,22 @@ export function AudienceStep({ state, onCriteria, catalogKeys, preview, previewS
             value={criteria.subjectId}
             onChange={(value) => onCriteria({ subjectId: value })}
           />
+          {campaignFilter.visible && (
+            <OptionCombobox
+              label="Campaña"
+              options={campaignFilter.options}
+              value={criteria.campaignId ?? null}
+              onChange={(value) => onCriteria({ campaignId: value })}
+              disabled={campaignFilter.disabledReason !== null}
+              hint={campaignFilter.disabledReason ?? CAMPAIGN_FILTER_RULES_HINT}
+            />
+          )}
         </div>
+        {campaignWithoutRecipients && (
+          <Notice tone="warning" role="status" icon={TriangleAlert} id={CAMPAIGN_WITHOUT_RECIPIENTS_NOTICE_ID}>
+            {CAMPAIGN_WITHOUT_RECIPIENTS_TEXT}
+          </Notice>
+        )}
         <div className="flex flex-col gap-1.5">
           <span className="text-size-13 font-semibold text-ink">Estado de cursada</span>
           <div role="group" aria-label="Estado de cursada" className="flex flex-wrap gap-2">
