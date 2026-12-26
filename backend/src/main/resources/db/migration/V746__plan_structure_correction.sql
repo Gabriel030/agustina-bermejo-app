@@ -18,3 +18,4 @@ create table plan_structure_correction (
 );
 
 create index idx_plan_structure_correction_plan on plan_structure_correction (plan_id, created_at desc);
+create index idx_plan_structure_correction_actor on plan_structure_correction (actor_person_id);
