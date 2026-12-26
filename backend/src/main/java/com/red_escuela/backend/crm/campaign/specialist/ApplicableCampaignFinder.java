@@ -7,7 +7,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 @Transactional(readOnly = true)
@@ -29,5 +32,11 @@ public class ApplicableCampaignFinder {
         return campaignRepository.findByStatusAndProgramIdOrderById(CampaignStatus.ACTIVE, programId).stream()
                 .filter(campaign -> campaign.coversEnrollment(programId, cohortId, onDate))
                 .toList();
+    }
+
+    public Map<Long, List<Campaign>> findForPrograms(Collection<Long> programIds, LocalDate onDate) {
+        return campaignRepository.findByStatusAndProgramIdInOrderById(CampaignStatus.ACTIVE, programIds).stream()
+                .filter(campaign -> campaign.isActiveOn(onDate))
+                .collect(Collectors.groupingBy(Campaign::getProgramId));
     }
 }

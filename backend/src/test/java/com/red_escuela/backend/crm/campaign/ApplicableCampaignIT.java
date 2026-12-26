@@ -120,7 +120,7 @@ class ApplicableCampaignIT extends AbstractOverdueContactIT {
     }
 
     private ResultActions applicable(String query, String token) throws Exception {
-        return send(get("/campaigns/applicable?" + query), token, null);
+        return send(get("/campaigns/applicable" + (query.startsWith("by-programs") ? "/" : "?") + query), token, null);
     }
 
     @Test
@@ -186,5 +186,39 @@ class ApplicableCampaignIT extends AbstractOverdueContactIT {
     @Test
     void givenUserWithoutReadPermission_whenFindingApplicable_thenForbidden() throws Exception {
         applicable("programId=" + programId, teacher).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void givenCampaignsOnTwoProgramsAndOneWithout_whenFindingByPrograms_thenBestPerProgramAndEmptyOnesOmitted() throws Exception {
+        activeCampaign(SMALL_PROMOTION, programId, null, "2030-06-30");
+        long big = activeCampaign(BIG_PROMOTION, programId, null, "2030-06-30");
+        long otherCampaign = activeCampaign(SMALL_PROMOTION, otherProgramId, null, "2030-06-30");
+        long withoutCampaignProgram = insertProgram("Carrera sin campaña");
+
+        applicable("by-programs?programIds=" + programId + "," + otherProgramId + "," + withoutCampaignProgram, director)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].programId").value(programId))
+                .andExpect(jsonPath("$[0].campaign.id").value(big))
+                .andExpect(jsonPath("$[1].programId").value(otherProgramId))
+                .andExpect(jsonPath("$[1].campaign.id").value(otherCampaign));
+        jdbc.update("delete from program where id = ?", withoutCampaignProgram);
+    }
+
+    @Test
+    void givenEndedAndExpiredCampaigns_whenFindingByPrograms_thenTheyAreIgnored() throws Exception {
+        long ended = activeCampaign(BIG_PROMOTION, programId, null, "2030-06-30");
+        send(post("/campaigns/" + ended + "/end"), director, null).andExpect(status().isOk());
+        jdbc.update("update campaign set valid_to = '2030-04-01' where id in (select id from campaign where status = 'ACTIVE')");
+        activeCampaign(SMALL_PROMOTION, otherProgramId, null, "2030-06-30");
+        jdbc.update("update campaign set valid_to = '2030-04-01' where program_id = ?", otherProgramId);
+
+        applicable("by-programs?programIds=" + programId + "," + otherProgramId, director).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void givenUserWithoutReadPermission_whenFindingByPrograms_thenForbidden() throws Exception {
+        applicable("by-programs?programIds=" + programId, teacher).andExpect(status().isForbidden());
     }
 }

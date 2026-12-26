@@ -6,6 +6,7 @@ import com.red_escuela.backend.crm.campaign.dto.AttributeProspectRequest;
 import com.red_escuela.backend.crm.campaign.dto.CampaignAttributionResponse;
 import com.red_escuela.backend.crm.campaign.dto.CampaignResponse;
 import com.red_escuela.backend.crm.campaign.dto.CreateCampaignRequest;
+import com.red_escuela.backend.crm.campaign.dto.ProgramApplicableCampaignResponse;
 import com.red_escuela.backend.crm.campaign.dto.UpdateCampaignRequest;
 import com.red_escuela.backend.crm.campaign.usecase.ActivateCampaignUseCase;
 import com.red_escuela.backend.crm.campaign.usecase.AttributeProspectToCampaignCommand;
@@ -15,6 +16,7 @@ import com.red_escuela.backend.crm.campaign.usecase.CreateCampaignUseCase;
 import com.red_escuela.backend.crm.campaign.usecase.EndCampaignUseCase;
 import com.red_escuela.backend.crm.campaign.usecase.FindBestApplicableCampaignCommand;
 import com.red_escuela.backend.crm.campaign.usecase.FindBestApplicableCampaignUseCase;
+import com.red_escuela.backend.crm.campaign.usecase.FindBestApplicableCampaignsByProgramsUseCase;
 import com.red_escuela.backend.crm.campaign.usecase.GetCampaignUseCase;
 import com.red_escuela.backend.crm.campaign.usecase.ListCampaignsCommand;
 import com.red_escuela.backend.crm.campaign.usecase.ListCampaignsUseCase;
@@ -23,6 +25,8 @@ import com.red_escuela.backend.crm.campaign.usecase.UpdateCampaignUseCase;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -51,12 +55,14 @@ public class CampaignController {
     private final ListCampaignsUseCase listUseCase;
     private final AttributeProspectToCampaignUseCase attributeUseCase;
     private final FindBestApplicableCampaignUseCase findBestApplicableUseCase;
+    private final FindBestApplicableCampaignsByProgramsUseCase findBestApplicableByProgramsUseCase;
 
     public CampaignController(CreateCampaignUseCase createUseCase, UpdateCampaignUseCase updateUseCase,
                               ActivateCampaignUseCase activateUseCase, EndCampaignUseCase endUseCase,
                               GetCampaignUseCase getUseCase, ListCampaignsUseCase listUseCase,
                               AttributeProspectToCampaignUseCase attributeUseCase,
-                              FindBestApplicableCampaignUseCase findBestApplicableUseCase) {
+                              FindBestApplicableCampaignUseCase findBestApplicableUseCase,
+                              FindBestApplicableCampaignsByProgramsUseCase findBestApplicableByProgramsUseCase) {
         this.createUseCase = createUseCase;
         this.updateUseCase = updateUseCase;
         this.activateUseCase = activateUseCase;
@@ -65,6 +71,7 @@ public class CampaignController {
         this.listUseCase = listUseCase;
         this.attributeUseCase = attributeUseCase;
         this.findBestApplicableUseCase = findBestApplicableUseCase;
+        this.findBestApplicableByProgramsUseCase = findBestApplicableByProgramsUseCase;
     }
 
     @PostMapping
@@ -99,6 +106,8 @@ public class CampaignController {
     }
 
     @GetMapping("/applicable")
+    @ApiResponse(responseCode = "200", description = "Campaña aplicable de mayor beneficio")
+    @ApiResponse(responseCode = "204", description = "No hay campaña aplicable", content = @Content)
     @RequiresPermission(code = "crm.read_campaign")
     public ResponseEntity<ApplicableCampaignResponse> findBestApplicableCampaign(@RequestParam(required = false) Long prospectId,
                                                                                 @RequestParam Long programId,
@@ -106,6 +115,12 @@ public class CampaignController {
         return findBestApplicableUseCase.findBestApplicableCampaign(new FindBestApplicableCampaignCommand(prospectId, programId, cohortId))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @GetMapping("/applicable/by-programs")
+    @RequiresPermission(code = "crm.read_campaign")
+    public List<ProgramApplicableCampaignResponse> findBestApplicableCampaignsByPrograms(@RequestParam List<Long> programIds) {
+        return findBestApplicableByProgramsUseCase.findBestApplicableCampaignsByPrograms(programIds);
     }
 
     @GetMapping("/{id}")

@@ -131,6 +131,10 @@ public class Campaign {
         return status == CampaignStatus.ACTIVE;
     }
 
+    public boolean isActiveOn(LocalDate date) {
+        return isActive() && !date.isBefore(validFrom) && !date.isAfter(validTo);
+    }
+
     public boolean coversEnrollment(Long enrolledProgramId, Long enrolledCohortId, LocalDate approvedOn) {
         boolean sameProgram = programId.equals(enrolledProgramId);
         boolean sameCohort = programCohortId == null || programCohortId.equals(enrolledCohortId);
