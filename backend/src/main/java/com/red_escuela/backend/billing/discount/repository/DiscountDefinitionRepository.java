@@ -16,6 +16,8 @@ public interface DiscountDefinitionRepository extends JpaRepository<DiscountDefi
 
     Optional<DiscountDefinition> findFirstByDiscountTypeAndStatusOrderByIdAsc(DiscountDefinitionType discountType, DiscountDefinitionStatus status);
 
+    List<DiscountDefinition> findByDiscountTypeAndStatusOrderByIdAsc(DiscountDefinitionType discountType, DiscountDefinitionStatus status);
+
     @Query("select d.status from DiscountDefinition d where d.id = :id")
     Optional<DiscountDefinitionStatus> findStatusById(@Param("id") Long id);
 

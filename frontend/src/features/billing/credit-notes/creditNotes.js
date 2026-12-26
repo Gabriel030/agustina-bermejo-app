@@ -12,6 +12,7 @@ export const STAFF_REASON_LABELS = {
   LATE_FEE_CORRECTION: 'Corrección de recargo',
   ADVANCE_ENROLLMENT_FEE_EXPIRED: 'Matrícula anticipada vencida',
   WAITLIST_EXPIRED: 'Lista de espera vencida',
+  EARLY_PAYMENT_DISCOUNT: 'Descuento por pronto pago',
 };
 
 export const STUDENT_REASON_LABELS = {
@@ -22,6 +23,7 @@ export const STUDENT_REASON_LABELS = {
   LATE_FEE_CORRECTION: 'Ajuste de recargo',
   ADVANCE_ENROLLMENT_FEE_EXPIRED: 'Matrícula anticipada vencida',
   WAITLIST_EXPIRED: 'Inscripción devuelta: venció la lista de espera',
+  EARLY_PAYMENT_DISCOUNT: 'Descuento por pagar a tiempo',
 };
 
 export const CANCELLATION_REASONS = [

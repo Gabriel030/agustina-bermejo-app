@@ -54,7 +54,7 @@ import static org.awaitility.Awaitility.await;
 
 @SpringBootTest
 @ActiveProfiles("test")
-abstract class AbstractLateFeeScenarioIT extends AbstractIntegrationTest {
+public abstract class AbstractLateFeeScenarioIT extends AbstractIntegrationTest {
     protected static final StatusChangeActor ACTOR = new StatusChangeActor(null, "LateFeeScenarioIT");
     private static final AtomicLong EXTERNAL_IDS = new AtomicLong(System.nanoTime() % 1_000_000_000L * 1000);
 
