@@ -161,6 +161,7 @@ GET /program-enrollments/{id}/payment-standing/history,academic+billing,enrollme
 GET /program-enrollments/{id}/progress,academic,enrollment,ROLE
 GET /program-enrollments/{id}/progress/projection,academic,enrollment,ROLE
 GET /program-enrollments/{id}/progress/subjects,academic,enrollment,ROLE
+GET /subjects/{subjectId}/graduation-impact,academic,enrollment,ROLE
 GET /program-enrollments/{id}/section-enrollments,academic,enrollment+section,ROLE
 GET /program-enrollments/{id}/student-discounts,academic+billing,student+enrollment+payment,ROLE
 GET /program-section-enrollments/{id}/reinstatement,academic,enrollment+section,ROLE
