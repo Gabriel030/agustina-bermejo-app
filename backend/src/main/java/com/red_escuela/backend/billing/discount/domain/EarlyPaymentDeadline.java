@@ -15,4 +15,10 @@ public final class EarlyPaymentDeadline {
         LocalDate deadline = period.atDay(limitDay);
         return !paymentDate.isAfter(deadline);
     }
+
+    public static boolean isPastDueDate(LocalDate paymentDate, LocalDate dueDate) {
+        Objects.requireNonNull(paymentDate, "paymentDate");
+        Objects.requireNonNull(dueDate, "dueDate");
+        return paymentDate.isAfter(dueDate);
+    }
 }
