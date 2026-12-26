@@ -403,6 +403,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   PRECEPTOR_COVERAGE_TARGET_NOT_UNCOVERED: 'Alguna de las comisiones elegidas ya tiene un preceptor activo o no existe. Actualizá la lista y volvé a intentar.',
   PRECEPTOR_ROLE_REQUIRED: 'La persona elegida no tiene el rol de preceptor.',
   PROGRAM_COHORT_ALREADY_EXISTS: 'Ya existe una cohorte de esa carrera, ese año lectivo y ese ingreso.',
+  PROGRAM_COHORT_HAS_ENROLLMENTS: 'La cohorte ya tiene inscripciones: no se pueden cambiar sus fechas.',
   INFORMATIVE_SESSION_ALREADY_STARTED: 'La charla ya comenzó.',
   INFORMATIVE_SESSION_NOT_STARTED: 'La charla todavía no comenzó.',
   INFORMATIVE_SESSION_CAPACITY_BELOW_REGISTRATIONS: 'La capacidad no puede ser menor a los lugares ya reservados.',
