@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom';
 import { ChevronLeft, Lock, Pencil as PencilLine, Plus, GitBranch, Globe, GlobeOff, Pencil, Power, PowerOff, Trash2, RotateCcw } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
@@ -20,6 +20,8 @@ import {
   useSetProgramCatalogVisibility,
   useDeactivateProgramSubject,
   useActivateProgramSubject,
+  useElectiveGroups,
+  useProgramElectiveGroups,
 } from '@/features/academic-structure/hooks/usePrograms';
 import { useCurriculumPlanSubjects, useCurriculumPlans } from '@/features/academic-structure/hooks/useCurriculumPlans';
 import { PlanVersionsTab } from '@/features/academic-structure/components/plan-versions/PlanVersionsTab';
@@ -36,6 +38,9 @@ import { todayIsoDate } from '@/lib/billing';
 import { useMyModules } from '@/hooks/useMyModules';
 import { PanelAgregarMateria } from './PanelAgregarMateria';
 import { PanelCorrelativas } from './PanelCorrelativas';
+import { ProgramSubjectSheet } from '@/features/academic-structure/components/ProgramSubjectSheet';
+import { PlanDetailsSheet } from '@/features/academic-structure/components/PlanDetailsSheet';
+import { ElectiveGroupSheet } from '@/features/academic-structure/components/ElectiveGroupSheet';
 import { AniosLectivosSection } from '@/features/academic-structure/components/AniosLectivosSection';
 import { ProgramAttendanceRegimeCard } from '@/features/academic-structure/components/ProgramAttendanceRegimeCard';
 import { CohortesSection } from '@/features/academic-structure/components/CohortesSection';
@@ -72,7 +77,7 @@ const PS_STATUS_CONFIG = {
   INACTIVE: { label: 'Inactiva', tone: 'neutral' },
 };
 
-function SubjectRow({ ps, usesCredits, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
+function SubjectRow({ ps, usesCredits, onEdit, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
   const cfg = PS_STATUS_CONFIG[ps.status] ?? { label: ps.status, tone: 'neutral' };
   const meta = [
     ps.curricularTerm ? TERM_LABELS[ps.curricularTerm] : null,
@@ -92,6 +97,12 @@ function SubjectRow({ ps, usesCredits, onCorrelativas, onRemove, onRestore, isRe
         <span className="block truncate text-size-14 font-medium text-ink">{ps.subjectName}</span>
         {meta && <span className="text-size-12 text-ink-faint">{meta}</span>}
       </div>
+      {onEdit && (
+        <Button variant="ghost" size="xs" type="button" onClick={() => onEdit(ps)} className="text-ink-faint hover:text-ink" aria-label={`${readOnly ? 'Ver' : 'Editar'} ${ps.subjectName}`}>
+          <Pencil className="h-3.5 w-3.5" />
+          {readOnly ? 'Ver' : 'Editar'}
+        </Button>
+      )}
       {!readOnly && <div className="flex shrink-0 items-center gap-1">
         <Button
           variant="ghost"
@@ -142,7 +153,7 @@ function yearBlockTitle(year, totalYears) {
   return `${year}.° año`;
 }
 
-function YearBlock({ year, totalYears, subjects, usesCredits, onAgregar, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
+function YearBlock({ year, totalYears, subjects, usesCredits, onAgregar, onEdit, onCorrelativas, onRemove, onRestore, isRestoring, readOnly }) {
   const outOfRange = year > totalYears;
   return (
     <Card className="p-4" data-year-block={year}>
@@ -171,6 +182,7 @@ function YearBlock({ year, totalYears, subjects, usesCredits, onAgregar, onCorre
               key={ps.id}
               ps={ps}
               usesCredits={usesCredits}
+              onEdit={onEdit}
               onCorrelativas={onCorrelativas}
               onRemove={onRemove}
               onRestore={onRestore}
@@ -221,6 +233,7 @@ export function CarreraDetalle() {
   const subjectsUnavailable = shownSubjects.isError && !shownSubjects.data;
   const noOpenPlan = planList.length > 0 && !planList.some((plan) => isOpenToday(plan, today));
   const planEditable = canEditSubjects(shownPlan);
+  const canOpenSubject = planEditable || Boolean(shownPlan?.locked);
   const usesCredits = (shownPlan ?? program)?.usesCredits !== false;
   const tabsListRef = useRef(null);
   const { maskImage: tabsMask } = useScrollEdgeMask(tabsListRef);
@@ -250,6 +263,13 @@ export function CarreraDetalle() {
   const [confirmAction, setConfirmAction] = useState(null);
   const [correlativasOpen, setCorrelativasOpen] = useState(false);
   const [correlativaPs, setCorrelativaPs] = useState(null);
+  const [subjectToEdit, setSubjectToEdit] = useState(null);
+  const [planDetailsOpen, setPlanDetailsOpen] = useState(false);
+  const [groupToEdit, setGroupToEdit] = useState(null);
+  const { pathname } = useLocation();
+  const managementPath = `/${pathname.split('/')[1]}/gestion-academica`;
+  const { data: electiveGroups } = useElectiveGroups();
+  const { data: programElectiveGroups } = useProgramElectiveGroups(id);
 
   const versionsTabLink = '?tab=versiones';
 
@@ -338,7 +358,7 @@ export function CarreraDetalle() {
           error={programError}
           onRetry={refetchProgram}
           resource="la carrera"
-          backTo="/administrativo/gestion-academica?section=carreras"
+          backTo={`${managementPath}?section=carreras`}
           backLabel="carreras"
         />
       </PageContainer>
@@ -357,6 +377,8 @@ export function CarreraDetalle() {
   ].filter(Boolean);
 
   const allSubjects = shownSubjects.data ?? [];
+  const groupsById = new Map((electiveGroups ?? []).map((group) => [group.id, group]));
+  const assignedGroups = (programElectiveGroups ?? []).map((assigned) => groupsById.get(assigned.electiveGroupId)).filter(Boolean);
 
   const subjectsByYear = allSubjects.reduce((acc, ps) => {
     const year = ps.curricularYear ?? 0;
@@ -382,7 +404,7 @@ export function CarreraDetalle() {
       <div className="flex flex-col gap-4">
         <div>
           <Link
-            to="/administrativo/gestion-academica?section=carreras"
+            to={`${managementPath}?section=carreras`}
             className="mb-1 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -402,7 +424,7 @@ export function CarreraDetalle() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate(`/administrativo/gestion-academica/carreras/${id}/editar`)}
+                onClick={() => navigate(`${managementPath}/carreras/${id}/editar`)}
               >
                 <Pencil className="mr-1.5 h-3.5 w-3.5" />
                 Editar
@@ -509,6 +531,12 @@ export function CarreraDetalle() {
                       </NativeSelect>
                     </div>
                   )}
+                  {shownPlan && canOpenSubject && (
+                    <Button variant="outline" size="sm" onClick={() => setPlanDetailsOpen(true)}>
+                      <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                      Datos del plan
+                    </Button>
+                  )}
                   {!subjectsUnavailable && planEditable && (
                     <Button variant="primary" size="sm" onClick={() => handleAgregar(1)}>
                       <Plus className="mr-1.5 h-3.5 w-3.5" />
@@ -562,6 +590,7 @@ export function CarreraDetalle() {
                       subjects={subjectsByYear[y] ?? []}
                       usesCredits={usesCredits}
                       onAgregar={handleAgregar}
+                      onEdit={canOpenSubject ? setSubjectToEdit : null}
                       onCorrelativas={handleCorrelativas}
                       onRemove={setSubjectToRemove}
                       onRestore={handleRestore}
@@ -569,6 +598,22 @@ export function CarreraDetalle() {
                       readOnly={!planEditable}
                     />
                   ))}
+                  {assignedGroups.length > 0 && (
+                    <Card className="p-4" aria-label="Grupos electivos">
+                      <h3 className="mb-3 text-size-11 font-bold uppercase tracking-widest text-ink-faint">Grupos electivos</h3>
+                      <div className="divide-y divide-neutral-bg">
+                        {assignedGroups.map((group) => (
+                          <div key={group.id} className="flex items-center justify-between gap-3 py-2">
+                            <span className="text-size-14 font-medium text-ink">{group.name}</span>
+                            <Button variant="ghost" size="xs" onClick={() => setGroupToEdit(group)} aria-label={`Editar el grupo ${group.name}`}>
+                              <Pencil className="h-3.5 w-3.5" />
+                              Editar
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+                  )}
                   {yearBlocks.length === 0 && (
                     <Card className="p-6">
                       <EmptyState
@@ -612,6 +657,25 @@ export function CarreraDetalle() {
         totalYears={program.totalYears}
         usesCredits={usesCredits}
       />
+
+      {subjectToEdit && (
+        <ProgramSubjectSheet
+          key={subjectToEdit.id}
+          open
+          onClose={() => setSubjectToEdit(null)}
+          programSubject={subjectToEdit}
+          programId={id}
+          plan={shownPlan}
+          totalYears={program.totalYears}
+          usesCredits={usesCredits}
+        />
+      )}
+
+      {planDetailsOpen && shownPlan && (
+        <PlanDetailsSheet key={shownPlan.id} open onClose={() => setPlanDetailsOpen(false)} plan={shownPlan} programId={id} />
+      )}
+
+      {groupToEdit && <ElectiveGroupSheet key={groupToEdit.id} open onClose={() => setGroupToEdit(null)} group={groupToEdit} />}
 
       <PanelCorrelativas
         open={correlativasOpen}

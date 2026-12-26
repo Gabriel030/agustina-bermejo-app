@@ -273,3 +273,11 @@ export function useRemoveElectiveGroup(programId) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-elective-groups', programId] }),
   });
 }
+
+export function useUpdateElectiveGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) => apiFetch(`/elective-groups/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['elective-groups'] }),
+  });
+}
