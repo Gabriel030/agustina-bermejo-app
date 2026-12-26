@@ -15,7 +15,7 @@ import {
   typeLabel,
 } from './discountLabels';
 
-const TYPE_TONE = { SCHOLARSHIP: 'accent', ANNUAL_UPFRONT: 'neutral' };
+const TYPE_TONE = { SCHOLARSHIP: 'accent', ANNUAL_UPFRONT: 'neutral', EARLY_PAYMENT: 'accent' };
 
 function closeActionColumn({ isDirector, onClose }) {
   return {

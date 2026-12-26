@@ -213,6 +213,18 @@ public class Subject {
     @Column(name = "late_exam_allowed", nullable = false)
     private boolean lateExamAllowed = true;
 
+    @Builder.Default
+    @Column(name = "excluded_from_graduation", nullable = false)
+    private boolean excludedFromGraduation = false;
+
+    @Builder.Default
+    @Column(name = "excluded_from_average", nullable = false)
+    private boolean excludedFromAverage = false;
+
+    @Builder.Default
+    @Column(name = "free_exam_allowed", nullable = false)
+    private boolean freeExamAllowed = false;
+
     public void changeRegularityValidityYears(Integer years) {
         regularityValidityYears = years == null || years <= 0 ? null : years;
     }
