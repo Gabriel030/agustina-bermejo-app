@@ -1,18 +1,24 @@
 package com.red_escuela.backend.academicstructure.domain;
 
 public enum PlanCorrectionType {
-    REMOVE_PREREQUISITE(false),
-    ADD_PREREQUISITE(true),
-    REMOVE_COREQUISITE(false),
-    ADD_COREQUISITE(true),
-    UPDATE_SUBJECT(true),
-    ADD_SUBJECT(true),
-    DEACTIVATE_SUBJECT(false);
+    REMOVE_PREREQUISITE(false, "se quitó una correlativa"),
+    ADD_PREREQUISITE(true, "se agregó una correlativa"),
+    REMOVE_COREQUISITE(false, "se quitó un requisito de cursada simultánea"),
+    ADD_COREQUISITE(true, "se agregó un requisito de cursada simultánea"),
+    UPDATE_SUBJECT(true, "se modificó una materia"),
+    ADD_SUBJECT(true, "se agregó una materia"),
+    DEACTIVATE_SUBJECT(false, "se dio de baja una materia");
 
     private final boolean hardens;
+    private final String summary;
 
-    PlanCorrectionType(boolean hardens) {
+    PlanCorrectionType(boolean hardens, String summary) {
         this.hardens = hardens;
+        this.summary = summary;
+    }
+
+    public String summary() {
+        return summary;
     }
 
     public boolean hardens() {

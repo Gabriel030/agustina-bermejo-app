@@ -39,7 +39,7 @@ class PlanCorrectionConfirmerTest {
         confirmer = new PlanCorrectionConfirmer(Mockito.mock(PlanStudentStandingsPort.class), openTransferBatchPort,
                 Mockito.mock(PlanCorrectionApplier.class), fingerprinter,
                 Mockito.mock(PlanStructureCorrectionRepository.class), Mockito.mock(CurrentActorFinder.class),
-                new ObjectMapper(), Mockito.mock(EntityManager.class),
+                new ObjectMapper(), Mockito.mock(EntityManager.class), Mockito.mock(PlanCorrectionAnnouncer.class),
                 Clock.fixed(Instant.parse("2026-12-24T12:00:00Z"), ZoneOffset.UTC));
     }
 
