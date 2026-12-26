@@ -1532,6 +1532,35 @@
         },
         "type" : "object"
       },
+      "AppResponse" : {
+        "properties" : {
+          "circuitsOpen" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "deadLetters" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "jobsFailing" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "jobsStale" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "jobsStaleCritical" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "outboxOldestSeconds" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "AppliedStudentDiscountInstallmentResponse" : {
         "properties" : {
           "installmentNumber" : {
@@ -2846,6 +2875,18 @@
           }
         },
         "required" : [ "lastRunOk", "lastSuccessAt" ],
+        "type" : "object"
+      },
+      "BackupResponse" : {
+        "properties" : {
+          "lastRunOk" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "lastSuccessAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "BackupStatusResponse" : {
@@ -9492,6 +9533,47 @@
         },
         "type" : "object"
       },
+      "DatabaseResponse" : {
+        "properties" : {
+          "backup" : {
+            "$ref" : "#/components/schemas/BackupResponse"
+          },
+          "connections" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "lastMigration" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "longestQueryMs" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "maxConnections" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "poolActive" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "poolMax" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "poolPending" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "backup" ],
+        "type" : "object"
+      },
       "DaysValue" : {
         "allOf" : [ {
           "$ref" : "#/components/schemas/MetricValue"
@@ -14178,6 +14260,40 @@
         },
         "type" : "object"
       },
+      "HostResponse" : {
+        "properties" : {
+          "cpuPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "diskFreeBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "diskTotalBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "load1" : {
+            "type" : [ "number", "null" ]
+          },
+          "memAvailableBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "memTotalBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "uptimeSeconds" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "HttpRequest" : {
         "properties" : {
           "p50Ms" : {
@@ -14237,6 +14353,56 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "HttpResponse" : {
+        "properties" : {
+          "p50Ms" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "p95Ms" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "p99Ms" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status2xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status3xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status4xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status5xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "topErrorCodes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopErrorCodeResponse"
+            },
+            "type" : "array"
+          },
+          "topRoutes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RouteResponse"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "topErrorCodes", "topRoutes" ],
         "type" : "object"
       },
       "Impact" : {
@@ -14626,6 +14792,25 @@
           }
         },
         "required" : [ "amount", "dueDate", "period", "status" ],
+        "type" : "object"
+      },
+      "InstanceLastReportResponse" : {
+        "properties" : {
+          "lastHour" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LastHourResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "report" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ReportResponse"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
         "type" : "object"
       },
       "InstanceMetricsReportRequest" : {
@@ -15919,6 +16104,29 @@
         },
         "type" : "object"
       },
+      "JvmResponse" : {
+        "properties" : {
+          "heapMaxBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "heapUsedBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "processCpuPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "uptimeSeconds" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "KindResponse" : {
         "properties" : {
           "action" : {
@@ -15960,6 +16168,48 @@
           }
         },
         "required" : [ "count", "value" ],
+        "type" : "object"
+      },
+      "LastHourResponse" : {
+        "properties" : {
+          "from" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "maxHeapUsedPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "maxHostCpuPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "requests4xx" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "requests5xx" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "requestsTotal" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "samples" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "from", "requests4xx", "requests5xx", "requestsTotal", "samples", "to" ],
         "type" : "object"
       },
       "LastSeenReleaseResponse" : {
@@ -25086,6 +25336,49 @@
         "required" : [ "categories" ],
         "type" : "object"
       },
+      "ReportResponse" : {
+        "properties" : {
+          "app" : {
+            "$ref" : "#/components/schemas/AppResponse"
+          },
+          "appVersion" : {
+            "type" : [ "string", "null" ]
+          },
+          "database" : {
+            "$ref" : "#/components/schemas/DatabaseResponse"
+          },
+          "host" : {
+            "$ref" : "#/components/schemas/HostResponse"
+          },
+          "http" : {
+            "$ref" : "#/components/schemas/HttpResponse"
+          },
+          "intervalSeconds" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "jvm" : {
+            "$ref" : "#/components/schemas/JvmResponse"
+          },
+          "partial" : {
+            "type" : "boolean"
+          },
+          "receivedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "sampledAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "windowSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "app", "database", "host", "http", "jvm", "partial", "sampledAt", "windowSeconds" ],
+        "type" : "object"
+      },
       "ReportSignatoriesResponse" : {
         "properties" : {
           "candidates" : {
@@ -25690,6 +25983,34 @@
           }
         },
         "required" : [ "absenceCount", "atRisk", "attendancePercent", "dni", "enrollmentId", "studentId", "studentName" ],
+        "type" : "object"
+      },
+      "RouteResponse" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "errors4xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "errors5xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "method" : {
+            "type" : "string"
+          },
+          "p95Ms" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "route" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "method", "route" ],
         "type" : "object"
       },
       "RouteTrafficRequest" : {
@@ -29030,6 +29351,23 @@
           }
         },
         "required" : [ "accumulatedCredits", "eligible", "eligibleSince", "minCredits", "missingCredits", "missingSubjects", "name", "titleId", "validFrom", "validTo" ],
+        "type" : "object"
+      },
+      "TopErrorCodeResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "code" ],
         "type" : "object"
       },
       "TypeFacet" : {
@@ -140079,6 +140417,153 @@
           }
         },
         "tags" : [ "platform-institute-controller" ]
+      }
+    },
+    "/platform/institutes/{instituteId}/last-report" : {
+      "get" : {
+        "operationId" : "PlatformInstanceLastReport_findLastReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "instituteId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstanceLastReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "platform-instance-last-report-controller" ]
       }
     },
     "/platform/provisioning/first-director" : {

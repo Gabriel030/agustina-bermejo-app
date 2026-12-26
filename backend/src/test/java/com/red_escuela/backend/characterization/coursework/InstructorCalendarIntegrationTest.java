@@ -25,6 +25,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -290,7 +291,8 @@ class InstructorCalendarIntegrationTest extends CourseworkCharacterizationSuppor
     @Test
     void personWithStudentAndInstructorProfilesSeesBothCalendarsWithoutDuplicates() throws Exception {
         clearHolidaysInRange();
-        addHoliday(FROM.plusDays(2), "Feriado doble");
+        LocalDate holidayDay = FROM.with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+        addHoliday(holidayDay, "Feriado doble");
         Classroom studying = classroom("icb", "7720010", InstructorRole.LEAD);
         Classroom teaching = classroom("ice", "7720011", InstructorRole.LEAD);
         addTuesdayAndThursdaySlots(studying.section());
@@ -314,6 +316,6 @@ class InstructorCalendarIntegrationTest extends CourseworkCharacterizationSuppor
         assertThat(idsOfType(body.get("events"), "CLASS")).containsExactlyInAnyOrderElementsOf(expectedClasses);
         assertThat(idsOfType(body.get("events"), "EXAM_BOARD"))
                 .containsExactlyInAnyOrder("exam-" + shared.getId(), "exam-" + taught.getId());
-        assertThat(idsOfType(body.get("events"), "HOLIDAY")).containsExactly("holiday-" + FROM.plusDays(2));
+        assertThat(idsOfType(body.get("events"), "HOLIDAY")).containsExactly("holiday-" + holidayDay);
     }
 }
