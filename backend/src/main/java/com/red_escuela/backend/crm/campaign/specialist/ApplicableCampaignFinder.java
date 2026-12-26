@@ -24,4 +24,10 @@ public class ApplicableCampaignFinder {
                 .filter(campaign -> campaign.coversEnrollment(programId, cohortId, approvedOn))
                 .toList();
     }
+
+    public List<Campaign> findForOffering(Long programId, Long cohortId, LocalDate onDate) {
+        return campaignRepository.findByStatusAndProgramIdOrderById(CampaignStatus.ACTIVE, programId).stream()
+                .filter(campaign -> campaign.coversEnrollment(programId, cohortId, onDate))
+                .toList();
+    }
 }
