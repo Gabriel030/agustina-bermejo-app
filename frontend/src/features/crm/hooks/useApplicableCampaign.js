@@ -44,7 +44,9 @@ export function useProgramCampaignBadges(items) {
   });
 
   return {
-    pending: hasPrograms && query.isPending && !query.isError,
+    pending: hasPrograms && query.isPending,
+    isError: hasPrograms && query.isError,
+    retry: query.refetch,
     byKey: campaignsByKeyOf(query.data ?? []),
   };
 }

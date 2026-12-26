@@ -7,7 +7,7 @@ import { formatearFecha } from '@/lib/comisiones';
 export function CampaignNoticeBody({ notice, appliesText, emptyText }) {
   if (notice.status === 'loading') {
     return (
-      <div role="status" aria-label="Cargando campaña">
+      <div aria-busy="true" aria-label="Cargando campaña">
         <Skeleton className="h-16" />
       </div>
     );
@@ -25,7 +25,7 @@ export function CampaignNoticeBody({ notice, appliesText, emptyText }) {
     return <p className="text-size-13 text-ink-soft">{emptyText}</p>;
   }
   return (
-    <Notice tone="accent" role="status" icon={Megaphone} title={`Campaña de mayor beneficio: ${notice.campaign.name}`}>
+    <Notice tone="accent" icon={Megaphone} title={`Campaña de mayor beneficio: ${notice.campaign.name}`}>
       {`${appliesText}. Vigente hasta el ${formatearFecha(notice.campaign.validTo)}.`}
     </Notice>
   );

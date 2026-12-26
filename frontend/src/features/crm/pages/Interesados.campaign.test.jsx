@@ -85,7 +85,7 @@ describe('Interesados prospect campaign banner', () => {
     const panel = await openProspectPanel();
 
     expect(await within(panel).findByText('Campaña de mayor beneficio: Campaña 3-21')).toBeInTheDocument();
-    expect(within(panel).getByText(/Aplica a esta carrera y cohorte; verla no la cuenta como alcanzada\./)).toBeInTheDocument();
+    expect(within(panel).getByText(/Aplica a esta carrera y cohorte\. Vigente hasta el/)).toBeInTheDocument();
   });
 
   it('renders no banner and does not look up campaigns when the prospect has no program of interest', async () => {
@@ -101,7 +101,7 @@ describe('Interesados prospect campaign banner', () => {
     expect(await within(panel).findByLabelText('Etapa')).toHaveValue('NEW');
     expect(campaignRequests).toHaveLength(0);
     expect(within(panel).queryByText(/Campaña de mayor beneficio/)).not.toBeInTheDocument();
-    expect(within(panel).queryByRole('status', { name: LOADING_LABEL })).not.toBeInTheDocument();
+    expect(within(panel).queryByLabelText(LOADING_LABEL)).not.toBeInTheDocument();
   });
 
   it('renders no banner and does not look up campaigns for a user without campaign read permission', async () => {
@@ -137,7 +137,7 @@ describe('Interesados prospect campaign banner', () => {
     renderWithProviders(<Interesados />, { route: '/preceptor/crm/interesados' });
 
     const panel = await openProspectPanel();
-    expect(await within(panel).findByRole('status', { name: LOADING_LABEL })).toBeInTheDocument();
+    expect(await within(panel).findByLabelText(LOADING_LABEL)).toBeInTheDocument();
   });
 
   it('hides the banner without an error message when the lookup is forbidden', async () => {
@@ -147,7 +147,7 @@ describe('Interesados prospect campaign banner', () => {
 
     const panel = await openProspectPanel();
     await within(panel).findByLabelText('Etapa');
-    await waitFor(() => expect(within(panel).queryByRole('status', { name: LOADING_LABEL })).not.toBeInTheDocument());
+    await waitFor(() => expect(within(panel).queryByLabelText(LOADING_LABEL)).not.toBeInTheDocument());
     expect(within(panel).queryByText('No pudimos consultar las campañas')).not.toBeInTheDocument();
     expect(within(panel).queryByText(/Campaña de mayor beneficio/)).not.toBeInTheDocument();
   });
