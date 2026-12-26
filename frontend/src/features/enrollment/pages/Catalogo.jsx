@@ -1,6 +1,8 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
+import { useProgramCampaignBadges } from '@/features/crm';
 import { CatalogHero } from '@/features/enrollment/components/CatalogHero';
 import { OfferingResults } from '@/features/enrollment/components/OfferingResults';
 import { TabMisSolicitudes } from '@/features/enrollment/components/TabMisSolicitudes';
@@ -27,6 +29,7 @@ function OfferingView({ filters }) {
   const offering = useCatalogOffering(filters);
   const items = filterOfferingByQuery(offering.items, filters.q);
   const badges = useProgramAdmissionBadges(items);
+  const campaigns = useProgramCampaignBadges(items);
   const filtered = hasOfferingFilters(filters);
   const { title, crumbs } = describeOfferingView(filters);
   let status = 'ready';
@@ -45,10 +48,19 @@ function OfferingView({ filters }) {
       breadcrumb={filtered ? crumbs : undefined}
     >
       {!filtered && status === 'ready' && <CatalogHero items={items} />}
+      {campaigns.isError && (
+        <Notice tone="neutral" className="flex flex-wrap items-center justify-between gap-2">
+          <span>No pudimos cargar las campañas.</span>
+          <Button variant="outline" size="sm" onClick={campaigns.retry}>
+            Reintentar
+          </Button>
+        </Notice>
+      )}
       <OfferingResults
         status={status}
         items={items}
         badges={badges}
+        campaigns={campaigns}
         filtered={filtered}
         error={offering.error}
         onRetry={offering.refetch}
