@@ -26,6 +26,8 @@ public interface CampaignRepository extends JpaRepository<Campaign, Long> {
     @Query("select c from Campaign c where c.status = :status and c.id in (select a.campaignId from ProspectCampaignAttribution a where a.prospectId = :prospectId) order by c.id")
     List<Campaign> findByStatusAttributedTo(@Param("status") CampaignStatus status, @Param("prospectId") Long prospectId);
 
+    List<Campaign> findByStatusAndProgramIdInOrderById(CampaignStatus status, Collection<Long> programIds);
+
     List<Campaign> findByStatusAndProgramIdOrderById(CampaignStatus status, Long programId);
 
     @Query("select c.id from Campaign c where c.status = :status and c.validTo < :today order by c.id")

@@ -17,6 +17,10 @@ public interface ProgramEnrollmentApplicationRepository extends JpaRepository<Pr
 
     List<ProgramEnrollmentApplication> findByStudentIdOrderByRequestedAtDesc(Long studentId);
 
+    @Query("select a.student.id as studentId, a.program.id as programId, c.id as programCohortId from ProgramEnrollmentApplication a "
+            + "left join a.programCohort c where a.student.id in :studentIds order by a.requestedAt desc, a.id desc")
+    List<ProspectInterestRow> findInterestRowsNewestFirst(@Param("studentIds") Collection<Long> studentIds);
+
     @EntityGraph(attributePaths = {"student.person", "program", "programCohort", "decidedBy"})
     List<ProgramEnrollmentApplication> findByStatusOrderByRequestedAtAsc(ProgramEnrollmentApplicationStatus status);
 

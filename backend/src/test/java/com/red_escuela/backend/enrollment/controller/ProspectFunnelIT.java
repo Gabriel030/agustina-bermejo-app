@@ -260,6 +260,38 @@ class ProspectFunnelIT extends AbstractIntegrationTest {
         return jdbc.queryForObject("select status from program_enrollment_application where id = ?", String.class, applicationId);
     }
 
+    @Test
+    void givenProspectWithoutApplication_whenReadingFollowUpAndList_thenInterestIsNull() throws Exception {
+        Long studentId = createProspect();
+
+        mockMvc.perform(get("/prospects/{id}/follow-up", studentId).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.programId").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.programCohortId").value(org.hamcrest.Matchers.nullValue()));
+        mockMvc.perform(get("/prospects").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.id == " + studentId + ")].programId").value(org.hamcrest.Matchers.contains((Object) null)));
+    }
+
+    @Test
+    void givenProspectWithApplication_whenReadingFollowUpListAndChanging_thenProgramAndCohortOfInterestAreReturned() throws Exception {
+        Long studentId = createProspect();
+        startApplication(studentId).andExpect(status().isOk())
+                .andExpect(jsonPath("$.followUp.programId").value(programId))
+                .andExpect(jsonPath("$.followUp.programCohortId").value(cohortId));
+
+        mockMvc.perform(get("/prospects/{id}/follow-up", studentId).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.programId").value(programId))
+                .andExpect(jsonPath("$.programCohortId").value(cohortId));
+        mockMvc.perform(get("/prospects").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.id == " + studentId + ")].programId").value(programId.intValue()))
+                .andExpect(jsonPath("$.items[?(@.id == " + studentId + ")].programCohortId").value(cohortId.intValue()));
+        change(studentId, "{\"stage\":\"CONTACTED\",\"version\":" + versionOf(studentId) + "}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.programId").value(programId));
+    }
+
     private ResultActions startApplication(Long studentId) throws Exception {
         return mockMvc.perform(post("/prospects/{id}/applications", studentId)
                 .header("Authorization", "Bearer " + token)
