@@ -4,12 +4,12 @@ import com.red_escuela.backend.platform.model.InboundMessage;
 import com.red_escuela.backend.platform.model.MessageRejectedException;
 import com.red_escuela.backend.platform.model.MessageRejectionReason;
 import com.red_escuela.backend.platform.api.PlatformMessageHandler;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@TestConfiguration
+@Configuration
 public class TestNoteMessageHandlerConfiguration {
 
     public static final String TYPE = "TEST_NOTE";
