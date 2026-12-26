@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { Notice } from '@/components/Notice';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { useProgramCampaignBadges } from '@/features/crm';
@@ -47,6 +48,14 @@ function OfferingView({ filters }) {
       breadcrumb={filtered ? crumbs : undefined}
     >
       {!filtered && status === 'ready' && <CatalogHero items={items} />}
+      {campaigns.isError && (
+        <Notice tone="neutral" className="flex flex-wrap items-center justify-between gap-2">
+          <span>No pudimos cargar las campañas.</span>
+          <Button variant="outline" size="sm" onClick={campaigns.retry}>
+            Reintentar
+          </Button>
+        </Notice>
+      )}
       <OfferingResults
         status={status}
         items={items}

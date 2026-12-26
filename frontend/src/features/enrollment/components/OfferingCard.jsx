@@ -14,9 +14,16 @@ function AdmissionBadge({ item, badge }) {
 
 function CampaignMark({ item, campaign, pending }) {
   if (item.kind !== 'program') return null;
-  if (pending) return <Skeleton className="h-[26px] w-40 rounded-full" />;
-  if (!campaign) return null;
-  return <StatusPill tone="accent" icon={Megaphone}>{`Campaña: ${campaign.name}`}</StatusPill>;
+  return (
+    <div className="flex min-h-[26px] min-w-0 max-w-full items-center">
+      {pending && <Skeleton className="h-[26px] w-40 max-w-full rounded-full" />}
+      {!pending && campaign && (
+        <StatusPill tone="accent" icon={Megaphone} className="min-w-0 max-w-full truncate">
+          {`Campaña: ${campaign.name}`}
+        </StatusPill>
+      )}
+    </div>
+  );
 }
 
 export function OfferingCard({ item, badge, campaign, campaignPending = false }) {
@@ -29,8 +36,8 @@ export function OfferingCard({ item, badge, campaign, campaignPending = false })
           <StatusPill tone="neutral">{item.typeLabel}</StatusPill>
           {areaLabel && <StatusPill tone="accent">{areaLabel}</StatusPill>}
           <AdmissionBadge item={item} badge={badge} />
-          <CampaignMark item={item} campaign={campaign} pending={campaignPending} />
         </div>
+        <CampaignMark item={item} campaign={campaign} pending={campaignPending} />
         <h3 className="font-heading text-size-15 font-semibold text-ink">{item.name}</h3>
         {meta.length > 0 && (
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-size-13 text-ink-soft">

@@ -88,7 +88,7 @@ describe('DetalleCarrera campaign banner', () => {
     );
     renderDetalle();
 
-    expect(await screen.findByRole('status', { name: LOADING_LABEL })).toBeInTheDocument();
+    expect(await screen.findByLabelText(LOADING_LABEL)).toBeInTheDocument();
   });
 
   it('shows an error with a retry action and recovers when the user retries', async () => {
@@ -124,7 +124,7 @@ describe('DetalleCarrera campaign banner', () => {
     expect(await screen.findByText('Carrera de prueba')).toBeInTheDocument();
     await waitFor(() => expect(permissionRequests).toHaveLength(1));
     expect(campaignRequests).toHaveLength(0);
-    expect(screen.queryByRole('status', { name: LOADING_LABEL })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(LOADING_LABEL)).not.toBeInTheDocument();
     expect(screen.queryByText(BEST_CAMPAIGN_TITLE)).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Cohorte')).not.toBeInTheDocument();
   });
@@ -134,8 +134,8 @@ describe('DetalleCarrera campaign banner', () => {
     server.use(http.get(`${API}/campaigns/applicable`, () => HttpResponse.json(errorBody('FORBIDDEN'), { status: 403 })));
     renderDetalle();
 
-    await screen.findByRole('status', { name: LOADING_LABEL });
-    await waitFor(() => expect(screen.queryByRole('status', { name: LOADING_LABEL })).not.toBeInTheDocument());
+    await screen.findByLabelText(LOADING_LABEL);
+    await waitFor(() => expect(screen.queryByLabelText(LOADING_LABEL)).not.toBeInTheDocument());
     expect(screen.queryByText('No pudimos consultar las campañas')).not.toBeInTheDocument();
     expect(screen.queryByText(BEST_CAMPAIGN_TITLE)).not.toBeInTheDocument();
   });

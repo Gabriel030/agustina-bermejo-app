@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { installFixedClock } from '@/test/fixedClock';
+import { errorBody } from '@/test/fixtures/errors';
 import { applicableCampaignFixture, programApplicableCampaignsFixture } from '@/test/fixtures/campaigns';
 import { Catalogo } from '@/features/enrollment/pages/Catalogo';
 
@@ -20,7 +22,7 @@ const withCampaign = { id: 1, name: 'Licenciatura en Administración', area: 'BU
 const withoutCampaign = { id: 3, name: 'Licenciatura en Diseño de Experiencias', area: 'DESIGN', level: 'BACHELOR', totalYears: 4, teachingMode: 'IN_PERSON', catalogPublishedAt: '2026-11-01T15:00:00Z' };
 
 function cardOf(programName) {
-  return screen.getByRole('heading', { name: programName }).closest('li');
+  return screen.getByRole('heading', { name: programName, level: 3 }).closest('li');
 }
 
 function givenCatalog({ permissions = CAMPAIGN_READER, rows = [], onByPrograms = () => {} } = {}) {
@@ -53,7 +55,7 @@ describe('Catalogo campaign badges', () => {
     });
     renderCatalogo();
 
-    await screen.findByRole('heading', { name: withCampaign.name });
+    await screen.findByRole('heading', { name: withCampaign.name, level: 3 });
     expect(await within(cardOf(withCampaign.name)).findByText('Campaña: Beca de ingreso 2027')).toBeInTheDocument();
   });
 
@@ -62,7 +64,7 @@ describe('Catalogo campaign badges', () => {
     givenCatalog({ onByPrograms: (programIds) => requests.push(programIds) });
     renderCatalogo();
 
-    await screen.findByRole('heading', { name: withoutCampaign.name });
+    await screen.findByRole('heading', { name: withoutCampaign.name, level: 3 });
     await waitFor(() => expect(requests).toEqual([['1', '3']]));
   });
 
@@ -72,9 +74,29 @@ describe('Catalogo campaign badges', () => {
     });
     renderCatalogo();
 
-    await screen.findByRole('heading', { name: withoutCampaign.name });
+    await screen.findByRole('heading', { name: withoutCampaign.name, level: 3 });
     expect(await within(cardOf(withCampaign.name)).findByText('Campaña: Beca de ingreso 2027')).toBeInTheDocument();
     expect(within(cardOf(withoutCampaign.name)).queryByText(/Campaña:/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the cards, shows a discreet note and retries when the campaigns cannot be loaded', async () => {
+    givenCatalog();
+    let attempts = 0;
+    server.use(
+      http.get(`${API}/campaigns/applicable/by-programs`, () => {
+        attempts += 1;
+        if (attempts === 1) return HttpResponse.json(errorBody('INVALID_PARAMETER'), { status: 400 });
+        return HttpResponse.json(programApplicableCampaignsFixture([{ programId: 1, campaign: applicableCampaignFixture({ name: 'Beca de ingreso 2027' }) }]));
+      }),
+    );
+    renderCatalogo();
+
+    expect(await screen.findByText('No pudimos cargar las campañas.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: withCampaign.name, level: 3 })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await within(cardOf(withCampaign.name)).findByText('Campaña: Beca de ingreso 2027')).toBeInTheDocument();
+    expect(screen.queryByText('No pudimos cargar las campañas.')).not.toBeInTheDocument();
   });
 
   it('shows no campaign marks and asks for none without campaign read permission', async () => {
@@ -82,7 +104,7 @@ describe('Catalogo campaign badges', () => {
     givenCatalog({ permissions: [], onByPrograms: (programIds) => requests.push(programIds) });
     renderCatalogo();
 
-    await screen.findByRole('heading', { name: withCampaign.name });
+    await screen.findByRole('heading', { name: withCampaign.name, level: 3 });
     expect(screen.queryByText(/Campaña:/)).not.toBeInTheDocument();
     expect(requests).toHaveLength(0);
   });
