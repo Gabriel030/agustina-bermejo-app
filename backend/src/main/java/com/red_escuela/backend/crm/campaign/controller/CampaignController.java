@@ -1,10 +1,14 @@
 package com.red_escuela.backend.crm.campaign.controller;
 
 import com.red_escuela.backend.crm.campaign.domain.CampaignStatus;
+import com.red_escuela.backend.crm.campaign.dto.AttributeProspectRequest;
+import com.red_escuela.backend.crm.campaign.dto.CampaignAttributionResponse;
 import com.red_escuela.backend.crm.campaign.dto.CampaignResponse;
 import com.red_escuela.backend.crm.campaign.dto.CreateCampaignRequest;
 import com.red_escuela.backend.crm.campaign.dto.UpdateCampaignRequest;
 import com.red_escuela.backend.crm.campaign.usecase.ActivateCampaignUseCase;
+import com.red_escuela.backend.crm.campaign.usecase.AttributeProspectToCampaignCommand;
+import com.red_escuela.backend.crm.campaign.usecase.AttributeProspectToCampaignUseCase;
 import com.red_escuela.backend.crm.campaign.usecase.CreateCampaignCommand;
 import com.red_escuela.backend.crm.campaign.usecase.CreateCampaignUseCase;
 import com.red_escuela.backend.crm.campaign.usecase.EndCampaignUseCase;
@@ -41,16 +45,19 @@ public class CampaignController {
     private final EndCampaignUseCase endUseCase;
     private final GetCampaignUseCase getUseCase;
     private final ListCampaignsUseCase listUseCase;
+    private final AttributeProspectToCampaignUseCase attributeUseCase;
 
     public CampaignController(CreateCampaignUseCase createUseCase, UpdateCampaignUseCase updateUseCase,
                               ActivateCampaignUseCase activateUseCase, EndCampaignUseCase endUseCase,
-                              GetCampaignUseCase getUseCase, ListCampaignsUseCase listUseCase) {
+                              GetCampaignUseCase getUseCase, ListCampaignsUseCase listUseCase,
+                              AttributeProspectToCampaignUseCase attributeUseCase) {
         this.createUseCase = createUseCase;
         this.updateUseCase = updateUseCase;
         this.activateUseCase = activateUseCase;
         this.endUseCase = endUseCase;
         this.getUseCase = getUseCase;
         this.listUseCase = listUseCase;
+        this.attributeUseCase = attributeUseCase;
     }
 
     @PostMapping
@@ -76,6 +83,12 @@ public class CampaignController {
     @RequiresPermission(code = "crm.manage_campaign")
     public CampaignResponse endCampaign(@PathVariable Long id) {
         return endUseCase.endCampaign(id);
+    }
+
+    @PostMapping("/{id}/attributions")
+    @RequiresPermission(code = "crm.manage_campaign")
+    public CampaignAttributionResponse attributeProspect(@PathVariable Long id, @Valid @RequestBody AttributeProspectRequest request) {
+        return attributeUseCase.attributeProspectToCampaign(new AttributeProspectToCampaignCommand(id, request.prospectId(), request.channel()));
     }
 
     @GetMapping("/{id}")

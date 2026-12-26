@@ -551,6 +551,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `BILLING_MODE_NOT_OFF` | no | `BillingModeNotOffException` | dataimport |
 | `CAMPAIGN_ENDED` | no | `CampaignEndedException` | crm |
 | `CAMPAIGN_NOT_ACTIVE` | no | `CampaignNotActiveException` | crm |
+| `CAMPAIGN_NOT_ATTRIBUTABLE` | no | `CampaignNotAttributableException` | crm |
 | `CAMPAIGN_NOT_DRAFT` | no | `CampaignNotDraftException` | crm |
 | `CAMPAIGN_STALE` | no | `CampaignStaleException` | crm |
 | `CANNOT_CHANGE_AUDIENCE_OF_SENT_ANNOUNCEMENT` | no | `CannotChangeAudienceOfSentAnnouncementException` | announcement |
@@ -1199,6 +1200,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/broadcasts/{id}/confirm` | `BroadcastLifecycleController#confirmBroadcast` |
 | POST | `/campaigns` | `CampaignController#createCampaign` |
 | POST | `/campaigns/{id}/activate` | `CampaignController#activateCampaign` |
+| POST | `/campaigns/{id}/attributions` | `CampaignController#attributeProspect` |
 | POST | `/campaigns/{id}/end` | `CampaignController#endCampaign` |
 | POST | `/cancel-email-change` | `CancelEmailChangeController#cancelEmailChange` |
 | POST | `/certificate-exceptions` | `CertificateExceptionController#request` |

@@ -198,6 +198,7 @@ begin
       ('campaign', 'kind', array['COHORT_ENTRY', 'COHORT_PROMOTION']),
       ('campaign', 'status', array['ACTIVE', 'DRAFT', 'ENDED']),
       ('campaign_channel', 'channel', array['ACADEMIC_OFFER', 'COMMUNICATION', 'PROSPECT_CARD']),
+      ('campaign_enrollment_reservation', 'currency', array['ARS', 'USD']),
       ('certificate_exception_approval', 'kind', array['COURSE', 'PROGRAM']),
       ('certificate_exception_approval', 'organism_kind', array['CONSUMER_DEFENSE', 'COURT', 'EDUCATION_MINISTRY', 'OTHER']),
       ('certificate_exception_approval', 'status', array['APPROVED', 'CONSUMED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
@@ -420,6 +421,7 @@ begin
       ('person_contact_note', 'type', array['CALL', 'MESSAGE', 'NOTE', 'VISIT']),
       ('person_follow_up_task', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
       ('person_follow_up_task', 'status', array['DONE', 'OPEN']),
+      ('prospect_campaign_attribution', 'channel', array['ACADEMIC_OFFER', 'COMMUNICATION', 'PROSPECT_CARD']),
       ('prospect_follow_up', 'loss_reason', array['COST', 'NO_RESPONSE', 'OTHER', 'OTHER_INSTITUTION', 'SCHEDULE']),
       ('prospect_follow_up', 'source', array['INFORMATIVE_SESSION', 'OTHER', 'REFERRAL', 'SOCIAL_MEDIA', 'WALK_IN', 'WEB']),
       ('prospect_follow_up', 'stage', array['APPLICATION_SUBMITTED', 'CONTACTED', 'DOCUMENTATION', 'ENROLLED', 'LOST', 'MEETING', 'NEW']),
@@ -1397,6 +1399,8 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V735] grade_rounding_setting es una tabla nueva, commission_closure suma coursework_rounding (nullable, con CHECK que las filas existentes cumplen al ser nulas), se agrega un permiso y se amplia ck_audit_log_action con GRADE_ROUNDING_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 \echo [V736] campaign y campaign_channel son tablas nuevas, y solo se amplian los CHECK ck_audit_log_action y ck_audit_log_entity_type con CAMPAIGN_CREATED, CAMPAIGN_UPDATED, CAMPAIGN_ACTIVATED, CAMPAIGN_ENDED y CAMPAIGN: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
+
+\echo [V740] prospect_campaign_attribution, campaign_conversion y campaign_enrollment_reservation son tablas nuevas, y solo se amplia el CHECK ck_audit_log_action con CAMPAIGN_PROSPECT_ATTRIBUTED y CAMPAIGN_RESERVATION_REJECTED: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. Sus CHECK de enum estan en la lista de enums de arriba.
 
 \echo ===== fin =====
 
