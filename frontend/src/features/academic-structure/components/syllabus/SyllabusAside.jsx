@@ -11,10 +11,10 @@ function UsageCard({ title, help, text }) {
   );
 }
 
-export function SyllabusAside({ historyHelp, versionRows, disabled, onView, usage }) {
+export function SyllabusAside({ historyHelp, versionRows, disabled, viewBlockedReason, onView, usage }) {
   return (
     <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
-      <VersionsList help={historyHelp} rows={versionRows} disabled={disabled} onView={onView} />
+      <VersionsList help={historyHelp} rows={versionRows} disabled={disabled} viewBlockedReason={viewBlockedReason} onView={onView} />
       {usage.kind === 'shared' && (
         <UsageCard title={usage.title} help={usage.help} />
       )}

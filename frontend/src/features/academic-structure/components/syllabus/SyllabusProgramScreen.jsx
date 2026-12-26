@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DisabledReason } from '@/components/DisabledReason';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
@@ -6,10 +7,12 @@ import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { useSyllabusProgram } from '@/features/academic-structure/hooks/useSyllabusProgram';
-import { formatSyllabusDate } from '@/features/academic-structure/lib/syllabus';
+import { formatSyllabusDate, syllabusOriginPhrase } from '@/features/academic-structure/lib/syllabus';
 import { SyllabusDissociateDialog } from './SyllabusDissociateDialog';
 import { SyllabusEmptyProgram } from './SyllabusEmptyProgram';
 import { SyllabusProgramEditor } from './SyllabusProgramEditor';
+
+const VIEW_BLOCKED_REASON = 'Guardá o descartá el borrador antes de volver a la vigente.';
 
 function StatePill({ program }) {
   if (program.isEditing) return <StatusPill tone="warning">{`Borrador · versión ${program.draftNumber}`}</StatusPill>;
@@ -18,7 +21,7 @@ function StatePill({ program }) {
   return <StatusPill tone="neutral">Sin programa</StatusPill>;
 }
 
-function SyllabusStatusRow({ program }) {
+function SyllabusStatusRow({ program, isDirty }) {
   const showPublishedSince = program.hasCurrent && !program.isEditing && !program.isViewingVersion;
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -33,9 +36,11 @@ function SyllabusStatusRow({ program }) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {program.isViewingVersion && (
-          <Button type="button" variant="outline" onClick={() => program.selectVersion(null)}>
-            {`Volver a la vigente (v${program.syllabus.current?.number ?? ''})`}
-          </Button>
+          <DisabledReason reason={isDirty ? VIEW_BLOCKED_REASON : ''}>
+            <Button type="button" variant="outline" disabled={isDirty} onClick={() => program.selectVersion(null)}>
+              {`Volver a la vigente (v${program.syllabus.current?.number ?? ''})`}
+            </Button>
+          </DisabledReason>
         )}
         {program.canStartDraft && (
           <Button type="button" variant="primary" loading={program.isStartingDraft} onClick={program.startDraftFromCurrent}>
@@ -50,11 +55,12 @@ function SyllabusStatusRow({ program }) {
 function AssociatedNotice({ owner, program, canManage }) {
   const [isDissociateOpen, setIsDissociateOpen] = useState(false);
   const originName = program.syllabus.origin?.name ?? '';
+  const title = originName ? `Programa de ${originName}` : 'Programa asociado';
   return (
     <>
-      <Notice tone="neutral" title={`Programa de ${originName}`}>
+      <Notice tone="neutral" title={title}>
         <span className="flex flex-wrap items-center gap-3">
-          {`Es una referencia, no una copia: si cambia allá, cambia acá. Solo lo edita la materia de origen.`}
+          {`Es una referencia, no una copia: si cambia allá, cambia acá. Solo lo edita ${syllabusOriginPhrase(owner.kind)}.`}
           {canManage && (
             <Button type="button" variant="outline" size="sm" onClick={() => setIsDissociateOpen(true)}>
               Dejar de usar este programa
@@ -89,8 +95,39 @@ function SyllabusProgramSkeleton() {
   );
 }
 
+function HistoricalVersionBody({ program }) {
+  const versionView = program.versionView;
+  if (versionView.isError) {
+    return (
+      <LoadErrorState
+        bare
+        error={versionView.error}
+        onRetry={versionView.refetch}
+        resource="la versión"
+        description="Revisá tu conexión e intentá de nuevo."
+      />
+    );
+  }
+  return <Skeleton className="h-96 w-full" />;
+}
+
+function ProgramBody({ owner, canManage, program, onDirtyChange }) {
+  if (program.isViewingVersion && (program.versionView.isPending || program.versionView.isError)) {
+    return <HistoricalVersionBody program={program} />;
+  }
+  return (
+    <>
+      {program.isAssociated && <AssociatedNotice owner={owner} program={program} canManage={canManage} />}
+      {program.isViewingVersion && <HistoricalVersionNotice program={program} />}
+      {!canManage && !program.isAssociated && <ReadOnlyNotice>Tu rol puede ver el programa pero no cambiarlo.</ReadOnlyNotice>}
+      <SyllabusProgramEditor key={program.sourceKey} owner={owner} program={program} onDirtyChange={onDirtyChange} />
+    </>
+  );
+}
+
 export function SyllabusProgramScreen({ owner, canManage }) {
   const program = useSyllabusProgram(owner, canManage);
+  const [isDirty, setIsDirty] = useState(false);
 
   if (program.view.isLoading) return <SyllabusProgramSkeleton />;
 
@@ -108,16 +145,11 @@ export function SyllabusProgramScreen({ owner, canManage }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <SyllabusStatusRow program={program} />
+      <SyllabusStatusRow program={program} isDirty={isDirty} />
       {program.isEmpty && !program.isStartingBlank ? (
         <SyllabusEmptyProgram owner={owner} canManage={canManage} onStartBlank={program.startBlankProgram} />
       ) : (
-        <>
-          {program.isAssociated && <AssociatedNotice owner={owner} program={program} canManage={canManage} />}
-          {program.isViewingVersion && <HistoricalVersionNotice program={program} />}
-          {!canManage && <ReadOnlyNotice>Tu rol puede ver el programa pero no cambiarlo.</ReadOnlyNotice>}
-          <SyllabusProgramEditor key={program.sourceKey} owner={owner} program={program} />
-        </>
+        <ProgramBody owner={owner} canManage={canManage} program={program} onDirtyChange={setIsDirty} />
       )}
     </div>
   );

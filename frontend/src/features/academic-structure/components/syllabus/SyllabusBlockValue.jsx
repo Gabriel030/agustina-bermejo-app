@@ -25,7 +25,7 @@ function OutcomesValue({ values }) {
   return (
     <ol className="flex flex-col gap-2">
       {values.learningOutcomes.map((outcome, index) => (
-        <li key={`${index}-${outcome.text}`} className="flex items-start gap-3">
+        <li key={index} className="flex items-start gap-3">
           <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-bg text-size-12 font-bold text-ink-soft tabular-nums">
             {index + 1}
           </span>
@@ -43,17 +43,17 @@ function UnitsValue({ values }) {
       {values.units.map((unit, index) => {
         const topics = unit.topics.split('\n').filter((topic) => topic.trim().length > 0);
         return (
-          <li key={`${index}-${unit.title}`} className="flex items-start gap-3">
+          <li key={index} className="flex items-start gap-3">
             <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-bg text-size-12 font-bold text-ink-soft tabular-nums">
               {index + 1}
             </span>
             <div className="flex min-w-0 flex-col gap-1.5">
               <h3 className="text-size-14 font-bold text-ink">{unit.title}</h3>
-              {unit.content.trim().length > 0 && <p className="text-size-13 text-ink-soft">{unit.content}</p>}
+              {unit.content.trim().length > 0 && <p className="whitespace-pre-line text-size-13 text-ink-soft">{unit.content}</p>}
               {topics.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5">
-                  {topics.map((topic) => (
-                    <li key={topic} className="rounded-full bg-neutral-bg px-2.5 py-0.5 text-size-12 text-ink-soft">
+                  {topics.map((topic, topicIndex) => (
+                    <li key={topicIndex} className="rounded-full bg-neutral-bg px-2.5 py-0.5 text-size-12 text-ink-soft">
                       {topic}
                     </li>
                   ))}

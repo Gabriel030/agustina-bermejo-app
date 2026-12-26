@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { EmptyState } from '@/components/EmptyState';
+import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
 import { SyllabusSourcePicker } from './SyllabusSourcePicker';
 
@@ -18,7 +19,7 @@ function copyFor(kind) {
   }
   return {
     title: 'Esta materia todavía no tiene programa',
-    text: 'Cargá el programa de la resolución o usá el de otra materia que ya lo tenga. Hasta que lo tenga, aparece en el chequeo previo del plan como «sin programa».',
+    text: 'Cargá el programa de la resolución o usá el de otra materia que ya lo tenga.',
     otherLabel: 'Usar el programa de otra materia o versión',
   };
 }
@@ -34,8 +35,9 @@ export function SyllabusEmptyProgram({ owner, canManage, onStartBlank }) {
 
   if (!canManage) {
     return (
-      <Card className="p-5">
-        <EmptyState variant="initial" title={copy.title} description={copy.text} />
+      <Card className="flex flex-col gap-4 p-5">
+        <EmptyState variant="initial" title="Todavía no tiene programa" description="Lo carga quien administra la estructura académica." />
+        <ReadOnlyNotice>Tu rol puede ver el programa pero no cargarlo.</ReadOnlyNotice>
       </Card>
     );
   }

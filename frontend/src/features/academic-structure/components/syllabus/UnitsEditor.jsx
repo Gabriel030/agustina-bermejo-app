@@ -1,6 +1,7 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import { ArrowDown, ArrowUp, ChevronDown, X } from 'lucide-react';
+import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { FormField } from '@/features/academic-structure/components/FormField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,11 +11,16 @@ import { cn } from '@/lib/utils';
 const EMPTY_UNIT = { title: '', content: '', topics: '' };
 const NO_OPEN_UNIT = -1;
 
-function UnitHeader({ title, content, isOpen, panelId, disabled, isFirst, isLast, onToggle, onMoveUp, onMoveDown, onRemove }) {
-  const hasTitle = title.trim().length > 0;
-  const summary = content.replace(/\s+/g, ' ').trim();
+function unitDisplayTitle(unit) {
+  return unit.title.trim().length > 0 ? unit.title : 'Sin título';
+}
+
+function UnitHeader({ index, count, unit, isOpen, panelId, disabled, onToggle, onMoveUp, onMoveDown, onRemove }) {
+  const hasTitle = unit.title.trim().length > 0;
+  const summary = unit.content.replace(/\s+/g, ' ').trim();
+  const label = `${index + 1}: ${unitDisplayTitle(unit)}`;
   return (
-    <div className="flex items-center gap-2 p-2">
+    <div className="flex items-center gap-2 p-2 max-md:gap-3">
       <Button
         type="button"
         variant="row"
@@ -26,39 +32,50 @@ function UnitHeader({ title, content, isOpen, panelId, disabled, isFirst, isLast
       >
         <span className="min-w-0 flex-1">
           <b className={cn('block truncate text-size-14 font-bold', hasTitle ? 'text-ink' : 'text-tone-warning-fg')}>
-            {hasTitle ? title : 'Sin título'}
+            {unitDisplayTitle(unit)}
           </b>
           <small className="block truncate text-size-12 text-ink-faint">{summary.length > 0 ? summary : 'Sin contenido todavía'}</small>
         </span>
         <ChevronDown aria-hidden="true" className={cn('size-4 shrink-0 text-ink-faint transition-transform', isOpen && 'rotate-180')} />
       </Button>
-      <Button type="button" variant="ghost" size="icon" aria-label="Subir unidad" disabled={disabled || isFirst} onClick={onMoveUp}>
+      <Button type="button" variant="ghost" size="icon" aria-label={`Subir unidad ${label}`} disabled={disabled || index === 0} onClick={onMoveUp}>
         <ArrowUp aria-hidden="true" />
       </Button>
-      <Button type="button" variant="ghost" size="icon" aria-label="Bajar unidad" disabled={disabled || isLast} onClick={onMoveDown}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={`Bajar unidad ${label}`}
+        disabled={disabled || index === count - 1}
+        onClick={onMoveDown}
+      >
         <ArrowDown aria-hidden="true" />
       </Button>
-      <Button type="button" variant="ghost-destructive" size="icon" aria-label="Quitar unidad" disabled={disabled} onClick={onRemove}>
+      <Button type="button" variant="ghost-destructive" size="icon" aria-label={`Quitar unidad ${label}`} disabled={disabled} onClick={onRemove}>
         <X aria-hidden="true" />
       </Button>
     </div>
   );
 }
 
-function UnitAccordionItem({ form, index, unit, count, isOpen, showError, disabled, onToggle, onMove, onRemove }) {
+function UnitAccordionItem({ form, index, unit, count, isOpen, showError, disabled, focusRequest, onToggle, onMove, onRemove }) {
   const panelId = useId();
   const titleId = `syllabus-unit-title-${index}`;
   const errorId = `${titleId}-error`;
+
+  useEffect(() => {
+    if (focusRequest?.index === index) document.getElementById(titleId)?.focus();
+  }, [focusRequest, index, titleId]);
+
   return (
     <li className={cn('rounded-card border border-border', showError && 'border-tone-danger-mark')}>
       <UnitHeader
-        title={unit.title}
-        content={unit.content}
+        index={index}
+        count={count}
+        unit={unit}
         isOpen={isOpen}
         panelId={panelId}
         disabled={disabled}
-        isFirst={index === 0}
-        isLast={index === count - 1}
         onToggle={onToggle}
         onMoveUp={() => onMove(index, index - 1)}
         onMoveDown={() => onMove(index, index + 1)}
@@ -66,12 +83,7 @@ function UnitAccordionItem({ form, index, unit, count, isOpen, showError, disabl
       />
       {isOpen && (
         <div id={panelId} className="flex flex-col gap-3 border-t border-border p-4">
-          <FormField
-            id={titleId}
-            label="Título de la unidad"
-            plainLabel
-            error={showError ? 'Poné un título para poder publicar.' : undefined}
-          >
+          <FormField id={titleId} label="Título de la unidad" plainLabel error={showError ? 'Poné un título para poder publicar.' : undefined}>
             <Input
               id={titleId}
               disabled={disabled}
@@ -98,9 +110,29 @@ function UnitAccordionItem({ form, index, unit, count, isOpen, showError, disabl
   );
 }
 
-export function UnitsEditor({ form, disabled, openUnitIndex, showErrors, onOpenUnitChange }) {
+function hasContent(unit) {
+  return unit.title.trim().length > 0 || unit.content.trim().length > 0 || unit.topics.trim().length > 0;
+}
+
+function RemoveUnitDialog({ unit, index, onCancel, onConfirm }) {
+  return (
+    <ConfirmActionDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onCancel();
+      }}
+      title={`¿Quitar la unidad ${index + 1}?`}
+      description={`Se pierde el contenido de «${unitDisplayTitle(unit)}».`}
+      confirmLabel="Quitar unidad"
+      onConfirm={onConfirm}
+    />
+  );
+}
+
+export function UnitsEditor({ form, disabled, openUnitIndex, showErrors, focusRequest, onOpenUnitChange }) {
   const { fields, append, move, remove } = useFieldArray({ control: form.control, name: 'units', keyName: 'fieldKey' });
   const units = useWatch({ control: form.control, name: 'units' });
+  const [pendingRemovalIndex, setPendingRemovalIndex] = useState(null);
 
   function moveUnit(from, to) {
     move(from, to);
@@ -109,13 +141,24 @@ export function UnitsEditor({ form, disabled, openUnitIndex, showErrors, onOpenU
 
   function removeUnit(index) {
     remove(index);
+    setPendingRemovalIndex(null);
     onOpenUnitChange(NO_OPEN_UNIT);
+  }
+
+  function requestRemoval(index) {
+    if (hasContent(units[index] ?? EMPTY_UNIT)) {
+      setPendingRemovalIndex(index);
+      return;
+    }
+    removeUnit(index);
   }
 
   function addUnit() {
     append(EMPTY_UNIT);
     onOpenUnitChange(fields.length);
   }
+
+  const pendingUnit = pendingRemovalIndex === null ? null : (units[pendingRemovalIndex] ?? EMPTY_UNIT);
 
   return (
     <div className="flex flex-col gap-3">
@@ -130,9 +173,10 @@ export function UnitsEditor({ form, disabled, openUnitIndex, showErrors, onOpenU
             isOpen={openUnitIndex === index}
             showError={showErrors && (units[index]?.title ?? '').trim().length === 0}
             disabled={disabled}
+            focusRequest={focusRequest}
             onToggle={() => onOpenUnitChange(openUnitIndex === index ? NO_OPEN_UNIT : index)}
             onMove={moveUnit}
-            onRemove={removeUnit}
+            onRemove={requestRemoval}
           />
         ))}
       </ol>
@@ -141,6 +185,9 @@ export function UnitsEditor({ form, disabled, openUnitIndex, showErrors, onOpenU
           Agregar unidad
         </Button>
       </div>
+      {pendingUnit && (
+        <RemoveUnitDialog unit={pendingUnit} index={pendingRemovalIndex} onCancel={() => setPendingRemovalIndex(null)} onConfirm={() => removeUnit(pendingRemovalIndex)} />
+      )}
     </div>
   );
 }

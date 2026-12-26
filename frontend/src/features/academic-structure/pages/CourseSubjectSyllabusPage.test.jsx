@@ -78,4 +78,14 @@ describe('CourseSubjectSyllabusPage', () => {
     expect(await screen.findByRole('textbox', { name: 'Síntesis introductoria' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Publicar versión 1' })).toBeEnabled();
   });
+
+  it('given a user who cannot manage courses and a module without program, when it opens, then it explains who loads it and offers no editing', async () => {
+    mockCourseModule(syllabusViewFixture());
+    server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [] })));
+    mountCourseModule();
+
+    expect(await screen.findByText('Lo carga quien administra la estructura académica.')).toBeInTheDocument();
+    expect(screen.getByText('Tu rol puede ver el programa pero no cargarlo.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Empezar a cargar el programa' })).not.toBeInTheDocument();
+  });
 });

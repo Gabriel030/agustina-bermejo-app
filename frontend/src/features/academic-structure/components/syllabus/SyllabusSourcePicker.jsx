@@ -13,10 +13,10 @@ const PICK_REASON = 'Elegí un programa de la lista para continuar.';
 
 function CandidateList({ candidates, selectedId, onSelect }) {
   return (
-    <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
+    <ul role="radiogroup" aria-label="Programas disponibles" className="flex max-h-72 flex-col gap-1 overflow-y-auto">
       {candidates.map((candidate) => (
         <li key={candidate.id}>
-          <Button type="button" variant="row" size="row" aria-pressed={selectedId === candidate.id} onClick={() => onSelect(candidate.id)}>
+          <Button type="button" role="radio" aria-checked={selectedId === candidate.id} variant="row" size="row" onClick={() => onSelect(candidate.id)}>
             <span className="flex min-w-0 flex-col gap-0.5 text-left">
               <span className="font-medium text-ink">{candidate.name}</span>
               {candidate.context && <span className="text-size-12 text-ink-faint">{candidate.context}</span>}

@@ -4,6 +4,7 @@ import { ChangesTable } from '@/components/ChangesTable';
 import { Notice } from '@/components/Notice';
 import { toast } from '@/components/ui/toast-store';
 import { useAssociateSyllabus } from '@/features/academic-structure/hooks/useSyllabus';
+import { syllabusOriginPhrase } from '@/features/academic-structure/lib/syllabus';
 
 export function SyllabusAssociateDialog({ owner, source, onClose }) {
   const associate = useAssociateSyllabus(owner);
@@ -25,7 +26,7 @@ export function SyllabusAssociateDialog({ owner, source, onClose }) {
         if (!open) onClose();
       }}
       title="¿Usar este programa?"
-      description={`${owner.ownerLabel} va a usar el programa de «${source.name}». Lo edita esa materia.`}
+      description={`${owner.ownerLabel} va a usar el programa de «${source.name}». Lo edita ${syllabusOriginPhrase(owner.kind)}.`}
       confirmLabel="Usar este programa"
       confirmVariant="primary"
       pending={associate.isPending}
@@ -34,10 +35,10 @@ export function SyllabusAssociateDialog({ owner, source, onClose }) {
       <ChangesTable
         rows={[
           { key: 'program', label: 'Programa', today: 'Sin programa propio', next: source.name },
-          { key: 'editing', label: 'Edición', today: 'Editable aquí', next: 'Solo lectura: lo edita la materia de origen' },
+          { key: 'editing', label: 'Edición', today: 'Editable aquí', next: `Solo lectura: lo edita ${syllabusOriginPhrase(owner.kind)}` },
         ]}
       />
-      <Notice tone="neutral">Si esa materia publica una versión nueva, la vas a ver automáticamente.</Notice>
+      <Notice tone="neutral">Si el programa de origen publica una versión nueva, la vas a ver automáticamente.</Notice>
     </ConfirmActionDialog>
   );
 }

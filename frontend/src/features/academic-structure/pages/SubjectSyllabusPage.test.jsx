@@ -122,7 +122,8 @@ describe('SubjectSyllabusPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Publicar versión 2' }));
 
-    expect(await screen.findByText('No se puede publicar todavía')).toBeInTheDocument();
+    expect((await screen.findByText('No se puede publicar todavía')).closest('[role=alert]')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Título de la unidad' })).toHaveFocus();
     expect(screen.getByRole('textbox', { name: 'Título de la unidad' })).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText('Poné un título para poder publicar.')).toBeInTheDocument();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
@@ -269,5 +270,73 @@ describe('SubjectSyllabusPage', () => {
 
     expect(await screen.findByRole('textbox', { name: 'Síntesis introductoria' })).toHaveValue('');
     expect(screen.getByText('Borrador · versión 1')).toBeInTheDocument();
+  });
+
+  it('given a first draft with typed text, when the user saves it, then the same field keeps the text', async () => {
+    const user = userEvent.setup();
+    mockSubjectAndPermissions();
+    mockStatefulProgram(syllabusViewFixture({ relation: 'OWN', current: null, draft: null, versions: [], syllabusId: null }));
+    mountSubjectProgram();
+
+    await user.click(await screen.findByRole('button', { name: 'Empezar a cargar el programa' }));
+    const introduction = await screen.findByRole('textbox', { name: 'Síntesis introductoria' });
+    await user.type(introduction, 'Texto recién escrito');
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Borrador guardado.'));
+    expect(screen.getByRole('textbox', { name: 'Síntesis introductoria' })).toBe(introduction);
+    expect(introduction).toHaveValue('Texto recién escrito');
+  });
+
+  it('given unsaved edits, when the user tries to open an older version, then the action is disabled with its reason', async () => {
+    const user = userEvent.setup();
+    const currentVersion = syllabusVersionFixture({ number: 2, introduction: 'Síntesis vigente' });
+    mockSubjectAndPermissions();
+    mockStatefulProgram(
+      ownProgramView({
+        current: currentVersion,
+        draft: syllabusVersionFixture({ id: 103, number: 3, status: 'DRAFT', publishedAt: null, introduction: 'Síntesis en borrador' }),
+        versions: [syllabusVersionSummaryFixture(publishedVersion), syllabusVersionSummaryFixture(currentVersion)],
+      }),
+    );
+    mountSubjectProgram();
+
+    await user.type(await screen.findByRole('textbox', { name: 'Síntesis introductoria' }), ' cambio');
+
+    expect(screen.getByRole('button', { name: 'Ver Versión 1' })).toBeDisabled();
+  });
+
+  it('given an older version, when its request fails, then a load error with retry is shown instead of an empty form', async () => {
+    const user = userEvent.setup();
+    mockSubjectAndPermissions();
+    const currentVersion = syllabusVersionFixture({ number: 2, introduction: 'Síntesis vigente' });
+    mockStatefulProgram(
+      ownProgramView({
+        current: currentVersion,
+        draft: null,
+        versions: [syllabusVersionSummaryFixture(publishedVersion), syllabusVersionSummaryFixture(currentVersion)],
+      }),
+    );
+    server.use(http.get(`${API}/subjects/7/syllabus/versions/1`, () => HttpResponse.json(errorBody('SYLLABUS_NOT_FOUND'), { status: 503 })));
+    mountSubjectProgram();
+
+    await user.click(await screen.findByRole('button', { name: 'Ver Versión 1' }));
+
+    expect(await screen.findByText('No pudimos cargar la versión')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+  });
+
+  it('given a unit with content, when the user removes it, then a confirmation keeps the unit until accepted', async () => {
+    const user = userEvent.setup();
+    mockSubjectAndPermissions();
+    mockStatefulProgram(ownProgramView());
+    mountSubjectProgram();
+
+    await user.click(await screen.findByRole('button', { name: 'Quitar unidad 1: Unidad 1' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText('¿Quitar la unidad 1?')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.getByRole('button', { name: 'Quitar unidad 1: Unidad 1' })).toBeInTheDocument();
   });
 });

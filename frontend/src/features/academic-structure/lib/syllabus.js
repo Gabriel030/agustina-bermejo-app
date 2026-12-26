@@ -159,6 +159,14 @@ export function formatSyllabusDate(isoDate) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(isoDate));
 }
 
+export function syllabusOriginPhrase(kind) {
+  return kind === 'course-subject' ? 'el módulo de origen' : 'la materia de origen';
+}
+
+export function syllabusNounFor(kind) {
+  return kind === 'course-subject' ? 'módulo' : 'materia';
+}
+
 export function syllabusSharingLabel(kind, count) {
   const noun = kind === 'course-subject' ? (count === 1 ? 'módulo' : 'módulos') : count === 1 ? 'materia' : 'materias';
   return `${count} ${noun}`;

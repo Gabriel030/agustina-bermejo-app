@@ -19,7 +19,7 @@ const COPY_OPTIONS = [
 
 function CopyOption({ option, selected, onSelect }) {
   return (
-    <Button type="button" variant="row" size="row" aria-pressed={selected} className="items-start" onClick={() => onSelect(option.copyCurrent)}>
+    <Button type="button" role="radio" aria-checked={selected} variant="row" size="row" className="items-start" onClick={() => onSelect(option.copyCurrent)}>
       <span className="flex min-w-0 flex-col gap-0.5 text-left">
         <span className="font-medium text-ink">{option.label}</span>
         <span className="text-size-12 text-ink-faint">{option.description}</span>
@@ -59,14 +59,14 @@ export function SyllabusDissociateDialog({ owner, originName, onClose }) {
           Volver
         </Button>
         <Button type="button" variant="primary" loading={dissociate.isPending} onClick={confirmDissociation}>
-          Dejar de asociar
+          Dejar de usar este programa
         </Button>
       </>
     );
 
   return (
     <PlanVersionDialogShell
-      title="Dejar de asociar el programa"
+      title="Dejar de usar este programa"
       description={`Hoy usa el programa de «${originName}».`}
       busy={dissociate.isPending}
       onClose={onClose}
@@ -79,7 +79,7 @@ export function SyllabusDissociateDialog({ owner, originName, onClose }) {
         compact
       />
       {step === 'change' ? (
-        <div className="flex flex-col gap-1">
+        <div role="radiogroup" aria-label="Cómo empezar" className="flex flex-col gap-1">
           {COPY_OPTIONS.map((option) => (
             <CopyOption key={option.label} option={option} selected={copyCurrent === option.copyCurrent} onSelect={setCopyCurrent} />
           ))}
