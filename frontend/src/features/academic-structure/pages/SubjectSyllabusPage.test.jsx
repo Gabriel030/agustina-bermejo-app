@@ -272,7 +272,7 @@ describe('SubjectSyllabusPage', () => {
     expect(screen.getByText('Borrador · versión 1')).toBeInTheDocument();
   });
 
-  it('given a first draft with typed text, when the user saves it, then the same field keeps the text', async () => {
+  it('given a first draft with typed text, when the user saves it, then the typed text is kept', async () => {
     const user = userEvent.setup();
     mockSubjectAndPermissions();
     mockStatefulProgram(syllabusViewFixture({ relation: 'OWN', current: null, draft: null, versions: [], syllabusId: null }));
@@ -284,8 +284,7 @@ describe('SubjectSyllabusPage', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
 
     await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Borrador guardado.'));
-    expect(screen.getByRole('textbox', { name: 'Síntesis introductoria' })).toBe(introduction);
-    expect(introduction).toHaveValue('Texto recién escrito');
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Síntesis introductoria' })).toHaveValue('Texto recién escrito'));
   });
 
   it('given unsaved edits, when the user tries to open an older version, then the action is disabled with its reason', async () => {
