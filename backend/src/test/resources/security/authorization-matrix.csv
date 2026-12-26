@@ -82,6 +82,7 @@ GET,/course-subjects/{id}/syllabus,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY
 PUT,/course-subjects/{id}/syllabus/association,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""sourceId"":1}"
 DELETE,/course-subjects/{id}/syllabus/association,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/course-subjects/{id}/syllabus/draft,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""formationGroup"":""x""}"
+DELETE,/course-subjects/{id}/syllabus/draft,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-subjects/{id}/syllabus/draft-from-current,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-subjects/{id}/syllabus/publish,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-subjects/{id}/syllabus/versions/{number},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -705,6 +706,7 @@ GET,/subjects/{id}/syllabus,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/subjects/{id}/syllabus/association,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""sourceId"":1}"
 DELETE,/subjects/{id}/syllabus/association,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/subjects/{id}/syllabus/draft,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""formationGroup"":""x""}"
+DELETE,/subjects/{id}/syllabus/draft,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subjects/{id}/syllabus/draft-from-current,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/subjects/{id}/syllabus/publish,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/subjects/{id}/syllabus/versions/{number},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
