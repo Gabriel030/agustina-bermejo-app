@@ -7,7 +7,7 @@ import { formatearFecha } from '@/lib/comisiones';
 export function CampaignNoticeBody({ notice, appliesText, emptyText }) {
   if (notice.status === 'loading') {
     return (
-      <div aria-busy="true" aria-label="Cargando campaña">
+      <div role="status" aria-busy="true" aria-label="Cargando campaña">
         <Skeleton className="h-16" />
       </div>
     );
