@@ -20850,7 +20850,7 @@
             "type" : "integer"
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           },
           "subjectChange" : {
