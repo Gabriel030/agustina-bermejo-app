@@ -1,8 +1,7 @@
 package com.red_escuela.backend.platform.specialist;
 
-import com.red_escuela.backend.config.AbstractIntegrationTest;
+import com.red_escuela.backend.testsupport.AbstractPanelEndToEndIT;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.platform.TestNoteMessageHandlerConfiguration;
 import com.red_escuela.backend.platform.model.OutboxStatus;
 import com.red_escuela.backend.platform.api.PlatformOutbox;
 import com.red_escuela.backend.shared.domain.Address;
@@ -13,46 +12,21 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.net.ServerSocket;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
-@ActiveProfiles("test")
-@TestPropertySource(properties = {
-        "app.platform.panel.enabled=true",
-        "app.platform.panel-client.enabled=true",
-        "app.platform.panel-client.credential=ic_outbox-credential",
-        "app.platform.panel-client.tick=PT1H",
-        "app.platform.panel-client.initial-delay=PT1H"})
-@Import(TestNoteMessageHandlerConfiguration.class)
-class PanelOutboxEndToEndIT extends AbstractIntegrationTest {
+class PanelOutboxEndToEndIT extends AbstractPanelEndToEndIT {
 
-    private static final int PORT = freePort();
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
-
-    @DynamicPropertySource
-    static void panelOverItself(DynamicPropertyRegistry registry) {
-        registry.add("server.port", () -> PORT);
-        registry.add("app.platform.panel-client.url", () -> "http://127.0.0.1:" + PORT);
-    }
 
     @Autowired
     private PlatformOutbox outbox;
@@ -85,7 +59,7 @@ class PanelOutboxEndToEndIT extends AbstractIntegrationTest {
                 "insert into platform_institute (name, web_address, created_at, created_by_id) values (?, ?, ?, ?) returning id",
                 Long.class, "Instituto de prueba", "https://prueba.example.org", LocalDateTime.now(), personId);
         jdbc.update("insert into platform_institute_credential (institute_id, token_hash, created_at, created_by_id) values (?, ?, ?, ?)",
-                instituteId, credentialHasher.hash("ic_outbox-credential"), LocalDateTime.now(), personId);
+                instituteId, credentialHasher.hash(CREDENTIAL), LocalDateTime.now(), personId);
     }
 
     @AfterEach
@@ -235,13 +209,5 @@ class PanelOutboxEndToEndIT extends AbstractIntegrationTest {
         entityManager.persist(person);
         entityManager.flush();
         return person;
-    }
-
-    private static int freePort() {
-        try (ServerSocket socket = new ServerSocket(0)) {
-            return socket.getLocalPort();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }

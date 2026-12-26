@@ -19,7 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestPropertySource(properties = {
         "app.passkey.enabled=true",
         "app.passkey.rp-id=plataforma.example.edu.ar",
-        "app.passkey.allowed-origins=https://plataforma.example.edu.ar"
+        "app.passkey.allowed-origins=https://plataforma.example.edu.ar",
+        "auth.rate-limit.passkey.capacity=1000"
 })
 @SlowTest(reason = "2256 requests MockMvc, una por celda de la matriz, contra el contexto completo")
 class AuthorizationMatrixTest extends AuthorizationMatrixSupport {
