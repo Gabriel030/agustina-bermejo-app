@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/DatePicker';
 import { Input } from '@/components/ui/input';
 import { Notice } from '@/components/Notice';
 import { DOMAIN_ERROR_MESSAGES } from '@/api/domainErrorMessages';
@@ -63,24 +64,12 @@ export function PlanDetailsSheet({ open, onClose, plan, programId }) {
         <div className="flex gap-3">
           <div className="flex-1">
             <FormField id="plan-valid-from" label="Rige desde" error={errors.validFrom}>
-              <Input
-                id="plan-valid-from"
-                type="date"
-                value={form.validFrom}
-                readOnly={locked}
-                onChange={(event) => setField('validFrom', event.target.value)}
-              />
+              <DatePicker id="plan-valid-from" value={form.validFrom} disabled={locked} onChange={(value) => setField('validFrom', value)} />
             </FormField>
           </div>
           <div className="flex-1">
             <FormField id="plan-graduation-deadline" label="Tope de egreso" optional error={errors.graduationDeadline}>
-              <Input
-                id="plan-graduation-deadline"
-                type="date"
-                value={form.graduationDeadline}
-                readOnly={locked}
-                onChange={(event) => setField('graduationDeadline', event.target.value)}
-              />
+              <DatePicker id="plan-graduation-deadline" value={form.graduationDeadline} disabled={locked} onChange={(value) => setField('graduationDeadline', value)} />
             </FormField>
           </div>
         </div>
