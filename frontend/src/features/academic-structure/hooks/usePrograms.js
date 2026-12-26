@@ -159,6 +159,21 @@ export function useAddPrerequisitesInBulk(programSubjectId) {
   });
 }
 
+export function useUpdatePrerequisiteRequirements() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) =>
+      apiFetch(`/program-subjects/prerequisites/${id}/requirements`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prerequisites'] });
+      queryClient.invalidateQueries({ queryKey: ['prerequisite-history'] });
+    },
+  });
+}
+
 export function useRemovePrerequisite() {
   const queryClient = useQueryClient();
   return useMutation({

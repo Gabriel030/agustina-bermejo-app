@@ -5,8 +5,14 @@ import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { formatDate } from '@/lib/billing';
 import { cn } from '@/lib/utils';
+import { REQUIREMENT_MOMENTS, momentRequirementLabel } from '@/features/academic-structure/lib/prerequisiteLabels';
 
-const ACTION_LABELS = { CREATED: 'Alta', REMOVED: 'Baja' };
+function momentsSummary(entry) {
+  if (entry.action === 'REMOVED' || !entry.examRequirementType) return null;
+  return REQUIREMENT_MOMENTS.map(({ field, shortLabel }) => `${shortLabel}: ${momentRequirementLabel(entry[field])}`).join(' · ');
+}
+
+const ACTION_LABELS = { CREATED: 'Alta', REMOVED: 'Baja', UPDATED: 'Cambio' };
 
 export function PrerequisiteHistoryList({ historyQuery }) {
   const [open, setOpen] = useState(false);
@@ -33,6 +39,7 @@ export function PrerequisiteHistoryList({ historyQuery }) {
                 {formatDate(entry.occurredAt)} · <b className="font-semibold text-ink">{ACTION_LABELS[entry.action] ?? entry.action}</b>
                 {' · '}
                 {entry.prerequisiteSubjectName} · {entry.actorName}
+                {momentsSummary(entry) && <span className="block text-size-12 text-ink-faint">{momentsSummary(entry)}</span>}
               </li>
             ))}
           </ul>
