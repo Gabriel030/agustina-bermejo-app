@@ -17,5 +17,6 @@ public record PlanCorrectionRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String notes,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) UpdateProgramSubjectRequest subjectChange,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) CreateProgramSubjectRequest newSubject,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 500) String reason) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 500) String reason,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String fingerprint) {
 }
