@@ -109,7 +109,7 @@ public class EarlyPaymentCreditGranter {
         return rules.stream()
                 .filter(rule -> rule.isAvailableForAcquisitionOn(paymentDate))
                 .filter(rule -> EarlyPaymentDeadline.isMetBy(paymentDate, line.getPeriod(), rule.getEarlyPaymentLimitDay()))
-                .map(rule -> EarlyPaymentQuote.of(rule, line.getAmount(), line.getDiscountAmount()))
+                .map(rule -> EarlyPaymentQuote.of(rule.getId(), rule.getCalculation(), Optional.ofNullable(rule.getCapPerInvoice()), line.getAmount(), line.getDiscountAmount()))
                 .flatMap(Optional::stream)
                 .max(Comparator.comparing(quote -> quote.credit().value().amount()));
     }
