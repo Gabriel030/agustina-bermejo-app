@@ -62,7 +62,7 @@ public class PlanCorrectionApplier {
         ProgramSubject prerequisiteSubject = subjectInPlan(planId, request.relatedProgramSubjectId(),
                 "relatedProgramSubjectId");
         AddPrerequisiteRequest addRequest = new AddPrerequisiteRequest(prerequisiteSubject.getId(),
-                required(request.requirementType(), "requirementType"), Grade.valueOrNull(request.minGrade()),
+                required(request.requirementType(), "requirementType"), null, null, Grade.valueOrNull(request.minGrade()),
                 request.notes());
         programSubjectService.addPrerequisite(subject.getId(), addRequest, PlanEditMode.CORRECTION);
     }
