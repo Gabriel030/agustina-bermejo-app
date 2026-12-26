@@ -33,7 +33,7 @@ Una **campaña** difunde una definición de descuento del catálogo de Facturaci
 
 ## Qué pasa después
 
-Al activarse, la campaña pasa a Vigentes y se muestra un aviso de confirmación. Cuando vence su vigencia, pasa sola a Finalizadas. Si la activación falla, el borrador se conserva en el formulario con el motivo arriba.
+Al activarse, la campaña pasa a Vigentes y se muestra un aviso de confirmación. Cuando vence su vigencia, pasa sola a Finalizadas. Si la activación falla, el borrador se conserva en el formulario con el motivo arriba. En Oferta académica, cada carrera muestra su campaña de mayor beneficio, y el detalle de la carrera la muestra para la cohorte que elijas. En la ficha de un interesado aparece la campaña de la carrera y cohorte que pidió. Lo ven solo los roles que pueden leer campañas.
 
 ## Errores comunes
 

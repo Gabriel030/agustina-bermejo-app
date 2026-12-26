@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.dto.SyllabusVersionResponse;
 import com.red_escuela.backend.academicstructure.dto.SyllabusViewResponse;
 import com.red_escuela.backend.academicstructure.entity.Syllabus;
 import com.red_escuela.backend.academicstructure.entity.SyllabusVersion;
+import com.red_escuela.backend.academicstructure.exception.SyllabusDraftNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.SyllabusKindMismatchException;
 import com.red_escuela.backend.academicstructure.exception.SyllabusNotAssociatedException;
 import com.red_escuela.backend.academicstructure.exception.SyllabusNotFoundException;
@@ -78,6 +79,20 @@ public class SyllabusRecorder {
         auditTrail.record(new AuditRecord(AuditAction.SYLLABUS_PUBLISHED, AuditEntityType.SYLLABUS, syllabus.getId(), before,
                 describe(published), null));
         return SyllabusVersionResponse.from(published);
+    }
+
+    @Transactional
+    public void discardDraft(SyllabusOwnerReference reference) {
+        Syllabus syllabus = loadOwned(reference, requireSyllabusId(reference));
+        syllabus.discardDraft().orElseThrow(() -> new SyllabusDraftNotFoundException(syllabus.getId()));
+        if (syllabus.hasNoVersions() && holderDirectory.countPointingTo(reference.kind(), syllabus.getId()) == 1) {
+            holderDirectory.pointTo(reference, null);
+            syllabusRepository.flush();
+            syllabusRepository.delete(syllabus);
+            syllabusRepository.flush();
+        } else {
+            syllabusRepository.saveAndFlush(syllabus);
+        }
     }
 
     @Transactional

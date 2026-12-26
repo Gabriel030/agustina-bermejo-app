@@ -136,4 +136,35 @@ class SyllabusTest {
         assertThat(syllabus.isOwnedBy(SyllabusOriginKind.SUBJECT, 2L)).isFalse();
         assertThat(syllabus.isOwnedBy(SyllabusOriginKind.COURSE_SUBJECT, 1L)).isFalse();
     }
+
+    @Test
+    void discardingDraftKeepsPublishedVersionAndAllowsNewDraft() {
+        Syllabus syllabus = syllabusWithPublishedVersion();
+        syllabus.startDraftFromCurrent(USER, NOW);
+
+        syllabus.discardDraft();
+
+        assertThat(syllabus.draft()).isEmpty();
+        assertThat(syllabus.currentVersion()).isPresent();
+        assertThat(syllabus.getVersions()).hasSize(1);
+        assertThat(syllabus.startDraftFromCurrent(USER, NOW).getVersionNumber()).isEqualTo(2);
+    }
+
+    @Test
+    void discardingTheOnlyDraftLeavesSyllabusWithoutVersions() {
+        Syllabus syllabus = Syllabus.startFor(SyllabusOriginKind.SUBJECT, 1L, USER, NOW);
+        syllabus.saveDraft(fullContent(), USER, NOW);
+
+        syllabus.discardDraft();
+
+        assertThat(syllabus.hasNoVersions()).isTrue();
+    }
+
+    @Test
+    void discardingWithoutDraftChangesNothing() {
+        Syllabus syllabus = syllabusWithPublishedVersion();
+
+        assertThat(syllabus.discardDraft()).isEmpty();
+        assertThat(syllabus.currentVersion()).isPresent();
+    }
 }
