@@ -59,3 +59,7 @@ export function applicableCampaignFixture(patch = {}) {
     ...patch,
   });
 }
+
+export function programApplicableCampaignsFixture(rows) {
+  return contractList('/campaigns/applicable/by-programs', rows);
+}

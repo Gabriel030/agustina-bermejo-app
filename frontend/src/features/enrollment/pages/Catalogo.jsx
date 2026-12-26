@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
+import { useProgramCampaignBadges } from '@/features/crm';
 import { CatalogHero } from '@/features/enrollment/components/CatalogHero';
 import { OfferingResults } from '@/features/enrollment/components/OfferingResults';
 import { TabMisSolicitudes } from '@/features/enrollment/components/TabMisSolicitudes';
@@ -27,6 +28,7 @@ function OfferingView({ filters }) {
   const offering = useCatalogOffering(filters);
   const items = filterOfferingByQuery(offering.items, filters.q);
   const badges = useProgramAdmissionBadges(items);
+  const campaigns = useProgramCampaignBadges(items);
   const filtered = hasOfferingFilters(filters);
   const { title, crumbs } = describeOfferingView(filters);
   let status = 'ready';
@@ -49,6 +51,7 @@ function OfferingView({ filters }) {
         status={status}
         items={items}
         badges={badges}
+        campaigns={campaigns}
         filtered={filtered}
         error={offering.error}
         onRetry={offering.refetch}

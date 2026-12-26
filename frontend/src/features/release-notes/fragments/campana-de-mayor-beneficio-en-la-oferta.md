@@ -6,4 +6,4 @@ permission: crm.read_campaign
 manual: students/crm-campaigns
 epic: E57
 ---
-Al abrir una carrera en la oferta académica, mirá qué campaña aplica a la cohorte que elijas.
+Mirá qué campaña aplica a cada carrera en la oferta y a cada interesado en su ficha.

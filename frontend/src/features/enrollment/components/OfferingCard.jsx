@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Megaphone } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -11,7 +12,14 @@ function AdmissionBadge({ item, badge }) {
   return <StatusPill tone={badge.tone}>{badge.label}</StatusPill>;
 }
 
-export function OfferingCard({ item, badge }) {
+function CampaignMark({ item, campaign, pending }) {
+  if (item.kind !== 'program') return null;
+  if (pending) return <Skeleton className="h-[26px] w-40 rounded-full" />;
+  if (!campaign) return null;
+  return <StatusPill tone="accent" icon={Megaphone}>{`Campaña: ${campaign.name}`}</StatusPill>;
+}
+
+export function OfferingCard({ item, badge, campaign, campaignPending = false }) {
   const areaLabel = AREA_LABELS[item.area];
   const meta = [item.duration, item.modality].filter(Boolean);
   return (
@@ -21,6 +29,7 @@ export function OfferingCard({ item, badge }) {
           <StatusPill tone="neutral">{item.typeLabel}</StatusPill>
           {areaLabel && <StatusPill tone="accent">{areaLabel}</StatusPill>}
           <AdmissionBadge item={item} badge={badge} />
+          <CampaignMark item={item} campaign={campaign} pending={campaignPending} />
         </div>
         <h3 className="font-heading text-size-15 font-semibold text-ink">{item.name}</h3>
         {meta.length > 0 && (

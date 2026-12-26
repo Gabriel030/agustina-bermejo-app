@@ -69,6 +69,15 @@ describe('DetalleCarrera campaign banner', () => {
     expect(await screen.findByText('Campaña de mayor beneficio: Matrícula bonificada')).toBeInTheDocument();
   });
 
+  it('shows the empty message when no campaign applies to the cohort', async () => {
+    givenPermissions(CAMPAIGN_READER);
+    server.use(http.get(`${API}/campaigns/applicable`, () => new HttpResponse(null, { status: 204 })));
+    renderDetalle();
+
+    expect(await screen.findByText('No hay campañas activas para esta carrera y cohorte.')).toBeInTheDocument();
+    expect(screen.queryByText(BEST_CAMPAIGN_TITLE)).not.toBeInTheDocument();
+  });
+
   it('shows a loading placeholder while the applicable campaign is being looked up', async () => {
     givenPermissions(CAMPAIGN_READER);
     server.use(

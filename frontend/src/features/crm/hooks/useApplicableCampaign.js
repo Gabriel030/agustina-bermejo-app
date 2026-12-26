@@ -5,6 +5,11 @@ import { toQuery } from '@/features/crm/hooks/useProspectCrm';
 
 const READ_CAMPAIGN_PERMISSION = 'crm.read_campaign';
 
+export function useCanReadCampaigns() {
+  const { permissionCodes } = useMyPermissions();
+  return permissionCodes?.has(READ_CAMPAIGN_PERMISSION) === true;
+}
+
 export function useApplicableCampaign({ programId, cohortId, enabled }) {
   return useQuery({
     queryKey: ['crm', 'campaigns', 'applicable', programId, cohortId ?? null],
@@ -15,8 +20,7 @@ export function useApplicableCampaign({ programId, cohortId, enabled }) {
 }
 
 export function useApplicableCampaignNotice({ programId, cohortId, enabled = true }) {
-  const { permissionCodes } = useMyPermissions();
-  const canReadCampaigns = permissionCodes?.has(READ_CAMPAIGN_PERMISSION) === true;
+  const canReadCampaigns = useCanReadCampaigns();
   const query = useApplicableCampaign({ programId, cohortId, enabled: enabled && canReadCampaigns });
   const forbidden = query.error?.status === 403;
 
@@ -26,6 +30,27 @@ export function useApplicableCampaignNotice({ programId, cohortId, enabled = tru
     campaign: query.data ?? null,
     retry: query.refetch,
   };
+}
+
+export function useProgramCampaignBadges(items) {
+  const canReadCampaigns = useCanReadCampaigns();
+  const programIds = items.filter((item) => item.kind === 'program').map((item) => item.id);
+  const hasPrograms = canReadCampaigns && programIds.length > 0;
+  const query = useQuery({
+    queryKey: ['crm', 'campaigns', 'applicable-by-programs', programIds],
+    queryFn: () => apiFetch(`/campaigns/applicable/by-programs?${toQuery({ programIds })}`),
+    enabled: hasPrograms,
+    retry: false,
+  });
+
+  return {
+    pending: hasPrograms && query.isPending && !query.isError,
+    byKey: campaignsByKeyOf(query.data ?? []),
+  };
+}
+
+function campaignsByKeyOf(rows) {
+  return Object.fromEntries(rows.map((row) => [`program-${row.programId}`, row.campaign]));
 }
 
 function noticeStatusOf(query) {
