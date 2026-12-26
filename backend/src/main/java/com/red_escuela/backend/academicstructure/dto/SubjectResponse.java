@@ -2,9 +2,11 @@ package com.red_escuela.backend.academicstructure.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.academicstructure.entity.Subject;
+import com.red_escuela.backend.academicstructure.entity.Syllabus;
 import com.red_escuela.backend.shared.module.DebtBlockOverride;
 
 import java.util.List;
+import java.util.Optional;
 
 public record SubjectResponse(
         Long id, String code, String name, @Schema(nullable = true) String description,
@@ -17,13 +19,14 @@ public record SubjectResponse(
         boolean excludedFromGraduation, boolean excludedFromAverage, boolean freeExamAllowed,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> programNames,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long activeSectionCount,
-        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long gradingRuleSetId) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long gradingRuleSetId,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) SyllabusVersionResponse syllabus) {
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
                            Integer maxFinalExamAttempts, String status, String rejectionReason,
                            DebtBlockSettingResponse enrollmentDebtBlock, DebtBlockSettingResponse finalDebtBlock) {
         this(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status, rejectionReason,
-                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT", null, true, false, false, false, null, null, null);
+                enrollmentDebtBlock, finalDebtBlock, null, null, "DIRECT", null, true, false, false, false, null, null, null, null);
     }
 
     public SubjectResponse(Long id, String code, String name, String description, Integer weeklyHours, Integer weeklyHoursLab, String gradeMode,
@@ -46,13 +49,24 @@ public record SubjectResponse(
                 subject.getPeriodType() == null ? null : subject.getPeriodType().name(),
                 subject.getGradePublicationCircuit().name(), subject.getRegularityValidityYears(), subject.isLateExamAllowed(),
                 subject.isExcludedFromGraduation(), subject.isExcludedFromAverage(), subject.isFreeExamAllowed(), null, null,
-                subject.getGradingRuleSetId());
+                subject.getGradingRuleSetId(), null);
     }
 
     public SubjectResponse withUsage(List<String> programNames, long activeSectionCount) {
         return new SubjectResponse(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status,
                 rejectionReason, enrollmentDebtBlock, finalDebtBlock, evaluationSchemeId, periodType, gradePublicationCircuit,
-                regularityValidityYears, lateExamAllowed, excludedFromGraduation, excludedFromAverage, freeExamAllowed, programNames,
-                activeSectionCount, gradingRuleSetId);
+                regularityValidityYears, lateExamAllowed, excludedFromGraduation, excludedFromAverage, freeExamAllowed, programNames, activeSectionCount, gradingRuleSetId, syllabus);
+    }
+
+    public static SubjectResponse fromDetail(Subject subject) {
+        SyllabusVersionResponse current = Optional.ofNullable(subject.getSyllabus()).flatMap(Syllabus::currentVersion)
+                .map(SyllabusVersionResponse::from).orElse(null);
+        return from(subject).withSyllabus(current);
+    }
+
+    public SubjectResponse withSyllabus(SyllabusVersionResponse syllabus) {
+        return new SubjectResponse(id, code, name, description, weeklyHours, weeklyHoursLab, gradeMode, maxFinalExamAttempts, status,
+                rejectionReason, enrollmentDebtBlock, finalDebtBlock, evaluationSchemeId, periodType, gradePublicationCircuit,
+                regularityValidityYears, lateExamAllowed, excludedFromGraduation, excludedFromAverage, freeExamAllowed, programNames, activeSectionCount, gradingRuleSetId, syllabus);
     }
 }

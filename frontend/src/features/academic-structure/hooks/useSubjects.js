@@ -29,6 +29,14 @@ export function useSubject(id) {
   });
 }
 
+export function useSubjectGraduationImpact({ subjectId, excludedFromGraduation, enabled }) {
+  return useQuery({
+    queryKey: ['subjects', subjectId, 'graduation-impact', { excludedFromGraduation }],
+    queryFn: () => apiFetch(`/subjects/${subjectId}/graduation-impact?excludedFromGraduation=${excludedFromGraduation}`),
+    enabled: enabled && !!subjectId,
+  });
+}
+
 export function useCreateSubject() {
   const queryClient = useQueryClient();
   return useMutation({
