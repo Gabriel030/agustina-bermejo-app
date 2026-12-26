@@ -11,10 +11,14 @@ public final class EarlyPaymentCredit {
     private EarlyPaymentCredit() {
     }
 
+    public static NonNegativeMoney savingOver(MonetaryAdjustment calculation, Optional<NonNegativeMoney> capPerInvoice, NonNegativeMoney lineAmount) {
+        return DiscountSavingCalculator.calculateSavingOnFinalPrice(calculation, lineAmount, capPerInvoice);
+    }
+
     public static NonNegativeMoney over(MonetaryAdjustment calculation, Optional<NonNegativeMoney> capPerInvoice, NonNegativeMoney lineAmount,
                                         NonNegativeMoney discountAlreadyApplied) {
         Objects.requireNonNull(discountAlreadyApplied, "discountAlreadyApplied");
-        NonNegativeMoney earlyPaymentSaving = DiscountSavingCalculator.calculateSavingOnFinalPrice(calculation, lineAmount, capPerInvoice);
+        NonNegativeMoney earlyPaymentSaving = savingOver(calculation, capPerInvoice, lineAmount);
         return earlyPaymentSaving.minusNotBelowZero(discountAlreadyApplied);
     }
 }
