@@ -5,5 +5,6 @@ public enum SegmentKey {
     SUBJECT,
     ENROLLMENT_STATUS,
     OVERDUE_DEBT,
-    STAFF_ROLE
+    STAFF_ROLE,
+    CAMPAIGN
 }

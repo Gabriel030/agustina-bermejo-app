@@ -1561,6 +1561,46 @@
         },
         "type" : "object"
       },
+      "ApplicableCampaignResponse" : {
+        "properties" : {
+          "estimatedAnnualBenefit" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "COHORT_PROMOTION", "COHORT_ENTRY" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "programCohortId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "validFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "validTo" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "estimatedAnnualBenefit", "id", "kind", "name", "programCohortId", "programId", "validFrom", "validTo" ],
+        "type" : "object"
+      },
       "AppliedStudentDiscountInstallmentResponse" : {
         "properties" : {
           "installmentNumber" : {
@@ -22403,6 +22443,19 @@
         "required" : [ "catalogId", "enrollmentId", "type" ],
         "type" : "object"
       },
+      "ProgramApplicableCampaignResponse" : {
+        "properties" : {
+          "campaign" : {
+            "$ref" : "#/components/schemas/ApplicableCampaignResponse"
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "campaign", "programId" ],
+        "type" : "object"
+      },
       "ProgramCohortCatalogResponse" : {
         "properties" : {
           "admissionEnd" : {
@@ -23314,6 +23367,14 @@
             "enum" : [ "OTHER_INSTITUTION", "NO_RESPONSE", "SCHEDULE", "COST", "OTHER", null ],
             "type" : [ "string", "null" ]
           },
+          "programCohortId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "source" : {
             "enum" : [ "WEB", "INFORMATIVE_SESSION", "SOCIAL_MEDIA", "REFERRAL", "WALK_IN", "OTHER", null ],
             "type" : [ "string", "null" ]
@@ -23389,6 +23450,14 @@
           "personId" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "programCohortId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "programId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
           },
           "registeredAt" : {
             "format" : "date-time",
@@ -26847,7 +26916,7 @@
       "SegmentCatalogEntry" : {
         "properties" : {
           "key" : {
-            "enum" : [ "PROGRAM", "SUBJECT", "ENROLLMENT_STATUS", "OVERDUE_DEBT", "STAFF_ROLE" ],
+            "enum" : [ "PROGRAM", "SUBJECT", "ENROLLMENT_STATUS", "OVERDUE_DEBT", "STAFF_ROLE", "CAMPAIGN" ],
             "type" : "string"
           },
           "parameters" : {
@@ -26863,7 +26932,7 @@
       "SegmentCriterionRequest" : {
         "properties" : {
           "key" : {
-            "enum" : [ "PROGRAM", "SUBJECT", "ENROLLMENT_STATUS", "OVERDUE_DEBT", "STAFF_ROLE" ],
+            "enum" : [ "PROGRAM", "SUBJECT", "ENROLLMENT_STATUS", "OVERDUE_DEBT", "STAFF_ROLE", "CAMPAIGN" ],
             "type" : "string"
           },
           "value" : {
@@ -49855,6 +49924,325 @@
               }
             },
             "description" : "Created"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
+      }
+    },
+    "/campaigns/applicable" : {
+      "get" : {
+        "operationId" : "Campaign_findBestApplicableCampaign",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "prospectId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "programId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cohortId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApplicableCampaignResponse"
+                }
+              }
+            },
+            "description" : "Campaña aplicable de mayor beneficio"
+          },
+          "204" : {
+            "description" : "No hay campaña aplicable"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
+      }
+    },
+    "/campaigns/applicable/by-programs" : {
+      "get" : {
+        "operationId" : "Campaign_findBestApplicableCampaignsByPrograms",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "programIds",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProgramApplicableCampaignResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
           },
           "400" : {
             "content" : {
