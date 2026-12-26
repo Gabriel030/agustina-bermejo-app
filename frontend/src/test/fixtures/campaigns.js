@@ -45,3 +45,17 @@ export function programCohortFixture(patch = {}) {
 export function programFixture(patch = {}) {
   return contractList('/programs', [{ id: 3, name: 'Tecnicatura en Diseño Gráfico', ...patch }])[0];
 }
+
+export function applicableCampaignFixture(patch = {}) {
+  return contractObject('/campaigns/applicable', {
+    id: 7,
+    name: 'Beca de ingreso 2027',
+    kind: 'COHORT_ENTRY',
+    programId: 1,
+    programCohortId: 1,
+    validFrom: '2027-03-01',
+    validTo: '2027-04-30',
+    estimatedAnnualBenefit: null,
+    ...patch,
+  });
+}
