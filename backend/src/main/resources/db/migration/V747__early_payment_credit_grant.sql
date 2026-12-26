@@ -19,3 +19,5 @@ create table early_payment_credit_grant (
 );
 
 create index ix_early_payment_credit_grant_invoice on early_payment_credit_grant (invoice_id);
+create index ix_early_payment_credit_grant_definition on early_payment_credit_grant (discount_definition_id);
+create index ix_early_payment_credit_grant_allocation on early_payment_credit_grant (payment_allocation_id);
