@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -400,5 +401,98 @@ class SyllabusControllerTest extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/subjects/{id}/syllabus", 987654321L).header("Authorization", token)).andExpect(status().isNotFound());
         mockMvc.perform(get("/course-subjects/{id}/syllabus", 987654321L).header("Authorization", token)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void discardingSubjectDraftKeepsPublishedVersion() throws Exception {
+        String token = tokenWithRole("ADMINISTRATIVO");
+        Subject subject = persistSubject();
+        saveDraft("/subjects", subject.getId(), token, draftBody("Unidad 1", "Versión uno"));
+        publish("/subjects", subject.getId(), token);
+        mockMvc.perform(post("/subjects/{id}/syllabus/draft-from-current", subject.getId()).header("Authorization", token))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/subjects/{id}/syllabus/draft", subject.getId()).header("Authorization", token))
+                .andExpect(status().isNoContent()).andExpect(content().string(""));
+
+        mockMvc.perform(get("/subjects/{id}/syllabus", subject.getId()).header("Authorization", token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.draft").doesNotExist())
+                .andExpect(jsonPath("$.current.number").value(1)).andExpect(jsonPath("$.versions.length()").value(1));
+    }
+
+    @Test
+    void discardingTheOnlySubjectDraftRemovesTheProgram() throws Exception {
+        String token = tokenWithRole("ADMINISTRATIVO");
+        Subject subject = persistSubject();
+        saveDraft("/subjects", subject.getId(), token, draftBody("Unidad 1", "A"));
+
+        mockMvc.perform(delete("/subjects/{id}/syllabus/draft", subject.getId()).header("Authorization", token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/subjects/{id}/syllabus", subject.getId()).header("Authorization", token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.syllabusId").doesNotExist())
+                .andExpect(jsonPath("$.draft").doesNotExist());
+        saveDraft("/subjects", subject.getId(), token, draftBody("Unidad 1", "B"));
+    }
+
+    @Test
+    void discardingSubjectDraftWhenThereIsNoneIsRejected() throws Exception {
+        String token = tokenWithRole("ADMINISTRATIVO");
+        Subject subject = persistSubject();
+        saveDraft("/subjects", subject.getId(), token, draftBody("Unidad 1", "A"));
+        publish("/subjects", subject.getId(), token);
+
+        mockMvc.perform(delete("/subjects/{id}/syllabus/draft", subject.getId()).header("Authorization", token))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void discardingDraftOfSubjectWithoutProgramIsRejected() throws Exception {
+        String token = tokenWithRole("ADMINISTRATIVO");
+        Subject subject = persistSubject();
+
+        mockMvc.perform(delete("/subjects/{id}/syllabus/draft", subject.getId()).header("Authorization", token))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void discardingDraftOnAssociatedSubjectIsRejected() throws Exception {
+        String token = tokenWithRole("ADMINISTRATIVO");
+        Subject origin = persistSubject();
+        Subject associated = persistSubject();
+        saveDraft("/subjects", origin.getId(), token, draftBody("Unidad 1", "A"));
+        publish("/subjects", origin.getId(), token);
+        associate("/subjects", associated.getId(), origin.getId(), token);
+
+        mockMvc.perform(delete("/subjects/{id}/syllabus/draft", associated.getId()).header("Authorization", token))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("SYLLABUS_READ_ONLY_ASSOCIATED"));
+    }
+
+    @Test
+    void discardingCourseSubjectDraftKeepsPublishedVersion() throws Exception {
+        String token = tokenWithRole("ADMINISTRATIVO");
+        CourseSubject courseSubject = persistCourseSubject();
+        saveDraft("/course-subjects", courseSubject.getId(), token, draftBody("Unidad 1", "Versión uno"));
+        publish("/course-subjects", courseSubject.getId(), token);
+        mockMvc.perform(post("/course-subjects/{id}/syllabus/draft-from-current", courseSubject.getId())
+                .header("Authorization", token)).andExpect(status().isOk());
+
+        mockMvc.perform(delete("/course-subjects/{id}/syllabus/draft", courseSubject.getId()).header("Authorization", token))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/course-subjects/{id}/syllabus", courseSubject.getId()).header("Authorization", token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.draft").doesNotExist())
+                .andExpect(jsonPath("$.current.number").value(1));
+    }
+
+    @Test
+    void discardingCourseSubjectDraftWhenThereIsNoneIsRejected() throws Exception {
+        String token = tokenWithRole("ADMINISTRATIVO");
+        CourseSubject courseSubject = persistCourseSubject();
+        saveDraft("/course-subjects", courseSubject.getId(), token, draftBody("Unidad 1", "A"));
+        publish("/course-subjects", courseSubject.getId(), token);
+
+        mockMvc.perform(delete("/course-subjects/{id}/syllabus/draft", courseSubject.getId()).header("Authorization", token))
+                .andExpect(status().isNotFound());
     }
 }

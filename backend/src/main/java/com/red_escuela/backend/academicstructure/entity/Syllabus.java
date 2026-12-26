@@ -48,7 +48,7 @@ public class Syllabus {
     @Column(name = "created_by_id")
     private Long createdById;
 
-    @OneToMany(mappedBy = "syllabus", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "syllabus", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("versionNumber")
     private List<SyllabusVersion> versions = new ArrayList<>();
 
@@ -110,6 +110,16 @@ public class Syllabus {
         SyllabusVersion draft = draft().orElseThrow(() -> new SyllabusDraftNotFoundException(id));
         draft.publish(userId, now);
         return draft;
+    }
+
+    public Optional<SyllabusVersion> discardDraft() {
+        Optional<SyllabusVersion> openDraft = draft();
+        openDraft.ifPresent(versions::remove);
+        return openDraft;
+    }
+
+    public boolean hasNoVersions() {
+        return versions.isEmpty();
     }
 
     private int nextVersionNumber() {

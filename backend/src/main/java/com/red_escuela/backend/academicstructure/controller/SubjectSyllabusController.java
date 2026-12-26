@@ -9,6 +9,7 @@ import com.red_escuela.backend.academicstructure.dto.SyllabusViewResponse;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.AssociateSyllabusCommand;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.AssociateSyllabusUseCase;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.CreateSyllabusDraftFromCurrentUseCase;
+import com.red_escuela.backend.academicstructure.usecase.syllabus.DiscardSyllabusDraftUseCase;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.DissociateSyllabusCommand;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.DissociateSyllabusUseCase;
 import com.red_escuela.backend.academicstructure.usecase.syllabus.GetSyllabusUseCase;
@@ -20,6 +21,7 @@ import com.red_escuela.backend.academicstructure.usecase.syllabus.SaveSyllabusDr
 import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -39,6 +42,7 @@ public class SubjectSyllabusController {
     private final SaveSyllabusDraftUseCase saveSyllabusDraftUseCase;
     private final CreateSyllabusDraftFromCurrentUseCase createSyllabusDraftFromCurrentUseCase;
     private final PublishSyllabusDraftUseCase publishSyllabusDraftUseCase;
+    private final DiscardSyllabusDraftUseCase discardSyllabusDraftUseCase;
     private final AssociateSyllabusUseCase associateSyllabusUseCase;
     private final DissociateSyllabusUseCase dissociateSyllabusUseCase;
 
@@ -47,6 +51,7 @@ public class SubjectSyllabusController {
                                     SaveSyllabusDraftUseCase saveSyllabusDraftUseCase,
                                     CreateSyllabusDraftFromCurrentUseCase createSyllabusDraftFromCurrentUseCase,
                                     PublishSyllabusDraftUseCase publishSyllabusDraftUseCase,
+                                    DiscardSyllabusDraftUseCase discardSyllabusDraftUseCase,
                                     AssociateSyllabusUseCase associateSyllabusUseCase,
                                     DissociateSyllabusUseCase dissociateSyllabusUseCase) {
         this.getSyllabusUseCase = getSyllabusUseCase;
@@ -54,6 +59,7 @@ public class SubjectSyllabusController {
         this.saveSyllabusDraftUseCase = saveSyllabusDraftUseCase;
         this.createSyllabusDraftFromCurrentUseCase = createSyllabusDraftFromCurrentUseCase;
         this.publishSyllabusDraftUseCase = publishSyllabusDraftUseCase;
+        this.discardSyllabusDraftUseCase = discardSyllabusDraftUseCase;
         this.associateSyllabusUseCase = associateSyllabusUseCase;
         this.dissociateSyllabusUseCase = dissociateSyllabusUseCase;
     }
@@ -78,6 +84,13 @@ public class SubjectSyllabusController {
     @RequiresPermission(code = "academicstructure.manage_subjects")
     public SyllabusVersionResponse saveDraft(@PathVariable Long id, @Valid @RequestBody SyllabusDraftRequest request) {
         return saveSyllabusDraftUseCase.saveSyllabusDraft(new SaveSyllabusDraftCommand(owner(id), request.toContent()));
+    }
+
+    @DeleteMapping("/draft")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresPermission(code = "academicstructure.manage_subjects")
+    public void discardDraft(@PathVariable Long id) {
+        discardSyllabusDraftUseCase.discardSyllabusDraft(owner(id));
     }
 
     @PostMapping("/draft-from-current")
