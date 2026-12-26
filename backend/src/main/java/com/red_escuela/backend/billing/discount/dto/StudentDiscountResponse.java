@@ -11,6 +11,7 @@ import com.red_escuela.backend.billing.invoice.domain.DiscountType;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceType;
 import com.red_escuela.backend.shared.domain.MonetaryAdjustment;
 import com.red_escuela.backend.shared.domain.Money;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.lang.Nullable;
 
 import java.time.Instant;
@@ -18,7 +19,7 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
-public record StudentDiscountResponse(Long id, DiscountType type, InvoiceType applicableInvoiceType, MonetaryAdjustment calculation, @Nullable Money capPerInvoice,
+public record StudentDiscountResponse(Long id, DiscountType type, InvoiceType applicableInvoiceType, MonetaryAdjustment calculation, @Schema(nullable = true) @Nullable Money capPerInvoice,
                                       int priority, YearMonth fromPeriod, YearMonth toPeriod, StudentDiscountStatus status, Instant grantedAt, @Nullable Long grantedById,
                                       @Nullable String reason, @Nullable Long authorizationRequestId, @Nullable Instant revokedAt, @Nullable String revocationReason,
                                       @Nullable YearMonth revokedFromPeriod, @Nullable Long programEnrollmentId, @Nullable Long courseEnrollmentId,
