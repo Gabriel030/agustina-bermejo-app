@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { Route, Routes } from 'react-router-dom';
 import { CursoWizard } from './CursoWizard';
 import { termFixture } from '@/test/fixtures/terms';
 import { takeContractDeviations } from '@/test/contract/withContract';
@@ -20,6 +21,7 @@ async function completeCourseFirstStep(user) {
   await user.selectOptions(screen.getAllByRole('combobox')[0], '4');
   await user.type(screen.getByPlaceholderText('Ej. 30'), '20');
   await user.type(screen.getByPlaceholderText('Ej. 15000'), '15000');
+  await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
   await user.click(screen.getByRole('button', { name: 'Buscar preceptor' }));
   await user.click(await screen.findByRole('option', { name: /Marcela Quiroga/ }));
   await user.click(screen.getByRole('button', { name: 'Listo' }));
@@ -119,6 +121,60 @@ describe('CursoWizard', () => {
 
     expect(screen.getByText('Elegí al menos un preceptor.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Crear curso' })).not.toBeInTheDocument();
+  });
+
+  it('returns the director to the course detail inside the academic offer after creating it', async () => {
+    server.use(http.post(`${API}/courses`, () => HttpResponse.json({ id: 9 }, { status: 201 })));
+    const user = userEvent.setup();
+    mockTerms();
+    renderWithProviders(
+      <Routes>
+        <Route path="/director/gestion-academica/cursos/nueva" element={<CursoWizard />} />
+        <Route path="/director/oferta-academica/cursos/:id" element={<div>Detalle del curso en oferta</div>} />
+      </Routes>,
+      { route: '/director/gestion-academica/cursos/nueva' },
+    );
+    await completeCourseFirstStep(user);
+    await user.type(await screen.findByPlaceholderText('Ej. 3'), '3');
+    await user.click(screen.getByRole('button', { name: 'Crear curso' }));
+
+    expect(await screen.findByText('Detalle del curso en oferta')).toBeInTheDocument();
+  });
+
+  it('sends the chosen category when creating the course', async () => {
+    const user = userEvent.setup();
+    mockTerms();
+    const requests = [];
+    server.use(
+      http.post(`${API}/courses`, async ({ request }) => {
+        requests.push(await request.json());
+        return HttpResponse.json({ id: 9 }, { status: 201 });
+      }),
+    );
+    renderWithProviders(<CursoWizard />);
+    await completeCourseFirstStep(user);
+    await user.type(await screen.findByLabelText(/Duración \(meses\)/), '3');
+    await user.click(screen.getByRole('button', { name: 'Crear curso' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0].area).toBe('TECHNOLOGY');
+  });
+
+  it('does not move to the second step without a category', async () => {
+    const user = userEvent.setup();
+    mockTerms();
+    renderWithProviders(<CursoWizard />);
+    await user.type(screen.getByPlaceholderText('Ej. Curso de Excel Avanzado'), 'Excel avanzado');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByText('La categoría es obligatoria.')).toBeInTheDocument();
+  });
+
+  it('offers the director a way back to the academic offer', async () => {
+    mockTerms();
+    renderWithProviders(<CursoWizard />, { route: '/director/gestion-academica/cursos/nueva' });
+
+    expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/director/oferta-academica?tab=cursos');
   });
 
   it('sends the chosen responsible preceptors when creating the course', async () => {

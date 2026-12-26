@@ -21,6 +21,10 @@ export function regimeOf(scheme) {
   return scheme.hasFinal ? 'FINAL_REQUIRED' : 'NO_FINAL';
 }
 
+export function hasNoEvaluation(subject) {
+  return subject.evaluationSchemeId == null;
+}
+
 export function statusLabelOf(status) {
   return SUBJECT_STATUS_CONFIG[status]?.label ?? status;
 }

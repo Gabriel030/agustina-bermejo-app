@@ -1,6 +1,7 @@
 import { allScreenPermissionCodes } from '@/routes/permissionGating';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { http, HttpResponse } from 'msw';
+import { assignmentResponseFixture } from '@/test/fixtures/subjectEvaluationAssignment';
 import { studentFixture } from '@/test/fixtures/students';
 import { feeSimulationFixture } from '@/test/fixtures/feeSimulation';
 import { annualTerms, auditedAnnualTerms } from '@/test/fixtures/annualTerms';
@@ -19,15 +20,21 @@ import {
 } from '@/test/fixtures/certificates';
 import { sectionEnrollment } from '@/test/fixtures/studentHome';
 import { signatoryDetail, signatoryList } from '@/test/fixtures/signatories';
+import { contractObject } from '@/test/fixtures/fromContract';
 import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
+import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
+import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
+import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
 import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
+import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
+import { annualUpfrontConfigurationHandlers } from '@/test/mocks/annualUpfrontConfigurationHandlers';
 import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
@@ -385,6 +392,7 @@ export const handlers = [
   ),
   http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
+  http.get(`${API}/attendance/risk-threshold-settings`, () => HttpResponse.json({ nearLimitPercent: 80 })),
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
@@ -488,6 +496,13 @@ export const handlers = [
   http.post(`${API}/auth/forgot-password`, () => new HttpResponse(null, { status: 202 })),
   http.post(`${API}/auth/verify-reset-code`, () => HttpResponse.json({ resetToken: 'reset-token-1' })),
   http.post(`${API}/auth/reset-password`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/broadcasts/channels`, () =>
+    HttpResponse.json([
+      { channel: 'EMAIL', enabled: true },
+      { channel: 'WHATSAPP_LINK', enabled: true },
+      { channel: 'WHATSAPP_API', enabled: false },
+    ]),
+  ),
   http.get(`${API}/me/contact-consents`, () =>
     HttpResponse.json(
       ['EMAIL', 'WHATSAPP'].flatMap((channel) =>
@@ -647,12 +662,12 @@ export const handlers = [
   ),
   http.get(`${API}/staff`, () =>
     HttpResponse.json([
-      { id: 31, nombre: 'Marcela', apellido: 'Quiroga', dni: '20111222', email: 'marcela.quiroga@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'mquiroga' },
-      { id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', email: 'julian.ferreyra@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'jferreyra' },
-      { id: 33, nombre: 'Sofía', apellido: 'Paredes', dni: '20111224', email: 'sofia.paredes@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'sparedes' },
-      { id: 34, nombre: 'Tomás', apellido: 'Aguirre', dni: '20111225', email: 'tomas.aguirre@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'taguirre' },
-      { id: 35, nombre: 'Lucía', apellido: 'Benítez', dni: '20111226', email: 'lucia.benitez@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'lbenitez' },
-      { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'nramos' },
+      { id: 31, nombre: 'Marcela', apellido: 'Quiroga', dni: '20111222', email: 'marcela.quiroga@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'mquiroga', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', email: 'julian.ferreyra@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'jferreyra', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 33, nombre: 'Sofía', apellido: 'Paredes', dni: '20111224', email: 'sofia.paredes@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'sparedes', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 34, nombre: 'Tomás', apellido: 'Aguirre', dni: '20111225', email: 'tomas.aguirre@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'taguirre', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 35, nombre: 'Lucía', apellido: 'Benítez', dni: '20111226', email: 'lucia.benitez@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'lbenitez', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
     ]),
   ),
   http.get(`${API}/staff/role-change-impact`, ({ request }) => {
@@ -710,6 +725,11 @@ export const handlers = [
     }),
   ),
   http.get(`${API}/curriculum-plans/:id/subjects`, () => HttpResponse.json([])),
+  http.get(`${API}/academic-resolutions`, () => HttpResponse.json([])),
+  http.get(`${API}/curriculum-plans/:id/precheck`, ({ params }) =>
+    HttpResponse.json({ planId: Number(params.id), previousPlanId: null, blocked: false, availableCredits: 0, requiredCredits: null, missingCredits: 0, totalsDefined: false, warnings: [] }),
+  ),
+  http.get(`${API}/curriculum-plans/:id/mappings`, () => HttpResponse.json([])),
   http.get(`${API}/courses`, () => HttpResponse.json([])),
   http.get(`${API}/informative-sessions`, () => HttpResponse.json([])),
   http.get(`${API}/courses/:id`, ({ params }) =>
@@ -813,6 +833,10 @@ export const handlers = [
       history: [],
     });
   }),
+  http.get(`${API}/me/debt-block-exception-requests`, () =>
+    HttpResponse.json(contractObject('/me/debt-block-exception-requests', { status: 'NONE', requestedAt: null, expiresAt: null, decisionReason: null })),
+  ),
+  http.post(`${API}/me/debt-block-exception-requests`, () => HttpResponse.json({ authorizationRequestId: 1 }, { status: 202 })),
   http.get(`${API}/me/notifications`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
   http.get(`${API}/me/notifications/unread-count`, () => HttpResponse.json({ count: 0 })),
   http.get(`${API}/me/schedule`, () => HttpResponse.json({ generatedAt: '2026-11-05T12:00:00', items: [] })),
@@ -860,6 +884,7 @@ export const handlers = [
   http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
   http.get(`${API}/prospects`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
   http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
+  http.get(`${API}/students/career-names`, () => HttpResponse.json([])),
   http.get(`${API}/program-enrollments/:id/cohort-suggestion`, () =>
     HttpResponse.json({ cohortCode: null, enrollmentDate: '2023-03-14' }),
   ),
@@ -871,6 +896,8 @@ export const handlers = [
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
   http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([])),
+  http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
+  http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),
   http.get(`${API}/programs/:id/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id/year-billing-templates`, () => HttpResponse.json([])),
@@ -901,6 +928,10 @@ export const handlers = [
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
+  http.get(`${API}/me/certificate-exceptions`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/me/certificate-exceptions`, () =>
+    HttpResponse.json(contractObject('/me/certificate-exceptions', { status: 'PENDING' }), { status: 201 }),
+  ),
   ...constanciasHandlers,
   ...reportHandlers,
   ...subjectEquivalenceHandlers,
@@ -909,6 +940,11 @@ export const handlers = [
   ...informativeSessionHandlers,
   ...newsItemHandlers,
   ...forecastHandlers,
+  ...annualUpfrontConfigurationHandlers,
+  ...examBoardRegistrationEligibilityHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
+  ...billingRecipientHandlers,
+  ...feedbackHandlers,
+  ...releaseNotesHandlers,
 ];

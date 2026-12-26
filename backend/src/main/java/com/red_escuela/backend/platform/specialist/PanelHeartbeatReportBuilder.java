@@ -2,6 +2,7 @@ package com.red_escuela.backend.platform.specialist;
 
 import com.red_escuela.backend.identity.api.DirectorAdministrator;
 import com.red_escuela.backend.platform.domain.AdminCommandOutcome;
+import com.red_escuela.backend.platform.domain.BrandingCommandOutcome;
 import com.red_escuela.backend.platform.domain.FeatureChangeOutcome;
 import com.red_escuela.backend.platform.domain.ReportedAdmin;
 import com.red_escuela.backend.platform.domain.FeatureSnapshot;
@@ -46,7 +47,8 @@ public class PanelHeartbeatReportBuilder {
         this.intervalSeconds = intervalSeconds;
     }
 
-    public InstituteHeartbeat build(List<FeatureChangeOutcome> results, List<AdminCommandOutcome> adminResults) {
+    public InstituteHeartbeat build(
+            List<FeatureChangeOutcome> results, List<AdminCommandOutcome> adminResults, List<BrandingCommandOutcome> brandingOutcomes) {
         FeatureSnapshot snapshot = snapshotHolder.current();
         List<ReportedModule> modules = Arrays.stream(FeatureCode.values())
                 .map(code -> reportedModule(code, snapshot.stateOf(code)))
@@ -55,9 +57,9 @@ public class PanelHeartbeatReportBuilder {
                 .map(director -> new ReportedAdmin(director.email(), director.fullName(), director.active()))
                 .toList();
         if (!metricsEnabled) {
-            return new InstituteHeartbeat(appVersion, modules, results, admins, adminResults, null, null);
+            return new InstituteHeartbeat(appVersion, modules, results, admins, adminResults, brandingOutcomes, null, null);
         }
-        return new InstituteHeartbeat(appVersion, modules, results, admins, adminResults, intervalSeconds, metricsOrNull());
+        return new InstituteHeartbeat(appVersion, modules, results, admins, adminResults, brandingOutcomes, intervalSeconds, metricsOrNull());
     }
 
     private InstanceMetricsReport metricsOrNull() {

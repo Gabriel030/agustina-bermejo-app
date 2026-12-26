@@ -18,6 +18,7 @@ import { useAuth } from '@/context/AuthContext';
 import { readLastRole } from '@/lib/activeRole';
 import { VersionLabel } from '@/components/VersionLabel';
 import { PrimerosPasosProvider } from '@/features/onboarding';
+import { FeedbackTab } from '@/features/feedback';
 
 const HEADING_WAIT_MS = 2000;
 
@@ -53,7 +54,7 @@ function useFocusHeadingOnNavigation(mainRef, pathname, focusOnMount) {
 
 // Estructura compartida por los 5 layouts de rol: sidebar + área de contenido.
 // Lo que varía por rol (título, ítems de nav) lo define cada *Layout.jsx.
-export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false }) {
+export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false, showFeedbackTab = true }) {
   const location = useLocation();
   // useOutlet() (no <Outlet /> directo): captura el elemento ya resuelto de la
   // ruta actual en esta pasada de render. Con <Outlet /> puesto directo dentro
@@ -104,6 +105,7 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false }
             empuja todo el layout más allá del viewport en mobile, rompiendo
             la regla de "nunca scroll horizontal del body". Encontrado
             verificando Catálogo en 495px de ancho. */}
+        <div className="flex min-h-0 min-w-0 flex-1">
         <main
           ref={mainRef}
           id="main-content"
@@ -149,6 +151,8 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false }
             </m.div>
           </AnimatePresence>
         </main>
+        {showFeedbackTab && <FeedbackTab />}
+        </div>
         {isDirector && <VersionLabel />}
       </div>
     </div>

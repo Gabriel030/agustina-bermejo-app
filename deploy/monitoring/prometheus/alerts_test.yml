@@ -123,3 +123,44 @@ tests:
               name: mail
             exp_annotations:
               summary: "El circuito mail esta abierto hace mas de 15 minutos (el proveedor externo no responde: con name=mail no salen mails)"
+
+  - interval: 1m
+    input_series:
+      - series: 'scheduled_job_backlog_seconds{job="backend",instance="b:8080",exported_job="MpWebhookReceivedEventReprocessingJob"}'
+        values: '7200x60'
+      - series: 'scheduled_job_backlog_seconds{job="backend",instance="b:8080",exported_job="EmailDeliveryDispatchJob"}'
+        values: '172800x180'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: MpWebhookBacklog
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: MpWebhookBacklog
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: backend
+              instance: "b:8080"
+              exported_job: MpWebhookReceivedEventReprocessingJob
+            exp_annotations:
+              summary: "Hay webhooks de Mercado Pago recibidos sin procesar hace mas de 1 hora: pagos que no se acreditan"
+              description: "Antiguedad del mas viejo: 2h 0m 0s. Ver MpWebhookReceivedEventReprocessingJob y el log del backend (ALERTA_PASARELA)."
+      - eval_time: 3h
+        alertname: EmailDeliveryBacklog
+        exp_alerts: []
+
+  - interval: 1m
+    input_series:
+      - series: 'restore_test_last_success_timestamp_seconds'
+        values: '0x13000'
+    alert_rule_test:
+      - eval_time: 8d
+        alertname: RestoreTestStale
+        exp_alerts: []
+      - eval_time: 8d10m
+        alertname: RestoreTestStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "La ultima prueba de restauracion exitosa tiene mas de 8 dias (corre los domingos): un backup sin restaurar no es un backup"

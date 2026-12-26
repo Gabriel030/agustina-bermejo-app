@@ -62,13 +62,13 @@ class AuditTrailTest {
     }
 
     @Test
-    void recordStoresSubdirectorAsActorRoleWhenAdministrativeAuthorityIsInherited() {
+    void recordStoresAdministrativoAsActorRoleWhenPersonHoldsBothSubdirectorAndAdministrativo() {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 "42", null, AuthorityUtils.createAuthorityList("ROLE_SUBDIRECTOR", "ROLE_ADMINISTRATIVO")));
 
         auditTrail.record(withdrawal());
 
-        assertThat(savedEntry().getActorRole()).isEqualTo("SUBDIRECTOR");
+        assertThat(savedEntry().getActorRole()).isEqualTo("ADMINISTRATIVO");
     }
 
     @Test

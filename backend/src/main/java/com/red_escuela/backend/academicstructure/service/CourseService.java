@@ -70,6 +70,7 @@ public class CourseService {
                 .registrationEnd(request.registrationEnd())
                 .isActive(StatusType.ACTIVE)
                 .currency(currency)
+                .catalogArea(request.area())
                 .build();
         course.requireValidRegistrationWindow();
         Course saved = courseRepository.save(course);
@@ -96,6 +97,7 @@ public class CourseService {
         Optional.ofNullable(request.teachingMode()).ifPresent(course::setTeachingMode);
         Optional.ofNullable(request.registrationStart()).ifPresent(course::setRegistrationStart);
         Optional.ofNullable(request.registrationEnd()).ifPresent(course::setRegistrationEnd);
+        Optional.ofNullable(request.area()).ifPresent(course::assignCatalogArea);
         course.requireValidRegistrationWindow();
         Course saved = courseRepository.save(course);
         capacityChangeEvents.courseChanged(saved.getId(), previousCapacity, saved.getCapacity());

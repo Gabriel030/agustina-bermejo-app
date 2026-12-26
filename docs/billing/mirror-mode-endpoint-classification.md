@@ -52,13 +52,25 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | BankTransferReceiptSubmissionController | submitReceiptOnBehalfOfStudent | POST | `/students/{studentId}/bank-transfer-receipts` | WRITE | Carga un comprobante de transferencia: inicia el registro de un cobro |
 | BillingConfigurationAlertController | list | GET | `/billing/configuration-alerts` | READ | Lectura |
 | BillingForecastController | getForecast | GET | `/billing/forecast` | READ | Lectura |
+| BillingForecastSnapshotController | listSnapshots | GET | `/billing/forecast/snapshots` | READ | Lectura |
+| BillingForecastSnapshotController | saveSnapshot | POST | `/billing/forecast/snapshots` | WRITE | Guarda una foto de la proyección de ingresos |
 | BillingMetricsController | getFirstMonth | GET | `/billing/metrics/first-month` | READ | Lectura |
 | BillingMetricsController | getPanel | GET | `/billing/metrics/{panel}` | READ | Lectura |
+| BillingRecipientController | getOwn | GET | `/me/billing-recipient` | READ | Lectura |
+| BillingRecipientController | changeOwn | PUT | `/me/billing-recipient` | WRITE | Modifica a nombre de quién se factura |
+| BillingRecipientController | getStudent | GET | `/students/{studentId}/billing-recipient` | READ | Lectura |
+| BillingRecipientController | changeStudent | PUT | `/students/{studentId}/billing-recipient` | WRITE | Modifica a nombre de quién se factura |
+| BillingRecipientController | listChanges | GET | `/students/{studentId}/billing-recipient/history` | READ | Lectura |
 | BillingRunAlertController | list | GET | `/billing-run-alerts` | READ | Lectura |
 | BillingRunController | list | GET | `/billing-runs` | READ | Lectura |
 | BillingRunController | executeTodaysNightlyRun | POST | `/billing-runs/executions` | WRITE | Ejecuta la corrida nocturna de facturación |
 | BillingRunController | find | GET | `/billing-runs/{nightlyRunId}` | READ | Lectura |
 | BillingRunController | listItems | GET | `/billing-runs/{nightlyRunId}/steps/{step}/items` | READ | Lectura |
+| AnnualUpfrontSettingsController | proposeOrPublishChange | POST | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/changes` | WRITE | Configuración: propone o publica cambios del pago anual por carrera y período |
+| AnnualUpfrontSettingsController | validateChange | POST | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/validation` | READ | Validación de un cambio de configuración: no persiste |
+| AnnualUpfrontSettingsController | listVersions | GET | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/versions` | READ | Lectura |
+| AnnualUpfrontListPriceController | viewListPrice | GET | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/list-price` | READ | Lectura |
+| AnnualUpfrontCurrentTermsController | viewCurrentTerms | GET | `/billing-configuration/ANNUAL_UPFRONT/current-terms` | READ | Lectura |
 | CollectionReminderImpactController | getImpact | POST | `/collection-reminders/impact` | READ | Simulación de impacto de recordatorios: GetCollectionReminderImpactService solo calcula, no persiste |
 | CollectionReminderScheduleController | listPolicies | GET | `/billing-configuration/collection-reminder-schedules` | READ | Lectura |
 | CollectionReminderScheduleController | proposeGroupChange | POST | `/billing-configuration/collection-reminder-schedules/{group}/changes` | WRITE | Configuración: propone o quita cambios del cronograma de recordatorios de cobranza |
@@ -80,6 +92,7 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | DiscountDefinitionController | validateDiscountDefinition | POST | `/discount-definitions/validation` | READ | Validación de una promoción: ValidateDiscountDefinitionService no persiste |
 | DiscountDefinitionController | findDiscountDefinition | GET | `/discount-definitions/{id}` | READ | Lectura |
 | DiscountDefinitionController | closeDiscountDefinition | POST | `/discount-definitions/{id}/closure` | WRITE | Configuración: crea o cierra una promoción |
+| AnnualUpfrontDefinitionReplacementController | replaceDefinition | POST | `/discount-definitions/{id}/annual-upfront-replacement` | WRITE | Configuración: cierra y recrea la definición del pago anual |
 | EnrollmentAdHocInvoiceController | createCourseAdHocInvoice | POST | `/course-enrollments/{id}/invoices/ad-hoc` | WRITE | Emite una factura ad hoc |
 | EnrollmentAdHocInvoiceController | createProgramAdHocInvoice | POST | `/program-enrollments/{id}/invoices/ad-hoc` | WRITE | Emite una factura ad hoc |
 | EnrollmentPaymentStandingController | getCourseEnrollmentStanding | GET | `/course-enrollments/{id}/payment-standing` | READ | Lectura |
@@ -97,6 +110,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | LatePaymentSettingsController | create | POST | `/late-payment-settings` | WRITE | Configuración: crea la regla de mora |
 | LatePaymentSettingsController | current | GET | `/late-payment-settings/current` | READ | Lectura |
 | ManualMonthlyInvoiceIssuanceController | issueMonthlyInvoicesManually | POST | `/monthly-invoice-runs/manual-issuances` | WRITE | Emite facturas mensuales de forma manual |
+| MeDebtBlockExceptionRequestController | requestException | POST | `/me/debt-block-exception-requests` | WRITE | Pide la habilitación por mora: abre una solicitud de aprobación |
+| MeDebtBlockExceptionRequestController | requestState | GET | `/me/debt-block-exception-requests` | READ | Lectura |
 | MeInvoiceController | myReceipts | GET | `/me/bank-transfer-receipts` | READ | Lectura |
 | MeInvoiceController | myCourseInstallments | GET | `/me/course-enrollments/{id}/invoices` | READ | Lectura |
 | MeInvoiceController | myPaymentStatus | GET | `/me/enrollment-payment-status` | READ | Lectura |
@@ -130,6 +145,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | PaymentPlanSelectionController | selectForProgram | POST | `/program-enrollments/{id}/payment-plan` | WRITE | Elige el plan de pago de una matrícula: define cómo se factura |
 | PaymentReversalController | reverseChargeback | POST | `/chargebacks/{chargebackId}/reversal` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
 | PaymentReversalController | revokeBankTransferApproval | POST | `/payments/{paymentId}/approval-revocation` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
+| PaymentReversalController | undoAllocation | POST | `/students/{studentId}/current-account/allocations/{allocationId}/undo` | WRITE | Deshace una imputación suelta de saldo a favor |
+| PaymentReversalController | listAllocations | GET | `/students/{studentId}/current-account/allocations` | READ | Lectura |
 | PaymentReversalController | registerChargeback | POST | `/payments/{paymentId}/chargebacks` | WRITE | Revoca una aprobación o registra o revierte un contracargo |
 | PaymentReversalPreviewController | previewChargebackReversal | POST | `/chargebacks/{chargebackId}/reversal/preview` | READ | Vista previa de la reversión de un contracargo: PreviewPaymentReversalService es de solo lectura |
 | PaymentReversalPreviewController | previewApprovalRevocation | POST | `/payments/{paymentId}/approval-revocation/preview` | READ | Vista previa de la revocación de una aprobación: PreviewPaymentReversalService es de solo lectura |

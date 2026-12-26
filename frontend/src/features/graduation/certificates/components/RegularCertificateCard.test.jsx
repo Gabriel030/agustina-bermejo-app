@@ -51,6 +51,8 @@ const pendingRequestBody = {
   id: 77,
   studentId: 1,
   studentName: 'Ana Perez',
+  studentEmail: 'ana.perez@example.com',
+  studentDni: '30111222',
   programName: 'Tecnicatura',
   kind: 'PROGRAM',
   enrollmentId: 5,
@@ -66,6 +68,7 @@ const pendingRequestBody = {
   exceptionId: null,
   exceptionStatus: null,
   exceptionValidUntil: null,
+  attendancePercent: null,
 };
 
 function mockState(body) {

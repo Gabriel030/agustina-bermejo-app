@@ -20,6 +20,7 @@ import com.red_escuela.backend.billing.payment.service.WaitlistExpiryRefundReque
 import com.red_escuela.backend.enrollment.api.AdmissionApplicationExpiryPort;
 import com.red_escuela.backend.shared.module.CourseEnrollmentNonpaymentWithdrawalPort;
 import com.red_escuela.backend.shared.module.DiscountCatalogPort;
+import com.red_escuela.backend.shared.module.DiscountGrantPort;
 import com.red_escuela.backend.shared.module.ProgramEnrollmentNonpaymentWithdrawalPort;
 import org.springframework.test.context.bean.override.mockito.MockReset;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -54,7 +55,8 @@ import java.lang.annotation.Target;
         ProgramEnrollmentNonpaymentWithdrawalPort.class,
         WaitlistExpiryRefundRequester.class,
         CourseEnrollmentNonpaymentWithdrawalPort.class,
-        DiscountCatalogPort.class
+        DiscountCatalogPort.class,
+        DiscountGrantPort.class
 }, reset = MockReset.AFTER)
 public @interface SharedSpyBeans {
 }

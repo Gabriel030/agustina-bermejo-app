@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
+import { offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useProgram, useUpdateProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
 import {
@@ -18,6 +20,7 @@ import {
   invalidFieldsSummary,
   validateProgramFields,
 } from '@/features/academic-structure/lib/offeringForm';
+import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 
@@ -32,6 +35,7 @@ const LEVEL_OPTIONS = [
 
 export function CarreraEditarDatos() {
   const { id } = useParams();
+  const paths = offerPaths(useRoleBasePath());
   const { data: program, isError, error, refetch } = useProgram(id);
 
   if (program) return <CarreraEditarDatosForm key={program.id} id={id} program={program} />;
@@ -43,7 +47,7 @@ export function CarreraEditarDatos() {
           error={error}
           onRetry={refetch}
           resource="la carrera"
-          backTo="/administrativo/gestion-academica?section=carreras"
+          backTo={paths.programsList}
           backLabel="carreras"
         />
       </PageContainer>
@@ -58,6 +62,7 @@ export function CarreraEditarDatos() {
 }
 
 function CarreraEditarDatosForm({ id, program }) {
+  const paths = offerPaths(useRoleBasePath());
   const navigate = useNavigate();
   const updateProgram = useUpdateProgram(id);
 
@@ -65,6 +70,7 @@ function CarreraEditarDatosForm({ id, program }) {
   const [totalYears, setTotalYears] = useState(program.totalYears?.toString() ?? '');
   const [level, setLevel] = useState(program.level ?? '');
   const [teachingMode, setTeachingMode] = useState(program.teachingMode ?? '');
+  const [area, setArea] = useState(program.area ?? '');
   const [totalCreditsRequired, setTotalCreditsRequired] = useState(program.totalCreditsRequired?.toString() ?? '');
   const [totalHoursRequired, setTotalHoursRequired] = useState(program.totalHoursRequired?.toString() ?? '');
   const [graduationProfile, setGraduationProfile] = useState(program.graduationProfile ?? '');
@@ -77,6 +83,7 @@ function CarreraEditarDatosForm({ id, program }) {
     totalYears !== (program.totalYears?.toString() ?? '') ||
     level !== (program.level ?? '') ||
     teachingMode !== (program.teachingMode ?? '') ||
+    area !== (program.area ?? '') ||
     totalCreditsRequired !== (program.totalCreditsRequired?.toString() ?? '') ||
     totalHoursRequired !== (program.totalHoursRequired?.toString() ?? '') ||
     graduationProfile !== (program.graduationProfile ?? '') ||
@@ -97,13 +104,14 @@ function CarreraEditarDatosForm({ id, program }) {
         totalYears: parseInt(totalYears),
         level: level || null,
         teachingMode: teachingMode || null,
+        ...(area && { area }),
         ...(totalCreditsRequired && { totalCreditsRequired: parseInt(totalCreditsRequired) }),
         totalHoursRequired: totalHoursRequired ? parseInt(totalHoursRequired) : null,
         graduationProfile: graduationProfile.trim() || null,
         admissionRequirements: admissionRequirements.trim() || null,
       });
       toast.success('Datos actualizados');
-      navigate(`/administrativo/gestion-academica/carreras/${id}`);
+      navigate(paths.programDetail(id));
     } catch (err) {
       setSubmitError(describeSaveError(err, 'No se pudieron guardar los cambios. Intentá de nuevo.').message);
     }
@@ -111,7 +119,7 @@ function CarreraEditarDatosForm({ id, program }) {
 
   return (
     <PageContainer
-      back={{ to: `/administrativo/gestion-academica/carreras/${id}`, label: program.name ?? 'Carrera' }}
+      back={{ to: paths.programDetail(id), label: program.name ?? 'Carrera' }}
       title="Editar datos"
     >
       <div className="flex flex-col gap-4">
@@ -154,6 +162,14 @@ function CarreraEditarDatosForm({ id, program }) {
               value={teachingMode}
               onChange={setTeachingMode}
               options={TEACHING_MODE_OPTIONS}
+            />
+
+            <SelectField
+              id="program-area"
+              label="Categoría"
+              value={area}
+              onChange={setArea}
+              options={CATEGORY_OPTIONS}
             />
           </div>
 
@@ -199,7 +215,7 @@ function CarreraEditarDatosForm({ id, program }) {
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
-              onClick={() => requestNavigation(`/administrativo/gestion-academica/carreras/${id}`)}
+              onClick={() => requestNavigation(paths.programDetail(id))}
             >
               Cancelar
             </Button>

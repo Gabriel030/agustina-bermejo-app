@@ -222,7 +222,7 @@ describe('FinancialDashboardPage', () => {
     await userEvent.click(await screen.findByRole('tab', { name: 'Proyección' }));
 
     expect(await screen.findByText('Es un techo.')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Ingresos por mes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Proyección de ingresos' })).toBeInTheDocument();
     expect(forecastQuery).toContain('currency=ARS');
     server.events.removeAllListeners();
   });
@@ -332,6 +332,45 @@ describe('FinancialDashboardPage', () => {
     expect(await screen.findByText('Pago a término', { selector: 'h3' })).toBeInTheDocument();
     expect(await screen.findAllByRole('button', { name: /Reintentar/ })).not.toHaveLength(0);
   });
+
+it('shows the reminder indicators of the chosen month above the chart', async () => {
+  install();
+  renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+  const card = (await screen.findByText('Avisos de cobranza', { selector: 'h3' })).closest('[class*="p-5"]');
+  const sent = await within(card).findByText('Enviados', { selector: 'dt' });
+  expect(within(sent.parentElement).getByText('620')).toBeInTheDocument();
+  expect(within(card).getByText('Fallidos', { selector: 'dt' }).parentElement).toHaveTextContent('5');
+  expect(within(card).getByText('Pagó dentro de 72 h', { selector: 'dt' }).parentElement).toHaveTextContent('30 %');
+});
+
+it('shows the uploaded receipts of the chosen month in the center of the donut and the review days as an indicator', async () => {
+  install();
+  server.use(
+    http.get(`${API}/billing/metrics/receipts`, ({ request }) => {
+      const months = monthsOf(request.url);
+      return HttpResponse.json({
+        panel: 'receipts',
+        available: true,
+        partial: false,
+        months,
+        series: [
+          { key: 'uploaded', unit: 'COUNT', values: filled(months, 140, 90, 0) },
+          { key: 'approved', unit: 'COUNT', values: filled(months, 100, 60, 0) },
+          { key: 'appliedToDebt', unit: 'COUNT', values: filled(months, 20, 10, 0) },
+          { key: 'rejected', unit: 'COUNT', values: filled(months, 20, 20, 0) },
+          { key: 'averageReviewBusinessDays', unit: 'DAYS', values: filled(months, 2, 1, 0) },
+        ],
+      });
+    }),
+  );
+  renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+  const card = (await screen.findByText('Comprobantes de transferencia', { selector: 'h3' })).closest('[class*="p-5"]');
+  expect(await within(card).findByText('140')).toBeInTheDocument();
+  expect(within(card).getByText('Subidos')).toBeInTheDocument();
+  expect(within(card).getByText('Días hábiles de revisión', { selector: 'dt' }).parentElement).toHaveTextContent('2 días');
+});
 
   it('d2-04 marks the month as below the goal on the card, the chart badge and draws the goal line', async () => {
     install();
@@ -445,7 +484,7 @@ describe('FinancialDashboardPage', () => {
     await screen.findByText('Pago a término', { selector: 'h3' });
     await waitFor(() => expect(requests.length).toBeGreaterThan(0));
     expect(requests.every((url) => !url.searchParams.has('programId') && !url.searchParams.has('courseId'))).toBe(true);
-    expect(screen.getByText('Todas las ofertas', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText('Cobranza y emisión del instituto.', { selector: 'p' })).toBeInTheDocument();
 
     requests.length = 0;
     await pickOffer('Tecnicatura en Diseño');
@@ -488,7 +527,7 @@ describe('FinancialDashboardPage', () => {
 
     await pickOffer('Tecnicatura en Diseño');
     expect(await screen.findByText('Carrera: Tecnicatura en Diseño')).toBeInTheDocument();
-    expect(screen.getByText('Tecnicatura en Diseño', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText('Cobranza y emisión del instituto.', { selector: 'p' })).toBeInTheDocument();
 
     requests.length = 0;
     await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro de oferta' }));
@@ -496,7 +535,7 @@ describe('FinancialDashboardPage', () => {
     await waitFor(() => expect(requests.length).toBeGreaterThanOrEqual(4));
     expect(requests.every((url) => !url.searchParams.has('programId'))).toBe(true);
     expect(screen.queryByText('Carrera: Tecnicatura en Diseño')).not.toBeInTheDocument();
-    expect(screen.getByText('Todas las ofertas', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText('Cobranza y emisión del instituto.', { selector: 'p' })).toBeInTheDocument();
   });
 
   it('removes the offer with "Quitar filtros"', async () => {
@@ -733,6 +772,46 @@ describe('FinancialDashboardPage', () => {
 
     expect(await screen.findByText('Beto Gómez')).toBeInTheDocument();
     expect(debtorRequests.at(-1).searchParams.get('page')).toBe('1');
+  });
+
+  it('asks the debtors list with the typed search and goes back to the first page', async () => {
+    const debtorRequests = [];
+    install({ debtorRequests, debtorPages: 2 });
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    await screen.findByText('Ana Pérez');
+    await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+    await screen.findByText('Beto Gómez');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar alumno con deuda' }), '30111222');
+
+    await waitFor(() => expect(debtorRequests.at(-1).searchParams.get('q')).toBe('30111222'));
+    expect(debtorRequests.at(-1).searchParams.get('page')).toBe('0');
+  });
+
+  it('says that no student matches the search instead of claiming there are no debtors', async () => {
+    install();
+    server.use(http.get(`${API}/financial-dashboard/debtors/page`, ({ request }) => {
+      const hasSearch = new URL(request.url).searchParams.has('q');
+      const items = hasSearch ? [] : [{ studentId: 7, fullName: 'Ana Pérez', dni: '30111222', enrollmentName: 'Tecnicatura', totalDebt: money('150000.00'), debtAgeDays: 20 }];
+      return HttpResponse.json({ items, page: 0, size: 10, totalElements: items.length });
+    }));
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    await screen.findByText('Ana Pérez');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar alumno con deuda' }), 'zzz');
+
+    expect(await screen.findByText('Ningún alumno coincide con la búsqueda')).toBeInTheDocument();
+    expect(screen.queryByText('Sin alumnos con deuda vencida')).not.toBeInTheDocument();
+  });
+
+  it('does not send the search parameter while the box is empty', async () => {
+    const debtorRequests = [];
+    install({ debtorRequests });
+    renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+
+    await screen.findByText('Ana Pérez');
+
+    expect(debtorRequests.at(-1).searchParams.has('q')).toBe(false);
   });
 
   it.each([403, 500])('shows an error with retry, never "no data", when the debtors list answers %i', async (status) => {

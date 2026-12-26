@@ -39,6 +39,15 @@ public interface CourseSubjectSectionEnrollmentRepository extends JpaRepository<
 
     List<CourseSubjectSectionEnrollment> findByCourseEnrollmentIdAndStatusIn(Long courseEnrollmentId, List<EnrollmentStatus> statuses);
 
+    List<CourseSubjectSectionEnrollment> findByCourseEnrollmentIdInAndStatusIn(Collection<Long> courseEnrollmentIds, List<EnrollmentStatus> statuses);
+
+    @Query("""
+            select e from CourseSubjectSectionEnrollment e
+            join fetch e.courseSubjectSection
+            where e.id in :ids
+            """)
+    List<CourseSubjectSectionEnrollment> findWithSectionByIdIn(@Param("ids") Collection<Long> ids);
+
     List<CourseSubjectSectionEnrollment> findByStudentIdOrderByIdAsc(Long studentId);
 
     List<CourseSubjectSectionEnrollment> findByStudentIdAndStatusInOrderByIdAsc(Long studentId, List<EnrollmentStatus> statuses);
@@ -98,6 +107,16 @@ public interface CourseSubjectSectionEnrollmentRepository extends JpaRepository<
             order by e.waitlistPrioritizedAt desc nulls last, e.enrolledAt asc, e.id asc
             """)
     List<WaitlistEntryRow> findWaitlistEntryRows(@Param("sectionId") Long sectionId, @Param("waiting") EnrollmentStatus waiting);
+
+    @Query("""
+            select distinct e.courseSubjectSection.id
+            from CourseSubjectSectionEnrollment e join e.student st join st.person p
+            where e.status = :waiting
+              and (lower(concat(p.name, ' ', p.lastname)) like :pattern
+                or lower(concat(p.lastname, ' ', p.name)) like :pattern
+                or p.dni like :pattern)
+            """)
+    List<Long> findWaitlistQueueIdsByPerson(@Param("pattern") String pattern, @Param("waiting") EnrollmentStatus waiting);
 
     @Query("select e.id as enrollmentId, e.student.id as studentId from CourseSubjectSectionEnrollment e where e.courseSubjectSection.id = :sectionId")
     List<WaitlistEnrollmentStudentRow> findWaitlistEnrollmentStudentRows(@Param("sectionId") Long sectionId);

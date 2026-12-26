@@ -1,0 +1,10 @@
+/**
+ * <b>Qué es</b>: las reglas puras del feedback: validación y normalización de lo que manda el usuario.
+ *
+ * <p><b>Expone</b>: nada fuera del módulo {@code feedback}.
+ *
+ * <p><b>No hacer</b>: usar Spring, repositorios ni reloj; leer el disco.
+ *
+ * <p><b>Ejemplo</b>: {@code FeedbackSubmissionPolicy}.
+ */
+package com.red_escuela.backend.feedback.policy;

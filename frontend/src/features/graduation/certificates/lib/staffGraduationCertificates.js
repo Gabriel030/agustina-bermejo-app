@@ -17,6 +17,16 @@ export function singleKindOf(filters) {
   return selected.length === 1 ? selected[0] : undefined;
 }
 
+export function singleStatusOf(filters) {
+  const selected = filters.find((filter) => filter.id === 'status')?.value ?? [];
+  return selected.length === 1 ? selected[0] : undefined;
+}
+
+export function titleNameOf(filters) {
+  const value = filters.find((filter) => filter.id === 'title')?.value;
+  return typeof value === 'string' ? value : '';
+}
+
 export function resolveFilters(updater, current) {
   return typeof updater === 'function' ? updater(current) : updater;
 }
@@ -27,6 +37,8 @@ const ELIGIBLE_STATUS = {
   PENDING_REVIEW: { label: 'Pendiente de revisión', tone: 'warning' },
   DISABLED: { label: 'Certificado deshabilitado', tone: 'danger' },
 };
+
+export const STATUS_OPTIONS = Object.entries(ELIGIBLE_STATUS).map(([value, status]) => ({ value, label: status.label }));
 
 export function eligibleStatusOf(status) {
   return ELIGIBLE_STATUS[status] ?? { label: status, tone: 'neutral' };

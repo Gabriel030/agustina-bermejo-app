@@ -1,6 +1,7 @@
 package com.red_escuela.backend.crm.offer.entity;
 
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.offer.domain.DiscountOfferStatus;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.domain.Percentage;
@@ -40,6 +41,10 @@ public class DiscountOffer {
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 30)
     private DiscountBudgetCategory category;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "budget_line", nullable = false, length = 30)
+    private DiscountBudgetLine budgetLine;
 
     @Column(name = "discount_definition_id", nullable = false)
     private Long discountDefinitionId;
@@ -106,16 +111,29 @@ public class DiscountOffer {
     @Column(name = "closed_at")
     private LocalDateTime closedAt;
 
+    @Column(name = "grant_failure_code", length = 100)
+    private String grantFailureCode;
+
+    @Column(name = "grant_failure_message", length = 500)
+    private String grantFailureMessage;
+
+    @Column(name = "student_discount_id")
+    private Long studentDiscountId;
+
+    @Column(name = "authorization_request_id")
+    private Long authorizationRequestId;
+
     @Version
     @Column(name = "version", nullable = false)
     private long version;
 
-    public static DiscountOffer request(Long studentId, DiscountBudgetCategory category, Long discountDefinitionId, String discountName,
+    public static DiscountOffer request(Long studentId, DiscountBudgetCategory category, DiscountBudgetLine budgetLine, Long discountDefinitionId, String discountName,
                                         OfferingReference offering, int coveredInstallments, Optional<DiscountTerms> terms,
                                         Money estimatedCost, boolean overBudget, Long requestedByPersonId, LocalDateTime now) {
         DiscountOffer offer = new DiscountOffer();
         offer.studentId = studentId;
         offer.category = category;
+        offer.budgetLine = budgetLine;
         offer.discountDefinitionId = discountDefinitionId;
         offer.discountName = discountName;
         offer.programId = offering.programId();
@@ -162,8 +180,33 @@ public class DiscountOffer {
         this.closedAt = now;
     }
 
+    public boolean isForProgram(Long candidateProgramId) {
+        return programId != null && programId.equals(candidateProgramId);
+    }
+
+    public void markGranted(Long studentDiscountId, LocalDateTime now) {
+        this.status = DiscountOfferStatus.GRANTED;
+        this.studentDiscountId = studentDiscountId;
+        this.closedAt = now;
+    }
+
+    public void markGrantFailed(String code, String message) {
+        this.status = DiscountOfferStatus.GRANT_FAILED;
+        this.grantFailureCode = code;
+        this.grantFailureMessage = message.length() > 500 ? message.substring(0, 500) : message;
+    }
+
+    public void markAwaitingAuthorization(Long authorizationRequestId) {
+        this.status = DiscountOfferStatus.AWAITING_AUTHORIZATION;
+        this.authorizationRequestId = authorizationRequestId;
+    }
+
     public boolean holdsReservation() {
-        return status == DiscountOfferStatus.APPROVED && budgetId != null;
+        return DiscountOfferStatus.HOLDING_RESERVATION.contains(status) && budgetId != null;
+    }
+
+    public boolean exceeds(Percentage threshold) {
+        return termsPercentage == null || termsPercentage.exceeds(threshold);
     }
 
     public boolean hasVersion(long expected) {

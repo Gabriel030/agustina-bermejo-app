@@ -68,11 +68,11 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
-    void givenSeededGrid_whenDeputyDirectorAlsoHoldsAdministrativeRole_thenDoesNotSeeWithdrawalReason() {
+    void givenSeededGrid_whenDeputyDirectorAlsoHoldsAdministrativeRole_thenSeesWithdrawalReasonThroughAdministrative() {
         gridIs(Map.of("DIRECTOR", ALL_CODES, "ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
         actAs("SUBDIRECTOR", "ADMINISTRATIVO");
 
-        assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
+        assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isTrue();
     }
 
     @Test
@@ -101,9 +101,9 @@ class SensitiveFieldVisibilityTest {
     }
 
     @Test
-    void givenEnforceMode_whenGridGrantsWithdrawalReasonToAdministrative_thenDeputyDirectorStillDoesNotInheritIt() {
+    void givenEnforceMode_whenGridGrantsWithdrawalReasonToAdministrative_thenDeputyDirectorAloneDoesNotSeeIt() {
         gridIs(Map.of("ADMINISTRATIVO", Set.of(WITHDRAWAL_REASON)));
-        actAs("SUBDIRECTOR", "ADMINISTRATIVO");
+        actAs("SUBDIRECTOR");
 
         assertThat(visibility.currentActorSeesStudentWithdrawalReason()).isFalse();
     }

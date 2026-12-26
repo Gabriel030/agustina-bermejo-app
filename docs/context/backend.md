@@ -184,6 +184,10 @@ umbral 90 % solo en paquetes de dominio puro, exclusiones únicamente en
 Detalle: Obsidian, "Arquitectura y patrones - Motor de facturación v2" (§1, §2,
 §4) y "Estrategia de pruebas - Motor de facturación v2".
 
+### Datos de facturación de un tercero (E53 S1)
+
+`billing/recipient` guarda a nombre de quién se factura a una persona: un solo pagador por persona (`billing_recipient_profile`, `person_id` único) y su historial (`billing_recipient_profile_change`, con valores anteriores y nuevos en JSON y el autor). Sin fila se lee como `SELF` con nombre y DNI de `Person`; guardar `SELF` borra los datos del tercero y cuenta como un cambio. Las reglas viven en `BillingRecipientValues.thirdParty`: responsable inscripto o monotributista exige `CUIT` (400 `BILLING_RECIPIENT_CUIT_REQUIRED`), `DNI` solo con consumidor final (400 `BILLING_RECIPIENT_DNI_REQUIRES_FINAL_CONSUMER`), el CUIT/CUIL pasa por el VO `Cuit` (módulo 11, prefijos 20, 23 a 27, 30, 33 y 34; 400 `INVALID_CUIT`) y la condición frente al IVA es el enum cerrado `VatCondition`. `GET`/`PUT /me/billing-recipient` (alumno; el menor de edad lee pero no escribe: 403) y `GET`/`PUT /students/{id}/billing-recipient` más `/history` (permiso `billing.manage_any_billing_recipient`, solo Administrativo, Subdirector y Director; Docente y Preceptor no reciben el dato). Un cambio que deja los mismos valores no escribe historial ni auditoría. La auditoría `BILLING_RECIPIENT_CHANGED` guarda modo, tipo de documento, número enmascarado (últimos 3 dígitos) y condición de IVA, porque `audit_log.before_value`/`after_value` admiten 100 caracteres; el detalle legible está solo en el historial propio.
+
 ## Paquete por feature: `academicstructure`
 
 Institución/Programa/Curso/Materia/Comisión/Período (`Institution`, `Program`,
@@ -588,7 +592,7 @@ rechaza lo que el código se olvide. Todo cambio que afloje una de estas reglas 
 | Un aula no aloja dos franjas activas que se pisan en el mismo período | `ex_schedule_slot_classroom_overlap` (EXCLUDE gist sobre `classroom_id`, `time_span`, `term_period`, solo `active`) | V463, V470 | `SectionScheduleConflictException` (SQLState 23P01) |
 | Un docente no está en dos franjas activas que se pisan | `ex_schedule_slot_instructor_overlap` sobre la proyección `section_schedule_slot_instructor` (triggers) | V470 | `SectionScheduleConflictException` (23P01) |
 | Una inscripción a carrera `ENROLLED` o `PAUSED` por alumno y carrera | `uk_program_enrollment_student_program_active` (único parcial) | V474 | `AlreadyEnrolledInProgramException` |
-| Una solicitud de constancia `PENDING_STAFF` por inscripción | `uq_regular_cert_request_pending_per_enrollment` (único parcial sobre `kind` y la inscripción) | V475 | `ConcurrentRegularCertificateIssueException` |
+| Una solicitud de constancia pendiente (`PENDING_STAFF` o `PENDING_APPROVAL`) por inscripción | `uq_regular_cert_request_pending_per_enrollment` (único parcial sobre `kind` y la inscripción) | V475, V692 | `ConcurrentRegularCertificateIssueException` |
 | Una baja (`WITHDRAWN`) de carrera lleva `withdrawal_effective_date` | `ck_program_enrollment_withdrawn_has_effective_date` (CHECK `NOT VALID`) | V476 | — (lo garantiza `markWithdrawn`) |
 | Una carrera `COMPLETED` lleva `completion_date` | `ck_program_enrollment_completed_has_completion_date` (CHECK `NOT VALID`) | V476 | — |
 | Una baja de curso registrada (`withdrawal_registered_on` no nula) lleva `withdrawal_effective_date` | `ck_course_enrollment_registered_withdrawal_has_effective_date` (CHECK `NOT VALID`; exceptúa la baja de lista de espera por staff, que no registra `withdrawal_registered_on`) | V479 | — (lo garantiza `markWithdrawn`) |

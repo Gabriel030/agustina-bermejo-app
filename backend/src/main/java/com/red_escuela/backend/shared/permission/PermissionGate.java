@@ -21,11 +21,11 @@ public class PermissionGate {
     }
 
     public boolean allows(Authentication authentication, String permission) {
-        return decide(authentication, permission, false);
+        return decide(authentication, permission);
     }
 
     public boolean allowsWithoutInheritance(Authentication authentication, String permission) {
-        return decide(authentication, permission, true);
+        return allows(authentication, permission);
     }
 
     public Set<String> grantedTo(Authentication authentication) {
@@ -38,31 +38,21 @@ public class PermissionGate {
                 .collect(Collectors.toCollection(TreeSet::new));
     }
 
-    private boolean decide(Authentication authentication, String permission, boolean ignoreInheritedRoles) {
+    private boolean decide(Authentication authentication, String permission) {
         if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
             return false;
         }
         PermissionSnapshot snapshot = cache.current();
-        Set<String> inherited = ignoreInheritedRoles ? inheritedRolesOf(authentication) : Set.of();
         for (GrantedAuthority authority : authentication.getAuthorities()) {
             String name = authority.getAuthority();
             if (name == null || !name.startsWith(ROLE_PREFIX)) {
                 continue;
             }
             String role = name.substring(ROLE_PREFIX.length());
-            if (!inherited.contains(role) && snapshot.grants(role, permission)) {
+            if (snapshot.grants(role, permission)) {
                 return true;
             }
         }
         return false;
     }
-
-    private static Set<String> inheritedRolesOf(Authentication authentication) {
-        return authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(name -> name != null && name.startsWith(ROLE_PREFIX))
-                .flatMap(name -> RoleInheritance.inheritedBy(name.substring(ROLE_PREFIX.length())).stream())
-                .collect(Collectors.toUnmodifiableSet());
-    }
-
 }

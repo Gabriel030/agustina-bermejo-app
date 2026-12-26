@@ -125,7 +125,7 @@ describe('termPhaseOf', () => {
     expect(termPhaseOf(term, '2027-07-03')).toBe('closed');
   });
 
-  it('keeps a manually deactivated term inactive whatever the dates', () => {
-    expect(termPhaseOf({ ...term, status: 'INACTIVE' }, '2027-04-01')).toBe('inactive');
+  it('ignores the manual deactivation when deriving the phase', () => {
+    expect(termPhaseOf({ ...term, status: 'INACTIVE' }, '2027-04-01')).toBe('current');
   });
 });

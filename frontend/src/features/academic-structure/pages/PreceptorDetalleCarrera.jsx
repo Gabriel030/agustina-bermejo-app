@@ -11,6 +11,9 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { usePrograma } from '@/hooks/useCatalogo';
 import { useCiclos, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
+import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { canEditOffer, offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
@@ -191,6 +194,8 @@ function PanelCiclo({ ciclo }) {
 
 export function PreceptorDetalleCarrera() {
   const basePath = useRoleBasePath();
+  const { permissionCodes } = useMyPermissions();
+  const canEdit = canEditOffer(permissionCodes, basePath, 'academicstructure.manage_programs');
   const { programaId } = useParams();
   const navigate = useNavigate();
   const {
@@ -242,13 +247,23 @@ export function PreceptorDetalleCarrera() {
   return (
     <PageContainer
       title={programa?.name}
-      description={`${programa?.totalYears} ${programa?.totalYears === 1 ? 'año' : 'años'}`}
+      description={`${programa?.totalYears} ${programa?.totalYears === 1 ? 'año' : 'años'} · ${categoryLabel(programa?.area)}`}
       back={{ to: `${basePath}/oferta-academica?tab=carreras`, label: 'Oferta académica' }}
       action={
-        basePath !== '/director' && (
-          <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-            Iniciar alta de ciclo
-          </Button>
+        (canEdit || basePath !== '/director') && (
+          <div className="flex flex-wrap gap-2 max-sm:w-full">
+            {canEdit && (
+              <Button variant="outline" onClick={() => navigate(offerPaths(basePath).programEdit(programaId))}>
+                <Pencil className="mr-1.5 h-4 w-4" />
+                Editar datos
+              </Button>
+            )}
+            {basePath !== '/director' && (
+              <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+                Iniciar alta de ciclo
+              </Button>
+            )}
+          </div>
         )
       }
     >

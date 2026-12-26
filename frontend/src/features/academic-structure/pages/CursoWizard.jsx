@@ -1,6 +1,7 @@
 import { useReducer, useState } from 'react';
 import { FieldError } from '@/components/FieldError';
 import { useNavigate } from 'react-router-dom';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -21,6 +22,7 @@ import {
   validateCourseBasics,
   validateCourseDetail,
 } from '@/features/academic-structure/lib/offeringForm';
+import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 
 const PASOS = [
@@ -38,6 +40,7 @@ function estadoInicial() {
     capacity: '',
     price: '',
     teachingMode: '',
+    area: '',
     responsiblePreceptorIds: [],
     schedule: '',
     durationMonths: '',
@@ -141,6 +144,15 @@ function Paso1Datos({ state, dispatch }) {
         options={TEACHING_MODE_OPTIONS}
       />
 
+      <SelectField
+        id="course-area"
+        label="Categoría"
+        error={errors.area}
+        value={state.area}
+        onChange={(v) => dispatch({ type: 'SET', campo: 'area', valor: v })}
+        options={REQUIRED_CATEGORY_OPTIONS}
+      />
+
       <PreceptorMultiSelect
         label="Responsable"
         value={state.responsiblePreceptorIds}
@@ -169,6 +181,7 @@ function Paso2Detalle({ state, dispatch }) {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
+  const isDirector = useRoleBasePath() === '/director';
 
   async function handleCrear() {
     const found = validateCourseDetail(state);
@@ -183,6 +196,7 @@ function Paso2Detalle({ state, dispatch }) {
         price: { amount: String(parseFloat(state.price)), currency: 'ARS' },
         responsiblePreceptorIds: state.responsiblePreceptorIds,
         ...(state.teachingMode && { teachingMode: state.teachingMode }),
+        area: state.area,
         ...(state.schedule.trim() && { schedule: state.schedule.trim() }),
         ...(state.durationMonths && { durationMonths: parseInt(state.durationMonths) }),
         ...(state.durationHours.trim() && { durationHours: parseInt(state.durationHours) }),
@@ -191,7 +205,7 @@ function Paso2Detalle({ state, dispatch }) {
       };
       const result = await createCourse.mutateAsync(body);
       toast.success('Curso creado');
-      navigate(`/administrativo/gestion-academica/cursos/${result.id}`);
+      navigate(isDirector ? `/director/oferta-academica/cursos/${result.id}` : `/administrativo/gestion-academica/cursos/${result.id}`);
     } catch (err) {
       const failure = describeSaveError(err, 'No se pudo crear el curso. Revisá los datos e intentá de nuevo.');
       if (failure.field === 'registrationEnd') setErrors({ registrationEnd: failure.message });
@@ -287,6 +301,7 @@ const FIELD_KEYS = [
   'capacity',
   'price',
   'teachingMode',
+  'area',
   'schedule',
   'durationMonths',
   'durationHours',
@@ -299,6 +314,10 @@ export function CursoWizard() {
   const initial = estadoInicial();
   const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]) || state.responsiblePreceptorIds.length > 0;
   const { guardDialog } = useUnsavedChangesGuard(dirty);
+  const isDirector = useRoleBasePath() === '/director';
+  const back = isDirector
+    ? { to: '/director/oferta-academica?tab=cursos', label: 'Oferta académica' }
+    : { to: '/administrativo/gestion-academica?section=cursos', label: 'Cursos' };
 
   function handleStepClick(paso) {
     if (paso !== 'datos' && countErrors(validateCourseBasics(state)) > 0) {
@@ -311,7 +330,7 @@ export function CursoWizard() {
 
   return (
     <PageContainer
-      back={{ to: '/administrativo/gestion-academica?section=cursos', label: 'Cursos' }}
+      back={back}
       title="Nuevo curso"
     >
       <div className="flex flex-col gap-4">

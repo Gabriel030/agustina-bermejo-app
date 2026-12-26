@@ -1,6 +1,8 @@
 package com.red_escuela.backend.academicrecord.usecase;
 
 import com.red_escuela.backend.academicrecord.dto.MyCalendarResponse;
+import com.red_escuela.backend.academicrecord.dto.CalendarOwner;
+import com.red_escuela.backend.academicrecord.specialist.MyCalendarAssembler;
 import com.red_escuela.backend.academicrecord.specialist.StudentCalendar;
 import com.red_escuela.backend.academicrecord.specialist.StudentCalendarProvider;
 import com.red_escuela.backend.shared.UseCase;
@@ -18,18 +20,21 @@ public class ReadMyCalendarService implements ReadMyCalendarUseCase {
 
     private static final int MAX_RANGE_DAYS = 62;
 
+    private final MyCalendarAssembler calendarAssembler;
     private final StudentCalendarProvider calendarProvider;
     private final Clock clock;
 
-    public ReadMyCalendarService(StudentCalendarProvider calendarProvider, Clock clock) {
+    public ReadMyCalendarService(MyCalendarAssembler calendarAssembler, StudentCalendarProvider calendarProvider,
+                                 Clock clock) {
+        this.calendarAssembler = calendarAssembler;
         this.calendarProvider = calendarProvider;
         this.clock = clock;
     }
 
     @Override
-    public MyCalendarResponse read(Long studentId, LocalDate from, LocalDate to) {
+    public MyCalendarResponse read(CalendarOwner owner, LocalDate from, LocalDate to) {
         validateRange(from, to);
-        StudentCalendar calendar = calendarProvider.calendarOf(studentId, from, to);
+        StudentCalendar calendar = calendarAssembler.assemble(owner, from, to);
         return new MyCalendarResponse(OffsetDateTime.now(clock), calendar.hasActiveEnrollments(), calendar.events());
     }
 

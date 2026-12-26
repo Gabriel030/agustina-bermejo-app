@@ -163,10 +163,6 @@ class AnnouncementRecipientsPermissionIT extends AuthorizationMatrixSupport {
         });
     }
 
-    private int recipientsStatusOf(Long announcementId, MatrixRole role) throws Exception {
-        return statusOf(HttpMethod.GET, "/announcements/" + announcementId + "/recipients", null, role);
-    }
-
     private int recipientsStatusWithToken(Long announcementId, String token) throws Exception {
         var response = mockMvc.perform(request(HttpMethod.GET, "/announcements/" + announcementId + "/recipients")
                 .header("Authorization", "Bearer " + token)).andReturn().getResponse();
@@ -212,7 +208,7 @@ class AnnouncementRecipientsPermissionIT extends AuthorizationMatrixSupport {
 
         setGrant("PRECEPTOR", "announcement.view_read_receipts", false);
 
-        assertThat(recipientsStatusOf(announcementId, MatrixRole.PRECEPTOR)).as("preceptor without the permission goes through the instructor check " + lastResponseBody).isEqualTo(404);
+        assertRecipientsFor(announcementId, fixtures.tokenFor(MatrixRole.PRECEPTOR), "preceptor without the permission keeps all-sections reach but loses the read times");
     }
 
     @Test

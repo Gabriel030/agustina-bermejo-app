@@ -4,7 +4,7 @@ section: students
 roles: [docente, director]
 status: publicado
 screens: ["oferta-academica/ciclos/:cycleId/comisiones/:sectionId/notas", "esquemas-evaluacion", "revisar-configuracion/:sectionId", "aprobaciones/configuracion-evaluacion"]
-last_review: 2026-12-02
+last_review: 2026-12-21
 ---
 
 ## Para qué sirve
@@ -45,7 +45,8 @@ Director:
 - La nota final de un examen final se carga desde la mesa de examen, no desde esta grilla.
 - Un esquema **En uso** no se edita: se crea uno nuevo.
 - La nota de promoción no puede ser menor que la de aprobación ni la de regularidad.
-- Las fechas no pueden caer fuera del cuatrimestre ni en un feriado.
+- Las fechas no pueden caer fuera del cuatrimestre, en un feriado ni en domingo. Los llamados a final tienen que ser posteriores al último parcial.
+- Si venció el plazo, el docente puede enviar igual la configuración: Dirección la ve marcada como **Fuera de plazo** y decide si la aprueba.
 - Si un alumno recursa la materia, un ícono de reciclado junto a su nombre indica el intento. Tocalo o pasale el mouse por encima para verlo.
 - La columna **Condición** muestra el estado: Cursando, Cursada regular, Libre por inasistencias, Aprobado, Desaprobado o **Promocionada · falta aprobar**.
 - **Promocionada, falta: X**: la promoción queda pendiente mientras falte aprobar una correlativa. La grilla indica cuál falta. Se aprueba sola cuando el alumno aprueba esa correlativa.
@@ -58,6 +59,7 @@ Director:
 
 ## Errores comunes
 
-- «Venció el plazo para enviar la configuración»: pedí el ajuste a Dirección.
+- Aviso de plazo vencido al configurar: se puede enviar igual, queda marcada como fuera de plazo.
+- «Una de las fechas cae en domingo» o «Los llamados a final tienen que ser posteriores al último parcial»: corregí las fechas marcadas.
 - Cambiar de pestaña con notas sin guardar.
 - Una comisión sin esquema: no hay parciales ni final para calificar. Pedile a Dirección que lo asigne.

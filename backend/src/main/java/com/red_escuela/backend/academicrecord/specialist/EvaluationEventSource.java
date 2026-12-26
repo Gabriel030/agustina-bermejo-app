@@ -29,7 +29,7 @@ public class EvaluationEventSource implements CalendarEventSource {
 
     @Override
     public List<CalendarEvent> eventsFor(CalendarQuery query) {
-        if (query.activeSections().isEmpty()) {
+        if (!query.owner().isStudent() || query.activeSections().isEmpty()) {
             return List.of();
         }
         Map<Long, SectionEvaluationDatesView> program = datesFinder.findPublishedOfProgramSections(idsOf(query, SectionKind.PROGRAM));

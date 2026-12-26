@@ -608,17 +608,22 @@ class EnrollmentPaymentStandingIT extends AbstractLateFeeScenarioIT {
     @Tag("D-122")
     @Tag("D-185")
     void theReaderServesTheStandingAndItsHistoryOrRejectsAnEnrollmentWithoutStanding() {
-        arrange(YEAR);
-        assertThatThrownBy(() -> reader.readStanding(EnrollmentKind.COURSE, enrollment.getId())).isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
-        assertThatThrownBy(() -> reader.readHistory(EnrollmentKind.COURSE, enrollment.getId())).isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
-        overdueInstallmentDueOn(d(YEAR, 5, 10));
-        evaluate(d(YEAR, 5, 20));
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("staff", null, "ROLE_DIRECTOR"));
+        try {
+            arrange(YEAR);
+            assertThatThrownBy(() -> reader.readStanding(EnrollmentKind.COURSE, enrollment.getId())).isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
+            assertThatThrownBy(() -> reader.readHistory(EnrollmentKind.COURSE, enrollment.getId())).isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
+            overdueInstallmentDueOn(d(YEAR, 5, 10));
+            evaluate(d(YEAR, 5, 20));
 
-        assertThat(reader.readStanding(EnrollmentKind.COURSE, enrollment.getId()).status()).isEqualTo("OVERDUE");
-        assertThat(reader.readStanding(EnrollmentKind.COURSE, enrollment.getId()).studentId()).isEqualTo(student.getId());
-        assertThat(reader.readHistory(EnrollmentKind.COURSE, enrollment.getId())).extracting(EnrollmentPaymentStatusChangeResponse::event)
-                .containsExactly("STANDING_OPENED", "OVERDUE_DEBT_DETECTED");
-        assertThatThrownBy(() -> reader.readStanding(EnrollmentKind.PROGRAM, enrollment.getId() + 1_000_000)).isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
+            assertThat(reader.readStanding(EnrollmentKind.COURSE, enrollment.getId()).status()).isEqualTo("OVERDUE");
+            assertThat(reader.readStanding(EnrollmentKind.COURSE, enrollment.getId()).studentId()).isEqualTo(student.getId());
+            assertThat(reader.readHistory(EnrollmentKind.COURSE, enrollment.getId())).extracting(EnrollmentPaymentStatusChangeResponse::event)
+                    .containsExactly("STANDING_OPENED", "OVERDUE_DEBT_DETECTED");
+            assertThatThrownBy(() -> reader.readStanding(EnrollmentKind.PROGRAM, enrollment.getId() + 1_000_000)).isInstanceOf(EnrollmentPaymentStandingNotFoundException.class);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test
@@ -902,6 +907,22 @@ class EnrollmentPaymentStandingIT extends AbstractLateFeeScenarioIT {
         MutableClock.INSTANCE.setDate(on);
         pipeline.runOperation(cancelInvoiceOperation, CancelInvoiceCommand.byPerson(installment.getId(), CreditNoteReason.BILLING_ERROR, "Cancelación", person.getId(), true));
         awaitEventsDrained();
+    }
+
+    @Test
+    @Tag("D-533")
+    void cancellingAnOverdueEnrollmentFeeLiftsTheOverdueStatusAndEmitsItsCreditNote() {
+        arrange(YEAR);
+        Invoice enrollmentFee = BillingTestFixtures.invoice().forCourseEnrollment(enrollment).ofType(FeeType.ENROLLMENT_FEE).forPeriod(YearMonth.of(YEAR, 5))
+                .dueOn(d(YEAR, 5, 10)).withBaseAmount(ars(5000)).overdue().build();
+        evaluate(d(YEAR, 5, 20));
+        assertThat(statusOf(enrollment.getId())).isEqualTo(EnrollmentPaymentStatus.OVERDUE);
+
+        cancelInstallment(enrollmentFee, d(YEAR, 5, 22));
+
+        assertThat(jdbc.queryForObject("select payment_status from invoice where id = ?", String.class, enrollmentFee.getId())).isEqualTo("CANCELLED");
+        assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, enrollmentFee.getId())).isEqualTo(1L);
+        assertThat(statusOf(enrollment.getId())).isEqualTo(EnrollmentPaymentStatus.UP_TO_DATE);
     }
 
     @Test

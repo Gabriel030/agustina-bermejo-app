@@ -32,17 +32,17 @@ Crear un período:
 
 Cambiar un período:
 
-1. En la lista, tocá el menú de acciones de la fila y elegí «Editar período».
+1. En la lista, tocá el botón «Editar» de la fila.
 2. Corregí los datos y tocá «Revisar cambios».
 3. Mirá la tabla de diferencias y tocá «Confirmar cambios».
 
 Abrir o cerrar la inscripción a mano:
 
-1. En el menú de la fila de un período activo elegí «Abrir inscripción ahora» o «Cerrar inscripción ahora».
+1. En la fila de un período activo tocá «Abrir inscripción» o «Cerrar inscripción».
 2. Para volver a las fechas de la ventana, elegí «Quitar apertura manual». Esa opción aparece solo si hay una apertura o cierre manual.
 3. Confirmá en el cuadro que se abre.
 
-Desactivar un período: menú de la fila, «Desactivar período», y confirmar. Para volver a usarlo, «Activar período».
+Desactivar un período: botón «Desactivar» de la fila y confirmar. Para volver a usarlo, «Activar».
 
 ## Reglas
 
