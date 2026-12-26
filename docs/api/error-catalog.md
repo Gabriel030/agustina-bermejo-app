@@ -875,6 +875,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_ENROLLMENT_COHORT_SUGGESTION_MISSING` | no | `ProgramEnrollmentCohortSuggestionMissingException` | enrollment |
 | `PROGRAM_ENROLLMENT_MISSING_COHORT` | no | `ProgramEnrollmentMissingCohortException` | billing |
 | `PROGRAM_ENROLLMENT_PLAN_MISMATCH` | no | `ProgramEnrollmentPlanMismatchException` | enrollment |
+| `PROGRAM_HAS_ENROLLED_STUDENTS` | no | `ProgramHasEnrolledStudentsException` | academicstructure |
 | `PROGRAM_NOT_AVAILABLE` | no | `ProgramNotAvailableException` | enrollment |
 | `PROGRAM_SUBJECT_ALREADY_EXISTS` | no | `ProgramSubjectAlreadyExistsException` | academicstructure |
 | `PROGRAM_YEAR_BILLING_TEMPLATE_MISMATCH` | no | `ProgramYearBillingTemplateMismatchException` | enrollment |
