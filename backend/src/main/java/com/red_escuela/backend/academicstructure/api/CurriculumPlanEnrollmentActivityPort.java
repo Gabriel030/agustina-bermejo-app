@@ -8,5 +8,7 @@ public interface CurriculumPlanEnrollmentActivityPort {
 
     int countEnrolledStudentsInPlan(Long planId);
 
+    int countEnrolledStudentsInProgram(Long programId);
+
     Map<Long, SubjectStudentActivity> countStudentsBySubject(Long planId, Collection<Long> subjectIds);
 }

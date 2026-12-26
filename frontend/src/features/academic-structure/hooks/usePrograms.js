@@ -43,7 +43,8 @@ export function useUpdateProgram(id) {
 export function useDeactivateProgram() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id) => apiFetch(`/programs/${id}/deactivate`, { method: 'POST' }),
+    mutationFn: ({ id, reason }) =>
+      apiFetch(`/programs/${id}/deactivate`, { method: 'POST', ...(reason ? { body: JSON.stringify({ reason }) } : {}) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['programs'] }),
   });
 }

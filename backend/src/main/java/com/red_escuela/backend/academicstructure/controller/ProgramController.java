@@ -2,6 +2,7 @@ package com.red_escuela.backend.academicstructure.controller;
 
 import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramRequest;
+import com.red_escuela.backend.academicstructure.dto.DeactivateProgramRequest;
 import com.red_escuela.backend.academicstructure.dto.ProgramPricingResponse;
 import com.red_escuela.backend.academicstructure.dto.ProgramResponse;
 import com.red_escuela.backend.academicstructure.dto.SetCatalogVisibilityRequest;
@@ -61,8 +62,9 @@ public class ProgramController {
     @PostMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @RequiresPermission(code = "academicstructure.change_program_status")
-    public void deactivate(@PathVariable Long id) {
-        programService.deactivate(id);
+    public void deactivate(@PathVariable Long id, @RequestBody(required = false) @Valid DeactivateProgramRequest request) {
+        String reason = request == null ? null : request.reason();
+        programService.deactivate(id, reason);
     }
 
     @PostMapping("/{id}/activate")

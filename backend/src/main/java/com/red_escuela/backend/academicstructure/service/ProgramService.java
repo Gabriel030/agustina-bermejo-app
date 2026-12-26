@@ -15,7 +15,14 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.academicstructure.exception.OfferingListPriceNotPositiveException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.ProgramRepository;
+import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
+import com.red_escuela.backend.academicstructure.exception.ProgramHasEnrolledStudentsException;
+import com.red_escuela.backend.shared.audit.AuditAction;
+import com.red_escuela.backend.shared.audit.AuditEntityType;
+import com.red_escuela.backend.shared.audit.AuditRecord;
+import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import org.springframework.data.domain.Sort;
+import org.springframework.util.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,16 +46,21 @@ public class ProgramService {
     private final CurrentPersonService currentPersonService;
     private final CurrentCurriculumPlanProvider currentPlanProvider;
     private final CurriculumPlanEditPolicy editPolicy;
+    private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
+    private final AuditTrail auditTrail;
 
     public ProgramService(ProgramRepository programRepository, OfferingPriceCatalog offeringPriceCatalog, OfferingListPriceReader listPriceReader,
                           CurrentPersonService currentPersonService, CurrentCurriculumPlanProvider currentPlanProvider,
-                          CurriculumPlanEditPolicy editPolicy) {
+                          CurriculumPlanEditPolicy editPolicy, CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
+                          AuditTrail auditTrail) {
         this.programRepository = programRepository;
         this.offeringPriceCatalog = offeringPriceCatalog;
         this.listPriceReader = listPriceReader;
         this.currentPersonService = currentPersonService;
         this.currentPlanProvider = currentPlanProvider;
         this.editPolicy = editPolicy;
+        this.enrollmentActivityPort = enrollmentActivityPort;
+        this.auditTrail = auditTrail;
     }
 
     @Transactional
@@ -178,10 +190,20 @@ public class ProgramService {
     }
 
     @Transactional
-    public void deactivate(Long id) {
+    public void deactivate(Long id, String reason) {
         Program program = findOrThrow(id);
+        int studentCount = enrollmentActivityPort.countEnrolledStudentsInProgram(id);
+        boolean hasStudents = studentCount > 0;
+        boolean hasReason = StringUtils.hasText(reason);
+        if (hasStudents && !hasReason) {
+            throw new ProgramHasEnrolledStudentsException(id, studentCount);
+        }
         program.setStatus(StatusType.INACTIVE);
         programRepository.save(program);
+        if (hasStudents) {
+            auditTrail.record(new AuditRecord(AuditAction.PROGRAM_DEACTIVATED_WITH_STUDENTS, AuditEntityType.PROGRAM, id,
+                    StatusType.ACTIVE.name(), StatusType.INACTIVE.name(), reason));
+        }
     }
 
     @Transactional

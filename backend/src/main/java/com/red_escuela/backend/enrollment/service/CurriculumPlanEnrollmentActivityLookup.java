@@ -22,6 +22,9 @@ public class CurriculumPlanEnrollmentActivityLookup implements CurriculumPlanEnr
     private static final List<ProgramEnrollmentStatus> STATUSES_BOUND_TO_PLAN = List.of(
             ProgramEnrollmentStatus.ENROLLED, ProgramEnrollmentStatus.PAUSED, ProgramEnrollmentStatus.COMPLETED);
 
+    private static final List<ProgramEnrollmentStatus> STATUSES_ATTENDING = List.of(
+            ProgramEnrollmentStatus.ENROLLED, ProgramEnrollmentStatus.PAUSED);
+
     private static final List<EnrollmentStatus> REGULAR_OR_ATTENDING = List.of(EnrollmentStatus.REGULAR,
             EnrollmentStatus.APPROVAL_PENDING, EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS);
 
@@ -46,6 +49,11 @@ public class CurriculumPlanEnrollmentActivityLookup implements CurriculumPlanEnr
     @Override
     public int countEnrolledStudentsInPlan(Long planId) {
         return Math.toIntExact(programEnrollmentRepository.countByPlanIdAndStatusIn(planId, STATUSES_BOUND_TO_PLAN));
+    }
+
+    @Override
+    public int countEnrolledStudentsInProgram(Long programId) {
+        return Math.toIntExact(programEnrollmentRepository.countByProgramIdAndStatusIn(programId, STATUSES_ATTENDING));
     }
 
     @Override
