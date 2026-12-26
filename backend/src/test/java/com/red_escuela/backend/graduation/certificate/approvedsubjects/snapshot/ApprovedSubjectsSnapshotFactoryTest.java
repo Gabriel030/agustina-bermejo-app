@@ -43,6 +43,16 @@ class ApprovedSubjectsSnapshotFactoryTest {
     }
 
     @Test
+    void givenLineOutOfAverage_whenCreate_thenItIsListedButLeavesTheAverage() {
+        ApprovedSubjectLine outOfAverage = new ApprovedSubjectLine("Ética", 1, new BigDecimal("2"), LocalDate.of(2026, 7, 1), false, true);
+
+        ApprovedSubjectsSnapshot snapshot = factory.create(input(List.of(line("Anatomía", 1, "8"), outOfAverage), 2, null));
+
+        assertThat(snapshot.averageGrade()).isEqualByComparingTo("8.00");
+        assertThat(snapshot.approvedCount()).isEqualTo(2);
+    }
+
+    @Test
     void subjectsKeptOutOfPlanAreListedButDoNotCountForProgress() {
         ApprovedSubjectLine kept = new ApprovedSubjectLine("Química", 1, new BigDecimal("8"), LocalDate.of(2026, 7, 1), true);
 

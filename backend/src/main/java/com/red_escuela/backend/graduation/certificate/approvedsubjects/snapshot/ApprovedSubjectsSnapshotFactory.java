@@ -37,7 +37,7 @@ public class ApprovedSubjectsSnapshotFactory {
                         .thenComparing(ApprovedSubjectLine::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
         List<Grade> grades = ordered.stream()
-                .filter(line -> line.grade() != null)
+                .filter(line -> line.grade() != null && !line.outOfAverage())
                 .map(this::gradeOf)
                 .toList();
         BigDecimal average = Grade.average(grades).map(Grade::value).orElse(null);

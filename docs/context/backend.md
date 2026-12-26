@@ -228,6 +228,10 @@ service ni controller — parecen legacy sin uso, quedaron en
 `com.red_escuela.backend.entity` a la espera de una decisión explícita
 sobre si se eliminan.
 
+### Opciones de materia (E47 S6)
+
+`subject` guarda tres booleanos (V742, `false` por defecto: con ellos nadie cambia de resultado): `excluded_from_graduation` (no cuenta para egresar), `excluded_from_average` (fuera del promedio) y `free_exam_allowed` (se puede rendir libre; hoy solo se guarda y se expone, la inscripción libre es una rebanada aparte). Viven en la materia, no en el plan: valen para todos los planes que la usan, y se editan con `CreateSubjectRequest`/`UpdateSubjectRequest` (campos opcionales; omitido = no se toca). `ProgramCurriculumFinder` los copia a `ProgramSubjectView` y `ProgramCurriculumEntryView`, y los lee `ProgramProgressReader` (egreso, créditos, pendientes, grupos de optativas, solo-finales, analítico y promedio general), `CurriculumProgressReader` (resumen de avance) y `ApprovedSubjectsSnapshotFactory` (promedio del certificado). Una materia que no cuenta para egresar sigue visible en la lista de materias del alumno, pero no suma al avance ni al egreso. `GET /subjects/{subjectId}/graduation-impact?excludedFromGraduation=` (permiso `academicstructure.manage_subjects`) lista las matrículas abiertas (`ENROLLED`, `PAUSED`) cuyo egreso cambiaría con el valor pedido, para confirmar antes de aplicar (CA-24); las ya egresadas no se recalculan.
+
 ## Paquete por feature: `enrollment`
 
 Matriculación a curso/carrera y sus solicitudes (`CourseEnrollment`,
