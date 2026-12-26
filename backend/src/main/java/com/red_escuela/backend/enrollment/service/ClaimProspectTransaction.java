@@ -32,10 +32,12 @@ public class ClaimProspectTransaction {
     private final PersonNameFinder personNameFinder;
     private final AuditTrail auditTrail;
     private final Clock clock;
+    private final ProspectInterestFinder interestFinder;
 
     public ClaimProspectTransaction(ProspectAccess prospectAccess, ProspectFollowUpRepository followUpRepository,
                                     CurrentPersonService currentPersonService, PersonRoleNamesFinder personRoleNamesFinder,
-                                    PersonNameFinder personNameFinder, AuditTrail auditTrail, Clock clock) {
+                                    PersonNameFinder personNameFinder, AuditTrail auditTrail, Clock clock, ProspectInterestFinder interestFinder) {
+        this.interestFinder = interestFinder;
         this.prospectAccess = prospectAccess;
         this.followUpRepository = followUpRepository;
         this.currentPersonService = currentPersonService;
@@ -64,7 +66,11 @@ public class ClaimProspectTransaction {
         followUpRepository.saveAndFlush(followUp);
         auditTrail.record(new AuditRecord(AuditAction.PROSPECT_CLAIMED, AuditEntityType.PROSPECT_FOLLOW_UP, studentId,
                 before, followUp.auditSnapshot(), null));
-        return ProspectFollowUpResponse.from(followUp, personNameFinder.findFullNamesByPersonId(List.of(me.getId())).get(me.getId()));
+        ProspectFollowUpResponse response = ProspectFollowUpResponse.from(followUp,
+                personNameFinder.findFullNamesByPersonId(List.of(me.getId())).get(me.getId()));
+        return interestFinder.find(studentId)
+                .map(interest -> response.withInterest(interest.programId(), interest.programCohortId()))
+                .orElse(response);
     }
 
     private void requireEligible(Long personId) {
