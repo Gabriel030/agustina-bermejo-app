@@ -50,6 +50,13 @@ case "$*" in
   *NTPSynchronized*) echo "$STUB_NTP" ;;
 esac
 STUB
+  cat > "$bin/iptables" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  *DOCKER*) [ "$STUB_DOCKER_CHAIN" = 1 ] || exit 1 ;;
+esac
+exit 0
+STUB
   chmod +x "$bin"/*
 }
 
@@ -73,6 +80,7 @@ ENV
   make_stubs "$scenario/bin"
   : > "$scenario/stubs/calls.log"
   export STUB_DIR="$scenario/stubs"
+  export STUB_DOCKER_CHAIN=1
   export PATH="$scenario/bin:$ORIGINAL_PATH"
   export BACKUP_DIR="$scenario/backups"
   export DEPLOY_MIN_FREE_MB=1
@@ -182,6 +190,10 @@ new_scenario ntp-off
 STUB_NTP=no run_preflight
 expect "a clock out of sync is ROJO" '[ "$status" -eq 1 ] && grep -q "FALLO  El reloj no está sincronizado" "$output"'
 expect "the time zone is reported" 'grep -q "Zona horaria: America/Argentina/Buenos_Aires" "$output"'
+
+new_scenario docker-network-rules-missing
+STUB_DOCKER_CHAIN=0 run_preflight
+expect "missing Docker network rules are ROJO" '[ "$status" -eq 1 ] && grep -q "FALLO  Faltan las reglas de red de Docker" "$output"'
 
 new_scenario unknown-option
 run_preflight --bogus
