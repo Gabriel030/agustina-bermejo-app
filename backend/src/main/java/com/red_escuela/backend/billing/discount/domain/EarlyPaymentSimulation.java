@@ -28,7 +28,7 @@ public record EarlyPaymentSimulation(Long discountDefinitionId, String ruleName,
         if (charge.upfront()) {
             return Optional.of(discarded(reference, charge, ANNUAL_NOT_ELIGIBLE));
         }
-        if (paymentDate.isAfter(charge.dueDate())) {
+        if (EarlyPaymentDeadline.isPastDueDate(paymentDate, charge.dueDate())) {
             return Optional.of(discarded(reference, charge, INSTALLMENT_OVERDUE));
         }
         List<DiscountDefinition> onTime = available.stream()

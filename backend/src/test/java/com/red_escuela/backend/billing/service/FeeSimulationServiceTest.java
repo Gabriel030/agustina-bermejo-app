@@ -139,8 +139,10 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
     }
 
     @Test
-    void theSimulatedAmountAndDueDateAreTheOnesThatTheMonthlyRunThenIssuesEvenIfSimulatedBeforeThePeriod() {
+    void theSimulatedAmountDueDateAndAppliedDiscountAreTheOnesThatTheMonthlyRunThenIssuesEvenIfSimulatedBeforeThePeriod() {
         grantScholarshipAndCohortPromotion();
+        publishEarlyPayment("50", 1);
+        EarlyPaymentSimulation early = installmentPaidOn(HypotheticalPayment.on(date(2026, 4, 1))).earlyPayment();
         FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL, HypotheticalPayment.none());
         InvoiceIssuingSimulation.InvoiceWouldBeIssued simulated = (InvoiceIssuingSimulation.InvoiceWouldBeIssued) monthlyInstallmentOf(simulation).simulation();
 
@@ -159,6 +161,11 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
                 where l.program_enrollment_id = ? and l.fee_type = 'MONTHLY_INSTALLMENT' and l.period = ?
                 """, java.time.LocalDate.class, enrollmentId, java.sql.Date.valueOf(APRIL.atDay(1)));
         assertThat(monthlyInstallmentOf(simulation).dueDate()).isEqualTo(issuedDueDate);
+        BigDecimal lineDiscount = jdbcTemplate.queryForObject("""
+                select sum(l.discount_amount) from invoice_line l
+                where l.program_enrollment_id = ? and l.fee_type = 'MONTHLY_INSTALLMENT' and l.period = ?
+                """, BigDecimal.class, enrollmentId, java.sql.Date.valueOf(APRIL.atDay(1)));
+        assertThat(early.appliedDiscount().value().amount()).isEqualByComparingTo(lineDiscount);
     }
 
     @Test
