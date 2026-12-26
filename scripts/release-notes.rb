@@ -1,4 +1,5 @@
 #!/usr/bin/env ruby
+require 'date'
 require 'yaml'
 require 'open3'
 require 'fileutils'
@@ -29,7 +30,7 @@ module ReleaseNotes
     text = File.read(path)
     match = text.match(/\A---\n(.*?)\n---\n?(.*)\z/m)
     return nil unless match
-    meta = YAML.safe_load(match[1]) || {}
+    meta = YAML.safe_load(match[1], permitted_classes: [Date]) || {}
     Document.new(meta.is_a?(Hash) ? meta : {}, match[2].strip)
   rescue Psych::SyntaxError
     nil

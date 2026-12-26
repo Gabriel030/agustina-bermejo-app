@@ -10,6 +10,7 @@ import { formatMoney } from '@/lib/utils';
 import { useMyModules } from '@/hooks/useMyModules';
 import { formatCredits, groupSubjectsByYear, isListedInCatalog, programSummary, subjectTag } from '@/lib/catalog';
 import { useProgramViewerStatus } from '@/features/enrollment/hooks/useCatalogViewer';
+import { OfferCampaignBanner } from '@/features/crm';
 import { CatalogBlock } from '@/features/enrollment/components/CatalogBlock';
 import { CatalogItemList } from '@/features/enrollment/components/CatalogItemList';
 import {
@@ -95,6 +96,7 @@ export function DetalleCarrera() {
         />
       }
     >
+      <OfferCampaignBanner programId={id} cohorts={cohortsQuery.data} cohortsPending={cohortsQuery.isPending} />
       {billingEnabled && (
         <CatalogBlock query={pricingQuery} resource="los precios">
           <Card className="flex flex-wrap gap-6 p-5">

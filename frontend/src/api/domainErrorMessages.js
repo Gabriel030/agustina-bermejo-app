@@ -591,6 +591,8 @@ SYLLABUS_UNITS_WITHOUT_TITLE: 'Hay unidades sin título: completalo antes de pub
   INVALID_INTERMEDIATE_TITLE_VALIDITY: 'La vigencia del título intermedio es inválida: la fecha de fin no puede ser anterior a la de inicio.',
   CURRICULUM_PLAN_LOCKED: 'El plan de estudios tiene alumnos matriculados y no se puede editar. Creá una versión nueva del plan.',
   PLAN_CORRECTION_INVALID: 'La corrección del plan no es válida: revisá los datos del cambio.',
+  PLAN_CORRECTION_STALE_PREVIEW: 'El plan cambió desde la vista previa: volvé a calcular el impacto antes de confirmar.',
+  PLAN_HAS_OPEN_TRANSFER_BATCH: 'El plan tiene un lote de pase en firma: no se puede corregir hasta que se aplique o se cancele.',
   CURRICULUM_PLAN_NOT_OPEN_FOR_NEW_STUDENTS: 'El plan de estudios no admite alumnos nuevos.',
   INVALID_CURRICULUM_PLAN_TRANSITION: 'El plan de estudios no puede pasar a ese estado.',
   INVALID_CURRICULUM_PLAN_DATES: 'Las fechas del plan de estudios no son válidas.',
