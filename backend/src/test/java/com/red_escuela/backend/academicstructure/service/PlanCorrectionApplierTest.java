@@ -32,7 +32,7 @@ class PlanCorrectionApplierTest {
 
     private static PlanCorrectionRequest deactivate(Long targetId) {
         return new PlanCorrectionRequest(PlanCorrectionType.DEACTIVATE_SUBJECT, targetId, null, null, null, null, null,
-                null, null);
+                null, null, null);
     }
 
     @Test
