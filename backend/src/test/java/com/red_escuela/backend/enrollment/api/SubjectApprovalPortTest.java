@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.domain.PrerequisiteMoment;
 import com.red_escuela.backend.academicstructure.api.AcademicOfferingFinder;
 import com.red_escuela.backend.academicstructure.api.PrerequisiteView;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
@@ -154,7 +155,7 @@ class SubjectApprovalPortTest {
         assertThat(assessments).extracting(PrerequisiteAssessment::standing)
                 .containsExactly(PrerequisiteStanding.APPROVED, PrerequisiteStanding.APPROVED);
         assertThat(assessments).allMatch(PrerequisiteAssessment::met);
-        assertThat(evaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(ENROLLMENT_ID, 3L)).isTrue();
+        assertThat(evaluator.areAllMetAtOrSubjectOutsidePlan(ENROLLMENT_ID, 3L, PrerequisiteMoment.PROMOTION)).isTrue();
     }
 
     @Test

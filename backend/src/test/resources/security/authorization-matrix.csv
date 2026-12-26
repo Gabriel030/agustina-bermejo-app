@@ -981,6 +981,7 @@ GET,/exam-boards/{id}/manual-registration-candidates,DENY,DENY,DENY,ALLOW,ALLOW,
 GET,/curriculum-plans/{id}/prerequisite-history,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-subjects/{id}/prerequisite-history,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/program-subjects/prerequisites/{id}/removal-preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/program-subjects/prerequisites/{id}/requirements,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""requirementType"":""APPROVED"",""examRequirementType"":""APPROVED"",""promotionRequirementType"":""APPROVED""}"
 POST,/program-subjects/{id}/prerequisites/bulk,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""requirementType"":""APPROVED"",""curricularYear"":1}"
 POST,/conversations,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""participantPersonId"":1}"
 GET,/conversations,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,

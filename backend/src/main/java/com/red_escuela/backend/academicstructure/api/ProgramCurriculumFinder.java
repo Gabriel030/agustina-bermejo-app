@@ -130,7 +130,8 @@ public class ProgramCurriculumFinder {
     private PrerequisiteView toPrerequisiteView(ProgramSubjectPrerequisite prerequisite) {
         var subject = prerequisite.getPrerequisiteProgramSubject().getSubject();
         return new PrerequisiteView(subject.getId(), subject.getName(), prerequisite.getRequirementType(),
-                subject.getCode(), prerequisite.getMinGrade());
+                subject.getCode(), prerequisite.getMinGrade(),
+                prerequisite.getExamRequirementType(), prerequisite.getPromotionRequirementType());
     }
 
     private ElectiveGroupRequirementView toElectiveGroupRequirementView(ProgramElectiveGroup group) {

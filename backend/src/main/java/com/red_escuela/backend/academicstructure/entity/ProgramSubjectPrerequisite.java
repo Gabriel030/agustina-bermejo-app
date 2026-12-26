@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import com.red_escuela.backend.academicstructure.domain.PrerequisiteRequirements;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
 import com.red_escuela.backend.shared.domain.Grade;
 
@@ -41,9 +42,27 @@ public class ProgramSubjectPrerequisite {
     @Column(name = "requirement_type", nullable = false)
     private RequirementType requirementType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "exam_requirement_type", nullable = false)
+    private RequirementType examRequirementType = RequirementType.APPROVED;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "promotion_requirement_type", nullable = false)
+    private RequirementType promotionRequirementType = RequirementType.APPROVED;
+
     @Column(name = "min_grade")
     private Grade minGrade;
 
     @Column(name = "notes", length = 500)
     private String notes;
+
+    public PrerequisiteRequirements requirements() {
+        return new PrerequisiteRequirements(requirementType, examRequirementType, promotionRequirementType);
+    }
+
+    public void applyRequirements(PrerequisiteRequirements requirements) {
+        this.requirementType = requirements.course();
+        this.examRequirementType = requirements.exam();
+        this.promotionRequirementType = requirements.promotion();
+    }
 }

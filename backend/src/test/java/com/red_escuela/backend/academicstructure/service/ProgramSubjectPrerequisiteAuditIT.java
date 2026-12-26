@@ -17,6 +17,8 @@ import com.red_escuela.backend.academicstructure.dto.AddPrerequisitesInBulkReque
 import com.red_escuela.backend.academicstructure.dto.BulkPrerequisiteResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.PrerequisiteHistoryEntryResponse;
+import com.red_escuela.backend.academicstructure.dto.PrerequisiteResponse;
+import com.red_escuela.backend.academicstructure.dto.UpdatePrerequisiteRequirementsRequest;
 import com.red_escuela.backend.academicstructure.dto.PrerequisiteRemovalPreviewResponse;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlanMapping;
@@ -58,6 +60,8 @@ class ProgramSubjectPrerequisiteAuditIT extends AbstractIntegrationTest {
     @Autowired
     private PrerequisiteHistoryReader historyReader;
     @Autowired
+    private PrerequisiteRequirementsUpdater requirementsUpdater;
+    @Autowired
     private PrerequisiteRemovalImpactReader impactReader;
     @Autowired
     private ProgramSubjectPrerequisiteRepository prerequisiteRepository;
@@ -94,16 +98,16 @@ class ProgramSubjectPrerequisiteAuditIT extends AbstractIntegrationTest {
 
     private ProgramSubjectPrerequisite requires(ProgramSubject target, ProgramSubject required) {
         return service.addPrerequisite(target.getId(),
-                new AddPrerequisiteRequest(required.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(required.getId(), RequirementType.APPROVED, null, null, null, null));
     }
 
     private static AddPrerequisitesInBulkRequest bulkOf(ProgramSubject... required) {
         List<Long> ids = java.util.Arrays.stream(required).map(ProgramSubject::getId).toList();
-        return new AddPrerequisitesInBulkRequest(ids, null, RequirementType.APPROVED, null, null);
+        return new AddPrerequisitesInBulkRequest(ids, null, RequirementType.APPROVED, null, null, null, null);
     }
 
     private static AddPrerequisitesInBulkRequest bulkOfYear(int year) {
-        return new AddPrerequisitesInBulkRequest(null, year, RequirementType.APPROVED, null, null);
+        return new AddPrerequisitesInBulkRequest(null, year, RequirementType.APPROVED, null, null, null, null);
     }
 
     @Test
@@ -291,9 +295,9 @@ class ProgramSubjectPrerequisiteAuditIT extends AbstractIntegrationTest {
         ProgramSubject target = mandatory(2, CurricularTerm.FIRST);
         ProgramSubject required = mandatory(1, CurricularTerm.FIRST);
         AddPrerequisitesInBulkRequest neither =
-                new AddPrerequisitesInBulkRequest(null, null, RequirementType.APPROVED, null, null);
+                new AddPrerequisitesInBulkRequest(null, null, RequirementType.APPROVED, null, null, null, null);
         AddPrerequisitesInBulkRequest both =
-                new AddPrerequisitesInBulkRequest(List.of(required.getId()), 1, RequirementType.APPROVED, null, null);
+                new AddPrerequisitesInBulkRequest(List.of(required.getId()), 1, RequirementType.APPROVED, null, null, null, null);
 
         assertThatThrownBy(() -> batchCreator.create(target.getId(), neither)).isInstanceOf(InvalidPrerequisiteException.class);
         assertThatThrownBy(() -> batchCreator.create(target.getId(), both)).isInstanceOf(InvalidPrerequisiteException.class);
@@ -388,6 +392,95 @@ class ProgramSubjectPrerequisiteAuditIT extends AbstractIntegrationTest {
 
         assertThat(prerequisiteRepository.findByProgramSubjectId(target.getId())).isEmpty();
         assertThat(prerequisiteRepository.findByProgramSubjectId(otherTarget.getId())).hasSize(1);
+    }
+
+    @Test
+    void givenRegularizedForCourseAndApprovedForExam_whenCreatedInBulk_thenEachMomentIsStoredAndRecordedInTheHistory() {
+        ProgramSubject target = mandatory(2, CurricularTerm.FIRST);
+        ProgramSubject required = mandatory(1, CurricularTerm.FIRST);
+        AddPrerequisitesInBulkRequest request = new AddPrerequisitesInBulkRequest(
+                List.of(required.getId()), null, RequirementType.PASSED_COURSEWORK, RequirementType.APPROVED,
+                RequirementType.APPROVED, null, null);
+
+        PrerequisiteResponse created = batchCreator.create(target.getId(), request).created().get(0);
+
+        assertThat(created.requirementType()).isEqualTo(RequirementType.PASSED_COURSEWORK);
+        assertThat(created.examRequirementType()).isEqualTo(RequirementType.APPROVED);
+        assertThat(created.promotionRequirementType()).isEqualTo(RequirementType.APPROVED);
+        PrerequisiteHistoryEntryResponse entry = planHistoryOf(target).items().get(0);
+        assertThat(entry.requirementType()).isEqualTo(RequirementType.PASSED_COURSEWORK);
+        assertThat(entry.examRequirementType()).isEqualTo(RequirementType.APPROVED);
+        assertThat(entry.promotionRequirementType()).isEqualTo(RequirementType.APPROVED);
+    }
+
+    @Test
+    void givenNoMomentsInTheRequest_whenCreatedInBulk_thenExamAndPromotionDefaultToApproved() {
+        ProgramSubject target = mandatory(2, CurricularTerm.FIRST);
+        ProgramSubject required = mandatory(1, CurricularTerm.FIRST);
+
+        PrerequisiteResponse created = batchCreator.create(target.getId(), bulkOf(required)).created().get(0);
+
+        assertThat(created.examRequirementType()).isEqualTo(RequirementType.APPROVED);
+        assertThat(created.promotionRequirementType()).isEqualTo(RequirementType.APPROVED);
+    }
+
+    @Test
+    void givenPromotionBelowCourse_whenCreatedInBulk_thenIsRejectedAndNothingIsStored() {
+        ProgramSubject target = mandatory(2, CurricularTerm.FIRST);
+        ProgramSubject required = mandatory(1, CurricularTerm.FIRST);
+        AddPrerequisitesInBulkRequest request = new AddPrerequisitesInBulkRequest(
+                List.of(required.getId()), null, RequirementType.APPROVED, RequirementType.APPROVED,
+                RequirementType.NOT_REQUIRED, null, null);
+
+        assertThatThrownBy(() -> batchCreator.create(target.getId(), request))
+                .isInstanceOf(InvalidPrerequisiteException.class);
+        assertThat(prerequisiteRepository.findByProgramSubjectId(target.getId())).isEmpty();
+    }
+
+    @Test
+    void givenAnExistingPrerequisite_whenMomentsAreUpdated_thenTheyAreStoredAndTheHistoryRecordsWhoUpdatedIt() {
+        ProgramSubject target = mandatory(2, CurricularTerm.FIRST);
+        ProgramSubject required = mandatory(1, CurricularTerm.FIRST);
+        ProgramSubjectPrerequisite prerequisite = requires(target, required);
+
+        PrerequisiteResponse updated = requirementsUpdater.update(prerequisite.getId(),
+                new UpdatePrerequisiteRequirementsRequest(
+                        RequirementType.PASSED_COURSEWORK, RequirementType.APPROVED, RequirementType.APPROVED));
+
+        assertThat(updated.requirementType()).isEqualTo(RequirementType.PASSED_COURSEWORK);
+        assertThat(prerequisiteRepository.findById(prerequisite.getId()).orElseThrow().getRequirementType())
+                .isEqualTo(RequirementType.PASSED_COURSEWORK);
+        List<PrerequisiteHistoryEntryResponse> entries = planHistoryOf(target).items();
+        assertThat(entries).extracting(PrerequisiteHistoryEntryResponse::action)
+                .containsExactly(PrerequisiteHistoryAction.UPDATED, PrerequisiteHistoryAction.CREATED);
+        assertThat(entries.get(0).requirementType()).isEqualTo(RequirementType.PASSED_COURSEWORK);
+        assertThat(entries.get(0).actorPersonId()).isEqualTo(requester.getId());
+    }
+
+    @Test
+    void givenSameMoments_whenUpdated_thenNoHistoryEntryIsAdded() {
+        ProgramSubject target = mandatory(2, CurricularTerm.FIRST);
+        ProgramSubject required = mandatory(1, CurricularTerm.FIRST);
+        ProgramSubjectPrerequisite prerequisite = requires(target, required);
+
+        requirementsUpdater.update(prerequisite.getId(), new UpdatePrerequisiteRequirementsRequest(
+                RequirementType.APPROVED, RequirementType.APPROVED, RequirementType.APPROVED));
+
+        assertThat(planHistoryOf(target).items()).hasSize(1);
+    }
+
+    @Test
+    void givenPromotionBelowCourse_whenUpdated_thenIsRejectedAndKeepsTheStoredMoments() {
+        ProgramSubject target = mandatory(2, CurricularTerm.FIRST);
+        ProgramSubject required = mandatory(1, CurricularTerm.FIRST);
+        ProgramSubjectPrerequisite prerequisite = requires(target, required);
+
+        assertThatThrownBy(() -> requirementsUpdater.update(prerequisite.getId(),
+                new UpdatePrerequisiteRequirementsRequest(
+                        RequirementType.APPROVED, RequirementType.APPROVED, RequirementType.NOT_REQUIRED)))
+                .isInstanceOf(InvalidPrerequisiteException.class);
+        assertThat(prerequisiteRepository.findById(prerequisite.getId()).orElseThrow().getPromotionRequirementType())
+                .isEqualTo(RequirementType.APPROVED);
     }
 
     private PageResponse<PrerequisiteHistoryEntryResponse> planHistoryOf(ProgramSubject subject) {

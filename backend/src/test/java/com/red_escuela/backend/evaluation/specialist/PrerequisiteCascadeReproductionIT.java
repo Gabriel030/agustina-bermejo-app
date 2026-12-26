@@ -76,7 +76,7 @@ class PrerequisiteCascadeReproductionIT extends AbstractIntegrationTest {
         ProgramSubject secondEntry = fixtures.programSubject(program, secondSubject, 2, CurricularTerm.FIRST);
         entityManager.flush();
         programSubjectService.addPrerequisite(secondEntry.getId(),
-                new AddPrerequisiteRequest(firstEntry.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(firstEntry.getId(), RequirementType.APPROVED, null, null, null, null));
         Term term = fixtures.openTerm();
         Instructor instructor = fixtures.instructor(dni);
         SubjectSection firstSection = fixtures.section(firstSubject, term, fixtures.scheme(1, 0, true));

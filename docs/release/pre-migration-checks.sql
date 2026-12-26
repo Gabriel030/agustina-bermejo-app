@@ -228,7 +228,7 @@ begin
       ('course_subject', 'curricular_term', array['ANNUAL', 'FIRST', 'SECOND']),
       ('course_subject', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('course_subject', 'subject_recurrence', array['ANNUAL', 'PROMOTIONAL']),
-      ('course_subject_prerequisite', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
+      ('course_subject_prerequisite', 'requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
       ('credit_note', 'free_credit_amount_currency', array['ARS', 'USD']),
       ('credit_note', 'offset_amount_currency', array['ARS', 'USD']),
       ('credit_note', 'total_amount_currency', array['ARS', 'USD']),
@@ -368,10 +368,13 @@ begin
       ('program_subject', 'curricular_term', array['ANNUAL', 'FIRST', 'SECOND']),
       ('program_subject', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('program_subject', 'subject_recurrence', array['ANNUAL', 'PROMOTIONAL']),
-      ('program_subject_prerequisite', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite', 'exam_requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite', 'promotion_requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite', 'requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
       ('program_subject_prerequisite_history', 'relation_kind', array['COREQUISITE', 'PREREQUISITE']),
-      ('program_subject_prerequisite_history', 'requirement_type', array['APPROVED', 'PASSED_COURSEWORK']),
-      ('program_subject_prerequisite_history', 'action', array['CREATED', 'REMOVED']),
+      ('program_subject_prerequisite_history', 'exam_requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite_history', 'requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('program_subject_prerequisite_history', 'action', array['CREATED', 'REMOVED', 'UPDATED']),
       ('refund', 'amount_currency', array['ARS', 'USD']),
       ('regular_certificate_request', 'channel', array['STAFF', 'STUDENT_PORTAL']),
       ('regular_certificate_request', 'kind', array['COURSE', 'PROGRAM']),
@@ -1395,6 +1398,7 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V728] exam_board_instructor suma role (default MEMBER; marca PRESIDENT al docente de menor id de cada mesa con tribunal), un indice unico parcial de un presidente por mesa, exam_board suma book_number y folio_number (nullables), exam_board_audit.actor_person_id pasa a nullable y se amplia ck_exam_board_audit_action (sin entrada en la lista de enums: no es un CHECK _enum): ninguna fila existente puede hacerla fallar, no requiere chequeo previo. El CHECK de role esta en la lista de enums de arriba.
 \echo [V729] exam_board_settings y exam_board_registration_skipped_check son tablas nuevas, exam_board_registration suma manual_reason y manual_actor_person_id (nullables, con un CHECK de par que las filas existentes cumplen al ser ambas nulas), se agrega un permiso y se amplia ck_audit_log_action con EXAM_BOARD_SETTINGS_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
+\echo [V741] program_subject_prerequisite suma exam_requirement_type y promotion_requirement_type (NOT NULL, default APPROVED: reproduce lo que se evaluaba antes al rendir y al promocionar) y amplia los CHECK de requirement_type con NOT_REQUIRED; el historial suma las mismas columnas (backfill APPROVED en las filas PREREQUISITE). Solo amplia CHECK y las filas existentes los cumplen: no requiere chequeo previo.
 \echo [V732] exam_board_registration suma written_score y oral_score (nullables, con CHECK de rango 1 a 10 que las filas existentes cumplen al ser nulas) y exam_board_grade_change es una tabla nueva: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.
 
 \echo [V735] grade_rounding_setting es una tabla nueva, commission_closure suma coursework_rounding (nullable, con CHECK que las filas existentes cumplen al ser nulas), se agrega un permiso y se amplia ck_audit_log_action con GRADE_ROUNDING_CHANGED: no requiere chequeo previo. Los CHECK de sus enums estan en la lista de enums de arriba.

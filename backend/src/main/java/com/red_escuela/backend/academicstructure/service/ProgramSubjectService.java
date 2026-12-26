@@ -248,7 +248,8 @@ public class ProgramSubjectService {
         ProgramSubjectPrerequisite prerequisite = new ProgramSubjectPrerequisite();
         prerequisite.setProgramSubject(objetivo);
         prerequisite.setPrerequisiteProgramSubject(prerequisitePropuesto);
-        prerequisite.setRequirementType(request.requirementType());
+        prerequisite.applyRequirements(PrerequisiteRequirementsResolver.resolve(
+                request.requirementType(), request.examRequirementType(), request.promotionRequirementType()));
         prerequisite.setMinGrade(Grade.ofNullable(request.minGrade()));
         prerequisite.setNotes(request.notes());
 
