@@ -13934,6 +13934,28 @@
         "required" : [ "fromPeriod", "reason", "type" ],
         "type" : "object"
       },
+      "Group" : {
+        "properties" : {
+          "all" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudentImpact"
+            },
+            "type" : "array"
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sample" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudentImpact"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "all", "count", "sample" ],
+        "type" : "object"
+      },
       "GroupPolicy" : {
         "properties" : {
           "effectiveFrom" : {
@@ -20526,6 +20548,74 @@
           }
         },
         "required" : [ "apellido", "city", "country", "dni", "documentType", "email", "floor", "hasAvatar", "id", "legajo", "nombre", "number", "postalCode", "roles", "sexo", "state", "street", "telefono" ],
+        "type" : "object"
+      },
+      "PlanCorrectionPreviewResponse" : {
+        "properties" : {
+          "canNowEnroll" : {
+            "$ref" : "#/components/schemas/Group"
+          },
+          "fingerprint" : {
+            "type" : "string"
+          },
+          "graduationBroken" : {
+            "$ref" : "#/components/schemas/Group"
+          },
+          "hardens" : {
+            "type" : "boolean"
+          },
+          "nowFailing" : {
+            "$ref" : "#/components/schemas/Group"
+          },
+          "type" : {
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "type" : "string"
+          },
+          "unchanged" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "canNowEnroll", "fingerprint", "graduationBroken", "hardens", "nowFailing", "type", "unchanged" ],
+        "type" : "object"
+      },
+      "PlanCorrectionRequest" : {
+        "properties" : {
+          "minGrade" : {
+            "type" : "number"
+          },
+          "newSubject" : {
+            "$ref" : "#/components/schemas/CreateProgramSubjectRequest"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "relatedProgramSubjectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "requirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "type" : "string"
+          },
+          "subjectChange" : {
+            "$ref" : "#/components/schemas/UpdateProgramSubjectRequest"
+          },
+          "targetId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "type" : {
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "type" ],
         "type" : "object"
       },
       "PlanMappingIssueResponse" : {
@@ -27664,6 +27754,26 @@
         "required" : [ "attendancePercent", "cellsByDate", "studentId", "studentName" ],
         "type" : "object"
       },
+      "StudentImpact" : {
+        "properties" : {
+          "programCohortId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "programEnrollmentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subjects" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SubjectImpact"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "programCohortId", "programEnrollmentId", "subjects" ],
+        "type" : "object"
+      },
       "StudentPaymentResponse" : {
         "properties" : {
           "actions" : {
@@ -28284,6 +28394,22 @@
           }
         },
         "required" : [ "acceptedCount", "blockedCount", "items" ],
+        "type" : "object"
+      },
+      "SubjectImpact" : {
+        "properties" : {
+          "missingPrerequisiteNames" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "subjectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "missingPrerequisiteNames", "subjectId" ],
         "type" : "object"
       },
       "SubjectResponse" : {
@@ -76088,6 +76214,163 @@
           }
         },
         "tags" : [ "curriculum-plan-controller" ]
+      }
+    },
+    "/curriculum-plans/{id}/corrections/preview" : {
+      "post" : {
+        "operationId" : "PlanCorrection_preview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanCorrectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanCorrectionPreviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-correction-controller" ]
       }
     },
     "/curriculum-plans/{id}/expire" : {
