@@ -1,5 +1,5 @@
 /**
- * <b>Qué es</b>: conjuntos de reglas de notas y su evaluador puro; deciden la condición de un alumno y su nota final a partir de las notas que reciben.
+ * <b>Qué es</b>: conjuntos de reglas de notas y de asistencia con sus evaluadores puros; deciden la condición de un alumno (y su nota final, en notas) a partir de las notas o de la inasistencia que reciben.
  *
  * <p><b>Expone</b>: nada fuera del módulo. Lo usan los especialistas y casos de uso de {@code evaluation}.
  *

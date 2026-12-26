@@ -55,6 +55,7 @@ const progress = {
   programEnrollmentId: ENROLLMENT,
   programName: 'Tecnicatura de prueba',
   summary: {
+    usesCredits: true,
     completionPercent: 25,
     accumulatedCredits: 3,
     requiredCredits: 12,

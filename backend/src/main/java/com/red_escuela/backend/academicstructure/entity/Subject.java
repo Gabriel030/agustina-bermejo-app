@@ -70,6 +70,8 @@ public class Subject {
     public Long getSyllabusId() {
         return syllabus == null ? null : syllabus.getId();
     }
+    @Column(name = "grading_rule_set_id")
+    private Long gradingRuleSetId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "period_type")

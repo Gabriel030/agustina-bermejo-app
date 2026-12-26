@@ -13,12 +13,10 @@ const SUMMARY_COUNTS = [
 ];
 
 function computeProgress(summary) {
-  const creditsDefined = summary.requiredCredits > 0;
   const mandatoryPercent = summary.mandatoryTotal > 0 ? (summary.mandatoryApproved / summary.mandatoryTotal) * 100 : 0;
   return {
-    creditsDefined,
     mandatoryPercent,
-    headlinePercent: creditsDefined ? summary.completionPercent : mandatoryPercent,
+    headlinePercent: summary.usesCredits !== false ? summary.completionPercent : mandatoryPercent,
   };
 }
 
@@ -35,7 +33,7 @@ function focusEquivalencesSection(event, anchorId) {
 }
 
 export function CurriculumSummaryBar({ summary, audience = 'student', equivalencesAnchorId }) {
-  const { creditsDefined, mandatoryPercent, headlinePercent } = computeProgress(summary);
+  const { mandatoryPercent, headlinePercent } = computeProgress(summary);
 
   return (
     <Card role="region" aria-labelledby="curriculum-summary-title" className="flex flex-col gap-3 p-4">
@@ -51,7 +49,7 @@ export function CurriculumSummaryBar({ summary, audience = 'student', equivalenc
           label={`Obligatorias aprobadas · ${summary.mandatoryApproved} de ${summary.mandatoryTotal}`}
           showValue={false}
         />
-        {creditsDefined && (
+        {summary.usesCredits !== false && (
           <ProgressBar
             value={summary.completionPercent}
             label={`Créditos · ${summary.accumulatedCredits} de ${summary.requiredCredits}`}

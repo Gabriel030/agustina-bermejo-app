@@ -25,6 +25,8 @@ function budget(patch) {
     usageLevel: 'NORMAL',
     exceeded: money('0.00'),
     remaining: money('400000.00'),
+    discountRate: null,
+    totalDiscountRate: 12.5,
     version: 3,
     createdByPersonId: 7,
     createdByName: 'Paz, Lucía',
@@ -33,7 +35,7 @@ function budget(patch) {
   };
 }
 
-const matricula = budget({});
+const matricula = budget({ discountRate: 10 });
 const becas = budget({
   id: 2,
   line: 'SCHOLARSHIPS',
@@ -98,12 +100,46 @@ describe('Presupuesto', () => {
     expect(screen.getByText('67 % usado')).toBeInTheDocument();
   });
 
-  it('turns the use amber above ninety percent and keeps it neutral below', async () => {
+  it('turns the use amber only when the backend flags the budget', async () => {
+    useBudgets({
+      items: [
+        budget({ id: 3, usageLevel: 'WARNING', consumed: money('900000.00'), reserved: money('100000.00') }),
+        budget({ id: 4, usageLevel: 'NORMAL', consumed: money('1140000.00'), reserved: money('0.00') }),
+      ],
+    });
+    renderPage();
+
+    expect(await screen.findByText('83 % usado')).toHaveClass('text-warning-ink');
+    expect(screen.getByText('95 % usado')).not.toHaveClass('text-warning-ink');
+  });
+
+  it('warns with a notice about each budget near or at its ceiling and not about the rest', async () => {
+    useBudgets({
+      items: [
+        budget({ id: 3, line: 'CAMPAIGNS', usageLevel: 'WARNING', consumed: money('900000.00'), reserved: money('100000.00') }),
+        becas,
+        budget({ id: 5, line: 'INDIVIDUAL_OFFERS', usageLevel: 'NORMAL' }),
+      ],
+    });
+    renderPage();
+
+    expect(await screen.findByText(/Promociones de campañas está cerca del tope/)).toBeInTheDocument();
+    expect(screen.getByText(/Becas alcanzó su tope/)).toBeInTheDocument();
+    expect(screen.queryByText(/Ofertas individuales está/)).not.toBeInTheDocument();
+    expect(screen.getByText('Cerca del tope')).toBeInTheDocument();
+    expect(screen.getByText('Tope alcanzado')).toBeInTheDocument();
+  });
+
+  it('shows the discount of each line and the total of the period, with a dash when a line has none', async () => {
     useBudgets();
     renderPage();
 
-    expect(await screen.findByText('100 % usado')).toHaveClass('text-warning-ink');
-    expect(screen.getByText('67 % usado')).not.toHaveClass('text-warning-ink');
+    const table = await screen.findByRole('table');
+    const campaignsRow = (await within(table).findByText('Promociones de campañas')).closest('tr');
+    const scholarshipsRow = within(table).getByText('Becas').closest('tr');
+    expect(within(campaignsRow).getByText('10 %')).toBeInTheDocument();
+    expect(within(scholarshipsRow).getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('12,5 %').parentElement).toHaveTextContent('Descuento total 12,5 %');
   });
 
   it('shows the amounts without cents when they are zero and keeps them when they exist', async () => {

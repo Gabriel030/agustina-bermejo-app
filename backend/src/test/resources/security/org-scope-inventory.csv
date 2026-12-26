@@ -61,6 +61,7 @@ GET /exam-boards/{id}/registrations,academic,enrollment,ROLE
 GET /exam-boards/{id}/manual-registration-candidates,academic,enrollment,ROLE
 GET /financial-dashboard/debtors/page,billing,payment,ROLE
 GET /grade-items/{id}/audit,academic,student,ROLE
+GET /grade-rounding/institute,academic,student,ROLE
 GET /grade-publication/inbox,academic,student,ROLE
 GET /grade-publication/inbox/detail,academic,student,ROLE
 GET /grade-publication/inbox/history,academic,student,ROLE
@@ -191,6 +192,7 @@ GET /prospects/{id}/documents,academic,student,ROLE
 GET /prospects/{id}/follow-up,academic,student,ROLE
 GET /prospects/{id}/tasks,academic,student,ROLE
 GET /regular-certificates/eligibility,billing,payment,ROLE
+GET /reports/student-roster,academic,student,ROLE
 GET /section-enrollments/{id}/attendance,academic,student+enrollment+section,LINK
 GET /section-enrollments/{id}/attendance/risk,academic,student+enrollment+section,LINK
 GET /section-enrollments/{id}/change-section-candidates,academic,enrollment+section,ROLE
@@ -233,6 +235,7 @@ GET /students/{studentId}/student-discounts,academic+billing,student+payment,ROL
 GET /subject-sections/{sectionId}/announcements,academic,section,ROLE
 GET /subject-sections/{sectionId}/announcements/read-receipts,academic+billing,section+payment,ROLE
 GET /subject-sections/{sectionId}/audience-segments,academic,section,ROLE
+GET /subjects/{subjectId}/grade-rounding,academic,student,ROLE
 GET /subjects/{id}/sections,academic,section,NONE
 GET /teacher-attendance/report,academic+identity,person+student,LINK
 GET /terms,academic,enrollment,NONE
@@ -240,3 +243,5 @@ GET /terms/{id},academic,enrollment,NONE
 GET /terms/{id}/classrooms/availability,academic,section,ROLE
 GET /waitlists/{kind}/{id},academic,student,ROLE
 GET /exam-boards/{id}/grade-changes,academic,student,ROLE
+GET /course-sections/{id}/grading-rule-set,academic,section,NONE
+GET /program-sections/{id}/grading-rule-set,academic,section,NONE

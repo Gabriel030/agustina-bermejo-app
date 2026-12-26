@@ -28,10 +28,6 @@ public final class PrerequisiteRequirementPolicy {
         return PrerequisiteStanding.NOT_TAKEN;
     }
 
-    public boolean isMetForApproval(PrerequisiteStanding standing) {
-        return standing == PrerequisiteStanding.APPROVED || standing == PrerequisiteStanding.WAIVED;
-    }
-
     public boolean isMet(RequirementType requirementType, PrerequisiteStanding standing) {
         return isMet(requirementType, standing, null, null);
     }
@@ -49,6 +45,9 @@ public final class PrerequisiteRequirementPolicy {
     }
 
     private boolean isMetIgnoringGrade(RequirementType requirementType, PrerequisiteStanding standing) {
+        if (requirementType == RequirementType.NOT_REQUIRED) {
+            return true;
+        }
         return switch (standing) {
             case WAIVED, APPROVED -> true;
             case REGULAR -> requirementType != RequirementType.APPROVED;

@@ -41,6 +41,7 @@ describe('AlumnoMisCarreras', () => {
         HttpResponse.json({
           programEnrollmentId: 5,
           creditosAcumulados: 10,
+          usesCredits: true,
           creditosRequeridos: 144,
           obligatoriasPendientes: [],
           gruposElectivos: [],
@@ -90,6 +91,7 @@ describe('AlumnoMisCarreras', () => {
         HttpResponse.json({
           programEnrollmentId: 5,
           creditosAcumulados: 144,
+          usesCredits: true,
           creditosRequeridos: 144,
           obligatoriasPendientes: [],
           gruposElectivos: [],
@@ -130,6 +132,7 @@ describe('AlumnoMisCarreras', () => {
         HttpResponse.json({
           programEnrollmentId: 5,
           creditosAcumulados: 40,
+          usesCredits: true,
           creditosRequeridos: 144,
           obligatoriasPendientes: [],
           gruposElectivos: [],
@@ -312,6 +315,7 @@ describe('AlumnoMisCarreras — regularity', () => {
         HttpResponse.json({
           programEnrollmentId: 5,
           creditosAcumulados: 40,
+          usesCredits: true,
           creditosRequeridos: 144,
           obligatoriasPendientes: [],
           gruposElectivos: [],
@@ -395,6 +399,7 @@ describe('AlumnoMisCarreras — regularity', () => {
         subjects: [],
         warnings: [],
         summary: {
+          usesCredits: true,
           completionPercent: 25,
           accumulatedCredits,
           requiredCredits,
@@ -415,7 +420,7 @@ describe('AlumnoMisCarreras — regularity', () => {
       server.use(
         http.get(`${API}/me/program-enrollments`, () => HttpResponse.json(list)),
         http.get(`${API}/me/program-enrollments/:id/progress`, ({ params }) =>
-          HttpResponse.json({ programEnrollmentId: Number(params.id), creditosAcumulados: 0, creditosRequeridos: 0, obligatoriasPendientes: [], gruposElectivos: [], elegibleParaCompletar: false, hasActiveCoursework: true, promedioGeneral: 8 }),
+          HttpResponse.json({ programEnrollmentId: Number(params.id), creditosAcumulados: 0, usesCredits: true, creditosRequeridos: 0, obligatoriasPendientes: [], gruposElectivos: [], elegibleParaCompletar: false, hasActiveCoursework: true, promedioGeneral: 8 }),
         ),
         http.get(`${API}/me/program-enrollments/:id/progress/subjects`, ({ params }) =>
           HttpResponse.json(curriculumFor(Number(params.id), Number(params.id) * 10, 100, Number(params.id))),

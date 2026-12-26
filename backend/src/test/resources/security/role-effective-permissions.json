@@ -121,6 +121,7 @@
     "chat.use",
     "crm.manage_collection",
     "crm.read_budget",
+    "crm.read_campaign",
     "crm.read_collection",
     "crm.request_discount_offer",
     "document.debt-exception.issue",
@@ -204,7 +205,9 @@
     "platform.read_my_payment_methods",
     "reports.export",
     "reports.read",
-    "reports.read_status_matrix"
+    "reports.read_regular_not_attending",
+    "reports.read_status_matrix",
+    "reports.read_student_roster"
   ],
   "ALUMNO": [
     "billing.read_own_billing_recipient",
@@ -220,6 +223,7 @@
     "academicstructure.change_section_status",
     "academicstructure.change_subject_status",
     "academicstructure.change_term_status",
+    "academicstructure.correct_locked_plan",
     "academicstructure.delete_holiday",
     "academicstructure.manage_classrooms",
     "academicstructure.manage_courses",
@@ -399,8 +403,10 @@
     "crm.approve_discount_offer_above_threshold",
     "crm.configure_discount_offer_threshold",
     "crm.manage_budget",
+    "crm.manage_campaign",
     "crm.manage_collection",
     "crm.read_budget",
+    "crm.read_campaign",
     "crm.read_collection",
     "crm.reassign_collection",
     "crm.request_discount_offer",
@@ -447,12 +453,14 @@
     "evaluation.cancel_exam_board",
     "evaluation.close_exam_board",
     "evaluation.configure_exam_board_settings",
+    "evaluation.configure_grade_rounding",
     "evaluation.confirm_commission_closure",
     "evaluation.correct_published_grade",
     "evaluation.load_grade_item",
     "evaluation.manage_closure_exceptions",
     "evaluation.manage_evaluation_schemes",
     "evaluation.manage_exam_boards",
+    "evaluation.manage_grading_rules",
     "evaluation.publish_grades",
     "evaluation.read_all_exam_boards",
     "evaluation.read_closure_sheets",
@@ -535,7 +543,9 @@
     "reports.configure_signatories",
     "reports.export",
     "reports.read",
-    "reports.read_status_matrix"
+    "reports.read_regular_not_attending",
+    "reports.read_status_matrix",
+    "reports.read_student_roster"
   ],
   "DOCENTE": [
     "academicstructure.read_staff_assignments",
@@ -773,6 +783,7 @@
     "chat.use",
     "crm.manage_collection",
     "crm.read_budget",
+    "crm.read_campaign",
     "crm.read_collection",
     "crm.request_discount_offer",
     "document.debt-exception.issue",
@@ -808,8 +819,10 @@
     "evaluation.cancel_exam_board",
     "evaluation.close_exam_board",
     "evaluation.configure_exam_board_settings",
+    "evaluation.configure_grade_rounding",
     "evaluation.manage_evaluation_schemes",
     "evaluation.manage_exam_boards",
+    "evaluation.manage_grading_rules",
     "evaluation.read_all_exam_boards",
     "evaluation.read_closure_sheets",
     "evaluation.read_commission_closures",
@@ -860,6 +873,8 @@
     "platform.read_my_payment_methods",
     "reports.export",
     "reports.read",
-    "reports.read_status_matrix"
+    "reports.read_regular_not_attending",
+    "reports.read_status_matrix",
+    "reports.read_student_roster"
   ]
 }

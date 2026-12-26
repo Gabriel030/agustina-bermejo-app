@@ -33,6 +33,9 @@ public class CreateDiscountDefinitionAuthorizationRequestDescriber implements Au
         if (draft.calculation() != null) {
             lines.add(new DescriptionLine("Beneficio", DiscountAdjustmentText.of(draft.calculation())));
         }
+        if (draft.earlyPaymentLimitDay() != null) {
+            lines.add(new DescriptionLine("Pagando hasta el día", String.valueOf(draft.earlyPaymentLimitDay())));
+        }
         if (draft.availableFrom() != null) {
             lines.add(new DescriptionLine("Disponible desde", DAY.format(draft.availableFrom())));
         }

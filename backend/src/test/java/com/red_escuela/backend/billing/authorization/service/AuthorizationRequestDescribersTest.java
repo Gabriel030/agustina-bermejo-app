@@ -6,6 +6,7 @@ import com.red_escuela.backend.billing.configuration.domain.ConfigurationTopic;
 import com.red_escuela.backend.billing.configuration.policy.ChangeBillingConfigurationCommand;
 import com.red_escuela.backend.billing.configuration.service.BillingConfigurationChangeAuthorizationRequestDescriber;
 import com.red_escuela.backend.billing.configuration.service.BillingConfigurationChangeRowsAssembler;
+import com.red_escuela.backend.billing.discount.DiscountDraftBuilder;
 import com.red_escuela.backend.billing.discount.domain.DiscountDefinitionDraft;
 import com.red_escuela.backend.billing.discount.domain.DiscountDefinitionType;
 import com.red_escuela.backend.billing.discount.domain.EnrollmentKind;
@@ -179,9 +180,19 @@ class AuthorizationRequestDescribersTest {
     }
 
     @Test
+    void anEarlyPaymentPromotionShowsItsLimitDay() {
+        DiscountDefinitionDraft draft = DiscountDraftBuilder.earlyPayment().withPercent("5").withEarlyPaymentLimitDay(10).build();
+
+        AuthorizationRequestDescription description = new CreateDiscountDefinitionAuthorizationRequestDescriber()
+                .describe(CreateDiscountDefinitionCommand.byPerson(draft, 3L, false), 17L);
+
+        assertThat(valuesOf(description)).containsEntry("Pagando hasta el día", "10");
+    }
+
+    @Test
     void aNewPromotionShowsItsNameBenefitAndAvailability() {
         DiscountDefinitionDraft draft = new DiscountDefinitionDraft("  Pago anual  ", DiscountDefinitionType.ANNUAL_UPFRONT, InvoiceType.ANNUAL_UPFRONT,
-                new MonetaryAdjustment.Proportional(Percentage.ofPoints(new BigDecimal("15.5"))), null, LocalDate.of(2026, 11, 1), null, 1, null, null, null, null, null, null, null);
+                new MonetaryAdjustment.Proportional(Percentage.ofPoints(new BigDecimal("15.5"))), null, LocalDate.of(2026, 11, 1), null, 1, null, null, null, null, null, null, null, null);
 
         AuthorizationRequestDescription description = new CreateDiscountDefinitionAuthorizationRequestDescriber()
                 .describe(CreateDiscountDefinitionCommand.byPerson(draft, 3L, false), 17L);

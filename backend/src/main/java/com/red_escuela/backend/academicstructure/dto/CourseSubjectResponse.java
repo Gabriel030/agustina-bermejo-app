@@ -9,6 +9,7 @@ public record CourseSubjectResponse(
         @io.swagger.v3.oas.annotations.media.Schema(nullable = true) Long evaluationSchemeId,
         @io.swagger.v3.oas.annotations.media.Schema(nullable = true) String periodType,
         String gradePublicationCircuit,
+        @io.swagger.v3.oas.annotations.media.Schema(nullable = true) Long gradingRuleSetId,
         @io.swagger.v3.oas.annotations.media.Schema(nullable = true, requiredMode = io.swagger.v3.oas.annotations.media.Schema.RequiredMode.NOT_REQUIRED) SyllabusVersionResponse syllabus) {
 
     public static CourseSubjectResponse from(CourseSubject courseSubject) {
@@ -18,7 +19,7 @@ public record CourseSubjectResponse(
                 courseSubject.getStatus() == null ? null : courseSubject.getStatus().name(),
                 courseSubject.getEvaluationSchemeId(),
                 courseSubject.getPeriodType() == null ? null : courseSubject.getPeriodType().name(),
-                courseSubject.getGradePublicationCircuit().name(), null);
+                courseSubject.getGradePublicationCircuit().name(), courseSubject.getGradingRuleSetId(), null);
     }
 
     public static CourseSubjectResponse fromDetail(CourseSubject courseSubject) {
@@ -29,6 +30,6 @@ public record CourseSubjectResponse(
 
     public CourseSubjectResponse withSyllabus(SyllabusVersionResponse syllabus) {
         return new CourseSubjectResponse(id, courseId, name, sortOrder, weeklyWorkload, status, evaluationSchemeId, periodType,
-                gradePublicationCircuit, syllabus);
+                gradePublicationCircuit, gradingRuleSetId, syllabus);
     }
 }

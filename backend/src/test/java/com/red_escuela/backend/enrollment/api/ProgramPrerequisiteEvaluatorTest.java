@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.domain.PrerequisiteMoment;
 import com.red_escuela.backend.enrollment.repository.SubjectEquivalenceRepository;
 import com.red_escuela.backend.enrollment.api.SubjectApprovalLookup;
 import com.red_escuela.backend.academicstructure.api.PrerequisiteView;
@@ -157,7 +158,7 @@ class ProgramPrerequisiteEvaluatorTest {
         studentHas(10L, EnrollmentStatus.REGULAR);
 
         assertThat(evaluator.areAllMetOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isTrue();
-        assertThat(evaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isFalse();
+        assertThat(evaluator.areAllMetAtOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).isFalse();
     }
 
     @Test
@@ -165,7 +166,7 @@ class ProgramPrerequisiteEvaluatorTest {
         prerequisites(new PrerequisiteView(10L, "Algebra I", RequirementType.PASSED_COURSEWORK, "C10", null));
         studentHas(10L, EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVED);
 
-        assertThat(evaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isTrue();
+        assertThat(evaluator.areAllMetAtOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).isTrue();
     }
 
     @Test
@@ -173,14 +174,14 @@ class ProgramPrerequisiteEvaluatorTest {
         prerequisites(new PrerequisiteView(10L, "Algebra I", RequirementType.APPROVED, "C10", null));
         when(approvalRepository.hasApproved(ENROLLMENT_ID, SUBJECT_ID, ExceptionType.PREREQUISITE_WAIVER)).thenReturn(true);
 
-        assertThat(evaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isTrue();
+        assertThat(evaluator.areAllMetAtOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).isTrue();
     }
 
     @Test
     void aSubjectOutsideThePlanDoesNotBlockApproval() {
         when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
 
-        assertThat(evaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(ENROLLMENT_ID, 99L)).isTrue();
+        assertThat(evaluator.areAllMetAtOrSubjectOutsidePlan(ENROLLMENT_ID, 99L, PrerequisiteMoment.PROMOTION)).isTrue();
     }
 
     @Test
@@ -221,6 +222,63 @@ class ProgramPrerequisiteEvaluatorTest {
         assertThat(evaluator.areAllMetOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isTrue();
     }
 
+    private static PrerequisiteView prerequisiteByMoment(RequirementType course, RequirementType exam,
+            RequirementType promotion, String minGrade) {
+        Grade grade = minGrade == null ? null : Grade.of(new BigDecimal(minGrade));
+        return new PrerequisiteView(10L, "Algebra I", course, "C10", grade, exam, promotion);
+    }
+
+    @Test
+    void givenRegularizedForCourseAndApprovedForExam_whenStudentOnlyRegularized_thenCanCourseButNotTakeTheExam() {
+        prerequisites(prerequisiteByMoment(RequirementType.PASSED_COURSEWORK, RequirementType.APPROVED,
+                RequirementType.APPROVED, null));
+        studentHas(10L, EnrollmentStatus.REGULAR);
+
+        assertThat(evaluator.assess(ENROLLMENT_ID, SUBJECT_ID)).allMatch(PrerequisiteAssessment::met);
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM))
+                .containsExactly(new PrerequisiteAssessment(
+                        10L, "Algebra I", RequirementType.APPROVED, PrerequisiteStanding.REGULAR, false, null, null));
+    }
+
+    @Test
+    void givenRegularizedForExam_whenStudentOnlyRegularized_thenCanTakeTheExam() {
+        prerequisites(prerequisiteByMoment(RequirementType.PASSED_COURSEWORK, RequirementType.PASSED_COURSEWORK,
+                RequirementType.APPROVED, null));
+        studentHas(10L, EnrollmentStatus.REGULAR);
+
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).isEmpty();
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).hasSize(1);
+    }
+
+    @Test
+    void givenNotRequiredForExam_whenStudentNeverTookThePrerequisite_thenExamIsOpenButCourseIsNot() {
+        prerequisites(prerequisiteByMoment(RequirementType.APPROVED, RequirementType.NOT_REQUIRED,
+                RequirementType.APPROVED, null));
+
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).isEmpty();
+        assertThat(evaluator.assess(ENROLLMENT_ID, SUBJECT_ID)).noneMatch(PrerequisiteAssessment::met);
+    }
+
+    @Test
+    void givenMinimumGradeAndApprovedEverywhere_whenApprovedBelowMinimum_thenOnlyPromotionIgnoresTheGrade() {
+        prerequisites(prerequisiteByMoment(RequirementType.APPROVED, RequirementType.APPROVED,
+                RequirementType.APPROVED, "7"));
+        studentApprovedWithScore(10L, "5");
+
+        assertThat(evaluator.assess(ENROLLMENT_ID, SUBJECT_ID)).noneMatch(PrerequisiteAssessment::met);
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).hasSize(1);
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).isEmpty();
+    }
+
+    @Test
+    void givenLegacyPrerequisiteRegularizedForCourse_whenStudentOnlyRegularized_thenExamAndPromotionStillRequireApproval() {
+        prerequisites(new PrerequisiteView(10L, "Algebra I", RequirementType.PASSED_COURSEWORK, "C10", null));
+        studentHas(10L, EnrollmentStatus.REGULAR);
+
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).hasSize(1);
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).hasSize(1);
+    }
+
     @Test
     void allMetIsTrueForASubjectOutsideThePlan() {
         when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
@@ -235,9 +293,9 @@ class ProgramPrerequisiteEvaluatorTest {
         studentHas(10L, EnrollmentStatus.REGULAR);
         studentHas(11L, EnrollmentStatus.APPROVED);
 
-        assertThat(evaluator.findUnmetForApprovalOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID))
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION))
                 .containsExactly(new PrerequisiteAssessment(
-                        10L, "Algebra I", RequirementType.PASSED_COURSEWORK, PrerequisiteStanding.REGULAR, true, null, null));
+                        10L, "Algebra I", RequirementType.APPROVED, PrerequisiteStanding.REGULAR, false, null, null));
     }
 
     @Test
@@ -246,14 +304,14 @@ class ProgramPrerequisiteEvaluatorTest {
         studentHas(10L, EnrollmentStatus.REGULAR);
         when(approvalRepository.hasApproved(ENROLLMENT_ID, SUBJECT_ID, ExceptionType.PREREQUISITE_WAIVER)).thenReturn(true);
 
-        assertThat(evaluator.findUnmetForApprovalOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isEmpty();
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).isEmpty();
     }
 
     @Test
     void unmetForApprovalIsEmptyWhenTheSubjectIsOutsideThePlan() {
         when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
 
-        assertThat(evaluator.findUnmetForApprovalOrEmptyOutsidePlan(ENROLLMENT_ID, 99L)).isEmpty();
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, 99L, PrerequisiteMoment.PROMOTION)).isEmpty();
     }
 
     @Test
@@ -350,7 +408,7 @@ class ProgramPrerequisiteEvaluatorTest {
         prerequisites(prerequisiteWithMinimum(RequirementType.APPROVED, "6"));
         studentApprovedWithScore(10L, "2");
 
-        assertThat(evaluator.areAllApprovedOrWaivedOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isTrue();
+        assertThat(evaluator.areAllMetAtOrSubjectOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).isTrue();
     }
 
     @Test
@@ -391,7 +449,7 @@ class ProgramPrerequisiteEvaluatorTest {
         prerequisites(prerequisiteWithMinimum(RequirementType.APPROVED, "6"));
         studentApprovedWithScore(10L, "5");
 
-        assertThat(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).singleElement()
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).singleElement()
                 .satisfies(assessment -> {
                     assertThat(assessment.standing()).isEqualTo(PrerequisiteStanding.APPROVED);
                     assertThat(assessment.minGrade()).isEqualTo(Grade.of(new BigDecimal("6")));
@@ -404,7 +462,7 @@ class ProgramPrerequisiteEvaluatorTest {
         prerequisites(prerequisiteWithMinimum(RequirementType.APPROVED, "6"));
         studentApprovedWithScore(10L, "6");
 
-        assertThat(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isEmpty();
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).isEmpty();
     }
 
     @Test
@@ -412,7 +470,7 @@ class ProgramPrerequisiteEvaluatorTest {
         prerequisites(prerequisiteWithMinimum(RequirementType.APPROVED, "6"));
         studentApprovedWithScore(10L, (String) null);
 
-        assertThat(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isEmpty();
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).isEmpty();
     }
 
     @Test
@@ -420,7 +478,7 @@ class ProgramPrerequisiteEvaluatorTest {
         prerequisites(prerequisiteWithMinimum(RequirementType.PASSED_COURSEWORK, "6"));
         studentHas(10L, EnrollmentStatus.REGULAR);
 
-        assertThat(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).hasSize(1);
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).hasSize(1);
     }
 
     @Test
@@ -429,7 +487,7 @@ class ProgramPrerequisiteEvaluatorTest {
         studentApprovedWithScore(10L, "2");
         when(approvalRepository.hasApproved(ENROLLMENT_ID, SUBJECT_ID, ExceptionType.PREREQUISITE_WAIVER)).thenReturn(true);
 
-        assertThat(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isEmpty();
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).isEmpty();
     }
 
     @Test
@@ -437,13 +495,13 @@ class ProgramPrerequisiteEvaluatorTest {
         prerequisites(prerequisiteWithMinimum(RequirementType.APPROVED, "6"));
         studentApprovedWithScore(10L, "2");
 
-        assertThat(evaluator.findUnmetForApprovalOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID)).isEmpty();
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.PROMOTION)).isEmpty();
     }
 
     @Test
     void finalExamIsEmptyWhenTheSubjectIsOutsideThePlan() {
         when(curriculumFinder.findProgramSubjectOfPlan(PLAN_ID, 99L)).thenReturn(Optional.empty());
 
-        assertThat(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(ENROLLMENT_ID, 99L)).isEmpty();
+        assertThat(evaluator.findUnmetAtOrEmptyOutsidePlan(ENROLLMENT_ID, 99L, PrerequisiteMoment.EXAM)).isEmpty();
     }
 }

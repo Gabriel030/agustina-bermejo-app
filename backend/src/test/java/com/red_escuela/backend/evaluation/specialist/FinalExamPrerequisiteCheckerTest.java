@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.academicstructure.domain.PrerequisiteMoment;
 import com.red_escuela.backend.academicstructure.domain.RequirementType;
 import com.red_escuela.backend.enrollment.api.PrerequisiteAssessment;
 import com.red_escuela.backend.enrollment.api.ProgramPrerequisiteEvaluator;
@@ -39,7 +40,7 @@ class FinalExamPrerequisiteCheckerTest {
 
     @Test
     void pendingPrerequisiteBelowTheMinimumExposesMinimumAndScore() {
-        when(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(PROGRAM_ENROLLMENT_ID, SUBJECT_ID)).thenReturn(List.of(
+        when(evaluator.findUnmetAtOrEmptyOutsidePlan(PROGRAM_ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).thenReturn(List.of(
                 new PrerequisiteAssessment(10L, "Algebra I", RequirementType.APPROVED, PrerequisiteStanding.APPROVED,
                         false, grade("6"), grade("5"))));
 
@@ -54,7 +55,7 @@ class FinalExamPrerequisiteCheckerTest {
 
     @Test
     void pendingPrerequisiteWithoutMinimumOmitsGradeFieldsInsteadOfFailing() {
-        when(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(PROGRAM_ENROLLMENT_ID, SUBJECT_ID)).thenReturn(List.of(
+        when(evaluator.findUnmetAtOrEmptyOutsidePlan(PROGRAM_ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).thenReturn(List.of(
                 new PrerequisiteAssessment(10L, "Algebra I", RequirementType.PASSED_COURSEWORK,
                         PrerequisiteStanding.REGULAR, true, null, null)));
 
@@ -67,7 +68,7 @@ class FinalExamPrerequisiteCheckerTest {
 
     @Test
     void noPendingPrerequisitesDoesNotThrow() {
-        when(evaluator.findUnmetForFinalExamOrEmptyOutsidePlan(PROGRAM_ENROLLMENT_ID, SUBJECT_ID)).thenReturn(List.of());
+        when(evaluator.findUnmetAtOrEmptyOutsidePlan(PROGRAM_ENROLLMENT_ID, SUBJECT_ID, PrerequisiteMoment.EXAM)).thenReturn(List.of());
 
         assertThatCode(() -> checker.requireAllApprovedOrWaived(PROGRAM_ENROLLMENT_ID, SUBJECT_ID, ENROLLMENT_ID))
                 .doesNotThrowAnyException();

@@ -26,10 +26,10 @@ describe('ReportCatalogPage', () => {
     expect(screen.getByRole('heading', { name: 'Estadísticas' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Inasistencias' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Situación académica' })).toBeInTheDocument();
-    expect(screen.getAllByText('Disponible')).toHaveLength(1);
+    expect(screen.getAllByText('Disponible')).toHaveLength(3);
     expect(screen.getByText('4')).toBeInTheDocument();
     expect(screen.getByText('Nómina de alumnos')).toBeInTheDocument();
-    expect(screen.getAllByText('Próximamente')).toHaveLength(8);
+    expect(screen.getAllByText('Próximamente')).toHaveLength(6);
   });
 
   it('explains the missing permission when the catalog is forbidden', async () => {
