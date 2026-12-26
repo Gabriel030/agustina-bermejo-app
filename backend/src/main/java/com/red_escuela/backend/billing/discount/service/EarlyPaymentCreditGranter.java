@@ -24,11 +24,13 @@ import com.red_escuela.backend.billing.note.domain.IssueCreditNoteCommand;
 import com.red_escuela.backend.billing.note.service.IssueCreditNoteOperation;
 import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
 import com.red_escuela.backend.billing.operation.SystemActorExecution;
+import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -87,7 +89,8 @@ public class EarlyPaymentCreditGranter {
         if (grantRepository.existsByInvoiceLineIdAndPaymentAllocationId(line.getId(), settlement.allocationId())) {
             return false;
         }
-        Optional<EarlyPaymentQuote> quote = bestQuoteOf(line, rules, settlement.paymentDate());
+        NonNegativeMoney appliedDiscount = discountAlreadyAppliedTo(line);
+        Optional<EarlyPaymentQuote> quote = bestQuoteOf(line, appliedDiscount, rules, settlement.paymentDate());
         if (quote.isEmpty()) {
             return false;
         }
@@ -105,11 +108,17 @@ public class EarlyPaymentCreditGranter {
         return true;
     }
 
-    private Optional<EarlyPaymentQuote> bestQuoteOf(InvoiceLine line, List<DiscountDefinition> rules, LocalDate paymentDate) {
+    private NonNegativeMoney discountAlreadyAppliedTo(InvoiceLine line) {
+        BigDecimal alreadyCredited = grantRepository.sumCreditAmountByInvoiceLineId(line.getId());
+        NonNegativeMoney earlyPaymentCredited = NonNegativeMoney.of(alreadyCredited, line.getCurrency());
+        return line.getDiscountAmount().plus(earlyPaymentCredited);
+    }
+
+    private Optional<EarlyPaymentQuote> bestQuoteOf(InvoiceLine line, NonNegativeMoney appliedDiscount, List<DiscountDefinition> rules, LocalDate paymentDate) {
         return rules.stream()
                 .filter(rule -> rule.isAvailableForAcquisitionOn(paymentDate))
                 .filter(rule -> EarlyPaymentDeadline.isMetBy(paymentDate, line.getPeriod(), rule.getEarlyPaymentLimitDay()))
-                .map(rule -> EarlyPaymentQuote.of(rule.getId(), rule.getCalculation(), Optional.ofNullable(rule.getCapPerInvoice()), line.getAmount(), line.getDiscountAmount()))
+                .map(rule -> EarlyPaymentQuote.of(rule.getId(), rule.getCalculation(), Optional.ofNullable(rule.getCapPerInvoice()), line.getAmount(), appliedDiscount))
                 .flatMap(Optional::stream)
                 .max(Comparator.comparing(quote -> quote.credit().value().amount()));
     }

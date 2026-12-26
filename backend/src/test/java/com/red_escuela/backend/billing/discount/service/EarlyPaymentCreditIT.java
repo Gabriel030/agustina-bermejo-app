@@ -9,7 +9,10 @@ import com.red_escuela.backend.billing.discount.repository.DiscountDefinitionRep
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceType;
 import com.red_escuela.backend.billing.support.BillingTestFixtures;
+import com.red_escuela.backend.billing.account.domain.CurrentAccountEntry;
+import com.red_escuela.backend.billing.account.service.InvoiceSettlementQueryService;
 import com.red_escuela.backend.shared.domain.MonetaryAdjustment;
+import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.domain.Percentage;
 import com.red_escuela.backend.shared.time.MutableClock;
 import com.red_escuela.backend.testsupport.SlowTest;
@@ -36,6 +39,10 @@ class EarlyPaymentCreditIT extends AbstractLateFeeScenarioIT {
 
     @Autowired
     private DiscountDefinitionRepository definitionRepository;
+    @Autowired
+    private EarlyPaymentCreditGranter granter;
+    @Autowired
+    private InvoiceSettlementQueryService settlementQuery;
 
     @AfterEach
     void cleanUp() {
@@ -51,8 +58,12 @@ class EarlyPaymentCreditIT extends AbstractLateFeeScenarioIT {
     }
 
     private void publishEarlyPayment(int year, String points) {
-        DiscountDefinitionDraft draft = new DiscountDefinitionDraft("Pronto pago " + year, DiscountDefinitionType.EARLY_PAYMENT, InvoiceType.MONTHLY_INSTALLMENT,
-                new MonetaryAdjustment.Proportional(Percentage.ofPoints(new BigDecimal(points))), null, d(year, 1, 1), null, 1, null, null, null, null, null, null, null,
+        publishEarlyPayment(year, points, null);
+    }
+
+    private void publishEarlyPayment(int year, String points, Money capPerInvoice) {
+        DiscountDefinitionDraft draft = new DiscountDefinitionDraft("Pronto pago " + year + " " + points, DiscountDefinitionType.EARLY_PAYMENT, InvoiceType.MONTHLY_INSTALLMENT,
+                new MonetaryAdjustment.Proportional(Percentage.ofPoints(new BigDecimal(points))), null, d(year, 1, 1), null, 1, capPerInvoice, null, null, null, null, null, null,
                 LIMIT_DAY);
         definitionRepository.save(DiscountDefinition.publishDiscountDefinition(draft, person.getId(), Instant.now()));
     }
@@ -151,5 +162,62 @@ class EarlyPaymentCreditIT extends AbstractLateFeeScenarioIT {
         payOn(invoice, d(2506, 3, 5));
 
         assertThat(earlyPaymentNotesOf(invoice)).isEmpty();
+    }
+    @Test
+    void givenTheCreditWasGrantedAndThePaymentWasReversed_whenPaidAgain_thenTheRowIsNotCreditedTwice() {
+        arrange(2507);
+        publishEarlyPayment(2507, "10");
+        Invoice invoice = marchInstallmentWithScholarship(2507, "0.00");
+        MutableClock.INSTANCE.setDate(d(2507, 3, 5));
+        CurrentAccountEntry credit = payInFull(invoice, d(2507, 3, 5), d(2507, 3, 5));
+        awaitEventsDrained();
+
+        reversePayment(invoice, credit, d(2507, 3, 6), 0);
+        awaitEventsDrained();
+        MutableClock.INSTANCE.setDate(d(2507, 3, 7));
+        payInFull(invoice, d(2507, 3, 7), d(2507, 3, 7));
+        awaitEventsDrained();
+
+        assertThat(earlyPaymentNotesOf(invoice)).hasSize(1);
+        assertThat(grantsOf(invoice)).hasSize(1);
+    }
+
+    @Test
+    void givenTheCreditWasGranted_whenTheSameSettlementIsProcessedAgain_thenNothingIsCreditedAgain() {
+        arrange(2508);
+        publishEarlyPayment(2508, "10");
+        Invoice invoice = marchInstallmentWithScholarship(2508, "0.00");
+        payOn(invoice, d(2508, 3, 5));
+
+        int grantedAgain = transactionTemplate.execute(status -> granter.grantCreditsOfSettledInvoice(invoice.getId(),
+                settlementQuery.findCurrentSettlementOfInvoice(invoice.getId()).orElseThrow()));
+
+        assertThat(grantedAgain).isZero();
+        assertThat(earlyPaymentNotesOf(invoice)).hasSize(1);
+    }
+
+    @Test
+    void givenTwoActiveRules_whenPaidOnTime_thenTheOneWithTheBiggestSavingIsCredited() {
+        arrange(2509);
+        publishEarlyPayment(2509, "10");
+        publishEarlyPayment(2509, "15");
+        Invoice invoice = marchInstallmentWithScholarship(2509, "0.00");
+
+        payOn(invoice, d(2509, 3, 5));
+
+        assertThat(earlyPaymentNotesOf(invoice)).hasSize(1);
+        assertThat((BigDecimal) earlyPaymentNotesOf(invoice).get(0).get("total_amount")).isEqualByComparingTo("15000.00");
+    }
+
+    @Test
+    void givenACapPerInvoice_whenPaidOnTime_thenTheCreditIsComputedOnTheCappedSaving() {
+        arrange(2510);
+        publishEarlyPayment(2510, "10", ars("3000.00"));
+        Invoice invoice = marchInstallmentWithScholarship(2510, "1000.00");
+
+        payOn(invoice, d(2510, 3, 5));
+
+        assertThat((BigDecimal) earlyPaymentNotesOf(invoice).get(0).get("total_amount")).isEqualByComparingTo("2000.00");
+        assertThat((BigDecimal) grantsOf(invoice).get(0).get("early_payment_saving")).isEqualByComparingTo("3000.00");
     }
 }
