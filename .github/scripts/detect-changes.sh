@@ -48,8 +48,6 @@ classified_scope='^(backend/|frontend/|perf/|docs/|\.claude/|\.gitignore$|diagra
 docs_backend_scope='^(docs/|perf/seed-large\.sql$)|^[^.].*\.md$'
 frontend_read_scope='^(docs/(api/error-catalog|context/testing)\.md|backend/src/main/java/.*/shared/audit/AuditAction\.java)$'
 
-demo_seed_scope='^(backend/src/main/java/.*/(config|demo)/[^/]*Demo[^/]*\.java$|backend/src/main/java/.*/demo/|backend/src/main/java/.*Seed[^/]*\.java$|backend/src/test/java/.*Demo[^/]*SeedIT\.java$|backend/src/main/resources/application-demo\.properties$|backend/src/main/resources/db/migration/)'
-
 base=""
 if [ "$event" = pull_request ]; then
   base="${PR_BASE_SHA:-}"
@@ -62,6 +60,11 @@ elif [ "$develop_push" = true ]; then
     echo "could not list the last green push: everything runs"
   fi
   echo "push diff base: ${base:-none (everything runs)}"
+fi
+
+if [ "${DEMO_SEED_REQUESTED:-false}" = true ]; then
+  run_demo_seed=true
+  echo "demo seed requested: the demo-seed job runs"
 fi
 
 if [ "${CI_FULL:-false}" = true ]; then
@@ -88,9 +91,6 @@ if [ -n "$base" ]; then
     fi
     if ! grep -qE '^(deploy/backup/|deploy/monitoring/|deploy/smoke(\.test)?\.sh$|deploy/(deploy|rollback|deploy-common)\.sh$|deploy/deploy\.test\.sh$|docs/release/pre-migration-checks\.sql$|\.github/workflows/ci\.yml$|\.github/scripts/detect-changes\.sh$)' <<< "$changed"; then
       deploy_ops=false
-    fi
-    if [ "$event" = pull_request ] && grep -qE "$demo_seed_scope" <<< "$changed"; then
-      run_demo_seed=true
     fi
     if [ "$full_tier" = false ]; then
       if ! grep -qE "$migration_scope" <<< "$changed"; then
