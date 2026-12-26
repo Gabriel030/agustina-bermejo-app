@@ -34,4 +34,23 @@ describe('discountDefinitionForm', () => {
     expect(sampleOutcome(values)).toEqual({ price: 6000000, discount: 1000000, capped: true, total: 5000000 });
     expect(sampleOutcome({ ...values, discountType: 'SCHOLARSHIP' })).toBeNull();
   });
+
+it('requires the limit day of an early payment discount between 1 and 28', () => {
+  const base = { ...initialFormValues('discount'), name: 'Pronto pago', discountType: 'EARLY_PAYMENT', applicableInvoiceType: 'MONTHLY_INSTALLMENT', value: '10' };
+  expect(validateDefinitionForm(base).errors.earlyPaymentLimitDay).toBe('Indicá el día límite del mes.');
+  expect(validateDefinitionForm({ ...base, earlyPaymentLimitDay: '0' }).errors.earlyPaymentLimitDay).toBe('El día límite del pronto pago va del 1 al 28.');
+  expect(validateDefinitionForm({ ...base, earlyPaymentLimitDay: '29' }).errors.earlyPaymentLimitDay).toBe('El día límite del pronto pago va del 1 al 28.');
+  expect(validateDefinitionForm({ ...base, earlyPaymentLimitDay: '10.5' }).errors.earlyPaymentLimitDay).toBeDefined();
+  expect(validateDefinitionForm({ ...base, earlyPaymentLimitDay: '28' }).errors).toEqual({});
+});
+
+it('sends the limit day only for early payment and clears it when the type changes', () => {
+  const early = applyFieldChange({ ...initialFormValues('discount'), value: '10' }, 'discountType', 'EARLY_PAYMENT');
+  expect(early.applicableInvoiceType).toBe('MONTHLY_INSTALLMENT');
+  const payload = buildDefinitionPayload({ ...early, name: 'Pronto pago', earlyPaymentLimitDay: '10' });
+  expect(payload).toMatchObject({ discountType: 'EARLY_PAYMENT', applicableInvoiceType: 'MONTHLY_INSTALLMENT', earlyPaymentLimitDay: 10, quota: null });
+  const back = applyFieldChange({ ...early, earlyPaymentLimitDay: '10' }, 'discountType', 'SCHOLARSHIP');
+  expect(back.earlyPaymentLimitDay).toBe('');
+  expect(buildDefinitionPayload({ ...back, name: 'Beca' }).earlyPaymentLimitDay).toBeNull();
+});
 });
