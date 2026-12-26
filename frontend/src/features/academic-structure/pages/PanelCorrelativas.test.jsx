@@ -29,6 +29,8 @@ const EXISTING_PREREQUISITE = {
   prerequisiteSubjectCode: 'S001',
   prerequisiteSubjectName: 'Anatomía',
   requirementType: 'APPROVED',
+  examRequirementType: 'APPROVED',
+  promotionRequirementType: 'APPROVED',
   minGrade: 4,
   notes: 'Previa obligatoria',
 };

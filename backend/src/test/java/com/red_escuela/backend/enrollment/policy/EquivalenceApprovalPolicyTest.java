@@ -43,7 +43,6 @@ class EquivalenceApprovalPolicyTest {
         assertThat(standing).isEqualTo(PrerequisiteStanding.APPROVED);
         assertThat(requirementPolicy.isMet(RequirementType.APPROVED, standing)).isTrue();
         assertThat(requirementPolicy.isMet(RequirementType.PASSED_COURSEWORK, standing)).isTrue();
-        assertThat(requirementPolicy.isMetForApproval(standing)).isTrue();
     }
 
     @Test

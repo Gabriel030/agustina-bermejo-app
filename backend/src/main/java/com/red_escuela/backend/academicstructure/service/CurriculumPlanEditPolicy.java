@@ -3,6 +3,7 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanLockedException;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
+import com.red_escuela.backend.academicstructure.domain.PlanEditMode;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
 import org.springframework.stereotype.Component;
@@ -20,9 +21,15 @@ public class CurriculumPlanEditPolicy {
     }
 
     public CurriculumPlan lockEditableStructureOf(Long planId) {
+        return lockEditableStructureOf(planId, PlanEditMode.REGULAR);
+    }
+
+    public CurriculumPlan lockEditableStructureOf(Long planId, PlanEditMode mode) {
         CurriculumPlan plan = curriculumPlanRepository.findByIdForUpdate(planId)
                 .orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
-        if (!plan.isDraft() && enrollmentActivityPort.hasEnrolledStudentsInPlan(plan.getId())) {
+        boolean locked = mode == PlanEditMode.REGULAR && !plan.isDraft()
+                && enrollmentActivityPort.hasEnrolledStudentsInPlan(plan.getId());
+        if (locked) {
             throw new CurriculumPlanLockedException(plan.getId());
         }
         return plan;

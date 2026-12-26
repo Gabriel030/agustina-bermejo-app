@@ -278,9 +278,10 @@ Generado por `PolicyCatalogTest`; no se edita a mano. Para regenerarlo: `./mvnw 
 | 3 | DiscountScopeMatchesTypePolicy | INVALID_DISCOUNT_DEFINITION | D-240 |
 | 4 | CohortPromotionTermsPolicy | INVALID_DISCOUNT_DEFINITION | D-433, D-432, D-326 |
 | 5 | ScholarshipOnlyForMonthlyInstallmentsPolicy | SCHOLARSHIP_ONLY_FOR_MONTHLY_INSTALLMENTS | D-157 |
-| 6 | DiscountTypeAvailableInCatalogPolicy | DISCOUNT_TYPE_NOT_IN_CATALOG | D-287, D-240 |
-| 7 | InstallmentCountOnlyForMonthlyInstallmentsPolicy | INSTALLMENT_COUNT_ONLY_FOR_MONTHLY_INSTALLMENTS | D-075 |
-| 8 | DiscountCurrencyMatchesOfferingPolicy | CURRENCY_MISMATCH | D-097 |
+| 6 | EarlyPaymentTermsPolicy | INVALID_DISCOUNT_DEFINITION | D-576 |
+| 7 | DiscountTypeAvailableInCatalogPolicy | DISCOUNT_TYPE_NOT_IN_CATALOG | D-287, D-240 |
+| 8 | InstallmentCountOnlyForMonthlyInstallmentsPolicy | INSTALLMENT_COUNT_ONLY_FOR_MONTHLY_INSTALLMENTS | D-075 |
+| 9 | DiscountCurrencyMatchesOfferingPolicy | CURRENCY_MISMATCH | D-097 |
 
 ## Momento DISCOUNT_DEFINITION_CLOSURE
 

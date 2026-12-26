@@ -118,6 +118,8 @@ const ACTIONS = {
   CAMPAIGN_UPDATED: ['Campaña modificada', 'accent'],
   CAMPAIGN_ACTIVATED: ['Campaña activada', 'accent'],
   CAMPAIGN_ENDED: ['Campaña terminada', 'accent'],
+  CAMPAIGN_PROSPECT_ATTRIBUTED: ['Interesado atribuido a campaña', 'accent'],
+  CAMPAIGN_RESERVATION_REJECTED: ['Reserva de campaña rechazada', 'danger'],
   COLLECTION_CASE_TAKEN: ['Caso de cobranza tomado', 'accent'],
   COLLECTION_CASE_REASSIGNED: ['Caso de cobranza reasignado', 'accent'],
   COLLECTION_CONTACT_REGISTERED: ['Contacto de cobranza registrado', 'accent'],
@@ -217,6 +219,8 @@ const ENTITIES = {
   PROSPECT_CONTACT: 'Contacto con un interesado',
   PROSPECT_TASK: 'Tarea de un interesado',
   STATUS_MATRIX_LISTING: 'Matriz de estados',
+  STUDENT_ROSTER_LISTING: 'Nómina de alumnos',
+  REGULAR_NOT_ATTENDING_LISTING: 'Alumnos regulares sin materias en curso',
 };
 
 const ROLES = {

@@ -98,6 +98,9 @@ public class DiscountDefinition {
     @Column(name = "quota", updatable = false)
     private Integer quota;
 
+    @Column(name = "early_payment_limit_day", updatable = false)
+    private Integer earlyPaymentLimitDay;
+
     @Column(name = "quota_exhausted_notified_at")
     private Instant quotaExhaustedNotifiedAt;
 
@@ -274,6 +277,7 @@ public class DiscountDefinition {
         definition.enrollmentWindowFrom = draft.enrollmentWindowFrom();
         definition.enrollmentWindowTo = draft.enrollmentWindowTo();
         definition.quota = draft.quota();
+        definition.earlyPaymentLimitDay = draft.earlyPaymentLimitDay();
         definition.createdById = authorId;
         definition.createdAt = now;
         return definition;

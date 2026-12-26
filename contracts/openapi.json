@@ -532,6 +532,10 @@
       },
       "AddPrerequisiteRequest" : {
         "properties" : {
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "minGrade" : {
             "type" : "number"
           },
@@ -542,8 +546,12 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
@@ -556,6 +564,10 @@
             "exclusiveMinimum" : 0,
             "format" : "int32",
             "type" : "integer"
+          },
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
           },
           "minGrade" : {
             "type" : "number"
@@ -570,8 +582,12 @@
             },
             "type" : "array"
           },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
@@ -1516,6 +1532,35 @@
         },
         "type" : "object"
       },
+      "AppResponse" : {
+        "properties" : {
+          "circuitsOpen" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "deadLetters" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "jobsFailing" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "jobsStale" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "jobsStaleCritical" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "outboxOldestSeconds" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "AppliedStudentDiscountInstallmentResponse" : {
         "properties" : {
           "installmentNumber" : {
@@ -2281,6 +2326,20 @@
         "required" : [ "absencePercent", "allowedAbsences", "classesHeld", "classesWithoutSchedule", "countableAbsences", "exceedsAbsenceLimit", "maxAbsencePercent", "pendingJustificationAbsences", "reinstated", "remainingAbsences" ],
         "type" : "object"
       },
+      "AttributeProspectRequest" : {
+        "properties" : {
+          "channel" : {
+            "enum" : [ "PROSPECT_CARD", "ACADEMIC_OFFER", "COMMUNICATION" ],
+            "type" : "string"
+          },
+          "prospectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "channel", "prospectId" ],
+        "type" : "object"
+      },
       "AudiencePreviewRequest" : {
         "properties" : {
           "bodyText" : {
@@ -2816,6 +2875,18 @@
           }
         },
         "required" : [ "lastRunOk", "lastSuccessAt" ],
+        "type" : "object"
+      },
+      "BackupResponse" : {
+        "properties" : {
+          "lastRunOk" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "lastSuccessAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
         "type" : "object"
       },
       "BackupStatusResponse" : {
@@ -3715,6 +3786,28 @@
         "required" : [ "createdAt", "token", "url" ],
         "type" : "object"
       },
+      "CampaignAttributionResponse" : {
+        "properties" : {
+          "attributedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "campaignId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "channel" : {
+            "enum" : [ "PROSPECT_CARD", "ACADEMIC_OFFER", "COMMUNICATION" ],
+            "type" : "string"
+          },
+          "prospectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attributedAt", "campaignId", "channel", "prospectId" ],
+        "type" : "object"
+      },
       "CampaignResponse" : {
         "properties" : {
           "channels" : {
@@ -3723,6 +3816,16 @@
               "type" : "string"
             },
             "type" : "array"
+          },
+          "conversionPercent" : {
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
           },
           "createdAt" : {
             "format" : "date-time",
@@ -3733,6 +3836,10 @@
             "type" : "integer"
           },
           "discountDefinitionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "enrolledCount" : {
             "format" : "int64",
             "type" : "integer"
           },
@@ -3749,9 +3856,13 @@
           },
           "programCohortId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "programId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reachedCount" : {
             "format" : "int64",
             "type" : "integer"
           },
@@ -3776,7 +3887,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "channels", "createdAt", "createdByPersonId", "discountDefinitionId", "id", "kind", "name", "programCohortId", "programId", "status", "updatedAt", "validFrom", "validTo", "version" ],
+        "required" : [ "channels", "conversionPercent", "createdAt", "createdByPersonId", "discountDefinitionId", "enrolledCount", "id", "kind", "name", "programCohortId", "programId", "reachedCount", "status", "updatedAt", "validFrom", "validTo", "version" ],
         "type" : "object"
       },
       "CancelBroadcastRequest" : {
@@ -5194,7 +5305,7 @@
             "type" : "boolean"
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           },
           "studentStatus" : {
@@ -7208,7 +7319,7 @@
           },
           "programCohortId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "programId" : {
             "format" : "int64",
@@ -7558,8 +7669,13 @@
             "type" : [ "integer", "null" ]
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
+          },
+          "earlyPaymentLimitDay" : {
+            "description" : "Solo en pronto pago: día del mes hasta el cual se paga a tiempo (1 a 28); en otros tipos va null",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "enrollmentWindowFrom" : {
             "format" : "date",
@@ -8627,7 +8743,7 @@
             "type" : [ "number", "null" ]
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           },
           "standing" : {
@@ -9424,6 +9540,47 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "DatabaseResponse" : {
+        "properties" : {
+          "backup" : {
+            "$ref" : "#/components/schemas/BackupResponse"
+          },
+          "connections" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "lastMigration" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "longestQueryMs" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "maxConnections" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "poolActive" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "poolMax" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "poolPending" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "backup" ],
         "type" : "object"
       },
       "DaysValue" : {
@@ -10226,8 +10383,13 @@
             "type" : "boolean"
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
+          },
+          "earlyPaymentLimitDay" : {
+            "description" : "Solo en pronto pago: día del mes hasta el cual se paga a tiempo; en otros tipos viene null",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "enrollmentWindowFrom" : {
             "format" : "date",
@@ -10353,8 +10515,13 @@
             "type" : "boolean"
           },
           "discountType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
+          },
+          "earlyPaymentLimitDay" : {
+            "description" : "Solo en pronto pago: día del mes hasta el cual se paga a tiempo; en otros tipos viene null",
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "enrollmentWindowFrom" : {
             "format" : "date",
@@ -13880,6 +14047,28 @@
         "required" : [ "fromPeriod", "reason", "type" ],
         "type" : "object"
       },
+      "Group" : {
+        "properties" : {
+          "all" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudentImpact"
+            },
+            "type" : "array"
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sample" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudentImpact"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "all", "count", "sample" ],
+        "type" : "object"
+      },
       "GroupPolicy" : {
         "properties" : {
           "effectiveFrom" : {
@@ -14102,6 +14291,40 @@
         },
         "type" : "object"
       },
+      "HostResponse" : {
+        "properties" : {
+          "cpuPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "diskFreeBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "diskTotalBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "load1" : {
+            "type" : [ "number", "null" ]
+          },
+          "memAvailableBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "memTotalBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "uptimeSeconds" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "HttpRequest" : {
         "properties" : {
           "p50Ms" : {
@@ -14161,6 +14384,56 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "HttpResponse" : {
+        "properties" : {
+          "p50Ms" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "p95Ms" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "p99Ms" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status2xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status3xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status4xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status5xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "topErrorCodes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopErrorCodeResponse"
+            },
+            "type" : "array"
+          },
+          "topRoutes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RouteResponse"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "topErrorCodes", "topRoutes" ],
         "type" : "object"
       },
       "Impact" : {
@@ -14550,6 +14823,25 @@
           }
         },
         "required" : [ "amount", "dueDate", "period", "status" ],
+        "type" : "object"
+      },
+      "InstanceLastReportResponse" : {
+        "properties" : {
+          "lastHour" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LastHourResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "report" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ReportResponse"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
         "type" : "object"
       },
       "InstanceMetricsReportRequest" : {
@@ -15843,6 +16135,29 @@
         },
         "type" : "object"
       },
+      "JvmResponse" : {
+        "properties" : {
+          "heapMaxBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "heapUsedBytes" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "processCpuPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "uptimeSeconds" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "KindResponse" : {
         "properties" : {
           "action" : {
@@ -15884,6 +16199,48 @@
           }
         },
         "required" : [ "count", "value" ],
+        "type" : "object"
+      },
+      "LastHourResponse" : {
+        "properties" : {
+          "from" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "maxHeapUsedPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "maxHostCpuPercent" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "requests4xx" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "requests5xx" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "requestsTotal" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "samples" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "from", "requests4xx", "requests5xx", "requestsTotal", "samples", "to" ],
         "type" : "object"
       },
       "LastSeenReleaseResponse" : {
@@ -20474,6 +20831,74 @@
         "required" : [ "apellido", "city", "country", "dni", "documentType", "email", "floor", "hasAvatar", "id", "legajo", "nombre", "number", "postalCode", "roles", "sexo", "state", "street", "telefono" ],
         "type" : "object"
       },
+      "PlanCorrectionPreviewResponse" : {
+        "properties" : {
+          "canNowEnroll" : {
+            "$ref" : "#/components/schemas/Group"
+          },
+          "fingerprint" : {
+            "type" : "string"
+          },
+          "graduationBroken" : {
+            "$ref" : "#/components/schemas/Group"
+          },
+          "hardens" : {
+            "type" : "boolean"
+          },
+          "nowFailing" : {
+            "$ref" : "#/components/schemas/Group"
+          },
+          "type" : {
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "type" : "string"
+          },
+          "unchanged" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "canNowEnroll", "fingerprint", "graduationBroken", "hardens", "nowFailing", "type", "unchanged" ],
+        "type" : "object"
+      },
+      "PlanCorrectionRequest" : {
+        "properties" : {
+          "minGrade" : {
+            "type" : "number"
+          },
+          "newSubject" : {
+            "$ref" : "#/components/schemas/CreateProgramSubjectRequest"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "relatedProgramSubjectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "requirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
+          "subjectChange" : {
+            "$ref" : "#/components/schemas/UpdateProgramSubjectRequest"
+          },
+          "targetId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "type" : {
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "type" ],
+        "type" : "object"
+      },
       "PlanMappingIssueResponse" : {
         "properties" : {
           "code" : {
@@ -21337,7 +21762,7 @@
       "PrerequisiteHistoryEntryResponse" : {
         "properties" : {
           "action" : {
-            "enum" : [ "CREATED", "REMOVED" ],
+            "enum" : [ "CREATED", "REMOVED", "UPDATED" ],
             "type" : "string"
           },
           "actorName" : {
@@ -21346,6 +21771,10 @@
           "actorPersonId" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
           },
           "id" : {
             "format" : "int64",
@@ -21373,16 +21802,20 @@
           "programSubjectName" : {
             "type" : "string"
           },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "relationKind" : {
             "enum" : [ "PREREQUISITE", "COREQUISITE" ],
             "type" : "string"
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
-        "required" : [ "action", "actorName", "actorPersonId", "id", "occurredAt", "planId", "prerequisiteProgramSubjectId", "prerequisiteSubjectName", "programSubjectId", "programSubjectName", "relationKind", "requirementType" ],
+        "required" : [ "action", "actorName", "actorPersonId", "examRequirementType", "id", "occurredAt", "planId", "prerequisiteProgramSubjectId", "prerequisiteSubjectName", "programSubjectId", "programSubjectName", "promotionRequirementType", "relationKind", "requirementType" ],
         "type" : "object"
       },
       "PrerequisiteRemovalPreviewResponse" : {
@@ -21416,7 +21849,7 @@
             "type" : "string"
           },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
@@ -21425,6 +21858,10 @@
       },
       "PrerequisiteResponse" : {
         "properties" : {
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -21445,12 +21882,16 @@
           "prerequisiteSubjectName" : {
             "type" : "string"
           },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
           "requirementType" : {
-            "enum" : [ "APPROVED", "PASSED_COURSEWORK" ],
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
             "type" : "string"
           }
         },
-        "required" : [ "id", "minGrade", "notes", "prerequisiteProgramSubjectId", "prerequisiteSubjectCode", "prerequisiteSubjectName", "requirementType" ],
+        "required" : [ "examRequirementType", "id", "minGrade", "notes", "prerequisiteProgramSubjectId", "prerequisiteSubjectCode", "prerequisiteSubjectName", "promotionRequirementType", "requirementType" ],
         "type" : "object"
       },
       "PreviewCertificateTemplateRequest" : {
@@ -24215,6 +24656,60 @@
         "required" : [ "certificate", "request" ],
         "type" : "object"
       },
+      "RegularNotAttendingResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RegularNotAttendingRow"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements" ],
+        "type" : "object"
+      },
+      "RegularNotAttendingRow" : {
+        "properties" : {
+          "cohortCode" : {
+            "type" : "string"
+          },
+          "documentNumber" : {
+            "type" : "string"
+          },
+          "enrollmentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "entryYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastname" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "studentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "cohortCode", "documentNumber", "enrollmentId", "entryYear", "lastname", "name", "studentId" ],
+        "type" : "object"
+      },
       "RegularityResponse" : {
         "properties" : {
           "attendanceControlled" : {
@@ -24829,6 +25324,49 @@
         "required" : [ "categories" ],
         "type" : "object"
       },
+      "ReportResponse" : {
+        "properties" : {
+          "app" : {
+            "$ref" : "#/components/schemas/AppResponse"
+          },
+          "appVersion" : {
+            "type" : [ "string", "null" ]
+          },
+          "database" : {
+            "$ref" : "#/components/schemas/DatabaseResponse"
+          },
+          "host" : {
+            "$ref" : "#/components/schemas/HostResponse"
+          },
+          "http" : {
+            "$ref" : "#/components/schemas/HttpResponse"
+          },
+          "intervalSeconds" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "jvm" : {
+            "$ref" : "#/components/schemas/JvmResponse"
+          },
+          "partial" : {
+            "type" : "boolean"
+          },
+          "receivedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "sampledAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "windowSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "app", "database", "host", "http", "jvm", "partial", "sampledAt", "windowSeconds" ],
+        "type" : "object"
+      },
       "ReportSignatoriesResponse" : {
         "properties" : {
           "candidates" : {
@@ -25433,6 +25971,34 @@
           }
         },
         "required" : [ "absenceCount", "atRisk", "attendancePercent", "dni", "enrollmentId", "studentId", "studentName" ],
+        "type" : "object"
+      },
+      "RouteResponse" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "errors4xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "errors5xx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "method" : {
+            "type" : "string"
+          },
+          "p95Ms" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "route" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "method", "route" ],
         "type" : "object"
       },
       "RouteTrafficRequest" : {
@@ -27338,7 +27904,7 @@
             "type" : [ "string", "null" ]
           },
           "definitionType" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", null ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT", null ],
             "type" : [ "string", "null" ]
           },
           "discountDefinitionId" : {
@@ -27538,6 +28104,26 @@
           }
         },
         "required" : [ "attendancePercent", "cellsByDate", "studentId", "studentName" ],
+        "type" : "object"
+      },
+      "StudentImpact" : {
+        "properties" : {
+          "programCohortId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "programEnrollmentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subjects" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SubjectImpact"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "programCohortId", "programEnrollmentId", "subjects" ],
         "type" : "object"
       },
       "StudentPaymentResponse" : {
@@ -27834,6 +28420,67 @@
         "required" : [ "apellido", "attendanceRisk", "dni", "email", "emailVerified", "id", "missingRequiredDocuments", "nombre", "onboardingStatus", "personId", "status", "username" ],
         "type" : "object"
       },
+      "StudentRosterResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudentRosterRow"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements" ],
+        "type" : "object"
+      },
+      "StudentRosterRow" : {
+        "properties" : {
+          "activeSubjectCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "cohortCode" : {
+            "type" : "string"
+          },
+          "condition" : {
+            "type" : "string"
+          },
+          "documentNumber" : {
+            "type" : "string"
+          },
+          "enrollmentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "entryYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastname" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "studentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activeSubjectCount", "cohortCode", "condition", "documentNumber", "enrollmentId", "entryYear", "lastname", "name", "studentId" ],
+        "type" : "object"
+      },
       "StudentSearchItemResponse" : {
         "properties" : {
           "dni" : {
@@ -28122,6 +28769,22 @@
           }
         },
         "required" : [ "affected", "affectedCount", "excludedFromGraduation", "subjectId" ],
+        "type" : "object"
+      },
+      "SubjectImpact" : {
+        "properties" : {
+          "missingPrerequisiteNames" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "subjectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "missingPrerequisiteNames", "subjectId" ],
         "type" : "object"
       },
       "SubjectResponse" : {
@@ -28710,6 +29373,23 @@
         "required" : [ "accumulatedCredits", "eligible", "eligibleSince", "minCredits", "missingCredits", "missingSubjects", "name", "titleId", "validFrom", "validTo" ],
         "type" : "object"
       },
+      "TopErrorCodeResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "code" ],
+        "type" : "object"
+      },
       "TypeFacet" : {
         "properties" : {
           "count" : {
@@ -28945,7 +29625,7 @@
           },
           "programCohortId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "programId" : {
             "format" : "int64",
@@ -29415,6 +30095,24 @@
           }
         },
         "required" : [ "changes", "reason" ],
+        "type" : "object"
+      },
+      "UpdatePrerequisiteRequirementsRequest" : {
+        "properties" : {
+          "examRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
+          "promotionRequirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          },
+          "requirementType" : {
+            "enum" : [ "APPROVED", "PASSED_COURSEWORK", "NOT_REQUIRED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "examRequirementType", "promotionRequirementType", "requirementType" ],
         "type" : "object"
       },
       "UpdateProgramRequest" : {
@@ -38595,7 +39293,7 @@
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "STAFF_WITHDRAWN", "STAFF_REACTIVATED", "STAFF_CREATED", "STAFF_ROLE_CHANGED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED", "PASSWORD_CHANGED", "STUDENT_WITHDRAWN", "STUDENT_REACTIVATED", "ENROLLMENT_WITHDRAWN_BY_STAFF", "ENROLLMENT_SECTION_CHANGED_BY_STAFF", "DATA_IMPORT_CREATED", "DATA_IMPORT_COMMITTED", "DATA_IMPORT_RETRIED", "DATA_IMPORT_SEALED", "DATA_IMPORT_ROLLED_BACK", "DATA_IMPORT_ROLLBACK_BLOCKED", "DATA_IMPORT_REPORT_DOWNLOADED", "DATA_IMPORT_TEMPLATE_DOWNLOADED", "CONTACT_CONSENT_GRANTED", "CONTACT_CONSENT_REVOKED", "WAITLIST_PROMOTED_AUTOMATICALLY", "WAITLIST_PROMOTED_BY_STAFF", "WAITLIST_PRIORITIZED_BY_STAFF", "WAITLIST_REMOVED_BY_STAFF", "WAITLIST_EXPIRED", "BROADCAST_CONFIRMED", "BROADCAST_CANCELLED", "BROADCAST_RECIPIENT_DATA_ANONYMIZED", "BROADCAST_RECIPIENTS_PURGED", "BROADCAST_COMPLETED", "WHATSAPP_API_ENABLED", "WHATSAPP_API_DISABLED", "GATEWAY_PAYMENT_AMOUNT_MISMATCH", "GATEWAY_PAYMENT_CHECKOUT_EXPIRED", "GATEWAY_PAYMENT_UNMATCHED", "GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT", "CERTIFICATE_EXCEPTION_DIRECT_CREATED", "CERTIFICATE_SIGNATORY_CREATED", "CERTIFICATE_SIGNATORY_UPDATED", "CERTIFICATE_SIGNATORY_PERMS_CHANGED", "CERTIFICATE_SIGNATORY_DEACTIVATED", "CERTIFICATE_SIGNATORY_ACTIVATED", "CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED", "CERTIFICATE_SIGNATORY_SIGNATURE_DELETED", "PERMISSION_GRID_CHANGED", "CALENDAR_FEED_TOKEN_ROTATED", "CALENDAR_FEED_TOKEN_REVOKED", "GRADUATION_CERTIFICATE_DOWNLOADED", "GRADUATION_CERTIFICATE_PDF_MISMATCH", "PERMISSION_SENSITIVE_CHANGED", "DOCUMENT_PDF_DOWNLOADED", "DOCUMENT_PDF_HASH_MISMATCH", "DOCUMENT_TEMPLATE_PUBLISHED", "REGULAR_CERTIFICATE_ISSUED", "REGULAR_CERTIFICATE_REVOKED", "APPROVED_SUBJECTS_CERT_ISSUED", "APPROVED_SUBJECTS_CERT_REVOKED", "INTERMEDIATE_TITLE_CERT_REQUESTED", "INTERMEDIATE_TITLE_CERT_ISSUED", "INTERMEDIATE_TITLE_CERT_REJECTED", "INTERMEDIATE_TITLE_CERT_REVOKED", "EXAM_CERTIFICATE_ISSUED", "EXAM_CERTIFICATE_BATCH_ISSUED", "EXAM_CERTIFICATE_REVOKED", "DOCUMENT_GENERATED_BY_STUDENT", "DOCUMENT_SETTINGS_CHANGED", "ATTENDANCE_RISK_THRESHOLD_CHANGED", "EXAM_BOARD_SETTINGS_CHANGED", "DISCOUNT_OFFER_THRESHOLD_CHANGED", "CAMPAIGN_CREATED", "CAMPAIGN_UPDATED", "CAMPAIGN_ACTIVATED", "CAMPAIGN_ENDED", "DOCUMENT_DEBT_EXC_ISSUED", "DOCUMENT_DEBT_EXC_USED", "DOCUMENT_DEBT_EXC_EXPIRED", "DOCUMENT_DEBT_EXC_DOWNLOADED", "GRADUATION_CERTIFICATE_REVIEW_ENABLED", "GRADUATION_CERTIFICATE_REVIEW_DISABLED", "SUBJECT_EQUIVALENCE_RECORDED", "SUBJECT_EQUIVALENCE_VOIDED", "ATTENDANCE_CHANGE_DECISION_REVERTED", "PRECEPTOR_ASSIGNED", "PRECEPTOR_UNASSIGNED", "PRECEPTOR_COVERAGE_CREATED", "PRECEPTOR_COVERAGE_ENDED", "PRECEPTOR_COVERAGE_CANCELLED", "DEBT_BLOCK_RULE_CHANGED", "DEBT_BLOCK_EXCEPTION_GRANTED", "DEBT_BLOCK_EXCEPTION_REVOKED", "LISTING_EXPORTED", "SUBJECT_DEBT_BLOCK_CHANGED", "SUBJECT_EVALUATION_SCHEME_CHANGED", "PROSPECT_FOLLOW_UP_CHANGED", "PROSPECT_CONTACT_REGISTERED", "PROSPECT_TASK_CREATED", "PROSPECT_TASK_COMPLETED", "PROSPECT_CLAIMED", "PROSPECT_APPLICATION_STARTED", "PROSPECT_OPENED_FROM_INFORMATIVE_SESSION", "ENROLLMENT_BILLING_TEMPLATE_CHANGED", "DEBT_BLOCK_EXCEPTION_EXPIRED", "DISCOUNT_BUDGET_CREATED", "DISCOUNT_BUDGET_LIMIT_CHANGED", "DISCOUNT_BUDGET_ENTRY_RECORDED", "DISCOUNT_OFFER_REQUESTED", "DISCOUNT_OFFER_APPROVED", "DISCOUNT_OFFER_EXCEPTION_APPROVED", "DISCOUNT_OFFER_REJECTED", "DISCOUNT_OFFER_EXPIRED", "DISCOUNT_OFFER_CANCELLED", "DISCOUNT_OFFER_GRANTED", "DISCOUNT_OFFER_GRANT_FAILED", "DISCOUNT_OFFER_AWAITING_AUTHORIZATION", "INSTITUTE_CREDENTIAL_REGENERATED", "MIRROR_EXTERNAL_PAYER_MARKED", "MIRROR_EXTERNAL_PAYER_UNMARKED", "WHATSAPP_DAILY_LIMIT_CHANGED", "EVENT_DEAD_LETTER_REPLAYED", "EMAIL_VERIFICATION_RESENT_BY_STAFF", "TEMPORARY_CREDENTIALS_ISSUED", "COLLECTION_CASE_TAKEN", "COLLECTION_CASE_REASSIGNED", "COLLECTION_CONTACT_REGISTERED", "PAYMENT_PROMISE_REGISTERED", "PAYMENT_PROMISE_BROKEN", "COLLECTION_TASK_CREATED", "COLLECTION_TASK_COMPLETED", "MONTHLY_RUN_INVOICES_CANCELLED", "PASSKEY_REGISTERED", "PASSKEY_RENAMED", "PASSKEY_REMOVED", "PASSKEY_SUSPECT_COUNTER", "PASSKEYS_REVOKED", "RESOLUTION_CREATED", "RESOLUTION_UPDATED", "PLAN_MAPPING_PUBLISHED", "BILLING_RECIPIENT_CHANGED", "PLAN_TRANSITION_BATCH_PREVIEWED", "PLAN_MAPPING_SUBMITTED", "PLAN_MAPPING_RETURNED", "PLATFORM_FEEDBACK_STATUS_CHANGED", "PLATFORM_FEEDBACK_NOTE_ADDED", "PLATFORM_FEEDBACK_EXPORTED", "PERSON_PERMISSION_EXTENDED", "PERSON_PERMISSION_REDUCED", "PERSON_PERMISSION_REVOKED", "PERSON_PERMISSION_EXPIRED", "PERSON_PERMISSIONS_RESTORED", "GRADE_ROUNDING_CHANGED", "GRADING_RULE_SET_CREATED", "GRADING_RULE_SET_DRAFT_SAVED", "GRADING_RULE_SET_PUBLISHED", "GRADING_RULE_SET_COPIED", "GRADING_RULE_SET_RETIRED", "GRADING_RULE_SET_ASSIGNMENT_CHANGED" ],
+              "enum" : [ "STAFF_WITHDRAWN", "STAFF_REACTIVATED", "STAFF_CREATED", "STAFF_ROLE_CHANGED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED", "PASSWORD_CHANGED", "STUDENT_WITHDRAWN", "STUDENT_REACTIVATED", "ENROLLMENT_WITHDRAWN_BY_STAFF", "ENROLLMENT_SECTION_CHANGED_BY_STAFF", "DATA_IMPORT_CREATED", "DATA_IMPORT_COMMITTED", "DATA_IMPORT_RETRIED", "DATA_IMPORT_SEALED", "DATA_IMPORT_ROLLED_BACK", "DATA_IMPORT_ROLLBACK_BLOCKED", "DATA_IMPORT_REPORT_DOWNLOADED", "DATA_IMPORT_TEMPLATE_DOWNLOADED", "CONTACT_CONSENT_GRANTED", "CONTACT_CONSENT_REVOKED", "WAITLIST_PROMOTED_AUTOMATICALLY", "WAITLIST_PROMOTED_BY_STAFF", "WAITLIST_PRIORITIZED_BY_STAFF", "WAITLIST_REMOVED_BY_STAFF", "WAITLIST_EXPIRED", "BROADCAST_CONFIRMED", "BROADCAST_CANCELLED", "BROADCAST_RECIPIENT_DATA_ANONYMIZED", "BROADCAST_RECIPIENTS_PURGED", "BROADCAST_COMPLETED", "WHATSAPP_API_ENABLED", "WHATSAPP_API_DISABLED", "GATEWAY_PAYMENT_AMOUNT_MISMATCH", "GATEWAY_PAYMENT_CHECKOUT_EXPIRED", "GATEWAY_PAYMENT_UNMATCHED", "GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT", "CERTIFICATE_EXCEPTION_DIRECT_CREATED", "CERTIFICATE_SIGNATORY_CREATED", "CERTIFICATE_SIGNATORY_UPDATED", "CERTIFICATE_SIGNATORY_PERMS_CHANGED", "CERTIFICATE_SIGNATORY_DEACTIVATED", "CERTIFICATE_SIGNATORY_ACTIVATED", "CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED", "CERTIFICATE_SIGNATORY_SIGNATURE_DELETED", "PERMISSION_GRID_CHANGED", "CALENDAR_FEED_TOKEN_ROTATED", "CALENDAR_FEED_TOKEN_REVOKED", "GRADUATION_CERTIFICATE_DOWNLOADED", "GRADUATION_CERTIFICATE_PDF_MISMATCH", "PERMISSION_SENSITIVE_CHANGED", "DOCUMENT_PDF_DOWNLOADED", "DOCUMENT_PDF_HASH_MISMATCH", "DOCUMENT_TEMPLATE_PUBLISHED", "REGULAR_CERTIFICATE_ISSUED", "REGULAR_CERTIFICATE_REVOKED", "APPROVED_SUBJECTS_CERT_ISSUED", "APPROVED_SUBJECTS_CERT_REVOKED", "INTERMEDIATE_TITLE_CERT_REQUESTED", "INTERMEDIATE_TITLE_CERT_ISSUED", "INTERMEDIATE_TITLE_CERT_REJECTED", "INTERMEDIATE_TITLE_CERT_REVOKED", "EXAM_CERTIFICATE_ISSUED", "EXAM_CERTIFICATE_BATCH_ISSUED", "EXAM_CERTIFICATE_REVOKED", "DOCUMENT_GENERATED_BY_STUDENT", "DOCUMENT_SETTINGS_CHANGED", "ATTENDANCE_RISK_THRESHOLD_CHANGED", "EXAM_BOARD_SETTINGS_CHANGED", "DISCOUNT_OFFER_THRESHOLD_CHANGED", "CAMPAIGN_CREATED", "CAMPAIGN_UPDATED", "CAMPAIGN_ACTIVATED", "CAMPAIGN_ENDED", "CAMPAIGN_PROSPECT_ATTRIBUTED", "CAMPAIGN_RESERVATION_REJECTED", "DOCUMENT_DEBT_EXC_ISSUED", "DOCUMENT_DEBT_EXC_USED", "DOCUMENT_DEBT_EXC_EXPIRED", "DOCUMENT_DEBT_EXC_DOWNLOADED", "GRADUATION_CERTIFICATE_REVIEW_ENABLED", "GRADUATION_CERTIFICATE_REVIEW_DISABLED", "SUBJECT_EQUIVALENCE_RECORDED", "SUBJECT_EQUIVALENCE_VOIDED", "ATTENDANCE_CHANGE_DECISION_REVERTED", "PRECEPTOR_ASSIGNED", "PRECEPTOR_UNASSIGNED", "PRECEPTOR_COVERAGE_CREATED", "PRECEPTOR_COVERAGE_ENDED", "PRECEPTOR_COVERAGE_CANCELLED", "DEBT_BLOCK_RULE_CHANGED", "DEBT_BLOCK_EXCEPTION_GRANTED", "DEBT_BLOCK_EXCEPTION_REVOKED", "LISTING_EXPORTED", "SUBJECT_DEBT_BLOCK_CHANGED", "SUBJECT_EVALUATION_SCHEME_CHANGED", "PROSPECT_FOLLOW_UP_CHANGED", "PROSPECT_CONTACT_REGISTERED", "PROSPECT_TASK_CREATED", "PROSPECT_TASK_COMPLETED", "PROSPECT_CLAIMED", "PROSPECT_APPLICATION_STARTED", "PROSPECT_OPENED_FROM_INFORMATIVE_SESSION", "ENROLLMENT_BILLING_TEMPLATE_CHANGED", "DEBT_BLOCK_EXCEPTION_EXPIRED", "DISCOUNT_BUDGET_CREATED", "DISCOUNT_BUDGET_LIMIT_CHANGED", "DISCOUNT_BUDGET_ENTRY_RECORDED", "DISCOUNT_OFFER_REQUESTED", "DISCOUNT_OFFER_APPROVED", "DISCOUNT_OFFER_EXCEPTION_APPROVED", "DISCOUNT_OFFER_REJECTED", "DISCOUNT_OFFER_EXPIRED", "DISCOUNT_OFFER_CANCELLED", "DISCOUNT_OFFER_GRANTED", "DISCOUNT_OFFER_GRANT_FAILED", "DISCOUNT_OFFER_AWAITING_AUTHORIZATION", "INSTITUTE_CREDENTIAL_REGENERATED", "MIRROR_EXTERNAL_PAYER_MARKED", "MIRROR_EXTERNAL_PAYER_UNMARKED", "WHATSAPP_DAILY_LIMIT_CHANGED", "EVENT_DEAD_LETTER_REPLAYED", "EMAIL_VERIFICATION_RESENT_BY_STAFF", "TEMPORARY_CREDENTIALS_ISSUED", "COLLECTION_CASE_TAKEN", "COLLECTION_CASE_REASSIGNED", "COLLECTION_CONTACT_REGISTERED", "PAYMENT_PROMISE_REGISTERED", "PAYMENT_PROMISE_BROKEN", "COLLECTION_TASK_CREATED", "COLLECTION_TASK_COMPLETED", "MONTHLY_RUN_INVOICES_CANCELLED", "PASSKEY_REGISTERED", "PASSKEY_RENAMED", "PASSKEY_REMOVED", "PASSKEY_SUSPECT_COUNTER", "PASSKEYS_REVOKED", "RESOLUTION_CREATED", "RESOLUTION_UPDATED", "PLAN_MAPPING_PUBLISHED", "BILLING_RECIPIENT_CHANGED", "PLAN_TRANSITION_BATCH_PREVIEWED", "PLAN_MAPPING_SUBMITTED", "PLAN_MAPPING_RETURNED", "PLATFORM_FEEDBACK_STATUS_CHANGED", "PLATFORM_FEEDBACK_NOTE_ADDED", "PLATFORM_FEEDBACK_EXPORTED", "PERSON_PERMISSION_EXTENDED", "PERSON_PERMISSION_REDUCED", "PERSON_PERMISSION_REVOKED", "PERSON_PERMISSION_EXPIRED", "PERSON_PERMISSIONS_RESTORED", "GRADE_ROUNDING_CHANGED", "GRADING_RULE_SET_CREATED", "GRADING_RULE_SET_DRAFT_SAVED", "GRADING_RULE_SET_PUBLISHED", "GRADING_RULE_SET_COPIED", "GRADING_RULE_SET_RETIRED", "GRADING_RULE_SET_ASSIGNMENT_CHANGED" ],
               "type" : "string"
             },
             "type" : "array"
@@ -38606,7 +39304,7 @@
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "PERSON", "STUDENT", "SECTION_ENROLLMENT", "COURSE_SECTION_ENROLLMENT", "PROGRAM_ENROLLMENT", "COURSE_ENROLLMENT", "DATA_IMPORT_BATCH", "DATA_IMPORT_TEMPLATE", "BROADCAST", "INSTITUTE_SETTING", "INVOICE", "GATEWAY_PAYMENT", "CERTIFICATE_SIGNATORY", "CERTIFICATE_EXCEPTION", "PERMISSION", "GRADUATION_CERTIFICATE", "CERTIFICATE_DOCUMENT", "INTERMEDIATE_TITLE_CERTIFICATE_REQUEST", "CERTIFICATE_TEMPLATE", "EXAM_CERTIFICATE", "DOCUMENT_DEBT_EXCEPTION", "GRADUATION_REQUEST", "SUBJECT_EQUIVALENCE", "ATTENDANCE_CHANGE_REQUEST", "PRECEPTOR_ASSIGNMENT", "PRECEPTOR_COVERAGE", "DEBT_BLOCK_RULE", "DEBT_BLOCK_EXCEPTION", "STUDENT_LISTING", "PROSPECT_LISTING", "PROGRAM_APPLICATION_LISTING", "SUBJECT", "PROSPECT_FOLLOW_UP", "PROSPECT_CONTACT", "PROSPECT_TASK", "STATUS_MATRIX_LISTING", "DISCOUNT_BUDGET", "DISCOUNT_BUDGET_ENTRY", "DISCOUNT_OFFER", "PLATFORM_INSTITUTE", "ATTENDANCE_RISK_LISTING", "COHORT_RETENTION_LISTING", "MIRROR_EXTERNAL_PAYER", "EVENT_PUBLICATION", "COLLECTION_CASE", "COLLECTION_CONTACT", "PAYMENT_PROMISE", "COLLECTION_TASK", "MONTHLY_INVOICE_RUN", "ACADEMIC_RESOLUTION", "CURRICULUM_PLAN_MAPPING", "BILLING_RECIPIENT_PROFILE", "PLAN_TRANSITION_BATCH", "PLATFORM_FEEDBACK", "GRADING_RULE_SET", "CAMPAIGN", "COURSE_SUBJECT", "PROGRAM_SECTION", "COURSE_SECTION" ],
+              "enum" : [ "PERSON", "STUDENT", "SECTION_ENROLLMENT", "COURSE_SECTION_ENROLLMENT", "PROGRAM_ENROLLMENT", "COURSE_ENROLLMENT", "DATA_IMPORT_BATCH", "DATA_IMPORT_TEMPLATE", "BROADCAST", "INSTITUTE_SETTING", "INVOICE", "GATEWAY_PAYMENT", "CERTIFICATE_SIGNATORY", "CERTIFICATE_EXCEPTION", "PERMISSION", "GRADUATION_CERTIFICATE", "CERTIFICATE_DOCUMENT", "INTERMEDIATE_TITLE_CERTIFICATE_REQUEST", "CERTIFICATE_TEMPLATE", "EXAM_CERTIFICATE", "DOCUMENT_DEBT_EXCEPTION", "GRADUATION_REQUEST", "SUBJECT_EQUIVALENCE", "ATTENDANCE_CHANGE_REQUEST", "PRECEPTOR_ASSIGNMENT", "PRECEPTOR_COVERAGE", "DEBT_BLOCK_RULE", "DEBT_BLOCK_EXCEPTION", "STUDENT_LISTING", "PROSPECT_LISTING", "PROGRAM_APPLICATION_LISTING", "SUBJECT", "PROSPECT_FOLLOW_UP", "PROSPECT_CONTACT", "PROSPECT_TASK", "STATUS_MATRIX_LISTING", "STUDENT_ROSTER_LISTING", "REGULAR_NOT_ATTENDING_LISTING", "DISCOUNT_BUDGET", "DISCOUNT_BUDGET_ENTRY", "DISCOUNT_OFFER", "PLATFORM_INSTITUTE", "ATTENDANCE_RISK_LISTING", "COHORT_RETENTION_LISTING", "MIRROR_EXTERNAL_PAYER", "EVENT_PUBLICATION", "COLLECTION_CASE", "COLLECTION_CONTACT", "PAYMENT_PROMISE", "COLLECTION_TASK", "MONTHLY_INVOICE_RUN", "ACADEMIC_RESOLUTION", "CURRICULUM_PLAN_MAPPING", "BILLING_RECIPIENT_PROFILE", "PLAN_TRANSITION_BATCH", "PLATFORM_FEEDBACK", "GRADING_RULE_SET", "CAMPAIGN", "COURSE_SUBJECT", "PROGRAM_SECTION", "COURSE_SECTION" ],
               "type" : "string"
             },
             "type" : "array"
@@ -49602,6 +50300,163 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CampaignResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
+      }
+    },
+    "/campaigns/{id}/attributions" : {
+      "post" : {
+        "operationId" : "Campaign_attributeProspect",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttributeProspectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampaignAttributionResponse"
                 }
               }
             },
@@ -75771,6 +76626,163 @@
         "tags" : [ "curriculum-plan-controller" ]
       }
     },
+    "/curriculum-plans/{id}/corrections/preview" : {
+      "post" : {
+        "operationId" : "PlanCorrection_preview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanCorrectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanCorrectionPreviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-correction-controller" ]
+      }
+    },
     "/curriculum-plans/{id}/expire" : {
       "post" : {
         "operationId" : "CurriculumPlan_expire",
@@ -81901,7 +82913,7 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
           }
         }, {
@@ -135059,7 +136071,7 @@
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "STAFF_WITHDRAWN", "STAFF_REACTIVATED", "STAFF_CREATED", "STAFF_ROLE_CHANGED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED", "PASSWORD_CHANGED", "STUDENT_WITHDRAWN", "STUDENT_REACTIVATED", "ENROLLMENT_WITHDRAWN_BY_STAFF", "ENROLLMENT_SECTION_CHANGED_BY_STAFF", "DATA_IMPORT_CREATED", "DATA_IMPORT_COMMITTED", "DATA_IMPORT_RETRIED", "DATA_IMPORT_SEALED", "DATA_IMPORT_ROLLED_BACK", "DATA_IMPORT_ROLLBACK_BLOCKED", "DATA_IMPORT_REPORT_DOWNLOADED", "DATA_IMPORT_TEMPLATE_DOWNLOADED", "CONTACT_CONSENT_GRANTED", "CONTACT_CONSENT_REVOKED", "WAITLIST_PROMOTED_AUTOMATICALLY", "WAITLIST_PROMOTED_BY_STAFF", "WAITLIST_PRIORITIZED_BY_STAFF", "WAITLIST_REMOVED_BY_STAFF", "WAITLIST_EXPIRED", "BROADCAST_CONFIRMED", "BROADCAST_CANCELLED", "BROADCAST_RECIPIENT_DATA_ANONYMIZED", "BROADCAST_RECIPIENTS_PURGED", "BROADCAST_COMPLETED", "WHATSAPP_API_ENABLED", "WHATSAPP_API_DISABLED", "GATEWAY_PAYMENT_AMOUNT_MISMATCH", "GATEWAY_PAYMENT_CHECKOUT_EXPIRED", "GATEWAY_PAYMENT_UNMATCHED", "GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT", "CERTIFICATE_EXCEPTION_DIRECT_CREATED", "CERTIFICATE_SIGNATORY_CREATED", "CERTIFICATE_SIGNATORY_UPDATED", "CERTIFICATE_SIGNATORY_PERMS_CHANGED", "CERTIFICATE_SIGNATORY_DEACTIVATED", "CERTIFICATE_SIGNATORY_ACTIVATED", "CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED", "CERTIFICATE_SIGNATORY_SIGNATURE_DELETED", "PERMISSION_GRID_CHANGED", "CALENDAR_FEED_TOKEN_ROTATED", "CALENDAR_FEED_TOKEN_REVOKED", "GRADUATION_CERTIFICATE_DOWNLOADED", "GRADUATION_CERTIFICATE_PDF_MISMATCH", "PERMISSION_SENSITIVE_CHANGED", "DOCUMENT_PDF_DOWNLOADED", "DOCUMENT_PDF_HASH_MISMATCH", "DOCUMENT_TEMPLATE_PUBLISHED", "REGULAR_CERTIFICATE_ISSUED", "REGULAR_CERTIFICATE_REVOKED", "APPROVED_SUBJECTS_CERT_ISSUED", "APPROVED_SUBJECTS_CERT_REVOKED", "INTERMEDIATE_TITLE_CERT_REQUESTED", "INTERMEDIATE_TITLE_CERT_ISSUED", "INTERMEDIATE_TITLE_CERT_REJECTED", "INTERMEDIATE_TITLE_CERT_REVOKED", "EXAM_CERTIFICATE_ISSUED", "EXAM_CERTIFICATE_BATCH_ISSUED", "EXAM_CERTIFICATE_REVOKED", "DOCUMENT_GENERATED_BY_STUDENT", "DOCUMENT_SETTINGS_CHANGED", "ATTENDANCE_RISK_THRESHOLD_CHANGED", "EXAM_BOARD_SETTINGS_CHANGED", "DISCOUNT_OFFER_THRESHOLD_CHANGED", "CAMPAIGN_CREATED", "CAMPAIGN_UPDATED", "CAMPAIGN_ACTIVATED", "CAMPAIGN_ENDED", "DOCUMENT_DEBT_EXC_ISSUED", "DOCUMENT_DEBT_EXC_USED", "DOCUMENT_DEBT_EXC_EXPIRED", "DOCUMENT_DEBT_EXC_DOWNLOADED", "GRADUATION_CERTIFICATE_REVIEW_ENABLED", "GRADUATION_CERTIFICATE_REVIEW_DISABLED", "SUBJECT_EQUIVALENCE_RECORDED", "SUBJECT_EQUIVALENCE_VOIDED", "ATTENDANCE_CHANGE_DECISION_REVERTED", "PRECEPTOR_ASSIGNED", "PRECEPTOR_UNASSIGNED", "PRECEPTOR_COVERAGE_CREATED", "PRECEPTOR_COVERAGE_ENDED", "PRECEPTOR_COVERAGE_CANCELLED", "DEBT_BLOCK_RULE_CHANGED", "DEBT_BLOCK_EXCEPTION_GRANTED", "DEBT_BLOCK_EXCEPTION_REVOKED", "LISTING_EXPORTED", "SUBJECT_DEBT_BLOCK_CHANGED", "SUBJECT_EVALUATION_SCHEME_CHANGED", "PROSPECT_FOLLOW_UP_CHANGED", "PROSPECT_CONTACT_REGISTERED", "PROSPECT_TASK_CREATED", "PROSPECT_TASK_COMPLETED", "PROSPECT_CLAIMED", "PROSPECT_APPLICATION_STARTED", "PROSPECT_OPENED_FROM_INFORMATIVE_SESSION", "ENROLLMENT_BILLING_TEMPLATE_CHANGED", "DEBT_BLOCK_EXCEPTION_EXPIRED", "DISCOUNT_BUDGET_CREATED", "DISCOUNT_BUDGET_LIMIT_CHANGED", "DISCOUNT_BUDGET_ENTRY_RECORDED", "DISCOUNT_OFFER_REQUESTED", "DISCOUNT_OFFER_APPROVED", "DISCOUNT_OFFER_EXCEPTION_APPROVED", "DISCOUNT_OFFER_REJECTED", "DISCOUNT_OFFER_EXPIRED", "DISCOUNT_OFFER_CANCELLED", "DISCOUNT_OFFER_GRANTED", "DISCOUNT_OFFER_GRANT_FAILED", "DISCOUNT_OFFER_AWAITING_AUTHORIZATION", "INSTITUTE_CREDENTIAL_REGENERATED", "MIRROR_EXTERNAL_PAYER_MARKED", "MIRROR_EXTERNAL_PAYER_UNMARKED", "WHATSAPP_DAILY_LIMIT_CHANGED", "EVENT_DEAD_LETTER_REPLAYED", "EMAIL_VERIFICATION_RESENT_BY_STAFF", "TEMPORARY_CREDENTIALS_ISSUED", "COLLECTION_CASE_TAKEN", "COLLECTION_CASE_REASSIGNED", "COLLECTION_CONTACT_REGISTERED", "PAYMENT_PROMISE_REGISTERED", "PAYMENT_PROMISE_BROKEN", "COLLECTION_TASK_CREATED", "COLLECTION_TASK_COMPLETED", "MONTHLY_RUN_INVOICES_CANCELLED", "PASSKEY_REGISTERED", "PASSKEY_RENAMED", "PASSKEY_REMOVED", "PASSKEY_SUSPECT_COUNTER", "PASSKEYS_REVOKED", "RESOLUTION_CREATED", "RESOLUTION_UPDATED", "PLAN_MAPPING_PUBLISHED", "BILLING_RECIPIENT_CHANGED", "PLAN_TRANSITION_BATCH_PREVIEWED", "PLAN_MAPPING_SUBMITTED", "PLAN_MAPPING_RETURNED", "PLATFORM_FEEDBACK_STATUS_CHANGED", "PLATFORM_FEEDBACK_NOTE_ADDED", "PLATFORM_FEEDBACK_EXPORTED", "PERSON_PERMISSION_EXTENDED", "PERSON_PERMISSION_REDUCED", "PERSON_PERMISSION_REVOKED", "PERSON_PERMISSION_EXPIRED", "PERSON_PERMISSIONS_RESTORED", "GRADE_ROUNDING_CHANGED", "GRADING_RULE_SET_CREATED", "GRADING_RULE_SET_DRAFT_SAVED", "GRADING_RULE_SET_PUBLISHED", "GRADING_RULE_SET_COPIED", "GRADING_RULE_SET_RETIRED", "GRADING_RULE_SET_ASSIGNMENT_CHANGED" ],
+              "enum" : [ "STAFF_WITHDRAWN", "STAFF_REACTIVATED", "STAFF_CREATED", "STAFF_ROLE_CHANGED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED", "PASSWORD_CHANGED", "STUDENT_WITHDRAWN", "STUDENT_REACTIVATED", "ENROLLMENT_WITHDRAWN_BY_STAFF", "ENROLLMENT_SECTION_CHANGED_BY_STAFF", "DATA_IMPORT_CREATED", "DATA_IMPORT_COMMITTED", "DATA_IMPORT_RETRIED", "DATA_IMPORT_SEALED", "DATA_IMPORT_ROLLED_BACK", "DATA_IMPORT_ROLLBACK_BLOCKED", "DATA_IMPORT_REPORT_DOWNLOADED", "DATA_IMPORT_TEMPLATE_DOWNLOADED", "CONTACT_CONSENT_GRANTED", "CONTACT_CONSENT_REVOKED", "WAITLIST_PROMOTED_AUTOMATICALLY", "WAITLIST_PROMOTED_BY_STAFF", "WAITLIST_PRIORITIZED_BY_STAFF", "WAITLIST_REMOVED_BY_STAFF", "WAITLIST_EXPIRED", "BROADCAST_CONFIRMED", "BROADCAST_CANCELLED", "BROADCAST_RECIPIENT_DATA_ANONYMIZED", "BROADCAST_RECIPIENTS_PURGED", "BROADCAST_COMPLETED", "WHATSAPP_API_ENABLED", "WHATSAPP_API_DISABLED", "GATEWAY_PAYMENT_AMOUNT_MISMATCH", "GATEWAY_PAYMENT_CHECKOUT_EXPIRED", "GATEWAY_PAYMENT_UNMATCHED", "GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT", "CERTIFICATE_EXCEPTION_DIRECT_CREATED", "CERTIFICATE_SIGNATORY_CREATED", "CERTIFICATE_SIGNATORY_UPDATED", "CERTIFICATE_SIGNATORY_PERMS_CHANGED", "CERTIFICATE_SIGNATORY_DEACTIVATED", "CERTIFICATE_SIGNATORY_ACTIVATED", "CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED", "CERTIFICATE_SIGNATORY_SIGNATURE_DELETED", "PERMISSION_GRID_CHANGED", "CALENDAR_FEED_TOKEN_ROTATED", "CALENDAR_FEED_TOKEN_REVOKED", "GRADUATION_CERTIFICATE_DOWNLOADED", "GRADUATION_CERTIFICATE_PDF_MISMATCH", "PERMISSION_SENSITIVE_CHANGED", "DOCUMENT_PDF_DOWNLOADED", "DOCUMENT_PDF_HASH_MISMATCH", "DOCUMENT_TEMPLATE_PUBLISHED", "REGULAR_CERTIFICATE_ISSUED", "REGULAR_CERTIFICATE_REVOKED", "APPROVED_SUBJECTS_CERT_ISSUED", "APPROVED_SUBJECTS_CERT_REVOKED", "INTERMEDIATE_TITLE_CERT_REQUESTED", "INTERMEDIATE_TITLE_CERT_ISSUED", "INTERMEDIATE_TITLE_CERT_REJECTED", "INTERMEDIATE_TITLE_CERT_REVOKED", "EXAM_CERTIFICATE_ISSUED", "EXAM_CERTIFICATE_BATCH_ISSUED", "EXAM_CERTIFICATE_REVOKED", "DOCUMENT_GENERATED_BY_STUDENT", "DOCUMENT_SETTINGS_CHANGED", "ATTENDANCE_RISK_THRESHOLD_CHANGED", "EXAM_BOARD_SETTINGS_CHANGED", "DISCOUNT_OFFER_THRESHOLD_CHANGED", "CAMPAIGN_CREATED", "CAMPAIGN_UPDATED", "CAMPAIGN_ACTIVATED", "CAMPAIGN_ENDED", "CAMPAIGN_PROSPECT_ATTRIBUTED", "CAMPAIGN_RESERVATION_REJECTED", "DOCUMENT_DEBT_EXC_ISSUED", "DOCUMENT_DEBT_EXC_USED", "DOCUMENT_DEBT_EXC_EXPIRED", "DOCUMENT_DEBT_EXC_DOWNLOADED", "GRADUATION_CERTIFICATE_REVIEW_ENABLED", "GRADUATION_CERTIFICATE_REVIEW_DISABLED", "SUBJECT_EQUIVALENCE_RECORDED", "SUBJECT_EQUIVALENCE_VOIDED", "ATTENDANCE_CHANGE_DECISION_REVERTED", "PRECEPTOR_ASSIGNED", "PRECEPTOR_UNASSIGNED", "PRECEPTOR_COVERAGE_CREATED", "PRECEPTOR_COVERAGE_ENDED", "PRECEPTOR_COVERAGE_CANCELLED", "DEBT_BLOCK_RULE_CHANGED", "DEBT_BLOCK_EXCEPTION_GRANTED", "DEBT_BLOCK_EXCEPTION_REVOKED", "LISTING_EXPORTED", "SUBJECT_DEBT_BLOCK_CHANGED", "SUBJECT_EVALUATION_SCHEME_CHANGED", "PROSPECT_FOLLOW_UP_CHANGED", "PROSPECT_CONTACT_REGISTERED", "PROSPECT_TASK_CREATED", "PROSPECT_TASK_COMPLETED", "PROSPECT_CLAIMED", "PROSPECT_APPLICATION_STARTED", "PROSPECT_OPENED_FROM_INFORMATIVE_SESSION", "ENROLLMENT_BILLING_TEMPLATE_CHANGED", "DEBT_BLOCK_EXCEPTION_EXPIRED", "DISCOUNT_BUDGET_CREATED", "DISCOUNT_BUDGET_LIMIT_CHANGED", "DISCOUNT_BUDGET_ENTRY_RECORDED", "DISCOUNT_OFFER_REQUESTED", "DISCOUNT_OFFER_APPROVED", "DISCOUNT_OFFER_EXCEPTION_APPROVED", "DISCOUNT_OFFER_REJECTED", "DISCOUNT_OFFER_EXPIRED", "DISCOUNT_OFFER_CANCELLED", "DISCOUNT_OFFER_GRANTED", "DISCOUNT_OFFER_GRANT_FAILED", "DISCOUNT_OFFER_AWAITING_AUTHORIZATION", "INSTITUTE_CREDENTIAL_REGENERATED", "MIRROR_EXTERNAL_PAYER_MARKED", "MIRROR_EXTERNAL_PAYER_UNMARKED", "WHATSAPP_DAILY_LIMIT_CHANGED", "EVENT_DEAD_LETTER_REPLAYED", "EMAIL_VERIFICATION_RESENT_BY_STAFF", "TEMPORARY_CREDENTIALS_ISSUED", "COLLECTION_CASE_TAKEN", "COLLECTION_CASE_REASSIGNED", "COLLECTION_CONTACT_REGISTERED", "PAYMENT_PROMISE_REGISTERED", "PAYMENT_PROMISE_BROKEN", "COLLECTION_TASK_CREATED", "COLLECTION_TASK_COMPLETED", "MONTHLY_RUN_INVOICES_CANCELLED", "PASSKEY_REGISTERED", "PASSKEY_RENAMED", "PASSKEY_REMOVED", "PASSKEY_SUSPECT_COUNTER", "PASSKEYS_REVOKED", "RESOLUTION_CREATED", "RESOLUTION_UPDATED", "PLAN_MAPPING_PUBLISHED", "BILLING_RECIPIENT_CHANGED", "PLAN_TRANSITION_BATCH_PREVIEWED", "PLAN_MAPPING_SUBMITTED", "PLAN_MAPPING_RETURNED", "PLATFORM_FEEDBACK_STATUS_CHANGED", "PLATFORM_FEEDBACK_NOTE_ADDED", "PLATFORM_FEEDBACK_EXPORTED", "PERSON_PERMISSION_EXTENDED", "PERSON_PERMISSION_REDUCED", "PERSON_PERMISSION_REVOKED", "PERSON_PERMISSION_EXPIRED", "PERSON_PERMISSIONS_RESTORED", "GRADE_ROUNDING_CHANGED", "GRADING_RULE_SET_CREATED", "GRADING_RULE_SET_DRAFT_SAVED", "GRADING_RULE_SET_PUBLISHED", "GRADING_RULE_SET_COPIED", "GRADING_RULE_SET_RETIRED", "GRADING_RULE_SET_ASSIGNMENT_CHANGED" ],
               "type" : "string"
             },
             "type" : "array"
@@ -135070,7 +136082,7 @@
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "PERSON", "STUDENT", "SECTION_ENROLLMENT", "COURSE_SECTION_ENROLLMENT", "PROGRAM_ENROLLMENT", "COURSE_ENROLLMENT", "DATA_IMPORT_BATCH", "DATA_IMPORT_TEMPLATE", "BROADCAST", "INSTITUTE_SETTING", "INVOICE", "GATEWAY_PAYMENT", "CERTIFICATE_SIGNATORY", "CERTIFICATE_EXCEPTION", "PERMISSION", "GRADUATION_CERTIFICATE", "CERTIFICATE_DOCUMENT", "INTERMEDIATE_TITLE_CERTIFICATE_REQUEST", "CERTIFICATE_TEMPLATE", "EXAM_CERTIFICATE", "DOCUMENT_DEBT_EXCEPTION", "GRADUATION_REQUEST", "SUBJECT_EQUIVALENCE", "ATTENDANCE_CHANGE_REQUEST", "PRECEPTOR_ASSIGNMENT", "PRECEPTOR_COVERAGE", "DEBT_BLOCK_RULE", "DEBT_BLOCK_EXCEPTION", "STUDENT_LISTING", "PROSPECT_LISTING", "PROGRAM_APPLICATION_LISTING", "SUBJECT", "PROSPECT_FOLLOW_UP", "PROSPECT_CONTACT", "PROSPECT_TASK", "STATUS_MATRIX_LISTING", "DISCOUNT_BUDGET", "DISCOUNT_BUDGET_ENTRY", "DISCOUNT_OFFER", "PLATFORM_INSTITUTE", "ATTENDANCE_RISK_LISTING", "COHORT_RETENTION_LISTING", "MIRROR_EXTERNAL_PAYER", "EVENT_PUBLICATION", "COLLECTION_CASE", "COLLECTION_CONTACT", "PAYMENT_PROMISE", "COLLECTION_TASK", "MONTHLY_INVOICE_RUN", "ACADEMIC_RESOLUTION", "CURRICULUM_PLAN_MAPPING", "BILLING_RECIPIENT_PROFILE", "PLAN_TRANSITION_BATCH", "PLATFORM_FEEDBACK", "GRADING_RULE_SET", "CAMPAIGN", "COURSE_SUBJECT", "PROGRAM_SECTION", "COURSE_SECTION" ],
+              "enum" : [ "PERSON", "STUDENT", "SECTION_ENROLLMENT", "COURSE_SECTION_ENROLLMENT", "PROGRAM_ENROLLMENT", "COURSE_ENROLLMENT", "DATA_IMPORT_BATCH", "DATA_IMPORT_TEMPLATE", "BROADCAST", "INSTITUTE_SETTING", "INVOICE", "GATEWAY_PAYMENT", "CERTIFICATE_SIGNATORY", "CERTIFICATE_EXCEPTION", "PERMISSION", "GRADUATION_CERTIFICATE", "CERTIFICATE_DOCUMENT", "INTERMEDIATE_TITLE_CERTIFICATE_REQUEST", "CERTIFICATE_TEMPLATE", "EXAM_CERTIFICATE", "DOCUMENT_DEBT_EXCEPTION", "GRADUATION_REQUEST", "SUBJECT_EQUIVALENCE", "ATTENDANCE_CHANGE_REQUEST", "PRECEPTOR_ASSIGNMENT", "PRECEPTOR_COVERAGE", "DEBT_BLOCK_RULE", "DEBT_BLOCK_EXCEPTION", "STUDENT_LISTING", "PROSPECT_LISTING", "PROGRAM_APPLICATION_LISTING", "SUBJECT", "PROSPECT_FOLLOW_UP", "PROSPECT_CONTACT", "PROSPECT_TASK", "STATUS_MATRIX_LISTING", "STUDENT_ROSTER_LISTING", "REGULAR_NOT_ATTENDING_LISTING", "DISCOUNT_BUDGET", "DISCOUNT_BUDGET_ENTRY", "DISCOUNT_OFFER", "PLATFORM_INSTITUTE", "ATTENDANCE_RISK_LISTING", "COHORT_RETENTION_LISTING", "MIRROR_EXTERNAL_PAYER", "EVENT_PUBLICATION", "COLLECTION_CASE", "COLLECTION_CONTACT", "PAYMENT_PROMISE", "COLLECTION_TASK", "MONTHLY_INVOICE_RUN", "ACADEMIC_RESOLUTION", "CURRICULUM_PLAN_MAPPING", "BILLING_RECIPIENT_PROFILE", "PLAN_TRANSITION_BATCH", "PLATFORM_FEEDBACK", "GRADING_RULE_SET", "CAMPAIGN", "COURSE_SUBJECT", "PROGRAM_SECTION", "COURSE_SECTION" ],
               "type" : "string"
             },
             "type" : "array"
@@ -139277,6 +140289,153 @@
           }
         },
         "tags" : [ "platform-institute-controller" ]
+      }
+    },
+    "/platform/institutes/{instituteId}/last-report" : {
+      "get" : {
+        "operationId" : "PlatformInstanceLastReport_findLastReport",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "instituteId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstanceLastReportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "platform-instance-last-report-controller" ]
       }
     },
     "/platform/provisioning/first-director" : {
@@ -154241,6 +155400,163 @@
         "tags" : [ "program-subject-prerequisite-controller" ]
       }
     },
+    "/program-subjects/prerequisites/{id}/requirements" : {
+      "put" : {
+        "operationId" : "ProgramSubjectPrerequisite_updateRequirements",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePrerequisiteRequirementsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrerequisiteResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "program-subject-prerequisite-controller" ]
+      }
+    },
     "/program-subjects/{id}" : {
       "get" : {
         "operationId" : "ProgramSubject_get",
@@ -166629,6 +167945,386 @@
         "tags" : [ "report-catalog-controller" ]
       }
     },
+    "/reports/regular-not-attending" : {
+      "get" : {
+        "operationId" : "RegularNotAttending_regularNotAttending",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cohortId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "entryYear",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RegularNotAttendingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "regular-not-attending-controller" ]
+      }
+    },
+    "/reports/regular-not-attending/export" : {
+      "get" : {
+        "operationId" : "RegularNotAttending_export",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cohortId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "entryYear",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "regular-not-attending-controller" ]
+      }
+    },
     "/reports/status-matrix" : {
       "get" : {
         "operationId" : "StatusMatrix_statusMatrix",
@@ -167069,6 +168765,400 @@
           }
         },
         "tags" : [ "status-matrix-controller" ]
+      }
+    },
+    "/reports/student-roster" : {
+      "get" : {
+        "operationId" : "StudentRoster_studentRoster",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cohortId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "entryYear",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "condition",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentRosterResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "student-roster-controller" ]
+      }
+    },
+    "/reports/student-roster/export" : {
+      "get" : {
+        "operationId" : "StudentRoster_export",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "planId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cohortId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "entryYear",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "condition",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "student-roster-controller" ]
       }
     },
     "/reports/{type}/signatories" : {
@@ -171582,7 +173672,7 @@
           "name" : "definitionType",
           "required" : false,
           "schema" : {
-            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL" ],
+            "enum" : [ "SCHOLARSHIP", "COHORT_PROMOTION", "ANNUAL_UPFRONT", "PAYMENT_METHOD", "COHORT_ENTRY", "INDIVIDUAL", "EARLY_PAYMENT" ],
             "type" : "string"
           }
         }, {

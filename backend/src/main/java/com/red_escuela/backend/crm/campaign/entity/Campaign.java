@@ -127,6 +127,17 @@ public class Campaign {
         return status == CampaignStatus.ACTIVE && validTo.isBefore(today);
     }
 
+    public boolean isActive() {
+        return status == CampaignStatus.ACTIVE;
+    }
+
+    public boolean coversEnrollment(Long enrolledProgramId, Long enrolledCohortId, LocalDate approvedOn) {
+        boolean sameProgram = programId.equals(enrolledProgramId);
+        boolean sameCohort = programCohortId == null || programCohortId.equals(enrolledCohortId);
+        boolean withinValidity = !approvedOn.isBefore(validFrom) && !approvedOn.isAfter(validTo);
+        return isActive() && sameProgram && sameCohort && withinValidity;
+    }
+
     public boolean hasVersion(long expected) {
         return version == expected;
     }

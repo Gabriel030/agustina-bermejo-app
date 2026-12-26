@@ -142,7 +142,7 @@ class ProgramSubjectLockedPlanTest {
         entry(10L, locked);
         entry(11L, locked);
 
-        assertThatThrownBy(() -> service.addPrerequisite(10L, new AddPrerequisiteRequest(11L, RequirementType.APPROVED, null, null)))
+        assertThatThrownBy(() -> service.addPrerequisite(10L, new AddPrerequisiteRequest(11L, RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(CurriculumPlanLockedException.class);
     }
 

@@ -29,6 +29,7 @@ import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers'
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
 import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
 import { platformFeedbackHandlers } from '@/test/mocks/platformFeedbackHandlers';
+import { platformInstanceReportHandlers } from '@/test/mocks/platformInstanceReportHandlers';
 import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
@@ -39,6 +40,7 @@ import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
 import { annualUpfrontConfigurationHandlers } from '@/test/mocks/annualUpfrontConfigurationHandlers';
+import { campaignHandlers } from '@/test/mocks/campaignHandlers';
 import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
@@ -994,6 +996,7 @@ export const handlers = [
   ...newsItemHandlers,
   ...forecastHandlers,
   ...annualUpfrontConfigurationHandlers,
+  ...campaignHandlers,
   ...examBoardRegistrationEligibilityHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
@@ -1001,5 +1004,6 @@ export const handlers = [
   ...feedbackHandlers,
   ...prerequisiteAuditHandlers,
   ...platformFeedbackHandlers,
+  ...platformInstanceReportHandlers,
   ...releaseNotesHandlers,
 ];
