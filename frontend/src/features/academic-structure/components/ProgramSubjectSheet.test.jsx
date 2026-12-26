@@ -84,3 +84,35 @@ describe('ProgramSubjectSheet', () => {
     expect(screen.getByLabelText('Año')).toHaveValue(3);
   });
 });
+
+describe('ProgramSubjectSheet con plan con alumnos y permiso de corrección', () => {
+  it('givenLockedPlanAndDirector_whenChangingYear_thenReviewImpactSendsSubjectChange', async () => {
+    const sent = [];
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['academicstructure.correct_locked_plan'] })),
+      http.get(`${API}/elective-groups`, () => HttpResponse.json([])),
+      http.get(`${API}/programs/9/elective-groups`, () => HttpResponse.json([])),
+      http.post(`${API}/curriculum-plans/3/corrections/preview`, async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json({
+          type: 'UPDATE_SUBJECT', hardens: true, fingerprint: 'fp-1', unchanged: 4,
+          canNowEnroll: { count: 0, sample: [], all: [] }, nowFailing: { count: 0, sample: [], all: [] }, graduationBroken: { count: 0, sample: [], all: [] },
+        });
+      }),
+    );
+    renderWithProviders(<ProgramSubjectSheet open onClose={vi.fn()} programSubject={SUBJECT} programId="9" plan={LOCKED_PLAN} totalYears={3} />);
+    const user = userEvent.setup();
+
+    const year = await screen.findByLabelText('Año');
+    await waitFor(() => expect(year).not.toHaveAttribute('readonly'));
+    await user.clear(year);
+    await user.type(year, '2');
+    expect(screen.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Revisar impacto' }));
+    await user.type(await screen.findByLabelText('Motivo (obligatorio)'), 'Error de carga de la resolución');
+    await user.click(screen.getByRole('button', { name: 'Revisar impacto', hidden: false }));
+
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toEqual({ type: 'UPDATE_SUBJECT', targetId: 7, subjectChange: { curricularYear: 2 }, reason: 'Error de carga de la resolución' });
+  });
+});

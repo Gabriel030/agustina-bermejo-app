@@ -13,6 +13,9 @@ import { Notice } from '@/components/Notice';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { BulkPrerequisiteForm } from '@/features/academic-structure/components/BulkPrerequisiteForm';
 import { PrerequisiteHistoryList } from '@/features/academic-structure/components/PrerequisiteHistoryList';
+import { PlanCorrectionDialog } from '@/features/academic-structure/components/PlanCorrectionDialog';
+import { LockedPlanAddForm } from '@/features/academic-structure/components/LockedPlanAddForm';
+import { useCanCorrectLockedPlan } from '@/features/academic-structure/hooks/useCanCorrectLockedPlan';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import {
   PROMOTION_BELOW_COURSE_MESSAGE,
@@ -367,7 +370,7 @@ function MomentSaveBar({ drafts }) {
   );
 }
 
-export function PanelCorrelativas({ open, onClose, programId, planId = null, programSubjectId, subjectName, planLabel }) {
+export function PanelCorrelativas({ open, onClose, programId, planId = null, plan = null, programSubjectId, subjectName, planLabel }) {
   const { data: prerequisites, isLoading, isError, error, refetch } = usePrerequisites(programSubjectId);
   const {
     data: corequisites,
@@ -378,7 +381,12 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
   } = useCorequisites(programSubjectId);
   const historyQuery = usePrerequisiteHistory(programSubjectId);
   const { permissionCodes, isLoading: loadingPermissions } = useMyPermissions();
-  const canEdit = permissionCodes?.has(MANAGE_PROGRAMS_PERMISSION) ?? false;
+  const canManage = permissionCodes?.has(MANAGE_PROGRAMS_PERMISSION) ?? false;
+  const planLocked = Boolean(plan?.locked);
+  const canEdit = canManage && !planLocked;
+  const canCorrect = useCanCorrectLockedPlan() && planLocked && Boolean(planId);
+  const [correction, setCorrection] = useState(null);
+  const [lockedAddKind, setLockedAddKind] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [showBulkForm, setShowBulkForm] = useState(false);
   const [showCoreqForm, setShowCoreqForm] = useState(false);
@@ -389,6 +397,33 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
 
   const existingPrerequisiteIds = new Set((prerequisites ?? []).map((p) => p.prerequisiteProgramSubjectId));
   const historyItems = historyQuery.data?.items;
+
+  function requestRemoval(target) {
+    if (!canCorrect) {
+      setRemovalTarget(target);
+      return;
+    }
+    const isPrerequisite = target.kind === 'prerequisite';
+    const removed = isPrerequisite ? target.item.prerequisiteSubjectName : target.item.corequisiteSubjectName;
+    setCorrection({
+      title: `Quitar ${isPrerequisite ? 'la correlativa' : 'el co-requisito'} «${removed}»`,
+      body: { type: isPrerequisite ? 'REMOVE_PREREQUISITE' : 'REMOVE_COREQUISITE', targetId: target.item.id },
+    });
+  }
+
+  function reviewAddition(kind, selected) {
+    const isPrerequisite = kind === 'prerequisite';
+    setLockedAddKind(null);
+    setCorrection({
+      title: `Agregar ${isPrerequisite ? 'la correlativa' : 'el co-requisito'} «${selected.subjectName}»`,
+      body: {
+        type: isPrerequisite ? 'ADD_PREREQUISITE' : 'ADD_COREQUISITE',
+        targetId: programSubjectId,
+        relatedProgramSubjectId: selected.id,
+        ...(isPrerequisite && { requirementType: 'APPROVED' }),
+      },
+    });
+  }
 
   function handleClose() {
     setShowForm(false);
@@ -417,8 +452,16 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
-          {!loadingPermissions && !canEdit && (
+          {!loadingPermissions && !canManage && (
             <ReadOnlyNotice>Para cambiar correlativas hace falta el permiso de Gestión académica.</ReadOnlyNotice>
+          )}
+          {planLocked && !canCorrect && (
+            <ReadOnlyNotice>Este plan tiene alumnos matriculados. Solo un Director puede corregirlo.</ReadOnlyNotice>
+          )}
+          {canCorrect && (
+            <Notice tone="warning" icon={Info} title="Este plan tiene alumnos matriculados.">
+              <span>Cada cambio pasa por una revisión de impacto antes de aplicarse.</span>
+            </Notice>
           )}
 
           <div className="flex flex-col gap-1">
@@ -445,10 +488,10 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
                   disabled={!canEdit}
                   onChange={(field, value) => momentDrafts.setMoment(p, field, value)}
                   removeAction={
-                    canEdit && (
+                    (canEdit || canCorrect) && (
                       <RemoveButton
                         label={`Quitar correlativa ${p.prerequisiteSubjectName}`}
-                        onClick={() => setRemovalTarget({ kind: 'prerequisite', item: p })}
+                        onClick={() => requestRemoval({ kind: 'prerequisite', item: p })}
                       />
                     )
                   }
@@ -529,6 +572,22 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
             </div>
           )}
 
+          {canCorrect && lockedAddKind !== 'prerequisite' && (
+            <Button variant="outline" className="min-h-11 self-start" disabled={isError} onClick={() => setLockedAddKind('prerequisite')}>
+              Agregar correlativa…
+            </Button>
+          )}
+          {canCorrect && lockedAddKind === 'prerequisite' && (
+            <LockedPlanAddForm
+              label="Nueva correlativa"
+              picker={({ selected, onSelect }) => (
+                <PlanSubjectPicker programId={programId} planId={planId} excludeId={programSubjectId} selected={selected} onSelect={onSelect} />
+              )}
+              onReview={(selected) => reviewAddition('prerequisite', selected)}
+              onCancel={() => setLockedAddKind(null)}
+            />
+          )}
+
           <div className="my-1 border-t border-neutral-bg" />
 
           <div className="flex flex-col gap-1">
@@ -551,10 +610,10 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
               {corequisites.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 py-2">
                   <b className="min-w-0 break-words text-size-13-5 font-bold text-ink">{c.corequisiteSubjectName}</b>
-                  {canEdit && (
+                  {(canEdit || canCorrect) && (
                     <RemoveButton
                       label={`Quitar co-requisito ${c.corequisiteSubjectName}`}
-                      onClick={() => setRemovalTarget({ kind: 'corequisite', item: c })}
+                      onClick={() => requestRemoval({ kind: 'corequisite', item: c })}
                     />
                   )}
                 </li>
@@ -577,6 +636,22 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
             </Button>
           )}
 
+          {canCorrect && lockedAddKind !== 'corequisite' && (
+            <Button variant="outline" className="min-h-11 self-start" disabled={corequisitesFailed} onClick={() => setLockedAddKind('corequisite')}>
+              Agregar co-requisito…
+            </Button>
+          )}
+          {canCorrect && lockedAddKind === 'corequisite' && (
+            <LockedPlanAddForm
+              label="Nuevo co-requisito"
+              picker={({ selected, onSelect }) => (
+                <PlanSubjectPicker programId={programId} planId={planId} excludeId={programSubjectId} selected={selected} onSelect={onSelect} />
+              )}
+              onReview={(selected) => reviewAddition('corequisite', selected)}
+              onCancel={() => setLockedAddKind(null)}
+            />
+          )}
+
           <div className="my-1 border-t border-neutral-bg" />
 
           <PrerequisiteHistoryList historyQuery={historyQuery} />
@@ -584,6 +659,17 @@ export function PanelCorrelativas({ open, onClose, programId, planId = null, pro
 
         <div ref={setFooterNode} />
         {canEdit && footerNode && !showBulkForm && (prerequisites ?? []).length > 0 && createPortal(<MomentSaveBar drafts={momentDrafts} />, footerNode)}
+
+        {correction && (
+          <PlanCorrectionDialog
+            open
+            onClose={() => setCorrection(null)}
+            planId={planId}
+            correction={correction.body}
+            title={correction.title}
+            context={`${subjectName}${planLabel ? ` · ${planLabel}` : ''}.`}
+          />
+        )}
 
         <RemovalDialog
           target={removalTarget}
