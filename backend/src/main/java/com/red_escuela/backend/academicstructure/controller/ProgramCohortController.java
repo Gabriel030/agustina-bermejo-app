@@ -5,6 +5,8 @@ import com.red_escuela.backend.academicstructure.dto.CohortResponsiblePreceptorR
 import com.red_escuela.backend.academicstructure.dto.CreateProgramTermCohortRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCohortResponsiblesRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateProgramCohortRequest;
+import com.red_escuela.backend.academicstructure.usecase.cohort.DeactivateProgramCohortUseCase;
+import com.red_escuela.backend.academicstructure.usecase.cohort.ReactivateProgramCohortUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cohort.UpdateProgramCohortUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cohort.ReplaceCohortResponsiblesUseCase;
 import com.red_escuela.backend.academicstructure.dto.ProgramTermCohortResponse;
@@ -31,11 +33,17 @@ public class ProgramCohortController {
     private final GetProgramCohortReadinessUseCase getProgramCohortReadinessUseCase;
     private final ReplaceCohortResponsiblesUseCase replaceCohortResponsiblesUseCase;
     private final UpdateProgramCohortUseCase updateProgramCohortUseCase;
+    private final DeactivateProgramCohortUseCase deactivateProgramCohortUseCase;
+    private final ReactivateProgramCohortUseCase reactivateProgramCohortUseCase;
 
     public ProgramCohortController(CreateProgramTermCohortUseCase createProgramTermCohortUseCase, OpenProgramCohortUseCase openProgramCohortUseCase,
                                    GetProgramCohortReadinessUseCase getProgramCohortReadinessUseCase,
                                    ReplaceCohortResponsiblesUseCase replaceCohortResponsiblesUseCase,
-                                   UpdateProgramCohortUseCase updateProgramCohortUseCase) {
+                                   UpdateProgramCohortUseCase updateProgramCohortUseCase,
+                                   DeactivateProgramCohortUseCase deactivateProgramCohortUseCase,
+                                   ReactivateProgramCohortUseCase reactivateProgramCohortUseCase) {
+        this.deactivateProgramCohortUseCase = deactivateProgramCohortUseCase;
+        this.reactivateProgramCohortUseCase = reactivateProgramCohortUseCase;
         this.updateProgramCohortUseCase = updateProgramCohortUseCase;
         this.replaceCohortResponsiblesUseCase = replaceCohortResponsiblesUseCase;
         this.createProgramTermCohortUseCase = createProgramTermCohortUseCase;
@@ -67,6 +75,18 @@ public class ProgramCohortController {
     @RequiresPermission(code = "academicstructure.manage_program_cohorts")
     public ProgramTermCohortResponse openProgramCohort(@PathVariable Long id) {
         return openProgramCohortUseCase.openProgramCohort(id);
+    }
+
+    @PostMapping("/cohorts/{id}/deactivate")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
+    public ProgramTermCohortResponse deactivateProgramCohort(@PathVariable Long id) {
+        return deactivateProgramCohortUseCase.deactivate(id);
+    }
+
+    @PostMapping("/cohorts/{id}/reactivate")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
+    public ProgramTermCohortResponse reactivateProgramCohort(@PathVariable Long id) {
+        return reactivateProgramCohortUseCase.reactivate(id);
     }
 
     @PutMapping("/cohorts/{id}/responsible-preceptors")

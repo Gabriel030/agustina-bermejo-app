@@ -55,7 +55,7 @@ class ProgramEnrollmentCohortCompletionTest {
     }
 
     private ProgramCohortView view(long id, String code, LocalDate start, LocalDate end) {
-        return new ProgramCohortView(id, code, 7L, 1L, null, 1L, "Plan", CohortIntake.FIRST, start, end, end.plusDays(10), LocalDateTime.now(), null, 1L);
+        return new ProgramCohortView(id, code, 7L, 1L, null, 1L, "Plan", CohortIntake.FIRST, start, end, end.plusDays(10), LocalDateTime.now(), null, 1L, null);
     }
 
     @Test

@@ -749,6 +749,8 @@ POST,/curriculum-plan-mappings/{id}/submit,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW
 POST,/curriculum-plan-mappings/{id}/publish,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/curriculum-plan-mappings/{id}/return,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""notes"":""Revisar""}"
 POST,/cohorts/{id}/open,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/cohorts/{id}/deactivate,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/cohorts/{id}/reactivate,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/cohorts/{id}/responsible-preceptors,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""responsiblePreceptorIds"":[1]}"
 PATCH,/year-billing-templates/{id}/configuration,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/billing-run-alerts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

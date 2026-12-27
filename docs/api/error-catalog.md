@@ -869,6 +869,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PROGRAM_COHORT_ALREADY_EXISTS` | no | `ProgramCohortAlreadyExistsException` | academicstructure |
 | `PROGRAM_COHORT_ALREADY_OPEN` | no | `ProgramCohortAlreadyOpenException` | academicstructure |
 | `PROGRAM_COHORT_BILLING_TEMPLATE_REQUIRED` | no | `ProgramCohortBillingTemplateRequiredException` | academicstructure |
+| `PROGRAM_COHORT_DEACTIVATED` | no | `ProgramCohortDeactivatedException` | academicstructure |
 | `PROGRAM_COHORT_HAS_ENROLLMENTS` | no | `ProgramCohortHasEnrollmentsException` | academicstructure |
 | `PROGRAM_COHORT_NOT_READY` | no | `ProgramCohortNotReadyException` | academicstructure |
 | `PROGRAM_ENROLLMENT_COHORT_ALREADY_SET` | no | `ProgramEnrollmentCohortAlreadySetException` | enrollment |
@@ -1241,8 +1242,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/classrooms` | `ClassroomController#create` |
 | POST | `/classrooms/{id}/deactivate` | `ClassroomController#deactivate` |
 | POST | `/classrooms/{id}/reactivate` | `ClassroomController#reactivate` |
+| POST | `/cohorts/{id}/deactivate` | `ProgramCohortController#deactivateProgramCohort` |
 | PATCH | `/cohorts/{id}/entry-fee-discount` | `ProgramYearBillingTemplateController#updateEntryFeeDiscount` |
 | POST | `/cohorts/{id}/open` | `ProgramCohortController#openProgramCohort` |
+| POST | `/cohorts/{id}/reactivate` | `ProgramCohortController#reactivateProgramCohort` |
 | POST | `/collection-cases/{studentId}/contacts` | `CollectionCaseController#registerCollectionContact` |
 | POST | `/collection-cases/{studentId}/take` | `CollectionCaseController#takeCollectionCase` |
 | POST | `/collection-cases/{studentId}/tasks` | `CollectionCaseController#createCollectionTask` |
