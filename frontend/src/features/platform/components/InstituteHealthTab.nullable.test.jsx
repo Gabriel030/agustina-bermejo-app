@@ -2,20 +2,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { axe } from '@/test/axe';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { platformInstanceReport } from '@/test/fixtures/platformInstanceReport';
+import { platformInstanceHealth, platformInstanceReport } from '@/test/fixtures/platformInstanceReport';
 import { InstituteHealthTab } from './InstituteHealthTab';
 
-const lastReportQuery = vi.hoisted(() => ({ current: null }));
+const healthQuery = vi.hoisted(() => ({ current: null }));
 
-vi.mock('@/features/platform/hooks/useInstituteLastReport', () => ({
-  useInstituteLastReport: () => lastReportQuery.current,
+vi.mock('@/features/platform/hooks/useInstituteHealth', () => ({
+  useInstituteHealth: () => healthQuery.current,
 }));
 
 const loaded = (data) => ({ isLoading: false, isError: false, data });
 
 describe('InstituteHealthTab with null contract fields', () => {
   beforeEach(() => {
-    lastReportQuery.current = loaded({ report: null, lastHour: null });
+    healthQuery.current = loaded(platformInstanceHealth({ state: 'NEVER', lastReport: { report: null, lastHour: null } }));
   });
 
   it('showsEmptyStateWhenTheInstanceNeverReported', () => {
@@ -30,7 +30,7 @@ describe('InstituteHealthTab with null contract fields', () => {
 
   it('showsNoDataForNullFieldsAndMissingLastHour', async () => {
     const host = { cpuPercent: 10, load1: null, memTotalBytes: null, memAvailableBytes: null, diskTotalBytes: null, diskFreeBytes: null, uptimeSeconds: null };
-    lastReportQuery.current = loaded({ report: platformInstanceReport({ host }), lastHour: null });
+    healthQuery.current = loaded(platformInstanceHealth({ lastReport: { report: platformInstanceReport({ host }), lastHour: null } }));
     const { container } = renderWithProviders(<InstituteHealthTab instituteId={1} />);
     expect(screen.getAllByText('Sin dato').length).toBeGreaterThanOrEqual(4);
     expect(screen.getByText('Todavía no hay datos de la última hora.')).toBeInTheDocument();

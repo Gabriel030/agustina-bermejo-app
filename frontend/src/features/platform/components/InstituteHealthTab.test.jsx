@@ -2,21 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { platformInstanceLastReport, platformInstanceReport, reportedAt } from '@/test/fixtures/platformInstanceReport';
+import { platformInstanceHealth, platformInstanceLastReport, platformInstanceReport, reportedAt } from '@/test/fixtures/platformInstanceReport';
 import {
-  platformInstanceLastReportFailingHandler,
-  platformInstanceLastReportForbiddenHandler,
-  platformInstanceLastReportHandler,
-  platformInstanceLastReportNotFoundHandler,
+  platformInstanceHealthFailingHandler,
+  platformInstanceHealthForbiddenHandler,
+  platformInstanceHealthHandler,
+  platformInstanceHealthNotFoundHandler,
 } from '@/test/mocks/platformInstanceReportHandlers';
 import { InstituteHealthTab } from './InstituteHealthTab';
 
 const section = async (name) => within(await screen.findByRole('region', { name }));
 
+const serveHealth = (overrides) => server.use(platformInstanceHealthHandler(platformInstanceHealth(overrides)));
+
+const areaSummary = async () => within(await screen.findByRole('group', { name: 'Resumen por área' }));
+
 describe('InstituteHealthTab', () => {
-  it('showsLoadingSkeletonWhileTheReportLoads', () => {
+  it('showsLoadingSkeletonWhileTheHealthLoads', () => {
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
-    expect(screen.getByRole('status', { name: 'Cargando el último reporte' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Cargando la salud del instituto' })).toBeInTheDocument();
   });
 
   it('showsTheAgeOfTheLastReport', async () => {
@@ -56,30 +60,95 @@ describe('InstituteHealthTab', () => {
     expect(lastHour.getByText('71,5 %')).toBeInTheDocument();
   });
 
-  it('warnsWhenTheReportIsOlderThanThreeIntervals', async () => {
-    const report = platformInstanceReport({ receivedAt: reportedAt(600), sampledAt: reportedAt(610) });
-    server.use(platformInstanceLastReportHandler(platformInstanceLastReport({ report })));
+  it('showsFourAreaSummariesWithGoodVerdictWhenEverythingIsFine', async () => {
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
-    expect(await screen.findByText('Sin reporte hace 10 min; los datos son del último reporte')).toBeInTheDocument();
+    const summary = await areaSummary();
+    ['Servidor', 'Base de datos', 'Aplicación', 'Backup'].forEach((title) => expect(summary.getByRole('heading', { name: title })).toBeInTheDocument());
+    expect(summary.getAllByText('Bien')).toHaveLength(4);
+    expect(screen.getByText('Todo en orden. Ninguna señal pasó su umbral.')).toBeInTheDocument();
+  });
+
+  it('showsKeyFiguresInsideTheAreaSummaries', async () => {
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    const summary = await areaSummary();
+    expect(summary.getByText('CPU 23,4 %')).toBeInTheDocument();
+    expect(summary.getByText('Disco libre 63 %')).toBeInTheDocument();
+    expect(summary.getByText('Pool 3 de 20')).toBeInTheDocument();
+    expect(summary.getByText('Errores 5xx 2')).toBeInTheDocument();
+  });
+
+  it('listsTheReasonsAsTextWhenTheStateNeedsAttention', async () => {
+    serveHealth({ state: 'WARNING', reasons: ['Memoria disponible 12 % (amarillo < 15 %)', 'p95 1,3 s (amarillo > 1 s)'] });
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    expect(await screen.findByText('Qué requiere atención')).toBeInTheDocument();
+    expect(screen.getByText('Memoria disponible 12 % (amarillo < 15 %)')).toBeInTheDocument();
+    expect(screen.getByText('p95 1,3 s (amarillo > 1 s)')).toBeInTheDocument();
     expect(screen.queryByText('Bien')).not.toBeInTheDocument();
   });
 
+  it('showsNoCurrentDataInEveryAreaWhenTheInstanceIsOffline', async () => {
+    const report = platformInstanceReport({ receivedAt: reportedAt(600), sampledAt: reportedAt(610) });
+    serveHealth({ state: 'OFFLINE', reasons: ['Sin reporte hace 10 min (umbral: 15 min)'], lastReport: platformInstanceLastReport({ report }) });
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    expect(await screen.findByText('Sin reporte hace 10 min; los datos son del último reporte')).toBeInTheDocument();
+    const summary = await areaSummary();
+    expect(summary.getAllByText('Sin dato actual')).toHaveLength(4);
+    expect(screen.queryByText('Bien')).not.toBeInTheDocument();
+  });
+
+  it('warnsAboutADelayedReportWithoutClaimingEveryAreaIsFine', async () => {
+    const report = platformInstanceReport({ receivedAt: reportedAt(200), sampledAt: reportedAt(210) });
+    serveHealth({ state: 'STALE', reasons: ['Reporte atrasado'], lastReport: platformInstanceLastReport({ report }) });
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    expect(await screen.findByText('Sin reporte hace 3 min; los datos son del último reporte')).toBeInTheDocument();
+    expect(screen.queryByText('Bien')).not.toBeInTheDocument();
+  });
+
+  it('showsAvailabilityOfTheLastSevenAndThirtyDays', async () => {
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    const availability = await section('Disponibilidad');
+    expect(availability.getByText('99,5 %')).toBeInTheDocument();
+    expect(availability.getByText('98,3 %')).toBeInTheDocument();
+  });
+
+  it('showsNoDataWhenAvailabilityIsNotComputable', async () => {
+    serveHealth({ availability7dPercent: null, availability30dPercent: null });
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    const availability = await section('Disponibilidad');
+    expect(availability.getAllByText('Sin dato')).toHaveLength(2);
+  });
+
+  it('listsRecentStateChangesWithTheirReasons', async () => {
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    const history = await section('Historial de estados');
+    expect(history.getByText('Atención a Todo bien')).toBeInTheDocument();
+    expect(history.getByText('Todo bien a Atención')).toBeInTheDocument();
+    expect(history.getByText('Primer estado: Todo bien')).toBeInTheDocument();
+    expect(history.getByText('Disco libre 21 % (amarillo < 25 %)')).toBeInTheDocument();
+  });
+
+  it('showsEmptyHistoryWhenThereAreNoStateChanges', async () => {
+    serveHealth({ recentEvents: [] });
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    expect(await screen.findByText('Todavía no hubo cambios de estado')).toBeInTheDocument();
+  });
+
   it('marksPartialReports', async () => {
-    server.use(platformInstanceLastReportHandler(platformInstanceLastReport({ report: platformInstanceReport({ partial: true }) })));
+    serveHealth({ lastReport: platformInstanceLastReport({ report: platformInstanceReport({ partial: true }) }) });
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
     expect(await screen.findByText('Reporte parcial')).toBeInTheDocument();
   });
 
   it('showsRetryableErrorWhenTheServerFails', async () => {
-    server.use(platformInstanceLastReportFailingHandler);
+    server.use(platformInstanceHealthFailingHandler);
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
-    expect(await screen.findByText('No pudimos cargar el último reporte')).toBeInTheDocument();
+    expect(await screen.findByText('No pudimos cargar la salud del instituto')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
 
   it.each([
-    ['notFound', platformInstanceLastReportNotFoundHandler, 'No encontramos lo que buscabas'],
-    ['forbidden', platformInstanceLastReportForbiddenHandler, 'No pudimos cargar el último reporte'],
+    ['notFound', platformInstanceHealthNotFoundHandler, 'No encontramos lo que buscabas'],
+    ['forbidden', platformInstanceHealthForbiddenHandler, 'No pudimos cargar la salud del instituto'],
   ])('showsErrorStateWhen%s', async (_name, handler, title) => {
     server.use(handler);
     renderWithProviders(<InstituteHealthTab instituteId={1} />);

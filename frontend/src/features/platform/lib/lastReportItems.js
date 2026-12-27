@@ -9,12 +9,12 @@ function bytesWithShare(part, total) {
   return `${formatBytes(part)} de ${formatBytes(total)} (${percentOrNoData(share)})`;
 }
 
-function ofTotal(value, total) {
+export function ofTotal(value, total) {
   if (value == null) return NO_DATA;
   return total == null ? formatDecimal(value) : `${formatDecimal(value)} de ${formatDecimal(total)}`;
 }
 
-function backupText(backup) {
+export function backupText(backup) {
   if (!backup?.lastSuccessAt) return backup?.lastRunOk === false ? 'Sin backup exitoso; el último intento falló' : NO_DATA;
   const moment = formatDateTime(backup.lastSuccessAt);
   return backup.lastRunOk === false ? `${moment} (el último intento falló)` : moment;
