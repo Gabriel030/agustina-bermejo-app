@@ -204,3 +204,19 @@ groups:
         labels: {severity: warning}
         annotations:
           summary: "El circuito {{ $labels.name }} esta abierto hace mas de 15 minutos (el proveedor externo no responde: con name=mail no salen mails)"
+
+      - alert: PlatformInstanceOffline
+        expr: platform_instance_seconds_since_report{job="backend"} > 900
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "La instancia {{ $labels.institute }} ({{ $labels.environment }}) no reporta al panel hace mas de 15 minutos"
+          description: "Tiempo sin reporte: {{ $value | humanizeDuration }}. Ver el tablero de salud de la plataforma y, si es la PC servidor, uptime-check y la VPN."
+
+      - alert: PlatformInstanceDegraded
+        expr: platform_instance_health_state{job="backend"} > 0 < 3
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "La instancia {{ $labels.institute }} ({{ $labels.environment }}) esta en amarillo o rojo en el tablero de salud"
+          description: "Estado del semaforo: {{ $value }} (1 amarillo, 2 rojo). Ver las razones en el detalle de la instancia, solapa Salud."
