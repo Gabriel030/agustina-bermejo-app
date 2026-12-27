@@ -2,7 +2,6 @@ package com.red_escuela.backend.billing.configuration.service;
 
 import com.red_escuela.backend.billing.operation.DirectApplicationPermission;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
-import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -37,8 +36,13 @@ public class BillingActorResolver {
         return permissionGate.allows(authentication, DirectApplicationPermission.ADJUSTMENTS.code());
     }
 
-    public boolean currentActorIsDirectorOrSubdirector() {
+    public boolean currentActorAppliesRefundsAndDebtBlocksWithoutApproval() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && (AuthenticatedRoles.has(authentication, "DIRECTOR") || AuthenticatedRoles.has(authentication, "SUBDIRECTOR"));
+        return permissionGate.allows(authentication, DirectApplicationPermission.REFUNDS_AND_DEBT_BLOCKS.code());
+    }
+
+    public boolean currentActorMayRegisterBackdatedCashPayments() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return permissionGate.allows(authentication, DirectApplicationPermission.BACKDATED_CASH_PAYMENT.code());
     }
 }

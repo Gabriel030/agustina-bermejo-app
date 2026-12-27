@@ -1,3 +1,2 @@
-com.red_escuela.backend.billing.payment.service.PaymentActorResolver contains the literal "ROLE_DIRECTOR"
 com.red_escuela.backend.platform.domain.BackupStatusViewer contains the literal "ROLE_PLATFORM_ADMIN"
 com.red_escuela.backend.shared.audit.service.AuditTrail contains the literal "ROLE_"
