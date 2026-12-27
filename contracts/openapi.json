@@ -20912,7 +20912,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "city", "country", "dni", "documentType", "email", "floor", "hasAvatar", "id", "legajo", "nombre", "number", "postalCode", "roleDetails", "roles", "sexo", "state", "street", "telefono" ],
+        "required" : [ "apellido", "city", "country", "dni", "documentType", "email", "floor", "hasAvatar", "id", "legajo", "nombre", "number", "postalCode", "roles", "sexo", "state", "street", "telefono" ],
         "type" : "object"
       },
       "PlanCorrectionConfirmResponse" : {

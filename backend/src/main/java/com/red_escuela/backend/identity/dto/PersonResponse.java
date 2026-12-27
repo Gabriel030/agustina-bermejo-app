@@ -13,7 +13,7 @@ public record PersonResponse(
         Long id, String legajo, boolean hasAvatar, String nombre, String apellido, String sexo,
         String email, String telefono, String dni, DocumentType documentType,
         @Schema(nullable = true) String street, @Schema(nullable = true) String number, @Schema(nullable = true) String floor, @Schema(nullable = true) String city, @Schema(nullable = true) String state,
-        @Schema(nullable = true) String postalCode, @Schema(nullable = true) String country, List<String> roles, List<RoleResponse> roleDetails,
+        @Schema(nullable = true) String postalCode, @Schema(nullable = true) String country, List<String> roles, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<RoleResponse> roleDetails,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean reauthenticatesWithGoogle,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean mustChangePassword) {
 
