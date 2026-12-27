@@ -1,5 +1,7 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.red_escuela.backend.academicstructure.api.EndedSectionFinder;
 import com.red_escuela.backend.academicstructure.api.EndedSectionRef;
 import com.red_escuela.backend.academicstructure.api.SectionTermEndFinder;
@@ -52,7 +54,7 @@ class ClosureConfirmationReminderJobTest {
         when(targetsFinder.findSectionLabel(SectionKind.PROGRAM, 9L)).thenReturn("Teorías · A");
         when(reminderRepository.insertIfAbsent(any(), any(), anyInt(), any())).thenReturn(1);
         return new ClosureConfirmationReminderJob(publicationRepository, closureRepository, reminderRepository, sectionTermEndFinder,
-                targetsFinder, eventPublisher, endedSectionFinder, TransactionOperations.withoutTransaction(), clock);
+                targetsFinder, eventPublisher, endedSectionFinder, TransactionOperations.withoutTransaction(), clock, new ScheduledJobItemCounter(new SimpleMeterRegistry()));
     }
 
     private ClosureConfirmationReminderJob jobOnDaysAfterTermEnd(int days) {

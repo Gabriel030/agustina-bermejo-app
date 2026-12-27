@@ -88,6 +88,7 @@ export function PeopleSearch({ iconOnly = false, className }) {
               size="icon"
               onClick={() => setOpen(true)}
               aria-label="Buscar persona"
+              title="Buscar persona"
               className={cn('size-11 text-ink', compact)}
             >
               <SearchIcon aria-hidden="true" className="size-[18px]" />

@@ -15,6 +15,13 @@ import java.util.List;
 public interface AuthorizationRequestRepository extends JpaRepository<AuthorizationRequest, Long>, JpaSpecificationExecutor<AuthorizationRequest> {
     List<AuthorizationRequest> findByStatusAndExpiresOnLessThanEqual(AuthorizationRequestStatus status, LocalDate date);
 
+    @Query(value = """
+            select * from authorization_request
+            where operation_type = :operationType and operation_payload @> cast(:payloadFragment as jsonb)
+            order by id desc
+            """, nativeQuery = true)
+    List<AuthorizationRequest> findByOperationTypeAndPayloadContaining(@Param("operationType") String operationType, @Param("payloadFragment") String payloadFragment);
+
     long countByStatus(AuthorizationRequestStatus status);
 
     long countByStatusAndRequestedByPersonId(AuthorizationRequestStatus status, Long requestedByPersonId);

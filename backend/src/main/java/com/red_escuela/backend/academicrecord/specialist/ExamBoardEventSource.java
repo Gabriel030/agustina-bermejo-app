@@ -2,7 +2,8 @@ package com.red_escuela.backend.academicrecord.specialist;
 
 import com.red_escuela.backend.academicrecord.dto.CalendarEvent;
 import com.red_escuela.backend.academicrecord.dto.CalendarEventStatus;
-import com.red_escuela.backend.academicrecord.dto.CalendarEventType;
+import com.red_escuela.backend.evaluation.api.InstructorExamBoardReader;
+import com.red_escuela.backend.evaluation.api.InstructorExamBoardView;
 import com.red_escuela.backend.evaluation.api.StudentExamBoardReader;
 import com.red_escuela.backend.evaluation.api.StudentExamBoardView;
 import org.springframework.stereotype.Component;
@@ -11,6 +12,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Component
 public class ExamBoardEventSource implements CalendarEventSource {
@@ -21,20 +23,48 @@ public class ExamBoardEventSource implements CalendarEventSource {
     private static final String REGISTRATION_WITHDRAWN = "WITHDRAWN";
     private static final String EXAM_BOARDS_LINK = "/alumno/mis-carreras";
 
-    private final StudentExamBoardReader examBoardReader;
+    private final StudentExamBoardReader studentExamBoardReader;
+    private final InstructorExamBoardReader instructorExamBoardReader;
+    private final ExamBoardEventFactory eventFactory;
     private final Clock clock;
 
-    public ExamBoardEventSource(StudentExamBoardReader examBoardReader, Clock clock) {
-        this.examBoardReader = examBoardReader;
+    public ExamBoardEventSource(StudentExamBoardReader studentExamBoardReader,
+                                InstructorExamBoardReader instructorExamBoardReader,
+                                ExamBoardEventFactory eventFactory, Clock clock) {
+        this.studentExamBoardReader = studentExamBoardReader;
+        this.instructorExamBoardReader = instructorExamBoardReader;
+        this.eventFactory = eventFactory;
         this.clock = clock;
     }
 
     @Override
     public List<CalendarEvent> eventsFor(CalendarQuery query) {
+        return Stream.concat(studentEvents(query).stream(), instructorEvents(query).stream()).toList();
+    }
+
+    private List<CalendarEvent> studentEvents(CalendarQuery query) {
+        if (!query.owner().isStudent()) {
+            return List.of();
+        }
         LocalDateTime now = LocalDateTime.now(clock);
-        return examBoardReader.listForStudent(query.studentId(), query.from(), query.to()).stream()
+        return studentExamBoardReader.listForStudent(query.owner().studentId(), query.from(), query.to()).stream()
                 .flatMap(view -> statusOf(view, now).map(status -> toEvent(view, status)).stream())
                 .toList();
+    }
+
+    private List<CalendarEvent> instructorEvents(CalendarQuery query) {
+        if (!query.owner().isInstructor()) {
+            return List.of();
+        }
+        return instructorExamBoardReader.listForInstructor(query.owner().instructorId(), query.from(), query.to()).stream()
+                .map(this::toInstructorEvent)
+                .toList();
+    }
+
+    private CalendarEvent toInstructorEvent(InstructorExamBoardView view) {
+        CalendarEventStatus status = BOARD_CANCELED.equals(view.boardStatus())
+                ? CalendarEventStatus.CANCELED : CalendarEventStatus.SCHEDULED;
+        return eventFactory.create(view.boardId(), view.subjectName(), view.examDateTime(), view.classroom(), status, null);
     }
 
     private Optional<CalendarEventStatus> statusOf(StudentExamBoardView view, LocalDateTime now) {
@@ -54,8 +84,7 @@ public class ExamBoardEventSource implements CalendarEventSource {
     }
 
     private CalendarEvent toEvent(StudentExamBoardView view, CalendarEventStatus status) {
-        return new CalendarEvent("exam-" + view.boardId(), CalendarEventType.EXAM_BOARD, view.examDateTime().toLocalDate(),
-                view.examDateTime().toLocalTime(), null, "Mesa de examen: " + view.subjectName(), view.subjectName(),
-                null, view.classroom(), status, null, EXAM_BOARDS_LINK);
+        return eventFactory.create(view.boardId(), view.subjectName(), view.examDateTime(), view.classroom(), status,
+                EXAM_BOARDS_LINK);
     }
 }

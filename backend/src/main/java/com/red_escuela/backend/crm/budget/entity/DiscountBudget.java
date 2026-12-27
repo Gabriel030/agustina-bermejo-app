@@ -1,6 +1,6 @@
 package com.red_escuela.backend.crm.budget.entity;
 
-import com.red_escuela.backend.crm.budget.domain.DiscountBudgetCategory;
+import com.red_escuela.backend.crm.budget.domain.DiscountBudgetLine;
 import com.red_escuela.backend.crm.budget.domain.DiscountBudgetPeriod;
 import com.red_escuela.backend.shared.domain.Money;
 import jakarta.persistence.AttributeOverride;
@@ -32,14 +32,11 @@ public class DiscountBudget {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "category", nullable = false, length = 30)
-    private DiscountBudgetCategory category;
+    @Column(name = "budget_line", nullable = false, length = 30)
+    private DiscountBudgetLine line;
 
     @Column(name = "period_year", nullable = false)
     private int periodYear;
-
-    @Column(name = "period_quarter", nullable = false)
-    private int periodQuarter;
 
     @Column(name = "period_start", nullable = false)
     private LocalDate periodStart;
@@ -66,12 +63,11 @@ public class DiscountBudget {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public static DiscountBudget open(DiscountBudgetCategory category, DiscountBudgetPeriod period, Money limit,
+    public static DiscountBudget open(DiscountBudgetLine line, DiscountBudgetPeriod period, Money limit,
                                       Long createdByPersonId, LocalDateTime now) {
         DiscountBudget budget = new DiscountBudget();
-        budget.category = category;
+        budget.line = line;
         budget.periodYear = period.year();
-        budget.periodQuarter = period.quarter();
         budget.periodStart = period.start();
         budget.periodEnd = period.end();
         budget.limit = limit;
@@ -91,7 +87,7 @@ public class DiscountBudget {
     }
 
     public String auditSnapshot() {
-        return "category=" + category + ", period=" + periodYear + "T" + periodQuarter + ", limit="
+        return "line=" + line + ", year=" + periodYear + ", limit="
                 + limit.amount().toPlainString() + " " + limit.currency();
     }
 }

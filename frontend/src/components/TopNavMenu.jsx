@@ -8,6 +8,7 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export const TOP_NAV_BUTTON =
   'relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-size-13 font-semibold text-ink-soft transition-colors duration-(--dur-fast) ease-standard hover:bg-neutral-bg hover:text-ink focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)';
+export const TOP_NAV_BUTTON_COMPACT = 'px-2';
 export const TOP_NAV_BUTTON_ACTIVE =
   'rounded-none text-(--accent) border-b-[3px] border-b-(--accent) hover:text-(--accent)';
 

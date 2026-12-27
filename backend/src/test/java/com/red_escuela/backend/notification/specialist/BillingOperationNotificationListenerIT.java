@@ -1,6 +1,7 @@
 package com.red_escuela.backend.notification.specialist;
 
 import com.red_escuela.backend.billing.events.AuthorizationRequestedEvent;
+import com.red_escuela.backend.billing.events.PriceChangeDecidedEvent;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.repository.RoleRepository;
@@ -18,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -61,7 +63,7 @@ class BillingOperationNotificationListenerIT extends AbstractIntegrationTest {
         Person director = persistDirector("6" + System.nanoTime());
         Long authorizationRequestId = System.nanoTime();
         AuthorizationRequestedEvent event = AuthorizationRequestedEvent.requestedFor(
-                authorizationRequestId, "CREDIT_NOTE", "DIRECTOR", "x".repeat(1000));
+                authorizationRequestId, "CREDIT_NOTE", "DIRECTOR", "x".repeat(1000), director.getId());
 
         transactionTemplate.executeWithoutResult(status -> eventPublisher.publishEvent(event));
 
@@ -73,5 +75,28 @@ class BillingOperationNotificationListenerIT extends AbstractIntegrationTest {
             assertThat(received).hasSize(1);
             assertThat(received.get(0).getMessage().length()).isLessThanOrEqualTo(Notification.MESSAGE_COLUMN_LENGTH);
         });
+    }
+
+    @Test
+    void priceDecisionNotifiesOnlyThePersonWhoProposedIt() {
+        Person proposer = persistDirector("7" + System.nanoTime());
+        Person otherDirector = persistDirector("8" + System.nanoTime());
+        Long priceVersionId = System.nanoTime();
+        PriceChangeDecidedEvent event = PriceChangeDecidedEvent.rejectedFor(
+                priceVersionId, 1L, "Cuota", LocalDate.of(2027, 3, 1), proposer.getId(), "Sin respaldo");
+
+        transactionTemplate.executeWithoutResult(status -> eventPublisher.publishEvent(event));
+
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
+            assertThat(receivedFor(proposer, priceVersionId)).hasSize(1);
+            assertThat(receivedFor(otherDirector, priceVersionId)).isEmpty();
+        });
+    }
+
+    private List<Notification> receivedFor(Person person, Long relatedEntityId) {
+        return notificationRepository.findByRecipientIdOrderByCreatedAtDesc(person.getId()).stream()
+                .filter(notification -> notification.getType() == NotificationType.PRICE_CHANGE_REJECTED
+                        && relatedEntityId.equals(notification.getRelatedEntityId()))
+                .toList();
     }
 }

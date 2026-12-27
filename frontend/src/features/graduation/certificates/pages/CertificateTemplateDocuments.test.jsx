@@ -48,6 +48,20 @@ async function openTab(user, name) {
   return screen.findByLabelText('Título del documento');
 }
 
+async function openReview(user) {
+  await user.click(await screen.findByRole('button', { name: 'Revisar cambios' }));
+  return within(await screen.findByRole('dialog'));
+}
+
+async function reviewAction(user, name) {
+  const review = await openReview(user);
+  return review.getByRole('button', { name });
+}
+
+async function saveFromReview(user) {
+  await user.click(await reviewAction(user, 'Guardar borrador'));
+}
+
 function recordRequests() {
   const requests = [];
   server.events.on('request:start', ({ request }) => requests.push(`${request.method} ${new URL(request.url).pathname}${new URL(request.url).search}`));
@@ -112,7 +126,7 @@ describe('CertificateTemplateEditor document tabs', () => {
 
     await user.clear(title);
     await user.type(title, 'REPORTE ANUAL');
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0].documentType).toBe('REPORT');
@@ -157,7 +171,7 @@ describe('CertificateTemplateEditor document tabs', () => {
     await user.paste('{holder} rindió {subjectName}');
 
     expect(screen.getByText('Marcador no permitido: {subjectName}.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+    expect(await reviewAction(user, 'Guardar borrador')).toBeDisabled();
   });
 
   it('accepts the markers of the document and saves the draft to its endpoint', async () => {
@@ -170,7 +184,7 @@ describe('CertificateTemplateEditor document tabs', () => {
     await user.clear(body);
     await user.click(body);
     await user.paste('{holder} rindió {subjectName} el {examDate}');
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0].documentType).toBe('EXAM_CERTIFICATE');
@@ -225,9 +239,10 @@ describe('CertificateTemplateEditor document tabs', () => {
 
     await openTab(user, 'Examen rendido');
 
-    expect(await screen.findAllByText(/Prof\. Elena Quiroga no tiene firma cargada\. Cargala en Firmantes para poder publicar\./)).not.toHaveLength(0);
+    const review = await openReview(user);
+    expect(await review.findByText(/Prof\. Elena Quiroga no tiene firma cargada\. Cargala en Firmantes para poder publicar\./)).toBeInTheDocument();
     expect(screen.getByText('Sin firma cargada')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Publicar' })).toBeDisabled();
+    expect(review.getByRole('button', { name: 'Publicar v4' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('publishes a document draft on its own endpoint', async () => {
@@ -245,15 +260,14 @@ describe('CertificateTemplateEditor document tabs', () => {
     renderPage();
 
     await openTab(user, 'Materias aprobadas');
-    const publish = screen.getByRole('button', { name: 'Publicar' });
-    await waitFor(() => expect(publish).toBeEnabled());
+    const publish = await reviewAction(user, 'Publicar v4');
+    await waitFor(() => expect(publish).not.toHaveAttribute('aria-disabled'));
     await user.click(publish);
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publicar v4' }));
 
     await waitFor(() => expect(published).toEqual(['APPROVED_SUBJECTS_CERTIFICATE']));
   });
 
-  it('discards a document draft on its own endpoint', async () => {
+  it('deletes a saved document draft on its own endpoint', async () => {
     const user = userEvent.setup({ delay: null });
     const discarded = [];
     server.use(
@@ -268,8 +282,8 @@ describe('CertificateTemplateEditor document tabs', () => {
     renderPage();
 
     await openTab(user, 'Inscripción a examen');
-    await user.click(screen.getByRole('button', { name: 'Descartar borrador' }));
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar borrador' }));
+    await user.click(await reviewAction(user, 'Eliminar borrador guardado'));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Eliminar borrador guardado' }));
 
     await waitFor(() => expect(discarded).toEqual(['EXAM_REGISTRATION_CERTIFICATE']));
   });
@@ -393,7 +407,7 @@ describe('CertificateTemplateEditor document tabs', () => {
 
     const title = await openTab(user, 'Alumno regular');
     await user.type(title, '!');
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     expect(await screen.findByText('Ese firmante no tiene permiso para firmar este tipo de documento.')).toBeInTheDocument();
     expect(title).toHaveValue('Certificado de aprobación!');

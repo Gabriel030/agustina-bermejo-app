@@ -19,7 +19,7 @@ import static org.mockito.Mockito.verify;
 class RequestRateLimitFilterTest {
 
     private final RequestRateLimitFilter filter = new RequestRateLimitFilter(
-            new JsonErrorResponseWriter(new ObjectMapper()), Clock.systemUTC(), 1000, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 1, 1, 1000, 1000, true);
+            new JsonErrorResponseWriter(new ObjectMapper()), Clock.systemUTC(), 1000, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 1, 1, 1000, 1000, 2, 2, true);
 
     @AfterEach
     void clearContext() {
@@ -110,6 +110,33 @@ class RequestRateLimitFilterTest {
         assertThat(call("POST", "/prospects/by-staff", "10.0.0.1").getStatus()).isEqualTo(200);
     }
 
+    private final RequestRateLimitFilter feedbackFilter = new RequestRateLimitFilter(
+            new JsonErrorResponseWriter(new ObjectMapper()), Clock.systemUTC(), 1000, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 1000, 1000, 1000, 1000, 2, 2, true);
+
+    @Test
+    void submitFeedbackIsRateLimitedPerUser() throws Exception {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(7L, null, java.util.List.of()));
+        assertThat(callWith(feedbackFilter, "/feedback", "10.0.0.1").getStatus()).isEqualTo(200);
+        assertThat(callWith(feedbackFilter, "/feedback", "10.0.0.1").getStatus()).isEqualTo(200);
+
+        MockHttpServletResponse limited = callWith(feedbackFilter, "/feedback", "10.0.0.1");
+
+        assertThat(limited.getStatus()).isEqualTo(429);
+        assertThat(limited.getContentAsString()).contains("\"code\":\"FEEDBACK_RATE_LIMITED\"");
+        assertThat(Long.parseLong(limited.getHeader("Retry-After"))).isBetween(1L, 3600L);
+    }
+
+    @Test
+    void rateLimitOfOneUserDoesNotAffectAnother() throws Exception {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(7L, null, java.util.List.of()));
+        callWith(feedbackFilter, "/feedback", "10.0.0.1");
+        callWith(feedbackFilter, "/feedback", "10.0.0.1");
+        assertThat(callWith(feedbackFilter, "/feedback", "10.0.0.1").getStatus()).isEqualTo(429);
+
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(8L, null, java.util.List.of()));
+        assertThat(callWith(feedbackFilter, "/feedback", "10.0.0.1").getStatus()).isEqualTo(200);
+    }
+
     @Test
     void theForwardedForHeaderIsIgnoredSoItCannotBeUsedToEvadeTheLimit() throws Exception {
         call("POST", "/prospects", "10.0.0.5");
@@ -155,7 +182,7 @@ class RequestRateLimitFilterTest {
 
     private RequestRateLimitFilter tunnelFilter(int perIpCapacity, int globalCapacity, boolean tunnelActive) {
         return new RequestRateLimitFilter(new JsonErrorResponseWriter(new ObjectMapper()), Clock.systemUTC(), 1000,
-                perIpCapacity, perIpCapacity, 2, 2, 2, 2, 2, 2, 3, 3, 1, 1, globalCapacity, globalCapacity, tunnelActive);
+                perIpCapacity, perIpCapacity, 2, 2, 2, 2, 2, 2, 3, 3, 1, 1, globalCapacity, globalCapacity, 2, 2, tunnelActive);
     }
 
     private MockHttpServletResponse callWith(RequestRateLimitFilter target, String path, String remoteAddr) throws Exception {

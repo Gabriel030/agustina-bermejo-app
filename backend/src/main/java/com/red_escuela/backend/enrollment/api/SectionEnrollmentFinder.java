@@ -209,4 +209,8 @@ public class SectionEnrollmentFinder {
     public List<CourseSubjectSectionEnrollment> findMembersOfCourseSection(Long sectionId) {
         return courseEnrollmentRepository.findByCourseSubjectSectionIdAndStatusIn(sectionId, MEMBER_STATUSES);
     }
+
+    public List<CourseSubjectSectionEnrollment> findCourseEnrollmentsWithSection(java.util.Collection<Long> ids) {
+        return courseEnrollmentRepository.findWithSectionByIdIn(ids);
+    }
 }

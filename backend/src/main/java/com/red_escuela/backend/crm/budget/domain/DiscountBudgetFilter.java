@@ -6,32 +6,29 @@ import java.util.List;
 import java.util.Set;
 
 public record DiscountBudgetFilter(
-        Set<DiscountBudgetCategory> categories,
+        Set<DiscountBudgetLine> lines,
         Set<Integer> years,
-        Set<Integer> quarters,
         BigDecimal limitFrom,
         BigDecimal limitTo) {
 
     public enum Column {
-        CATEGORY,
-        YEAR,
-        QUARTER
+        LINE,
+        YEAR
     }
 
-    public static DiscountBudgetFilter of(List<DiscountBudgetCategory> categories, List<Integer> years,
-                                          List<Integer> quarters, BigDecimal limitFrom, BigDecimal limitTo) {
-        return new DiscountBudgetFilter(distinct(categories), distinct(years), distinct(quarters), limitFrom, limitTo);
+    public static DiscountBudgetFilter of(List<DiscountBudgetLine> lines, List<Integer> years, BigDecimal limitFrom,
+                                          BigDecimal limitTo) {
+        return new DiscountBudgetFilter(distinct(lines), distinct(years), limitFrom, limitTo);
     }
 
     public static DiscountBudgetFilter none() {
-        return new DiscountBudgetFilter(Set.of(), Set.of(), Set.of(), null, null);
+        return new DiscountBudgetFilter(Set.of(), Set.of(), null, null);
     }
 
     public DiscountBudgetFilter without(Column column) {
         return switch (column) {
-            case CATEGORY -> new DiscountBudgetFilter(Set.of(), years, quarters, limitFrom, limitTo);
-            case YEAR -> new DiscountBudgetFilter(categories, Set.of(), quarters, limitFrom, limitTo);
-            case QUARTER -> new DiscountBudgetFilter(categories, years, Set.of(), limitFrom, limitTo);
+            case LINE -> new DiscountBudgetFilter(Set.of(), years, limitFrom, limitTo);
+            case YEAR -> new DiscountBudgetFilter(lines, Set.of(), limitFrom, limitTo);
         };
     }
 

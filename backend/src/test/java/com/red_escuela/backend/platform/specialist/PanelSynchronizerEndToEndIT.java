@@ -13,10 +13,14 @@ import com.red_escuela.backend.shared.time.MutableClock;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -33,6 +37,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -44,6 +50,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.platform.panel-client.credential=ic_end-to-end-credential",
         "app.platform.panel-client.tick=PT1H",
         "app.platform.panel-client.initial-delay=PT1H"})
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
 
     private static final int PORT = freePort();
@@ -98,6 +105,8 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
 
     @AfterEach
     void restoreState() {
+        jdbc.update("delete from platform_institute_branding_command");
+        jdbc.update("delete from institution_branding");
         jdbc.update("delete from platform_instance_sample");
         jdbc.update("delete from platform_institute_feature_change");
         jdbc.update("delete from platform_institute_module");
@@ -109,6 +118,7 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
     }
 
     @Test
+    @Order(1)
     void theInstallationReportsItsModulesAppliesTheChangesRequestedByThePanelAndReportsTheOutcome() throws Exception {
         synchronizer.synchronizeIfDue();
 
@@ -156,6 +166,44 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
         assertThat(changeStatus("NOT_A_MODULE")).isEqualTo("REJECTED");
         assertThat(jdbc.queryForObject("select rejection_code from platform_institute_feature_change where code = 'NOT_A_MODULE'", String.class))
                 .isEqualTo("UNKNOWN_FEATURE");
+    }
+
+    @Test
+    @Order(2)
+    void theInstallationAppliesTheLogoRequestedByThePanelWithoutAuthorAndReportsTheOutcome() throws Exception {
+        byte[] svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"></svg>".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        mockMvc.perform(multipart("/platform/institutes/" + instituteId + "/branding/LIGHT").file(new MockMultipartFile("file", "logo.svg", "image/svg+xml", svg))
+                        .with(request -> {
+                            request.setMethod("PUT");
+                            return request;
+                        }).header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isAccepted());
+        MutableClock.INSTANCE.advance(Duration.ofHours(3));
+
+        synchronizer.synchronizeIfDue();
+
+        assertThat(jdbc.queryForObject("select content_type from institution_branding where kind = 'LIGHT'", String.class)).isEqualTo("image/svg+xml");
+        assertThat(jdbc.queryForObject("select updated_by_id from institution_branding where kind = 'LIGHT'", Long.class)).isNull();
+        assertThat(brandingStatus("LIGHT")).isEqualTo("PENDING");
+
+        synchronizer.synchronizeIfDue();
+
+        assertThat(brandingStatus("LIGHT")).isEqualTo("APPLIED");
+        assertThat(jdbc.queryForObject("select count(*) from platform_institute_branding_command where content is not null", Long.class)).isZero();
+
+        mockMvc.perform(delete("/platform/institutes/" + instituteId + "/branding/LIGHT").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isAccepted());
+        MutableClock.INSTANCE.advance(Duration.ofMinutes(10));
+        synchronizer.synchronizeIfDue();
+        synchronizer.synchronizeIfDue();
+
+        assertThat(jdbc.queryForObject("select count(*) from institution_branding", Long.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from platform_institute_branding_command where status = 'APPLIED'", Long.class)).isEqualTo(2L);
+    }
+
+    private String brandingStatus(String kind) {
+        return jdbc.queryForObject(
+                "select status from platform_institute_branding_command where institute_id = ? and kind = ? order by id desc limit 1", String.class, instituteId, kind);
     }
 
     private boolean reportedAnalytics() {

@@ -7,12 +7,16 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
@@ -69,6 +73,54 @@ public class FileStorageService {
             return uploadsDirectory.relativize(dest).toString();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    public StoredFeedbackImage storeFeedbackImage(UUID submissionId, MultipartFile file) {
+        byte[] content = readContent(file);
+        String extension = realImageExtensionOf(content, declaredContentType(file));
+        Path directory = uploadsDirectory.resolve("feedback").resolve(submissionId.toString());
+        try {
+            Files.createDirectories(directory);
+            Path destination = directory.resolve(UUID.randomUUID() + "." + extension);
+            Files.write(destination, content);
+            return new StoredFeedbackImage(uploadsDirectory.relativize(destination).toString(), "jpg".equals(extension) ? "image/jpeg" : "image/png",
+                    content.length, sha256Of(content));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static byte[] readContent(MultipartFile file) {
+        try {
+            return file.getBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String realImageExtensionOf(byte[] content, String declaredContentType) {
+        for (String extension : new String[]{"jpg", "png"}) {
+            if (hasSignature(extension, content)) {
+                return extension;
+            }
+        }
+        throw new UnsupportedFileTypeException(declaredContentType);
+    }
+
+    private static boolean hasSignature(String extension, byte[] content) {
+        try {
+            return UploadedFileSignature.matches(extension, new ByteArrayInputStream(content));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String sha256Of(byte[] content) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 

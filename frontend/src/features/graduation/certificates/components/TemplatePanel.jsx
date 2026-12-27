@@ -2,19 +2,22 @@ import { useState } from 'react';
 import { FieldError } from '@/components/FieldError';
 import { History, Eye, Construction, FileText } from 'lucide-react';
 import { describeError } from '@/api/describeError';
+import { ChangesBar } from '@/components/ChangesBar';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
+import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useReturnFocus } from '@/features/graduation/certificates/hooks/useReturnFocus';
-import { TemplateStatusHint } from '@/features/graduation/certificates/components/TemplateActionsBar';
 import { TemplateHistorySheet } from '@/features/graduation/certificates/components/TemplateHistorySheet';
 import { TemplateLogoField } from '@/features/graduation/certificates/components/TemplateLogoField';
 import { TemplatePreviewDialog, TemplatePreviewPanel } from '@/features/graduation/certificates/components/TemplatePreview';
+import { TemplateReviewDialog } from '@/features/graduation/certificates/components/TemplateReviewDialog';
 import { TemplateSignatories } from '@/features/graduation/certificates/components/TemplateSignatories';
 import { TemplateTextFields } from '@/features/graduation/certificates/components/TemplateTextFields';
 import {
@@ -27,6 +30,7 @@ import {
 import {
   baselineOf,
   canPublish,
+  comparisonOf,
   contentFromForm,
   isSameForm,
   publishBlockerOf,
@@ -36,6 +40,7 @@ import {
 } from '@/features/graduation/certificates/lib/certificateTemplate';
 
 const WIDE_QUERY = '(min-width: 1280px)';
+const CHANGES_BAR_INFO = 'Guardar el borrador no cambia lo que usan las emisiones. Al publicar, las emisiones nuevas usan la versión nueva.';
 
 function PanelSkeleton() {
   return (
@@ -69,6 +74,18 @@ function defaultHintOf({ template }) {
   return 'Completá los datos y guardá el borrador para empezar.';
 }
 
+function discardEditsDescriptionOf({ draftVersion }) {
+  const base = 'Se pierden las ediciones de esta pantalla.';
+  if (draftVersion == null) return base;
+  return `${base} El borrador guardado (v${draftVersion}) se conserva.`;
+}
+
+function deleteDraftDescriptionOf({ template, dirty, draftVersion }) {
+  const fallback = template.published ? `La plantilla vuelve a la versión publicada v${template.published.versionNumber}` : 'La plantilla queda sin configurar';
+  const unsaved = dirty ? ' Tus cambios sin guardar también se descartan.' : '';
+  return `Se elimina el borrador v${draftVersion}. ${fallback}.${unsaved}`;
+}
+
 export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }) {
   const tab = tabOf(templateKey);
   const template = useCertificateTemplate(templateKey);
@@ -79,15 +96,14 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
   const wide = useMediaQuery(WIDE_QUERY);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [confirmPublish, setConfirmPublish] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [confirmDiscardEdits, setConfirmDiscardEdits] = useState(false);
+  const [confirmDeleteDraft, setConfirmDeleteDraft] = useState(false);
   const [actionError, setActionError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [basedOnVersionNumber, setBasedOnVersionNumber] = useState(null);
   const historyFocus = useReturnFocus();
   const previewFocus = useReturnFocus();
-  const publishFocus = useReturnFocus();
-  const discardFocus = useReturnFocus();
 
   if (template.isPending) return <PanelSkeleton />;
   if (template.isError) return <PanelLoadError error={template.error} onRetry={template.refetch} />;
@@ -103,8 +119,10 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
   const showRequired = dirty || !neverConfigured;
   const blocker = publishBlockerOf({ template: data, dirty, form, signatories: signatories.data, templateKey, allowedMarkers: data.allowedMarkers });
   const publishable = canPublish({ template: data, dirty, form, signatories: signatories.data, templateKey, allowedMarkers: data.allowedMarkers });
-  const hint = notice ?? blocker ?? defaultHintOf({ template: data });
-  const nextVersion = data.draft?.versionNumber;
+  const draftVersion = data.draft?.versionNumber ?? null;
+  const comparison = comparisonOf({ template: data, form, dirty, signatories: signatories.data, templateKey });
+  const changedCount = comparison.rows.filter((row) => !row.unchanged).length;
+  const savedDraftLabel = draftVersion == null ? undefined : `Hay un borrador guardado (v${draftVersion})`;
 
   function change(next) {
     setNotice(null);
@@ -124,17 +142,18 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
     }
   }
 
-  async function discardDraft() {
+  async function deleteDraft() {
     setActionError(null);
     try {
       await discard.mutateAsync();
       setBasedOnVersionNumber(null);
       onSettled();
-      setNotice('Borrador descartado.');
+      setReviewOpen(false);
+      setNotice('Borrador eliminado.');
     } catch (error) {
       setActionError(describeError(error).message);
     } finally {
-      setConfirmDiscard(false);
+      setConfirmDeleteDraft(false);
     }
   }
 
@@ -143,12 +162,18 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
     try {
       await publish.mutateAsync();
       onSettled();
-      setNotice(`Versión ${nextVersion} publicada.`);
+      setReviewOpen(false);
+      setNotice(`Versión ${draftVersion} publicada.`);
     } catch (error) {
       setActionError(describeError(error).message);
-    } finally {
-      setConfirmPublish(false);
     }
+  }
+
+  function discardEdits() {
+    setConfirmDiscardEdits(false);
+    setActionError(null);
+    setNotice(null);
+    onEdit(null);
   }
 
   function useVersionAsBase(baseForm, number) {
@@ -186,9 +211,13 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
           )}
         </div>
 
-        {readOnly && <TemplateStatusHint readOnly status={status} hint={hint} />}
+        {notice && (
+          <Notice tone="success" role="status">
+            {notice}
+          </Notice>
+        )}
 
-        {actionError && (
+        {actionError && !reviewOpen && (
           <FieldError className="text-size-14 font-medium">
             {actionError}
           </FieldError>
@@ -228,27 +257,23 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
           />
         </Card>
 
-        {!readOnly && (
-          <TemplateStatusHint
-            status={status}
-            hint={hint}
-            edit={{
-              canDiscard: Boolean(data.draft) && !dirty,
-              canSave: dirty && !hasErrors,
-              canPublish: publishable,
-              saving: save.isPending,
-              onDiscard: (event) => {
-                discardFocus.remember(event);
-                setConfirmDiscard(true);
-              },
-              onSave: saveDraft,
-              onPublish: (event) => {
-                publishFocus.remember(event);
-                setConfirmPublish(true);
-              },
-            }}
-          />
-        )}
+        <div className="flex flex-col gap-3">
+          <div>
+            <StatusPill tone={status.tone}>{status.label}</StatusPill>
+          </div>
+          {readOnly ? (
+            <ChangesBar readOnly changeCount={0} aria-label="Cambios de la plantilla" info={defaultHintOf({ template: data })} />
+          ) : (
+            <ChangesBar
+              changeCount={changedCount}
+              savedDraftLabel={savedDraftLabel}
+              aria-label="Cambios de la plantilla"
+              info={CHANGES_BAR_INFO}
+              onDiscard={() => setConfirmDiscardEdits(true)}
+              onReview={() => setReviewOpen(true)}
+            />
+          )}
+        </div>
       </div>
 
       {wide && (
@@ -267,26 +292,41 @@ export function TemplatePanel({ templateKey, readOnly, edit, onEdit, onSettled }
         onUseAsBase={useVersionAsBase}
         onCloseAutoFocus={historyFocus.onCloseAutoFocus}
       />
+      {!readOnly && (
+        <TemplateReviewDialog
+          open={reviewOpen}
+          onOpenChange={setReviewOpen}
+          documentName={tab.documentName}
+          comparison={comparison}
+          draftVersion={draftVersion}
+          hasDraft={draftVersion != null}
+          canSave={dirty && !hasErrors}
+          saving={save.isPending}
+          onSave={saveDraft}
+          canPublish={publishable}
+          publishBlocker={blocker}
+          publishing={publish.isPending}
+          onPublish={publishDraft}
+          onDeleteDraft={() => setConfirmDeleteDraft(true)}
+          error={actionError}
+        />
+      )}
       <ConfirmActionDialog
-        open={confirmPublish}
-        onOpenChange={setConfirmPublish}
-        title={`Publicar la versión ${nextVersion}`}
-        description={`Las emisiones nuevas de «${tab.documentName}» van a usar esta versión. Los documentos ya emitidos conservan la suya y no cambian: cada versión publicada queda guardada tal cual y no se puede editar. Para corregir algo después, se publica una versión nueva.`}
-        confirmLabel={`Publicar v${nextVersion}`}
-        confirmVariant="primary"
-        pending={publish.isPending}
-        onConfirm={publishDraft}
-        onCloseAutoFocus={publishFocus.onCloseAutoFocus}
+        open={confirmDiscardEdits}
+        onOpenChange={setConfirmDiscardEdits}
+        title="Descartar los cambios sin guardar"
+        description={discardEditsDescriptionOf({ draftVersion })}
+        confirmLabel="Descartar cambios"
+        onConfirm={discardEdits}
       />
       <ConfirmActionDialog
-        open={confirmDiscard}
-        onOpenChange={setConfirmDiscard}
-        title="Descartar el borrador"
-        description="Se elimina y la plantilla vuelve a la última versión publicada. Perdés lo que editaste desde entonces."
-        confirmLabel="Descartar borrador"
+        open={confirmDeleteDraft}
+        onOpenChange={setConfirmDeleteDraft}
+        title={`Eliminar el borrador v${draftVersion}`}
+        description={deleteDraftDescriptionOf({ template: data, dirty, draftVersion })}
+        confirmLabel="Eliminar borrador guardado"
         pending={discard.isPending}
-        onConfirm={discardDraft}
-        onCloseAutoFocus={discardFocus.onCloseAutoFocus}
+        onConfirm={deleteDraft}
       />
     </div>
   );

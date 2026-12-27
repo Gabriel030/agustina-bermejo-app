@@ -38,6 +38,13 @@ export function useConfirmBroadcast() {
   });
 }
 
+export function useBroadcastChannels() {
+  return useQuery({
+    queryKey: ['broadcast-channels'],
+    queryFn: () => apiFetch('/broadcasts/channels'),
+  });
+}
+
 export function useMessageTemplates(channel) {
   return useQuery({
     queryKey: ['message-templates', { channel }],

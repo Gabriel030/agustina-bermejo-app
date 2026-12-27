@@ -9,7 +9,7 @@ export const TERM_TYPE_OPTIONS = Object.entries(TERM_TYPE_LABELS).map(([value, l
 
 export const TERM_STATUS_LABELS = { ACTIVE: 'Activo', INACTIVE: 'Inactivo' };
 
-export const TERM_PHASE_LABELS = { current: 'Activo', upcoming: 'Próximo', closed: 'Cerrado', inactive: 'Inactivo' };
+export const TERM_PHASE_LABELS = { current: 'Activo', upcoming: 'Próximo', closed: 'Cerrado' };
 
 export function todayDateOnly(now = new Date()) {
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -18,7 +18,6 @@ export function todayDateOnly(now = new Date()) {
 }
 
 export function termPhaseOf(term, today = todayDateOnly()) {
-  if (term.status !== 'ACTIVE') return 'inactive';
   if (term.startDate && today < dateOnly(term.startDate)) return 'upcoming';
   if (term.endDate && today > dateOnly(term.endDate)) return 'closed';
   return 'current';

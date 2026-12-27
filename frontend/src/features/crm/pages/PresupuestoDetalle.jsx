@@ -1,6 +1,7 @@
 import { Receipt } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { DisabledReason } from '@/components/DisabledReason';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/Card';
@@ -22,7 +23,7 @@ import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { useBudgetEntries, useBudgetEntryFacets, useDiscountBudget } from '@/features/crm/hooks/useDiscountBudgets';
 import { useGridUrlState } from '@/features/crm/hooks/useGridUrlState';
 import {
-  BUDGET_CATEGORY_LABEL,
+  BUDGET_LINE_LABEL,
   ENTRY_GRID_COLUMNS,
   ENTRY_PAGE_SIZE,
   ENTRY_TYPE_LABEL,
@@ -35,6 +36,7 @@ import {
 import { totalPagesOf } from '@/features/crm/lib/prospectCrm';
 
 const MANAGE_PERMISSION = 'crm.manage_budget';
+const EDIT_LOCKED_REASON = 'Los topes los carga Dirección.';
 
 function buildColumns() {
   return [
@@ -130,7 +132,7 @@ export function PresupuestoDetalle() {
 
   const forbidden = [budget, entries].some((query) => query.isError && !query.data && query.error?.status === 403);
   const missing = budget.isError && budget.error?.status === 404;
-  const title = budget.data ? `${BUDGET_CATEGORY_LABEL[budget.data.category]} · ${periodLabel(budget.data)}` : 'Presupuesto';
+  const title = budget.data ? `${BUDGET_LINE_LABEL[budget.data.line]} · ${periodLabel(budget.data)}` : 'Presupuesto';
   const emptyNode = isFiltered ? (
     <EmptyState
       title="Ningún movimiento coincide"
@@ -198,17 +200,19 @@ export function PresupuestoDetalle() {
   return (
     <PageContainer
       title={title}
-      description="Cómo se usó el tope de este trimestre"
+      description="Cómo se usó el tope de este año"
       action={
         budget.data && !forbidden && (
-          <Button
-            type="button"
-            className="max-md:h-11"
-            disabled={!canManage}
-            onClick={(event) => setEditing({ trigger: event.currentTarget })}
-          >
-            Editar tope
-          </Button>
+          <DisabledReason reason={canManage ? null : EDIT_LOCKED_REASON}>
+            <Button
+              type="button"
+              className="max-md:h-11"
+              disabled={!canManage}
+              onClick={(event) => setEditing({ trigger: event.currentTarget })}
+            >
+              Editar tope
+            </Button>
+          </DisabledReason>
         )
       }
     >

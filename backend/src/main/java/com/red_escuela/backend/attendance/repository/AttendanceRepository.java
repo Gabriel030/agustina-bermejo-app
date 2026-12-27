@@ -3,6 +3,7 @@ package com.red_escuela.backend.attendance.repository;
 import com.red_escuela.backend.attendance.entity.Attendance;
 import com.red_escuela.backend.attendance.entity.AttendanceStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;
@@ -152,4 +153,15 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     List<Attendance> findByCourseSubjectSectionEnrollment_CourseSubjectSection_IdAndClassDate(Long courseSubjectSectionId, LocalDate classDate);
 
     boolean existsByProgramSubjectSectionEnrollment_SubjectSection_IdAndClassDate(Long subjectSectionId, LocalDate classDate);
+
+    @Query("""
+            select distinct new com.red_escuela.backend.attendance.repository.AttendanceSectionDay(
+                   a.programSubjectSectionEnrollment.subjectSection.id, a.classDate)
+            from Attendance a where a.id in :ids
+            """)
+    List<AttendanceSectionDay> sectionDaysOf(@Param("ids") Collection<Long> ids);
+
+    @Modifying
+    @Query("delete from Attendance a where a.id in :ids")
+    int deleteByIdIn(@Param("ids") Collection<Long> ids);
 }

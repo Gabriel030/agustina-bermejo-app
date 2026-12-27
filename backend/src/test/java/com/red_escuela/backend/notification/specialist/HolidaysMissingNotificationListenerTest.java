@@ -44,15 +44,16 @@ class HolidaysMissingNotificationListenerTest {
     }
 
     @Test
-    void theTopicResolvesToThePeopleWithTheAdministrativeRoleOnly() {
+    void theTopicResolvesToThePeopleWithTheAdministrativeAndSubdirectorRoles() {
         PersonRecipientFinder finder = mock(PersonRecipientFinder.class);
         Person administrative = new Person();
         administrative.setId(1L);
+        Person subdirector = new Person();
+        subdirector.setId(2L);
         when(finder.findByRoleName("ADMINISTRATIVO")).thenReturn(List.of(administrative));
+        when(finder.findByRoleName("SUBDIRECTOR")).thenReturn(List.of(subdirector));
 
-        assertThat(NotificationTopic.HOLIDAY_CALENDAR_ADMINISTRATION.resolve(finder)).containsExactly(administrative);
-        verify(finder).findByRoleName("ADMINISTRATIVO");
-        org.mockito.Mockito.verifyNoMoreInteractions(finder);
+        assertThat(NotificationTopic.HOLIDAY_CALENDAR_ADMINISTRATION.resolve(finder)).containsExactlyInAnyOrder(administrative, subdirector);
     }
 
     @Test

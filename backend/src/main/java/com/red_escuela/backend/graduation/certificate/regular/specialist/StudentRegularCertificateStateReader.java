@@ -82,8 +82,8 @@ public class StudentRegularCertificateStateReader {
 
     private Optional<RegularCertificateRequest> pendingOf(RegularityKind kind, Long enrollmentId) {
         return kind == RegularityKind.PROGRAM
-                ? requestRepository.findFirstByProgramEnrollmentIdAndOutcomeOrderByRequestedAtDesc(enrollmentId, RegularRequestOutcome.PENDING_STAFF)
-                : requestRepository.findFirstByCourseEnrollmentIdAndOutcomeOrderByRequestedAtDesc(enrollmentId, RegularRequestOutcome.PENDING_STAFF);
+                ? requestRepository.findFirstByProgramEnrollmentIdAndOutcomeInOrderByRequestedAtDesc(enrollmentId, RegularRequestOutcome.AWAITING_STAFF)
+                : requestRepository.findFirstByCourseEnrollmentIdAndOutcomeInOrderByRequestedAtDesc(enrollmentId, RegularRequestOutcome.AWAITING_STAFF);
     }
 
     private Optional<RegularCertificateRequest> latestOf(RegularityKind kind, Long enrollmentId) {

@@ -2,9 +2,9 @@
 title: Ingresar con huella
 section: first-day
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
-status: borrador
+status: publicado
 screens: ["/perfil", "/login"]
-last_review: 2026-12-21
+last_review: 2026-12-24
 ---
 
 ## Para qué sirve
@@ -21,7 +21,7 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 
 1. Ingresá con tu usuario y tu contraseña desde el dispositivo que querés usar.
 2. Entrá a Mi perfil, solapa «Seguridad».
-3. En «Ingreso con huella», tocá «Activar ingreso con huella».
+3. En «Ingreso con huella», tocá «Activar ingreso con huella» (si ya tenés otro dispositivo activado, el botón dice «Activar en este dispositivo»).
 4. Escribí tu «Contraseña actual» y tocá «Continuar». Si ingresás solo con Google, dejala vacía.
 5. Confirmá con la huella, el rostro o el PIN cuando el dispositivo te lo pida.
 6. Escribí un «Nombre» para reconocer el dispositivo (por ejemplo, «Mi celular») y tocá «Guardar».

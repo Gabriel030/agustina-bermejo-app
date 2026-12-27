@@ -8,6 +8,7 @@ import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
+import { formatearFecha } from '@/lib/comisiones';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
@@ -47,6 +48,18 @@ function matchesNameOrEmail(person, term) {
   return normalizeText(`${person.nombre} ${person.apellido} ${person.apellido} ${person.nombre} ${person.email}`).includes(needle);
 }
 
+function dateColumn({ id, header, filterTitle, accessorKey }) {
+  return {
+    id,
+    header,
+    accessorFn: (person) => person[accessorKey],
+    meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle },
+    cell: ({ row }) => (
+      <span className="text-size-13 text-ink-soft">{formatearFecha(row.original[accessorKey]) ?? '—'}</span>
+    ),
+  };
+}
+
 function buildColumns({ withDni }) {
   return [
     {
@@ -79,6 +92,12 @@ function buildColumns({ withDni }) {
       meta: { filterable: true, filterTitle: 'rol' },
       cell: ({ row }) => <StatusPill tone="neutral">{ETIQUETA_ROL[row.original.role] ?? row.original.role}</StatusPill>,
     },
+    ...(withDni
+      ? []
+      : [
+          dateColumn({ id: 'createdAt', header: 'Alta', filterTitle: 'alta', accessorKey: 'createdAt' }),
+          dateColumn({ id: 'lastAccessAt', header: 'Último acceso', filterTitle: 'último acceso', accessorKey: 'lastAccessAt' }),
+        ]),
   ];
 }
 

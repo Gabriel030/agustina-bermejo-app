@@ -1,5 +1,5 @@
 ---
-title: Configurar los tipos de inasistencia y las reincorporaciones
+title: Configurar los tipos de inasistencia, las reincorporaciones y el umbral de riesgo
 section: institution
 roles: [director]
 status: borrador
@@ -9,7 +9,7 @@ last_review: 2026-12-21
 
 ## Para qué sirve
 
-Para definir cuánto pesa cada tipo de inasistencia en el límite de inasistencias de una comisión y cuántas veces puede reincorporarse un alumno libre por inasistencias en un ciclo.
+Para definir cuánto pesa cada tipo de inasistencia en el límite de inasistencias de una comisión cuántas veces puede reincorporarse un alumno libre por inasistencias en un ciclo y desde qué porcentaje de las inasistencias permitidas un alumno figura como cerca del máximo.
 
 ## Quién puede
 
@@ -22,6 +22,7 @@ Solo el Director. Se entra desde el menú Instituto, en «Configuración de asis
 3. Tocá una fila para cambiar el nombre o la ponderación de un tipo, o para desactivarlo o reactivarlo.
 4. Abajo, en «Reincorporaciones», activá «Permitir reincorporaciones», escribí el «Tope por alumno y ciclo» (número entero de 1 o más) y tocá «Revisar cambios».
 5. En la confirmación mirá la tabla «Hoy / Nuevo / Diferencia» y tocá «Aplicar tope».
+6. En «Umbral de riesgo», escribí el porcentaje (número entero de 1 a 100) y tocá «Revisar cambios». Confirmá con «Aplicar umbral».
 
 ## Reglas
 
@@ -30,10 +31,13 @@ Solo el Director. Se entra desde el menú Instituto, en «Configuración de asis
 - Una inasistencia sin tipo cuenta completa.
 - No hay un tope por defecto: mientras no lo fijes, nadie puede reincorporar alumnos.
 - Una vez habilitadas las reincorporaciones, solo se puede cambiar el tope.
+- El umbral de riesgo es 80 % mientras no lo cambies. Con 80 %, un alumno figura cerca del máximo cuando ya consumió el 80 % de las inasistencias permitidas.
+- Cada cambio del umbral queda en la auditoría con quién lo hizo.
 
 ## Qué pasa después
 
 - El límite de inasistencias de cada comisión se calcula con la ponderación de cada inasistencia.
+- El padrón, las listas de alumnos en riesgo y los conteos del Inicio usan el umbral nuevo de inmediato.
 - Un alumno reincorporado deja de figurar como libre en esa comisión; sus faltas y su historial no se modifican.
 
 ## Errores comunes

@@ -123,7 +123,7 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void subdirectorTokenGrantsAdministrativeAuthorityAndNeverDirector() throws Exception {
+    void givenSubdirectorToken_whenFiltering_thenOnlyTheSubdirectorAuthorityIsGranted() throws Exception {
         String token = jwtService.generateAccessToken(personWithRoles("SUBDIRECTOR"));
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Bearer " + token);
@@ -132,7 +132,7 @@ class JwtAuthenticationFilterTest {
 
         assertThat(SecurityContextHolder.getContext().getAuthentication().getAuthorities())
                 .extracting(GrantedAuthority::getAuthority)
-                .containsExactlyInAnyOrder("ROLE_SUBDIRECTOR", "ROLE_ADMINISTRATIVO");
+                .containsExactly("ROLE_SUBDIRECTOR");
     }
 
     @Test

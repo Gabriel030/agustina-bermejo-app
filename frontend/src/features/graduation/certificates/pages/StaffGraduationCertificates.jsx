@@ -26,6 +26,8 @@ import {
   isSelectable,
   resolveFilters,
   singleKindOf,
+  singleStatusOf,
+  titleNameOf,
 } from '@/features/graduation/certificates/lib/staffGraduationCertificates';
 
 export function StaffGraduationCertificates() {
@@ -44,7 +46,9 @@ export function StaffGraduationCertificates() {
 
   const kind = singleKindOf(filters);
   const counts = useGraduationCertificateCounts();
-  const eligible = useEligibleGraduates({ kind, query, page });
+  const status = singleStatusOf(filters);
+  const titleName = titleNameOf(filters);
+  const eligible = useEligibleGraduates({ kind, status, titleName, query, page });
   const issueBatch = useIssueGraduationBatch();
   const previewCertificate = usePreviewGraduationCertificate();
 

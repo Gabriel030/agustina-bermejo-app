@@ -1,32 +1,30 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.RoleNotAssignableByActorException;
-import com.red_escuela.backend.identity.policy.StaffVisibilityPolicy;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.List;
 
 @Service
 public class StaffRoleAssignmentPolicy {
     public static final Set<String> STAFF_ROLES = Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR");
 
-    private static final Map<String, Set<String>> CREATABLE_ROLES_BY_ROLE = Map.of(
-            "ADMINISTRATIVO", Set.of("DOCENTE", "PRECEPTOR"),
-            "SUBDIRECTOR", Set.of("DOCENTE", "PRECEPTOR"),
-            "DIRECTOR", Set.of("ADMINISTRATIVO", "SUBDIRECTOR"));
-
     private final CurrentPersonService currentPersonService;
 
     private final EmailChangeRequester emailChangeRequester;
 
-    public StaffRoleAssignmentPolicy(CurrentPersonService currentPersonService, EmailChangeRequester emailChangeRequester) {
+    private final RoleManagementFinder roleManagementFinder;
+
+    public StaffRoleAssignmentPolicy(CurrentPersonService currentPersonService, EmailChangeRequester emailChangeRequester,
+                                     RoleManagementFinder roleManagementFinder) {
         this.currentPersonService = currentPersonService;
         this.emailChangeRequester = emailChangeRequester;
+        this.roleManagementFinder = roleManagementFinder;
     }
 
     public void requireNoEmailChangeInFlight(Person target) {
@@ -38,10 +36,9 @@ public class StaffRoleAssignmentPolicy {
             throw new RoleNotAssignableByActorException("desconocido");
         }
         Person actor = currentPersonService.resolveCurrentPerson();
-        boolean autorizado = actor.getRoles().stream()
-                .map(Role::getName)
-                .anyMatch(actorRole -> CREATABLE_ROLES_BY_ROLE.getOrDefault(actorRole, Set.of()).contains(targetRole));
-        if (!autorizado) {
+        List<String> actorRoleNames = actor.getRoles().stream().map(Role::getName).toList();
+        boolean authorized = roleManagementFinder.assignableRoleNames(actorRoleNames).contains(targetRole);
+        if (!authorized) {
             throw new RoleNotAssignableByActorException(targetRole);
         }
     }
@@ -56,7 +53,8 @@ public class StaffRoleAssignmentPolicy {
 
     public Set<String> visibleRolesForCurrentActor() {
         Person actor = currentPersonService.resolveCurrentPerson();
-        return StaffVisibilityPolicy.visibleRoles(actor.getRoles().stream().map(Role::getName).toList());
+        List<String> actorRoleNames = actor.getRoles().stream().map(Role::getName).toList();
+        return roleManagementFinder.visibleRoleNames(actorRoleNames);
     }
 
     public String resolveStaffRole(Person person) {

@@ -68,6 +68,14 @@ export function useInvitationWaveSettings({ enabled = true } = {}) {
   });
 }
 
+export function useUpdateInvitationWaveSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => apiFetch('/invitation-waves/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+    onSuccess: (settings) => queryClient.setQueryData([ROOT, 'settings'], settings),
+  });
+}
+
 export function useImportBatches({ enabled = true } = {}) {
   return useQuery({
     queryKey: [ROOT, 'import-batches'],

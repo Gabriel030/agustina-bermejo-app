@@ -1,6 +1,7 @@
 package com.red_escuela.backend.graduation.procedure.specialist;
 
 import com.red_escuela.backend.graduation.certificate.regular.entity.RegularityKind;
+import com.red_escuela.backend.graduation.certificate.regular.specialist.CertificateExceptionConsumer;
 import com.red_escuela.backend.graduation.certificate.regular.specialist.OverdueDebtProbe;
 import com.red_escuela.backend.graduation.certificate.regular.specialist.RegularityEvaluator;
 import com.red_escuela.backend.graduation.procedure.dto.ProcedureEligibilityResponse;
@@ -24,16 +25,19 @@ public class RegularProcedureEligibility implements ProcedureEligibilityStrategy
     private final BillingModeGate billingModeGate;
     private final DailyIssuanceLimit dailyIssuanceLimit;
     private final ValidRegularCertificateProbe validCertificateProbe;
+    private final CertificateExceptionConsumer exceptionConsumer;
 
     public RegularProcedureEligibility(OwnProgramEnrollmentResolver enrollmentResolver, RegularityEvaluator regularityEvaluator,
                                        OverdueDebtProbe overdueDebtProbe, BillingModeGate billingModeGate,
-                                       DailyIssuanceLimit dailyIssuanceLimit, ValidRegularCertificateProbe validCertificateProbe) {
+                                       DailyIssuanceLimit dailyIssuanceLimit, ValidRegularCertificateProbe validCertificateProbe,
+                                       CertificateExceptionConsumer exceptionConsumer) {
         this.enrollmentResolver = enrollmentResolver;
         this.regularityEvaluator = regularityEvaluator;
         this.overdueDebtProbe = overdueDebtProbe;
         this.billingModeGate = billingModeGate;
         this.dailyIssuanceLimit = dailyIssuanceLimit;
         this.validCertificateProbe = validCertificateProbe;
+        this.exceptionConsumer = exceptionConsumer;
     }
 
     @Override
@@ -53,7 +57,9 @@ public class RegularProcedureEligibility implements ProcedureEligibilityStrategy
             reasons.add(reason(ProcedureIneligibilityCode.NOT_REGULAR_STUDENT, "Todavía no sos alumno regular",
                     ProcedureNextStepKind.CONTACT_ADMINISTRATION, "Contactar a administración"));
         }
-        addPaymentReason(reasons, studentId, resolved);
+        if (exceptionConsumer.findUsableProgramExceptionId(studentId, resolved).isEmpty()) {
+            addPaymentReason(reasons, studentId, resolved);
+        }
         addIssuanceReason(reasons, studentId, resolved);
         return response(resolved, reasons);
     }

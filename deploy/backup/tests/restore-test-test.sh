@@ -72,8 +72,12 @@ fresh_dir
 add_pair "$(date -u +%Y%m%dT%H%M%SZ)"
 check "el simulacro manual puede registrar un resultado PASSED" "0" "$("$scripts/restore-test.sh" --record PASSED > /dev/null 2>&1; echo $?)"
 check "el resultado registrado aparece en el estado" "PASSED null" "$(last_restore)"
+restore_metric() { sed -n "s/^restore_test_last_success_timestamp_seconds //p" "$BACKUP_METRICS_DIR/restore-test.prom" 2> /dev/null; }
+check "un resultado PASSED registra la marca de ultimo exito con la hora del servidor" "1" "$(now=$(date -u +%s); m=$(restore_metric); if [ -n "$m" ] && [ $((now - m)) -lt 60 ] && [ $((now - m)) -ge 0 ]; then echo 1; else echo 0; fi)"
+rm -f "$BACKUP_METRICS_DIR/restore-test.prom"
 check "el simulacro manual puede registrar una falla con codigo cerrado" "0" "$("$scripts/restore-test.sh" --record FAILED COUNTS_MISMATCH > /dev/null 2>&1; echo $?)"
 check "la falla registrada aparece en el estado y genera la alerta" "FAILED COUNTS_MISMATCH 1" "$(echo "$(last_restore) $(jq '[.alerts[] | select(.code=="RESTORE_TEST_FAILED")] | length' "$status_json")")"
+check "una falla registrada no escribe la marca de ultimo exito" "" "$(restore_metric)"
 check "un codigo fuera de la lista se rechaza" "2" "$("$scripts/restore-test.sh" --record FAILED texto-libre > /dev/null 2>&1; echo $?)"
 check "un PASSED con codigo se rechaza" "2" "$("$scripts/restore-test.sh" --record PASSED COUNTS_MISMATCH > /dev/null 2>&1; echo $?)"
 check "una fecha pasada como argumento se rechaza" "2" "$("$scripts/restore-test.sh" --record PASSED 2020-01-01T00:00:00Z > /dev/null 2>&1; echo $?)"

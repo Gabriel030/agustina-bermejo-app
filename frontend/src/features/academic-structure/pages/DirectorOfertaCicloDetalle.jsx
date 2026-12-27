@@ -15,7 +15,7 @@ import { UnavailableRequestState } from '@/components/director/UnavailableReques
 import { formatearFecha } from '@/lib/comisiones';
 import { ESTADO_TRAMITE_LABEL, MIN_REJECTION_REASON_LENGTH, decisionErrorMessage, isAlreadyDecided } from '@/lib/aprobaciones';
 import { useCycle, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
-import { useApproveCycle, useCycleConflicts, useRejectCycle } from '@/features/academic-structure/hooks/useOfferApproval';
+import { useApproveOfferCycle, useCycleConflicts, useRejectOfferCycle } from '@/features/academic-structure/hooks/useOfferApproval';
 import {
   OFFER_APPROVALS_PATH,
   approvalSummary,
@@ -193,8 +193,8 @@ export function DirectorOfertaCicloDetalle() {
   const cycleQuery = useCycle(id);
   const sectionsQuery = useCicloSecciones(id);
   const conflictsQuery = useCycleConflicts(id);
-  const approve = useApproveCycle(id);
-  const reject = useRejectCycle(id);
+  const approve = useApproveOfferCycle();
+  const reject = useRejectOfferCycle();
   const [confirming, setConfirming] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [alreadyDecided, setAlreadyDecided] = useState(false);
@@ -235,7 +235,7 @@ export function DirectorOfertaCicloDetalle() {
 
   async function confirmApprove() {
     try {
-      await approve.mutateAsync();
+      await approve.mutateAsync({ cycleId: id });
       toast.success('Ciclo aprobado');
       navigate(OFFER_APPROVALS_PATH);
     } catch (failure) {
@@ -245,7 +245,7 @@ export function DirectorOfertaCicloDetalle() {
 
   async function confirmReject(reason) {
     try {
-      await reject.mutateAsync(reason);
+      await reject.mutateAsync({ cycleId: id, reason });
       setRejecting(false);
       toast.success('Ciclo rechazado');
       navigate(OFFER_APPROVALS_PATH);

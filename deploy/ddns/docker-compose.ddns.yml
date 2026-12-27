@@ -11,6 +11,10 @@ services:
       DDNS_DOMAIN: ${DDNS_DOMAIN:-}
       DDNS_INTERVAL_SECONDS: ${DDNS_INTERVAL_SECONDS:-300}
       DDNS_UPDATE_URL: ${DDNS_UPDATE_URL:-https://update.dedyn.io/}
+      ALERT_LABEL: ${ALERT_LABEL:-agustina-bermejo}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      ALERT_TELEGRAM_BOT_TOKEN: ${ALERT_TELEGRAM_BOT_TOKEN:-}
+      ALERT_TELEGRAM_CHAT_ID: ${ALERT_TELEGRAM_CHAT_ID:-}
     secrets:
       - ddns_token
     read_only: true

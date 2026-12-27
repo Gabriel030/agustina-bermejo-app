@@ -5,5 +5,6 @@ public enum ConsentSource {
     EMAIL_LINK,
     STAFF_ON_BEHALF,
     IMPORT,
-    ACCOUNT_CREATION
+    ACCOUNT_CREATION,
+    PROVIDER_EVENT
 }

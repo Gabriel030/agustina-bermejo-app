@@ -89,10 +89,11 @@ public class GraduationCertificateController {
             @RequestParam(required = false) GraduationCertificateKind kind,
             @RequestParam(required = false) GraduateEligibilityStatus status,
             @RequestParam(required = false) String query,
+            @RequestParam(required = false) String titleName,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate graduatedFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate graduatedTo,
             @PageableDefault(size = 25) Pageable pageable) {
-        return eligibleUseCase.list(new EligibleGraduatesFilter(kind, status, query, graduatedFrom, graduatedTo), pageable);
+        return eligibleUseCase.list(new EligibleGraduatesFilter(kind, status, query, titleName, graduatedFrom, graduatedTo), pageable);
     }
 
     @GetMapping

@@ -52,11 +52,13 @@ public final class TaggedTestScanner {
         Matcher tag = TAG.matcher(content);
         while (tag.find()) {
             Matcher declaration = DECLARATION.matcher(content);
-            int end = declaration.find(tag.end()) ? declaration.start() : content.length();
+            boolean declarationFound = declaration.find(tag.end());
+            int end = declarationFound ? declaration.start() : content.length();
+            boolean onMethod = declarationFound && declaration.group(1).equals("void");
             int start = Math.max(content.lastIndexOf('}', tag.start()), Math.max(content.lastIndexOf('{', tag.start()), content.lastIndexOf(';', tag.start())));
             boolean disabled = classDisabled || content.substring(Math.max(start, 0), end).contains("@Disabled");
             boolean outsidePrTier = classOutsidePrTier || OUTSIDE_PR_MARKER.matcher(content.substring(Math.max(start, 0), end)).find();
-            uses.add(new TaggedTestUse(tag.group(1), name, disabled, outsidePrTier));
+            uses.add(new TaggedTestUse(tag.group(1), name, disabled, outsidePrTier, onMethod));
         }
         return uses;
     }

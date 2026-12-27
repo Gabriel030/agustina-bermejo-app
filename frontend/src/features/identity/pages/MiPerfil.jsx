@@ -20,6 +20,9 @@ import { ChangeDiffTable } from '@/features/identity/components/ChangeDiffTable'
 import { confirmationDeadlineLabel, sameEmail } from '@/features/identity/emailChange';
 import { InstallPrompt } from '@/pwa/InstallPrompt';
 import { FieldError } from '@/components/FieldError';
+import { OwnBillingRecipientTab } from '@/features/billing';
+import { useMyModules } from '@/hooks/useMyModules';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { RoleEntryPreference } from '@/features/identity/components/RoleEntryPreference';
 import { ContactConsentMatrix } from '@/features/identity/components/ContactConsentMatrix';
 import { MfaSettingsSection } from '@/features/identity/components/mfa/MfaSettingsSection';
@@ -618,8 +621,12 @@ export function TabSeguridad() {
 
 
 export function MiPerfil() {
+  const { billingEnabled } = useMyModules();
+  const { data: person } = usePerfilPropio();
+  const { permissionCodes } = useMyPermissions();
+  const showBillingTab = billingEnabled && (permissionCodes?.has('billing.read_own_billing_recipient') ?? false);
   return (
-    <PageContainer title="Mi perfil" description="Administrá tus datos personales, seguridad y notificaciones.">
+    <PageContainer title="Mi perfil" description="Tus datos personales, de seguridad y de facturación.">
       <InstallPrompt />
 
       <Card className="flex flex-col gap-6 p-5 sm:p-7">
@@ -628,6 +635,7 @@ export function MiPerfil() {
             <TabsTrigger value="datos">Mis datos</TabsTrigger>
             <TabsTrigger value="seguridad">Seguridad</TabsTrigger>
             <TabsTrigger value="notificaciones">Notificaciones</TabsTrigger>
+            {showBillingTab && <TabsTrigger value="facturacion">Facturación</TabsTrigger>}
             <TabsTrigger value="legales">Mis aceptaciones</TabsTrigger>
           </TabsList>
           <TabsContent value="datos">
@@ -642,6 +650,11 @@ export function MiPerfil() {
               <ContactConsentMatrix />
             </div>
           </TabsContent>
+          {showBillingTab && (
+            <TabsContent value="facturacion">
+              <OwnBillingRecipientTab person={person} />
+            </TabsContent>
+          )}
           <TabsContent value="legales">
             <LegalAcceptancesTab />
           </TabsContent>

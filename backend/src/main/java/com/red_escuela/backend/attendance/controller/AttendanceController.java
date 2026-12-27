@@ -50,13 +50,13 @@ import com.red_escuela.backend.attendance.usecase.record.LoadProgramSectionAtten
 import com.red_escuela.backend.attendance.usecase.record.LoadProgramSectionAttendanceUseCase;
 import com.red_escuela.backend.attendance.usecase.record.RejectAttendanceJustificationUseCase;
 import com.red_escuela.backend.academicstructure.service.CurrentInstructorService;
+import com.red_escuela.backend.attendance.usecase.scope.FindScopedInstructorIdUseCase;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -96,6 +96,7 @@ public class AttendanceController {
     private final ExportProgramSectionAttendanceUseCase exportProgramSectionAttendanceUseCase;
     private final ExportCourseSectionAttendanceUseCase exportCourseSectionAttendanceUseCase;
     private final CurrentInstructorService currentInstructorService;
+    private final FindScopedInstructorIdUseCase findScopedInstructorIdUseCase;
 
     public AttendanceController(
             LoadProgramSectionAttendanceUseCase loadProgramSectionAttendanceUseCase,
@@ -120,7 +121,8 @@ public class AttendanceController {
             GetCourseSectionAbsenceReportUseCase getCourseSectionAbsenceReportUseCase,
             ExportProgramSectionAttendanceUseCase exportProgramSectionAttendanceUseCase,
             ExportCourseSectionAttendanceUseCase exportCourseSectionAttendanceUseCase,
-            CurrentInstructorService currentInstructorService) {
+            CurrentInstructorService currentInstructorService,
+            FindScopedInstructorIdUseCase findScopedInstructorIdUseCase) {
         this.loadProgramSectionAttendanceUseCase = loadProgramSectionAttendanceUseCase;
         this.loadCourseSectionAttendanceUseCase = loadCourseSectionAttendanceUseCase;
         this.justifyAttendanceUseCase = justifyAttendanceUseCase;
@@ -144,6 +146,7 @@ public class AttendanceController {
         this.exportProgramSectionAttendanceUseCase = exportProgramSectionAttendanceUseCase;
         this.exportCourseSectionAttendanceUseCase = exportCourseSectionAttendanceUseCase;
         this.currentInstructorService = currentInstructorService;
+        this.findScopedInstructorIdUseCase = findScopedInstructorIdUseCase;
     }
 
     @PostMapping("/program-sections/{id}/attendance")
@@ -319,8 +322,6 @@ public class AttendanceController {
     }
 
     private Long resolveInstructorIdIfTeacher() {
-        boolean isTeacher = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_DOCENTE"));
-        return isTeacher ? currentInstructorService.resolveCurrentInstructor().getId() : null;
+        return findScopedInstructorIdUseCase.findScopedInstructorId();
     }
 }

@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCourses, usePrograms } from '@/features/academic-structure';
 import { DataTable } from '@/components/table/DataTable';
+import { TableToolbar } from '@/components/table/TableToolbar';
 import { DEBTORS_PAGE_SIZE, useDebtors, useFinancialDashboard, useFirstBillingMonth } from '@/features/billing/hooks/useFinancialDashboard';
 import { FEE_TYPE_LABELS } from '@/lib/billing';
 import { formatMoney } from '@/lib/utils';
@@ -23,6 +24,7 @@ import { CollectionsBarPanel } from './CollectionsBarPanel';
 import { MonthKpis, TodayKpis } from './KpiBlocks';
 import { ALL_SCOPE, OfferCombobox } from './OfferCombobox';
 import { MetricPanel } from './MetricPanel';
+import { SnapshotDonutPanel } from './SnapshotDonutPanel';
 import { ProjectionTab } from './projection/ProjectionTab';
 
 const ALL_TYPES = 'ALL';
@@ -120,13 +122,19 @@ function DebtorsSection() {
   const rolePrefix = useLocation().pathname.split('/')[1];
   const [sortBy, setSortBy] = useState('DEBT_AGE');
   const [page, setPage] = useState(0);
-  const { data, isLoading, isFetching, isError, refetch } = useDebtors({ sortBy, page });
+  const [search, setSearch] = useState('');
+  const { data, isLoading, isFetching, isError, refetch } = useDebtors({ sortBy, page, search: search.trim() });
   const totalPages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / DEBTORS_PAGE_SIZE));
   const sortedColumn = Object.entries(SORT_BY_COLUMN).find(([, value]) => value === sortBy)?.[0];
 
   function changeSorting(updater) {
     const next = typeof updater === 'function' ? updater(sortedColumn ? [{ id: sortedColumn, desc: true }] : []) : updater;
     setSortBy(SORT_BY_COLUMN[next[0]?.id] ?? 'DEBT_AGE');
+    setPage(0);
+  }
+
+  function changeSearch(value) {
+    setSearch(value);
     setPage(0);
   }
 
@@ -137,6 +145,7 @@ function DebtorsSection() {
         <h2 className="font-heading text-size-14-5 font-semibold text-ink">Alumnos con deuda vencida</h2>
         <span className="text-xs text-ink-soft">· todas las monedas</span>
       </div>
+      <TableToolbar search={search} onSearchChange={changeSearch} searchLabel="Buscar alumno con deuda" searchPlaceholder="Buscar por nombre o DNI…" />
       <DataTable
         manual
         columns={DEBTOR_COLUMNS}
@@ -147,7 +156,7 @@ function DebtorsSection() {
         isError={isError}
         onRetry={() => refetch()}
         errorMessage="No se pudo cargar"
-        emptyState={<EmptyState title="Sin alumnos con deuda vencida" className="py-10" />}
+        emptyState={search.trim() ? <EmptyState variant="filtered" title="Ningún alumno coincide con la búsqueda" className="py-10" /> : <EmptyState title="Sin alumnos con deuda vencida" className="py-10" />}
         minWidth={640}
         caption="Alumnos con deuda vencida"
         sorting={sortedColumn ? [{ id: sortedColumn, desc: true }] : []}
@@ -245,7 +254,7 @@ export function FinancialDashboardPage() {
   );
 
   return (
-    <PageContainer title="Financiero" description={offerName ?? (scope === ALL_SCOPE ? 'Todas las ofertas' : scopeLabel)}className="gap-8">
+    <PageContainer title="Financiero" description="Cobranza y emisión del instituto." className="gap-8">
       {toolbar}
       {scopeLabel && <ScopeChip label={scopeLabel} onClear={() => setScope(ALL_SCOPE)} />}
       <MonthKpis filters={filters} month={month} />
@@ -277,9 +286,13 @@ export function FinancialDashboardPage() {
             )}
             {tab.value !== 'PROJECTION' && (
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-                {FINANCIAL_PANELS.filter((panel) => panel.tab === tab.value).map((panel) => (
-                  <MetricPanel key={panel.id} panel={panel} filters={filters} month={month} />
-                ))}
+                {FINANCIAL_PANELS.filter((panel) => panel.tab === tab.value).map((panel) =>
+                  panel.chart === 'donut' ? (
+                    <SnapshotDonutPanel key={panel.id} panel={panel} filters={filters} month={month} />
+                  ) : (
+                    <MetricPanel key={panel.id} panel={panel} filters={filters} month={month} />
+                  ),
+                )}
               </div>
             )}
           </TabsContent>

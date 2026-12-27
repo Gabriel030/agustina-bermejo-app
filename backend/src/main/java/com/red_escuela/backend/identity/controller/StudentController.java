@@ -5,14 +5,18 @@ import com.red_escuela.backend.identity.dto.RevokePasskeysRequest;
 import com.red_escuela.backend.identity.dto.ReactivateStudentRequest;
 import com.red_escuela.backend.identity.dto.StudentRecordResponse;
 import com.red_escuela.backend.identity.dto.StudentResponse;
+import com.red_escuela.backend.identity.dto.StudentSort;
 import com.red_escuela.backend.identity.dto.UpdateStudentRequest;
 import com.red_escuela.backend.identity.dto.WithdrawStudentRequest;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
+import com.red_escuela.backend.identity.api.StudentProgramEnrollmentStatus;
+import com.red_escuela.backend.identity.dto.StudentSexFilter;
 import com.red_escuela.backend.identity.usecase.student.ExportStudentsCommand;
 import com.red_escuela.backend.identity.usecase.student.ExportStudentsUseCase;
 import com.red_escuela.backend.identity.usecase.student.GetStudentRecordUseCase;
+import com.red_escuela.backend.identity.usecase.student.ListStudentCareerNamesUseCase;
 import com.red_escuela.backend.identity.usecase.student.ListStudentCohortCodesUseCase;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsCommand;
 import com.red_escuela.backend.identity.usecase.student.ListStudentsUseCase;
@@ -60,6 +64,7 @@ public class StudentController {
     private final UpdateStudentUseCase updateStudentUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
     private final ListStudentCohortCodesUseCase listStudentCohortCodesUseCase;
+    private final ListStudentCareerNamesUseCase listStudentCareerNamesUseCase;
     private final ExportStudentsUseCase exportStudentsUseCase;
     private final ExportPersonalDataVisibility exportPersonalDataVisibility;
 
@@ -70,9 +75,11 @@ public class StudentController {
                               ReactivateStudentUseCase reactivateStudentUseCase, UpdateStudentUseCase updateStudentUseCase,
                               SensitiveFieldVisibility sensitiveFieldVisibility,
                               ListStudentCohortCodesUseCase listStudentCohortCodesUseCase,
+                              ListStudentCareerNamesUseCase listStudentCareerNamesUseCase,
                               ExportStudentsUseCase exportStudentsUseCase,
                               ExportPersonalDataVisibility exportPersonalDataVisibility) {
         this.listStudentCohortCodesUseCase = listStudentCohortCodesUseCase;
+        this.listStudentCareerNamesUseCase = listStudentCareerNamesUseCase;
         this.listStudentsUseCase = listStudentsUseCase;
         this.getStudentRecordUseCase = getStudentRecordUseCase;
         this.withdrawStudentUseCase = withdrawStudentUseCase;
@@ -95,15 +102,30 @@ public class StudentController {
             @RequestParam(required = false) String cohort,
             @RequestParam(defaultValue = "false") boolean withoutCohort,
             @RequestParam(defaultValue = "false") boolean missingDocuments,
+            @RequestParam(required = false) String career,
+            @RequestParam(required = false) Long programId,
+            @RequestParam(required = false) StudentProgramEnrollmentStatus enrollmentStatus,
+            @RequestParam(required = false) Integer ageFrom,
+            @RequestParam(required = false) Integer ageTo,
+            @RequestParam(required = false) StudentSexFilter sex,
+            @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
-        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(), search, page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason(), cohort, withoutCohort, missingDocuments));
+        return listStudentsUseCase.list(new ListStudentsCommand(status, onboardingStatus == null ? null : onboardingStatus.name(),
+                search, cohort, withoutCohort, missingDocuments, career, programId, enrollmentStatus == null ? null : enrollmentStatus.name(), ageFrom, ageTo, sex,
+                page, size, sensitiveFieldVisibility.currentActorSeesStudentWithdrawalReason(), StudentSort.parse(sort)));
     }
 
     @GetMapping("/cohort-codes")
     @RequiresPermission(code = "identity.read_students")
     public List<String> listCohortCodes() {
         return listStudentCohortCodesUseCase.list();
+    }
+
+    @GetMapping("/career-names")
+    @RequiresPermission(code = "identity.read_students")
+    public List<String> listCareerNames() {
+        return listStudentCareerNamesUseCase.list();
     }
 
     @GetMapping("/export")
@@ -114,9 +136,17 @@ public class StudentController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String cohort,
             @RequestParam(defaultValue = "false") boolean withoutCohort,
+            @RequestParam(defaultValue = "false") boolean missingDocuments,
+            @RequestParam(required = false) String career,
+            @RequestParam(required = false) Long programId,
+            @RequestParam(required = false) StudentProgramEnrollmentStatus enrollmentStatus,
+            @RequestParam(required = false) Integer ageFrom,
+            @RequestParam(required = false) Integer ageTo,
+            @RequestParam(required = false) StudentSexFilter sex,
             @RequestParam String format) {
         return ExportedFileResponse.of(exportStudentsUseCase.exportStudents(new ExportStudentsCommand(status,
-                onboardingStatus == null ? null : onboardingStatus.name(), search, cohort, withoutCohort, ExportFormat.parse(format),
+                onboardingStatus == null ? null : onboardingStatus.name(), search, cohort, withoutCohort, missingDocuments,
+                career, programId, enrollmentStatus == null ? null : enrollmentStatus.name(), ageFrom, ageTo, sex, ExportFormat.parse(format),
                 exportPersonalDataVisibility.currentActorSeesPersonalData())));
     }
 

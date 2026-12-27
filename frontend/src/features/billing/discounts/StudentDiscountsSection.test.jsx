@@ -188,6 +188,16 @@ describe('StudentDiscountsSection', () => {
     await waitFor(() => expect(screen.queryByPlaceholderText(/Qué lo motiva/)).not.toBeInTheDocument());
   });
 
+  it('treats the subdirector as the director: revokes and grants directly', async () => {
+    mockDiscounts(DISCOUNTS);
+    renderSection('subdirector');
+
+    const scholarship = (await screen.findByText('Beca', { selector: 'span' })).closest('tr');
+
+    expect(within(scholarship).getByRole('button', { name: 'Revocar beca' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Otorgar descuento' })).toBeInTheDocument();
+  });
+
   it('proposes the revocation as administrative and links to their requests', async () => {
     mockDiscounts(DISCOUNTS);
     server.use(http.post(`${API}/student-discounts/101/revocation`, () => HttpResponse.json({ authorizationRequestId: 88 }, { status: 202 })));

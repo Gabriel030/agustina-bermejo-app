@@ -32,7 +32,7 @@ class WaitlistQueueListerFreeSeatTest {
                 new WaitlistQueueSnapshot(2L, "Full and waiting", "2026", 10, 10, 3, null),
                 new WaitlistQueueSnapshot(3L, "Free seat and nobody waiting", "2026", 10, 8, 0, null),
                 new WaitlistQueueSnapshot(4L, "Without capacity", "2026", null, 8, 3, null)));
-        return lister.list(null, null, null, withFreeSeat, 0, 100).items().stream()
+        return lister.list(null, null, null, withFreeSeat, null, 0, 100).items().stream()
                 .map(WaitlistQueueSummaryResponse::name)
                 .toList();
     }

@@ -13,6 +13,7 @@ import { DataTable } from '@/components/table/DataTable';
 import { useProgramas, useCursos } from '@/hooks/useCatalogo';
 import { useCiclos } from '@/features/academic-structure/hooks/useCiclos';
 import { formatCourseDuration } from '@/lib/courseDuration';
+import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 
 const TABS = [
   { id: 'carreras', label: 'Carreras' },
@@ -60,6 +61,13 @@ function buildColumns(nameHeader) {
       cell: ({ row }) => <span className="font-semibold text-ink">{row.original.name}</span>,
     },
     {
+      id: 'category',
+      header: 'Categoría',
+      accessorFn: (row) => row.categoryLabel,
+      meta: { filterable: true, filterTitle: 'Categoría', cardBlock: true },
+      cell: ({ row }) => <span className="text-ink-soft">{row.original.categoryLabel}</span>,
+    },
+    {
       id: 'duration',
       header: 'Duración',
       accessorFn: (row) => row.durationLabel,
@@ -82,6 +90,7 @@ function programRow(program, cycles, cyclesFailed) {
   return {
     id: program.id,
     name: program.name,
+    categoryLabel: categoryLabel(program.area),
     durationSort: program.totalYears ?? 0,
     durationLabel: `${program.totalYears} ${program.totalYears === 1 ? 'año' : 'años'}`,
     cycle,
@@ -95,6 +104,7 @@ function courseRow(course, cycles, cyclesFailed) {
   return {
     id: course.id,
     name: course.name,
+    categoryLabel: categoryLabel(course.area),
     durationSort: course.durationMonths ?? 0,
     durationLabel: formatCourseDuration(course.durationMonths),
     cycle,
@@ -133,8 +143,11 @@ export function PreceptorOfertaAcademica() {
   );
   const counts = { carreras: programRows.length, cursos: courseRows.length };
   const detailPath = showingPrograms ? 'carreras' : 'cursos';
-  const primaryAction = basePath === '/director'
+  const directorAction = showingPrograms
     ? { label: 'Nueva carrera', to: '/director/gestion-academica/carreras/nueva' }
+    : { label: 'Nuevo curso', to: '/director/gestion-academica/cursos/nueva' };
+  const primaryAction = basePath === '/director'
+    ? directorAction
     : { label: 'Iniciar alta de ciclo', to: `${basePath}/oferta-academica/nuevo-ciclo` };
 
   return (

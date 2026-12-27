@@ -1,14 +1,21 @@
-import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { InvitationWaveListPage } from './InvitationWaveListPage';
-import { API, buildWave, springPage } from '../test/fixtures';
+import { API, SETTINGS, buildWave, springPage } from '../test/fixtures';
 import { invitationWaveHandlers } from '../test/handlers';
 import { renderInvitationScreen } from '../test/render';
 
+const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
+
+beforeEach(() => {
+  toastMock.success.mockClear();
+  toastMock.error.mockClear();
+});
 
 function renderList(access) {
   return renderInvitationScreen(<InvitationWaveListPage />, { path: '/director/invitaciones', route: '/director/invitaciones', access });
@@ -134,5 +141,80 @@ describe('InvitationWaveListPage', () => {
     renderList();
 
     expect(await screen.findByRole('link', { name: 'Primer año 2026' })).toBeInTheDocument();
+  });
+
+  describe('temporary password validity', () => {
+    const FIELD = 'Duración de la contraseña temporal (días)';
+
+    it('showsTheSavedDurationWithItsHelp', async () => {
+      mockList();
+      renderList();
+
+      expect(await screen.findByLabelText(FIELD)).toHaveValue(7);
+      expect(screen.getByText('Es lo que dura la contraseña temporal que llega por mail. Pasado ese plazo hay que pedir un reenvío.')).toBeInTheDocument();
+    });
+
+    it('savesTheNewDurationAndConfirmsWithAToast', async () => {
+      mockList();
+      let sent = null;
+      server.use(
+        http.put(`${API}/invitation-waves/settings`, async ({ request }) => {
+          sent = await request.json();
+          return HttpResponse.json({ ...SETTINGS, temporaryPasswordValidityDays: 14 });
+        }),
+      );
+      const user = userEvent.setup();
+      renderList();
+
+      const field = await screen.findByLabelText(FIELD);
+      await user.clear(field);
+      await user.type(field, '14');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Duración guardada', expect.anything()));
+      expect(sent).toEqual({ temporaryPasswordValidityDays: 14 });
+      expect(screen.getByLabelText(FIELD)).toHaveValue(14);
+    });
+
+    it('rejectsADurationOutOfRangeWithoutCallingTheServer', async () => {
+      mockList();
+      let calls = 0;
+      server.use(
+        http.put(`${API}/invitation-waves/settings`, () => {
+          calls += 1;
+          return HttpResponse.json(SETTINGS);
+        }),
+      );
+      const user = userEvent.setup();
+      renderList();
+
+      const field = await screen.findByLabelText(FIELD);
+      await user.clear(field);
+      await user.type(field, '31');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      expect(await screen.findByText('La duración tiene que estar entre 1 y 30 días.')).toBeInTheDocument();
+      expect(calls).toBe(0);
+    });
+
+    it('showsTheDomainErrorWhenTheServerRejectsTheValue', async () => {
+      mockList();
+      server.use(http.put(`${API}/invitation-waves/settings`, () => HttpResponse.json(errorBody('REQUEST_FIELD_OUT_OF_RANGE'), { status: 400 })));
+      const user = userEvent.setup();
+      renderList();
+
+      await screen.findByLabelText(FIELD);
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('Algún valor está fuera del rango permitido.', expect.anything()));
+    });
+
+    it('showsTheDurationReadOnlyWithoutManagePermission', async () => {
+      mockList();
+      renderList({ read: true, manage: false, send: false });
+
+      expect(await screen.findByLabelText(FIELD)).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument();
+    });
   });
 });

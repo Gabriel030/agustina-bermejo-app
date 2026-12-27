@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { formatInstantDate, invitedCount } from '../lib/invitationWaveMath';
 import { WAVE_STATUS } from '../lib/invitationWaveLabels';
 import { NoAccessState } from '../components/NoAccessState';
+import { TemporaryPasswordSettingsCard } from '../components/TemporaryPasswordSettingsCard';
 import { WaveStatusPill } from '../components/WaveStatusPill';
 import { useInvitationsBasePath } from '../hooks/useInvitationsBasePath';
 import { useInvitationWaveAccess, useInvitationWaves } from '../hooks/useInvitationWaves';
@@ -130,6 +131,7 @@ export function InvitationWaveListPage() {
 
   return (
     <PageContainer title="Invitaciones" description={description} action={access.manage ? <NewWaveButton basePath={basePath} /> : null}>
+      <TemporaryPasswordSettingsCard access={access} />
       <Buscador value={search} onChange={setSearch} placeholder="Buscar oleada o lote" ariaLabel="Buscar oleada o lote" />
       <DataTable
         columns={columns}

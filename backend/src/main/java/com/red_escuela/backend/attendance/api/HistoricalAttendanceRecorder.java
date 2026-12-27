@@ -16,7 +16,12 @@ import com.red_escuela.backend.shared.domain.DocumentType;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import org.springframework.stereotype.Component;
+import com.red_escuela.backend.attendance.repository.AttendanceSectionDay;
+import com.red_escuela.backend.shared.persistence.InClauseChunks;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collection;
+import java.util.List;
 
 @Component
 public class HistoricalAttendanceRecorder {
@@ -84,5 +89,18 @@ public class HistoricalAttendanceRecorder {
                         });
             }
         });
+    }
+
+    @Transactional
+    public int discardAttendances(Collection<Long> attendanceIds) {
+        int deleted = 0;
+        for (List<Long> chunk : InClauseChunks.of(attendanceIds)) {
+            List<AttendanceSectionDay> sectionDays = attendanceRepository.sectionDaysOf(chunk);
+            deleted += attendanceRepository.deleteByIdIn(chunk);
+            attendanceRepository.flush();
+            sectionDays.forEach(sectionDay -> classSessionRepository.deleteHeldWithoutAttendance(sectionDay.sectionId(), sectionDay.classDate()));
+        }
+        classSessionRepository.flush();
+        return deleted;
     }
 }

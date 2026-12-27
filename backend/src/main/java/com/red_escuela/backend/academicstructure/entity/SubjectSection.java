@@ -87,6 +87,10 @@ public class SubjectSection {
         return getStatus() == StatusType.ACTIVE && (academicOfferingCycle == null || academicOfferingCycle.isOpenForEnrollment());
     }
 
+    public boolean hasApprovedSchedule() {
+        return academicOfferingCycle != null && academicOfferingCycle.getStatus() == AcademicOfferingCycleStatus.APPROVED;
+    }
+
     public boolean isOfferingApproved() {
         return academicOfferingCycle == null || academicOfferingCycle.wasApproved();
     }

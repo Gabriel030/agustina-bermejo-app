@@ -1,9 +1,9 @@
 import { formatMoney } from '@/lib/utils';
-import { budgetUsage, BUDGET_CATEGORY_LABEL, USAGE_WARNING_PERCENT } from '@/features/crm/lib/budget';
+import { budgetUsage, BUDGET_LINE_LABEL, USAGE_WARNING_PERCENT } from '@/features/crm/lib/budget';
 
 export function BudgetUsageBar({ budget }) {
   const usage = budgetUsage(budget);
-  const label = `${BUDGET_CATEGORY_LABEL[budget.category] ?? budget.category}: consumido ${formatMoney(budget.consumed)}, reservado ${formatMoney(budget.reserved)}, por excepción ${formatMoney(budget.exceeded)} de un tope de ${formatMoney(budget.limit)}`;
+  const label = `${BUDGET_LINE_LABEL[budget.line] ?? budget.line}: consumido ${formatMoney(budget.consumed)}, reservado ${formatMoney(budget.reserved)}, por excepción ${formatMoney(budget.exceeded)} de un tope de ${formatMoney(budget.limit)}`;
   return (
     <div className="flex min-w-36 flex-col gap-1">
       <div role="img" aria-label={label} className="flex h-2.5 min-w-20 overflow-hidden rounded-full bg-neutral-bg">

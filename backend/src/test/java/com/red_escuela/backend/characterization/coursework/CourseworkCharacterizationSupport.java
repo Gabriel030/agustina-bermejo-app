@@ -59,7 +59,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ActiveProfiles("test")
 @TestPropertySource(properties = "app.scheduling.enabled=false")
 @Transactional
-abstract class CourseworkCharacterizationSupport extends AbstractIntegrationTest {
+public abstract class CourseworkCharacterizationSupport extends AbstractIntegrationTest {
 
     @Autowired
     protected JdbcTemplate jdbcTemplate;

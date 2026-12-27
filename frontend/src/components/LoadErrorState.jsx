@@ -3,7 +3,7 @@ import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 
-export function LoadErrorState({ error, onRetry, resource = 'los datos', backTo, backLabel, bare = false, distinguishForbidden = false }) {
+export function LoadErrorState({ error, onRetry, resource = 'los datos', backTo, backLabel, bare = false, distinguishForbidden = false, description }) {
   const notFound = error?.status === 404;
   const forbidden = distinguishForbidden && error?.status === 403;
   const action = (
@@ -25,7 +25,7 @@ export function LoadErrorState({ error, onRetry, resource = 'los datos', backTo,
           ? 'Consultá con Administración si necesitás acceso.'
           : notFound
             ? 'Puede que ya no exista o que el enlace sea incorrecto.'
-            : 'Es un problema de conexión o del servidor. Podés reintentar en un momento.'
+            : description ?? 'Es un problema de conexión o del servidor. Podés reintentar en un momento.'
       }
       action={action}
     />

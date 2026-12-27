@@ -29,6 +29,7 @@ const SECTION = {
   status: 'IN_PROGRESS',
   finalScore: 0,
   schedule: 'Lun 18:30-21:30',
+  slots: [],
   instructorTitular: 'Marcos Peña',
   instructorAdjunto: 'Sin adjunto',
   finalGradeType: 'FINAL_EXAM',

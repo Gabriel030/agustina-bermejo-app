@@ -19,6 +19,8 @@ function request(overrides = {}) {
     id: 71,
     studentId: 9,
     studentName: 'Valentina Suárez',
+    studentEmail: 'valentina.suarez@example.com',
+    studentDni: '30111222',
     programName: 'Tecnicatura en Administración',
     kind: 'PROGRAM',
     enrollmentId: 501,
@@ -34,6 +36,7 @@ function request(overrides = {}) {
     exceptionId: null,
     exceptionStatus: null,
     exceptionValidUntil: null,
+    attendancePercent: 88.9,
     ...overrides,
   };
 }
@@ -59,7 +62,10 @@ function certificate(overrides = {}) {
 
 function mockLists({ requests = [request()], certificates = [certificate()] } = {}) {
   server.use(
-    http.get(`${API}/regular-certificate-requests`, () => HttpResponse.json(requests)),
+    http.get(`${API}/regular-certificate-requests`, ({ request }) => {
+      const outcome = new URL(request.url).searchParams.get('outcome');
+      return HttpResponse.json(outcome ? requests.filter((item) => item.outcome === outcome) : requests);
+    }),
     http.get(`${API}/regular-certificates`, () => HttpResponse.json(certificates)),
   );
 }
@@ -77,6 +83,21 @@ beforeEach(() => {
 });
 
 describe('StaffRegularCertificates', () => {
+  it('lists requests pending approval next to the ones pending staff with their own status', async () => {
+    mockLists({
+      requests: [
+        request({ id: 71, outcome: 'PENDING_STAFF', studentName: 'Valentina Suárez' }),
+        request({ id: 72, outcome: 'PENDING_APPROVAL', studentName: 'Mateo Fernández', requestedAt: '2026-11-13T10:00:00' }),
+      ],
+    });
+    renderScreen();
+
+    expect(await screen.findByText('Mateo Fernández')).toBeInTheDocument();
+    expect(screen.getByText('Valentina Suárez')).toBeInTheDocument();
+    expect(screen.getByText('Pendiente de aprobación')).toBeInTheDocument();
+    expect(screen.getAllByText('Pendiente')).not.toHaveLength(0);
+  });
+
   it('lists pending requests with student and program and the count in the tab', async () => {
     mockLists({ requests: [request(), request({ id: 72, studentId: 10, studentName: 'Tomás Herrera', programName: 'Tecnicatura en Seguridad e Higiene', enrollmentId: 502, requestedAt: '2026-11-10T10:00:00' })] });
     renderScreen();
@@ -87,6 +108,18 @@ describe('StaffRegularCertificates', () => {
     expect(screen.getByText('Valentina Suárez')).toBeInTheDocument();
     expect(screen.getByText('Tecnicatura en Administración')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Pedidos/ })).toHaveTextContent('2');
+  });
+
+  it('shows the attendance percent of the requested enrollment and a dash when there is none', async () => {
+    mockLists({ requests: [request(), request({ id: 72, studentId: 10, studentName: 'Tomás Herrera', attendancePercent: null })] });
+    renderScreen();
+
+    const withAttendance = (await screen.findByText('Valentina Suárez')).closest('tr');
+    const withoutAttendance = screen.getByText('Tomás Herrera').closest('tr');
+
+    expect(screen.getByRole('columnheader', { name: /Asistencia %/ })).toBeInTheDocument();
+    expect(within(withAttendance).getByText('88,9 %')).toBeInTheDocument();
+    expect(within(withoutAttendance).queryByText(/ %$/)).not.toBeInTheDocument();
   });
 
   it('shows a single primary button per pending row', async () => {
@@ -211,10 +244,21 @@ describe('StaffRegularCertificates', () => {
     renderScreen();
 
     expect(await screen.findByText('Tomás Herrera')).toBeInTheDocument();
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno o carrera' }), 'Tomás');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno, DNI o carrera' }), 'Tomás');
 
     await waitFor(() => expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument());
     expect(screen.getByRole('link', { name: 'Emitir por excepción' })).toHaveAttribute('href', '/director/constancias-por-excepcion');
+  });
+
+  it('shows the student email under the name and finds the request by DNI', async () => {
+    mockLists({ requests: [request(), request({ id: 72, studentName: 'Tomás Herrera', studentEmail: 'tomas.herrera@example.com', studentDni: '40555666' })] });
+    renderScreen();
+
+    expect(await screen.findByText('tomas.herrera@example.com')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno, DNI o carrera' }), '40555666');
+
+    await waitFor(() => expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument());
+    expect(screen.getByText('Tomás Herrera')).toBeInTheDocument();
   });
 
   it('lets the director revoke a valid certificate with a reason', async () => {

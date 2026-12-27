@@ -1,7 +1,7 @@
 import { useClosureList, useMesas } from '@/features/evaluation';
 import { useEgresosPorVerificar, usePendingRegularRequests } from '@/features/graduation';
 import { usePendingApplications, useWaitlists } from '@/features/enrollment';
-import { useFinancialDashboard } from '@/features/billing';
+import { useAccountStatementsSummary, useFinancialDashboard } from '@/features/billing';
 import { useAlumnos } from '@/features/identity';
 import { exceededMaximumCount, useAttendanceRiskCount, useJustificacionesPendientes, useSolicitudesPendientes } from '@/features/attendance';
 import { oldestAgeDays, toCard } from '@/features/workspace/lib/homeCards';
@@ -127,11 +127,16 @@ function attendanceRiskCard(risk) {
   );
 }
 
-function studentsInDebtCard(dashboard) {
+function blockedByDebtSupport(summary) {
+  const blocked = summary.data?.blockedStudents ?? 0;
+  return blocked > 0 ? `${blocked} bloqueados por deuda` : null;
+}
+
+function studentsInDebtCard(dashboard, summary) {
   return toCard(
     { id: 'studentsInDebt', title: 'Alumnos con cuota vencida', icon: 'wallet', to: '/administrativo/financiero', unit: 'alumnos', chevron: true, tip: STUDENTS_IN_DEBT_TIP },
     [dashboard],
-    () => ({ count: dashboard.data.studentsInDebt, ageDays: null, tone: dashboard.data.studentsInDebt > 0 ? 'danger' : 'neutral' }),
+    () => ({ count: dashboard.data.studentsInDebt, ageDays: null, support: blockedByDebtSupport(summary), tone: dashboard.data.studentsInDebt > 0 ? 'danger' : 'neutral' }),
   );
 }
 
@@ -141,11 +146,12 @@ export function useAdministrativoSummaryCards({ billingEnabled }) {
   const attendanceChanges = useSolicitudesPendientes();
   const risk = useAttendanceRiskCount();
   const dashboard = useFinancialDashboard({ enabled: billingEnabled });
+  const accountStatementsSummary = useAccountStatementsSummary({ enabled: billingEnabled });
 
   return [
     attendanceRequestsCard(justifications, attendanceChanges),
     listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/administrativo/egresos-por-verificar', unit: 'pendientes', chevron: true, tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
-    ...(billingEnabled ? [studentsInDebtCard(dashboard)] : []),
+    ...(billingEnabled ? [studentsInDebtCard(dashboard, accountStatementsSummary)] : []),
     attendanceRiskCard(risk),
   ];
 }

@@ -55,8 +55,8 @@ class InvitationWavePermissionsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void onlyAdministrativeAndDirectorReceiveInvitationWavePermissionsThroughTheMigrations() {
-        assertThat(rolesHolding()).containsOnlyKeys("ADMINISTRATIVO", "DIRECTOR");
+    void onlyAdministrativeSubdirectorAndDirectorReceiveInvitationWavePermissionsThroughTheMigrations() {
+        assertThat(rolesHolding()).containsOnlyKeys("ADMINISTRATIVO", "DIRECTOR", "SUBDIRECTOR");
     }
 
     @Test

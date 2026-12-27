@@ -1,5 +1,7 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.api.EndedSectionFinder;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
@@ -25,6 +27,7 @@ import com.red_escuela.backend.evaluation.repository.ExamBoardAuditRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
+import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.evaluation.repository.SectionGradeItemPublicationRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.identity.entity.Institution;
@@ -152,11 +155,12 @@ class ExamBoardReopenAutoCloseIT extends AbstractIntegrationTest {
 
         CurrentActorFinder actorFinder = mock(CurrentActorFinder.class);
         when(actorFinder.currentPersonId()).thenReturn(fixtures.person().getId());
-        reopener = new ExamBoardReopener(examBoardRepository, auditRepository, actorFinder, clock);
+        reopener = new ExamBoardReopener(examBoardRepository, auditRepository, actorFinder,
+                new ExamBoardChangeChecker(registrationRepository, mock(GradeItemRepository.class)), clock);
         TermEndClosureReview review = new TermEndClosureReview(mock(EndedSectionFinder.class), closureRepository, publicationRepository,
                 mock(ClosureNotificationTargetsFinder.class), examBoardRepository, registrationRepository, auditRepository, instructorRepository);
         job = new TermEndEscalationJob(review, mock(CommissionClosureAutoCloser.class), reminderRepository, examBoardManager, registrationRepository, examBoardRepository,
-                instructorRepository, eventPublisher, TransactionOperations.withoutTransaction(), clock);
+                instructorRepository, eventPublisher, TransactionOperations.withoutTransaction(), clock, new ScheduledJobItemCounter(new SimpleMeterRegistry()));
 
         reopener.reopen(board.getId(), "Error de carga en el acta");
         entityManager.flush();

@@ -22,6 +22,15 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { roles: auth.roles } }),
 }));
 
+async function reviewAction(user, name) {
+  await user.click(await screen.findByRole('button', { name: 'Revisar cambios' }));
+  return within(await screen.findByRole('dialog')).getByRole('button', { name });
+}
+
+async function saveFromReview(user) {
+  await user.click(await reviewAction(user, 'Guardar borrador'));
+}
+
 function renderPage() {
   return renderWithProviders(<CertificateTemplateEditor />);
 }
@@ -58,12 +67,12 @@ describe('CertificateTemplateEditor', () => {
     server.events.removeAllListeners();
   });
 
-  it('shows the published content and keeps save disabled until something changes', async () => {
+  it('shows the published content and keeps review disabled until something changes', async () => {
     renderPage();
 
     expect(await findTitleField()).toHaveValue('Certificado de aprobación');
     expect(screen.getByText('Publicada v3')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('edits the texts and saves the draft with signatory ids and null embedded signers', async () => {
@@ -75,7 +84,7 @@ describe('CertificateTemplateEditor', () => {
     await user.clear(title);
     await user.type(title, 'Certificado de egreso');
     expect(screen.getByText('Cambios sin guardar')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     await waitFor(() => expect(saved.bodies).toHaveLength(1));
     const { kind, body } = saved.bodies[0];
@@ -101,7 +110,7 @@ describe('CertificateTemplateEditor', () => {
     await user.paste('Se certifica que {holder} y {nickname}');
 
     expect(screen.getByText('Marcador no permitido: {nickname}.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+    expect(await reviewAction(user, 'Guardar borrador')).toBeDisabled();
   });
 
   it('accepts every allowed marker', async () => {
@@ -116,7 +125,7 @@ describe('CertificateTemplateEditor', () => {
     await user.paste(' {titleKind}{titleName}{hours}{graduationDate}{issuedOn}{registryNumber}');
 
     expect(screen.queryByText(/Marcador no permitido/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeEnabled();
+    expect(await reviewAction(user, 'Guardar borrador')).toBeEnabled();
   });
 
   it('flags a text longer than its limit and blocks saving', async () => {
@@ -129,7 +138,7 @@ describe('CertificateTemplateEditor', () => {
     await user.paste('a'.repeat(81));
 
     expect(screen.getByText('Admite hasta 80 caracteres (tiene 81).')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+    expect(await reviewAction(user, 'Guardar borrador')).toBeDisabled();
   });
 
   it('uploads a valid PNG logo and saves its id in the draft', async () => {
@@ -146,7 +155,7 @@ describe('CertificateTemplateEditor', () => {
     await findTitleField();
     await user.upload(screen.getByLabelText('Archivo del logo'), pngFile());
     await waitFor(() => expect(screen.getByText('Cambios sin guardar')).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     await waitFor(() => expect(saved.bodies[0].body.content.logoImageId).toBe(9));
   });
@@ -210,7 +219,7 @@ describe('CertificateTemplateEditor', () => {
     await user.paste(`${'a'.repeat(80)}   `);
 
     expect(screen.queryByText(/Admite hasta 80 caracteres/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeEnabled();
+    expect(await reviewAction(user, 'Guardar borrador')).toBeEnabled();
   });
 
   it('removes the logo from the draft', async () => {
@@ -220,7 +229,7 @@ describe('CertificateTemplateEditor', () => {
 
     await findTitleField();
     await user.click(screen.getByRole('button', { name: 'Quitar logo' }));
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     await waitFor(() => expect(saved.bodies[0].body.content.logoImageId).toBeNull());
   });
@@ -261,7 +270,7 @@ describe('CertificateTemplateEditor', () => {
     renderPage();
 
     await user.click(await screen.findByRole('checkbox', { name: /Lic. Marcos Ledesma/ }));
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     await waitFor(() => expect(saved.bodies).toHaveLength(1));
     expect(saved.bodies[0].body.content).toMatchObject({ signatory1Id: 1, signatory2Id: null });
@@ -275,7 +284,7 @@ describe('CertificateTemplateEditor', () => {
     await user.click(screen.getByRole('checkbox', { name: /Lic. Marcos Ledesma/ }));
 
     expect(screen.getByText('Elegí al menos un firmante.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+    expect(await reviewAction(user, 'Guardar borrador')).toBeDisabled();
   });
 
   it('requires institute name, title and main text to save', async () => {
@@ -286,7 +295,7 @@ describe('CertificateTemplateEditor', () => {
     await user.clear(institute);
 
     expect(screen.getByText('Obligatorio.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+    expect(await reviewAction(user, 'Guardar borrador')).toBeDisabled();
   });
 
   it('lets the director choose at most two signatories', async () => {
@@ -326,7 +335,7 @@ describe('CertificateTemplateEditor', () => {
 
     expect(await screen.findByText('El primer y el segundo firmante deben ser personas distintas.')).toBeInTheDocument();
     await user.type(await findTitleField(), '!');
-    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+    expect(await reviewAction(user, 'Guardar borrador')).toBeDisabled();
   });
 
   it('warns when the saved signatory is no longer available', async () => {
@@ -387,7 +396,7 @@ describe('CertificateTemplateEditor', () => {
     const title = await screen.findByLabelText('Título del certificado');
     await user.clear(title);
     await user.type(title, 'Certificado de curso');
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     await waitFor(() => expect(saved.bodies).toHaveLength(1));
     expect(saved.bodies[0].kind).toBe('COURSE');
@@ -437,6 +446,52 @@ describe('CertificateTemplateEditor', () => {
     expect(await screen.findByText('No pudimos cargar la plantilla')).toBeInTheDocument();
   });
 
+  it('discards only the unsaved edits and keeps the saved draft', async () => {
+    const user = userEvent.setup({ delay: null });
+    server.use(
+      http.get(`${API}/certificate-templates/:kind`, () =>
+        HttpResponse.json(certificateTemplate({ draft: certificateTemplateVersion({ id: 2, status: 'DRAFT', versionNumber: 4 }) })),
+      ),
+    );
+    renderPage();
+
+    const title = await findTitleField();
+    const savedTitle = title.value;
+    await user.type(title, '!');
+    await user.click(screen.getByRole('button', { name: 'Descartar' }));
+    const confirm = within(await screen.findByRole('alertdialog'));
+    expect(confirm.getByText(/El borrador guardado \(v4\) se conserva\./)).toBeInTheDocument();
+    await user.click(confirm.getByRole('button', { name: 'Descartar cambios' }));
+
+    await waitFor(() => expect(title).toHaveValue(savedTitle));
+    expect(screen.getByText('Borrador sobre v3')).toBeInTheDocument();
+  });
+
+  it('compares the saved draft with the published version when there are no edits', async () => {
+    const user = userEvent.setup({ delay: null });
+    server.use(
+      http.get(`${API}/certificate-templates/:kind`, () =>
+        HttpResponse.json(
+          certificateTemplate({
+            draft: certificateTemplateVersion({ id: 2, status: 'DRAFT', versionNumber: 4, content: certificateTemplateContent({ title: 'Certificado de egreso' }) }),
+          }),
+        ),
+      ),
+    );
+    renderPage();
+
+    await findTitleField();
+    await user.click(await screen.findByRole('button', { name: 'Revisar cambios' }));
+    const review = within(await screen.findByRole('dialog'));
+    const titleRow = within(review.getByRole('group', { name: 'Título del certificado' }));
+
+    expect(titleRow.getByText('Publicada v3')).toBeInTheDocument();
+    expect(titleRow.getByText('Borrador')).toBeInTheDocument();
+    expect(titleRow.getByText('Certificado de aprobación')).toBeInTheDocument();
+    expect(titleRow.getByText('Certificado de egreso')).toBeInTheDocument();
+    expect(titleRow.getByText('Cambia')).toBeInTheDocument();
+  });
+
   it('shows the domain message on a 422 save error and keeps the edits', async () => {
     const user = userEvent.setup({ delay: null });
     captureDraftSave(() => HttpResponse.json(errorBody('SIGNATORY_NOT_ALLOWED_FOR_DOCUMENT_TYPE'), { status: 422 }));
@@ -444,7 +499,7 @@ describe('CertificateTemplateEditor', () => {
 
     const title = await findTitleField();
     await user.type(title, '!');
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     expect(await screen.findByText('Ese firmante no tiene permiso para firmar este tipo de documento.')).toBeInTheDocument();
     expect(title).toHaveValue('Certificado de aprobación!');
@@ -457,12 +512,12 @@ describe('CertificateTemplateEditor', () => {
     renderPage();
 
     await user.type(await findTitleField(), '!');
-    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }));
+    await saveFromReview(user);
 
     expect(await screen.findByText('El firmante está inactivo: activalo o elegí otro.')).toBeInTheDocument();
   });
 
-  it('discards the draft after confirmation', async () => {
+  it('deletes the saved draft after confirmation', async () => {
     const user = userEvent.setup({ delay: null });
     const discards = vi.fn();
     server.use(
@@ -477,8 +532,8 @@ describe('CertificateTemplateEditor', () => {
     renderPage();
 
     expect(await screen.findByText('Borrador sobre v3')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Descartar borrador' }));
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar borrador' }));
+    await user.click(await reviewAction(user, 'Eliminar borrador guardado'));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Eliminar borrador guardado' }));
 
     await waitFor(() => expect(discards).toHaveBeenCalledTimes(1));
   });
@@ -495,8 +550,8 @@ describe('CertificateTemplateEditor', () => {
     );
     renderPage();
 
-    await user.click(await screen.findByRole('button', { name: 'Descartar borrador' }));
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar borrador' }));
+    await user.click(await reviewAction(user, 'Eliminar borrador guardado'));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Eliminar borrador guardado' }));
 
     expect(await screen.findByText('No hay cambios para descartar.')).toBeInTheDocument();
   });

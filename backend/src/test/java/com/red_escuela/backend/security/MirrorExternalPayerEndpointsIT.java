@@ -87,7 +87,7 @@ class MirrorExternalPayerEndpointsIT extends AuthorizationMatrixSupport {
 
     @ParameterizedTest
     @CsvSource({"OFF,DIRECTOR", "OFF,SUBDIRECTOR", "OFF,ADMINISTRATIVO", "MIRROR,DIRECTOR", "MIRROR,SUBDIRECTOR", "MIRROR,ADMINISTRATIVO"})
-    void managersMarkAndUnmarkWhileBillingIsOffOrMirror(String mode, MatrixRole role) throws Exception {
+    void managersMarkAndTheDirectorUnmarksWhileBillingIsOffOrMirror(String mode, MatrixRole role) throws Exception {
         useBillingMode(mode);
         long enrollmentId = ((Number) studentWithEnrollment().get("id")).longValue();
 
@@ -97,13 +97,26 @@ class MirrorExternalPayerEndpointsIT extends AuthorizationMatrixSupport {
         overview(role).andExpect(status().isOk()).andExpect(jsonPath("$.markingAvailable").value(true)).andExpect(jsonPath("$.marks[0].reason").value(REASON));
         statusOf(MatrixRole.PRECEPTOR).andExpect(status().isOk()).andExpect(jsonPath("$.paidExternally").value(true));
 
-        unmark(role, markId, "Pasó a pagar con el instituto").andExpect(status().isOk()).andExpect(jsonPath("$.active").value(false))
+        unmark(MatrixRole.DIRECTOR, markId, "Pasó a pagar con el instituto").andExpect(status().isOk()).andExpect(jsonPath("$.active").value(false))
                 .andExpect(jsonPath("$.endReason").value("Pasó a pagar con el instituto"));
-        unmark(role, markId, "Pasó a pagar con el instituto").andExpect(status().isConflict())
+        unmark(MatrixRole.DIRECTOR, markId, "Pasó a pagar con el instituto").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MIRROR_PAYER_ALREADY_ENDED"));
         statusOf(MatrixRole.PRECEPTOR).andExpect(jsonPath("$.paidExternally").value(false));
         assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'MIRROR_EXTERNAL_PAYER_MARKED' and entity_id = ?", Integer.class, markId)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'MIRROR_EXTERNAL_PAYER_UNMARKED' and entity_id = ?", Integer.class, markId)).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"SUBDIRECTOR", "ADMINISTRATIVO"})
+    void onlyTheDirectorCanEndAMark(MatrixRole role) throws Exception {
+        useBillingMode("MIRROR");
+        long enrollmentId = ((Number) studentWithEnrollment().get("id")).longValue();
+        long markId = idOf(mark(role, enrollmentId, REASON).andExpect(status().isOk()));
+
+        unmark(role, markId, "Pasó a pagar con el instituto").andExpect(status().isForbidden());
+
+        statusOf(MatrixRole.PRECEPTOR).andExpect(jsonPath("$.paidExternally").value(true));
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'MIRROR_EXTERNAL_PAYER_UNMARKED' and entity_id = ?", Integer.class, markId)).isZero();
     }
 
     @Test

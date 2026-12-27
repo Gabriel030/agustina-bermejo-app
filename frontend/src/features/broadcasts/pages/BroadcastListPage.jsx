@@ -11,7 +11,7 @@ import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/billing';
 import { useBroadcastList } from '../hooks/useBroadcasts';
-import { BROADCAST_STATUS, CATEGORY_LABEL, CHANNEL_LABEL, STATUS_FILTERS } from '../lib/broadcastLabels';
+import { BROADCAST_STATUS, CHANNEL_LABEL, STATUS_FILTERS } from '../lib/broadcastLabels';
 
 const ALL_STATUSES = 'ALL';
 const PAGE_DESCRIPTION = 'Envíos masivos a alumnos y personal.';
@@ -21,22 +21,17 @@ function totalRecipients(broadcast) {
   return Object.values(broadcast.recipientCounts ?? {}).reduce((sum, count) => sum + count, 0);
 }
 
-function deliveredRecipients(broadcast) {
-  const counts = broadcast.recipientCounts ?? {};
-  return (counts.SENT ?? 0) + (counts.DONE ?? 0);
-}
-
 const COLUMNS = [
   {
     id: 'name',
-    header: 'Asunto',
+    header: 'Envío',
     accessorFn: (broadcast) => broadcast.name,
     cell: ({ row }) => (
       <Link to={String(row.original.id)} className="font-semibold text-ink underline-offset-2 hover:underline">
         {row.original.name}
       </Link>
     ),
-    meta: { cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'asunto' },
+    meta: { cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'envío' },
   },
   {
     id: 'channel',
@@ -47,16 +42,9 @@ const COLUMNS = [
   },
   {
     id: 'reach',
-    header: 'Alcance',
+    header: 'Destinatarios',
     accessorFn: totalRecipients,
     cell: ({ row }) => <span className="tabular-nums">{totalRecipients(row.original)}</span>,
-    meta: NUMERIC_META,
-  },
-  {
-    id: 'delivered',
-    header: 'Entregados',
-    accessorFn: deliveredRecipients,
-    cell: ({ row }) => <span className="tabular-nums">{deliveredRecipients(row.original)}</span>,
     meta: NUMERIC_META,
   },
   {
@@ -80,21 +68,7 @@ const COLUMNS = [
     },
     meta: { filterable: true, filterTitle: 'estado' },
   },
-  {
-    id: 'category',
-    header: 'Categoría',
-    accessorFn: (broadcast) => CATEGORY_LABEL[broadcast.category] ?? broadcast.category,
-    meta: { filterable: true, filterTitle: 'categoría' },
-  },
-  {
-    id: 'confirmedAt',
-    header: 'Confirmada',
-    accessorFn: (broadcast) => broadcast.confirmedAt?.slice(0, 10) ?? '',
-    cell: ({ row }) => (row.original.confirmedAt ? formatDate(row.original.confirmedAt) : '—'),
-  },
 ];
-
-const HIDDEN_BY_DEFAULT = { category: false, confirmedAt: false };
 
 function NewBroadcastButton() {
   return (
@@ -177,7 +151,6 @@ export function BroadcastListPage() {
         onRetry={refetch}
         errorMessage="No pudimos cargar las comunicaciones. Revisá tu conexión y probá de nuevo."
         initialSorting={[{ id: 'createdAt', desc: true }]}
-        initialColumnVisibility={HIDDEN_BY_DEFAULT}
         onRowClick={(broadcast) => navigate(String(broadcast.id))}
         minWidth={820}
         caption="Envíos masivos"

@@ -1,8 +1,15 @@
 package com.red_escuela.backend.shared.module;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import com.red_escuela.backend.shared.permission.PermissionGate;
+import com.red_escuela.backend.shared.permission.PermissionSnapshot;
+import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.TestingAuthenticationToken;
@@ -10,16 +17,23 @@ import org.springframework.security.core.Authentication;
 
 class CatalogPriceVisibilityPolicyTest {
 
+    private static final String VIEW_PRICES = "catalog.view_prices_when_billing_off";
+
     private static Authentication userWith(String... authorities) {
         return new TestingAuthenticationToken("1", null, Arrays.asList(authorities).toArray(new String[0]));
     }
 
     private static CatalogPriceVisibilityPolicy policyWith(BillingMode mode) {
-        return new CatalogPriceVisibilityPolicy(() -> mode);
+        PermissionSnapshotCache cache = mock(PermissionSnapshotCache.class);
+        when(cache.current()).thenReturn(new PermissionSnapshot(Map.of(
+                "ADMINISTRATIVO", Set.of(VIEW_PRICES),
+                "NEW_ROLE", Set.of(VIEW_PRICES),
+                "ALUMNO", Set.of())));
+        return new CatalogPriceVisibilityPolicy(() -> mode, new PermissionGate(cache));
     }
 
     @Test
-    void billingOffHidesPricesOnStudentReads() {
+    void billingOffHidesPricesOnReadsWithoutThePermission() {
         assertThat(policyWith(BillingMode.OFF).hidesPrices(HttpMethod.GET, userWith("ROLE_ALUMNO"))).isTrue();
     }
 
@@ -29,11 +43,11 @@ class CatalogPriceVisibilityPolicyTest {
     }
 
     @Test
-    void billingOffKeepsPricesForAnyStaffRoleEvenWhenAlsoStudent() {
+    void billingOffKeepsPricesForAnyRoleWithThePermissionWithoutLookingAtTheRoleName() {
         CatalogPriceVisibilityPolicy policy = policyWith(BillingMode.OFF);
 
         assertThat(policy.hidesPrices(HttpMethod.GET, userWith("ROLE_ADMINISTRATIVO"))).isFalse();
-        assertThat(policy.hidesPrices(HttpMethod.GET, userWith("ROLE_ALUMNO", "ROLE_DOCENTE"))).isFalse();
+        assertThat(policy.hidesPrices(HttpMethod.GET, userWith("ROLE_NEW_ROLE"))).isFalse();
     }
 
     @Test

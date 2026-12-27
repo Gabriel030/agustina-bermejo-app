@@ -3,6 +3,7 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.dto.CreateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateSubjectRequest;
 import com.red_escuela.backend.academicstructure.dto.ChangeGradePublicationCircuitRequest;
+import com.red_escuela.backend.academicstructure.dto.ChangeSubjectDebtBlockRequest;
 import com.red_escuela.backend.academicstructure.dto.SubjectResponse;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
@@ -11,6 +12,7 @@ import com.red_escuela.backend.academicstructure.exception.SubjectCriticalFields
 import com.red_escuela.backend.academicstructure.api.SectionEvaluationSetupPort;
 import com.red_escuela.backend.academicstructure.api.SubjectNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.SubjectEvaluationSchemeLockedException;
+import com.red_escuela.backend.academicstructure.exception.SubjectEvaluationSchemeRequiredException;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
@@ -45,9 +47,10 @@ public class SubjectService {
 
     @Transactional
     public Subject create(CreateSubjectRequest request) {
-        if (request.evaluationSchemeId() != null) {
-            evaluationSetupPort.requireEvaluationSchemeExists(request.evaluationSchemeId());
+        if (request.evaluationSchemeId() == null) {
+            throw new SubjectEvaluationSchemeRequiredException();
         }
+        evaluationSetupPort.requireEvaluationSchemeExists(request.evaluationSchemeId());
         Subject subject = Subject.builder()
                 .name(request.name())
                 .code(request.code())
@@ -117,6 +120,15 @@ public class SubjectService {
         Subject subject = findOrThrow(id);
         subject.setGradePublicationCircuit(request.gradePublicationCircuit());
         return SubjectResponse.from(subjectRepository.save(subject));
+    }
+
+    @Transactional
+    public SubjectResponse changeDebtBlock(Long id, ChangeSubjectDebtBlockRequest request) {
+        Subject subject = findOrThrow(id);
+        Optional<String> previousDebtBlock = debtBlockChanger.changeSubjectDebtBlock(subject, request.enrollmentDebtBlock(), request.finalDebtBlock());
+        Subject saved = subjectRepository.save(subject);
+        previousDebtBlock.ifPresent(previous -> debtBlockChanger.recordSubjectDebtBlockChange(saved, previous, request.reason()));
+        return SubjectResponse.from(saved);
     }
 
     @Transactional

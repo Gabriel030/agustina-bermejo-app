@@ -50,4 +50,22 @@ describe('ChangesBar', () => {
     expect(onDiscard).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Descartar' })).toHaveAttribute('aria-disabled', 'true');
   });
+
+  it('offers the review for a saved draft without changes and keeps discard disabled', async () => {
+    const onReview = vi.fn();
+    const onDiscard = vi.fn();
+    renderWithProviders(<ChangesBar changeCount={0} savedDraftLabel="Hay un borrador guardado (v4)" onReview={onReview} onDiscard={onDiscard} />);
+    expect(screen.getByText('Hay un borrador guardado (v4)')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Descartar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+    expect(onDiscard).not.toHaveBeenCalled();
+    expect(onReview).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('shows the pending changes before the saved draft when both exist', () => {
+    renderWithProviders(<ChangesBar changeCount={2} savedDraftLabel="Hay un borrador guardado (v4)" onReview={vi.fn()} onDiscard={vi.fn()} />);
+    expect(screen.getByText('2 cambios por aplicar')).toBeInTheDocument();
+    expect(screen.queryByText('Hay un borrador guardado (v4)')).not.toBeInTheDocument();
+  });
 });

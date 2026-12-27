@@ -306,6 +306,25 @@ class DiscountDefinitionPoliciesTest {
     }
 
     @Test
+    void anIndividualDefinitionWithoutCalculationAndWithoutScopeHasNoViolations() {
+        assertThat(violationsOf(DiscountDraftBuilder.individual().build())).isEmpty();
+    }
+
+    @Test
+    void anIndividualDefinitionMayNarrowToAProgramButNeverToACourseOrACohort() {
+        assertThat(violationsOf(DiscountDraftBuilder.individual().forProgram(1L).build())).isEmpty();
+        assertThat(codesOf(violationsOf(DiscountDraftBuilder.individual().forCourse(1L).build()))).containsExactly("INVALID_DISCOUNT_DEFINITION");
+        assertThat(codesOf(violationsOf(DiscountDraftBuilder.individual().forCohort(1L).build()))).containsExactly("INVALID_DISCOUNT_DEFINITION");
+    }
+
+    @Test
+    void anIndividualDefinitionOnAnEnrollmentFeeIsRejected() {
+        DiscountDefinitionDraft draft = DiscountDraftBuilder.individual().forInvoiceType(InvoiceType.ENROLLMENT_FEE).build();
+
+        assertThat(codesOf(violationsOf(draft))).containsExactly("SCHOLARSHIP_ONLY_FOR_MONTHLY_INSTALLMENTS");
+    }
+
+    @Test
     void aScholarshipOnAnEnrollmentFeeIsRejectedWithTheCreateAPromotionHint() {
         DiscountDefinitionDraft draft = DiscountDraftBuilder.scholarship().forInvoiceType(InvoiceType.ENROLLMENT_FEE).build();
 

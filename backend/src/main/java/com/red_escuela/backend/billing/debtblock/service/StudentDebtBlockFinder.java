@@ -48,6 +48,13 @@ public class StudentDebtBlockFinder {
         return blocked;
     }
 
+    public boolean isStudentBlockedIn(Long studentId, DebtBlockContext context) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
+            return false;
+        }
+        return findBlockedStudentIdsIn(context, Set.of(studentId)).contains(studentId);
+    }
+
     private Set<Long> findBlockedStudentIdsIn(DebtBlockContext context, Collection<Long> candidateStudentIds) {
         DebtBlockRule rule = ruleRepository.findById(context).orElse(null);
         if (rule != null && !rule.isBlocks()) {

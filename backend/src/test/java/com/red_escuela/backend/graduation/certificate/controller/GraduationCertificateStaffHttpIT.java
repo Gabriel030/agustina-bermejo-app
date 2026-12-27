@@ -352,6 +352,20 @@ class GraduationCertificateStaffHttpIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.content.length()").value(1));
     }
 
+@Test
+void eligibleFiltersByTitleNameIgnoringCase() throws Exception {
+    ProgramEnrollment pending = completedEnrollment();
+    when(debtCheck.hasDebt(anyLong())).thenReturn(false);
+    String dni = pending.getStudent().getPerson().getDni();
+    String programName = pending.getProgram().getName();
+
+    send(get(BASE + "/eligible").param("titleName", programName.toUpperCase()).param("query", dni), director)
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.content[0].enrollmentId").value(pending.getId()));
+    send(get(BASE + "/eligible").param("titleName", "carrera-inexistente").param("query", dni), director)
+            .andExpect(jsonPath("$.content.length()").value(0));
+}
+
     @Test
     void eligibleExcludesCourseWithUnapprovedModuleAndListsApprovedOne() throws Exception {
         CourseEnrollment approved = courseEnrollment(EnrollmentStatus.APPROVED);

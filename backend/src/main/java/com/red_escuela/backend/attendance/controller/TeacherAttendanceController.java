@@ -1,6 +1,5 @@
 package com.red_escuela.backend.attendance.controller;
 
-import com.red_escuela.backend.academicstructure.service.CurrentInstructorService;
 import com.red_escuela.backend.attendance.dto.RecordTeacherAttendanceRequest;
 import com.red_escuela.backend.attendance.dto.TeacherAttendanceReportResponse;
 import com.red_escuela.backend.attendance.dto.TeacherAttendanceResponse;
@@ -10,11 +9,10 @@ import com.red_escuela.backend.attendance.usecase.teacher.ListClassSessionTeache
 import com.red_escuela.backend.attendance.usecase.teacher.ListClassSessionTeacherAttendanceUseCase;
 import com.red_escuela.backend.attendance.usecase.teacher.RecordTeacherAttendanceCommand;
 import com.red_escuela.backend.attendance.usecase.teacher.RecordTeacherAttendanceUseCase;
-import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
+import com.red_escuela.backend.attendance.usecase.scope.FindScopedInstructorIdUseCase;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -31,16 +29,16 @@ public class TeacherAttendanceController {
     private final RecordTeacherAttendanceUseCase recordTeacherAttendanceUseCase;
     private final ListClassSessionTeacherAttendanceUseCase listClassSessionTeacherAttendanceUseCase;
     private final GetTeacherAttendanceReportUseCase getTeacherAttendanceReportUseCase;
-    private final CurrentInstructorService currentInstructorService;
+    private final FindScopedInstructorIdUseCase findScopedInstructorIdUseCase;
 
     public TeacherAttendanceController(RecordTeacherAttendanceUseCase recordTeacherAttendanceUseCase,
                                        ListClassSessionTeacherAttendanceUseCase listClassSessionTeacherAttendanceUseCase,
                                        GetTeacherAttendanceReportUseCase getTeacherAttendanceReportUseCase,
-                                       CurrentInstructorService currentInstructorService) {
+                                       FindScopedInstructorIdUseCase findScopedInstructorIdUseCase) {
         this.recordTeacherAttendanceUseCase = recordTeacherAttendanceUseCase;
         this.listClassSessionTeacherAttendanceUseCase = listClassSessionTeacherAttendanceUseCase;
         this.getTeacherAttendanceReportUseCase = getTeacherAttendanceReportUseCase;
-        this.currentInstructorService = currentInstructorService;
+        this.findScopedInstructorIdUseCase = findScopedInstructorIdUseCase;
     }
 
     @PutMapping("/class-sessions/{id}/teacher-attendance/{instructorId}")
@@ -71,7 +69,6 @@ public class TeacherAttendanceController {
     }
 
     private Long resolveInstructorIdIfTeacher() {
-        boolean isTeacher = AuthenticatedRoles.has(SecurityContextHolder.getContext().getAuthentication(), "DOCENTE");
-        return isTeacher ? currentInstructorService.resolveCurrentInstructor().getId() : null;
+        return findScopedInstructorIdUseCase.findScopedInstructorId();
     }
 }

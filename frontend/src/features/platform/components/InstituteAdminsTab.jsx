@@ -23,13 +23,14 @@ export function InstituteAdminsTab({ institute }) {
   const { admins, commands } = query.data;
   const pendingEmails = new Set(commands.filter((command) => command.status === 'PENDING').map((command) => command.email.toLowerCase()));
   const selected = admins.find((admin) => admin.email === selectedEmail) ?? null;
+  const addLabel = admins.length === 0 ? 'Crear ADMIN' : 'Agregar ADMIN';
   const recent = commands.filter((command) => command.status !== 'APPLIED').slice(0, 8);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button type="button" className="min-h-11" onClick={() => setAdding(true)}>
-          <Plus aria-hidden="true" className="size-4" /> Agregar ADMIN
+          <Plus aria-hidden="true" className="size-4" /> {addLabel}
         </Button>
       </div>
       <Card className="overflow-hidden">

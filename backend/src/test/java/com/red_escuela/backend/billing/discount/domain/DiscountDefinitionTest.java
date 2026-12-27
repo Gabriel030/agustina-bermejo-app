@@ -193,6 +193,26 @@ class DiscountDefinitionTest {
     }
 
     @Test
+    void aDefinitionBelongsToEveryYearItsAvailabilityOverlaps() {
+        DiscountDefinition definition = DiscountDefinition.publishDiscountDefinition(DiscountDraftBuilder.cohortPromotion()
+                .availableFrom(LocalDate.of(2031, 11, 15)).availableUntil(LocalDate.of(2032, 2, 10)).build(), 1L, NOW);
+
+        assertThat(definition.isAvailableDuringYear(2030)).isFalse();
+        assertThat(definition.isAvailableDuringYear(2031)).isTrue();
+        assertThat(definition.isAvailableDuringYear(2032)).isTrue();
+        assertThat(definition.isAvailableDuringYear(2033)).isFalse();
+    }
+
+    @Test
+    void aDefinitionWithoutAnEndDateBelongsToEveryYearFromItsStart() {
+        DiscountDefinition definition = DiscountDefinition.publishDiscountDefinition(DiscountDraftBuilder.cohortPromotion().availableFrom(LocalDate.of(2031, 3, 1)).build(), 1L, NOW);
+
+        assertThat(definition.isAvailableDuringYear(2030)).isFalse();
+        assertThat(definition.isAvailableDuringYear(2031)).isTrue();
+        assertThat(definition.isAvailableDuringYear(2045)).isTrue();
+    }
+
+    @Test
     void acquisitionWithoutAnEndDateNeverExpires() {
         DiscountDefinition definition = DiscountDefinition.publishDiscountDefinition(DiscountDraftBuilder.cohortPromotion().availableFrom(LocalDate.of(2031, 3, 1)).build(), 1L, NOW);
 

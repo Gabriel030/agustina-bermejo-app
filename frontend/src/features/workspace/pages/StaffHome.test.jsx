@@ -58,6 +58,7 @@ const SOURCES = {
   '/attendance/change-requests': () => contractList('/attendance/change-requests', [{ createdAt: daysAgo(1) }]),
   '/monthly-invoice-runs': () => contractList('/monthly-invoice-runs', []),
   '/financial-dashboard': () => contractObject('/financial-dashboard', { studentsInDebt: 7 }),
+  '/billing/account-statements/summary': () => contractObject('/billing/account-statements/summary', { month: '2026-12', blockedStudents: 3 }),
 };
 
 function serve({ billing = 'FULL', empty = false, failing = [], boards, holidays = [], terms = [] } = {}) {
@@ -67,6 +68,7 @@ function serve({ billing = 'FULL', empty = false, failing = [], boards, holidays
       if (path === '/holidays' && !empty) return HttpResponse.json(contractList(path, holidays));
       if (path === '/terms' && !empty) return HttpResponse.json(contractList(path, terms));
       if (path === '/exam-boards' && boards) return HttpResponse.json(contractList(path, boards));
+      if (path === '/billing/account-statements/summary') return HttpResponse.json(contractObject(path, { month: '2026-12', blockedStudents: empty ? 0 : 3 }));
       if (path === '/financial-dashboard') return HttpResponse.json(contractObject(path, { studentsInDebt: empty ? 0 : 7 }));
       return HttpResponse.json(empty ? contractList(path, []) : build());
     }),
@@ -270,6 +272,20 @@ describe('AdministrativoHome', () => {
     expect(screen.queryByRole('link', { name: /^Alumnos con cuota vencida/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('article', { name: 'Facturación del mes' })).not.toBeInTheDocument();
   });
+
+it('the debt card says how many of those students are blocked by debt', async () => {
+  serve();
+  renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+  const debtCard = await summaryLink('Alumnos con cuota vencida');
+  expect(debtCard).toHaveTextContent('3 bloqueados por deuda');
+});
+
+it('the debt card leaves out the blocked line when nobody is blocked', async () => {
+  serve({ empty: true });
+  renderWithAppCache(<AdministrativoInicio />, { route: '/administrativo/inicio' });
+  const debtCard = await summaryLink('Alumnos con cuota vencida');
+  expect(debtCard).not.toHaveTextContent(/bloqueado/);
+});
 
   it('every summary card is clickable and shows a chevron', async () => {
     serve();

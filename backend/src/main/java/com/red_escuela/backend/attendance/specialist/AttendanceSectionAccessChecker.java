@@ -8,8 +8,11 @@ import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.academicstructure.exception.NotOwnSectionException;
 import com.red_escuela.backend.attendance.domain.ClassBookSectionKind;
 import com.red_escuela.backend.attendance.entity.Attendance;
+import com.red_escuela.backend.shared.scope.DataScope;
+import com.red_escuela.backend.shared.scope.DataScopeResolver;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 
@@ -23,17 +26,20 @@ public class AttendanceSectionAccessChecker {
     private final InstructorFinder instructorFinder;
     private final HolidayFinder holidayFinder;
     private final EntityManager entityManager;
+    private final DataScopeResolver dataScopeResolver;
 
     public AttendanceSectionAccessChecker(SectionTeachingFinder sectionTeachingFinder,
                                     SectionFinder sectionFinder,
                                     InstructorFinder instructorFinder,
                                     HolidayFinder holidayFinder,
-                                    EntityManager entityManager) {
+                                    EntityManager entityManager,
+                                    DataScopeResolver dataScopeResolver) {
         this.sectionTeachingFinder = sectionTeachingFinder;
         this.sectionFinder = sectionFinder;
         this.instructorFinder = instructorFinder;
         this.holidayFinder = holidayFinder;
         this.entityManager = entityManager;
+        this.dataScopeResolver = dataScopeResolver;
     }
 
     public boolean isOwnProgramSection(Long sectionId, Long instructorId) {
@@ -54,13 +60,13 @@ public class AttendanceSectionAccessChecker {
 
     public void requireOwnProgramSectionIfInstructorGiven(Long sectionId, Long instructorIdIfDocente) {
         if (instructorIdIfDocente != null) {
-            requireOwnProgramSection(sectionId, instructorIdIfDocente);
+            requireTeachingOrScopedLink(SectionKind.PROGRAM, sectionId, instructorIdIfDocente);
         }
     }
 
     public void requireOwnCourseSectionIfInstructorGiven(Long sectionId, Long instructorIdIfDocente) {
         if (instructorIdIfDocente != null) {
-            requireOwnCourseSection(sectionId, instructorIdIfDocente);
+            requireTeachingOrScopedLink(SectionKind.COURSE, sectionId, instructorIdIfDocente);
         }
     }
 
@@ -70,12 +76,29 @@ public class AttendanceSectionAccessChecker {
 
     public void requireOwnSectionIfInstructorGiven(ClassBookSectionKind kind, Long sectionId, Long instructorIdIfDocente) {
         if (instructorIdIfDocente != null) {
-            sectionTeachingFinder.requireTeaches(academicKindOf(kind), sectionId, instructorIdIfDocente);
+            requireTeachingOrScopedLink(academicKindOf(kind), sectionId, instructorIdIfDocente);
         }
     }
 
     public void requireOwnSection(ClassBookSectionKind kind, Long sectionId, Long instructorId) {
         sectionTeachingFinder.requireTeaches(academicKindOf(kind), sectionId, instructorId);
+    }
+
+    private void requireTeachingOrScopedLink(SectionKind kind, Long sectionId, Long instructorId) {
+        if (sectionTeachingFinder.teaches(kind, sectionId, instructorId)) {
+            return;
+        }
+        DataScope scope = dataScopeResolver.resolveForCurrentUser(ScopedInstructorIdFinder.ACCESS_ALL_SECTIONS_PERMISSION);
+        if (!scopeCovers(scope, kind, sectionId)) {
+            throw new NotOwnSectionException(instructorId, sectionId);
+        }
+    }
+
+    private static boolean scopeCovers(DataScope scope, SectionKind kind, Long sectionId) {
+        return switch (kind) {
+            case PROGRAM -> scope.coversSubjectSection(sectionId);
+            case COURSE -> scope.coversCourseSection(sectionId);
+        };
     }
 
     private SectionKind academicKindOf(ClassBookSectionKind kind) {

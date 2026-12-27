@@ -59,7 +59,7 @@ describe('PrimerosPasosDialog', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Solo mis pasos' }));
     await user.click(screen.getByRole('button', { name: /Armá tu equipo/ }));
 
-    expect(screen.getByText('Lo hace Director. Pedíselo a esa persona.')).toBeInTheDocument();
+    expect(screen.getByText('Lo hace ADMIN. Pedíselo a esa persona.')).toBeInTheDocument();
   });
 
   it('showsOnlyTheStepsOfTheRoleByDefault', async () => {

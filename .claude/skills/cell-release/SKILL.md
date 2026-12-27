@@ -12,6 +12,14 @@ Entrada: develop acumuló trabajo desde el último release. Salida: un PR `relea
 2. No hace falta que el release anterior esté desplegado (`cell.md` regla 17).
 3. Antes de seguir: `gh pr list --state open --base master --json number,title,headRefName` (no puede haber otro release abierto sin cerrar) y `git worktree list`.
 
+## 1b. Novedades del release (antes de elegir el SHA)
+Detalle y formato en `docs/context/release-notes.md`. Orden:
+1. Número del release `<n>` y SHA del release anterior `<prev>` (el merge-base con `origin/master`): `git fetch origin && git merge-base origin/master origin/develop`.
+2. Red de seguridad: `RELEASE_NOTES_GH="ruby ~/.claude/skills/personal-github/scripts/pgh.rb gh -R Gabriel030/agustina-bermejo-app" ruby scripts/release-notes.rb missing --since <prev>`. Cada PR que liste necesita su fragmento (rama aparte) o la etiqueta `sin-novedad`; repetir hasta que diga 0.
+3. En una rama desde `origin/develop`: `ruby scripts/release-notes.rb compile <n> --date AAAA-MM-DD`. Con 0 fragmentos no crea carpeta y se sigue sin este paso.
+4. Curar el texto de `frontend/src/features/release-notes/releases/<n>/` (fusionar las de una misma épica, borrar las redundantes, dejar 8 o menos), con `ruby scripts/release-notes.rb check frontend/src/features/release-notes/releases/<n>/*.md`.
+5. Abrir el PR `(E73) docs: novedades del release <n>` contra `develop`, mergearlo con la CI verde y recién después elegir el SHA verde del paso 2 (tiene que incluirlo).
+
 ## 2. Elegir el SHA verde y cortar la rama
 1. Elegir un SHA de `develop` con el CI completo en verde en el run de `push` (no el de PR): `gh run list --workflow ci.yml --branch develop --event push --json headSha,conclusion,databaseId,createdAt --limit 20`. Verde = todos los jobs en `success` (un `skipped` legítimo cuenta; un run con REUSE también vale si terminó en verde). No elegir la punta si su run está pendiente o en rojo.
 2. Cortar la rama en ESE SHA, con git:

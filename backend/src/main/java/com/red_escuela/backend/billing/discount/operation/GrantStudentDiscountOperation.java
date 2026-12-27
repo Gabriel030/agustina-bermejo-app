@@ -208,17 +208,19 @@ public class GrantStudentDiscountOperation implements BillingOperation<GrantStud
     }
 
     private DefinitionResolution resolveDefinition(StudentDiscountGrantRequest request) {
-        if (request.discountType() == DiscountType.INDIVIDUAL) {
-            return new DefinitionResolution(Optional.empty(), request.discountDefinitionId() == null ? DefinitionFault.NONE : DefinitionFault.UNEXPECTED_FOR_INDIVIDUAL);
+        boolean individual = request.discountType() == DiscountType.INDIVIDUAL;
+        if (individual && request.discountDefinitionId() == null) {
+            return new DefinitionResolution(Optional.empty(), DefinitionFault.NONE);
         }
+        DiscountDefinitionType requiredType = individual ? DiscountDefinitionType.INDIVIDUAL : DiscountDefinitionType.SCHOLARSHIP;
         Optional<DiscountDefinition> definition = request.discountDefinitionId() == null
-                ? definitionRepository.findFirstByDiscountTypeAndStatusOrderByIdAsc(DiscountDefinitionType.SCHOLARSHIP, DiscountDefinitionStatus.ACTIVE)
+                ? definitionRepository.findFirstByDiscountTypeAndStatusOrderByIdAsc(requiredType, DiscountDefinitionStatus.ACTIVE)
                 : Optional.of(definitionRepository.findById(request.discountDefinitionId()).orElseThrow(() -> new DiscountDefinitionNotFoundException(request.discountDefinitionId())));
         if (definition.isEmpty()) {
             return new DefinitionResolution(definition, DefinitionFault.MISSING);
         }
-        if (definition.get().getDiscountType() != DiscountDefinitionType.SCHOLARSHIP) {
-            return new DefinitionResolution(definition, DefinitionFault.NOT_A_SCHOLARSHIP);
+        if (definition.get().getDiscountType() != requiredType) {
+            return new DefinitionResolution(definition, DefinitionFault.DEFINITION_OF_ANOTHER_TYPE);
         }
         return new DefinitionResolution(definition, definition.get().getStatus() == DiscountDefinitionStatus.ACTIVE ? DefinitionFault.NONE : DefinitionFault.CLOSED);
     }

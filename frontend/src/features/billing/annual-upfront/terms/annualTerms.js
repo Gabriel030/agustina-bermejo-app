@@ -7,8 +7,9 @@ export function termsPathOf(versionNumber) {
   return `${TERMS_PATH}/${versionNumber}`;
 }
 
-export function publisherLabelOf(publishedByPersonId) {
-  return publishedByPersonId == null ? 'Sistema' : `Persona #${publishedByPersonId}`;
+export function publisherLabelOf(version) {
+  if (version.publishedByName) return version.publishedByName;
+  return version.publishedByPersonId == null ? 'Sistema' : `Persona #${version.publishedByPersonId}`;
 }
 
 export function termsBlocksOf(text) {

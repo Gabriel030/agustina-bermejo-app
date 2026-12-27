@@ -2,7 +2,6 @@ package com.red_escuela.backend.identity.api;
 
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
-import com.red_escuela.backend.identity.policy.StaffVisibilityPolicy;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.PersonSpecifications;
 import com.red_escuela.backend.shared.domain.StatusType;
@@ -22,8 +21,11 @@ public class StaffSearchReader {
     private final PersonRepository personRepository;
     private static final Set<String> STAFF_ROLES = Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR");
 
-    public StaffSearchReader(PersonRepository personRepository) {
+    private final RoleManagementFinder roleManagementFinder;
+
+    public StaffSearchReader(PersonRepository personRepository, RoleManagementFinder roleManagementFinder) {
         this.personRepository = personRepository;
+        this.roleManagementFinder = roleManagementFinder;
     }
 
     public StaffSearchPage search(String query, int limit) {
@@ -41,7 +43,7 @@ public class StaffSearchReader {
     private Set<String> visibleRolesForCurrentActor() {
         Long actorId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
         Person actor = personRepository.findById(actorId).orElseThrow();
-        return StaffVisibilityPolicy.visibleRoles(actor.getRoles().stream().map(Role::getName).toList());
+        return roleManagementFinder.visibleRoleNames(actor.getRoles().stream().map(Role::getName).toList());
     }
 
     private String staffRoleOf(Person person) {

@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -78,6 +79,21 @@ public class StudentOverdueDebtFinder {
     }
 
     @Transactional(readOnly = true)
+    public OverdueDocumentsDetail describeOverdueDocumentsCountingPendingReceipts(Long studentId, LocalDate today, Set<String> countedInvoiceTypes) {
+        Map<LocalDate, Integer> graceByDueDate = new HashMap<>();
+        List<UnprotectedUnpaidDocument> overdueDocuments = unpaidDocuments.findUnprotectedDueBefore(studentId, today, today.plusDays(1)).stream()
+                .filter(document -> countedInvoiceTypes.isEmpty() || countedInvoiceTypes.contains(document.invoiceType()))
+                .filter(document -> isPastGrace(document, today, graceByDueDate))
+                .toList();
+        BigDecimal arsOutstandingAmount = overdueDocuments.stream()
+                .filter(document -> ARS.equals(document.currency()))
+                .map(UnprotectedUnpaidDocument::outstandingAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        boolean anyUnderReview = overdueDocuments.stream().anyMatch(UnprotectedUnpaidDocument::underReview);
+        return new OverdueDocumentsDetail(arsOutstandingAmount, anyUnderReview);
+    }
+
+    @Transactional(readOnly = true)
     public Map<Long, Integer> countOverdueDocumentsCountingPendingReceiptsByStudent(Collection<Long> studentIds, LocalDate today, Set<String> countedInvoiceTypes) {
         if (studentIds.isEmpty()) {
             return Map.of();
@@ -87,6 +103,9 @@ public class StudentOverdueDebtFinder {
                 .filter(entry -> countedInvoiceTypes.isEmpty() || countedInvoiceTypes.contains(entry.document().invoiceType()))
                 .filter(entry -> isPastGrace(entry.document(), today, graceByDueDate))
                 .collect(Collectors.groupingBy(StudentUnprotectedUnpaidDocument::studentId, Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
+    }
+
+    public record OverdueDocumentsDetail(BigDecimal arsOutstandingAmount, boolean anyUnderReview) {
     }
 
     public record OverdueDebtTotals(BigDecimal totalDue, int overdueInstallments) {

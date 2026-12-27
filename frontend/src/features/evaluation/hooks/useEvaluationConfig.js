@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
+import { sectionConfigKind, sectionConfigSectionId } from '../lib/sectionConfigKey';
 
 export function useEvaluationSchemes() {
   return useQuery({ queryKey: ['evaluation-schemes'], queryFn: () => apiFetch('/evaluation-schemes') });
@@ -52,21 +53,26 @@ export function useConfiguracionComisionStaff(sectionId) {
   });
 }
 
-export function useAprobarConfig(sectionId) {
+function evaluationConfigDecisionPath(config, decision) {
+  const base = sectionConfigKind(config) === 'COURSE' ? '/course-section-evaluation-configs' : '/section-evaluation-configs';
+  return `${base}/${sectionConfigSectionId(config)}/${decision}`;
+}
+
+export function useApproveEvaluationConfig() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => apiFetch(`/section-evaluation-configs/${sectionId}/approve`, { method: 'POST' }),
+    mutationFn: ({ config }) => apiFetch(evaluationConfigDecisionPath(config, 'approve'), { method: 'POST' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['section-evaluation-configs'] });
     },
   });
 }
 
-export function useRechazarConfig(sectionId) {
+export function useRejectEvaluationConfig() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (reason) =>
-      apiFetch(`/section-evaluation-configs/${sectionId}/reject`, { method: 'POST', body: JSON.stringify({ reason }) }),
+    mutationFn: ({ config, reason }) =>
+      apiFetch(evaluationConfigDecisionPath(config, 'reject'), { method: 'POST', body: JSON.stringify({ reason }) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['section-evaluation-configs'] });
     },

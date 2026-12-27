@@ -1,6 +1,5 @@
 package com.red_escuela.backend.shared.permission;
 
-import com.red_escuela.backend.config.RoleAuthorityExpander;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +28,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -174,66 +172,37 @@ class PermissionGateWebTest {
     }
 
     @Test
-    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO"})
-    void subdirectorWithOwnGrantIsAllowedWithoutInheritance() throws Exception {
+    @WithMockUser(roles = "SUBDIRECTOR")
+    void givenSubdirectorWithOwnGrant_whenCallingGateWithoutInheritance_thenAllowed() throws Exception {
         configure("SUBDIRECTOR", "probe.noinherit");
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
     }
 
     @Test
-    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO"})
-    void subdirectorWithoutOwnGrantIsDeniedEvenIfAdministrativeHasIt() throws Exception {
+    @WithMockUser(roles = "SUBDIRECTOR")
+    void givenOnlyAdministrativoHoldsTheGrant_whenSubdirectorCalls_thenForbidden() throws Exception {
         store.replace(new PermissionSnapshot(Map.of("ADMINISTRATIVO", Set.of("probe.noinherit"), "SUBDIRECTOR", Set.of())));
         cache.invalidate();
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isForbidden());
     }
 
     @Test
-    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO", "DOCENTE"})
-    void subdirectorStillPassesPlainAllowsThroughInheritedRole() throws Exception {
+    @WithMockUser(roles = "SUBDIRECTOR")
+    void givenOnlyAdministrativoHoldsTheGrant_whenSubdirectorCallsPlainGate_thenForbidden() throws Exception {
         configure("ADMINISTRATIVO", "probe.usecase");
-        mockMvc.perform(get("/probe/usecase")).andExpect(status().isOk());
+        mockMvc.perform(get("/probe/usecase")).andExpect(status().isForbidden());
     }
 
     @Test
-    void anonymousIsUnauthorizedWithoutInheritance() throws Exception {
+    void givenAnonymous_whenCallingGateWithoutInheritance_thenUnauthorized() throws Exception {
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isUnauthorized());
     }
 
     @Test
-    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO", "DOCENTE"})
-    void subdirectorKeepsNonInheritedRolesWhenTheyHoldTheGrant() throws Exception {
-        configure("DOCENTE", "probe.noinherit");
-        mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
-    }
-
-    @Test
-    @WithMockUser(roles = {"SUBDIRECTOR", "ADMINISTRATIVO", "DOCENTE"})
-    void subdirectorWithNonInheritedRoleWithoutGrantIsDenied() throws Exception {
-        mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isForbidden());
-    }
-
-    @Test
     @WithMockUser(roles = "PRECEPTOR")
-    void roleWithoutInheritanceIsEvaluatedNormally() throws Exception {
+    void givenPreceptor_whenGrantIsAdded_thenGateWithoutInheritanceAllows() throws Exception {
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isForbidden());
         configure("PRECEPTOR", "probe.noinherit");
         mockMvc.perform(get("/probe/no-inheritance")).andExpect(status().isOk());
-    }
-
-    @Test
-    void authoritiesBuiltByRoleAuthorityExpanderAreAllowedForSubdirectorWithOwnGrant() throws Exception {
-        configure("SUBDIRECTOR", "probe.noinherit");
-        mockMvc.perform(get("/probe/no-inheritance")
-                .with(user("sub").roles(RoleAuthorityExpander.expand(List.of("SUBDIRECTOR")).toArray(String[]::new))))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void authoritiesBuiltByRoleAuthorityExpanderAreDeniedForSubdirectorWithoutOwnGrant() throws Exception {
-        configure("ADMINISTRATIVO", "probe.noinherit");
-        mockMvc.perform(get("/probe/no-inheritance")
-                .with(user("sub").roles(RoleAuthorityExpander.expand(List.of("SUBDIRECTOR")).toArray(String[]::new))))
-                .andExpect(status().isForbidden());
     }
 }

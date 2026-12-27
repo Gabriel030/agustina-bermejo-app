@@ -1,10 +1,11 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.api.RoleManagementFinder;
+import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.exception.RoleNotAssignableByActorException;
-import com.red_escuela.backend.identity.policy.StaffVisibilityPolicy;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,7 +55,7 @@ class StaffRoleAssignmentPolicySubdirectorTest {
         actor.getRoles().add(role);
         CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
         when(currentPersonService.resolveCurrentPerson()).thenReturn(actor);
-        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class));
+        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class), SeededRoleManagement.finder());
     }
 
     @Test
@@ -96,9 +97,9 @@ class StaffRoleAssignmentPolicySubdirectorTest {
     @Test
     void subdirectorSeesOnlyTeacherAndPreceptor() {
         assertThat(policyActingAs("SUBDIRECTOR").visibleRolesForCurrentActor()).containsExactlyInAnyOrder("DOCENTE", "PRECEPTOR");
-        assertThat(StaffVisibilityPolicy.visibleRoles(java.util.List.of("SUBDIRECTOR"))).containsExactlyInAnyOrder("DOCENTE", "PRECEPTOR");
-        assertThat(StaffVisibilityPolicy.canView(java.util.List.of("SUBDIRECTOR"), java.util.List.of("SUBDIRECTOR"))).isFalse();
-        assertThat(StaffVisibilityPolicy.canView(java.util.List.of("DIRECTOR"), java.util.List.of("SUBDIRECTOR"))).isTrue();
+        RoleManagementFinder finder = SeededRoleManagement.finder();
+        assertThat(finder.canView(java.util.List.of("SUBDIRECTOR"), java.util.List.of("SUBDIRECTOR"))).isFalse();
+        assertThat(finder.canView(java.util.List.of("DIRECTOR"), java.util.List.of("SUBDIRECTOR"))).isTrue();
     }
 
     private Person personWithRole(String roleName) {

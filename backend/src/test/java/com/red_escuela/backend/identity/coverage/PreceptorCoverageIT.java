@@ -307,9 +307,8 @@ class PreceptorCoverageIT extends AbstractIntegrationTest {
         SubjectSection section = programSection();
         assign(withdrawn, section.getId(), null, null, null);
         Person subdirector = person("SUBDIRECTOR", StatusType.ACTIVE);
-        Person dual = personWithRoles("SUBDIRECTOR", "ADMINISTRATIVO");
 
-        for (Person denied : List.of(subdirector, dual, person("PRECEPTOR", StatusType.ACTIVE),
+        for (Person denied : List.of(subdirector, person("PRECEPTOR", StatusType.ACTIVE),
                 person("DOCENTE", StatusType.ACTIVE), person("ALUMNO", StatusType.ACTIVE))) {
             mockMvc.perform(get("/preceptor-coverage/uncovered").header("Authorization", bearer(denied)))
                     .andExpect(status().isForbidden());

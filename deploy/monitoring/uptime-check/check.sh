@@ -7,6 +7,9 @@ threshold="${UPTIME_FAILURES_BEFORE_ALERT:-3}"
 timeout="${UPTIME_TIMEOUT_SECONDS:-5}"
 label="${ALERT_LABEL:-agustina-bermejo}"
 once="${UPTIME_RUN_ONCE:-false}"
+cert_host="${UPTIME_CERT_HOST:-}"
+cert_warn_days="${UPTIME_CERT_WARN_DAYS:-14}"
+cert_check_every="${UPTIME_CERT_CHECK_EVERY_SECONDS:-86400}"
 
 json_escape() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' '
@@ -26,11 +29,31 @@ notify() {
   fi
 }
 
+check_certificate() {
+  [ -n "$cert_host" ] || return 0
+  local certificate expiry
+  certificate="$(openssl s_client -servername "${cert_host%%:*}" -connect "$cert_host" < /dev/null 2> /dev/null | openssl x509 2> /dev/null)"
+  if [ -z "$certificate" ]; then
+    notify "CERTIFICADO: no se pudo leer el certificado de $cert_host"
+    return 0
+  fi
+  if ! printf '%s\n' "$certificate" | openssl x509 -noout -checkend "$((cert_warn_days * 86400))" > /dev/null 2>&1; then
+    expiry="$(printf '%s\n' "$certificate" | openssl x509 -noout -enddate 2> /dev/null)"
+    notify "CERTIFICADO POR VENCER: el de $cert_host vence en menos de $cert_warn_days dias ($expiry)"
+  fi
+}
+
 failures=0
 down_since=""
+last_cert_check=0
 echo "uptime-check: $url every ${interval}s, alert after $threshold consecutive failures"
 
 while true; do
+  now="$(date +%s)"
+  if [ $((now - last_cert_check)) -ge "$cert_check_every" ]; then
+    last_cert_check="$now"
+    check_certificate
+  fi
   if curl -fsS -m "$timeout" -o /dev/null "$url" 2> /dev/null; then
     if [ -n "$down_since" ]; then
       notify "RECUPERADO: $url responde de nuevo (caido desde $down_since)"

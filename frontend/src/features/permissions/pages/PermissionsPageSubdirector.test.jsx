@@ -21,7 +21,7 @@ describe('PermissionsPage for a subdirector (read-only grid)', () => {
     renderWithProviders(<PermissionsPage />);
 
     expect(await screen.findByText('Estás viendo la grilla en modo lectura.')).toBeInTheDocument();
-    expect(screen.getByText(/Solo el Director puede modificar los permisos\./)).toBeInTheDocument();
+    expect(screen.getByText(/Solo el ADMIN puede modificar los permisos\./)).toBeInTheDocument();
   });
 
   it('describes the screen as read-only instead of the editing description', async () => {

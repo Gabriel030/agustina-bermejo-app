@@ -5,18 +5,22 @@ import com.red_escuela.backend.crm.offer.domain.DiscountOfferFilter;
 import com.red_escuela.backend.crm.offer.domain.DiscountOfferSort;
 import com.red_escuela.backend.crm.offer.domain.DiscountOfferStatus;
 import com.red_escuela.backend.crm.offer.dto.DecideDiscountOfferRequest;
+import com.red_escuela.backend.crm.offer.dto.DiscountOfferApprovalThresholdResponse;
 import com.red_escuela.backend.crm.offer.dto.DiscountOfferCatalogItemResponse;
 import com.red_escuela.backend.crm.offer.dto.DiscountOfferEstimateResponse;
 import com.red_escuela.backend.crm.offer.dto.DiscountOfferFacetsResponse;
 import com.red_escuela.backend.crm.offer.dto.DiscountOfferResponse;
 import com.red_escuela.backend.crm.offer.dto.EstimateDiscountOfferRequest;
 import com.red_escuela.backend.crm.offer.dto.RequestDiscountOfferRequest;
+import com.red_escuela.backend.crm.offer.dto.UpdateDiscountOfferApprovalThresholdRequest;
 import com.red_escuela.backend.crm.offer.usecase.ApproveDiscountOfferCommand;
 import com.red_escuela.backend.crm.offer.usecase.ApproveDiscountOfferExceptionCommand;
 import com.red_escuela.backend.crm.offer.usecase.ApproveDiscountOfferExceptionUseCase;
 import com.red_escuela.backend.crm.offer.usecase.ApproveDiscountOfferUseCase;
+import com.red_escuela.backend.crm.offer.usecase.ChangeDiscountOfferApprovalThresholdUseCase;
 import com.red_escuela.backend.crm.offer.usecase.EstimateDiscountOfferCommand;
 import com.red_escuela.backend.crm.offer.usecase.EstimateDiscountOfferUseCase;
+import com.red_escuela.backend.crm.offer.usecase.GetDiscountOfferApprovalThresholdUseCase;
 import com.red_escuela.backend.crm.offer.usecase.GetDiscountOfferCommand;
 import com.red_escuela.backend.crm.offer.usecase.GetDiscountOfferFacetsCommand;
 import com.red_escuela.backend.crm.offer.usecase.GetDiscountOfferFacetsUseCase;
@@ -38,6 +42,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -62,12 +67,16 @@ public class DiscountOfferController {
     private final ApproveDiscountOfferUseCase approveUseCase;
     private final ApproveDiscountOfferExceptionUseCase approveExceptionUseCase;
     private final RejectDiscountOfferUseCase rejectUseCase;
+    private final GetDiscountOfferApprovalThresholdUseCase getThresholdUseCase;
+    private final ChangeDiscountOfferApprovalThresholdUseCase changeThresholdUseCase;
 
     public DiscountOfferController(EstimateDiscountOfferUseCase estimateUseCase, ListDiscountOfferCatalogUseCase catalogUseCase,
                                    RequestDiscountOfferUseCase requestUseCase, GetDiscountOfferUseCase getUseCase,
                                    ListDiscountOffersUseCase listUseCase, GetDiscountOfferFacetsUseCase facetsUseCase,
                                    ApproveDiscountOfferUseCase approveUseCase, ApproveDiscountOfferExceptionUseCase approveExceptionUseCase,
-                                   RejectDiscountOfferUseCase rejectUseCase) {
+                                   RejectDiscountOfferUseCase rejectUseCase,
+                                   GetDiscountOfferApprovalThresholdUseCase getThresholdUseCase,
+                                   ChangeDiscountOfferApprovalThresholdUseCase changeThresholdUseCase) {
         this.estimateUseCase = estimateUseCase;
         this.catalogUseCase = catalogUseCase;
         this.requestUseCase = requestUseCase;
@@ -77,6 +86,8 @@ public class DiscountOfferController {
         this.approveUseCase = approveUseCase;
         this.approveExceptionUseCase = approveExceptionUseCase;
         this.rejectUseCase = rejectUseCase;
+        this.getThresholdUseCase = getThresholdUseCase;
+        this.changeThresholdUseCase = changeThresholdUseCase;
     }
 
     @GetMapping("/catalog")
@@ -141,6 +152,19 @@ public class DiscountOfferController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate requestedTo) {
         return facetsUseCase.getDiscountOfferFacets(new GetDiscountOfferFacetsCommand(DiscountOfferFilter.of(q, studentId, categories,
                 statuses, overBudget, requestedByPersonIds, costFrom, costTo, requestedFrom, requestedTo)));
+    }
+
+    @GetMapping("/approval-threshold")
+    @RequiresPermission(code = "crm.approve_discount_offer")
+    public DiscountOfferApprovalThresholdResponse getDiscountOfferApprovalThreshold() {
+        return getThresholdUseCase.getDiscountOfferApprovalThreshold();
+    }
+
+    @PutMapping("/approval-threshold")
+    @RequiresPermission(code = "crm.configure_discount_offer_threshold")
+    public DiscountOfferApprovalThresholdResponse changeDiscountOfferApprovalThreshold(
+            @Valid @RequestBody UpdateDiscountOfferApprovalThresholdRequest request) {
+        return changeThresholdUseCase.changeDiscountOfferApprovalThreshold(request.thresholdPercent());
     }
 
     @PostMapping("/{id}/approve")

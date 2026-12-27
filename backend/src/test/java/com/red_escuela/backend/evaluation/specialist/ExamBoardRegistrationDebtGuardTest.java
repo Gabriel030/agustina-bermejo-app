@@ -20,17 +20,22 @@ import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.shared.module.DebtBlockContext;
 import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
 import com.red_escuela.backend.shared.module.DebtBlockOverride;
+import com.red_escuela.backend.shared.domain.Currency;
+import com.red_escuela.backend.shared.domain.Money;
+import com.red_escuela.backend.shared.module.DebtBlockDecision;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -62,7 +67,7 @@ class ExamBoardRegistrationDebtGuardTest {
         Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
         manager = new ExamBoardRegistrationManager(registrationRepository, examBoardRepository, sectionEnrollmentFinder,
                 mock(LateExamApprovalChecker.class), eligibilityEvaluator, mock(FinalExamPrerequisiteChecker.class), feePort,
-                mock(GradeItemRepository.class), debtGuard, clock);
+                mock(GradeItemRepository.class), debtGuard, mock(ExamBoardCapacityKeeper.class), clock);
         ExamBoard board = new ExamBoard();
         board.setId(10L);
         board.setExamDate(NOW.plusDays(10));
@@ -152,5 +157,29 @@ class ExamBoardRegistrationDebtGuardTest {
         InOrder order = inOrder(feePort, debtGuard);
         order.verify(feePort).requireForCurrentPeriod(any(), any());
         order.verify(debtGuard).verifyAllowedInTerm(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), any(), isNull());
+    }
+
+    @Test
+    void debtDecisionOfTheStudentUsesTheSubjectOverrideAndTheTermOfTheExamBoard() {
+        programEnrollment();
+        Term term = new Term();
+        term.setId(33L);
+        examBoardRepository.findById(10L).orElseThrow().setTerm(term);
+        DebtBlockDecision expected = DebtBlockDecision.of(false, 2, Money.of(new BigDecimal("500.00"), Currency.ARS), false);
+        when(debtGuard.decideInTerm(eq(STUDENT_ID), eq(DebtBlockContext.FINAL_EXAM), eq(DebtBlockOverride.GENERAL), eq(33L))).thenReturn(expected);
+
+        DebtBlockDecision decision = manager.decideDebtBlockOfStudent(STUDENT_ID, 10L, 5L);
+
+        assertThat(decision).isEqualTo(expected);
+        verify(sectionEnrollmentFinder).requireProgramEnrollmentOf(5L, STUDENT_ID);
+    }
+
+    @Test
+    void debtDecisionOfAnEnrollmentOfAnotherStudentIsRejected() {
+        doThrow(new IllegalStateException("not yours")).when(sectionEnrollmentFinder).requireProgramEnrollmentOf(5L, STUDENT_ID);
+
+        assertThatThrownBy(() -> manager.decideDebtBlockOfStudent(STUDENT_ID, 10L, 5L)).hasMessage("not yours");
+
+        verify(debtGuard, never()).decideInTerm(any(), any(), any(), any());
     }
 }

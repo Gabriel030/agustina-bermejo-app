@@ -101,7 +101,7 @@ public class RegularCertificateRequest {
     }
 
     public boolean isPending() {
-        return outcome == RegularRequestOutcome.PENDING_STAFF;
+        return outcome.isAwaitingStaff();
     }
 
     public void resolveAsIssued(Long newCertificateId) {

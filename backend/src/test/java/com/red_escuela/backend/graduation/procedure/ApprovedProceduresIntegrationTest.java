@@ -192,9 +192,8 @@ class ApprovedProceduresIntegrationTest extends AbstractIntegrationTest {
 
     private long issueRegularCertificate() throws Exception {
         setBillingMode("FULL");
-        mockMvc.perform(post("/me/regular-certificates").header("Authorization", bearer(studentToken))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"kind\":\"PROGRAM\",\"enrollmentId\":" + enrollmentId + "}")).andExpect(status().isCreated());
+        mockMvc.perform(post("/me/documents/REGULAR_STUDENT_CERTIFICATE").header("Authorization", bearer(studentToken))
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isCreated());
         return certificateRepository.findByStudentIdOrderByIssuedAtDesc(studentId).get(0).getId();
     }
 
@@ -303,9 +302,8 @@ class ApprovedProceduresIntegrationTest extends AbstractIntegrationTest {
     void replacedDocumentMarkedAsExpiredByARenewalCannotBeRedownloaded() throws Exception {
         long oldId = issueRegularCertificate();
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2027, 12, 31, 10, 0));
-        mockMvc.perform(post("/me/regular-certificates").header("Authorization", bearer(studentToken))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"kind\":\"PROGRAM\",\"enrollmentId\":" + enrollmentId + "}")).andExpect(status().isCreated());
+        mockMvc.perform(post("/me/documents/REGULAR_STUDENT_CERTIFICATE").header("Authorization", bearer(studentToken))
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isCreated());
         assertThat(certificateRepository.findById(oldId).orElseThrow().getStatus().name()).isEqualTo("EXPIRED");
         MutableClock.INSTANCE.setDateTime(LocalDateTime.of(2026, 11, 10, 10, 0));
         long auditsBefore = downloadAudits(oldId);

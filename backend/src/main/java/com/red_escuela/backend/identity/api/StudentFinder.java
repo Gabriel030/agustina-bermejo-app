@@ -51,6 +51,15 @@ public class StudentFinder {
                 .collect(Collectors.toMap(student -> student.getPerson().getId(), Student::getId));
     }
 
+    @Transactional(readOnly = true)
+    public Map<Long, Long> findStudentIdsByPersonIds(Collection<Long> personIds) {
+        if (personIds.isEmpty()) {
+            return Map.of();
+        }
+        return studentRepository.findByPerson_IdIn(personIds).stream()
+                .collect(Collectors.toMap(student -> student.getPerson().getId(), Student::getId));
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public Student requireByIdForUpdate(Long studentId) {
         return studentRepository.findByIdForUpdate(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));

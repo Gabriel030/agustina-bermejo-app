@@ -6,6 +6,7 @@ import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
+import { DisabledReason } from '@/components/DisabledReason';
 import { StatCard } from '@/components/StatCard';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
@@ -21,6 +22,10 @@ import { saveBlob } from '@/lib/saveBlob';
 import { formatearFecha } from '@/lib/comisiones';
 import { ReprogramarMesaDialog } from '@/features/evaluation/components/ReprogramarMesaDialog';
 import { CancelarMesaDialog } from '@/features/evaluation/components/CancelarMesaDialog';
+import { CupoMesaDialog } from '@/features/evaluation/components/CupoMesaDialog';
+import { ReabrirMesaDialog } from '@/features/evaluation/components/ReabrirMesaDialog';
+import { ReemplazarMiembroDialog } from '@/features/evaluation/components/ReemplazarMiembroDialog';
+import { TribunalMembersList } from '@/features/evaluation/components/TribunalMembersList';
 import { boardRoleCaps } from '@/features/evaluation/lib/examBoardGrades';
 import { ExamBoardGradesSection } from '@/features/evaluation/components/ExamBoardGradesSection';
 import { ExamCertificatesSection } from '@/features/evaluation/components/ExamCertificatesSection';
@@ -28,7 +33,7 @@ import { canCreateExamBoard } from '@/features/evaluation/lib/examBoardForm';
 import { certificateCaps } from '@/features/evaluation/lib/examCertificates';
 import { buildExamBoardListColumns } from '@/features/evaluation/components/examBoardListColumns';
 import { EXAM_BOARD_EMPTY_TITLE, EXAM_BOARD_SEGMENTS, countExamBoardsByStatus, examBoardSegment, filterExamBoards } from '@/features/evaluation/lib/examBoardList';
-import { useMesas, useMesa, useAnotados, useInstructores, useAsignarTribunal, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
+import { useMesas, useMesa, useAnotados, useInstructores, useAsignarTribunal, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa, useQuitarMiembroTribunal, useReemplazarMiembroTribunal, useCambiarCupoMesa, useReabrirMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
 
 const ESTADO_MESA = {
   SCHEDULED: { label: 'Agendada', tone: 'accent' }, CLOSED: { label: 'Cerrada', tone: 'neutral' },
@@ -125,12 +130,20 @@ function DetalleMesa({ mesaId, role, onBack }) {
   const reprogramar = useReprogramarMesa(mesaId);
   const cancelar = useCancelarMesa(mesaId);
   const descargarActa = useDescargarActaMesa(mesaId);
+  const quitarMiembro = useQuitarMiembroTribunal(mesaId);
+  const reemplazarMiembro = useReemplazarMiembroTribunal(mesaId);
+  const cambiarCupo = useCambiarCupoMesa(mesaId);
+  const reabrir = useReabrirMesa(mesaId);
 
   const [modalTribunal, setModalTribunal] = useState(false);
   const [confirmarCierre, setConfirmarCierre] = useState(false);
   const [cerrando, setCerrando] = useState(false);
   const [reprogramando, setReprogramando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
+  const [miembroAQuitar, setMiembroAQuitar] = useState(null);
+  const [miembroAReemplazar, setMiembroAReemplazar] = useState(null);
+  const [editandoCupo, setEditandoCupo] = useState(false);
+  const [reabriendo, setReabriendo] = useState(false);
 
   const fallida = mesaQuery.isError ? mesaQuery : anotadosQuery.isError ? anotadosQuery : null;
   if (fallida) {
@@ -155,6 +168,18 @@ function DetalleMesa({ mesaId, role, onBack }) {
   const gestiona = boardRoleCaps(role).manages;
   const ahora = new Date();
   const examenPendiente = ahora < new Date(mesa.examDate);
+  const motivoSoloLectura = cancelada ? 'La mesa está cancelada.' : 'El acta ya está cerrada.';
+  const motivoNoModificable = modificable ? null : 'Solo se puede cambiar una mesa programada.';
+  const motivoNotaFinal = conNotaFinal ? 'Hay alumnos con nota final cargada.' : null;
+  const motivoReprogramarOCancelar = motivoNoModificable ?? motivoNotaFinal;
+  const motivoTribunal = soloLectura ? motivoSoloLectura : null;
+  const edita = gestiona || role === 'director';
+  const reabre = role === 'director' && mesa.status === 'CLOSED';
+  const capacity = mesa.capacity ?? null;
+  const sinCupo = capacity !== null && inscriptos >= capacity;
+  const motivoEdicionTribunal = motivoNoModificable ?? (conNotaFinal ? 'Con notas cargadas no se puede modificar el tribunal.' : null);
+  const motivoReabrir = conNotaFinal ? 'No se puede reabrir: hay notas cargadas.' : null;
+  const motivoCierre = (soloLectura ? motivoSoloLectura : null) ?? (examenPendiente ? 'El acta se cierra después del examen.' : null);
   const ventanaAbierta = soloLectura
     ? false
     : mesa.registrationStart && mesa.registrationEnd
@@ -187,6 +212,49 @@ function DetalleMesa({ mesaId, role, onBack }) {
       onSuccess: () => {
         setReprogramando(false);
         toast.success('Mesa reprogramada.');
+      },
+      onError: (e) => toast.error(mensajeErrorMesa(e)),
+    });
+  }
+
+  function quitarMiembroConfirmado() {
+    quitarMiembro.mutate(miembroAQuitar.id, {
+      onSuccess: () => {
+        setMiembroAQuitar(null);
+        toast.success('Miembro quitado del tribunal.');
+      },
+      onError: (e) => {
+        setMiembroAQuitar(null);
+        toast.error(mensajeErrorMesa(e));
+      },
+    });
+  }
+
+  function reemplazarMiembroElegido(replacementInstructorId) {
+    reemplazarMiembro.mutate({ instructorId: miembroAReemplazar.id, replacementInstructorId }, {
+      onSuccess: () => {
+        setMiembroAReemplazar(null);
+        toast.success('Miembro reemplazado.');
+      },
+      onError: (e) => toast.error(mensajeErrorMesa(e)),
+    });
+  }
+
+  function guardarCupo(nuevoCupo) {
+    cambiarCupo.mutate(nuevoCupo, {
+      onSuccess: () => {
+        setEditandoCupo(false);
+        toast.success('Cupo actualizado.');
+      },
+      onError: (e) => toast.error(mensajeErrorMesa(e)),
+    });
+  }
+
+  function reabrirConMotivo(motivo) {
+    reabrir.mutate(motivo, {
+      onSuccess: () => {
+        setReabriendo(false);
+        toast.success('Mesa reabierta.');
       },
       onError: (e) => toast.error(mensajeErrorMesa(e)),
     });
@@ -225,7 +293,10 @@ function DetalleMesa({ mesaId, role, onBack }) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Inscriptos">
-          <div className="font-heading text-size-22 font-bold text-ink">{inscriptos}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="font-heading text-size-22 font-bold text-ink">{capacity === null ? inscriptos : `${inscriptos} de ${capacity}`}</div>
+            {sinCupo && <StatusPill tone="warning">Sin cupo</StatusPill>}
+          </div>
         </StatCard>
         <StatCard label="Tribunal">
           <AvatarTribunal tribunal={mesa.tribunal} />
@@ -237,6 +308,29 @@ function DetalleMesa({ mesaId, role, onBack }) {
         </StatCard>
       </div>
 
+      {edita && (
+        <Card className="flex flex-col gap-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="font-heading text-size-16 font-semibold text-ink">Tribunal</div>
+            <div className="flex flex-wrap gap-2">
+              <DisabledReason reason={motivoNoModificable}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={!modificable} onClick={() => setEditandoCupo(true)}>
+                  Cupo
+                </Button>
+              </DisabledReason>
+              {reabre && (
+                <DisabledReason reason={motivoReabrir}>
+                  <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={conNotaFinal} onClick={() => setReabriendo(true)}>
+                    Reabrir
+                  </Button>
+                </DisabledReason>
+              )}
+            </div>
+          </div>
+          <TribunalMembersList tribunal={mesa.tribunal} canEdit reason={motivoEdicionTribunal} onRemove={setMiembroAQuitar} onReplace={setMiembroAReemplazar} />
+        </Card>
+      )}
+
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="font-heading text-size-16 font-semibold text-ink">Alumnos anotados</div>
@@ -247,18 +341,26 @@ function DetalleMesa({ mesaId, role, onBack }) {
               </Button>
             )}
             {gestiona && <>
-              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={!modificable || conNotaFinal} onClick={() => setReprogramando(true)}>
-                Reprogramar
-              </Button>
-              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8 text-danger" disabled={!modificable || conNotaFinal} onClick={() => setCancelando(true)}>
-                Cancelar mesa
-              </Button>
-              <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura} onClick={() => setModalTribunal(true)}>
-                Asignar tribunal
-              </Button>
-              <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente} onClick={() => setConfirmarCierre(true)}>
-                Cerrar acta
-              </Button>
+              <DisabledReason reason={motivoReprogramarOCancelar}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={!modificable || conNotaFinal} onClick={() => setReprogramando(true)}>
+                  Reprogramar
+                </Button>
+              </DisabledReason>
+              <DisabledReason reason={motivoReprogramarOCancelar}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8 text-danger" disabled={!modificable || conNotaFinal} onClick={() => setCancelando(true)}>
+                  Cancelar mesa
+                </Button>
+              </DisabledReason>
+              <DisabledReason reason={motivoTribunal}>
+                <Button variant="outline" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura} onClick={() => setModalTribunal(true)}>
+                  Asignar tribunal
+                </Button>
+              </DisabledReason>
+              <DisabledReason reason={motivoCierre}>
+                <Button variant="primary" size="sm" className="min-h-11 md:min-h-8" disabled={soloLectura || cerrando || examenPendiente} onClick={() => setConfirmarCierre(true)}>
+                  Cerrar acta
+                </Button>
+              </DisabledReason>
             </>}
           </div>
         </div>
@@ -288,6 +390,31 @@ function DetalleMesa({ mesaId, role, onBack }) {
       {cancelando && (
         <CancelarMesaDialog open onClose={() => setCancelando(false)} enviando={cancelar.isPending} inscriptos={inscriptos} onConfirmar={enviarCancelacion} />
       )}
+
+      {editandoCupo && (
+        <CupoMesaDialog open onClose={() => setEditandoCupo(false)} enviando={cambiarCupo.isPending} capacity={capacity} inscriptos={inscriptos} onGuardar={guardarCupo} />
+      )}
+      {reabriendo && <ReabrirMesaDialog open onClose={() => setReabriendo(false)} enviando={reabrir.isPending} onConfirmar={reabrirConMotivo} />}
+      <ReemplazarMiembroDialog
+        key={miembroAReemplazar?.id ?? 'ninguno'}
+        member={miembroAReemplazar}
+        tribunalIds={(mesa.tribunal ?? []).map((t) => t.id)}
+        enviando={reemplazarMiembro.isPending}
+        onClose={() => setMiembroAReemplazar(null)}
+        onReemplazar={reemplazarMiembroElegido}
+      />
+      <Dialog open={Boolean(miembroAQuitar)} onOpenChange={(open) => !open && setMiembroAQuitar(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{`¿Quitar a ${miembroAQuitar?.name ?? ''} del tribunal?`}</DialogTitle>
+            <DialogDescription>Queda registrado en el historial de la mesa. Podés volver a agregarlo.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setMiembroAQuitar(null)} className="min-h-11 md:min-h-8">Cancelar</Button>
+            <Button variant="primary" disabled={quitarMiembro.isPending} onClick={quitarMiembroConfirmado} className="min-h-11 md:min-h-8">Quitar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <ModalAsignarTribunal
         open={modalTribunal}

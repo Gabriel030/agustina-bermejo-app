@@ -6,6 +6,7 @@ export { StackedBarChart } from './StackedBarChart';
 export { TrendLineChart } from './TrendLineChart';
 export { StackedAreaChart } from './StackedAreaChart';
 export { ComposedTrendChart } from './ComposedTrendChart';
+export { DonutChart } from './DonutChart';
 export { formatChartValue, formatAxisValue, EMPTY_VALUE } from './chartFormat';
 export { useChartAnimation, SERIES_COLORS } from './chartTheme';
 export { InfoTip } from './InfoTip';

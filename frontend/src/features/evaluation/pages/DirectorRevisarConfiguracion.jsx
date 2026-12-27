@@ -13,8 +13,8 @@ import { UnavailableRequestState } from '@/components/director/UnavailableReques
 import { CalendarioConfiguracion } from '@/features/evaluation/components/CalendarioConfiguracion';
 import {
   useConfiguracionComisionStaff,
-  useAprobarConfig,
-  useRechazarConfig,
+  useApproveEvaluationConfig,
+  useRejectEvaluationConfig,
 } from '@/features/evaluation/hooks/useEvaluationConfig';
 import { useHolidays } from '@/features/evaluation/hooks/useEvaluationConfig';
 import { ESTADO_CONFIG_LABEL, ROL_INSTRUCTOR_LABEL, formatearFecha } from '@/lib/comisiones';
@@ -38,8 +38,8 @@ export function DirectorRevisarConfiguracion() {
   const navigate = useNavigate();
   const { data: config, isLoading, isError, error: loadError, refetch } = useConfiguracionComisionStaff(sectionId);
   const { data: feriados } = useHolidays();
-  const aprobar = useAprobarConfig(sectionId);
-  const rechazar = useRechazarConfig(sectionId);
+  const aprobar = useApproveEvaluationConfig();
+  const rechazar = useRejectEvaluationConfig();
   const [modalRechazo, setModalRechazo] = useState(false);
   const [modalAprobacion, setModalAprobacion] = useState(false);
   const [error, setError] = useState(null);
@@ -77,7 +77,7 @@ export function DirectorRevisarConfiguracion() {
   async function aprobarComision() {
     setError(null);
     try {
-      await aprobar.mutateAsync();
+      await aprobar.mutateAsync({ config });
       setModalAprobacion(false);
       toast.success('Configuración aprobada');
       navigate(CONFIG_TRAY);
@@ -91,7 +91,7 @@ export function DirectorRevisarConfiguracion() {
   async function rechazarComision(motivo) {
     setError(null);
     try {
-      await rechazar.mutateAsync(motivo);
+      await rechazar.mutateAsync({ config, reason: motivo });
       setModalRechazo(false);
       toast.success('Configuración rechazada');
       navigate(CONFIG_TRAY);

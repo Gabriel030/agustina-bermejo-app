@@ -12,6 +12,7 @@ import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Locale;
 
@@ -52,6 +53,27 @@ public final class StudentSpecifications {
 
     public static Specification<Student> withIdNotIn(java.util.Collection<Long> ids) {
         return (root, query, cb) -> ids.isEmpty() ? cb.conjunction() : cb.not(root.get("id").in(ids));
+    }
+
+    public static Specification<Student> withAgeBetween(Integer ageFrom, Integer ageTo, LocalDate today) {
+        return (root, query, cb) -> {
+            var birthDate = root.get("person").<LocalDate>get("birthDate");
+            Predicate hasBirthDate = cb.isNotNull(birthDate);
+            Predicate atLeastAgeFrom = ageFrom == null ? cb.conjunction()
+                    : cb.lessThanOrEqualTo(birthDate, today.minusYears(ageFrom));
+            Predicate atMostAgeTo = ageTo == null ? cb.conjunction()
+                    : cb.greaterThan(birthDate, today.minusYears(ageTo + 1L));
+            return cb.and(hasBirthDate, atLeastAgeFrom, atMostAgeTo);
+        };
+    }
+
+    public static Specification<Student> withSexIn(java.util.Collection<String> codes) {
+        return (root, query, cb) -> cb.upper(cb.trim(root.get("person").<String>get("sex"))).in(codes);
+    }
+
+    public static Specification<Student> withSexMissingOrOutside(java.util.Collection<String> knownCodes) {
+        return (root, query, cb) -> cb.or(cb.isNull(root.get("person").get("sex")),
+                cb.not(cb.upper(cb.trim(root.get("person").<String>get("sex"))).in(knownCodes)));
     }
 
     public static Specification<Student> withSearch(String q) {

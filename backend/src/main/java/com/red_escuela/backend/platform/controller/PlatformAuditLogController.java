@@ -25,7 +25,7 @@ public class PlatformAuditLogController {
 
     @GetMapping("/platform/audit-log")
     public PageResponse<AuditLogView> listAuditLog(@RequestParam(required = false) List<AuditAction> action,
-                                                   @RequestParam(required = false) AuditEntityType entityType,
+                                                   @RequestParam(required = false) List<AuditEntityType> entityType,
                                                    @RequestParam(required = false) Long entityId,
                                                    @RequestParam(required = false) Long actorPersonId,
                                                    @RequestParam(required = false) String actorName,

@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
+import { offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useCourse, useUpdateCourse } from '@/features/academic-structure/hooks/useCourses';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
 import {
@@ -19,6 +21,7 @@ import {
   validateCourseBasics,
   validateCourseDetail,
 } from '@/features/academic-structure/lib/offeringForm';
+import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 
@@ -29,6 +32,7 @@ function isoToDatetimeLocal(iso) {
 
 export function CursoEditarDatos() {
   const { id } = useParams();
+  const paths = offerPaths(useRoleBasePath());
   const { data: course, isError, error, refetch } = useCourse(id);
 
   if (course) return <CursoEditarDatosForm key={course.id} id={id} course={course} />;
@@ -40,7 +44,7 @@ export function CursoEditarDatos() {
           error={error}
           onRetry={refetch}
           resource="el curso"
-          backTo="/administrativo/gestion-academica?section=cursos"
+          backTo={paths.coursesList}
           backLabel="cursos"
         />
       </PageContainer>
@@ -55,6 +59,7 @@ export function CursoEditarDatos() {
 }
 
 function CursoEditarDatosForm({ id, course }) {
+  const paths = offerPaths(useRoleBasePath());
   const navigate = useNavigate();
   const updateCourse = useUpdateCourse(id);
 
@@ -62,6 +67,7 @@ function CursoEditarDatosForm({ id, course }) {
   const [capacity, setCapacity] = useState(course.capacity?.toString() ?? '');
   const [price, setPrice] = useState(course.price ? String(moneyValue(course.price)) : '');
   const [teachingMode, setTeachingMode] = useState(course.teachingMode ?? '');
+  const [area, setArea] = useState(course.area ?? '');
   const [schedule, setSchedule] = useState(course.schedule ?? '');
   const [durationMonths, setDurationMonths] = useState(course.durationMonths?.toString() ?? '');
   const [durationHours, setDurationHours] = useState(course.durationHours?.toString() ?? '');
@@ -75,6 +81,7 @@ function CursoEditarDatosForm({ id, course }) {
     capacity !== (course.capacity?.toString() ?? '') ||
     price !== (course.price ? String(moneyValue(course.price)) : '') ||
     teachingMode !== (course.teachingMode ?? '') ||
+    area !== (course.area ?? '') ||
     schedule !== (course.schedule ?? '') ||
     durationMonths !== (course.durationMonths?.toString() ?? '') ||
     durationHours !== (course.durationHours?.toString() ?? '') ||
@@ -99,6 +106,7 @@ function CursoEditarDatosForm({ id, course }) {
         capacity: parseInt(capacity),
         ...(price && { price: { amount: String(parseFloat(price)), currency: course.price?.currency ?? 'ARS' } }),
         ...(teachingMode && { teachingMode }),
+        ...(area && { area }),
         schedule: schedule.trim() || null,
         durationMonths: parseInt(durationMonths),
         durationHours: durationHours.trim() ? parseInt(durationHours) : null,
@@ -106,7 +114,7 @@ function CursoEditarDatosForm({ id, course }) {
         registrationEnd: registrationEnd || null,
       });
       toast.success('Datos actualizados');
-      navigate(`/administrativo/gestion-academica/cursos/${id}`);
+      navigate(paths.courseDetail(id));
     } catch (err) {
       const failure = describeSaveError(err, 'No se pudo guardar los cambios. Intentá de nuevo.');
       if (failure.field === 'registrationEnd') setErrors({ registrationEnd: failure.message });
@@ -116,7 +124,7 @@ function CursoEditarDatosForm({ id, course }) {
 
   return (
     <PageContainer
-      back={{ to: `/administrativo/gestion-academica/cursos/${id}`, label: course.name ?? 'Curso' }}
+      back={{ to: paths.courseDetail(id), label: course.name ?? 'Curso' }}
       title="Editar datos"
     >
       <div className="flex flex-col gap-4">
@@ -158,6 +166,14 @@ function CursoEditarDatosForm({ id, course }) {
             value={teachingMode}
             onChange={setTeachingMode}
             options={TEACHING_MODE_OPTIONS}
+          />
+
+          <SelectField
+            id="course-area"
+            label="Categoría"
+            value={area}
+            onChange={setArea}
+            options={CATEGORY_OPTIONS}
           />
 
           <FormField id="course-schedule" label="Horario" optional>
@@ -224,7 +240,7 @@ function CursoEditarDatosForm({ id, course }) {
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
-              onClick={() => requestNavigation(`/administrativo/gestion-academica/cursos/${id}`)}
+              onClick={() => requestNavigation(paths.courseDetail(id))}
             >
               Cancelar
             </Button>

@@ -11,6 +11,7 @@ import com.red_escuela.backend.dataimport.specialist.ImportReference;
 import com.red_escuela.backend.dataimport.specialist.ImportRowReader;
 import com.red_escuela.backend.dataimport.specialist.ImportValueParser;
 import com.red_escuela.backend.shared.domain.DocumentType;
+import com.red_escuela.backend.shared.exception.HistoricalDiscardBlockedException;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -103,6 +104,19 @@ public class AttendanceImportDefinition implements ImportEntityDefinition {
     @Override
     public void discard(Long entityId) {
         attendanceRecorder.discardAttendance(entityId);
+    }
+
+    @Override
+    public boolean discardsInBatch() {
+        return true;
+    }
+
+    @Override
+    public void discardBatch(List<Long> entityIds) {
+        int deleted = attendanceRecorder.discardAttendances(entityIds);
+        if (deleted != entityIds.size()) {
+            throw new HistoricalDiscardBlockedException("Faltan asistencias importadas para deshacer en lote");
+        }
     }
 
     @Override

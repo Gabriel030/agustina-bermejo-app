@@ -8,6 +8,7 @@ import {
   ORGANISM_OPTIONS,
   REASON_MAX_LENGTH,
   REASON_MIN_LENGTH,
+  STAFF_EXCEPTION_FORM,
   overdueLabel,
 } from '@/features/graduation/certificate-exceptions/lib/certificateExceptions';
 
@@ -35,11 +36,11 @@ export function StudentDebtContext({ studentName, programName, totalDue, overdue
   );
 }
 
-export function OrganismFields({ values, errors, onChange, onBlur }) {
+export function OrganismFields({ values, errors, onChange, onBlur, form = STAFF_EXCEPTION_FORM }) {
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="exception-organism-kind">Tipo de organismo</Label>
+        <Label htmlFor="exception-organism-kind">{form.copy.organismLabel}</Label>
         <NativeSelect
           id="exception-organism-kind"
           className="[&_select]:h-11 md:[&_select]:h-8"
@@ -61,13 +62,13 @@ export function OrganismFields({ values, errors, onChange, onBlur }) {
         <FieldError id="exception-organism-kind-error" message={errors.organismKind} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="exception-organism-reference">Expediente o referencia</Label>
+        <Label htmlFor="exception-organism-reference">{form.copy.referenceLabel}</Label>
         <Input
           id="exception-organism-reference"
           className="h-11 md:h-8"
           value={values.organismReference}
-          placeholder="Por ejemplo: Exp. DC-2026-48213"
-          maxLength={120}
+          placeholder={form.copy.referencePlaceholder}
+          maxLength={form.referenceMaxLength}
           aria-invalid={Boolean(errors.organismReference)}
           aria-describedby={errors.organismReference ? 'exception-organism-reference-error' : undefined}
           onChange={(event) => onChange('organismReference', event.target.value)}
@@ -80,7 +81,8 @@ export function OrganismFields({ values, errors, onChange, onBlur }) {
         label="Motivo"
         value={values.reason}
         error={errors.reason}
-        placeholder="Contá qué reclamo se presentó y por qué corresponde la excepción"
+        placeholder={form.copy.reasonPlaceholder}
+        maxLength={form.reasonMaxLength}
         onChange={(value) => onChange('reason', value)}
         onBlur={() => onBlur('reason')}
       />
@@ -88,7 +90,7 @@ export function OrganismFields({ values, errors, onChange, onBlur }) {
   );
 }
 
-export function ReasonField({ id, label, value, error, placeholder, onChange, onBlur }) {
+export function ReasonField({ id, label, value, error, placeholder, maxLength = REASON_MAX_LENGTH, onChange, onBlur }) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -97,7 +99,7 @@ export function ReasonField({ id, label, value, error, placeholder, onChange, on
         rows={3}
         value={value}
         placeholder={placeholder}
-        maxLength={REASON_MAX_LENGTH}
+        maxLength={maxLength}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
@@ -106,7 +108,7 @@ export function ReasonField({ id, label, value, error, placeholder, onChange, on
       <div className="flex items-start justify-between gap-2">
         <FieldError id={`${id}-error`} message={error} />
         <span className="ml-auto text-size-12 tabular-nums text-ink-faint" aria-live="polite">
-          mínimo {REASON_MIN_LENGTH} · {value.length}/{REASON_MAX_LENGTH}
+          mínimo {REASON_MIN_LENGTH} · {value.length}/{maxLength}
         </span>
       </div>
     </div>

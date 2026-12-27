@@ -122,10 +122,11 @@ class StudentDiscountSchemaIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void aValidScholarshipRowAndAnIndividualRowAreAccepted() {
+    void aValidScholarshipRowAndAnIndividualRowWithOrWithoutDefinitionAreAccepted() {
         transactionTemplate.executeWithoutResult(status -> {
             assertThat(insert(validRow())).isPositive();
             assertThat(insert(with(validRow(), "discount_type", "INDIVIDUAL", "discount_definition_id", null, "applicable_invoice_type", "ENROLLMENT_FEE"))).isPositive();
+            assertThat(insert(with(validRow(), "discount_type", "INDIVIDUAL"))).isPositive();
             status.setRollbackOnly();
         });
     }
@@ -137,7 +138,6 @@ class StudentDiscountSchemaIT extends AbstractIntegrationTest {
         expectViolation("ck_student_discount_period_range", with(validRow(), "to_period", java.time.LocalDate.of(2027, 3, 1)));
         expectViolation("ck_student_discount_scholarship_monthly", with(validRow(), "applicable_invoice_type", "ENROLLMENT_FEE"));
         expectViolation("ck_student_discount_scholarship_has_definition", with(validRow(), "discount_definition_id", null));
-        expectViolation("ck_student_discount_individual_no_definition", with(validRow(), "discount_type", "INDIVIDUAL"));
         expectViolation("ck_student_discount_cap_currency", with(validRow(), "cap_per_invoice", 10));
         expectViolation("ck_student_discount_revocation", with(validRow(), "status", "REVOKED"));
         expectViolation("ck_student_discount_revocation", with(validRow(), "revoked_at", java.time.OffsetDateTime.parse("2027-04-10T10:00:00Z")));

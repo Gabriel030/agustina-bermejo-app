@@ -11,9 +11,8 @@ import { describeError } from '@/api/describeError';
 import { CrmNotice } from '@/features/crm/components/CrmNotice';
 import { useChangeBudgetLimit, useCreateDiscountBudget, useReloadBudgets } from '@/features/crm/hooks/useDiscountBudgets';
 import {
-  BUDGET_CATEGORIES,
-  BUDGET_CATEGORY_LABEL,
-  QUARTER_LABEL,
+  BUDGET_LINES,
+  BUDGET_LINE_LABEL,
   moneyOf,
   parseAmount,
   periodLabel,
@@ -43,18 +42,17 @@ function LimitField({ id, value, onChange }) {
 }
 
 export function CreateBudgetDialog({ open, onOpenChange, defaultPeriod, years, returnFocusTo }) {
-  const [category, setCategory] = useState('');
+  const [line, setLine] = useState('');
   const [year, setYear] = useState(String(defaultPeriod.year));
-  const [quarter, setQuarter] = useState(String(defaultPeriod.quarter));
   const [limit, setLimit] = useState('');
   const [error, setError] = useState(null);
   const create = useCreateDiscountBudget();
   const amount = parseAmount(limit);
-  const ready = Boolean(category && amount);
+  const ready = Boolean(line && amount);
 
   function close(next) {
     if (!next) {
-      setCategory('');
+      setLine('');
       setLimit('');
       setError(null);
     }
@@ -66,9 +64,8 @@ export function CreateBudgetDialog({ open, onOpenChange, defaultPeriod, years, r
     setError(null);
     try {
       await create.mutateAsync({
-        category,
+        line,
         year: Number(year),
-        quarter: Number(quarter),
         limit: { amount, currency: 'ARS' },
       });
       toast.success('Presupuesto cargado');
@@ -84,34 +81,24 @@ export function CreateBudgetDialog({ open, onOpenChange, defaultPeriod, years, r
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>Cargar presupuesto</DialogTitle>
-            <DialogDescription>Fijá el tope de una categoría para un trimestre. El saldo que sobra no se arrastra al siguiente.</DialogDescription>
+            <DialogDescription>Fijá el tope anual de una partida. El saldo que sobra no se arrastra al año siguiente.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="budget-category">Categoría</Label>
-            <NativeSelect id="budget-category" className={SELECT_CLASS} value={category} onChange={(event) => setCategory(event.target.value)}>
-              <NativeSelectOption value="">Elegí una categoría</NativeSelectOption>
-              {BUDGET_CATEGORIES.map((code) => (
-                <NativeSelectOption key={code} value={code}>{BUDGET_CATEGORY_LABEL[code]}</NativeSelectOption>
+            <Label htmlFor="budget-line">Partida</Label>
+            <NativeSelect id="budget-line" className={SELECT_CLASS} value={line} onChange={(event) => setLine(event.target.value)}>
+              <NativeSelectOption value="">Elegí una partida</NativeSelectOption>
+              {BUDGET_LINES.map((code) => (
+                <NativeSelectOption key={code} value={code}>{BUDGET_LINE_LABEL[code]}</NativeSelectOption>
               ))}
             </NativeSelect>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="budget-quarter">Trimestre</Label>
-              <NativeSelect id="budget-quarter" className={SELECT_CLASS} value={quarter} onChange={(event) => setQuarter(event.target.value)}>
-                {[1, 2, 3, 4].map((number) => (
-                  <NativeSelectOption key={number} value={number}>{QUARTER_LABEL[number]}</NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="budget-year">Año</Label>
-              <NativeSelect id="budget-year" className={SELECT_CLASS} value={year} onChange={(event) => setYear(event.target.value)}>
-                {years.map((value) => (
-                  <NativeSelectOption key={value} value={value}>{value}</NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="budget-year">Año</Label>
+            <NativeSelect id="budget-year" className={SELECT_CLASS} value={year} onChange={(event) => setYear(event.target.value)}>
+              {years.map((value) => (
+                <NativeSelectOption key={value} value={value}>{value}</NativeSelectOption>
+              ))}
+            </NativeSelect>
           </div>
           <LimitField id="budget-limit" value={limit} onChange={setLimit} />
           {error && <FieldError className="text-size-13">{error}</FieldError>}
@@ -169,7 +156,7 @@ export function EditLimitDialog({ budget, open, onOpenChange, returnFocusTo }) {
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>Editar tope</DialogTitle>
-            <DialogDescription>{BUDGET_CATEGORY_LABEL[budget.category]} · {periodLabel(budget)}</DialogDescription>
+            <DialogDescription>{BUDGET_LINE_LABEL[budget.line]} · {periodLabel(budget)}</DialogDescription>
           </DialogHeader>
           {conflict && (
             <div role="alert">

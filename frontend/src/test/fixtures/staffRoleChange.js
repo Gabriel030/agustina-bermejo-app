@@ -18,5 +18,7 @@ export const staffMember = (overrides = {}) => ({
   status: 'ACTIVE',
   telefono: null,
   username: 'mquiroga',
+  createdAt: '2026-03-05T10:00:00',
+  lastAccessAt: null,
   ...overrides,
 });

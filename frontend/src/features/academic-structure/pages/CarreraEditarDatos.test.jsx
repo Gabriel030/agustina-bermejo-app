@@ -45,6 +45,7 @@ describe('CarreraEditarDatos', () => {
     await user.clear(screen.getByDisplayValue('Perfil del egresado'));
     await user.clear(screen.getByDisplayValue('900'));
     await user.selectOptions(screen.getAllByRole('combobox')[1], '');
+    await user.selectOptions(screen.getByLabelText(/Categoría/), 'DESIGN');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(body).not.toBeNull());
@@ -56,6 +57,7 @@ describe('CarreraEditarDatos', () => {
       totalHoursRequired: null,
       graduationProfile: null,
       admissionRequirements: 'Secundario completo',
+      area: 'DESIGN',
     });
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -61,8 +61,8 @@ describe('FinancieroTab', () => {
       ],
     });
     let revoked;
-    server.use(http.post(`${API}/enrollment-fee-exemptions/8/revoke`, () => {
-      revoked = true;
+    server.use(http.post(`${API}/enrollment-fee-exemptions/8/revoke`, async ({ request }) => {
+      revoked = await request.json();
       return new HttpResponse(null, { status: 204 });
     }));
     const user = userEvent.setup();
@@ -72,8 +72,14 @@ describe('FinancieroTab', () => {
     expect(screen.getByText(/Otorgada por Ana Dir el 01\/02\/2027/)).toBeInTheDocument();
     expect(screen.getByText('Revocada')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Revocar habilitación de matrícula 1' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Revocar' }));
+    expect(await within(dialog).findByText('El motivo es obligatorio.')).toBeInTheDocument();
+    expect(revoked).toBeUndefined();
+    await user.type(within(dialog).getByPlaceholderText('Motivo de la revocación'), 'Cargada por error');
+    await user.click(within(dialog).getByRole('button', { name: 'Revocar' }));
 
-    await waitFor(() => expect(revoked).toBe(true));
+    await waitFor(() => expect(revoked).toEqual({ notes: 'Cargada por error' }));
   });
 
   it('shows an empty state when the career has no enrollment fee configured', async () => {
@@ -140,5 +146,30 @@ describe('FinancieroTab — mirror mode', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(screen.queryByText(/Matrícula —/)).not.toBeInTheDocument();
     expect(asked).toBe(false);
+  });
+});
+
+describe('FinancieroTab — billing recipient', () => {
+  const student = { id: 9, nombre: 'Ana', apellido: 'Pérez', dni: '30111222', minor: false };
+
+  it('given staff who manage billing recipients, when the tab opens, then shows who the student is billed to', async () => {
+    mockStudent({ obligations: [] });
+    server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['billing.manage_any_billing_recipient'] })));
+    renderWithProviders(<FinancieroTab studentId={9} student={student} puedeHabilitar roleBase="director" />);
+
+    expect(await screen.findByRole('heading', { name: 'Datos de facturación' })).toBeInTheDocument();
+    expect(await screen.findByText('Por defecto')).toBeInTheDocument();
+  });
+
+  it('given billing off, when the tab opens, then the billing recipient block is not shown', async () => {
+    server.use(
+      http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('OFF'))),
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['billing.manage_any_billing_recipient'] })),
+      http.get(`${API}/students/9/mirror-external-payer`, () => HttpResponse.json({ markingAvailable: false, marks: [] })),
+    );
+    renderWithProviders(<FinancieroTab studentId={9} student={student} puedeHabilitar roleBase="director" />);
+
+    await screen.findByRole('heading', { name: /Paga por fuera/ });
+    expect(screen.queryByRole('heading', { name: 'Datos de facturación' })).not.toBeInTheDocument();
   });
 });

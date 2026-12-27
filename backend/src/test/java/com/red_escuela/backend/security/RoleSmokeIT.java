@@ -57,7 +57,7 @@ class RoleSmokeIT extends AuthorizationMatrixSupport {
             return null;
         }
         String contentType = response.getContentType();
-        if (contentType == null || !MediaType.parseMediaType(contentType).isCompatibleWith(MediaType.APPLICATION_JSON)) {
+        if (contentType == null || !isJson(MediaType.parseMediaType(contentType))) {
             return "content-type no JSON: " + contentType;
         }
         try {
@@ -66,6 +66,10 @@ class RoleSmokeIT extends AuthorizationMatrixSupport {
             return "cuerpo JSON invalido";
         }
         return null;
+    }
+
+    private boolean isJson(MediaType mediaType) {
+        return mediaType.isCompatibleWith(MediaType.APPLICATION_JSON) || mediaType.getSubtype().endsWith("+json");
     }
 
     private boolean isAttachment(MockHttpServletResponse response) {

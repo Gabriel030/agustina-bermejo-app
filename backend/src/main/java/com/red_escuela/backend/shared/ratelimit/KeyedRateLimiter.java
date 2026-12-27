@@ -15,17 +15,23 @@ public final class KeyedRateLimiter {
 
     private final ConcurrentHashMap<String, TrackedBucket> buckets = new ConcurrentHashMap<>();
     private final int capacity;
-    private final int refillPerMinute;
+    private final int refillAmount;
+    private final Duration refillPeriod;
     private final int maxTrackedKeys;
     private final Duration idleWindow;
     private final Clock clock;
 
     public KeyedRateLimiter(int capacity, int refillPerMinute, int maxTrackedKeys, Duration idleWindow, Clock clock) {
-        if (capacity < 1 || refillPerMinute < 1 || maxTrackedKeys < 1) {
-            throw new IllegalArgumentException("capacity, refillPerMinute and maxTrackedKeys must be positive");
+        this(capacity, refillPerMinute, Duration.ofMinutes(1), maxTrackedKeys, idleWindow, clock);
+    }
+
+    public KeyedRateLimiter(int capacity, int refillAmount, Duration refillPeriod, int maxTrackedKeys, Duration idleWindow, Clock clock) {
+        if (capacity < 1 || refillAmount < 1 || maxTrackedKeys < 1 || refillPeriod.isZero() || refillPeriod.isNegative()) {
+            throw new IllegalArgumentException("capacity, refillAmount, refillPeriod and maxTrackedKeys must be positive");
         }
         this.capacity = capacity;
-        this.refillPerMinute = refillPerMinute;
+        this.refillAmount = refillAmount;
+        this.refillPeriod = refillPeriod;
         this.maxTrackedKeys = maxTrackedKeys;
         this.idleWindow = idleWindow;
         this.clock = clock;
@@ -74,7 +80,7 @@ public final class KeyedRateLimiter {
     }
 
     private TrackedBucket newTracked() {
-        Bandwidth limit = Bandwidth.classic(capacity, Refill.intervally(refillPerMinute, Duration.ofMinutes(1)));
+        Bandwidth limit = Bandwidth.classic(capacity, Refill.intervally(refillAmount, refillPeriod));
         return new TrackedBucket(Bucket.builder().addLimit(limit).build());
     }
 

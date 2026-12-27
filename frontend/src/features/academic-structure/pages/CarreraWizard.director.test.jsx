@@ -26,6 +26,7 @@ describe('CarreraWizard as director', () => {
     expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/director/oferta-academica');
     await user.type(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'), 'Enfermería');
     await user.type(screen.getByPlaceholderText('Ej. 3'), '3');
+    await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     await user.type(await screen.findByPlaceholderText('Ej. 180'), '180');
     await user.type(screen.getByPlaceholderText('Ej. 48000'), '48000');

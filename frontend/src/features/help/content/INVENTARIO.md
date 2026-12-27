@@ -13,6 +13,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `first-day/sign-in-and-activate.md` | Ingresar y activar la cuenta | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/recover-password.md` | Recuperar la contraseña | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/complete-profile.md` | Completar mi perfil | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
+| `first-day/profile-photo.md` | Poner, cambiar o quitar mi foto de perfil | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/sign-in-with-passkey.md` | Ingresar con huella | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E65 |
 | `first-day/change-email.md` | Cambiar el email de la cuenta | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `first-day/switch-role.md` | Cambiar de rol | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
@@ -20,14 +21,17 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `first-day/director-home.md` | Leer el inicio del Director | Director | E |
 | `first-day/staff-home.md` | Leer el inicio de Administrativo y Subdirector | Administrativo, Subdirector | E |
 | `first-day/preceptor-teacher-home.md` | Leer el inicio de Preceptor y Docente | Preceptor, Docente | E |
-| `first-day/staff-calendar.md` | Consultar el calendario del instituto | Docente, Preceptor, Administrativo, Subdirector, Director | E |
+| `first-day/staff-calendar.md` | Consultar el calendario del instituto | Preceptor, Administrativo, Subdirector, Director | E |
+| `first-day/teacher-calendar.md` | Ver mi calendario de docente | Docente | E |
 | `roles-and-permissions/who-can-do-what.md` | Saber quién puede hacer qué | Alumno, Docente, Preceptor, Administrativo, Subdirector, Director, Admin de plataforma | E |
 | `roles-and-permissions/roles-and-permissions.md` | Asignar roles y permisos | Director, Subdirector | E |
 | `roles-and-permissions/request-authorization.md` | Pedir y resolver una autorización | Administrativo, Subdirector, Director | E |
 | `roles-and-permissions/staff-management.md` | Dar de alta y gestionar al personal | Administrativo, Subdirector, Director | E |
 | `set-up-school-year/create-career.md` | Crear una carrera | Administrativo, Subdirector | F |
 | `set-up-school-year/study-plan.md` | Versionar el plan de estudios | Administrativo, Subdirector | F |
+| `set-up-school-year/offer-category.md` | Asignar la categoría a una carrera o un curso | Administrativo, Subdirector, Preceptor, Director | F |
 | `set-up-school-year/create-subject-and-course.md` | Crear una materia y un curso | Administrativo, Subdirector, Director | F |
+| `set-up-school-year/subject-evaluation.md` | Definir la evaluación de una materia y encontrar las que no la tienen | Administrativo, Subdirector | F |
 | `set-up-school-year/open-school-year.md` | Abrir el ciclo lectivo | Preceptor, Administrativo, Subdirector, Director | F |
 | `set-up-school-year/open-cohort.md` | Abrir una cohorte | Preceptor | F |
 | `set-up-school-year/assign-sections-and-preceptors.md` | Crear comisiones y asignar preceptores | Preceptor, Director | F |
@@ -45,14 +49,19 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `students/attendance-requests.md` | Resolver solicitudes de asistencia | Preceptor, Administrativo, Subdirector, Director | H |
 | `students/take-attendance.md` | Tomar asistencia | Docente | H |
 | `students/teacher-sections.md` | Ver mis comisiones | Docente | H |
+| `students/class-topics-book.md` | Usar el Libro de temas de una comisión | Docente, Preceptor, Administrativo, Subdirector, Director | H |
 | `students/grades-and-evaluation.md` | Cargar notas y revisar la evaluación | Docente, Director | H |
 | `students/enroll-from-catalog.md` | Inscribirse desde el catálogo | Alumno | H |
 | `students/student-courses-and-careers.md` | Ver mis cursos, carreras y calendario | Alumno | H |
+| `students/student-home.md` | Leer mi Inicio de alumno | Alumno | E35 |
+| `students/student-evaluation-dates.md` | Ver las fechas de parciales, trabajos prácticos y finales | Alumno | E35 |
 | `students/withdraw-and-change-section.md` | Dar de baja una inscripción o cambiar de comisión | Alumno, Preceptor, Administrativo, Subdirector, Director | H |
 | `students/enrollment-exceptions.md` | Resolver excepciones de inscripción | Director | H |
 | `students/informative-sessions.md` | Reuniones informativas | Alumno | H |
 | `students/manage-informative-sessions.md` | Programar reuniones informativas | Preceptor, Director | H |
+| `students/status-matrix.md` | Consultar la matriz de estados por materia | Administrativo, Subdirector, Director | I |
 | `exams-and-graduation/exam-boards.md` | Crear y gestionar mesas de examen | Docente, Preceptor, Administrativo, Subdirector, Director | I |
+| `exams-and-graduation/grade-publication-authorization.md` | Autorizar la publicación de notas | Docente, Subdirector, Director | I |
 | `exams-and-graduation/exam-registration.md` | Inscribirse a una mesa de examen | Alumno | I |
 | `exams-and-graduation/verify-graduation.md` | Verificar un egreso | Administrativo, Subdirector | I |
 | `exams-and-graduation/issue-graduation-certificates.md` | Emitir egresos y certificados | Administrativo, Subdirector, Director | I |
@@ -65,13 +74,14 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `data-import/undo-import.md` | Deshacer una importación | Director | J |
 | `notices-and-invitations/broadcasts.md` | Enviar una comunicación | Administrativo, Subdirector, Director | J |
 | `notices-and-invitations/section-announcements.md` | Publicar avisos de comisión | Docente, Preceptor, Director | J |
-| `notices-and-invitations/institute-news.md` | Publicar novedades en el Inicio del alumnado | Administrativo, Subdirector, Director | J |
+| `notices-and-invitations/institute-news.md` | Publicar novedades en el Inicio | Administrativo, Subdirector, Director | J |
 | `notices-and-invitations/invitations.md` | Enviar invitaciones por oleadas | Administrativo, Subdirector, Director | J |
 | `institution/institution-settings.md` | Configurar el instituto | Director | J |
 | `institution/audit-log.md` | Consultar la auditoría | Director, Admin de plataforma | J |
 | `institution/backups.md` | Hacer y restaurar backups | Director, Admin de plataforma | J |
 | `institution/platform-modules.md` | Activar módulos de la plataforma | Admin de plataforma | J |
 | `institution/platform-institutes.md` | Ver y registrar institutos en el panel central | Admin de plataforma | J |
+| `institution/register-institute-and-pending-changes.md` | Registrar un instituto y aplicar cambios en bloque | Admin de plataforma | J |
 | `institution/first-director.md` | Crear el primer director | Admin de plataforma | J |
 | `institution/whatsapp-api.md` | Encender o apagar WhatsApp | Director | J |
 | `billing/billing-pending-redesign.md` | Cobranza (pendiente de rediseño) | Alumno, Administrativo, Subdirector, Director | J |
@@ -98,7 +108,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `/mis-solicitudes/:id` | todos | — | students/enroll-from-catalog | H |  |
 | `/no-autorizado` | todos | — | first-day/sign-in-and-activate | E | Pantalla de error de acceso |
 | `/olvide-mi-contrasena` | todos | — | first-day/recover-password | E |  |
-| `/perfil` | todos | — | first-day/complete-profile | E |  |
+| `/perfil` | todos | — | first-day/complete-profile; first-day/profile-photo | E |  |
 | `/registrarse` | todos | — | first-day/sign-in-and-activate | E |  |
 | `/revisar-cambio-email` | todos | — | first-day/change-email | E | Entrada por enlace del correo |
 | `/terminos-pago-anual` | todos | — | billing/billing-pending-redesign | J |  |
@@ -125,11 +135,12 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `aprobaciones/excepciones/:id` | director | — | students/enrollment-exceptions | H |  |
 | `aprobaciones/facturacion` | director | — | billing/billing-pending-redesign | J |  |
 | `aprobaciones/facturacion/:id` | director | — | billing/billing-pending-redesign | J |  |
+| `aprobaciones/notas-por-publicar` | subdirector, director | — | exams-and-graduation/grade-publication-authorization | I |  |
 | `aprobaciones/oferta-academica` | director | — | set-up-school-year/approve-offer-cycle | F |  |
 | `aprobaciones/oferta-academica/:id` | director | — | set-up-school-year/approve-offer-cycle | F |  |
 | `auditoria` | director, platform_admin | director, platform_admin | institution/audit-log | J |  |
 | `backups` | director, platform_admin | director, platform_admin | institution/backups | J |  |
-| `calendario` | alumno, docente, preceptor, administrativo, subdirector, director | alumno, docente, preceptor, administrativo, subdirector, director | students/student-courses-and-careers (Alumno); first-day/staff-calendar (personal) | H |  |
+| `calendario` | alumno, docente, preceptor, administrativo, subdirector, director | alumno, docente, preceptor, administrativo, subdirector, director | students/student-courses-and-careers (Alumno); students/student-evaluation-dates (Alumno); first-day/staff-calendar (Preceptor, Administrativo, Subdirector, Director); first-day/teacher-calendar (Docente) | H |  |
 | `cierre-de-comision/:sectionId` | preceptor, administrativo, subdirector, director | — | monthly-and-yearly/close-section | G |  |
 | `cierres-de-comision` | administrativo, subdirector, director | administrativo, subdirector, director | monthly-and-yearly/close-section | G |  |
 | `comunicaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/broadcasts | J |  |
@@ -155,12 +166,13 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `facturacion/alumnos/:studentId/cargar-comprobante` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `facturacion/cuotas/:invoiceId/nota-de-credito` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `feriados` | administrativo, subdirector | administrativo, subdirector | set-up-school-year/holidays | F |  |
-| `financiero` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
+| `financiero` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign; billing/financial-projection (solapa Proyección) | J |  |
 | `financiero/anios-lectivos` | director | — | set-up-school-year/open-school-year | F |  |
 | `firmantes` | administrativo, subdirector, director | administrativo, subdirector, director | exams-and-graduation/certificate-template-and-signatories | I |  |
 | `gestion-academica` | administrativo, subdirector, director | administrativo, subdirector, director | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan | F |  |
+| `gestion-academica/planes/:planId/resolucion` | administrativo, director | — | set-up-school-year/resolution-and-plan-mapping | F |  |
 | `gestion-academica/carreras/:id/editar` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/carreras/nueva` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/cursos/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
@@ -171,11 +183,12 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `importacion-inicial/:id` | director | — | data-import/import-initial-data | J |  |
 | `importacion-inicial/:id/deshacer` | director | — | data-import/undo-import | J |  |
 | `importacion-inicial/nueva` | director | — | data-import/import-initial-data | J |  |
-| `inicio` | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin (oculto) | first-day/what-each-role-sees; first-day/director-home (Director); first-day/staff-home (Administrativo y Subdirector); first-day/preceptor-teacher-home (Preceptor y Docente) | E | Inicio por rol: pantalla propia en Director, Administrativo, Subdirector, Preceptor y Docente (E36-E, #1978) |
+| `inicio` | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin | alumno, docente, preceptor, administrativo, subdirector, director, platform_admin (oculto) | first-day/what-each-role-sees; first-day/director-home (Director); first-day/staff-home (Administrativo y Subdirector); first-day/preceptor-teacher-home (Preceptor y Docente); students/student-home (Alumno) | E | Inicio por rol: pantalla propia en Director, Administrativo, Subdirector, Preceptor y Docente (E36-E, #1978) |
 | `inscripciones/listas-de-espera` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/waitlists | H |  |
 | `crm/interesados` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
 | `crm/mis-tareas` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
 | `crm/contactos` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-prospects | H |  |
+| `crm/ofertas` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-offers | H |  |
 | `crm/presupuesto` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/crm-budget | H |  |
 | `crm/presupuesto/:budgetId` | preceptor, administrativo, subdirector, director | — | students/crm-budget | H |  |
 | `crm/cobranza` | preceptor, administrativo, subdirector, director | administrativo, subdirector, director | students/crm-collection | E57-F | Grupo Alumnos del CRM; lista con `billing.read_overdue_contacts` |
@@ -184,12 +197,15 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `invitaciones/:waveId` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
 | `invitaciones/:waveId/vista-previa` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
 | `invitaciones/nueva` | administrativo, subdirector, director | — | notices-and-invitations/invitations | J |  |
+| `libro-de-temas/:sectionId` | docente, preceptor, administrativo, subdirector, director | — | students/class-topics-book | H | Sin menú: se entra desde la comisión y desde el cierre de comisión |
 | `listas-de-espera` | preceptor, administrativo, subdirector, director | — | students/waitlists | H | Redirección legada a inscripciones/listas-de-espera: posiblemente obsoleta |
 | `listas-de-espera/:kind/:id` | preceptor, administrativo, subdirector, director | — | students/waitlists | H | Redirección legada: posiblemente obsoleta |
 | `medios-de-pago` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `mesas-de-examen` | docente, preceptor, administrativo, subdirector, director | docente, preceptor, administrativo, subdirector, director | exams-and-graduation/exam-boards | I |  |
+| `mesas-de-examen/nuevo` | preceptor, administrativo, subdirector, director | — | exams-and-graduation/exam-boards | I | Botón Nuevo llamado; el docente ve «No tenés acceso a esta pantalla» |
 | `mis-carreras` | alumno | alumno | students/student-courses-and-careers | H |  |
-| `mis-carreras/materias/:id` | alumno | — | students/student-courses-and-careers | H |  |
+| `mis-carreras/materias/:id` | alumno | — | students/student-courses-and-careers; students/student-evaluation-dates | H |  |
+| `mis-carreras` (botón «Inscribirme a materias») | alumno | — | students/enroll-in-subjects | H | Dentro de la pantalla de Mis carreras |
 | `mis-certificados` | alumno | alumno | exams-and-graduation/student-certificates | I |  |
 | `mis-comisiones` | docente | docente | students/teacher-sections | H |  |
 | `mis-comisiones/:sectionId` | docente | — | students/teacher-sections | H |  |
@@ -200,6 +216,8 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `mis-cursos/:id` | alumno | — | students/student-courses-and-careers | H |  |
 | `modulos` | platform_admin | platform_admin | institution/platform-modules | J | Solo plataforma |
 | `institutos` | platform_admin | platform_admin | institution/platform-institutes | J | Solo plataforma |
+| `institutos/nuevo` | platform_admin | — | institution/register-institute-and-pending-changes | J | Solo plataforma |
+| `institutos/:instituteId` | platform_admin | — | institution/platform-institutes | J | Solo plataforma |
 | `oferta-academica` | preceptor, director | preceptor, director | set-up-school-year/review-academic-offer | F |  |
 | `oferta-academica/calendario` | preceptor, director | — | set-up-school-year/review-academic-offer | F |  |
 | `oferta-academica/carreras/:programaId` | preceptor, director | — | set-up-school-year/review-academic-offer | F |  |
@@ -233,12 +251,14 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `recordatorios-de-pago` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `recordatorios-de-pago/mails-simulados` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `reuniones-informativas` | alumno, preceptor, director | alumno, preceptor, director | students/informative-sessions, students/manage-informative-sessions | H |  |
+| `reuniones-informativas/:sessionId/inscriptos` | preceptor, director | — | students/manage-informative-sessions | H |  |
 | `revisar-configuracion/:sectionId` | director | — | students/grades-and-evaluation | H |  |
 | `solicitudes-de-asistencia` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/attendance-requests | H |  |
 | `analitica/retencion-por-cohorte` | administrativo, subdirector, director | administrativo, subdirector, director | students/cohort-retention | H |  |
 | `analitica/riesgo-combinado` | subdirector, director | subdirector, director | students/combined-risk | H |  |
 | `asistencia/en-riesgo` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/at-risk-students | H |  |
 | `reportes` | administrativo, subdirector, director | administrativo, subdirector, director | students/academic-reports | I |  |
+| `reportes/matriz-de-estados` | administrativo, subdirector, director | — | students/status-matrix | I |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |
 | `solicitudes-de-ingreso/:id` | preceptor, administrativo, subdirector | — | students/enrollment-applications | H |  |
 | `terminos-del-pago-anual` | director | director | billing/billing-pending-redesign | J |  |
@@ -281,6 +301,7 @@ Se llegan desde otra pantalla o desde una notificación. Si la entrada no está 
 | `aprobaciones/excepciones/:id` | Director | Dentro de «aprobaciones» (por la ruta) | No: inferido por la ruta | students/enrollment-exceptions | H |
 | `aprobaciones/facturacion` | Director | Dentro de «aprobaciones» (por la ruta) | No: inferido por la ruta | billing/billing-pending-redesign | J |
 | `aprobaciones/facturacion/:id` | Director | Dentro de «aprobaciones» (por la ruta) | No: inferido por la ruta | billing/billing-pending-redesign | J |
+| `aprobaciones/notas-por-publicar` | Subdirector, Director | Dentro de «aprobaciones» (por la ruta) | No: inferido por la ruta | exams-and-graduation/grade-publication-authorization | I |
 | `aprobaciones/oferta-academica` | Director | Dentro de «aprobaciones» (por la ruta) | No: inferido por la ruta | set-up-school-year/approve-offer-cycle | F |
 | `aprobaciones/oferta-academica/:id` | Director | Dentro de «aprobaciones» (por la ruta) | No: inferido por la ruta | set-up-school-year/approve-offer-cycle | F |
 | `cierre-de-comision/:sectionId` | Preceptor, Administrativo, Subdirector, Director | Cierres de comisión (lista) y Comisión › Inscriptos del preceptor | Sí: closureList.js, StaffSectionRoster.jsx | monthly-and-yearly/close-section | G |

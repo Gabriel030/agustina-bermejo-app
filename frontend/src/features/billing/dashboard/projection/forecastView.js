@@ -74,3 +74,7 @@ export function percentError(text) {
 export function percentOf(text) {
   return Number(text.replace(',', '.'));
 }
+
+export function offerScopeOf(offer) {
+  return offer.offerType === 'PROGRAM' ? { programId: offer.offerId } : { courseId: offer.offerId };
+}

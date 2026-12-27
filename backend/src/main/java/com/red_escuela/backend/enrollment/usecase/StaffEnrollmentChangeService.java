@@ -59,7 +59,7 @@ public class StaffEnrollmentChangeService implements StaffEnrollmentChange {
     @Override
     public SectionEnrollmentResponse changeSubjectSection(Long sectionEnrollmentId, ChangeSectionRequest request) {
         return staffEnrollmentChangeAuditor.changeSectionAndRecord(sectionEnrollmentId, request.reason(),
-                () -> SectionEnrollmentResponse.from(subjectSectionEnrollmentService.changeSection(
+                () -> subjectSectionEnrollmentService.toResponse(subjectSectionEnrollmentService.changeSection(
                         sectionEnrollmentId, request, staffChange(request.reason()))));
     }
 

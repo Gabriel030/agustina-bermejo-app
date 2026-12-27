@@ -28,6 +28,14 @@ function mountHome(...handlers) {
 }
 
 describe('AlumnoInicio — identidad y KPIs', () => {
+  it('showsTheStartGuideRightBelowTheStudentIdentity', async () => {
+    mountHome(...studentHomeHandlers());
+    const identity = await screen.findByRole('heading', { level: 1, name: 'Lucía Fernández' });
+    const guide = await screen.findByRole('region', { name: 'Empezá por acá' });
+    expect(identity.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(guide.compareDocumentPosition(screen.getByText('Materias en curso')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('showsTheStudentIdentityWithFileNumberProgramAndRegularity', async () => {
     mountHome(...studentHomeHandlers());
     expect(await screen.findByRole('heading', { level: 1, name: 'Lucía Fernández' })).toBeInTheDocument();
@@ -109,7 +117,13 @@ describe('AlumnoInicio — Mis materias', () => {
     mountHome(
       ...studentHomeHandlers({
         sectionEnrollments: [
-          sectionEnrollment({ id: 100 }),
+          sectionEnrollment({
+            id: 100,
+            slots: [
+              { dayOfWeek: 'MONDAY', startTime: '19:00:00', endTime: '21:00:00', classroomName: 'Aula 3' },
+              { dayOfWeek: 'WEDNESDAY', startTime: '19:00:00', endTime: '21:00:00', classroomName: 'Aula 3' },
+            ],
+          }),
           sectionEnrollment({ id: 101, subjectName: 'Programación II', status: 'REGULAR', sectionName: 'Comisión C' }),
           sectionEnrollment({ id: 102, subjectName: 'Inglés Técnico I', status: 'APPROVED' }),
           sectionEnrollment({ id: 103, subjectName: 'Redes', status: 'WAITLISTED' }),
@@ -123,7 +137,7 @@ describe('AlumnoInicio — Mis materias', () => {
     expect(within(table).getByText('Cursada regular · falta final')).toBeInTheDocument();
     expect(within(table).getByText('En lista de espera')).toBeInTheDocument();
     expect(within(table).queryByText('Inglés Técnico I')).not.toBeInTheDocument();
-    expect(within(rows[1]).getByText('Lun y Mié 19:00–21:00')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Lunes 19:00–21:00 · Miércoles 19:00–21:00')).toBeInTheDocument();
   });
 
   it('rendersShortSubjectCardsWithoutScheduleAndTeacherForNarrowScreens', async () => {

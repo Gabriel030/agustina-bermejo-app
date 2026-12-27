@@ -9,6 +9,7 @@ import com.red_escuela.backend.notification.invitation.dto.InvitationWaveReportD
 import com.red_escuela.backend.notification.invitation.dto.InvitationWaveResponse;
 import com.red_escuela.backend.notification.invitation.dto.InvitationWaveSettingsResponse;
 import com.red_escuela.backend.notification.invitation.dto.RetryFailedInvitationsResponse;
+import com.red_escuela.backend.notification.invitation.dto.UpdateInvitationWaveSettingsCommand;
 import com.red_escuela.backend.notification.invitation.usecase.CancelInvitationWaveUseCase;
 import com.red_escuela.backend.notification.invitation.usecase.CreateInvitationWaveUseCase;
 import com.red_escuela.backend.notification.invitation.usecase.DownloadInvitationWaveReportUseCase;
@@ -21,6 +22,7 @@ import com.red_escuela.backend.notification.invitation.usecase.PauseInvitationWa
 import com.red_escuela.backend.notification.invitation.usecase.RetryFailedInvitationsUseCase;
 import com.red_escuela.backend.notification.invitation.usecase.ResumeInvitationWaveUseCase;
 import com.red_escuela.backend.notification.invitation.usecase.StartInvitationWaveUseCase;
+import com.red_escuela.backend.notification.invitation.usecase.UpdateInvitationWaveSettingsUseCase;
 import com.red_escuela.backend.shared.pagination.PageResponse;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
@@ -38,6 +40,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -63,6 +66,7 @@ public class InvitationWaveController {
     private final ListInvitationWaveRecipientsUseCase listInvitationWaveRecipients;
     private final DownloadInvitationWaveReportUseCase downloadInvitationWaveReport;
     private final GetInvitationWaveSettingsUseCase getInvitationWaveSettings;
+    private final UpdateInvitationWaveSettingsUseCase updateInvitationWaveSettings;
     private final ListInvitationImportBatchesUseCase listInvitationImportBatches;
     private final CurrentActorFinder currentActorFinder;
     private final PermissionGate permissionGate;
@@ -78,6 +82,7 @@ public class InvitationWaveController {
                                     ListInvitationWaveRecipientsUseCase listInvitationWaveRecipients,
                                     DownloadInvitationWaveReportUseCase downloadInvitationWaveReport,
                                     GetInvitationWaveSettingsUseCase getInvitationWaveSettings,
+                                    UpdateInvitationWaveSettingsUseCase updateInvitationWaveSettings,
                                     ListInvitationImportBatchesUseCase listInvitationImportBatches,
                                     CurrentActorFinder currentActorFinder, PermissionGate permissionGate) {
         this.createInvitationWave = createInvitationWave;
@@ -91,6 +96,7 @@ public class InvitationWaveController {
         this.listInvitationWaveRecipients = listInvitationWaveRecipients;
         this.downloadInvitationWaveReport = downloadInvitationWaveReport;
         this.getInvitationWaveSettings = getInvitationWaveSettings;
+        this.updateInvitationWaveSettings = updateInvitationWaveSettings;
         this.listInvitationImportBatches = listInvitationImportBatches;
         this.currentActorFinder = currentActorFinder;
         this.permissionGate = permissionGate;
@@ -114,6 +120,12 @@ public class InvitationWaveController {
     @GetMapping("/settings")
     public InvitationWaveSettingsResponse getInvitationWaveSettings() {
         return getInvitationWaveSettings.getInvitationWaveSettings();
+    }
+
+    @RequiresPermission(code = "notification.manage_invitation_waves")
+    @PutMapping("/settings")
+    public InvitationWaveSettingsResponse updateInvitationWaveSettings(@RequestBody UpdateInvitationWaveSettingsCommand command) {
+        return updateInvitationWaveSettings.updateInvitationWaveSettings(command);
     }
 
     @RequiresPermission(code = "notification.read_invitation_waves")

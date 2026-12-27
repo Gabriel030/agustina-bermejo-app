@@ -49,6 +49,11 @@ public class DebtorPageReader {
             )
             """;
 
+    private static final String SEARCH_FILTER = """
+            where lower(per.name || ' ' || per.last_name) like :pattern escape '\\'
+               or per.dni like :pattern escape '\\'
+            """;
+
     private static final String PAGE_QUERY = DEBTS_BY_STUDENT + """
             select g.student_id, g.currency, g.total_debt, g.enrollment_name,
                    (cast(:today as date) - g.oldest_due_date) as debt_age_days,
@@ -56,13 +61,13 @@ public class DebtorPageReader {
             from grouped g
             join student s on s.id = g.student_id
             join person per on per.id = s.person_id
-            """;
+            """ + SEARCH_FILTER;
 
     private static final String COUNT_QUERY = DEBTS_BY_STUDENT + """
             select count(*) from grouped g
             join student s on s.id = g.student_id
             join person per on per.id = s.person_id
-            """;
+            """ + SEARCH_FILTER;
 
     private final NamedParameterJdbcTemplate jdbc;
     private final Clock clock;
@@ -72,14 +77,23 @@ public class DebtorPageReader {
         this.clock = clock;
     }
 
-    public PageResponse<DebtorSummaryResponse> findDebtorsPage(String sortBy, int page, int size) {
+    private static String likePattern(String search) {
+        if (search == null || search.isBlank()) {
+            return "%";
+        }
+        String escaped = search.trim().toLowerCase().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return "%" + escaped + "%";
+    }
+
+    public PageResponse<DebtorSummaryResponse> findDebtorsPage(String sortBy, int page, int size, String search) {
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), PageResponse.MAX_SIZE);
         long offset = (long) boundedPage * boundedSize;
         MapSqlParameterSource parameters = new MapSqlParameterSource()
                 .addValue("today", Date.valueOf(LocalDate.now(clock)))
                 .addValue("limit", boundedSize)
-                .addValue("offset", offset);
+                .addValue("offset", offset)
+                .addValue("pattern", likePattern(search));
         String orderBy = DEBT_AMOUNT_SORT.equals(sortBy) ? ORDER_BY_AMOUNT : ORDER_BY_AGE;
         long[] total = {0};
         List<DebtorSummaryResponse> items = jdbc.query(PAGE_QUERY + orderBy + " limit :limit offset :offset", parameters, (rs, rowNumber) -> {

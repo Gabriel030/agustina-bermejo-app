@@ -23,7 +23,7 @@ const KNOWN_MESSAGE_FORMS = [
   /^Script error\.?$/,
 ];
 
-function keepKnownMessage(text) {
+export function keepKnownMessage(text) {
   if (typeof text !== 'string') return text;
   return KNOWN_MESSAGE_FORMS.some((form) => form.test(text)) ? text : OMITTED_MESSAGE;
 }
@@ -50,10 +50,20 @@ function scrubException(value) {
   };
 }
 
+export function keepKnownScope(value) {
+  return KNOWN_SCOPES.has(value) ? value : undefined;
+}
+
+export function keepRequestId(value) {
+  return typeof value === 'string' && REQUEST_ID_PATTERN.test(value) ? value : undefined;
+}
+
 function scrubTags(tags) {
   const kept = {};
-  if (KNOWN_SCOPES.has(tags?.scope)) kept.scope = tags.scope;
-  if (typeof tags?.request_id === 'string' && REQUEST_ID_PATTERN.test(tags.request_id)) kept.request_id = tags.request_id;
+  const scope = keepKnownScope(tags?.scope);
+  const requestId = keepRequestId(tags?.request_id);
+  if (scope) kept.scope = scope;
+  if (requestId) kept.request_id = requestId;
   return Object.keys(kept).length ? kept : undefined;
 }
 

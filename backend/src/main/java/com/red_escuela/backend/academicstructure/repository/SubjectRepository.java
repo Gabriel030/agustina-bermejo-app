@@ -13,8 +13,6 @@ public interface SubjectRepository extends JpaRepository<Subject, Long> {
 
     long countByStatus(SubjectStatus status);
 
-    Optional<Subject> findByName(String name);
-
     Optional<Subject> findByCode(String code);
 
     List<Subject> findByStatus(SubjectStatus status);

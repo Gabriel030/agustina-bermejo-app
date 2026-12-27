@@ -14,15 +14,17 @@ public record StudentResponse(
         String status, Boolean emailVerified, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime registeredAt, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime withdrawnAt,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String withdrawalReason, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean hasAvatar,
         StudentAttendanceRisk attendanceRisk, List<String> missingRequiredDocuments,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> cohortCodes) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> cohortCodes,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String legajo,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> careerNames) {
 
     public static StudentResponse from(Student student, boolean includeWithdrawalReason) {
-        return from(student, includeWithdrawalReason, StudentAttendanceRisk.NONE, List.of(), List.of());
+        return from(student, includeWithdrawalReason, StudentAttendanceRisk.NONE, List.of(), List.of(), List.of());
     }
 
     public static StudentResponse from(Student student, boolean includeWithdrawalReason,
                                        StudentAttendanceRisk attendanceRisk, List<String> missingRequiredDocuments,
-                                       List<String> cohortCodes) {
+                                       List<String> cohortCodes, List<String> careerNames) {
         var person = student.getPerson();
         return new StudentResponse(
                 student.getId(),
@@ -42,6 +44,8 @@ public record StudentResponse(
                 person.getAvatarPath() != null,
                 attendanceRisk,
                 missingRequiredDocuments,
-                cohortCodes);
+                cohortCodes,
+                person.getFile(),
+                careerNames);
     }
 }

@@ -25,7 +25,10 @@ Un `429` lleva `Retry-After` (segundos), `code=REQUEST_RATE_LIMIT_EXCEEDED` y `r
 | `POST /public/monitoring/tunnel` (solo con `SENTRY_DSN`) | IP, y además un tope global (clave única) tras el de IP | `refresh.*` por IP; `monitoring-tunnel-global.*` (`SENTRY_TUNNEL_GLOBAL_PER_MINUTE`) | 30 por IP; 120 global |
 | Pedidos autenticados `GET`/`HEAD` | usuario | `user-read.*` | 600 |
 | Pedidos autenticados de escritura | usuario | `user-write.*` | 120 |
+| `POST /feedback` (autenticado, además del de escritura) | usuario | `feedback.capacity`, `feedback.refill-per-hour` (`RATE_LIMIT_FEEDBACK_PER_HOUR`) | 5 por hora; el `429` lleva `code=FEEDBACK_RATE_LIMITED` |
 | `/auth/login`, `/auth/google`, `/auth/register`, `/auth/forgot-password`, `/auth/verify-reset-code` | IP | `auth.rate-limit.*` (preexistente) | ver `application.properties` |
+
+Los topes de feedback que no son del filtro se cuentan en base (`feedback_submission`) y responden `429` con `Retry-After`: `app.feedback.daily-limit` (`FEEDBACK_DAILY_LIMIT`, 20 envíos por persona en las últimas 24 horas, `code=FEEDBACK_RATE_LIMITED`), `app.feedback.pending-per-person-limit` (`FEEDBACK_PENDING_PER_PERSON_LIMIT`, 20) y `app.feedback.pending-global-limit` (`FEEDBACK_PENDING_GLOBAL_LIMIT`, 500 en toda la instalación), ambos con `code=FEEDBACK_BACKLOG_FULL`. Un envío idéntico (mismo título y detalle de la misma persona) en 24 horas responde `200` con el id existente y no cuenta contra ningún tope. `app.feedback.enabled` (`FEEDBACK_ENABLED`, `false` por defecto) apaga el módulo: `POST /feedback` responde `404` y `GET /me/feedback-config` devuelve `enabled:false`.
 
 Memoria: cada limitador guarda como máximo `app.rate-limit.max-tracked-keys` (50000) claves; las inactivas más de 30 minutos se barren cada 10 minutos y, si el mapa se llena de claves activas, las nuevas comparten un bucket de desborde (el mapa no crece). Al haber varias instancias el límite es por instancia.
 
@@ -55,7 +58,7 @@ Memoria: cada limitador guarda como máximo `app.rate-limit.max-tracked-keys` (5
 | `server.max-http-request-header-size` | 16KB |
 | `spring.data.web.pageable.max-page-size` (`MAX_PAGE_SIZE`) | 200 |
 
-Un archivo mayor al límite responde `400 MAX_UPLOAD_SIZE_EXCEEDED`. Spring solo admite un límite global de multipart, así que `MultipartRequestSizeFilter` aplica el tope por ruta usando `Content-Length`: 6 MB por solicitud multipart en todo el sistema y 10 MB en `POST /me/program-enrollment-applications/with-documents` (tres documentos, máximo 3 MB cada uno: `400 APPLICATION_DOCUMENT_TOO_LARGE`). Los endpoints que reciben `page` y `size` a mano acotan el tamaño en su servicio (`MAX_PAGE_SIZE`); la propiedad de Spring cubre los que usen `Pageable` como parámetro.
+Un archivo mayor al límite responde `400 MAX_UPLOAD_SIZE_EXCEEDED`, salvo `POST /feedback`: ahí el tope es de 10 MB por solicitud (techo de Spring; imágenes de 5 MB como máximo, hasta 3) y el rechazo es `413 FEEDBACK_ATTACHMENT_TOO_LARGE`. Spring solo admite un límite global de multipart, así que `MultipartRequestSizeFilter` aplica el tope por ruta usando `Content-Length`: 6 MB por solicitud multipart en todo el sistema y 10 MB en `POST /me/program-enrollment-applications/with-documents` (tres documentos, máximo 3 MB cada uno: `400 APPLICATION_DOCUMENT_TOO_LARGE`). Los endpoints que reciben `page` y `size` a mano acotan el tamaño en su servicio (`MAX_PAGE_SIZE`); la propiedad de Spring cubre los que usen `Pageable` como parámetro.
 
 ## Cola de eventos de Modulith
 

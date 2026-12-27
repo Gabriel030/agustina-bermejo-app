@@ -1,3 +1,5 @@
+import { isScreenGranted } from '@/routes/permissionGating';
+
 const STAFF_BILLING = ['administrativo', 'director'];
 const STAFF_INTAKE = ['preceptor', 'administrativo'];
 
@@ -14,7 +16,7 @@ const docenteOrUnknown = (path) => forRoles(['docente', null], toPath(path));
 const staff = (roles, slug) => forRoles(roles, ({ base }) => `/${base}/${slug}`);
 const anyone = (build) => ({ roles: null, build });
 
-const billingStaff = (slug) => staff(STAFF_BILLING, slug);
+const billingStaff = (slug) => ({ ...staff(STAFF_BILLING, slug), screen: slug });
 
 const PRECEPTOR_COVERAGE = { ...staff(['director', 'administrativo'], 'preceptores'), excludedRoles: ['subdirector'] };
 const PRECEPTOR_REPLACEMENTS = { ...staff(['director', 'administrativo'], 'preceptores?tab=licencias'), excludedRoles: ['subdirector'] };
@@ -171,14 +173,18 @@ export const NOTIFICATION_DESTINATIONS = {
   PRECEPTOR_COVERAGE_EXPIRED: [PRECEPTOR_REPLACEMENTS],
 };
 
-export function notificationDestination(notification, activeRole) {
+function grantsScreen(candidate, role, permissionCodes) {
+  return !candidate.screen || isScreenGranted(role, candidate.screen, permissionCodes);
+}
+
+export function notificationDestination(notification, activeRole, permissionCodes = null) {
   if (!notification) return null;
   const entries = NOTIFICATION_DESTINATIONS[notification.type];
   if (!entries) return null;
   const role = activeRole ? activeRole.toLowerCase() : null;
   const matchedRole = INHERITED_ROLE[role] ?? role;
   const entry = entries.find(
-    (candidate) => candidate.roles === null || (candidate.roles.includes(matchedRole) && !candidate.excludedRoles?.includes(role)),
+    (candidate) => candidate.roles === null || (candidate.roles.includes(matchedRole) && !candidate.excludedRoles?.includes(role) && grantsScreen(candidate, role, permissionCodes)),
   );
   if (!entry) return null;
   return entry.build({ id: notification.relatedEntityId ?? null, base: role }) ?? null;

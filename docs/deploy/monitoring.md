@@ -14,6 +14,8 @@ docker compose ... --profile monitoring up -d
 
 Consulta `UPTIME_URL` (default `http://backend:8080/actuator/health`, ver más abajo) cada 30 s. Avisa **CAÍDA** cuando falla 3 veces seguidas y **RECUPERADO** cuando vuelve a responder. El health del backend no incluye el mail a propósito (ver `application.properties`), así que un problema de SMTP no genera falsas alarmas.
 
+**Certificado.** Con `UPTIME_CERT_HOST=host:443` (el nombre público del sitio) también lee el certificado que sirve ese host una vez por día (`UPTIME_CERT_CHECK_EVERY_SECONDS`, default 86400) y avisa **CERTIFICADO POR VENCER** si vence en menos de `UPTIME_CERT_WARN_DAYS` días (default 14), o **CERTIFICADO: no se pudo leer** si el host no responde TLS. Vacío (default) lo desactiva. Caddy renueva solo; este aviso existe para el caso en que la renovación falle en silencio (E59 C6).
+
 **Limitación que hay que conocer**: corre en la misma máquina que el sistema. Si cae la máquina entera, nadie avisa. Para eso hay dos mecanismos externos, ambos gratuitos y recomendados:
 
 - `UPTIME_HEARTBEAT_URL`: en cada chequeo exitoso hace un ping a un servicio externo tipo healthchecks.io; si los pings dejan de llegar, el servicio avisa. Cubre "se cayó el servidor".
@@ -72,6 +74,7 @@ El backend publica, por cada `@Scheduled` con `@SchedulerLock` (47 jobs), tres s
 | `scheduled_job_last_success_epoch_seconds` | última corrida exitosa; arranca con el instante de arranque del backend, así que nunca falta tras un deploy |
 | `scheduled_job_expected_interval_seconds` | la mayor brecha entre corridas que implica el cron o el `fixedDelay` del job |
 | `scheduled_job_failures_total` y `scheduled_job_items_total{result}` | fallos del job y fallos por ítem (los jobs que atrapan por ítem y siguen) |
+| `scheduled_job_backlog_seconds` | atraso: antigüedad en segundos del ítem pendiente más viejo, solo para los jobs con cola (`MpWebhookReceivedEventReprocessingJob`, `FailedInvoiceRetryJob`, `EmailDeliveryDispatchJob`, `EventPublicationResubmissionJob`); `0` con la cola vacía y `NaN` si la consulta falla (E59 C7) |
 
 **El nombre del job está en `exported_job`, no en `job`.** El `job` de Micrometer choca con el `job="backend"` del scrape, y Prometheus renombra el de la métrica. Verificado con un Prometheus 2.55.1 real: `scheduled_job_expected_interval_seconds{exported_job="NightlyBillingJob",job="backend",...}`. Toda consulta o panel por job se filtra por `exported_job`.
 
@@ -83,6 +86,9 @@ El backend publica, por cada `@Scheduled` con `@SchedulerLock` (47 jobs), tres s
 | `ScheduledJobFailing` | `warning` | el resto, en la última hora |
 | `ScheduledJobItemsFailing` | `warning` | un job que atrapa por ítem salteó registros en la última hora |
 | `ScheduledJobsMetricsAbsent` | `warning` | el backend responde pero no publica las series de jobs |
+| `MpWebhookBacklog` | `critical` | el webhook de Mercado Pago más viejo sin procesar supera 1 h (10 min sostenido) |
+| `FailedInvoiceRetryBacklog` | `warning` | un reintento de emisión mensual lleva vencido más de 1 día |
+| `EmailDeliveryBacklog` | `warning` | un mail de cobranza lleva más de 4 días sin enviarse (el despacho solo corre en días hábiles de 9 a 12 h) |
 | `OutboxOldestPublicationStuck` | `warning` | la publicación de eventos incompleta más vieja (`modulith_events_oldest_incomplete_seconds`) supera 1 h durante 15 min |
 | `CircuitBreakerOpen` | `warning` | un circuito (`mail`, Mercado Pago) lleva más de 15 min abierto |
 
@@ -127,6 +133,7 @@ Todos los servicios tienen healthcheck: `postgres` (`pg_isready`) y `backend` (`
 | `UPTIME_FAILURES_BEFORE_ALERT` | `3` | Fallos seguidos antes de avisar |
 | `UPTIME_TIMEOUT_SECONDS` | `5` | Timeout de cada chequeo |
 | `UPTIME_HEARTBEAT_URL` | vacío | Ping externo en cada chequeo exitoso |
+| `UPTIME_CERT_HOST` / `UPTIME_CERT_WARN_DAYS` | vacío / `14` | Host:puerto cuyo certificado se vigila y días de aviso previo |
 | `ACTUATOR_USER` / `ACTUATOR_PASSWORD` | vacío | Obligatorias con el perfil `monitoring` (ya existen para el backend) |
 | `BACKEND_METRICS_TARGET` | `backend:8080` | host:puerto del backend para Prometheus |
 | `PROMETHEUS_RETENTION` | `30d` | Retención de métricas |

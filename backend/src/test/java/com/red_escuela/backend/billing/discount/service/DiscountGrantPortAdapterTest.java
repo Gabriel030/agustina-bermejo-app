@@ -78,7 +78,7 @@ class DiscountGrantPortAdapterTest {
 
     private static DiscountGrantRequest request(long definitionId) {
         return new DiscountGrantRequest(DiscountEnrollmentKind.PROGRAM, 11L, definitionId, Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("30")))),
-                Optional.empty(), Optional.empty(), "Oferta aprobada");
+                Optional.empty(), Optional.empty(), Optional.empty(), "Oferta aprobada");
     }
 
     private static StudentDiscountGrantPreview allowedPreview() {
@@ -136,7 +136,7 @@ class DiscountGrantPortAdapterTest {
     @Test
     void aScholarshipWithoutCalculationAndWithoutOfferedTermsIsRejected() {
         scholarshipExists();
-        DiscountGrantRequest withoutTerms = new DiscountGrantRequest(DiscountEnrollmentKind.PROGRAM, 11L, 1L, Optional.empty(), Optional.empty(), Optional.empty(), "Oferta aprobada");
+        DiscountGrantRequest withoutTerms = new DiscountGrantRequest(DiscountEnrollmentKind.PROGRAM, 11L, 1L, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), "Oferta aprobada");
 
         assertThat(adapter.grant(withoutTerms)).isInstanceOf(DiscountGrantOutcome.Rejected.class)
                 .extracting(outcome -> ((DiscountGrantOutcome.Rejected) outcome).code()).isEqualTo("DISCOUNT_TERMS_REQUIRED");
@@ -150,6 +150,20 @@ class DiscountGrantPortAdapterTest {
         when(runner.runGrant(ENROLLMENT, expectedGrantRequest())).thenReturn(new BillingOperationOutcome.Processed<>(saved));
 
         assertThat(adapter.grant(request(1L))).isEqualTo(new DiscountGrantOutcome.Granted(50L));
+    }
+
+    @Test
+    void offeredInstallmentsBecomeTheLastCoveredPeriodCountedFromTheNextInstallment() {
+        scholarshipExists();
+        StudentDiscountGrantRequest fourInstallments = new StudentDiscountGrantRequest(DiscountType.SCHOLARSHIP, 1L, THIRTY, InvoiceType.MONTHLY_INSTALLMENT, NEXT,
+                NEXT.plusMonths(3), "Oferta aprobada");
+        StudentDiscount saved = discountOf(54L, 1L, NEXT, THIRTY);
+        when(runner.previewGrant(ENROLLMENT, fourInstallments)).thenReturn(allowedPreview());
+        when(runner.runGrant(ENROLLMENT, fourInstallments)).thenReturn(new BillingOperationOutcome.Processed<>(saved));
+        DiscountGrantRequest request = new DiscountGrantRequest(DiscountEnrollmentKind.PROGRAM, 11L, 1L,
+                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("30")))), Optional.empty(), Optional.empty(), Optional.of(4), "Oferta aprobada");
+
+        assertThat(adapter.grant(request)).isEqualTo(new DiscountGrantOutcome.Granted(54L));
     }
 
     @Test

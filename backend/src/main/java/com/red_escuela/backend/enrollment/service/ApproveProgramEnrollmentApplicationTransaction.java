@@ -52,11 +52,12 @@ public class ApproveProgramEnrollmentApplicationTransaction {
                 application.getProgramCohort() == null ? null : application.getProgramCohort().getId());
         application.approve(decidedBy, admissionInvoiceId.orElse(null));
         ApplicationDecisionIdempotencyKeys.remember(application, idempotencyKey);
-        if (admissionInvoiceId.isEmpty()) {
-            programEnrollmentService.enrollApplicantAfterAdmissionPayment(application);
-        }
+        Long programEnrollmentId = admissionInvoiceId.isEmpty()
+                ? programEnrollmentService.enrollApplicantAfterAdmissionPayment(application).getId()
+                : null;
         programApplicantRoleGranter.grantStudentRole(student);
-        eventPublisher.publishEvent(ProgramApplicationApprovedEvent.approvedFor(application.getId(), student.getPerson().getId(), application.getProgram().getName()));
+        eventPublisher.publishEvent(ProgramApplicationApprovedEvent.approvedFor(application.getId(), student.getPerson().getId(),
+                application.getProgram().getName(), application.getProgram().getId(), programEnrollmentId));
         return application;
     }
 }

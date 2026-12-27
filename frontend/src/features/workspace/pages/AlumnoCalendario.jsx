@@ -4,14 +4,16 @@ import { cn } from '@/lib/utils';
 import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
+import { MissingHolidaysNotice } from '@/features/academic-structure';
 import { CalendarEventDetail } from '@/features/workspace/components/calendar/CalendarEventDetail';
+import { STUDENT_FILTER_TYPES, TEACHER_FILTER_TYPES } from '@/features/workspace/components/calendar/calendarEventMeta';
 import { CalendarExportPanel } from '@/features/workspace/components/calendar/CalendarExportPanel';
 import { CalendarDayAgenda } from '@/features/workspace/components/calendar/CalendarDayAgenda';
 import { CalendarFilters } from '@/features/workspace/components/calendar/CalendarFilters';
 import { CalendarMonthGrid, CalendarWeekColumns, CalendarWeekStrip } from '@/features/workspace/components/calendar/CalendarGrid';
 import { CalendarLegend } from '@/features/workspace/components/calendar/CalendarLegend';
 import { CalendarMonthAgenda } from '@/features/workspace/components/calendar/CalendarMonthAgenda';
-import { CalendarLoadError, CalendarNoEnrollmentsBanner, CalendarSkeleton } from '@/features/workspace/components/calendar/CalendarStates';
+import { CalendarLoadError, CalendarNoEnrollmentsBanner, CalendarNoTeachingBanner, CalendarSkeleton } from '@/features/workspace/components/calendar/CalendarStates';
 import { CalendarToolbar } from '@/features/workspace/components/calendar/CalendarToolbar';
 import { useLocation } from 'react-router-dom';
 import { useReturnFocus } from '@/features/workspace/hooks/useReturnFocus';
@@ -61,9 +63,10 @@ function SelectedDayBlock({ state, onSelectEvent, stacked = false }) {
   );
 }
 
-function FiltersBlock({ state }) {
+function FiltersBlock({ state, types }) {
   return (
     <CalendarFilters
+      types={types}
       activeTypes={state.activeTypes}
       counts={state.counts}
       subject={state.subject}
@@ -75,7 +78,10 @@ function FiltersBlock({ state }) {
 }
 
 export function AlumnoCalendario() {
-  const isStudent = !STAFF_SEGMENTS.includes(useLocation().pathname.split('/')[1]);
+  const segment = useLocation().pathname.split('/')[1];
+  const isStudent = !STAFF_SEGMENTS.includes(segment);
+  const isTeacher = segment === 'docente';
+  const filterTypes = isTeacher ? TEACHER_FILTER_TYPES : STUDENT_FILTER_TYPES;
   const state = useStudentCalendarState();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { query, view, isDesktop } = state;
@@ -98,6 +104,7 @@ export function AlumnoCalendario() {
     content = (
       <div className="flex flex-col gap-4">
         {isStudent && state.hasNoEnrollments && <CalendarNoEnrollmentsBanner />}
+        {isTeacher && state.hasNoEnrollments && <CalendarNoTeachingBanner />}
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex min-w-0 flex-col gap-3">
             <Card className="flex flex-col gap-3 p-3 sm:p-4">
@@ -105,7 +112,7 @@ export function AlumnoCalendario() {
                 <CalendarBody state={state} onSelectEvent={onSelectEvent} />
               </div>
             </Card>
-            <CalendarLegend />
+            <CalendarLegend types={filterTypes} />
             {!isDesktop && showDayBlock && (
               <Card className="p-4">
                 <SelectedDayBlock state={state} onSelectEvent={onSelectEvent} />
@@ -115,7 +122,7 @@ export function AlumnoCalendario() {
           {isDesktop && (
             <aside className="flex flex-col gap-4">
               <Card className="p-4">
-                <FiltersBlock state={state} />
+                <FiltersBlock state={state} types={filterTypes} />
               </Card>
               {showDayBlock && (
                 <Card className="p-4">
@@ -134,7 +141,8 @@ export function AlumnoCalendario() {
           exportFocus.remember();
           setExportOpen(true);
         }} />}>
-      <CalendarToolbar view={view} title={title} onChangeView={state.setView} onToday={state.goToToday} onShift={state.shift} weekStart={state.weekStart} onChangeWeekStart={state.setWeekStart} />
+      <CalendarToolbar view={view} title={title} onChangeView={state.setView} onToday={state.goToToday} onShift={state.shift} selectedDate={state.selectedDate} todayYear={state.today.getFullYear()} onSelectMonth={state.selectMonth} weekStart={state.weekStart} onChangeWeekStart={state.setWeekStart} />
+      <MissingHolidaysNotice holidaysPath={`/${segment}/feriados`} />
       {!isDesktop && (
         <div className="flex flex-col gap-3">
           <Button
@@ -150,7 +158,7 @@ export function AlumnoCalendario() {
           </Button>
           {filtersOpen && (
             <Card id="calendar-mobile-filters" className="p-4">
-              <FiltersBlock state={state} />
+              <FiltersBlock state={state} types={filterTypes} />
             </Card>
           )}
         </div>

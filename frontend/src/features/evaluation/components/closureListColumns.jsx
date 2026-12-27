@@ -63,7 +63,8 @@ export function buildClosureListColumns(role, from) {
     {
       id: 'status',
       header: 'Estado',
-      meta: { headerClassName: 'w-[16%]' },
+      accessorFn: (item) => item.status,
+      meta: { filterable: true, filterSingle: true, filterTitle: 'estado', keepOrder: true, headerClassName: 'w-[16%]' },
       cell: ({ row }) => <ClosureStatusPill status={row.original.status} />,
     },
     {

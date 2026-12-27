@@ -21,6 +21,12 @@ describe('FilterSummary', () => {
     expect(screen.getByText('3 filtros activos')).toBeInTheDocument();
   });
 
+  it('names the active filters after the count when a description is given', () => {
+    render(<FilterSummary count={1} description="Vencimiento: Vencidas" onClear={vi.fn()} />);
+
+    expect(screen.getByText('1 filtro activo · Vencimiento: Vencidas')).toBeInTheDocument();
+  });
+
   it('clears all the filters from the Limpiar todos button', async () => {
     const onClear = vi.fn();
     render(<FilterSummary count={2} onClear={onClear} />);

@@ -9,6 +9,16 @@ export function useMesasDisponibles(subjectId) {
   });
 }
 
+export function useExamBoardRegistrationEligibility({ examBoardId, programSectionEnrollmentId }) {
+  return useQuery({
+    queryKey: ['me', 'exam-boards', 'registration-eligibility', examBoardId, programSectionEnrollmentId],
+    queryFn: () =>
+      apiFetch(`/me/exam-boards/registration-eligibility?examBoardId=${examBoardId}&programSectionEnrollmentId=${programSectionEnrollmentId}`),
+    enabled: !!examBoardId && !!programSectionEnrollmentId,
+    retry: false,
+  });
+}
+
 export function useMisInscripcionesAMesas() {
   return useQuery({ queryKey: ['me', 'exam-board-registrations'], queryFn: () => apiFetch('/me/exam-board-registrations') });
 }

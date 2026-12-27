@@ -72,6 +72,11 @@ class CertificateExceptionRequesterTest {
         when(debtFactsReader.factsOf(any())).thenReturn(java.util.Map.of());
     }
 
+    private void givenEnrollmentOwnedByTheStudent() {
+        RegularEnrollmentFacts facts = factsFinder.find(RegularityKind.PROGRAM, ENROLLMENT_ID);
+        when(factsFinder.findOwnedBy(RegularityKind.PROGRAM, ENROLLMENT_ID, STUDENT_ID)).thenReturn(facts);
+    }
+
     private DataIntegrityViolationException violationOf(String constraintName) {
         return new DataIntegrityViolationException("conflict",
                 new ConstraintViolationException("conflict", new SQLException("conflict"), constraintName));
@@ -189,5 +194,40 @@ class CertificateExceptionRequesterTest {
         assertThatThrownBy(() -> requester.createApprovedByDirector(command)).isInstanceOf(CertificateExceptionAlreadyOpenException.class);
 
         verify(auditTrail, never()).record(any(AuditRecord.class));
+    }
+
+    @Test
+    void ownRequestIsSavedWithTheAuthenticatedPersonAsRequesterForTheOwnedEnrollment() {
+        givenEnrollmentOwnedByTheStudent();
+        when(repository.saveAndFlush(any(CertificateExceptionApproval.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var response = requester.requestOwn(command, STUDENT_ID);
+
+        assertThat(response.requestedById()).isEqualTo(REQUESTER_ID);
+        assertThat(response.studentId()).isEqualTo(STUDENT_ID);
+        assertThat(response.status()).isEqualTo(com.red_escuela.backend.graduation.certificate.regular.entity.CertificateExceptionStatus.PENDING);
+        verify(eventPublisher).publishEvent(any(CertificateExceptionRequestedEvent.class));
+    }
+
+    @Test
+    void ownRequestForAnEnrollmentOfAnotherStudentIsNotFoundAndLeavesNoTrace() {
+        when(factsFinder.findOwnedBy(RegularityKind.PROGRAM, ENROLLMENT_ID, 99L))
+                .thenThrow(new com.red_escuela.backend.graduation.certificate.regular.exception.RegularEnrollmentNotFoundException());
+
+        assertThatThrownBy(() -> requester.requestOwn(command, 99L))
+                .isInstanceOf(com.red_escuela.backend.graduation.certificate.regular.exception.RegularEnrollmentNotFoundException.class);
+
+        verify(repository, never()).saveAndFlush(any(CertificateExceptionApproval.class));
+        verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    void ownRequestWithoutDebtInFullBillingIsRefused() {
+        givenEnrollmentOwnedByTheStudent();
+        doThrow(new NoDebtToExceptException()).when(standingGate).requireDebtToExcept(STUDENT_ID, RegularityKind.PROGRAM, ENROLLMENT_ID);
+
+        assertThatThrownBy(() -> requester.requestOwn(command, STUDENT_ID)).isInstanceOf(NoDebtToExceptException.class);
+
+        verify(repository, never()).saveAndFlush(any(CertificateExceptionApproval.class));
     }
 }

@@ -43,8 +43,12 @@ public class SubjectDebtBlockChanger {
     }
 
     void recordSubjectDebtBlockChange(Subject subject, String previous) {
+        recordSubjectDebtBlockChange(subject, previous, null);
+    }
+
+    void recordSubjectDebtBlockChange(Subject subject, String previous, String reason) {
         auditTrail.record(new AuditRecord(AuditAction.SUBJECT_DEBT_BLOCK_CHANGED, AuditEntityType.SUBJECT, subject.getId(),
-                previous, snapshotOf(subject), null));
+                previous, snapshotOf(subject), reason));
     }
 
     private String snapshotOf(Subject subject) {

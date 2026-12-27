@@ -8,6 +8,7 @@ public record InstituteHeartbeat(
         List<FeatureChangeOutcome> results,
         List<ReportedAdmin> admins,
         List<AdminCommandOutcome> adminResults,
+        List<BrandingCommandOutcome> brandingOutcomes,
         Integer intervalSeconds,
         InstanceMetricsReport metrics) {
 
@@ -16,9 +17,21 @@ public record InstituteHeartbeat(
         results = results == null ? List.of() : List.copyOf(results);
         admins = admins == null ? List.of() : List.copyOf(admins);
         adminResults = adminResults == null ? List.of() : List.copyOf(adminResults);
+        brandingOutcomes = brandingOutcomes == null ? List.of() : List.copyOf(brandingOutcomes);
+    }
+
+    public InstituteHeartbeat(
+            String appVersion,
+            List<ReportedModule> modules,
+            List<FeatureChangeOutcome> results,
+            List<ReportedAdmin> admins,
+            List<AdminCommandOutcome> adminResults,
+            Integer intervalSeconds,
+            InstanceMetricsReport metrics) {
+        this(appVersion, modules, results, admins, adminResults, List.of(), intervalSeconds, metrics);
     }
 
     public InstituteHeartbeat(String appVersion, List<ReportedModule> modules, List<FeatureChangeOutcome> results) {
-        this(appVersion, modules, results, List.of(), List.of(), null, null);
+        this(appVersion, modules, results, List.of(), List.of(), List.of(), null, null);
     }
 }

@@ -6,5 +6,5 @@ import com.red_escuela.backend.shared.pagination.PageResponse;
 
 public interface ListDebtorsUseCase {
 
-    PageResponse<DebtorSummaryResponse> page(String sortBy, int page, int size);
+    PageResponse<DebtorSummaryResponse> page(String sortBy, int page, int size, String search);
 }

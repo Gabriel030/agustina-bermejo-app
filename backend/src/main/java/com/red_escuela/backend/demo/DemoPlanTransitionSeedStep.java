@@ -119,6 +119,11 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
         session.api().post(DemoPersona.ADMIN, "/curriculum-plans/" + planId + "/subjects", entry);
     }
 
+    private long anyEvaluationSchemeId() {
+        JsonNode schemes = session.api().get(DemoPersona.DIRECTOR, "/evaluation-schemes");
+        return schemes.get(0).path("id").asLong();
+    }
+
     private long createApprovedSubject(String name, String code) {
         Long existing = session.findIdByName(session.api().get(DemoPersona.ADMIN, "/subjects"), name);
         if (existing != null) {
@@ -129,6 +134,7 @@ public class DemoPlanTransitionSeedStep implements DemoSeedStep {
         draft.put("code", code);
         draft.put("weeklyHours", REPLACEMENT_WEEKLY_HOURS);
         draft.put("gradeMode", "NUMERIC");
+        draft.put("evaluationSchemeId", anyEvaluationSchemeId());
         long subjectId = session.api().post(DemoPersona.ADMIN, "/subjects", draft).get("id").asLong();
         session.api().post(DemoPersona.ADMIN, "/subjects/" + subjectId + "/submit-for-approval", null);
         session.api().post(DemoPersona.DIRECTOR, "/subjects/" + subjectId + "/approve", null);

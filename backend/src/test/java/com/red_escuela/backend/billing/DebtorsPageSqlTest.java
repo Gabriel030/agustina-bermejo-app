@@ -223,7 +223,7 @@ class DebtorsPageSqlTest extends AbstractIntegrationTest {
     private List<DebtorSummaryResponse> allPaged(String sortBy, int size) {
         List<DebtorSummaryResponse> all = new ArrayList<>();
         for (int page = 0; ; page++) {
-            PageResponse<DebtorSummaryResponse> current = pageReader.findDebtorsPage(sortBy, page, size);
+            PageResponse<DebtorSummaryResponse> current = pageReader.findDebtorsPage(sortBy, page, size, null);
             all.addAll(current.items());
             if (current.items().isEmpty() || all.size() >= current.totalElements()) {
                 return all;
@@ -300,8 +300,8 @@ class DebtorsPageSqlTest extends AbstractIntegrationTest {
     @Test
     void pagesAreConsecutiveSlicesOfTheSameOrderWithExactTotal() {
         List<DebtorSummaryResponse> full = allPaged("DEBT_AMOUNT", 100);
-        PageResponse<DebtorSummaryResponse> firstPage = pageReader.findDebtorsPage("DEBT_AMOUNT", 0, 2);
-        PageResponse<DebtorSummaryResponse> secondPage = pageReader.findDebtorsPage("DEBT_AMOUNT", 1, 2);
+        PageResponse<DebtorSummaryResponse> firstPage = pageReader.findDebtorsPage("DEBT_AMOUNT", 0, 2, null);
+        PageResponse<DebtorSummaryResponse> secondPage = pageReader.findDebtorsPage("DEBT_AMOUNT", 1, 2, null);
 
         assertThat(firstPage.totalElements()).isEqualTo(full.size());
         assertThat(firstPage.items()).containsExactlyElementsOf(full.subList(0, 2));
@@ -310,11 +310,58 @@ class DebtorsPageSqlTest extends AbstractIntegrationTest {
         assertThat(secondPage.size()).isEqualTo(2);
     }
 
+@Test
+void searchByLastNameKeepsOnlyMatchingStudentsWithTheirExactTotal() {
+    String lastName = twoPrograms.getPerson().getLastname().toUpperCase();
+
+    PageResponse<DebtorSummaryResponse> page = pageReader.findDebtorsPage("DEBT_AGE", 0, 25, lastName);
+
+    assertThat(page.items()).extracting(DebtorSummaryResponse::studentId).containsOnly(twoPrograms.getId());
+    assertThat(page.totalElements()).isEqualTo(page.items().size());
+}
+
+@Test
+void searchByDniFindsTheStudent() {
+    PageResponse<DebtorSummaryResponse> page = pageReader.findDebtorsPage("DEBT_AGE", 0, 25, twoCourses.getPerson().getDni());
+
+    assertThat(page.items()).extracting(DebtorSummaryResponse::studentId).containsOnly(twoCourses.getId());
+}
+
+@Test
+void searchByFullNameInDisplayOrderFindsTheStudent() {
+    Person person = singleCourse.getPerson();
+
+    PageResponse<DebtorSummaryResponse> page = pageReader.findDebtorsPage("DEBT_AGE", 0, 25, person.getName() + " " + person.getLastname());
+
+    assertThat(page.items()).extracting(DebtorSummaryResponse::studentId).containsOnly(singleCourse.getId());
+}
+
+@Test
+void searchWithoutMatchesIsEmptyWithZeroTotal() {
+    PageResponse<DebtorSummaryResponse> page = pageReader.findDebtorsPage("DEBT_AGE", 0, 25, "zzz-sin-coincidencias");
+
+    assertThat(page.items()).isEmpty();
+    assertThat(page.totalElements()).isZero();
+}
+
+@Test
+void searchTreatsLikeWildcardsAsLiteralText() {
+    assertThat(pageReader.findDebtorsPage("DEBT_AGE", 0, 25, "%").items()).isEmpty();
+    assertThat(pageReader.findDebtorsPage("DEBT_AGE", 0, 25, "_").items()).isEmpty();
+}
+
+@Test
+void blankSearchBehavesAsNoSearch() {
+    long total = pageReader.findDebtorsPage("DEBT_AGE", 0, 25, null).totalElements();
+
+    assertThat(pageReader.findDebtorsPage("DEBT_AGE", 0, 25, "   ").totalElements()).isEqualTo(total);
+}
+
     @Test
     void pageBeyondTheEndIsEmptyButKeepsTheExactTotal() {
-        long total = pageReader.findDebtorsPage("DEBT_AGE", 0, 25).totalElements();
+        long total = pageReader.findDebtorsPage("DEBT_AGE", 0, 25, null).totalElements();
 
-        PageResponse<DebtorSummaryResponse> beyond = pageReader.findDebtorsPage("DEBT_AGE", 500, 25);
+        PageResponse<DebtorSummaryResponse> beyond = pageReader.findDebtorsPage("DEBT_AGE", 500, 25, null);
 
         assertThat(beyond.items()).isEmpty();
         assertThat(beyond.totalElements()).isEqualTo(total);
@@ -323,11 +370,11 @@ class DebtorsPageSqlTest extends AbstractIntegrationTest {
 
     @Test
     void sizeAndPageAreBoundedLikeTheLegacyPagination() {
-        PageResponse<DebtorSummaryResponse> page = pageReader.findDebtorsPage("DEBT_AGE", -3, 100000);
+        PageResponse<DebtorSummaryResponse> page = pageReader.findDebtorsPage("DEBT_AGE", -3, 100000, null);
 
         assertThat(page.page()).isZero();
         assertThat(page.size()).isEqualTo(PageResponse.MAX_SIZE);
-        assertThat(pageReader.findDebtorsPage("DEBT_AGE", 0, 0).size()).isEqualTo(1);
+        assertThat(pageReader.findDebtorsPage("DEBT_AGE", 0, 0, null).size()).isEqualTo(1);
     }
 
     @Test
@@ -349,7 +396,7 @@ class DebtorsPageSqlTest extends AbstractIntegrationTest {
                 DebtorPageReader reader = new DebtorPageReader(spied, clock);
                 statistics.clear();
 
-                reader.findDebtorsPage("DEBT_AGE", 0, size);
+                reader.findDebtorsPage("DEBT_AGE", 0, size, null);
 
                 verify(spied, times(1)).query(anyString(), any(org.springframework.jdbc.core.namedparam.SqlParameterSource.class),
                         any(org.springframework.jdbc.core.RowMapper.class));

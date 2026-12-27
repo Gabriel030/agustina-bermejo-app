@@ -32,4 +32,17 @@ public interface PaymentAllocationRepository extends Repository<PaymentAllocatio
               and not exists (select 1 from PaymentAllocation r where r.reversesAllocationId = a.id)
             """)
     Optional<PaymentAllocation> findCurrentAllocationByInvoiceId(@Param("invoiceId") Long invoiceId);
+
+    @Query("""
+            select a from PaymentAllocation a
+            where a.studentCurrentAccountId = :accountId and a.reversesAllocationId is null
+            order by a.allocatedOn desc, a.id desc
+            """)
+    List<PaymentAllocation> findOriginalAllocationsByAccountNewestFirst(@Param("accountId") Long studentCurrentAccountId);
+
+    @Query("""
+            select r from PaymentAllocation r
+            where r.studentCurrentAccountId = :accountId and r.reversesAllocationId is not null
+            """)
+    List<PaymentAllocation> findReversalsByAccount(@Param("accountId") Long studentCurrentAccountId);
 }

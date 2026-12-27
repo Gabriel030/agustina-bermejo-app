@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.api.RoleManagementFinder;
+import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.RoleNotAssignableByActorException;
@@ -44,6 +46,7 @@ class StaffRoleAssignmentPolicyPlatformAdminTest {
         CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
         when(currentPersonService.resolveCurrentPerson()).thenReturn(actor);
         return new StaffRoleAssignmentPolicy(currentPersonService,
-                org.mockito.Mockito.mock(com.red_escuela.backend.identity.specialist.EmailChangeRequester.class));
+                org.mockito.Mockito.mock(com.red_escuela.backend.identity.specialist.EmailChangeRequester.class),
+                SeededRoleManagement.finder());
     }
 }

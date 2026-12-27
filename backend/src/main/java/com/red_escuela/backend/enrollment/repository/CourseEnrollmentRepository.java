@@ -129,6 +129,16 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
             """)
     List<WaitlistEntryRow> findWaitlistEntryRows(@Param("courseId") Long courseId, @Param("waiting") EnrollmentStatus waiting);
 
+    @Query("""
+            select distinct e.course.id
+            from CourseEnrollment e join e.student st join st.person p
+            where e.status = :waiting
+              and (lower(concat(p.name, ' ', p.lastname)) like :pattern
+                or lower(concat(p.lastname, ' ', p.name)) like :pattern
+                or p.dni like :pattern)
+            """)
+    List<Long> findWaitlistQueueIdsByPerson(@Param("pattern") String pattern, @Param("waiting") EnrollmentStatus waiting);
+
     @Query("select e.id as enrollmentId, e.student.id as studentId from CourseEnrollment e where e.course.id = :courseId")
     List<WaitlistEnrollmentStudentRow> findWaitlistEnrollmentStudentRows(@Param("courseId") Long courseId);
 

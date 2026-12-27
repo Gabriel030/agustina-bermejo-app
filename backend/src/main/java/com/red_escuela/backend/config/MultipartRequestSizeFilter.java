@@ -19,6 +19,9 @@ public class MultipartRequestSizeFilter extends OncePerRequestFilter {
 
     public static final long DEFAULT_MAX_REQUEST_BYTES = 6L * 1024 * 1024;
     public static final long PROGRAM_APPLICATION_MAX_REQUEST_BYTES = 10L * 1024 * 1024;
+    public static final long FEEDBACK_MAX_REQUEST_BYTES = 10L * 1024 * 1024;
+    static final String FEEDBACK_PATH = "/feedback";
+    private static final String FEEDBACK_REJECTION_BODY = "{\"code\":\"FEEDBACK_ATTACHMENT_TOO_LARGE\",\"retryable\":false}";
     static final String PROGRAM_APPLICATION_WITH_DOCUMENTS_PATH = "/me/program-enrollment-applications/with-documents";
     private static final String REJECTION_BODY = "{\"code\":\"MAX_UPLOAD_SIZE_EXCEEDED\",\"retryable\":false}";
 
@@ -26,10 +29,11 @@ public class MultipartRequestSizeFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         if (isMultipart(request) && request.getContentLengthLong() > limitFor(request)) {
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            boolean feedback = FEEDBACK_PATH.equals(request.getRequestURI());
+            response.setStatus(feedback ? HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE : HttpServletResponse.SC_BAD_REQUEST);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            response.getWriter().write(REJECTION_BODY);
+            response.getWriter().write(feedback ? FEEDBACK_REJECTION_BODY : REJECTION_BODY);
             return;
         }
         chain.doFilter(request, response);
@@ -41,7 +45,11 @@ public class MultipartRequestSizeFilter extends OncePerRequestFilter {
     }
 
     private long limitFor(HttpServletRequest request) {
-        return PROGRAM_APPLICATION_WITH_DOCUMENTS_PATH.equals(request.getRequestURI())
+        String path = request.getRequestURI();
+        if (FEEDBACK_PATH.equals(path)) {
+            return FEEDBACK_MAX_REQUEST_BYTES;
+        }
+        return PROGRAM_APPLICATION_WITH_DOCUMENTS_PATH.equals(path)
                 ? PROGRAM_APPLICATION_MAX_REQUEST_BYTES
                 : DEFAULT_MAX_REQUEST_BYTES;
     }

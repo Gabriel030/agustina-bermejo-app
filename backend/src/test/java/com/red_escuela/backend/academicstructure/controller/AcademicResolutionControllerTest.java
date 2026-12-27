@@ -227,4 +227,43 @@ class AcademicResolutionControllerTest extends AbstractIntegrationTest {
         assertThat(plan.getResolution().getId()).isEqualTo(resolutionId);
         assertThat(plan.getValidFrom()).isEqualTo(LocalDate.of(2026, 3, 1));
     }
+
+@Test
+void creatingAResolutionWhoseEffectiveDateIsBeforeItsIssueDateIsRejected() throws Exception {
+    String token = tokenWithRole("ADMINISTRATIVO");
+
+    mockMvc.perform(post("/academic-resolutions").contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", token)
+                    .content("{\"number\":\"7/26\",\"issuer\":\"DGCyE\",\"issuedOn\":\"2026-12-10\","
+                            + "\"effectiveFrom\":\"2026-12-09\"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("ACADEMIC_RESOLUTION_EFFECTIVE_BEFORE_ISSUE"));
+}
+
+@Test
+void creatingAResolutionWhoseEffectiveDateEqualsItsIssueDateIsAccepted() throws Exception {
+    String token = tokenWithRole("ADMINISTRATIVO");
+
+    mockMvc.perform(post("/academic-resolutions").contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", token)
+                    .content("{\"number\":\"8/26\",\"issuer\":\"DGCyE\",\"issuedOn\":\"2026-12-10\","
+                            + "\"effectiveFrom\":\"2026-12-10\"}"))
+            .andExpect(status().isCreated());
+}
+
+@Test
+void updatingAResolutionSoItsEffectiveDateFallsBeforeItsIssueDateIsRejectedAndKeepsTheStoredDates() throws Exception {
+    String token = tokenWithRole("ADMINISTRATIVO");
+    long id = createResolution(token, "9/26");
+
+    mockMvc.perform(put("/academic-resolutions/{id}", id).contentType(MediaType.APPLICATION_JSON)
+                    .header("Authorization", token)
+                    .content("{\"number\":\"9/26\",\"issuer\":\"DGCyE\",\"issuedOn\":\"2026-12-10\","
+                            + "\"effectiveFrom\":\"2026-01-01\"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("ACADEMIC_RESOLUTION_EFFECTIVE_BEFORE_ISSUE"));
+    mockMvc.perform(get("/academic-resolutions/{id}", id).header("Authorization", token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.effectiveFrom").value(org.hamcrest.Matchers.not("2026-01-01")));
+}
 }

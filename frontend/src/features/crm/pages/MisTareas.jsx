@@ -28,6 +28,7 @@ import {
   TASK_GRID_DEFAULTS,
   buildTaskListParams,
   buildTaskParams,
+  describeTaskFilters,
   toTaskFacets,
 } from '@/features/crm/lib/prospectGrid';
 import { totalPagesOf } from '@/features/crm/lib/prospectCrm';
@@ -136,6 +137,7 @@ export function MisTareas() {
   );
   const gridFacets = useMemo(() => toTaskFacets(facets.data), [facets.data]);
   const activeFilters = countActiveFilters(grid.columnFilters);
+  const activeFiltersDescription = describeTaskFilters(grid.columnFilters);
   const isFiltered = Boolean(grid.search.trim() || activeFilters);
   const changeSearch = useCallback((value) => update({ search: value, page: 1 }), [update]);
   const clearFilters = useCallback(() => update({ columnFilters: [], search: '', page: 1 }), [update]);
@@ -153,6 +155,7 @@ export function MisTareas() {
             searchLabel="Buscar tareas"
             searchPlaceholder="Buscar por tarea o interesado"
             activeFilters={activeFilters}
+            activeFiltersDescription={activeFiltersDescription}
             onClearFilters={clearFilters}
           />
           {tasks.isError && !tasks.data ? (

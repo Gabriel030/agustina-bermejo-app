@@ -65,8 +65,6 @@ public class SubjectImportDefinition implements ImportEntityDefinition {
         boolean codeExists = recorder.subjectCodeExists(naturalKey(payload));
         if (codeExists) {
             errors.add(new ImportRowError("subjectCode", "SUBJECT_ALREADY_EXISTS", "Ya existe una materia con ese código"));
-        } else if (recorder.subjectNameExists(ImportValueParser.cleanText(payload.get("name")))) {
-            errors.add(new ImportRowError("name", "SUBJECT_NAME_ALREADY_EXISTS", "Ya existe una materia con ese nombre"));
         }
         return new BaseCheck(codeExists, errors);
     }

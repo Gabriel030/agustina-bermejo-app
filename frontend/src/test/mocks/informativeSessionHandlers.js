@@ -108,8 +108,7 @@ export const informativeSessionHandlers = [
     if (sessionId === INFORMATIVE_SESSION_IDS.open) return failure(422, 'INFORMATIVE_SESSION_NOT_STARTED');
     return new HttpResponse(null, { status: 204 });
   }),
-  http.post(`${API}/informative-sessions/:id/registrants/:registrantId/prospect`, ({ params }) => {
-    if (Number(params.registrantId) === 99) return failure(409, 'REGISTRANT_NOT_PROSPECT');
+  http.post(`${API}/informative-sessions/:id/registrants/:registrantId/prospect`, () => {
     return new HttpResponse(null, { status: 204 });
   }),
   http.post(`${API}/informative-sessions/:id/registrants/:registrantId/email-verification/resend`, () => new HttpResponse(null, { status: 204 })),

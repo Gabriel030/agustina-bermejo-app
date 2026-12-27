@@ -69,4 +69,23 @@ class MultipartRequestSizeFilterTest {
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(chain.getRequest()).isNotNull();
     }
+
+    @Test
+    void theFeedbackEndpointAcceptsNineMegabytesOfMultipart() throws Exception {
+        MockFilterChain chain = new MockFilterChain();
+        MockHttpServletResponse response = send("/feedback", "multipart/form-data; boundary=x", 9 * MB, chain);
+
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(chain.getRequest()).isNotNull();
+    }
+
+    @Test
+    void theFeedbackEndpointRejectsMoreThanTenMegabytesWithPayloadTooLarge() throws Exception {
+        MockFilterChain chain = new MockFilterChain();
+        MockHttpServletResponse response = send("/feedback", "multipart/form-data; boundary=x", 11 * MB, chain);
+
+        assertThat(response.getStatus()).isEqualTo(413);
+        assertThat(response.getContentAsString()).contains("FEEDBACK_ATTACHMENT_TOO_LARGE");
+        assertThat(chain.getRequest()).isNull();
+    }
 }

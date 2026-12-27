@@ -3,6 +3,7 @@ package com.red_escuela.backend.evaluation.specialist;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.evaluation.policy.ApprovalPendingExpiryPolicy;
 import com.red_escuela.backend.identity.api.InstitutionAcademicSettingsReader;
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,20 +18,23 @@ import java.util.List;
 public class ExpireApprovalPendingPromotionsJob {
 
     private static final Logger log = LoggerFactory.getLogger(ExpireApprovalPendingPromotionsJob.class);
+    private static final String JOB = "ExpireApprovalPendingPromotionsJob";
 
     private final SectionEnrollmentFinder sectionEnrollmentFinder;
     private final InstitutionAcademicSettingsReader academicSettingsReader;
     private final ApprovalPendingPromotionExpirer promotionExpirer;
     private final ApprovalPendingExpiryPolicy expiryPolicy = new ApprovalPendingExpiryPolicy();
     private final Clock clock;
+    private final ScheduledJobItemCounter itemCounter;
 
     public ExpireApprovalPendingPromotionsJob(
             SectionEnrollmentFinder sectionEnrollmentFinder, InstitutionAcademicSettingsReader academicSettingsReader,
-            ApprovalPendingPromotionExpirer promotionExpirer, Clock clock) {
+            ApprovalPendingPromotionExpirer promotionExpirer, Clock clock, ScheduledJobItemCounter itemCounter) {
         this.sectionEnrollmentFinder = sectionEnrollmentFinder;
         this.academicSettingsReader = academicSettingsReader;
         this.promotionExpirer = promotionExpirer;
         this.clock = clock;
+        this.itemCounter = itemCounter;
     }
 
     @Scheduled(cron = "0 20 3 * * *", zone = "${app.timezone}")
@@ -53,8 +57,11 @@ public class ExpireApprovalPendingPromotionsJob {
 
     private boolean expireSafely(Long enrollmentId, LocalDate today) {
         try {
-            return promotionExpirer.expire(enrollmentId, today);
+            boolean expired = promotionExpirer.expire(enrollmentId, today);
+            itemCounter.success(JOB);
+            return expired;
         } catch (RuntimeException exception) {
+            itemCounter.failure(JOB);
             log.error("No se pudo vencer la promoción pendiente: enrollmentId={}", enrollmentId, exception);
             return false;
         }

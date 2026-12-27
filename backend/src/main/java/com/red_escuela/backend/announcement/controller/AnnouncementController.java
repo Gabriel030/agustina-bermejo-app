@@ -33,6 +33,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import com.red_escuela.backend.announcement.specialist.SectionMembershipChecker;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -118,7 +119,7 @@ public class AnnouncementController {
     @GetMapping("/subject-sections/{sectionId}/announcements/read-receipts")
     @RequiresPermission(code = "announcement.view_read_receipts")
     public List<AnnouncementResponse> listReadReceiptsForSubjectSection(@PathVariable Long sectionId) {
-        return isLegacyStaff()
+        return canAccessAllSections()
                 ? listStaffSectionAnnouncements.listForProgramSection(sectionId)
                 : listStaffSectionAnnouncements.listForProgramSectionAsInstructor(sectionId);
     }
@@ -126,7 +127,7 @@ public class AnnouncementController {
     @GetMapping("/course-sections/{sectionId}/announcements/read-receipts")
     @RequiresPermission(code = "announcement.view_read_receipts")
     public List<AnnouncementResponse> listReadReceiptsForCourseSection(@PathVariable Long sectionId) {
-        return isLegacyStaff()
+        return canAccessAllSections()
                 ? listStaffSectionAnnouncements.listForCourseSection(sectionId)
                 : listStaffSectionAnnouncements.listForCourseSectionAsInstructor(sectionId);
     }
@@ -183,7 +184,7 @@ public class AnnouncementController {
         if (!canViewReadReceipts()) {
             return listAnnouncementRecipients.list(id, query);
         }
-        return isLegacyStaff() ? listAnnouncementReadReceipts.list(id, query) : listAnnouncementReadReceipts.listAsSectionInstructor(id, query);
+        return canAccessAllSections() ? listAnnouncementReadReceipts.list(id, query) : listAnnouncementReadReceipts.listAsSectionInstructor(id, query);
     }
 
     @DeleteMapping("/announcements/{id}")
@@ -193,9 +194,8 @@ public class AnnouncementController {
         deleteAnnouncement.delete(id);
     }
 
-    private boolean isLegacyStaff() {
-        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_DIRECTOR") || authority.getAuthority().equals("ROLE_PRECEPTOR"));
+    private boolean canAccessAllSections() {
+        return permissionGate.allows(SecurityContextHolder.getContext().getAuthentication(), SectionMembershipChecker.ACCESS_ALL_SECTIONS_PERMISSION);
     }
 
     private boolean canViewReadReceipts() {

@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
 import { Notice } from '@/components/Notice';
-import { ResponsiveFormDialog } from '@/features/graduation/certificate-exceptions/components/ResponsiveFormDialog';
+import { ResponsiveFormDialog } from '@/components/ResponsiveFormDialog';
 import { useCertificateException } from '@/features/graduation/certificate-exceptions/hooks/useCertificateExceptions';
 
 export function RejectionReasonDialog({ exceptionId, studentName, onClose }) {

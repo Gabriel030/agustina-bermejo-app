@@ -84,6 +84,10 @@ public class DebtBlockException {
         return isActive() && expiresAt != null && expiresAt.isAfter(moment);
     }
 
+    public boolean isLapsedAt(LocalDateTime moment) {
+        return revokedAt == null && (expiredAt != null || (expiresAt != null && !expiresAt.isAfter(moment)));
+    }
+
     public boolean isDueToExpireAt(LocalDateTime moment) {
         return isActive() && expiresAt != null && !expiresAt.isAfter(moment);
     }

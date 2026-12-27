@@ -4,7 +4,7 @@ section: billing
 roles: [director]
 status: borrador
 screens: ["bloqueo-por-deuda"]
-last_review: 2026-12-11
+last_review: 2026-12-24
 ---
 
 ## Para qué sirve
@@ -27,6 +27,10 @@ Solo el director cambia la regla. El director y el administrativo habilitan exce
 - Por defecto hay que estar al día: el tope es 0.
 - Con exactamente el tope se permite anotarse; con más, se rechaza.
 - Cada materia puede tener su propia regla desde su alta o edición.
+- Al anotarse a una mesa de examen, el alumno ve en «Para rendir», dentro de la materia, un aviso con la cantidad de comprobantes vencidos y el monto, y el botón «Inscribirme a este llamado» queda deshabilitado con el motivo («Bloqueado por deuda»).
+- Un pago en revisión no destraba el bloqueo: se libera cuando el pago se aprueba, y mientras tanto el alumno ve «Pago en revisión».
+- Si el alumno tiene una excepción vigente, el aviso le muestra hasta qué fecha puede inscribirse.
+- La deuda no deshace una inscripción a una mesa ya hecha: solo impide anotarse a nuevos llamados.
 
 ## Qué pasa después
 

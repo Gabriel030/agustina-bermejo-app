@@ -4,12 +4,12 @@ section: notices-and-invitations
 roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["invitaciones", "invitaciones/nueva", "invitaciones/:waveId", "invitaciones/:waveId/vista-previa"]
-last_review: 2026-12-02
+last_review: 2026-12-22
 ---
 
 ## Para qué sirve
 
-Para invitar por mail, de a tandas, a los alumnos que se cargaron con la importación inicial y todavía no entraron al sistema. Cada persona recibe un mail de activación y elige su propia contraseña. Nunca se envían contraseñas.
+Para invitar por mail, de a tandas, a los alumnos que se cargaron con la importación inicial y todavía no entraron al sistema. Cada persona recibe un mail de activación con una contraseña temporal que debe cambiar al ingresar por primera vez.
 
 Cada tanda de invitaciones se llama «oleada» y se arma a partir de un lote de importación ya importado.
 
@@ -35,6 +35,7 @@ Ver, crear y enviar son permisos distintos. Si falta alguno, la pantalla lo avis
 10. Si hubo fallos, tocá «Reintentar fallidos». Cada persona fallida muestra el motivo.
 11. Para bajar el detalle, usá «Exportar reporte CSV».
 12. Para frenar del todo, tocá «Cancelar oleada» y confirmá.
+13. Para cambiar cuánto dura la contraseña temporal, en «Invitaciones» escribí los días en «Duración de la contraseña temporal (días)» y tocá «Guardar». Quien no puede gestionar oleadas ve el valor pero no lo puede cambiar.
 
 ## Reglas
 
@@ -43,16 +44,18 @@ Ver, crear y enviar son permisos distintos. Si falta alguno, la pantalla lo avis
 - Iniciar, reanudar, reintentar fallidos y cancelar necesitan el permiso de enviar invitaciones. Pausar y exportar el reporte no.
 - El tope diario no puede superar el máximo del instituto, y la tanda no puede superar el tope diario ni el máximo permitido de tanda.
 - El ritmo tiene que estar entre 1 y 1440 minutos.
+- La duración de la contraseña temporal va de 1 a 30 días (por defecto, 7). Cambiarla solo afecta a las contraseñas que se emitan después.
 - Un lote con más personas que el máximo de una oleada no se puede elegir. El mensaje indica cuál es el máximo.
 - Los mails salen solo dentro del horario de envío del instituto, que se muestra en pantalla.
 - Quedan excluidas las personas sin email, las que ya activaron su cuenta, las no elegibles, las que ya están en otra oleada y las que comparten mail con un tutor.
-- Cancelar no se puede deshacer. Los pendientes quedan libres para invitarlos en otra oleada. Los mails ya enviados no se retiran y sus enlaces siguen vigentes.
+- Cancelar no se puede deshacer. Los pendientes quedan libres para invitarlos en otra oleada. Los mails ya enviados no se retiran y sus contraseñas temporales siguen vigentes hasta su vencimiento.
 - «Reintentar fallidos» solo está disponible con la oleada «En curso».
 - Con permiso de solo lectura se puede ver el avance y exportar el reporte, pero no cambiar nada.
 
 ## Qué pasa después
 
-- Cada persona recibe un enlace para elegir su contraseña y activar su cuenta. Al hacerlo pasa a «Activó».
+- Cada persona recibe una contraseña temporal para ingresar y la cambia en el primer ingreso. Al hacerlo pasa a «Activó».
+- Pasada la duración configurada, la contraseña temporal vence y hay que pedir un reenvío.
 - Una oleada en curso se actualiza sola cada pocos segundos.
 - Cuando se procesa a todos, la oleada queda «Completada».
 - Las personas que no pudieron recibir el mail figuran como «Fallido» con el motivo (por ejemplo, el proveedor de mail no respondió).

@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicrecord.specialist;
 
 import com.red_escuela.backend.academicrecord.dto.CalendarEvent;
+import com.red_escuela.backend.academicrecord.dto.CalendarOwner;
 import com.red_escuela.backend.academicrecord.dto.CalendarEventType;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.enrollment.api.ActiveSectionView;
@@ -28,7 +29,7 @@ class EvaluationEventSourceTest {
     private SectionEvaluationDatesFinder datesFinder;
 
     private CalendarQuery query(List<ActiveSectionView> sections, LocalDate from, LocalDate to) {
-        return new CalendarQuery(1L, from, to, sections, List.of());
+        return new CalendarQuery(CalendarOwner.student(1L), from, to, sections, List.of());
     }
 
     @Test

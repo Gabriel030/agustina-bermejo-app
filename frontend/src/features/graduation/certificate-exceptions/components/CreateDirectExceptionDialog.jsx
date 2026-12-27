@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Notice } from '@/components/Notice';
 import { formatMoney } from '@/lib/utils';
-import { ResponsiveFormDialog } from '@/features/graduation/certificate-exceptions/components/ResponsiveFormDialog';
+import { ResponsiveFormDialog } from '@/components/ResponsiveFormDialog';
 import { OrganismFields, StudentDebtContext } from '@/features/graduation/certificate-exceptions/components/ExceptionFormFields';
 import { useExceptionForm } from '@/features/graduation/certificate-exceptions/hooks/useExceptionForm';
 import { useCreateDirectCertificateException } from '@/features/graduation/certificate-exceptions/hooks/useCertificateExceptions';

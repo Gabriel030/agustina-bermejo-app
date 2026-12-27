@@ -320,7 +320,7 @@ describe('PreceptorMesaExamen', () => {
     await abrirMesa(user);
 
     expect(await screen.findByRole('button', { name: 'Cerrar acta' })).toBeDisabled();
-    expect(screen.getByText(/El acta se cierra después del examen/)).toBeInTheDocument();
+    expect(screen.getAllByText(/El acta se cierra después del examen/).length).toBeGreaterThan(0);
   });
 
   it('avisa cuántos anotados siguen sin nota antes de confirmar el cierre del acta', async () => {
@@ -395,6 +395,7 @@ describe('PreceptorMesaExamen', () => {
     expect(await screen.findByRole('button', { name: 'Reprogramar' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cancelar mesa' })).toBeDisabled();
     expect(screen.getByText(/no se puede reprogramar ni cancelar la mesa/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reprogramar' }).parentElement).toHaveAccessibleDescription('Hay alumnos con nota final cargada.');
   });
 
   it('reprograma en dos pasos mostrando la tabla Hoy, Nuevo y Diferencia', async () => {
@@ -508,6 +509,8 @@ describe('PreceptorMesaExamen', () => {
     expect(screen.getAllByText('Cancelada').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Reprogramar' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cancelar mesa' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancelar mesa' }).parentElement).toHaveAccessibleDescription('Solo se puede cambiar una mesa programada.');
+    expect(screen.getByRole('button', { name: 'Asignar tribunal' }).parentElement).toHaveAccessibleDescription('La mesa está cancelada.');
   });
 
   describe('acta download', () => {

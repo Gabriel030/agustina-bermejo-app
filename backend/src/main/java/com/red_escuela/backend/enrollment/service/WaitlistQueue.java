@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map;
+import java.util.Set;
 
 public interface WaitlistQueue {
 
@@ -17,6 +18,8 @@ public interface WaitlistQueue {
     List<WaitlistQueueSnapshot> findQueues(Long queueId, Long termId);
 
     List<WaitlistCandidate> findWaitingCandidates(Long queueId);
+
+    Set<Long> findQueueIdsWithWaitingPerson(String text);
 
     Map<Long, Long> findStudentIdByEnrollmentId(Long queueId);
 

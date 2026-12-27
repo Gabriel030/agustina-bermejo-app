@@ -14,8 +14,13 @@ import com.red_escuela.backend.academicstructure.exception.SectionNotFoundExcept
 import com.red_escuela.backend.attendance.entity.Attendance;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
+import com.red_escuela.backend.shared.scope.DataScope;
+import com.red_escuela.backend.shared.scope.DataScopeLinks;
+import com.red_escuela.backend.shared.scope.DataScopeResolver;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+
+import java.util.Set;
 
 import java.time.LocalDate;
 
@@ -36,8 +41,14 @@ class AttendanceSectionAccessCheckerTest {
     private final InstructorFinder instructorFinder = mock(InstructorFinder.class);
     private final HolidayFinder holidayFinder = mock(HolidayFinder.class);
     private final EntityManager entityManager = mock(EntityManager.class);
+    private final DataScopeResolver dataScopeResolver = mock(DataScopeResolver.class);
     private final AttendanceSectionAccessChecker access = new AttendanceSectionAccessChecker(
-            teachingFinder, sectionFinder, instructorFinder, holidayFinder, entityManager);
+            teachingFinder, sectionFinder, instructorFinder, holidayFinder, entityManager, dataScopeResolver);
+
+    {
+        when(dataScopeResolver.resolveForCurrentUser(ScopedInstructorIdFinder.ACCESS_ALL_SECTIONS_PERMISSION))
+                .thenReturn(DataScope.limitedTo(DataScopeLinks.none()));
+    }
 
     @Test
     void ownershipChecksAskTheTeachingFinderWithTheMatchingKind() {
@@ -64,10 +75,36 @@ class AttendanceSectionAccessCheckerTest {
     }
 
     @Test
-    void optionalOwnershipCheckIsEnforcedWhenAnInstructorIsGiven() {
-        access.requireOwnProgramSectionIfInstructorGiven(1L, 2L);
+    void optionalOwnershipCheckPassesWhenTheGivenInstructorTeachesTheSection() {
+        when(teachingFinder.teaches(SectionKind.PROGRAM, 1L, 2L)).thenReturn(true);
 
-        verify(teachingFinder).requireTeaches(SectionKind.PROGRAM, 1L, 2L);
+        access.requireOwnProgramSectionIfInstructorGiven(1L, 2L);
+    }
+
+    @Test
+    void optionalOwnershipCheckIsEnforcedWhenAnInstructorIsGivenWithoutTeachingOrLinks() {
+        assertThatThrownBy(() -> access.requireOwnProgramSectionIfInstructorGiven(1L, 2L))
+                .isInstanceOf(NotOwnSectionException.class);
+    }
+
+    @Test
+    void optionalOwnershipCheckIsSkippedWhenTheScopeCoversTheSectionByAPreceptorLink() {
+        when(dataScopeResolver.resolveForCurrentUser(ScopedInstructorIdFinder.ACCESS_ALL_SECTIONS_PERMISSION))
+                .thenReturn(DataScope.limitedTo(new DataScopeLinks(Set.of(1L), Set.of(5L), Set.of())));
+
+        access.requireOwnProgramSectionIfInstructorGiven(1L, ScopedInstructorIdFinder.NO_INSTRUCTOR_ID);
+        access.requireOwnCourseSectionIfInstructorGiven(5L, ScopedInstructorIdFinder.NO_INSTRUCTOR_ID);
+
+        verify(teachingFinder, never()).requireTeaches(any(), any(), any());
+    }
+
+    @Test
+    void optionalOwnershipCheckStillRejectsASectionOutsideTheScope() {
+        when(dataScopeResolver.resolveForCurrentUser(ScopedInstructorIdFinder.ACCESS_ALL_SECTIONS_PERMISSION))
+                .thenReturn(DataScope.limitedTo(new DataScopeLinks(Set.of(1L), Set.of(), Set.of())));
+
+        assertThatThrownBy(() -> access.requireOwnProgramSectionIfInstructorGiven(9L, 2L))
+                .isInstanceOf(NotOwnSectionException.class);
     }
 
     @Test

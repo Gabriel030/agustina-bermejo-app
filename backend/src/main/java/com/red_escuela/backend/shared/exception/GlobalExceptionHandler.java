@@ -102,6 +102,9 @@ public class GlobalExceptionHandler {
         if ("POST".equals(request.getMethod()) && request.getRequestURI().matches(".*/data-imports/[^/]+/files/[^/]+")) {
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(new ErrorCodeResponse("IMPORT_FILE_TOO_LARGE"));
         }
+        if ("POST".equals(request.getMethod()) && request.getRequestURI().equals("/feedback")) {
+            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(new ErrorCodeResponse("FEEDBACK_ATTACHMENT_TOO_LARGE"));
+        }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorCodeResponse.of(exception));
     }
 
@@ -149,6 +152,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PayloadTooLargeException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     public ErrorCodeResponse handlePayloadTooLarge(PayloadTooLargeException exception) {
+        return ErrorCodeResponse.of(exception);
+    }
+
+    @ExceptionHandler(UnsupportedMediaTypeException.class)
+    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    public ErrorCodeResponse handleUnsupportedMediaType(UnsupportedMediaTypeException exception) {
         return ErrorCodeResponse.of(exception);
     }
 

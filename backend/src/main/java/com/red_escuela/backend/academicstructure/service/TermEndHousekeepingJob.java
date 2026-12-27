@@ -5,6 +5,7 @@ import com.red_escuela.backend.academicstructure.exception.TermHasActiveEnrollme
 import com.red_escuela.backend.academicstructure.repository.TermRepository;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.domain.TermEndGracePolicy;
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,18 +20,21 @@ import java.time.LocalDateTime;
 public class TermEndHousekeepingJob {
 
     private static final Logger log = LoggerFactory.getLogger(TermEndHousekeepingJob.class);
+    private static final String JOB = "TermEndHousekeepingJob";
 
     private final TermRepository termRepository;
     private final TermDeactivation termDeactivation;
     private final TransactionOperations transactionOperations;
     private final Clock clock;
+    private final ScheduledJobItemCounter itemCounter;
 
     public TermEndHousekeepingJob(TermRepository termRepository, TermDeactivation termDeactivation,
-            TransactionOperations transactionOperations, Clock clock) {
+            TransactionOperations transactionOperations, Clock clock, ScheduledJobItemCounter itemCounter) {
         this.termRepository = termRepository;
         this.termDeactivation = termDeactivation;
         this.transactionOperations = transactionOperations;
         this.clock = clock;
+        this.itemCounter = itemCounter;
     }
 
     @Scheduled(cron = "0 15 9 * * *", zone = "${app.timezone}")
@@ -74,11 +78,13 @@ public class TermEndHousekeepingJob {
     private boolean runSafely(Long termId, Runnable action) {
         try {
             transactionOperations.executeWithoutResult(status -> action.run());
+            itemCounter.success(JOB);
             return true;
         } catch (TermHasActiveEnrollmentsException exception) {
             log.info("El término {} sigue con inscripciones vivas: no se desactiva", termId);
             return false;
         } catch (RuntimeException exception) {
+            itemCounter.failure(JOB);
             log.error("No se pudo procesar el fin de término: termId={}", termId, exception);
             return false;
         }

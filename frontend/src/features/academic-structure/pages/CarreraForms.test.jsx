@@ -54,7 +54,7 @@ describe('CarreraWizard form', () => {
     expect(screen.getByLabelText(/Duración \(años\)/)).toHaveAccessibleDescription(
       'La duración debe ser un número entero de 1 a 10 años.',
     );
-    expect(screen.getByText('Corregí los 2 campos marcados para continuar.')).toBeInTheDocument();
+    expect(screen.getByText('Corregí los 3 campos marcados para continuar.')).toBeInTheDocument();
   });
 });
 

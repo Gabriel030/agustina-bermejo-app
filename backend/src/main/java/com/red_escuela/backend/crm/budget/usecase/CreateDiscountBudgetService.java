@@ -19,8 +19,7 @@ public class CreateDiscountBudgetService implements CreateDiscountBudgetUseCase 
 
     @Override
     public DiscountBudgetResponse createDiscountBudget(CreateDiscountBudgetCommand command) {
-        Long budgetId = creator.create(command.category(), new DiscountBudgetPeriod(command.year(), command.quarter()),
-                command.limit());
+        Long budgetId = creator.create(command.line(), new DiscountBudgetPeriod(command.year()), command.limit());
         return reader.get(budgetId);
     }
 }

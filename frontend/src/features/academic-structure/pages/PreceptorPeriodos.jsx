@@ -9,7 +9,7 @@ import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
 import { Button } from '@/components/ui/button';
 import { TermActionDialog } from '@/features/academic-structure/components/TermActionDialog';
-import { TermRowMenu } from '@/features/academic-structure/components/TermRowMenu';
+import { TermRowActions } from '@/features/academic-structure/components/TermRowActions';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useAllTerms } from '@/features/academic-structure/hooks/useTerms';
 import {
@@ -26,7 +26,6 @@ const PHASE_PILLS = {
   current: { tone: 'success', icon: CircleCheck },
   upcoming: { tone: 'accent', icon: null },
   closed: { tone: 'neutral', icon: Lock },
-  inactive: { tone: 'neutral', icon: null },
 };
 
 const ENROLLMENT_PILLS = {
@@ -110,7 +109,7 @@ function buildColumns(onEdit, onAction) {
       header: '',
       enableSorting: false,
       meta: { align: 'right' },
-      cell: ({ row }) => <TermRowMenu term={row.original} onEdit={onEdit} onAction={onAction} />,
+      cell: ({ row }) => <TermRowActions term={row.original} onEdit={onEdit} onAction={onAction} />,
     },
   ];
 }

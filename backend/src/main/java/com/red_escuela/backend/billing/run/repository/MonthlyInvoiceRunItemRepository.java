@@ -35,6 +35,10 @@ public interface MonthlyInvoiceRunItemRepository extends JpaRepository<MonthlyIn
             + "and item.nextRetryAt <= :now order by item.nextRetryAt, item.id")
     List<Long> findDueFailedItemIds(@Param("now") LocalDateTime now, Pageable page);
 
+    @Query("select min(item.nextRetryAt) from MonthlyInvoiceRunItem item where item.result = com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult.FAILED "
+            + "and item.nextRetryAt <= :now")
+    Optional<LocalDateTime> findOldestDueFailedRetryAt(@Param("now") LocalDateTime now);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select item from MonthlyInvoiceRunItem item where item.id = :id")
     Optional<MonthlyInvoiceRunItem> findByIdForUpdate(@Param("id") Long id);

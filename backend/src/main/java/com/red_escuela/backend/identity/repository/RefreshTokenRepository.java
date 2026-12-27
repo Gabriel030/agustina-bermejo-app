@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,4 +39,8 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     @Query("select rt.id as id, rt.person as person, rt.revoked as revoked, rt.expiresAt as expiresAt, rt.rotatedAt as rotatedAt, "
             + "rt.rotatedUserAgentHash as rotatedUserAgentHash, rt.graceUsed as graceUsed from RefreshToken rt where rt.tokenHash = :tokenHash")
     Optional<RefreshTokenState> findStateByTokenHash(@Param("tokenHash") String tokenHash);
+
+    @Query("select rt.person.id as personId, max(rt.createdAt) as lastSessionAt from RefreshToken rt "
+            + "where rt.person.id in :personIds group by rt.person.id")
+    List<PersonLastSession> findLastSessionByPersonIdIn(@Param("personIds") Collection<Long> personIds);
 }

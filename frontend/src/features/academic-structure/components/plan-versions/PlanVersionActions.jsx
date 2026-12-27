@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
 
-export function PlanVersionActions({ plan, subjectCount, onActivate, onExpire, onViewSubjects, onCreateFrom, stacked = false }) {
+export function PlanVersionActions({ plan, subjectCount, onActivate, onExpire, onViewSubjects, onCreateFrom, onOpenResolution, stacked = false }) {
   const withoutSubjects = subjectCount === 0;
   const reasonId = `activate-reason-${plan.id}`;
   const buttonClass = stacked ? `${ACTION_BUTTON} w-full` : ACTION_BUTTON;
@@ -46,6 +46,14 @@ export function PlanVersionActions({ plan, subjectCount, onActivate, onExpire, o
     actions.push(
       <Button key="subjects" type="button" variant="outline" size="sm" className={buttonClass} onClick={() => onViewSubjects(plan)}>
         {plan.status === 'EXPIRED' ? 'Ver materias' : 'Editar materias'}
+      </Button>,
+    );
+  }
+
+  if (onOpenResolution) {
+    actions.push(
+      <Button key="resolution" type="button" variant="outline" size="sm" className={buttonClass} onClick={() => onOpenResolution(plan)}>
+        Resolución y mapeo
       </Button>,
     );
   }

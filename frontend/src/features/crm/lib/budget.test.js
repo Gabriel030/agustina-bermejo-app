@@ -6,6 +6,7 @@ import {
   parseAmount,
   periodLabel,
   periodOptions,
+  periodSubtitle,
   readPeriod,
   sumBudgets,
   toLimitInput,
@@ -30,25 +31,24 @@ describe('budget helpers', () => {
     expect(toLimitInput(null)).toBe('');
   });
 
-  it('computes the quarter of a date and labels it', () => {
-    expect(currentPeriod(new Date(2026, 11, 14))).toEqual({ year: 2026, quarter: 4 });
-    expect(currentPeriod(new Date(2027, 0, 1))).toEqual({ year: 2027, quarter: 1 });
-    expect(periodLabel({ year: 2026, quarter: 4 })).toBe('Oct a dic 2026');
+  it('computes the year of a date and labels it', () => {
+    expect(currentPeriod(new Date(2026, 11, 14))).toEqual({ year: 2026 });
+    expect(currentPeriod(new Date(2027, 0, 1))).toEqual({ year: 2027 });
+    expect(periodLabel({ year: 2026 })).toBe('2026');
+    expect(periodSubtitle({ year: 2026 })).toBe('Año 2026');
   });
 
-  it('reads a valid period from the address and falls back otherwise', () => {
-    const fallback = { year: 2026, quarter: 4 };
-    expect(readPeriod(new URLSearchParams('year=2027&quarter=2'), fallback)).toEqual({ year: 2027, quarter: 2 });
-    expect(readPeriod(new URLSearchParams('year=2027&quarter=9'), fallback)).toEqual(fallback);
-    expect(readPeriod(new URLSearchParams('year=abc&quarter=1'), fallback)).toEqual(fallback);
+  it('reads a valid year from the address and falls back otherwise', () => {
+    const fallback = { year: 2026 };
+    expect(readPeriod(new URLSearchParams('year=2027'), fallback)).toEqual({ year: 2027 });
+    expect(readPeriod(new URLSearchParams('year=1999'), fallback)).toEqual(fallback);
+    expect(readPeriod(new URLSearchParams('year=abc'), fallback)).toEqual(fallback);
     expect(readPeriod(new URLSearchParams(''), fallback)).toEqual(fallback);
   });
 
-  it('lists periods newest first including the current and next year', () => {
-    const options = periodOptions([2025], { year: 2026, quarter: 4 });
-    expect(options[0]).toEqual({ year: 2027, quarter: 4 });
-    expect(options.at(-1)).toEqual({ year: 2025, quarter: 1 });
-    expect(options).toHaveLength(12);
+  it('lists years newest first including the current and next year', () => {
+    const options = periodOptions([2025], { year: 2026 });
+    expect(options).toEqual([{ year: 2027 }, { year: 2026 }, { year: 2025 }]);
   });
 
   it('computes the usage shares over the widest of the limit and the committed amount', () => {

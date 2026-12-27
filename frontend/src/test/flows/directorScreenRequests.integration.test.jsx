@@ -59,6 +59,7 @@ describe('director screens request profile', () => {
       http.get(`${API}/institute-settings/notifications/whatsapp/templates`, () => HttpResponse.json([])),
       http.get(`${API}/message-templates`, () => HttpResponse.json([])),
       http.get(`${API}/institute-settings/audit`, () => HttpResponse.json({ content: [], totalElements: 0 })),
+      http.get(`${API}/audit-log`, () => HttpResponse.json({ items: [], page: 0, size: 100, totalElements: 0 })),
       http.get(`${API}/financial-dashboard`, () => HttpResponse.json({ studentsInDebt: 0, studentsUpToDate: 0, totalsByCurrency: [{ totalDebt: { amount: '0.00', currency: 'ARS' }, monthlyProjected: { amount: '0.00', currency: 'ARS' }, monthlyCollected: { amount: '0.00', currency: 'ARS' }, monthlyDebt: { amount: '0.00', currency: 'ARS' } }] })),
       http.get(`${API}/financial-dashboard/debtors/page`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
       http.get(`${API}/billing/metrics/first-month`, () => HttpResponse.json({ month: null })),

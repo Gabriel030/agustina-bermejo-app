@@ -61,7 +61,7 @@ describe('PadronAlumnos table', () => {
     renderWithProviders(<PadronAlumnos />);
 
     expect(await screen.findByText(/Mostrando 1–10 de 14/)).toBeInTheDocument();
-    ['Alumno', 'DNI', 'Cohorte', 'Alertas'].forEach((name) => {
+    ['Alumno', 'Legajo', 'Carrera', 'Cohorte', 'Alertas'].forEach((name) => {
       expect(screen.getByRole('columnheader', { name: new RegExp(name) })).toBeInTheDocument();
     });
     expect(screen.getAllByRole('row')).toHaveLength(11);

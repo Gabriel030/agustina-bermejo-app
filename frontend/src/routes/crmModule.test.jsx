@@ -29,6 +29,7 @@ describe('CRM module switch in the frontend', () => {
   it('recognises every CRM screen of the roles that use it, and nothing else', () => {
     expect(isCrmPath('administrativo', 'crm/interesados')).toBe(true);
     expect(isCrmPath('preceptor', 'crm/presupuesto/:budgetId')).toBe(true);
+    expect(isCrmPath('director', 'crm/ofertas')).toBe(true);
     expect(isCrmPath('administrativo', 'alumnos')).toBe(false);
     expect(moduleOfPath('director', 'crm/cobranza')).toBe('crm');
     expect(moduleOfPath('administrativo', 'solicitudes-de-ingreso')).toBeNull();

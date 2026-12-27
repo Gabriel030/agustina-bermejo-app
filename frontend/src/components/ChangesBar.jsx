@@ -3,7 +3,7 @@ import { Card } from '@/components/Card';
 import { InfoTip } from '@/components/InfoTip';
 import { cn } from '@/lib/utils';
 
-const ARIA_DISABLED_CLASSES = 'aria-disabled:cursor-not-allowed aria-disabled:border-(--border) aria-disabled:bg-(--disabled-bg) aria-disabled:text-(--disabled-fg) aria-disabled:shadow-none';
+export const ARIA_DISABLED_CLASSES = 'aria-disabled:cursor-not-allowed aria-disabled:border-(--border) aria-disabled:bg-(--disabled-bg) aria-disabled:text-(--disabled-fg) aria-disabled:shadow-none';
 const NO_CHANGES_TITLE = 'Sin cambios por aplicar';
 const READ_ONLY_TITLE = 'Solo lectura';
 const NO_CHANGES_HINT = 'Cambiá un valor para habilitar «Revisar cambios»';
@@ -17,13 +17,15 @@ function barHint({ readOnly, hasChanges, blockedReason }) {
   return hasChanges ? blockedReason : NO_CHANGES_HINT;
 }
 
-function barTitle({ readOnly, hasChanges, changeCount }) {
+function barTitle({ readOnly, changeCount, savedDraftLabel }) {
   if (readOnly) return READ_ONLY_TITLE;
-  return hasChanges ? pendingTitle(changeCount) : NO_CHANGES_TITLE;
+  if (changeCount > 0) return pendingTitle(changeCount);
+  return savedDraftLabel ?? NO_CHANGES_TITLE;
 }
 
 export function ChangesBar({
   changeCount,
+  savedDraftLabel,
   blockedReason,
   info,
   loading = false,
@@ -34,10 +36,11 @@ export function ChangesBar({
   className,
   'aria-label': ariaLabel = 'Cambios por aplicar',
 }) {
-  const hasChanges = !readOnly && changeCount > 0;
+  const hasLocalChanges = !readOnly && changeCount > 0;
+  const hasChanges = hasLocalChanges || (!readOnly && Boolean(savedDraftLabel));
   const reviewBlocked = !hasChanges || Boolean(blockedReason);
   const hint = barHint({ readOnly, hasChanges, blockedReason });
-  const title = barTitle({ readOnly, hasChanges, changeCount });
+  const title = barTitle({ readOnly, changeCount, savedDraftLabel });
   return (
     <Card role="region" aria-label={ariaLabel} className={cn('flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5', className)}>
       <div className="min-w-44 flex-1">
@@ -52,8 +55,8 @@ export function ChangesBar({
           type="button"
           variant="outline"
           className={cn('min-h-11 max-md:flex-1', ARIA_DISABLED_CLASSES)}
-          aria-disabled={!hasChanges || undefined}
-          onClick={hasChanges ? onDiscard : undefined}
+          aria-disabled={!hasLocalChanges || undefined}
+          onClick={hasLocalChanges ? onDiscard : undefined}
         >
           Descartar
         </Button>

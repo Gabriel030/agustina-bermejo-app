@@ -12,7 +12,6 @@ import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -94,7 +93,6 @@ class AttendanceRecordingConcurrencyIT extends AbstractIntegrationTest {
         assertThat(attendanceRows(classDate)).isEqualTo(1);
     }
 
-    @Disabled("Defecto de concurrencia #2427: el hilo perdedor recibe DataIntegrityViolationException en lugar de AttendanceAlreadyRecordedException")
     @RepeatedTest(5)
     void loserOfTwoInstructorsRecordingDifferentStatusesGetsTheAlreadyRecordedError() throws Exception {
         persistEnrollmentAndInstructors();
@@ -110,7 +108,6 @@ class AttendanceRecordingConcurrencyIT extends AbstractIntegrationTest {
         assertThat(attendanceRows(classDate)).isEqualTo(1);
     }
 
-    @Disabled("Defecto de concurrencia #2427: el hilo perdedor recibe DataIntegrityViolationException en lugar del resultado idempotente")
     @RepeatedTest(5)
     void twoInstructorsRecordingTheSameStatusBothSucceedWithTheSameRow() throws Exception {
         persistEnrollmentAndInstructors();

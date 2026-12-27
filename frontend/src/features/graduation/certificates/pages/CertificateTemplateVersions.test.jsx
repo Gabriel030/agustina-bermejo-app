@@ -67,6 +67,18 @@ function capturePublish(response) {
   return calls;
 }
 
+async function openReview(user) {
+  await user.click(await screen.findByRole('button', { name: 'Revisar cambios' }));
+  return within(await screen.findByRole('dialog'));
+}
+
+async function enabledPublish(user) {
+  const review = await openReview(user);
+  const publish = review.getByRole('button', { name: 'Publicar v4' });
+  await waitFor(() => expect(publish).not.toHaveAttribute('aria-disabled'));
+  return { review, publish };
+}
+
 const VERSIONS = [
   { versionNumber: 2, publishedAt: '2026-11-10T09:00:00', publishedBy: 'Director Prueba' },
   { versionNumber: 3, publishedAt: '2026-11-18T09:05:00', publishedBy: 'Director Prueba' },
@@ -239,7 +251,8 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
 
     await openHistory(user);
     await user.click(await screen.findByRole('button', { name: 'Usar la versión 2 como base' }));
-    await user.click(await screen.findByRole('button', { name: 'Guardar borrador' }));
+    const review = await openReview(user);
+    await user.click(review.getByRole('button', { name: 'Guardar borrador' }));
 
     await waitFor(() => expect(bodies).toHaveLength(1));
     expect(bodies[0].basedOnVersionNumber).toBe(2);
@@ -292,37 +305,32 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     withDraft();
     renderPage();
 
-    const publish = await screen.findByRole('button', { name: 'Publicar' });
-    await waitFor(() => expect(publish).toBeEnabled());
+    const { review, publish } = await enabledPublish(user);
+    expect(review.getByText(/no se edita/)).toBeInTheDocument();
     await user.click(publish);
-    const dialog = await screen.findByRole('alertdialog');
-    expect(within(dialog).getByText('Publicar la versión 4')).toBeInTheDocument();
-    expect(within(dialog).getByText(/no se puede editar/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Publicar v4' }));
 
     await waitFor(() => expect(published).toEqual(['PROGRAM']));
     expect(await screen.findByText('Versión 4 publicada.')).toBeInTheDocument();
   });
 
-  it('does not publish when the confirmation is cancelled', async () => {
+  it('does not publish when the director keeps editing', async () => {
     const user = userEvent.setup({ delay: null });
     const published = capturePublish();
     withDraft();
     renderPage();
 
-    const publish = await screen.findByRole('button', { name: 'Publicar' });
-    await waitFor(() => expect(publish).toBeEnabled());
-    await user.click(publish);
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }));
+    const { review } = await enabledPublish(user);
+    await user.click(review.getByRole('button', { name: 'Seguir editando' }));
 
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(published).toEqual([]);
   });
 
-  it('keeps publish disabled without a draft and keeps the default hint', async () => {
+  it('keeps review disabled without a draft and without changes', async () => {
     renderPage();
 
-    expect(await screen.findByRole('button', { name: 'Publicar' })).toBeDisabled();
-    expect(screen.getByText('Las emisiones nuevas usan la versión publicada.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('Sin cambios por aplicar')).toBeInTheDocument();
   });
 
   it('keeps publish disabled and says to save first while there are unsaved changes', async () => {
@@ -332,8 +340,9 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
 
     await user.type(await screen.findByLabelText('Título del certificado'), '!');
 
-    expect(screen.getByRole('button', { name: 'Publicar' })).toBeDisabled();
-    expect(screen.getByText('Guardá el borrador para poder publicar.')).toBeInTheDocument();
+    const review = await openReview(user);
+    expect(review.getByRole('button', { name: 'Publicar v4' })).toHaveAttribute('aria-disabled', 'true');
+    expect(review.getByText('Guardá el borrador para poder publicar.')).toBeInTheDocument();
   });
 
   it('says to fix the errors when the unsaved changes are invalid', async () => {
@@ -344,28 +353,31 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     const title = await screen.findByLabelText('Título del certificado');
     await user.clear(title);
 
-    expect(screen.getByText('Corregí los errores para guardar.')).toBeInTheDocument();
+    const review = await openReview(user);
+    expect(review.getByText('Corregí los errores para guardar.')).toBeInTheDocument();
   });
 
   it('lets the draft be published with only the first signatory', async () => {
+    const user = userEvent.setup({ delay: null });
     withDraft({ signatory2Id: null });
     renderPage();
 
-    const publish = await screen.findByRole('button', { name: 'Publicar' });
-
-    await waitFor(() => expect(publish).toBeEnabled());
-    expect(screen.getByText('Todavía no se usa: falta publicar.')).toBeInTheDocument();
+    const { publish } = await enabledPublish(user);
+    expect(publish).not.toHaveAttribute('aria-disabled');
   });
 
   it('blocks publishing when the draft has no signatory', async () => {
+    const user = userEvent.setup({ delay: null });
     withDraft({ signatory1Id: null, signatory2Id: null });
     renderPage();
 
-    expect(await screen.findByText('Elegí al menos un firmante para poder publicar.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Publicar' })).toBeDisabled();
+    const review = await openReview(user);
+    expect(await review.findByText('Elegí al menos un firmante para poder publicar.')).toBeInTheDocument();
+    expect(review.getByRole('button', { name: 'Publicar v4' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('blocks publishing when the chosen signatory has no signature loaded', async () => {
+    const user = userEvent.setup({ delay: null });
     server.use(
       http.get(`${API}/certificate-signatories`, () =>
         HttpResponse.json(springPage([signatorySummary({ id: 1, name: 'Dra. Lucía Fernández', hasSignature: false })])),
@@ -374,17 +386,20 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     withDraft({ signatory2Id: null });
     renderPage();
 
-    expect(await screen.findAllByText(/Dra\. Lucía Fernández no tiene firma cargada\. Cargala en Firmantes para poder publicar\./)).not.toHaveLength(0);
-    expect(screen.getByRole('button', { name: 'Publicar' })).toBeDisabled();
+    const review = await openReview(user);
+    expect(await review.findByText(/Dra\. Lucía Fernández no tiene firma cargada\. Cargala en Firmantes para poder publicar\./)).toBeInTheDocument();
+    expect(review.getByRole('button', { name: 'Publicar v4' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText('Sin firma cargada')).toBeInTheDocument();
   });
 
   it('blocks publishing when the saved signatory is no longer available', async () => {
+    const user = userEvent.setup({ delay: null });
     withDraft({ signatory1Id: 4 });
     renderPage();
 
-    expect(await screen.findByText('El firmante elegido ya no está disponible. Elegí otro para poder publicar.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Publicar' })).toBeDisabled();
+    const review = await openReview(user);
+    expect(await review.findByText('El firmante elegido ya no está disponible. Elegí otro para poder publicar.')).toBeInTheDocument();
+    expect(review.getByRole('button', { name: 'Publicar v4' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('shows the domain message when publishing an incomplete template', async () => {
@@ -393,10 +408,8 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     withDraft();
     renderPage();
 
-    const publish = await screen.findByRole('button', { name: 'Publicar' });
-    await waitFor(() => expect(publish).toBeEnabled());
+    const { publish } = await enabledPublish(user);
     await user.click(publish);
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publicar v4' }));
 
     expect(await screen.findByText(/La plantilla está incompleta/)).toBeInTheDocument();
   });
@@ -407,10 +420,8 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     withDraft();
     renderPage();
 
-    const publish = await screen.findByRole('button', { name: 'Publicar' });
-    await waitFor(() => expect(publish).toBeEnabled());
+    const { publish } = await enabledPublish(user);
     await user.click(publish);
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publicar v4' }));
 
     expect(await screen.findByText(/deben tener la firma cargada/)).toBeInTheDocument();
   });
@@ -421,10 +432,8 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     withDraft();
     renderPage();
 
-    const publish = await screen.findByRole('button', { name: 'Publicar' });
-    await waitFor(() => expect(publish).toBeEnabled());
+    const { publish } = await enabledPublish(user);
     await user.click(publish);
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publicar v4' }));
 
     expect(await screen.findByText('El firmante está inactivo: activalo o elegí otro.')).toBeInTheDocument();
   });
@@ -435,10 +444,8 @@ describe('CertificateTemplateEditor history, publish and preview', () => {
     withDraft();
     renderPage();
 
-    const publish = await screen.findByRole('button', { name: 'Publicar' });
-    await waitFor(() => expect(publish).toBeEnabled());
+    const { publish } = await enabledPublish(user);
     await user.click(publish);
-    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publicar v4' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/permiso/i);
   });

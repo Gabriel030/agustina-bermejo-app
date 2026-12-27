@@ -36,7 +36,7 @@ const COLUMNS = [
     id: 'template',
     header: 'Plantilla',
     accessorFn: (batch) => `${batchTemplateLabels(batch) ?? batch.name} ${batchFileNames(batch) ?? ''}`.trim(),
-    meta: { cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'plantilla', headerClassName: 'w-[34%]' },
+    meta: { cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'plantilla', headerClassName: 'w-[28%]' },
     cell: ({ row }) => {
       const batch = row.original;
       return (
@@ -53,7 +53,7 @@ const COLUMNS = [
     id: 'createdAt',
     header: 'Fecha',
     accessorFn: (batch) => batch.createdAt,
-    meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'fecha', headerClassName: 'w-[18%]' },
+    meta: { filterable: true, filterType: 'range', rangeKind: 'date', filterTitle: 'fecha', headerClassName: 'w-[16%]' },
     filterFn: (row, columnId, range) => {
       const day = String(row.getValue(columnId)).slice(0, 10);
       if (range?.from && day < range.from) return false;
@@ -61,6 +61,13 @@ const COLUMNS = [
       return true;
     },
     cell: ({ row }) => <span className="tabular-nums">{formatDateTime(row.original.createdAt)}</span>,
+  },
+  {
+    id: 'createdBy',
+    header: 'Cargó',
+    accessorFn: (batch) => batch.createdByName ?? '',
+    meta: { filterable: true, filterTitle: 'persona', headerClassName: 'w-[16%]' },
+    cell: ({ row }) => (row.original.createdByName ? <span>{row.original.createdByName}</span> : EMPTY),
   },
   {
     id: 'rows',

@@ -162,7 +162,7 @@ class DiscountPortsIT extends AbstractIntegrationTest {
 
     private DiscountGrantRequest grantRequest(Optional<YearMonth> from) {
         return new DiscountGrantRequest(DiscountEnrollmentKind.PROGRAM, learner.programEnrollmentId(), scholarship.getId(),
-                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("30")))), from, Optional.empty(), "Oferta aprobada por Dirección");
+                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("30")))), from, Optional.empty(), Optional.empty(), "Oferta aprobada por Dirección");
     }
 
     private List<StudentDiscount> discountsOfLearner() {
@@ -215,7 +215,7 @@ class DiscountPortsIT extends AbstractIntegrationTest {
         authenticateAs(director);
         DiscountGrantOutcome first = grantPort.grant(grantRequest(Optional.empty()));
         DiscountGrantRequest other = new DiscountGrantRequest(DiscountEnrollmentKind.PROGRAM, learner.programEnrollmentId(), scholarship.getId(),
-                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("60")))), Optional.empty(), Optional.empty(), "Otra oferta");
+                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("60")))), Optional.empty(), Optional.empty(), Optional.empty(), "Otra oferta");
 
         DiscountGrantOutcome second = grantPort.grant(other);
 
@@ -229,7 +229,7 @@ class DiscountPortsIT extends AbstractIntegrationTest {
     void anUnknownEnrollmentIsRejected() {
         authenticateAs(director);
         DiscountGrantRequest request = new DiscountGrantRequest(DiscountEnrollmentKind.PROGRAM, 987654321L, scholarship.getId(),
-                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("30")))), Optional.empty(), Optional.empty(), "Oferta aprobada");
+                Optional.of(DiscountTerms.ofPercentage(Percentage.ofPoints(new BigDecimal("30")))), Optional.empty(), Optional.empty(), Optional.empty(), "Oferta aprobada");
 
         DiscountGrantOutcome outcome = grantPort.grant(request);
 

@@ -21,8 +21,11 @@ public class ListDiscountDefinitionsService implements ListDiscountDefinitionsUs
     }
 
     @Override
-    public List<DiscountDefinitionCatalogEntry> listDiscountDefinitions(DiscountDefinitionType type, DiscountDefinitionStatus status, CohortPromotionStatus cohortPromotionStatus) {
-        return repository.findCatalog(type, status).stream().map(assembler::assembleCatalogEntry)
+    public List<DiscountDefinitionCatalogEntry> listDiscountDefinitions(DiscountDefinitionType type, DiscountDefinitionStatus status, CohortPromotionStatus cohortPromotionStatus,
+                                                                           Integer lectiveYear) {
+        return repository.findCatalog(type, status).stream()
+                .filter(definition -> lectiveYear == null || definition.isAvailableDuringYear(lectiveYear))
+                .map(assembler::assembleCatalogEntry)
                 .filter(entry -> cohortPromotionStatus == null || entry.cohortPromotionStatus().filter(cohortPromotionStatus::equals).isPresent()).toList();
     }
 }

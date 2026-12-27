@@ -33,6 +33,11 @@ export const invitationWaveHandlers = [
     HttpResponse.json(invitationWavePage([runningInvitationWave(), pausedInvitationWave(), invitationWave()])),
   ),
   http.get(`${API}/invitation-waves/settings`, () => HttpResponse.json(invitationWaveSettings())),
+  http.put(`${API}/invitation-waves/settings`, async ({ request }) => {
+    const { temporaryPasswordValidityDays } = await request.json().catch(() => ({}));
+    const overrides = temporaryPasswordValidityDays === undefined ? {} : { temporaryPasswordValidityDays };
+    return HttpResponse.json(invitationWaveSettings(overrides));
+  }),
   http.get(`${API}/invitation-waves/import-batches`, () => HttpResponse.json(invitationImportBatches())),
   http.get(`${API}/invitation-waves/:id`, ({ params }) =>
     HttpResponse.json(runningInvitationWave({ id: Number(params.id) })),

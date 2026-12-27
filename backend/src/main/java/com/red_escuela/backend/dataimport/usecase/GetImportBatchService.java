@@ -14,6 +14,6 @@ public class GetImportBatchService implements GetImportBatchUseCase {
 
     @Override
     public ImportBatchResponse get(Long batchId) {
-        return batchReader.get(batchId);
+        return batchReader.getWithCreator(batchId);
     }
 }

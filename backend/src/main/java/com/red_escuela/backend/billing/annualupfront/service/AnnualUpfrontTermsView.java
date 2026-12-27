@@ -4,9 +4,13 @@ import com.red_escuela.backend.billing.annualupfront.domain.AnnualUpfrontTermsVe
 
 import java.time.LocalDateTime;
 
-public record AnnualUpfrontTermsView(Integer versionNumber, String version, String text, Long publishedByPersonId, LocalDateTime publishedAt, boolean current) {
+public record AnnualUpfrontTermsView(Integer versionNumber, String version, String text, Long publishedByPersonId, String publishedByName, LocalDateTime publishedAt, boolean current) {
 
     public static AnnualUpfrontTermsView of(AnnualUpfrontTermsVersion stored, boolean current) {
-        return new AnnualUpfrontTermsView(stored.getVersionNumber(), stored.versionLabel(), stored.getText(), stored.getPublishedByPersonId(), stored.getPublishedAt(), current);
+        return of(stored, current, null);
+    }
+
+    public static AnnualUpfrontTermsView of(AnnualUpfrontTermsVersion stored, boolean current, String publishedByName) {
+        return new AnnualUpfrontTermsView(stored.getVersionNumber(), stored.versionLabel(), stored.getText(), stored.getPublishedByPersonId(), publishedByName, stored.getPublishedAt(), current);
     }
 }

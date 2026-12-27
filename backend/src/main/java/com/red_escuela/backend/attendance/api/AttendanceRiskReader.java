@@ -4,6 +4,7 @@ import com.red_escuela.backend.attendance.repository.AttendanceRiskCounts;
 import com.red_escuela.backend.attendance.repository.AttendanceRiskRepository;
 import com.red_escuela.backend.attendance.repository.AttendanceRiskRow;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.shared.domain.Percentage;
 import com.red_escuela.backend.shared.persistence.LikePatterns;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +22,14 @@ public class AttendanceRiskReader {
 
     private final AttendanceRiskRepository attendanceRiskRepository;
     private final AttendanceStandingReader attendanceStandingReader;
+    private final AttendanceRiskThresholdReader thresholdReader;
 
     public AttendanceRiskReader(AttendanceRiskRepository attendanceRiskRepository,
-                                AttendanceStandingReader attendanceStandingReader) {
+                                AttendanceStandingReader attendanceStandingReader,
+                                AttendanceRiskThresholdReader thresholdReader) {
         this.attendanceRiskRepository = attendanceRiskRepository;
         this.attendanceStandingReader = attendanceStandingReader;
+        this.thresholdReader = thresholdReader;
     }
 
     public AttendanceRiskPageView readProgramEnrollmentRiskPage(AttendanceRiskScope scope, int page, int size) {
@@ -36,8 +40,9 @@ public class AttendanceRiskReader {
                                                                 boolean descending, int page, int size) {
         int boundedPage = Math.max(page, 0);
         int boundedSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        Percentage nearLimitShare = thresholdReader.nearLimitShare();
         List<AttendanceRiskRow> rows = attendanceRiskRepository.findRiskPage(absenceStatuses(), enrollmentStatuses(),
-                StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId(), scope.statusName(), scope.unrestricted(),
+                nearLimitShare.fraction(), scope.programId(), scope.termId(), scope.statusName(), scope.unrestricted(),
                 scope.subjectSectionIdsForQuery(), scope.programCohortIdsForQuery(), patternOf(query),
                 sort == null ? null : sort.name(), descending, boundedSize, (long) boundedPage * boundedSize);
         if (rows.isEmpty()) {
@@ -47,14 +52,15 @@ public class AttendanceRiskReader {
         Map<Long, AttendanceStanding> standings = attendanceStandingReader.readProgramEnrollmentStandings(
                 rows.stream().map(AttendanceRiskRow::getEnrollmentId).toList());
         List<AttendanceRiskRowView> views = rows.stream()
-                .map(row -> toView(row, standings.get(row.getEnrollmentId())))
+                .map(row -> toView(row, standings.get(row.getEnrollmentId()), nearLimitShare))
                 .toList();
         return new AttendanceRiskPageView(views, rows.get(0).getTotalCount());
     }
 
     public AttendanceRiskCountView countProgramEnrollmentRisks(AttendanceRiskScope scope) {
+        Percentage nearLimitShare = thresholdReader.nearLimitShare();
         AttendanceRiskCounts counts = attendanceRiskRepository.countRisk(absenceStatuses(), enrollmentStatuses(),
-                StudentAttendanceRiskPolicy.nearLimitShare(), scope.programId(), scope.termId(), scope.statusName(),
+                nearLimitShare.fraction(), scope.programId(), scope.termId(), scope.statusName(),
                 scope.unrestricted(), scope.subjectSectionIdsForQuery(), scope.programCohortIdsForQuery());
         return new AttendanceRiskCountView(orZero(counts.getNearLimit()), orZero(counts.getFree()));
     }
@@ -66,10 +72,10 @@ public class AttendanceRiskReader {
         return LikePatterns.contains(query.trim().toLowerCase(Locale.ROOT));
     }
 
-    private AttendanceRiskRowView toView(AttendanceRiskRow row, AttendanceStanding standing) {
+    private AttendanceRiskRowView toView(AttendanceRiskRow row, AttendanceStanding standing, Percentage nearLimitShare) {
         return new AttendanceRiskRowView(row.getEnrollmentId(), row.getStudentId(), row.getFirstName(), row.getLastName(),
                 row.getDocumentNumber(), row.getProgramId(), row.getProgramName(), row.getSubjectName(), row.getSectionName(),
-                StudentAttendanceRiskPolicy.classify(standing), standing, row.getLastClassDate());
+                StudentAttendanceRiskPolicy.classify(standing, nearLimitShare), standing, row.getLastClassDate());
     }
 
     private Collection<String> absenceStatuses() {

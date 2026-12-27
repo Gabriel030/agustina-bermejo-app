@@ -155,7 +155,7 @@ describe('role menu manifest', () => {
   it('builds the director intake grid with the CRM tasks before the summary', () => {
     expect(sectionView(sectionsOf('director', 'intake'))).toEqual([
       ['Solicitudes y espera', ['Listas de espera', 'Reuniones informativas']],
-      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Presupuesto de descuentos', 'Cobranza']],
+      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Presupuesto de descuentos', 'Cobranza']],
     ]);
   });
 
@@ -261,7 +261,7 @@ describe('role menu manifest', () => {
   it('builds the administrative intake grid with requests and the CRM tasks', () => {
     expect(sectionView(sectionsOf('administrativo', 'intake'))).toEqual([
       ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera']],
-      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Presupuesto de descuentos', 'Cobranza']],
+      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Presupuesto de descuentos', 'Cobranza']],
     ]);
   });
 
@@ -341,6 +341,7 @@ describe('role menu manifest', () => {
       'Interesados',
       'Mis tareas',
       'Contactos',
+      'Ofertas',
       'Presupuesto de descuentos',
       'Reuniones informativas',
       'Ciclos y comisiones',
@@ -368,7 +369,7 @@ describe('role menu manifest', () => {
     expect(labelsOf(groups.find((group) => group.id === 'people').items)).toEqual(['Alumnos']);
     expect(sectionView(sectionsOf('preceptor', 'intake'))).toEqual([
       ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera', 'Reuniones informativas']],
-      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Presupuesto de descuentos']],
+      ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Presupuesto de descuentos']],
     ]);
   });
 

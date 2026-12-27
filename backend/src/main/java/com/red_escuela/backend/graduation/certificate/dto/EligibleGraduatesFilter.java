@@ -7,6 +7,7 @@ public record EligibleGraduatesFilter(
         GraduationCertificateKind kind,
         GraduateEligibilityStatus status,
         String query,
+        String titleName,
         LocalDate graduatedFrom,
         LocalDate graduatedTo) {
 }

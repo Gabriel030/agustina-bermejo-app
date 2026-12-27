@@ -1,0 +1,5 @@
+FILE_ABSENT|src/main/java/com/red_escuela/backend/shared/scope/OrganizationScopeResolver.java||GET /staff, GET /students y los cobros no tienen una pieza única que resuelva el alcance del actor
+NOT_CONTAINS|src/main/java/com/red_escuela/backend/identity/usecase/staff/ListStaffService.java|OrgScope|GET /staff filtra solo por rol visible, estado y búsqueda: no recibe el alcance del actor
+NOT_CONTAINS|src/main/java/com/red_escuela/backend/identity/api/StaffSearchReader.java|OrgScope|el buscador de personal filtra solo por rol visible: no recibe el alcance del actor
+NOT_CONTAINS|src/main/java/com/red_escuela/backend/identity/usecase/student/ListStudentsService.java|OrgScope|GET /students filtra solo por filtros de pantalla: no recibe el alcance del actor
+NOT_CONTAINS|src/main/java/com/red_escuela/backend/billing/payment/usecase/ListStudentPaymentsService.java|OrgScope|GET /students/{studentId}/payments devuelve los cobros de cualquier alumno a quien tenga el permiso

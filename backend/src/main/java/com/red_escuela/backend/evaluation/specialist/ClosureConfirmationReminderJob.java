@@ -10,6 +10,7 @@ import com.red_escuela.backend.evaluation.repository.CommissionClosureReminderRe
 import com.red_escuela.backend.evaluation.repository.CommissionClosureRepository;
 import com.red_escuela.backend.evaluation.repository.PublishedSectionRef;
 import com.red_escuela.backend.evaluation.repository.SectionGradeItemPublicationRepository;
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,7 @@ import java.util.Set;
 public class ClosureConfirmationReminderJob {
 
     private static final Logger log = LoggerFactory.getLogger(ClosureConfirmationReminderJob.class);
+    private static final String JOB = "ClosureConfirmationReminderJob";
     private static final Set<ClosureStatus> CONFIRMED_STATUSES = Set.of(ClosureStatus.TEACHER_CONFIRMED, ClosureStatus.CLOSED);
     private static final int FIRST_REMINDER_DAYS = 3;
     private static final int SECOND_REMINDER_DAYS = 7;
@@ -45,12 +47,14 @@ public class ClosureConfirmationReminderJob {
     private final EndedSectionFinder endedSectionFinder;
     private final TransactionOperations transactionOperations;
     private final Clock clock;
+    private final ScheduledJobItemCounter itemCounter;
 
     public ClosureConfirmationReminderJob(SectionGradeItemPublicationRepository publicationRepository,
             CommissionClosureRepository closureRepository, CommissionClosureReminderRepository reminderRepository,
             SectionTermEndFinder sectionTermEndFinder, ClosureNotificationTargetsFinder targetsFinder,
             ApplicationEventPublisher eventPublisher, EndedSectionFinder endedSectionFinder,
-            TransactionOperations transactionOperations, Clock clock) {
+            TransactionOperations transactionOperations, Clock clock,
+            ScheduledJobItemCounter itemCounter) {
         this.publicationRepository = publicationRepository;
         this.closureRepository = closureRepository;
         this.reminderRepository = reminderRepository;
@@ -60,6 +64,7 @@ public class ClosureConfirmationReminderJob {
         this.endedSectionFinder = endedSectionFinder;
         this.transactionOperations = transactionOperations;
         this.clock = clock;
+        this.itemCounter = itemCounter;
     }
 
     @Scheduled(cron = "0 30 8 * * *", zone = "${app.timezone}")
@@ -89,8 +94,11 @@ public class ClosureConfirmationReminderJob {
 
     private boolean remindSafely(PublishedSectionRef section, LocalDate today, LocalDateTime now) {
         try {
-            return Boolean.TRUE.equals(transactionOperations.execute(status -> remindIfDue(section, today, now)));
+            boolean reminded = Boolean.TRUE.equals(transactionOperations.execute(status -> remindIfDue(section, today, now)));
+            itemCounter.success(JOB);
+            return reminded;
         } catch (RuntimeException exception) {
+            itemCounter.failure(JOB);
             log.error("No se pudo enviar el recordatorio de cierre: kind={}, sectionId={}", section.sectionKind(), section.sectionId(), exception);
             return false;
         }

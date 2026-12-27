@@ -96,6 +96,7 @@ final class OwnershipFixtures {
     private Long courseEnrollmentId;
     private Long courseSectionEnrollmentId;
     private Long sectionId;
+    private Long evaluationSchemeId;
     private Long attendanceId;
     private Long announcementId;
     private Long announcementToDeleteId;
@@ -268,6 +269,7 @@ final class OwnershipFixtures {
         scheme.setMinRegularGrade(Grade.of(BigDecimal.valueOf(4.0)));
         scheme.setMinApprovalGrade(Grade.of(BigDecimal.valueOf(6.0)));
         entityManager.persist(scheme);
+        evaluationSchemeId = scheme.getId();
 
         SubjectSection section = new SubjectSection();
         section.setName("Comision matriz");
@@ -590,6 +592,7 @@ final class OwnershipFixtures {
         return body.replace("${programPlanOptionId}", String.valueOf(programPlanOptionId))
                 .replace("${coursePlanOptionId}", String.valueOf(coursePlanOptionId))
                 .replace("${sectionId}", String.valueOf(sectionId))
+                .replace("${evaluationSchemeId}", String.valueOf(evaluationSchemeId))
                 .replace("${sectionEnrollmentId}", String.valueOf(sectionEnrollmentId))
                 .replace("${courseSectionEnrollmentId}", String.valueOf(courseSectionEnrollmentId));
     }

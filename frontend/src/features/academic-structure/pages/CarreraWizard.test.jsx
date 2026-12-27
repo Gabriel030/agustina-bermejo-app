@@ -11,6 +11,7 @@ const API = 'http://localhost:8080';
 async function fillFirstStep(user) {
   await user.type(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'), 'Enfermería');
   await user.type(screen.getByPlaceholderText('Ej. 3'), '3');
+  await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
   await user.click(screen.getByRole('button', { name: 'Siguiente' }));
 }
 
@@ -23,6 +24,7 @@ describe('CarreraWizard', () => {
 
     await user.type(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'), 'Enfermería');
     await user.type(screen.getByPlaceholderText('Ej. 3'), '3');
+    await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
 
     expect(await screen.findByRole('button', { name: 'Contenido académico' })).toHaveAttribute('aria-current', 'step');

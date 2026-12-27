@@ -149,4 +149,8 @@ public class Course {
 
     @Column(name = "duration_hours")
     private Integer durationHours;
+
+    public void assignCatalogArea(CatalogArea area) {
+        this.catalogArea = area;
+    }
 }

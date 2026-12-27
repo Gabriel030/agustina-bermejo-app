@@ -14,6 +14,7 @@ import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.exception.SectionInstructorNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.SectionLastInstructorRemovalException;
 import com.red_escuela.backend.academicstructure.exception.SectionNotFoundException;
+import com.red_escuela.backend.academicstructure.exception.SectionScheduleRequiresApprovalException;
 import com.red_escuela.backend.academicstructure.repository.InstructorRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionInstructorRepository;
@@ -25,6 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import com.red_escuela.backend.academicstructure.api.SectionEnrollmentActivityPort;
+import com.red_escuela.backend.academicstructure.api.SectionScheduleFinder;
+import com.red_escuela.backend.academicstructure.api.SectionSlotView;
+import com.red_escuela.backend.academicstructure.dto.SubjectSectionResponse;
+import java.util.Map;
 import com.red_escuela.backend.academicstructure.api.SectionEvaluationSetupPort;
 import com.red_escuela.backend.academicstructure.exception.SectionEvaluationSchemeLockedException;
 import com.red_escuela.backend.academicstructure.exception.SectionHasActiveEnrollmentsException;
@@ -41,6 +46,7 @@ public class SubjectSectionService {
     private final SectionScheduleSlotRepository slotRepository;
     private final SectionEnrollmentActivityPort enrollmentActivityPort;
     private final CapacityChangeEvents capacityChangeEvents;
+    private final SectionScheduleFinder sectionScheduleFinder;
 
     public SubjectSectionService(
             SubjectSectionRepository sectionRepository,
@@ -52,7 +58,9 @@ public class SubjectSectionService {
             SectionReactivationAvailabilityChecker reactivationChecker,
             SectionScheduleSlotRepository slotRepository,
             SectionEnrollmentActivityPort enrollmentActivityPort,
-            CapacityChangeEvents capacityChangeEvents) {
+            CapacityChangeEvents capacityChangeEvents,
+            SectionScheduleFinder sectionScheduleFinder) {
+        this.sectionScheduleFinder = sectionScheduleFinder;
         this.capacityChangeEvents = capacityChangeEvents;
         this.enrollmentActivityPort = enrollmentActivityPort;
         this.sectionRepository = sectionRepository;
@@ -69,6 +77,7 @@ public class SubjectSectionService {
     public SubjectSection update(Long id, UpdateSectionRequest request) {
         SubjectSection section = findOrThrow(id);
         Integer previousCapacity = section.getCapacity();
+        requireScheduleChangeAllowed(section, request);
         if (request.name() != null) {
             section.setName(request.name());
         }
@@ -97,10 +106,45 @@ public class SubjectSectionService {
         return saved;
     }
 
+    private void requireScheduleChangeAllowed(SubjectSection section, UpdateSectionRequest request) {
+        boolean scheduleChanges = request.schedule() != null && !request.schedule().equals(section.getSchedule());
+        boolean shiftChanges = request.shift() != null && request.shift() != section.getShift();
+        if (section.hasApprovedSchedule() && (scheduleChanges || shiftChanges)) {
+            throw SectionScheduleRequiresApprovalException.of(section.getId());
+        }
+    }
+
     public List<SubjectSection> listBySubject(Long subjectId, StatusType status) {
         return status == null
                 ? sectionRepository.findBySubjectId(subjectId)
                 : sectionRepository.findBySubjectIdAndStatus(subjectId, status);
+    }
+
+    public SubjectSectionResponse toResponse(SubjectSection section) {
+        return SubjectSectionResponse.from(section, sectionScheduleFinder.findProgramSectionSlots(section.getId()));
+    }
+
+    public List<SubjectSectionResponse> toResponses(List<SubjectSection> sections) {
+        List<Long> sectionIds = sections.stream().map(SubjectSection::getId).toList();
+        Map<Long, List<SectionSlotView>> slotsBySectionId = sectionScheduleFinder.findProgramSectionSlots(sectionIds);
+        return sections.stream()
+                .map(section -> SubjectSectionResponse.from(section, slotsBySectionId.getOrDefault(section.getId(), List.of())))
+                .toList();
+    }
+
+    @Transactional
+    public SubjectSectionResponse updateAsResponse(Long id, UpdateSectionRequest request) {
+        return toResponse(update(id, request));
+    }
+
+    @Transactional(readOnly = true)
+    public SubjectSectionResponse getAsResponse(Long id) {
+        return toResponse(get(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<SubjectSectionResponse> listAsResponses(Long subjectId, StatusType status) {
+        return toResponses(listBySubject(subjectId, status));
     }
 
     public SubjectSection get(Long id) {

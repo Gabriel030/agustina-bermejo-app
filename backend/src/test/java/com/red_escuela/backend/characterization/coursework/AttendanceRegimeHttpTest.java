@@ -58,6 +58,22 @@ class AttendanceRegimeHttpTest extends CourseworkCharacterizationSupport {
     }
 
     @Test
+    void directorSubdirectorAdministrativeAndPreceptorReadTheRegimeButTeacherAndStudentCannot() throws Exception {
+        Classroom classroom = classroom("ar4", "7900004");
+        String path = "/programs/" + programIdOf(classroom) + "/attendance-regime";
+
+        for (String role : new String[] {"DIRECTOR", "SUBDIRECTOR", "PRECEPTOR", "ADMINISTRATIVO"}) {
+            Person actor = persistPerson("ar4." + role.toLowerCase(), "7900004" + role.length(), role);
+            mockMvc.perform(get(path).header("Authorization", bearer(actor)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.regime").value("PER_CLASS"));
+        }
+        Person teacher = persistPerson("ar4.docente", "79000047", "DOCENTE");
+        mockMvc.perform(get(path).header("Authorization", bearer(teacher))).andExpect(status().isForbidden());
+        mockMvc.perform(get(path).header("Authorization", bearer(classroom.student()))).andExpect(status().isForbidden());
+    }
+
+    @Test
     void onlyTheDirectorConfiguresTheRegime() throws Exception {
         Classroom classroom = classroom("ar3", "7900003");
         String path = "/programs/" + programIdOf(classroom) + "/attendance-regime";

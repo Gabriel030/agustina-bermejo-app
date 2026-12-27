@@ -1,6 +1,7 @@
 package com.red_escuela.backend.attendance.specialist;
 
 import com.red_escuela.backend.attendance.api.AttendanceStanding;
+import com.red_escuela.backend.attendance.api.AttendanceRiskThresholdReader;
 import com.red_escuela.backend.attendance.api.AttendanceStandingReader;
 import com.red_escuela.backend.attendance.api.StudentAttendanceRiskPolicy;
 import com.red_escuela.backend.enrollment.api.ActiveEnrollmentLimitView;
@@ -21,11 +22,14 @@ public class StudentAttendanceRiskLookup implements StudentAttendanceRiskPort {
 
     private final SectionEnrollmentFinder sectionEnrollmentFinder;
     private final AttendanceStandingReader attendanceStandingReader;
+    private final AttendanceRiskThresholdReader thresholdReader;
 
     public StudentAttendanceRiskLookup(SectionEnrollmentFinder sectionEnrollmentFinder,
-                                       AttendanceStandingReader attendanceStandingReader) {
+                                       AttendanceStandingReader attendanceStandingReader,
+                                       AttendanceRiskThresholdReader thresholdReader) {
         this.sectionEnrollmentFinder = sectionEnrollmentFinder;
         this.attendanceStandingReader = attendanceStandingReader;
+        this.thresholdReader = thresholdReader;
     }
 
     @Override
@@ -35,21 +39,22 @@ public class StudentAttendanceRiskLookup implements StudentAttendanceRiskPort {
         if (studentIds.isEmpty()) {
             return risks;
         }
+        Percentage nearLimitShare = thresholdReader.nearLimitShare();
         List<ActiveEnrollmentLimitView> programLimits = sectionEnrollmentFinder.findActiveProgramLimitsByStudents(studentIds);
         List<ActiveEnrollmentLimitView> courseLimits = sectionEnrollmentFinder.findActiveCourseLimitsByStudents(studentIds);
-        mergeRisks(risks, programLimits, attendanceStandingReader.readProgramEnrollmentCounts(ids(programLimits)));
-        mergeRisks(risks, courseLimits, attendanceStandingReader.readCourseEnrollmentCounts(ids(courseLimits)));
+        mergeRisks(risks, programLimits, attendanceStandingReader.readProgramEnrollmentCounts(ids(programLimits)), nearLimitShare);
+        mergeRisks(risks, courseLimits, attendanceStandingReader.readCourseEnrollmentCounts(ids(courseLimits)), nearLimitShare);
         return risks;
     }
 
     private void mergeRisks(Map<Long, StudentAttendanceRisk> risks, List<ActiveEnrollmentLimitView> limits,
-                            Map<Long, AttendanceStanding> countsByEnrollment) {
+                            Map<Long, AttendanceStanding> countsByEnrollment, Percentage nearLimitShare) {
         for (ActiveEnrollmentLimitView limit : limits) {
             AttendanceStanding counts = countsByEnrollment.get(limit.enrollmentId());
             if (counts == null) {
                 continue;
             }
-            risks.merge(limit.studentId(), StudentAttendanceRiskPolicy.classify(withLimit(counts, limit.maxAbsenceRate())),
+            risks.merge(limit.studentId(), StudentAttendanceRiskPolicy.classify(withLimit(counts, limit.maxAbsenceRate()), nearLimitShare),
                     StudentAttendanceRiskPolicy::worst);
         }
     }

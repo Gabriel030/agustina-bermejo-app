@@ -164,6 +164,7 @@ Corre sola cada domingo a las 05:00 (`restore-test.sh`). Toma el último dump co
 
 - **Dumps sin cifrar**: valida checksum, restaura en una base descartable y compara conteos y migraciones. Escribe `PASSED` o `FAILED` en `status.json` y en `GET /backups/status`. Si falla, emite la alerta `RESTORE_TEST_FAILED` (CRITICAL) y avisa por webhook/Telegram.
 - **Dumps cifrados (`.age`)**: la clave privada no está en el servidor, así que la prueba solo hace **chequeo de integridad** (checksums). No restaura nada y no escribe `PASSED` ni `FAILED`: `lastRestoreTest` queda con el último resultado de una prueba completa. Si el checksum no coincide, avisa con "CHEQUEO DE INTEGRIDAD FALLIDO" por webhook/Telegram; esa falla **no** genera la alerta `RESTORE_TEST_FAILED`, así que la pantalla no la muestra como prueba fallida. Revisar el aviso a mano.
+- **Métrica y alerta (E59 C6)**: cada prueba que termina en `PASSED` escribe `restore_test_last_success_timestamp_seconds` (archivo `restore-test.prom` junto a `backup.prom`, mismo volumen de métricas). La regla `RestoreTestStale` (critical) salta si pasaron más de 8 días sin un `PASSED` (la prueba corre los domingos). Con dumps cifrados no hay `PASSED`, así que la métrica no existe y la regla no puede saltar: ahí el simulacro manual con `restore-test.sh --record PASSED` es lo que la alimenta.
 
 La restauración real de un dump cifrado se prueba solo en el simulacro trimestral, con la clave de los dos custodios.
 

@@ -7,7 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithAppCache } from '@/test/renderWithAppCache';
 import { recordApiRequests } from '@/test/recordApiRequests';
 import { settledRequests } from '@/test/apiRequestCount';
-import { contractObject } from '@/test/fixtures/fromContract';
+import { contractList, contractObject } from '@/test/fixtures/fromContract';
 import { myModulesFixture } from '@/test/fixtures/myModules';
 import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { DirectorAprobaciones } from '@/features/workspace/pages/DirectorAprobaciones';
@@ -54,7 +54,18 @@ describe('DirectorAprobaciones', () => {
     const strip = await screen.findByRole('tablist', { name: 'Tipo de trámite' });
     await within(strip).findByRole('tab', { name: /^Egresos2$/ });
     const labels = within(strip).getAllByRole('tab').map((tab) => tab.textContent);
-    expect(labels).toEqual(['Egresos2', 'Excepciones1', 'Excepciones por reclamo', 'Config. de evaluación4', 'Ciclos de oferta', 'Notas por publicar3', 'Facturación5', 'Horarios de comisión']);
+    expect(labels).toEqual(['Egresos2', 'Excepciones1', 'Excepciones por reclamo', 'Config. de evaluación4', 'Ciclos de oferta', 'Notas por publicar3', 'Facturación5', 'Materias', 'Horarios de comisión']);
+  });
+
+  it('shows the pending subjects count in the Materias tab', async () => {
+    serve();
+    server.use(
+      http.get(`${API}/subjects`, () =>
+        HttpResponse.json(contractList('/subjects', [{ id: 1, code: 'MAT-101', name: 'Análisis Matemático', status: 'PENDING_APPROVAL' }])),
+      ),
+    );
+    renderTray();
+    expect(await screen.findByRole('tab', { name: /^Materias1$/ })).toBeInTheDocument();
   });
 
   it('opens the first type that has pending items', async () => {

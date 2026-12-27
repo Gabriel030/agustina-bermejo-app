@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 public record DiscountBudgetSort(Column column, SortDirection direction) {
 
     public enum Column {
-        CATEGORY("category", "b.category"),
-        PERIOD("period", "b.period_year", "b.period_quarter"),
+        LINE("line", "b.budget_line"),
+        PERIOD("period", "b.period_year"),
         LIMIT("limit", "b.limit_amount"),
         RESERVED("reserved", "coalesce(t.reserved, 0)"),
         CONSUMED("consumed", "coalesce(t.consumed, 0)"),

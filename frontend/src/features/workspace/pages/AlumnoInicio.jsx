@@ -26,6 +26,7 @@ import { StudentCurrentSubjects } from '@/features/workspace/components/StudentC
 import { UpcomingEventsCard } from '@/features/workspace/components/UpcomingEventsCard';
 import { useStudentHome } from '@/features/workspace/hooks/useStudentHome';
 import { useStudentUpcomingEvents } from '@/features/workspace/hooks/useStudentUpcomingEvents';
+import { StudentGuideCard } from '@/features/onboarding';
 import { StaleStamp } from '@/components/offline/StaleStamp';
 import { CATEGORIA_AVISO_LABEL, parseAnnouncementId } from '@/lib/avisos';
 import { describeTime } from '@/lib/notificaciones';
@@ -220,6 +221,7 @@ export function AlumnoInicio() {
               paymentsUpToDate={modules.billingEnabled && standing.data?.standing === 'AL_DIA'}
               isLoading={identityLoading}
             />
+            <StudentGuideCard />
             <StudentRegularityNotice notice={home.notRegularNotice} />
             <StudentHomeKpis
               activeCount={home.activeCount}

@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.domain.AcademicResolutionNotFou
 import com.red_escuela.backend.academicstructure.dto.AcademicResolutionRequest;
 import com.red_escuela.backend.academicstructure.dto.AcademicResolutionResponse;
 import com.red_escuela.backend.academicstructure.entity.AcademicResolution;
+import com.red_escuela.backend.academicstructure.exception.AcademicResolutionEffectiveBeforeIssueException;
 import com.red_escuela.backend.academicstructure.exception.AcademicResolutionNumberTakenException;
 import com.red_escuela.backend.academicstructure.exception.AcademicResolutionReferenceNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.AcademicResolutionSelfReferenceException;
@@ -33,6 +34,7 @@ public class AcademicResolutionRecorder {
 
     @Transactional
     public AcademicResolutionResponse create(AcademicResolutionRequest request) {
+        requireEffectiveNotBeforeIssue(request);
         requireNumberFree(request, null);
         requireExisting(request.supersedesResolutionId());
         requireExisting(request.rectifiesResolutionId());
@@ -48,6 +50,7 @@ public class AcademicResolutionRecorder {
     public AcademicResolutionResponse update(Long id, AcademicResolutionRequest request) {
         AcademicResolution resolution = resolutionRepository.findById(id)
                 .orElseThrow(() -> new AcademicResolutionNotFoundException(id));
+        requireEffectiveNotBeforeIssue(request);
         requireNumberFree(request, id);
         requireNotSelf(id, request.supersedesResolutionId());
         requireNotSelf(id, request.rectifiesResolutionId());
@@ -60,6 +63,12 @@ public class AcademicResolutionRecorder {
         auditTrail.record(new AuditRecord(AuditAction.RESOLUTION_UPDATED, AuditEntityType.ACADEMIC_RESOLUTION, id,
                 before, resolution.snapshot(), null));
         return AcademicResolutionResponse.from(resolution, planRepository.findByResolutionIdOrderByProgramIdAscVersionNumberAsc(id));
+    }
+
+    private void requireEffectiveNotBeforeIssue(AcademicResolutionRequest request) {
+        if (request.effectiveFrom().isBefore(request.issuedOn())) {
+            throw new AcademicResolutionEffectiveBeforeIssueException(request.issuedOn(), request.effectiveFrom());
+        }
     }
 
     private void requireNumberFree(AcademicResolutionRequest request, Long currentId) {

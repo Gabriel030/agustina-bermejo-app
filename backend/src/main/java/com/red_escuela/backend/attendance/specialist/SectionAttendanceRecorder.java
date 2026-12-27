@@ -35,6 +35,7 @@ public class SectionAttendanceRecorder {
 
     public Attendance recordProgramAttendance(Long enrollmentId, LocalDate classDate,
                                               AttendanceStatus status, Instructor recordedBy) {
+        sectionEnrollmentFinder.lockProgramEnrollment(enrollmentId);
         var enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
         Attendance attendance = attendanceRepository
                 .findByProgramSubjectSectionEnrollmentIdAndClassDate(enrollmentId, classDate)
@@ -46,6 +47,7 @@ public class SectionAttendanceRecorder {
 
     public Attendance recordCourseAttendance(Long enrollmentId, LocalDate classDate,
                                              AttendanceStatus status, Instructor recordedBy) {
+        sectionEnrollmentFinder.lockCourseEnrollment(enrollmentId);
         var enrollment = sectionEnrollmentFinder.findCourseEnrollment(enrollmentId);
         Attendance attendance = attendanceRepository
                 .findByCourseSubjectSectionEnrollmentIdAndClassDate(enrollmentId, classDate)

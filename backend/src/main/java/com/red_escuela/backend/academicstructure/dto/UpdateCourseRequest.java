@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.dto;
 
+import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import jakarta.validation.constraints.Positive;
 import org.springframework.lang.Nullable;
@@ -12,11 +13,19 @@ public record UpdateCourseRequest(
         String name, String schedule, @Positive Integer capacity, @NonNegativeMoney Money price,
         @Positive Integer durationMonths, TeachingMode teachingMode,
         LocalDateTime registrationStart, LocalDateTime registrationEnd,
-        @Nullable @Positive(message = "La carga horaria debe ser mayor a cero") Integer durationHours) {
+        @Nullable @Positive(message = "La carga horaria debe ser mayor a cero") Integer durationHours,
+        @Nullable CatalogArea area) {
+
+    public UpdateCourseRequest(String name, String schedule, Integer capacity, Money price, Integer durationMonths,
+                               TeachingMode teachingMode, LocalDateTime registrationStart,
+                               LocalDateTime registrationEnd, Integer durationHours) {
+        this(name, schedule, capacity, price, durationMonths, teachingMode, registrationStart, registrationEnd,
+                durationHours, null);
+    }
 
     public UpdateCourseRequest(String name, String schedule, Integer capacity, Money price, Integer durationMonths,
                                TeachingMode teachingMode, LocalDateTime registrationStart,
                                LocalDateTime registrationEnd) {
-        this(name, schedule, capacity, price, durationMonths, teachingMode, registrationStart, registrationEnd, null);
+        this(name, schedule, capacity, price, durationMonths, teachingMode, registrationStart, registrationEnd, null, null);
     }
 }

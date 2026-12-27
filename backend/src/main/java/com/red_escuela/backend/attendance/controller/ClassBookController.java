@@ -19,9 +19,8 @@ import com.red_escuela.backend.shared.permission.RequiresPermission;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
+import com.red_escuela.backend.attendance.usecase.scope.FindScopedInstructorIdUseCase;
 import jakarta.validation.Valid;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -40,17 +39,20 @@ public class ClassBookController {
     private final ExportClassBookUseCase exportClassBookUseCase;
     private final ListClassSessionRevisionsUseCase listClassSessionRevisionsUseCase;
     private final CurrentInstructorService currentInstructorService;
+    private final FindScopedInstructorIdUseCase findScopedInstructorIdUseCase;
 
     public ClassBookController(ListClassBookUseCase listClassBookUseCase,
                                UpdateClassSessionNotesUseCase updateClassSessionNotesUseCase,
                                ExportClassBookUseCase exportClassBookUseCase,
                                ListClassSessionRevisionsUseCase listClassSessionRevisionsUseCase,
-                               CurrentInstructorService currentInstructorService) {
+                               CurrentInstructorService currentInstructorService,
+                               FindScopedInstructorIdUseCase findScopedInstructorIdUseCase) {
         this.listClassBookUseCase = listClassBookUseCase;
         this.updateClassSessionNotesUseCase = updateClassSessionNotesUseCase;
         this.exportClassBookUseCase = exportClassBookUseCase;
         this.listClassSessionRevisionsUseCase = listClassSessionRevisionsUseCase;
         this.currentInstructorService = currentInstructorService;
+        this.findScopedInstructorIdUseCase = findScopedInstructorIdUseCase;
     }
 
     @GetMapping("/program-sections/{id}/class-book")
@@ -125,7 +127,6 @@ public class ClassBookController {
     }
 
     private Long resolveInstructorIdIfTeacher() {
-        boolean isTeacher = AuthenticatedRoles.has(SecurityContextHolder.getContext().getAuthentication(), "DOCENTE");
-        return isTeacher ? currentInstructorService.resolveCurrentInstructor().getId() : null;
+        return findScopedInstructorIdUseCase.findScopedInstructorId();
     }
 }

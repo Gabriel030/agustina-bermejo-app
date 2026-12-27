@@ -52,6 +52,15 @@ public interface ExamBoardRegistrationRepository extends JpaRepository<ExamBoard
             @Param("studentId") Long studentId, @Param("start") LocalDateTime start,
             @Param("endExclusive") LocalDateTime endExclusive);
 
+    @Query("""
+            select distinct b.subject.id from ExamBoardRegistration r join r.examBoard b
+            join r.programSubjectSectionEnrollment e
+            where e.programEnrollment.id = :programEnrollmentId and b.subject is not null
+              and r.status = com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus.REGISTERED
+              and b.status = com.red_escuela.backend.evaluation.entity.ExamBoardStatus.SCHEDULED
+            """)
+    List<Long> findSubjectIdsWithOpenBoardOfProgramEnrollment(@Param("programEnrollmentId") Long programEnrollmentId);
+
     List<ExamBoardRegistration> findByProgramSubjectSectionEnrollmentId(Long enrollmentId);
 
     List<ExamBoardRegistration> findByProgramSubjectSectionEnrollment_ProgramEnrollment_IdAndStatus(

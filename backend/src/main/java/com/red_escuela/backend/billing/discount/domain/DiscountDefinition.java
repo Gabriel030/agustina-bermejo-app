@@ -159,6 +159,12 @@ public class DiscountDefinition {
         this.closureReason = reason;
     }
 
+    public boolean isAvailableDuringYear(int year) {
+        boolean startsBeforeYearEnds = !availableFrom.isAfter(LocalDate.of(year, 12, 31));
+        boolean endsAfterYearStarts = availableUntil == null || !availableUntil.isBefore(LocalDate.of(year, 1, 1));
+        return startsBeforeYearEnds && endsAfterYearStarts;
+    }
+
     public boolean isAvailableForAcquisitionOn(LocalDate date) {
         boolean withinAvailability = !date.isBefore(availableFrom) && (availableUntil == null || !date.isAfter(availableUntil));
         boolean withinEnrollmentWindow = (enrollmentWindowFrom == null || !date.isBefore(enrollmentWindowFrom))

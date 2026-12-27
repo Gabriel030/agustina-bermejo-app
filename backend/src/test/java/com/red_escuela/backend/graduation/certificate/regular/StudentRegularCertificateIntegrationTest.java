@@ -257,15 +257,21 @@ class StudentRegularCertificateIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void b103FullModeWithoutDebtIssuesImmediatelyAndStudentDownloadsThePdf() throws Exception {
+    void b103FullModeWithoutDebtLeavesTheRequestPendingApprovalAndStaffIssuesWithBillingVerified() throws Exception {
         setBillingMode("FULL");
 
-        ResultActions result = submit(studentToken).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.certificate.status").value("VALID"))
-                .andExpect(jsonPath("$.certificate.standingBasis").value("BILLING_VERIFIED"))
-                .andExpect(jsonPath("$.request").doesNotExist());
-        long id = idOf(result, "$.certificate.id");
+        submit(studentToken).andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.request.outcome").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.certificate").doesNotExist());
+        assertThat(certificateRepository.findByStudentIdOrderByIssuedAtDesc(studentId)).isEmpty();
+        state(studentToken).andExpect(jsonPath("$.state").value("PENDING"));
+        submit(studentToken).andExpect(status().isAccepted());
+        assertThat(requests()).hasSize(1);
 
+        long id = idOf(staffIssues().andExpect(status().isCreated())
+                .andExpect(jsonPath("$.standingBasis").value("BILLING_VERIFIED")), "$.id");
+
+        assertThat(requests().get(0).getOutcome()).isEqualTo(RegularRequestOutcome.ISSUED);
         mockMvc.perform(get("/me/regular-certificates/" + id + "/pdf").header("Authorization", "Bearer " + studentToken))
                 .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF));
         state(studentToken).andExpect(jsonPath("$.state").value("VALID")).andExpect(jsonPath("$.certificate.id").value(id));

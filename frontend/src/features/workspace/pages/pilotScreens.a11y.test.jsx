@@ -130,7 +130,7 @@ describe('pilot screens accessibility (jsdom does not measure color contrast, co
       http.get(`${API}/me/section-enrollments`, () =>
         HttpResponse.json(
           contractList('/me/section-enrollments', [
-            { id: 7, sectionName: 'Comisión B', subjectName: 'Bases de Datos', status: 'IN_PROGRESS', instructorTitular: 'Marcos Giménez', schedule: 'Lun 19:00', curricularYear: 2, subjectCode: 'BD-204' },
+            { id: 7, sectionName: 'Comisión B', subjectName: 'Bases de Datos', status: 'IN_PROGRESS', instructorTitular: 'Marcos Giménez', schedule: 'Lun 19:00', slots: [], curricularYear: 2, subjectCode: 'BD-204' },
           ]),
         ),
       ),

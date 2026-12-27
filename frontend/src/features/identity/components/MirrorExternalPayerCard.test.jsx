@@ -60,6 +60,16 @@ describe('MirrorExternalPayerCard', () => {
     expect(screen.getByLabelText('Alcance')).toBeInTheDocument();
   });
 
+  it('keeps the switch disabled, with the reason, when the active mark can only be ended by the director', async () => {
+    mockOverview([ACTIVE(1, 4, 'Tecnicatura')]);
+    renderWithProviders(<MirrorExternalPayerCard studentId={9} roleBase="administrativo" />);
+
+    const quitar = await screen.findByRole('switch', { name: 'Quitar la marca «Paga por fuera»' });
+
+    expect(quitar).toBeDisabled();
+    expect(screen.getAllByText('Solo el ADMIN puede quitar la marca.').length).toBeGreaterThan(0);
+  });
+
   it('asks which mark to remove when there are several active and sends the reason with the chosen mark', async () => {
     mockOverview([ACTIVE(1, 4, 'Tecnicatura'), ACTIVE(2, 5, 'Profesorado')]);
     let url;
@@ -70,7 +80,7 @@ describe('MirrorExternalPayerCard', () => {
       return HttpResponse.json({ ...ACTIVE(1, 4, 'Tecnicatura'), active: false });
     }));
     const user = userEvent.setup();
-    renderWithProviders(<MirrorExternalPayerCard studentId={9} />);
+    renderWithProviders(<MirrorExternalPayerCard studentId={9} roleBase="director" />);
 
     await user.click(await screen.findByRole('switch', { name: 'Quitar la marca «Paga por fuera»' }));
     expect(screen.getByLabelText('Marca a quitar')).toBeInTheDocument();

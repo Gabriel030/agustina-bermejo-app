@@ -146,4 +146,19 @@ describe('notificationDestination', () => {
       expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, role)).toBeNull();
     });
   });
+
+  it('gives an administrativo without read_prices no link on a price decision', () => {
+    const notification = { type: 'PRICE_CHANGE_APPROVED', relatedEntityId: 3 };
+    expect(notificationDestination(notification, 'ADMINISTRATIVO', new Set(['billing.read_student_billing']))).toBeNull();
+  });
+
+  it('gives an administrativo with read_prices the prices link on a price decision', () => {
+    const notification = { type: 'PRICE_CHANGE_APPROVED', relatedEntityId: 3 };
+    expect(notificationDestination(notification, 'ADMINISTRATIVO', new Set(['billing.read_prices']))).toBe('/administrativo/precios');
+  });
+
+  it('keeps the billing link while the permission grid has not loaded', () => {
+    const notification = { type: 'PRICE_CHANGE_APPROVED', relatedEntityId: 3 };
+    expect(notificationDestination(notification, 'ADMINISTRATIVO', null)).toBe('/administrativo/precios');
+  });
 });

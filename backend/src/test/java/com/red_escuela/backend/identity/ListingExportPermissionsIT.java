@@ -27,8 +27,8 @@ class ListingExportPermissionsIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void onlyAdministrativeAndDirectorHoldTheListingExportPermissions() {
-        EXPORT_CODES.forEach(code -> assertThat(rolesHolding(code)).as(code).containsExactly("ADMINISTRATIVO", "DIRECTOR"));
+    void onlyAdministrativeSubdirectorAndDirectorHoldTheListingExportPermissions() {
+        EXPORT_CODES.forEach(code -> assertThat(rolesHolding(code)).as(code).containsExactly("ADMINISTRATIVO", "DIRECTOR", "SUBDIRECTOR"));
     }
 
     @Test

@@ -6,9 +6,13 @@ import com.red_escuela.backend.billing.debtblock.exception.FinalExamRegistration
 import com.red_escuela.backend.billing.debtblock.exception.SubjectEnrollmentBlockedByDebtException;
 import com.red_escuela.backend.billing.debtblock.repository.DebtBlockExceptionRepository;
 import com.red_escuela.backend.billing.debtblock.repository.DebtBlockRuleRepository;
+import com.red_escuela.backend.billing.collections.service.StudentOverdueDebtFinder.OverdueDocumentsDetail;
+import com.red_escuela.backend.shared.domain.Currency;
+import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import com.red_escuela.backend.shared.module.DebtBlockContext;
+import com.red_escuela.backend.shared.module.DebtBlockDecision;
 import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
 import com.red_escuela.backend.shared.module.DebtBlockMode;
 import com.red_escuela.backend.shared.module.DebtBlockOverride;
@@ -56,19 +60,63 @@ public class DebtBlockGuardPortAdapter implements DebtBlockGuardPort {
         verifyAllowedInTermWhilePaying(studentId, context, override, null, invoiceIdsBeingPaid);
     }
 
+    @Override
+    public DebtBlockDecision decideInTerm(Long studentId, DebtBlockContext context, DebtBlockOverride override, Long termId) {
+        Standing standing = standingOf(studentId, context, override, termId, Set.of());
+        return switch (standing.kind()) {
+            case NOT_CHECKED -> DebtBlockDecision.notChecked();
+            case EXCEPTION_IN_EFFECT -> DebtBlockDecision.allowedByException(
+                    exceptionRepository.findLatestExpiryInEffect(studentId, context, termId, LocalDateTime.now(clock)).orElse(null));
+            case WITHIN_ALLOWANCE, OVER_ALLOWANCE -> decisionWithDebtDetail(studentId, standing);
+        };
+    }
+
+    private DebtBlockDecision decisionWithDebtDetail(Long studentId, Standing standing) {
+        boolean allowed = standing.kind() == StandingKind.WITHIN_ALLOWANCE;
+        if (standing.overdue() == 0) {
+            return DebtBlockDecision.of(allowed, 0, Money.zero(Currency.ARS), false);
+        }
+        OverdueDocumentsDetail detail = overdueDebtFinder.describeOverdueDocumentsCountingPendingReceipts(studentId, LocalDate.now(clock), standing.countedTypes());
+        return DebtBlockDecision.of(allowed, standing.overdue(), Money.of(detail.arsOutstandingAmount(), Currency.ARS), detail.anyUnderReview());
+    }
+
     private void verifyAllowedInTermWhilePaying(Long studentId, DebtBlockContext context, DebtBlockOverride override, Long termId, Collection<Long> invoiceIdsBeingPaid) {
+        Standing standing = standingOf(studentId, context, override, termId, Set.copyOf(invoiceIdsBeingPaid));
+        if (standing.kind() == StandingKind.OVER_ALLOWANCE) {
+            throw blockedBy(context, studentId, standing.overdue(), standing.allowed());
+        }
+    }
+
+    private Standing standingOf(Long studentId, DebtBlockContext context, DebtBlockOverride override, Long termId, Set<Long> invoiceIdsBeingPaid) {
         if (billingMode.currentMode() != BillingMode.FULL || override.mode() == DebtBlockMode.NEVER) {
-            return;
+            return Standing.notChecked();
         }
         DebtBlockRule rule = ruleRepository.findById(context).orElse(null);
         OptionalInt allowed = allowedOverdueDocuments(rule, override);
-        if (allowed.isEmpty() || exceptionRepository.existsInEffect(studentId, context, termId, LocalDateTime.now(clock))) {
-            return;
+        if (allowed.isEmpty()) {
+            return Standing.notChecked();
         }
-        int overdue = overdueDebtFinder.countOverdueDocumentsCountingPendingReceipts(studentId, LocalDate.now(clock),
-                rule == null ? Set.of() : rule.countedTypeNames(), Set.copyOf(invoiceIdsBeingPaid));
-        if (overdue > allowed.getAsInt()) {
-            throw blockedBy(context, studentId, overdue, allowed.getAsInt());
+        if (exceptionRepository.existsInEffect(studentId, context, termId, LocalDateTime.now(clock))) {
+            return Standing.exceptionInEffect();
+        }
+        Set<String> countedTypes = rule == null ? Set.of() : rule.countedTypeNames();
+        int overdue = overdueDebtFinder.countOverdueDocumentsCountingPendingReceipts(studentId, LocalDate.now(clock), countedTypes, invoiceIdsBeingPaid);
+        StandingKind kind = overdue > allowed.getAsInt() ? StandingKind.OVER_ALLOWANCE : StandingKind.WITHIN_ALLOWANCE;
+        return new Standing(kind, overdue, allowed.getAsInt(), countedTypes);
+    }
+
+    private enum StandingKind {
+        NOT_CHECKED, EXCEPTION_IN_EFFECT, WITHIN_ALLOWANCE, OVER_ALLOWANCE
+    }
+
+    private record Standing(StandingKind kind, int overdue, int allowed, Set<String> countedTypes) {
+
+        static Standing notChecked() {
+            return new Standing(StandingKind.NOT_CHECKED, 0, 0, Set.of());
+        }
+
+        static Standing exceptionInEffect() {
+            return new Standing(StandingKind.EXCEPTION_IN_EFFECT, 0, 0, Set.of());
         }
     }
 
@@ -85,6 +133,6 @@ public class DebtBlockGuardPortAdapter implements DebtBlockGuardPort {
     private RuntimeException blockedBy(DebtBlockContext context, Long studentId, int overdue, int allowed) {
         return context == DebtBlockContext.SUBJECT_ENROLLMENT
                 ? new SubjectEnrollmentBlockedByDebtException(studentId, overdue, allowed)
-                : new FinalExamRegistrationBlockedByDebtException(studentId, overdue, allowed);
+                : new FinalExamRegistrationBlockedByDebtException();
     }
 }

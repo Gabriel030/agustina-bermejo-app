@@ -12,7 +12,7 @@ import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { formatDate } from '@/lib/billing';
 import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
-import { useAlumnos, useStudentCohortCodes } from '@/features/identity/hooks/useAlumnos';
+import { useAlumnos, useStudentCareerNames, useStudentCohortCodes } from '@/features/identity/hooks/useAlumnos';
 import { useStaffProspects } from '@/features/identity/hooks/useProspectos';
 import { missingDocumentsSummary } from '@/features/identity/lib/studentRegistration';
 
@@ -25,6 +25,7 @@ const TABS = [
 const WITHOUT_COHORT = 'sin-cohorte';
 const MISSING_DOCUMENTS = 'documentacion-pendiente';
 const MAX_VISIBLE_ALERTS = 2;
+const SORT_KEYS = { name: 'lastname', legajo: 'legajo' };
 
 const STAFF_REGISTRATION_ROLES = ['preceptor', 'administrativo', 'subdirector', 'director'];
 
@@ -105,20 +106,38 @@ function cohortText(student, missingCohortLabel) {
   return missingCohortLabel ?? '—';
 }
 
+function careerText(student) {
+  const names = student.careerNames ?? [];
+  return names.length > 0 ? names.join(', ') : '—';
+}
+
+function sortParamOf(sorting) {
+  const [current] = sorting;
+  const key = current ? SORT_KEYS[current.id] : undefined;
+  return key ? `${key},${current.desc ? 'desc' : 'asc'}` : undefined;
+}
+
 function buildStudentColumns({ withdrawn, missingCohortLabel }) {
   return [
     {
       id: 'name',
       header: 'Alumno',
-      enableSorting: false,
+      accessorFn: fullName,
       meta: { cardTitle: true, headerClassName: 'min-w-[220px]' },
       cell: ({ row }) => <NameCell person={row.original} />,
     },
     {
-      id: 'dni',
-      header: 'DNI',
+      id: 'legajo',
+      header: 'Legajo',
+      accessorFn: (student) => student.legajo,
+      cell: ({ row }) => <span className="font-mono text-size-13 text-ink-soft">{row.original.legajo ? `#${row.original.legajo}` : '—'}</span>,
+    },
+    {
+      id: 'career',
+      header: 'Carrera',
       enableSorting: false,
-      cell: ({ row }) => <span className="font-mono text-size-13 text-ink-soft">{row.original.dni}</span>,
+      meta: { filterable: true, filterSingle: true, filterTitle: 'carrera', keepOrder: true },
+      cell: ({ row }) => <span className="text-size-13 text-ink">{careerText(row.original)}</span>,
     },
     {
       id: 'cohort',
@@ -199,7 +218,9 @@ export function PadronAlumnos() {
   const isWithdrawn = tabId === 'bajas';
   const [search, setSearch] = useState(() => location.state?.search ?? '');
   const [page, setPage] = useState(0);
+  const [sorting, setSorting] = useState([]);
   const cohortFilter = searchParams.get('cohorte') ?? '';
+  const careerFilter = searchParams.get('carrera') ?? '';
   const missingDocuments = searchParams.get('documentacion') === 'pendiente';
 
   useEffect(() => {
@@ -218,21 +239,29 @@ export function PadronAlumnos() {
     setPage(0);
   }
 
+  function changeSorting(nextSorting) {
+    setSorting(nextSorting);
+    setPage(0);
+  }
+
   function clearFilters() {
     setSearch('');
     setPage(0);
-    setSearchParams((prev) => { prev.delete('cohorte'); prev.delete('documentacion'); return prev; }, { replace: true });
+    setSearchParams((prev) => { prev.delete('cohorte'); prev.delete('carrera'); prev.delete('documentacion'); return prev; }, { replace: true });
   }
 
   const tabParams = TABS.find((tab) => tab.id === tabId).params;
   const searchTerm = search.trim() || undefined;
   const cohortCodes = useStudentCohortCodes(!isProspects);
+  const careerNames = useStudentCareerNames(!isProspects);
   const students = useAlumnos({
     ...tabParams,
     search: searchTerm,
     cohort: cohortFilter && cohortFilter !== WITHOUT_COHORT ? cohortFilter : undefined,
     withoutCohort: cohortFilter === WITHOUT_COHORT,
     missingDocuments,
+    career: careerFilter || undefined,
+    sort: sortParamOf(sorting),
     page,
     size: STANDARD_PAGE_SIZE,
     enabled: !isProspects,
@@ -257,9 +286,10 @@ export function PadronAlumnos() {
   const columnFilters = useMemo(() => {
     const filters = [];
     if (cohortFilter) filters.push({ id: 'cohort', value: [cohortFilter] });
+    if (careerFilter) filters.push({ id: 'career', value: [careerFilter] });
     if (missingDocuments) filters.push({ id: 'alerts', value: [MISSING_DOCUMENTS] });
     return filters;
-  }, [cohortFilter, missingDocuments]);
+  }, [cohortFilter, careerFilter, missingDocuments]);
 
   const facets = useMemo(
     () => ({
@@ -267,17 +297,22 @@ export function PadronAlumnos() {
         ...(cohortCodes.data ?? []).map((code) => ({ value: code, label: code })),
         { value: WITHOUT_COHORT, label: 'Sin cohorte' },
       ],
+      career: (careerNames.data ?? []).map((name) => ({ value: name, label: name })),
       alerts: [{ value: MISSING_DOCUMENTS, label: 'Documentación pendiente' }],
     }),
-    [cohortCodes.data],
+    [cohortCodes.data, careerNames.data],
   );
 
   function changeColumnFilters(nextFilters) {
+    setPage(0);
     const nextCohort = nextFilters.find((filter) => filter.id === 'cohort')?.value?.[0];
+    const nextCareer = nextFilters.find((filter) => filter.id === 'career')?.value?.[0];
     const nextMissing = (nextFilters.find((filter) => filter.id === 'alerts')?.value ?? []).includes(MISSING_DOCUMENTS);
     setSearchParams((prev) => {
       if (nextCohort) prev.set('cohorte', nextCohort);
       else prev.delete('cohorte');
+      if (nextCareer) prev.set('carrera', nextCareer);
+      else prev.delete('carrera');
       if (nextMissing) prev.set('documentacion', 'pendiente');
       else prev.delete('documentacion');
       return prev;
@@ -285,7 +320,7 @@ export function PadronAlumnos() {
   }
 
   const query = isProspects ? prospects : students;
-  const isFiltered = Boolean(searchTerm || cohortFilter || missingDocuments);
+  const isFiltered = Boolean(searchTerm || cohortFilter || careerFilter || missingDocuments);
   const emptyState = emptyStateFor({ isFiltered, tabId, onClear: clearFilters });
 
   return (
@@ -336,8 +371,8 @@ export function PadronAlumnos() {
           caption="Alumnos del instituto"
           columnFilters={isProspects ? [] : columnFilters}
           onColumnFiltersChange={changeColumnFilters}
-          sorting={[]}
-          onSortingChange={() => {}}
+          sorting={isProspects ? [] : sorting}
+          onSortingChange={changeSorting}
           facets={facets}
           pagination={{
             page: page + 1,

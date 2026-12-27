@@ -61,9 +61,9 @@ public class DiscountOfferRequester {
         if (offerRepository.existsByStudentIdAndCategoryAndStatusIn(studentId, category, DiscountOfferStatus.OPEN)) {
             throw new DiscountOfferAlreadyOpenException();
         }
-        Optional<DiscountBudgetBalance> balance = balanceFinder.findCurrent(category);
+        Optional<DiscountBudgetBalance> balance = balanceFinder.findCurrent(quote.budgetLine());
         boolean overBudget = balance.map(found -> found.remaining().currency() == quote.cost().currency() && !found.covers(quote.cost())).orElse(false);
-        DiscountOffer offer = DiscountOffer.request(studentId, category, quote.discountDefinitionId(), quote.discountName(), quote.offering(),
+        DiscountOffer offer = DiscountOffer.request(studentId, category, quote.budgetLine(), quote.discountDefinitionId(), quote.discountName(), quote.offering(),
                 quote.coveredInstallments(), quote.terms(), quote.cost(), overBudget, currentPersonService.resolveCurrentPerson().getId(),
                 LocalDateTime.now(clock));
         try {

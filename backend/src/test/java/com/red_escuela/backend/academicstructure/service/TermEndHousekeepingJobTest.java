@@ -1,5 +1,7 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride;
 import com.red_escuela.backend.academicstructure.exception.TermHasActiveEnrollmentsException;
@@ -31,7 +33,11 @@ class TermEndHousekeepingJobTest {
 
     private TermEndHousekeepingJob jobAt(LocalDateTime now) {
         Clock clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
-        return new TermEndHousekeepingJob(termRepository, termDeactivation, TransactionOperations.withoutTransaction(), clock);
+        return new TermEndHousekeepingJob(termRepository, termDeactivation, TransactionOperations.withoutTransaction(), clock, new ScheduledJobItemCounter(new SimpleMeterRegistry()));
+    }
+
+    private double itemCount(SimpleMeterRegistry registry, String result) {
+        return registry.get(ScheduledJobItemCounter.METER_NAME).tag("job", "TermEndHousekeepingJob").tag("result", result).counter().count();
     }
 
     private Term endedTerm(Long id) {
@@ -51,6 +57,22 @@ class TermEndHousekeepingJobTest {
         assertThat(jobAt(TERM_END.plusHours(1)).clearExpiredOpenOverrides()).isEqualTo(1);
         assertThat(term.getEnrollmentOverride()).isNull();
         verify(termRepository).save(term);
+    }
+
+    @Test
+    void aTermThatFailsToDeactivateCountsAsItemFailure() {
+        Term failing = endedTerm(1L);
+        Term healthy = endedTerm(2L);
+        when(termRepository.findByStatusAndEndDateLessThan(any(), any())).thenReturn(List.of(failing, healthy));
+        doThrow(new IllegalStateException("boom")).when(termDeactivation).deactivate(1L);
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        Clock clock = Clock.fixed(TERM_END.plusDays(15).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        TermEndHousekeepingJob job = new TermEndHousekeepingJob(termRepository, termDeactivation, TransactionOperations.withoutTransaction(), clock, new ScheduledJobItemCounter(registry));
+
+        job.deactivateTermsPastGrace();
+
+        assertThat(itemCount(registry, "failure")).isEqualTo(1.0);
+        assertThat(itemCount(registry, "success")).isEqualTo(1.0);
     }
 
     @Test

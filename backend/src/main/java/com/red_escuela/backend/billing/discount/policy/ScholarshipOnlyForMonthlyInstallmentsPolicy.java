@@ -18,10 +18,10 @@ public final class ScholarshipOnlyForMonthlyInstallmentsPolicy implements Policy
     @Override
     public PolicyVerdict evaluateRule(DiscountDefinitionCheck check) {
         DiscountDefinitionDraft draft = check.draft();
-        boolean scholarshipOnAnotherInvoiceType = draft.discountType() == DiscountDefinitionType.SCHOLARSHIP
+        boolean scholarshipOnAnotherInvoiceType = (draft.discountType() == DiscountDefinitionType.SCHOLARSHIP || draft.discountType() == DiscountDefinitionType.INDIVIDUAL)
                 && draft.applicableInvoiceType() != null && draft.applicableInvoiceType() != InvoiceType.MONTHLY_INSTALLMENT;
         return scholarshipOnAnotherInvoiceType
-                ? PolicyVerdict.deny(ruleName(), "SCHOLARSHIP_ONLY_FOR_MONTHLY_INSTALLMENTS", "La beca solo aplica a cuotas mensuales. Para bonificar la matrícula, creá una promoción de tipo matrícula.")
+                ? PolicyVerdict.deny(ruleName(), "SCHOLARSHIP_ONLY_FOR_MONTHLY_INSTALLMENTS", "La beca y el descuento individual solo aplican a cuotas mensuales. Para bonificar la matrícula, creá una promoción de tipo matrícula.")
                 : PolicyVerdict.allow(ruleName());
     }
 }

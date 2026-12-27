@@ -7,9 +7,14 @@ public enum DiscountOfferStatus {
     APPROVED,
     REJECTED,
     EXPIRED,
-    CANCELLED;
+    CANCELLED,
+    GRANTED,
+    GRANT_FAILED,
+    AWAITING_AUTHORIZATION;
 
     public static final Set<DiscountOfferStatus> OPEN = Set.of(REQUESTED, APPROVED);
+
+    public static final Set<DiscountOfferStatus> HOLDING_RESERVATION = Set.of(APPROVED, GRANT_FAILED, AWAITING_AUTHORIZATION);
 
     public boolean isOpen() {
         return OPEN.contains(this);

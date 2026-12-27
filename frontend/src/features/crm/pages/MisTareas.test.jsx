@@ -84,7 +84,7 @@ describe('MisTareas', () => {
     respondWith([task], seen);
     renderPage('/preceptor/crm/mis-tareas?f_dueDate=OVERDUE');
 
-    expect(await screen.findByText('1 filtro activo')).toBeInTheDocument();
+    expect(await screen.findByText('1 filtro activo · Vencimiento: vencidas')).toBeInTheDocument();
     expect(seen.at(-1).getAll('due')).toEqual(['OVERDUE']);
   });
 

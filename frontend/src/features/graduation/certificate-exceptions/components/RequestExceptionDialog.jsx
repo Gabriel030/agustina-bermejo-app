@@ -3,7 +3,7 @@ import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/Notice';
-import { ResponsiveFormDialog } from '@/features/graduation/certificate-exceptions/components/ResponsiveFormDialog';
+import { ResponsiveFormDialog } from '@/components/ResponsiveFormDialog';
 import { OrganismFields, StudentDebtContext } from '@/features/graduation/certificate-exceptions/components/ExceptionFormFields';
 import { useExceptionForm } from '@/features/graduation/certificate-exceptions/hooks/useExceptionForm';
 import { useRequestCertificateException } from '@/features/graduation/certificate-exceptions/hooks/useCertificateExceptions';

@@ -7,6 +7,8 @@ export const CLOSURE_LIST_STATUS = {
   CLOSED: { label: 'Cerrada', tone: 'success', icon: CircleCheck },
 };
 
+export const CLOSURE_STATUS_FILTER_OPTIONS = Object.entries(CLOSURE_LIST_STATUS).map(([value, { label }]) => ({ value, label }));
+
 export const CLOSURE_KPIS = [
   { status: 'TEACHER_CONFIRMED', countKey: 'teacherConfirmed', label: 'Para cerrar' },
   { status: 'DRAFT_AVAILABLE', countKey: 'draftAvailable', label: 'Con pendientes' },

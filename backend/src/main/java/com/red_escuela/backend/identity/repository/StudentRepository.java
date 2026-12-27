@@ -52,6 +52,8 @@ public interface StudentRepository extends JpaRepository<Student, Long>, JpaSpec
 
     Optional<Student> findByPerson_Id(Long personId);
 
+    List<Student> findByPerson_IdIn(Collection<Long> personIds);
+
     @Query("select s from Student s where s.person.id in :personIds and s.onboardingStatus = :onboardingStatus")
     List<Student> findByPersonIdInAndOnboardingStatus(@Param("personIds") Collection<Long> personIds,
                                                       @Param("onboardingStatus") StudentOnboardingStatus onboardingStatus);

@@ -7,6 +7,8 @@ import { registerServiceWorker } from '@/pwa/registerServiceWorker'
 import { captureInstallPrompt } from '@/pwa/installPromptStore'
 import { preloadPageForPath } from '@/routes/preloadPage'
 import { API_BASE_URL } from '@/api/client'
+import { applyCspNonce } from '@/lib/csp/applyCspNonce'
+import { watchCspViolations } from '@/lib/csp/watchCspViolations'
 import { buildTunnelUrl } from '@/lib/monitoring/buildTunnelUrl'
 import { startClientErrorMonitoring } from '@/lib/monitoring/startClientErrorMonitoring'
 
@@ -19,6 +21,9 @@ if (import.meta.env.VITE_SENTRY_DSN) {
   }).catch((error) => reportClientError(error, { scope: 'monitoring-start' }))
   window.addEventListener('error', (event) => reportClientError(event.error ?? new Error(event.message), { scope: 'window-error' }))
 }
+
+applyCspNonce()
+watchCspViolations()
 
 window.addEventListener('unhandledrejection', (event) => reportClientError(event.reason, { scope: 'unhandledrejection' }))
 

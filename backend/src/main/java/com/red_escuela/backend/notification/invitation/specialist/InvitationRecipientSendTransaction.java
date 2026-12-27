@@ -1,6 +1,6 @@
 package com.red_escuela.backend.notification.invitation.specialist;
 
-import com.red_escuela.backend.identity.api.IssuedActivationToken;
+import com.red_escuela.backend.identity.api.IssuedStudentTemporaryCredentials;
 import com.red_escuela.backend.identity.api.GuardianEmailCollisionFinder;
 import com.red_escuela.backend.identity.api.PersonContactFinder;
 import com.red_escuela.backend.identity.exception.PersonAlreadyActivatedException;
@@ -13,6 +13,7 @@ import com.red_escuela.backend.notification.invitation.domain.InvitationErrorCod
 import com.red_escuela.backend.notification.invitation.domain.InvitationExclusionReason;
 import com.red_escuela.backend.notification.invitation.domain.InvitationRecipientStatus;
 import com.red_escuela.backend.notification.invitation.domain.InvitationSendResult;
+import com.red_escuela.backend.notification.invitation.domain.InvitationTemporaryPasswordValidity;
 import com.red_escuela.backend.notification.invitation.domain.InvitationWaveStatus;
 import com.red_escuela.backend.notification.invitation.entity.InvitationWave;
 import com.red_escuela.backend.notification.invitation.exception.InvitationSendDeferredException;
@@ -44,8 +45,9 @@ public class InvitationRecipientSendTransaction {
     private final NotificationDeliveryRepository deliveryRepository;
     private final PersonContactFinder personContactFinder;
     private final GuardianEmailCollisionFinder guardianEmailCollisionFinder;
-    private final InvitationActivationTokenRequester tokenRequester;
-    private final ActivationInvitationEmailFactory emailFactory;
+    private final InvitationTemporaryCredentialsRequester credentialsRequester;
+    private final InvitationTemporaryPasswordValiditySettings validitySettings;
+    private final TemporaryCredentialsInvitationEmailFactory emailFactory;
     private final InvitationMailSender mailSender;
     private final InvitationDeliveryRecorder deliveryRecorder;
     private final InvitationSendingCapacity capacity;
@@ -54,7 +56,8 @@ public class InvitationRecipientSendTransaction {
     public InvitationRecipientSendTransaction(InvitationWaveRepository waveRepository, InvitationWaveRecipientRepository recipientRepository,
                                               NotificationDeliveryRepository deliveryRepository, PersonContactFinder personContactFinder,
                                               GuardianEmailCollisionFinder guardianEmailCollisionFinder,
-                                              InvitationActivationTokenRequester tokenRequester, ActivationInvitationEmailFactory emailFactory,
+                                              InvitationTemporaryCredentialsRequester credentialsRequester,
+                                              InvitationTemporaryPasswordValiditySettings validitySettings, TemporaryCredentialsInvitationEmailFactory emailFactory,
                                               InvitationMailSender mailSender, InvitationDeliveryRecorder deliveryRecorder,
                                               InvitationSendingCapacity capacity, Clock clock) {
         this.waveRepository = waveRepository;
@@ -62,7 +65,8 @@ public class InvitationRecipientSendTransaction {
         this.deliveryRepository = deliveryRepository;
         this.personContactFinder = personContactFinder;
         this.guardianEmailCollisionFinder = guardianEmailCollisionFinder;
-        this.tokenRequester = tokenRequester;
+        this.credentialsRequester = credentialsRequester;
+        this.validitySettings = validitySettings;
         this.emailFactory = emailFactory;
         this.mailSender = mailSender;
         this.deliveryRecorder = deliveryRecorder;
@@ -100,7 +104,7 @@ public class InvitationRecipientSendTransaction {
         if (delivery == null) {
             return InvitationSendResult.NOT_SENDABLE;
         }
-        return issueTokenAndSend(recipient, delivery);
+        return issueTemporaryCredentialsAndSend(recipient, delivery);
     }
 
     private boolean isSendable(InvitationWaveRecipient recipient) {
@@ -121,10 +125,11 @@ public class InvitationRecipientSendTransaction {
         return delivery;
     }
 
-    private InvitationSendResult issueTokenAndSend(InvitationWaveRecipient recipient, NotificationDelivery delivery) {
-        IssuedActivationToken activation;
+    private InvitationSendResult issueTemporaryCredentialsAndSend(InvitationWaveRecipient recipient, NotificationDelivery delivery) {
+        IssuedStudentTemporaryCredentials credentials;
+        InvitationTemporaryPasswordValidity validity = validitySettings.read();
         try {
-            activation = tokenRequester.requestActivationToken(recipient.getPersonId());
+            credentials = credentialsRequester.requestTemporaryCredentials(recipient.getPersonId(), validity);
         } catch (PersonAlreadyActivatedException alreadyActivated) {
             deliveryRecorder.discardQueuedDelivery(delivery.getId());
             recipient.markActivated();
@@ -133,14 +138,14 @@ public class InvitationRecipientSendTransaction {
         } catch (PersonNotEligibleForActivationException | PersonNotFoundException notEligible) {
             deliveryRecorder.discardQueuedDelivery(delivery.getId());
             return exclude(recipient, InvitationExclusionReason.NOT_ELIGIBLE);
-        } catch (RuntimeException tokenFailure) {
-            log.warn("No se pudo emitir el token de activacion waveId={} recipientId={} causa={}", recipient.getWaveId(), recipient.getId(),
-                    tokenFailure.getClass().getSimpleName());
+        } catch (RuntimeException issueFailure) {
+            log.warn("No se pudo emitir la contrasena temporal waveId={} recipientId={} causa={}", recipient.getWaveId(), recipient.getId(),
+                    issueFailure.getClass().getSimpleName());
             delivery.failForGood(DeliveryStatusReason.TOKEN_ISSUE_FAILED, null);
             recipient.markFailed(InvitationErrorCode.TOKEN_ISSUE_FAILED);
             return InvitationSendResult.FAILED;
         }
-        TransactionalEmail email = emailFactory.createActivationInvitation(activation);
+        TransactionalEmail email = emailFactory.createTemporaryCredentialsInvitation(credentials, validity);
         return sendEmail(recipient, delivery, email);
     }
 

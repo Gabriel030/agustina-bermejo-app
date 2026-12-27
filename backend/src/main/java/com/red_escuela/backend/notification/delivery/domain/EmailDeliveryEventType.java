@@ -9,6 +9,10 @@ public enum EmailDeliveryEventType {
     SPAM_COMPLAINT,
     IGNORED;
 
+    public boolean revokesConsent() {
+        return this == HARD_BOUNCE || this == INVALID_ADDRESS || this == SPAM_COMPLAINT;
+    }
+
     public boolean isDefinitiveFailure() {
         return this == HARD_BOUNCE || this == BLOCKED || this == INVALID_ADDRESS || this == PROVIDER_ERROR;
     }

@@ -16,6 +16,9 @@ public interface AnnualUpfrontRequestRepository extends JpaRepository<AnnualUpfr
 
     Optional<AnnualUpfrontRequest> findByInvoiceId(Long invoiceId);
 
+    @Query("select count(distinct r.requestedByPersonId) from AnnualUpfrontRequest r where r.acceptedTermsVersion = :version")
+    long countDistinctRequestersOfTermsVersion(@Param("version") String version);
+
     @Query("select r.invoiceId from AnnualUpfrontRequest r where r.id = :id")
     Optional<Long> findInvoiceIdById(@Param("id") Long id);
 

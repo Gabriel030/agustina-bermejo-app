@@ -2,6 +2,7 @@ package com.red_escuela.backend.enrollment.service;
 
 import java.time.Clock;
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
+import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,15 +14,18 @@ import java.time.LocalDate;
 @Service
 public class CourseEnrollmentWaitlistExpiryJob {
     private static final Logger log = LoggerFactory.getLogger(CourseEnrollmentWaitlistExpiryJob.class);
+    private static final String JOB = "CourseEnrollmentWaitlistExpiryJob";
 
     private final CourseCatalogFinder courseCatalogFinder;
     private final CourseWaitlistExpiration courseWaitlistExpiration;
     private final Clock clock;
+    private final ScheduledJobItemCounter itemCounter;
 
-    public CourseEnrollmentWaitlistExpiryJob(CourseCatalogFinder courseCatalogFinder, CourseWaitlistExpiration courseWaitlistExpiration, Clock clock) {
+    public CourseEnrollmentWaitlistExpiryJob(CourseCatalogFinder courseCatalogFinder, CourseWaitlistExpiration courseWaitlistExpiration, Clock clock, ScheduledJobItemCounter itemCounter) {
         this.courseCatalogFinder = courseCatalogFinder;
         this.courseWaitlistExpiration = courseWaitlistExpiration;
         this.clock = clock;
+        this.itemCounter = itemCounter;
     }
 
     @Scheduled(cron = "0 0 8 * * *", zone = "${app.timezone}")
@@ -38,8 +42,10 @@ public class CourseEnrollmentWaitlistExpiryJob {
             try {
                 courseWaitlistExpiration.expire(courseId);
                 processed++;
+                itemCounter.success(JOB);
             } catch (RuntimeException e) {
                 failed++;
+                itemCounter.failure(JOB);
                 log.error("No se pudo vencer la lista de espera del curso {}", courseId, e);
             }
         }

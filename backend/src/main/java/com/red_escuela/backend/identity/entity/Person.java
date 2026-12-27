@@ -10,6 +10,8 @@ import com.red_escuela.backend.shared.domain.EmailAddress;
 import com.red_escuela.backend.shared.persistence.EmailAddressConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 import lombok.Setter;
 
 import java.time.LocalDate;
@@ -120,6 +122,10 @@ public class Person {
 
     @Column(name = "email_verified")
     private Boolean emailVerified;
+
+    @Generated(event = EventType.INSERT)
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     public void setEmail(EmailAddress email) {
         this.email = email;

@@ -131,6 +131,7 @@ class InvoiceFactoryTest {
     }
 
     @Test
+    @Tag("D-084")
     void linesOfDifferentEnrollmentsAreRejected() {
         Invoice annual = annualDraft(1);
         InvoiceLineDraft otherProgram = new InvoiceLineDraft(FeeType.MONTHLY_INSTALLMENT, "Otra", YearMonth.of(2027, 4), 999L, null, null, null, 5L, "OTHER", ars("10.00"));

@@ -54,6 +54,8 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
 
     List<SubjectSectionEnrollment> findByProgramEnrollmentIdAndStatusIn(Long programEnrollmentId, List<EnrollmentStatus> statuses);
 
+    List<SubjectSectionEnrollment> findByProgramEnrollmentIdInAndStatusIn(java.util.Collection<Long> programEnrollmentIds, List<EnrollmentStatus> statuses);
+
     List<SubjectSectionEnrollment> findByStudentId(Long studentId);
 
     @Query("""
@@ -243,6 +245,16 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
             order by e.waitlistPrioritizedAt desc nulls last, e.enrolledAt asc, e.id asc
             """)
     List<ProgramWaitlistEntryRow> findWaitlistEntryRows(@Param("sectionId") Long sectionId, @Param("waiting") EnrollmentStatus waiting);
+
+    @Query("""
+            select distinct s.id
+            from SubjectSectionEnrollment e join e.student st join st.person p join e.subjectSection s
+            where e.status = :waiting
+              and (lower(concat(p.name, ' ', p.lastname)) like :pattern
+                or lower(concat(p.lastname, ' ', p.name)) like :pattern
+                or p.dni like :pattern)
+            """)
+    List<Long> findWaitlistQueueIdsByPerson(@Param("pattern") String pattern, @Param("waiting") EnrollmentStatus waiting);
 
     @Query("select e.id as enrollmentId, e.student.id as studentId from SubjectSectionEnrollment e where e.subjectSection.id = :sectionId")
     List<WaitlistEnrollmentStudentRow> findWaitlistEnrollmentStudentRows(@Param("sectionId") Long sectionId);

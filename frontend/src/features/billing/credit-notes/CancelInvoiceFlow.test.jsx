@@ -63,6 +63,7 @@ function mockServer({ preview = previewOf(), cancel, notes = [] } = {}) {
       ]);
     }),
     http.get(`${API}/students/2/payments`, () => HttpResponse.json([])),
+    http.get(`${API}/students/2/current-account/allocations`, () => HttpResponse.json({ allocations: [] })),
     http.get(`${API}/students/2/credit-notes`, () => HttpResponse.json(notes)),
     http.get(`${API}/students/2/credit-balance`, () => HttpResponse.json(creditBalanceFixture())),
     http.get(`${API}/bank-transfer-receipts`, () => HttpResponse.json([])),

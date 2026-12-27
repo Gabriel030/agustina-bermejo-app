@@ -6,6 +6,7 @@ export const APPROVAL_TABS = [
   { id: 'oferta-academica', label: 'Ciclos de oferta', countKey: 'offerings' },
   { id: 'notas-por-publicar', label: 'Notas por publicar', countKey: 'gradePublications', requires: 'grades' },
   { id: 'facturacion', label: 'Facturación', countKey: 'billingAuthorizations', requires: 'billing' },
+  { id: 'materias', label: 'Materias', countKey: 'subjects' },
   { id: 'horarios', label: 'Horarios de comisión' },
 ];
 

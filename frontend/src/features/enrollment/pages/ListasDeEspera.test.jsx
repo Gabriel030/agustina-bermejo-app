@@ -90,11 +90,14 @@ describe('ListasDeEspera', () => {
   });
 
   it('filters by the seats column and clears the filters from the empty state', async () => {
-    server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 100, totalElements: 2 })));
+    server.use(http.get(`${API}/waitlists`, ({ request }) => {
+      const found = new URL(request.url).searchParams.get('q') ? [] : queues;
+      return HttpResponse.json({ items: found, page: 0, size: 100, totalElements: found.length });
+    }));
     renderList();
     await screen.findByText('Cosmetología Facial');
 
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por comisión o curso' }), 'zzz');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por persona o comisión' }), 'zzz');
 
     expect(await screen.findByText('Ninguna lista coincide')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));

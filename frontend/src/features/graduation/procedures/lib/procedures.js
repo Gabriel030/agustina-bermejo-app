@@ -76,7 +76,7 @@ export const isInformativeReason = (reason) => INFORMATIVE_REASONS.has(reason.co
 export function reasonActionOf(reason, { carreraId, billingEnabled }) {
   switch (reason.nextStep?.kind) {
     case 'GO_TO_PAYMENTS':
-      return billingEnabled ? { label: 'Ir a Mis pagos', to: '/alumno/pagos' } : null;
+      return billingEnabled ? { label: 'Ver mis pagos', to: '/alumno/pagos' } : null;
     case 'REGISTER_FOR_EXAM':
       return { label: 'Ver mesas de examen', to: `/alumno/mis-carreras?carrera=${carreraId}&tab=mesas-de-examen` };
     case 'COMPLETE_PENDING_SUBJECTS':

@@ -8,9 +8,30 @@ DDNS_UPDATE_URL="${DDNS_UPDATE_URL:-https://update.dedyn.io/}"
 DDNS_IP_SOURCE_1="${DDNS_IP_SOURCE_1:-https://api.ipify.org}"
 DDNS_IP_SOURCE_2="${DDNS_IP_SOURCE_2:-https://ifconfig.me/ip}"
 STATE_FILE="${DDNS_STATE_FILE:-/tmp/last_ip}"
+FAILURES_BEFORE_ALERT="${DDNS_FAILURES_BEFORE_ALERT:-3}"
+MAX_ITERATIONS="${DDNS_MAX_ITERATIONS:-0}"
+ALERT_LABEL="${ALERT_LABEL:-agustina-bermejo}"
 
 log() {
   printf '%s ddns: %s\n' "$(date -u +%FT%TZ)" "$*"
+}
+
+json_escape() {
+  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' '
+}
+
+notify() {
+  local message="[$ALERT_LABEL] $1"
+  log "ALERT: $message"
+  if [[ -n "${ALERT_WEBHOOK_URL:-}" ]]; then
+    curl -fsS -m 15 -H 'Content-Type: application/json' \
+      -d "$(printf '{"text":"%s","content":"%s"}' "$(json_escape "$message")" "$(json_escape "$message")")" \
+      "$ALERT_WEBHOOK_URL" > /dev/null || log "webhook notification failed"
+  fi
+  if [[ -n "${ALERT_TELEGRAM_BOT_TOKEN:-}" && -n "${ALERT_TELEGRAM_CHAT_ID:-}" ]]; then
+    curl -fsS -m 15 "https://api.telegram.org/bot${ALERT_TELEGRAM_BOT_TOKEN}/sendMessage" \
+      --data-urlencode "chat_id=${ALERT_TELEGRAM_CHAT_ID}" --data-urlencode "text=${message}" > /dev/null || log "telegram notification failed"
+  fi
 }
 
 valid_ipv4() {
@@ -76,6 +97,7 @@ run_once() {
 
 if [[ ! -r "$DDNS_TOKEN_FILE" || ! -s "$DDNS_TOKEN_FILE" ]]; then
   log "no se puede leer el token en ${DDNS_TOKEN_FILE} (falta, esta vacio o el usuario $(id -u):$(id -g) no tiene permiso); revisar chown/chmod del archivo del host"
+  notify "DDNS: no se puede leer el token de $DDNS_DOMAIN; el registro no se va a actualizar"
   exit 1
 fi
 
@@ -84,7 +106,23 @@ if [[ "${1:-}" == "--once" ]]; then
   exit $?
 fi
 
+failures=0
+iterations=0
 while true; do
-  run_once || true
+  if run_once; then
+    if (( failures >= FAILURES_BEFORE_ALERT )); then
+      notify "DDNS RECUPERADO: $DDNS_DOMAIN se actualiza de nuevo"
+    fi
+    failures=0
+  else
+    failures=$((failures + 1))
+    if (( failures == FAILURES_BEFORE_ALERT )); then
+      notify "DDNS: $DDNS_DOMAIN no se pudo actualizar $failures veces seguidas; si la IP publica cambio, el sitio queda inaccesible"
+    fi
+  fi
+  iterations=$((iterations + 1))
+  if (( MAX_ITERATIONS > 0 && iterations >= MAX_ITERATIONS )); then
+    exit 0
+  fi
   sleep "$DDNS_INTERVAL_SECONDS"
 done

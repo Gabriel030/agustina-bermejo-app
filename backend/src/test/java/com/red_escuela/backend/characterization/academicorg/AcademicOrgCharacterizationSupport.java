@@ -1,5 +1,6 @@
 package com.red_escuela.backend.characterization.academicorg;
 
+import com.red_escuela.backend.testsupport.EvaluationSchemeFixtures;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -114,7 +115,8 @@ abstract class AcademicOrgCharacterizationSupport extends AbstractIntegrationTes
     }
 
     protected CreateSubjectRequest completeSubjectRequest(String name) {
-        return new CreateSubjectRequest(name, TestSubjectCodes.next(), "Descripcion", 4, 0, GradeMode.NUMERIC, 3);
+        return new CreateSubjectRequest(name, TestSubjectCodes.next(), "Descripcion", 4, 0, GradeMode.NUMERIC, 3, null, null,
+                EvaluationSchemeFixtures.persistEvaluationSchemeId(entityManager), null, null, null);
     }
 
     protected long countRows(String entityName, String where) {

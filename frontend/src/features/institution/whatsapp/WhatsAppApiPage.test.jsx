@@ -10,6 +10,7 @@ import { resetCircuits, setRetrySleep } from '@/api/client';
 import { axe } from '@/test/axe';
 import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 import { createDeferred } from '@/test/deferred';
+import { errorBody } from '@/test/fixtures/errors';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { WhatsAppApiPage } from './WhatsAppApiPage';
@@ -19,6 +20,7 @@ const SETTING_URL = `${API}/institute-settings/notifications/whatsapp`;
 const LIMIT_URL = `${SETTING_URL}/daily-limit`;
 const TEMPLATES_URL = `${SETTING_URL}/templates`;
 const AUDIT_URL = `${API}/institute-settings/audit`;
+const LIMIT_AUDIT_URL = `${API}/audit-log`;
 
 const auth = vi.hoisted(() => ({ usuario: { roles: ['DIRECTOR'] } }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: auth.usuario }) }));
@@ -56,11 +58,16 @@ const AUDIT = [
   { id: 7, code: 'WHATSAPP_API', before: false, after: true, reason: 'Prueba con el plan de Brevo', changedAt: '2026-12-02T10:15:00', actor },
 ];
 
-function serve({ current = setting(), mappings = MAPPINGS, audit = AUDIT } = {}) {
+const LIMIT_AUDIT = [
+  { id: 31, action: 'WHATSAPP_DAILY_LIMIT_CHANGED', actorName: 'Marta Gómez', actorPersonId: 1, actorRole: 'DIRECTOR', entityType: 'INSTITUTE_SETTING', entityId: 1, beforeValue: '250', afterValue: '400', reason: 'Más avisos por la inscripción', occurredAt: '2026-12-03T12:30:00' },
+];
+
+function serve({ current = setting(), mappings = MAPPINGS, audit = AUDIT, limitAudit = [] } = {}) {
   server.use(
     http.get(SETTING_URL, () => HttpResponse.json(current)),
     http.get(TEMPLATES_URL, () => HttpResponse.json(mappings)),
     http.get(AUDIT_URL, () => HttpResponse.json(auditPage(audit))),
+    http.get(LIMIT_AUDIT_URL, () => HttpResponse.json({ items: limitAudit, page: 0, size: 100, totalElements: limitAudit.length })),
   );
 }
 
@@ -80,6 +87,7 @@ describe('WhatsAppApiPage', () => {
     setRetrySleep(async () => {});
     auth.usuario = { roles: ['DIRECTOR'] };
     toast.success.mockClear();
+    server.use(http.get(LIMIT_AUDIT_URL, () => HttpResponse.json({ items: [], page: 0, size: 100, totalElements: 0 })));
   });
 
   afterEach(restoreViewport);
@@ -151,6 +159,35 @@ describe('WhatsAppApiPage', () => {
     expect(screen.getByText(/Prueba con el plan de Brevo/)).toBeInTheDocument();
     expect(screen.queryByText(/Reapertura de caja/)).not.toBeInTheDocument();
     expect(screen.queryByText(/cambios más recientes/)).not.toBeInTheDocument();
+  });
+
+  it('showsTheDailyLimitChangesInTheHistoryBetweenTheSwitchChanges', async () => {
+    serve({ limitAudit: LIMIT_AUDIT });
+    const user = userEvent.setup();
+    renderWithProviders(<WhatsAppApiPage />);
+
+    await user.click(await screen.findByRole('tab', { name: /Historial/ }));
+
+    expect(await screen.findByText('Tope diario: 250 → 400 mensajes')).toBeInTheDocument();
+    expect(screen.getByText(/Más avisos por la inscripción/)).toBeInTheDocument();
+    const entries = screen.getAllByRole('listitem').map((item) => item.textContent);
+    const limitIndex = entries.findIndex((text) => text.includes('Tope diario: 250 → 400'));
+    const switchedOffIndex = entries.findIndex((text) => text.includes('Faltaban plantillas aprobadas'));
+    const switchedOnIndex = entries.findIndex((text) => text.includes('Prueba con el plan de Brevo'));
+    expect(switchedOffIndex).toBeLessThan(limitIndex);
+    expect(limitIndex).toBeLessThan(switchedOnIndex);
+  });
+
+  it('keepsTheSwitchHistoryWhenTheDailyLimitHistoryIsForbidden', async () => {
+    serve();
+    server.use(http.get(LIMIT_AUDIT_URL, rejectWith(403, errorBody('ACCESS_DENIED'))));
+    const user = userEvent.setup();
+    renderWithProviders(<WhatsAppApiPage />);
+
+    await user.click(await screen.findByRole('tab', { name: /Historial/ }));
+
+    expect(await screen.findByText(/Faltaban plantillas aprobadas/)).toBeInTheDocument();
+    expect(screen.queryByText(/Tope diario:/)).not.toBeInTheDocument();
   });
 
   it('notesWhenTheHistoryWasTruncated', async () => {

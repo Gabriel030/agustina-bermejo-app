@@ -76,7 +76,8 @@ describe('PreceptorPeriodos', () => {
     expect((await screen.findAllByText('Primer cuatrimestre')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Anual').length).toBeGreaterThan(0);
     expect(screen.getByText('Activo')).toBeInTheDocument();
-    expect(screen.getByText('Inactivo')).toBeInTheDocument();
+    expect(screen.getByText('Cerrado')).toBeInTheDocument();
+    expect(screen.queryByText('Inactivo')).not.toBeInTheDocument();
     expect(screen.getByText('01/03/2027 → 02/07/2027')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtrar por Tipo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filtrar por Estado' })).toBeInTheDocument();
@@ -141,8 +142,7 @@ describe('PreceptorPeriodos', () => {
     );
     renderApp('/preceptor/periodos');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones de Primer cuatrimestre 2027' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Desactivar período' }));
+    await user.click(await screen.findByRole('button', { name: 'Desactivar: Primer cuatrimestre 2027' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/deja de estar disponible/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Confirmar' }));
@@ -160,8 +160,7 @@ describe('PreceptorPeriodos', () => {
     );
     renderApp('/preceptor/periodos');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones de Anual 2026 2026' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Activar período' }));
+    await user.click(await screen.findByRole('button', { name: 'Activar: Anual 2026 2026' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirmar' }));
 
     expect(await screen.findByText(/Ya hay un período activo de este año y tipo/)).toBeInTheDocument();
@@ -186,7 +185,6 @@ describe('PreceptorPeriodos', () => {
   });
 
   it('offers to remove the manual opening only when the term has an enrollment override', async () => {
-    const user = userEvent.setup();
     server.use(
       http.get(`${API}/terms`, () =>
         HttpResponse.json([
@@ -197,13 +195,9 @@ describe('PreceptorPeriodos', () => {
     );
     renderApp('/preceptor/periodos');
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones de Manual abierta 2027' }));
-    expect(await screen.findByRole('menuitem', { name: 'Quitar apertura manual' })).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-
-    await user.click(screen.getByRole('button', { name: 'Acciones de Por ventana 2026' }));
-    expect(await screen.findByRole('menuitem', { name: 'Abrir inscripción ahora' })).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: 'Quitar apertura manual' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Quitar apertura manual: Manual abierta 2027' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Abrir inscripción: Por ventana 2026' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quitar apertura manual: Por ventana 2026' })).not.toBeInTheDocument();
   });
 });
 
@@ -216,8 +210,7 @@ describe.each(['administrativo', 'director'])('PreceptorPeriodos as %s', (role) 
     );
     renderApp(`/${role}/periodos`);
 
-    await user.click(await screen.findByRole('button', { name: 'Acciones de Primer cuatrimestre 2027' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Editar período' }));
+    await user.click(await screen.findByRole('button', { name: 'Editar: Primer cuatrimestre 2027' }));
     expect(await screen.findByRole('link', { name: /Volver a Períodos/ })).toHaveAttribute('href', `/${role}/periodos`);
   });
 

@@ -91,6 +91,15 @@ write_metrics() {
   } > "$tmp" && mv "$tmp" "$METRICS_DIR/backup.prom"
 }
 
+write_restore_test_metric() {
+  mkdir -p "$METRICS_DIR" 2> /dev/null || return 0
+  local tmp="$METRICS_DIR/.restore-test.prom.tmp"
+  {
+    echo "# TYPE restore_test_last_success_timestamp_seconds gauge"
+    echo "restore_test_last_success_timestamp_seconds $(date -u +%s)"
+  } > "$tmp" && mv "$tmp" "$METRICS_DIR/restore-test.prom"
+}
+
 append_files_metric() {
   [ -f "$METRICS_DIR/backup.prom" ] || return 0
   {

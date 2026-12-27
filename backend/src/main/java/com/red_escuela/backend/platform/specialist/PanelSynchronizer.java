@@ -1,7 +1,9 @@
 package com.red_escuela.backend.platform.specialist;
 
 import com.red_escuela.backend.platform.domain.AdminCommandOutcome;
+import com.red_escuela.backend.platform.domain.BrandingCommandOutcome;
 import com.red_escuela.backend.platform.domain.DesiredAdminCommand;
+import com.red_escuela.backend.platform.domain.DesiredBrandingCommand;
 import com.red_escuela.backend.platform.domain.DesiredFeatureChange;
 import com.red_escuela.backend.platform.domain.FeatureChangeOutcome;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeatReply;
@@ -31,22 +33,26 @@ public class PanelSynchronizer {
     private final PanelHeartbeatReportBuilder reportBuilder;
     private final PanelFeatureChangeApplier changeApplier;
     private final PanelAdminCommandApplier adminCommandApplier;
+    private final PanelBrandingApplier brandingApplier;
     private final PanelSyncSchedule schedule;
     private final Clock clock;
     private final Map<Long, FeatureChangeOutcome> unreportedOutcomes = new ConcurrentHashMap<>();
     private final Map<Long, AdminCommandOutcome> unreportedAdminOutcomes = new ConcurrentHashMap<>();
+    private final Map<Long, BrandingCommandOutcome> unreportedBrandingOutcomes = new ConcurrentHashMap<>();
 
     public PanelSynchronizer(
             PanelHeartbeatClient heartbeatClient,
             PanelHeartbeatReportBuilder reportBuilder,
             PanelFeatureChangeApplier changeApplier,
             PanelAdminCommandApplier adminCommandApplier,
+            PanelBrandingApplier brandingApplier,
             Clock clock,
             @Value("${app.platform.panel-client.poll-interval-seconds:300}") long pollIntervalSeconds) {
         this.heartbeatClient = heartbeatClient;
         this.reportBuilder = reportBuilder;
         this.changeApplier = changeApplier;
         this.adminCommandApplier = adminCommandApplier;
+        this.brandingApplier = brandingApplier;
         this.clock = clock;
         this.schedule = new PanelSyncSchedule(Duration.ofSeconds(pollIntervalSeconds));
     }
@@ -60,7 +66,8 @@ public class PanelSynchronizer {
         reply.ifPresent(received -> {
             boolean changed = applyDesiredChanges(received.desired());
             boolean adminChanged = applyAdminCommands(received.adminCommands());
-            if (changed || adminChanged) {
+            boolean brandingChanged = applyBrandingCommands(received.brandingCommands());
+            if (changed || adminChanged || brandingChanged) {
                 schedule.expedite(now);
             }
         });
@@ -69,10 +76,12 @@ public class PanelSynchronizer {
     private Optional<InstituteHeartbeatReply> sendHeartbeat(Instant now) {
         List<FeatureChangeOutcome> reported = List.copyOf(unreportedOutcomes.values());
         List<AdminCommandOutcome> reportedAdmin = List.copyOf(unreportedAdminOutcomes.values());
+        List<BrandingCommandOutcome> reportedBranding = List.copyOf(unreportedBrandingOutcomes.values());
         try {
-            InstituteHeartbeatReply reply = heartbeatClient.send(reportBuilder.build(reported, reportedAdmin));
+            InstituteHeartbeatReply reply = heartbeatClient.send(reportBuilder.build(reported, reportedAdmin, reportedBranding));
             reported.forEach(outcome -> unreportedOutcomes.remove(outcome.changeId(), outcome));
             reportedAdmin.forEach(outcome -> unreportedAdminOutcomes.remove(outcome.commandId(), outcome));
+            reportedBranding.forEach(outcome -> unreportedBrandingOutcomes.remove(outcome.commandId(), outcome));
             schedule.recordSuccess(now, Duration.ofSeconds(reply.pollIntervalSeconds()));
             return Optional.of(reply);
         } catch (RuntimeException failure) {
@@ -105,6 +114,20 @@ public class PanelSynchronizer {
                 anyOutcome = true;
             } catch (RuntimeException failure) {
                 log.error("No se pudo aplicar el pedido de ADMIN {} del panel central: {}", command.commandId(), failure.getMessage());
+            }
+        }
+        return anyOutcome;
+    }
+
+    private boolean applyBrandingCommands(List<DesiredBrandingCommand> commands) {
+        boolean anyOutcome = false;
+        for (DesiredBrandingCommand command : commands) {
+            try {
+                BrandingCommandOutcome outcome = brandingApplier.apply(command);
+                unreportedBrandingOutcomes.put(outcome.commandId(), outcome);
+                anyOutcome = true;
+            } catch (RuntimeException failure) {
+                log.error("No se pudo aplicar el pedido de logo {} del panel central: {}", command.commandId(), failure.getMessage());
             }
         }
         return anyOutcome;

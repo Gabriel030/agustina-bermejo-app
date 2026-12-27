@@ -37,7 +37,8 @@ public class FinancialDashboardController {
     public PageResponse<DebtorSummaryResponse> getDebtorsPage(
             @RequestParam(defaultValue = "DEBT_AGE") String sortBy,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "25") int size) {
-        return listDebtors.page(sortBy, page, size);
+            @RequestParam(defaultValue = "25") int size,
+            @RequestParam(name = "q", required = false) String search) {
+        return listDebtors.page(sortBy, page, size, search);
     }
 }
