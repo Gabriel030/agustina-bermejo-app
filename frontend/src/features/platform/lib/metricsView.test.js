@@ -80,6 +80,11 @@ describe('metricsView', () => {
     expect(chart('requests').yDomain).toBeUndefined();
   });
 
+  it('latencyAndCpuMarkTheThresholdOfTheHealthRules', () => {
+    expect(chart('latency').goal.value).toBe(2000);
+    expect(chart('cpuMemory').goal.value).toBe(80);
+  });
+
   it('clientErrorsAreLabelledAsInformative', () => {
     expect(chart('errors4xx').informative).toBe(true);
     expect(chart('errors5xx').informative).toBeFalsy();

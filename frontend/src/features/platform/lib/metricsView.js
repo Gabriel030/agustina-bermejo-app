@@ -40,6 +40,7 @@ export const METRIC_CHARTS = [
     title: 'Latencia p95',
     subtitle: 'El 95 % de los pedidos tarda menos que esto',
     kind: 'line',
+    goal: { value: 2000, label: 'Crítico: 2 s' },
     emptyDescription: 'La instancia todavía no mide la latencia o no reportó en este rango.',
     series: [{ metric: 'latencyP95', label: 'p95', unit: 'milliseconds' }],
   },
@@ -49,6 +50,7 @@ export const METRIC_CHARTS = [
     subtitle: 'Porcentaje de uso del servidor',
     kind: 'line',
     yDomain: [0, 100],
+    goal: { value: 80, label: 'Atención: 80 %' },
     series: [
       { metric: 'hostCpu', label: 'CPU', unit: 'percent' },
       { metric: 'hostMemory', label: 'Memoria usada', unit: 'percent' },
@@ -65,19 +67,19 @@ export const METRIC_CHARTS = [
   {
     id: 'heap',
     title: 'Aplicación: memoria',
-    subtitle: 'Porcentaje usado del heap de la JVM',
+    subtitle: 'Porcentaje de la memoria asignada que usa la aplicación',
     kind: 'line',
     yDomain: [0, 100],
-    series: [{ metric: 'heap', label: 'Heap usado', unit: 'percent' }],
+    series: [{ metric: 'heap', label: 'Memoria usada', unit: 'percent' }],
   },
   {
     id: 'connections',
     title: 'Base de datos: conexiones',
-    subtitle: 'Pool de la aplicación y conexiones abiertas en Postgres',
+    subtitle: 'Conexiones en uso de la aplicación y abiertas en la base',
     kind: 'line',
     series: [
-      { metric: 'pool', label: 'Pool activas', unit: 'count' },
-      { metric: 'dbConnections', label: 'Postgres', unit: 'count' },
+      { metric: 'pool', label: 'Conexiones de la aplicación', unit: 'count' },
+      { metric: 'dbConnections', label: 'Conexiones de la base', unit: 'count' },
     ],
   },
   {

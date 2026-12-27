@@ -21,9 +21,9 @@ function subtitleOf(chart, seriesByMetric) {
   return first ? `${chart.subtitle} · ${stepText(first.stepSeconds)}` : chart.subtitle;
 }
 
-export function InstanceMetricChart({ chart, instituteId, window, range }) {
+export function InstanceMetricChart({ chart, instituteId, timeWindow, range }) {
   const metrics = chart.series.map(({ metric }) => metric);
-  const { seriesByMetric, isLoading, isError, refetch } = useInstanceMetrics(instituteId, metrics, window, range.stepSeconds);
+  const { seriesByMetric, isLoading, isError, refetch } = useInstanceMetrics(instituteId, metrics, timeWindow, range.stepSeconds);
   const Chart = CHART_BY_KIND[chart.kind];
   const rows = chartRowsOf(chart, seriesByMetric, range.id);
   const showRetentionInfo = range.id === LONG_RANGE_ID && hasShortRetention(seriesByMetric);
@@ -35,10 +35,11 @@ export function InstanceMetricChart({ chart, instituteId, window, range }) {
       badge={chart.informative && <StatusPill tone="neutral" icon={null}>Informativo</StatusPill>}
       info={showRetentionInfo ? SHORT_RETENTION_INFO : undefined}
       ariaLabel={`${chart.title} en el rango elegido`}
-      categoryLabel="Hora"
+      categoryLabel="Fecha y hora"
       data={rows}
       series={seriesOf(chart)}
       yDomain={chart.yDomain}
+      goal={chart.goal}
       loading={isLoading}
       error={isError}
       onRetry={refetch}

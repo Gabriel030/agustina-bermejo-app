@@ -104,6 +104,28 @@ describe('InstituteMetricsTab', () => {
   });
 });
 
+describe('InstituteMetricsTab by health state', () => {
+  it('showsAWaitingMessageInsteadOfTheChartsWhenTheInstanceNeverReported', () => {
+    renderWithProviders(<InstituteMetricsTab instituteId={1} healthState="NEVER" />);
+    expect(screen.getByText('Sin métricas todavía')).toBeInTheDocument();
+    expect(screen.getByText('Aparecen después del primer reporte.')).toBeInTheDocument();
+    expect(screen.queryByTestId('chart-skeleton')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Rango de tiempo' })).not.toBeInTheDocument();
+  });
+
+  it.each(['OFFLINE', 'STALE'])('warnsThatTheSeriesEndWithoutDataWhenTheInstanceIs%s', async (state) => {
+    renderWithProviders(<InstituteMetricsTab instituteId={1} healthState={state} />);
+    expect(screen.getByText(/Hay un tramo sin datos al final: la instancia dejó de reportar/)).toBeInTheDocument();
+    await cardOf('Pedidos');
+  });
+
+  it('doesNotWarnWhenTheInstanceIsHealthy', async () => {
+    renderWithProviders(<InstituteMetricsTab instituteId={1} healthState="OK" />);
+    await cardOf('Pedidos');
+    expect(screen.queryByText(/Hay un tramo sin datos/)).not.toBeInTheDocument();
+  });
+});
+
 describe('InstituteMetricsTab routes', () => {
   const routesSection = async () => within(await screen.findByRole('region', { name: 'Rutas' }));
 

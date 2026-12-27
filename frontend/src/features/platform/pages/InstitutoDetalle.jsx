@@ -9,6 +9,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { stateOf } from '@/features/platform/lib/instanceHealth';
 import { useInstitutes } from '@/features/platform/hooks/useInstitutes';
 import { InstituteAdminsTab } from '@/features/platform/components/InstituteAdminsTab';
 import { InstituteBrandingTab } from '@/features/platform/components/InstituteBrandingTab';
@@ -69,7 +70,7 @@ function InstituteDetail({ institute, institutes }) {
           <InstituteHealthTab instituteId={institute.id} />
         </TabsContent>
         <TabsContent value="metrics" className="pt-4">
-          <InstituteMetricsTab instituteId={institute.id} />
+          <InstituteMetricsTab instituteId={institute.id} healthState={stateOf(institute)} />
         </TabsContent>
         <TabsContent value="history" className="pt-4">
           <InstituteHistoryTab instituteId={institute.id} />
