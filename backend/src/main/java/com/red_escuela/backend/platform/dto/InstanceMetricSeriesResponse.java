@@ -17,15 +17,15 @@ public record InstanceMetricSeriesResponse(
         LocalDateTime to,
         int stepSeconds,
         boolean summarizedByHour,
-        List<PointResponse> points) {
+        List<MetricPointResponse> points) {
 
-    public record PointResponse(
+    public record MetricPointResponse(
             LocalDateTime at,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable BigDecimal value) {
     }
 
     public static InstanceMetricSeriesResponse of(MetricSeries series) {
-        List<PointResponse> points = series.points().stream().map(InstanceMetricSeriesResponse::pointOf).toList();
+        List<MetricPointResponse> points = series.points().stream().map(InstanceMetricSeriesResponse::pointOf).toList();
         return new InstanceMetricSeriesResponse(
                 series.kind().publicName(),
                 series.kind().unit(),
@@ -36,7 +36,7 @@ public record InstanceMetricSeriesResponse(
                 points);
     }
 
-    private static PointResponse pointOf(MetricPoint point) {
-        return new PointResponse(point.at(), point.value());
+    private static MetricPointResponse pointOf(MetricPoint point) {
+        return new MetricPointResponse(point.at(), point.value());
     }
 }
