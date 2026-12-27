@@ -126,6 +126,17 @@ Todos los servicios tienen healthcheck: `postgres` (`pg_isready`) y `backend` (`
 5. Si la base está corrupta o se perdieron datos: runbook de restauración en `backup-and-restore.md`.
 6. Confirmar el aviso **RECUPERADO** y anotar la causa.
 
+## Qué hacer cuando el panel marca una instancia caída (E68)
+
+El panel evalúa cada minuto cuánto hace que cada instancia no reporta. Pasa a **Reporte atrasado** (`STALE`) con más de 3 veces su intervalo declarado (60 s si no declaró uno) y a **Sin conexión** (`OFFLINE`) con más de 15 minutos. La alerta `PlatformInstanceOffline` (critical, `for: 5m`) sale por el mismo Alertmanager y Telegram; `PlatformInstanceDegraded` (warning, `for: 10m`) avisa cuando el estado es Atención o Crítico. Los gauges `platform_instance_health_state` y `platform_instance_seconds_since_report` llevan las etiquetas `institute` y `environment`.
+
+1. Abrir el detalle de la instancia en el panel: la pestaña Salud muestra desde cuándo no reporta y el último dato conocido (nunca se pinta como «Bien»).
+2. Distinguir si cayó la instancia o el camino hasta el panel: la PC del instituto se ve por Tailscale (`tailscale status`) y con `docker compose ps` en su servidor.
+3. Si la instancia está viva y no reporta: revisar `docker compose logs --tail 200 backend` buscando fallas del cliente del panel, y que la credencial no haya sido regenerada o revocada (Institutos, Regenerar credencial).
+4. Si no está viva: seguir «Qué hacer ante una caída» más arriba.
+5. Una instancia que nunca reportó figura como **Nunca reportó**: falta cargar la credencial en su `.env`.
+6. Al volver a reportar, el estado se recalcula solo y queda en el historial de estados.
+
 ## Variables nuevas (ya incorporadas a `deploy/.env.example`)
 
 | Variable | Default | Descripción |
