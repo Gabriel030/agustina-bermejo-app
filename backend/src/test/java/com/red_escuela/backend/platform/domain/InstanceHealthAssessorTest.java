@@ -350,4 +350,83 @@ class InstanceHealthAssessorTest {
         assertThat(assessment.state()).isEqualTo(HealthState.CRITICAL);
         assertThat(assessment.reasons()).containsExactly("1 eventos en dead-letter", "Errores de servidor: 2 % de los pedidos");
     }
+
+    private static HealthAreaAssessment areaOf(HealthAssessment assessment, HealthArea area) {
+        return assessment.areas().stream().filter(entry -> entry.area() == area).findFirst().orElseThrow();
+    }
+
+    @Test
+    void healthyInstanceHasFourOkAreasWithoutReasons() {
+        HealthAssessment assessment = assess(single(builder -> builder));
+
+        assertThat(assessment.areas()).extracting(HealthAreaAssessment::area)
+                .containsExactly(HealthArea.HOST, HealthArea.DATABASE, HealthArea.APPLICATION, HealthArea.BACKUP);
+        assertThat(assessment.areas()).allSatisfy(entry -> {
+            assertThat(entry.state()).isEqualTo(HealthState.OK);
+            assertThat(entry.reasons()).isEmpty();
+        });
+    }
+
+    @Test
+    void deadLettersMakeOnlyTheApplicationAreaCritical() {
+        HealthAssessment assessment = assess(single(builder -> builder.deadLetters(3)));
+
+        HealthAreaAssessment application = areaOf(assessment, HealthArea.APPLICATION);
+        assertThat(application.state()).isEqualTo(HealthState.CRITICAL);
+        assertThat(application.reasons()).containsExactly("3 eventos en dead-letter");
+        assertThat(areaOf(assessment, HealthArea.HOST).state()).isEqualTo(HealthState.OK);
+        assertThat(areaOf(assessment, HealthArea.DATABASE).state()).isEqualTo(HealthState.OK);
+        assertThat(areaOf(assessment, HealthArea.BACKUP).state()).isEqualTo(HealthState.OK);
+    }
+
+    @Test
+    void lowDiskWarnsOnlyTheHostArea() {
+        HealthAssessment assessment = assess(single(builder -> builder.diskFree(points(24))));
+
+        HealthAreaAssessment host = areaOf(assessment, HealthArea.HOST);
+        assertThat(host.state()).isEqualTo(HealthState.WARNING);
+        assertThat(host.reasons()).hasSize(1);
+        assertThat(areaOf(assessment, HealthArea.APPLICATION).state()).isEqualTo(HealthState.OK);
+    }
+
+    @Test
+    void saturatedPoolMakesTheDatabaseAreaCritical() {
+        HealthAssessment assessment = assess(history(5, builder -> builder.poolUsed(points(95))));
+
+        assertThat(areaOf(assessment, HealthArea.DATABASE).state()).isEqualTo(HealthState.CRITICAL);
+        assertThat(areaOf(assessment, HealthArea.HOST).state()).isEqualTo(HealthState.OK);
+    }
+
+    @Test
+    void failedBackupRunWarnsTheBackupArea() {
+        HealthAssessment assessment = assess(single(builder -> builder.backupLastRunOk(false)));
+
+        HealthAreaAssessment backup = areaOf(assessment, HealthArea.BACKUP);
+        assertThat(backup.state()).isEqualTo(HealthState.WARNING);
+        assertThat(backup.reasons()).containsExactly("La última corrida del backup falló");
+    }
+
+    @Test
+    void areaReasonsListTheWorstSignalFirst() {
+        HealthAssessment assessment = assess(single(builder -> builder.serverErrors(points(2)).deadLetters(1)));
+
+        HealthAreaAssessment application = areaOf(assessment, HealthArea.APPLICATION);
+        assertThat(application.state()).isEqualTo(HealthState.CRITICAL);
+        assertThat(application.reasons()).containsExactly("1 eventos en dead-letter", "Errores de servidor: 2 % de los pedidos");
+    }
+
+    @Test
+    void informativeMissingDataKeepsTheAreaOkButListsTheReason() {
+        HealthAssessment assessment = assess(single(builder -> builder.poolUsed(null)));
+
+        HealthAreaAssessment database = areaOf(assessment, HealthArea.DATABASE);
+        assertThat(database.state()).isEqualTo(HealthState.OK);
+        assertThat(database.reasons()).containsExactly("Sin dato de pool de conexiones");
+    }
+
+    @Test
+    void silentInstanceHasNoAreas() {
+        assertThat(assessor.assess(NOW.minusMinutes(16), 60, single(builder -> builder), NOW).areas()).isEmpty();
+        assertThat(assessor.assess(null, null, HealthReadings.none(), NOW).areas()).isEmpty();
+    }
 }

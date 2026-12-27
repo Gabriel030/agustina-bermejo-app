@@ -7,12 +7,10 @@ import com.red_escuela.backend.platform.domain.InstanceHealthAssessor;
 import com.red_escuela.backend.platform.domain.InstanceHealthSnapshot;
 import com.red_escuela.backend.platform.entity.PlatformInstanceHealth;
 import com.red_escuela.backend.platform.entity.PlatformInstanceHealthEvent;
-import com.red_escuela.backend.platform.entity.PlatformInstanceSample;
 import com.red_escuela.backend.platform.entity.PlatformInstitute;
 import com.red_escuela.backend.platform.exception.InstituteNotFoundException;
 import com.red_escuela.backend.platform.repository.PlatformInstanceHealthEventRepository;
 import com.red_escuela.backend.platform.repository.PlatformInstanceHealthRepository;
-import com.red_escuela.backend.platform.repository.PlatformInstanceSampleRepository;
 import com.red_escuela.backend.platform.repository.PlatformInstituteRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -27,26 +25,23 @@ import java.util.Optional;
 public class InstanceHealthKeeper {
 
     private final PlatformInstituteRepository instituteRepository;
-    private final PlatformInstanceSampleRepository sampleRepository;
     private final PlatformInstanceHealthRepository healthRepository;
     private final PlatformInstanceHealthEventRepository eventRepository;
-    private final HealthReadingMapper readingMapper;
+    private final HealthReadingsReader readingsReader;
     private final HealthSettings settings;
     private final Clock clock;
 
     public InstanceHealthKeeper(
             PlatformInstituteRepository instituteRepository,
-            PlatformInstanceSampleRepository sampleRepository,
             PlatformInstanceHealthRepository healthRepository,
             PlatformInstanceHealthEventRepository eventRepository,
-            HealthReadingMapper readingMapper,
+            HealthReadingsReader readingsReader,
             HealthSettings settings,
             Clock clock) {
         this.instituteRepository = instituteRepository;
-        this.sampleRepository = sampleRepository;
         this.healthRepository = healthRepository;
         this.eventRepository = eventRepository;
-        this.readingMapper = readingMapper;
+        this.readingsReader = readingsReader;
         this.settings = settings;
         this.clock = clock;
     }
@@ -71,18 +66,8 @@ public class InstanceHealthKeeper {
 
     private HealthAssessment assessmentOf(PlatformInstitute institute, LocalDateTime now) {
         InstanceHealthAssessor assessor = new InstanceHealthAssessor(settings.thresholds());
-        HealthReadings readings = readingsOf(institute.getId());
+        HealthReadings readings = readingsReader.read(institute.getId());
         return assessor.assess(institute.getLastSeenAt(), institute.getReportIntervalSeconds(), readings, now);
-    }
-
-    private HealthReadings readingsOf(Long instituteId) {
-        Optional<PlatformInstanceSample> latest = sampleRepository.findFirstByInstituteIdOrderBySampledAtDesc(instituteId);
-        if (latest.isEmpty()) {
-            return HealthReadings.none();
-        }
-        LocalDateTime from = latest.get().getSampledAt().minus(settings.getRestartsWindow());
-        List<PlatformInstanceSample> samples = sampleRepository.findByInstituteIdAndSampledAtGreaterThanEqualOrderBySampledAtDesc(instituteId, from);
-        return new HealthReadings(samples.stream().map(readingMapper::toReading).toList());
     }
 
     private void store(Long instituteId, HealthAssessment assessment, LocalDateTime now) {

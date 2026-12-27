@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public record InstanceHealthAssessor(HealthThresholds thresholds) {
 
@@ -44,6 +45,9 @@ public record InstanceHealthAssessor(HealthThresholds thresholds) {
                 .toList();
         HealthState worst = signals.stream().map(HealthSignal::level).max(Comparator.naturalOrder()).orElse(HealthState.OK);
         List<String> reasons = signals.stream().map(HealthSignal::reason).toList();
-        return new HealthAssessment(worst, reasons);
+        List<HealthAreaAssessment> areas = Stream.of(HealthArea.values())
+                .map(area -> HealthAreaAssessment.of(area, signals))
+                .toList();
+        return new HealthAssessment(worst, reasons, areas);
     }
 }

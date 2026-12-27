@@ -65,11 +65,15 @@ export const platformInstanceLastReport = (overrides = {}) => ({
   ...overrides,
 });
 
+export const healthAreas = (byArea = {}) =>
+  ['HOST', 'DATABASE', 'APPLICATION', 'BACKUP'].map((area) => ({ area, state: 'OK', reasons: [], ...byArea[area] }));
+
 export const platformInstanceHealth = (overrides = {}) => ({
   state: 'OK',
   since: '2026-12-24T09:00:00Z',
   evaluatedAt: reportedAt(20),
   reasons: [],
+  areas: healthAreas(),
   lastReport: platformInstanceLastReport(),
   recentEvents: [
     { fromState: 'WARNING', toState: 'OK', at: '2026-12-24T09:00:00Z', reasons: [] },
