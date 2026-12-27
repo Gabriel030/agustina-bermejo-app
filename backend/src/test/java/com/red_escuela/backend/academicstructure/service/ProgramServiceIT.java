@@ -211,7 +211,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         assertThatThrownBy(() -> programService.update(MISSING_ID, new UpdateProgramRequest()))
                 .isInstanceOf(ProgramNotFoundException.class);
         assertThatThrownBy(() -> programService.get(MISSING_ID)).isInstanceOf(ProgramNotFoundException.class);
-        assertThatThrownBy(() -> programService.deactivate(MISSING_ID)).isInstanceOf(ProgramNotFoundException.class);
+        assertThatThrownBy(() -> programService.deactivate(MISSING_ID, null)).isInstanceOf(ProgramNotFoundException.class);
         assertThatThrownBy(() -> programService.reactivate(MISSING_ID)).isInstanceOf(ProgramNotFoundException.class);
     }
 
@@ -219,7 +219,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
     void deactivatingAndReactivatingAProgramTogglesItsStatusAndTheStatusFilter() {
         Program program = createProgram("Alternar");
 
-        programService.deactivate(program.getId());
+        programService.deactivate(program.getId(), null);
         assertThat(programService.list(StatusType.INACTIVE, null)).extracting(Program::getId).contains(program.getId());
         assertThat(programService.list(StatusType.ACTIVE, null)).extracting(Program::getId).doesNotContain(program.getId());
 

@@ -193,7 +193,7 @@ class PlanCorrectionRollbackIT extends AbstractIntegrationTest {
 
     private PlanCorrectionRequest removePrerequisite(String reason, String fingerprint) {
         return new PlanCorrectionRequest(PlanCorrectionType.REMOVE_PREREQUISITE, prerequisiteId, null, null, null,
-                null, null, null, reason, fingerprint);
+                null, null, null, null, null, reason, fingerprint);
     }
 
     private ProgramSubject programSubject(Program program, CurriculumPlan plan, Subject subject, int sortOrder) {

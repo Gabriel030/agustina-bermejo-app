@@ -3,14 +3,20 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.domain.PlanEditMode;
 import com.red_escuela.backend.academicstructure.dto.AddCorequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.AddPrerequisiteRequest;
+import com.red_escuela.backend.academicstructure.dto.AssignElectiveGroupRequest;
 import com.red_escuela.backend.academicstructure.dto.PlanCorrectionRequest;
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCorequisite;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectPrerequisite;
 import com.red_escuela.backend.academicstructure.exception.CorequisiteNotFoundException;
+import com.red_escuela.backend.academicstructure.exception.ElectiveGroupNotFoundException;
+import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.PlanCorrectionInvalidException;
 import com.red_escuela.backend.academicstructure.exception.PrerequisiteNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.ProgramSubjectNotFoundException;
+import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
+import com.red_escuela.backend.academicstructure.repository.ProgramElectiveGroupRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectCorequisiteRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectPrerequisiteRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
@@ -25,15 +31,24 @@ public class PlanCorrectionApplier {
     private final ProgramSubjectRepository programSubjectRepository;
     private final ProgramSubjectPrerequisiteRepository prerequisiteRepository;
     private final ProgramSubjectCorequisiteRepository corequisiteRepository;
+    private final ElectiveGroupService electiveGroupService;
+    private final ProgramElectiveGroupRepository programElectiveGroupRepository;
+    private final CurriculumPlanRepository curriculumPlanRepository;
 
     public PlanCorrectionApplier(ProgramSubjectService programSubjectService,
             ProgramSubjectRepository programSubjectRepository,
             ProgramSubjectPrerequisiteRepository prerequisiteRepository,
-            ProgramSubjectCorequisiteRepository corequisiteRepository) {
+            ProgramSubjectCorequisiteRepository corequisiteRepository,
+            ElectiveGroupService electiveGroupService,
+            ProgramElectiveGroupRepository programElectiveGroupRepository,
+            CurriculumPlanRepository curriculumPlanRepository) {
         this.programSubjectService = programSubjectService;
         this.programSubjectRepository = programSubjectRepository;
         this.prerequisiteRepository = prerequisiteRepository;
         this.corequisiteRepository = corequisiteRepository;
+        this.electiveGroupService = electiveGroupService;
+        this.programElectiveGroupRepository = programElectiveGroupRepository;
+        this.curriculumPlanRepository = curriculumPlanRepository;
     }
 
     @Transactional
@@ -46,6 +61,7 @@ public class PlanCorrectionApplier {
             case UPDATE_SUBJECT -> updateSubject(planId, request);
             case ADD_SUBJECT -> addSubject(planId, request);
             case DEACTIVATE_SUBJECT -> deactivateSubject(planId, request);
+            case UPDATE_ELECTIVE_RANGE -> updateElectiveRange(planId, request);
         }
     }
 
@@ -97,6 +113,19 @@ public class PlanCorrectionApplier {
     private void deactivateSubject(Long planId, PlanCorrectionRequest request) {
         ProgramSubject subject = subjectInPlan(planId, request.targetId(), "targetId");
         programSubjectService.deactivate(subject.getId(), PlanEditMode.CORRECTION);
+    }
+
+    private void updateElectiveRange(Long planId, PlanCorrectionRequest request) {
+        Long electiveGroupId = required(request.targetId(), "targetId");
+        Integer minRequired = required(request.minRequired(), "minRequired");
+        Integer maxAllowed = required(request.maxAllowed(), "maxAllowed");
+        CurriculumPlan plan = curriculumPlanRepository.findById(planId)
+                .orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
+        Long programId = plan.getProgram().getId();
+        programElectiveGroupRepository.findByProgramIdAndElectiveGroupId(programId, electiveGroupId)
+                .orElseThrow(() -> new ElectiveGroupNotFoundException(electiveGroupId));
+        electiveGroupService.assignToProgram(programId,
+                new AssignElectiveGroupRequest(electiveGroupId, minRequired, maxAllowed), PlanEditMode.CORRECTION);
     }
 
     private ProgramSubject subjectInPlan(Long planId, Long programSubjectId, String field) {

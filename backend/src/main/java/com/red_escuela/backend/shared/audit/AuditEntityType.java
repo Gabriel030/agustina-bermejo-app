@@ -62,5 +62,6 @@ public enum AuditEntityType {
     CAMPAIGN,
     COURSE_SUBJECT,
     PROGRAM_SECTION,
-    COURSE_SECTION
+    COURSE_SECTION,
+    PROGRAM
 }

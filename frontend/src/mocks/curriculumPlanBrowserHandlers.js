@@ -27,18 +27,50 @@ function seedPlans() {
   };
 }
 
+const HARDENING_TYPES = ['ADD_PREREQUISITE', 'ADD_COREQUISITE'];
+
+function impactGroup(count) {
+  const all = Array.from({ length: count }, (_, index) => ({ programEnrollmentId: 500 + index, programCohortId: 20 + (index % 2), subjects: [] }));
+  return { count, sample: all.slice(0, 5), all };
+}
+
+function correctionPreview(body) {
+  const hardens = HARDENING_TYPES.includes(body.type);
+  return {
+    type: body.type, hardens, fingerprint: 'fingerprint-before', unchanged: 9,
+    canNowEnroll: impactGroup(hardens ? 0 : 12), nowFailing: impactGroup(hardens ? 9 : 0), graduationBroken: impactGroup(hardens ? 2 : 0),
+  };
+}
+
 function conflict(code, status = 409) {
   return HttpResponse.json({ code, requestId: 'req-mock-0001', retryable: false, violations: [] }, { status });
 }
 
 export function buildCurriculumPlanBrowserHandlers() {
-  const state = seedPlans();
+  const state = { ...seedPlans(), corrections: [] };
   const find = (id) => state.plans.find((plan) => plan.id === Number(id));
   return [
     http.get(`${API}/programs/:id/curriculum-plans`, () => HttpResponse.json(state.plans)),
     http.get(`${API}/programs/:id/subjects`, () => {
       const current = state.plans.find((plan) => plan.status === 'ACTIVE' && plan.validFrom <= new Date().toISOString().slice(0, 10));
       return HttpResponse.json(current ? state.subjects[current.id] : []);
+    }),
+    http.get(`${API}/curriculum-plans/:id/corrections`, () => HttpResponse.json(state.corrections)),
+    http.post(`${API}/curriculum-plans/:id/corrections/preview`, async ({ request }) => {
+      const body = await request.json();
+      return HttpResponse.json(correctionPreview(body));
+    }),
+    http.post(`${API}/curriculum-plans/:id/corrections`, async ({ params, request }) => {
+      const body = await request.json();
+      if (!body.fingerprint) return conflict('PLAN_CORRECTION_STALE_PREVIEW');
+      const preview = correctionPreview(body);
+      const entry = {
+        id: state.corrections.length + 1, planId: Number(params.id), type: body.type, actorPersonId: 1, actorName: 'Dirección',
+        reason: body.reason, hardens: preview.hardens, canNowEnrollCount: preview.canNowEnroll.count,
+        nowFailingCount: preview.nowFailing.count, graduationBrokenCount: preview.graduationBroken.count, createdAt: new Date().toISOString(),
+      };
+      state.corrections.unshift(entry);
+      return HttpResponse.json({ ...entry, newFingerprint: 'fingerprint-after' });
     }),
     http.get(`${API}/curriculum-plans/:id/subjects`, ({ params }) => HttpResponse.json(state.subjects[params.id] ?? [])),
     http.post(`${API}/programs/:id/curriculum-plans`, async ({ request }) => {

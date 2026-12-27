@@ -2,10 +2,12 @@ package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
+import com.red_escuela.backend.academicstructure.entity.ProgramElectiveGroup;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectCorequisite;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubjectPrerequisite;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
+import com.red_escuela.backend.academicstructure.repository.ProgramElectiveGroupRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectCorequisiteRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectPrerequisiteRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
@@ -25,15 +27,18 @@ public class PlanStructureFingerprinter {
     private final ProgramSubjectRepository programSubjectRepository;
     private final ProgramSubjectPrerequisiteRepository prerequisiteRepository;
     private final ProgramSubjectCorequisiteRepository corequisiteRepository;
+    private final ProgramElectiveGroupRepository programElectiveGroupRepository;
 
     public PlanStructureFingerprinter(CurriculumPlanRepository curriculumPlanRepository,
             ProgramSubjectRepository programSubjectRepository,
             ProgramSubjectPrerequisiteRepository prerequisiteRepository,
-            ProgramSubjectCorequisiteRepository corequisiteRepository) {
+            ProgramSubjectCorequisiteRepository corequisiteRepository,
+            ProgramElectiveGroupRepository programElectiveGroupRepository) {
         this.curriculumPlanRepository = curriculumPlanRepository;
         this.programSubjectRepository = programSubjectRepository;
         this.prerequisiteRepository = prerequisiteRepository;
         this.corequisiteRepository = corequisiteRepository;
+        this.programElectiveGroupRepository = programElectiveGroupRepository;
     }
 
     @Transactional(readOnly = true)
@@ -52,7 +57,11 @@ public class PlanStructureFingerprinter {
         Stream<String> corequisiteLines = corequisiteRepository.findAllOfPlan(planId).stream()
                 .map(this::corequisiteLine)
                 .sorted();
-        String canonical = Stream.of(planLines, subjectLines, prerequisiteLines, corequisiteLines)
+        Stream<String> electiveRangeLines = programElectiveGroupRepository.findByProgramId(plan.getProgram().getId())
+                .stream()
+                .map(this::electiveRangeLine)
+                .sorted();
+        String canonical = Stream.of(planLines, subjectLines, prerequisiteLines, corequisiteLines, electiveRangeLines)
                 .flatMap(lines -> lines)
                 .reduce((left, right) -> left + "\n" + right)
                 .orElse("");
@@ -75,6 +84,11 @@ public class PlanStructureFingerprinter {
     private String corequisiteLine(ProgramSubjectCorequisite corequisite) {
         return "corequisite|" + corequisite.getProgramSubject().getId() + "|"
                 + corequisite.getCorequisiteProgramSubject().getId();
+    }
+
+    private String electiveRangeLine(ProgramElectiveGroup assignment) {
+        return "electiveRange|" + assignment.getElectiveGroup().getId() + "|" + assignment.getMinRequired() + "|"
+                + assignment.getMaxAllowed();
     }
 
     private String sha256Of(String canonical) {

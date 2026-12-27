@@ -80,7 +80,7 @@ class PlatformInstanceLastReportIT extends AbstractIntegrationTest {
     void lastReportReturnsTheNewestSampleAndTheSummaryOfTheLastHourOnly() throws Exception {
         String credential = register("Instituto Norte");
         Long instituteId = instituteId("Instituto Norte");
-        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS);
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
         heartbeat(credential, bodyWithMetrics(now.minusHours(3), 100, 10, 1, 90.0));
         heartbeat(credential, bodyWithMetrics(now.minusMinutes(30), 200, 20, 2, 40.5));
         heartbeat(credential, bodyWithMetrics(now.minusMinutes(5), 300, 30, 3, 55.25));

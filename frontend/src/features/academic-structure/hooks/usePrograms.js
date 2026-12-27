@@ -43,7 +43,8 @@ export function useUpdateProgram(id) {
 export function useDeactivateProgram() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id) => apiFetch(`/programs/${id}/deactivate`, { method: 'POST' }),
+    mutationFn: ({ id, reason }) =>
+      apiFetch(`/programs/${id}/deactivate`, { method: 'POST', ...(reason ? { body: JSON.stringify({ reason }) } : {}) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['programs'] }),
   });
 }
@@ -271,5 +272,13 @@ export function useRemoveElectiveGroup(programId) {
     mutationFn: (groupId) =>
       apiFetch(`/programs/${programId}/elective-groups/${groupId}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-elective-groups', programId] }),
+  });
+}
+
+export function useUpdateElectiveGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) => apiFetch(`/elective-groups/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['elective-groups'] }),
   });
 }

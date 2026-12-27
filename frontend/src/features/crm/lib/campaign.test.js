@@ -15,7 +15,7 @@ describe('campaign money and discount texts', () => {
   });
 
   it('shows a proportional discount as a percentage of the installment', () => {
-    expect(discountValueText({ rate: 15 })).toBe('15 %');
+    expect(discountValueText({ type: 'PROPORTIONAL', ratePercent: 15 })).toBe('15 %');
   });
 
   it('shows a nominal discount in pesos', () => {

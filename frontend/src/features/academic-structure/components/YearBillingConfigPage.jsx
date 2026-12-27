@@ -28,6 +28,7 @@ import {
   annualChangeRowsOf,
   annualFieldErrors,
   annualReasonRequired,
+  annualTermsErrorOf,
   annualTimelineOf,
   toAnnualForm,
 } from '@/features/academic-structure/lib/annualUpfrontConfiguration';
@@ -89,8 +90,8 @@ export function YearBillingConfigPage({ template, title, term, onClose }) {
   const annualBaseline = annual.baseline;
   const annualForm = annualBaseline ? { ...toAnnualForm(annualBaseline), ...annualEdits } : null;
   const annualRows = annualBaseline ? annualChangeRowsOf(annualBaseline, annualForm) : [];
-  const annualErrors = annualForm ? annualFieldErrors(annualForm) : {};
-  const annualHasErrors = Object.keys(annualErrors).length > 0;
+  const annualErrors = annualForm ? { ...annualFieldErrors(annualForm), termsText: annualTermsErrorOf({ baseline: annualBaseline, form: annualForm }) } : {};
+  const annualHasErrors = Object.values(annualErrors).some(Boolean);
   const annualNeedsReason = annualBaseline ? annualReasonRequired(annualBaseline, annualForm) : false;
   const annualReasonMissing = annualNeedsReason && annualReason.trim().length < ANNUAL_UPFRONT_REASON_MIN_LENGTH;
   const annualTimeline = annualBaseline ? annualTimelineOf({ baseline: annualBaseline, form: annualForm, today: todayIsoDate() }) : [];
