@@ -146,6 +146,15 @@ describe('InstitutoDetalle', () => {
     expect(screen.getByRole('region', { name: 'Servidor' })).toBeInTheDocument();
   });
 
+  it('showsTheMetricsChartsAndTheRoutesInTheMetricsTab', async () => {
+    renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Métricas' }));
+
+    expect(await screen.findByRole('heading', { name: 'Latencia p95' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Rango de tiempo' })).toBeInTheDocument();
+    expect(await screen.findByRole('table', { name: 'Rutas del rango elegido' })).toBeInTheDocument();
+  });
+
   it('listsTheHistoryWithTheRejectedResult', async () => {
     const user = userEvent.setup();
     renderPage();

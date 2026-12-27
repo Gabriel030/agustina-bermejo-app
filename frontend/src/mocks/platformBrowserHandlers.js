@@ -128,6 +128,60 @@ const DEAD_LETTERS = [
   },
 ];
 
+const DEMO_METRIC_LEVELS = {
+  requests: { unit: 'COUNT', base: 40, swing: 30, summarizedByHour: true },
+  errors4xx: { unit: 'COUNT', base: 3, swing: 3, summarizedByHour: true },
+  errors5xx: { unit: 'COUNT', base: 0, swing: 1, summarizedByHour: true },
+  latencyP95: { unit: 'MILLISECONDS', base: 240, swing: 120, summarizedByHour: true },
+  hostCpu: { unit: 'PERCENT', base: 23, swing: 15, summarizedByHour: true },
+  hostMemory: { unit: 'PERCENT', base: 44, swing: 4, summarizedByHour: true },
+  hostDisk: { unit: 'PERCENT', base: 62, swing: 1, summarizedByHour: true },
+  heap: { unit: 'PERCENT', base: 52, swing: 10, summarizedByHour: false },
+  pool: { unit: 'COUNT', base: 3, swing: 3, summarizedByHour: true },
+  dbSize: { unit: 'BYTES', base: 734003200, swing: 1000000, summarizedByHour: false },
+  dbConnections: { unit: 'COUNT', base: 9, swing: 4, summarizedByHour: false },
+};
+
+const pad = (value) => String(value).padStart(2, '0');
+
+function localIsoOf(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function metricSeriesOf(searchParams) {
+  const metric = searchParams.get('metric');
+  const from = searchParams.get('from');
+  const to = searchParams.get('to');
+  const step = Number(searchParams.get('step') ?? 300);
+  const level = DEMO_METRIC_LEVELS[metric];
+  const start = new Date(from).getTime();
+  const count = Math.ceil((new Date(to).getTime() - start) / (step * 1000));
+  const points = Array.from({ length: count }, (_, index) => ({
+    at: localIsoOf(new Date(start + index * step * 1000)),
+    value: Math.round(level.base + Math.sin(index / 7) * level.swing),
+  }));
+  return { metric, unit: level.unit, from, to, stepSeconds: step, summarizedByHour: level.summarizedByHour, points };
+}
+
+const DEMO_ROUTES = [
+  { method: 'POST', route: '/payments/webhooks/mp', count: 610, errors4xx: 2, errors5xx: 3, p95Ms: 2100 },
+  { method: 'GET', route: '/billing/accounts/{id}/statement', count: 1120, errors4xx: 0, errors5xx: 2, p95Ms: 1480 },
+  { method: 'GET', route: '/students/{id}', count: 9620, errors4xx: 24, errors5xx: 0, p95Ms: 180 },
+  { method: 'POST', route: '/auth/login', count: 1805, errors4xx: 310, errors5xx: 0, p95Ms: 420 },
+];
+
+const ROUTE_ORDER = {
+  p95: (route) => route.p95Ms ?? -1,
+  errors: (route) => route.errors4xx + route.errors5xx,
+  count: (route) => route.count,
+};
+
+function routesOf(searchParams) {
+  const measure = ROUTE_ORDER[searchParams.get('sort') ?? 'p95'];
+  const routes = [...DEMO_ROUTES].sort((first, second) => measure(second) - measure(first));
+  return { from: searchParams.get('from'), to: searchParams.get('to'), routes };
+}
+
 export function platformBrowserHandlers() {
   return [
     http.get(`${API}/me/mfa`, () =>
@@ -145,6 +199,8 @@ export function platformBrowserHandlers() {
     }),
 http.get(`${API}/platform/overview`, ({ request }) => HttpResponse.json(overviewOf(new URL(request.url).searchParams.get('environment') ?? 'PROD'))),
 http.get(`${API}/platform/institutes/:id/health`, ({ params }) => HttpResponse.json(healthOf(Number(params.id)))),
+http.get(`${API}/platform/institutes/:id/metrics`, ({ request }) => HttpResponse.json(metricSeriesOf(new URL(request.url).searchParams))),
+http.get(`${API}/platform/institutes/:id/routes`, ({ request }) => HttpResponse.json(routesOf(new URL(request.url).searchParams))),
 http.get(`${API}/platform/institutes/:id/feature-changes`, () => HttpResponse.json(CHANGES)),
     http.put(`${API}/platform/institutes/:id/features/:code`, () => HttpResponse.json(CHANGES.content[0], { status: 202 })),
     http.post(`${API}/platform/institutes/:id/credential/regeneration`, ({ params }) =>
