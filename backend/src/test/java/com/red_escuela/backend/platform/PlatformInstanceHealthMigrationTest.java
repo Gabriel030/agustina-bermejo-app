@@ -15,7 +15,7 @@ class PlatformInstanceHealthMigrationTest {
 
     @Test
     void existingInstitutesKeepWorkingAndOneHealthRowFitsPerInstituteWithManyEvents() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("751")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("752")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             jdbc.update("insert into address default values");
             Long addressId = jdbc.queryForObject("select max(id) from address", Long.class);
@@ -24,7 +24,7 @@ class PlatformInstanceHealthMigrationTest {
             jdbc.update("insert into platform_institute (name, web_address, created_at, created_by_id) values ('Instituto Norte', 'https://norte.example.org', now(), ?)", personId);
             Long instituteId = jdbc.queryForObject("select id from platform_institute", Long.class);
 
-            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("752").load().migrate();
+            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("753").load().migrate();
 
             jdbc.update("insert into platform_instance_health (institute_id, state, since, evaluated_at, reasons) values (?, 'OK', now(), now(), '[]'::jsonb)", instituteId);
             jdbc.update("insert into platform_instance_health_event (institute_id, from_state, to_state, at, reasons) values (?, null, 'OK', now(), '[]'::jsonb)", instituteId);
