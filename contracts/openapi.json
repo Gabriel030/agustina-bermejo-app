@@ -20942,7 +20942,7 @@
             "type" : "integer"
           },
           "type" : {
-            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT", "UPDATE_ELECTIVE_RANGE" ],
             "type" : "string"
           }
         },
@@ -20989,7 +20989,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT", "UPDATE_ELECTIVE_RANGE" ],
             "type" : "string"
           }
         },
@@ -21014,7 +21014,7 @@
             "$ref" : "#/components/schemas/Group"
           },
           "type" : {
-            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT", "UPDATE_ELECTIVE_RANGE" ],
             "type" : "string"
           },
           "unchanged" : {
@@ -21030,8 +21030,16 @@
           "fingerprint" : {
             "type" : "string"
           },
+          "maxAllowed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "minGrade" : {
             "type" : "number"
+          },
+          "minRequired" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "newSubject" : {
             "$ref" : "#/components/schemas/CreateProgramSubjectRequest"
@@ -21060,7 +21068,7 @@
             "type" : "integer"
           },
           "type" : {
-            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT" ],
+            "enum" : [ "REMOVE_PREREQUISITE", "ADD_PREREQUISITE", "REMOVE_COREQUISITE", "ADD_COREQUISITE", "UPDATE_SUBJECT", "ADD_SUBJECT", "DEACTIVATE_SUBJECT", "UPDATE_ELECTIVE_RANGE" ],
             "type" : "string"
           }
         },

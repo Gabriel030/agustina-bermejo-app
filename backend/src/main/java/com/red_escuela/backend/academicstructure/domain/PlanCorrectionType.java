@@ -7,7 +7,8 @@ public enum PlanCorrectionType {
     ADD_COREQUISITE(true, "se agregó un requisito de cursada simultánea"),
     UPDATE_SUBJECT(true, "se modificó una materia"),
     ADD_SUBJECT(true, "se agregó una materia"),
-    DEACTIVATE_SUBJECT(false, "se dio de baja una materia");
+    DEACTIVATE_SUBJECT(false, "se dio de baja una materia"),
+    UPDATE_ELECTIVE_RANGE(true, "se cambió el rango de un grupo electivo");
 
     private final boolean hardens;
     private final String summary;
