@@ -12,6 +12,8 @@ public record InstituteOverview(
         String appVersion,
         LocalDateTime lastSeenAt,
         InstituteConnectionState connectionState,
+        HealthStatus health,
+        LocalDateTime lastReportAt,
         List<ReportedModule> modules,
         List<PendingFeatureChange> pendingChanges) {
 

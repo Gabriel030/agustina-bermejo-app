@@ -67,6 +67,42 @@ class BillingActorResolverTest {
         assertThat(resolver.currentActorAppliesAdjustmentsWithoutApproval()).isFalse();
     }
 
+    @Test
+    void givenCallerWithThePermission_whenAskingIfRefundsAndDebtBlocksApplyWithoutApproval_thenIsTrue() {
+        Authentication caller = callerAs("ROLE_ADMINISTRATIVO");
+        when(permissionGate.allows(caller, DirectApplicationPermission.REFUNDS_AND_DEBT_BLOCKS.code())).thenReturn(true);
+
+        assertThat(resolver.currentActorAppliesRefundsAndDebtBlocksWithoutApproval()).isTrue();
+    }
+
+    @Test
+    void givenDirectorWithoutThePermission_whenAskingIfRefundsAndDebtBlocksApplyWithoutApproval_thenIsFalse() {
+        callerAs("ROLE_DIRECTOR");
+
+        assertThat(resolver.currentActorAppliesRefundsAndDebtBlocksWithoutApproval()).isFalse();
+    }
+
+    @Test
+    void givenCallerWithTheBackdatingPermission_whenAskingIfMayRegisterBackdatedCashPayments_thenIsTrue() {
+        Authentication caller = callerAs("ROLE_ADMINISTRATIVO");
+        when(permissionGate.allows(caller, DirectApplicationPermission.BACKDATED_CASH_PAYMENT.code())).thenReturn(true);
+
+        assertThat(resolver.currentActorMayRegisterBackdatedCashPayments()).isTrue();
+    }
+
+    @Test
+    void givenSubdirectorWithoutTheBackdatingPermission_whenAskingIfMayRegisterBackdatedCashPayments_thenIsFalse() {
+        callerAs("ROLE_SUBDIRECTOR");
+        when(permissionGate.allows(any(), eq(DirectApplicationPermission.REFUNDS_AND_DEBT_BLOCKS.code()))).thenReturn(true);
+
+        assertThat(resolver.currentActorMayRegisterBackdatedCashPayments()).isFalse();
+    }
+
+    @Test
+    void givenNoAuthentication_whenAskingIfMayRegisterBackdatedCashPayments_thenIsFalse() {
+        assertThat(resolver.currentActorMayRegisterBackdatedCashPayments()).isFalse();
+    }
+
     private static Authentication callerAs(String authority) {
         Authentication authentication = new UsernamePasswordAuthenticationToken("1", "n/a", AuthorityUtils.createAuthorityList(authority));
         SecurityContextHolder.getContext().setAuthentication(authentication);

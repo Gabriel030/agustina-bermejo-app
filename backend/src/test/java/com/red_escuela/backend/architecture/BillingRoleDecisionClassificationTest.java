@@ -25,33 +25,9 @@ class BillingRoleDecisionClassificationTest {
                     + "AuthenticatedRoles\\.has\\(|"
                     + "@PreAuthorize\\(\"has(Any)?Role\\([^)]*'(DIRECTOR|SUBDIRECTOR|ADMINISTRATIVO|PRECEPTOR|DOCENTE)'");
 
-    private static final Set<String> MONETARY_FIXED_TO_DIRECTOR = Set.of(
-            "payment/service/PaymentActorResolver.java");
-
-    private static final Set<String> MONETARY_DIRECTOR_OR_SUBDIRECTOR = Set.of("configuration/service/BillingActorResolver.java");
-
     @Test
-    void givenBillingSources_whenListingRoleBasedDecisions_thenEachOneIsClassifiedAsMonetaryFixedToDirectorOrDirectorOrSubdirector() throws IOException {
-        Set<String> classified = new TreeSet<>(MONETARY_FIXED_TO_DIRECTOR);
-        classified.addAll(MONETARY_DIRECTOR_OR_SUBDIRECTOR);
-
-        assertThat(filesWithRoleDecisions()).containsExactlyElementsOf(classified);
-    }
-
-    @Test
-    void givenDirectorOrSubdirectorDecisions_whenInspectingTheirSources_thenBothRolesAreAccepted() throws IOException {
-        for (String source : MONETARY_DIRECTOR_OR_SUBDIRECTOR) {
-            String content = Files.readString(BILLING_ROOT.resolve(source));
-
-            assertThat(content).contains("\"DIRECTOR\"").contains("\"SUBDIRECTOR\"");
-        }
-    }
-
-    @Test
-    void givenSubdirectorAppliesDirectly_whenInspectingDelegatingResolvers_thenTheyAskTheSingleResolver() throws IOException {
-        for (String resolver : List.of("payment/service/PaymentActorResolver.java")) {
-            assertThat(Files.readString(BILLING_ROOT.resolve(resolver))).contains("billingActorResolver.currentActorIsDirectorOrSubdirector()");
-        }
+    void givenBillingSources_whenListingRoleBasedDecisions_thenNoneRemains() throws IOException {
+        assertThat(filesWithRoleDecisions()).isEmpty();
     }
 
     @Test

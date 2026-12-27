@@ -2376,6 +2376,33 @@
         "required" : [ "absencePercent", "allowedAbsences", "classesHeld", "classesWithoutSchedule", "countableAbsences", "exceedsAbsenceLimit", "maxAbsencePercent", "pendingJustificationAbsences", "reinstated", "remainingAbsences" ],
         "type" : "object"
       },
+      "AttentionResponse" : {
+        "properties" : {
+          "environment" : {
+            "enum" : [ "PROD", "DEV" ],
+            "type" : "string"
+          },
+          "health" : {
+            "$ref" : "#/components/schemas/HealthStatusResponse"
+          },
+          "hostLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "instituteId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastReportAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "environment", "health", "instituteId", "name" ],
+        "type" : "object"
+      },
       "AttributeProspectRequest" : {
         "properties" : {
           "channel" : {
@@ -11700,6 +11727,30 @@
         "required" : [ "attempts", "deadLetteredAt", "eventType", "listenerId", "publicationDate", "publicationId" ],
         "type" : "object"
       },
+      "EventResponse" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fromState" : {
+            "enum" : [ "OK", "WARNING", "CRITICAL", "STALE", "OFFLINE", "NEVER", null ],
+            "type" : [ "string", "null" ]
+          },
+          "reasons" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "toState" : {
+            "enum" : [ "OK", "WARNING", "CRITICAL", "STALE", "OFFLINE", "NEVER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "reasons", "toState" ],
+        "type" : "object"
+      },
       "ExamBoardFinalGradeEntryRequest" : {
         "properties" : {
           "absent" : {
@@ -14251,6 +14302,26 @@
         "required" : [ "documentNumber", "email", "fullName", "phone", "relationship" ],
         "type" : "object"
       },
+      "HealthStatusResponse" : {
+        "properties" : {
+          "reasons" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "since" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "OK", "WARNING", "CRITICAL", "STALE", "OFFLINE", "NEVER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "reasons", "since", "state" ],
+        "type" : "object"
+      },
       "HistoryCell" : {
         "properties" : {
           "attendanceId" : {
@@ -14908,6 +14979,59 @@
         "required" : [ "amount", "dueDate", "period", "status" ],
         "type" : "object"
       },
+      "InstanceHealthResponse" : {
+        "properties" : {
+          "availability30dPercent" : {
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "availability7dPercent" : {
+            "oneOf" : [ {
+              "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+              "maximum" : 100,
+              "minimum" : 0,
+              "type" : "number"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "evaluatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastReport" : {
+            "$ref" : "#/components/schemas/InstanceLastReportResponse"
+          },
+          "reasons" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "recentEvents" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EventResponse"
+            },
+            "type" : "array"
+          },
+          "since" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "OK", "WARNING", "CRITICAL", "STALE", "OFFLINE", "NEVER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "evaluatedAt", "lastReport", "reasons", "recentEvents", "since", "state" ],
+        "type" : "object"
+      },
       "InstanceLastReportResponse" : {
         "properties" : {
           "lastHour" : {
@@ -15202,12 +15326,19 @@
             "enum" : [ "PROD", "DEV" ],
             "type" : "string"
           },
+          "health" : {
+            "$ref" : "#/components/schemas/HealthStatusResponse"
+          },
           "hostLabel" : {
             "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "lastReportAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           },
           "lastSeenAt" : {
             "format" : "date-time",
@@ -15232,7 +15363,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "connectionState", "environment", "id", "modules", "name", "pendingChanges", "webAddress" ],
+        "required" : [ "connectionState", "environment", "health", "id", "modules", "name", "pendingChanges", "webAddress" ],
         "type" : "object"
       },
       "InstituteSettingChangeResponse" : {
@@ -21692,6 +21823,33 @@
           }
         },
         "required" : [ "id", "status", "statusChangedAt" ],
+        "type" : "object"
+      },
+      "PlatformOverviewResponse" : {
+        "properties" : {
+          "attention" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AttentionResponse"
+            },
+            "type" : "array"
+          },
+          "counts" : {
+            "additionalProperties" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
+          "environment" : {
+            "enum" : [ "PROD", "DEV" ],
+            "type" : "string"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attention", "counts", "environment", "total" ],
         "type" : "object"
       },
       "PolicyViolation" : {
@@ -143455,6 +143613,153 @@
         "tags" : [ "platform-institute-controller" ]
       }
     },
+    "/platform/institutes/{instituteId}/health" : {
+      "get" : {
+        "operationId" : "PlatformInstanceHealth_findHealth",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "instituteId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstanceHealthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "platform-instance-health-controller" ]
+      }
+    },
     "/platform/institutes/{instituteId}/last-report" : {
       "get" : {
         "operationId" : "PlatformInstanceLastReport_findLastReport",
@@ -143600,6 +143905,154 @@
           }
         },
         "tags" : [ "platform-instance-last-report-controller" ]
+      }
+    },
+    "/platform/overview" : {
+      "get" : {
+        "operationId" : "PlatformOverview_findOverview",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "environment",
+          "required" : false,
+          "schema" : {
+            "default" : "PROD",
+            "enum" : [ "PROD", "DEV" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlatformOverviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "platform-overview-controller" ]
       }
     },
     "/platform/provisioning/first-director" : {

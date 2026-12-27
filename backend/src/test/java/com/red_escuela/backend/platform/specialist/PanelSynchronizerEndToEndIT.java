@@ -88,6 +88,8 @@ class PanelSynchronizerEndToEndIT extends AbstractPanelEndToEndIT {
         jdbc.update("delete from platform_institute_feature_change");
         jdbc.update("delete from platform_institute_module");
         jdbc.update("delete from platform_institute_credential");
+        jdbc.update("delete from platform_instance_health_event");
+        jdbc.update("delete from platform_instance_health");
         jdbc.update("delete from platform_institute");
         jdbc.update("update platform_feature set enabled = true, version = 0, updated_by_id = null where code = 'ANALYTICS'");
         jdbc.update("delete from feature_change_log");
