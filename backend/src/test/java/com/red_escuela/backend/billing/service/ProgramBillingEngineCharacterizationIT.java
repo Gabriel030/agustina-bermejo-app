@@ -7,6 +7,7 @@ import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingSimulation;
 import com.red_escuela.backend.billing.run.service.CreateAdHocInvoiceForProgramEnrollmentTransaction;
+import com.red_escuela.backend.billing.simulation.domain.HypotheticalPayment;
 import com.red_escuela.backend.billing.simulation.service.FeeSimulationService;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.shared.domain.Currency;
@@ -124,7 +125,7 @@ class ProgramBillingEngineCharacterizationIT extends AbstractInvoiceSequenceTest
     void theSimulationOfTheMonthReportsItsDueDateAndVerdictWithoutPersistingAnything() {
         Long enrollment = enrolledInApril(true);
 
-        FeeSimulationService.FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollment, APRIL);
+        FeeSimulationService.FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollment, APRIL, HypotheticalPayment.none());
 
         assertThat(simulation.charges()).extracting(FeeSimulationService.SimulatedCharge::feeType).containsExactly(FeeType.MONTHLY_INSTALLMENT);
         assertThat(simulation.charges().get(0).dueDate()).isEqualTo(date(2026, 4, 13));

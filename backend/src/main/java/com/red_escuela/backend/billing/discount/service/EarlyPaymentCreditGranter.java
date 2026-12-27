@@ -86,6 +86,9 @@ public class EarlyPaymentCreditGranter {
         if (line.getFeeType() != FeeType.MONTHLY_INSTALLMENT || line.getPeriod() == null) {
             return false;
         }
+        if (EarlyPaymentDeadline.isPastDueDate(settlement.paymentDate(), invoice.getDueDate())) {
+            return false;
+        }
         if (grantRepository.existsByInvoiceLineIdAndPaymentAllocationId(line.getId(), settlement.allocationId())) {
             return false;
         }
