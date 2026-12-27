@@ -12,6 +12,8 @@ const INSTITUTES = [
     appVersion: '1.42.0',
     lastSeenAt: '2026-12-18T10:02:00',
     connectionState: 'CONNECTED',
+    health: { state: 'OK', since: '2026-12-18T09:00:00', reasons: [] },
+    lastReportAt: '2026-12-18T10:02:00',
     modules: [
       { code: 'BILLING', enabled: true, mode: 'FULL', version: 3 },
       { code: 'PAYMENT_METHOD_GATEWAY', enabled: true, mode: 'OFF', version: 1 },
@@ -27,6 +29,8 @@ const INSTITUTES = [
     appVersion: '1.42.0',
     lastSeenAt: '2026-12-18T10:00:00',
     connectionState: 'CONNECTED',
+    health: { state: 'WARNING', since: '2026-12-18T09:30:00', reasons: ['Disco libre 21 % (amarillo < 25 %)', 'p95 1,3 s (amarillo > 1 s)'] },
+    lastReportAt: '2026-12-18T10:02:00',
     modules: [
       { code: 'BILLING', enabled: true, mode: 'FULL', version: 3 },
       { code: 'ANALYTICS', enabled: false, mode: 'OFF', version: 1 },
@@ -42,6 +46,8 @@ const INSTITUTES = [
     appVersion: '1.41.2',
     lastSeenAt: '2026-12-18T09:12:00',
     connectionState: 'OFFLINE',
+    health: { state: 'OFFLINE', since: '2026-12-18T09:00:00', reasons: ['Sin reporte hace 42 min (umbral: 15 min)'] },
+    lastReportAt: '2026-12-18T10:02:00',
     modules: [{ code: 'BILLING', enabled: true, mode: 'MIRROR', version: 2 }],
     pendingChanges: [],
   },
@@ -54,10 +60,38 @@ const INSTITUTES = [
     appVersion: '1.43.0-SNAPSHOT',
     lastSeenAt: '2026-12-18T10:05:00',
     connectionState: 'CONNECTED',
+    health: { state: 'OK', since: '2026-12-18T09:00:00', reasons: [] },
+    lastReportAt: '2026-12-18T10:02:00',
     modules: [{ code: 'BILLING', enabled: true, mode: 'FULL', version: 3 }],
     pendingChanges: [],
   },
 ];
+
+function overviewOf(environment) {
+  const institutes = INSTITUTES.filter((institute) => institute.environment === environment);
+  const counts = { OK: 0, WARNING: 0, CRITICAL: 0, STALE: 0, OFFLINE: 0, NEVER: 0 };
+  institutes.forEach((institute) => {
+    counts[institute.health.state] += 1;
+  });
+  const attention = institutes
+    .filter((institute) => !['OK', 'NEVER'].includes(institute.health.state))
+    .map((institute) => ({ instituteId: institute.id, name: institute.name, environment: institute.environment, hostLabel: institute.hostLabel, health: institute.health, lastReportAt: institute.lastReportAt }));
+  return { environment, total: institutes.length, counts, attention };
+}
+
+function healthOf(id) {
+  const institute = INSTITUTES.find((item) => item.id === id);
+  return {
+    state: institute.health.state,
+    since: institute.health.since,
+    evaluatedAt: '2026-12-18T10:03:00',
+    reasons: institute.health.reasons,
+    lastReport: { report: null, lastHour: null },
+    recentEvents: [{ fromState: null, toState: institute.health.state, at: institute.health.since, reasons: institute.health.reasons }],
+    availability7dPercent: 99.2,
+    availability30dPercent: 98.7,
+  };
+}
 
 const CHANGES = {
   content: [
@@ -109,7 +143,9 @@ export function platformBrowserHandlers() {
       const environment = new URL(request.url).searchParams.get('environment');
       return HttpResponse.json(environment ? INSTITUTES.filter((institute) => institute.environment === environment) : INSTITUTES);
     }),
-    http.get(`${API}/platform/institutes/:id/feature-changes`, () => HttpResponse.json(CHANGES)),
+http.get(`${API}/platform/overview`, ({ request }) => HttpResponse.json(overviewOf(new URL(request.url).searchParams.get('environment') ?? 'PROD'))),
+http.get(`${API}/platform/institutes/:id/health`, ({ params }) => HttpResponse.json(healthOf(Number(params.id)))),
+http.get(`${API}/platform/institutes/:id/feature-changes`, () => HttpResponse.json(CHANGES)),
     http.put(`${API}/platform/institutes/:id/features/:code`, () => HttpResponse.json(CHANGES.content[0], { status: 202 })),
     http.post(`${API}/platform/institutes/:id/credential/regeneration`, ({ params }) =>
       HttpResponse.json({ instituteId: Number(params.id), credential: 'ic_credencial_regenerada_de_demostracion' }, { status: 201 }),
@@ -121,7 +157,7 @@ export function platformBrowserHandlers() {
     http.post(`${API}/platform/institutes`, async ({ request }) => {
       const body = await request.json();
       return HttpResponse.json(
-        { institute: { ...INSTITUTES[0], id: 5, name: body.name, webAddress: body.webAddress, environment: body.environment ?? 'PROD', hostLabel: body.hostLabel ?? null, modules: [], pendingChanges: [], connectionState: 'NEVER_CONNECTED' }, credential: 'ic_ejemplo_de_credencial_de_demostracion' },
+        { institute: { ...INSTITUTES[0], id: 5, name: body.name, webAddress: body.webAddress, environment: body.environment ?? 'PROD', hostLabel: body.hostLabel ?? null, modules: [], pendingChanges: [], connectionState: 'NEVER_CONNECTED', health: { state: 'NEVER', since: '2026-12-18T10:05:00', reasons: [] }, lastReportAt: null }, credential: 'ic_ejemplo_de_credencial_de_demostracion' },
         { status: 201 },
       );
     }),

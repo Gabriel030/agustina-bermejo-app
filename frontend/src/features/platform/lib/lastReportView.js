@@ -3,17 +3,9 @@ import { formatDecimal, formatPercent } from '@/lib/formatNumber';
 export const NO_DATA = 'Sin dato';
 export const NOT_MEASURED = 'Sin medir';
 
-const FALLBACK_INTERVAL_SECONDS = 60;
-const STALE_INTERVAL_MULTIPLIER = 3;
-
 export function reportAgeSeconds(report, now = Date.now()) {
   const reference = report.receivedAt ?? report.sampledAt;
   return Math.max(0, Math.floor((now - new Date(reference).getTime()) / 1000));
-}
-
-export function isReportStale(report, now = Date.now()) {
-  const interval = report.intervalSeconds ?? FALLBACK_INTERVAL_SECONDS;
-  return reportAgeSeconds(report, now) > STALE_INTERVAL_MULTIPLIER * interval;
 }
 
 export function formatAge(seconds) {

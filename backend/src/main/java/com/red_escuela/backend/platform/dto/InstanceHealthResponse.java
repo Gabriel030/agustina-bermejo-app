@@ -1,0 +1,37 @@
+package com.red_escuela.backend.platform.dto;
+
+import com.red_escuela.backend.platform.domain.HealthEvent;
+import com.red_escuela.backend.platform.domain.HealthState;
+import com.red_escuela.backend.platform.domain.InstanceHealthView;
+import com.red_escuela.backend.shared.domain.Percentage;
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.lang.Nullable;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public record InstanceHealthResponse(
+        HealthState state,
+        LocalDateTime since,
+        LocalDateTime evaluatedAt,
+        List<String> reasons,
+        InstanceLastReportResponse lastReport,
+        List<EventResponse> recentEvents,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable Percentage availability7dPercent,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable Percentage availability30dPercent) {
+
+    public record EventResponse(@Nullable HealthState fromState, HealthState toState, LocalDateTime at, List<String> reasons) {
+    }
+
+    public static InstanceHealthResponse of(InstanceHealthView view) {
+        List<EventResponse> events = view.recentEvents().stream().map(InstanceHealthResponse::eventOf).toList();
+        return new InstanceHealthResponse(
+                view.state(), view.since(), view.evaluatedAt(), view.reasons(),
+                InstanceLastReportResponse.of(view.lastReport()), events,
+                view.availability7d().orElse(null), view.availability30d().orElse(null));
+    }
+
+    private static EventResponse eventOf(HealthEvent event) {
+        return new EventResponse(event.fromState(), event.toState(), event.at(), event.reasons());
+    }
+}

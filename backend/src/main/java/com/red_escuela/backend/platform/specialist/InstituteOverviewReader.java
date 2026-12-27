@@ -1,5 +1,6 @@
 package com.red_escuela.backend.platform.specialist;
 
+import com.red_escuela.backend.platform.domain.HealthStatus;
 import com.red_escuela.backend.platform.domain.InstituteEnvironment;
 import com.red_escuela.backend.platform.domain.InstituteOverview;
 import com.red_escuela.backend.platform.domain.InstituteFeatureChangeStatus;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -24,16 +26,19 @@ public class InstituteOverviewReader {
     private final PlatformInstituteModuleRepository moduleRepository;
     private final PlatformInstituteFeatureChangeRepository changeRepository;
     private final InstituteOverviewAssembler overviewAssembler;
+    private final InstituteHealthStatusReader statusReader;
 
     public InstituteOverviewReader(
             PlatformInstituteRepository instituteRepository,
             PlatformInstituteModuleRepository moduleRepository,
             PlatformInstituteFeatureChangeRepository changeRepository,
-            InstituteOverviewAssembler overviewAssembler) {
+            InstituteOverviewAssembler overviewAssembler,
+            InstituteHealthStatusReader statusReader) {
         this.instituteRepository = instituteRepository;
         this.moduleRepository = moduleRepository;
         this.changeRepository = changeRepository;
         this.overviewAssembler = overviewAssembler;
+        this.statusReader = statusReader;
     }
 
     @Transactional(readOnly = true)
@@ -53,9 +58,12 @@ public class InstituteOverviewReader {
         Map<Long, List<PlatformInstituteFeatureChange>> pendingByInstitute = changeRepository
                 .findByInstituteIdInAndStatusOrderByIdAsc(instituteIds, InstituteFeatureChangeStatus.PENDING).stream()
                 .collect(Collectors.groupingBy(PlatformInstituteFeatureChange::getInstituteId));
+        Map<Long, HealthStatus> statuses = statusReader.statusesOf(institutes);
+        Map<Long, LocalDateTime> lastReports = statusReader.lastReportTimesOf(institutes);
         return institutes.stream()
                 .map(institute -> overviewAssembler.assemble(
-                        institute, modulesByInstitute.getOrDefault(institute.getId(), List.of()), pendingByInstitute.getOrDefault(institute.getId(), List.of())))
+                        institute, modulesByInstitute.getOrDefault(institute.getId(), List.of()), pendingByInstitute.getOrDefault(institute.getId(), List.of()),
+                        statuses.get(institute.getId()), lastReports.get(institute.getId())))
                 .toList();
     }
 }

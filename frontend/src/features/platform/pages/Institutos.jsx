@@ -11,13 +11,15 @@ import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PlatformOverviewStrip } from '@/features/platform/components/PlatformOverviewStrip';
 import { useInstitutes } from '@/features/platform/hooks/useInstitutes';
 import { buildInstituteColumns } from '@/features/platform/components/instituteColumns';
+import { HEALTH_FILTERS, countByFilter } from '@/features/platform/lib/instanceHealth';
 import { ENVIRONMENT_LABELS, PLATFORM_BASE_PATH } from '@/features/platform/lib/instituteView';
 
 const DEFAULT_ENVIRONMENT = 'PROD';
 const TITLE = 'Institutos';
-const DESCRIPTION = 'Estado de conexión y módulos de cada instituto.';
+const DESCRIPTION = 'Salud, estado de conexión y módulos de cada instituto.';
 
 function matches(institute, needle) {
   if (!needle) return true;
@@ -41,23 +43,24 @@ export function Institutos() {
   const [environment, setEnvironment] = useState(DEFAULT_ENVIRONMENT);
   const query = useInstitutes(environment);
   const [search, setSearch] = useState('');
-  const [state, setState] = useState(null);
+  const [healthFilter, setHealthFilter] = useState(null);
   const [columnFilters, setColumnFilters] = useState([]);
   const columns = useMemo(() => buildInstituteColumns(PLATFORM_BASE_PATH), []);
   const institutes = useMemo(() => query.data ?? [], [query.data]);
   const needle = search.trim().toLowerCase();
-  const connected = institutes.filter((institute) => institute.connectionState === 'CONNECTED').length;
-  const offline = institutes.filter((institute) => institute.connectionState === 'OFFLINE').length;
+  const attention = countByFilter(institutes, 'ATTENTION');
+  const offline = countByFilter(institutes, 'OFFLINE');
   const rows = useMemo(
-    () => institutes.filter((institute) => matches(institute, needle) && (!state || institute.connectionState === state)),
-    [institutes, needle, state],
+    () => institutes.filter((institute) => matches(institute, needle) && (!healthFilter || HEALTH_FILTERS[healthFilter](institute))),
+    [institutes, needle, healthFilter],
   );
-  const activeFilters = countActiveFilters(columnFilters) + (needle ? 1 : 0) + (state ? 1 : 0);
+  const activeFilters = countActiveFilters(columnFilters) + (needle ? 1 : 0) + (healthFilter ? 1 : 0);
   const clearFilters = () => {
     setSearch('');
-    setState(null);
+    setHealthFilter(null);
     setColumnFilters([]);
   };
+  const toggleHealthFilter = (filter) => setHealthFilter(healthFilter === filter ? null : filter);
   const goToRegister = () => navigate(`${PLATFORM_BASE_PATH}/institutos/nuevo`);
   const countOf = (value) => (query.data ? value : '–');
   const registerAction = (
@@ -88,11 +91,12 @@ export function Institutos() {
           ))}
         </TabsList>
       </Tabs>
+      {!isEmpty && <PlatformOverviewStrip environment={environment} />}
       {!isEmpty && (
-        <KpiSegmentedGroup label="Filtrar por estado de conexión">
-          <KpiFilterChip variant="segmented" label="Todos" count={countOf(institutes.length)} pressed={!state} onClick={() => setState(null)} />
-          <KpiFilterChip variant="segmented" label="Conectados" count={countOf(connected)} pressed={state === 'CONNECTED'} onClick={() => setState(state === 'CONNECTED' ? null : 'CONNECTED')} />
-          <KpiFilterChip variant="segmented" label="Sin conexión" count={countOf(offline)} pressed={state === 'OFFLINE'} onClick={() => setState(state === 'OFFLINE' ? null : 'OFFLINE')} />
+        <KpiSegmentedGroup label="Filtrar por estado de salud">
+          <KpiFilterChip variant="segmented" label="Todos" count={countOf(institutes.length)} pressed={!healthFilter} onClick={() => setHealthFilter(null)} />
+          <KpiFilterChip variant="segmented" label="Con atención" count={countOf(attention)} pressed={healthFilter === 'ATTENTION'} onClick={() => toggleHealthFilter('ATTENTION')} />
+          <KpiFilterChip variant="segmented" label="Sin conexión" count={countOf(offline)} pressed={healthFilter === 'OFFLINE'} onClick={() => toggleHealthFilter('OFFLINE')} />
         </KpiSegmentedGroup>
       )}
       <div className="flex flex-col gap-3">
@@ -114,7 +118,7 @@ export function Institutos() {
           onRetry={query.refetch}
           errorMessage="No pudimos cargar los institutos."
           caption="Institutos"
-          minWidth={980}
+          minWidth={1100}
           columnFilters={columnFilters}
           onColumnFiltersChange={setColumnFilters}
           onRowClick={(institute) => navigate(`${PLATFORM_BASE_PATH}/institutos/${institute.id}`)}

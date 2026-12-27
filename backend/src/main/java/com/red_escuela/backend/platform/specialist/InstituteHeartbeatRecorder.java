@@ -28,6 +28,7 @@ public class InstituteHeartbeatRecorder {
     private final InstituteAdminCommandResolver adminCommandResolver;
     private final InstituteBrandingCommandResolver brandingCommandResolver;
     private final InstanceSampleRecorder sampleRecorder;
+    private final InstanceHealthKeeper healthKeeper;
     private final Clock clock;
 
     public InstituteHeartbeatRecorder(
@@ -38,6 +39,7 @@ public class InstituteHeartbeatRecorder {
             InstituteAdminCommandResolver adminCommandResolver,
             InstituteBrandingCommandResolver brandingCommandResolver,
             InstanceSampleRecorder sampleRecorder,
+            InstanceHealthKeeper healthKeeper,
             Clock clock) {
         this.instituteRepository = instituteRepository;
         this.moduleRepository = moduleRepository;
@@ -46,6 +48,7 @@ public class InstituteHeartbeatRecorder {
         this.adminCommandResolver = adminCommandResolver;
         this.brandingCommandResolver = brandingCommandResolver;
         this.sampleRecorder = sampleRecorder;
+        this.healthKeeper = healthKeeper;
         this.clock = clock;
     }
 
@@ -73,5 +76,6 @@ public class InstituteHeartbeatRecorder {
         brandingCommandResolver.resolve(instituteId, heartbeat.brandingOutcomes(), now);
         Optional.ofNullable(heartbeat.metrics())
                 .ifPresent(metrics -> sampleRecorder.recordSampleOnce(instituteId, heartbeat.appVersion(), metrics));
+        healthKeeper.reassess(instituteId);
     }
 }
