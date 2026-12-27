@@ -1,9 +1,12 @@
 package com.red_escuela.backend.platform.specialist;
 
+import com.red_escuela.backend.platform.domain.HealthAreaAssessment;
 import com.red_escuela.backend.platform.domain.HealthEvent;
+import com.red_escuela.backend.platform.domain.HealthReadings;
 import com.red_escuela.backend.platform.domain.HealthState;
 import com.red_escuela.backend.platform.domain.HealthStatus;
 import com.red_escuela.backend.platform.domain.InstanceAvailability;
+import com.red_escuela.backend.platform.domain.InstanceHealthAssessor;
 import com.red_escuela.backend.platform.domain.InstanceHealthView;
 import com.red_escuela.backend.platform.domain.InstanceLastReportView;
 import com.red_escuela.backend.platform.entity.PlatformInstanceHealth;
@@ -32,6 +35,8 @@ public class InstanceHealthReader {
     private final PlatformInstanceHealthRepository healthRepository;
     private final PlatformInstanceHealthEventRepository eventRepository;
     private final InstanceLastReportReader lastReportReader;
+    private final HealthReadingsReader readingsReader;
+    private final HealthSettings settings;
     private final Clock clock;
 
     public InstanceHealthReader(
@@ -39,11 +44,15 @@ public class InstanceHealthReader {
             PlatformInstanceHealthRepository healthRepository,
             PlatformInstanceHealthEventRepository eventRepository,
             InstanceLastReportReader lastReportReader,
+            HealthReadingsReader readingsReader,
+            HealthSettings settings,
             Clock clock) {
         this.instituteRepository = instituteRepository;
         this.healthRepository = healthRepository;
         this.eventRepository = eventRepository;
         this.lastReportReader = lastReportReader;
+        this.readingsReader = readingsReader;
+        this.settings = settings;
         this.clock = clock;
     }
 
@@ -56,11 +65,18 @@ public class InstanceHealthReader {
         HealthStatus status = stored.map(PlatformInstanceHealth::status).orElseGet(() -> HealthStatus.neverReported(institute.getCreatedAt()));
         LocalDateTime evaluatedAt = stored.map(PlatformInstanceHealth::getEvaluatedAt).orElse(now);
         InstanceLastReportView lastReport = lastReportReader.read(instituteId);
+        List<HealthAreaAssessment> areas = areasOf(institute, now);
         return new InstanceHealthView(
-                status.state(), status.since(), evaluatedAt, status.reasons(), lastReport,
+                status.state(), status.since(), evaluatedAt, status.reasons(), areas, lastReport,
                 recentEventsOf(instituteId),
                 availability(instituteId, now, SHORT_AVAILABILITY_DAYS),
                 availability(instituteId, now, LONG_AVAILABILITY_DAYS));
+    }
+
+    private List<HealthAreaAssessment> areasOf(PlatformInstitute institute, LocalDateTime now) {
+        InstanceHealthAssessor assessor = new InstanceHealthAssessor(settings.thresholds());
+        HealthReadings readings = readingsReader.read(institute.getId());
+        return assessor.assess(institute.getLastSeenAt(), institute.getReportIntervalSeconds(), readings, now).areas();
     }
 
     private List<HealthEvent> recentEventsOf(Long instituteId) {
