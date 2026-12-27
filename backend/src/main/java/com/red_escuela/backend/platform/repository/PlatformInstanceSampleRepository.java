@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +18,18 @@ public interface PlatformInstanceSampleRepository extends JpaRepository<Platform
     Optional<PlatformInstanceSample> findFirstByInstituteIdOrderBySampledAtDesc(Long instituteId);
 
     List<PlatformInstanceSample> findByInstituteIdAndSampledAtGreaterThanEqual(Long instituteId, LocalDateTime from);
+
+    List<PlatformInstanceSample> findByInstituteIdAndSampledAtGreaterThanEqualOrderBySampledAtDesc(Long instituteId, LocalDateTime from);
+
+    @Query("select sample.instituteId as instituteId, max(sample.sampledAt) as sampledAt from PlatformInstanceSample sample where sample.instituteId in :instituteIds group by sample.instituteId")
+    List<LatestSampleTime> findLatestSampleTimes(@Param("instituteIds") Collection<Long> instituteIds);
+
+    interface LatestSampleTime {
+
+        Long getInstituteId();
+
+        LocalDateTime getSampledAt();
+    }
 
     @Modifying
     @Query(value = """

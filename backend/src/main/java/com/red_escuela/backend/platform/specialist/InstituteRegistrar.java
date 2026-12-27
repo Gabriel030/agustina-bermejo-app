@@ -1,6 +1,7 @@
 package com.red_escuela.backend.platform.specialist;
 
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.platform.domain.HealthStatus;
 import com.red_escuela.backend.platform.domain.RegisterInstituteCommand;
 import com.red_escuela.backend.platform.domain.RegisteredInstitute;
 import com.red_escuela.backend.platform.entity.PlatformInstitute;
@@ -61,7 +62,7 @@ public class InstituteRegistrar {
         if (command.firstAdmin() != null) {
             adminCommandRequester.requestFirstAdmin(institute.getId(), command.firstAdmin());
         }
-        return new RegisteredInstitute(overviewAssembler.assemble(institute, List.of(), List.of()), credential);
+        return new RegisteredInstitute(overviewAssembler.assemble(institute, List.of(), List.of(), HealthStatus.neverReported(now), null), credential);
     }
 
     private static String hostLabelOf(RegisterInstituteCommand command) {
