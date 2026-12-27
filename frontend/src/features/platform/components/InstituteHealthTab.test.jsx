@@ -104,7 +104,20 @@ describe('InstituteHealthTab', () => {
     expect(screen.queryByText('Bien')).not.toBeInTheDocument();
   });
 
-  it('showsAvailabilityOfTheLastSevenAndThirtyDays', async () => {
+it('namesTheCurrentStateNextToTheReportAge', async () => {
+  serveHealth({ state: 'CRITICAL', reasons: [] });
+  renderWithProviders(<InstituteHealthTab instituteId={1} />);
+  expect(await screen.findByText('Crítico')).toBeInTheDocument();
+});
+
+it('offersTheDiagnosisGuideWhenTheInstanceIsOffline', async () => {
+  serveHealth({ state: 'OFFLINE', reasons: ['Sin reporte hace 20 min'] });
+  renderWithProviders(<InstituteHealthTab instituteId={1} />);
+  expect(await screen.findByText('Cómo diagnosticarlo')).toBeInTheDocument();
+  expect(screen.getByText('Ya salió el aviso por Telegram.')).toBeInTheDocument();
+});
+
+it('showsAvailabilityOfTheLastSevenAndThirtyDays', async () => {
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
     const availability = await section('Disponibilidad');
     expect(availability.getByText('99,5 %')).toBeInTheDocument();

@@ -13,6 +13,7 @@ import { HealthStateBanner } from '@/features/platform/components/HealthStateBan
 import { LastReportSection } from '@/features/platform/components/LastReportSection';
 import { useInstituteHealth } from '@/features/platform/hooks/useInstituteHealth';
 import { applicationItems, databaseItems, httpItems, lastHourItems, serverItems } from '@/features/platform/lib/lastReportItems';
+import { healthStateOf } from '@/features/platform/lib/instanceHealth';
 import { formatAge, milliseconds, reportAgeSeconds, valueOrNoData } from '@/features/platform/lib/lastReportView';
 
 const ROUTE_COLUMNS = [
@@ -26,7 +27,7 @@ const ROUTE_COLUMNS = [
 function NeverReported() {
   return (
     <Card className="p-12">
-      <EmptyState icon={Activity} title="Todavía no hay reportes" description="Esta instancia todavía no envió reportes de métricas" />
+      <EmptyState icon={Activity} title="Todavía no reportó" description="Cargá la credencial en el .env de esa instalación y reiniciá el backend. El primer reporte llega en un minuto." />
     </Card>
   );
 }
@@ -45,11 +46,13 @@ function RoutesTable({ routes }) {
   );
 }
 
-function ReportHeader({ report, ageSeconds }) {
+function ReportHeader({ report, ageSeconds, state }) {
+  const health = healthStateOf(state);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <Clock aria-hidden="true" className="size-4.5 text-ink-soft" />
       <h2 className="font-heading text-size-18 font-semibold text-ink">Último reporte hace {formatAge(ageSeconds)}</h2>
+      <StatusPill tone={health.tone}>{health.label}</StatusPill>
       {report.appVersion && <StatusPill tone="neutral" icon={null}>Versión {report.appVersion}</StatusPill>}
       {report.partial && <StatusPill tone="warning">Reporte parcial</StatusPill>}
     </div>
@@ -64,7 +67,7 @@ function LastReportBlocks({ health }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <ReportHeader report={report} ageSeconds={ageSeconds} />
+      <ReportHeader report={report} ageSeconds={ageSeconds} state={health.state} />
       <HealthStateBanner state={health.state} reasons={health.reasons} ageSeconds={ageSeconds} />
       <HealthAreaSummary report={report} state={health.state} />
       <h2 className="font-heading text-size-18 font-semibold text-ink">Detalle del último reporte</h2>

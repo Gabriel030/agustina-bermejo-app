@@ -7,6 +7,14 @@ function SilenceNotice({ state, ageSeconds }) {
   return (
     <Notice tone={tone} icon={WifiOff} role="alert">
       Sin reporte hace {formatAge(ageSeconds)}; los datos son del último reporte
+      <details className="mt-2">
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Cómo diagnosticarlo</summary>
+        <ul className="list-disc pl-5">
+          <li>Ya salió el aviso por Telegram.</li>
+          <li>Desde acá no se sabe si cayó la aplicación o el equipo: revisá el latido externo.</li>
+          <li>Para entrar al servidor: Tailscale y SSH; guía «Qué hacer ante una caída».</li>
+        </ul>
+      </details>
     </Notice>
   );
 }

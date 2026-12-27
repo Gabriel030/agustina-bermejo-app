@@ -12,7 +12,7 @@ export function buildInstituteColumns(basePath) {
       meta: { rowHeader: true, cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'Instituto', headerClassName: 'w-[22%]' },
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col whitespace-normal">
-          <Link to={`${basePath}/institutos/${row.original.id}`} className="font-bold text-ink hover:underline">
+          <Link to={`${basePath}/institutos/${row.original.id}`} className="inline-flex min-h-11 items-center font-bold text-ink hover:underline">
             {row.original.name}
           </Link>
           <span className="break-all text-size-12 text-ink-faint">{webAddressLine(row.original)}</span>
@@ -54,8 +54,8 @@ export function buildInstituteColumns(basePath) {
             {summary.more > 0 && <StatusPill tone="neutral" icon={null}>+{summary.more}</StatusPill>}
           </span>
         );
-  },
-},
+      },
+    },
     {
       id: 'modules',
       header: 'Módulos activos',

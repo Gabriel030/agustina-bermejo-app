@@ -20,7 +20,7 @@ describe('InstituteHealthTab with null contract fields', () => {
 
   it('showsEmptyStateWhenTheInstanceNeverReported', () => {
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
-    expect(screen.getByText('Esta instancia todavía no envió reportes de métricas')).toBeInTheDocument();
+    expect(screen.getByText('Cargá la credencial en el .env de esa instalación y reiniciá el backend. El primer reporte llega en un minuto.')).toBeInTheDocument();
   });
 
   it('neverReportedStateHasNoAxeViolations', async () => {
