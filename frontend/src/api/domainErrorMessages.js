@@ -465,6 +465,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   DIRECTOR_APPROVAL_REQUEST_ALREADY_ACTIVE: 'Ya hay un pedido de aprobación en curso.',
   ELECTIVE_GROUP_ALREADY_EXISTS: 'Ese grupo de optativas ya existe.',
   ELECTIVE_GROUP_IN_USE: 'El grupo de optativas está en uso y no se puede modificar.',
+  PROGRAM_COHORT_DEACTIVATED: 'La cohorte está inactiva: reactivala para poder abrirla.',
   ELECTIVE_RANGE_LOCKED: 'La carrera tiene alumnos cursando: el rango de un grupo electivo solo se cambia con una corrección del plan.',
   PROGRAM_HAS_ENROLLED_STUDENTS: 'La carrera tiene alumnos cursando: para desactivarla hace falta dejar un motivo.',
   ENROLLMENT_FEE_EXEMPTION_ALREADY_EXISTS: 'La exención de matrícula ya existe.',

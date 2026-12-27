@@ -59,6 +59,14 @@ export function useOpenCohort() {
   });
 }
 
+export function useSetCohortActive() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ cohortId, active }) => apiFetch(`/cohorts/${cohortId}/${active ? 'reactivate' : 'deactivate'}`, { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-cohorts'] }),
+  });
+}
+
 export function useCreateCohort() {
   const queryClient = useQueryClient();
   return useMutation({
