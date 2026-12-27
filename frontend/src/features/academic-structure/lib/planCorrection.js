@@ -6,6 +6,7 @@ export const CORRECTION_TYPE_LABELS = {
   UPDATE_SUBJECT: 'Modificó una materia',
   ADD_SUBJECT: 'Agregó una materia',
   DEACTIVATE_SUBJECT: 'Quitó una materia',
+  UPDATE_ELECTIVE_RANGE: 'Cambió el rango de un grupo electivo',
 };
 
 export const REASON_MIN_LENGTH = 10;

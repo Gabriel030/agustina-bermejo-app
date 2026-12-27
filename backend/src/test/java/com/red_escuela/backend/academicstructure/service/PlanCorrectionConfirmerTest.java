@@ -45,7 +45,7 @@ class PlanCorrectionConfirmerTest {
 
     private static PlanCorrectionRequest request(String reason, String fingerprint) {
         return new PlanCorrectionRequest(PlanCorrectionType.REMOVE_PREREQUISITE, 10L, 11L, null, null, null, null,
-                null, reason, fingerprint);
+                null, null, null, reason, fingerprint);
     }
 
     @Test

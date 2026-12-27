@@ -5,6 +5,8 @@ import com.red_escuela.backend.academicstructure.dto.PlanCorrectionRequest;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.entity.ProgramSubject;
 import com.red_escuela.backend.academicstructure.exception.PlanCorrectionInvalidException;
+import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
+import com.red_escuela.backend.academicstructure.repository.ProgramElectiveGroupRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectCorequisiteRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectPrerequisiteRepository;
 import com.red_escuela.backend.academicstructure.repository.ProgramSubjectRepository;
@@ -27,12 +29,13 @@ class PlanCorrectionApplierTest {
         programSubjectRepository = Mockito.mock(ProgramSubjectRepository.class);
         applier = new PlanCorrectionApplier(Mockito.mock(ProgramSubjectService.class), programSubjectRepository,
                 Mockito.mock(ProgramSubjectPrerequisiteRepository.class),
-                Mockito.mock(ProgramSubjectCorequisiteRepository.class));
+                Mockito.mock(ProgramSubjectCorequisiteRepository.class), Mockito.mock(ElectiveGroupService.class),
+                Mockito.mock(ProgramElectiveGroupRepository.class), Mockito.mock(CurriculumPlanRepository.class));
     }
 
     private static PlanCorrectionRequest deactivate(Long targetId) {
         return new PlanCorrectionRequest(PlanCorrectionType.DEACTIVATE_SUBJECT, targetId, null, null, null, null, null,
-                null, null, null);
+                null, null, null, null, null);
     }
 
     @Test
@@ -53,5 +56,15 @@ class PlanCorrectionApplierTest {
         assertThatThrownBy(() -> applier.apply(5L, deactivate(null)))
                 .isInstanceOf(PlanCorrectionInvalidException.class)
                 .hasMessageContaining("targetId");
+    }
+
+    @Test
+    void givenElectiveRangeWithoutMinimum_whenApplying_thenItIsRejectedNamingTheField() {
+        PlanCorrectionRequest request = new PlanCorrectionRequest(PlanCorrectionType.UPDATE_ELECTIVE_RANGE, 7L, null,
+                null, null, null, null, null, null, 3, null, null);
+
+        assertThatThrownBy(() -> applier.apply(5L, request))
+                .isInstanceOf(PlanCorrectionInvalidException.class)
+                .hasMessageContaining("minRequired");
     }
 }
