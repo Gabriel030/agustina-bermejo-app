@@ -75,6 +75,50 @@ class AnnualUpfrontDefinitionReplacementIT extends AbstractAnnualUpfrontRequestI
     }
 
     @Test
+    void givenCalculationWithTypeAndRatePercentAndNoCap_whenReplacing_thenAcceptsAndReturnsThatExactShapeWithNullCap() throws Exception {
+        DiscountDefinition current = publishAnnualPromotion();
+
+        String response = replace(current.getId(), tokenOf(director), replacement("ANNUAL_UPFRONT", 1), null)
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+
+        JsonNode created = objectMapper.readTree(response).get("created");
+        createdDefinitionIds.add(created.get("id").asLong());
+        JsonNode calculation = created.get("calculation");
+        assertThat(calculation.propertyNames()).containsExactlyInAnyOrder("type", "ratePercent");
+        assertThat(calculation.get("type").asString()).isEqualTo("PROPORTIONAL");
+        assertThat(calculation.get("ratePercent").decimalValue()).isEqualByComparingTo("15");
+        assertThat(created.hasNonNull("capPerInvoice")).isFalse();
+    }
+
+    @Test
+    void givenExplicitNullCapPerInvoice_whenReplacing_thenAcceptsItAsNoCap() throws Exception {
+        DiscountDefinition current = publishAnnualPromotion();
+        Map<String, Object> replacement = replacement("ANNUAL_UPFRONT", 1);
+        replacement.put("capPerInvoice", null);
+
+        String response = replace(current.getId(), tokenOf(director), replacement, null)
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+
+        JsonNode created = objectMapper.readTree(response).get("created");
+        createdDefinitionIds.add(created.get("id").asLong());
+        assertThat(created.hasNonNull("capPerInvoice")).isFalse();
+    }
+
+    @Test
+    void givenCalculationWithRateInsteadOfRatePercent_whenReplacing_thenRejectsAndKeepsCurrentDefinition() throws Exception {
+        DiscountDefinition current = publishAnnualPromotion();
+        Map<String, Object> replacement = replacement("ANNUAL_UPFRONT", 1);
+        Map<String, Object> legacyCalculation = new LinkedHashMap<>();
+        legacyCalculation.put("type", "PROPORTIONAL");
+        legacyCalculation.put("rate", 15);
+        replacement.put("calculation", legacyCalculation);
+
+        replace(current.getId(), tokenOf(director), replacement, null).andExpect(status().is4xxClientError());
+
+        assertThat(statusOf(current.getId())).isEqualTo("ACTIVE");
+    }
+
+    @Test
     void aReplacementThatTheCatalogRejectsLeavesTheCurrentDefinitionOpenAndPublishesNoTerms() throws Exception {
         DiscountDefinition current = publishAnnualPromotion();
         long termsBefore = count("select count(*) from annual_upfront_terms_version");

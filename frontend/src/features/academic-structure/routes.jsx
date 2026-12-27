@@ -37,7 +37,7 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'gestion-academica/asignar-evaluacion', trail: [['Gestión académica', 'gestion-academica'], ['Asignar evaluación']], element: <AdministrativoEvaluationAssignment /> },
     { roles: ['administrativo'], path: 'gestion-academica/:id', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/nueva', trail: PAGE_TRAIL, element: <CarreraWizard /> },
-    { roles: ['administrativo'], path: 'gestion-academica/carreras/:id', trail: PAGE_TRAIL, element: <CarreraDetalle /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/:id', trail: PAGE_TRAIL, element: <CarreraDetalle /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/:id/editar', trail: PAGE_TRAIL, element: <CarreraEditarDatos /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/cursos/nueva', trail: PAGE_TRAIL, element: <CursoWizard /> },
     { roles: ['administrativo'], path: 'gestion-academica/cursos/:id', trail: PAGE_TRAIL, element: <CursoDetalle /> },

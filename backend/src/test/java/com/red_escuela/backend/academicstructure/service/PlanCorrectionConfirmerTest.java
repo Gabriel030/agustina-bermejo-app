@@ -39,13 +39,13 @@ class PlanCorrectionConfirmerTest {
         confirmer = new PlanCorrectionConfirmer(Mockito.mock(PlanStudentStandingsPort.class), openTransferBatchPort,
                 Mockito.mock(PlanCorrectionApplier.class), fingerprinter,
                 Mockito.mock(PlanStructureCorrectionRepository.class), Mockito.mock(CurrentActorFinder.class),
-                new ObjectMapper(), Mockito.mock(EntityManager.class),
+                new ObjectMapper(), Mockito.mock(EntityManager.class), Mockito.mock(PlanCorrectionAnnouncer.class),
                 Clock.fixed(Instant.parse("2026-12-24T12:00:00Z"), ZoneOffset.UTC));
     }
 
     private static PlanCorrectionRequest request(String reason, String fingerprint) {
         return new PlanCorrectionRequest(PlanCorrectionType.REMOVE_PREREQUISITE, 10L, 11L, null, null, null, null,
-                null, reason, fingerprint);
+                null, null, null, reason, fingerprint);
     }
 
     @Test

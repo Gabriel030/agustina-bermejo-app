@@ -22,7 +22,7 @@ class ProgramAdmissionInvoiceIssuerTest {
 
     @Test
     void cohortWithoutTemplateIssuesNoAdmissionInvoice() {
-        when(cohortFinder.findViewOrThrow(3L)).thenReturn(new ProgramCohortView(3L, null, 2L, null, null, null, null, null, null, null, null, null, null, null));
+        when(cohortFinder.findViewOrThrow(3L)).thenReturn(new ProgramCohortView(3L, null, 2L, null, null, null, null, null, null, null, null, null, null, null, null));
 
         assertThat(issuer.issueAdmissionInvoice(1L, 2L, 3L)).isNull();
 

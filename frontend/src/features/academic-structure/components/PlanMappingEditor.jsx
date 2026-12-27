@@ -194,6 +194,7 @@ export function PlanMappingEditor({ plan, planId, mappingId, canMap, canApply })
           onClose={closeCorrelatives}
           programId={plan.programId}
           planId={planId}
+          plan={plan}
           programSubjectId={correlativeSubject.id}
           subjectName={correlativeSubject.subjectName}
         />

@@ -28,7 +28,7 @@ export function discountDefinitionFixture(patch = {}) {
       discountType: 'COHORT_PROMOTION',
       status: 'ACTIVE',
       applicableInvoiceType: 'MONTHLY_INSTALLMENT',
-      calculation: { rate: 15 },
+      calculation: { type: 'PROPORTIONAL', ratePercent: 15 },
       enrollmentWindowFrom: '2027-01-01',
       enrollmentWindowTo: '2027-12-31',
       programId: 3,

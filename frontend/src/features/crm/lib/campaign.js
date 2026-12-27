@@ -50,7 +50,7 @@ export function campaignMoneyText(money) {
 
 export function discountValueText(calculation) {
   if (calculation == null) return '—';
-  if ('rate' in calculation) return formatPercent(Number(calculation.rate));
+  if ('ratePercent' in calculation) return formatPercent(Number(calculation.ratePercent));
   return campaignMoneyText(calculation.amount);
 }
 

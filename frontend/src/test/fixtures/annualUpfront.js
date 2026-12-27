@@ -14,7 +14,7 @@ export function annualQuote(overrides = {}) {
     requestDeadline: '2027-02-10',
     quote: {
       lines,
-      discount: { definitionId: 1, name: 'Pago anual', calculation: { rate: 10 }, totalSaving: ars('88000.00') },
+      discount: { definitionId: 1, name: 'Pago anual', calculation: { type: 'PROPORTIONAL', ratePercent: 10 }, totalSaving: ars('88000.00') },
       total: ars('792000.00'),
       paymentDeadline: '2027-02-04T10:00:00',
     },
