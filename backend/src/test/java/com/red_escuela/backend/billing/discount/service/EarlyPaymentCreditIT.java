@@ -7,6 +7,7 @@ import com.red_escuela.backend.billing.discount.domain.DiscountDefinitionStatus;
 import com.red_escuela.backend.billing.discount.domain.DiscountDefinitionType;
 import com.red_escuela.backend.billing.discount.repository.DiscountDefinitionRepository;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
+import com.red_escuela.backend.billing.invoice.domain.InvoiceIssuingReason;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceType;
 import com.red_escuela.backend.billing.support.BillingTestFixtures;
 import com.red_escuela.backend.billing.account.domain.CurrentAccountEntry;
@@ -106,6 +107,19 @@ class EarlyPaymentCreditIT extends AbstractLateFeeScenarioIT {
         assertThat(grantsOf(invoice)).hasSize(1);
         assertThat((BigDecimal) grantsOf(invoice).get(0).get("credit_amount")).isEqualByComparingTo("10000.00");
         assertThat((BigDecimal) grantsOf(invoice).get(0).get("applied_discount")).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void givenAnInstallmentIssuedInUpfrontMode_whenPaidOnTime_thenNothingIsCredited() {
+        arrange(2530);
+        publishEarlyPayment(2530, "10");
+        Invoice invoice = BillingTestFixtures.invoice().forCourseEnrollment(enrollment).forPeriod(YearMonth.of(2530, 3)).dueOn(d(2530, 3, 20)).withBaseAmount(price())
+                .issuedFor(InvoiceIssuingReason.COURSE_UPFRONT_RUN).build();
+
+        payOn(invoice, d(2530, 3, LIMIT_DAY));
+
+        assertThat(earlyPaymentNotesOf(invoice)).isEmpty();
+        assertThat(grantsOf(invoice)).isEmpty();
     }
 
     @Test

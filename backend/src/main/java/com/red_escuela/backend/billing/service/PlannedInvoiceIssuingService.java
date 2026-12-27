@@ -74,7 +74,7 @@ public class PlannedInvoiceIssuingService {
     }
 
     public InvoiceIssuingResult issuePlannedCourseInvoice(CourseEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice charge, InvoiceIssuanceDestination destination) {
-        var request = InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(enrollment, selection, charge, InvoiceIssuingReason.COURSE_MONTHLY_RUN);
+        var request = InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(enrollment, selection, charge);
         InvoiceIssuingResult result = invoiceIssuingService.issueInvoiceInNewTransaction(request, destination);
         if (result instanceof InvoiceIssuingResult.InvoiceIssuingRejected rejected) {
             throw new ChargeRejectedException(rejected.evaluationResult());

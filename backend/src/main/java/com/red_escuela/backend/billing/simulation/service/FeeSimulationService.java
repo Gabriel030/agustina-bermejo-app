@@ -71,7 +71,7 @@ public class FeeSimulationService {
         CourseInvoicePlanningContextLoader.CourseContext context = courseContextLoader.load(enrollmentId, month, month.atDay(1), issueDate);
         MonthlyInvoicePlan plan = coursePlanner.planInvoicesForMonth(context.facts());
         FeeSimulation simulation = simulationOf(plan, payment, charge -> simulator.simulateInvoiceIssuing(
-                InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(context.enrollment(), context.selection(), charge, InvoiceIssuingReason.COURSE_MONTHLY_RUN)));
+                InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(context.enrollment(), context.selection(), charge)));
         TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
         return simulation;
     }

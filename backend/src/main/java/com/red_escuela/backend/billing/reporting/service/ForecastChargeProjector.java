@@ -113,7 +113,7 @@ public class ForecastChargeProjector {
         }, from, to, cutoff);
         CourseEnrollmentBilling enrollment = courseEnrollmentFinder.requireBilling(ref.enrollmentId());
         return quotedProjection(ref, planned, assumptions, cutoff, true,
-                charge -> InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(enrollment, context.get().selection(), charge, InvoiceIssuingReason.COURSE_MONTHLY_RUN));
+                charge -> InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(enrollment, context.get().selection(), charge));
     }
 
     private Projected quotedProjection(ForecastEnrollmentRef ref, FutureChargeCalendar.FutureCharges planned, ForecastAssumptions assumptions, LocalDate cutoff,
