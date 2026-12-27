@@ -20887,6 +20887,12 @@
           "reauthenticatesWithGoogle" : {
             "type" : "boolean"
           },
+          "roleDetails" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoleResponse"
+            },
+            "type" : "array"
+          },
           "roles" : {
             "items" : {
               "type" : "string"
@@ -20906,7 +20912,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "city", "country", "dni", "documentType", "email", "floor", "hasAvatar", "id", "legajo", "nombre", "number", "postalCode", "roles", "sexo", "state", "street", "telefono" ],
+        "required" : [ "apellido", "city", "country", "dni", "documentType", "email", "floor", "hasAvatar", "id", "legajo", "nombre", "number", "postalCode", "roleDetails", "roles", "sexo", "state", "street", "telefono" ],
         "type" : "object"
       },
       "PlanCorrectionConfirmResponse" : {
@@ -26092,6 +26098,57 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "RoleListItemResponse" : {
+        "properties" : {
+          "admitsPreceptorAssignment" : {
+            "type" : "boolean"
+          },
+          "assignableAsOwner" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "moneyAccess" : {
+            "enum" : [ "NONE", "OPERATIONAL", "FINANCE" ],
+            "type" : "string"
+          },
+          "personCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "staff" : {
+            "type" : "boolean"
+          },
+          "system" : {
+            "type" : "boolean"
+          },
+          "teaches" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "admitsPreceptorAssignment", "assignableAsOwner", "code", "displayOrder", "label", "moneyAccess", "personCount", "staff", "system", "teaches" ],
+        "type" : "object"
+      },
+      "RoleListResponse" : {
+        "properties" : {
+          "roles" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoleListItemResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "roles" ],
+        "type" : "object"
+      },
       "RolePermissionsResponse" : {
         "properties" : {
           "permissionCodes" : {
@@ -26105,6 +26162,41 @@
           }
         },
         "required" : [ "permissionCodes", "role" ],
+        "type" : "object"
+      },
+      "RoleResponse" : {
+        "properties" : {
+          "admitsPreceptorAssignment" : {
+            "type" : "boolean"
+          },
+          "assignableAsOwner" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "moneyAccess" : {
+            "enum" : [ "NONE", "OPERATIONAL", "FINANCE" ],
+            "type" : "string"
+          },
+          "staff" : {
+            "type" : "boolean"
+          },
+          "system" : {
+            "type" : "boolean"
+          },
+          "teaches" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "admitsPreceptorAssignment", "assignableAsOwner", "code", "displayOrder", "label", "moneyAccess", "staff", "system", "teaches" ],
         "type" : "object"
       },
       "RosterEntryResponse" : {
@@ -172591,6 +172683,144 @@
           }
         },
         "tags" : [ "report-signatory-controller" ]
+      }
+    },
+    "/roles" : {
+      "get" : {
+        "operationId" : "Role_list",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoleListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "role-controller" ]
       }
     },
     "/section-enrollments/{id}/attendance" : {
