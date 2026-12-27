@@ -14302,6 +14302,26 @@
         "required" : [ "documentNumber", "email", "fullName", "phone", "relationship" ],
         "type" : "object"
       },
+      "HealthAreaResponse" : {
+        "properties" : {
+          "area" : {
+            "enum" : [ "HOST", "DATABASE", "APPLICATION", "BACKUP" ],
+            "type" : "string"
+          },
+          "reasons" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "state" : {
+            "enum" : [ "OK", "WARNING", "CRITICAL", "STALE", "OFFLINE", "NEVER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "area", "reasons", "state" ],
+        "type" : "object"
+      },
       "HealthStatusResponse" : {
         "properties" : {
           "reasons" : {
@@ -14981,6 +15001,12 @@
       },
       "InstanceHealthResponse" : {
         "properties" : {
+          "areas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HealthAreaResponse"
+            },
+            "type" : "array"
+          },
           "availability30dPercent" : {
             "oneOf" : [ {
               "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
@@ -15029,7 +15055,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "evaluatedAt", "lastReport", "reasons", "recentEvents", "since", "state" ],
+        "required" : [ "areas", "evaluatedAt", "lastReport", "reasons", "recentEvents", "since", "state" ],
         "type" : "object"
       },
       "InstanceLastReportResponse" : {
