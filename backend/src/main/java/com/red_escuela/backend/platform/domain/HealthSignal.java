@@ -1,12 +1,12 @@
 package com.red_escuela.backend.platform.domain;
 
-public record HealthSignal(HealthState level, String reason) {
+public record HealthSignal(HealthArea area, HealthState level, String reason) {
 
-    public static HealthSignal of(HealthState level, String reason) {
-        return new HealthSignal(level, reason);
+    public static HealthSignal of(HealthArea area, HealthState level, String reason) {
+        return new HealthSignal(area, level, reason);
     }
 
-    public static HealthSignal informative(String reason) {
-        return new HealthSignal(HealthState.OK, reason);
+    public static HealthSignal informative(HealthArea area, String reason) {
+        return new HealthSignal(area, HealthState.OK, reason);
     }
 }

@@ -32,11 +32,11 @@ record HealthSignals(HealthThresholds thresholds) {
                         jobs(latest),
                         circuits(readings),
                         restarts(readings),
-                        missing(readings, "CPU del host", reading -> reading.hostCpu() == null),
-                        missing(readings, "memoria del host", reading -> reading.memoryAvailable() == null),
-                        missing(readings, "disco del host", reading -> reading.diskFree() == null),
-                        missing(readings, "pool de conexiones", reading -> reading.poolUsed() == null),
-                        missing(readings, "conexiones de la base", reading -> reading.dbConnectionsUsed() == null))
+                        missing(readings, HealthArea.HOST, "CPU del host", reading -> reading.hostCpu() == null),
+                        missing(readings, HealthArea.HOST, "memoria del host", reading -> reading.memoryAvailable() == null),
+                        missing(readings, HealthArea.HOST, "disco del host", reading -> reading.diskFree() == null),
+                        missing(readings, HealthArea.DATABASE, "pool de conexiones", reading -> reading.poolUsed() == null),
+                        missing(readings, HealthArea.DATABASE, "conexiones de la base", reading -> reading.dbConnectionsUsed() == null))
                 .flatMap(Optional::stream)
                 .toList();
     }
@@ -51,7 +51,7 @@ record HealthSignals(HealthThresholds thresholds) {
         if (level == HealthState.CRITICAL && !readings.sustained(thresholds.shortSustain(), aboveCritical)) {
             level = HealthState.WARNING;
         }
-        return signal(level, "Errores de servidor: " + percentText(latest.serverErrors()) + " de los pedidos");
+        return signal(HealthArea.APPLICATION, level, "Errores de servidor: " + percentText(latest.serverErrors()) + " de los pedidos");
     }
 
     private Optional<HealthSignal> latency(HealthReadings readings, HealthReading latest) {
@@ -64,7 +64,7 @@ record HealthSignals(HealthThresholds thresholds) {
         if (level == HealthState.CRITICAL && !readings.sustained(thresholds.longSustain(), aboveCritical)) {
             level = HealthState.WARNING;
         }
-        return signal(level, "Latencia p95 de " + latest.p95Ms() + " ms");
+        return signal(HealthArea.APPLICATION, level, "Latencia p95 de " + latest.p95Ms() + " ms");
     }
 
     private Optional<HealthSignal> clientErrors(HealthReading latest) {
@@ -76,12 +76,12 @@ record HealthSignals(HealthThresholds thresholds) {
         if (!enoughTraffic || !aboveLimit) {
             return Optional.empty();
         }
-        return signal(HealthState.WARNING, "Errores 4xx: " + percentText(latest.clientErrors()) + " de los pedidos (informativo)");
+        return signal(HealthArea.APPLICATION, HealthState.WARNING, "Errores 4xx: " + percentText(latest.clientErrors()) + " de los pedidos (informativo)");
     }
 
     private Optional<HealthSignal> hostCpu(HealthReadings readings) {
         Optional<BigDecimal> average = readings.averagePointsWithin(thresholds.cpuAverageWindow(), HealthReading::hostCpu);
-        return average.flatMap(points -> signal(thresholds.hostCpuPercent().whenAbove(points), "CPU del host en " + decimalText(points) + " % promedio"));
+        return average.flatMap(points -> signal(HealthArea.HOST, thresholds.hostCpuPercent().whenAbove(points), "CPU del host en " + decimalText(points) + " % promedio"));
     }
 
     private Optional<HealthSignal> memory(HealthReading latest) {
@@ -89,7 +89,7 @@ record HealthSignals(HealthThresholds thresholds) {
             return Optional.empty();
         }
         HealthState level = thresholds.memoryAvailablePercent().whenBelow(latest.memoryAvailable().points());
-        return signal(level, "Memoria disponible del host: " + percentText(latest.memoryAvailable()));
+        return signal(HealthArea.HOST, level, "Memoria disponible del host: " + percentText(latest.memoryAvailable()));
     }
 
     private Optional<HealthSignal> disk(HealthReading latest) {
@@ -97,7 +97,7 @@ record HealthSignals(HealthThresholds thresholds) {
             return Optional.empty();
         }
         HealthState level = thresholds.diskFreePercent().whenBelow(latest.diskFree().points());
-        return signal(level, "Disco libre: " + percentText(latest.diskFree()));
+        return signal(HealthArea.HOST, level, "Disco libre: " + percentText(latest.diskFree()));
     }
 
     private Optional<HealthSignal> heap(HealthReadings readings, HealthReading latest) {
@@ -106,7 +106,7 @@ record HealthSignals(HealthThresholds thresholds) {
         }
         HealthBand band = thresholds.heapPercent();
         HealthState level = sustainedLevel(readings, HealthReading::heapUsed, band);
-        return signal(level, "Memoria de la aplicación en " + percentText(latest.heapUsed()));
+        return signal(HealthArea.APPLICATION, level, "Memoria de la aplicación en " + percentText(latest.heapUsed()));
     }
 
     private HealthState sustainedLevel(HealthReadings readings, Function<HealthReading, Percentage> measure, HealthBand band) {
@@ -134,7 +134,7 @@ record HealthSignals(HealthThresholds thresholds) {
         if (level == HealthState.CRITICAL && !readings.sustained(thresholds.shortSustain(), saturated)) {
             level = HealthState.WARNING;
         }
-        return signal(level, "Pool de conexiones al " + percentText(latest.poolUsed()));
+        return signal(HealthArea.DATABASE, level, "Pool de conexiones al " + percentText(latest.poolUsed()));
     }
 
     private Optional<HealthSignal> dbConnections(HealthReading latest) {
@@ -142,7 +142,7 @@ record HealthSignals(HealthThresholds thresholds) {
             return Optional.empty();
         }
         HealthState level = thresholds.dbConnectionsPercent().whenAbove(latest.dbConnectionsUsed().points());
-        return signal(level, "Conexiones de la base al " + percentText(latest.dbConnectionsUsed()));
+        return signal(HealthArea.DATABASE, level, "Conexiones de la base al " + percentText(latest.dbConnectionsUsed()));
     }
 
     private Optional<HealthSignal> longestQuery(HealthReading latest) {
@@ -150,16 +150,16 @@ record HealthSignals(HealthThresholds thresholds) {
             return Optional.empty();
         }
         HealthState level = thresholds.longestQueryMs().whenAbove(BigDecimal.valueOf(latest.longestQueryMs()));
-        return signal(level, "Consulta activa de " + latest.longestQueryMs() / 1000 + " s");
+        return signal(HealthArea.DATABASE, level, "Consulta activa de " + latest.longestQueryMs() / 1000 + " s");
     }
 
     private Optional<HealthSignal> backup(HealthReading latest, LocalDateTime now) {
         LocalDateTime lastSuccessAt = latest.backupLastSuccessAt();
         if (lastSuccessAt != null && Duration.between(lastSuccessAt, now).compareTo(thresholds.backupMaxAge()) > 0) {
-            return signal(HealthState.CRITICAL, "Último backup exitoso hace más de " + thresholds.backupMaxAge().toHours() + " h");
+            return signal(HealthArea.BACKUP, HealthState.CRITICAL, "Último backup exitoso hace más de " + thresholds.backupMaxAge().toHours() + " h");
         }
         if (Boolean.FALSE.equals(latest.backupLastRunOk())) {
-            return signal(HealthState.WARNING, "La última corrida del backup falló");
+            return signal(HealthArea.BACKUP, HealthState.WARNING, "La última corrida del backup falló");
         }
         return Optional.empty();
     }
@@ -168,7 +168,7 @@ record HealthSignals(HealthThresholds thresholds) {
         if (latest.deadLetters() == null || latest.deadLetters() <= 0) {
             return Optional.empty();
         }
-        return signal(HealthState.CRITICAL, latest.deadLetters() + " eventos en dead-letter");
+        return signal(HealthArea.APPLICATION, HealthState.CRITICAL, latest.deadLetters() + " eventos en dead-letter");
     }
 
     private Optional<HealthSignal> outbox(HealthReading latest) {
@@ -176,15 +176,15 @@ record HealthSignals(HealthThresholds thresholds) {
             return Optional.empty();
         }
         HealthState level = thresholds.outboxOldestSeconds().whenAbove(BigDecimal.valueOf(latest.outboxOldestSeconds()));
-        return signal(level, "Publicación de eventos demorada " + latest.outboxOldestSeconds() / 60 + " min");
+        return signal(HealthArea.APPLICATION, level, "Publicación de eventos demorada " + latest.outboxOldestSeconds() / 60 + " min");
     }
 
     private Optional<HealthSignal> jobs(HealthReading latest) {
         if (latest.jobsStaleCritical() != null && latest.jobsStaleCritical() > 0) {
-            return signal(HealthState.CRITICAL, latest.jobsStaleCritical() + " tareas críticas atrasadas");
+            return signal(HealthArea.APPLICATION, HealthState.CRITICAL, latest.jobsStaleCritical() + " tareas críticas atrasadas");
         }
         if (latest.jobsStale() != null && latest.jobsStale() > 0) {
-            return signal(HealthState.WARNING, latest.jobsStale() + " tareas atrasadas");
+            return signal(HealthArea.APPLICATION, HealthState.WARNING, latest.jobsStale() + " tareas atrasadas");
         }
         return Optional.empty();
     }
@@ -194,31 +194,31 @@ record HealthSignals(HealthThresholds thresholds) {
         if (!open) {
             return Optional.empty();
         }
-        return signal(HealthState.WARNING, "Circuit breakers abiertos hace más de " + thresholds.circuitOpenFor().toMinutes() + " min");
+        return signal(HealthArea.APPLICATION, HealthState.WARNING, "Circuit breakers abiertos hace más de " + thresholds.circuitOpenFor().toMinutes() + " min");
     }
 
     private Optional<HealthSignal> restarts(HealthReadings readings) {
         int restarts = readings.restartsWithin(thresholds.restartsWindow());
         HealthState level = thresholds.restartsPerHour().whenAtLeast(BigDecimal.valueOf(restarts));
-        return signal(level, restarts + " reinicios en la última hora");
+        return signal(HealthArea.APPLICATION, level, restarts + " reinicios en la última hora");
     }
 
-    private Optional<HealthSignal> missing(HealthReadings readings, String label, Predicate<HealthReading> lacks) {
+    private Optional<HealthSignal> missing(HealthReadings readings, HealthArea area, String label, Predicate<HealthReading> lacks) {
         if (!lacks.test(readings.latest())) {
             return Optional.empty();
         }
         String reason = "Sin dato de " + label;
         if (readings.lackingInTheLast(thresholds.missingDataReports(), lacks)) {
-            return Optional.of(HealthSignal.of(HealthState.WARNING, reason));
+            return Optional.of(HealthSignal.of(area, HealthState.WARNING, reason));
         }
-        return Optional.of(HealthSignal.informative(reason));
+        return Optional.of(HealthSignal.informative(area, reason));
     }
 
-    private static Optional<HealthSignal> signal(HealthState level, String reason) {
+    private static Optional<HealthSignal> signal(HealthArea area, HealthState level, String reason) {
         if (level == HealthState.OK) {
             return Optional.empty();
         }
-        return Optional.of(HealthSignal.of(level, reason));
+        return Optional.of(HealthSignal.of(area, level, reason));
     }
 
     private static String percentText(Percentage percentage) {
