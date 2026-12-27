@@ -13,7 +13,7 @@ const COUNT_TONE_CLASS = { danger: 'text-danger-ink', warning: 'text-warning-ink
 function StateCount({ state, count }) {
   const { label, tone } = HEALTH_STATES[state];
   return (
-    <div className="flex min-h-11 flex-col justify-center gap-0.5 rounded-control bg-neutral-bg px-3 py-2">
+    <div className="flex min-h-11 flex-col justify-center gap-0.5 rounded-control border border-border px-3 py-2">
       <span className="text-size-12 font-semibold text-ink-soft">{label}</span>
       <b className={cn('text-size-22 leading-tight tabular-nums text-ink', count > 0 && COUNT_TONE_CLASS[tone])}>{count}</b>
     </div>
