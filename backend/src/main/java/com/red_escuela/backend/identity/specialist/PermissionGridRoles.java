@@ -36,4 +36,11 @@ public class PermissionGridRoles {
                 .sorted()
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public List<Role> ordered() {
+        return roleRepository.findAllByOrderByDisplayOrderAscNameAsc().stream()
+                .filter(role -> !PLATFORM_ADMIN.equals(role.getName()))
+                .toList();
+    }
 }
