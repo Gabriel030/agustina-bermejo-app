@@ -28,7 +28,12 @@ const ROUTES = `${API}/platform/institutes/:instituteId/routes`;
 
 const metricParamsOf = (request) => {
   const params = new URL(request.url).searchParams;
-  return { metric: params.get('metric'), from: params.get('from'), to: params.get('to'), step: Number(params.get('step')) };
+  return {
+    metric: params.get('metric') ?? 'requests',
+    from: params.get('from') ?? '2026-12-20T16:00:00',
+    to: params.get('to') ?? '2026-12-20T17:00:00',
+    step: Number(params.get('step')) || 300,
+  };
 };
 
 export const platformInstanceMetricsHandler = (seriesOf = (params) => platformInstanceMetricSeries(params)) =>

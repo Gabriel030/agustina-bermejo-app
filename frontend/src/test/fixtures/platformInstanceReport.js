@@ -128,7 +128,7 @@ const localIsoOf = (date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 
 export const platformInstanceMetricSeries = ({ metric, from, to, step = 300 }, overrides = {}) => {
-  const defaults = METRIC_DEFAULTS[metric];
+  const defaults = METRIC_DEFAULTS[metric] ?? METRIC_DEFAULTS.requests;
   const start = new Date(from).getTime();
   const end = new Date(to).getTime();
   const count = Math.ceil((end - start) / (step * 1000));
