@@ -24,7 +24,7 @@ public record EarlyPaymentSimulation(Long discountDefinitionId, String ruleName,
         if (available.isEmpty()) {
             return Optional.empty();
         }
-        DiscountDefinition reference = available.get(0);
+        DiscountDefinition reference = latestLimitDayOf(available);
         if (charge.upfront()) {
             return Optional.of(discarded(reference, charge, ANNUAL_NOT_ELIGIBLE));
         }
@@ -38,6 +38,10 @@ public record EarlyPaymentSimulation(Long discountDefinitionId, String ruleName,
             return Optional.of(discarded(reference, charge, AFTER_LIMIT_DAY));
         }
         return Optional.of(bestOf(onTime, charge));
+    }
+
+    private static DiscountDefinition latestLimitDayOf(List<DiscountDefinition> available) {
+        return available.stream().max(Comparator.comparing(DiscountDefinition::getEarlyPaymentLimitDay)).orElseThrow();
     }
 
     public boolean applies() {

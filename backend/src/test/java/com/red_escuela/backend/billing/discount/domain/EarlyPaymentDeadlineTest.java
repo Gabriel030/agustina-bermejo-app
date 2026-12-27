@@ -9,6 +9,7 @@ import java.time.YearMonth;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("D-577")
+@Tag("D-576")
 class EarlyPaymentDeadlineTest {
 
     private static final YearMonth MARCH = YearMonth.of(2027, 3);

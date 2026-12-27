@@ -64,6 +64,16 @@ class EarlyPaymentSimulationTest {
     }
 
     @Test
+    void givenTwoRulesAndPaymentAfterBothLimitDays_whenEvaluating_thenTheDiscardReportsTheLatestLimitDay() {
+        Optional<EarlyPaymentSimulation> simulation = evaluate(List.of(rule("10", 5), rule("10", 10)), false, LocalDate.of(2031, 4, 12), "0.00");
+
+        assertThat(simulation).get().satisfies(found -> {
+            assertThat(found.discardCode()).isEqualTo("EARLY_PAYMENT_AFTER_LIMIT_DAY");
+            assertThat(found.limitDay()).isEqualTo(10);
+        });
+    }
+
+    @Test
     void givenPaymentAfterTheDueDate_whenEvaluating_thenItIsDiscardedAsOverdue() {
         Optional<EarlyPaymentSimulation> simulation = evaluate(List.of(rule("10", 28)), false, LocalDate.of(2031, 4, 21), "0.00");
 
