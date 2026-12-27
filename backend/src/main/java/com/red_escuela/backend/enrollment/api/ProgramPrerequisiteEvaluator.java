@@ -3,6 +3,8 @@ package com.red_escuela.backend.enrollment.api;
 import com.red_escuela.backend.academicstructure.api.PrerequisiteView;
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramSubjectView;
+import com.red_escuela.backend.academicstructure.domain.PrerequisiteMoment;
+import com.red_escuela.backend.academicstructure.domain.RequirementType;
 import com.red_escuela.backend.enrollment.entity.ExceptionType;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
@@ -18,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Component
@@ -50,37 +51,27 @@ public class ProgramPrerequisiteEvaluator {
         Long programId = programEnrollment.getProgram().getId();
         ProgramSubjectView programSubject = programCurriculumFinder.findProgramSubjectOfPlan(programEnrollment.getPlan().getId(), subjectId)
                 .orElseThrow(() -> new SubjectNotInProgramPlanException(subjectId, programId));
-        return assessPrerequisites(programEnrollmentId, subjectId, programSubject, targetTermId);
+        return assessPrerequisites(programEnrollmentId, subjectId, programSubject, targetTermId, PrerequisiteMoment.COURSE);
     }
 
     public boolean areAllMetOrSubjectOutsidePlan(Long programEnrollmentId, Long subjectId) {
         Long planId = findProgramEnrollment(programEnrollmentId).getPlan().getId();
         return programCurriculumFinder.findProgramSubjectOfPlan(planId, subjectId)
-                .map(programSubject -> assessPrerequisites(programEnrollmentId, subjectId, programSubject, null).stream()
+                .map(programSubject -> assessPrerequisites(programEnrollmentId, subjectId, programSubject, null, PrerequisiteMoment.COURSE).stream()
                         .allMatch(PrerequisiteAssessment::met))
                 .orElse(true);
     }
 
-    public boolean areAllApprovedOrWaivedOrSubjectOutsidePlan(Long programEnrollmentId, Long subjectId) {
-        return findUnmetForApprovalOrEmptyOutsidePlan(programEnrollmentId, subjectId).isEmpty();
+    public boolean areAllMetAtOrSubjectOutsidePlan(Long programEnrollmentId, Long subjectId, PrerequisiteMoment moment) {
+        return findUnmetAtOrEmptyOutsidePlan(programEnrollmentId, subjectId, moment).isEmpty();
     }
 
-    public List<PrerequisiteAssessment> findUnmetForApprovalOrEmptyOutsidePlan(Long programEnrollmentId, Long subjectId) {
-        return findAssessmentsMatchingOrEmptyOutsidePlan(programEnrollmentId, subjectId,
-                assessment -> !requirementPolicy.isMetForApproval(assessment.standing()));
-    }
-
-    public List<PrerequisiteAssessment> findUnmetForFinalExamOrEmptyOutsidePlan(Long programEnrollmentId, Long subjectId) {
-        return findAssessmentsMatchingOrEmptyOutsidePlan(programEnrollmentId, subjectId,
-                assessment -> !requirementPolicy.isMetForApproval(assessment.standing()) || !assessment.met());
-    }
-
-    private List<PrerequisiteAssessment> findAssessmentsMatchingOrEmptyOutsidePlan(
-            Long programEnrollmentId, Long subjectId, Predicate<PrerequisiteAssessment> filter) {
+    public List<PrerequisiteAssessment> findUnmetAtOrEmptyOutsidePlan(
+            Long programEnrollmentId, Long subjectId, PrerequisiteMoment moment) {
         Long planId = findProgramEnrollment(programEnrollmentId).getPlan().getId();
         return programCurriculumFinder.findProgramSubjectOfPlan(planId, subjectId)
-                .map(programSubject -> assessPrerequisites(programEnrollmentId, subjectId, programSubject, null).stream()
-                        .filter(filter)
+                .map(programSubject -> assessPrerequisites(programEnrollmentId, subjectId, programSubject, null, moment).stream()
+                        .filter(assessment -> !assessment.met())
                         .toList())
                 .orElse(List.of());
     }
@@ -91,7 +82,8 @@ public class ProgramPrerequisiteEvaluator {
     }
 
     private List<PrerequisiteAssessment> assessPrerequisites(
-            Long programEnrollmentId, Long subjectId, ProgramSubjectView programSubject, Long targetTermId) {
+            Long programEnrollmentId, Long subjectId, ProgramSubjectView programSubject, Long targetTermId,
+            PrerequisiteMoment moment) {
         boolean waived = directorApprovalRequestRepository.hasApproved(
                 programEnrollmentId, subjectId, ExceptionType.PREREQUISITE_WAIVER);
         List<PrerequisiteView> prerequisites = programCurriculumFinder.findPrerequisites(programSubject.id());
@@ -99,13 +91,13 @@ public class ProgramPrerequisiteEvaluator {
         return prerequisites.stream()
                 .map(prerequisite -> {
                     if (waived) {
-                        return assessment(prerequisite, PrerequisiteStanding.WAIVED, null);
+                        return assessment(prerequisite, PrerequisiteStanding.WAIVED, null, moment);
                     }
                     SubjectStanding subjectStanding = standings.getOrDefault(
                             prerequisite.prerequisiteSubjectId(), SubjectStanding.NONE);
                     PrerequisiteStanding standing = requirementPolicy.standingOf(
                             subjectStanding.courseworkStatuses(), subjectStanding.isApprovedByEquivalence());
-                    return assessment(prerequisite, standing, subjectStanding.scoreForPrerequisiteCheck());
+                    return assessment(prerequisite, standing, subjectStanding.scoreForPrerequisiteCheck(), moment);
                 })
                 .toList();
     }
@@ -123,10 +115,12 @@ public class ProgramPrerequisiteEvaluator {
     }
 
     private PrerequisiteAssessment assessment(PrerequisiteView prerequisite, PrerequisiteStanding standing,
-            Grade approvedScore) {
+            Grade approvedScore, PrerequisiteMoment moment) {
+        RequirementType requirementType = prerequisite.requirementAt(moment);
+        Grade minGradeApplied = moment == PrerequisiteMoment.PROMOTION ? null : prerequisite.minGrade();
         return new PrerequisiteAssessment(prerequisite.prerequisiteSubjectId(), prerequisite.prerequisiteSubjectName(),
-                prerequisite.requirementType(), standing,
-                requirementPolicy.isMet(prerequisite.requirementType(), standing, prerequisite.minGrade(), approvedScore),
+                requirementType, standing,
+                requirementPolicy.isMet(requirementType, standing, minGradeApplied, approvedScore),
                 prerequisite.minGrade(), approvedScore);
     }
 }

@@ -20,6 +20,7 @@ public record GradeSheet(int examsExpected, int courseworkExpected, Map<RuleInst
             case COURSEWORK -> instance.number() >= 1 && instance.number() <= courseworkExpected;
             case EXAMS_AVERAGE -> examsExpected > 0;
             case TOTAL_AVERAGE -> examsExpected + courseworkExpected > 0;
+            case ABSENCE_TOTAL -> false;
         };
     }
 
@@ -43,6 +44,7 @@ public record GradeSheet(int examsExpected, int courseworkExpected, Map<RuleInst
             case EXAM, COURSEWORK -> Stream.of(instance);
             case EXAMS_AVERAGE -> exams();
             case TOTAL_AVERAGE -> Stream.concat(exams(), coursework());
+            case ABSENCE_TOTAL -> Stream.empty();
         };
     }
 

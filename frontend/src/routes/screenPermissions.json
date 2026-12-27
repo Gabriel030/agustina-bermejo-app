@@ -115,6 +115,16 @@
         "crm.read_budget"
       ]
     },
+    "crm/campanias": {
+      "codes": [
+        "crm.read_campaign"
+      ]
+    },
+    "crm/campanias/nueva": {
+      "codes": [
+        "crm.manage_campaign"
+      ]
+    },
     "crm/cobranza": {
       "codes": [
         "billing.read_overdue_contacts"
@@ -216,6 +226,16 @@
     "reportes/matriz-de-estados": {
       "codes": [
         "reports.read_status_matrix"
+      ]
+    },
+    "reportes/nomina-de-alumnos": {
+      "codes": [
+        "reports.read_student_roster"
+      ]
+    },
+    "reportes/regulares-sin-cursar": {
+      "codes": [
+        "reports.read_regular_not_attending"
       ]
     },
     "plantilla-de-certificados": {

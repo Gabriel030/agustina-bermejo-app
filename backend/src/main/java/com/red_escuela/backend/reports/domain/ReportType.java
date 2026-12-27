@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public enum ReportType {
-    REGULAR_STUDENTS_NOT_ATTENDING(ReportCategory.STUDENTS, "Alumnos regulares que no están cursando materias", false),
+    REGULAR_STUDENTS_NOT_ATTENDING(ReportCategory.STUDENTS, "Alumnos regulares que no están cursando materias", true),
     SCHOLARSHIP_HISTORY(ReportCategory.STUDENTS, "Historial de becas", false),
     FEDERAL_TITLES_SYSTEM(ReportCategory.STUDENTS, "Información para el Sistema Federal de Títulos", false),
     APPROVED_SUBJECTS(ReportCategory.STUDENTS, "Materias aprobadas", false),
@@ -13,7 +13,7 @@ public enum ReportType {
     CURRENT_SUBJECTS_WITH_GRADES(ReportCategory.STUDENTS, "Materias en curso actual con calificaciones", false),
     CYCLE_SUBJECTS_BY_STUDENT(ReportCategory.STUDENTS, "Materias que están cursando los alumnos en el ciclo actual", false),
     STATUS_MATRIX(ReportCategory.STUDENTS, "Matriz de estados por materia", true),
-    STUDENT_ROSTER(ReportCategory.STUDENTS, "Nómina de alumnos", false),
+    STUDENT_ROSTER(ReportCategory.STUDENTS, "Nómina de alumnos", true),
     COUNT_BY_PROGRAM(ReportCategory.STATISTICS, "Cantidad de alumnos por carrera", false),
     COUNT_BY_PROGRAM_YEAR(ReportCategory.STATISTICS, "Cantidad de alumnos por carrera y año", false),
     COUNT_BY_PROGRAM_YEAR_GENDER(ReportCategory.STATISTICS, "Cantidad de alumnos por carrera, año y sexo", false),

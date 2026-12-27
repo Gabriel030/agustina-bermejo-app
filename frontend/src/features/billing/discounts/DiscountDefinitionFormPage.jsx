@@ -20,6 +20,9 @@ import { RadioChoice } from './RadioChoice';
 import { ViolationList } from './ViolationList';
 import {
   ANNUAL_TYPE_HINT,
+  EARLY_PAYMENT_DAY_MAX,
+  EARLY_PAYMENT_DAY_MIN,
+  EARLY_PAYMENT_TYPE_HINT,
   NAME_MAX_LENGTH,
   SCHOLARSHIP_TYPE_HINT,
   VALIDATION_DEBOUNCE_MS,
@@ -29,6 +32,7 @@ import {
   definitionErrorMessage,
   hasCalculation,
   initialFormValues,
+  isEarlyPayment,
   isPromotion,
   supportsInstallments,
   validateDefinitionForm,
@@ -39,7 +43,13 @@ const ALL_COHORTS = 'ALL';
 const TYPE_OPTIONS = [
   { value: 'SCHOLARSHIP', label: 'Beca' },
   { value: 'ANNUAL_UPFRONT', label: 'Pago anual' },
+  { value: 'EARLY_PAYMENT', label: 'Pronto pago' },
 ];
+const TYPE_HINTS = {
+  SCHOLARSHIP: SCHOLARSHIP_TYPE_HINT,
+  ANNUAL_UPFRONT: ANNUAL_TYPE_HINT,
+  EARLY_PAYMENT: EARLY_PAYMENT_TYPE_HINT,
+};
 const CALC_OPTIONS = [
   { value: 'PERCENT', label: 'Porcentaje' },
   { value: 'FIXED', label: 'Monto fijo' },
@@ -93,7 +103,7 @@ export function DiscountDefinitionFormPage({ mode }) {
     ...(cohortsQuery.data ?? []).map((cohort) => ({ value: String(cohort.id), label: cohort.label ?? `Cohorte ${cohort.id}` })),
   ];
 
-  const typeHint = values.discountType === 'SCHOLARSHIP' ? SCHOLARSHIP_TYPE_HINT : ANNUAL_TYPE_HINT;
+  const typeHint = TYPE_HINTS[values.discountType];
   const noun = promotionMode ? 'promoción' : 'descuento';
   const title = promotionMode ? 'Nueva promoción de cohorte' : 'Nuevo descuento';
   const submitLabel = isDirector ? `Crear ${noun}` : 'Enviar al ADMIN';
@@ -185,6 +195,28 @@ export function DiscountDefinitionFormPage({ mode }) {
                   disabled={appliesOptions.length === 1}
                 />
               </FormField>
+
+              {isEarlyPayment(values) && (
+                <FormField
+                  id="definition-limit-day"
+                  label="Día límite del mes"
+                  error={fieldError('earlyPaymentLimitDay')}
+                  hint="El alumno paga a tiempo hasta este día, inclusive."
+                >
+                  <Input
+                    id="definition-limit-day"
+                    type="number"
+                    inputMode="numeric"
+                    min={EARLY_PAYMENT_DAY_MIN}
+                    max={EARLY_PAYMENT_DAY_MAX}
+                    step="1"
+                    placeholder="Ej.: 10"
+                    aria-invalid={!!fieldError('earlyPaymentLimitDay')}
+                    aria-describedby={fieldError('earlyPaymentLimitDay') ? 'definition-limit-day-error' : undefined}
+                    {...bind('earlyPaymentLimitDay')}
+                  />
+                </FormField>
+              )}
 
               {hasCalculation(values) ? (
                 <>

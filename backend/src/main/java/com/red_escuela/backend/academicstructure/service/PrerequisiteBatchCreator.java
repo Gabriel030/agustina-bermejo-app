@@ -48,6 +48,7 @@ public class PrerequisiteBatchCreator {
     @Transactional
     public BulkPrerequisiteResponse create(Long programSubjectId, AddPrerequisitesInBulkRequest request) {
         ProgramSubject target = findOrThrow(programSubjectId);
+        PrerequisiteRequirementsResolver.resolve(request.requirementType(), request.examRequirementType(), request.promotionRequirementType());
         editPolicy.lockEditableStructureOf(target.getPlan().getId());
         List<ProgramSubject> candidates = candidatesOf(target, request);
 
@@ -141,7 +142,8 @@ public class PrerequisiteBatchCreator {
         ProgramSubjectPrerequisite prerequisite = new ProgramSubjectPrerequisite();
         prerequisite.setProgramSubject(target);
         prerequisite.setPrerequisiteProgramSubject(candidate);
-        prerequisite.setRequirementType(request.requirementType());
+        prerequisite.applyRequirements(PrerequisiteRequirementsResolver.resolve(
+                request.requirementType(), request.examRequirementType(), request.promotionRequirementType()));
         prerequisite.setMinGrade(request.minGrade());
         prerequisite.setNotes(request.notes());
         ProgramSubjectPrerequisite saved;

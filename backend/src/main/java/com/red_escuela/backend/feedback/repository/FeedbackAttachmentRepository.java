@@ -11,6 +11,8 @@ import java.util.UUID;
 
 public interface FeedbackAttachmentRepository extends JpaRepository<FeedbackAttachment, UUID> {
 
+    List<FeedbackAttachment> findBySubmissionIdOrderByPosition(UUID submissionId);
+
     List<FeedbackAttachment> findBySubmissionIdAndUploadedAtIsNullOrderByPosition(UUID submissionId);
 
     @Query("select count(a) from FeedbackAttachment a where a.uploadedAt is null "

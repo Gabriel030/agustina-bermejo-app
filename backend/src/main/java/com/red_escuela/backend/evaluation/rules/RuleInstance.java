@@ -14,6 +14,10 @@ public record RuleInstance(RuleInstanceKind kind, int number) {
         return new RuleInstance(RuleInstanceKind.EXAMS_AVERAGE, 0);
     }
 
+    public static RuleInstance absenceTotal() {
+        return new RuleInstance(RuleInstanceKind.ABSENCE_TOTAL, 0);
+    }
+
     public static RuleInstance totalAverage() {
         return new RuleInstance(RuleInstanceKind.TOTAL_AVERAGE, 0);
     }
@@ -24,6 +28,7 @@ public record RuleInstance(RuleInstanceKind kind, int number) {
             case COURSEWORK -> "Trabajo práctico " + number;
             case EXAMS_AVERAGE -> "Promedio de parciales";
             case TOTAL_AVERAGE -> "Promedio total";
+            case ABSENCE_TOTAL -> "Inasistencia total";
         };
     }
 

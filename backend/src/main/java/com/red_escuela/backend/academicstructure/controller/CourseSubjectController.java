@@ -51,7 +51,7 @@ public class CourseSubjectController {
     @OpenToAuthenticated
     @GetMapping("/course-subjects/{id}")
     public CourseSubjectResponse get(@PathVariable Long id) {
-        return CourseSubjectResponse.from(courseSubjectService.get(id));
+        return CourseSubjectResponse.fromDetail(courseSubjectService.get(id));
     }
 
     @PostMapping("/course-subjects/{id}/deactivate")

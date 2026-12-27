@@ -61,6 +61,9 @@ public class ProgramCohort {
     @Column(name = "opened_at")
     private LocalDateTime openedAt;
 
+    @Column(name = "deactivated_at")
+    private LocalDateTime deactivatedAt;
+
     public boolean isOpen() {
         return openedAt != null;
     }
@@ -69,8 +72,20 @@ public class ProgramCohort {
         this.openedAt = when;
     }
 
+    public boolean isDeactivated() {
+        return deactivatedAt != null;
+    }
+
+    public void markDeactivated(LocalDateTime when) {
+        this.deactivatedAt = when;
+    }
+
+    public void markReactivated() {
+        this.deactivatedAt = null;
+    }
+
     public boolean isAdmissionOpenOn(LocalDate day) {
-        return isOpen() && !day.isBefore(admissionStart) && !day.isAfter(admissionEnd);
+        return isOpen() && !isDeactivated() && !day.isBefore(admissionStart) && !day.isAfter(admissionEnd);
     }
 
     @PrePersist

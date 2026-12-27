@@ -13,7 +13,7 @@ const API = 'http://localhost:8080';
 
 const CREATED = {
   id: 77, courseId: 5, name: 'Introducción', sortOrder: 1, status: 'ACTIVE', weeklyWorkload: 2,
-  evaluationSchemeId: null, periodType: null, gradePublicationCircuit: 'DIRECT',
+  gradingRuleSetId: null, evaluationSchemeId: null, periodType: null, gradePublicationCircuit: 'DIRECT',
 };
 
 async function addModule(user) {

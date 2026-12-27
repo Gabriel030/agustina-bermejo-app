@@ -39,12 +39,14 @@ public class ChangeProspectFollowUpTransaction {
     private final PersonNameFinder personNameFinder;
     private final AuditTrail auditTrail;
     private final Clock clock;
+    private final ProspectInterestFinder interestFinder;
     private final ApplicationEventPublisher eventPublisher;
 
     public ChangeProspectFollowUpTransaction(ProspectAccess prospectAccess, ProspectFollowUpRepository followUpRepository,
                                              PersonRoleNamesFinder personRoleNamesFinder, PersonNameFinder personNameFinder,
                                              AuditTrail auditTrail, Clock clock,
-                                             ApplicationEventPublisher eventPublisher) {
+                                             ApplicationEventPublisher eventPublisher, ProspectInterestFinder interestFinder) {
+        this.interestFinder = interestFinder;
         this.prospectAccess = prospectAccess;
         this.followUpRepository = followUpRepository;
         this.personRoleNamesFinder = personRoleNamesFinder;
@@ -65,7 +67,7 @@ public class ChangeProspectFollowUpTransaction {
         }
         ProspectLossReason lossReason = request.stage() == ProspectStage.LOST ? request.lossReason() : null;
         if (!followUp.differsFrom(request.stage(), request.source(), request.assignedPersonId(), lossReason)) {
-            return ProspectFollowUpResponse.from(followUp, assigneeName(followUp.getAssignedPersonId()));
+            return withInterest(ProspectFollowUpResponse.from(followUp, assigneeName(followUp.getAssignedPersonId())), studentId);
         }
         requireSelectableStage(followUp, request);
         requireLossReason(request);
@@ -78,7 +80,13 @@ public class ChangeProspectFollowUpTransaction {
         if (request.stage() == ProspectStage.LOST) {
             eventPublisher.publishEvent(ProspectLostEvent.lost(studentId));
         }
-        return ProspectFollowUpResponse.from(followUp, assigneeName(followUp.getAssignedPersonId()));
+        return withInterest(ProspectFollowUpResponse.from(followUp, assigneeName(followUp.getAssignedPersonId())), studentId);
+    }
+
+    private ProspectFollowUpResponse withInterest(ProspectFollowUpResponse response, Long studentId) {
+        return interestFinder.find(studentId)
+                .map(interest -> response.withInterest(interest.programId(), interest.programCohortId()))
+                .orElse(response);
     }
 
     private static void requireSelectableStage(ProspectFollowUp followUp, ChangeProspectFollowUpRequest request) {

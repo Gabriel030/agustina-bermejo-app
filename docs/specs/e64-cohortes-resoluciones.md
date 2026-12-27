@@ -202,7 +202,7 @@ Antes de mapear, la resolución (plan en borrador) pasa un **chequeo previo** qu
 **Advertencias (no bloquean):**
 1. **Materias nuevas.** Toda materia del plan nuevo que no exista en el catálogo se lista como «hay que crearla», con acceso directo para crearla (pasa por su aprobación: `SubjectStatus` `DRAFT` → `PENDING_APPROVAL` → `ACTIVE`) y volver al **mismo borrador**.
 2. **Materias que se repiten con datos distintos.** El chequeo informa cada campo cambiado respecto de la versión anterior con su valor antes y después (`SUBJECT_YEAR_CHANGED`, `SUBJECT_TERM_CHANGED`, `SUBJECT_RECURRENCE_CHANGED`, `SUBJECT_CREDITS_CHANGED`, `SUBJECT_CATEGORY_CHANGED`), los correquisitos agregados o quitados (`COREQUISITE_ADDED`/`COREQUISITE_REMOVED`) y avisa `SUBJECT_PERIOD_MISMATCH` si una materia figura como anual en el plan y su período en el catálogo no lo es; no sugiere crear otra materia por esos cambios. La materia guarda horas semanales, régimen de evaluación, intentos de final y vigencia de regularidad (`Subject.java:47-54,206-217`) y es **compartida por todos los planes que la usan**; cambiar esos datos cambiaría también el plan viejo, y el sistema ya **bloquea** cambiar horas, modo de nota o intentos de una materia activa que tuvo comisiones (`Subject.isCriticalFieldsChangeBlocked`, `Subject.java:155-161`). Si el plan nuevo necesita otras horas u otro régimen, hace falta una materia nueva (nombre y código únicos: `Subject.java:32-36`), mapeada como `EQUIVALENT` o `REPLACED`. El chequeo avisa «esto cambia horas/evaluación: ¿es la misma materia o una nueva?».
-3. **Temario o programa distinto.** El detalle programático vive **por plan** (3.7), así que un temario nuevo **no obliga a crear una materia nueva**: se carga el programa de la materia dentro de la resolución nueva. Si además cambian horas o régimen, vale el punto 2.
+3. **Temario o programa distinto.** El detalle programático vive **por materia y se versiona** (3.7): un temario distinto se resuelve con **versión nueva de la materia** (clon con código nuevo) que carga su programa propio o asocia el de otra materia. Si además cambian horas o régimen, vale el punto 2.
 4. **Materias sin detalle programático** en el plan nuevo (aviso, hasta que se cargue).
 
 **Bloqueo (único): créditos.** Activar el plan (`POST /curriculum-plans/{id}/activate`) responde 409 `CURRICULUM_PLAN_CREDITS_INSUFFICIENT` con cuántos créditos faltan cuando el plan tiene `total_credits_required` definido y sus materias activas no lo alcanzan; si el plan no tiene créditos requeridos definidos no se bloquea, para no romper planes existentes. La suma de créditos de las materias obligatorias y de los grupos electivos del plan debe poder alcanzar `total_credits_required`; si **faltan materias** para llegar, **no se puede publicar el mapeo ni activar el plan** (`CURRICULUM_PLAN_CREDITS_INSUFFICIENT`, con el detalle de cuántos créditos faltan). Es el mismo criterio que usa `ProgramProgressReader.java:59` para el egreso.
@@ -225,13 +225,16 @@ Antes de mapear, la resolución (plan en borrador) pasa un **chequeo previo** qu
 
 **Lo que cambia respecto de la propuesta anterior.** Los contenidos **no vienen como lista de temas sueltos** sino como bloques con título y prosa; forzar «unidad → tema» obligaría a cortar el texto a mano. Por eso el tema pasa a ser opcional y la unidad lleva un texto.
 
-**Dónde vive.** Por **materia dentro de un plan** (`program_subject`), no en `Subject`: el programa cambia con la resolución y `Subject` es compartida entre planes.
+**Dónde vive (corregido el 23-dic según la decisión de Gabriel del 21-dic, noche, sobre programa propio o asociado).** Por **materia** (`subject`), no por plan ni por resolución: dos materias pueden llamarse igual y tener distinto programa, y lo que las distingue es el código. El programa tiene identidad propia, `syllabus`, y **versiones** (`syllabus_version`); la materia apunta a un `syllabus` con `subject.syllabus_id`. Ese apuntador es el que hace que un programa sea **propio** (la materia lo creó: `syllabus.origin_kind`/`origin_id` la nombran) o **asociado** (la materia apunta al `syllabus` creado por otra materia o versión de materia). **Asociar es referencia, no copia**: si el origen publica una versión nueva, todas las materias asociadas la ven; solo el origen edita. El alumno se evalúa con el programa de la materia que cursó o de la materia a la que pasó (R12, pase); no hay que fijar nada más porque cada materia ya apunta a su programa.
 
-`program_subject_syllabus` (uno por `program_subject`):
+Tablas: `syllabus` (identidad, origen, auditoría de alta) y `syllabus_version` (la que sigue; hijos `syllabus_learning_outcome`, `syllabus_unit`, `syllabus_topic` y `syllabus_reference`). Esto reemplaza los nombres `program_subject_syllabus`, `program_subject_unit`, `program_subject_topic` y `program_subject_reference` de la primera versión de esta sección; la estructura de campos no cambia.
+
+`syllabus_version` (N por `syllabus`; los campos de abajo son de cada versión):
 
 | Campo | Nota |
 |---|---|
-| `program_subject_id` | Único. |
+| `syllabus_id`, `version_number`, `status` | Único por (`syllabus_id`, `version_number`). Estados `DRAFT` (editable, como máximo uno por `syllabus`) y `PUBLISHED` (inmutable). La versión vigente es la `PUBLISHED` de mayor número. |
+| `derived_from_version_id` | La versión de la que se copió (`createDraftFrom`); informativo. |
 | `formation_group` | Campo de formación o trayecto, texto libre más un orden. Es el agrupador de ambas resoluciones. |
 | `introduction` | «Alcances» o «síntesis introductoria». |
 | `learning_outcomes` | Lista ordenada: «expectativas de logro» o «capacidades profesionales». |
@@ -241,23 +244,38 @@ Antes de mapear, la resolución (plan en borrador) pasa un **chequeo previo** qu
 | `teaching_profile` | Perfil docente (texto, opcional). |
 | `resolution_hours`, `weekly_modules` | Carga que fija la resolución: horas y módulos por semana. Informativas; las horas operativas siguen en `Subject` (advertencia 2 de 3.6) y el régimen anual/cuatrimestral en `Subject.periodType`. |
 | `bibliography` | Texto o lista (`program_subject_reference`, tipo básica/complementaria). Ninguna de las dos resoluciones que vi la trae por materia, por eso es opcional. |
-| `version`, `updated_by_id`, `updated_at` | Cambios auditados. |
+| `published_at`, `updated_by_id`, `updated_at` | Cambios auditados. |
 
-`program_subject_unit` (N por syllabus): `ordinal`, `title` (el título en negrita de la resolución), `content` (el texto completo del bloque) y, **opcional**, `program_subject_topic` (`ordinal`, `text`) si el instituto quiere desglosar. La comparación entre planes se hace por título y texto, sin exigir temas.
+`syllabus_unit` (N por versión): `ordinal`, `title` (el título en negrita de la resolución), `content` (el texto completo del bloque) y, **opcional**, `syllabus_topic` (`ordinal`, `text`) si el instituto quiere desglosar. La comparación entre planes se hace por título y texto, sin exigir temas.
 
 **Carga completa (P15).** Todos los rubros de la tabla se guardan en el sistema como texto estructurado, también los largos (contenidos, evaluación, entorno): así se pueden buscar, comparar entre planes y mostrar en el catálogo sin abrir el PDF. El PDF escaneado sigue colgado de la resolución (`document_id`) como respaldo. **Alcance de S11:** pantalla de carga por materia (un campo por rubro, con pegado de texto); **no** incluye importar el PDF automáticamente. Cargar el programa de las carreras existentes es una tarea de dirección posterior al desarrollo; la advertencia del chequeo previo marca qué materias quedan sin programa.
 
 **Reglas.**
-- Cada materia obligatoria de un plan que se activa debe tener syllabus: advertencia en el chequeo previo, no bloqueo (P13).
-- El programa del plan activo es de solo lectura salvo versión nueva; `createDraftFrom` lo copia.
+- Cada materia obligatoria de un plan que se activa debe tener programa (propio o asociado, con una versión `PUBLISHED`): advertencia en el chequeo previo, no bloqueo (P13).
+- Una versión `PUBLISHED` es de solo lectura. Para cambiarla, `SyllabusVersion.createDraftFrom(vigente)` copia todos los rubros, unidades y temas a un borrador con el número siguiente; publicar el borrador lo vuelve vigente y deja las anteriores como historial consultable. Una rectificatoria (punto 3 de abajo) es una versión nueva del mismo `syllabus`, no una materia ni un plan nuevos.
+- Solo edita (crea borrador, guarda, publica) la materia origen. Las materias que lo tienen asociado lo ven en solo lectura; la pantalla muestra cuántas materias lo comparten antes de publicar.
+- Una materia puede **dejar de asociar** y cargar uno propio; el propio nace vacío o como `createDraftFrom` de la versión vigente del asociado, a elección. Las asociaciones solo van entre materias de carrera; los cursos asocian entre cursos (3.8).
+- Se asocia el `syllabus`, nunca una materia: no hay ciclos posibles y borrar o reemplazar la materia origen no deja huérfanas a las demás.
+- Catálogo y detalle de la materia devuelven la versión vigente (`syllabus` con su origen y si es propio o asociado); el historial de versiones es otro endpoint.
 - **Correlativas:** el modelo actual ya distingue `RequirementType.APPROVED` y `PASSED_COURSEWORK` (`ProgramSubjectPrerequisite.java:41-42`), que equivalen a «para rendir final» y «para cursar» de la resolución. No hace falta cambiarlo.
-- Los cursos mantienen su temario más libre (`course_subject`); no entran en E64.
+- Los cursos **sí** tienen detalle programático versionado (3.8, DC-180); ya no quedan solo con la lista de módulos.
 
 **Qué muestran estas resoluciones sobre el flujo (y se agrega a 3.1)**
 1. **Cláusula de transición.** Enfermería 854/16, art. 3: quienes iniciaron por el diseño anterior «finalizarán sus estudios por dicho diseño»; Radiología lo dice en sus considerandos («derechos adquiridos»). Es la base de R12 y de P8: el pase no es obligatorio. `academic_resolution` guarda esa cláusula como texto (`transition_clause`) y se muestra en la vista previa del lote.
 2. **Derogación.** Ambas derogan la anterior (art. 1°). Se guarda `supersedes_resolution_id` (informativo; la vigencia real la fijan los planes).
 3. **Rectificatoria.** Radiología 1369/25 deja sin efecto el anexo de la 5308/24 y lo reemplaza por uno corregido, **sin cambiar de resolución ni de plan**. Se modela como `rectifies_resolution_id` más un **nuevo `version` del programa** (no un plan nuevo): corregir el programa no dispara ningún pase.
 4. **Duración.** Enfermería: 3 años y 2148 horas. Confirma `total_months` y que las horas totales del plan son un dato propio de la resolución (`resolution_hours` por materia, suma por plan).
+
+### 3.8 Detalle programático de cursos (cambio de alcance del 23-dic, DC-180)
+
+La spec decía que los cursos quedaban con un temario más libre. Hoy ese temario es solo la lista de módulos (`course_subject`), sin contenidos; los cursos pasan a llevar el **mismo detalle programático versionado** que las materias de carrera. No se crea una estructura aparte: **`syllabus`, `syllabus_version` y sus hijos (3.7) se reusan sin cambios**; solo cambia quién los referencia.
+
+- **Quién apunta.** `course_subject.syllabus_id` (nullable, FK a `syllabus`), igual que `subject.syllabus_id`. La unidad que lleva programa es el `course_subject` (el módulo o materia del curso), no el `course`. `syllabus.origin_kind` toma el valor `SUBJECT` o `COURSE_SUBJECT`.
+- **Rubros.** Los mismos de 3.7. Un curso suele completar solo `introduction`, `learning_outcomes`, unidades con `title` y `content`, `evaluation_references` y `bibliography`; los demás rubros (formación, carga de la resolución, prácticas profesionalizantes) quedan vacíos y no son obligatorios. No hay rubros distintos para cursos.
+- **Versionado y asociación.** Idénticos: `DRAFT` único por programa, `PUBLISHED` inmutable, `createDraftFrom` para una versión nueva, historial consultable, asociación por referencia entre `course_subject`. Un curso que se dicta de nuevo con otro temario publica una versión nueva del mismo programa; si el temario cambia tanto que es otro módulo, se crea el `course_subject` nuevo con programa propio.
+- **Qué hay que migrar.** Nada: hoy el temario de un curso es solo la lista de sus `course_subject` (nombre, año, régimen; `GET /courses/{id}/subjects`), sin texto de contenidos (`git grep` sobre `CourseSubject.java` y `Course.java`). La columna `syllabus_id` nace nula y un módulo sin programa se sigue mostrando por su nombre, como hoy.
+- **Ruteo y permisos.** Los mismos endpoints con el prefijo de curso (`/course-subjects/{id}/syllabus…`) y el mismo permiso de gestión de la oferta de cursos; lectura en el catálogo público del curso y en el detalle del alumno.
+- **Mismo orden de entrega.** S11 entrega primero el modelo y los endpoints de materia y de módulo de curso juntos (mismo código de dominio); la pantalla de materia va con el mockup de E64 y la de curso con su propio mockup, que reusa el editor de programa de la materia.
 
 ## 4. Reglas de dominio (R1…R18)
 
@@ -415,7 +433,7 @@ Desde la DC-92 no hay reservas por bloque: cada rebanada toma el número de `scr
 | a asignar | S6 | Marca de exclusión posterior a una reversión en `program_enrollment` y acción `ENROLLMENT_PLAN_TRANSITION_REVERTED` | |
 | a asignar | S7 | `total_months` nulable en `program` y `curriculum_plan`, backfill `total_years * 12` | |
 | a asignar | S7 | `expected_graduation_on` en `program_cohort` y `program_enrollment`, backfill con R3 y P14, `validate` y acción `COHORT_EXPECTED_GRADUATION_CHANGED` | |
-| a asignar | S11 | `program_subject_syllabus`, `program_subject_unit`, `program_subject_topic` y `program_subject_reference` (3.7), con auditoría de cambios | Estructura validada con las resoluciones de Enfermería y Radiología (3.7); carga completa en el sistema (P15) |
+| a asignar | S11 | `syllabus`, `syllabus_version`, `syllabus_learning_outcome`, `syllabus_unit`, `syllabus_topic`, `syllabus_reference`, `subject.syllabus_id` y `course_subject.syllabus_id` (3.7 y 3.8), con auditoría de cambios y migración del temario libre de los cursos | Estructura validada con las resoluciones de Enfermería y Radiología (3.7); carga completa en el sistema (P15) |
 | a asignar | S11/S8 | Reserva: ajuste de la estructura de programa tras validarla, o la marca de reingreso de S8 si hiciera falta | |
 
 **Sin migración:** S8 (el reingreso reutiliza los estados existentes; ver la última fila de 9.1), S3 (lectura que conserva: `ApprovalSource.PLAN_TRANSFER` es un enum de código, no una columna), S9 (el seed es código del perfil `demo`, no Flyway) y S10 (bandera de configuración). Si hicieran falta más de 10 números, se piden comentando en #2535 antes de crear el archivo. Los PRs de otras épicas que entren a `develop` antes no cambian este bloque; si una migración de E64 llegara a `develop` con un número menor que uno ya usado, se renumera dentro del bloque.
@@ -503,7 +521,7 @@ Estimación en días de una sesión con revisión; `D` = dependencia. Orden de m
 | S7 | **Duración de carrera y cohortes** | `total_months` en carrera y plan (backfill), alta/edición de carrera en meses, R3, columnas en cohorte e inscripción, R2 ajustado, reubicación (R15); pantalla 6; seed: carrera de 30 meses y nuevos ingresantes | 4–5 | S1 |
 | S8 | **Trayectoria, alertas y reingreso** | pantallas 7 y 9, señal «fuera de plazo», acción de reingreso (R17, P1/P10) | 4–5 | S5 |
 | S9 | **Seed completo y E2E de punta a punta** | `DemoPlanTransitionSeedStep` terminado con fechas relativas, spec Playwright del flujo completo (10.1), pruebas negativas, ITs con reloj controlable que faltan | 4–5 | S5, S6 |
-| S11 | **Detalle programático por materia** | tablas de syllabus/unidades/temas, pantalla de carga por materia y plan, copia con `createDraftFrom`, lectura en el catálogo; campos de resolución (`transition_clause`, `supersedes_resolution_id`, `rectifies_resolution_id`) en S1; seed: programa de las materias de la demo; **estructura ya validada con las dos resoluciones (3.7)** | 7–9 | S1 (antes de S2 conviene tener la estructura validada) |
+| S11 | **Detalle programático por materia y por curso** | `syllabus` y `syllabus_version` con unidades y temas, versionado, carga completa (P15), copia con `createDraftFrom`, programa propio o asociado, lectura en el catálogo, también para módulos de curso (3.8, DC-180); pantalla de carga por materia (mockup E64, bloque «Programa») y por curso (mockup propio); campos de resolución (`transition_clause`, `supersedes_resolution_id`, `rectifies_resolution_id`) en S1; seed: programa de las materias de la demo; **estructura ya validada con las dos resoluciones (3.7)** | 7–9 | S1 (antes de S2 conviene tener la estructura validada) |
 | S12 | **La resolución a la vista** | especialista `PlanResolutionFinder` en `academicstructure.api`; resolución del plan de la inscripción en padrón (columna y filtro), ficha, «Mis carreras», matriz y exportación, acta de cierre, retención; marca «otra resolución» en comisión, asistencia, notas y cierre (DC-97); sin migración | 5–6 | S1 |
 | S10 | **Encendido** | bandera `apply-enabled`, lote de prueba en vista previa en el ambiente real, runbook | 1–2 | S9 |
 
@@ -530,8 +548,9 @@ Camino crítico: S1 → S2 → S4 → S5 → S9 (≈ 27–32 días). Paralelizab
 9. **Seed y E2E por rebanada** y no al final; el seed usa el reloj de demo y fechas relativas, solo en perfil `demo`.
 10. **Facturación sin tocar**; el flujo no lee deuda.
 11. Las equivalencias externas (`SubjectEquivalence`) no se reutilizan para el pase interno; se agrega `PLAN_TRANSFER`.
-12. **Programa por materia dentro del plan**, no en `Subject` (compartida entre planes): cada resolución trae su programa sin duplicar la materia (3.7).
+12. **Programa por materia y versionado** (corregido el 23-dic según la decisión de Gabriel del 21-dic, noche): vive en un `syllabus` al que apunta `Subject`, ya no por plan; dos materias con el mismo nombre difieren por código y por programa, y un temario nuevo es una versión nueva de la materia (3.7).
 13. **Reingreso a carrera no vigente = inscripción nueva**; la vieja queda como historial que no suma a la nueva (R17).
 14. **Programa completo en el sistema** (P15): sin importador de PDF en S11; la carga es manual por materia y no bloquea la activación del plan.
+15. **Los cursos reusan la misma estructura de programa** (3.8, DC-180): evita un segundo modelo de unidades y versiones; el temario libre actual pasa a ser la versión 1.
 
 Revertir cualquiera de estas decisiones se resuelve en esta spec antes de implementar.

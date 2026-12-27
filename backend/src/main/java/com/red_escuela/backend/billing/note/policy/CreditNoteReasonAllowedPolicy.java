@@ -20,7 +20,8 @@ public final class CreditNoteReasonAllowedPolicy implements Policy<CreditNoteIss
         if (reason == CreditNoteReason.BILLING_ERROR || reason == CreditNoteReason.LATE_FEE_ANNULMENT) {
             return PolicyVerdict.allow(ruleName());
         }
-        if (reason == CreditNoteReason.WAITLIST_EXPIRED && context.invoice().currentDestination() == CreditNoteDestination.FREE_CREDIT) {
+        boolean refundsPaidInvoice = reason == CreditNoteReason.WAITLIST_EXPIRED || reason == CreditNoteReason.EARLY_PAYMENT_DISCOUNT;
+        if (refundsPaidInvoice && context.invoice().currentDestination() == CreditNoteDestination.FREE_CREDIT) {
             return PolicyVerdict.allow(ruleName());
         }
         return PolicyVerdict.deny(ruleName(), "INVALID_CREDIT_NOTE_REASON", "El motivo " + reason + " no se puede usar para una nota de crédito pedida por el usuario");

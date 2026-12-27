@@ -11,6 +11,8 @@ public record AddPrerequisitesInBulkRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<@NotNull Long> prerequisiteProgramSubjectIds,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Positive Integer curricularYear,
         @NotNull RequirementType requirementType,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) RequirementType examRequirementType,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) RequirementType promotionRequirementType,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Grade minGrade,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String notes) {
 }

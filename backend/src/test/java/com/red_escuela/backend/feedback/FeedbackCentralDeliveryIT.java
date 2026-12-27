@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.red_escuela.backend.config.AbstractIntegrationTest;
+import com.red_escuela.backend.testsupport.AbstractPanelEndToEndIT;
 import com.red_escuela.backend.feedback.specialist.FeedbackAttachmentUploadJob;
 import com.red_escuela.backend.feedback.specialist.FeedbackSettings;
 import com.red_escuela.backend.platform.api.PlatformOutbox;
@@ -20,15 +20,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -36,9 +31,6 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -50,31 +42,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
-@ActiveProfiles("test")
-@TestPropertySource(properties = {
-        "app.platform.panel.enabled=true",
-        "app.platform.panel-client.enabled=true",
-        "app.platform.panel-client.credential=ic_feedback-credential",
-        "app.platform.panel-client.tick=PT1H",
-        "app.platform.panel-client.initial-delay=PT1H",
-        "app.feedback.upload-tick=PT1H",
-        "app.rate-limit.feedback-ingest.capacity=2"})
-class FeedbackCentralDeliveryIT extends AbstractIntegrationTest {
+class FeedbackCentralDeliveryIT extends AbstractPanelEndToEndIT {
 
-    private static final int PORT = freePort();
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
-    private static final String CREDENTIAL = "ic_feedback-credential";
     private static final String CREDENTIAL_HEADER = "X-Institute-Credential";
     private static final String SHA_HEADER = "X-Content-Sha256";
     private static final String TITLE = "No puedo cargar la nota";
     private static final String DETAIL = "Al tocar Guardar se queda cargando.";
-
-    @DynamicPropertySource
-    static void panelOverItself(DynamicPropertyRegistry registry) {
-        registry.add("server.port", () -> PORT);
-        registry.add("app.platform.panel-client.url", () -> "http://127.0.0.1:" + PORT);
-    }
 
     @Autowired private MockMvc mockMvc;
     @Autowired private JdbcTemplate jdbc;
@@ -461,13 +435,5 @@ class FeedbackCentralDeliveryIT extends AbstractIntegrationTest {
 
     private long count(String table) {
         return jdbc.queryForObject("select count(*) from " + table, Long.class);
-    }
-
-    private static int freePort() {
-        try (ServerSocket socket = new ServerSocket(0)) {
-            return socket.getLocalPort();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }

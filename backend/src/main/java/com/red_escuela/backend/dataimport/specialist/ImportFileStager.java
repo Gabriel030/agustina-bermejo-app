@@ -63,7 +63,7 @@ public class ImportFileStager {
         }
         ImportEntityDefinition definition = registry.definitionFor(type);
         ImportCsvParser.ParsedCsv parsed = parser.parse(new ByteArrayInputStream(content), MAX_ROWS_PER_FILE);
-        requireExactHeader(parsed.headers(), definition.columns());
+        requireExactHeader(parsed.headers(), definition.columns(), definition.optionalColumns());
 
         rowRepository.deleteByBatchIdAndEntityType(batchId, type);
         fileRepository.findByBatchIdAndEntityType(batchId, type).ifPresent(previous -> {
@@ -101,12 +101,13 @@ public class ImportFileStager {
         return payload;
     }
 
-    private static void requireExactHeader(List<String> headers, List<String> expected) {
+    private static void requireExactHeader(List<String> headers, List<String> expected, List<String> optional) {
         Set<String> actual = new HashSet<>(headers);
         if (actual.size() != headers.size()) {
             throw new ImportFileInvalidHeaderException("hay columnas repetidas");
         }
-        List<String> missing = expected.stream().filter(column -> !actual.contains(column)).toList();
+        List<String> missing = expected.stream().filter(column -> !optional.contains(column))
+                .filter(column -> !actual.contains(column)).toList();
         if (!missing.isEmpty()) {
             throw new ImportFileInvalidHeaderException("faltan columnas " + missing);
         }

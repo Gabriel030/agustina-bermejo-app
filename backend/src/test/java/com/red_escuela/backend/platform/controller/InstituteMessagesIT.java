@@ -2,7 +2,6 @@ package com.red_escuela.backend.platform.controller;
 
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.platform.TestNoteMessageHandlerConfiguration;
 import com.red_escuela.backend.platform.specialist.InstituteCredentialHasher;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
@@ -12,7 +11,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -34,7 +32,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @ActiveProfiles("test")
 @TestPropertySource(properties = "app.platform.panel.enabled=true")
-@Import(TestNoteMessageHandlerConfiguration.class)
 class InstituteMessagesIT extends AbstractIntegrationTest {
 
     private static final String CREDENTIAL_HEADER = "X-Institute-Credential";

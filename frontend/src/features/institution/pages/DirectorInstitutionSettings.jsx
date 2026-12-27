@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { BrandingCard } from '../components/BrandingCard';
 import { ExamBoardSettingsCard } from '../components/ExamBoardSettingsCard';
+import { InstituteGradeRoundingCard } from '../components/InstituteGradeRoundingCard';
 import { useUnsavedChangesGuard } from '@/features/academic-structure';
 import { useInstitutionSettings, useSaveInstitutionSettings } from '../hooks/useInstitutionSettings';
 import { SETTING_FIELDS, SETTING_GROUPS, buildChangeRows, isChanged, toDraft, toPayload, validateField } from '../institutionSettings';
@@ -288,6 +289,7 @@ export function DirectorInstitutionSettings() {
       )}
       {query.data && <SettingsEditor settings={query.data} />}
       {query.data && <ExamBoardSettingsCard />}
+      {query.data && <InstituteGradeRoundingCard />}
       {query.data && <BrandingCard />}
     </PageContainer>
   );

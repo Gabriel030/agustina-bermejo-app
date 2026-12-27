@@ -37,6 +37,10 @@ public class PrerequisiteHistoryRecorder {
         recordPrerequisite(prerequisite, PrerequisiteHistoryAction.REMOVED);
     }
 
+    public void recordPrerequisiteUpdated(ProgramSubjectPrerequisite prerequisite) {
+        recordPrerequisite(prerequisite, PrerequisiteHistoryAction.UPDATED);
+    }
+
     public void recordCorequisiteCreated(ProgramSubjectCorequisite corequisite) {
         recordCorequisite(corequisite, PrerequisiteHistoryAction.CREATED);
     }
@@ -51,6 +55,8 @@ public class PrerequisiteHistoryRecorder {
         historyRepository.save(entryBuilder(target, required, action)
                 .relationKind(PrerequisiteRelationKind.PREREQUISITE)
                 .requirementType(prerequisite.getRequirementType())
+                .examRequirementType(prerequisite.getExamRequirementType())
+                .promotionRequirementType(prerequisite.getPromotionRequirementType())
                 .build());
     }
 

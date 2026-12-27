@@ -29,6 +29,8 @@ const EXISTING_PREREQUISITE = {
   prerequisiteSubjectCode: 'S001',
   prerequisiteSubjectName: 'Anatomía',
   requirementType: 'APPROVED',
+  examRequirementType: 'APPROVED',
+  promotionRequirementType: 'APPROVED',
   minGrade: 4,
   notes: 'Previa obligatoria',
 };
@@ -80,7 +82,13 @@ describe('PanelCorrelativas', () => {
     await user.click(screen.getByRole('button', { name: /Anatomía/ }));
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
-    await waitFor(() => expect(body).toEqual({ prerequisiteProgramSubjectId: 134, requirementType: 'APPROVED' }));
+    await waitFor(() => expect(body).toEqual({
+        prerequisiteProgramSubjectId: 134,
+        requirementType: 'APPROVED',
+        examRequirementType: 'APPROVED',
+        promotionRequirementType: 'APPROVED',
+      }),
+    );
   });
 
   it('explains why the backend rejected the prerequisite', async () => {
@@ -257,7 +265,13 @@ describe('PanelCorrelativas', () => {
     expect(screen.getByText('Se van a crear 1')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Crear 1 correlativa' }));
 
-    await waitFor(() => expect(body).toEqual({ prerequisiteProgramSubjectIds: [136], requirementType: 'APPROVED' }));
+    await waitFor(() => expect(body).toEqual({
+        prerequisiteProgramSubjectIds: [136],
+        requirementType: 'APPROVED',
+        examRequirementType: 'APPROVED',
+        promotionRequirementType: 'APPROVED',
+      }),
+    );
     expect(await screen.findByText('Se creó 1 correlativa')).toBeInTheDocument();
     expect(screen.getByText('Se omitió 1 que ya existía.')).toBeInTheDocument();
   });

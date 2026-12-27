@@ -32,5 +32,7 @@ public interface TermRepository extends JpaRepository<Term, Long> {
             """)
     List<Term> findTermsOfProgram(@Param("programId") Long programId);
 
+    java.util.Optional<Term> findFirstByStatusAndStartDateGreaterThanOrderByStartDateAsc(StatusType status, java.time.LocalDateTime moment);
+
     java.util.Optional<Term> findFirstByYearAndTypeOrderByIdAsc(Integer year, com.red_escuela.backend.academicstructure.domain.TermType type);
 }

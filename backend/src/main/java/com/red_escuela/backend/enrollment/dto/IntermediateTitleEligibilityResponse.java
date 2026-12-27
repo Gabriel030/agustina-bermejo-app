@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record IntermediateTitleEligibilityResponse(Long programEnrollmentId, Long planId,
-                                                   List<TitleEligibility> titles) {
+                                                   boolean usesCredits, List<TitleEligibility> titles) {
 
     public record TitleEligibility(
             Long titleId,
@@ -26,7 +26,7 @@ public record IntermediateTitleEligibilityResponse(Long programEnrollmentId, Lon
     }
 
     public static IntermediateTitleEligibilityResponse from(IntermediateTitleEligibilityView view) {
-        return new IntermediateTitleEligibilityResponse(view.programEnrollmentId(), view.planId(),
+        return new IntermediateTitleEligibilityResponse(view.programEnrollmentId(), view.planId(), view.usesCredits(),
                 view.titles().stream().map(IntermediateTitleEligibilityResponse::toTitle).toList());
     }
 

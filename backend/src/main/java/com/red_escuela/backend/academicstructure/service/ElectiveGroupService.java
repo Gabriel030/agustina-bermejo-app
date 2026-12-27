@@ -1,5 +1,7 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
+import com.red_escuela.backend.academicstructure.domain.PlanEditMode;
 import com.red_escuela.backend.academicstructure.dto.AssignElectiveGroupRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateElectiveGroupRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateElectiveGroupRequest;
@@ -8,6 +10,7 @@ import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.ProgramElectiveGroup;
 import com.red_escuela.backend.academicstructure.exception.ElectiveGroupAlreadyExistsException;
 import com.red_escuela.backend.academicstructure.exception.ElectiveGroupInUseException;
+import com.red_escuela.backend.academicstructure.exception.ElectiveRangeLockedException;
 import com.red_escuela.backend.academicstructure.exception.ElectiveGroupNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.InvalidElectiveRangeException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
@@ -28,16 +31,19 @@ public class ElectiveGroupService {
     private final ProgramElectiveGroupRepository programElectiveGroupRepository;
     private final ProgramRepository programRepository;
     private final ProgramSubjectRepository programSubjectRepository;
+    private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
 
     public ElectiveGroupService(
             ElectiveGroupRepository electiveGroupRepository,
             ProgramElectiveGroupRepository programElectiveGroupRepository,
             ProgramRepository programRepository,
-            ProgramSubjectRepository programSubjectRepository) {
+            ProgramSubjectRepository programSubjectRepository,
+            CurriculumPlanEnrollmentActivityPort enrollmentActivityPort) {
         this.electiveGroupRepository = electiveGroupRepository;
         this.programElectiveGroupRepository = programElectiveGroupRepository;
         this.programRepository = programRepository;
         this.programSubjectRepository = programSubjectRepository;
+        this.enrollmentActivityPort = enrollmentActivityPort;
     }
 
     @Transactional
@@ -80,12 +86,18 @@ public class ElectiveGroupService {
 
     @Transactional
     public ProgramElectiveGroup assignToProgram(Long programId, AssignElectiveGroupRequest request) {
+        return assignToProgram(programId, request, PlanEditMode.REGULAR);
+    }
+
+    @Transactional
+    public ProgramElectiveGroup assignToProgram(Long programId, AssignElectiveGroupRequest request, PlanEditMode mode) {
         if (request.minRequired() > request.maxAllowed()) {
             throw new InvalidElectiveRangeException(request.minRequired(), request.maxAllowed());
         }
 
         Program program = programRepository.findById(programId)
                 .orElseThrow(() -> new ProgramNotFoundException(programId));
+        requireUnlocked(programId, mode);
         ElectiveGroup group = electiveGroupRepository.findById(request.electiveGroupId())
                 .orElseThrow(() -> new ElectiveGroupNotFoundException(request.electiveGroupId()));
 
@@ -101,6 +113,7 @@ public class ElectiveGroupService {
 
     @Transactional
     public void removeFromProgram(Long programId, Long electiveGroupId) {
+        requireUnlocked(programId, PlanEditMode.REGULAR);
         ProgramElectiveGroup assignment = programElectiveGroupRepository
                 .findByProgramIdAndElectiveGroupId(programId, electiveGroupId)
                 .orElseThrow(() -> new ElectiveGroupNotFoundException(electiveGroupId));
@@ -112,5 +125,15 @@ public class ElectiveGroupService {
         }
 
         programElectiveGroupRepository.delete(assignment);
+    }
+
+    private void requireUnlocked(Long programId, PlanEditMode mode) {
+        if (mode == PlanEditMode.CORRECTION) {
+            return;
+        }
+        int studentCount = enrollmentActivityPort.countEnrolledStudentsInProgram(programId);
+        if (studentCount > 0) {
+            throw new ElectiveRangeLockedException(programId, studentCount);
+        }
     }
 }

@@ -43,7 +43,7 @@ const PLAN_LOCKED_FAILURE = {
   message: `${DOMAIN_ERROR_MESSAGES.CURRICULUM_PLAN_LOCKED} Podés hacerlo desde la pestaña Versiones.`,
 };
 
-function validationError({ selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, totalYears }) {
+function validationError({ selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, totalYears, usesCredits }) {
   if (!selectedSubjectId) return 'Seleccioná una materia.';
   if (category !== 'ADDITIONAL_MANDATORY' && curricularYear) {
     const year = parseInt(curricularYear);
@@ -54,12 +54,12 @@ function validationError({ selectedSubjectId, category, curricularYear, curricul
   if (category === 'MANDATORY' && !curricularYear) return 'Indicá el año de la materia obligatoria.';
   if (category === 'MANDATORY' && !curricularTerm) return 'Elegí el cuatrimestre de la materia obligatoria.';
   if (category === 'ELECTIVE' && !electiveGroupId) return 'Elegí el grupo electivo.';
-  if (!credits || parseInt(credits) < 0) return 'Ingresá los créditos.';
+  if (usesCredits && (!credits || parseInt(credits) < 0)) return 'Ingresá los créditos.';
   return null;
 }
 
-function buildBody({ selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId }) {
-  const body = { subjectId: selectedSubjectId, category, credits: parseInt(credits) };
+function buildBody({ selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, usesCredits }) {
+  const body = { subjectId: selectedSubjectId, category, ...(usesCredits && { credits: parseInt(credits) }) };
   if (category === 'ADDITIONAL_MANDATORY') return body;
   if (curricularYear) body.curricularYear = parseInt(curricularYear);
   if (curricularTerm) body.curricularTerm = curricularTerm;
@@ -67,7 +67,7 @@ function buildBody({ selectedSubjectId, category, curricularYear, curricularTerm
   return body;
 }
 
-export function PanelAgregarMateria({ open, onClose, programId, planId = null, defaultYear, totalYears }) {
+export function PanelAgregarMateria({ open, onClose, programId, planId = null, defaultYear, totalYears, usesCredits = true }) {
   const { data: subjects, isError: subjectsFailed, error: subjectsError, refetch: refetchSubjects } = useSubjects('ACTIVE');
   const { data: electiveGroups, isError: groupsFailed, refetch: refetchGroups } = useElectiveGroups();
   const {
@@ -116,7 +116,7 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
   }
 
   async function handleAgregar() {
-    const form = { selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, totalYears };
+    const form = { selectedSubjectId, category, curricularYear, curricularTerm, credits, electiveGroupId, totalYears, usesCredits };
     const invalid = validationError(form);
     if (invalid) {
       setError(invalid);
@@ -232,16 +232,18 @@ export function PanelAgregarMateria({ open, onClose, programId, planId = null, d
               </div>
             )}
 
-            <FormField id="program-subject-credits" label="Créditos">
-              <Input
-                id="program-subject-credits"
-                type="number"
-                min={0}
-                value={credits}
-                onChange={(e) => setCredits(e.target.value)}
-                placeholder="Ej. 6"
-              />
-            </FormField>
+            {usesCredits && (
+              <FormField id="program-subject-credits" label="Créditos">
+                <Input
+                  id="program-subject-credits"
+                  type="number"
+                  min={0}
+                  value={credits}
+                  onChange={(e) => setCredits(e.target.value)}
+                  placeholder="Ej. 6"
+                />
+              </FormField>
+            )}
 
             {category === 'ELECTIVE' && electiveGroupsFailed && (
               <LoadErrorState

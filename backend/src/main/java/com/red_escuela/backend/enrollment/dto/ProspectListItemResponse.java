@@ -28,13 +28,15 @@ public record ProspectListItemResponse(
         @Schema(nullable = true) String assignedPersonName,
         Long followUpVersion,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime lastContactAt,
-        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDate nextTaskDueDate) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDate nextTaskDueDate,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long programId,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long programCohortId) {
 
     public static ProspectListItemResponse of(StudentOnboardingSummary prospect, List<DocumentType> missingDocuments,
                                               ProspectFollowUpResponse followUp) {
         return new ProspectListItemResponse(prospect.studentId(), prospect.personId(), prospect.firstName(),
                 prospect.lastName(), prospect.email(), prospect.phoneNumber(), prospect.emailVerified(),
                 prospect.registeredAt(), missingDocuments, followUp.stage(), followUp.source(), followUp.lossReason(),
-                followUp.assignedPersonId(), followUp.assignedPersonName(), followUp.version(), null, null);
+                followUp.assignedPersonId(), followUp.assignedPersonName(), followUp.version(), null, null, followUp.programId(), followUp.programCohortId());
     }
 }

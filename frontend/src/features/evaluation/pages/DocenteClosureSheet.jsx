@@ -15,6 +15,7 @@ import { useClosureSheet, useConfirmClosure } from '../hooks/useClosureSheet';
 import { CLOSURE_STATUS, activeStudents, blockedMessage, columnLabel, pendingEvaluationsOf, toggleResultKpi, unpublishedColumns, withdrawnCount } from '../lib/closureSheet';
 import { ClosurePendingPublicationNotice } from '../components/ClosurePendingPublicationNotice';
 import { ClosureNoAbsenceLimitNotice } from '../components/ClosureNoAbsenceLimitNotice';
+import { ClosureRoundingLine } from '../components/ClosureRoundingLine';
 import { ClosurePrerequisitesSheet } from '../components/ClosurePrerequisitesSheet';
 import { ClosureSheetTable } from '../components/ClosureSheetTable';
 import { ClosureSummaryCards } from '../components/ClosureSummaryCards';
@@ -107,6 +108,7 @@ export function DocenteClosureSheet() {
       description={`${[sheet.subjectName, sheet.sectionName, sheet.code, sheet.programName, sheet.termLabel].filter(Boolean).join(' · ')}${sheet.termEndDate ? ` (cierra ${formatearFecha(sheet.termEndDate)})` : ''}`}
     >
       <p className="text-size-12 text-ink-faint">{status.description}</p>
+      <ClosureRoundingLine sheet={sheet} />
 
       {showDraftBanner && (
         <Notice tone="warning" title={`Falta publicar: ${pendingColumns.map(columnLabel).join(', ')}.`}>

@@ -136,7 +136,7 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaB = addSubject(carreraB, subjectB, 1);
 
         AddPrerequisiteRequest request = new AddPrerequisiteRequest(
-                entradaB.getId(), RequirementType.APPROVED, null, null);
+                entradaB.getId(), RequirementType.APPROVED, null, null, null, null);
 
         assertThatThrownBy(() -> programSubjectService.addPrerequisite(entradaA.getId(), request))
                 .isInstanceOf(InvalidPrerequisiteException.class);
@@ -153,10 +153,10 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaB = addSubjectWithoutYear(program, subjectB);
 
         programSubjectService.addPrerequisite(entradaA.getId(),
-                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null, null, null));
 
         assertThatThrownBy(() -> programSubjectService.addPrerequisite(entradaB.getId(),
-                new AddPrerequisiteRequest(entradaA.getId(), RequirementType.APPROVED, null, null)))
+                new AddPrerequisiteRequest(entradaA.getId(), RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(CircularPrerequisiteException.class);
     }
 
@@ -173,12 +173,12 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaC = addSubjectWithoutYear(program, subjectC);
 
         programSubjectService.addPrerequisite(entradaA.getId(),
-                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null, null, null));
         programSubjectService.addPrerequisite(entradaB.getId(),
-                new AddPrerequisiteRequest(entradaC.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(entradaC.getId(), RequirementType.APPROVED, null, null, null, null));
 
         assertThatThrownBy(() -> programSubjectService.addPrerequisite(entradaC.getId(),
-                new AddPrerequisiteRequest(entradaA.getId(), RequirementType.APPROVED, null, null)))
+                new AddPrerequisiteRequest(entradaA.getId(), RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(CircularPrerequisiteException.class);
     }
 
@@ -216,7 +216,7 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaB = addSubject(program, subjectB, 1, CurricularTerm.ANNUAL);
 
         assertThatThrownBy(() -> programSubjectService.addPrerequisite(entradaA.getId(),
-                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null)))
+                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(InvalidPrerequisiteException.class);
     }
 
@@ -231,7 +231,7 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaB = addSubject(program, subjectB, 1, CurricularTerm.FIRST);
 
         assertThatThrownBy(() -> programSubjectService.addPrerequisite(entradaA.getId(),
-                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null)))
+                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(InvalidPrerequisiteException.class);
     }
 
@@ -246,7 +246,7 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaB = addSubject(program, subjectB, 1, CurricularTerm.FIRST);
 
         var creada = programSubjectService.addPrerequisite(entradaA.getId(),
-                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null, null, null));
 
         assertThat(creada.getPrerequisiteProgramSubject().getId()).isEqualTo(entradaB.getId());
     }
@@ -262,7 +262,7 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaB = addSubject(program, subjectB, 1, CurricularTerm.FIRST);
 
         var creada = programSubjectService.addPrerequisite(entradaA.getId(),
-                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null, null, null));
 
         assertThat(creada.getPrerequisiteProgramSubject().getId()).isEqualTo(entradaB.getId());
     }
@@ -278,7 +278,7 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaB = addSubject(program, subjectB, 1, CurricularTerm.ANNUAL);
 
         assertThatThrownBy(() -> programSubjectService.addPrerequisite(entradaA.getId(),
-                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null)))
+                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(InvalidPrerequisiteException.class);
     }
 
@@ -293,7 +293,7 @@ class ProgramSubjectServiceTest extends AbstractIntegrationTest {
         ProgramSubject entradaB = addSubject(program, subjectB, 1, CurricularTerm.SECOND);
 
         assertThatThrownBy(() -> programSubjectService.addPrerequisite(entradaA.getId(),
-                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null)))
+                new AddPrerequisiteRequest(entradaB.getId(), RequirementType.APPROVED, null, null, null, null)))
                 .isInstanceOf(InvalidPrerequisiteException.class);
     }
 

@@ -3,7 +3,7 @@ title: Probar las reglas de aprobación con notas de ejemplo
 section: set-up-school-year
 roles: [director, subdirector]
 status: borrador
-screens: ["reglas-de-aprobacion"]
+screens: ["reglas-de-aprobacion/probar"]
 last_review: 2026-12-24
 ---
 
@@ -17,7 +17,7 @@ Director y Subdirector. Es una pantalla de prueba: no guarda nada ni cambia a ni
 
 ## Pasos
 
-1. Entrá a «Oferta y calendario» y elegí «Reglas de aprobación».
+1. Desde el listado de «Reglas de aprobación», tocá «Probar reglas».
 2. Indicá si la materia tiene final y cuántos parciales y trabajos prácticos tiene.
 3. Completá las notas mínimas para regularizar, aprobar y promocionar.
 4. Cargá las notas de ejemplo. No hace falta completarlas todas: lo que falta queda como pendiente.

@@ -19,12 +19,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class ProgramImportDefinition implements ImportEntityDefinition {
     public static final List<String> COLUMNS = List.of("programName", "level", "totalYears", "totalCreditsRequired",
-            "totalHours", "teachingMode", "status", "listPrice", "listEnrollmentFee", "currency", "graduationProfile");
+            "totalHours", "teachingMode", "status", "listPrice", "listEnrollmentFee", "currency", "graduationProfile", "usesCredits");
 
     private final HistoricalProgramRecorder recorder;
 
     public ProgramImportDefinition(HistoricalProgramRecorder recorder) {
         this.recorder = recorder;
+    }
+
+    @Override
+    public List<String> optionalColumns() {
+        return List.of("usesCredits");
     }
 
     @Override
@@ -53,7 +58,7 @@ public class ProgramImportDefinition implements ImportEntityDefinition {
         reader.requiredText("programName", 255);
         reader.enumValue("level", ProgramLevel.class, false);
         reader.integer("totalYears", false, 1, 15);
-        reader.integer("totalCreditsRequired", true, 1, 100000);
+        validateCredits(reader);
         reader.integer("totalHours", false, 1, 100000);
         reader.enumValue("teachingMode", TeachingMode.class, false);
         validateStatus(reader);
@@ -82,14 +87,36 @@ public class ProgramImportDefinition implements ImportEntityDefinition {
         Currency currency = reader.enumValue("currency", Currency.class, false).orElse(Currency.ARS);
         HistoricalProgram program = new HistoricalProgram(reader.text("programName"),
                 reader.enumValue("level", ProgramLevel.class, false).orElse(null),
-                reader.integer("totalYears", false, 1, 15), reader.integer("totalCreditsRequired", true, 1, 100000),
+                reader.integer("totalYears", false, 1, 15), reader.integer("totalCreditsRequired", usesCredits(reader), 0, 100000),
                 reader.integer("totalHours", false, 1, 100000),
                 reader.enumValue("teachingMode", TeachingMode.class, false).orElse(null),
                 !"INACTIVE".equalsIgnoreCase(reader.text("status")),
                 Money.of(reader.decimal("listPrice", true), currency),
                 Money.of(reader.decimal("listEnrollmentFee", true), currency),
-                reader.text("graduationProfile").isEmpty() ? null : reader.text("graduationProfile"));
+                reader.text("graduationProfile").isEmpty() ? null : reader.text("graduationProfile"),
+                usesCredits(reader));
         return recorder.recordProgram(program);
+    }
+
+    private static boolean usesCredits(ImportRowReader reader) {
+        return !reader.text("usesCredits").equalsIgnoreCase("false");
+    }
+
+    private static void validateCredits(ImportRowReader reader) {
+        String usesCredits = reader.text("usesCredits");
+        boolean valid = usesCredits.isEmpty() || usesCredits.equalsIgnoreCase("true") || usesCredits.equalsIgnoreCase("false");
+        if (!valid) {
+            reader.errors().add(new ImportRowError("usesCredits", "USES_CREDITS_INVALID", "El valor debe ser true o false"));
+        }
+        if (usesCredits(reader)) {
+            reader.integer("totalCreditsRequired", true, 1, 100000);
+            return;
+        }
+        Integer credits = reader.integer("totalCreditsRequired", false, 0, 100000);
+        if (credits != null && credits > 0) {
+            reader.errors().add(new ImportRowError("totalCreditsRequired", "CREDITS_NOT_ALLOWED",
+                    "La carrera no usa créditos: dejá la columna vacía o en 0"));
+        }
     }
 
     private static void validateStatus(ImportRowReader reader) {

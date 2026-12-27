@@ -101,6 +101,6 @@ public class ProspectGridReader {
         return new ProspectListItemResponse(row.studentId(), row.personId(), row.firstName(), row.lastName(), row.email(),
                 row.phoneNumber(), row.emailVerified(), row.registeredAt(), missing, followUp.stage(), followUp.source(),
                 followUp.lossReason(), followUp.assignedPersonId(), followUp.assignedPersonName(), followUp.version(),
-                row.lastContactAt(), row.nextTaskDueDate());
+                row.lastContactAt(), row.nextTaskDueDate(), followUp.programId(), followUp.programCohortId());
     }
 }

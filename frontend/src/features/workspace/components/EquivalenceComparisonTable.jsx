@@ -73,7 +73,7 @@ export function EquivalenceComparisonTable({ effect }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {buildRows(effect).map((row) => (
+        {buildRows(effect).filter((row) => row.key !== 'credits' || effect.usesCredits).map((row) => (
           <TableRow key={row.key}>
             <TableHead scope="row" className="whitespace-normal px-1.5 font-semibold text-ink md:px-2">
               {row.label}

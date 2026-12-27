@@ -86,6 +86,6 @@ public class SubjectController {
     @OpenToAuthenticated
     @GetMapping("/{id}")
     public SubjectResponse get(@PathVariable Long id) {
-        return SubjectResponse.from(subjectService.get(id));
+        return SubjectResponse.fromDetail(subjectService.get(id));
     }
 }
