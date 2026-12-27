@@ -17,8 +17,8 @@ public record InstanceHealthResponse(
         List<String> reasons,
         InstanceLastReportResponse lastReport,
         List<EventResponse> recentEvents,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable Percentage availability7d,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable Percentage availability30d) {
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable Percentage availability7dPercent,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) @Nullable Percentage availability30dPercent) {
 
     public record EventResponse(@Nullable HealthState fromState, HealthState toState, LocalDateTime at, List<String> reasons) {
     }

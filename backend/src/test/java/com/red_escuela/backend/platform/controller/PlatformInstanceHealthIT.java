@@ -147,8 +147,8 @@ class PlatformInstanceHealthIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.lastReport.report.http.total").value(100))
                 .andExpect(jsonPath("$.recentEvents[0].toState").value("CRITICAL"))
                 .andExpect(jsonPath("$.recentEvents[0].fromState").value((Object) null))
-                .andExpect(jsonPath("$.availability7d").value(100.0))
-                .andExpect(jsonPath("$.availability30d").value(100.0));
+                .andExpect(jsonPath("$.availability7dPercent").value(100.0))
+                .andExpect(jsonPath("$.availability30dPercent").value(100.0));
     }
 
     @Test
@@ -162,7 +162,7 @@ class PlatformInstanceHealthIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.reasons").isEmpty())
                 .andExpect(jsonPath("$.lastReport.report").value((Object) null))
                 .andExpect(jsonPath("$.recentEvents").isEmpty())
-                .andExpect(jsonPath("$.availability7d").value((Object) null));
+                .andExpect(jsonPath("$.availability7dPercent").value((Object) null));
     }
 
     @Test
