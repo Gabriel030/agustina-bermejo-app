@@ -62,7 +62,7 @@ public class PlanTransitionPreviewKeeper {
                 .collect(Collectors.toMap(PlanTransitionCandidate::getProgramEnrollmentId, Function.identity()));
         candidates.forEach(candidate -> Optional.ofNullable(previous.get(candidate.getProgramEnrollmentId()))
                 .ifPresent(candidate::carryDecisionFrom));
-        candidateRepository.deleteByBatchId(batchId);
+        candidateRepository.deleteUnappliedByBatchId(batchId);
         candidateRepository.saveAll(candidates);
         batch.markPreviewed(LocalDateTime.now(clock));
         batchRepository.saveAndFlush(batch);

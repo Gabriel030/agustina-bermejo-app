@@ -1,5 +1,8 @@
 package com.red_escuela.backend.enrollment.controller;
 
+import com.red_escuela.backend.enrollment.dto.PlanTransitionApplyResponse;
+import com.red_escuela.backend.enrollment.usecase.plantransition.ApplyPlanTransitionBatchUseCase;
+import com.red_escuela.backend.enrollment.usecase.plantransition.ApplyPlanTransitionCandidateUseCase;
 import com.red_escuela.backend.enrollment.usecase.plantransition.DecidePlanTransitionCandidatesUseCase;
 import com.red_escuela.backend.enrollment.usecase.plantransition.SubmitPlanTransitionBatchUseCase;
 import com.red_escuela.backend.enrollment.usecase.plantransition.ReturnPlanTransitionBatchUseCase;
@@ -48,6 +51,9 @@ public class PlanTransitionBatchController {
     private final ReturnPlanTransitionBatchUseCase returnPlanTransitionBatchUseCase;
     private final ApprovePlanTransitionBatchUseCase approvePlanTransitionBatchUseCase;
 
+    private final ApplyPlanTransitionBatchUseCase applyPlanTransitionBatchUseCase;
+    private final ApplyPlanTransitionCandidateUseCase applyPlanTransitionCandidateUseCase;
+
     public PlanTransitionBatchController(CreatePlanTransitionBatchUseCase createPlanTransitionBatchUseCase,
                                          GeneratePlanTransitionPreviewUseCase generatePlanTransitionPreviewUseCase,
                                          GetPlanTransitionBatchUseCase getPlanTransitionBatchUseCase,
@@ -56,7 +62,11 @@ public class PlanTransitionBatchController {
                                          DecidePlanTransitionCandidatesUseCase decidePlanTransitionCandidatesUseCase,
                                          SubmitPlanTransitionBatchUseCase submitPlanTransitionBatchUseCase,
                                          ReturnPlanTransitionBatchUseCase returnPlanTransitionBatchUseCase,
-                                         ApprovePlanTransitionBatchUseCase approvePlanTransitionBatchUseCase) {
+                                         ApprovePlanTransitionBatchUseCase approvePlanTransitionBatchUseCase,
+                                         ApplyPlanTransitionBatchUseCase applyPlanTransitionBatchUseCase,
+                                         ApplyPlanTransitionCandidateUseCase applyPlanTransitionCandidateUseCase) {
+        this.applyPlanTransitionBatchUseCase = applyPlanTransitionBatchUseCase;
+        this.applyPlanTransitionCandidateUseCase = applyPlanTransitionCandidateUseCase;
         this.createPlanTransitionBatchUseCase = createPlanTransitionBatchUseCase;
         this.generatePlanTransitionPreviewUseCase = generatePlanTransitionPreviewUseCase;
         this.getPlanTransitionBatchUseCase = getPlanTransitionBatchUseCase;
@@ -106,6 +116,18 @@ public class PlanTransitionBatchController {
     @RequiresPermission(code = "academicstructure.resolution_apply")
     public PlanTransitionBatchResponse approve(@PathVariable Long id) {
         return approvePlanTransitionBatchUseCase.approvePlanTransitionBatch(id);
+    }
+
+    @PostMapping("/plan-transition-batches/{id}/apply")
+    @RequiresPermission(code = "academicstructure.resolution_apply")
+    public PlanTransitionApplyResponse apply(@PathVariable Long id) {
+        return applyPlanTransitionBatchUseCase.applyPlanTransitionBatch(id);
+    }
+
+    @PostMapping("/plan-transition-batches/{id}/candidates/{candidateId}/apply")
+    @RequiresPermission(code = "academicstructure.resolution_apply")
+    public PlanTransitionApplyResponse applyCandidate(@PathVariable Long id, @PathVariable Long candidateId) {
+        return applyPlanTransitionCandidateUseCase.applyPlanTransitionCandidate(id, candidateId);
     }
 
     @GetMapping("/plan-transition-batches/{id}")

@@ -123,7 +123,28 @@ public class PlanTransitionCandidate {
     }
 
     public boolean admits(PlanTransitionDecision newDecision) {
-        return newDecision != PlanTransitionDecision.APPLY || verdict != TransitionVerdict.BLOCKED;
+        return result != PlanTransitionResult.APPLIED
+                && (newDecision != PlanTransitionDecision.APPLY || verdict != TransitionVerdict.BLOCKED);
+    }
+
+    public boolean isAwaitingApplication() {
+        return decision == PlanTransitionDecision.APPLY && result != PlanTransitionResult.APPLIED;
+    }
+
+    public void markApplied() {
+        result = PlanTransitionResult.APPLIED;
+    }
+
+    public void markFailed() {
+        result = PlanTransitionResult.FAILED;
+    }
+
+    public void markStale() {
+        result = PlanTransitionResult.SKIPPED_STALE;
+        decision = PlanTransitionDecision.PENDING;
+        decisionReason = null;
+        decidedById = null;
+        decidedAt = null;
     }
 
     public void carryDecisionFrom(PlanTransitionCandidate previous) {

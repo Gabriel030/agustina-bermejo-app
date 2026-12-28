@@ -70,6 +70,10 @@ public interface PlanTransitionCandidateRepository
     List<RecommendationCount> countByRecommendation(@Param("batchId") Long batchId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("delete from PlanTransitionCandidate c where c.batchId = :batchId")
-    void deleteByBatchId(@Param("batchId") Long batchId);
+    @Query("""
+            delete from PlanTransitionCandidate c
+            where c.batchId = :batchId and (c.result is null
+                or c.result <> com.red_escuela.backend.enrollment.plantransition.PlanTransitionResult.APPLIED)
+            """)
+    void deleteUnappliedByBatchId(@Param("batchId") Long batchId);
 }

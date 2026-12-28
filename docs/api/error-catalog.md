@@ -857,11 +857,14 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PLAN_HAS_OPEN_TRANSFER_BATCH` | no | `PlanHasOpenTransferBatchException` | academicstructure |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
 | `PLAN_MAPPING_NOT_SUBMITTED` | no | `PlanMappingNotSubmittedException` | academicstructure |
+| `PLAN_TRANSITION_APPLY_DISABLED` | no | `PlanTransitionApplyDisabledException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_APPROVED` | no | `PlanTransitionBatchNotApprovedException` | enrollment |
 | `PLAN_TRANSITION_BATCH_NOT_EDITABLE` | no | `PlanTransitionBatchNotEditableException` | enrollment |
 | `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
 | `PLAN_TRANSITION_BATCH_NOT_PREVIEWED` | no | `PlanTransitionBatchNotPreviewedException` | enrollment |
 | `PLAN_TRANSITION_BATCH_NOT_SUBMITTED` | no | `PlanTransitionBatchNotSubmittedException` | enrollment |
 | `PLAN_TRANSITION_CANDIDATE_BLOCKED` | no | `PlanTransitionCandidateBlockedException` | enrollment |
+| `PLAN_TRANSITION_CANDIDATE_NOT_APPLICABLE` | no | `PlanTransitionCandidateNotApplicableException` | enrollment |
 | `PLAN_TRANSITION_DECISIONS_PENDING` | no | `PlanTransitionDecisionsPendingException` | enrollment |
 | `PLATFORM_FEEDBACK_STATUS_TRANSITION_INVALID` | no | `PlatformFeedbackStatusTransitionInvalidException` | feedback |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
@@ -1452,7 +1455,9 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/payments/{paymentId}/chargebacks` | `PaymentReversalController#registerChargeback` |
 | POST | `/payments/{paymentId}/chargebacks/preview` | `PaymentReversalPreviewController#previewChargebackRegistration` |
 | POST | `/plan-transition-batches` | `PlanTransitionBatchController#create` |
+| POST | `/plan-transition-batches/{id}/apply` | `PlanTransitionBatchController#apply` |
 | POST | `/plan-transition-batches/{id}/approve` | `PlanTransitionBatchController#approve` |
+| POST | `/plan-transition-batches/{id}/candidates/{candidateId}/apply` | `PlanTransitionBatchController#applyCandidate` |
 | POST | `/plan-transition-batches/{id}/preview` | `PlanTransitionBatchController#generatePreview` |
 | POST | `/plan-transition-batches/{id}/return` | `PlanTransitionBatchController#returnToReview` |
 | POST | `/plan-transition-batches/{id}/submit` | `PlanTransitionBatchController#submit` |
