@@ -177,7 +177,7 @@ export const NOTIFICATION_DESTINATIONS = {
 };
 
 function grantsScreen(candidate, role, permissionCodes) {
-  return !candidate.screen || isScreenGranted(role, candidate.screen, permissionCodes);
+  return !candidate.screen || permissionCodes == null || isScreenGranted(role, candidate.screen, permissionCodes);
 }
 
 export function notificationDestination(notification, activeRole, permissionCodes = null) {
