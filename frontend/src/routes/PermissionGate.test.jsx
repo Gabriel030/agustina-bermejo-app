@@ -35,19 +35,20 @@ describe('PermissionGate', () => {
     expect(screen.queryByText('contenido de la pantalla')).not.toBeInTheDocument();
   });
 
-  it('keeps the screen open when the permissions cannot be loaded', async () => {
+  it('offers to retry and hides the screen when the permissions cannot be loaded', async () => {
     server.use(http.get(`${API}/me/permissions`, () => new HttpResponse(null, { status: 500 })));
     renderGate();
 
-    expect(await screen.findByText('contenido de la pantalla')).toBeInTheDocument();
-    expect(screen.queryByText('No tenés acceso a esta pantalla')).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Reintentar' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.queryByText('contenido de la pantalla')).not.toBeInTheDocument();
   });
 
-  it('keeps the screen open while the permissions are loading', () => {
+  it('hides the screen while the permissions are loading', () => {
     server.use(http.get(`${API}/me/permissions`, () => new Promise(() => {})));
     renderGate();
 
-    expect(screen.getByText('contenido de la pantalla')).toBeInTheDocument();
+    expect(screen.queryByText('contenido de la pantalla')).not.toBeInTheDocument();
+    expect(screen.queryByText('No tenés acceso a esta pantalla')).not.toBeInTheDocument();
   });
 
   it('keeps open a screen that has no mapped permission even with an empty grant list', async () => {
@@ -65,7 +66,7 @@ describe('PermissionGate', () => {
         return HttpResponse.json({ permissionCodes: [] });
       }),
     );
-    renderGate('permisos', 'alumno');
+    renderGate('pagos', 'alumno');
 
     expect(screen.getByText('contenido de la pantalla')).toBeInTheDocument();
     expect(requested).toBe(false);

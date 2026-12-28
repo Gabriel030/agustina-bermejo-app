@@ -9,9 +9,9 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['director'], path: 'importacion-inicial', trail: [['Importación inicial']], element: <DataImportListPage /> },
-    { roles: ['director'], path: 'importacion-inicial/nueva', trail: PAGE_TRAIL, element: <DataImportNewPage /> },
-    { roles: ['director'], path: 'importacion-inicial/:id', trail: PAGE_TRAIL, element: <DataImportDetailPage /> },
-    { roles: ['director'], path: 'importacion-inicial/:id/deshacer', trail: PAGE_TRAIL, element: <DataImportRollbackPage /> },
+    { roles: ['director'], path: 'importacion-inicial', permission: 'dataimport.read', trail: [['Importación inicial']], element: <DataImportListPage /> },
+    { roles: ['director'], path: 'importacion-inicial/nueva', permission: 'dataimport.read', trail: PAGE_TRAIL, element: <DataImportNewPage /> },
+    { roles: ['director'], path: 'importacion-inicial/:id', permission: 'dataimport.read', trail: PAGE_TRAIL, element: <DataImportDetailPage /> },
+    { roles: ['director'], path: 'importacion-inicial/:id/deshacer', permission: 'dataimport.read', trail: PAGE_TRAIL, element: <DataImportRollbackPage /> },
   ],
 };

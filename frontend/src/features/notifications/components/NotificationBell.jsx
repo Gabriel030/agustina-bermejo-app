@@ -9,7 +9,7 @@ import { NOTIFICATIONS_PAGE_SIZE, useMisNotificaciones, useNotificacionesNoLeida
 import { StaleStamp } from '@/components/offline/StaleStamp';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
-import { followsPermissionGrid } from '@/routes/permissionGating';
+import { needsPermissions } from '@/routes/permissionGating';
 import { notificationDestination } from '@/features/notifications/lib/notificationDestination';
 import { TONO_NOTIFICACION, etiquetaNotificacion, tiempoRelativo } from '@/lib/notificaciones';
 
@@ -31,7 +31,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { activeRole } = useActiveRole();
-  const { permissionCodes } = useMyPermissions({ enabled: followsPermissionGrid(activeRole?.toLowerCase()) });
+  const { permissionCodes } = useMyPermissions({ enabled: needsPermissions(activeRole?.toLowerCase()) });
   const [page, setPage] = useState(0);
   const { data: notificaciones, isError, isFetching, refetch } = useMisNotificaciones({ page, enabled: open });
   const { data: unread, isError: countFailed, isFetching: countFetching, dataUpdatedAt: countUpdatedAt } = useNotificacionesNoLeidas();

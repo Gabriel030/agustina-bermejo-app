@@ -36,10 +36,10 @@ export const routes = {
   ],
   shared: [{ path: '/perfil', trail: [['Mi perfil']], element: <MiPerfil /> }],
   role: [
-    { roles: ['administrativo', 'director'], path: 'personal', trail: [['Personal']], element: <GestionPersonal /> },
-    { roles: ['administrativo', 'director'], path: 'personal/:id', trail: HOOK_TRAIL, element: <LegajoPersonal /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/:id', trail: HOOK_TRAIL, element: <LegajoAlumno /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/nuevo', trail: [['Alumnos', 'alumnos'], ['Nuevo alumno']], element: <NuevoAlumno /> },
-    { roles: ['alumno'], path: 'opciones', element: <Navigate to="/perfil" replace /> },
+    { roles: ['administrativo', 'director'], path: 'personal', permission: 'identity.read_staff', trail: [['Personal']], element: <GestionPersonal /> },
+    { roles: ['administrativo', 'director'], path: 'personal/:id', permission: 'identity.read_staff', trail: HOOK_TRAIL, element: <LegajoPersonal /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/:id', permission: 'identity.read_students', trail: HOOK_TRAIL, element: <LegajoAlumno /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'alumnos/nuevo', permission: 'identity.read_students', trail: [['Alumnos', 'alumnos'], ['Nuevo alumno']], element: <NuevoAlumno /> },
+    { roles: ['alumno'], path: 'opciones', public: true, element: <Navigate to="/perfil" replace /> },
   ],
 };
