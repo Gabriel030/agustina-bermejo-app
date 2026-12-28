@@ -6,6 +6,7 @@ import com.red_escuela.backend.enrollment.api.CourseworkEntry;
 import com.red_escuela.backend.enrollment.api.SubjectStanding;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.plantransition.EnrollmentPlanTransitionItem;
+import com.red_escuela.backend.enrollment.plantransition.PlanTransitionApprovalSource;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionItemOutcome;
 import com.red_escuela.backend.shared.domain.Grade;
 import com.red_escuela.backend.enrollment.policy.PendingState;
@@ -45,7 +46,7 @@ public class EnrollmentPlanTransitionItemAssembler {
         SubjectStanding standing = history.getOrDefault(sourceId == null ? view.subjectId() : sourceId,
                 SubjectStanding.NONE);
         return new EnrollmentPlanTransitionItem(view.subjectId(), sourceId, outcomeOf(view.state()),
-                standing.approvalSource(), approvedOnOf(standing), gradeOf(standing), false);
+                sourceOf(standing), approvedOnOf(standing), gradeOf(standing), false);
     }
 
     private Long transferSourceOf(Long subjectId, List<PlanMappingItemView> mapping,
@@ -93,6 +94,11 @@ public class EnrollmentPlanTransitionItemAssembler {
             case NEWLY_REQUIRED -> PlanTransitionItemOutcome.NEWLY_REQUIRED;
             case NO_LONGER_REQUIRED -> PlanTransitionItemOutcome.NO_LONGER_REQUIRED;
         };
+    }
+
+    private PlanTransitionApprovalSource sourceOf(SubjectStanding standing) {
+        return standing.approvalSource() == null ? null
+                : PlanTransitionApprovalSource.valueOf(standing.approvalSource().name());
     }
 
     private LocalDate approvedOnOf(SubjectStanding standing) {
