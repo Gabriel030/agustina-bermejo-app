@@ -4,7 +4,7 @@ import { describeError } from '@/api/describeError';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Notice } from '@/components/Notice';
 
-export function ResetPasswordModal({ open, onClose, email, onConfirmar, isPending }) {
+export function ResetPasswordModal({ open, onClose, email, onConfirmar, isPending, invitation = false }) {
   const [enviado, setEnviado] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
 
@@ -30,11 +30,13 @@ export function ResetPasswordModal({ open, onClose, email, onConfirmar, isPendin
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Resetear contraseña</DialogTitle>
+          <DialogTitle>{invitation ? 'Reenviar invitación' : 'Resetear contraseña'}</DialogTitle>
           <DialogDescription>
             {enviado
               ? `Email enviado a ${email}.`
-              : `¿Enviar una contraseña temporal a ${email}? La actual deja de servir y la nueva vence en 24 horas.`}
+              : invitation
+                ? `¿Enviar una nueva contraseña temporal a ${email}? Las anteriores dejan de servir y la nueva vence en 24 horas.`
+                : `¿Enviar una contraseña temporal a ${email}? La actual deja de servir y la nueva vence en 24 horas.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -50,7 +52,7 @@ export function ResetPasswordModal({ open, onClose, email, onConfirmar, isPendin
               Cancelar
             </Button>
             <Button onClick={handleConfirmar} disabled={isPending}>
-              {isPending ? 'Enviando...' : 'Enviar contraseña temporal'}
+              {isPending ? 'Enviando...' : invitation ? 'Enviar invitación' : 'Enviar contraseña temporal'}
             </Button>
           </DialogFooter>
         )}

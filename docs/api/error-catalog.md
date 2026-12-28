@@ -661,8 +661,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ELECTIVE_GROUP_ALREADY_EXISTS` | no | `ElectiveGroupAlreadyExistsException` | academicstructure |
 | `ELECTIVE_GROUP_IN_USE` | no | `ElectiveGroupInUseException` | academicstructure |
 | `ELECTIVE_RANGE_LOCKED` | no | `ElectiveRangeLockedException` | academicstructure |
+| `EMAIL_ALREADY_VERIFIED` | no | `EmailAlreadyVerifiedException` | identity |
 | `EMAIL_CHANGE_NEEDS_OWNER_EMAIL` | no | `EmailChangeNeedsOwnerEmailException` | identity |
 | `EMAIL_CHANGE_PENDING_BY_OWNER` | no | `EmailChangePendingByOwnerException` | identity |
+| `EMAIL_VERIFICATION_ADDRESS_MISSING` | no | `EmailVerificationAddressMissingException` | identity |
 | `EMPTY_AUDIENCE` | no | `EmptyAudienceException` | notification |
 | `ENROLLMENT_ALREADY_REINSTATED` | no | `EnrollmentAlreadyReinstatedException` | attendance |
 | `ENROLLMENT_FEE_ALREADY_ISSUED` | no | `EnrollmentFeeAlreadyIssuedException` | billing |
@@ -1094,6 +1096,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
+| `EMAIL_VERIFICATION_RESEND_TOO_SOON` | sí | `EmailVerificationResendTooSoonException` | identity |
 | `FEEDBACK_BACKLOG_FULL` | sí | `FeedbackBacklogFullException` | feedback |
 | `FEEDBACK_RATE_LIMITED` | sí | `FeedbackRateLimitedException` | feedback |
 | `GUARDIAN_CONFIRMATION_RESEND_LIMIT` | sí | `GuardianConfirmationResendLimitException` | identity |
@@ -1534,6 +1537,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/staff/{id}/withdraw` | `StaffController#withdraw` |
 | POST | `/student-discounts/{id}/revocation` | `StudentDiscountController#revokeStudentDiscount` |
 | POST | `/students/{id}/course-enrollments` | `CourseEnrollmentController#enroll` |
+| POST | `/students/{id}/email-verification/resend` | `StudentEmailVerificationController#resend` |
 | POST | `/students/{id}/program-enrollments` | `ProgramEnrollmentController#enroll` |
 | POST | `/students/{id}/reactivate` | `StudentController#reactivate` |
 | POST | `/students/{id}/reset-password` | `StudentController#resetPassword` |

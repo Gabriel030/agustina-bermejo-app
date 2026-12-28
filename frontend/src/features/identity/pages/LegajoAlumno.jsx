@@ -9,12 +9,14 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { useAuth } from '@/context/AuthContext';
 import { useLegajoAlumno } from '@/features/identity/hooks/useLegajoAlumno';
 import { describeError } from '@/api/describeError';
-import { useWithdrawStudent, useReactivateStudent, useResetStudentPassword } from '@/features/identity/hooks/useAccionesLegajo';
+import { useWithdrawStudent, useReactivateStudent, useResetStudentPassword, useResendStudentVerification } from '@/features/identity/hooks/useAccionesLegajo';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast-store';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { DarDeBajaModal } from '@/features/identity/components/DarDeBajaModal';
+import { AccountStatusPill } from '@/features/identity/components/AccountStatusPill';
+import { awaitsInvitation } from '@/features/identity/lib/accountStatus';
 import { ResetPasswordModal } from '@/features/identity/components/ResetPasswordModal';
 import { DatosPersonalesTab } from './tabs/DatosPersonalesTab';
 import { PersonPasskeysSection } from '@/features/identity/components/passkeys/PersonPasskeysSection';
@@ -64,6 +66,7 @@ export function LegajoAlumno() {
   const withdrawMutation = useWithdrawStudent(id);
   const reactivateMutation = useReactivateStudent(id);
   const resetMutation = useResetStudentPassword(id);
+  const verificationMutation = useResendStudentVerification();
 
   const { roleBase: rolBase } = useActiveRole();
   const puedeAccionar = ['preceptor', 'administrativo', 'subdirector'].includes(rolBase);
@@ -102,6 +105,7 @@ export function LegajoAlumno() {
             {legajo.dni && <span>DNI {legajo.dni}</span>}
             {legajo.legacyFile && <span>Legajo anterior {legajo.legacyFile}</span>}
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
+            {legajo.status !== 'DELETED' && <AccountStatusPill status={legajo.accountStatus} />}
             {legajo.minor && <StatusPill tone="accent">Menor de edad</StatusPill>}
             <PaidExternallyPill studentId={id} enabled={markStatusVisible} />
           </span>
@@ -154,6 +158,8 @@ export function LegajoAlumno() {
                 puedeEditar={puededarDeBaja}
                 onReactivar={() => setReactivarOpen(true)}
                 onReset={() => setResetOpen(true)}
+                onResendVerification={() => verificationMutation.mutate(id)}
+                resendingVerification={verificationMutation.isPending}
                 onBaja={() => setBajaOpen(true)}
               />
               {legajo && <PersonPasskeysSection ownerPath={`/students/${id}`} personName={`${legajo.nombre} ${legajo.apellido}`} framed />}
@@ -230,6 +236,7 @@ export function LegajoAlumno() {
         open={resetOpen}
         onClose={() => setResetOpen(false)}
         email={legajo?.email}
+        invitation={awaitsInvitation(legajo)}
         onConfirmar={() => resetMutation.mutateAsync()}
         isPending={resetMutation.isPending}
       />
