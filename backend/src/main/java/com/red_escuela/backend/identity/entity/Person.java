@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.entity;
 
+import com.red_escuela.backend.identity.domain.AccountStatus;
 import org.springframework.modulith.NamedInterface;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.DocumentNumber;
@@ -137,6 +138,17 @@ public class Person {
 
     public boolean reauthenticatesWithGoogle() {
         return googleSubjectId != null && (password == null || password.isBlank());
+    }
+
+    public AccountStatus accountStatus(LocalDateTime now) {
+        boolean hasPassword = password != null && !password.isBlank();
+        if (hasPassword ? !mustChangePassword : googleSubjectId != null) {
+            return AccountStatus.ACTIVE;
+        }
+        if (hasPassword && temporaryPasswordExpiresAt != null && temporaryPasswordExpiresAt.isAfter(now)) {
+            return AccountStatus.INVITATION_PENDING;
+        }
+        return AccountStatus.NEVER_SIGNED_IN;
     }
 
     public boolean isEmailEditableByStaff() {

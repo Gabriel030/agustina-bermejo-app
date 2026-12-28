@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.dto;
 
+import com.red_escuela.backend.identity.domain.AccountStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import com.red_escuela.backend.identity.entity.AuthProvider;
@@ -24,7 +25,8 @@ public record StaffRecordResponse(
         Boolean emailVerified,
         AuthProvider authProvider,
         @Schema(nullable = true) LocalDateTime lockedUntil,
-        @Schema(nullable = true) Integer failedLoginAttempts
+        @Schema(nullable = true) Integer failedLoginAttempts,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) AccountStatus accountStatus
 ) {
     public static StaffRecordResponse from(Person person, String role, boolean includeFailedLoginAttempts) {
         return new StaffRecordResponse(
@@ -42,7 +44,8 @@ public record StaffRecordResponse(
                 person.getEmailVerified(),
                 person.getAuthProvider(),
                 activeLockedUntil(person),
-                includeFailedLoginAttempts ? person.getFailedLoginAttempts() : null
+                includeFailedLoginAttempts ? person.getFailedLoginAttempts() : null,
+                person.accountStatus(ApplicationTime.now())
         );
     }
 

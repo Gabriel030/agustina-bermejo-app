@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.dto;
 
+import com.red_escuela.backend.identity.domain.AccountStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.identity.policy.LegalAge;
 import com.red_escuela.backend.identity.entity.Student;
@@ -36,7 +37,8 @@ public record StudentRecordResponse(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean minor,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) GuardianResponse guardian,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) EmergencyContactResponse emergencyContact,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String legacyFile) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) String legacyFile,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) AccountStatus accountStatus) {
 
     public static StudentRecordResponse from(Student student, boolean includeWithdrawalReason) {
         var p = student.getPerson();
@@ -67,6 +69,7 @@ public record StudentRecordResponse(
                 p.getBirthDate() != null && LegalAge.isMinor(p.getBirthDate(), ApplicationTime.today()),
                 GuardianResponse.from(student),
                 EmergencyContactResponse.from(student),
-                p.getLegacyFile());
+                p.getLegacyFile(),
+                p.accountStatus(ApplicationTime.now()));
     }
 }
