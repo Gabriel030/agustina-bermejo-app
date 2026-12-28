@@ -108,7 +108,7 @@ class CurriculumPlanVersioningIT extends AbstractIntegrationTest {
         ProgramSubject first = addSubject(program, persistSubject("Anatomía"), 1);
         ProgramSubject second = addSubject(program, persistSubject("Fisiología"), 2);
         programSubjectService.addPrerequisite(second.getId(),
-                new AddPrerequisiteRequest(first.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(first.getId(), RequirementType.APPROVED, null, null, null, null));
         entityManager.flush();
         Long currentPlanId = first.getPlan().getId();
 

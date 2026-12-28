@@ -24,23 +24,28 @@ import {
   useRevokeClosureException,
 } from '../hooks/useClosureSheet';
 import { closureBackTarget } from '../lib/closureList';
-import { CLOSURE_STATUS, STAFF_STATUS_DESCRIPTION, activeStudents, columnLabel, toggleResultKpi, unpublishedColumns, withdrawnCount } from '../lib/closureSheet';
+import { CLOSURE_STATUS, STAFF_STATUS_DESCRIPTION, activeStudents, columnLabel, pendingEvaluationsOf, toggleResultKpi, unpublishedColumns, withdrawnCount } from '../lib/closureSheet';
 import { ClosureActionBar } from '../components/ClosureActionBar';
+import { ClosurePendingPublicationNotice } from '../components/ClosurePendingPublicationNotice';
 import { ClosureNoAbsenceLimitNotice } from '../components/ClosureNoAbsenceLimitNotice';
+import { ClosureRoundingLine } from '../components/ClosureRoundingLine';
 import { ClosureExportMenu } from '../components/ClosureExportMenu';
 import { ClosurePrerequisitesSheet } from '../components/ClosurePrerequisitesSheet';
 import { ClosureRowActions } from '../components/ClosureRowActions';
 import { ClosureSheetTable } from '../components/ClosureSheetTable';
 import { ClosureSummaryCards } from '../components/ClosureSummaryCards';
 
-async function runWithToast(action, successMessage) {
+async function runWithToast(action, successMessage, onPendingPublication) {
   try {
     await action();
+    onPendingPublication?.(null);
     toast.success(successMessage);
     return true;
   } catch (err) {
     toast.error(describeError(err).message);
-    return false;
+    const evaluations = pendingEvaluationsOf(err);
+    onPendingPublication?.(evaluations);
+    return evaluations !== null;
   }
 }
 
@@ -68,6 +73,7 @@ export function StaffClosureSheet({ role }) {
   const exportClosure = useExportClosure(sheet?.closureId);
   const [columnFilters, setColumnFilters] = useState([]);
   const [prerequisitesFor, setPrerequisitesFor] = useState(null);
+  const [pendingPublication, setPendingPublication] = useState(null);
   const closePrerequisites = useCallback(() => setPrerequisitesFor(null), []);
   const back = closureBackTarget(role, location.state?.from);
   const basePath = useRoleBasePath();
@@ -144,6 +150,7 @@ export function StaffClosureSheet({ role }) {
         </p>
         <p className="text-size-12 text-ink-faint">{STAFF_STATUS_DESCRIPTION[sheet.status]}</p>
         <ReportLine sheet={sheet} />
+        <ClosureRoundingLine sheet={sheet} />
       </div>
 
       {showDraftBanner && (
@@ -151,6 +158,8 @@ export function StaffClosureSheet({ role }) {
           Hasta publicarlo, {pendingCount} {pendingCount === 1 ? 'alumno queda Pendiente' : 'alumnos quedan Pendientes'} y no se puede cerrar el acta.
         </Notice>
       )}
+
+      <ClosurePendingPublicationNotice evaluations={pendingPublication} />
 
       {sheet.status !== 'CLOSED' && <ClosureNoAbsenceLimitNotice sheet={sheet} />}
 
@@ -185,6 +194,7 @@ export function StaffClosureSheet({ role }) {
           runWithToast(
             () => approve.mutateAsync(body),
             'Cerraste el acta.',
+            setPendingPublication,
           )
         }
         onReopen={(reason) => runWithToast(() => reopen.mutateAsync({ reason }), 'Reabriste el cierre.')}

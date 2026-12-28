@@ -1,4 +1,5 @@
 import { formatAmount, moneyValue } from '@/lib/utils';
+import { TERMS_MAX_LENGTH, TERMS_MIN_LENGTH, isTermsTextValid } from '@/features/billing';
 import { formatIso } from './billingConfigForm';
 
 export const ANNUAL_UPFRONT_REASON_MIN_LENGTH = 10;
@@ -48,6 +49,20 @@ export function annualFieldErrors(form) {
   return errors;
 }
 
+export function annualTermsTextOf(form) {
+  return (form.termsText ?? '').trim();
+}
+
+export function annualTermsPublishes({ baseline, form }) {
+  return percentChanged(baseline, form) && annualTermsTextOf(form) !== '';
+}
+
+export function annualTermsErrorOf({ baseline, form }) {
+  if (!percentChanged(baseline, form) || annualTermsTextOf(form) === '') return undefined;
+  if (!isTermsTextValid(annualTermsTextOf(form))) return `Los términos nuevos van de ${TERMS_MIN_LENGTH} a ${TERMS_MAX_LENGTH} caracteres.`;
+  return undefined;
+}
+
 function changeRow(key, label, today, next) {
   return { key: `annual-${key}`, label, today, next, difference: 'Cambia' };
 }
@@ -79,9 +94,12 @@ export function annualTimelineOf({ baseline, form, today }) {
     events.push({ key: 'close', date: today, label: `Se cierra la definición actual del pago anual (${toPercent(baseline.percent)} %).` });
     events.push(
       form.enabled
-        ? { key: 'open', date: today, label: `Rige la nueva definición con ${toPercent(form.percent)} % y términos en versión nueva.` }
+        ? { key: 'open', date: today, label: `Rige la nueva definición con ${toPercent(form.percent)} %.` }
         : { key: 'stop', date: today, label: 'El pago anual deja de ofrecerse a los alumnos.' },
     );
+  }
+  if (annualTermsPublishes({ baseline, form })) {
+    events.push({ key: 'terms', date: today, label: 'Se publica una versión nueva de los términos. Quien aceptó la anterior y todavía no pidió el pago anual tendrá que aceptar la nueva.' });
   }
   if (reasonRequired || deadlineChanged(baseline, form)) {
     events.push({ key: 'deadline', date: form.deadline, label: 'Último día para pedir el pago anual.' });
@@ -112,6 +130,10 @@ export function settingsChangePayloadOf({ baseline, form, reason, today }) {
     effectiveFrom: today,
     values: { requestDeadline: form.deadline, paymentDeadlineHours: baseline.paymentDeadlineHours },
   };
+}
+
+export function termsPayloadOf({ baseline, form }) {
+  return annualTermsPublishes({ baseline, form }) ? { termsText: annualTermsTextOf(form) } : {};
 }
 
 export function replacementPayloadOf({ baseline, form, today }) {

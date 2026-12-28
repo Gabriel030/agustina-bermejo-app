@@ -6,9 +6,10 @@ export const DEFINITION_TYPE_LABELS = {
   ANNUAL_UPFRONT: 'Pago anual',
   PAYMENT_METHOD: 'Medio de pago',
   COHORT_ENTRY: 'Ingreso de cohorte',
+  EARLY_PAYMENT: 'Pronto pago',
 };
 
-export const CATALOG_DISCOUNT_TYPES = ['SCHOLARSHIP', 'ANNUAL_UPFRONT'];
+export const CATALOG_DISCOUNT_TYPES = ['SCHOLARSHIP', 'ANNUAL_UPFRONT', 'EARLY_PAYMENT'];
 
 export const APPLIES_TO_LABELS = {
   MONTHLY_INSTALLMENT: 'Cuota mensual',
@@ -76,6 +77,10 @@ export function appliesToLabel(invoiceType) {
 
 export function typeLabel(type) {
   return DEFINITION_TYPE_LABELS[type] ?? type;
+}
+
+export function formatEarlyPaymentDay(day) {
+  return day == null ? '' : `Paga hasta el día ${day}`;
 }
 
 export function formatPercent(points) {

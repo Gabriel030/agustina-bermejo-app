@@ -1,6 +1,7 @@
 package com.red_escuela.backend.identity.infrastructure;
 
 import com.red_escuela.backend.shared.permission.InMemoryPermissionPolicyStore;
+import com.red_escuela.backend.testsupport.PermissionGates;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
@@ -25,7 +26,7 @@ class SensitiveFieldVisibilityTest {
 
     private final InMemoryPermissionPolicyStore store = new InMemoryPermissionPolicyStore();
     private final SensitiveFieldVisibility visibility = new SensitiveFieldVisibility(
-            new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC())));
+            PermissionGates.withoutPersonExtensions(new PermissionSnapshotCache(store, Clock.systemUTC())));
 
     @AfterEach
     void clearSecurityContext() {

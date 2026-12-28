@@ -5,20 +5,18 @@ import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequestAccessDeniedException;
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequestNotFoundException;
 import com.red_escuela.backend.billing.authorization.domain.OwnAuthorizationRequestDecisionException;
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.shared.permission.PermissionGate;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Component
 public class AuthorizationCallerAccess {
     private static final String READ_PERMISSION = "billing.read_authorization_requests";
+    private static final String DECIDE_PERMISSION = AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST.code();
 
     private final PermissionGate permissionGate;
 
@@ -27,10 +25,10 @@ public class AuthorizationCallerAccess {
     }
 
     public InboxScope scopeOfCurrentCaller() {
-        if (AuthorizationRole.DIRECTOR.isSatisfiedByAnyOf(currentRoleNames())) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (permissionGate.allows(authentication, DECIDE_PERMISSION)) {
             return InboxScope.everyRequest();
         }
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (permissionGate.allows(authentication, READ_PERMISSION)) {
             return InboxScope.requestsOf(Long.valueOf(authentication.getName()));
         }
@@ -45,7 +43,8 @@ public class AuthorizationCallerAccess {
     }
 
     public void requireMayDecide(AuthorizationRequest request, Long deciderPersonId) {
-        if (!AuthorizationRole.DIRECTOR.isSatisfiedByAnyOf(currentRoleNames())) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!permissionGate.allows(authentication, DECIDE_PERMISSION)) {
             throw new AuthorizationRequestAccessDeniedException(request.getId());
         }
         if (Objects.equals(request.getRequestedByPersonId(), deciderPersonId)) {
@@ -57,14 +56,6 @@ public class AuthorizationCallerAccess {
         if (!Objects.equals(request.getRequestedByPersonId(), personId)) {
             throw new AuthorizationRequestNotFoundException(request.getId());
         }
-    }
-
-    private Set<String> currentRoleNames() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .map(authority -> authority.replaceFirst("^ROLE_", ""))
-                .collect(Collectors.toSet());
     }
 
     public record InboxScope(Long onlyRequestedBy) {

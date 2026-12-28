@@ -26,6 +26,8 @@ export function StudentHomeKpis({ activeCount, progress, programName, hasSeveral
     );
   }
 
+  const usesCredits = progress?.usesCredits !== false;
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <StatCard label={<StatLabel icon={Clock}>Materias en curso</StatLabel>}>
@@ -34,7 +36,7 @@ export function StudentHomeKpis({ activeCount, progress, programName, hasSeveral
           <Link to="/alumno/mis-carreras">Ver mis materias</Link>
         </Button>
       </StatCard>
-      <StatCard label={<StatLabel icon={Star}>Créditos</StatLabel>}>
+      <StatCard label={<StatLabel icon={Star}>{usesCredits || progressFailed ? 'Créditos' : 'Obligatorias pendientes'}</StatLabel>}>
         {progressFailed ? (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-size-13 font-semibold text-danger-ink">No pudimos cargar tus créditos</span>
@@ -43,6 +45,8 @@ export function StudentHomeKpis({ activeCount, progress, programName, hasSeveral
               Reintentar
             </Button>
           </div>
+        ) : !usesCredits ? (
+          <div className="font-heading text-size-22 font-bold text-ink">{progress.obligatoriasPendientes.length}</div>
         ) : (
           <>
             <div className="font-heading text-size-22 font-bold text-ink">

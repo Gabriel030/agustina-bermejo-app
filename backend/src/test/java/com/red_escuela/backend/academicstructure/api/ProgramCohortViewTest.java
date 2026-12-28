@@ -28,7 +28,16 @@ class ProgramCohortViewTest {
         assertThat(cohort(null).isAdmissionOpenOn(START)).isFalse();
     }
 
+    @Test
+    void deactivatedCohortNeverAcceptsAdmissions() {
+        LocalDateTime openedAt = LocalDateTime.of(2027, 1, 1, 8, 0);
+        ProgramCohortView cohort = new ProgramCohortView(1L, "2027-1C", 2L, 3L, 4L, 5L, "Plan", CohortIntake.FIRST, START, END, START,
+                openedAt, openedAt, 6L, openedAt.plusDays(1));
+
+        assertThat(cohort.isAdmissionOpenOn(START)).isFalse();
+    }
+
     private ProgramCohortView cohort(LocalDateTime openedAt) {
-        return new ProgramCohortView(1L, "2027-1C", 2L, 3L, 4L, 5L, "Plan", CohortIntake.FIRST, START, END, START, openedAt, openedAt, 6L);
+        return new ProgramCohortView(1L, "2027-1C", 2L, 3L, 4L, 5L, "Plan", CohortIntake.FIRST, START, END, START, openedAt, openedAt, 6L, null);
     }
 }

@@ -69,12 +69,12 @@ class PlatformFeatureReadIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void listFeaturesReturnsNineFeaturesWithVersionAndLastReason() throws Exception {
+    void listFeaturesReturnsTenFeaturesWithVersionAndLastReason() throws Exception {
         changeAnalytics(false, "Apagamos analítica por mantenimiento", null);
 
         mockMvc.perform(get("/platform/features").header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(9))
+                .andExpect(jsonPath("$.length()").value(10))
                 .andExpect(jsonPath("$[0].code").value("BILLING"))
                 .andExpect(jsonPath("$[1].code").value("FISCAL_INVOICING"))
                 .andExpect(jsonPath("$[2].code").value("ANALYTICS"))
@@ -84,6 +84,7 @@ class PlatformFeatureReadIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$[6].code").value("BILLING_NOTIFICATIONS"))
                 .andExpect(jsonPath("$[7].code").value("EXTERNAL_BILLING"))
                 .andExpect(jsonPath("$[8].code").value("CRM"))
+                .andExpect(jsonPath("$[9].code").value("CHAT"))
                 .andExpect(jsonPath("$[2].enabled").value(false))
                 .andExpect(jsonPath("$[2].version").value(1))
                 .andExpect(jsonPath("$[2].lastReason").value("Apagamos analítica por mantenimiento"))

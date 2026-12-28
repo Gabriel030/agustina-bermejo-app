@@ -1,8 +1,10 @@
 package com.red_escuela.backend.evaluation.specialist;
 
-import com.red_escuela.backend.academicstructure.dto.InstructorSummaryResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
+import com.red_escuela.backend.evaluation.dto.ExamBoardTribunalMemberResponse;
+import com.red_escuela.backend.evaluation.entity.ExamBoardTribunalRole;
+import com.red_escuela.backend.shared.domain.Grade;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -15,6 +17,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -29,8 +32,8 @@ public class ExamBoardActaPdfWriter {
     private static final float BODY_SIZE = 10f;
     private static final float TITLE_SIZE = 15f;
     private static final float SIGNATURE_BLOCK = 90f;
-    private static final float[] WIDTHS = {28f, 230f, 80f, 90f, 87f};
-    private static final List<String> HEADERS = List.of("N.°", "Apellido y nombre", "DNI", "Condición", "Nota");
+    private static final float[] WIDTHS = {24f, 170f, 65f, 75f, 55f, 55f, 71f};
+    private static final List<String> HEADERS = List.of("N.°", "Apellido y nombre", "DNI", "Condición", "Escrita", "Oral", "Final");
 
     public byte[] write(ExamBoardResponse board, List<ExamBoardRegistrationSummaryResponse> registrants) {
         try (PDDocument document = new PDDocument(); InputStream fontStream = ExamBoardActaPdfWriter.class.getResourceAsStream(FONT_RESOURCE)) {
@@ -71,7 +74,16 @@ public class ExamBoardActaPdfWriter {
 
     private List<String> rowOf(int number, ExamBoardRegistrationSummaryResponse registrant) {
         return List.of(String.valueOf(number), dashIfBlank(registrant.studentName()), dashIfBlank(registrant.dni()),
-                conditionOf(registrant), registrant.finalScore() == null ? "-" : registrant.finalScore().toPlainString());
+                conditionOf(registrant), scoreText(registrant.writtenScore()),
+                scoreText(registrant.oralScore()), scoreText(registrant.finalScore()));
+    }
+
+    private String scoreText(Grade score) {
+        return score == null ? "-" : score.value().toPlainString();
+    }
+
+    private String scoreText(BigDecimal score) {
+        return score == null ? "-" : score.toPlainString();
     }
 
     private String conditionOf(ExamBoardRegistrationSummaryResponse registrant) {
@@ -99,9 +111,29 @@ public class ExamBoardActaPdfWriter {
         text(content, font, BODY_SIZE, MARGIN, y, "Fecha y hora: " + board.examDate().format(DATE_TIME)
                 + " · Aula: " + dashIfBlank(board.classroom()));
         y -= 14f;
-        text(content, font, BODY_SIZE, MARGIN, y, "Tribunal: " + (board.tribunal().isEmpty() ? "-"
-                : String.join(", ", board.tribunal().stream().map(InstructorSummaryResponse::name).toList())));
+        text(content, font, BODY_SIZE, MARGIN, y, "Presidente: " + presidentName(board));
+        y -= 14f;
+        text(content, font, BODY_SIZE, MARGIN, y, "Vocales: " + membersNames(board));
+        y -= 14f;
+        text(content, font, BODY_SIZE, MARGIN, y, "Libro: " + dashIfBlank(board.bookNumber())
+                + " · Folio: " + dashIfBlank(board.folioNumber()));
         return y - 22f;
+    }
+
+    private String presidentName(ExamBoardResponse board) {
+        return board.tribunalMembers().stream()
+                .filter(member -> member.role() == ExamBoardTribunalRole.PRESIDENT)
+                .map(ExamBoardTribunalMemberResponse::name)
+                .findFirst()
+                .orElse("-");
+    }
+
+    private String membersNames(ExamBoardResponse board) {
+        List<String> names = board.tribunalMembers().stream()
+                .filter(member -> member.role() == ExamBoardTribunalRole.MEMBER)
+                .map(ExamBoardTribunalMemberResponse::name)
+                .toList();
+        return names.isEmpty() ? "-" : String.join(", ", names);
     }
 
     private float drawRow(PDPageContentStream content, PDFont font, List<String> cells, float y) throws IOException {

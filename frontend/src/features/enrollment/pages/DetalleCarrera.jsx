@@ -10,6 +10,7 @@ import { formatMoney } from '@/lib/utils';
 import { useMyModules } from '@/hooks/useMyModules';
 import { formatCredits, groupSubjectsByYear, isListedInCatalog, programSummary, subjectTag } from '@/lib/catalog';
 import { useProgramViewerStatus } from '@/features/enrollment/hooks/useCatalogViewer';
+import { OfferCampaignBanner } from '@/features/crm';
 import { CatalogBlock } from '@/features/enrollment/components/CatalogBlock';
 import { CatalogItemList } from '@/features/enrollment/components/CatalogItemList';
 import {
@@ -39,6 +40,7 @@ export function DetalleCarrera() {
   const planQuery = useProgramaPlanDeEstudio(id);
   const viewer = useProgramViewerStatus(id);
   const programa = programQuery.data;
+  const usesCredits = programa?.usesCredits !== false;
 
   if (programQuery.isError) {
     return (
@@ -94,6 +96,7 @@ export function DetalleCarrera() {
         />
       }
     >
+      <OfferCampaignBanner programId={id} cohorts={cohortsQuery.data} cohortsPending={cohortsQuery.isPending} />
       {billingEnabled && (
         <CatalogBlock query={pricingQuery} resource="los precios">
           <Card className="flex flex-wrap gap-6 p-5">
@@ -125,7 +128,7 @@ export function DetalleCarrera() {
             items={group.items.map((subject) => ({
               id: subject.id,
               title: subject.subjectName,
-              detail: formatCredits(subject.credits),
+              detail: usesCredits ? formatCredits(subject.credits) : null,
               tag: subjectTag(subject),
             }))}
           />

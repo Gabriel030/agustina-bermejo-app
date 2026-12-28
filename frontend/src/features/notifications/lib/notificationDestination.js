@@ -36,6 +36,8 @@ const INFORMATIVE_SESSIONS = alumnoOrUnknown('/alumno/reuniones-informativas');
 const PAYMENT_PROOF_BILLING = billingStaff('facturacion');
 
 export const NOTIFICATION_DESTINATIONS = {
+  PLAN_CORRECTION_STUDENT: [STUDY_PLAN_TAB],
+  PLAN_CORRECTION_PRECEPTOR: [staff(['preceptor'], 'oferta-academica')],
   SECTION_EVAL_CONFIG_PROPOSED: [forRoles(['director'], toPath('/director/aprobaciones/configuracion-evaluacion'))],
   SECTION_EVAL_CONFIG_APPROVED: [TEACHER_SECTIONS],
   SECTION_EVAL_CONFIG_REJECTED: [TEACHER_SECTIONS],
@@ -107,6 +109,7 @@ export const NOTIFICATION_DESTINATIONS = {
   GRADE_CORRECTED: [STUDENT_GRADES],
   GRADES_SUBMITTED_FOR_AUTHORIZATION: [forRoles(['director'], toPath('/director/aprobaciones/notas-por-publicar'))],
   GRADES_RETURNED: [TEACHER_SECTIONS],
+  PLAN_TRANSITION_BATCH_SUGGESTED: [],
   SUBJECT_APPROVAL_REVERTED: [SUBJECTS_TAB],
   SUBJECT_EQUIVALENCE_RECORDED: [STUDY_PLAN_TAB],
   SUBJECT_EQUIVALENCE_VOIDED: [STUDY_PLAN_TAB],

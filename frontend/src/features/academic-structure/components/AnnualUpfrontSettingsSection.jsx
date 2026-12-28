@@ -12,9 +12,11 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { formatIso } from '@/features/academic-structure/lib/billingConfigForm';
+import { TERMS_MAX_LENGTH, TERMS_MIN_LENGTH, isTermsTextValid } from '@/features/billing';
 import {
   ANNUAL_UPFRONT_REASON_MIN_LENGTH,
   annualExampleOf,
+  percentChanged,
   toPercent,
 } from '@/features/academic-structure/lib/annualUpfrontConfiguration';
 
@@ -24,7 +26,7 @@ function TermsTipContent({ terms }) {
     <div className="flex flex-col gap-1">
       <b>Términos vigentes: versión {terms.versionNumber}</b>
       <span>Publicados el {formatIso(terms.publishedAt)}{publishedBy}. Aceptaron {terms.acceptedCount} alumnos.</span>
-      <span>Si cambia el porcentaje o la fecha, se publica una versión nueva.</span>
+      <span>Para publicar una versión nueva, completá «Términos nuevos» al cambiar el descuento.</span>
     </div>
   );
 }
@@ -52,6 +54,32 @@ function AnnualTipContent({ terms }) {
 function FieldHint({ error, hint }) {
   if (error) return <p role="alert" className="text-size-12 text-danger">{error}</p>;
   return <p className="text-size-12 text-ink-faint">{hint}</p>;
+}
+
+function NewTermsField({ text, applies, error, onChange }) {
+  const outOfRange = text.trim().length > 0 && !isTermsTextValid(text);
+  const hint = applies ? 'Si lo completás, se publica una versión nueva al guardar.' : 'Solo se publica cuando cambia el descuento.';
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor="anio-pago-anual-terminos">Términos nuevos (opcional)</Label>
+      <Textarea
+        id="anio-pago-anual-terminos"
+        rows={6}
+        value={text}
+        disabled={!applies}
+        maxLength={TERMS_MAX_LENGTH}
+        aria-invalid={Boolean(error)}
+        aria-describedby="anio-pago-anual-terminos-contador"
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+        <FieldHint error={error} hint={hint} />
+        <span id="anio-pago-anual-terminos-contador" className="text-size-12 tabular-nums text-ink-faint">
+          {text.length} caracteres{outOfRange ? ` (de ${TERMS_MIN_LENGTH} a ${TERMS_MAX_LENGTH})` : ''}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function ExampleTile({ label, value, detail, highlighted = false }) {
@@ -186,6 +214,15 @@ export function AnnualUpfrontSettingsSection({ lectiveYear, baseline, form, list
             <FieldHint error={errors.percent} hint="Sobre el total de las cuotas del año." />
           </div>
         </div>
+
+        {form.enabled && (
+          <NewTermsField
+            text={form.termsText ?? ''}
+            applies={percentChanged(baseline, form)}
+            error={errors.termsText}
+            onChange={(value) => onChange('termsText', value)}
+          />
+        )}
 
         {!form.enabled && (
           <Notice tone="neutral" role="status">

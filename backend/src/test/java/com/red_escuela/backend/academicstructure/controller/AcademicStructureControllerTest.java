@@ -344,7 +344,7 @@ class AcademicStructureControllerTest extends AbstractIntegrationTest {
         entityManager.flush();
 
         AddPrerequisiteRequest request = new AddPrerequisiteRequest(
-                entradaB.getId(), RequirementType.APPROVED, BigDecimal.valueOf(99.0), null);
+                entradaB.getId(), RequirementType.APPROVED, null, null, BigDecimal.valueOf(99.0), null);
 
         mockMvc.perform(post("/program-subjects/{id}/prerequisites", entradaA.getId())
                         .contentType(MediaType.APPLICATION_JSON)

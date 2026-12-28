@@ -7,11 +7,11 @@ const DEFAULT_MONTHS = 12;
 const MAXIMUM_MONTHS = 24;
 
 const OFFERS = [
-  { offerType: 'PROGRAM', offerId: 12, name: 'Tecnicatura en Programación', monthlyFee: 3850000 },
-  { offerType: 'PROGRAM', offerId: 14, name: 'Logística y Transporte', monthlyFee: 2900000 },
-  { offerType: 'PROGRAM', offerId: 15, name: 'Seguridad e Higiene', monthlyFee: 2400000 },
-  { offerType: 'COURSE', offerId: 7, name: 'Inglés', monthlyFee: 640000 },
-  { offerType: 'COURSE', offerId: 9, name: 'Excel avanzado', monthlyFee: 310000 },
+  { offerType: 'PROGRAM', offerId: 12, name: 'Tecnicatura en Programación', monthlyFee: 3850000, activeStudents: 42, enrollmentFeePaidStudents: 40, previousPaid: 38000000 },
+  { offerType: 'PROGRAM', offerId: 14, name: 'Logística y Transporte', monthlyFee: 2900000, activeStudents: 31, enrollmentFeePaidStudents: 29, previousPaid: 41000000 },
+  { offerType: 'PROGRAM', offerId: 15, name: 'Seguridad e Higiene', monthlyFee: 2400000, activeStudents: 18, enrollmentFeePaidStudents: 18, previousPaid: 27000000 },
+  { offerType: 'COURSE', offerId: 7, name: 'Inglés', monthlyFee: 640000, activeStudents: 64, enrollmentFeePaidStudents: 60, previousPaid: 7000000 },
+  { offerType: 'COURSE', offerId: 9, name: 'Excel avanzado', monthlyFee: 310000, activeStudents: 12, enrollmentFeePaidStudents: 9, previousPaid: 0 },
 ];
 
 const PAID_BY_MONTH = { '2026-12': 18400000 };
@@ -20,6 +20,10 @@ const POSSIBLES = [
   { stage: 'UNPAID_REQUEST', people: 38, monthlyFee: 95000 },
   { stage: 'UNPAID_REQUEST', people: 4, monthlyFee: 64000 },
 ];
+
+const ENDING_PEOPLE = 38;
+const ENDING_MONTHLY_AMOUNT = 3420000;
+const ENDING_FIRST_MONTH = '2027-08';
 
 const ars = (amount) => ({ amount: amount.toFixed(2), currency: 'ARS' });
 
@@ -93,17 +97,44 @@ function offersInScope(params) {
 function projectedAmount(offer, monthIndex, month, assumptions) {
   if (month === CUTOFF_MONTH) return 0;
   const retention = (1 - assumptions.moraPercent / 100) * (1 - assumptions.dropPercent / 100) ** monthIndex;
-  return floorCents(offer.monthlyFee * retention);
+  const increased = assumptions.increaseFrom && month >= assumptions.increaseFrom ? 1 + assumptions.increasePercent / 100 : 1;
+  return floorCents(offer.monthlyFee * retention * increased);
+}
+
+function assumptionsOf(params) {
+  const yearlyDropPercent = params.has('dropPercentYear') ? Number(params.get('dropPercentYear')) : null;
+  const monthlyDropPercent = yearlyDropPercent === null ? numberParam(params, 'dropPercent', 0) : monthlyEquivalentOf(yearlyDropPercent);
+  return {
+    moraPercent: numberParam(params, 'moraPercent', 0),
+    dropPercent: monthlyDropPercent,
+    scheduledIncreases: params.get('scheduledIncreases') !== 'false',
+    yearlyDropPercent,
+    increasePercent: numberParam(params, 'increasePercent', 0),
+    increaseFrom: params.get('increaseFrom'),
+  };
+}
+
+function monthlyEquivalentOf(yearlyPercent) {
+  const monthlyRetention = (1 - yearlyPercent / 100) ** (1 / 12);
+  return Math.round((1 - monthlyRetention) * 1000000) / 10000;
+}
+
+function endingsOf(scopedOffers) {
+  if (scopedOffers.length !== OFFERS.length) {
+    return { people: 0, monthlyAmount: ars(0), firstMonth: null };
+  }
+  return { people: ENDING_PEOPLE, monthlyAmount: ars(ENDING_MONTHLY_AMOUNT), firstMonth: ENDING_FIRST_MONTH };
+}
+
+function changeVsPrevious(projected, previousPaid) {
+  if (previousPaid === 0) return null;
+  return Math.round(((projected - previousPaid) / previousPaid) * 10000) / 100;
 }
 
 export function buildForecast(params = new URLSearchParams()) {
   const from = params.get('from') ?? CUTOFF_MONTH;
   const months = Array.from({ length: numberParam(params, 'months', DEFAULT_MONTHS) }, (_, index) => addMonths(from, index));
-  const assumptions = {
-    moraPercent: numberParam(params, 'moraPercent', 0),
-    dropPercent: numberParam(params, 'dropPercent', 0),
-    scheduledIncreases: params.get('scheduledIncreases') !== 'false',
-  };
+  const assumptions = assumptionsOf(params);
   const scopedOffers = offersInScope(params);
   const offerSeries = scopedOffers.map((offer) => ({
     offer,
@@ -123,6 +154,10 @@ export function buildForecast(params = new URLSearchParams()) {
         name: offer.name,
         projected: ars(projected),
         sharePercent: totalProjected === 0 ? 0 : Math.round((projected / totalProjected) * 10000) / 100,
+        activeStudents: offer.activeStudents,
+        enrollmentFeePaidStudents: offer.enrollmentFeePaidStudents,
+        previousTwelveMonthsPaid: ars(offer.previousPaid),
+        changeVsPreviousPercent: changeVsPrevious(projected, offer.previousPaid),
         monthly: monthly.map((item) => ({ month: item.month, amount: ars(item.amount) })),
       };
     })
@@ -140,6 +175,7 @@ export function buildForecast(params = new URLSearchParams()) {
       issued: months.map((month, index) => ({ month, amount: ars(issued[index]) })),
       projected: months.map((month, index) => ({ month, amount: ars(projectedByMonth[index]) })),
     },
+    endings: endingsOf(scopedOffers),
     byOffer,
     possibles: POSSIBLES.map((possible) => ({
       stage: possible.stage,
@@ -168,7 +204,7 @@ export function buildForecastSnapshot(body, id) {
     savedBy: SAVED_BY,
     programId: body.programId ?? null,
     courseId: body.courseId ?? null,
-    assumptions: forecast.assumptions,
+    assumptions: { moraPercent: forecast.assumptions.moraPercent, dropPercent: forecast.assumptions.dropPercent, scheduledIncreases: forecast.assumptions.scheduledIncreases },
     total: forecast.total,
     deviation: null,
   };

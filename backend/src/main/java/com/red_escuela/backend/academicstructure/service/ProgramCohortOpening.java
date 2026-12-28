@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.api.ProgramCohortNotFoundExcept
 import com.red_escuela.backend.academicstructure.dto.CohortReadinessResponse;
 import com.red_escuela.backend.academicstructure.entity.ProgramCohort;
 import com.red_escuela.backend.academicstructure.exception.ProgramCohortAlreadyOpenException;
+import com.red_escuela.backend.academicstructure.exception.ProgramCohortDeactivatedException;
 import com.red_escuela.backend.academicstructure.exception.ProgramCohortNotReadyException;
 import com.red_escuela.backend.academicstructure.repository.ProgramCohortRepository;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,9 @@ public class ProgramCohortOpening {
     @Transactional
     public ProgramCohort open(Long cohortId) {
         ProgramCohort cohort = cohortRepository.findById(cohortId).orElseThrow(() -> new ProgramCohortNotFoundException(cohortId));
+        if (cohort.isDeactivated()) {
+            throw new ProgramCohortDeactivatedException(cohortId);
+        }
         if (cohort.isOpen()) {
             throw new ProgramCohortAlreadyOpenException(cohortId);
         }

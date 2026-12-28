@@ -4,6 +4,10 @@ import com.red_escuela.backend.academicstructure.dto.CohortReadinessResponse;
 import com.red_escuela.backend.academicstructure.dto.CohortResponsiblePreceptorResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramTermCohortRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCohortResponsiblesRequest;
+import com.red_escuela.backend.academicstructure.dto.UpdateProgramCohortRequest;
+import com.red_escuela.backend.academicstructure.usecase.cohort.DeactivateProgramCohortUseCase;
+import com.red_escuela.backend.academicstructure.usecase.cohort.ReactivateProgramCohortUseCase;
+import com.red_escuela.backend.academicstructure.usecase.cohort.UpdateProgramCohortUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cohort.ReplaceCohortResponsiblesUseCase;
 import com.red_escuela.backend.academicstructure.dto.ProgramTermCohortResponse;
 import com.red_escuela.backend.academicstructure.usecase.cohort.CreateProgramTermCohortUseCase;
@@ -28,10 +32,19 @@ public class ProgramCohortController {
     private final OpenProgramCohortUseCase openProgramCohortUseCase;
     private final GetProgramCohortReadinessUseCase getProgramCohortReadinessUseCase;
     private final ReplaceCohortResponsiblesUseCase replaceCohortResponsiblesUseCase;
+    private final UpdateProgramCohortUseCase updateProgramCohortUseCase;
+    private final DeactivateProgramCohortUseCase deactivateProgramCohortUseCase;
+    private final ReactivateProgramCohortUseCase reactivateProgramCohortUseCase;
 
     public ProgramCohortController(CreateProgramTermCohortUseCase createProgramTermCohortUseCase, OpenProgramCohortUseCase openProgramCohortUseCase,
                                    GetProgramCohortReadinessUseCase getProgramCohortReadinessUseCase,
-                                   ReplaceCohortResponsiblesUseCase replaceCohortResponsiblesUseCase) {
+                                   ReplaceCohortResponsiblesUseCase replaceCohortResponsiblesUseCase,
+                                   UpdateProgramCohortUseCase updateProgramCohortUseCase,
+                                   DeactivateProgramCohortUseCase deactivateProgramCohortUseCase,
+                                   ReactivateProgramCohortUseCase reactivateProgramCohortUseCase) {
+        this.deactivateProgramCohortUseCase = deactivateProgramCohortUseCase;
+        this.reactivateProgramCohortUseCase = reactivateProgramCohortUseCase;
+        this.updateProgramCohortUseCase = updateProgramCohortUseCase;
         this.replaceCohortResponsiblesUseCase = replaceCohortResponsiblesUseCase;
         this.createProgramTermCohortUseCase = createProgramTermCohortUseCase;
         this.openProgramCohortUseCase = openProgramCohortUseCase;
@@ -52,10 +65,28 @@ public class ProgramCohortController {
         return getProgramCohortReadinessUseCase.getProgramCohortReadiness(id);
     }
 
+    @PutMapping("/cohorts/{id}")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
+    public ProgramTermCohortResponse updateProgramCohort(@PathVariable Long id, @Valid @RequestBody UpdateProgramCohortRequest request) {
+        return updateProgramCohortUseCase.update(id, request);
+    }
+
     @PostMapping("/cohorts/{id}/open")
     @RequiresPermission(code = "academicstructure.manage_program_cohorts")
     public ProgramTermCohortResponse openProgramCohort(@PathVariable Long id) {
         return openProgramCohortUseCase.openProgramCohort(id);
+    }
+
+    @PostMapping("/cohorts/{id}/deactivate")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
+    public ProgramTermCohortResponse deactivateProgramCohort(@PathVariable Long id) {
+        return deactivateProgramCohortUseCase.deactivate(id);
+    }
+
+    @PostMapping("/cohorts/{id}/reactivate")
+    @RequiresPermission(code = "academicstructure.manage_program_cohorts")
+    public ProgramTermCohortResponse reactivateProgramCohort(@PathVariable Long id) {
+        return reactivateProgramCohortUseCase.reactivate(id);
     }
 
     @PutMapping("/cohorts/{id}/responsible-preceptors")

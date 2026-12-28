@@ -13,6 +13,10 @@ public enum EmailDeliveryEventType {
         return this == HARD_BOUNCE || this == INVALID_ADDRESS || this == SPAM_COMPLAINT;
     }
 
+    public boolean suppressesAddress() {
+        return this == HARD_BOUNCE || this == INVALID_ADDRESS;
+    }
+
     public boolean isDefinitiveFailure() {
         return this == HARD_BOUNCE || this == BLOCKED || this == INVALID_ADDRESS || this == PROVIDER_ERROR;
     }

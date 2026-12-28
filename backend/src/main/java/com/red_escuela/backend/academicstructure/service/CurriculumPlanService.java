@@ -93,6 +93,8 @@ public class CurriculumPlanService {
         Optional<CurriculumPlan> source = Optional.ofNullable(request.copyFromPlanId())
                 .map(id -> curriculumPlanRepository.findById(id).orElseThrow(() -> new CurriculumPlanNotFoundException(id)));
         source.ifPresent(plan -> requireSameProgram(plan, programId));
+        boolean usesCredits = Optional.ofNullable(request.usesCredits()).or(() -> source.map(CurriculumPlan::isUsesCredits))
+                .orElse(program.isUsesCredits());
         int versionNumber = curriculumPlanRepository.findLastVersionNumber(programId) + 1;
         CurriculumPlan draft = curriculumPlanRepository.save(resolutionAssigner.assign(CurriculumPlan.draftVersionOf(
                 program,
@@ -100,11 +102,21 @@ public class CurriculumPlanService {
                 request.name(),
                 request.validFrom(),
                 Optional.ofNullable(request.totalYears()).or(() -> source.map(CurriculumPlan::getTotalYears)).orElse(null),
-                Optional.ofNullable(request.totalCreditsRequired()).or(() -> source.map(CurriculumPlan::getTotalCreditsRequired)).orElse(null),
-                Optional.ofNullable(request.totalHoursRequired()).or(() -> source.map(CurriculumPlan::getTotalHoursRequired)).orElse(null)),
+                creditsOfDraft(request, source, usesCredits),
+                Optional.ofNullable(request.totalHoursRequired()).or(() -> source.map(CurriculumPlan::getTotalHoursRequired)).orElse(null),
+                usesCredits),
                 request.resolutionId(), programId, versionNumber, request.validFrom()));
         source.ifPresent(plan -> copyEntriesAndDraftMapping(plan, draft));
         return toResponse(draft);
+    }
+
+    private static Integer creditsOfDraft(CreateCurriculumPlanRequest request, Optional<CurriculumPlan> source,
+                                          boolean usesCredits) {
+        Optional<Integer> requested = Optional.ofNullable(request.totalCreditsRequired());
+        if (!usesCredits) {
+            return requested.orElse(null);
+        }
+        return requested.or(() -> source.map(CurriculumPlan::getTotalCreditsRequired)).orElse(null);
     }
 
     private void copyEntriesAndDraftMapping(CurriculumPlan source, CurriculumPlan draft) {
@@ -127,7 +139,7 @@ public class CurriculumPlanService {
             copy.setProgram(draft.getProgram());
             copy.setPlan(draft);
             copy.setSubject(entry.getSubject());
-            copy.setCredits(entry.getCredits());
+            copy.setCredits(draft.isUsesCredits() ? entry.getCredits() : 0);
             copy.setElectiveGroup(entry.getElectiveGroup());
             copy.setCurricularYear(entry.getCurricularYear());
             copy.setCurricularTerm(entry.getCurricularTerm());
@@ -142,7 +154,7 @@ public class CurriculumPlanService {
                 ProgramSubjectPrerequisite copy = new ProgramSubjectPrerequisite();
                 copy.setProgramSubject(copiesBySourceEntryId.get(entry.getId()));
                 copy.setPrerequisiteProgramSubject(copiesBySourceEntryId.get(prerequisite.getPrerequisiteProgramSubject().getId()));
-                copy.setRequirementType(prerequisite.getRequirementType());
+                copy.applyRequirements(prerequisite.requirements());
                 copy.setMinGrade(prerequisite.getMinGrade());
                 copy.setNotes(prerequisite.getNotes());
                 prerequisiteRepository.save(copy);
@@ -179,7 +191,8 @@ public class CurriculumPlanService {
                 .orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
         if (request.changesTotals()) {
             editPolicy.lockEditableStructureOf(plan.getId());
-            plan.changeTotals(request.totalYears(), request.totalCreditsRequired(), request.totalHoursRequired());
+            plan.changeTotals(request.totalYears(), request.totalCreditsRequired(), request.totalHoursRequired(),
+                    request.usesCredits());
             adoptTotalsIfCurrent(plan);
         }
         Optional.ofNullable(request.name()).ifPresent(plan::setName);
@@ -213,6 +226,9 @@ public class CurriculumPlanService {
     }
 
     private void requireEnoughCredits(CurriculumPlan plan) {
+        if (!plan.isUsesCredits()) {
+            return;
+        }
         int availableCredits = programSubjectRepository.findActiveByPlanId(plan.getId()).stream().mapToInt(ProgramSubject::getCredits).sum();
         PlanCredits credits = new PlanCredits(plan.getTotalYears(), plan.getTotalCreditsRequired(), availableCredits);
         if (!credits.sufficient()) {

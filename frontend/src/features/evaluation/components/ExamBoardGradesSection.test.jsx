@@ -41,6 +41,10 @@ function registration(id, extra = {}) {
     minApprovalGrade: 6,
     gradeItemId: null,
     result: null,
+    writtenScore: null,
+    oralScore: null,
+    pendingFinalScore: null,
+    pendingFinalChangeId: null,
     ...extra,
   };
 }
@@ -118,7 +122,7 @@ describe('ExamBoardGradesSection', () => {
     server.use(
       http.put(`${API}/exam-boards/6/final-grades`, async ({ request }) => {
         body = await request.json();
-        return HttpResponse.json({ registrations: [registration(1, { finalScore: 7.5, gradeItemId: 9, result: 'PASSED', status: 'REGISTERED' }), registration(2, { status: 'ABSENT', result: 'ABSENT' })] });
+        return HttpResponse.json({ registrations: [] });
       }),
     );
     const user = userEvent.setup();
@@ -193,7 +197,7 @@ describe('ExamBoardGradesSection', () => {
     renderSection({ mesa: board({ status: 'CLOSED' }), rows: [registration(1, { status: 'GRADED', finalScore: 8, result: 'PASSED' })] });
 
     expect(screen.queryByLabelText(/Nota del final de/)).not.toBeInTheDocument();
-    expect(screen.getByText('Las notas quedaron firmes y ya no se pueden corregir. Si hay un error, hablá con Dirección.')).toBeInTheDocument();
+    expect(screen.getByText('Las notas están firmes. Si hay un error, el tribunal puede corregirlas con un motivo.')).toBeInTheDocument();
     expect(screen.getByText('8')).toBeInTheDocument();
   });
 
@@ -236,5 +240,63 @@ describe('ExamBoardGradesSection', () => {
     renderSection({ rows: [registration(1), registration(2, { status: 'WITHDRAWN' })] });
 
     expect(screen.queryByText('Alumno 2')).not.toBeInTheDocument();
+  });
+  it('given written and oral scores typed, when saving, then each goes in its own field of the PUT and the review lists them', async () => {
+    let body;
+    server.use(
+      http.put(`${API}/exam-boards/6/final-grades`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ registrations: [] });
+      }),
+    );
+    const user = userEvent.setup();
+    renderSection({ rows: [registration(1, { writtenScore: 6 })] });
+
+    expect(screen.getByLabelText('Nota escrita de Alumno 1')).toHaveValue('6');
+    await user.clear(screen.getByLabelText('Nota escrita de Alumno 1'));
+    await user.type(screen.getByLabelText('Nota escrita de Alumno 1'), '7,5');
+    await user.type(screen.getByLabelText('Nota oral de Alumno 1'), '8');
+    await user.click(screen.getByRole('button', { name: 'Revisar y guardar' }));
+
+    const sheet = await screen.findByRole('dialog', { name: 'Revisá antes de guardar' });
+    expect(within(sheet).getByRole('group', { name: 'Alumno 1 · Nota escrita' })).toHaveTextContent('6');
+    expect(within(sheet).getByRole('group', { name: 'Alumno 1 · Nota oral' })).toHaveTextContent('Sin nota');
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar las notas' }));
+
+    await vi.waitFor(() => expect(body).toEqual({ items: [{ registrationId: 1, writtenScore: 7.5, oralScore: 8 }] }));
+  });
+
+  it('given an oral score out of range, then the row is flagged and saving is blocked', async () => {
+    const user = userEvent.setup();
+    renderSection();
+
+    await user.type(screen.getByLabelText('Nota oral de Alumno 1'), '11');
+
+    expect(screen.getByLabelText('Nota oral de Alumno 1')).toBeInvalid();
+    expect(screen.getByRole('button', { name: 'Revisar y guardar' })).toBeDisabled();
+  });
+
+  it('given a saved final, then the written and oral scores are read only', () => {
+    renderSection({ rows: [registration(1, { finalScore: 8, writtenScore: 7, oralScore: 9, status: 'GRADED', result: 'PASSED' })] });
+
+    expect(screen.queryByLabelText('Nota escrita de Alumno 1')).not.toBeInTheDocument();
+    expect(screen.getByText('7')).toBeInTheDocument();
+    expect(screen.getByText('9')).toBeInTheDocument();
+  });
+
+  it('given the backend answers with a pending final, then the toast says it awaits authorization', async () => {
+    server.use(
+      http.put(`${API}/exam-boards/6/final-grades`, () =>
+        HttpResponse.json({ registrations: [registration(1, { writtenScore: 6, oralScore: 6, pendingFinalScore: 7, pendingFinalChangeId: 40 })] }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderSection();
+
+    await user.type(gradeInput(1), '7');
+    await user.click(screen.getByRole('button', { name: 'Revisar y guardar' }));
+    await user.click(await screen.findByRole('button', { name: 'Guardar las notas' }));
+
+    await vi.waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Se guardaron 1 nota. Las notas finales quedaron pendientes de autorizar.'));
   });
 });

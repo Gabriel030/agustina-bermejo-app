@@ -37,6 +37,15 @@ final class ForecastTestData {
         return new ForecastCharge(1L, offer, month, ars(amount));
     }
 
+    static ForecastCharge chargeOf(Long enrollmentId, ForecastOffer offer, YearMonth month, String amount) {
+        return new ForecastCharge(enrollmentId, offer, month, ars(amount));
+    }
+
+    static ForecastInput inputWithOffers(ForecastAssumptions assumptions, int months, List<ForecastCharge> charges, List<ForecastEnrollmentStanding> enrollments,
+                                         List<ForecastOfferPaidFact> previousPaid) {
+        return new ForecastInput(Currency.ARS, FROM, months, CUTOFF, assumptions, List.of(), List.of(), charges, List.of(), enrollments, previousPaid);
+    }
+
     static ForecastInput input(ForecastAssumptions assumptions, int months, List<ForecastCharge> charges) {
         return new ForecastInput(Currency.ARS, FROM, months, CUTOFF, assumptions, List.of(), List.of(), charges, List.of());
     }

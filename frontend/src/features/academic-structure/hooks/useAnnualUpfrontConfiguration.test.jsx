@@ -46,6 +46,19 @@ describe('useSaveAnnualUpfrontChanges', () => {
     });
   });
 
+  it('given a changed percent and terms text, when saving, then sends the terms with the replacement', async () => {
+    const termsText = 'a'.repeat(50);
+    await saveWith({ percent: '14', termsText });
+
+    expect(JSON.parse(apiFetch.mock.calls[0][1].body)).toMatchObject({ termsText });
+  });
+
+  it('given a changed percent and no terms text, when saving, then the replacement has no termsText', async () => {
+    await saveWith({ percent: '14' });
+
+    expect(JSON.parse(apiFetch.mock.calls[0][1].body)).not.toHaveProperty('termsText');
+  });
+
   it('given the annual upfront switched off, when saving, then closes the definition with the reason', async () => {
     await saveWith({ enabled: false });
 

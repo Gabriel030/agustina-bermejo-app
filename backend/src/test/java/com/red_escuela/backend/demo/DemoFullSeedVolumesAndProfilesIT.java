@@ -55,6 +55,9 @@ class DemoFullSeedVolumesAndProfilesIT extends AbstractFullDemoSeedIT {
             BigDecimal minRegularGrade = (BigDecimal) scheme.get("min_regular_grade");
             for (JsonNode entry : roster) {
                 long enrollmentId = entry.get("enrollmentId").asLong();
+                if (belongsToPlanTransitionSeed(enrollmentId)) {
+                    continue;
+                }
                 List<BigDecimal> scores = examScoresOf(enrollmentId);
                 int absences = absencesOf(enrollmentId);
                 DemoAcademicProfile profile = Arrays.stream(DemoAcademicProfile.values())
@@ -69,6 +72,15 @@ class DemoFullSeedVolumesAndProfilesIT extends AbstractFullDemoSeedIT {
         }
         assertThat(profilesSeen).isNotEmpty();
         assertThat(rosterTotal).isPositive();
+    }
+
+    private boolean belongsToPlanTransitionSeed(long enrollmentId) {
+        Integer owned = jdbcTemplate.queryForObject("""
+                select count(*) from subject_section_enrollment c join student s on s.id = c.student_id
+                join person p on p.id = s.person_id
+                where c.id = ? and p.username like ?""", Integer.class, enrollmentId,
+                DemoPlanTransitionStudentsSeeder.USERNAME_PREFIX + "%");
+        return owned != null && owned > 0;
     }
 
     private List<BigDecimal> examScoresOf(long enrollmentId) {

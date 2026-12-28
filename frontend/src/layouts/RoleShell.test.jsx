@@ -14,6 +14,8 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Perez', roles: session.roles }, roles: session.roles, logout: vi.fn() }),
 }));
 
+vi.mock('@/features/release-notes/gate/ReleaseNotesGate', () => ({ ReleaseNotesGate: () => <div data-testid="release-notes-gate" /> }));
+
 const ITEMS = [{ to: '/director/inicio', label: 'Inicio', icon: Home }];
 
 function renderShell(route = '/director/inicio') {
@@ -29,6 +31,12 @@ describe('RoleShell', () => {
   afterEach(() => {
     session.roles = ['DIRECTOR'];
     vi.unstubAllEnvs();
+  });
+
+  it('mountsTheReleaseNotesGateInsideTheShell', () => {
+    renderShell();
+
+    expect(screen.getByTestId('release-notes-gate')).toBeInTheDocument();
   });
 
   it('director sees the version label when the build has a version', () => {

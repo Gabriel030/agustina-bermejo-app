@@ -46,7 +46,7 @@ Hay **un solo presupuesto de descuentos en el CRM**, con tres **partidas**, cada
 
 **Migración de datos:** cada fila de `discount_budget` pasa a la partida según su categoría (`SCHOLARSHIP_INSTALLMENTS` y las categorías de beca a `SCHOLARSHIPS`; las que hoy cubren ofertas individuales a `INDIVIDUAL_OFFERS`; `CAMPAIGNS` arranca vacía). Los trimestres de un mismo año se suman en el tope anual de la partida y los movimientos (`discount_budget_entry`) conservan su historia apuntando a la partida nueva. El mapeo exacto de las categorías sin partida clara (`ENROLLMENT_FEE`, `FULL_PAYMENT`, `COURSE`, `RETENTION`) se confirma con los datos de producción antes de la migración; el número de migración sale de `scripts/next-migration.sh`.
 
-**Qué cambia en Facturación (regla de acumulación):** entre ofertas y campañas se aplica **solo la de mayor beneficio**; los descuentos automáticos para todos (pago anual, medio de pago) **sí se suman**. Hoy el motor de emisión ya elige el descuento más favorable entre los que compiten (D-129, D-295, D-323, simulación D-547), así que ofertas y campañas encajan en esa regla sin cambiarla. **Posible choque:** `ScholarshipNotAvailableWithAnnualUpfrontPolicy` impide hoy otorgar una beca con pago anual, y la regla nueva pide que el pago anual se sume. No se cambia nada en Facturación sin que Gabriel lo confirme (ver sección 6).
+**Qué cambia en Facturación (regla de acumulación, resuelta por Gabriel el 25-dic-2026):** nunca hay descuento sobre descuento: en cada renglón de la factura gana **un solo descuento**, el de mayor beneficio entre los que compiten (D-129, D-295, D-323, simulación D-547), como hoy. Ofertas y campañas encajan en esa regla sin cambiarla, y la beca sigue bloqueada con pago anual (`ScholarshipNotAvailableWithAnnualUpfrontPolicy`). Lo nuevo es solo que Dirección configura la vigencia y el tope por factura de cada descuento (ver sección 6).
 
 **Atribución:** por canal de difusión y por coincidencia de carrera o cohorte y vigencia. El descuento de una campaña sale de la partida `CAMPAIGNS` cuando se aprueba la inscripción del interesado atribuido.
 
@@ -59,7 +59,7 @@ Hay **un solo presupuesto de descuentos en el CRM**, con tres **partidas**, cada
 | B3 | Backend: reserva anual al aprobarse la inscripción y liberación si se cae | B1, evento de inscripción aprobada | Aditivo |
 | B4 | Backend: alerta al 80 %, bloqueo al 100 % y excepción registrada | B1 | Aditivo |
 | B5 | Backend: indicador «tasa de descuento» total y por partida | B1, lectura de facturación | Aditivo |
-| B6 | Facturación: acumulación (mayor beneficio entre ofertas y campañas; automáticos se suman) | Decisión de Gabriel sobre el choque con la beca y el pago anual | Sin cambio de contrato |
+| B6 | Cerrada sin código (Gabriel, 25-dic-2026): el motor ya deja un solo descuento por renglón y Dirección ya configura vigencia y tope al crear la definición; para cambiarlos se cierra el descuento y se crea otro. Sin edición de definiciones ni pantalla nueva | n/a | Sin cambio de contrato |
 | S1 | Backend: campaña (CRUD, estados, validación contra el catálogo), permisos, auditoría, migración | DiscountCatalogPort, B1 | Aditivo |
 | S2 | Backend: atribución de interesados, conversión y consumo de la partida `CAMPAIGNS` | S1, B3, evento de inscripción aprobada | Aditivo |
 | S3 | Frontend: lista, alta y detalle de campañas | S1, S2, mockup aprobado | Mocks MSW y mensajes de error de dominio |
@@ -78,7 +78,7 @@ La migración sale de `scripts/next-migration.sh` y se revalida con `--check`.
 - Dado una partida con 80 % consumido, cuando se reserva un descuento nuevo, entonces la operación se concreta y la partida muestra alerta.
 - Dado una partida al 100 %, cuando se intenta reservar otro descuento, entonces se rechaza con `DISCOUNT_BUDGET_CEILING_REACHED`; con una excepción aprobada por el Director queda reservado y la excepción registrada con motivo y autor.
 - Dado una oferta de 10 % y una campaña de 15 % sobre la misma cuota de 100,00, entonces se aplica solo la campaña (85,00) y la oferta no consume partida.
-- Dado un pago anual con descuento automático de 5 % y una campaña de 15 %, entonces se suman los dos (según la decisión pendiente de la sección 6).
+- Dado un pago anual y una campaña de 15 % sobre la misma cuota, entonces rige un solo descuento por renglón, el de mayor beneficio.
 - Dado 100,00 de cuota bruta y 18,00 descontados en total (de los cuales 5,00 automáticos), entonces la tasa de descuento es 18,0 % total y se muestra por partida junto al consumido, con las reglas de porcentaje existentes.
 - Dado el presupuesto migrado, entonces la suma de topes y de movimientos por partida coincide con la de las categorías de origen.
 
@@ -113,11 +113,11 @@ Cerradas por Gabriel el 23-dic-2026 tras una investigación de mercado (Ellucian
 3. Ofertas: umbral de aprobación por permiso, con el porcentaje que configura el Director; por encima escala al Director; se registra quién aprobó.
 4. Tope de partida: alerta al 80 %; al 100 % bloquea, salvo excepción aprobada por el Director y registrada.
 5. Reserva al aprobarse la inscripción por el costo del descuento en las cuotas del año académico en curso; se libera si se cae; el presupuesto es anual.
-6. Acumulación: entre ofertas y campañas, solo la de mayor beneficio; los automáticos para todos (pago anual, medio de pago) se suman.
+6. Acumulación: nunca descuento sobre descuento; en cada renglón gana uno solo, como hoy. El descuento propio se calcula sobre el precio con marketing. Dirección configura la vigencia y el tope por factura de cada descuento.
 7. Indicador «tasa de descuento» total y por partida, incluidos los automáticos.
 8. Atribución de campañas por canal y por carrera o cohorte y vigencia. El descuento individual ya está resuelto (#2707).
 
-**Pendiente de Gabriel:** la regla 6 choca con `ScholarshipNotAvailableWithAnnualUpfrontPolicy` (no se puede otorgar una beca con pago anual). B6 no se implementa hasta que confirme si ese bloqueo se levanta o si el pago anual solo se suma con ofertas y campañas.
+**Resuelto por Gabriel el 25-dic-2026 (reemplaza la regla 6 de acumulación):** nunca hay descuento sobre descuento; en cada renglón de la factura gana un solo descuento, como hoy. El descuento propio se calcula sobre el precio con marketing (`chargeAmount`). La beca sigue bloqueada con pago anual (`ScholarshipNotAvailableWithAnnualUpfrontPolicy`). Lo configurable por Dirección es la vigencia de cada descuento (`available_from`, `available_until` o `installments_total`) y su tope por factura (`cap_per_invoice`); no hay tope global ni matriz de combinación.
 
 ## 7. Verificación prevista
 

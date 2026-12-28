@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildForecast } from '@/test/mocks/forecastHandlers';
-import { hasAnyAmount, layerRowsOf, layerTotal, percentError, possibleRowsOf, scenarioLabel } from './forecastView';
+import { changeOf, endingsOf, hasAnyAmount, horizonMonthsOf, increaseSentence, layerRowsOf, layerTotal, percentError, possibleRowsOf, presetAssumptions, scenarioLabel } from './forecastView';
 
 describe('forecast view', () => {
   it('given the layers, when they are totalled, then each keeps the currency of the forecast', () => {
@@ -28,11 +28,47 @@ describe('forecast view', () => {
     expect(possibleRowsOf(forecast)).toEqual([{ label: 'Otras etapas', people: 2, total: { amount: '20.20', currency: 'ARS' } }]);
   });
 
-  it('given the assumptions, when labelled, then zero mora and drops read as the ceiling', () => {
-    expect(scenarioLabel({ moraPercent: 0, dropPercent: 0 })).toBe('Techo, sin mora ni bajas');
-    expect(scenarioLabel({ moraPercent: 10, dropPercent: 2.5 })).toBe('Mora 10 % y bajas 2,5 % por mes');
-    expect(scenarioLabel({ moraPercent: 0, dropPercent: 0, scheduledIncreases: false })).toBe('Techo, sin mora ni bajas, sin aumentos programados');
-  });
+const NOW = new Date(2026, 11, 24);
+
+it('given a date, when the horizon is built, then it lists twelve months from the current one', () => {
+  const months = horizonMonthsOf(NOW);
+  expect(months).toHaveLength(12);
+  expect(months[0]).toBe('2026-12');
+  expect(months[3]).toBe('2027-03');
+  expect(months[11]).toBe('2027-11');
+});
+
+it('given the presets, when they are built, then each fills mora, drops and the increase from March', () => {
+  expect(presetAssumptions('base', NOW)).toEqual({ moraPercent: 0, dropPercentYear: 0, increasePercent: 8, increaseFrom: '2027-03' });
+  expect(presetAssumptions('pessimistic', NOW)).toEqual({ moraPercent: 8, dropPercentYear: 6, increasePercent: 8, increaseFrom: '2027-03' });
+  expect(presetAssumptions('optimistic', NOW)).toEqual({ moraPercent: 0, dropPercentYear: 0, increasePercent: 12, increaseFrom: '2027-03' });
+});
+
+it('given the assumptions, when labelled, then a preset reads by name and anything else is custom', () => {
+  expect(scenarioLabel(presetAssumptions('base', NOW), NOW)).toBe('Base');
+  expect(scenarioLabel(presetAssumptions('pessimistic', NOW), NOW)).toBe('Pesimista');
+  expect(scenarioLabel({ ...presetAssumptions('optimistic', NOW), moraPercent: 1 }, NOW)).toBe('a medida');
+});
+
+it('given the response assumptions, when the increase is described, then it names percent and month or stays empty', () => {
+  expect(increaseSentence({ increasePercent: 8, increaseFrom: '2027-03' })).toBe('Aumento programado: 8 % desde mar 27.');
+  expect(increaseSentence({ increasePercent: 0, increaseFrom: null })).toBe('');
+});
+
+it('given a change vs the previous months, when read, then null is absent and the sign sets the direction', () => {
+  expect(changeOf(null)).toBeNull();
+  expect(changeOf(6)).toEqual({ rising: true, text: '6 %' });
+  expect(changeOf(-11.5)).toEqual({ rising: false, text: '11,5 %' });
+  expect(changeOf(0)).toEqual({ rising: true, text: '0 %' });
+});
+
+it('given the endings, when read, then nobody has no caption and people have a monthly loss from their first month', () => {
+  expect(endingsOf({ people: 0, monthlyAmount: { amount: '0.00', currency: 'ARS' }, firstMonth: null })).toEqual({ value: 'Nadie', unit: null, caption: null });
+  const ending = endingsOf({ people: 38, monthlyAmount: { amount: '3420000.00', currency: 'ARS' }, firstMonth: '2027-08' });
+  expect(ending.value).toBe('38');
+  expect(ending.unit).toBe('egresan');
+  expect(ending.caption).toMatch(/^−.*3\.420\.000.* por mes desde ago 27$/);
+});
 
   it('given a percent text, when validated, then only numbers from 0 to 100 pass', () => {
     expect(percentError('')).toBe('Ingresá un porcentaje.');

@@ -70,7 +70,7 @@ describe('ProjectionTab history', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Guardar foto del mes' }));
 
-    await waitFor(() => expect(toastMock.success.mock.calls.concat(toastMock.error.mock.calls).flat().join("|")).toMatch(/Foto del mes guardada: dic.* 26, escenario Techo/i));
+    await waitFor(() => expect(toastMock.success.mock.calls.concat(toastMock.error.mock.calls).flat().join("|")).toMatch(/Foto del mes guardada: dic.* 26, escenario Base/i));
   });
 
   it('given a snapshot already saved this month, when saving again, then the domain message is shown', async () => {

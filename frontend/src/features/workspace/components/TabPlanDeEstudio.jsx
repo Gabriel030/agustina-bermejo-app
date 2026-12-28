@@ -33,10 +33,7 @@ import {
   formatFinalScore,
 } from '@/features/workspace/lib/curriculumPlan';
 
-const COLUMN_COUNT = 5;
-
 const WARNING_MESSAGES = {
-  PLAN_WITHOUT_CREDITS: 'El plan no define créditos: el avance se calcula por materias aprobadas.',
   PLAN_CHANGED_AFTER_ENROLLMENT: {
     student: 'El plan de estudios cambió desde tu inscripción.',
     staff: 'El plan de estudios cambió desde la inscripción del alumno.',
@@ -55,7 +52,7 @@ function describeWarning(warning, audience) {
 }
 
 function PlanWarnings({ warnings, audience }) {
-  return warnings.map((warning) => (
+  return warnings.filter((warning) => warning.code !== 'PLAN_WITHOUT_CREDITS').map((warning) => (
     <Notice key={warning.code} tone="warning">
       {describeWarning(warning, audience)}
     </Notice>
@@ -78,16 +75,14 @@ function PlanStatusCell({ row }) {
   );
 }
 
-function PlanRowCells({ row }) {
+function PlanRowCells({ row, usesCredits }) {
   return (
     <>
       <TableCell className="font-semibold text-ink">
         <div className="truncate">{row.subjectName}</div>
         <div className="text-size-12 font-normal text-ink-faint">{row.subjectCode}</div>
       </TableCell>
-      <TableCell className="text-right tabular-nums">
-        {formatEarnedCredits(row)}
-      </TableCell>
+      {usesCredits && <TableCell className="text-right tabular-nums">{formatEarnedCredits(row)}</TableCell>}
       <TableCell>
         <PlanStatusCell row={row} />
       </TableCell>
@@ -111,7 +106,9 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
   const forbiddenDistinguished = view === 'mapa' || audience === 'staff';
   const { data: progress, isLoading, isError, error, refetch } = useCurriculumProgressFor(audience, carreraId);
 
-  const rows = useMemo(() => buildPlanRows(progress?.subjects, progress?.summary.requiredCredits > 0), [progress]);
+  const rows = useMemo(() => buildPlanRows(progress?.subjects), [progress]);
+  const usesCredits = progress?.summary.usesCredits !== false;
+  const columnCount = usesCredits ? 5 : 4;
   const visibleRows = useMemo(() => filterPlanRows(rows, statusFilter), [rows, statusFilter]);
 
   const listHeadingRef = useRef(null);
@@ -196,7 +193,7 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
             subjects={progress.subjects}
             statusFilter={statusFilter}
             onStatusFilterChange={changeStatusFilter}
-            creditsDefined={progress.summary.requiredCredits > 0}
+            usesCredits={usesCredits}
             audience={audience}
             onViewEnrollment={onViewEnrollment}
           />
@@ -226,7 +223,7 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
                       {row.curricularYear != null ? `${row.curricularYear}° año` : 'Sin año asignado'}
                     </h2>
                   )}
-                  <PlanSubjectCard row={row} />
+                  <PlanSubjectCard row={row} usesCredits={usesCredits} />
                 </Fragment>
               );
             })
@@ -238,17 +235,17 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
             <TooltipProvider>
               <Table className="table-fixed min-w-[720px]">
                 <colgroup>
-                  <col className="w-[30%]" />
-                  <col className="w-[11%]" />
-                  <col className="w-[30%]" />
+                  <col className={usesCredits ? "w-[30%]" : "w-[38%]"} />
+                  {usesCredits && <col className="w-[11%]" />}
+                  <col className={usesCredits ? "w-[30%]" : "w-[34%]"} />
                   <col className="w-[8%]" />
-                  <col className="w-[21%]" />
+                  <col className={usesCredits ? "w-[21%]" : "w-[20%]"} />
                 </colgroup>
                 <TableCaption className="sr-only">Plan de estudio por año</TableCaption>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Materia</TableHead>
-                    <TableHead className="text-right">Créditos</TableHead>
+                    {usesCredits && <TableHead className="text-right">Créditos</TableHead>}
                     <TableHead>
                       <div className="flex items-center gap-2">
                         <span>Estado</span>
@@ -262,7 +259,7 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
                 <TableBody>
                   {isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={COLUMN_COUNT} className="p-4">
+                      <TableCell colSpan={columnCount} className="p-4">
                         <div className="flex flex-col gap-2">
                           <Skeleton className="h-10" />
                           <Skeleton className="h-10" />
@@ -272,19 +269,19 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
                     </TableRow>
                   ) : isError ? (
                     <TableRow>
-                      <TableCell colSpan={COLUMN_COUNT}>
+                      <TableCell colSpan={columnCount}>
                         <LoadErrorState error={error} onRetry={refetch} resource="el plan de estudio" bare distinguishForbidden={forbiddenDistinguished} />
                       </TableCell>
                     </TableRow>
                   ) : rows.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={COLUMN_COUNT}>
+                      <TableCell colSpan={columnCount}>
                         <EmptyState title="El plan todavía no tiene materias" description={EMPTY_PLAN_DESCRIPTION[audience]} />
                       </TableCell>
                     </TableRow>
                   ) : visibleRows.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={COLUMN_COUNT}>{filterEmptyState}</TableCell>
+                      <TableCell colSpan={columnCount}>{filterEmptyState}</TableCell>
                     </TableRow>
                   ) : (
                     visibleRows.map((row) => {
@@ -292,9 +289,9 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
                       previousYear = row.curricularYear;
                       return (
                         <Fragment key={row.key}>
-                          {newGroup && <AnioGroupHeaderRow anio={row.curricularYear} colSpan={COLUMN_COUNT} />}
+                          {newGroup && <AnioGroupHeaderRow anio={row.curricularYear} colSpan={columnCount} />}
                           <TableRow>
-                            <PlanRowCells row={row} />
+                            <PlanRowCells row={row} usesCredits={usesCredits} />
                           </TableRow>
                         </Fragment>
                       );

@@ -2,6 +2,8 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.api.CurrentCurriculumPlanProvider;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 
+import com.red_escuela.backend.academicstructure.domain.CreditsUsage;
+import com.red_escuela.backend.shared.exception.RequestFieldRequiredException;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateProgramRequest;
 import com.red_escuela.backend.identity.entity.Person;
@@ -13,7 +15,14 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.academicstructure.exception.OfferingListPriceNotPositiveException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.ProgramRepository;
+import com.red_escuela.backend.academicstructure.api.CurriculumPlanEnrollmentActivityPort;
+import com.red_escuela.backend.academicstructure.exception.ProgramHasEnrolledStudentsException;
+import com.red_escuela.backend.shared.audit.AuditAction;
+import com.red_escuela.backend.shared.audit.AuditEntityType;
+import com.red_escuela.backend.shared.audit.AuditRecord;
+import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import org.springframework.data.domain.Sort;
+import org.springframework.util.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,16 +46,21 @@ public class ProgramService {
     private final CurrentPersonService currentPersonService;
     private final CurrentCurriculumPlanProvider currentPlanProvider;
     private final CurriculumPlanEditPolicy editPolicy;
+    private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
+    private final AuditTrail auditTrail;
 
     public ProgramService(ProgramRepository programRepository, OfferingPriceCatalog offeringPriceCatalog, OfferingListPriceReader listPriceReader,
                           CurrentPersonService currentPersonService, CurrentCurriculumPlanProvider currentPlanProvider,
-                          CurriculumPlanEditPolicy editPolicy) {
+                          CurriculumPlanEditPolicy editPolicy, CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
+                          AuditTrail auditTrail) {
         this.programRepository = programRepository;
         this.offeringPriceCatalog = offeringPriceCatalog;
         this.listPriceReader = listPriceReader;
         this.currentPersonService = currentPersonService;
         this.currentPlanProvider = currentPlanProvider;
         this.editPolicy = editPolicy;
+        this.enrollmentActivityPort = enrollmentActivityPort;
+        this.auditTrail = auditTrail;
     }
 
     @Transactional
@@ -54,10 +68,13 @@ public class ProgramService {
         requirePositive(request.price(), "la cuota");
         requirePositive(request.enrollmentFeeAmount(), "la matrícula");
         Currency currency = resolveCurrency(request.price(), request.enrollmentFeeAmount(), request.currency());
+        boolean usesCredits = request.usesCreditsOrDefault();
+        requireCreditsWhenUsed(usesCredits, request.totalCreditsRequired());
         Program program = Program.builder()
                 .name(request.name())
                 .totalYears(request.totalYears())
-                .totalCreditsRequired(request.totalCreditsRequired())
+                .usesCredits(usesCredits)
+                .totalCreditsRequired(CreditsUsage.creditsOf(usesCredits, request.totalCreditsRequired(), "totalCreditsRequired"))
                 .totalHoursRequired(request.totalHoursRequired())
                 .teachingMode(request.teachingMode())
                 .level(request.level())
@@ -81,6 +98,7 @@ public class ProgramService {
         Person actor = currentPersonService.resolveCurrentPerson();
         Optional.ofNullable(request.getName()).ifPresent(program::setName);
         boolean changesTotals = request.getTotalYears() != null || request.getTotalCreditsRequired() != null
+                || request.getUsesCredits() != null
                 || request.getTotalHoursRequired() != null;
         CurriculumPlan currentPlan = changesTotals ? currentPlanProvider.currentPlanOfAdoptingItsTotals(program) : null;
         if (currentPlan != null) {
@@ -89,7 +107,7 @@ public class ProgramService {
         Optional.ofNullable(request.getTotalYears()).ifPresent(program::setTotalYears);
         adjustIfChanged(program, OfferingFee.MONTHLY_INSTALLMENT, request.getPrice(), actor, listPriceReader.findProgramTuition(program.getId()));
         adjustIfChanged(program, OfferingFee.ENROLLMENT_FEE, request.getEnrollmentFeeAmount(), actor, listPriceReader.findProgramEnrollmentFee(program.getId()));
-        Optional.ofNullable(request.getTotalCreditsRequired()).ifPresent(program::setTotalCreditsRequired);
+        changeCreditsUsage(program, request);
         applyClearable(request.getTotalHoursRequired(), program::setTotalHoursRequired);
         if (currentPlan != null) {
             currentPlan.mirrorTotalsOf(program);
@@ -100,6 +118,21 @@ public class ProgramService {
         applyClearable(blankAsEmpty(request.getAdmissionRequirements()), program::setAdmissionRequirements);
         Optional.ofNullable(request.getArea()).ifPresent(program::assignCatalogArea);
         return withListPrices(programRepository.save(program));
+    }
+
+    private static void changeCreditsUsage(Program program, UpdateProgramRequest request) {
+        Optional.ofNullable(request.getUsesCredits()).ifPresent(program::setUsesCredits);
+        boolean creditsChanged = request.getTotalCreditsRequired() != null || !program.isUsesCredits();
+        if (creditsChanged) {
+            program.setTotalCreditsRequired(CreditsUsage.creditsOf(program.isUsesCredits(),
+                    request.getTotalCreditsRequired(), "totalCreditsRequired"));
+        }
+    }
+
+    private static void requireCreditsWhenUsed(boolean usesCredits, Integer totalCreditsRequired) {
+        if (usesCredits && totalCreditsRequired == null) {
+            throw new RequestFieldRequiredException("totalCreditsRequired es obligatorio cuando la carrera usa créditos");
+        }
     }
 
     private static <T> void applyClearable(Optional<T> requested, Consumer<T> setter) {
@@ -157,10 +190,20 @@ public class ProgramService {
     }
 
     @Transactional
-    public void deactivate(Long id) {
+    public void deactivate(Long id, String reason) {
         Program program = findOrThrow(id);
+        int studentCount = enrollmentActivityPort.countEnrolledStudentsInProgram(id);
+        boolean hasStudents = studentCount > 0;
+        boolean hasReason = StringUtils.hasText(reason);
+        if (hasStudents && !hasReason) {
+            throw new ProgramHasEnrolledStudentsException(id, studentCount);
+        }
         program.setStatus(StatusType.INACTIVE);
         programRepository.save(program);
+        if (hasStudents) {
+            auditTrail.record(new AuditRecord(AuditAction.PROGRAM_DEACTIVATED_WITH_STUDENTS, AuditEntityType.PROGRAM, id,
+                    StatusType.ACTIVE.name(), StatusType.INACTIVE.name(), reason));
+        }
     }
 
     @Transactional

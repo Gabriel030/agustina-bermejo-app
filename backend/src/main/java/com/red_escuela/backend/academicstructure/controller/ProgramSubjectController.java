@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.AddCorequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.AddPrerequisiteRequest;
 import com.red_escuela.backend.academicstructure.dto.CorequisiteResponse;
@@ -46,11 +47,13 @@ public class ProgramSubjectController {
         return ProgramSubjectResponse.from(programSubjectService.update(id, request));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/programs/{id}/subjects")
     public List<ProgramSubjectResponse> listByProgram(@PathVariable Long id, @RequestParam(required = false) StatusType status) {
         return programSubjectService.listByProgram(id, status).stream().map(ProgramSubjectResponse::from).toList();
     }
 
+    @OpenToAuthenticated
     @GetMapping("/program-subjects/{id}")
     public ProgramSubjectResponse get(@PathVariable Long id) {
         return ProgramSubjectResponse.from(programSubjectService.get(id));
@@ -77,6 +80,7 @@ public class ProgramSubjectController {
         return PrerequisiteResponse.from(programSubjectService.addPrerequisite(id, request));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/program-subjects/{id}/prerequisites")
     public List<PrerequisiteResponse> listPrerequisites(@PathVariable Long id) {
         return programSubjectService.listPrerequisites(id).stream().map(PrerequisiteResponse::from).toList();
@@ -96,6 +100,7 @@ public class ProgramSubjectController {
         return CorequisiteResponse.from(programSubjectService.addCorequisite(id, request));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/program-subjects/{id}/corequisites")
     public List<CorequisiteResponse> listCorequisites(@PathVariable Long id) {
         return programSubjectService.listCorequisites(id).stream().map(CorequisiteResponse::from).toList();

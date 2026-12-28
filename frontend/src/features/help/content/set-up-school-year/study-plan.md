@@ -27,7 +27,7 @@ Agregar una materia al plan:
 2. Tocá «Agregar materia», arriba o dentro del año que corresponda.
 3. En el panel «Agregar materia», buscá la materia en «Buscar materia activa…» y elegila.
 4. Elegí la «Categoría»: Obligatoria, Obligatoria adicional o Electiva.
-5. Completá el año, el «Cuatrimestre» (1.° cuatrimestre, 2.° cuatrimestre, Anual o Sin especificar) y los créditos. Si la categoría es Electiva, elegí el «Grupo electivo».
+5. Completá el año, el «Cuatrimestre» (1.° cuatrimestre, 2.° cuatrimestre, Anual o Sin especificar) y, si la carrera usa créditos, los créditos. Si la categoría es Electiva, elegí el «Grupo electivo».
 6. Tocá «Agregar». Aparece «Materia agregada al plan».
 
 Definir correlativas:
@@ -65,7 +65,7 @@ Vencer una versión:
 - Una materia no puede estar dos veces en el mismo plan.
 - Una materia obligatoria necesita año y cuatrimestre. Una electiva necesita el grupo electivo, que tiene que estar asignado a la carrera.
 - El año tiene que estar entre 1 y la duración de la carrera.
-- Los créditos son obligatorios al agregar la materia.
+- En una carrera «Con créditos», los créditos son obligatorios al agregar la materia. En una carrera «Sin créditos» el campo no aparece.
 - Una materia no se puede desactivar mientras sea correlativa de otra que sigue activa. Primero se quita la correlatividad.
 - Una cohorte solo se puede abrir si su plan de estudios está vigente.
 - Una versión con alumnos matriculados no se edita. Los alumnos de una versión vencida siguen en ella hasta egresar.

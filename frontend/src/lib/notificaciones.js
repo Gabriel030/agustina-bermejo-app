@@ -1,4 +1,6 @@
 export const TIPO_NOTIFICACION_LABEL = {
+  PLAN_CORRECTION_STUDENT: 'Cambió el plan de tu carrera',
+  PLAN_CORRECTION_PRECEPTOR: 'Se corrigió el plan de una carrera con alumnos tuyos',
   SECTION_EVAL_CONFIG_PROPOSED: 'Nueva propuesta pendiente',
   SECTION_EVAL_CONFIG_APPROVED: 'Configuración aprobada',
   SECTION_EVAL_CONFIG_REJECTED: 'Configuración rechazada',
@@ -84,6 +86,7 @@ export const TIPO_NOTIFICACION_LABEL = {
   GRADE_CORRECTED: 'Nota corregida',
   GRADES_SUBMITTED_FOR_AUTHORIZATION: 'Notas por autorizar',
   GRADES_RETURNED: 'Notas devueltas',
+  PLAN_TRANSITION_BATCH_SUGGESTED: 'Lote de pase de plan sugerido',
   SUBJECT_APPROVAL_REVERTED: 'Cursada otra vez regular',
   SUBJECT_EQUIVALENCE_RECORDED: 'Equivalencia reconocida',
   SUBJECT_EQUIVALENCE_VOIDED: 'Equivalencia anulada',
@@ -106,6 +109,8 @@ export const TIPO_NOTIFICACION_LABEL = {
 };
 
 export const TONO_NOTIFICACION = {
+  PLAN_CORRECTION_STUDENT: 'accent',
+  PLAN_CORRECTION_PRECEPTOR: 'accent',
   SECTION_EVAL_CONFIG_PROPOSED: 'warning',
   SECTION_EVAL_CONFIG_APPROVED: 'success',
   SECTION_EVAL_CONFIG_REJECTED: 'danger',
@@ -191,6 +196,7 @@ export const TONO_NOTIFICACION = {
   GRADE_CORRECTED: 'accent',
   GRADES_SUBMITTED_FOR_AUTHORIZATION: 'warning',
   GRADES_RETURNED: 'warning',
+  PLAN_TRANSITION_BATCH_SUGGESTED: 'warning',
   SUBJECT_APPROVAL_REVERTED: 'warning',
   SUBJECT_EQUIVALENCE_RECORDED: 'success',
   SUBJECT_EQUIVALENCE_VOIDED: 'warning',

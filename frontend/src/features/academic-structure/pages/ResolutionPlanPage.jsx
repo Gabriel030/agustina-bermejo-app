@@ -50,6 +50,7 @@ export function ResolutionPlanPage() {
   const canView = permissionCodes?.has(RESOLUTION_PERMISSIONS.view) ?? false;
   const canManage = permissionCodes?.has(RESOLUTION_PERMISSIONS.manage) ?? false;
   const canMap = permissionCodes?.has(RESOLUTION_PERMISSIONS.map) ?? false;
+  const canApply = permissionCodes?.has(RESOLUTION_PERMISSIONS.apply) ?? false;
 
   function goToStep(stepKey) {
     if (!AVAILABLE_STEP_KEYS.includes(stepKey)) return;
@@ -120,7 +121,7 @@ export function ResolutionPlanPage() {
             ) : (
               <Skeleton className="h-24 w-full" />
             )}
-            <PlanMappingSection plan={plan} previousPlanId={precheck?.previousPlanId ?? null} canMap={canMap} />
+            <PlanMappingSection plan={plan} previousPlanId={precheck?.previousPlanId ?? null} canMap={canMap} canApply={canApply} />
           </section>
         )}
       </div>

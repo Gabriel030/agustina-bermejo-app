@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCycleSectionRequest;
@@ -7,10 +8,13 @@ import com.red_escuela.backend.academicstructure.dto.CycleConflictsResponse;
 import com.red_escuela.backend.academicstructure.dto.CycleSectionResponse;
 import com.red_escuela.backend.academicstructure.dto.ModifySectionRequest;
 import com.red_escuela.backend.academicstructure.dto.RejectCycleRequest;
+import com.red_escuela.backend.academicstructure.dto.UpdateAcademicOfferingCycleRequest;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.usecase.cycle.ApproveCycleUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cycle.ApproveSectionModificationUseCase;
+import com.red_escuela.backend.academicstructure.usecase.cycle.ChangeAcademicOfferingCycleTermUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cycle.CreateAcademicOfferingCycleUseCase;
+import com.red_escuela.backend.academicstructure.usecase.cycle.DeleteAcademicOfferingCycleUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cycle.CreateCycleSectionUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cycle.GetAcademicOfferingCycleUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cycle.GetCycleConflictsUseCase;
@@ -22,11 +26,12 @@ import com.red_escuela.backend.academicstructure.usecase.cycle.RequestSectionMod
 import com.red_escuela.backend.academicstructure.usecase.cycle.SubmitCycleForApprovalUseCase;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -50,6 +55,8 @@ public class AcademicOfferingCycleController {
     private final RejectSectionModificationUseCase rejectModification;
     private final GetAcademicOfferingCycleUseCase getCycle;
     private final GetCycleConflictsUseCase getCycleConflicts;
+    private final ChangeAcademicOfferingCycleTermUseCase changeCycleTerm;
+    private final DeleteAcademicOfferingCycleUseCase deleteCycle;
 
     public AcademicOfferingCycleController(
             CreateAcademicOfferingCycleUseCase createCycle,
@@ -63,7 +70,9 @@ public class AcademicOfferingCycleController {
             ApproveSectionModificationUseCase approveModification,
             RejectSectionModificationUseCase rejectModification,
             GetAcademicOfferingCycleUseCase getCycle,
-            GetCycleConflictsUseCase getCycleConflicts
+            GetCycleConflictsUseCase getCycleConflicts,
+            ChangeAcademicOfferingCycleTermUseCase changeCycleTerm,
+            DeleteAcademicOfferingCycleUseCase deleteCycle
     ) {
         this.createCycle = createCycle;
         this.listCycles = listCycles;
@@ -77,6 +86,8 @@ public class AcademicOfferingCycleController {
         this.rejectModification = rejectModification;
         this.getCycle = getCycle;
         this.getCycleConflicts = getCycleConflicts;
+        this.changeCycleTerm = changeCycleTerm;
+        this.deleteCycle = deleteCycle;
     }
 
     @PostMapping("/academic-offering-cycles")
@@ -86,8 +97,21 @@ public class AcademicOfferingCycleController {
         return createCycle.create(request);
     }
 
+    @PutMapping("/academic-offering-cycles/{id}")
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
+    public AcademicOfferingCycleResponse changeTerm(@PathVariable Long id, @Valid @RequestBody UpdateAcademicOfferingCycleRequest request) {
+        return changeCycleTerm.change(id, request);
+    }
+
+    @DeleteMapping("/academic-offering-cycles/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
+    public void delete(@PathVariable Long id) {
+        deleteCycle.delete(id);
+    }
+
     @GetMapping("/academic-offering-cycles")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public List<AcademicOfferingCycleResponse> list(
             @RequestParam(required = false) Long programId,
             @RequestParam(required = false) Long courseId,
@@ -97,7 +121,7 @@ public class AcademicOfferingCycleController {
     }
 
     @GetMapping("/academic-offering-cycles/{id}")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public AcademicOfferingCycleResponse get(@PathVariable Long id) {
         return getCycle.get(id);
     }
@@ -132,7 +156,7 @@ public class AcademicOfferingCycleController {
     }
 
     @GetMapping("/academic-offering-cycles/{id}/sections")
-    @PreAuthorize("isAuthenticated()")
+    @OpenToAuthenticated
     public List<CycleSectionResponse> getSections(@PathVariable Long id) {
         return getCycleSections.getSections(id);
     }

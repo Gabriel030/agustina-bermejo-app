@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { server } from '@/test/mocks/server';
+import { platformFeedbackCounts, platformFeedbackPage } from '@/test/fixtures/platformFeedback';
+import { platformFeedbackListHandler } from '@/test/mocks/platformFeedbackHandlers';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { DocenteLayout } from '@/layouts/DocenteLayout';
 import { PreceptorLayout } from '@/layouts/PreceptorLayout';
@@ -53,7 +56,14 @@ describe('short role layouts', () => {
   it('shows the platform admin entries as plain links in the top bar without home', () => {
     renderLayout(PlatformLayout, 'PLATFORM_ADMIN', '/platform_admin/modulos');
 
-    expect(barLinks()).toEqual(['Institutos', 'Módulos', 'Auditoría', 'Backups']);
+    expect(barLinks()).toEqual(['Institutos', 'Módulos', 'Feedback', 'Auditoría', 'Backups']);
+  });
+
+  it('shows the count of new feedback next to the platform feedback entry', async () => {
+    server.use(platformFeedbackListHandler(platformFeedbackPage([], { counts: platformFeedbackCounts({ NEW: 3, SEEN: 2 }) })));
+    renderLayout(PlatformLayout, 'PLATFORM_ADMIN', '/platform_admin/modulos');
+
+    expect(await screen.findByRole('link', { name: 'Feedback, 3 nuevos' })).toHaveTextContent('Feedback3');
   });
 
   it.each([

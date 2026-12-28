@@ -42,8 +42,8 @@ public class StaffReactivator {
         Person person = personRepository.findById(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
         String staffRole = person.getRoles().stream()
+                .filter(Role::isAssignableStaff)
                 .map(Role::getName)
-                .filter(StaffRoleAssignmentPolicy.STAFF_ROLES::contains)
                 .findFirst()
                 .orElseThrow(() -> new PersonNotFoundException(personId));
         staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, staffRole);

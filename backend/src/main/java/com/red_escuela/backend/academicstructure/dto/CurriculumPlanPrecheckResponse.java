@@ -9,6 +9,7 @@ public record CurriculumPlanPrecheckResponse(
         Long planId,
         @Schema(nullable = true) Long previousPlanId,
         boolean totalsDefined,
+        boolean usesCredits,
         @Schema(nullable = true) Integer requiredCredits,
         int availableCredits,
         int missingCredits,
@@ -17,7 +18,7 @@ public record CurriculumPlanPrecheckResponse(
 
     public static CurriculumPlanPrecheckResponse from(Long planId, Long previousPlanId, CurriculumPlanPrecheck precheck) {
         PlanCredits credits = precheck.credits();
-        return new CurriculumPlanPrecheckResponse(planId, previousPlanId, credits.totalsDefined(), credits.requiredCredits(),
+        return new CurriculumPlanPrecheckResponse(planId, previousPlanId, credits.totalsDefined(), credits.usesCredits(), credits.requiredCredits(),
                 credits.availableCredits(), credits.missingCredits(), precheck.blocked(),
                 precheck.warnings().stream().map(PrecheckWarningResponse::from).toList());
     }

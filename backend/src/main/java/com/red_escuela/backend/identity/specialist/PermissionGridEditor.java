@@ -3,6 +3,7 @@ package com.red_escuela.backend.identity.specialist;
 import com.red_escuela.backend.identity.dto.PermissionGridChange;
 import com.red_escuela.backend.identity.dto.UpdatePermissionGridRequest;
 import com.red_escuela.backend.identity.entity.Permission;
+import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.entity.RolePermission;
 import com.red_escuela.backend.identity.exception.DirectorFixedPermissionNotRevocableException;
 import com.red_escuela.backend.identity.exception.DuplicatePermissionGridChangeException;
@@ -53,18 +54,18 @@ public class PermissionGridEditor {
         }
         Map<String, Permission> permissionByCode = permissionRepository.findAll().stream()
                 .collect(Collectors.toMap(Permission::getCode, Function.identity()));
-        validate(request.changes(), gridRoles.names(), permissionByCode, Boolean.TRUE.equals(request.sensitiveConfirmed()));
+        validate(request.changes(), gridRoles.byName(), permissionByCode, Boolean.TRUE.equals(request.sensitiveConfirmed()));
         for (PermissionGridChange change : request.changes()) {
             applyChange(change, permissionByCode.get(change.permissionCode()), request.reason());
         }
         invalidateSnapshotAfterCommit();
     }
 
-    private void validate(List<PermissionGridChange> changes, List<String> knownRoles,
+    private void validate(List<PermissionGridChange> changes, Map<String, Role> rolesByName,
                           Map<String, Permission> permissionByCode, boolean sensitiveConfirmed) {
         Set<String> seen = new HashSet<>();
         for (PermissionGridChange change : changes) {
-            if (!knownRoles.contains(change.role())) {
+            if (!rolesByName.containsKey(change.role())) {
                 throw new UnknownPermissionRoleException(change.role());
             }
             Permission permission = permissionByCode.get(change.permissionCode());
@@ -81,7 +82,7 @@ public class PermissionGridEditor {
             if (!targetsDirector && permission.isFixedToDirector() && change.granted()) {
                 throw new FixedToDirectorPermissionNotEditableException(permission.getCode());
             }
-            if (change.granted() && !PermissionRoleEligibility.isEligible(permission, change.role())) {
+            if (change.granted() && !PermissionRoleEligibility.isEligible(permission, rolesByName.get(change.role()))) {
                 throw new PermissionRoleNotEligibleException(permission.getCode(), change.role());
             }
             if (permission.isSensitive() && !sensitiveConfirmed) {

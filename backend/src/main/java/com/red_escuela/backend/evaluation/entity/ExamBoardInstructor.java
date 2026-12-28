@@ -24,4 +24,12 @@ public class ExamBoardInstructor {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "instructor_id", nullable = false)
     private Instructor instructor;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
+    private ExamBoardTribunalRole role = ExamBoardTribunalRole.MEMBER;
+
+    public boolean isPresident() {
+        return role == ExamBoardTribunalRole.PRESIDENT;
+    }
 }

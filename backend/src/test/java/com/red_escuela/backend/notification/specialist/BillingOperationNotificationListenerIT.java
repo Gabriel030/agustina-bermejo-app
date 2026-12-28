@@ -63,7 +63,7 @@ class BillingOperationNotificationListenerIT extends AbstractIntegrationTest {
         Person director = persistDirector("6" + System.nanoTime());
         Long authorizationRequestId = System.nanoTime();
         AuthorizationRequestedEvent event = AuthorizationRequestedEvent.requestedFor(
-                authorizationRequestId, "CREDIT_NOTE", "DIRECTOR", "x".repeat(1000), director.getId());
+                authorizationRequestId, "CREDIT_NOTE", "billing.decide_authorization_request", "x".repeat(1000), director.getId());
 
         transactionTemplate.executeWithoutResult(status -> eventPublisher.publishEvent(event));
 

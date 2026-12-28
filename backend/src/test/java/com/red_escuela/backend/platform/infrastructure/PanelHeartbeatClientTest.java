@@ -4,6 +4,7 @@ import com.red_escuela.backend.platform.domain.DesiredFeatureChange;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeat;
 import com.red_escuela.backend.platform.domain.InstituteHeartbeatReply;
 import com.red_escuela.backend.platform.domain.ReportedModule;
+import com.red_escuela.backend.platform.model.PanelUploadReply;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +14,9 @@ import org.springframework.web.client.RestClientException;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,6 +30,10 @@ class PanelHeartbeatClientTest {
     private final AtomicReference<String> receivedCredential = new AtomicReference<>();
     private final AtomicReference<String> receivedBody = new AtomicReference<>();
     private final AtomicReference<String> receivedPath = new AtomicReference<>();
+    private final AtomicReference<String> receivedMethod = new AtomicReference<>();
+    private final AtomicReference<String> receivedContentType = new AtomicReference<>();
+    private final AtomicReference<String> receivedSha = new AtomicReference<>();
+    private volatile String retryAfterHeader;
     private volatile int status = 200;
     private volatile String responseBody = "{\"pollIntervalSeconds\":120,\"desired\":[{\"changeId\":7,\"code\":\"ANALYTICS\",\"enabled\":false,\"reason\":\"Mantenimiento\"}]}";
 
@@ -35,6 +42,12 @@ class PanelHeartbeatClientTest {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             receivedPath.set(exchange.getRequestURI().getPath());
+            receivedMethod.set(exchange.getRequestMethod());
+            receivedContentType.set(exchange.getRequestHeaders().getFirst("Content-Type"));
+            receivedSha.set(exchange.getRequestHeaders().getFirst("X-Content-Sha256"));
+            if (retryAfterHeader != null) {
+                exchange.getResponseHeaders().add("Retry-After", retryAfterHeader);
+            }
             receivedCredential.set(exchange.getRequestHeaders().getFirst("X-Institute-Credential"));
             receivedBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             byte[] bytes = responseBody.getBytes(StandardCharsets.UTF_8);
@@ -127,5 +140,35 @@ class PanelHeartbeatClientTest {
         assertThatThrownBy(() -> new PanelHeartbeatClient("http://192.168.1.10", "ic_secret", 1000, 1000)).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> new PanelHeartbeatClient("http://panel.tail1234.ts.net", "ic_secret", 1000, 1000)).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> new PanelHeartbeatClient("http://100.120.176.256", "ic_secret", 1000, 1000)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void putBinarySendsTheBytesWithCredentialContentTypeAndExtraHeaderAndReturnsTheStatus() {
+        PanelHeartbeatClient client = new PanelHeartbeatClient("http://127.0.0.1:" + server.getAddress().getPort(), "ic_secret", 1000, 2000);
+        status = 201;
+        responseBody = "";
+
+        PanelUploadReply reply = client.putBinary("/platform-sync/feedback/abc/attachments/1", "image/png", Map.of("X-Content-Sha256", "ab12"), new byte[]{1, 2, 3});
+
+        assertThat(reply.statusCode()).isEqualTo(201);
+        assertThat(receivedMethod.get()).isEqualTo("PUT");
+        assertThat(receivedPath.get()).isEqualTo("/platform-sync/feedback/abc/attachments/1");
+        assertThat(receivedCredential.get()).isEqualTo("ic_secret");
+        assertThat(receivedContentType.get()).isEqualTo("image/png");
+        assertThat(receivedSha.get()).isEqualTo("ab12");
+        assertThat(receivedBody.get()).hasSize(3);
+    }
+
+    @Test
+    void putBinaryReturnsClientErrorStatusAndRetryAfterWithoutThrowing() {
+        PanelHeartbeatClient client = new PanelHeartbeatClient("http://127.0.0.1:" + server.getAddress().getPort(), "ic_secret", 1000, 2000);
+        status = 429;
+        responseBody = "";
+        retryAfterHeader = "120";
+
+        PanelUploadReply reply = client.putBinary("/platform-sync/feedback/abc/attachments/1", "image/png", Map.of(), new byte[]{1});
+
+        assertThat(reply.statusCode()).isEqualTo(429);
+        assertThat(reply.retryAfter()).isEqualTo(Duration.ofSeconds(120));
     }
 }

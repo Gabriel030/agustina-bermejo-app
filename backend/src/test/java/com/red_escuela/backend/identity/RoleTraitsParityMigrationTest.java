@@ -53,26 +53,20 @@ class RoleTraitsParityMigrationTest {
 
     @Test
     void givenSeededRoles_whenReadingStaff_thenItIsTheAssignmentPolicyStaffRolesPlusDirector() {
-        Set<String> expected = new HashSet<>(StaffRoleAssignmentPolicy.STAFF_ROLES);
+        Set<String> expected = new HashSet<>(Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR"));
         expected.add("DIRECTOR");
 
         assertThat(namesWhere("staff")).isEqualTo(expected);
     }
 
     @Test
-    void givenSeededRoles_whenReadingTeaches_thenItIsTheTeacherRoleOfTheStaffTransactions() {
-        String teacherRole = (String) ReflectionTestUtils.getField(classNamed("com.red_escuela.backend.identity.service.ChangeStaffRoleTransaction"), "TEACHER_ROLE");
-
-        assertThat(namesWhere("teaches")).containsExactly(teacherRole);
+    void givenSeededRoles_whenReadingTeaches_thenOnlyTheTeacherRoleTeaches() {
+        assertThat(namesWhere("teaches")).containsExactly("DOCENTE");
     }
 
     @Test
-    void givenSeededRoles_whenReadingAdmitsPreceptorAssignment_thenItIsThePreceptorRoleOfTheAssignmentTransactions() {
-        String assignRole = (String) ReflectionTestUtils.getField(classNamed("com.red_escuela.backend.identity.service.AssignPreceptorTransaction"), "PRECEPTOR_ROLE");
-        String coverageRole = (String) ReflectionTestUtils.getField(classNamed("com.red_escuela.backend.identity.service.CreatePreceptorCoverageTransaction"), "PRECEPTOR_ROLE");
-
-        assertThat(namesWhere("admits_preceptor_assignment")).containsExactly(assignRole);
-        assertThat(coverageRole).isEqualTo(assignRole);
+    void givenSeededRoles_whenReadingAdmitsPreceptorAssignment_thenOnlyThePreceptorRoleAdmitsIt() {
+        assertThat(namesWhere("admits_preceptor_assignment")).containsExactly("PRECEPTOR");
     }
 
     @Test

@@ -93,7 +93,7 @@ class ExamBoardFinalGradesConcurrencyIT extends ExamBoardChangeFixture {
     }
 
     private ExamBoardFinalGradeEntryRequest score(Long registrationId, String score) {
-        return new ExamBoardFinalGradeEntryRequest(registrationId, Grade.of(new BigDecimal(score)), null, null);
+        return new ExamBoardFinalGradeEntryRequest(registrationId, Grade.of(new BigDecimal(score)), null, null, null, null);
     }
 
     private long gradeItemsOfBoard(Long boardId) {

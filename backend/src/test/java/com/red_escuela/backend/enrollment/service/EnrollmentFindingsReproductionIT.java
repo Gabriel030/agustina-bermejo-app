@@ -181,7 +181,7 @@ class EnrollmentFindingsReproductionIT extends AbstractIntegrationTest {
         ProgramSubject secondEntry = fixtures.programSubject(program, second, 2, CurricularTerm.FIRST);
         entityManager.flush();
         programSubjectService.addPrerequisite(secondEntry.getId(),
-                new AddPrerequisiteRequest(firstEntry.getId(), RequirementType.PASSED_COURSEWORK, null, null));
+                new AddPrerequisiteRequest(firstEntry.getId(), RequirementType.PASSED_COURSEWORK, null, null, null, null));
         Term term = fixtures.openTerm();
         SubjectSection firstSection = fixtures.section(first, term, null);
         SubjectSection secondSection = fixtures.section(second, term, null);

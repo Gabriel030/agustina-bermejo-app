@@ -25,6 +25,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 @Component
@@ -39,6 +40,10 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
     private static final String MONITORING_TUNNEL_PATH = "/public/monitoring/tunnel";
     private static final String MONITORING_TUNNEL_GLOBAL_KEY = "monitoring-tunnel-global";
     private static final String PLATFORM_HEARTBEAT_PATH = "/platform-sync/heartbeat";
+    private static final String PLATFORM_MESSAGES_PATH = "/platform-sync/messages";
+    private static final String PLATFORM_FEEDBACK_ATTACHMENT_LIMITER_KEY = "/platform-sync/feedback/attachments";
+    private static final Pattern PLATFORM_FEEDBACK_ATTACHMENT_PATH = Pattern.compile("^/platform-sync/feedback/[^/]+/attachments/[^/]+$");
+    private static final String PUT = "PUT";
     private static final String FEEDBACK_PATH = "/feedback";
     private static final String FEEDBACK_RATE_LIMITED_CODE = "FEEDBACK_RATE_LIMITED";
 
@@ -103,7 +108,9 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
                 Map.entry("/cancel-email-change", new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
                 Map.entry(UNSUBSCRIBE_LIMITER_KEY, new KeyedRateLimiter(resetPasswordCapacity, resetPasswordRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
                 Map.entry(MONITORING_TUNNEL_PATH, new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
-                Map.entry(PLATFORM_HEARTBEAT_PATH, new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)));
+                Map.entry(PLATFORM_HEARTBEAT_PATH, new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry(PLATFORM_MESSAGES_PATH, new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)),
+                Map.entry(PLATFORM_FEEDBACK_ATTACHMENT_LIMITER_KEY, new KeyedRateLimiter(refreshCapacity, refreshRefill, maxTrackedKeys, IDLE_WINDOW, clock)));
         this.staffProspectsLimiter = new KeyedRateLimiter(staffProspectsCapacity, staffProspectsRefill, maxTrackedKeys, IDLE_WINDOW, clock);
         this.userReadLimiter = new KeyedRateLimiter(userReadCapacity, userReadRefill, maxTrackedKeys, IDLE_WINDOW, clock);
         this.userWriteLimiter = new KeyedRateLimiter(userWriteCapacity, userWriteRefill, maxTrackedKeys, IDLE_WINDOW, clock);
@@ -181,6 +188,9 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
     private KeyedRateLimiter publicLimiterFor(String method, String path) {
         if (path.startsWith(UNSUBSCRIBE_PREFIX) && (POST.equals(method) || READ_METHODS.contains(method))) {
             return publicLimiters.get(UNSUBSCRIBE_LIMITER_KEY);
+        }
+        if (PUT.equals(method) && PLATFORM_FEEDBACK_ATTACHMENT_PATH.matcher(path).matches()) {
+            return publicLimiters.get(PLATFORM_FEEDBACK_ATTACHMENT_LIMITER_KEY);
         }
         return POST.equals(method) ? publicLimiters.get(path) : null;
     }

@@ -15,6 +15,7 @@ import {
   useCohortReadiness,
   useOpenCohort,
   useProgramCohorts,
+  useSetCohortActive,
 } from '@/features/academic-structure/hooks/useCohorts';
 import { useMyModules } from '@/hooks/useMyModules';
 import { NuevaCohortDialog } from './NuevaCohortDialog';
@@ -77,6 +78,10 @@ function ReadinessChecklist({ items, canManage, onCompleteResponsible }) {
 function CohortCard({ cohort, canManage }) {
   const readinessQuery = useCohortReadiness(cohort.id);
   const openCohort = useOpenCohort();
+  const setCohortActive = useSetCohortActive();
+  const [confirmActive, setConfirmActive] = useState(false);
+  const [activeFailed, setActiveFailed] = useState(false);
+  const deactivated = Boolean(cohort.deactivatedAt);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [openFailed, setOpenFailed] = useState(false);
   const [responsibleOpen, setResponsibleOpen] = useState(false);
@@ -99,21 +104,39 @@ function CohortCard({ cohort, canManage }) {
     }
   }
 
+  async function handleToggleActive() {
+    setActiveFailed(false);
+    try {
+      await setCohortActive.mutateAsync({ cohortId: cohort.id, active: deactivated });
+    } catch {
+      setActiveFailed(true);
+    } finally {
+      setConfirmActive(false);
+    }
+  }
+
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-size-14 font-semibold text-ink">{title}</h3>
-            {status && <StatusPill tone={status.tone}>{status.label}</StatusPill>}
+            {deactivated ? <StatusPill tone="neutral">Inactiva</StatusPill> : status && <StatusPill tone={status.tone}>{status.label}</StatusPill>}
           </div>
           {datesLine && <p className="mt-0.5 text-size-12 text-ink-faint">{datesLine}</p>}
         </div>
-        {canManage && readiness && !readiness.open && (
-          <Button variant="primary" size="sm" disabled={missing} onClick={() => setConfirmOpen(true)}>
-            Abrir
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {canManage && (
+            <Button variant="outline" size="sm" onClick={() => setConfirmActive(true)}>
+              {deactivated ? 'Reactivar' : 'Dar de baja'}
+            </Button>
+          )}
+          {canManage && readiness && !readiness.open && !deactivated && (
+            <Button variant="primary" size="sm" disabled={missing} onClick={() => setConfirmOpen(true)}>
+              Abrir
+            </Button>
+          )}
+        </div>
       </div>
 
       {readinessQuery.isLoading && <Skeleton className="mt-3 h-5 w-48" />}
@@ -136,6 +159,11 @@ function CohortCard({ cohort, canManage }) {
         </p>
       )}
 
+      {activeFailed && (
+        <Notice tone="danger" role="alert" title="No pudimos cambiar el estado de la cohorte." className="mt-3">
+          No se hizo ningún cambio. Probá de nuevo en un momento.
+        </Notice>
+      )}
       {openFailed && (
         <Notice tone="danger" role="alert" title="No pudimos abrir la cohorte." className="mt-3">
           No se hizo ningún cambio. Probá de nuevo en un momento.
@@ -152,6 +180,19 @@ function CohortCard({ cohort, canManage }) {
           initialIds={(cohort.responsiblePreceptors ?? []).map((preceptor) => preceptor.id)}
         />
       )}
+
+      <ConfirmActionDialog
+        open={confirmActive}
+        onOpenChange={setConfirmActive}
+        title={deactivated ? `Reactivar «${title}»` : `Dar de baja «${title}»`}
+        description={deactivated
+          ? 'La cohorte vuelve a poder recibir ingresantes en su período de admisión.'
+          : 'Deja de recibir ingresantes. Los alumnos ya inscriptos y el historial se conservan, y podés reactivarla cuando quieras.'}
+        confirmLabel={deactivated ? 'Reactivar cohorte' : 'Dar de baja la cohorte'}
+        confirmVariant={deactivated ? 'primary' : 'destructive'}
+        pending={setCohortActive.isPending}
+        onConfirm={handleToggleActive}
+      />
 
       <ConfirmActionDialog
         open={confirmOpen}

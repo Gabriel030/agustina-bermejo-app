@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   boardAccess,
+  boardChanges,
   boardChangeRows,
   boardCorrectionForm,
   boardRoleCaps,
@@ -11,7 +12,9 @@ import {
   correctionChangeRows,
   hasInvalidBoardDraft,
   isBlockedRow,
+  isGradableRow,
   patchBoardDraft,
+  summarizeBoard,
   summarizeBoardSave,
 } from './examBoardGrades';
 
@@ -22,8 +25,48 @@ function row(id, extra = {}) {
 describe('examBoardGrades', () => {
   it('drops a draft that matches the saved state', () => {
     const typed = patchBoardDraft({}, row(1), { text: '7' });
-    expect(typed[1]).toEqual({ text: '7', absent: false });
+    expect(typed[1]).toEqual({ text: '7', absent: false, writtenText: '', oralText: '' });
     expect(patchBoardDraft(typed, row(1), { text: '' })).toEqual({});
+  });
+
+  it('sends the written and oral scores with the final one and omits the untouched ones', () => {
+    const rows = [row(1), row(2, { writtenScore: 6 })];
+    const drafts = patchBoardDraft(patchBoardDraft({}, rows[0], { writtenText: '7,5', text: '8' }), rows[1], { oralText: '9' });
+    expect(buildFinalGradesPayload(rows, drafts)).toEqual({
+      items: [
+        { registrationId: 1, writtenScore: 7.5, score: 8 },
+        { registrationId: 2, oralScore: 9 },
+      ],
+    });
+  });
+
+  it('drops a partial draft that goes back to the saved value', () => {
+    const saved = row(1, { writtenScore: 6 });
+    const typed = patchBoardDraft({}, saved, { writtenText: '7' });
+    expect(Object.keys(typed)).toEqual(['1']);
+    expect(patchBoardDraft(typed, saved, { writtenText: '6' })).toEqual({});
+  });
+
+  it('flags a partial score out of range as invalid', () => {
+    const drafts = patchBoardDraft({}, row(1), { oralText: '11' });
+    expect(hasInvalidBoardDraft(drafts)).toBe(true);
+    expect(boardChanges([row(1)], drafts)).toEqual([]);
+  });
+
+  it('treats a row with a pending final as awaiting authorization and not gradable', () => {
+    const awaiting = row(1, { pendingFinalScore: 7, pendingFinalChangeId: 40 });
+    expect(isGradableRow(awaiting)).toBe(false);
+    expect(boardRowResult(awaiting)).toBe('AWAITING_AUTHORIZATION');
+    expect(summarizeBoard([awaiting, row(2)], {})).toMatchObject({ awaiting: 1, pending: 1 });
+    expect(correctionAccess({ role: 'docente', mesa: { status: 'CLOSED' }, row: { ...awaiting, finalScore: 5 } })).toBe('none');
+  });
+
+  it('describes a partial score as its own line in the review', () => {
+    const rows = [row(1)];
+    const drafts = patchBoardDraft({}, rows[0], { oralText: '9' });
+    expect(boardChangeRows(rows, drafts)).toEqual([
+      { key: '1-oral', label: 'Alumno 1 · Nota oral', today: 'Sin nota', next: '9', difference: 'Se carga' },
+    ]);
   });
 
   it('keeps a saved absent row as no change until a grade is typed', () => {
@@ -84,12 +127,12 @@ describe('examBoardGrades', () => {
     expect(boardRoleCaps('director')).toEqual({ grades: false, manages: false });
   });
 
-  it('offers the correction only to the docente on a saved grade, blocked once closed', () => {
+  it('offers the correction only to the docente on a saved grade, also once closed', () => {
     const saved = row(1, { finalScore: 8 });
     const open = { status: 'SCHEDULED', examDate: '2020-01-01T10:00:00' };
     expect(correctionAccess({ role: 'docente', mesa: open, row: saved })).toBe('enabled');
     expect(correctionAccess({ role: 'docente', mesa: { ...open, examDate: '2999-01-01T10:00:00' }, row: saved })).toBe('none');
-    expect(correctionAccess({ role: 'docente', mesa: { ...open, status: 'CLOSED' }, row: saved })).toBe('closed');
+    expect(correctionAccess({ role: 'docente', mesa: { ...open, status: 'CLOSED' }, row: saved })).toBe('enabled');
     expect(correctionAccess({ role: 'docente', mesa: { ...open, status: 'CANCELED' }, row: saved })).toBe('none');
     expect(correctionAccess({ role: 'preceptor', mesa: open, row: saved })).toBe('none');
     expect(correctionAccess({ role: 'docente', mesa: open, row: row(2) })).toBe('none');

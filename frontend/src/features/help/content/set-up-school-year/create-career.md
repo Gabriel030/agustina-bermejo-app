@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector]
 status: publicado
 screens: ["gestion-academica/carreras/nueva", "gestion-academica/carreras/:id/editar"]
-last_review: 2026-12-21
+last_review: 2026-12-24
 ---
 
 ## Para qué sirve
@@ -21,9 +21,9 @@ Administrativo y Subdirector. Entran por «Carreras y materias», en el menú «
 
 1. Entrá a «Carreras y materias» y elegí la solapa «Carreras».
 2. Tocá «Nueva carrera».
-3. En el paso «Datos básicos» completá el «Nombre de la carrera» y la «Duración (años)». Si querés, elegí el «Nivel» (Pregrado, De grado, Posgrado, Extensión o Diplomatura) y la «Modalidad» (Presencial, Virtual o Híbrido).
+3. En el paso «Datos básicos» completá el «Nombre de la carrera» y la «Duración (años)». Elegí la «Categoría» (obligatoria; ver «Asignar la categoría a una carrera o un curso»). Si querés, elegí el «Nivel» (Pregrado, De grado, Posgrado, Extensión o Diplomatura) y la «Modalidad» (Presencial, Virtual o Híbrido). Después elegí en «Créditos» si la carrera usa créditos («Con créditos») o no («Sin créditos»).
 4. Tocá «Continuar».
-5. En el paso «Contenido académico» completá «Créditos requeridos», «Cuota mensual» y «Matrícula». Podés sumar «Horas requeridas», «Perfil del egresado» y «Requisitos de admisión».
+5. En el paso «Contenido académico» completá «Créditos requeridos» (solo si la carrera usa créditos), «Cuota mensual» y «Matrícula». Podés sumar «Horas requeridas», «Perfil del egresado» y «Requisitos de admisión».
 6. Tocá «Crear carrera». Aparece «Carrera creada» y se abre la ficha de la carrera.
 
 Para corregir datos más adelante: abrí la carrera y tocá «Editar».
@@ -37,6 +37,7 @@ Otras acciones de la ficha:
 
 - La duración es un número entero de 1 a 10 años.
 - Los créditos son un número entero, de 0 en adelante.
+- Una carrera «Sin créditos» no pide el campo de créditos requeridos, y sus materias tampoco piden créditos. Su avance se mide por materias.
 - La cuota y la matrícula tienen que ser mayores que cero. Para ofrecer algo gratis se usa un descuento, no un valor en cero.
 - Las horas, si se cargan, son un número entero de 0 en adelante.
 - Los precios se cargan en pesos.
@@ -49,7 +50,7 @@ Se abre la ficha de la carrera, con las solapas «Plan de estudios», «Años le
 ## Errores comunes
 
 - «Continuar» marca campos en rojo: falta el nombre o la duración, o la duración no está entre 1 y 10.
-- «Crear carrera» marca campos en rojo: faltan créditos, cuota o matrícula, o están en cero.
+- «Crear carrera» marca campos en rojo: faltan créditos (solo en una carrera «Con créditos»), cuota o matrícula, o están en cero.
 - Retirar del catálogo una carrera que se quiere seguir ofreciendo: se revierte con «Publicar en catálogo».
 
 **Pendiente de verificar:** en qué estado queda la carrera recién creada (activa o inactiva) y si «Activar» alcanza para dejarla lista para inscribir. No se confirmó en el código.

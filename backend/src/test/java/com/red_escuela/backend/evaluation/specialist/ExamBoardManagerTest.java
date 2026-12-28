@@ -21,6 +21,7 @@ import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.evaluation.dto.CreateExamBoardRequest;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationSummaryResponse;
+import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistrationStatus;
@@ -157,6 +158,24 @@ class ExamBoardManagerTest extends AbstractIntegrationTest {
         entityManager.persist(enrollment);
         return enrollment;
     }
+
+@Test
+void availableBoardsCarryTheRegisteredCountAndTheCapacity() {
+    Subject subject = persistSubject("MateriaMesaConCupo");
+    Term term = persistTerm();
+    ExamBoard examBoard = persistExamBoard(subject, term, LocalDateTime.now().plusDays(5));
+    examBoard.setCapacity(1);
+    SubjectSectionEnrollment enrollment = persistRegularEnrollment(subject, term, "90000201");
+    persistRegisteredStudent(examBoard, enrollment);
+    entityManager.flush();
+
+    List<ExamBoardResponse> available = examBoardService.listAvailableResponsesBySubject(subject.getId());
+
+    assertThat(available).singleElement().satisfies(board -> {
+        assertThat(board.capacity()).isEqualTo(1);
+        assertThat(board.registeredCount()).isEqualTo(1);
+    });
+}
 
     @Test
     void creatingAnExamBoardOnAHolidayFails() {

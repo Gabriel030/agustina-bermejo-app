@@ -6,6 +6,7 @@ import { Route, Routes } from 'react-router-dom';
 import { resetCircuits, setRetrySleep } from '@/api/client';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { instituteHealthStatus } from '@/test/fixtures/platformInstanceReport';
 import { InstitutoDetalle } from './InstitutoDetalle';
 
 const API = 'http://localhost:8080';
@@ -21,6 +22,8 @@ const institute = {
   appVersion: '1.42.0',
   lastSeenAt: '2026-12-18T10:00:00',
   connectionState: 'CONNECTED',
+  health: instituteHealthStatus(),
+  lastReportAt: '2026-12-18T10:00:00',
   modules: [],
   pendingChanges: [],
 };

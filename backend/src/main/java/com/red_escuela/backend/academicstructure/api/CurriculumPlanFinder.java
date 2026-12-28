@@ -43,6 +43,6 @@ public class CurriculumPlanFinder {
     private static CurriculumPlanView toView(CurriculumPlan plan) {
         return new CurriculumPlanView(plan.getId(), plan.getProgram().getId(), plan.getVersionNumber(), plan.getName(),
                 plan.getStatus(), plan.getValidFrom(), plan.getValidUntil(), plan.getGraduationDeadline(),
-                plan.getTotalYears(), plan.getTotalCreditsRequired(), plan.getTotalHoursRequired());
+                plan.getTotalYears(), plan.isUsesCredits(), plan.getTotalCreditsRequired(), plan.getTotalHoursRequired());
     }
 }

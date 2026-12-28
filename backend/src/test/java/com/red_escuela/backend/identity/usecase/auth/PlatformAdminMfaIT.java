@@ -38,7 +38,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@TestPropertySource(properties = "app.mfa.platform-admin.required=true")
+@TestPropertySource(properties = {
+        "app.passkey.enabled=true",
+        "app.passkey.rp-id=plataforma.example.edu.ar",
+        "app.passkey.allowed-origins=https://plataforma.example.edu.ar",
+        "app.mfa.platform-admin.required=true",
+        "auth.rate-limit.passkey.capacity=1000"
+})
 class PlatformAdminMfaIT extends AbstractIntegrationTest {
 
     private static final String USERNAME = "mfa.platform.admin";

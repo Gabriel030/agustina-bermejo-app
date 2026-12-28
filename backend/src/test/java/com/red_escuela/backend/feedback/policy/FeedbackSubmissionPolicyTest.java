@@ -19,7 +19,7 @@ import java.util.Set;
 class FeedbackSubmissionPolicyTest {
 
     private static final long MB = 1024L * 1024;
-    private static final FeedbackSubmitter TEACHER = new FeedbackSubmitter(7L, Set.of("DOCENTE"));
+    private static final FeedbackSubmitter TEACHER = new FeedbackSubmitter(7L, Set.of("DOCENTE"), "Ana Docente", "ana@ejemplo.org");
 
     @Test
     void titleOfThreeCharactersIsAcceptedAndTwoIsRejected() {

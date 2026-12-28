@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.usecase.staff;
 
+import com.red_escuela.backend.identity.api.SeededRoles;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
@@ -24,8 +25,7 @@ final class StaffTestFixtures {
         person.setEmail("person" + id + "@example.com");
         person.setAddress(new Address());
         for (String roleName : roleNames) {
-            Role role = new Role();
-            role.setName(roleName);
+            Role role = SeededRoles.role(roleName);
             person.getRoles().add(role);
         }
         return person;

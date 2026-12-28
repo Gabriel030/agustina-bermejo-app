@@ -2,7 +2,7 @@
 title: Consultar el calendario del instituto
 section: first-day
 roles: [preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["calendario"]
 last_review: 2026-12-24
 ---

@@ -246,8 +246,9 @@ create table platform_feedback_note (
 Migraciones: **V632** `platform_feedback`, **V633** `platform_feedback_attachment`, **V634** `platform_feedback_note`. Con eso el bloque V630–V634 queda **agotado**; si E68 o la rebanada de resolución necesitan más, se piden en #2535.
 
 - `institute_id` sale de la **credencial**, nunca del cuerpo.
+- S4 agrega a `platform_feedback` la columna `expected_attachments jsonb` (posición, tipo, tamaño y sha256 declarados en el mensaje): al vaciarse el payload del buzón de entrada, la central la necesita para revalidar cada imagen que llega por `PUT` y para mostrar «imagen pendiente». Y `PlatformMessageHandler` ganó `accept(Long instituteId, InboundMessage)` (aditivo, por defecto delega en `accept(InboundMessage)`), porque el handler recibe el instituto de la credencial.
 - El **ambiente** (PROD/DEV) no se guarda acá ni lo informa la instalación: es la columna `platform_institute.environment` de E68 (V635), que el panel ya asocia a la credencial. Los filtros y la exportación lo toman por `join`. No hay propiedad `app.environment`.
-- `external_id` es el `messageId` del mensaje de E68 (clave de idempotencia). `platform_feedback` se llena desde el mensaje recibido (5.1); no se guardan en E68 dos copias del dato personal: al copiar, el *handler* deja el `payload` del buzón de entrada como `{"movedTo":"platform_feedback"}` **[a confirmar con E68: que el tipo pueda reemplazar su propio payload]**.
+- `external_id` es el `messageId` del mensaje de E68 (clave de idempotencia). `platform_feedback` se llena desde el mensaje recibido (5.1); no se guardan en E68 dos copias del dato personal: al copiar, el *handler* deja el `payload` del buzón de entrada como `{"movedTo":"platform_feedback"}` (resuelto en S4: el valor que devuelve `PlatformMessageHandler.accept` es el payload que E68 conserva, sin cambiar su contrato).
 - `reporter_name` y `reporter_email` (decisión del dueño, P2) los lee el **servidor del instituto** del usuario autenticado al armar la entrega (nunca del cuerpo del navegador) y viajan solo hacia la central por el canal autenticado. La central **no** guarda `person_id` ni id de persona: el contacto es el mail.
 - Se muestran solo en el detalle y en la exportación de la bandeja del `PLATFORM_ADMIN`; no aparecen en el log de auditoría ni en métricas. Al cumplirse la retención (6.3) se borran con el resto.
 - La instancia central también tiene la tabla `feedback_submission` (vacía): no hay envío desde el `PlatformLayout` (ver 7).
@@ -298,7 +299,7 @@ Misma credencial, mismo cliente HTTP seguro y mismo tope por IP que el resto de 
 
 - **Mensaje:** reintentos, deduplicación, alerta de pendientes y respuesta `ACCEPTED`/`DUPLICATE`/`REJECTED` son de E68 (1 min a 6 h; alerta con más de 5.000 pendientes o el más viejo sobre 24 h). E67 no los reimplementa.
 - **Imágenes:** `FeedbackAttachmentUploadJob` (ShedLock, cada 60 s, solo con `app.platform.panel-client.enabled`) sube las de los envíos cuyo mensaje ya salió (`sent_at` no nulo en `platform_outbound_message`). Espera creciente 1 min, 5 min, 30 min, 2 h, 6 h y luego cada 6 h (respeta `Retry-After`); con `401/403` espera 6 h y alerta; con `400/413/415/422` marca `REJECTED`.
-- **Estado de `feedback_submission`:** `PENDING` hasta que el mensaje salió y todas las imágenes subieron → `SENT`. `REJECTED` si E68 rechaza el mensaje o la central rechaza una imagen (queda el código, sin texto). `EXPIRED` a los 14 días sin éxito. **[a confirmar con E68]:** una consulta de solo lectura del estado de un mensaje saliente por `messageId` (por ejemplo `PlatformOutbox.statusOf(UUID)`), para no leer su tabla directo.
+- **Estado de `feedback_submission`:** `PENDING` hasta que el mensaje salió y todas las imágenes subieron → `SENT`. `REJECTED` si E68 rechaza el mensaje o la central rechaza una imagen (queda el código, sin texto). `EXPIRED` a los 14 días sin éxito. Para saber si el mensaje salió se usa `PlatformOutbox.statusOf(UUID)` (E68), sin leer su tabla (resuelto en S4).
 - Métricas propias: `feedback_attachment_upload_pending`, `feedback_attachment_upload_oldest_seconds`, `feedback_submission_rejected_total`, `feedback_submission_expired_total`; regla de alerta si la imagen más vieja pendiente supera 24 h (mismo estilo que `EventDeadLetterNotEmpty`). Sin reintento manual de `REJECTED`/`EXPIRED`: se diagnostica por métrica y log.
 - No se usa el registro de eventos de Modulith (ADR 0003): sirve para efectos sin binarios y reintenta cada 5 min hasta 100 veces.
 
@@ -329,6 +330,7 @@ La aplicación **no avisa** al usuario cuando el feedback se resuelve. Quien qui
 
 - **Instituto:** a los **30 días de `SENT`** (o de `REJECTED`/`EXPIRED`) un job nocturno (`FeedbackDataRetentionJob`, 03:55, ShedLock) borra adjuntos del disco y vacía `title`/`detail`/`client_context`/`recent_errors` dejando la fila mínima (`purged_at`). Se documenta en `docs/context/data-retention.md`.
 - **Central:** **12 meses** desde `RESOLVED` (decisión del dueño, P4). Un feedback que nunca se resuelve se borra a los 12 meses de recibido. El job (`PlatformFeedbackRetentionJob`) borra fila, notas y adjuntos.
+- **Implementación (S6):** el plazo de la central usa `status_changed_at` de una fila en `RESOLVED` (reabrir la mueve a `SEEN` y vuelve a contar desde `received_at`); en el instituto, `REJECTED`/`EXPIRED` cuentan desde `created_at` porque no hay columna con la fecha del cambio. Propiedades `app.feedback.retention.*` (ver `docs/context/data-retention.md`).
 
 ## 7. Dónde se muestra y dónde no
 

@@ -638,10 +638,11 @@ class ArchitectureTest {
 
     @Test
     @Tag("D-339")
-    void noCampaignClassExistsYet() {
+    void noCampaignClassExistsOutsideTheCrmCampaignModule() {
         noClasses()
+                .that().resideOutsideOfPackage("com.red_escuela.backend.crm.campaign..")
                 .should().haveSimpleNameContaining("Campaign")
-                .because("the campaigns of epic 12 are not implemented by the contact list (D-339)")
+                .because("the campaigns of epic 12 are not implemented by the contact list (D-339); the CRM campaigns of epic 57 live in crm.campaign")
                 .check(MAIN_CLASSES);
     }
 

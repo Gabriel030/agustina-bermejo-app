@@ -2,6 +2,7 @@ export const RESOLUTION_PERMISSIONS = {
   view: 'academicstructure.resolution_view',
   manage: 'academicstructure.resolution_manage',
   map: 'academicstructure.resolution_map',
+  apply: 'academicstructure.resolution_apply',
 };
 
 export const RESOLUTION_STEPS = [
@@ -31,6 +32,7 @@ export const MERGE_RULE_OPTIONS = [
 
 export const MAPPING_STATUS_LABELS = {
   DRAFT: 'Borrador',
+  SUBMITTED: 'Enviado al Director',
   PUBLISHED: 'Publicado',
   SUPERSEDED: 'Reemplazado',
 };
@@ -85,7 +87,7 @@ export function mappingItemsEqual(first, second) {
 }
 
 export function pickWorkingMapping(summaries) {
-  const drafts = summaries.filter((summary) => summary.status === 'DRAFT');
+  const drafts = summaries.filter((summary) => summary.status === 'DRAFT' || summary.status === 'SUBMITTED');
   if (drafts.length > 0) return drafts[0];
   const published = summaries.filter((summary) => summary.status === 'PUBLISHED');
   return published.sort((first, second) => second.version - first.version)[0] ?? null;
@@ -135,9 +137,10 @@ export function planUpdateRequest(plan, resolutionId) {
     name: plan.name,
     validFrom: plan.validFrom,
     graduationDeadline: plan.graduationDeadline,
-    totalCreditsRequired: plan.totalCreditsRequired,
+    ...(plan.usesCredits !== false && { totalCreditsRequired: plan.totalCreditsRequired }),
     totalHoursRequired: plan.totalHoursRequired,
     totalYears: plan.totalYears,
+    usesCredits: plan.usesCredits !== false,
     resolutionId,
   };
 }
@@ -151,8 +154,12 @@ const PLAN_FIELDS_REQUIRED_FOR_LINK = [
   { field: 'totalYears', label: 'Duración en años' },
 ];
 
+function isRequiredForLink(plan, field) {
+  return field !== 'totalCreditsRequired' || plan.usesCredits !== false;
+}
+
 export function missingPlanFieldsForLink(plan) {
-  return PLAN_FIELDS_REQUIRED_FOR_LINK.filter(({ field }) => plan[field] === null || plan[field] === undefined || plan[field] === '').map(({ label }) => label);
+  return PLAN_FIELDS_REQUIRED_FOR_LINK.filter(({ field }) => isRequiredForLink(plan, field) && (plan[field] === null || plan[field] === undefined || plan[field] === '')).map(({ label }) => label);
 }
 
 export function creditsBlockMessage(precheck) {

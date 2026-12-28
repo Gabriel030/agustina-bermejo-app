@@ -388,7 +388,7 @@ class DiscountOfferGrantIT extends AbstractOverdueContactIT {
 
         Map<String, Object> offer = offerRow(student);
         assertThat(offer.get("status")).isEqualTo("GRANT_FAILED");
-        assertThat(offer.get("grant_failure_code")).isEqualTo("DISCOUNT_BUDGET_INSUFFICIENT");
+        assertThat(offer.get("grant_failure_code")).isEqualTo("DISCOUNT_BUDGET_CEILING_REACHED");
         assertThat(grantRequests).isEmpty();
         assertThat(netReserved(budgetId)).isEqualByComparingTo("400.00");
         assertThat(netReserved(newYearBudgetId)).isEqualByComparingTo("0.00");

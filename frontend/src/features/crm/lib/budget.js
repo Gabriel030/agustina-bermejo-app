@@ -71,7 +71,23 @@ export function toLimitInput(money) {
   return money ? String(Number(money.amount)).replace('.', ',') : '';
 }
 
-export const USAGE_WARNING_PERCENT = 90;
+export const USAGE_LEVEL_LABEL = {
+  WARNING: 'Cerca del tope',
+  CEILING_REACHED: 'Tope alcanzado',
+};
+
+export const USAGE_LEVEL_TONE = {
+  WARNING: 'warning',
+  CEILING_REACHED: 'danger',
+};
+
+export function budgetNeedsAttention(budget) {
+  return Boolean(USAGE_LEVEL_TONE[budget.usageLevel]);
+}
+
+export function totalDiscountRateOf(items) {
+  return items[0]?.totalDiscountRate ?? null;
+}
 
 export function budgetUsage(budget) {
   const limit = moneyValue(budget.limit);

@@ -31,6 +31,12 @@ public class PublishedPlanMappingFinder {
                 .map(CurriculumPlanMapping::getId);
     }
 
+    public List<PublishedPlanMappingRef> findAllPublished() {
+        return mappingRepository.findByStatusOrderByIdAsc(PlanMappingStatus.PUBLISHED).stream()
+                .map(mapping -> new PublishedPlanMappingRef(mapping.getId(), mapping.getFromPlanId(), mapping.getToPlanId()))
+                .toList();
+    }
+
     private static PlanMappingItemView viewOf(CurriculumPlanMappingItem item) {
         return new PlanMappingItemView(item.getFromSubjectId(), item.getToSubjectId(), item.getKind(),
                 item.getApprovalTransfer(), item.isCarryRegularity(), item.getMergeRule());

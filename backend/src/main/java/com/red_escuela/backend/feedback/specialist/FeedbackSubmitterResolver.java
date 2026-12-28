@@ -24,6 +24,8 @@ public class FeedbackSubmitterResolver {
         Person currentPerson = currentPersonService.resolveCurrentPerson();
         Long personId = currentPerson.getId();
         List<String> roleNames = personRoleNamesFinder.findRoleNamesByPersonId(List.of(personId)).getOrDefault(personId, List.of());
-        return new FeedbackSubmitter(personId, new HashSet<>(roleNames));
+        String reporterName = currentPerson.getName() + " " + currentPerson.getLastname();
+        String reporterEmail = currentPerson.getEmail() == null ? "" : currentPerson.getEmail().value();
+        return new FeedbackSubmitter(personId, new HashSet<>(roleNames), reporterName, reporterEmail);
     }
 }

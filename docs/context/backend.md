@@ -228,6 +228,10 @@ service ni controller — parecen legacy sin uso, quedaron en
 `com.red_escuela.backend.entity` a la espera de una decisión explícita
 sobre si se eliminan.
 
+### Opciones de materia (E47 S6)
+
+`subject` guarda tres booleanos (V742, `false` por defecto: con ellos nadie cambia de resultado): `excluded_from_graduation` (no cuenta para egresar), `excluded_from_average` (fuera del promedio) y `free_exam_allowed` (se puede rendir libre; hoy solo se guarda y se expone, la inscripción libre es una rebanada aparte). Viven en la materia, no en el plan: valen para todos los planes que la usan, y se editan con `CreateSubjectRequest`/`UpdateSubjectRequest` (campos opcionales; omitido = no se toca). `ProgramCurriculumFinder` los copia a `ProgramSubjectView` y `ProgramCurriculumEntryView`, y los lee `ProgramProgressReader` (egreso, créditos, pendientes, grupos de optativas, solo-finales, analítico y promedio general), `CurriculumProgressReader` (resumen de avance) y `ApprovedSubjectsSnapshotFactory` (promedio del certificado). Una materia que no cuenta para egresar sigue visible en la lista de materias del alumno, pero no suma al avance ni al egreso. `GET /subjects/{subjectId}/graduation-impact?excludedFromGraduation=` (permiso `academicstructure.manage_subjects`) lista las matrículas abiertas (`ENROLLED`, `PAUSED`) cuyo egreso cambiaría con el valor pedido, para confirmar antes de aplicar (CA-24); las ya egresadas no se recalculan.
+
 ## Paquete por feature: `enrollment`
 
 Matriculación a curso/carrera y sus solicitudes (`CourseEnrollment`,
@@ -660,3 +664,5 @@ resultaron no existir (ejemplo real: `GET /me` no existía, solo había `PUT /me
 se agregó recién en la Fase 1 del frontend). **Grepeá el controller real antes de
 escribir contra un endpoint** — no confíes en lo que diga una spec vieja de
 Obsidian sin verificar.
+
+Permisos extendidos por persona (E70 R22 y R23): `PermissionGate` suma y resta al permiso del rol las extensiones vigentes de `person_permission_extension` (`ADDED` agrega, `REDUCED` quita). La lectura pasa por `PersonPermissionSnapshotCache`, que guarda el snapshot de cada persona 30 segundos: un permiso agregado, quitado o vencido puede tardar hasta 30 s en verse en otra sesión, salvo que se invalide la entrada de esa persona después del commit (lo registra R24). La propiedad `app.person-permissions.enabled` (`PERSON_PERMISSIONS_ENABLED`, por defecto `true`) apaga la evaluación de extensiones.

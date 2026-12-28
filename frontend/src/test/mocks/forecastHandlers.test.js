@@ -22,6 +22,38 @@ describe('forecast mock', () => {
     expect(amountOf(adjusted.layers.paid, '2026-12')).toBe(amountOf(ceiling.layers.paid, '2026-12'));
   });
 
+  it('turns the yearly drop into its monthly equivalent and echoes the new assumptions', () => {
+    const result = forecast('dropPercentYear=6&increasePercent=8&increaseFrom=2027-03');
+    expect(result.assumptions.yearlyDropPercent).toBe(6);
+    expect(result.assumptions.dropPercent).toBeCloseTo(0.5, 1);
+    expect(result.assumptions.increasePercent).toBe(8);
+    expect(result.assumptions.increaseFrom).toBe('2027-03');
+    expect(result.ceiling).toBe(false);
+    expect(forecast().assumptions.yearlyDropPercent).toBeNull();
+  });
+
+  it('raises the projected months from the increase month on', () => {
+    const flat = forecast('increasePercent=10');
+    const raised = forecast('increasePercent=10&increaseFrom=2027-03');
+    expect(amountOf(raised.layers.projected, '2027-02')).toBe(amountOf(flat.layers.projected, '2027-02'));
+    expect(amountOf(raised.layers.projected, '2027-03')).toBeCloseTo(amountOf(flat.layers.projected, '2027-03') * 1.1, 0);
+  });
+
+  it('reports who stops paying, only for the whole scope', () => {
+    expect(forecast().endings).toEqual({ people: 38, monthlyAmount: { amount: '3420000.00', currency: 'ARS' }, firstMonth: '2027-08' });
+    expect(forecast('programId=14').endings.people).toBe(0);
+    expect(forecast('programId=14').endings.firstMonth).toBeNull();
+  });
+
+  it('gives every offer its students and the change against the previous twelve months, null without history', () => {
+    const [first] = forecast().byOffer;
+    expect(first.activeStudents).toBe(42);
+    expect(first.enrollmentFeePaidStudents).toBe(40);
+    expect(first.previousTwelveMonthsPaid.amount).toBe('38000000.00');
+    expect(typeof first.changeVsPreviousPercent).toBe('number');
+    expect(forecast().byOffer.find((offer) => offer.offerId === 9).changeVsPreviousPercent).toBeNull();
+  });
+
   it('ranks offers by projected amount and narrows them to the requested program', () => {
     expect(forecast().byOffer.map((offer) => offer.offerId)).toEqual([12, 14, 15, 7, 9]);
     expect(forecast('programId=14').byOffer.map((offer) => offer.name)).toEqual(['Logística y Transporte']);

@@ -96,6 +96,8 @@ El backend publica, por cada `@Scheduled` con `@SchedulerLock` (47 jobs), tres s
 
 Las publicaciones que agotan reintentos y pasan a dead-letter las avisa `EventDeadLetterNotEmpty` (E58, `critical`); `OutboxOldestPublicationStuck` es el aviso previo, mientras todavía se reintentan.
 
+Las imágenes de feedback que no llegan a la central las avisa `FeedbackAttachmentUploadStuck` (E67 S4, `warning`): la más vieja pendiente supera 24 h (`feedback_attachment_upload_oldest_seconds`). Junto con `feedback_attachment_upload_pending`, `feedback_submission_rejected_total{reason}` y `feedback_submission_expired_total` se diagnostica el envío; no hay reintento manual de un feedback rechazado o vencido.
+
 Limitaciones conocidas: un job que corre una vez por mes se detecta tarde por la regla de atraso (31 d × 1,25); para facturación mensual lo vigila además `MissedMonthlyInvoiceRunAlertJob`. Un contador de Micrometer nace en el primer fallo y `increase()` no lo ve; por eso las reglas de fallos agregan «la serie es nueva en la ventana».
 
 Para probar cada alerta con el servidor delante (simulando la falla y viendo llegar el aviso): [runbook-prueba-de-alertas.md](runbook-prueba-de-alertas.md).
@@ -123,6 +125,17 @@ Todos los servicios tienen healthcheck: `postgres` (`pg_isready`) y `backend` (`
 4. Reiniciar solo el servicio afectado: `docker compose restart backend`.
 5. Si la base está corrupta o se perdieron datos: runbook de restauración en `backup-and-restore.md`.
 6. Confirmar el aviso **RECUPERADO** y anotar la causa.
+
+## Qué hacer cuando el panel marca una instancia caída (E68)
+
+El panel evalúa cada minuto cuánto hace que cada instancia no reporta. Pasa a **Reporte atrasado** (`STALE`) con más de 3 veces su intervalo declarado (60 s si no declaró uno) y a **Sin conexión** (`OFFLINE`) con más de 15 minutos. La alerta `PlatformInstanceOffline` (critical, `for: 5m`) sale por el mismo Alertmanager y Telegram; `PlatformInstanceDegraded` (warning, `for: 10m`) avisa cuando el estado es Atención o Crítico. Los gauges `platform_instance_health_state` y `platform_instance_seconds_since_report` llevan las etiquetas `institute` y `environment`.
+
+1. Abrir el detalle de la instancia en el panel: la pestaña Salud muestra desde cuándo no reporta y el último dato conocido (nunca se pinta como «Bien»).
+2. Distinguir si cayó la instancia o el camino hasta el panel: la PC del instituto se ve por Tailscale (`tailscale status`) y con `docker compose ps` en su servidor.
+3. Si la instancia está viva y no reporta: revisar `docker compose logs --tail 200 backend` buscando fallas del cliente del panel, y que la credencial no haya sido regenerada o revocada (Institutos, Regenerar credencial).
+4. Si no está viva: seguir «Qué hacer ante una caída» más arriba.
+5. Una instancia que nunca reportó figura como **Nunca reportó**: falta cargar la credencial en su `.env`.
+6. Al volver a reportar, el estado se recalcula solo y queda en el historial de estados.
 
 ## Variables nuevas (ya incorporadas a `deploy/.env.example`)
 

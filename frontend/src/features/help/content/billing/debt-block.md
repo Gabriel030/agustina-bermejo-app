@@ -2,7 +2,7 @@
 title: Bloqueo por deuda
 section: billing
 roles: [director]
-status: borrador
+status: publicado
 screens: ["bloqueo-por-deuda"]
 last_review: 2026-12-24
 ---

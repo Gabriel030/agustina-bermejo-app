@@ -164,3 +164,70 @@ tests:
               severity: critical
             exp_annotations:
               summary: "La ultima prueba de restauracion exitosa tiene mas de 8 dias (corre los domingos): un backup sin restaurar no es un backup"
+
+  - interval: 1m
+    input_series:
+      - series: 'feedback_attachment_upload_oldest_seconds{job="backend",instance="b:8080"}'
+        values: '90000x120'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: FeedbackAttachmentUploadStuck
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: FeedbackAttachmentUploadStuck
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: backend
+              instance: "b:8080"
+            exp_annotations:
+              summary: "Hay una imagen de feedback sin subir a la central hace mas de 24 horas"
+              description: "Antiguedad de la mas vieja: 1d 1h 0m 0s. Ver el log del backend (FeedbackAttachmentUploadJob), el estado de PanelOutboxSenderJob y si la central acepta la credencial del instituto."
+
+  - interval: 1m
+    input_series:
+      - series: 'platform_instance_seconds_since_report{job="backend",instance="b:8080",institute="Instituto Norte",environment="PROD"}'
+        values: '0 60 120 180 240 300 400 1000+60x60'
+      - series: 'platform_instance_seconds_since_report{job="backend",instance="b:8080",institute="Instituto Sur",environment="PROD"}'
+        values: '30x80'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: PlatformInstanceOffline
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: PlatformInstanceOffline
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: backend
+              instance: "b:8080"
+              institute: Instituto Norte
+              environment: PROD
+            exp_annotations:
+              summary: "La instancia Instituto Norte (PROD) no reporta al panel hace mas de 15 minutos"
+              description: "Tiempo sin reporte: 29m 40s. Ver el tablero de salud de la plataforma y, si es la PC servidor, uptime-check y la VPN."
+
+  - interval: 1m
+    input_series:
+      - series: 'platform_instance_health_state{job="backend",instance="b:8080",institute="Instituto Norte",environment="PROD"}'
+        values: '0x5 2x40'
+      - series: 'platform_instance_health_state{job="backend",instance="b:8080",institute="Instituto Sur",environment="PROD"}'
+        values: '3x45'
+      - series: 'platform_instance_health_state{job="backend",instance="b:8080",institute="Instituto Este",environment="PROD"}'
+        values: '-1x45'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: PlatformInstanceDegraded
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: PlatformInstanceDegraded
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: backend
+              instance: "b:8080"
+              institute: Instituto Norte
+              environment: PROD
+            exp_annotations:
+              summary: "La instancia Instituto Norte (PROD) esta en amarillo o rojo en el tablero de salud"
+              description: "Estado del semaforo: 2 (1 amarillo, 2 rojo). Ver las razones en el detalle de la instancia, solapa Salud."

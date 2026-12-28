@@ -2,7 +2,7 @@
 title: Inscribirme a materias de mi carrera
 section: students
 roles: [alumno]
-status: borrador
+status: publicado
 screens: ["mis-carreras"]
 last_review: 2026-12-24
 ---

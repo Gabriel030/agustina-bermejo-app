@@ -9,13 +9,13 @@ public sealed interface PreProcessingResult {
         return Proceed.INSTANCE;
     }
 
-    static PreProcessingResult requireAuthorization(AuthorizationRole requiredRole, String reason) {
-        return new RequiresAuthorization(requiredRole, reason, null);
+    static PreProcessingResult requireAuthorization(AuthorizationPermission requiredPermission, String reason) {
+        return new RequiresAuthorization(requiredPermission, reason, null);
     }
 
-    static PreProcessingResult requireAuthorizationUntil(AuthorizationRole requiredRole, String reason, LocalDate expiresOn) {
+    static PreProcessingResult requireAuthorizationUntil(AuthorizationPermission requiredPermission, String reason, LocalDate expiresOn) {
         Objects.requireNonNull(expiresOn, "expiresOn");
-        return new RequiresAuthorization(requiredRole, reason, expiresOn);
+        return new RequiresAuthorization(requiredPermission, reason, expiresOn);
     }
 
     static PreProcessingResult replayStoredOutcome(BillingOperationOutcome<?> storedOutcome) {
@@ -26,9 +26,9 @@ public sealed interface PreProcessingResult {
         INSTANCE
     }
 
-    record RequiresAuthorization(AuthorizationRole requiredRole, String reason, LocalDate expiresOn) implements PreProcessingResult {
+    record RequiresAuthorization(AuthorizationPermission requiredPermission, String reason, LocalDate expiresOn) implements PreProcessingResult {
         public RequiresAuthorization {
-            Objects.requireNonNull(requiredRole, "requiredRole");
+            Objects.requireNonNull(requiredPermission, "requiredPermission");
             Objects.requireNonNull(reason, "reason");
         }
     }

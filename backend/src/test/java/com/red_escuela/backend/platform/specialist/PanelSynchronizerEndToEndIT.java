@@ -1,6 +1,6 @@
 package com.red_escuela.backend.platform.specialist;
 
-import com.red_escuela.backend.config.AbstractIntegrationTest;
+import com.red_escuela.backend.testsupport.AbstractPanelEndToEndIT;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.infrastructure.JwtService;
@@ -18,20 +18,12 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.net.ServerSocket;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -42,24 +34,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
-@ActiveProfiles("test")
-@TestPropertySource(properties = {
-        "app.platform.panel.enabled=true",
-        "app.platform.panel-client.enabled=true",
-        "app.platform.panel-client.credential=ic_end-to-end-credential",
-        "app.platform.panel-client.tick=PT1H",
-        "app.platform.panel-client.initial-delay=PT1H"})
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
+class PanelSynchronizerEndToEndIT extends AbstractPanelEndToEndIT {
 
-    private static final int PORT = freePort();
-
-    @DynamicPropertySource
-    static void panelOverItself(DynamicPropertyRegistry registry) {
-        registry.add("server.port", () -> PORT);
-        registry.add("app.platform.panel-client.url", () -> "http://127.0.0.1:" + PORT);
-    }
 
     @Autowired
     private PanelSynchronizer synchronizer;
@@ -100,7 +77,7 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
                 "insert into platform_institute (name, web_address, created_at, created_by_id) values (?, ?, ?, ?) returning id",
                 Long.class, "Instituto de prueba", "https://prueba.example.org", LocalDateTime.now(), personId);
         jdbc.update("insert into platform_institute_credential (institute_id, token_hash, created_at, created_by_id) values (?, ?, ?, ?)",
-                instituteId, credentialHasher.hash("ic_end-to-end-credential"), LocalDateTime.now(), personId);
+                instituteId, credentialHasher.hash(CREDENTIAL), LocalDateTime.now(), personId);
     }
 
     @AfterEach
@@ -111,6 +88,8 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
         jdbc.update("delete from platform_institute_feature_change");
         jdbc.update("delete from platform_institute_module");
         jdbc.update("delete from platform_institute_credential");
+        jdbc.update("delete from platform_instance_health_event");
+        jdbc.update("delete from platform_instance_health");
         jdbc.update("delete from platform_institute");
         jdbc.update("update platform_feature set enabled = true, version = 0, updated_by_id = null where code = 'ANALYTICS'");
         jdbc.update("delete from feature_change_log");
@@ -236,13 +215,5 @@ class PanelSynchronizerEndToEndIT extends AbstractIntegrationTest {
         entityManager.persist(person);
         entityManager.flush();
         return person;
-    }
-
-    private static int freePort() {
-        try (ServerSocket socket = new ServerSocket(0)) {
-            return socket.getLocalPort();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }

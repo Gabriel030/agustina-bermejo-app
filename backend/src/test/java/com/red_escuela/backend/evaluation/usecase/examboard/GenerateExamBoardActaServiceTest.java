@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.usecase.examboard;
 
+import com.red_escuela.backend.shared.export.ExportFormat;
 import com.red_escuela.backend.academicstructure.api.CurrentInstructorIdFinder;
 import com.red_escuela.backend.evaluation.dto.ExamBoardActaFile;
 import com.red_escuela.backend.evaluation.specialist.ExamBoardActaExporter;
@@ -29,8 +30,8 @@ class GenerateExamBoardActaServiceTest {
 
     private final ExamBoardActaExporter exporter = mock(ExamBoardActaExporter.class);
     private final CurrentInstructorIdFinder instructorIdFinder = mock(CurrentInstructorIdFinder.class);
-    private final ExamBoardActaFile teacherScopedActa = new ExamBoardActaFile("teacher.pdf", new byte[] {1});
-    private final ExamBoardActaFile fullActa = new ExamBoardActaFile("full.pdf", new byte[] {2});
+    private final ExamBoardActaFile teacherScopedActa = new ExamBoardActaFile("teacher.pdf", new byte[] {1}, "application/pdf");
+    private final ExamBoardActaFile fullActa = new ExamBoardActaFile("full.pdf", new byte[] {2}, "application/pdf");
 
     @AfterEach
     void clearSecurityContext() {
@@ -44,8 +45,8 @@ class GenerateExamBoardActaServiceTest {
 
     private GenerateExamBoardActaService serviceOver(PermissionGate gate) {
         when(instructorIdFinder.findCurrentInstructorId()).thenReturn(Optional.of(TEACHER_INSTRUCTOR_ID));
-        when(exporter.export(BOARD_ID, TEACHER_INSTRUCTOR_ID)).thenReturn(teacherScopedActa);
-        when(exporter.export(BOARD_ID, null)).thenReturn(fullActa);
+        when(exporter.export(BOARD_ID, TEACHER_INSTRUCTOR_ID, ExportFormat.PDF)).thenReturn(teacherScopedActa);
+        when(exporter.export(BOARD_ID, null, ExportFormat.PDF)).thenReturn(fullActa);
         ExamBoardTribunalScopeResolver resolver = new ExamBoardTribunalScopeResolver(gate, instructorIdFinder, mock(ExamBoardManager.class));
         return new GenerateExamBoardActaService(exporter, resolver);
     }
@@ -56,7 +57,7 @@ class GenerateExamBoardActaServiceTest {
         GenerateExamBoardActaService service = serviceOver(PermissionGateFixture.enforcingEvaluationGate(grants, "DOCENTE"));
         authenticateWith("ROLE_DOCENTE");
 
-        assertThat(service.generate(new GenerateExamBoardActaCommand(BOARD_ID))).isSameAs(teacherScopedActa);
+        assertThat(service.generate(new GenerateExamBoardActaCommand(BOARD_ID, ExportFormat.PDF))).isSameAs(teacherScopedActa);
     }
 
     @Test
@@ -65,6 +66,6 @@ class GenerateExamBoardActaServiceTest {
         GenerateExamBoardActaService service = serviceOver(PermissionGateFixture.enforcingEvaluationGate(grants, "COORDINADOR"));
         authenticateWith("ROLE_COORDINADOR");
 
-        assertThat(service.generate(new GenerateExamBoardActaCommand(BOARD_ID))).isSameAs(fullActa);
+        assertThat(service.generate(new GenerateExamBoardActaCommand(BOARD_ID, ExportFormat.PDF))).isSameAs(fullActa);
     }
 }

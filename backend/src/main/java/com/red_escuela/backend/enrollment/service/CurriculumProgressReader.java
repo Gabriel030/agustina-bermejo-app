@@ -120,18 +120,32 @@ public class CurriculumProgressReader {
                     allByProgramSubject.get(entry.programSubjectId()), currentEnrollmentIdOf(standing.coursework())));
         }
 
+        List<ProgramCurriculumEntryView> graduationEntries = entries.stream()
+                .filter(ProgramCurriculumEntryView::countsTowardGraduation)
+                .toList();
+        Set<Long> graduationProgramSubjectIds = graduationEntries.stream()
+                .map(ProgramCurriculumEntryView::programSubjectId)
+                .collect(Collectors.toSet());
+        Set<Long> averagedProgramSubjectIds = entries.stream()
+                .filter(ProgramCurriculumEntryView::countsInAverage)
+                .map(ProgramCurriculumEntryView::programSubjectId)
+                .collect(Collectors.toSet());
+        List<CurriculumProgressView.SubjectView> graduationSubjects = subjects.stream()
+                .filter(subject -> graduationProgramSubjectIds.contains(subject.programSubjectId()))
+                .toList();
+
         return new CurriculumProgressView(enrollment.getId(), program.getName(),
-                summaryOf(plan.getTotalCreditsRequired(), entries, subjects, programId),
-                subjects, warningsOf(plan.getTotalCreditsRequired(), entries, standings));
+                summaryOf(plan, graduationEntries, graduationSubjects, averagedProgramSubjectIds, programId),
+                subjects, warningsOf(plan, entries, standings));
     }
 
-    private CurriculumProgressView.Summary summaryOf(int requiredCredits, List<ProgramCurriculumEntryView> entries,
-            List<CurriculumProgressView.SubjectView> subjects, Long programId) {
+    private CurriculumProgressView.Summary summaryOf(CurriculumPlan plan, List<ProgramCurriculumEntryView> entries,
+            List<CurriculumProgressView.SubjectView> subjects, Set<Long> averagedProgramSubjectIds,
+            Long programId) {
+        int requiredCredits = plan.getTotalCreditsRequired();
         List<CurriculumProgressView.SubjectView> approved = subjects.stream()
                 .filter(subject -> subject.state() == CurriculumSubjectState.APPROVED).toList();
         int accumulatedCredits = approved.stream().mapToInt(CurriculumProgressView.SubjectView::credits).sum();
-        Percentage completion = Percentage.ratio(Math.min(accumulatedCredits, requiredCredits), requiredCredits)
-                .orElse(null);
         List<ElectiveGroupProgressView> groups = programCurriculumFinder.findElectiveGroupRequirements(programId).stream()
                 .map(group -> {
                     long approvedCount = approved.stream()
@@ -140,17 +154,34 @@ public class CurriculumProgressReader {
                             group.minRequired(), group.maxAllowed(), approvedCount >= group.minRequired());
                 })
                 .toList();
+        Percentage completion = plan.isUsesCredits()
+                ? Percentage.ratio(Math.min(accumulatedCredits, requiredCredits), requiredCredits).orElse(null)
+                : completionBySubjects(entries, approved, groups);
         long mandatoryTotal = entries.stream().filter(entry -> !entry.isElective()).count();
         long mandatoryApproved = approved.stream().filter(subject -> subject.electiveGroupId() == null).count();
         List<CurriculumProgressView.SubjectView> approvedByEquivalence = approved.stream()
                 .filter(subject -> subject.approvalSource() == ApprovalSource.EQUIVALENCE).toList();
         int creditsByEquivalence = approvedByEquivalence.stream().mapToInt(CurriculumProgressView.SubjectView::credits).sum();
-        Grade averageScore = Grade.average(approved.stream().map(CurriculumProgressView.SubjectView::finalScore)
-                .filter(Objects::nonNull).toList()).orElse(null);
+        List<Grade> averagedScores = approved.stream()
+                .filter(subject -> averagedProgramSubjectIds.contains(subject.programSubjectId()))
+                .map(CurriculumProgressView.SubjectView::finalScore)
+                .filter(Objects::nonNull)
+                .toList();
+        Grade averageScore = Grade.average(averagedScores).orElse(null);
         return new CurriculumProgressView.Summary(completion, accumulatedCredits, requiredCredits,
                 Math.max(0, requiredCredits - accumulatedCredits), (int) mandatoryTotal, (int) mandatoryApproved,
                 countsOf(subjects), groups, approvedByEquivalence.size(), creditsByEquivalence, averageScore,
-                accumulatedCredits - creditsByEquivalence);
+                accumulatedCredits - creditsByEquivalence, plan.isUsesCredits());
+    }
+
+    private Percentage completionBySubjects(List<ProgramCurriculumEntryView> entries,
+            List<CurriculumProgressView.SubjectView> approved, List<ElectiveGroupProgressView> groups) {
+        long mandatoryTotal = entries.stream().filter(entry -> !entry.isElective()).count();
+        long mandatoryApproved = approved.stream().filter(subject -> subject.electiveGroupId() == null).count();
+        long electivesRequired = groups.stream().mapToLong(ElectiveGroupProgressView::minRequired).sum();
+        long electivesApproved = groups.stream()
+                .mapToLong(group -> Math.min(group.approvedCount(), group.minRequired())).sum();
+        return Percentage.ratio(mandatoryApproved + electivesApproved, mandatoryTotal + electivesRequired).orElse(null);
     }
 
     private CurriculumProgressView.StateCounts countsOf(List<CurriculumProgressView.SubjectView> subjects) {
@@ -226,10 +257,10 @@ public class CurriculumProgressReader {
                 .toList();
     }
 
-    private List<CurriculumProgressView.Warning> warningsOf(int requiredCredits, List<ProgramCurriculumEntryView> entries,
+    private List<CurriculumProgressView.Warning> warningsOf(CurriculumPlan plan, List<ProgramCurriculumEntryView> entries,
             Map<Long, SubjectStanding> standings) {
         List<CurriculumProgressView.Warning> warnings = new ArrayList<>();
-        if (requiredCredits == 0) {
+        if (plan.isUsesCredits() && plan.getTotalCreditsRequired() == 0) {
             warnings.add(new CurriculumProgressView.Warning("PLAN_WITHOUT_CREDITS",
                     "El plan de estudios no define créditos requeridos."));
         }

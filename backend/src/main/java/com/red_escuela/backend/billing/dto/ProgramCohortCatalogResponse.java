@@ -13,7 +13,8 @@ import java.util.Locale;
 public record ProgramCohortCatalogResponse(Long id, Long programId, String label, Integer ordenEnAnio, LocalDate cursadaStart,
                                            LocalDate admissionStart, LocalDate admissionEnd, boolean admissionOpen,
                                            String intake, Long planId, String planName, @Schema(nullable = true) LocalDateTime openedAt,
-                                           List<ResponsiblePreceptor> responsiblePreceptors) {
+                                           List<ResponsiblePreceptor> responsiblePreceptors,
+                                           @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) LocalDateTime deactivatedAt) {
 
     public record ResponsiblePreceptor(Long id, String name) {
     }
@@ -39,6 +40,7 @@ public record ProgramCohortCatalogResponse(Long id, Long programId, String label
                 cohort.planId(),
                 cohort.planName(),
                 cohort.openedAt(),
-                responsiblePreceptors);
+                responsiblePreceptors,
+                cohort.deactivatedAt());
     }
 }

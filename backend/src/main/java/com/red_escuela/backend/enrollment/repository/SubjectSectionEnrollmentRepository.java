@@ -2,6 +2,7 @@ package com.red_escuela.backend.enrollment.repository;
 
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.FinalGradeType;
+import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -288,4 +289,21 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
     List<ActiveEnrollmentLimitRow> findActiveLimitRowsByStudentIdIn(@Param("studentIds") java.util.Collection<Long> studentIds, @Param("statuses") java.util.Collection<EnrollmentStatus> statuses);
 
     long countBySubjectSectionIdAndStatusInAndAttemptNumberGreaterThan(Long sectionId, Collection<EnrollmentStatus> statuses, Integer attemptNumber);
+
+    @Query("""
+            select e.id as enrollmentId, p.id as personId, p.name as name, p.lastname as lastname,
+                   p.dni as dni, pr.name as titleName
+            from SubjectSectionEnrollment e join e.student s join s.person p
+            join e.programEnrollment pe join pe.program pr
+            where e.subjectSection.subject.id = :subjectId and e.status = :status and pe.status in :programStatuses
+              and (lower(p.lastname) like :pattern or lower(p.name) like :pattern
+                   or lower(concat(p.lastname, ' ', p.name)) like :pattern
+                   or lower(concat(p.name, ' ', p.lastname)) like :pattern
+                   or p.dni like :pattern)
+            order by p.lastname, p.name, e.id
+            """)
+    List<FinalExamCandidateRow> findFinalExamCandidates(@Param("subjectId") Long subjectId,
+                                                        @Param("status") EnrollmentStatus status,
+                                                        @Param("programStatuses") Collection<ProgramEnrollmentStatus> programStatuses,
+                                                        @Param("pattern") String pattern);
 }

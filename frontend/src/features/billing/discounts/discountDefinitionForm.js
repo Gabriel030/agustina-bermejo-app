@@ -13,6 +13,9 @@ export const SAMPLE_PRICES = {
 
 export const SCHOLARSHIP_TYPE_HINT = 'Una plantilla: cada alumno recibe su propio porcentaje.';
 export const ANNUAL_TYPE_HINT = 'Solo para la factura de pago anual.';
+export const EARLY_PAYMENT_TYPE_HINT = 'Solo para la cuota mensual, si se paga hasta el día límite.';
+export const EARLY_PAYMENT_DAY_MIN = 1;
+export const EARLY_PAYMENT_DAY_MAX = 28;
 
 export function initialFormValues(mode) {
   const promotion = mode === 'promotion';
@@ -33,17 +36,23 @@ export function initialFormValues(mode) {
     enrollmentWindowFrom: '',
     enrollmentWindowTo: '',
     quota: '',
+    earlyPaymentLimitDay: '',
   };
 }
 
 export function appliesOptionsFor(discountType, promotionOptions) {
   if (discountType === 'SCHOLARSHIP') return ['MONTHLY_INSTALLMENT'];
   if (discountType === 'ANNUAL_UPFRONT') return ['ANNUAL_UPFRONT'];
+  if (discountType === 'EARLY_PAYMENT') return ['MONTHLY_INSTALLMENT'];
   return promotionOptions;
 }
 
 export function isPromotion(values) {
   return values.discountType === 'COHORT_PROMOTION';
+}
+
+export function isEarlyPayment(values) {
+  return values.discountType === 'EARLY_PAYMENT';
 }
 
 export function hasCalculation(values) {
@@ -58,6 +67,7 @@ export function applyFieldChange(values, field, value) {
   const next = { ...values, [field]: value };
   if (field === 'discountType') {
     next.applicableInvoiceType = appliesOptionsFor(value, ['MONTHLY_INSTALLMENT'])[0];
+    if (value !== 'EARLY_PAYMENT') next.earlyPaymentLimitDay = '';
     if (value === 'SCHOLARSHIP') {
       next.value = '';
       next.installmentsTotal = '';
@@ -95,6 +105,13 @@ export function validateDefinitionForm(values) {
   }
   if (supportsInstallments(values) && values.installmentsTotal !== '' && !isPositiveInteger(values.installmentsTotal)) {
     errors.installmentsTotal = 'La cantidad de cuotas es de al menos 1.';
+  }
+  if (isEarlyPayment(values)) {
+    const day = toNumber(values.earlyPaymentLimitDay);
+    if (values.earlyPaymentLimitDay === '') errors.earlyPaymentLimitDay = 'Indicá el día límite del mes.';
+    else if (!Number.isInteger(day) || day < EARLY_PAYMENT_DAY_MIN || day > EARLY_PAYMENT_DAY_MAX) {
+      errors.earlyPaymentLimitDay = 'El día límite del pronto pago va del 1 al 28.';
+    }
   }
   if (!values.availableFrom) errors.availableFrom = 'La fecha de inicio es obligatoria.';
   if (values.availableUntil && values.availableFrom && values.availableUntil < values.availableFrom) {
@@ -144,6 +161,7 @@ export function buildDefinitionPayload(values) {
     enrollmentWindowFrom: promotion ? values.enrollmentWindowFrom : null,
     enrollmentWindowTo: promotion ? values.enrollmentWindowTo : null,
     quota: promotion ? toNumber(values.quota) : null,
+    earlyPaymentLimitDay: isEarlyPayment(values) ? toNumber(values.earlyPaymentLimitDay) : null,
   };
 }
 

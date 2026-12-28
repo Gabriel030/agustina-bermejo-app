@@ -83,6 +83,19 @@ export function columnLabel(column) {
   return `${column.sequenceNumber}.° parcial`;
 }
 
+export const PENDING_PUBLICATION_ERROR_CODE = 'COMMISSION_CLOSURE_PENDING_GRADE_PUBLICATION';
+
+const PENDING_EVALUATION_NAMES = { EXAM: 'parcial', TP: 'trabajo práctico' };
+
+export function pendingEvaluationLabel({ gradeType, sequenceNumber }) {
+  return `${sequenceNumber}.° ${PENDING_EVALUATION_NAMES[gradeType] ?? 'evaluación'}`;
+}
+
+export function pendingEvaluationsOf(error) {
+  if (error?.code !== PENDING_PUBLICATION_ERROR_CODE) return null;
+  return (error.details?.pendingEvaluations ?? []).map(pendingEvaluationLabel);
+}
+
 export function formatScore(value) {
   return value == null ? '—' : formatDecimal(value, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }

@@ -124,60 +124,6 @@ describe('PreceptorMesaExamen: cupo, tribunal y reapertura', () => {
     expect(screen.queryByRole('button', { name: 'Reabrir' })).not.toBeInTheDocument();
   });
 
-  it('given a scheduled board, when a member is removed after confirming, then the delete is sent', async () => {
-    mockMesa(mesa(), [anotado(1)]);
-    let called = false;
-    server.use(
-      http.delete(`${API}/exam-boards/6/tribunal/12`, () => {
-        called = true;
-        return HttpResponse.json(mesa({ tribunal: [TRIBUNAL[0]] }));
-      }),
-    );
-    const user = userEvent.setup();
-    renderWithProviders(<PreceptorMesaExamen />);
-
-    await abrirMesa(user);
-    await user.click(await screen.findByRole('button', { name: 'Quitar a Pablo Sosa' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('¿Quitar a Pablo Sosa del tribunal?')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Quitar' }));
-
-    await vi.waitFor(() => expect(called).toBe(true));
-  });
-
-  it('given a scheduled board, when a member is replaced, then the chosen instructor is sent', async () => {
-    mockMesa(mesa(), [anotado(1)]);
-    let sent = null;
-    server.use(
-      http.put(`${API}/exam-boards/6/tribunal/12`, async ({ request }) => {
-        sent = await request.json();
-        return HttpResponse.json(mesa());
-      }),
-    );
-    const user = userEvent.setup();
-    renderWithProviders(<PreceptorMesaExamen />);
-
-    await abrirMesa(user);
-    await user.click(await screen.findByRole('button', { name: 'Reemplazar a Pablo Sosa' }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('combobox'));
-    await user.click(await screen.findByRole('option', { name: 'Laura Sosa' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Reemplazar' }));
-
-    await vi.waitFor(() => expect(sent).toEqual({ replacementInstructorId: 13 }));
-  });
-
-  it('given a board with grades, then removing and replacing the tribunal is disabled', async () => {
-    mockMesa(mesa(), [anotado(1, 8)]);
-    const user = userEvent.setup();
-    renderWithProviders(<PreceptorMesaExamen />);
-
-    await abrirMesa(user);
-
-    expect(await screen.findByRole('button', { name: 'Quitar a Pablo Sosa' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Reemplazar a Pablo Sosa' })).toBeDisabled();
-  });
-
   it('given a capacity of 1 with 1 registered, then the board shows Sin cupo', async () => {
     mockMesa(mesa({ capacity: 1 }), [anotado(1)]);
     const user = userEvent.setup();

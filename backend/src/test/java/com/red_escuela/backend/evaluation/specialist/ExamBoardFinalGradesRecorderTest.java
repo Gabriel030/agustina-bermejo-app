@@ -20,6 +20,7 @@ import com.red_escuela.backend.evaluation.entity.GradeItem;
 import com.red_escuela.backend.evaluation.entity.GradeItemAudit;
 import com.red_escuela.backend.evaluation.entity.GradeItemAuditKind;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
+import com.red_escuela.backend.evaluation.entity.GradeRoundingSetting;
 import com.red_escuela.backend.evaluation.exception.ExamBoardClosedException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardHasGradesException;
 import com.red_escuela.backend.evaluation.exception.ExamBoardFinalGradeRowRejectedException;
@@ -28,6 +29,8 @@ import com.red_escuela.backend.evaluation.exception.InvalidExamBoardFinalGradeEn
 import com.red_escuela.backend.evaluation.exception.NotExamBoardTribunalMemberException;
 import com.red_escuela.backend.evaluation.repository.GradeItemAuditRepository;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.shared.domain.GradeRounding;
+import com.red_escuela.backend.shared.domain.GradeRoundingRule;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -98,11 +101,11 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
     }
 
     private ExamBoardFinalGradeEntryRequest score(Row row, String score, String reason) {
-        return new ExamBoardFinalGradeEntryRequest(row.registration().getId(), Grade.of(new BigDecimal(score)), null, reason);
+        return new ExamBoardFinalGradeEntryRequest(row.registration().getId(), Grade.of(new BigDecimal(score)), null, reason, null, null);
     }
 
     private ExamBoardFinalGradeEntryRequest absent(Row row, String reason) {
-        return new ExamBoardFinalGradeEntryRequest(row.registration().getId(), null, true, reason);
+        return new ExamBoardFinalGradeEntryRequest(row.registration().getId(), null, true, reason, null, null);
     }
 
     private ExamBoardFinalGradesResponse record(Board board, ExamBoardFinalGradeEntryRequest... entries) {
@@ -113,6 +116,57 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
         entityManager.flush();
         return gradeItemRecorder.listByProgramEnrollment(row.enrollment().getId());
     }
+
+private void persistRounding(Long subjectId, int year, GradeRounding courseworkMode, GradeRounding finalMode, int finalDecimals) {
+    GradeRoundingSetting setting = GradeRoundingSetting.scheduled(subjectId, year);
+    setting.change(GradeRoundingRule.of(courseworkMode, finalMode, finalDecimals), LocalDateTime.now(), null);
+    entityManager.persist(setting);
+}
+
+@Test
+void givenFinalRoundingWithOneDecimal_whenTribunalLoadsSevenTwentyFive_thenStoresSevenThree() {
+    Board board = board("74000071", LocalDateTime.now().minusDays(1));
+    Row student = row(board, "74000072");
+    persistRounding(null, board.term().getYear(), GradeRounding.NONE, GradeRounding.NONE, 1);
+
+    record(board, score(student, "7.25", null));
+
+    assertThat(items(student).get(0).getScore()).isEqualTo(Grade.of(new BigDecimal("7.3")));
+}
+
+@Test
+void givenDifferentModesForCourseworkAndFinal_whenTribunalLoadsSixAndAHalf_thenTheFinalUsesItsOwnMode() {
+    Board board = board("74000073", LocalDateTime.now().minusDays(1));
+    Row student = row(board, "74000074");
+    persistRounding(null, board.term().getYear(), GradeRounding.NEAREST_INTEGER, GradeRounding.NONE, 2);
+
+    record(board, score(student, "6.5", null));
+
+    assertThat(items(student).get(0).getScore()).isEqualTo(Grade.of(new BigDecimal("6.5")));
+}
+
+@Test
+void givenSubjectFinalRoundingToTheNearestInteger_whenTribunalLoadsSixAndAHalf_thenStoresSeven() {
+    Board board = board("74000075", LocalDateTime.now().minusDays(1));
+    Row student = row(board, "74000076");
+    persistRounding(null, board.term().getYear(), GradeRounding.NONE, GradeRounding.NONE, 2);
+    persistRounding(board.subject().getId(), board.term().getYear(), GradeRounding.NONE, GradeRounding.NEAREST_INTEGER, 0);
+
+    record(board, score(student, "6.5", null));
+
+    assertThat(items(student).get(0).getScore()).isEqualTo(Grade.of(BigDecimal.valueOf(7)));
+}
+
+@Test
+void givenFinalRoundingFromALaterCycle_whenTribunalLoads_thenTheScoreIsStoredAsEntered() {
+    Board board = board("74000077", LocalDateTime.now().minusDays(1));
+    Row student = row(board, "74000078");
+    persistRounding(null, board.term().getYear() + 1, GradeRounding.NONE, GradeRounding.NEAREST_INTEGER, 0);
+
+    record(board, score(student, "6.5", null));
+
+    assertThat(items(student).get(0).getScore()).isEqualTo(Grade.of(new BigDecimal("6.5")));
+}
 
     @Test
     void batchLoadsDecimalScoresForManyStudentsAndReportsTheResultAgainstTheThreshold() {
@@ -203,7 +257,7 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
         ExamBoardRegistration secondRegistration = registration(second, student.enrollment());
         Board secondBoard = new Board(second, tribunalMember(second, "74000043"), first.subject(), first.term());
 
-        record(secondBoard, new ExamBoardFinalGradeEntryRequest(secondRegistration.getId(), Grade.of(new BigDecimal("8")), null, null));
+        record(secondBoard, new ExamBoardFinalGradeEntryRequest(secondRegistration.getId(), Grade.of(new BigDecimal("8")), null, null, null, null));
 
         List<GradeItem> finals = items(student);
         assertThat(finals).extracting(GradeItem::getSequenceNumber).containsExactlyInAnyOrder(1, 2);
@@ -332,9 +386,9 @@ class ExamBoardFinalGradesRecorderTest extends ExamBoardChangeFixture {
 
     @Test
     void anEntryNeedsEitherAScoreOrTheAbsentMark() {
-        assertThatThrownBy(() -> new ExamBoardFinalGradeEntryRequest(1L, Grade.of(new BigDecimal("7")), true, null))
+        assertThatThrownBy(() -> new ExamBoardFinalGradeEntryRequest(1L, Grade.of(new BigDecimal("7")), true, null, null, null))
                 .isInstanceOf(InvalidExamBoardFinalGradeEntryException.class);
-        assertThatThrownBy(() -> new ExamBoardFinalGradeEntryRequest(1L, null, null, null))
+        assertThatThrownBy(() -> new ExamBoardFinalGradeEntryRequest(1L, null, null, null, null, null))
                 .isInstanceOf(InvalidExamBoardFinalGradeEntryException.class);
     }
 

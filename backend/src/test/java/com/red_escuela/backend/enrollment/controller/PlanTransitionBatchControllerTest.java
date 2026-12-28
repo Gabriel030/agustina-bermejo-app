@@ -436,8 +436,11 @@ class PlanTransitionBatchControllerTest extends AbstractIntegrationTest {
                         .header("Authorization", administrativeToken).contentType(MediaType.APPLICATION_JSON)
                         .content(rows))
                 .andExpect(status().isOk());
-        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId)
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId)
                         .header("Authorization", administrativeToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId)
+                        .header("Authorization", directorToken))
                 .andExpect(status().isOk());
     }
 

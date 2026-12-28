@@ -47,9 +47,7 @@ public class MeExamBoardRegistrationController {
 
     @GetMapping("/exam-boards")
     public List<ExamBoardResponse> availableExamBoards(@RequestParam Long subjectId) {
-        return examBoardService.listAvailableBySubject(subjectId).stream()
-                .map(ExamBoardResponse::from)
-                .toList();
+        return examBoardService.listAvailableResponsesBySubject(subjectId);
     }
 
     @GetMapping("/exam-board-registrations")

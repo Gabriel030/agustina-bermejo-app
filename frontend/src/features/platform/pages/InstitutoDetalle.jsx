@@ -9,6 +9,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { stateOf } from '@/features/platform/lib/instanceHealth';
 import { useInstitutes } from '@/features/platform/hooks/useInstitutes';
 import { InstituteAdminsTab } from '@/features/platform/components/InstituteAdminsTab';
 import { InstituteBrandingTab } from '@/features/platform/components/InstituteBrandingTab';
@@ -16,6 +17,8 @@ import { PendingChangesBar } from '@/features/platform/components/PendingChanges
 import { useInstituteDraft } from '@/features/platform/hooks/useInstituteDraft';
 import { InstituteDataTab } from '@/features/platform/components/InstituteDataTab';
 import { InstituteModulesTab } from '@/features/platform/components/InstituteModulesTab';
+import { InstituteHealthTab } from '@/features/platform/components/InstituteHealthTab';
+import { InstituteMetricsTab } from '@/features/platform/components/InstituteMetricsTab';
 import { InstituteHistoryTab } from '@/features/platform/components/InstituteHistoryTab';
 import { InstituteCredentialTab } from '@/features/platform/components/InstituteCredentialTab';
 import { InstituteFeatureDialog } from '@/features/platform/components/InstituteFeatureDialog';
@@ -46,6 +49,8 @@ function InstituteDetail({ institute, institutes }) {
           <TabsTrigger value="admins">ADMINs</TabsTrigger>
           <TabsTrigger value="branding">Logos</TabsTrigger>
           <TabsTrigger value="modules">Módulos</TabsTrigger>
+          <TabsTrigger value="health">Salud</TabsTrigger>
+          <TabsTrigger value="metrics">Métricas</TabsTrigger>
           <TabsTrigger value="history">Historial</TabsTrigger>
           <TabsTrigger value="credential">Credencial</TabsTrigger>
         </TabsList>
@@ -60,6 +65,12 @@ function InstituteDetail({ institute, institutes }) {
         </TabsContent>
         <TabsContent value="modules" className="pt-4">
           <InstituteModulesTab rows={moduleRowsOf(institute)} onToggle={(code, enabled) => setChange({ code, enabled })} />
+        </TabsContent>
+        <TabsContent value="health" className="pt-4">
+          <InstituteHealthTab instituteId={institute.id} />
+        </TabsContent>
+        <TabsContent value="metrics" className="pt-4">
+          <InstituteMetricsTab instituteId={institute.id} healthState={stateOf(institute)} />
         </TabsContent>
         <TabsContent value="history" className="pt-4">
           <InstituteHistoryTab instituteId={institute.id} />

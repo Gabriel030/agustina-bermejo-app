@@ -158,4 +158,8 @@ public class Person {
         this.documentType = document.type();
         this.dni = document.value();
     }
+
+    public boolean admitsPreceptorAssignment() {
+        return roles.stream().anyMatch(Role::isAdmitsPreceptorAssignment);
+    }
 }
