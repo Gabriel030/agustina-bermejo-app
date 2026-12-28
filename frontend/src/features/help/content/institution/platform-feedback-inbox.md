@@ -27,6 +27,8 @@ Solo el administrador de la plataforma. Se entra desde «Feedback».
 ## Reglas
 
 - Las notas internas nunca llegan al instituto.
+- El envío de feedback todavía no está habilitado, así que la bandeja puede estar vacía.
+- Los mensajes se borran de la central a los 12 meses.
 - La aplicación no avisa a quien escribió cuando se resuelve: si querés responderle, escribile a su correo.
 
 ## Qué pasa después

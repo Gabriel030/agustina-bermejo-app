@@ -24,7 +24,7 @@ Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «C
 1. En «Comunicaciones» podés filtrar la lista por estado: «Todos», «Borrador», «Confirmado», «Enviando», «Completado» o «Cancelado».
 2. Para armar un envío nuevo, tocá «Nuevo envío», arriba a la derecha de la lista (si la lista está vacía, también aparece en el centro). Se abre el asistente. Tiene cuatro pasos: «Canal y categoría», «Destinatarios», «Mensaje» y «Revisión».
 3. En «Canal y categoría», escribí un «Nombre interno» (solo lo ves vos) y elegí el canal: «Correo», «WhatsApp manual» o «WhatsApp (automático)». «WhatsApp (automático)» aparece deshabilitado hasta que el Director lo active desde Instituto > WhatsApp. La categoría es «Institucional».
-4. En «Destinatarios», elegí al menos un criterio: «Carrera», «Materia», «Estado de cursada», o «Personal» (Dirección, Administración, Preceptoría, Docencia). Si aparece la opción, también podés marcar «Con deuda vencida».
+4. En «Destinatarios», elegí al menos un criterio: «Carrera», «Materia», «Estado de cursada», o «Personal» (Dirección, Administración, Preceptoría, Docencia). Si aparece la opción, también podés marcar «Con deuda vencida». Si podés ver campañas, también podés filtrar por «Campaña».
 5. A la derecha ves cuántas personas «Reciben» y cuántas quedan «Excluidos», con el motivo. Tocá un motivo para ver quiénes son. Tocá «Siguiente».
 6. En «Mensaje», elegí una plantilla o dejá «En blanco». Si es por correo, completá el «Asunto». Escribí el «Mensaje».
 7. Para personalizar, tocá una variable: {{nombre}}, {{apellido}}, {{carrera}}, {{materia}}, {{comision}}, {{institucion}} o {{linkBaja}}.
@@ -38,6 +38,7 @@ Administrativo, Subdirector y Director. Se entra desde el menú Personas, en «C
 
 - Hace falta un nombre interno para avanzar del primer paso.
 - Para avanzar de «Destinatarios» tiene que haber al menos una persona que reciba el mensaje.
+- El filtro «Campaña» ofrece solo campañas en borrador o activas y llega a los interesados atribuidos por comunicación. Si la elegida no tiene ninguno, el asistente lo avisa.
 - El cuerpo del mensaje es obligatorio y admite hasta 5000 caracteres. El asunto admite hasta 300 y es obligatorio en los correos.
 - Si escribís una variable que no existe, el asistente lo marca.
 - La categoría «Promocional» solo llega a quienes dieron su consentimiento promocional y no lo revocaron. Los textos legales son un modelo que falta validar con un abogado (C4).
