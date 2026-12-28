@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useCan } from '@/hooks/useCan';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarX, FileWarning, MailWarning, MessageSquareText, UserPlus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
@@ -30,8 +31,6 @@ const MISSING_DOCUMENTS = 'documentacion-pendiente';
 const MAX_VISIBLE_ALERTS = 2;
 const SORT_KEYS = { name: 'lastname', legajo: 'legajo' };
 
-const ACCOUNT_SUPPORT_ROLES = ['preceptor', 'administrativo', 'subdirector'];
-const STAFF_REGISTRATION_ROLES = ['preceptor', 'administrativo', 'subdirector', 'director'];
 
 function fullName(person) {
   return `${person.apellido}, ${person.nombre}`;
@@ -239,6 +238,9 @@ export function PadronAlumnos() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { roleBase: rolBase } = useActiveRole();
+  const canResetPassword = useCan('identity.reset_student_password');
+  const canResend = canResetPassword && rolBase !== 'director';
+  const canRegisterStudent = useCan('enrollment.manage_prospects');
 
   const tabFromUrl = searchParams.get('tab');
   const tabId = TABS.find((tab) => tab.id === tabFromUrl) ? tabFromUrl : 'activos';
@@ -310,7 +312,7 @@ export function PadronAlumnos() {
   const invitationMutation = useResendStudentInvitation();
   const verificationMutation = useResendStudentVerification();
   const accountActions = {
-    canResend: ACCOUNT_SUPPORT_ROLES.includes(rolBase),
+    canResend,
     onResendInvitation: setInvitationTarget,
     onResendVerification: verificationMutation.mutate,
     pending: verificationMutation.isPending,
@@ -364,7 +366,7 @@ export function PadronAlumnos() {
       title="Alumnos"
       description="Padrón de alumnos del instituto."
       action={
-        STAFF_REGISTRATION_ROLES.includes(rolBase) ? (
+        canRegisterStudent ? (
           <Button variant="primary" className="max-md:h-11 max-md:w-full" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>
             <UserPlus className="size-4" aria-hidden="true" />
             Nuevo alumno

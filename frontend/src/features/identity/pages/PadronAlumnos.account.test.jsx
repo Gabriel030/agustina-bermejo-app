@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -35,6 +36,7 @@ const calls = [];
 beforeEach(() => {
   calls.length = 0;
   server.use(
+    permissionsOf(() => ['ADMINISTRATIVO']),
     http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
     http.get(`${API}/prospects`, () => HttpResponse.json({ items: [], page: 0, size: 1, totalElements: 0 })),
     http.get(`${API}/students`, ({ request }) => {
