@@ -96,6 +96,9 @@ public class ProgramEnrollment implements BillableEnrollment {
     @Column(name = "entry_year")
     private Integer entryYear;
 
+    @Column(name = "expected_graduation_on")
+    private LocalDate expectedGraduationOn;
+
     @Column(name = "withdrawn_by_person_id")
     private Long withdrawnByPersonId;
 
@@ -121,5 +124,9 @@ public class ProgramEnrollment implements BillableEnrollment {
     @AfterDomainEventPublication
     void clearGraduationEvents() {
         pendingGraduationEvent = null;
+    }
+    public void setProgramCohort(ProgramCohort cohort) {
+        this.programCohort = cohort;
+        this.expectedGraduationOn = cohort == null ? null : cohort.getExpectedGraduationOn();
     }
 }

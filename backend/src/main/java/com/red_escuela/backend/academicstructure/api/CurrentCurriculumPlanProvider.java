@@ -48,6 +48,11 @@ public class CurrentCurriculumPlanProvider {
         return currentPlanOf(programRepository.getReferenceById(programId));
     }
 
+    public CurriculumPlan planInForceOn(Long programId, LocalDate date) {
+        return curriculumPlanRepository.findCurrentByProgramId(programId, date)
+                .orElseGet(() -> currentPlanOfProgramId(programId));
+    }
+
     public CurriculumPlan createInitialPlanOf(Program program) {
         LocalDate today = LocalDate.now(clock);
         return curriculumPlanRepository.save(resolutionAssigner.assign(
