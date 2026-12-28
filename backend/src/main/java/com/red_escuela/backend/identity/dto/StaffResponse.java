@@ -1,6 +1,6 @@
 package com.red_escuela.backend.identity.dto;
 
-import com.red_escuela.backend.identity.domain.AccountStatus;
+import com.red_escuela.backend.identity.entity.AccountStatus;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.identity.entity.Person;

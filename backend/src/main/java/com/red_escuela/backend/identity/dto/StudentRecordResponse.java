@@ -1,6 +1,6 @@
 package com.red_escuela.backend.identity.dto;
 
-import com.red_escuela.backend.identity.domain.AccountStatus;
+import com.red_escuela.backend.identity.entity.AccountStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.identity.policy.LegalAge;
 import com.red_escuela.backend.identity.entity.Student;

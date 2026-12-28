@@ -1,6 +1,6 @@
 package com.red_escuela.backend.identity.entity;
 
-import com.red_escuela.backend.identity.domain.AccountStatus;
+import com.red_escuela.backend.identity.entity.AccountStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
