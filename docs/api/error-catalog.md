@@ -261,6 +261,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
 | `PLAN_CORRECTION_INVALID` | no | `PlanCorrectionInvalidException` | academicstructure |
+| `PLAN_TRANSITION_DECISION_REASON_REQUIRED` | no | `PlanTransitionDecisionReasonRequiredException` | enrollment |
 | `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
 | `PLATFORM_FEEDBACK_REQUEST_INVALID` | no | `PlatformFeedbackRequestInvalidException` | feedback |
 | `PRECEPTOR_ASSIGNMENT_TARGET_INVALID` | no | `PreceptorAssignmentTargetInvalidException` | identity |
@@ -360,6 +361,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
 | `PERMISSION_GRID_FORBIDDEN` | no | `PermissionGridForbiddenException` | identity |
 | `PLAN_MAPPING_NOT_SEGREGATED` | no | `PlanMappingNotSegregatedException` | academicstructure |
+| `PLAN_TRANSITION_NOT_SEGREGATED` | no | `PlanTransitionNotSegregatedException` | enrollment |
 | `REFRESH_CSRF_REJECTED` | no | `RefreshCsrfRejectedException` | identity |
 | `ROLE_NOT_ASSIGNABLE_BY_ACTOR` | no | `RoleNotAssignableByActorException` | identity |
 | `SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN` | no | `SubjectDebtBlockChangeForbiddenException` | academicstructure |
@@ -853,7 +855,12 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PLAN_HAS_OPEN_TRANSFER_BATCH` | no | `PlanHasOpenTransferBatchException` | academicstructure |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
 | `PLAN_MAPPING_NOT_SUBMITTED` | no | `PlanMappingNotSubmittedException` | academicstructure |
+| `PLAN_TRANSITION_BATCH_NOT_EDITABLE` | no | `PlanTransitionBatchNotEditableException` | enrollment |
 | `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_PREVIEWED` | no | `PlanTransitionBatchNotPreviewedException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_SUBMITTED` | no | `PlanTransitionBatchNotSubmittedException` | enrollment |
+| `PLAN_TRANSITION_CANDIDATE_BLOCKED` | no | `PlanTransitionCandidateBlockedException` | enrollment |
+| `PLAN_TRANSITION_DECISIONS_PENDING` | no | `PlanTransitionDecisionsPendingException` | enrollment |
 | `PLATFORM_FEEDBACK_STATUS_TRANSITION_INVALID` | no | `PlatformFeedbackStatusTransitionInvalidException` | feedback |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
@@ -1442,7 +1449,10 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/payments/{paymentId}/chargebacks` | `PaymentReversalController#registerChargeback` |
 | POST | `/payments/{paymentId}/chargebacks/preview` | `PaymentReversalPreviewController#previewChargebackRegistration` |
 | POST | `/plan-transition-batches` | `PlanTransitionBatchController#create` |
+| POST | `/plan-transition-batches/{id}/approve` | `PlanTransitionBatchController#approve` |
 | POST | `/plan-transition-batches/{id}/preview` | `PlanTransitionBatchController#generatePreview` |
+| POST | `/plan-transition-batches/{id}/return` | `PlanTransitionBatchController#returnToReview` |
+| POST | `/plan-transition-batches/{id}/submit` | `PlanTransitionBatchController#submit` |
 | POST | `/platform/event-dead-letters/{publicationId}/replay` | `PlatformEventDeadLetterController#replayEventDeadLetter` |
 | POST | `/preceptor-assignments` | `PreceptorAssignmentController#assign` |
 | POST | `/preceptor-coverage/reassign` | `PreceptorCoverageController#reassign` |

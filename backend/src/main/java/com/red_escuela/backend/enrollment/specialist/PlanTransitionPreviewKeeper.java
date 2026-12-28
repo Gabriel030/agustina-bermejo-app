@@ -15,6 +15,10 @@ import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,6 +58,10 @@ public class PlanTransitionPreviewKeeper {
         requirePreviewable(batch);
         String before = batch.snapshot();
         batch.bindMapping(requirePublishedMapping(batch));
+        Map<Long, PlanTransitionCandidate> previous = candidateRepository.findByBatchIdOrderById(batchId).stream()
+                .collect(Collectors.toMap(PlanTransitionCandidate::getProgramEnrollmentId, Function.identity()));
+        candidates.forEach(candidate -> Optional.ofNullable(previous.get(candidate.getProgramEnrollmentId()))
+                .ifPresent(candidate::carryDecisionFrom));
         candidateRepository.deleteByBatchId(batchId);
         candidateRepository.saveAll(candidates);
         batch.markPreviewed(LocalDateTime.now(clock));
