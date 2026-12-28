@@ -41,7 +41,7 @@ test.describe('@flow passkey login', () => {
     expect(await authenticator.credentials()).toHaveLength(1);
     await signOut(page);
 
-    await page.getByRole('button', { name: 'Ingresar con huella' }).click();
+    await page.getByRole('button', { name: 'Ingresar con huella o rostro' }).click();
 
     await expect(page).toHaveURL(HOME);
   });
@@ -54,10 +54,8 @@ test.describe('@flow passkey login', () => {
     await expect(profilePage.devices.getByText(deviceName)).toHaveCount(0);
     await signOut(page);
 
-    await page.getByRole('button', { name: 'Ingresar con huella' }).click();
-
-    await expect(page.getByText('No encontramos una huella activada para este dispositivo.', { exact: false })).toBeVisible();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('button', { name: 'Ingresar', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ingresar con huella o rostro' })).toHaveCount(0);
   });
 
   test('failedUserVerificationKeepsThePasswordLogin', async ({ page }) => {
@@ -66,9 +64,9 @@ test.describe('@flow passkey login', () => {
     await authenticator.rejectUserVerification();
     await signOut(page);
 
-    await page.getByRole('button', { name: 'Ingresar con huella' }).click();
+    await page.getByRole('button', { name: 'Ingresar con huella o rostro' }).click();
 
-    await expect(page.getByText('Cancelaste el ingreso con huella. Podés reintentar o usar tu contraseña.')).toBeVisible();
+    await expect(page.getByText('Cancelaste el ingreso con huella o rostro. Podés reintentar o usar tu contraseña.')).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
     await new LoginPage(page).signInAs('docente');
     await expect(page).toHaveURL(HOME);

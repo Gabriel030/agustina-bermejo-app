@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useStartPasskeyRegistration, useVerifyPasskeyRegistration } from '@/features/identity/hooks/usePasskeys';
 import { createPasskeyCredential, suggestPasskeyDeviceName } from '@/features/identity/lib/passkeyBrowser';
 import { isPasskeyChallengeExpired, isPasswordChangeRequired } from '@/features/identity/lib/passkeyErrors';
+import { markPasskeyDevice } from '@/lib/passkeyDevice';
 
 export function usePasskeyActivationFlow({ onActivated, onPasswordChangeRequired }) {
   const start = useStartPasskeyRegistration();
@@ -45,6 +46,7 @@ export function usePasskeyActivationFlow({ onActivated, onPasswordChangeRequired
     setError(null);
     try {
       const item = await verify.mutateAsync({ challengeId: session.challengeId, credential, deviceName: name.trim() });
+      markPasskeyDevice(item.id);
       onActivated(item);
     } catch (caught) {
       setError(caught);

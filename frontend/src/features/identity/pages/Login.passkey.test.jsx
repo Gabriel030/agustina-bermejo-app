@@ -8,6 +8,7 @@ import { errorBody } from '@/test/fixtures/errors';
 import { server } from '@/test/mocks/server';
 import { AuthProvider } from '@/context/AuthContext';
 import { Login } from '@/features/identity/pages/Login';
+import { isPasskeyDevice, markPasskeyDevice } from '@/lib/passkeyDevice';
 
 const API = 'http://localhost:8080';
 
@@ -72,8 +73,14 @@ function serveLogin({ available = true, verify } = {}) {
   return calls;
 }
 
-beforeEach(() => stubBrowser());
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  stubBrowser();
+  markPasskeyDevice(7);
+});
+afterEach(() => {
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
 
 describe('Login with passkey', () => {
   it('hidesTheButtonOutsideASecureContext', async () => {
@@ -81,7 +88,7 @@ describe('Login with passkey', () => {
     serveLogin();
     renderLogin();
     await screen.findByRole('button', { name: 'Ingresar' });
-    expect(screen.queryByRole('button', { name: 'Ingresar con huella' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ingresar con huella o rostro' })).not.toBeInTheDocument();
   });
 
   it('hidesTheButtonWhenTheBrowserHasNoWebAuthn', async () => {
@@ -89,7 +96,7 @@ describe('Login with passkey', () => {
     serveLogin();
     renderLogin();
     await screen.findByRole('button', { name: 'Ingresar' });
-    expect(screen.queryByRole('button', { name: 'Ingresar con huella' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ingresar con huella o rostro' })).not.toBeInTheDocument();
   });
 
   it('hidesTheButtonWhenTheServerHasPasskeysOff', async () => {
@@ -97,7 +104,7 @@ describe('Login with passkey', () => {
     renderLogin();
     await screen.findByRole('button', { name: 'Ingresar' });
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(screen.queryByRole('button', { name: 'Ingresar con huella' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ingresar con huella o rostro' })).not.toBeInTheDocument();
   });
 
   it('marksTheUsernameFieldForConditionalAutofill', async () => {
@@ -112,7 +119,7 @@ describe('Login with passkey', () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella' }));
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella o rostro' }));
 
     expect(await screen.findByTestId('current-location')).toBeInTheDocument();
     expect(get).toHaveBeenCalledTimes(1);
@@ -129,16 +136,16 @@ describe('Login with passkey', () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella' }));
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella o rostro' }));
 
-    const notice = await screen.findByText('Cancelaste el ingreso con huella. Podés reintentar o usar tu contraseña.');
+    const notice = await screen.findByText('Cancelaste el ingreso con huella o rostro. Podés reintentar o usar tu contraseña.');
     expect(notice.closest('[role="status"]')).not.toBeNull();
     expect(screen.queryByText('Usuario o contraseña incorrectos.')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ingresar con huella' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Reintentar con huella o rostro' })).toBeEnabled();
   });
 
   it.each([
-    ['INVALID_PASSKEY', 401, 'No encontramos una huella activada para este dispositivo. Ingresá con tu contraseña y activala en Mi perfil.'],
+    ['INVALID_PASSKEY', 401, 'Este dispositivo no tiene activado el ingreso con huella o rostro. Ingresá con tu contraseña y activalo en Mi perfil.'],
     ['PASSKEY_PASSWORD_REQUIRED', 401, 'Por seguridad, ingresá con tu contraseña.'],
     ['RATE_LIMIT_EXCEEDED', 429, 'Demasiados intentos. Esperá un momento antes de reintentar.'],
   ])('showsTheMessageOf%s', async (code, status, message) => {
@@ -146,7 +153,7 @@ describe('Login with passkey', () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella' }));
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella o rostro' }));
 
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.queryByText('Usuario o contraseña incorrectos.')).not.toBeInTheDocument();
@@ -157,17 +164,15 @@ describe('Login with passkey', () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella' }));
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella o rostro' }));
 
     expect(await screen.findByRole('heading', { name: 'Verificá que sos vos' })).toBeInTheDocument();
   });
 
   it('startsTheConditionalRequestAndAbortsItWhenThePasswordFormIsSubmitted', async () => {
-    let conditionalSignal;
     const get = vi.fn().mockImplementation(
       (options) =>
         new Promise((_, reject) => {
-          conditionalSignal = options.signal;
           options.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
         }),
     );
@@ -183,7 +188,7 @@ describe('Login with passkey', () => {
     await user.type(screen.getByPlaceholderText('••••••••'), 'Test1234');
     await user.click(screen.getByRole('button', { name: 'Ingresar' }));
 
-    expect(conditionalSignal.aborted).toBe(true);
+    expect(get.mock.calls[0][0].signal.aborted).toBe(true);
     expect(await screen.findByText('Usuario o contraseña incorrectos.')).toBeInTheDocument();
   });
 
@@ -192,8 +197,39 @@ describe('Login with passkey', () => {
     serveLogin();
     renderLogin();
 
-    await screen.findByRole('button', { name: 'Ingresar con huella' });
+    await screen.findByRole('button', { name: 'Ingresar con huella o rostro' });
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByText(/Cancelaste el ingreso/)).not.toBeInTheDocument();
+  });
+
+  it('hidesTheButtonOnADeviceThatNeverActivatedIt', async () => {
+    localStorage.clear();
+    serveLogin();
+    renderLogin();
+    await screen.findByRole('button', { name: 'Ingresar' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('button', { name: 'Ingresar con huella o rostro' })).not.toBeInTheDocument();
+  });
+
+  it('offersBiometricsFirstOnARememberedTouchDevice', async () => {
+    vi.stubGlobal('matchMedia', (query) => ({ matches: query === '(pointer: coarse)', addEventListener() {}, removeEventListener() {} }));
+    serveLogin();
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con contraseña' }));
+
+    expect(screen.getByPlaceholderText('DNI o email')).toBeInTheDocument();
+  });
+
+  it('forgetsTheDeviceWhenTheServerRejectsThePasskey', async () => {
+    serveLogin({ verify: () => HttpResponse.json(errorBody('INVALID_PASSKEY'), { status: 401 }) });
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(await screen.findByRole('button', { name: 'Ingresar con huella o rostro' }));
+
+    await waitFor(() => expect(isPasskeyDevice()).toBe(false));
+    expect(screen.queryByRole('button', { name: 'Ingresar con huella o rostro' })).not.toBeInTheDocument();
   });
 });
