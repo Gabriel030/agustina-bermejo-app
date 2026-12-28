@@ -1,5 +1,6 @@
 package com.red_escuela.backend.platform.specialist;
 
+import com.red_escuela.backend.platform.domain.HealthStatus;
 import com.red_escuela.backend.platform.domain.InstituteConnectionPolicy;
 import com.red_escuela.backend.platform.domain.InstituteOverview;
 import com.red_escuela.backend.platform.domain.PendingFeatureChange;
@@ -29,7 +30,8 @@ public class InstituteOverviewAssembler {
     }
 
     public InstituteOverview assemble(
-            PlatformInstitute institute, List<PlatformInstituteModule> modules, List<PlatformInstituteFeatureChange> pendingChanges) {
+            PlatformInstitute institute, List<PlatformInstituteModule> modules, List<PlatformInstituteFeatureChange> pendingChanges,
+            HealthStatus health, LocalDateTime lastReportAt) {
         LocalDateTime now = LocalDateTime.now(clock);
         List<ReportedModule> reported = modules.stream()
                 .sorted(Comparator.comparing(PlatformInstituteModule::getCode))
@@ -38,7 +40,7 @@ public class InstituteOverviewAssembler {
         return new InstituteOverview(
                 institute.getId(), institute.getName(), institute.getWebAddress(), institute.getEnvironment(), institute.getHostLabel(),
                 institute.getAppVersion(),
-                institute.getLastSeenAt(), connectionPolicy.stateOf(institute.getLastSeenAt(), now), reported,
+                institute.getLastSeenAt(), connectionPolicy.stateOf(institute.getLastSeenAt(), now), health, lastReportAt, reported,
                 pendingChanges.stream()
                         .map(change -> new PendingFeatureChange(change.getId(), change.getCode(), change.isEnabled(), change.getRequestedAt()))
                         .toList());

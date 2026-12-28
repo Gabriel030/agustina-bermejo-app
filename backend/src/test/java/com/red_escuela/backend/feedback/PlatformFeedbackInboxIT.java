@@ -82,6 +82,8 @@ class PlatformFeedbackInboxIT extends AbstractIntegrationTest {
         jdbc.update("delete from platform_feedback_note");
         jdbc.update("delete from platform_feedback_attachment");
         jdbc.update("delete from platform_feedback");
+        jdbc.update("delete from platform_instance_health_event");
+        jdbc.update("delete from platform_instance_health");
         jdbc.update("delete from platform_institute");
         jdbc.update("delete from audit_log where entity_type = 'PLATFORM_FEEDBACK'");
     }

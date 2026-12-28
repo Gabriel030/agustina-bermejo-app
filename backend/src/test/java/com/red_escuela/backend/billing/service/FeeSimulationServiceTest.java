@@ -1,26 +1,41 @@
 package com.red_escuela.backend.billing.service;
 
 import com.red_escuela.backend.academicstructure.domain.CohortIntake;
+import com.red_escuela.backend.billing.discount.domain.DiscountDefinition;
+import com.red_escuela.backend.billing.discount.domain.DiscountDefinitionDraft;
+import com.red_escuela.backend.billing.discount.domain.DiscountDefinitionStatus;
+import com.red_escuela.backend.billing.discount.domain.DiscountDefinitionType;
+import com.red_escuela.backend.billing.discount.domain.EarlyPaymentSimulation;
+import com.red_escuela.backend.billing.discount.repository.DiscountDefinitionRepository;
 import com.red_escuela.backend.billing.entity.PaymentPlanCadence;
 import com.red_escuela.backend.billing.invoice.domain.DiscountType;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
+import com.red_escuela.backend.billing.invoice.domain.InvoiceType;
 import com.red_escuela.backend.billing.invoice.domain.issuing.DiscountSimulationEntry;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingSimulation;
 import com.red_escuela.backend.billing.invoice.operation.IssuingScenarioFactory;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRun;
 import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunTrigger;
 import com.red_escuela.backend.billing.run.service.MonthlyInvoiceRunExecutor;
+import com.red_escuela.backend.billing.simulation.domain.HypotheticalPayment;
 import com.red_escuela.backend.billing.simulation.service.FeeSimulationService;
 import com.red_escuela.backend.billing.simulation.service.FeeSimulationService.FeeSimulation;
 import com.red_escuela.backend.billing.simulation.service.FeeSimulationService.SimulatedCharge;
 import com.red_escuela.backend.shared.domain.Currency;
+import com.red_escuela.backend.shared.domain.MonetaryAdjustment;
+import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.domain.Percentage;
+import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
@@ -42,6 +57,10 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
     private IssuingScenarioFactory factory;
     @Autowired
     private MonthlyInvoiceRunExecutor executor;
+    @Autowired
+    private DiscountDefinitionRepository definitionRepository;
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     private Career career;
     private Long enrollmentId;
@@ -54,6 +73,30 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
         Long cohort = newCohort(year, CohortIntake.FIRST, date(2026, 3, 1));
         today(date(2026, 3, 25));
         enrollmentId = newEnrollment(career, cohort, PaymentPlanCadence.MONTHLY, APRIL, date(2026, 3, 10));
+    }
+
+    @AfterEach
+    void closeEarlyPaymentRules() {
+        transactionTemplate.executeWithoutResult(status -> definitionRepository
+                .findByDiscountTypeAndStatusOrderByIdAsc(DiscountDefinitionType.EARLY_PAYMENT, DiscountDefinitionStatus.ACTIVE).forEach(definition -> {
+                    definition.closeDiscountDefinition("cleanup", StatusChangeActor.ofProcess("TEST"), Instant.now());
+                    definitionRepository.save(definition);
+                }));
+    }
+
+    private void publishEarlyPayment(String points, int limitDay) {
+        DiscountDefinitionDraft draft = new DiscountDefinitionDraft("Pronto pago " + points, DiscountDefinitionType.EARLY_PAYMENT, InvoiceType.MONTHLY_INSTALLMENT,
+                new MonetaryAdjustment.Proportional(Percentage.ofPoints(new BigDecimal(points))), null, date(2026, 1, 1), null, 1, null, null, null, null, null, null, null,
+                limitDay);
+        definitionRepository.save(DiscountDefinition.publishDiscountDefinition(draft, career.directorId(), Instant.now()));
+    }
+
+    private FeeSimulationService.SimulatedCharge installmentPaidOn(HypotheticalPayment payment) {
+        return monthlyInstallmentOf(simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL, payment));
+    }
+
+    private NonNegativeMoney priceWithMarketingOf(FeeSimulationService.SimulatedCharge charge) {
+        return ((InvoiceIssuingSimulation.InvoiceWouldBeIssued) charge.simulation()).priceWithMarketing();
     }
 
     private void grantScholarshipAndCohortPromotion() {
@@ -86,7 +129,7 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
         grantScholarshipAndCohortPromotion();
         Map<String, String> before = fingerprintOfEveryTable();
 
-        FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL);
+        FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL, HypotheticalPayment.none());
 
         assertThat(fingerprintOfEveryTable()).isEqualTo(before);
         InvoiceIssuingSimulation.InvoiceWouldBeIssued result = (InvoiceIssuingSimulation.InvoiceWouldBeIssued) monthlyInstallmentOf(simulation).simulation();
@@ -96,9 +139,11 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
     }
 
     @Test
-    void theSimulatedAmountAndDueDateAreTheOnesThatTheMonthlyRunThenIssuesEvenIfSimulatedBeforeThePeriod() {
+    void theSimulatedAmountDueDateAndAppliedDiscountAreTheOnesThatTheMonthlyRunThenIssuesEvenIfSimulatedBeforeThePeriod() {
         grantScholarshipAndCohortPromotion();
-        FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL);
+        publishEarlyPayment("50", 1);
+        EarlyPaymentSimulation early = installmentPaidOn(HypotheticalPayment.on(date(2026, 4, 1))).earlyPayment();
+        FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL, HypotheticalPayment.none());
         InvoiceIssuingSimulation.InvoiceWouldBeIssued simulated = (InvoiceIssuingSimulation.InvoiceWouldBeIssued) monthlyInstallmentOf(simulation).simulation();
 
         today(date(2026, 4, 1));
@@ -116,14 +161,86 @@ class FeeSimulationServiceTest extends AbstractInvoiceSequenceTest {
                 where l.program_enrollment_id = ? and l.fee_type = 'MONTHLY_INSTALLMENT' and l.period = ?
                 """, java.time.LocalDate.class, enrollmentId, java.sql.Date.valueOf(APRIL.atDay(1)));
         assertThat(monthlyInstallmentOf(simulation).dueDate()).isEqualTo(issuedDueDate);
+        BigDecimal lineDiscount = jdbcTemplate.queryForObject("""
+                select sum(l.discount_amount) from invoice_line l
+                where l.program_enrollment_id = ? and l.fee_type = 'MONTHLY_INSTALLMENT' and l.period = ?
+                """, BigDecimal.class, enrollmentId, java.sql.Date.valueOf(APRIL.atDay(1)));
+        assertThat(early.appliedDiscount().value().amount()).isEqualByComparingTo(lineDiscount);
     }
 
     @Test
     void withoutDiscountsTheChargeKeepsItsPriceAndListsNoCompetitors() {
-        FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL);
+        FeeSimulation simulation = simulationService.simulateProgramEnrollmentMonth(enrollmentId, APRIL, HypotheticalPayment.none());
 
         InvoiceIssuingSimulation.InvoiceWouldBeIssued result = (InvoiceIssuingSimulation.InvoiceWouldBeIssued) monthlyInstallmentOf(simulation).simulation();
         assertThat(result.discounts()).isEmpty();
         assertThat(result.total()).isEqualTo(result.priceWithMarketing());
+    }
+
+    @Test
+    void givenNoHypotheticalPayment_whenSimulating_thenThereIsNoEarlyPaymentEntry() {
+        publishEarlyPayment("10", 28);
+
+        assertThat(installmentPaidOn(HypotheticalPayment.none()).earlyPayment()).isNull();
+    }
+
+    @Test
+    @Tag("D-577")
+    void givenPaymentOnTheLimitDay_whenSimulating_thenTheEarlyPaymentAppliesAndTheCreditIsItsSaving() {
+        publishEarlyPayment("10", 1);
+        NonNegativeMoney price = priceWithMarketingOf(installmentPaidOn(HypotheticalPayment.none()));
+
+        EarlyPaymentSimulation early = installmentPaidOn(HypotheticalPayment.on(date(2026, 4, 1))).earlyPayment();
+
+        assertThat(early.applies()).isTrue();
+        assertThat(early.credit()).isEqualTo(price.times(Percentage.ofPoints(new BigDecimal("10"))));
+    }
+
+    @Test
+    @Tag("D-577")
+    void givenPaymentTheDayAfterTheLimitDay_whenSimulating_thenItIsDiscardedAfterLimitDay() {
+        publishEarlyPayment("10", 1);
+
+        EarlyPaymentSimulation early = installmentPaidOn(HypotheticalPayment.on(date(2026, 4, 2))).earlyPayment();
+
+        assertThat(early.discardCode()).isEqualTo(EarlyPaymentSimulation.AFTER_LIMIT_DAY);
+    }
+
+    @Test
+    @Tag("D-577")
+    void givenPaymentAfterTheDueDate_whenSimulating_thenItIsDiscardedAsOverdue() {
+        publishEarlyPayment("10", 28);
+        LocalDate dueDate = installmentPaidOn(HypotheticalPayment.none()).dueDate();
+
+        EarlyPaymentSimulation early = installmentPaidOn(HypotheticalPayment.on(dueDate.plusDays(1))).earlyPayment();
+
+        assertThat(early.discardCode()).isEqualTo(EarlyPaymentSimulation.INSTALLMENT_OVERDUE);
+    }
+
+    @Test
+    @Tag("D-577")
+    void givenAScholarshipThatSavesMore_whenSimulating_thenTheEarlyPaymentIsDiscardedAsNotBetter() {
+        grantScholarshipAndCohortPromotion();
+        publishEarlyPayment("10", 1);
+
+        EarlyPaymentSimulation early = installmentPaidOn(HypotheticalPayment.on(date(2026, 4, 1))).earlyPayment();
+
+        assertThat(early.discardCode()).isEqualTo(EarlyPaymentSimulation.NOT_BETTER_THAN_APPLIED);
+    }
+
+    @Test
+    @Tag("D-577")
+    void givenAScholarshipThatSavesLess_whenSimulating_thenTheCreditIsOnlyTheDifference() {
+        grantScholarshipAndCohortPromotion();
+        publishEarlyPayment("50", 1);
+        FeeSimulationService.SimulatedCharge withoutPayment = installmentPaidOn(HypotheticalPayment.none());
+        NonNegativeMoney price = priceWithMarketingOf(withoutPayment);
+        NonNegativeMoney scholarshipSaving = price.minusNotBelowZero(((InvoiceIssuingSimulation.InvoiceWouldBeIssued) withoutPayment.simulation()).total());
+
+        EarlyPaymentSimulation early = installmentPaidOn(HypotheticalPayment.on(date(2026, 4, 1))).earlyPayment();
+
+        assertThat(early.applies()).isTrue();
+        assertThat(early.appliedDiscount()).isEqualTo(scholarshipSaving);
+        assertThat(early.credit()).isEqualTo(price.times(Percentage.ofPoints(new BigDecimal("50"))).minusNotBelowZero(scholarshipSaving));
     }
 }
