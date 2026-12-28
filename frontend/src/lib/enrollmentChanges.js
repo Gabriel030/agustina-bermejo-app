@@ -12,16 +12,15 @@ export function isEnrollmentActionable(status) {
   return ACTIVE_ENROLLMENT_STATUSES.includes(status);
 }
 
-export function permissionsFor(roleBase) {
-  const isStaff = ['preceptor', 'administrativo', 'subdirector', 'director'].includes(roleBase);
-  const canWithdrawWhole = ['administrativo', 'subdirector', 'director'].includes(roleBase);
+export function permissionsFor(codes) {
+  const can = (code) => codes?.has(code) ?? false;
   return {
-    canWithdrawSubject: isStaff,
-    canChangeSection: isStaff,
-    canWithdrawModule: isStaff,
-    canWithdrawProgram: canWithdrawWhole,
-    canWithdrawCourse: canWithdrawWhole,
-    canCompleteCohort: canWithdrawWhole,
+    canWithdrawSubject: can('enrollment.withdraw_subject'),
+    canChangeSection: can('enrollment.change_subject_section'),
+    canWithdrawModule: can('enrollment.withdraw_subject'),
+    canWithdrawProgram: can('enrollment.withdraw_enrollment'),
+    canWithdrawCourse: can('enrollment.withdraw_enrollment'),
+    canCompleteCohort: can('enrollment.complete_program_enrollment_cohort'),
   };
 }
 

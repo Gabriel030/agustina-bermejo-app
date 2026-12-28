@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTable } from '@/components/table/DataTable';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { WaitlistEntryMenu } from '@/features/enrollment/components/WaitlistEntryMenu';
 import { WaitlistVerdictPill } from '@/features/enrollment/components/WaitlistVerdictPill';
 import {
@@ -190,7 +191,8 @@ function IconNotice({ icon: Icon, tone, children }) {
 
 export function ListaDeEsperaDetalle() {
   const { kind, id } = useParams();
-  const { activeRole, roleBase } = useActiveRole();
+  const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
   const [tab, setTab] = useState('queue');
   const validKind = KINDS.includes(kind);
   const queue = useWaitlistQueue(validKind ? kind : null, id);
@@ -212,7 +214,8 @@ export function ListaDeEsperaDetalle() {
   }
 
   const data = queue.data;
-  const isReadOnly = activeRole === 'PRECEPTOR';
+  const canManage = permissionCodes?.has('enrollment.manage_waitlist') ?? false;
+  const isReadOnly = permissionCodes != null && !canManage;
   const hasFreeSeat = data.free != null && data.free > 0 && data.waiting > 0;
 
   return (
@@ -251,7 +254,7 @@ export function ListaDeEsperaDetalle() {
           <TabsTrigger value="history" className="h-full md:h-[calc(100%-1px)]">Historial</TabsTrigger>
         </TabsList>
         <TabsContent value="queue" className="mt-0">
-          <QueueTab queue={data} canAct={!isReadOnly} />
+          <QueueTab queue={data} canAct={canManage} />
         </TabsContent>
         <TabsContent value="history" className="mt-0">
           <HistoryTab kind={kind} id={id} active={tab === 'history'} />
