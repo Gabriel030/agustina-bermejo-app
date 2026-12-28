@@ -62,9 +62,13 @@ class EarlyPaymentCreditIT extends AbstractLateFeeScenarioIT {
     }
 
     private void publishEarlyPayment(int year, String points, Money capPerInvoice) {
+        publishEarlyPayment(year, points, capPerInvoice, LIMIT_DAY);
+    }
+
+    private void publishEarlyPayment(int year, String points, Money capPerInvoice, int limitDay) {
         DiscountDefinitionDraft draft = new DiscountDefinitionDraft("Pronto pago " + year + " " + points, DiscountDefinitionType.EARLY_PAYMENT, InvoiceType.MONTHLY_INSTALLMENT,
                 new MonetaryAdjustment.Proportional(Percentage.ofPoints(new BigDecimal(points))), null, d(year, 1, 1), null, 1, capPerInvoice, null, null, null, null, null, null,
-                LIMIT_DAY);
+                limitDay);
         definitionRepository.save(DiscountDefinition.publishDiscountDefinition(draft, person.getId(), Instant.now()));
     }
 
@@ -102,6 +106,29 @@ class EarlyPaymentCreditIT extends AbstractLateFeeScenarioIT {
         assertThat(grantsOf(invoice)).hasSize(1);
         assertThat((BigDecimal) grantsOf(invoice).get(0).get("credit_amount")).isEqualByComparingTo("10000.00");
         assertThat((BigDecimal) grantsOf(invoice).get(0).get("applied_discount")).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void givenALimitDayAfterTheDueDate_whenPaidAfterTheDueDate_thenNothingIsCredited() {
+        arrange(2520);
+        publishEarlyPayment(2520, "10", null, 28);
+        Invoice invoice = marchInstallmentWithScholarship(2520, "0.00");
+
+        payOn(invoice, d(2520, 3, 25));
+
+        assertThat(earlyPaymentNotesOf(invoice)).isEmpty();
+        assertThat(grantsOf(invoice)).isEmpty();
+    }
+
+    @Test
+    void givenALimitDayAfterTheDueDate_whenPaidOnTheDueDate_thenTheCreditIsEmitted() {
+        arrange(2521);
+        publishEarlyPayment(2521, "10", null, 28);
+        Invoice invoice = marchInstallmentWithScholarship(2521, "0.00");
+
+        payOn(invoice, d(2521, 3, 20));
+
+        assertThat(earlyPaymentNotesOf(invoice)).hasSize(1);
     }
 
     @Test

@@ -196,6 +196,7 @@ export function CartesianChart({
   rowColor,
   valueLabelFormatter,
   domainMax,
+  yDomain,
   toggleableLegend = false,
   defaultTable = false,
 }) {
@@ -291,6 +292,7 @@ export function CartesianChart({
               <YAxis
                 yAxisId={LEFT_AXIS}
                 hide={valueLabels}
+                domain={yDomain}
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}

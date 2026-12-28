@@ -73,6 +73,8 @@ class PlatformInstanceLastReportIT extends AbstractIntegrationTest {
         jdbc.update("delete from platform_instance_sample");
         jdbc.update("delete from platform_institute_module");
         jdbc.update("delete from platform_institute_credential");
+        jdbc.update("delete from platform_instance_health_event");
+        jdbc.update("delete from platform_instance_health");
         jdbc.update("delete from platform_institute");
     }
 

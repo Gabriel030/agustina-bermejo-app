@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
 import { resetCircuits, setRetrySleep } from '@/api/client';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { instituteHealthStatus, platformOverview } from '@/test/fixtures/platformInstanceReport';
+import { platformOverviewFailingHandler, platformOverviewHandler } from '@/test/mocks/platformInstanceReportHandlers';
 import { Institutos } from './Institutos';
 
 const API = 'http://localhost:8080';
@@ -21,6 +23,8 @@ function institute(id, overrides = {}) {
     appVersion: '1.42.0',
     lastSeenAt: '2026-12-18T10:02:00',
     connectionState: 'CONNECTED',
+    health: instituteHealthStatus(),
+    lastReportAt: '2026-12-18T10:02:00',
     modules: [{ code: 'BILLING', enabled: true, mode: 'FULL', version: 3 }],
     pendingChanges: [],
     ...overrides,
@@ -56,7 +60,7 @@ describe('Institutos', () => {
       http.get(INSTITUTES_URL, () =>
         HttpResponse.json([
           institute(1),
-          institute(2, { connectionState: 'OFFLINE', pendingChanges: [{ changeId: 5, code: 'ANALYTICS', enabled: true, requestedAt: '2026-12-18T10:00:00' }] }),
+          institute(2, { connectionState: 'OFFLINE', health: instituteHealthStatus('OFFLINE', ['Sin reporte hace 20 min (umbral: 15 min)']), pendingChanges: [{ changeId: 5, code: 'ANALYTICS', enabled: true, requestedAt: '2026-12-18T10:00:00' }] }),
         ]),
       ),
     );
@@ -64,8 +68,9 @@ describe('Institutos', () => {
 
     expect(await screen.findByRole('heading', { name: 'Institutos' })).toBeInTheDocument();
     expect(await screen.findByText('Instituto 1')).toBeInTheDocument();
-    expect(screen.getByText('Conectado')).toBeInTheDocument();
+    expect(screen.getAllByText('Todo bien').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Sin conexión').length).toBeGreaterThan(0);
+    expect(screen.getByText('Sin reporte hace 20 min (umbral: 15 min)')).toBeInTheDocument();
     expect(screen.getByText('1 cambio pendiente')).toBeInTheDocument();
     expect(screen.getAllByText('Facturación').length).toBeGreaterThan(0);
   });
@@ -111,23 +116,99 @@ describe('Institutos', () => {
     expect(await screen.findByText(/https:\/\/instituto1\.example\.org · pc-servidor/)).toBeInTheDocument();
   });
 
-  it('filtersByConnectionStateFromTheSegmentedControl', async () => {
-    server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([institute(1), institute(2, { connectionState: 'OFFLINE' })])));
-    const user = userEvent.setup();
-    renderPage();
+it('filtersOfflineInstitutesFromTheSegmentedControl', async () => {
+  server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([institute(1), institute(2, { health: instituteHealthStatus('OFFLINE') })])));
+  const user = userEvent.setup();
+  renderPage();
 
-    await screen.findByText('Instituto 1');
-    await user.click(screen.getByRole('button', { name: /Sin conexión/ }));
-    expect(screen.queryByText('Instituto 1')).not.toBeInTheDocument();
-    expect(screen.getByText('Instituto 2')).toBeInTheDocument();
-  });
+  await screen.findByText('Instituto 1');
+  await user.click(screen.getByRole('button', { name: /Sin conexión/ }));
+  expect(screen.queryByText('Instituto 1')).not.toBeInTheDocument();
+  expect(screen.getByText('Instituto 2')).toBeInTheDocument();
+});
+
+it('filtersInstitutesThatNeedAttentionIncludingWarningCriticalAndDelayed', async () => {
+  const institutes = [
+    institute(1),
+    institute(2, { health: instituteHealthStatus('WARNING') }),
+    institute(3, { health: instituteHealthStatus('CRITICAL') }),
+    institute(4, { health: instituteHealthStatus('STALE') }),
+    institute(5, { health: instituteHealthStatus('OFFLINE') }),
+  ];
+  server.use(http.get(INSTITUTES_URL, () => HttpResponse.json(institutes)));
+  const user = userEvent.setup();
+  renderPage();
+
+  await screen.findByText('Instituto 1');
+  await user.click(screen.getByRole('button', { name: /Con atención/ }));
+  expect(screen.queryByText('Instituto 1')).not.toBeInTheDocument();
+  expect(screen.queryByText('Instituto 5')).not.toBeInTheDocument();
+  ['Instituto 2', 'Instituto 3', 'Instituto 4'].forEach((name) => expect(screen.getByText(name)).toBeInTheDocument());
+});
+
+it('computesTheFilterCountersOnTheSelectedEnvironmentOnly', async () => {
+  server.use(
+    listInstitutesFilteredByEnvironment([
+      institute(1, { health: instituteHealthStatus('WARNING') }),
+      institute(2, { environment: 'DEV', health: instituteHealthStatus('OFFLINE') }),
+      institute(3, { environment: 'DEV', health: instituteHealthStatus('OFFLINE') }),
+    ]),
+  );
+  const user = userEvent.setup();
+  renderPage();
+
+  await screen.findByText('Instituto 1');
+  expect(screen.getByRole('button', { name: /Con atención/ })).toHaveTextContent(/Con atención\s*1/);
+  expect(screen.getByRole('button', { name: /Sin conexión/ })).toHaveTextContent(/Sin conexión\s*0/);
+
+  await user.click(screen.getByRole('tab', { name: 'Desarrollo' }));
+  await screen.findByText('Instituto 2');
+  expect(screen.getByRole('button', { name: /Con atención/ })).toHaveTextContent(/Con atención\s*0/);
+  expect(screen.getByRole('button', { name: /Sin conexión/ })).toHaveTextContent(/Sin conexión\s*2/);
+});
+
+it('showsTheLastReportAgeInsteadOfAnAbsoluteDate', async () => {
+  const reportedFiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([institute(1, { lastReportAt: reportedFiveMinutesAgo }), institute(2, { lastReportAt: null, health: instituteHealthStatus('NEVER') })])));
+  renderPage();
+
+  expect(await screen.findByText('hace 5 min')).toBeInTheDocument();
+  expect(screen.getByText('Nunca')).toBeInTheDocument();
+});
+
+it('showsTheOverviewStripWithCountsPerStateAndTheInstancesThatNeedAttention', async () => {
+  server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([institute(1)])), platformOverviewHandler());
+  renderPage();
+
+  const strip = within(await screen.findByRole('region', { name: 'Resumen de salud de Producción' }));
+  expect(strip.getByText('Reporte atrasado')).toBeInTheDocument();
+  expect(strip.getByRole('heading', { name: 'Requieren atención' })).toBeInTheDocument();
+  expect(strip.getByRole('link', { name: 'Instituto Norte' })).toHaveAttribute('href', '/platform_admin/institutos/2');
+  expect(strip.getByText('Disco libre 21 % (amarillo < 25 %) (+1)')).toBeInTheDocument();
+});
+
+it('hidesTheAttentionListWhenNothingNeedsAttention', async () => {
+  server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([institute(1)])), platformOverviewHandler(platformOverview({ total: 1, counts: { OK: 1, WARNING: 0, CRITICAL: 0, STALE: 0, OFFLINE: 0, NEVER: 0 }, attention: [] })));
+  renderPage();
+
+  const strip = within(await screen.findByRole('region', { name: 'Resumen de salud de Producción' }));
+  expect(strip.queryByRole('heading', { name: 'Requieren atención' })).not.toBeInTheDocument();
+});
+
+it('showsARetryableErrorWhenTheOverviewFailsWithoutBlockingTheList', async () => {
+  server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([institute(1)])), platformOverviewFailingHandler);
+  renderPage();
+
+  expect(await screen.findByText('No pudimos cargar el resumen de salud')).toBeInTheDocument();
+  expect(screen.getByText('Instituto 1')).toBeInTheDocument();
+});
 
   it('showsTheEmptyStateWithARegisterAction', async () => {
     server.use(http.get(INSTITUTES_URL, () => HttpResponse.json([])));
     renderPage();
 
     expect(await screen.findByText('Todavía no registraste ningún instituto en producción')).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Filtrar por estado de conexión' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Filtrar por estado de salud' })).not.toBeInTheDocument();
   });
 
   it('explainsThatThePanelIsNotEnabledWhenTheServerAnswersNotFound', async () => {

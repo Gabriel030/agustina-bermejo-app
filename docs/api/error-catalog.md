@@ -208,6 +208,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_JUSTIFICATION_INPUT` | no | `InvalidJustificationInputException` | attendance |
 | `INVALID_LATE_PAYMENT_SETTINGS` | no | `InvalidLatePaymentSettingsException` | billing |
 | `INVALID_MARKETING_DISCOUNT` | no | `InvalidMarketingDiscountException` | billing |
+| `INVALID_METRICS_RANGE` | no | `InvalidMetricsRangeException` | platform |
 | `INVALID_MONTH_RANGE` | no | `InvalidMonthRangeException` | billing |
 | `INVALID_MONTH_RANGE` | no | `InvalidMonthRangeException` | notification |
 | `INVALID_PASSKEY_CHALLENGE` | no | `InvalidPasskeyChallengeException` | identity |
@@ -220,6 +221,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_PROGRAM_SUBJECT_CATEGORY` | no | `InvalidProgramSubjectCategoryException` | academicstructure |
 | `INVALID_REGISTRATION_WINDOW` | no | `InvalidRegistrationWindowException` | academicstructure |
 | `INVALID_RESOLVED_APPLICATION_STATUS` | no | `InvalidResolvedApplicationStatusException` | enrollment |
+| `INVALID_ROUTE_QUERY` | no | `InvalidRouteQueryException` | platform |
 | `INVALID_SCHOLARSHIP_PERIOD` | no | `InvalidScholarshipPeriodException` | billing |
 | `INVALID_SECTION_CHANGE` | no | `InvalidSectionChangeException` | enrollment |
 | `INVALID_SECTION_EVALUATION_CONFIG_TRANSITION` | no | `InvalidSectionEvaluationConfigTransitionException` | evaluation |
@@ -318,6 +320,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `TERM_ENROLLMENT_WINDOW_REQUIRED` | no | `TermEnrollmentWindowRequiredException` | shared |
 | `TERM_YEAR_MISMATCH` | no | `TermYearMismatchException` | academicstructure |
 | `UNKNOWN_AUDIENCE_SEGMENT` | no | `UnknownAudienceSegmentException` | announcement |
+| `UNKNOWN_METRIC` | no | `UnknownMetricException` | platform |
 | `UNSUPPORTED_CURRENCY` | no | `UnsupportedCurrencyException` | shared |
 | `UNSUPPORTED_FILE_TYPE` | no | `UnsupportedFileTypeException` | shared |
 | `VERIFIED_PAYMENT_AMOUNT_INVALID` | no | `VerifiedPaymentAmountInvalidException` | billing |

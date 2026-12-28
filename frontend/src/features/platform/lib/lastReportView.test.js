@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAge, formatUptime, isReportStale, milliseconds, percentOf, reportAgeSeconds } from './lastReportView';
+import { formatAge, formatUptime, milliseconds, percentOf, reportAgeSeconds } from './lastReportView';
 
 const NOW = new Date('2026-12-25T12:00:00Z').getTime();
 const report = (overrides = {}) => ({ sampledAt: '2026-12-25T11:59:00Z', receivedAt: '2026-12-25T11:59:10Z', intervalSeconds: 60, ...overrides });
@@ -11,15 +11,6 @@ describe('lastReportView', () => {
 
   it('ageFallsBackToTheSampleWhenReceptionIsMissing', () => {
     expect(reportAgeSeconds(report({ receivedAt: null }), NOW)).toBe(60);
-  });
-
-  it('reportIsStaleOnlyBeyondThreeIntervals', () => {
-    expect(isReportStale(report({ receivedAt: '2026-12-25T11:57:00Z' }), NOW)).toBe(false);
-    expect(isReportStale(report({ receivedAt: '2026-12-25T11:56:59Z' }), NOW)).toBe(true);
-  });
-
-  it('missingIntervalAssumesSixtySeconds', () => {
-    expect(isReportStale(report({ intervalSeconds: null, receivedAt: '2026-12-25T11:56:00Z' }), NOW)).toBe(true);
   });
 
   it.each([
