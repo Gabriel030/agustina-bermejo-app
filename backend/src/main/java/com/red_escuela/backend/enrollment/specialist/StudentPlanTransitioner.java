@@ -9,7 +9,7 @@ import com.red_escuela.backend.enrollment.events.EnrollmentPlanTransitionedEvent
 import com.red_escuela.backend.enrollment.exception.PlanMappingNotPublishedException;
 import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotFoundException;
 import com.red_escuela.backend.enrollment.exception.PlanTransitionCandidateNotFoundException;
-import com.red_escuela.backend.enrollment.exception.ProgramEnrollmentNotFoundException;
+import com.red_escuela.backend.enrollment.api.ProgramEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.plantransition.EnrollmentPlanTransition;
 import com.red_escuela.backend.enrollment.plantransition.EnrollmentPlanTransitionItem;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionBatch;
@@ -26,7 +26,7 @@ import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
-import com.red_escuela.backend.shared.audit.AuditTrail;
+import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;

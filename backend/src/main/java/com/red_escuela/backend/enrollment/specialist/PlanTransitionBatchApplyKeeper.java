@@ -14,7 +14,7 @@ import com.red_escuela.backend.enrollment.repository.PlanTransitionCandidateRepo
 import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
-import com.red_escuela.backend.shared.audit.AuditTrail;
+import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
