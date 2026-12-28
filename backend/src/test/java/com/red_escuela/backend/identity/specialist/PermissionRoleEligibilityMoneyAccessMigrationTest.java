@@ -1,6 +1,8 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.entity.MoneyAccess;
 import com.red_escuela.backend.identity.entity.Permission;
+import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.testsupport.MigrationTestDatabase;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -32,7 +34,7 @@ class PermissionRoleEligibilityMoneyAccessMigrationTest {
             moneyAccessByRole.forEach((roleName, moneyAccess) -> {
                 boolean expected = !"NONE".equals(moneyAccess);
                 billingPermissions.forEach(permission ->
-                        assertThat(PermissionRoleEligibility.isEligible(permission, roleName))
+                        assertThat(PermissionRoleEligibility.isEligible(permission, roleWith(roleName, moneyAccess)))
                                 .as("%s on %s", roleName, permission.getCode())
                                 .isEqualTo(expected));
             });
@@ -52,11 +54,18 @@ class PermissionRoleEligibilityMoneyAccessMigrationTest {
             moneyAccessByRole.forEach((roleName, moneyAccess) -> {
                 boolean expected = "FINANCE".equals(moneyAccess);
                 financePermissions.forEach(permission ->
-                        assertThat(PermissionRoleEligibility.isEligible(permission, roleName))
+                        assertThat(PermissionRoleEligibility.isEligible(permission, roleWith(roleName, moneyAccess)))
                                 .as("%s on %s", roleName, permission.getCode())
                                 .isEqualTo(expected));
             });
         }
+    }
+
+    private Role roleWith(String roleName, String moneyAccess) {
+        Role role = new Role();
+        role.setName(roleName);
+        role.setMoneyAccess(MoneyAccess.valueOf(moneyAccess));
+        return role;
     }
 
     private Map<String, String> moneyAccessByRole(JdbcTemplate jdbc) {
