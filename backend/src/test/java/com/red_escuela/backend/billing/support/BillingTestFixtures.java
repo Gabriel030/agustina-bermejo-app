@@ -176,6 +176,7 @@ public final class BillingTestFixtures {
         private InvoicePaymentStatus status = InvoicePaymentStatus.PENDING;
         private Money scholarshipAmount;
         private Money marketingDiscountAmount;
+        private InvoiceIssuingReason issuingReason;
         private Consumer<Invoice> customization = invoice -> {
         };
 
@@ -227,6 +228,11 @@ public final class BillingTestFixtures {
             return this;
         }
 
+        public InvoiceFixture issuedFor(InvoiceIssuingReason issuingReason) {
+            this.issuingReason = issuingReason;
+            return this;
+        }
+
         public InvoiceFixture pending() {
             return inState(InvoicePaymentStatus.PENDING);
         }
@@ -253,6 +259,11 @@ public final class BillingTestFixtures {
             return inTransaction(this::issue);
         }
 
+        private InvoiceIssuingReason defaultReason() {
+            return feeType == FeeType.MONTHLY_INSTALLMENT ? InvoiceIssuingReason.MONTHLY_RUN
+                    : feeType == FeeType.ENROLLMENT_FEE ? InvoiceIssuingReason.ENROLLMENT_FEE_ON_DEMAND : InvoiceIssuingReason.AD_HOC_CHARGE;
+        }
+
         private Invoice issue() {
             bean(jakarta.persistence.EntityManager.class).flush();
             Long studentId = (student != null ? student : programEnrollment != null ? programEnrollment.getStudent() : courseEnrollment.getStudent()).getId();
@@ -261,8 +272,7 @@ public final class BillingTestFixtures {
             Long priceVersionId = priceVersionId(person.getId());
             ChargeKey key = new ChargeKey("FX:" + UUID.randomUUID());
             InvoiceType invoiceType = InvoiceType.valueOf(feeType.name());
-            InvoiceIssuingReason reason = feeType == FeeType.MONTHLY_INSTALLMENT ? InvoiceIssuingReason.MONTHLY_RUN
-                    : feeType == FeeType.ENROLLMENT_FEE ? InvoiceIssuingReason.ENROLLMENT_FEE_ON_DEMAND : InvoiceIssuingReason.AD_HOC_CHARGE;
+            InvoiceIssuingReason reason = issuingReason != null ? issuingReason : defaultReason();
             InvoiceDraftHeader header = new InvoiceDraftHeader(account.getId(), baseAmount.currency(), InvoiceDocumentType.INVOICE, invoiceType, reason, null);
             InvoiceLineDraft line = new InvoiceLineDraft(feeType, feeType == FeeType.MONTHLY_INSTALLMENT ? "Cuota " + period : feeType.name() + " " + period, period,
                     programEnrollment == null ? null : programEnrollment.getId(), courseEnrollment == null ? null : courseEnrollment.getId(), null, null,

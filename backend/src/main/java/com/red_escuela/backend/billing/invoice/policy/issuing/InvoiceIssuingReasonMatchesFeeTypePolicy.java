@@ -29,7 +29,7 @@ public final class InvoiceIssuingReasonMatchesFeeTypePolicy implements Policy<In
             case AD_HOC_CHARGE -> AD_HOC_FEE_TYPES.contains(feeType);
             case PROGRAM_ADMISSION, ENROLLMENT_FEE_ADVANCE -> feeType == FeeType.ENROLLMENT_FEE;
             case COURSE_ADMISSION -> feeType == FeeType.MONTHLY_INSTALLMENT;
-            case MONTHLY_RUN, COURSE_MONTHLY_RUN, PAYMENT_PLAN_SELECTION, REACTIVATION, ENROLLMENT_FEE_ON_DEMAND, YEAR_CONFIGURATION_CHANGE ->
+            case MONTHLY_RUN, COURSE_MONTHLY_RUN, COURSE_UPFRONT_RUN, PAYMENT_PLAN_SELECTION, REACTIVATION, ENROLLMENT_FEE_ON_DEMAND, YEAR_CONFIGURATION_CHANGE ->
                     REGULAR_FEE_TYPES.contains(feeType);
             case ANNUAL_UPFRONT_PAYMENT, LATE_FEE -> false;
         };

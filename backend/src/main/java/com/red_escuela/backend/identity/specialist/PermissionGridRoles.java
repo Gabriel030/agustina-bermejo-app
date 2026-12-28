@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component
 public class PermissionGridRoles {
@@ -26,6 +29,13 @@ public class PermissionGridRoles {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null && authentication.isAuthenticated()
                 && AuthenticatedRoles.has(authentication, DIRECTOR);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Role> byName() {
+        return roleRepository.findAll().stream()
+                .filter(role -> !PLATFORM_ADMIN.equals(role.getName()))
+                .collect(Collectors.toMap(Role::getName, Function.identity()));
     }
 
     @Transactional(readOnly = true)

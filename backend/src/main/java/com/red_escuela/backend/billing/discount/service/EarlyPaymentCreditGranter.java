@@ -137,6 +137,7 @@ public class EarlyPaymentCreditGranter {
 
     private static boolean isPaidMonthlyInstallment(Invoice invoice) {
         return invoice.getInvoiceType() == InvoiceType.MONTHLY_INSTALLMENT
+                && !invoice.getIssuingReason().isUpfrontInstallment()
                 && invoice.getDocumentStatus() == InvoiceDocumentStatus.ISSUED
                 && invoice.getPaymentStatus() == InvoicePaymentStatus.PAID;
     }

@@ -27,7 +27,7 @@ class InvoiceIssuingPoliciesTest {
     @Tag("D-050")
     @CsvSource({
             "MONTHLY_INSTALLMENT,MONTHLY_RUN,true", "ENROLLMENT_FEE,MONTHLY_RUN,true", "EXAM_FEE,MONTHLY_RUN,false",
-            "MONTHLY_INSTALLMENT,COURSE_MONTHLY_RUN,true", "ENROLLMENT_FEE,PAYMENT_PLAN_SELECTION,true", "MONTHLY_INSTALLMENT,REACTIVATION,true",
+            "MONTHLY_INSTALLMENT,COURSE_MONTHLY_RUN,true", "MONTHLY_INSTALLMENT,COURSE_UPFRONT_RUN,true", "EXAM_FEE,COURSE_UPFRONT_RUN,false", "ENROLLMENT_FEE,PAYMENT_PLAN_SELECTION,true", "MONTHLY_INSTALLMENT,REACTIVATION,true",
             "ENROLLMENT_FEE,ENROLLMENT_FEE_ON_DEMAND,true", "MONTHLY_INSTALLMENT,YEAR_CONFIGURATION_CHANGE,true",
             "EXAM_FEE,AD_HOC_CHARGE,true", "RETAKEN_SUBJECT_FEE,AD_HOC_CHARGE,true", "DEGREE_ISSUANCE_FEE,AD_HOC_CHARGE,true",
             "ADMINISTRATIVE_FEE,AD_HOC_CHARGE,true", "MONTHLY_INSTALLMENT,AD_HOC_CHARGE,false", "ENROLLMENT_FEE,AD_HOC_CHARGE,false",
@@ -83,6 +83,16 @@ class InvoiceIssuingPoliciesTest {
         assertThat(slotPolicy.evaluateRule(context(complete, Currency.ARS, null, null)).allowed()).isTrue();
         assertThat(recipientPolicy.evaluateRule(context(withoutEnrollment, Currency.ARS, null, null)).code()).isEqualTo("ENROLLMENT_REQUIRED");
         assertThat(recipientPolicy.evaluateRule(context(complete, Currency.ARS, null, null)).allowed()).isTrue();
+    }
+
+    @Test
+    @Tag("D-576")
+    void anUpfrontCourseInstallmentWithoutAnEnrollmentIsRejected() {
+        ChargeRecipientMatchesEnrollmentPolicy recipientPolicy = new ChargeRecipientMatchesEnrollmentPolicy();
+        InvoiceIssuingRequest withoutEnrollment = new InvoiceIssuingRequest(1L, null, null, null, 3L, null, FeeType.MONTHLY_INSTALLMENT, java.time.YearMonth.of(2028, 2),
+                TODAY, TODAY, InvoiceIssuingReason.COURSE_UPFRONT_RUN, null, null, null, false, null, null, null, null, null, ACTOR);
+
+        assertThat(recipientPolicy.evaluateRule(context(withoutEnrollment, Currency.ARS, null, null)).code()).isEqualTo("ENROLLMENT_REQUIRED");
     }
 
     @Test
