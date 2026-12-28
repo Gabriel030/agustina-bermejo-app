@@ -207,7 +207,7 @@ describe('PreceptorMesaExamen', () => {
 
       expect(await screen.findByRole('heading', { level: 1, name: 'Mesas de examen' })).toBeInTheDocument();
       expect(screen.getByText('Llamados agendados, cerrados y cancelados.')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Nuevo llamado' })).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: 'Nuevo llamado' })).toBeInTheDocument();
       expect(screen.getByRole('group', { name: 'Filtrar por estado' })).not.toContainElement(screen.getByRole('link', { name: 'Nuevo llamado' }));
     });
 
@@ -284,7 +284,7 @@ describe('PreceptorMesaExamen', () => {
       await user.click(await screen.findByRole('button', { name: /^Canceladas/ }));
 
       expect(await screen.findByText('Todavía no hay mesas canceladas')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Nuevo llamado' })).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: 'Nuevo llamado' })).toBeInTheDocument();
       expect(screen.getByRole('group', { name: 'Filtrar por estado' })).toBeInTheDocument();
     });
 
