@@ -16,7 +16,6 @@ import com.red_escuela.backend.enrollment.plantransition.PlanTransitionBatch;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionCandidate;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionDecision;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionResult;
-import com.red_escuela.backend.enrollment.policy.EnrollmentPlanTransitionItemPolicy;
 import com.red_escuela.backend.enrollment.policy.TransitionStudentFacts;
 import com.red_escuela.backend.enrollment.repository.EnrollmentPlanTransitionRepository;
 import com.red_escuela.backend.enrollment.repository.PlanTransitionBatchRepository;
@@ -38,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class StudentPlanTransitioner {
 
-    private final EnrollmentPlanTransitionItemPolicy itemPolicy = new EnrollmentPlanTransitionItemPolicy();
+    private final EnrollmentPlanTransitionItemAssembler itemAssembler = new EnrollmentPlanTransitionItemAssembler();
     private final PlanTransitionBatchRepository batchRepository;
     private final PlanTransitionCandidateRepository candidateRepository;
     private final EnrollmentPlanTransitionRepository transitionRepository;
@@ -113,7 +112,7 @@ public class StudentPlanTransitioner {
     private void move(PlanTransitionBatch batch, PlanTransitionCandidate candidate, ProgramEnrollment enrollment,
                       TransitionStudentFacts facts) {
         Long enrollmentId = enrollment.getId();
-        List<EnrollmentPlanTransitionItem> items = itemPolicy.itemsOf(facts.simulation(),
+        List<EnrollmentPlanTransitionItem> items = itemAssembler.itemsOf(facts.simulation(),
                 publishedPlanMappingFinder.findItems(batch.getFromPlanId(), batch.getToPlanId()),
                 subjectApprovalLookup.findHistory(enrollmentId),
                 factsReader.findOpenCoursework(enrollmentId, facts.today()),

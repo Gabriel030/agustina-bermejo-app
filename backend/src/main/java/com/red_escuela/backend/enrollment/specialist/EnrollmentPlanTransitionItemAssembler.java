@@ -1,4 +1,4 @@
-package com.red_escuela.backend.enrollment.policy;
+package com.red_escuela.backend.enrollment.specialist;
 
 import com.red_escuela.backend.academicstructure.api.PlanMappingItemView;
 import com.red_escuela.backend.enrollment.api.ApprovalSource;
@@ -8,6 +8,9 @@ import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.plantransition.EnrollmentPlanTransitionItem;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionItemOutcome;
 import com.red_escuela.backend.shared.domain.Grade;
+import com.red_escuela.backend.enrollment.policy.PendingState;
+import com.red_escuela.backend.enrollment.policy.PendingSubjectView;
+import com.red_escuela.backend.enrollment.policy.TransitionCourseStatus;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -17,7 +20,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 
-public class EnrollmentPlanTransitionItemPolicy {
+public class EnrollmentPlanTransitionItemAssembler {
 
     public List<EnrollmentPlanTransitionItem> itemsOf(List<PendingSubjectView> simulation,
                                                       List<PlanMappingItemView> mapping,

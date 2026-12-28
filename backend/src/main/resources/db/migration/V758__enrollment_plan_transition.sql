@@ -11,9 +11,9 @@ create table enrollment_plan_transition (
     actor_person_id bigint references person (id),
     happened_at timestamp not null,
     reverted_by_transition_id bigint references enrollment_plan_transition (id),
-    constraint ck_enrollment_plan_transition_kind
+    constraint enrollment_plan_transition_kind_enum
         check (kind in ('BATCH', 'INDIVIDUAL', 'REVERT', 'COHORT_REPOINT', 'IMPORT_BACKFILL')),
-    constraint ck_enrollment_plan_transition_status check (status in ('APPLIED', 'REVERTED')),
+    constraint enrollment_plan_transition_status_enum check (status in ('APPLIED', 'REVERTED')),
     constraint ck_enrollment_plan_transition_actor check (kind = 'IMPORT_BACKFILL' or actor_person_id is not null)
 );
 
@@ -37,7 +37,8 @@ create table enrollment_plan_transition_item (
     approved_on date,
     grade numeric(4, 2),
     legacy_prerequisites boolean not null default false,
-    constraint ck_enrollment_plan_transition_item_outcome check (outcome in ('KEPT_APPROVED', 'TRANSFERRED_APPROVAL',
+    constraint enrollment_plan_transition_item_approval_source_enum check (approval_source in ('COURSEWORK', 'EQUIVALENCE')),
+    constraint enrollment_plan_transition_item_outcome_enum check (outcome in ('KEPT_APPROVED', 'TRANSFERRED_APPROVAL',
         'STILL_REQUIRED', 'NEWLY_REQUIRED', 'NO_LONGER_REQUIRED', 'KEPT_OUT_OF_PLAN', 'REGULARITY_CARRIED',
         'LEGACY_FINAL_ALLOWED'))
 );
