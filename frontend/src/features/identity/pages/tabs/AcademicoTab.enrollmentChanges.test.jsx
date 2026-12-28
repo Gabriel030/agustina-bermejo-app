@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -57,6 +58,7 @@ const CANDIDATES = [
 
 function mockStudent() {
   server.use(
+    permissionsOf(() => auth.usuario.roles),
     http.get(`${API}/students/9`, () => HttpResponse.json(studentFixture({ id: 9, nombre: 'Valentina', apellido: 'Suárez', status: 'ACTIVE' }))),
     http.get(`${API}/students/9/program-enrollments`, () =>
       HttpResponse.json([{ id: 4, programId: 2, programName: 'Tecnicatura en Gestión Cultural', status: 'ENROLLED', enrollmentDate: '2026-03-01', studentId: 9 }])),
@@ -104,6 +106,7 @@ describe('AcademicoTab enrollment changes', () => {
   it('blocks a short reason and sends the trimmed reason when withdrawing a subject', async () => {
     let body = null;
     server.use(
+      permissionsOf(() => auth.usuario.roles),
       http.post(`${API}/section-enrollments/11/withdraw`, async ({ request }) => {
         body = await request.json();
         return new HttpResponse(null, { status: 204 });
@@ -139,6 +142,7 @@ describe('AcademicoTab enrollment changes', () => {
 
   it('changes the section in two steps and shows the overlap error inside the panel', async () => {
     server.use(
+      permissionsOf(() => auth.usuario.roles),
       http.post(`${API}/section-enrollments/11/change-section`, () =>
         HttpResponse.json(
           { code: 'SECTION_SCHEDULE_OVERLAP', retryable: false, details: { conflictingSubject: 'Álgebra', day: 'martes', from: '10:00', to: '12:00' } },

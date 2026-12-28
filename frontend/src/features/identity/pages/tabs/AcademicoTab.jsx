@@ -9,8 +9,8 @@ import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
-import { useAuth } from '@/context/AuthContext';
-import { useActiveRole } from '@/hooks/useActiveRole';
+import { useCan } from '@/hooks/useCan';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { FaltasDeMateria } from '@/features/attendance';
 import { EnrollmentPicker } from '@/features/identity/components/EnrollmentPicker';
 import { EnrollmentActionsMenu } from '@/features/identity/components/EnrollmentActionsMenu';
@@ -179,11 +179,8 @@ function PendingList({ title, items }) {
   );
 }
 
-const REGULARITY_VIEWER_ROLES = ['ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'];
-
 function RegularityLine({ programEnrollmentId }) {
-  const { usuario } = useAuth();
-  const canView = (usuario?.roles ?? []).some((role) => REGULARITY_VIEWER_ROLES.includes(role));
+  const canView = useCan('certificate.regular_view');
   const { data } = useStudentRegularity('PROGRAM', programEnrollmentId, canView);
   if (!canView || !data) return null;
   const { label, tone, details } = describeRegularity(data);
@@ -422,8 +419,8 @@ function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
 
 export function AcademicoTab({ studentId, enrollmentKey, onEnrollmentChange, onViewGrades, absences }) {
   const { options, isLoading, isError, refetch } = useEnrollmentOptions(studentId);
-  const { roleBase } = useActiveRole();
-  const permissions = useMemo(() => permissionsFor(roleBase), [roleBase]);
+  const { permissionCodes } = useMyPermissions();
+  const permissions = useMemo(() => permissionsFor(permissionCodes), [permissionCodes]);
   const flow = useEnrollmentChangeFlow(studentId);
 
   if (isLoading) {
