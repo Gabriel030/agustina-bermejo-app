@@ -4,7 +4,7 @@ section: first-day
 roles: [alumno, docente, preceptor, administrativo, subdirector, director, platform_admin]
 status: publicado
 screens: ["/perfil", "/login"]
-last_review: 2026-12-24
+last_review: 2026-12-28
 ---
 
 ## Para qué sirve
@@ -19,6 +19,8 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 
 **Activar la huella en un dispositivo**
 
+Desde la segunda vez que ingresás con tu contraseña, en Inicio aparece el aviso «Entrá más rápido»: tocá «Activar». Con «Ahora no» vuelve a aparecer a los 30 días y con «No en este equipo» no aparece más en ese equipo. También podés activarla así:
+
 1. Ingresá con tu usuario y tu contraseña desde el dispositivo que querés usar.
 2. Entrá a Mi perfil, solapa «Seguridad».
 3. En «Ingreso con huella», tocá «Activar ingreso con huella» (si ya tenés otro dispositivo activado, el botón dice «Activar en este dispositivo»).
@@ -29,7 +31,7 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 
 **Ingresar con la huella**
 
-1. En «Ingresá a tu cuenta», tocá «Ingresar con huella».
+1. En «Ingresá a tu cuenta», tocá «Ingresar con huella o rostro».
 2. Confirmá con la huella, el rostro o el PIN del dispositivo.
 
 **Cambiar el nombre o quitar un dispositivo**
@@ -48,13 +50,13 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 
 ## Qué pasa después
 
-La próxima vez que abras la plataforma en ese dispositivo vas a ver «Ingresar con huella». Si perdés el celular, quitá el dispositivo desde otro equipo con tu contraseña. Si no podés entrar a ningún equipo, pedile a la Dirección o a la Administración que revoque tus huellas: se cierran tus sesiones abiertas y volvés a entrar con tu contraseña.
+La próxima vez que abras la plataforma en ese celular vas a ver, como botón principal, «Ingresar con huella o rostro». Si perdés el celular, quitá el dispositivo desde otro equipo con tu contraseña. Si no podés entrar a ningún equipo, pedile a la Dirección o a la Administración que revoque tus huellas: se cierran tus sesiones abiertas y volvés a entrar con tu contraseña.
 
 ## Errores comunes
 
-- «Este dispositivo o esta página no permite el ingreso con huella.» El dispositivo no tiene bloqueo de pantalla o la página no está abierta con conexión segura. Seguí entrando con tu contraseña y, si estás en la red del instituto, avisale a la administración.
+- «Este dispositivo o esta página no permite el ingreso con huella o rostro.» El dispositivo no tiene bloqueo de pantalla o la página no está abierta con conexión segura. Seguí entrando con tu contraseña y, si estás en la red del instituto, avisale a la administración.
 - «Cancelaste la confirmación. Podés reintentar.» Volvé a tocar el botón y confirmá en el dispositivo.
 - «Se venció el tiempo. Probá de nuevo.» Volvé a empezar.
-- «No encontramos una huella activada para este dispositivo.» La huella de ese dispositivo se quitó o se revocó. Ingresá con tu contraseña y activala de nuevo en Mi perfil.
+- «Este dispositivo no tiene activado el ingreso con huella o rostro.» La huella de ese dispositivo se quitó o se revocó. Ingresá con tu contraseña y activala de nuevo en Mi perfil.
 - «Por seguridad, ingresá con tu contraseña.» Pasaron 30 días sin ingresar con contraseña. Ingresá una vez con ella.
 - «Demasiados intentos. Esperá un momento antes de reintentar.» Esperá unos minutos.

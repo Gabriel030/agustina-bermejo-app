@@ -5,6 +5,7 @@ import { clearSessionHint, hasSessionHint, markSessionActive, readLegacyRefreshT
 import { myModulesQuery } from '@/hooks/useMyModules';
 import { pendingLegalAcceptancesQuery } from '@/features/identity/hooks/useLegal';
 import { claimOfflineCache, purgeOfflineData, readOfflineProfile, storeOfflineProfile } from '@/api/offlinePersistence';
+import { recordPasswordLogin } from '@/lib/passkeyDevice';
 
 const AuthContext = createContext(null);
 
@@ -156,6 +157,7 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     });
+    recordPasswordLogin();
     if (tokens.challenge) return { mfaChallenge: tokens };
     return beginSession(tokens);
   }, [beginSession]);

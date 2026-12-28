@@ -13,7 +13,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ErrorFallback } from '@/components/ErrorFallback';
 import { SkipToContent } from '@/components/SkipToContent';
 import { SystemBar } from '@/pwa/SystemBar';
-import { LegalNoticeBanner } from '@/features/identity';
+import { LegalNoticeBanner, PasskeyOfferBanner } from '@/features/identity';
 import { useAuth } from '@/context/AuthContext';
 import { readLastRole } from '@/lib/activeRole';
 import { VersionLabel } from '@/components/VersionLabel';
@@ -127,6 +127,7 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false, 
               <Breadcrumb items={breadcrumbItems} />
             </div>
           )}
+          {location.pathname.endsWith('/inicio') && <PasskeyOfferBanner />}
           {/* mode="popLayout" (no "wait"): la pantalla nueva entra ya, sin
               esperar a que la vieja termine de salir — con "wait" la salida y
               la entrada corrían una después de la otra (~360ms en serie), lo
