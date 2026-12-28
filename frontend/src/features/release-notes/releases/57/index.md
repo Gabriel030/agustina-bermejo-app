@@ -1,0 +1,5 @@
+---
+release: 57
+date: "2026-12-28"
+items: [e3-f6-proyeccion-supuestos, credito-por-pronto-pago, descuento-por-pronto-pago, acta-de-mesa-con-notas-escrita-oral-y-correcciones, correlativas-por-momento, e47-opciones-de-materia, e47-prerequisite-bulk-and-history, redondeo-de-notas-por-ciclo, tribunal-libro-folio-e-inscripcion-manual-de-mesa, e49-closure-pending-grade-publication, e49-course-subject-publication-circuit, e49-director-publishes-own-grades, e49-returned-grades-author-and-date, e51-nomina-y-regulares-sin-cursar, e54-conjuntos-de-reglas-de-aprobacion, e54-probar-reglas-de-aprobacion, campana-de-mayor-beneficio-en-la-oferta, campanias-de-promociones-de-cohorte, envios-a-los-interesados-de-una-campana, presupuesto-avisos-de-tope-y-descuento, terminos-nuevos-del-pago-anual, plan-mapping-director-signature, programa-de-materias-y-modulos, ingreso-con-huella-o-rostro, permisos-de-dinero-delegables, aviso-de-novedades-al-ingresar, pantalla-de-novedades, corregir-un-plan-con-alumnos-con-vista-previa, cupo-y-tribunal-de-mesa, dar-de-baja-una-cohorte, e75-desactivar-carrera-con-alumnos, e75-plan-edit-sheets, campanias-muestran-el-porcentaje-de-descuento]
+---
