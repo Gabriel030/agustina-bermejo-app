@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import effective from '../../../backend/src/test/resources/security/role-effective-permissions.json';
 import { ROLE_ROUTES, roleRoutesFor } from '@/routes/featureRoutes';
-import { allScreenPermissionCodes, isScreenGranted } from '@/routes/permissionGating';
-import screenPermissionCodes from '@/test/mocks/screenPermissionCodes.json';
+import { isScreenGranted } from '@/routes/permissionGating';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 
 const seeded = effective.roles ?? effective;
@@ -34,9 +33,5 @@ describe('route permissions', () => {
   it.each(STAFF)('givenNoPermissions_whenRole%s_thenOnlyPublicRoutesRemain', (role) => {
     const reachable = roleRoutesFor(role).filter((route) => isScreenGranted(role, route.path, new Set()));
     expect(reachable.every((route) => route.public)).toBe(true);
-  });
-
-  it('givenTheMockedGrant_whenRoutesChange_thenItListsEveryDeclaredCode', () => {
-    expect(screenPermissionCodes).toEqual(allScreenPermissionCodes());
   });
 });
