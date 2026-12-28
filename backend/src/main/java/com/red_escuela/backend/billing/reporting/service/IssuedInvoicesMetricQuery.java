@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class IssuedInvoicesMetricQuery implements MetricQuery {
 
     private static final String ISSUED_BY_THE_PROCESS = " from invoice i where i.document_status = 'ISSUED' "
-            + "and i.issuing_reason in ('MONTHLY_RUN', 'COURSE_MONTHLY_RUN') and i.issue_date >= :from and i.issue_date < :to";
+            + "and i.issuing_reason in ('MONTHLY_RUN', 'COURSE_MONTHLY_RUN', 'COURSE_UPFRONT_RUN') and i.issue_date >= :from and i.issue_date < :to";
 
     private final NamedParameterJdbcTemplate jdbc;
 

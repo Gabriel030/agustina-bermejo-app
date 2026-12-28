@@ -60,7 +60,7 @@ class EnumCheckConstraintsTest {
             "discount_definition.discount_type", Set.of("ANNUAL_UPFRONT", "COHORT_PROMOTION", "EARLY_PAYMENT", "INDIVIDUAL", "PAYMENT_METHOD", "SCHOLARSHIP"),
             "student_discount.discount_type", Set.of("ANNUAL_UPFRONT", "COHORT_ENTRY", "COHORT_PROMOTION", "INDIVIDUAL", "SCHOLARSHIP"),
             "invoice_discount.discount_type", Set.of("ANNUAL_UPFRONT", "COHORT_ENTRY", "COHORT_PROMOTION", "INDIVIDUAL", "SCHOLARSHIP"),
-            "invoice.issuing_reason", Set.of("AD_HOC_CHARGE", "ANNUAL_UPFRONT_PAYMENT", "CATCH_UP", "COURSE_ADMISSION", "COURSE_MONTHLY_RUN", "ENROLLMENT_FEE_ADVANCE",
+            "invoice.issuing_reason", Set.of("AD_HOC_CHARGE", "ANNUAL_UPFRONT_PAYMENT", "CATCH_UP", "COURSE_ADMISSION", "COURSE_MONTHLY_RUN", "COURSE_UPFRONT_RUN", "ENROLLMENT_FEE_ADVANCE",
                     "ENROLLMENT_FEE_ON_DEMAND", "LATE_FEE", "LEGACY", "MONTHLY_RUN", "PAYMENT_PLAN_SELECTION", "PROGRAM_ADMISSION", "REACTIVATION", "UPFRONT", "YEAR_CONFIGURATION_CHANGE"),
             "monthly_invoice_run_item_attempt.result", Set.of("ALREADY_ISSUED", "FAILED", "ISSUED", "NOT_APPLICABLE"),
             "monthly_invoice_simulation_line.result", Set.of("ALREADY_ISSUED", "FAILED", "ISSUED", "NOT_APPLICABLE"));

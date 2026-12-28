@@ -9,10 +9,15 @@ public enum InvoiceIssuingReason {
     ANNUAL_UPFRONT_PAYMENT,
     PROGRAM_ADMISSION,
     COURSE_MONTHLY_RUN,
+    COURSE_UPFRONT_RUN,
     COURSE_ADMISSION,
     AD_HOC_CHARGE,
     LATE_FEE,
     ENROLLMENT_FEE_ADVANCE;
+
+    public boolean isUpfrontInstallment() {
+        return this == COURSE_UPFRONT_RUN;
+    }
 
     public boolean isProgramAdmission() {
         return this == PROGRAM_ADMISSION;
