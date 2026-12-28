@@ -750,6 +750,8 @@ GET,/plan-transition-batches/{id}/candidates/{candidateId},DENY,DENY,DENY,DENY,A
 PUT,/plan-transition-batches/{id}/decisions,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""decision"":""APPLY"",""candidateIds"":[1]}"
 POST,/plan-transition-batches/{id}/submit,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/plan-transition-batches/{id}/return,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""notes"":""Revisar""}"
+POST,/plan-transition-batches/{id}/apply,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+POST,/plan-transition-batches/{id}/candidates/{candidateId}/apply,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/plan-transition-batches/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/curriculum-plan-mappings/{id}/submit,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/curriculum-plan-mappings/{id}/publish,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,

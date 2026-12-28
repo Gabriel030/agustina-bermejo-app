@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.plantransition;
 
+import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotApprovedException;
 import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotEditableException;
 import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotPreviewedException;
 import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotSubmittedException;
@@ -153,6 +154,31 @@ public class PlanTransitionBatch {
         status = PlanTransitionBatchStatus.APPROVED;
         approvedById = approverId;
         approvedAt = now;
+    }
+
+    public void requireAppliable() {
+        if (status != PlanTransitionBatchStatus.APPROVED && status != PlanTransitionBatchStatus.APPLYING
+                && status != PlanTransitionBatchStatus.APPLIED) {
+            throw new PlanTransitionBatchNotApprovedException(id);
+        }
+    }
+
+    public void startApplying() {
+        if (status == PlanTransitionBatchStatus.APPROVED) {
+            status = PlanTransitionBatchStatus.APPLYING;
+        }
+    }
+
+    public void finishApplying(boolean needsReview, boolean awaitingCandidates, LocalDateTime now) {
+        if (needsReview) {
+            status = PlanTransitionBatchStatus.IN_REVIEW;
+            clearSignatures();
+        } else if (awaitingCandidates) {
+            status = PlanTransitionBatchStatus.APPROVED;
+        } else {
+            status = PlanTransitionBatchStatus.APPLIED;
+            closedAt = now;
+        }
     }
 
     private void requirePreviewed() {
