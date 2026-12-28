@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -11,7 +12,6 @@ import { ModalMotivo } from '@/components/ModalMotivo';
 import { describeError } from '@/api/describeError';
 import { saveBlob } from '@/features/graduation/certificates/lib/saveBlob';
 import {
-  certificateCaps,
   downloadErrorCode,
   isSelectable,
   issueTitle,
@@ -68,8 +68,8 @@ function ResultNotice({ result, onDismiss, noticeRef }) {
   );
 }
 
-export function ExamCertificatesSection({ mesaId, role, onBack }) {
-  const caps = certificateCaps(role);
+export function ExamCertificatesSection({ mesaId, onBack }) {
+  const canRevoke = useCan('certificate.revoke');
   const candidatesQuery = useExamCertificateCandidates(mesaId);
   const issueBatch = useIssueExamCertificateBatch(mesaId);
   const revoke = useRevokeExamCertificate(mesaId);
@@ -205,7 +205,7 @@ export function ExamCertificatesSection({ mesaId, role, onBack }) {
           candidates={candidates}
           selected={selected}
           busy={issueBatch.isPending}
-          canRevoke={caps.revokes}
+          canRevoke={canRevoke}
           downloadingId={downloadingId}
           onToggle={toggle}
           onRevoke={setRevoking}
