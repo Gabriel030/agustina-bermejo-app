@@ -1,15 +1,14 @@
 import { useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { PageContainer } from '@/components/PageContainer';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOptGroup } from '@/components/ui/native-select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAuth } from '@/context/AuthContext';
 import { TemplatePanel } from '@/features/graduation/certificates/components/TemplatePanel';
 import { TEMPLATE_GROUPS, TEMPLATE_TABS } from '@/features/graduation/certificates/lib/certificateTemplate';
 
 export function CertificateTemplateEditor() {
-  const { usuario } = useAuth();
-  const readOnly = !(usuario?.roles ?? []).includes('DIRECTOR');
+  const readOnly = !useCan('certificate.templates_manage');
   const [templateKey, setTemplateKey] = useState('PROGRAM');
   const [edits, setEdits] = useState({});
 

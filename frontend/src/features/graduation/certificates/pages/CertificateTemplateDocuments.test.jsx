@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -78,6 +79,10 @@ function captureDocumentDraft() {
   );
   return saved;
 }
+
+beforeEach(() => {
+  server.use(permissionsOf(() => auth.roles));
+});
 
 describe('CertificateTemplateEditor document tabs', () => {
   beforeEach(() => {
