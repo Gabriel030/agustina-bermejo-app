@@ -698,6 +698,7 @@ SYLLABUS_UNITS_WITHOUT_TITLE: 'Hay unidades sin título: completalo antes de pub
   MFA_ALREADY_ENABLED: 'La verificación en dos pasos ya está activa en tu cuenta.',
   MFA_REQUIRED_BY_ROLE: 'La verificación en dos pasos es obligatoria para tu rol y no se puede desactivar.',
   MFA_NOT_AVAILABLE: 'La verificación en dos pasos no está disponible en esta instalación.',
+  SESSION_LOCKED: 'La sesión está bloqueada. Confirmá tu identidad para seguir.',
   PASSKEY_NOT_FOUND: 'No encontramos ese dispositivo.',
   PASSKEY_NOT_AVAILABLE: 'El ingreso con huella no está disponible en esta instalación.',
   INVALID_PASSKEY: 'No encontramos una huella activada para este dispositivo. Ingresá con tu contraseña y activala en Mi perfil.',

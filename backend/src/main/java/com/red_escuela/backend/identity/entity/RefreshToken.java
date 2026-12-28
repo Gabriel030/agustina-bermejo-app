@@ -42,6 +42,9 @@ public class RefreshToken {
     @Column(name = "rotated_user_agent_hash", length = 64)
     private String rotatedUserAgentHash;
 
+    @Column(name = "locked_at")
+    private LocalDateTime lockedAt;
+
     @Column(name = "grace_used", nullable = false)
     private Boolean graceUsed = false;
 

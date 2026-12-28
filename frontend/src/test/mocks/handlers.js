@@ -178,7 +178,7 @@ const pngResponse = () =>
 const draftVersion = () =>
   certificateTemplateVersion({ id: 2, versionNumber: 4, status: 'DRAFT', basedOnVersionNumber: 3, publishedAt: null, publishedBy: null });
 
-const personResponse = (overrides = {}) => ({
+export const personResponse = (overrides = {}) => ({
   id: 1,
   nombre: 'Prueba',
   apellido: 'Login',
@@ -229,6 +229,8 @@ export const handlers = [
   http.delete(`${API}/staff/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/students/:id/passkeys`, () => HttpResponse.json({ items: [] })),
   http.delete(`${API}/students/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/auth/lock`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/auth/unlock`, () => HttpResponse.json({ accessToken: 'unlocked-token', expiresIn: 900, relockEnabled: true })),
   http.post(`${API}/auth/passkey/login/options`, () => new HttpResponse(null, { status: 404 })),
   http.post(`${API}/auth/passkey/login/verify`, () => new HttpResponse(null, { status: 404 })),
   http.get(`${API}/people/search`, () =>

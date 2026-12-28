@@ -18,6 +18,7 @@ import com.red_escuela.backend.identity.specialist.AuthTokenIssuer;
 import com.red_escuela.backend.identity.specialist.ConsumedPasskeyChallenge;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
 import com.red_escuela.backend.identity.specialist.MfaChallengeIssuer;
+import com.red_escuela.backend.identity.specialist.PasskeyAssertionFinisher;
 import com.red_escuela.backend.identity.specialist.PasskeyChallengeStore;
 import com.red_escuela.backend.identity.specialist.PasskeyMfaPolicy;
 import com.red_escuela.backend.identity.specialist.PasskeyPasswordWindowPolicy;
@@ -25,19 +26,10 @@ import com.red_escuela.backend.identity.specialist.PasskeyRelyingParty;
 import com.red_escuela.backend.identity.specialist.PasskeySettings;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.time.ApplicationTime;
-import com.yubico.webauthn.AssertionRequest;
 import com.yubico.webauthn.AssertionResult;
-import com.yubico.webauthn.FinishAssertionOptions;
-import com.yubico.webauthn.data.AuthenticatorAssertionResponse;
-import com.yubico.webauthn.data.ClientAssertionExtensionOutputs;
-import com.yubico.webauthn.data.PublicKeyCredential;
-import com.yubico.webauthn.exception.AssertionFailedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 
 @Service
 public class PasskeyLoginVerificationTransaction {
@@ -55,7 +47,7 @@ public class PasskeyLoginVerificationTransaction {
     private final MfaChallengeIssuer mfaChallengeIssuer;
     private final AuthTokenIssuer authTokenIssuer;
     private final IdentityAuditRecorder identityAuditRecorder;
-    private final ObjectMapper objectMapper;
+    private final PasskeyAssertionFinisher passkeyAssertionFinisher;
 
     public PasskeyLoginVerificationTransaction(PasskeyRelyingParty passkeyRelyingParty, PasskeySettings passkeySettings,
                                                PasskeyChallengeStore passkeyChallengeStore, PersonRepository personRepository,
@@ -65,7 +57,7 @@ public class PasskeyLoginVerificationTransaction {
                                                PasskeyPasswordWindowPolicy passkeyPasswordWindowPolicy,
                                                PasskeyMfaPolicy passkeyMfaPolicy, MfaChallengeIssuer mfaChallengeIssuer,
                                                AuthTokenIssuer authTokenIssuer, IdentityAuditRecorder identityAuditRecorder,
-                                               ObjectMapper objectMapper) {
+                                               PasskeyAssertionFinisher passkeyAssertionFinisher) {
         this.passkeyRelyingParty = passkeyRelyingParty;
         this.passkeySettings = passkeySettings;
         this.passkeyChallengeStore = passkeyChallengeStore;
@@ -78,7 +70,7 @@ public class PasskeyLoginVerificationTransaction {
         this.mfaChallengeIssuer = mfaChallengeIssuer;
         this.authTokenIssuer = authTokenIssuer;
         this.identityAuditRecorder = identityAuditRecorder;
-        this.objectMapper = objectMapper;
+        this.passkeyAssertionFinisher = passkeyAssertionFinisher;
     }
 
     @Transactional(noRollbackFor = {InvalidPasskeyException.class, PasskeyPasswordRequiredException.class,
@@ -87,7 +79,8 @@ public class PasskeyLoginVerificationTransaction {
         passkeyRelyingParty.get();
         ConsumedPasskeyChallenge challenge = passkeyChallengeStore.consume(command.challengeId(), PasskeyChallengePurpose.LOGIN)
                 .orElseThrow(() -> rejected(null, command));
-        AssertionResult result = finish(challenge, command);
+        AssertionResult result = passkeyAssertionFinisher.finish(challenge, command.credential())
+                .orElseThrow(() -> rejected(null, command));
         PersonPasskey passkey = personPasskeyRepository
                 .findByCredentialIdAndRpIdAndRevokedAtIsNull(result.getCredential().getCredentialId().getBytes(), passkeySettings.rpId())
                 .orElseThrow(() -> rejected(null, command));
@@ -120,19 +113,6 @@ public class PasskeyLoginVerificationTransaction {
             mfaChallengeIssuer.requireNoChallenge(person);
         }
         return authTokenIssuer.issueTokens(person);
-    }
-
-    private AssertionResult finish(ConsumedPasskeyChallenge challenge, PasskeyLoginCommand command) {
-        try {
-            PublicKeyCredential<AuthenticatorAssertionResponse, ClientAssertionExtensionOutputs> credential =
-                    PublicKeyCredential.parseAssertionResponseJson(objectMapper.writeValueAsString(command.credential()));
-            return passkeyRelyingParty.get().finishAssertion(FinishAssertionOptions.builder()
-                    .request(AssertionRequest.fromJson(challenge.optionsJson()))
-                    .response(credential)
-                    .build());
-        } catch (AssertionFailedException | IOException | JacksonException | IllegalArgumentException e) {
-            throw rejected(null, command);
-        }
     }
 
     private boolean canSignIn(Person person) {
