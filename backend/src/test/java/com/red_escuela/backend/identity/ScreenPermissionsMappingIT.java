@@ -1,7 +1,5 @@
 package com.red_escuela.backend.identity;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,11 +8,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,19 +24,32 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 class ScreenPermissionsMappingIT extends AbstractIntegrationTest {
 
-    private static final Path MAPPING = Path.of("..", "frontend", "src", "routes", "screenPermissions.json");
+    private static final Path FEATURES = Path.of("..", "frontend", "src", "features");
+    private static final Pattern DECLARATION = Pattern.compile("(?:permission: |anyOf: \\[)('[^\\]}]*?')(?:, trail|, element|]|,\\s*\\n)");
+    private static final Pattern CODE = Pattern.compile("'([a-z_-]+(?:\\.[a-z_-]+)+)'");
 
     @Autowired
     JdbcTemplate jdbcTemplate;
 
     private Set<String> mappedCodes() throws IOException {
         Set<String> codes = new TreeSet<>();
-        JsonNode screens = new ObjectMapper().readTree(MAPPING.toFile()).get("screens");
-        screens.forEach(entry -> {
-            entry.path("codes").forEach(code -> codes.add(code.asText()));
-            entry.path("byRole").forEach(roleCodes -> roleCodes.forEach(code -> codes.add(code.asText())));
-        });
+        for (Path routes : routeFiles()) {
+            Matcher declaration = DECLARATION.matcher(Files.readString(routes));
+            while (declaration.find()) {
+                Matcher code = CODE.matcher(declaration.group(1));
+                while (code.find()) {
+                    codes.add(code.group(1));
+                }
+            }
+        }
+        assertThat(codes).isNotEmpty();
         return codes;
+    }
+
+    private List<Path> routeFiles() throws IOException {
+        try (Stream<Path> features = Files.list(FEATURES)) {
+            return features.map(feature -> feature.resolve("routes.jsx")).filter(Files::exists).toList();
+        }
     }
 
     @Test
