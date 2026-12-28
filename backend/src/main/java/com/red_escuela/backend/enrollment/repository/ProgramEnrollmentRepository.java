@@ -31,6 +31,8 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
         java.time.LocalDate getCursadaStart();
 
         Integer getEntryYear();
+
+        java.time.LocalDate getExpectedGraduationOn();
     }
 
     interface TransitionEnrollmentRow {
@@ -51,7 +53,8 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     @Query("""
             select e.id as enrollmentId, e.student.id as studentId, e.program.id as programId, e.status as status,
-                   c.cursadaStart as cursadaStart, e.entryYear as entryYear
+                   c.cursadaStart as cursadaStart, e.entryYear as entryYear,
+                   e.expectedGraduationOn as expectedGraduationOn
             from ProgramEnrollment e left join e.programCohort c
             where e.plan.id = :planId and e.status in :statuses
             order by e.id
