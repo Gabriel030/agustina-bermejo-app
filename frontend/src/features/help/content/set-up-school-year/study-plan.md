@@ -68,7 +68,7 @@ Vencer una versión:
 - En una carrera «Con créditos», los créditos son obligatorios al agregar la materia. En una carrera «Sin créditos» el campo no aparece.
 - Una materia no se puede desactivar mientras sea correlativa de otra que sigue activa. Primero se quita la correlatividad.
 - Una cohorte solo se puede abrir si su plan de estudios está vigente.
-- Una versión con alumnos matriculados no se edita. Los alumnos de una versión vencida siguen en ella hasta egresar.
+- Una versión con alumnos matriculados no se edita como un borrador. El Director puede corregirla (ver «Corregir un plan de estudios con alumnos»). Los alumnos de una versión vencida siguen en ella hasta egresar.
 - Activar una versión vence la vigente anterior. Esta pantalla no pasa alumnos de una versión a otra.
 - El plan de una cohorte se fija al crearla. La pantalla de cohortes no permite cambiarlo.
 

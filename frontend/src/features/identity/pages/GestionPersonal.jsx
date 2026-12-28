@@ -8,6 +8,8 @@ import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
+import { AccountStatusPill } from '@/features/identity/components/AccountStatusPill';
+import { awaitsInvitation } from '@/features/identity/lib/accountStatus';
 import { formatearFecha } from '@/lib/comisiones';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
@@ -71,6 +73,9 @@ function buildColumns({ withDni }) {
         <div className="flex min-w-0 flex-col whitespace-normal">
           <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{fullName(row.original)}</span>
           <span className="break-all text-size-12 text-ink-faint">{row.original.email}</span>
+          {row.original.status === 'ACTIVE' && awaitsInvitation(row.original) && (
+            <span className="mt-1"><AccountStatusPill status={row.original.accountStatus} /></span>
+          )}
         </div>
       ),
     },

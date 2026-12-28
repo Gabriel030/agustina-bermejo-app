@@ -92,7 +92,8 @@ public class TransitionFactsReader {
         Long enrollmentId = source.getEnrollmentId();
         LocalDate cohortStart = cohortStartPolicy.cohortStartOf(source.getCursadaStart(), source.getEntryYear())
                 .orElse(null);
-        LocalDate expectedGraduationOn = expectedGraduationDateResolver.resolve(cohortStart, context.fromPlanId())
+        LocalDate expectedGraduationOn = expectedGraduationDateResolver
+                .resolve(source.getExpectedGraduationOn(), cohortStart, context.fromPlanId())
                 .orElse(null);
         boolean hasOtherEnrollment = programEnrollmentRepository.existsByStudentIdAndProgramIdAndIdNot(
                 source.getStudentId(), source.getProgramId(), enrollmentId);

@@ -31,6 +31,7 @@ public class ProgramCohortEditor {
         cohort.setAdmissionStart(request.admissionStart());
         cohort.setAdmissionEnd(request.admissionEnd());
         cohort.setCursadaStart(request.cursadaStart());
+        cohort.scheduleExpectedGraduation();
         return cohortRepository.save(cohort);
     }
 }

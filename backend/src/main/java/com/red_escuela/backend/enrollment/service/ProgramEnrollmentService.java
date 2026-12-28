@@ -138,7 +138,8 @@ public class ProgramEnrollmentService {
         if (validateAdmissionWindow) {
             validateAdmissionWindow(cohort);
         }
-        CurriculumPlan plan = curriculumPlanEnrollmentLock.lockOpenForNewStudents(cohort.getPlan().getId());
+        CurriculumPlan plan = curriculumPlanEnrollmentLock
+                .lockOpenForNewStudentsStarting(cohort.getPlan().getId(), cohort.getCursadaStart());
 
         LocalDateTime now = LocalDateTime.now(clock);
         List<ProgramEnrollment> activas = programEnrollmentRepository.findByStudentIdAndProgramIdAndStatusIn(
