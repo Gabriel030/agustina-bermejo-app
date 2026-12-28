@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.specialist;
 
+import com.red_escuela.backend.enrollment.dto.PlanTransitionDecisionCountResponse;
 import com.red_escuela.backend.enrollment.dto.PlanTransitionBatchResponse;
 import com.red_escuela.backend.enrollment.dto.PlanTransitionCategoryCountResponse;
 import com.red_escuela.backend.enrollment.dto.PlanTransitionCategoryResponse;
@@ -35,7 +36,16 @@ public class PlanTransitionBatchReader {
                 batch.getNotes(), candidateRepository.countByBatchId(batchId),
                 categoryCountsOf(candidateRepository.countByCategory(batchId)),
                 categoryCountsOf(candidateRepository.countByPrincipalCategory(batchId)),
-                recommendationCountsOf(batchId));
+                recommendationCountsOf(batchId), decisionCountsOf(batchId),
+                batch.getSubmittedById(), batch.getSubmittedAt(), batch.getApprovedById(), batch.getApprovedAt(),
+                batch.getReturnedAt(), batch.getReturnedNotes());
+    }
+
+    private List<PlanTransitionDecisionCountResponse> decisionCountsOf(Long batchId) {
+        return candidateRepository.countByDecision(batchId).stream()
+                .sorted(Comparator.comparing(count -> count.getDecision()))
+                .map(count -> new PlanTransitionDecisionCountResponse(count.getDecision(), count.getTotal()))
+                .toList();
     }
 
     private static List<PlanTransitionCategoryCountResponse> categoryCountsOf(List<CategoryCount> counts) {

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.repository;
 
+import com.red_escuela.backend.enrollment.plantransition.PlanTransitionDecision;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionCandidate;
 import com.red_escuela.backend.enrollment.policy.PlanTransitionRecommendation;
 import com.red_escuela.backend.enrollment.policy.TransitionCategory;
@@ -22,6 +23,12 @@ public interface PlanTransitionCandidateRepository
         long getTotal();
     }
 
+    interface DecisionCount {
+        PlanTransitionDecision getDecision();
+
+        long getTotal();
+    }
+
     interface RecommendationCount {
         PlanTransitionRecommendation getRecommendation();
 
@@ -29,6 +36,16 @@ public interface PlanTransitionCandidateRepository
     }
 
     Optional<PlanTransitionCandidate> findByIdAndBatchId(Long id, Long batchId);
+
+    List<PlanTransitionCandidate> findByBatchIdOrderById(Long batchId);
+
+    long countByBatchIdAndDecision(Long batchId, PlanTransitionDecision decision);
+
+    @Query("""
+            select c.decision as decision, count(c) as total from PlanTransitionCandidate c
+            where c.batchId = :batchId group by c.decision
+            """)
+    List<DecisionCount> countByDecision(@Param("batchId") Long batchId);
 
     long countByBatchId(Long batchId);
 

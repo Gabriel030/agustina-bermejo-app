@@ -1,5 +1,9 @@
 package com.red_escuela.backend.enrollment.plantransition;
 
+import com.red_escuela.backend.enrollment.exception.PlanTransitionCandidateBlockedException;
+import com.red_escuela.backend.enrollment.exception.PlanTransitionDecisionReasonRequiredException;
+import java.time.LocalDateTime;
+import java.util.Objects;
 import com.red_escuela.backend.enrollment.policy.PlanTransitionRecommendation;
 import com.red_escuela.backend.enrollment.policy.TransitionCategory;
 import com.red_escuela.backend.enrollment.policy.TransitionVerdict;
@@ -71,6 +75,9 @@ public class PlanTransitionCandidate {
     @Column(name = "decided_by_id")
     private Long decidedById;
 
+    @Column(name = "decided_at")
+    private LocalDateTime decidedAt;
+
     @Column(name = "decision_reason")
     private String decisionReason;
 
@@ -96,5 +103,42 @@ public class PlanTransitionCandidate {
         candidate.recommendationReason = recommendationReason;
         candidate.decision = PlanTransitionDecision.PENDING;
         return candidate;
+    }
+
+    public boolean decide(PlanTransitionDecision newDecision, String reason, Long deciderId, LocalDateTime now) {
+        if (!admits(newDecision)) {
+            throw new PlanTransitionCandidateBlockedException(id);
+        }
+        if (reason == null && !followsRecommendation(newDecision)) {
+            throw new PlanTransitionDecisionReasonRequiredException(id);
+        }
+        if (decision == newDecision && Objects.equals(decisionReason, reason)) {
+            return false;
+        }
+        decision = newDecision;
+        decisionReason = reason;
+        decidedById = deciderId;
+        decidedAt = now;
+        return true;
+    }
+
+    public boolean admits(PlanTransitionDecision newDecision) {
+        return newDecision != PlanTransitionDecision.APPLY || verdict != TransitionVerdict.BLOCKED;
+    }
+
+    public void carryDecisionFrom(PlanTransitionCandidate previous) {
+        if (previous.decision == PlanTransitionDecision.PENDING || !factsHash.equals(previous.factsHash)
+                || !admits(previous.decision)
+                || (previous.decisionReason == null && !followsRecommendation(previous.decision))) {
+            return;
+        }
+        decision = previous.decision;
+        decisionReason = previous.decisionReason;
+        decidedById = previous.decidedById;
+        decidedAt = previous.decidedAt;
+    }
+
+    private boolean followsRecommendation(PlanTransitionDecision newDecision) {
+        return newDecision.name().equals(recommendation.name());
     }
 }

@@ -55,6 +55,13 @@ function batchResponse(batch, candidates) {
     countsByCategory: countBy(candidates, (item) => item.categories.map((entry) => entry.code)),
     countsByPrincipalCategory: countBy(candidates, (item) => [item.principalCategory.code]),
     countsByRecommendation: [...byRecommendation.entries()].map(([recommendation, total]) => ({ recommendation, total })),
+    countsByDecision: [{ decision: 'PENDING', count: candidates.length }],
+    submittedById: null,
+    submittedAt: null,
+    approvedById: null,
+    approvedAt: null,
+    returnedAt: null,
+    returnedNotes: null,
   };
 }
 

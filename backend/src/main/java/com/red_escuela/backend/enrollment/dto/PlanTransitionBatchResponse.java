@@ -9,5 +9,9 @@ public record PlanTransitionBatchResponse(Long id, Long fromPlanId, Long toPlanI
                                           LocalDateTime previewedAt, String notes, long candidateCount,
                                           List<PlanTransitionCategoryCountResponse> countsByCategory,
                                           List<PlanTransitionCategoryCountResponse> countsByPrincipalCategory,
-                                          List<PlanTransitionRecommendationCountResponse> countsByRecommendation) {
+                                          List<PlanTransitionRecommendationCountResponse> countsByRecommendation,
+                                          List<PlanTransitionDecisionCountResponse> countsByDecision,
+                                          Long submittedById, LocalDateTime submittedAt,
+                                          Long approvedById, LocalDateTime approvedAt,
+                                          LocalDateTime returnedAt, String returnedNotes) {
 }
