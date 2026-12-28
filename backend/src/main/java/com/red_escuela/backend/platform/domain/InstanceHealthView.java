@@ -11,6 +11,7 @@ public record InstanceHealthView(
         LocalDateTime since,
         LocalDateTime evaluatedAt,
         List<String> reasons,
+        List<HealthAreaAssessment> areas,
         InstanceLastReportView lastReport,
         List<HealthEvent> recentEvents,
         Optional<Percentage> availability7d,
@@ -18,6 +19,7 @@ public record InstanceHealthView(
 
     public InstanceHealthView {
         reasons = List.copyOf(reasons);
+        areas = List.copyOf(areas);
         recentEvents = List.copyOf(recentEvents);
     }
 }

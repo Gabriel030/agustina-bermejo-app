@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { platformInstanceHealth, platformInstanceLastReport, platformInstanceReport, reportedAt } from '@/test/fixtures/platformInstanceReport';
+import { healthAreas, platformInstanceHealth, platformInstanceLastReport, platformInstanceReport, reportedAt } from '@/test/fixtures/platformInstanceReport';
 import {
   platformInstanceHealthFailingHandler,
   platformInstanceHealthForbiddenHandler,
@@ -78,11 +78,15 @@ describe('InstituteHealthTab', () => {
   });
 
   it('listsTheReasonsAsTextWhenTheStateNeedsAttention', async () => {
-    serveHealth({ state: 'WARNING', reasons: ['Memoria disponible 12 % (amarillo < 15 %)', 'p95 1,3 s (amarillo > 1 s)'] });
+    serveHealth({
+      state: 'WARNING',
+      reasons: ['Memoria disponible 12 % (amarillo < 15 %)', 'p95 1,3 s (amarillo > 1 s)'],
+      areas: healthAreas({ HOST: { state: 'WARNING', reasons: ['Memoria disponible 12 % (amarillo < 15 %)'] }, APPLICATION: { state: 'WARNING', reasons: ['p95 1,3 s (amarillo > 1 s)'] }, DATABASE: { state: 'WARNING' }, BACKUP: { state: 'WARNING' } }),
+    });
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
     expect(await screen.findByText('Qué requiere atención')).toBeInTheDocument();
-    expect(screen.getByText('Memoria disponible 12 % (amarillo < 15 %)')).toBeInTheDocument();
-    expect(screen.getByText('p95 1,3 s (amarillo > 1 s)')).toBeInTheDocument();
+    expect(screen.getAllByText('Memoria disponible 12 % (amarillo < 15 %)').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('p95 1,3 s (amarillo > 1 s)').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText('Bien')).not.toBeInTheDocument();
   });
 
@@ -96,9 +100,50 @@ describe('InstituteHealthTab', () => {
     expect(screen.queryByText('Bien')).not.toBeInTheDocument();
   });
 
+  it('paintsEachAreaWithItsOwnStateAndReasons', async () => {
+    serveHealth({
+      state: 'CRITICAL',
+      reasons: ['3 eventos en dead-letter', 'Disco libre: 24 %'],
+      areas: healthAreas({
+        HOST: { state: 'WARNING', reasons: ['Disco libre: 24 %'] },
+        APPLICATION: { state: 'CRITICAL', reasons: ['3 eventos en dead-letter'] },
+      }),
+    });
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    const summary = await areaSummary();
+    const card = (title) => within(summary.getByRole('group', { name: title }));
+    expect(card('Servidor').getByText('Atención')).toBeInTheDocument();
+    expect(card('Servidor').getByText('Disco libre: 24 %')).toBeInTheDocument();
+    expect(card('Aplicación').getByText('Crítico')).toBeInTheDocument();
+    expect(card('Aplicación').getByText('3 eventos en dead-letter')).toBeInTheDocument();
+    expect(card('Base de datos').getByText('Bien')).toBeInTheDocument();
+    expect(card('Backup').getByText('Bien')).toBeInTheDocument();
+  });
+
+  it('opensTheReasonsDetailOnlyForWarningOrCriticalAreas', async () => {
+    serveHealth({
+      state: 'WARNING',
+      reasons: ['Disco libre: 24 %'],
+      areas: healthAreas({
+        HOST: { state: 'WARNING', reasons: ['Disco libre: 24 %'] },
+        DATABASE: { state: 'OK', reasons: ['Sin dato de pool de conexiones'] },
+      }),
+    });
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    const summary = await areaSummary();
+    expect(summary.getByText('Disco libre: 24 %').closest('details')).toHaveAttribute('open');
+    expect(summary.getByText('Sin dato de pool de conexiones').closest('details')).not.toHaveAttribute('open');
+  });
+
+  it('showsNoReasonsDetailForAnAreaWithoutReasons', async () => {
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    const summary = await areaSummary();
+    expect(summary.queryByText('Qué pasa')).not.toBeInTheDocument();
+  });
+
   it('warnsAboutADelayedReportWithoutClaimingEveryAreaIsFine', async () => {
     const report = platformInstanceReport({ receivedAt: reportedAt(200), sampledAt: reportedAt(210) });
-    serveHealth({ state: 'STALE', reasons: ['Reporte atrasado'], lastReport: platformInstanceLastReport({ report }) });
+    serveHealth({ state: 'STALE', reasons: ['Reporte atrasado'], areas: [], lastReport: platformInstanceLastReport({ report }) });
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
     expect(await screen.findByText('Sin reporte hace 3 min; los datos son del último reporte')).toBeInTheDocument();
     expect(screen.queryByText('Bien')).not.toBeInTheDocument();

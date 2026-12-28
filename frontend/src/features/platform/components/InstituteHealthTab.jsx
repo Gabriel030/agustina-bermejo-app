@@ -62,7 +62,7 @@ function LastReportBlocks({ health }) {
     <div className="flex flex-col gap-4">
       <ReportHeader report={report} ageSeconds={ageSeconds} state={health.state} />
       <HealthStateBanner state={health.state} reasons={health.reasons} ageSeconds={ageSeconds} />
-      <HealthAreaSummary report={report} state={health.state} />
+      <HealthAreaSummary report={report} state={health.state} areas={health.areas} />
       <h2 className="font-heading text-size-18 font-semibold text-ink">Detalle del último reporte</h2>
       <div className="grid gap-4 md:grid-cols-2">
         <LastReportSection title="Servidor" items={serverItems(report.host)} />
