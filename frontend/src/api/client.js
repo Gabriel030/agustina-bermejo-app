@@ -139,6 +139,44 @@ function sendWithRetryPolicy(path, options) {
   });
 }
 
+let lockGate = null;
+let onSessionLocked = null;
+
+export function setSessionLockedHandler(handler) {
+  onSessionLocked = handler;
+}
+
+export function holdRequestsForLock() {
+  if (lockGate) return;
+  let release;
+  let reject;
+  const promise = new Promise((resolve, fail) => {
+    release = resolve;
+    reject = fail;
+  });
+  promise.catch(() => {});
+  lockGate = { promise, release, reject };
+}
+
+export function releaseHeldRequests() {
+  const gate = lockGate;
+  lockGate = null;
+  gate?.release();
+}
+
+export function rejectHeldRequests() {
+  const gate = lockGate;
+  lockGate = null;
+  gate?.reject(new AuthError());
+}
+
+export async function lockSessionOnServer() {
+  await refreshInFlight?.catch(() => {});
+  accessToken = null;
+  const response = await rawFetch('/auth/lock', { method: 'POST' });
+  return response.ok;
+}
+
 let refreshInFlight = null;
 let sessionExpiredNotified = false;
 
@@ -155,6 +193,7 @@ async function refreshSession() {
   if (!hasSessionHint()) return false;
 
   const response = await rawFetch('/auth/refresh', sessionRefreshRequest());
+  if (response.status === 423 && onSessionLocked) return 'locked';
   if (!response.ok) return false;
 
   const tokens = await response.json();
@@ -173,12 +212,18 @@ function expireSession() {
 
 async function fetchWithAuth(path, options) {
   if (offlineSessionMode && !path.startsWith('/auth/')) throw new NetworkError();
+  if (lockGate && !path.startsWith('/auth/')) await lockGate.promise;
   const tokenSent = accessToken;
   let response = await sendWithRetryPolicy(path, options);
 
   if (response.status === 401 && !path.startsWith('/auth/')) {
     const alreadyRefreshed = accessToken !== null && accessToken !== tokenSent;
-    const refreshed = alreadyRefreshed || (await requestSessionRefresh());
+    let refreshed = alreadyRefreshed || (await requestSessionRefresh());
+    if (refreshed === 'locked') {
+      onSessionLocked();
+      await lockGate?.promise;
+      refreshed = accessToken !== null || (await requestSessionRefresh()) === true;
+    }
     if (!refreshed) expireSession();
     response = await sendWithRetryPolicy(path, options);
     if (response.status === 401) expireSession();

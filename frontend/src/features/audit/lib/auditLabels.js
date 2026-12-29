@@ -10,6 +10,7 @@ const ACTIONS = {
   PASSKEY_RENAMED: ['Dispositivo con huella renombrado', 'neutral'],
   PASSKEY_REMOVED: ['Huella quitada', 'warning'],
   PASSKEY_SUSPECT_COUNTER: ['Huella con contador sospechoso', 'danger'],
+  SESSION_UNLOCKED: ['Sesión desbloqueada', 'neutral'],
   PASSKEYS_REVOKED: ['Huellas de ingreso revocadas por administración', 'warning'],
   STUDENT_WITHDRAWN: ['Baja de alumno', 'danger'],
   STUDENT_REACTIVATED: ['Reactivación de alumno', 'success'],

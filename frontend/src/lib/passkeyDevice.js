@@ -50,7 +50,11 @@ export function dismissPasskeyOfferOnThisDevice() {
 }
 
 export function shouldOfferPasskey(now = Date.now()) {
-  if (isPasskeyDevice() || (read(PASSWORD_LOGINS_KEY) ?? 0) < LOGINS_BEFORE_OFFER) return false;
+  return (read(PASSWORD_LOGINS_KEY) ?? 0) >= LOGINS_BEFORE_OFFER && canOfferPasskeyAtLogin(now);
+}
+
+export function canOfferPasskeyAtLogin(now = Date.now()) {
+  if (isPasskeyDevice()) return false;
   const offer = read(OFFER_KEY);
   return !offer?.never && !(offer?.until > now);
 }
