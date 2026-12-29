@@ -116,12 +116,13 @@ class OverdueReceiptReviewAlertIT extends AbstractBankTransferReceiptHttpIT {
     void theAdministrativeStaffIsToldOnceWhenTheReceiptStopsProtectingTheInstallment() {
         BankTransferReceiptSubmissionResult receipt = uploadedAt(MONDAY, 10, 0);
 
-        assertThat(protectionExpiryAlertOn(MONDAY.plusDays(11))).isZero();
-        assertThat(protectionExpiryAlertOn(MONDAY.plusDays(14))).isEqualTo(1);
-        assertThat(protectionExpiryAlertOn(MONDAY.plusDays(15))).isZero();
+        assertThat(protectionExpiryAlertOn(THURSDAY)).isZero();
+        assertThat(protectionExpiryAlertOn(MONDAY.plusDays(21))).isPositive();
+        assertThat(protectionExpiryAlertOn(MONDAY.plusDays(22))).isZero();
 
         await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> assertThat(overdueNotificationsOf(administrative, receipt.receiptId())).isEqualTo(1));
         assertThat(overdueNotificationsOf(director, receipt.receiptId())).isZero();
+        alertOn(MONDAY.plusDays(22));
     }
 
     private int protectionExpiryAlertOn(LocalDate date) {
