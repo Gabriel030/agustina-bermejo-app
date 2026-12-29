@@ -1,6 +1,30 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
-import { apiFetch, resetCircuits, setAccessToken, setOfflineSessionMode, setSessionExpiredHandler } from '@/api/client';
+import {
+  apiFetch,
+  holdRequestsForLock,
+  lockSessionOnServer,
+  rejectHeldRequests,
+  releaseHeldRequests,
+  resetCircuits,
+  setAccessToken,
+  setOfflineSessionMode,
+  setSessionExpiredHandler,
+  setSessionLockedHandler,
+} from '@/api/client';
+import {
+  RELOCK_HEARTBEAT_MS,
+  confirmRelockTab,
+  forgetRelock,
+  hasTabMarker,
+  isHiddenTooLong,
+  isRelockDue,
+  isRelockMarkedLocked,
+  markRelockLocked,
+  readRelockProfile,
+  rememberRelockProfile,
+  touchRelockSeen,
+} from '@/lib/sessionRelock';
 import { clearSessionHint, hasSessionHint, markSessionActive, readLegacyRefreshToken, sessionRefreshRequest } from '@/api/sessionHint';
 import { myModulesQuery } from '@/hooks/useMyModules';
 import { pendingLegalAcceptancesQuery } from '@/features/identity/hooks/useLegal';
@@ -13,6 +37,24 @@ const RESTORE_RETRY_DELAYS_MS = [2000, 5000, 15000, 30000, 60000];
 
 function isSessionRejected(error) {
   return error?.status === 401 || error?.status === 403 || error?.name === 'AuthError';
+}
+
+const RELOCK_CHANNEL = 'session-relock';
+
+function broadcastRelock(message) {
+  if (typeof BroadcastChannel === 'undefined') return;
+  const channel = new BroadcastChannel(RELOCK_CHANNEL);
+  channel.postMessage(message);
+  channel.close();
+}
+
+function applyRelockSetting(enabled, perfil) {
+  if (!enabled) {
+    forgetRelock();
+    return;
+  }
+  rememberRelockProfile(perfil);
+  confirmRelockTab();
 }
 
 let storedSessionRestoration = null;
@@ -29,11 +71,16 @@ export function restoreStoredSession(onTokensReady) {
 async function loadStoredSession(onTokensReady) {
   if (!hasSessionHint()) return null;
   const tokens = await apiFetch('/auth/refresh', sessionRefreshRequest());
+  if (tokens.relockEnabled && !hasTabMarker()) {
+    throw Object.assign(new Error('SESSION_LOCKED'), { status: 423 });
+  }
   setAccessToken(tokens.accessToken);
   markSessionActive();
   setOfflineSessionMode(false);
   onTokensReady?.();
-  return apiFetch('/me');
+  const perfil = await apiFetch('/me');
+  applyRelockSetting(tokens.relockEnabled, perfil);
+  return perfil;
 }
 
 export function AuthProvider({ children }) {
@@ -44,6 +91,7 @@ export function AuthProvider({ children }) {
   const [sessionPending, setSessionPending] = useState(false);
   const [restoreAttempts, setRestoreAttempts] = useState(0);
   const [offlineProfile, setOfflineProfile] = useState(null);
+  const [lock, setLock] = useState(() => (hasSessionHint() && isRelockDue() ? 'cold' : null));
   const queryClient = useContext(QueryClientContext);
 
   const limpiarSesion = useCallback(() => {
@@ -53,6 +101,9 @@ export function AuthProvider({ children }) {
     setOfflineProfile(null);
     setOfflineSessionMode(false);
     purgeOfflineData(queryClient);
+    forgetRelock();
+    rejectHeldRequests();
+    setLock(null);
   }, [queryClient]);
 
   const prefetchBootstrapQueries = useCallback(() => {
@@ -71,6 +122,7 @@ export function AuthProvider({ children }) {
       await claimOfflineCache(perfil.id, queryClient);
       await storeOfflineProfile(perfil);
       queryClient?.setQueryData(['me'], perfil);
+      applyRelockSetting(tokens.relockEnabled, perfil);
       setUsuario(perfil);
       setLoggedOut(false);
       setSessionExpired(false);
@@ -87,6 +139,19 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setSessionExpiredHandler(expireSession);
   }, [expireSession]);
+
+  const enterLock = useCallback((kind, { fromOtherTab = false } = {}) => {
+    holdRequestsForLock();
+    markRelockLocked(true);
+    setLock((current) => current ?? kind);
+    setCargando(false);
+    if (fromOtherTab) {
+      setAccessToken(null);
+      return;
+    }
+    broadcastRelock('locked');
+    lockSessionOnServer().catch(() => {});
+  }, []);
 
   const attemptRestore = useCallback(async () => {
     const wasOffline = sessionPending;
@@ -105,7 +170,10 @@ export function AuthProvider({ children }) {
       setRestoreAttempts(0);
       if (wasOffline) queryClient?.invalidateQueries();
     } catch (error) {
-      if (isSessionRejected(error)) {
+      if (error?.status === 423) {
+        setSessionPending(false);
+        enterLock(offlineProfile ? 'warm' : 'cold');
+      } else if (isSessionRejected(error)) {
         setSessionPending(false);
         expireSession();
       } else {
@@ -117,16 +185,124 @@ export function AuthProvider({ children }) {
     } finally {
       setCargando(false);
     }
-  }, [queryClient, expireSession, sessionPending, prefetchBootstrapQueries]);
+  }, [queryClient, expireSession, sessionPending, prefetchBootstrapQueries, offlineProfile, enterLock]);
 
   const resumeRestore = useCallback(() => {
     resetCircuits();
+    if (isRelockMarkedLocked()) {
+      enterLock('warm');
+      return Promise.resolve();
+    }
     return attemptRestore();
-  }, [attemptRestore]);
+  }, [attemptRestore, enterLock]);
+
+  const finishUnlock = useCallback(async () => {
+    markRelockLocked(false);
+    confirmRelockTab();
+    releaseHeldRequests();
+    if (!usuario) {
+      const perfil = await apiFetch('/me');
+      await claimOfflineCache(perfil.id, queryClient);
+      await storeOfflineProfile(perfil);
+      queryClient?.setQueryData(['me'], perfil);
+      rememberRelockProfile(perfil);
+      prefetchBootstrapQueries();
+      setUsuario(perfil);
+      setOfflineProfile(null);
+      setSessionPending(false);
+      setRestoreAttempts(0);
+    }
+    setLock(null);
+  }, [usuario, queryClient, prefetchBootstrapQueries]);
+
+  const unlock = useCallback(async (proof) => {
+    try {
+      const tokens = await apiFetch('/auth/unlock', { method: 'POST', body: JSON.stringify(proof) });
+      setAccessToken(tokens.accessToken);
+      markSessionActive();
+      setOfflineSessionMode(false);
+      await finishUnlock();
+      broadcastRelock('unlocked');
+    } catch (error) {
+      if (error?.code === 'INVALID_REFRESH_TOKEN') expireSession();
+      throw error;
+    }
+  }, [finishUnlock, expireSession]);
+
+  const unlockOffline = useCallback(async () => {
+    if (!usuario) {
+      setOfflineSessionMode(true);
+      setOfflineProfile(await readOfflineProfile());
+      setSessionPending(true);
+      setRestoreAttempts(0);
+    }
+    confirmRelockTab();
+    releaseHeldRequests();
+    setLock(null);
+  }, [usuario]);
+
+  const enableRelock = useCallback(() => applyRelockSetting(true, usuario), [usuario]);
+
+  useEffect(() => {
+    setSessionLockedHandler(() => enterLock(usuario ? 'warm' : 'cold'));
+    return () => setSessionLockedHandler(null);
+  }, [usuario, enterLock]);
+
+  const hasSession = Boolean(usuario) || sessionPending;
+
+  useEffect(() => {
+    if (lock || !hasSession) return undefined;
+    const check = () => {
+      if (!readRelockProfile()) return;
+      if (document.visibilityState === 'hidden') {
+        touchRelockSeen();
+        return;
+      }
+      if (isHiddenTooLong()) enterLock('warm');
+      else touchRelockSeen();
+    };
+    const heartbeat = setInterval(() => {
+      if (document.visibilityState === 'visible') check();
+    }, RELOCK_HEARTBEAT_MS);
+    const relockWhenOnline = () => {
+      if (isRelockMarkedLocked()) enterLock('warm');
+    };
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('online', relockWhenOnline);
+    return () => {
+      clearInterval(heartbeat);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('online', relockWhenOnline);
+    };
+  }, [lock, hasSession, enterLock]);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return undefined;
+    const channel = new BroadcastChannel(RELOCK_CHANNEL);
+    channel.onmessage = async ({ data }) => {
+      if (!readRelockProfile()) return;
+      if (data === 'locked') enterLock(usuario ? 'warm' : 'cold', { fromOtherTab: true });
+      if (data === 'unlocked' && lock) {
+        try {
+          const tokens = await apiFetch('/auth/refresh', sessionRefreshRequest());
+          setAccessToken(tokens.accessToken);
+          await finishUnlock();
+        } catch {
+          return;
+        }
+      }
+    };
+    return () => channel.close();
+  }, [usuario, lock, enterLock, finishUnlock]);
 
   useEffect(() => {
     if (!hasSessionHint()) {
+      forgetRelock();
       setCargando(false);
+      return;
+    }
+    if (lock) {
+      enterLock('cold');
       return;
     }
     attemptRestore();
@@ -134,7 +310,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!sessionPending || restoreAttempts === 0 || restoreAttempts > RESTORE_RETRY_DELAYS_MS.length) return undefined;
+    if (!sessionPending || isRelockMarkedLocked() || restoreAttempts === 0 || restoreAttempts > RESTORE_RETRY_DELAYS_MS.length) return undefined;
     const timer = setTimeout(attemptRestore, RESTORE_RETRY_DELAYS_MS[restoreAttempts - 1]);
     return () => clearTimeout(timer);
   }, [sessionPending, restoreAttempts, attemptRestore]);
@@ -142,7 +318,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!sessionPending) return undefined;
     const retryWhenVisible = () => {
-      if (document.visibilityState === 'visible') attemptRestore();
+      if (document.visibilityState === 'visible' && !isRelockMarkedLocked()) attemptRestore();
     };
     window.addEventListener('online', resumeRestore);
     document.addEventListener('visibilitychange', retryWhenVisible);
@@ -249,8 +425,8 @@ export function AuthProvider({ children }) {
   const shownUser = usuario ?? (sessionPending ? offlineProfile : null);
 
   const value = useMemo(
-    () => ({ usuario: shownUser, roles: shownUser?.roles ?? [], offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, loginWithPasskey, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, retrySession: resumeRestore }),
-    [shownUser, offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, loginWithPasskey, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, resumeRestore],
+    () => ({ usuario: shownUser, roles: shownUser?.roles ?? [], offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, loginWithPasskey, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, retrySession: resumeRestore, lock, unlock, unlockOffline, enableRelock }),
+    [shownUser, offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, loginWithPasskey, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, resumeRestore, lock, unlock, unlockOffline, enableRelock],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

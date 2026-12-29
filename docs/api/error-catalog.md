@@ -1096,6 +1096,12 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `UNKNOWN_PERMISSION_ROLE` | no | `UnknownPermissionRoleException` | identity |
 | `UNKNOWN_TEMPLATE_VARIABLE` | no | `UnknownTemplateVariableException` | notification |
 
+### HTTP 423
+
+| Código | Reintentable | Excepción | Módulo |
+|---|---|---|---|
+| `SESSION_LOCKED` | no | `SessionLockedException` | identity |
+
 ### HTTP 429
 
 | Código | Reintentable | Excepción | Módulo |
@@ -1206,6 +1212,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/auth/google` | `AuthController#loginWithGoogle` |
 | POST | `/auth/google/register` | `AuthController#registerWithGoogle` |
 | POST | `/auth/legal/guardian-confirmation` | `LegalDocumentController#confirmGuardianAcceptance` |
+| POST | `/auth/lock` | `SessionRelockController#lock` |
 | POST | `/auth/login` | `AuthController#login` |
 | POST | `/auth/logout` | `AuthController#logout` |
 | POST | `/auth/mfa/enrollment/confirm` | `MfaController#confirmEnrollment` |
@@ -1216,6 +1223,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/auth/refresh` | `AuthController#refresh` |
 | POST | `/auth/register` | `AuthController#register` |
 | POST | `/auth/reset-password` | `AuthController#resetPassword` |
+| POST | `/auth/unlock` | `SessionRelockController#unlock` |
 | POST | `/auth/verify-reset-code` | `AuthController#verifyResetCode` |
 | POST | `/authorization-requests/{id}/approve` | `AuthorizationRequestController#approve` |
 | POST | `/authorization-requests/{id}/reject` | `AuthorizationRequestController#reject` |

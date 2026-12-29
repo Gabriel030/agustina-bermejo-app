@@ -29,6 +29,11 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
                        @Param("userAgentHash") String userAgentHash);
 
     @Modifying
+    @Query("update RefreshToken rt set rt.lockedAt = :lockedAt where rt.tokenHash = :tokenHash and rt.revoked = false "
+            + "and rt.lockedAt is null")
+    int lockIfActive(@Param("tokenHash") String tokenHash, @Param("lockedAt") LocalDateTime lockedAt);
+
+    @Modifying
     @Query("update RefreshToken rt set rt.graceUsed = true where rt.id = :id")
     int disableGraceById(@Param("id") Long id);
 
@@ -37,7 +42,8 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     int markGraceUsedIfAvailable(@Param("tokenHash") String tokenHash);
 
     @Query("select rt.id as id, rt.person as person, rt.revoked as revoked, rt.expiresAt as expiresAt, rt.rotatedAt as rotatedAt, "
-            + "rt.rotatedUserAgentHash as rotatedUserAgentHash, rt.graceUsed as graceUsed from RefreshToken rt where rt.tokenHash = :tokenHash")
+            + "rt.rotatedUserAgentHash as rotatedUserAgentHash, rt.graceUsed as graceUsed, "
+            + "rt.createdAt as createdAt, rt.lockedAt as lockedAt from RefreshToken rt where rt.tokenHash = :tokenHash")
     Optional<RefreshTokenState> findStateByTokenHash(@Param("tokenHash") String tokenHash);
 
     @Query("select rt.person.id as personId, max(rt.createdAt) as lastSessionAt from RefreshToken rt "
