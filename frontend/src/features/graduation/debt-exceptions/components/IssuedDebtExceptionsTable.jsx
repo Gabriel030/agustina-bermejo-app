@@ -7,6 +7,8 @@ import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { formatearFecha } from '@/lib/comisiones';
 import { useDebtExceptions } from '@/features/graduation/debt-exceptions/hooks/useDebtExceptions';
 import { usageOf, validityDaysBetween } from '@/features/graduation/debt-exceptions/lib/debtException';
+import { useNavigate } from 'react-router-dom';
+import { useStudentRecordPath } from '@/hooks/useStudentRecordPath';
 
 const DASH = '—';
 
@@ -61,6 +63,8 @@ const COLUMNS = [
 ];
 
 export function IssuedDebtExceptionsTable() {
+  const navigate = useNavigate();
+  const recordPath = useStudentRecordPath();
   const query = useDebtExceptions();
   const [search, setSearch] = useState('');
   const needle = search.trim().toLowerCase();
@@ -76,6 +80,8 @@ export function IssuedDebtExceptionsTable() {
       <Buscador ariaLabel="Buscar por alumno" placeholder="Buscar por alumno" value={search} onChange={setSearch} />
       <DataTable
         columns={COLUMNS}
+        onRowClick={(row) => navigate(recordPath(row.studentId))}
+        isRowClickable={(row) => Boolean(recordPath(row.studentId))}
         data={rows}
         getRowId={(row) => String(row.id)}
         initialSorting={[{ id: 'issuedAt', desc: true }]}

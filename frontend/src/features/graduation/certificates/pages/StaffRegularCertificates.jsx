@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useCan } from '@/hooks/useCan';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FilePlus2, MoreHorizontal } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { apiFetchBlob } from '@/api/client';
@@ -38,6 +38,7 @@ import {
   saveBlob,
   studentSectionPath,
 } from '@/features/graduation/certificates/lib/staffRegularCertificates';
+import { useStudentRecordPath } from '@/hooks/useStudentRecordPath';
 
 const DASH = '—';
 const PENDING_INFO = 'Solo aparecen alumnos que ya cumplen la asistencia. Con facturación activa se emiten solas y no pasan por acá.';
@@ -306,6 +307,8 @@ function PendingTable({ rows, query, role, canRequest, onAction, emptyState }) {
 }
 
 function IssuedTable({ rows, query, canRevoke, onAction, onDownload, onCopyLink, emptyState }) {
+  const navigate = useNavigate();
+  const recordPath = useStudentRecordPath();
   const columns = useMemo(
     () => issuedColumns({ canRevoke, onAction, onDownload, onCopyLink }),
     [canRevoke, onAction, onDownload, onCopyLink],
@@ -313,6 +316,8 @@ function IssuedTable({ rows, query, canRevoke, onAction, onDownload, onCopyLink,
   return (
     <DataTable
       columns={columns}
+      onRowClick={(row) => navigate(recordPath(row.studentId))}
+      isRowClickable={(row) => Boolean(recordPath(row.studentId))}
       data={rows}
       getRowId={(row) => String(row.id)}
       initialSorting={[{ id: 'issuedAt', desc: true }]}

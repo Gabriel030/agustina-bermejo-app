@@ -71,6 +71,8 @@ export function DirectorEsquemasEvaluacion() {
           compact
           columns={columns}
           data={rows}
+          onRowClick={(scheme) => setTarget({ mode: SCHEME_SHEET_MODE.EDIT, scheme })}
+          isRowClickable={(scheme) => !scheme.inUse}
           getRowId={(scheme) => String(scheme.id)}
           minWidth={900}
           isLoading={isLoading}

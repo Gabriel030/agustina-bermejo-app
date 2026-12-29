@@ -209,6 +209,7 @@ export function DirectorAprobacionesNotas({ embedded = false }) {
                 <DataTable
                   columns={buildColumns({ selected, onToggle: toggle, onOpen: setOpened })}
                   data={rows}
+                  onRowClick={setOpened}
                   getRowId={slotId}
                   minWidth={720}
                   caption="Evaluaciones pendientes de publicar"

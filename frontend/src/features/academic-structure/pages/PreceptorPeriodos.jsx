@@ -21,6 +21,7 @@ import {
   termPhaseOf,
   termTypeLabel,
 } from '@/features/academic-structure/lib/terms';
+import { useCan } from '@/hooks/useCan';
 
 const PHASE_PILLS = {
   current: { tone: 'success', icon: CircleCheck },
@@ -117,6 +118,7 @@ function buildColumns(onEdit, onAction) {
 export function PreceptorPeriodos() {
   const navigate = useNavigate();
   const basePath = useRoleBasePath();
+  const canManageTerms = useCan('academicstructure.manage_terms');
   const { data: terms, isLoading, isError, refetch } = useAllTerms();
   const [pending, setPending] = useState(null);
   const [query, setQuery] = useState('');
@@ -166,6 +168,7 @@ export function PreceptorPeriodos() {
           compact
           columns={columns}
           data={rows}
+          onRowClick={canManageTerms ? (term) => navigate(`${basePath}/periodos/${term.id}/editar`) : undefined}
           getRowId={(term) => String(term.id)}
           isLoading={isLoading}
           isError={isError}

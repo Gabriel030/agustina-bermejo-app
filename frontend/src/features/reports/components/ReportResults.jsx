@@ -3,6 +3,8 @@ import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { DataTable } from '@/components/table/DataTable';
 import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
+import { useStudentRecordPath } from '@/hooks/useStudentRecordPath';
 
 function ReportForbidden({ title }) {
   return (
@@ -13,6 +15,8 @@ function ReportForbidden({ title }) {
 }
 
 export function ReportResults({ hasPlan, copy, query, columns, minWidth, page, pageSize, onPageChange, activeFilterCount, onClearFilters }) {
+  const navigate = useNavigate();
+  const recordPath = useStudentRecordPath();
   if (!hasPlan) {
     return (
       <EmptyState
@@ -39,6 +43,8 @@ export function ReportResults({ hasPlan, copy, query, columns, minWidth, page, p
       pagination={{ page, totalPages: Math.max(1, Math.ceil(total / pageSize)), totalCount: total }}
       onPageChange={onPageChange}
       mobileLayout="cards"
+      onRowClick={(item) => navigate(recordPath(item.studentId))}
+      isRowClickable={(item) => Boolean(recordPath(item.studentId))}
       minWidth={minWidth}
       emptyState={
         activeFilterCount > 0 ? (
