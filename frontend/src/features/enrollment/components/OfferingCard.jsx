@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Megaphone } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { OfferingImage } from '@/components/OfferingImage';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,19 @@ export function OfferingCard({ item, badge, campaign, campaignPending = false })
   const meta = [item.duration, item.modality].filter(Boolean);
   return (
     <li>
-      <Card className="flex h-full min-w-0 flex-col gap-2 p-4">
+      <Card className="flex h-full min-w-0 flex-col overflow-hidden p-0">
+        <OfferingImage
+          imageUrl={item.imageUrl}
+          fallback={
+            <div
+              aria-hidden="true"
+              className="flex aspect-video w-full items-center justify-center bg-accent-soft font-heading text-size-20 font-bold text-(--accent)"
+            >
+              {item.name.slice(0, 1).toUpperCase()}
+            </div>
+          }
+        />
+        <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusPill tone="neutral">{item.typeLabel}</StatusPill>
           {areaLabel && <StatusPill tone="accent">{areaLabel}</StatusPill>}
@@ -52,6 +65,7 @@ export function OfferingCard({ item, badge, campaign, campaignPending = false })
               Ver detalle
             </Link>
           </Button>
+        </div>
         </div>
       </Card>
     </li>

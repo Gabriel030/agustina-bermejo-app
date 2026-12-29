@@ -92,6 +92,9 @@ public class Program {
         }
     }
 
+    @Column(name = "image_path", length = 500)
+    private String imagePath;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "teaching_mode")
     private TeachingMode teachingMode;
