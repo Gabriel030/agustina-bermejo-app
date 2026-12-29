@@ -9,7 +9,8 @@ export function buildClosureListColumns(role, from) {
     {
       id: 'section',
       header: 'Comisión',
-      meta: { rowHeader: true, cardTitle: true, headerClassName: 'w-[28%]' },
+      accessorFn: (item) => item.subjectName,
+      meta: { rowHeader: true, cardTitle: true, filterable: true, filterType: 'text', filterTitle: 'comisión', headerClassName: 'w-[28%]' },
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col whitespace-normal">
           <Link
@@ -36,7 +37,7 @@ export function buildClosureListColumns(role, from) {
       id: 'instructor',
       header: 'Docente',
       accessorFn: (item) => firstInstructorLabel(item.instructorNames),
-      meta: { headerClassName: 'w-[16%]' },
+      meta: { filterable: true, filterType: 'text', filterTitle: 'docente', headerClassName: 'w-[16%]' },
       cell: ({ row }) => (
         <span className="block truncate" title={row.original.instructorNames.join(', ')}>
           {firstInstructorLabel(row.original.instructorNames)}
@@ -46,7 +47,8 @@ export function buildClosureListColumns(role, from) {
     {
       id: 'students',
       header: 'Alumnos',
-      meta: { align: 'right', headerClassName: 'w-[9%]' },
+      accessorFn: (item) => item.studentCount,
+      meta: { align: 'right', filterable: true, filterType: 'range', rangeKind: 'days', filterTitle: 'alumnos', headerClassName: 'w-[9%]' },
       cell: ({ row }) => <span className="tabular-nums">{row.original.studentCount}</span>,
     },
     {

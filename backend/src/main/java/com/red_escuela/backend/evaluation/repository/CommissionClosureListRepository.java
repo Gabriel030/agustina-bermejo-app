@@ -15,13 +15,17 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
     String FILTERED_SECTIONS = """
             with sections as (
                 select 'PROGRAM' as section_kind, s.id as section_id, sub.name as subject_name, s.name as section_name, s.code as section_code,
-                       t.id as term_id, t.description as term_label, t.end_date as term_end
+                       t.id as term_id, t.description as term_label, t.end_date as term_end,
+                       (select count(*) from subject_section_enrollment e
+                        where e.program_section_id = s.id and e.status in (:countedStatuses)) as student_count
                 from subject_section s
                 join subject sub on sub.id = s.subject_id
                 left join academic_offering_cycle cy on cy.id = s.academic_offering_cycle_id
                 join term t on t.id = coalesce(cy.term_id, s.term_id)
                 union all
-                select 'COURSE', s.id, cs.name, s.name, s.code, t.id, t.description, t.end_date
+                select 'COURSE', s.id, cs.name, s.name, s.code, t.id, t.description, t.end_date,
+                       (select count(*) from course_section_enrollment e
+                        where e.course_section_id = s.id and e.status in (:countedStatuses))
                 from course_section s
                 join course_subject cs on cs.id = s.course_subject_id
                 left join academic_offering_cycle cy on cy.id = s.academic_offering_cycle_id
@@ -35,7 +39,7 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
             ),
             filtered as (
                 select sec.section_kind, sec.section_id, sec.subject_name, sec.section_name, sec.section_code, sec.term_id, sec.term_label,
-                       c.id as closure_id, coalesce(c.status, 'DRAFT_AVAILABLE') as status, c.report_number, c.report_version,
+                       sec.student_count, c.id as closure_id, coalesce(c.status, 'DRAFT_AVAILABLE') as status, c.report_number, c.report_version,
                        c.book, c.folio,
                        case coalesce(c.status, 'DRAFT_AVAILABLE')
                            when 'TEACHER_CONFIRMED' then c.confirmed_at
@@ -67,6 +71,29 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                            where sec.section_kind = 'COURSE' and csi.course_section_id = sec.section_id
                              and (csi.end_at is null or csi.end_at > :now)
                              and unaccent(lower(per.name || ' ' || per.last_name)) like unaccent(:pattern) escape '\\'))
+                  and (cast(:commissionPattern as text) is null
+                       or unaccent(lower(sec.subject_name)) like unaccent(:commissionPattern) escape '\\'
+                       or unaccent(lower(sec.section_name)) like unaccent(:commissionPattern) escape '\\'
+                       or unaccent(lower(sec.section_code)) like unaccent(:commissionPattern) escape '\\')
+                  and (cast(:instructorPattern as text) is null
+                       or exists (
+                           select 1
+                           from subject_section_instructor ssi
+                           join instructor i on i.id = ssi.instructor_id
+                           join person per on per.id = i.person_id
+                           where sec.section_kind = 'PROGRAM' and ssi.program_section_id = sec.section_id
+                             and (ssi.end_at is null or ssi.end_at > :now)
+                             and unaccent(lower(per.name || ' ' || per.last_name)) like unaccent(:instructorPattern) escape '\\')
+                       or exists (
+                           select 1
+                           from course_section_instructor csi
+                           join instructor i on i.id = csi.instructor_id
+                           join person per on per.id = i.person_id
+                           where sec.section_kind = 'COURSE' and csi.course_section_id = sec.section_id
+                             and (csi.end_at is null or csi.end_at > :now)
+                             and unaccent(lower(per.name || ' ' || per.last_name)) like unaccent(:instructorPattern) escape '\\'))
+                  and (cast(:minStudents as integer) is null or sec.student_count >= :minStudents)
+                  and (cast(:maxStudents as integer) is null or sec.student_count <= :maxStudents)
             )
             """;
 
@@ -76,7 +103,9 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
             group by status
             """, nativeQuery = true)
     List<CommissionClosureStatusCount> countByStatus(@Param("now") LocalDateTime now, @Param("termId") Long termId,
-            @Param("pattern") String pattern);
+            @Param("pattern") String pattern, @Param("commissionPattern") String commissionPattern,
+            @Param("instructorPattern") String instructorPattern, @Param("minStudents") Integer minStudents,
+            @Param("maxStudents") Integer maxStudents, @Param("countedStatuses") Collection<String> countedStatuses);
 
     @Query(value = FILTERED_SECTIONS + """
             , enriched as (
@@ -95,14 +124,6 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                                join person per on per.id = i.person_id
                                where csi.course_section_id = f.section_id and (csi.end_at is null or csi.end_at > :now))
                        end as instructor_names,
-                       case f.section_kind
-                           when 'PROGRAM' then (
-                               select count(*) from subject_section_enrollment e
-                               where e.program_section_id = f.section_id and e.status in (:countedStatuses))
-                           else (
-                               select count(*) from course_section_enrollment e
-                               where e.course_section_id = f.section_id and e.status in (:countedStatuses))
-                       end as student_count,
                        case f.section_kind
                            when 'PROGRAM' then (
                                select count(*) from subject_section_enrollment e
@@ -161,7 +182,9 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                      lower(p.subject_name), lower(p.section_name), p.section_kind, p.section_id
             """, nativeQuery = true)
     List<CommissionClosureListRow> findPage(@Param("now") LocalDateTime now, @Param("termId") Long termId,
-            @Param("pattern") String pattern, @Param("status") String status, @Param("sort") String sort,
+            @Param("pattern") String pattern, @Param("commissionPattern") String commissionPattern,
+            @Param("instructorPattern") String instructorPattern, @Param("minStudents") Integer minStudents,
+            @Param("maxStudents") Integer maxStudents, @Param("status") String status, @Param("sort") String sort,
             @Param("descending") boolean descending, @Param("limit") int limit, @Param("offset") long offset,
             @Param("countedStatuses") Collection<String> countedStatuses);
 }

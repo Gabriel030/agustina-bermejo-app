@@ -150,6 +150,67 @@ describe('ClosureListPage', () => {
     expect(screen.getByRole('button', { name: 'Cerradas 1' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('filtersByCommissionTextFromItsColumnHeaderAndResetsThePage', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems(), { totalElements: 25 }));
+    renderList('/administrativo/cierres-de-comision?page=3');
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar por comisión/ }));
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Buscar en comisión' }), 'salud');
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ commission: 'salud', page: '0' }));
+    expect(screen.getByTestId('location')).toHaveTextContent('commission=salud');
+  });
+
+  it('filtersByInstructorTextFromItsColumnHeader', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar por docente/ }));
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Buscar en docente' }), 'staib');
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ instructor: 'staib', page: '0' }));
+  });
+
+  it('filtersByStudentRangeFromItsColumnHeader', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar por alumnos/ }));
+    await userEvent.type(await screen.findByRole('spinbutton', { name: 'alumnos: desde' }), '10');
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'alumnos: hasta' }), '40');
+
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ minStudents: '10', maxStudents: '40', page: '0' }));
+  });
+
+  it('readsTheColumnFiltersFromTheUrlAndClearsThemAll', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList('/administrativo/cierres-de-comision?commission=salud&instructor=staib&minStudents=10&maxStudents=abc');
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    expect(requests[0]).toEqual({ commission: 'salud', instructor: 'staib', minStudents: '10', page: '0', size: '10' });
+    expect(screen.getByRole('button', { name: 'Filtrar por comisión (filtro activo)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filtrar por alumnos (filtro activo)' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Limpiar/ }));
+
+    await waitFor(() => expect(requests.at(-1)).toEqual({ page: '0', size: '10' }));
+  });
+
+  it('sortsByCommissionAndStudentsFromTheirHeaders', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems()));
+    renderList();
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Comisión' }));
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ sort: 'COMMISSION' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Alumnos' }));
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ sort: 'STUDENTS' }));
+  });
+
   it('readsTheSortFromTheUrlAndMarksTheHeader', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems()));
     renderList('/administrativo/cierres-de-comision?sort=STUDENTS&descending=true');

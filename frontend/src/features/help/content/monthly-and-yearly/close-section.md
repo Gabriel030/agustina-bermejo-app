@@ -32,8 +32,8 @@ Docente:
 
 Administrativo o Subdirector:
 
-1. Entrá a **Cierres de comisión**. Las comisiones confirmadas por el docente están en «Para aprobar», arriba de la lista. Las otras opciones son «Todas», «Pendientes», «Cerradas» y «Reabiertas».
-2. Si hace falta, buscá por materia o comisión, o elegí un término.
+1. Entrá a **Cierres de comisión**. Las comisiones confirmadas por el docente están en «Para cerrar», arriba de la lista. Las otras opciones son «Con pendientes», «Cerradas» y «Reabiertas».
+2. Si hace falta, buscá por comisión o docente, o filtrá desde los encabezados de **Comisión**, **Término**, **Docente**, **Alumnos** (desde y hasta) y **Estado**. En el celular, esos filtros están en **Ordenar y filtrar**.
 3. Tocá la fila de la comisión (en el celular, su tarjeta) y revisá la planilla. **Exportar** baja la planilla en .xlsx; el PDF del acta se habilita al cerrar.
 4. Tocá **Aprobar y cerrar**.
 5. Paso 1 de 2: cargá el **Libro** y el **Folio** donde se asienta el acta y tocá **Continuar**.

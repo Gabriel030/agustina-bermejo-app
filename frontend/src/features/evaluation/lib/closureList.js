@@ -46,11 +46,19 @@ export function closureColumnOfSort(sort) {
   return Object.keys(CLOSURE_SORT_BY_COLUMN).find((column) => CLOSURE_SORT_BY_COLUMN[column] === sort) ?? null;
 }
 
-export function closureListQuery({ status, termId, q, sort, descending, page }) {
+export function studentCountBound(value) {
+  return /^\d{1,6}$/.test(value ?? '') ? value : '';
+}
+
+export function closureListQuery({ status, termId, q, commission, instructor, minStudents, maxStudents, sort, descending, page }) {
   const params = new URLSearchParams();
   if (status) params.set('status', status);
   if (termId) params.set('termId', termId);
   if (q) params.set('q', q);
+  if (commission) params.set('commission', commission);
+  if (instructor) params.set('instructor', instructor);
+  if (minStudents) params.set('minStudents', minStudents);
+  if (maxStudents) params.set('maxStudents', maxStudents);
   if (sort) {
     params.set('sort', sort);
     if (descending) params.set('descending', 'true');

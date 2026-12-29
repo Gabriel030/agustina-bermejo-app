@@ -3,6 +3,7 @@ package com.red_escuela.backend.evaluation.specialist;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.evaluation.domain.ClosureSectionKind;
 import com.red_escuela.backend.evaluation.domain.ClosureStatusFact;
+import com.red_escuela.backend.evaluation.domain.CommissionClosureColumnFilter;
 import com.red_escuela.backend.evaluation.domain.CommissionClosureListFilter;
 import com.red_escuela.backend.evaluation.dto.CommissionClosureCountsResponse;
 import com.red_escuela.backend.evaluation.dto.CommissionClosureListItemResponse;
@@ -41,24 +42,30 @@ public class CommissionClosureListReader {
         Long termId = filter.termId();
         LocalDateTime now = LocalDateTime.now(clock);
         String pattern = patternOf(filter.query());
-        Map<ClosureStatus, Long> totals = totalsByStatus(now, termId, pattern);
+        CommissionClosureColumnFilter columns = filter.columns();
+        String commissionPattern = patternOf(columns.commission());
+        String instructorPattern = patternOf(columns.instructor());
+        List<String> countedStatuses = EnrollmentStatus.occupyingOrGraded().stream().map(Enum::name).toList();
+        Map<ClosureStatus, Long> totals = totalsByStatus(listRepository.countByStatus(now, termId, pattern, commissionPattern,
+                instructorPattern, columns.minStudents(), columns.maxStudents(), countedStatuses));
         CommissionClosureCountsResponse counts = countsOf(totals);
         long totalElements = status == null ? counts.all() : totals.get(status);
         List<CommissionClosureListItemResponse> items = totalElements == 0 || (long) page * size >= totalElements
                 ? List.of()
-                : listRepository.findPage(now, termId, pattern, status == null ? null : status.name(),
+                : listRepository.findPage(now, termId, pattern, commissionPattern, instructorPattern, columns.minStudents(),
+                        columns.maxStudents(), status == null ? null : status.name(),
                         filter.sort() == null ? null : filter.sort().name(), filter.descending(), size, (long) page * size,
-                        EnrollmentStatus.occupyingOrGraded().stream().map(Enum::name).toList())
+                        countedStatuses)
                         .stream().map(CommissionClosureListReader::itemOf).toList();
         return new CommissionClosurePageResponse(items, page, size, totalElements, counts);
     }
 
-    private Map<ClosureStatus, Long> totalsByStatus(LocalDateTime now, Long termId, String pattern) {
+    private static Map<ClosureStatus, Long> totalsByStatus(List<CommissionClosureStatusCount> rows) {
         Map<ClosureStatus, Long> totals = new EnumMap<>(ClosureStatus.class);
         for (ClosureStatus value : ClosureStatus.values()) {
             totals.put(value, 0L);
         }
-        for (CommissionClosureStatusCount row : listRepository.countByStatus(now, termId, pattern)) {
+        for (CommissionClosureStatusCount row : rows) {
             totals.put(ClosureStatus.valueOf(row.getStatus()), row.getTotal());
         }
         return totals;
