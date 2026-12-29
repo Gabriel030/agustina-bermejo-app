@@ -14,6 +14,7 @@ import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
 import { matchesSearch } from '@/lib/catalog';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { useSubjectBank } from '@/features/academic-structure/hooks/useSubjectBank';
 import { useApproveSubject, useRejectSubject } from '@/features/academic-structure/hooks/useSubjects';
 import { SUBJECT_STATUS_CONFIG } from '@/features/academic-structure/lib/subjectBank';
@@ -22,6 +23,8 @@ const SUBJECT_BANK_PATH = '/director/gestion-academica';
 const NEW_SUBJECT_PATH = `${SUBJECT_BANK_PATH}/nueva`;
 const APPROVALS_PATH = '/director/aprobaciones';
 const OFFER_PATH = '/director/oferta-academica';
+const CAREERS_PATH = `${OFFER_PATH}?tab=carreras`;
+const OFFER_PERMISSION = 'academicstructure.manage_offering_cycle';
 const PROGRAMS_PATH = `${SUBJECT_BANK_PATH}/carreras`;
 const STATUS_PARAM = 'estado';
 const ACTIVE_STATUS_VALUE = 'activas';
@@ -66,9 +69,11 @@ function SummaryValue({ value, legend }) {
 function SummaryCards({ bank }) {
   const activeSubjects = bank.rows.filter((row) => row.status === 'ACTIVE').length;
   const { cohorts } = bank;
+  const { permissionCodes } = useMyPermissions();
+  const canSeeOffer = Boolean(permissionCodes?.has(OFFER_PERMISSION));
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <StatCard label="Carreras" icon={GraduationCap} className="max-md:p-3">
+      <StatCard label="Carreras" icon={GraduationCap} to={canSeeOffer ? CAREERS_PATH : undefined} className="max-md:p-3">
         <SummaryValue value={bank.activeProgramsCount} legend="En la oferta" />
       </StatCard>
       <StatCard label="Materias" icon={Layers} to={ACTIVE_SUBJECTS_PATH} className="max-md:p-3">
@@ -77,7 +82,7 @@ function SummaryCards({ bank }) {
       <StatCard label="Para aprobar" icon={ClipboardList} to={APPROVALS_PATH} className="max-md:p-3">
         <SummaryValue value={bank.pendingCount} legend="Pendientes de decisión" />
       </StatCard>
-      <StatCard label="Comisiones activas" icon={Users} to={OFFER_PATH} className="max-md:p-3">
+      <StatCard label="Comisiones activas" icon={Users} to={canSeeOffer ? OFFER_PATH : undefined} className="max-md:p-3">
         <SummaryValue value={bank.activeSectionsCount ?? '—'} legend={`Ciclo ${new Date().getFullYear()}`} />
       </StatCard>
       <StatCard label="Cohortes" icon={School} className="max-md:p-3">

@@ -61,9 +61,19 @@ describe('DirectorAcademicManagement', () => {
     renderWithProviders(<DirectorAcademicManagement />);
 
     expect(await screen.findByRole('link', { name: /En el banco/ })).toHaveAttribute('href', '/director/gestion-academica?estado=activas');
-    expect(screen.getByRole('link', { name: /Comisiones activas/ })).toHaveAttribute('href', '/director/oferta-academica');
-    expect(screen.queryByRole('link', { name: /En la oferta/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Comisiones activas/ })).toHaveAttribute('href', '/director/oferta-academica');
+    expect(await screen.findByRole('link', { name: /En la oferta/ })).toHaveAttribute('href', '/director/oferta-academica?tab=carreras');
     expect(screen.queryByRole('link', { name: /Cohortes/ })).not.toBeInTheDocument();
+  });
+
+  it('does not link to the offer without its permission', async () => {
+    mockBank();
+    server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [] })));
+    renderWithProviders(<DirectorAcademicManagement />);
+
+    expect(await screen.findByRole('link', { name: /En el banco/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /En la oferta/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Comisiones activas/ })).not.toBeInTheDocument();
   });
 
   it('makes only subjects with a single program clickable', async () => {
