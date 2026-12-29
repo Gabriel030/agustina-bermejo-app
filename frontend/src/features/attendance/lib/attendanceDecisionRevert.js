@@ -6,13 +6,13 @@ export function formatDayKey(dayKey) {
 
 const REGISTERED = 'Queda registrado quién la revirtió y por qué.';
 
-export function revertDialogCopy({ kind, result, studentName, previousStatusLabel, direct }) {
+export function revertDialogCopy({ kind, result, studentName, previousStatusLabel, direct, recordedByStaff }) {
   const justification = kind === 'justification';
   if (result === 'APPROVED') {
     return {
       title: justification ? 'Revertir justificación aprobada' : 'Revertir aprobación',
       description: justification
-        ? `La inasistencia de ${studentName} vuelve a «Ausente» y la justificación vuelve a Pendientes. ${REGISTERED}`
+        ? `La inasistencia de ${studentName} vuelve a «Ausente»${recordedByStaff ? '' : ' y la justificación vuelve a Pendientes'}. Vuelve a contar como falta: si pierde la regularidad, se revoca su constancia emitida. ${REGISTERED}`
         : `La asistencia de ${studentName} vuelve a «${previousStatusLabel}» y la solicitud vuelve a Pendientes. ${REGISTERED}`,
       placeholder: 'Explicá por qué se revierte la aprobación',
     };

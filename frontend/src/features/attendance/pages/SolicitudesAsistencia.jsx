@@ -139,11 +139,25 @@ function toResolvedJustificationItem(j) {
       rejectionReason: j.rejectionReason,
       attendanceId: j.attendanceId,
       direct: true,
+      recordedByStaff: j.recordedByStaff === true,
       revertible: j.revertible === true,
       revertibleUntil: j.revertibleUntil,
       studentName: j.studentName,
     },
   };
+}
+
+function newestContiguous(pages) {
+  const decidedAt = (item) => String(item.resolution.decidedAt);
+  const cutoff = pages
+    .filter((page) => page.items.length > 0 && page.total > page.items.length)
+    .map((page) => decidedAt(page.items[page.items.length - 1]))
+    .sort()
+    .pop();
+  return pages
+    .flatMap((page) => page.items)
+    .filter((item) => !cutoff || decidedAt(item) >= cutoff)
+    .sort((a, b) => decidedAt(b).localeCompare(decidedAt(a)));
 }
 
 function ReversalLine({ reversal, prefix }) {
@@ -378,10 +392,13 @@ export function SolicitudesAsistencia() {
   const justificationItems = (justifications.data?.items ?? []).map(toJustificationItem);
   const justificationTotal = justifications.data?.totalElements ?? justificationItems.length;
   const pendingTotal = correctionItems.length + justificationTotal;
-  const resolvedItems = [
-    ...(resolved.data?.items ?? []).map(toResolvedItem),
-    ...resolvedJustifications.flatMap((result) => (result.data?.items ?? []).map(toResolvedJustificationItem)),
-  ].sort((a, b) => String(b.resolution.decidedAt).localeCompare(String(a.resolution.decidedAt)));
+  const resolvedItems = newestContiguous([
+    { items: (resolved.data?.items ?? []).map(toResolvedItem), total: resolved.data?.totalElements },
+    ...resolvedJustifications.map((result) => ({
+      items: (result.data?.items ?? []).map(toResolvedJustificationItem),
+      total: result.data?.totalElements,
+    })),
+  ]);
   const resolvedTotal = [resolved, ...resolvedJustifications].reduce(
     (total, result) => total + (result.data?.totalElements ?? result.data?.items?.length ?? 0),
     0,
@@ -427,7 +444,11 @@ export function SolicitudesAsistencia() {
       } else {
         await revertDecision.mutateAsync({ id: reverting.resolution.requestId, reason });
       }
-      toast.success('Decisión revertida. La solicitud volvió a Pendientes.');
+      toast.success(
+        reverting.resolution.recordedByStaff
+          ? 'Decisión revertida. La inasistencia volvió a Ausente.'
+          : 'Decisión revertida. La solicitud volvió a Pendientes.',
+      );
     } catch (error) {
       toast.error(describeError(error).message);
     }
@@ -443,6 +464,7 @@ export function SolicitudesAsistencia() {
         studentName: reverting.resolution.studentName,
         previousStatusLabel: reverting.resolution.previousStatusLabel,
         direct: reverting.resolution.direct,
+        recordedByStaff: reverting.resolution.recordedByStaff,
       })
     : null;
   const columns = showingResolved
@@ -512,7 +534,7 @@ export function SolicitudesAsistencia() {
             shown={resolvedItems.length}
             total={resolvedTotal}
             noun="solicitudes"
-            fetching={resolved.isFetching}
+            fetching={resolved.isFetching || resolvedJustifications.some((result) => result.isFetching)}
             onMore={() => setResolvedSize((size) => size + RESOLVED_PAGE_SIZE)}
           />
         )}
