@@ -14,6 +14,7 @@ import {
   useMesasDisponibles,
   useMisInscripcionesAMesas,
   useInscribirmeAMesa,
+  useMyExamFees,
   useDarmeDeBajaDeMesa,
   useExamBoardRegistrationEligibility,
 } from '@/features/evaluation/hooks/useStudentExams';
@@ -257,11 +258,13 @@ export function TabMesasDeExamen({ carreraId }) {
     refetch: recargarInscripciones,
   } = useMisInscripciones();
   const {
-    data: misMesas,
+    data: misInscripcionesAMesas,
     isLoading: cargandoMesas,
     isError: mesasFallaron,
     refetch: recargarMesas,
   } = useMisInscripcionesAMesas();
+  const { data: examFees } = useMyExamFees();
+  const misMesas = misInscripcionesAMesas?.map((mia) => ({ ...mia, examFee: examFees?.find((fee) => fee.registrationId === mia.id)?.amount }));
   const darmeDeBaja = useDarmeDeBajaDeMesa();
   const [subTab, setSubTab] = useState('para-rendir');
   const [toWithdraw, setToWithdraw] = useState(null);

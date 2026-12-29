@@ -27,4 +27,8 @@ export function examRightChangeHandler(resolver) {
   return http.post(`${PATH}/changes`, resolver);
 }
 
-export const examRightHandlers = [examRightVersionsHandler(() => HttpResponse.json([]))];
+export function myExamFeesHandler(resolver) {
+  return withContract(http.get(`${API}/me/exam-board-registrations/exam-fees`, resolver), { apiBase: API });
+}
+
+export const examRightHandlers = [examRightVersionsHandler(() => HttpResponse.json([])), myExamFeesHandler(() => HttpResponse.json([]))];

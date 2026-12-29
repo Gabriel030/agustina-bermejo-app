@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.red_escuela.backend.evaluation.usecase.examboard.GetIssuedExamFeeUseCase;
 import java.util.List;
 
 @RestController
@@ -34,15 +33,12 @@ public class MeExamBoardRegistrationController {
     private final ExamBoardRegistrationManager examBoardRegistrationService;
     private final ExamBoardManager examBoardService;
     private final GradeItemRecorder gradeItemService;
-    private final GetIssuedExamFeeUseCase getIssuedExamFee;
 
     public MeExamBoardRegistrationController(
             CurrentStudentService currentStudentService,
             ExamBoardRegistrationManager examBoardRegistrationService,
             ExamBoardManager examBoardService,
-            GradeItemRecorder gradeItemService,
-            GetIssuedExamFeeUseCase getIssuedExamFee) {
-        this.getIssuedExamFee = getIssuedExamFee;
+            GradeItemRecorder gradeItemService) {
         this.currentStudentService = currentStudentService;
         this.examBoardRegistrationService = examBoardRegistrationService;
         this.examBoardService = examBoardService;
@@ -59,8 +55,7 @@ public class MeExamBoardRegistrationController {
         Student student = currentStudentService.resolveCurrentStudent();
         return examBoardRegistrationService.listByStudent(student.getId()).stream()
                 .map(r -> MyExamBoardRegistrationResponse.from(
-                        r, gradeItemService.getExamBoardScore(r.getExamBoard().getId(), r.getProgramSubjectSectionEnrollment().getId()))
-                        .withExamFee(getIssuedExamFee.get(r.getId())))
+                        r, gradeItemService.getExamBoardScore(r.getExamBoard().getId(), r.getProgramSubjectSectionEnrollment().getId())))
                 .toList();
     }
 

@@ -23,6 +23,10 @@ export function useMisInscripcionesAMesas() {
   return useQuery({ queryKey: ['me', 'exam-board-registrations'], queryFn: () => apiFetch('/me/exam-board-registrations') });
 }
 
+export function useMyExamFees() {
+  return useQuery({ queryKey: ['me', 'exam-board-registrations', 'exam-fees'], queryFn: () => apiFetch('/me/exam-board-registrations/exam-fees') });
+}
+
 export function useInscribirmeAMesa() {
   const queryClient = useQueryClient();
   return useMutation({
