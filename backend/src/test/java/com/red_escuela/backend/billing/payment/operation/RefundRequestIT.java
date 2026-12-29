@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.payment.operation;
 
 import tools.jackson.databind.JsonNode;
+import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.billing.authorization.service.AuthorizationRequestExpirer;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.testsupport.SlowTest;
@@ -401,7 +402,8 @@ class RefundRequestIT extends AbstractRefundIT {
         Debtor debtor = debtor();
         cashPayment(debtor, "100000.00", EARLY_MARCH);
         studentTokenOf(debtor);
-        String studentAndDirector = tokenOf(personOf(debtor), "DIRECTOR");
+        tokenOf(personOf(debtor), "DIRECTOR");
+        String studentAndDirector = inTransaction(() -> jwtService.generateAccessToken(entityManager.find(Person.class, personOf(debtor).getId()), "ALUMNO"));
 
         MvcResult result = mockMvc.perform(refundRequest("/me/refund-requests", studentAndDirector, "10000.00", REQUEST_ACCOUNT, REQUEST_HOLDER)).andReturn();
 
