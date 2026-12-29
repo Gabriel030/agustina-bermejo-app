@@ -2,7 +2,7 @@
 title: Enviar un comentario sobre la aplicación
 section: institution
 roles: [alumno, docente, preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["feedback"]
 last_review: 2026-12-28
 ---

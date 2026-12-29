@@ -38,6 +38,8 @@ Aprobar una materia (Director):
 2. En la fila de la materia tocá «Aprobar». Aparece «Materia aprobada».
 3. Para rechazarla tocá «Rechazar», escribí el motivo y confirmá. Administración ve ese motivo en la materia rechazada y puede corregirla y volver a enviarla con «Volver a enviar a aprobación».
 
+En la ficha de la materia, **Programa** abre su programa (ver «Cargar y publicar el programa de una materia o módulo») y **Opciones de la materia** define si cuenta para egresar, si entra en el promedio y si se puede rendir libre.
+
 Dar de baja o reactivar una materia: en su ficha, «Dar de baja» y «Reactivar». Una materia dada de baja pasa a la solapa «Inactivas» del banco.
 
 Crear un curso (Administrativo o Subdirector):

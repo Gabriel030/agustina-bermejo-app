@@ -2,7 +2,7 @@
 title: Consultar el índice de reportes académicos
 section: students
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["reportes"]
 last_review: 2026-12-29
 ---

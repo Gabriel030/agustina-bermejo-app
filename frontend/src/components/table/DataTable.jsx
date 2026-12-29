@@ -152,8 +152,11 @@ function HeaderCell({ header, compact, facets }) {
   );
 }
 
+const INTERACTIVE_SELECTOR = 'a, button, input, select, textarea, label, [role="checkbox"], [role="switch"], [role^="menuitem"]';
+const ROW_FOCUS_CLASS = 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)';
+
 function isInteractiveTarget(event) {
-  return Boolean(event.target.closest('a, button, input, [role="checkbox"]'));
+  return !event.currentTarget.contains(event.target) || Boolean(event.target.closest(INTERACTIVE_SELECTOR));
 }
 
 function rowClickHandler(row, onRowClick, expandOnRowClick) {
@@ -162,6 +165,18 @@ function rowClickHandler(row, onRowClick, expandOnRowClick) {
     if (isInteractiveTarget(event)) return;
     if (expandOnRowClick) row.toggleExpanded();
     if (onRowClick) onRowClick(row.original);
+  };
+}
+
+function rowKeyboardProps(row, onRowClick) {
+  if (!onRowClick) return {};
+  return {
+    tabIndex: 0,
+    onKeyDown: (event) => {
+      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      onRowClick(row.original);
+    },
   };
 }
 
@@ -174,8 +189,9 @@ function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClic
   const actionCells = cells.filter(isActionCell);
   return (
     <div
-      className={cn('flex flex-col gap-2 border-b border-border py-3 last:border-b-0', (onRowClick || expandOnRowClick) && 'cursor-pointer')}
+      className={cn('flex flex-col gap-2 border-b border-border py-3 last:border-b-0', (onRowClick || expandOnRowClick) && ROW_FOCUS_CLASS)}
       onClick={rowClickHandler(row, onRowClick, expandOnRowClick && renderExpanded)}
+      {...rowKeyboardProps(row, onRowClick)}
     >
       {titleCells.map((cell, index) => (
         <div key={cell.id} className="flex min-w-0 items-center justify-between gap-2 text-sm text-ink">
@@ -321,6 +337,7 @@ export function DataTable({
   expandLabel = 'Ver detalle',
   expandOnRowClick = false,
   onRowClick,
+  isRowClickable,
   initialSorting = [],
   minWidth = 640,
   mobileLayout = 'cards',
@@ -355,10 +372,11 @@ export function DataTable({
             enableSorting: false,
             enableColumnFilter: false,
             meta: { headerClassName: 'w-10' },
-            cell: RowChevron,
+            cell: ({ row }) => (rowAction(row) ? <RowChevron /> : null),
           },
         ]
       : baseColumns;
+  const rowAction = (row) => (onRowClick && (!isRowClickable || isRowClickable(row.original)) ? onRowClick : undefined);
   const allColumns = renderExpanded
     ? [
         ...baseColumns,
@@ -528,7 +546,7 @@ export function DataTable({
                 row={row}
                 renderExpanded={renderExpanded}
                 expandLabel={expandLabel}
-                onRowClick={onRowClick}
+                onRowClick={rowAction(row)}
                 expandOnRowClick={expandOnRowClick}
               />
             ))}
@@ -567,8 +585,9 @@ export function DataTable({
         {rows.map((row) => (
           <Fragment key={row.id}>
             <TableRow
-              className={cn((onRowClick || expandOnRowClick) && 'cursor-pointer', compact && 'group h-[46px]')}
-              onClick={rowClickHandler(row, onRowClick, expandOnRowClick && renderExpanded)}
+              className={cn((rowAction(row) || expandOnRowClick) && ROW_FOCUS_CLASS, compact && 'group h-[46px]')}
+              onClick={rowClickHandler(row, rowAction(row), expandOnRowClick && renderExpanded)}
+              {...rowKeyboardProps(row, rowAction(row))}
             >
               {row.getVisibleCells().map((cell) => {
                 const meta = cell.column.columnDef.meta ?? {};

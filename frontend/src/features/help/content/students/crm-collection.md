@@ -2,7 +2,7 @@
 title: Hacer seguimiento de la cobranza
 section: students
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["crm/cobranza"]
 last_review: 2026-12-19
 ---

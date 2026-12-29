@@ -118,6 +118,9 @@ public class Program {
         }
     }
 
+    @Column(name = "awarded_title", length = 200)
+    private String awardedTitle;
+
     public Money priceAsMoney() {
         return listPrice;
     }

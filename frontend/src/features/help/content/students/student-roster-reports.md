@@ -2,7 +2,7 @@
 title: Sacar la nómina de alumnos y los regulares sin materias en curso
 section: students
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["reportes/nomina-de-alumnos", "reportes/regulares-sin-cursar"]
 last_review: 2026-12-29
 ---
@@ -10,6 +10,8 @@ last_review: 2026-12-29
 ## Para qué sirve
 
 **Nómina de alumnos** lista a cada alumno de un plan con su condición de regular o no regular. **Alumnos regulares sin materias en curso** lista a los regulares que hoy no cursan ninguna materia.
+
+![Nómina de alumnos con los parámetros del plan y la condición de cada uno](/ayuda/capturas/nomina-de-alumnos.webp)
 
 ## Quién puede
 
