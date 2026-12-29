@@ -57,7 +57,7 @@ class OwnProfileCharacterizationTest extends AccessCharacterizationSupport {
 
         login("access.profile2", PASSWORD).andExpect(status().isUnauthorized());
         login("access.profile2", NEW_PASSWORD).andExpect(status().isOk());
-        postJson("/auth/refresh", new RefreshRequest(previousRefreshToken))
+        postJson("/auth/refresh", new RefreshRequest(previousRefreshToken, null))
                 .andExpect(status().isUnauthorized());
     }
 

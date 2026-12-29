@@ -132,12 +132,12 @@ class AuthFlowTest extends AbstractIntegrationTest {
         AuthTokens original = loginUseCase.login(new LoginCommand("refrescable", "correcta123", "127.0.0.1"));
         ClientContext client = ClientContext.of("test-agent", "127.0.0.1");
 
-        AuthTokens rotated = refreshTokenUseCase.refresh(original.refreshToken(), client);
-        AuthTokens retried = refreshTokenUseCase.refresh(original.refreshToken(), client);
+        AuthTokens rotated = refreshTokenUseCase.refresh(original.refreshToken(), client, null);
+        AuthTokens retried = refreshTokenUseCase.refresh(original.refreshToken(), client, null);
 
         assertThat(rotated.refreshToken()).isNotEqualTo(original.refreshToken());
         assertThat(retried.refreshToken()).isNotIn(original.refreshToken(), rotated.refreshToken());
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(original.refreshToken(), client))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(original.refreshToken(), client, null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
     }
 
@@ -148,7 +148,7 @@ class AuthFlowTest extends AbstractIntegrationTest {
 
         logoutUseCase.logout(tokens.refreshToken());
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokens.refreshToken(), ClientContext.of("test-agent", "127.0.0.1")))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokens.refreshToken(), ClientContext.of("test-agent", "127.0.0.1"), null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
     }
 
@@ -160,7 +160,7 @@ class AuthFlowTest extends AbstractIntegrationTest {
         person.setStatus(StatusType.INACTIVE);
         entityManager.flush();
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokens.refreshToken(), ClientContext.of("test-agent", "127.0.0.1")))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokens.refreshToken(), ClientContext.of("test-agent", "127.0.0.1"), null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
     }
 }

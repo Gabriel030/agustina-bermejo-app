@@ -1,5 +1,7 @@
 package com.red_escuela.backend.billing.collections.repository;
 
+import com.red_escuela.backend.shared.domain.Currency;
+import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.billing.collections.domain.EnrollmentDebtFacts;
 import com.red_escuela.backend.billing.collections.domain.EnrollmentKind;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -88,6 +90,29 @@ public class EnrollmentDebtFactsQuery {
                     installments.add(new InstallmentDueDate(row.getLong("id"), row.getDate("due_date").toLocalDate()));
                 });
         return installments;
+    }
+
+    public String findEnrollmentNameOf(EnrollmentKind kind, Long enrollmentId) {
+        String sql = kind == EnrollmentKind.PROGRAM
+                ? "select p.name from program_enrollment e join program p on p.id = e.program_id where e.id = :id"
+                : "select c.name from course_enrollment e join course c on c.id = e.course_id where e.id = :id";
+        return jdbc.queryForObject(sql, new MapSqlParameterSource("id", enrollmentId), String.class);
+    }
+
+    public List<Money> findOverdueAmountsOf(EnrollmentKind kind, Long enrollmentId, LocalDate businessDate) {
+        return jdbc.query("""
+                select i.currency, sum(i.outstanding_amount) as overdue
+                from invoice i
+                where i.document_status = 'ISSUED'
+                  and i.payment_status in ('OVERDUE', 'PAYMENT_UNDER_REVIEW')
+                  and i.due_date < :businessDate
+                  and i.outstanding_amount > 0
+                  and exists (select 1 from invoice_line l where l.invoice_id = i.id and l.%s = :enrollmentId)
+                group by i.currency
+                order by i.currency
+                """.formatted(enrollmentColumn(kind)),
+                new MapSqlParameterSource("enrollmentId", enrollmentId).addValue("businessDate", Date.valueOf(businessDate)),
+                (row, index) -> new Money(row.getBigDecimal("overdue"), Currency.valueOf(row.getString("currency"))));
     }
 
     public boolean isEnrollmentActive(EnrollmentKind kind, Long enrollmentId) {

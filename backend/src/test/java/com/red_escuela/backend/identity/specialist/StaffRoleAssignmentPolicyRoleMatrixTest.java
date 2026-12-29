@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.red_escuela.backend.identity.api.SeededRoles;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.api.SeededRoleManagement;
@@ -94,9 +96,9 @@ class StaffRoleAssignmentPolicyRoleMatrixTest {
     }
 
     private StaffRoleAssignmentPolicy policyActingAs(String roleName) {
-        CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(personWithRole(roleName));
-        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class), SeededRoleManagement.finder());
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("1", null, "ROLE_" + roleName));
+        return new StaffRoleAssignmentPolicy(mock(EmailChangeRequester.class), SeededRoleManagement.finder());
     }
 
     private Person personWithRole(String roleName) {

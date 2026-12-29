@@ -17,6 +17,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { apiFetch } from '@/api/client';
 import { useGrillaDeMaterias } from '@/features/evaluation/hooks/useGrillaDeMaterias';
 import { COLUMNAS_NOTAS, FINAL_GRADE_TYPE_LABEL, mapearNotasAColumnas } from '@/lib/notas';
+import { useNavigate } from 'react-router-dom';
+import { PlanSubjectName } from '@/components/alumno/PlanSubjectName';
+import { studentSubjectPath, subjectRowProps } from '@/lib/studentSubjectPath';
+import { cn } from '@/lib/utils';
 
 function GradeWithCorrection({ score, correction }) {
   if (!correction) return score;
@@ -61,6 +65,7 @@ function ariaSortOf(sortState) {
 }
 
 export function TabNotas({ carreraId }) {
+  const navigate = useNavigate();
   const { pagina, page, setPage, totalPages, cargando, fallo, recargar, estado, cambiarEstado, anio, cambiarAnio, anios, toggleOrden, estadoDe, hayOrdenExplicito } =
     useGrillaDeMaterias(carreraId);
 
@@ -146,15 +151,18 @@ export function TabNotas({ carreraId }) {
                 const query = notasQueries[i];
                 const { columnas, correcciones } = tieneNotas ? mapearNotasAColumnas(query?.data) : { columnas: {}, correcciones: {} };
                 const nuevoGrupo = !hayOrdenExplicito && fila.curricularYear !== anioAnterior;
+                const path = studentSubjectPath(fila.inscripcion?.id);
                 anioAnterior = fila.curricularYear;
 
                 return (
                   <Fragment key={fila.key}>
                     {nuevoGrupo && <AnioGroupHeaderRow anio={fila.curricularYear} colSpan={COLUMNAS_NOTAS.length + 4} />}
-                    <TableRow className={fila.estado === 'bloqueada' ? 'opacity-60' : ''}>
+                    <TableRow className={cn(fila.estado === 'bloqueada' && 'opacity-60', path && 'cursor-pointer')} {...subjectRowProps(path, navigate)}>
                       <TableCell className="font-semibold text-ink-faint">{fila.subjectCode ?? '—'}</TableCell>
                       <TableCell>
-                        <span className="text-size-13-5 font-semibold text-ink">{fila.subjectName}</span>
+                        <span className="text-size-13-5 font-semibold text-ink">
+                          <PlanSubjectName path={path} name={fila.subjectName} />
+                        </span>
                       </TableCell>
                       <TableCell className="text-ink-faint">{fila.curricularYear ? `${fila.curricularYear}°` : '—'}</TableCell>
                       {fila.estado === 'bloqueada' ? (

@@ -158,7 +158,9 @@ class StaffStudentTransactionBoundaryIT extends AbstractIntegrationTest {
 
     private void authenticateAs(Person actor) {
         SecurityContextHolder.getContext().setAuthentication(
-                new TestingAuthenticationToken(actor.getId().toString(), null));
+                new TestingAuthenticationToken(actor.getId().toString(), null, actor.getRoles().stream()
+                        .map(role -> "ROLE_" + role.getName())
+                        .toArray(String[]::new)));
     }
 
     private void seedLiveSession(Long personId, String tokenHash) {

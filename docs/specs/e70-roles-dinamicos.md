@@ -358,11 +358,15 @@ Convención común: cada una pide ≤100k tokens y un objetivo con valor observa
 - Criterios: (1) el menú de cada rol actual es el mismo que hoy (matriz de R0 extendida a menú); (2) un rol de prueba con un solo permiso ve un solo ítem; (3) `git grep ROLE_MENU` sin resultados.
 - Verificación: `npx vitest run src/routes src/features/workspace src/features/help`; lint y build.
 
-**R18 · Varios roles por persona: backend**
-- Depende de: R5, D4, D9, D10. Paralelo con: R15, R16.
-- Objetivo: «fijar el conjunto de roles» en vez de cambiar uno; se eliminan todos los `findFirst()` de rol; `StaffRoleChangeImpactReader` compara uniones de permisos; `GET /staff` y DTOs devuelven `roles: []`; auditoría guarda todos los roles; `LastActiveDirectorException` en toda asignación; `requireCanAssign` se evalúa por cada rol agregado.
+**R18a · Rol activo en la autenticación (DC-194)**
+- El access token lleva `roles` y `activeRole`; la única autoridad de la sesión es la del rol activo. `POST /auth/refresh` acepta `activeRole` y el front lo manda con el rol de la URL.
+- Sin `activeRole`, o con uno que la persona no tiene, queda el primero por `display_order` (Plataforma al final).
+
+**R18b · Varios roles de personal: backend**
+- Depende de: R18a, R5, D9, D10.
+- Objetivo: «fijar el conjunto de roles» en vez de cambiar uno; se eliminan todos los `findFirst()` de rol; `StaffRoleChangeImpactReader` compara por rol; `GET /staff` y DTOs devuelven `roles: []`; auditoría guarda todos los roles; `LastActiveDirectorException` en toda asignación; `requireCanAssign` se evalúa por cada rol agregado.
 - Archivos: `identity/service/*Staff*`, `StaffRoleAssignmentPolicy`, `StaffSearchReader`, `StaffReactivator`, `WithdrawStaffTransaction`, `EmailChangeReviewer`, `shared/audit/service/AuditTrail`, `billing/invoice/dto/ReceiptUploader`, DTOs de staff, `contracts/openapi.json`, mocks.
-- Criterios: (1) `git grep -n "findFirst()" -- backend/src/main/java/**/identity` sin hallazgos sobre roles; (2) un test con dos roles verifica que autoriza por todos y no por uno arbitrario; (3) nunca queda sin Director activo; (4) el chequeo de docencia activa se dispara al quitar el rol que habilita dictar.
+- Criterios: (1) `git grep -n "findFirst()" -- backend/src/main/java/**/identity` sin hallazgos sobre roles; (2) persona con dos roles: autoriza solo por el activo; (3) nunca queda sin Director activo; (4) el chequeo de docencia activa se dispara al quitar el rol que habilita dictar.
 - Verificación: `backend/dev-test`; **contract-break**: etiqueta `contract-break-approved` vía coordinador.
 
 **R19 · Varios roles: front**

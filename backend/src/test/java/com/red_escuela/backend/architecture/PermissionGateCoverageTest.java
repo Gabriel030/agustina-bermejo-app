@@ -85,6 +85,7 @@ class PermissionGateCoverageTest {
             ROOT + ".academicrecord.controller.MeCourseEnrollmentDetailController",
             ROOT + ".academicrecord.controller.MeCourseSectionEnrollmentController",
             ROOT + ".academicrecord.controller.PublicCalendarFeedController",
+            ROOT + ".academicstructure.controller.PublicOfferingImageController",
             ROOT + ".identity.controller.WebAppManifestController");
 
     private static final Set<String> ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(
@@ -100,6 +101,7 @@ class PermissionGateCoverageTest {
 
 
     private static final Set<String> ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE = Set.of(
+            "PublicOfferingImageController#image",
             "MeTeachingSectionController#mine");
 
     private static final Set<String> OPEN_TO_AUTHENTICATED_ENDPOINTS = Set.of(

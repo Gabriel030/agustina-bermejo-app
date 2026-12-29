@@ -18,6 +18,7 @@ import {
   useSetCourseCatalogVisibility,
 } from '@/features/academic-structure/hooks/useCourses';
 import { useTerminos } from '@/features/academic-structure/hooks/useTerminos';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 import { PanelModulo } from './PanelModulo';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
@@ -205,6 +206,8 @@ export function CursoDetalle() {
             </div>
           </div>
         </div>
+
+        <OfferingImageCard resource="courses" id={id} imageUrl={course.imageUrl} permission="academicstructure.manage_courses" />
 
         <Card className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

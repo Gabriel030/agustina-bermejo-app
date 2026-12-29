@@ -132,7 +132,8 @@ export function StaffSectionAnnouncements() {
             getRowId={(announcement) => String(announcement.id)}
             minWidth={720}
             emptyState={<EmptyState icon={Megaphone} title="Esta comisión todavía no tiene avisos" />}
-            onRowClick={(announcement) => canInspectReaders(announcement) && navigate(`${announcementsPath}/${announcement.id}`)}
+            onRowClick={(announcement) => navigate(`${announcementsPath}/${announcement.id}`)}
+            isRowClickable={canInspectReaders}
           />
         </Card>
       )}

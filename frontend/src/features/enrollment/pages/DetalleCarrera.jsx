@@ -73,6 +73,7 @@ export function DetalleCarrera() {
       backTo={CATALOG_PATH}
       hiddenNotice={viewer.state === 'PREVIEW' && !isListedInCatalog(programa) ? 'Programa no visible en el catálogo' : null}
       title={programa.name}
+      imageUrl={programa.imageUrl}
       summary={programSummary(programa)}
       action={
         <CatalogViewerAction

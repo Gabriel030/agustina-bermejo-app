@@ -215,10 +215,13 @@ class DocumentDebtExceptionIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void personWithBothSubdirectorAndAdministrativeRolesGetsTheUnionOfBothGrants() throws Exception {
-        String dualToken = transactions.execute(status -> jwtService.generateAccessToken(persistPersonWithRoles("SUBDIRECTOR", "ADMINISTRATIVO")));
+    void personWithBothSubdirectorAndAdministrativeRolesGetsOnlyTheActiveRoleGrants() throws Exception {
+        Person dual = transactions.execute(status -> persistPersonWithRoles("SUBDIRECTOR", "ADMINISTRATIVO"));
+        String subdirectorActive = transactions.execute(status -> jwtService.generateAccessToken(dual, "SUBDIRECTOR"));
+        String administrativeActive = transactions.execute(status -> jwtService.generateAccessToken(dual, "ADMINISTRATIVO"));
 
-        issue(dualToken, studentId, "GRADUATION_CERTIFICATE", REASON, 5).andExpect(status().isCreated());
+        issue(subdirectorActive, studentId, "GRADUATION_CERTIFICATE", REASON, 5).andExpect(status().isForbidden());
+        issue(administrativeActive, studentId, "GRADUATION_CERTIFICATE", REASON, 5).andExpect(status().isCreated());
     }
 
     @Test

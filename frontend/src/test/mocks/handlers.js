@@ -748,6 +748,10 @@ export const handlers = [
   http.get(`${API}/curriculum-plans/:id/mappings`, () => HttpResponse.json([])),
   http.get(`${API}/courses`, () => HttpResponse.json([])),
   http.get(`${API}/informative-sessions`, () => HttpResponse.json([])),
+  http.put(`${API}/courses/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${API}/courses/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.put(`${API}/programs/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${API}/programs/:id/image`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/courses/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Curso de prueba', durationMonths: 3, registrationOpen: true, full: false }),
   ),

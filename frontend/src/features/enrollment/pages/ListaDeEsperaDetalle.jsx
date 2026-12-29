@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Info, Users, Clock } from 'lucide-react';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { PageContainer } from '@/components/PageContainer';
@@ -29,6 +29,7 @@ import {
   historyActionPresentation,
 } from '@/features/enrollment/lib/waitlist';
 import { formatearFecha } from '@/lib/comisiones';
+import { useStudentRecordPath } from '@/hooks/useStudentRecordPath';
 
 const KINDS = Object.keys(WAITLIST_KIND_LABEL);
 
@@ -115,6 +116,8 @@ function buildColumns(nextPosition, queue, canAct) {
 }
 
 function QueueTab({ queue, canAct }) {
+  const navigate = useNavigate();
+  const recordPath = useStudentRecordPath();
   const nextPosition = firstEligiblePosition(queue.entries);
   const columns = useMemo(() => buildColumns(nextPosition, queue, canAct), [nextPosition, queue, canAct]);
   return (
@@ -124,6 +127,8 @@ function QueueTab({ queue, canAct }) {
         mobileLayout="cards"
         columns={columns}
         data={queue.entries}
+        onRowClick={(entry) => navigate(recordPath(entry.student.id))}
+        isRowClickable={(entry) => Boolean(recordPath(entry.student.id))}
         getRowId={(entry) => String(entry.enrollmentId)}
         minWidth={760}
         emptyState={<EmptyState icon={Users} title="La cola está vacía" description="No hay personas esperando en esta lista." />}
