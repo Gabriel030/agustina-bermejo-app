@@ -15,6 +15,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast-store';
 import { displayValue } from '@/features/academic-structure/lib/offeringDraft';
+import { smoothScrollBehavior } from '@/lib/scrollBehavior';
 import { cn } from '@/lib/utils';
 
 const STEPS = [
@@ -118,7 +119,7 @@ export function ElsewhereCard({ rows, editing }) {
               <Button
                 variant="link"
                 className="min-h-11 px-0 text-size-13 font-semibold md:min-h-0"
-                onClick={() => document.getElementById('ciclos')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => document.getElementById('ciclos')?.scrollIntoView({ behavior: smoothScrollBehavior() })}
               >
                 Ver abajo
               </Button>
