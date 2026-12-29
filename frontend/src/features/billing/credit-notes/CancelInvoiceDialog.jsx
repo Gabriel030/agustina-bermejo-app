@@ -31,12 +31,14 @@ import {
   isLateFeeInvoice,
   receiptsLocation,
 } from './creditNotes';
+import { useCan } from '@/hooks/useCan';
 
 const PREVIEW_DEBOUNCE_MS = 400;
 const HARD_SERVER_CODES = [...RECEIPT_REVIEW_CODES, ...STALE_INVOICE_CODES];
 
 export function CancelInvoiceDialog({ invoice, studentId, onClose }) {
   const { roleBase } = useActiveRole();
+  const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -62,7 +64,7 @@ export function CancelInvoiceDialog({ invoice, studentId, onClose }) {
   }, [preview]);
   const hardServerError = serverError && HARD_SERVER_CODES.includes(serverError.code) ? serverError : null;
   const block = hardServerError ?? previewBlock;
-  const executesImmediately = preview?.executesImmediately ?? roleBase === 'director';
+  const executesImmediately = preview?.executesImmediately ?? appliesDirectly;
 
   const trimmed = justification.trim();
   const tooLong = justification.length > JUSTIFICATION_MAX_LENGTH;

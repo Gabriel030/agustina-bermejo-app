@@ -5,13 +5,13 @@ import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/InfoTip';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
-import { useActiveRole } from '@/hooks/useActiveRole';
 import { formatDate, formatMoney } from '@/lib/billing';
 import { moneyValue } from '@/lib/utils';
 import { useStudentCreditAllocations } from '../hooks/useCreditAllocations';
 import { AllocationActionsMenu } from './AllocationActionsMenu';
 import { UndoAllocationDialog } from './UndoAllocationDialog';
 import { isUndoable } from './creditAllocations';
+import { useCan } from '@/hooks/useCan';
 
 function AllocationStatus({ allocation }) {
   return allocation.undone ? (
@@ -21,7 +21,7 @@ function AllocationStatus({ allocation }) {
   );
 }
 
-function buildColumns({ isDirector, onUndo }) {
+function buildColumns({ canUndo, onUndo }) {
   const columns = [
     {
       id: 'allocatedOn',
@@ -61,7 +61,7 @@ function buildColumns({ isDirector, onUndo }) {
       cell: ({ row }) => <AllocationStatus allocation={row.original} />,
     },
   ];
-  if (!isDirector) return columns;
+  if (!canUndo) return columns;
   return [
     ...columns,
     {
@@ -82,8 +82,7 @@ function buildColumns({ isDirector, onUndo }) {
 }
 
 export function StudentCreditAllocationsCard({ studentId }) {
-  const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const canUndo = useCan('billing.undo_account_credit_allocation');
   const { data, isLoading, isError, refetch } = useStudentCreditAllocations(studentId);
   const [selectedAllocationId, setSelectedAllocationId] = useState(null);
   const selectedAllocation = data?.find((allocation) => allocation.allocationId === selectedAllocationId);
@@ -100,7 +99,7 @@ export function StudentCreditAllocationsCard({ studentId }) {
           </InfoTip>
         </div>
         <DataTable
-          columns={buildColumns({ isDirector, onUndo: (allocation) => setSelectedAllocationId(allocation.allocationId) })}
+          columns={buildColumns({ canUndo, onUndo: (allocation) => setSelectedAllocationId(allocation.allocationId) })}
           data={data}
           getRowId={(allocation) => String(allocation.allocationId)}
           isLoading={isLoading}

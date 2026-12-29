@@ -7,6 +7,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { createDeferred } from '@/test/deferred';
 import { advanceView, obligationWith } from '@/test/fixtures/advanceEnrollmentFee';
 import { AdvanceEnrollmentFeeStaffSection } from './AdvanceEnrollmentFeeStaffSection';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 const auth = vi.hoisted(() => ({ roles: ['ADMINISTRATIVO'] }));
@@ -17,6 +18,7 @@ vi.mock('@/context/AuthContext', () => ({
 
 function mount(advance, invoices = []) {
   server.use(http.get(`${API}/program-enrollments/3/enrollment-fee-status`, () => HttpResponse.json(obligationWith(advance))));
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(<AdvanceEnrollmentFeeStaffSection enrollmentId={3} invoices={invoices} />);
 }
 

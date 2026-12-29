@@ -16,6 +16,7 @@ import { isoToDisplay } from '@/lib/calendario';
 import { installFixedClock } from '@/test/fixedClock';
 import { studentFixture } from '@/test/fixtures/students';
 import { accountStatementFixture, accountStatementsPageFixture, accountStatementsSummaryFixture } from '@/test/fixtures/accountStatements';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 
@@ -67,6 +68,7 @@ function renderPage(route = '/', receipts = [pendingReceipt]) {
     http.get(`${API}/students/2/credit-notes`, () => HttpResponse.json([])),
     http.get(`${API}/students/2/credit-balance`, () => HttpResponse.json(creditBalance())),
   );
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <>
       <Toaster />

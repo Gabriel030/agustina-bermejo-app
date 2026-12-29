@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { FinancialDashboardPage } from './FinancialDashboardPage';
 import { currentMonth, formatPointsDelta, rangeFor, shiftMonth } from './dashboardMetrics';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 vi.mock('recharts', async (importOriginal) => {
   const original = await importOriginal();
@@ -217,6 +218,7 @@ describe('FinancialDashboardPage', () => {
     server.events.on('request:start', ({ request }) => {
       if (request.url.includes('/billing/forecast')) forecastQuery = new URL(request.url).search;
     });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await userEvent.click(await screen.findByRole('tab', { name: 'Proyección' }));
@@ -236,6 +238,7 @@ describe('FinancialDashboardPage', () => {
         return HttpResponse.json({ studentsInDebt: 12, studentsUpToDate: 140, totalsByCurrency: [{ totalDebt: money('1743500.00'), monthlyProjected: money('1.00'), monthlyCollected: money('1.00'), monthlyDebt: money('1.00') }] });
       }),
     );
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Alumnos al día');
     await screen.findByText('Ana Pérez');
@@ -255,6 +258,7 @@ describe('FinancialDashboardPage', () => {
         return HttpResponse.json({ studentsInDebt: 12, studentsUpToDate: 140, totalsByCurrency: [{ totalDebt: money('1743500.00'), monthlyProjected: money('1.00'), monthlyCollected: money('1.00'), monthlyDebt: money('1.00') }] });
       }),
     );
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await waitFor(() => expect(requests.some((url) => url.pathname.endsWith('/on-time-payment'))).toBe(true));
@@ -266,6 +270,7 @@ describe('FinancialDashboardPage', () => {
   it('e31 does not request again the currency metrics when the first answer already carries the chosen currency', async () => {
     const requests = [];
     install({ requests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Alumnos al día');
@@ -279,6 +284,7 @@ describe('FinancialDashboardPage', () => {
   it('does not stay on a skeleton when the server needs a currency the dashboard did not list', async () => {
     const requests = [];
     install({ currencies: ['ARS'], serverCurrencies: ['ARS', 'USD'], requests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findAllByText(/Por debajo de la meta/);
@@ -289,6 +295,7 @@ describe('FinancialDashboardPage', () => {
   it('still shows the metrics when the financial dashboard fails', async () => {
     const requests = [];
     install({ dashboardStatus: 500, requests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findAllByText(/Por debajo de la meta/);
@@ -299,6 +306,7 @@ describe('FinancialDashboardPage', () => {
     const requests = [];
     const refusals = [];
     install({ currencies: ['ARS', 'USD'], requests, refusals });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Pago a término', { selector: 'h3' });
@@ -310,6 +318,7 @@ describe('FinancialDashboardPage', () => {
   it('e05 shows the reminders panel with its chart, the goal line and every breakdown in the table view', async () => {
     const requests = [];
     install({ requests, reminderGoal: true, onTime: { goal: false } });
+    server.use(permissionsOf(() => ['director']));
     const { container } = renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const title = await screen.findByText('Avisos de cobranza', { selector: 'h3' });
@@ -327,6 +336,7 @@ describe('FinancialDashboardPage', () => {
 
   it('e05 keeps the other panels when the reminders panel fails', async () => {
     install({ failing: ['collection-reminders'] });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     expect(await screen.findByText('Pago a término', { selector: 'h3' })).toBeInTheDocument();
@@ -335,6 +345,7 @@ describe('FinancialDashboardPage', () => {
 
 it('shows the reminder indicators of the chosen month above the chart', async () => {
   install();
+  server.use(permissionsOf(() => ['director']));
   renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
   const card = (await screen.findByText('Avisos de cobranza', { selector: 'h3' })).closest('[class*="p-5"]');
@@ -364,6 +375,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
       });
     }),
   );
+  server.use(permissionsOf(() => ['director']));
   renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
   const card = (await screen.findByText('Comprobantes de transferencia', { selector: 'h3' })).closest('[class*="p-5"]');
@@ -374,6 +386,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('d2-04 marks the month as below the goal on the card, the chart badge and draws the goal line', async () => {
     install();
+    server.use(permissionsOf(() => ['director']));
     const { container } = renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const card = (await screen.findByText('Pago a término', { selector: 'div' })).closest('[class*="p-5"]');
@@ -386,6 +399,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('d2-04 shows "Cumplida" when the month met the goal', async () => {
     install({ onTime: { last: 90, evaluation: 'MET' } });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     expect((await screen.findAllByText(/Cumplida/)).length).toBeGreaterThanOrEqual(1);
@@ -394,6 +408,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('draws no goal line and no chip when the goal is not configured', async () => {
     install({ onTime: { goal: false } });
+    server.use(permissionsOf(() => ['director']));
     const { container } = renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Pago a término', { selector: 'h3' });
@@ -404,6 +419,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('d2-07 shows the delta in percentage points against the previous month', async () => {
     install();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     expect(await screen.findByText('+5 pp')).toBeInTheDocument();
@@ -414,6 +430,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('shows the invoices issued with the delta in invoices against the previous month', async () => {
     install();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const card = (await screen.findByText('Facturas emitidas')).closest('[class*="p-5"]');
@@ -423,6 +440,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('d2-05 shows "Disponible cuando esté la mora" for an unavailable panel while the others load', async () => {
     install({ lateFeesAvailable: false });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await openIssuingTab();
@@ -435,6 +453,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('keeps the other panels when one fails and retries only that one', async () => {
     const requests = [];
     install({ failing: ['discounts'], requests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await openIssuingTab();
@@ -449,6 +468,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('d2-03 reloads every panel with the other currency without leaving the page', async () => {
     const requests = [];
     install({ currencies: ['ARS', 'USD'], requests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Pago a término', { selector: 'h3' });
@@ -480,6 +500,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
     const requests = [];
     install({ requests });
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     await waitFor(() => expect(requests.length).toBeGreaterThan(0));
@@ -506,6 +527,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
     const requests = [];
     install({ requests });
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
@@ -522,6 +544,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
     const requests = [];
     install({ requests });
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
@@ -542,6 +565,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
     const requests = [];
     install({ requests });
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
@@ -557,6 +581,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('tells there are no offers loaded when both lists are empty', async () => {
     install();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
@@ -568,6 +593,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('searches the offers by name ignoring case and accents, keeping the fixed option and the groups', async () => {
     install();
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
@@ -591,6 +617,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('tells there are no results when the search matches no offer', async () => {
     install();
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
@@ -605,6 +632,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
     const requests = [];
     install({ requests });
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
@@ -622,6 +650,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('closes the offer search with Escape without changing the offer', async () => {
     install();
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     await userEvent.click(await screen.findByRole('combobox', { name: /Oferta/ }));
@@ -636,6 +665,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('extends the chart range to include a month picked before it and does not extend it for a month inside', async () => {
     const requests = [];
     install({ requests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     const today = currentMonth();
@@ -658,6 +688,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('asks one month earlier, without the notice, when the picked month is exactly the start of the range', async () => {
     const requests = [];
     install({ requests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     const { from } = rangeFor('LAST_12');
@@ -676,6 +707,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('does not offer months before the first billed month', async () => {
     install({ firstMonth: '2025-06' });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     await waitFor(() => expect(screen.getByRole('button', { name: /^Mes, / })).toBeEnabled());
@@ -689,6 +721,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('disables the month picker with a reason when nothing was ever billed', async () => {
     install({ firstMonth: null });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
 
@@ -699,6 +732,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('labels the cards of today as independent from the offer filter', async () => {
     install();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     expect(await screen.findByRole('heading', { name: 'Hoy · todas las ofertas' })).toBeInTheDocument();
@@ -706,6 +740,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('shows no currency toggle when only one currency is in use', async () => {
     install();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Pago a término', { selector: 'h3' });
@@ -715,6 +750,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('asks for the selected range and filters the invoice type', async () => {
     const requests = [];
     install({ requests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Pago a término', { selector: 'h3' });
@@ -727,6 +763,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('shows the amounts of the day for the chosen currency and the director link only for the director', async () => {
     install();
+    server.use(permissionsOf(() => ['director']));
     const { unmount } = renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     expect(await screen.findByText(/1\.743\.500/)).toBeInTheDocument();
@@ -735,6 +772,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
     expect(screen.getByRole('link', { name: /Configurar el cobro/ })).toBeInTheDocument();
     unmount();
 
+    server.use(permissionsOf(() => ['administrativo']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/administrativo/financiero' });
     await screen.findByText('Pago a término', { selector: 'h3' });
     expect(screen.queryByRole('link', { name: /Configurar el cobro/ })).not.toBeInTheDocument();
@@ -743,6 +781,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('does not ask the administrative role for the debtors list (director only) nor draw the section', async () => {
     const debtorRequests = [];
     install({ debtorRequests });
+    server.use(permissionsOf(() => ['administrativo']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/administrativo/financiero' });
 
     await screen.findByText('Pago a término', { selector: 'h3' });
@@ -755,6 +794,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('asks the director for the debtors list and offers each student as a focusable button', async () => {
     const debtorRequests = [];
     install({ debtorRequests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const row = (await screen.findByText('Ana Pérez')).closest('tr');
@@ -765,6 +805,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('asks for the next page of debtors when the director clicks "Siguiente"', async () => {
     const debtorRequests = [];
     install({ debtorRequests, debtorPages: 2 });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Ana Pérez');
@@ -777,6 +818,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('asks the debtors list with the typed search and goes back to the first page', async () => {
     const debtorRequests = [];
     install({ debtorRequests, debtorPages: 2 });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Ana Pérez');
@@ -795,6 +837,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
       const items = hasSearch ? [] : [{ studentId: 7, fullName: 'Ana Pérez', dni: '30111222', enrollmentName: 'Tecnicatura', totalDebt: money('150000.00'), debtAgeDays: 20 }];
       return HttpResponse.json({ items, page: 0, size: 10, totalElements: items.length });
     }));
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Ana Pérez');
@@ -807,6 +850,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('does not send the search parameter while the box is empty', async () => {
     const debtorRequests = [];
     install({ debtorRequests });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await screen.findByText('Ana Pérez');
@@ -816,6 +860,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it.each([403, 500])('shows an error with retry, never "no data", when the debtors list answers %i', async (status) => {
     install({ debtorsStatus: status });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const section = await screen.findByRole('region', { name: 'Alumnos con deuda vencida' });
@@ -826,6 +871,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('shows an error with retry instead of zeros when the dashboard of the day fails', async () => {
     install({ dashboardStatus: 500 });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const card = (await screen.findByText('Alumnos con deuda vencida', { selector: 'div' })).closest('[class*="p-5"]');
@@ -838,14 +884,20 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('shows an error with retry on the month card whose metric failed', async () => {
     install({ failing: ['on-time-payment'] });
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
+    const monthCard = () => screen.getByText('Pago a término', { selector: 'div' }).closest('[class*="p-5"]');
 
-    const card = (await screen.findByText('Pago a término', { selector: 'div' })).closest('[class*="p-5"]');
-    expect(await within(card).findByText('No se pudo cargar')).toBeInTheDocument();
-    expect(within(card).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(within(monthCard()).getByText('No se pudo cargar')).toBeInTheDocument();
+        expect(within(monthCard()).getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
   });
 
   it('shows the empty state, and no axes, when the range has no values', async () => {
     install();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await userEvent.click(await screen.findByRole('tab', { name: 'Emisión' }));
@@ -861,6 +913,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
         return { panel: 'discounts', available: true, partial: false, months, series: [{ key: 'percentOfGross', unit: 'PERCENT', values: months.map(() => null) }] };
       },
     });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await userEvent.click(await screen.findByRole('tab', { name: 'Emisión' }));
@@ -875,6 +928,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
         return { panel: 'discounts', available: true, partial: false, months, series: [{ key: 'percentOfGross', unit: 'PERCENT', values: months.map(() => 8) }] };
       },
     });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     await userEvent.click(await screen.findByRole('tab', { name: 'Emisión' }));
@@ -886,6 +940,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('draws the two collection bars with the program names, the age buckets and the table view', async () => {
     install();
     installOffers();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const programs = (await screen.findByText('Pago a término por carrera', { selector: 'h3' })).closest('[class*="p-5"]');
@@ -906,6 +961,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
   it('asks the bars only for the picked month and shows their empty state without data', async () => {
     const requests = [];
     install({ requests, emptyBars: true });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const programs = (await screen.findByText('Pago a término por carrera', { selector: 'h3' })).closest('[class*="p-5"]');
@@ -917,6 +973,7 @@ it('shows the uploaded receipts of the chosen month in the center of the donut a
 
   it('shows an error with retry on the bar whose metric failed', async () => {
     install({ failing: ['overdue-students-by-age'] });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancialDashboardPage />, { route: '/director/financiero' });
 
     const ageCard = () => screen.getByText('Deuda por antigüedad en alumnos', { selector: 'h3' }).closest('[class*="p-5"]');

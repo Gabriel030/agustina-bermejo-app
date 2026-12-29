@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { NewPriceVersionPage } from './NewPriceVersionPage';
 import { PricesPage } from './PricesPage';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 
@@ -72,6 +73,7 @@ function useBackend(prices) {
 describe('PricesPage', () => {
   it('shows one row per concept with the trimmed amount and the next change', async () => {
     useBackend([withPrice, otherPrice]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     expect((await screen.findAllByText('Carrera 10')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Matrícula').length).toBeGreaterThan(0);
@@ -85,6 +87,7 @@ describe('PricesPage', () => {
 
   it('renders the three summary cards with their support text', async () => {
     useBackend([withPrice, otherPrice]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     await screen.findAllByText('Carrera 10');
     expect(screen.getByRole('button', { name: /Propuestas pendientes/ })).toHaveTextContent('Para aprobar');
@@ -94,6 +97,7 @@ describe('PricesPage', () => {
 
   it('filters offers with the search box', async () => {
     useBackend([withPrice, otherPrice]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     await screen.findAllByText('Carrera 10');
     await userEvent.type(screen.getByPlaceholderText('Buscar por carrera, curso o concepto'), '20');
@@ -103,6 +107,7 @@ describe('PricesPage', () => {
 
   it('keeps a pressed card as the active filter and clears it', async () => {
     useBackend([withPrice, otherPrice]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     await screen.findAllByText('Carrera 10');
     await userEvent.click(screen.getByRole('button', { name: /Propuestas pendientes/ }));
@@ -113,6 +118,7 @@ describe('PricesPage', () => {
 
   it('offers the review of the proposal instead of a new change on proposal rows', async () => {
     useBackend([withPrice]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     const link = await screen.findByRole('link', { name: 'Revisar propuesta' });
     expect(link).toHaveAttribute('href', '/director/aprobaciones/facturacion');
@@ -122,6 +128,7 @@ describe('PricesPage', () => {
     const withoutProposal = { ...otherPrice };
     delete withoutProposal.openProposal;
     useBackend([withoutProposal]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     const link = await screen.findByRole('link', { name: 'Programar cambio' });
     expect(link).toHaveAttribute('href', '/director/precios/2/nueva-version');
@@ -129,6 +136,7 @@ describe('PricesPage', () => {
 
   it('shows the empty state when there are no prices', async () => {
     useBackend([]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     expect(await screen.findByText('Todavía no hay precios')).toBeInTheDocument();
   });
@@ -136,6 +144,7 @@ describe('PricesPage', () => {
 
 describe('NewPriceVersionPage', () => {
   function renderForm() {
+    server.use(permissionsOf(() => auth.roles));
     return renderWithProviders(
       <Routes>
         <Route path="/director/precios/:priceId/nueva-version" element={<NewPriceVersionPage />} />

@@ -9,6 +9,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { AuthorizationRequestDetailPage } from './AuthorizationRequestDetailPage';
 import { API, detail } from './authorizationFixtures';
 import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ user: null }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: auth.user }) }));
@@ -28,6 +29,7 @@ function mockDetail(data) {
 
 function renderDetail(role = 'director') {
   const base = role === 'director' ? '/director/aprobaciones/facturacion' : '/administrativo/aprobaciones';
+  server.use(permissionsOf(() => auth.user.roles));
   return renderWithProviders(
     <Routes>
       <Route path={`${base}/:id`} element={<AuthorizationRequestDetailPage />} />

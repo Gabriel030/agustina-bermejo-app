@@ -9,13 +9,13 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/Skeleton';
 import { InfoTip } from '@/components/charts/InfoTip';
-import { useAuth } from '@/context/AuthContext';
 import { formatDate } from '@/lib/billing';
 import { formatMoney } from '@/lib/utils';
 import { AMOUNT_ERROR_MESSAGES, formatAmountEsAr, parseAmountInput } from './cashAmount';
 import { newIdempotencyKey } from '@/api/idempotencyKey';
 import { invalidateCashPaymentAffectedQueries } from '@/features/billing/hooks/studentQueryKeys';
 import { usePreviewCashPayment, useRegisterCashPayment } from '@/hooks/useBilling';
+import { useCan } from '@/hooks/useCan';
 
 const ADMINISTRATIVE_WINDOW_DAYS = 5;
 const RECEIPT_MAX_LENGTH = 100;
@@ -72,8 +72,7 @@ function FieldError({ message }) {
 }
 
 export function CashPaymentDialog({ student, currency, totalDebt, onClose, onStudentGone }) {
-  const { roles } = useAuth();
-  const isDirector = roles.includes('DIRECTOR');
+  const canBackdate = useCan('billing.register_backdated_cash_payment');
   const today = toIsoDate(new Date());
   const oldestAdministrativeDate = daysAgoIso(ADMINISTRATIVE_WINDOW_DAYS);
 
@@ -99,7 +98,7 @@ export function CashPaymentDialog({ student, currency, totalDebt, onClose, onStu
   const parsedAmount = parseAmountInput(amount);
   const normalizedAmount = parsedAmount.value ?? null;
   const isBackdated = paidOn < oldestAdministrativeDate;
-  const needsReason = isDirector && isBackdated;
+  const needsReason = canBackdate && isBackdated;
   const studentName = `${student.apellido}, ${student.nombre}`;
 
   function validateForm() {
@@ -107,7 +106,7 @@ export function CashPaymentDialog({ student, currency, totalDebt, onClose, onStu
     if (parsedAmount.error) errors.amount = AMOUNT_ERROR_MESSAGES[parsedAmount.error];
     if (!paidOn) errors.paidOn = 'Indicá la fecha del cobro.';
     else if (paidOn > today) errors.paidOn = FIELD_ERRORS.PAYMENT_DATE_IN_FUTURE[1];
-    else if (isBackdated && !isDirector) errors.paidOn = FIELD_ERRORS.CASH_PAYMENT_DATE_TOO_OLD[1];
+    else if (isBackdated && !canBackdate) errors.paidOn = FIELD_ERRORS.CASH_PAYMENT_DATE_TOO_OLD[1];
     if (needsReason && !reason.trim()) errors.reason = FIELD_ERRORS.CASH_PAYMENT_BACKDATE_REASON_REQUIRED[1];
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -282,7 +281,7 @@ export function CashPaymentDialog({ student, currency, totalDebt, onClose, onStu
                 id="cash-payment-date"
                 value={paidOn}
                 max={today}
-                min={isDirector ? undefined : oldestAdministrativeDate}
+                min={canBackdate ? undefined : oldestAdministrativeDate}
                 onChange={setPaidOn}
                 aria-invalid={!!fieldErrors.paidOn}
               />

@@ -26,6 +26,7 @@ import { ALL_SCOPE, OfferCombobox } from './OfferCombobox';
 import { MetricPanel } from './MetricPanel';
 import { SnapshotDonutPanel } from './SnapshotDonutPanel';
 import { ProjectionTab } from './projection/ProjectionTab';
+import { useCan } from '@/hooks/useCan';
 
 const ALL_TYPES = 'ALL';
 const INVOICE_TYPE_OPTIONS = [
@@ -171,7 +172,8 @@ function DebtorsSection() {
 
 export function FinancialDashboardPage() {
   const dashboard = useFinancialDashboard();
-  const isDirector = useLocation().pathname.startsWith('/director');
+  const readsDebtors = useCan('billing.read_debtors');
+  const inDirectorArea = useLocation().pathname.startsWith('/director');
   const [range, setRange] = useState(DEFAULT_RANGE);
   const [invoiceType, setInvoiceType] = useState(ALL_TYPES);
   const [scope, setScope] = useState(ALL_SCOPE);
@@ -299,9 +301,9 @@ export function FinancialDashboardPage() {
         ))}
       </Tabs>
 
-      {isDirector && <DebtorsSection />}
+      {readsDebtors && <DebtorsSection />}
 
-      {isDirector && (
+      {inDirectorArea && (
         <Link to="/director/financiero/anios-lectivos" className="text-sm font-semibold text-primary hover:underline">
           Configurar el cobro de los años lectivos por carrera
         </Link>

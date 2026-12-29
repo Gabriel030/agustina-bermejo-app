@@ -297,10 +297,10 @@ function EnrollmentFinance({ studentId, roleBase }) {
   );
 }
 
-function DebtBlockExceptionsPanel({ studentId, roleBase }) {
+function DebtBlockExceptionsPanel({ studentId }) {
   const { billingMode } = useMyModules();
   if (billingMode !== 'FULL') return null;
-  return <DebtBlockExceptionsSection studentId={studentId} roleBase={roleBase} />;
+  return <DebtBlockExceptionsSection studentId={studentId} />;
 }
 
 export function FinancieroTab({ studentId, student, puedeHabilitar = false, roleBase }) {
@@ -334,7 +334,7 @@ export function FinancieroTab({ studentId, student, puedeHabilitar = false, role
       <MirrorExternalPayerCard studentId={studentId} roleBase={roleBase} />
       <StudentBillingRecipientSection studentId={studentId} student={student} />
       <EnrollmentFinance studentId={studentId} roleBase={roleBase} />
-      <DebtBlockExceptionsPanel studentId={studentId} roleBase={roleBase} />
+      <DebtBlockExceptionsPanel studentId={studentId} />
       <RefundsSection studentId={studentId} />
     </div>
   );

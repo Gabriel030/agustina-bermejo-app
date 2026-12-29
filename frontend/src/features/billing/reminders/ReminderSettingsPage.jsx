@@ -29,6 +29,7 @@ import { ReminderTimeline } from './ReminderTimeline';
 import { GeneralSettingsForm, SendingOverrides } from './SettingsFields';
 import { VersionHistory } from './VersionHistory';
 import { GROUP_LABELS, INITIAL_NOTICES, INITIAL_SETTINGS, OVERRIDE_KEYS, SETTINGS_KEYS, diffSchedules, diffSettingValues, pickEffective } from './reminderSchedule';
+import { useCan } from '@/hooks/useCan';
 
 const GENERAL = 'GENERAL';
 const TABS = ['PROGRAMS', 'MONTHLY_COURSES', GENERAL];
@@ -122,7 +123,7 @@ function SendingSettingsBlock({ overrides, general, readOnly, onChange }) {
 
 export function ReminderSettingsPage() {
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_pricing_and_configuration_without_approval');
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const tab = TABS.includes(requestedTab) ? requestedTab : TABS[0];
@@ -224,7 +225,7 @@ export function ReminderSettingsPage() {
           scope={scope}
           base={base}
           draft={draft}
-          isDirector={isDirector}
+          appliesDirectly={appliesDirectly}
           onBack={() => setStep('changes')}
           onDone={finish}
         />

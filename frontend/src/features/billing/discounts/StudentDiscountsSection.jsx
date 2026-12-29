@@ -11,17 +11,16 @@ import { inboxPath } from '../authorization/authorizationRequests';
 import { RevokeDiscountDialog } from './RevokeDiscountDialog';
 import { StudentDiscountDetail } from './StudentDiscountDetail';
 import { buildStudentDiscountColumns } from './studentDiscountColumns';
-
-const DIRECTOR_ROLE_BASES = ['director', 'subdirector'];
+import { useCan } from '@/hooks/useCan';
 
 export function StudentDiscountsSection({ studentId, enrollment, roleBase }) {
   const navigate = useNavigate();
-  const isDirector = DIRECTOR_ROLE_BASES.includes(roleBase);
+  const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
   const query = useEnrollmentStudentDiscounts(enrollment);
   const [revoking, setRevoking] = useState(null);
-  const columns = useMemo(() => buildStudentDiscountColumns({ isDirector, onRevoke: setRevoking }), [isDirector]);
+  const columns = useMemo(() => buildStudentDiscountColumns({ appliesDirectly, onRevoke: setRevoking }), [appliesDirectly]);
   const grantPath = `/${roleBase}/alumnos/${studentId}/descuentos/nuevo?enrollment=${enrollmentKey(enrollment)}`;
-  const grantLabel = isDirector ? 'Otorgar descuento' : 'Proponer descuento';
+  const grantLabel = appliesDirectly ? 'Otorgar descuento' : 'Proponer descuento';
 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="student-discounts-heading">
@@ -61,7 +60,7 @@ export function StudentDiscountsSection({ studentId, enrollment, roleBase }) {
       {revoking && (
         <RevokeDiscountDialog
           discount={revoking}
-          isDirector={isDirector}
+          appliesDirectly={appliesDirectly}
           onClose={() => setRevoking(null)}
           onSeeRequests={() => navigate(inboxPath(roleBase))}
         />

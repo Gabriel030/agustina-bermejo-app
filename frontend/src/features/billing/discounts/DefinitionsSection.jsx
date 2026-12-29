@@ -21,7 +21,7 @@ export function DefinitionsSection({
   detailPath,
   mobileGroups,
   closing,
-  isDirector,
+  appliesDirectly,
   onCloseDialog,
   onSeeRequests,
 }) {
@@ -82,7 +82,7 @@ export function DefinitionsSection({
         <CloseDefinitionDialog
           open
           definition={closing}
-          isDirector={isDirector}
+          appliesDirectly={appliesDirectly}
           onClose={onCloseDialog}
           onClosed={onCloseDialog}
           onSeeRequests={onSeeRequests}

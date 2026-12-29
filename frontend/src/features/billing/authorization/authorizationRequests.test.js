@@ -38,10 +38,10 @@ describe('authorizationRequests', () => {
 
   it('only lets a director decide a pending request that someone else made', () => {
     const request = { status: 'PENDING', requestedBy: { id: 5 } };
-    expect(canDecideRequest(request, { id: 1, roles: ['DIRECTOR'] })).toBe(true);
-    expect(canDecideRequest(request, { id: 5, roles: ['DIRECTOR'] })).toBe(false);
-    expect(canDecideRequest(request, { id: 1, roles: ['ADMINISTRATIVO'] })).toBe(false);
-    expect(canDecideRequest({ ...request, status: 'APPROVED' }, { id: 1, roles: ['DIRECTOR'] })).toBe(false);
+    expect(canDecideRequest(request, { id: 1 }, true)).toBe(true);
+    expect(canDecideRequest(request, { id: 5 }, true)).toBe(false);
+    expect(canDecideRequest(request, { id: 1 }, false)).toBe(false);
+    expect(canDecideRequest({ ...request, status: 'APPROVED' }, { id: 1 }, true)).toBe(false);
   });
 
   it('only lets the requester withdraw while pending', () => {

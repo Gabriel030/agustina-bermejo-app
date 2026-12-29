@@ -94,7 +94,8 @@ export function NotificationBell() {
         align="end"
         aria-label="Notificaciones"
         sideOffset={8}
-        className="flex max-h-[26rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col gap-0 overflow-hidden rounded-card border border-border bg-surface p-0 text-ink shadow-overlay"
+        collisionPadding={16}
+        className="flex max-h-[26rem] w-[calc(100vw-2rem)] sm:w-[22rem] flex-col gap-0 overflow-hidden rounded-card border border-border bg-surface p-0 text-ink shadow-overlay"
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5 font-heading text-size-13 font-semibold text-ink">
           Notificaciones

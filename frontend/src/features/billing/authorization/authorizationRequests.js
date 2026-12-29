@@ -85,8 +85,8 @@ export function isRequester(request, user) {
   return request.requestedBy?.id != null && request.requestedBy.id === user?.id;
 }
 
-export function canDecideRequest(request, user) {
-  return request.status === 'PENDING' && user?.roles?.includes('DIRECTOR') && !isRequester(request, user);
+export function canDecideRequest(request, user, mayDecide) {
+  return request.status === 'PENDING' && mayDecide && !isRequester(request, user);
 }
 
 export function canWithdrawRequest(request, user) {

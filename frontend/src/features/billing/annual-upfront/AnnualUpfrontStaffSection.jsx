@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useAuth } from '@/context/AuthContext';
 import { formatDateTime, formatMoney } from '@/lib/billing';
 import { isUnknownOutcome, useIdempotencyKey } from '../idempotency';
 import { DISCARD_REASON_LABELS, INELIGIBLE_REASONS, REQUEST_STATUS, liveRequestOf } from './annualUpfront';
 import { useAnnualUpfrontQuote, useAnnualUpfrontRequests, useRegisterAnnualUpfrontCashPayment } from './useAnnualUpfront';
+import { useCan } from '@/hooks/useCan';
 
 const RECEIPT_MAX_LENGTH = 100;
 
@@ -96,10 +96,9 @@ function CashDialog({ studentId, request, keyFor, onClose }) {
 }
 
 export function AnnualUpfrontStaffSection({ enrollmentId, studentId }) {
-  const { usuario } = useAuth();
   const [collecting, setCollecting] = useState(false);
   const keyFor = useIdempotencyKey();
-  const canCollect = (usuario?.roles ?? []).some((role) => ['ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'].includes(role));
+  const canCollect = useCan('billing.register_annual_upfront_cash_payment');
   const requestsQuery = useAnnualUpfrontRequests(enrollmentId, 'staff', canCollect);
   const quoteQuery = useAnnualUpfrontQuote(enrollmentId, 'staff', canCollect);
 

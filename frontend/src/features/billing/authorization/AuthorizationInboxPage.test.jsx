@@ -8,6 +8,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { AuthorizationInboxPage } from './AuthorizationInboxPage';
 import { API, isoDateInDays, listItem, page } from './authorizationFixtures';
 import { HISTORY_STATUSES } from './authorizationRequests';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ user: null }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: auth.user }) }));
@@ -41,6 +42,7 @@ function LocationProbe() {
 }
 
 function renderInbox(role, route) {
+  server.use(permissionsOf(() => auth.user.roles));
   return renderWithProviders(
     <>
       <Routes>
