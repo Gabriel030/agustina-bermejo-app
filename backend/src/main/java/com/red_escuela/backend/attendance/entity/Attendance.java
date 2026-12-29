@@ -107,6 +107,14 @@ public class Attendance {
         status = requestedStatus;
     }
 
+    public void reopenJustification() {
+        status = AttendanceStatus.JUSTIFICATION_PENDING;
+        justifiedBy = null;
+        justifiedAt = null;
+        justificationRejectionReason = null;
+        justificationRejectedAt = null;
+    }
+
     public void revertApprovedChange(AttendanceStatus previousStatus) {
         status = previousStatus;
     }

@@ -31,6 +31,11 @@ public class IdentityAuditRecorder {
                 person.getId(), null, null, null));
     }
 
+    public void recordSessionUnlocked(Person person) {
+        auditTrail.record(new AuditRecord(AuditAction.SESSION_UNLOCKED, AuditEntityType.PERSON,
+                person.getId(), null, null, null));
+    }
+
     public void recordPasskeyRegistered(PersonPasskey passkey) {
         recordPasskeyChange(AuditAction.PASSKEY_REGISTERED, passkey);
     }

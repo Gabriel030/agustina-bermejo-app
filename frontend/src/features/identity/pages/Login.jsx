@@ -5,6 +5,9 @@ import { GoogleLogin } from '@react-oauth/google';
 import { CircleAlert, Fingerprint } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { Card } from '@/components/Card';
+import { InstitutionBrand } from '@/components/InstitutionBrand';
+import { LoginPasskeyOffer } from '@/features/identity/components/passkeys/LoginPasskeyOffer';
+import { canOfferPasskeyAtLogin } from '@/lib/passkeyDevice';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,6 +44,8 @@ export function Login() {
   const [registrandoConGoogle, setRegistrandoConGoogle] = useState(false);
   const [passkeyNotice, setPasskeyNotice] = useState(null);
   const [passwordChosen, setPasswordChosen] = useState(false);
+  const [offerDone, setOfferDone] = useState(false);
+  const [offerSecret, setOfferSecret] = useState(null);
   const cooldown = useCooldown();
   const { usuario, login, loginWithGoogle, registerWithGoogle } = useAuth();
   const navigate = useNavigate();
@@ -56,6 +61,10 @@ export function Login() {
   );
   const passkeyLogin = usePasskeyLogin({ onMfaChallenge: handlePasskeyMfaChallenge, onError: handlePasskeyError });
 
+  const offeringPasskey =
+    Boolean(usuario) && !usuario.mustChangePassword && !offerDone && offerSecret !== null &&
+    passkeyLogin.available && canOfferPasskeyAtLogin();
+
   useEffect(() => {
     apiFetch('/institutions')
       .then((instituciones) => {
@@ -69,7 +78,7 @@ export function Login() {
   // duplica este redirect — dos navegaciones compitiendo por el mismo cambio
   // de `usuario` es una carrera real (una puede pisar el `from` de la otra).
   useEffect(() => {
-    if (!usuario) return;
+    if (!usuario || offeringPasskey) return;
     // Un alumno recién registrado (local o vía Google) no tiene rol todavía —
     // hasta su primera aprobación (ver RegistrationService) — mismo fallback
     // que ya usa Registrarse.jsx, acá faltaba y armaba "/undefined/inicio".
@@ -78,7 +87,7 @@ export function Login() {
       ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
       : postLoginPathFor(usuario);
     navigate(destino, { replace: true });
-  }, [usuario, location.state, navigate]);
+  }, [usuario, offeringPasskey, location.state, navigate]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -90,10 +99,12 @@ export function Login() {
     }
     setEnviando(true);
     passkeyLogin.abortConditional();
+    setOfferSecret(password);
     try {
       const result = await login(username, password);
       if (result?.mfaChallenge) setMfaChallenge(result.mfaChallenge);
     } catch (err) {
+      setOfferSecret(null);
       setError(messageForAuthError(err, { fallback: INVALID_CREDENTIALS_MESSAGE }));
       cooldown.start(cooldownSecondsFor(err));
       passkeyLogin.resumeConditional();
@@ -106,6 +117,7 @@ export function Login() {
     setError(null);
     setGoogleIdTokenPendiente(null);
     const idToken = credentialResponse.credential;
+    setOfferSecret('');
     try {
       const result = await loginWithGoogle(idToken);
       if (result?.mfaChallenge) setMfaChallenge(result.mfaChallenge);
@@ -135,6 +147,16 @@ export function Login() {
     setMfaChallenge(null);
     setPassword('');
     setError(message ?? null);
+  }
+
+  if (offeringPasskey) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <Card className="w-full max-w-[436px] p-10 pb-9">
+          <LoginPasskeyOffer password={offerSecret} onDone={() => setOfferDone(true)} />
+        </Card>
+      </div>
+    );
   }
 
   if (mfaChallenge) {
@@ -191,6 +213,7 @@ export function Login() {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
         <Card className="w-full max-w-[436px] p-10 pb-9">
+          <InstitutionBrand className="mb-4" />
           <AuthCardTitle title="Ingresá a tu cuenta" />
           <div className="flex flex-col gap-3.5">
             <p className="text-center text-size-13 text-ink-soft">Este equipo tiene activado el ingreso con huella o rostro.</p>
@@ -216,6 +239,7 @@ export function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <Card className="w-full max-w-[436px] p-10 pb-9">
+        <InstitutionBrand className="mb-4" />
         <AuthCardTitle title="Ingresá a tu cuenta" />
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
