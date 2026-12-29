@@ -2,7 +2,7 @@
 title: Configurar los tipos de inasistencia, las reincorporaciones y el umbral de riesgo
 section: institution
 roles: [director]
-status: borrador
+status: publicado
 screens: ["configuracion-de-asistencia"]
 last_review: 2026-12-21
 ---

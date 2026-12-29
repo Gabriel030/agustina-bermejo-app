@@ -2,7 +2,7 @@
 title: Ver la retención de cada cohorte
 section: students
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["analitica/retencion-por-cohorte"]
 last_review: 2026-12-18
 ---
