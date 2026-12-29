@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.dto;
 
+import com.red_escuela.backend.shared.storage.OfferingImagePaths;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.module.CatalogPriced;
@@ -22,6 +23,7 @@ public class ProgramResponse implements CatalogPriced<ProgramResponse> {
     private final Integer totalCreditsRequired;
     private final Integer totalHoursRequired;
     private final boolean visibleInCatalog;
+    private final String imageUrl;
     private final String area;
     private final LocalDateTime catalogPublishedAt;
     private final String teachingMode;
@@ -51,6 +53,7 @@ public class ProgramResponse implements CatalogPriced<ProgramResponse> {
                 .totalCreditsRequired(program.getTotalCreditsRequired())
                 .totalHoursRequired(program.getTotalHoursRequired())
                 .visibleInCatalog(program.isVisibleInCatalog())
+                .imageUrl(OfferingImagePaths.publicUrlOf(program.getImagePath()))
                 .area(program.getCatalogArea() == null ? null : program.getCatalogArea().name())
                 .catalogPublishedAt(program.getCatalogPublishedAt())
                 .teachingMode(program.getTeachingMode() == null ? null : program.getTeachingMode().name())

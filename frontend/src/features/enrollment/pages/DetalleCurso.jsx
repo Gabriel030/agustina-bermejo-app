@@ -66,6 +66,7 @@ export function DetalleCurso() {
       backTo={CATALOG_PATH}
       hiddenNotice={viewer.state === 'PREVIEW' && !isListedInCatalog(curso) ? 'Curso no visible en el catálogo' : null}
       title={curso.name}
+      imageUrl={curso.imageUrl}
       summary={courseSummary(curso)}
       action={
         <CatalogViewerAction

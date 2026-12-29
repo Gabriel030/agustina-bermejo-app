@@ -44,6 +44,7 @@ import { PlanDetailsSheet } from '@/features/academic-structure/components/PlanD
 import { ElectiveGroupSheet } from '@/features/academic-structure/components/ElectiveGroupSheet';
 import { AniosLectivosSection } from '@/features/academic-structure/components/AniosLectivosSection';
 import { ProgramAttendanceRegimeCard } from '@/features/academic-structure/components/ProgramAttendanceRegimeCard';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 import { CohortesSection } from '@/features/academic-structure/components/CohortesSection';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { ProgramDeactivateDialog } from '@/features/academic-structure/components/ProgramDeactivateDialog';
@@ -477,6 +478,8 @@ export function CarreraDetalle() {
             </Button>
           </div>
         </Card>
+
+        <OfferingImageCard resource="programs" id={id} imageUrl={program.imageUrl} permission="academicstructure.manage_programs" />
 
         {program.awardedTitle && (
           <Card className="p-4">
