@@ -16,7 +16,9 @@ import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardInstructor;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
 import com.red_escuela.backend.evaluation.entity.ExamBoardStatus;
+import com.red_escuela.backend.evaluation.dto.MyExamFeeResponse;
 import com.red_escuela.backend.evaluation.specialist.ExamBoardRegistrationManager;
+import com.red_escuela.backend.evaluation.usecase.examboard.GetMyExamFeesUseCase;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
 import com.red_escuela.backend.shared.module.ExamRightStatus;
 import com.red_escuela.backend.e34b.ReproductionFixture;
@@ -41,6 +43,8 @@ class ExamRightChargeIT extends ReproductionFixture {
     private ExamBoardRegistrationManager registrationManager;
     @Autowired
     private InvoiceRepository invoiceRepository;
+    @Autowired
+    private GetMyExamFeesUseCase getMyExamFees;
 
     private void configureRule(int freeMonths) {
         entityManager.createNativeQuery("delete from configuration_version_status_change where configuration_version_id in "
@@ -135,6 +139,25 @@ class ExamRightChargeIT extends ReproductionFixture {
 
         assertThat(examFeesOf(registration)).hasSize(2)
                 .filteredOn(invoice -> invoice.getPaymentStatus() != InvoicePaymentStatus.CANCELLED).hasSize(1);
+    }
+
+    @Test
+    void eachStudentOnlySeesTheirOwnExamFees() {
+        configureRule(0);
+        Subject subject = subject("Algebra");
+        Term term = termEnding(LocalDate.now().minusMonths(1));
+        SubjectSectionEnrollment owner = regularEnrollment(subject, term);
+        SubjectSectionEnrollment other = regularEnrollment(subject, term);
+        ExamBoard board = examBoard(subject, term);
+        publishPrice(owner.getProgramEnrollment().getProgram().getId());
+        flushAndClear();
+
+        ExamBoardRegistration registration = registrationManager.registerProgramEnrollment(board.getId(), owner.getId());
+        flushAndClear();
+
+        assertThat(getMyExamFees.get(owner.getStudent().getId())).extracting(MyExamFeeResponse::registrationId)
+                .containsExactly(registration.getId());
+        assertThat(getMyExamFees.get(other.getStudent().getId())).isEmpty();
     }
 
     @Test
