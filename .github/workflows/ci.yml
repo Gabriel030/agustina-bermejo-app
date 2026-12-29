@@ -175,7 +175,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     name: backend-tests (${{ matrix.shard }})
     permissions:
       contents: read
@@ -199,7 +199,7 @@ jobs:
           python3 .github/scripts/test-shards.py use "$RUNNER_TEMP/baseline"
 
       - name: Verify the shard assignment covers every test class once
-        run: python3 .github/scripts/test-shards.py verify 8
+        run: python3 .github/scripts/test-shards.py verify ${{ strategy.job-total }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -241,7 +241,7 @@ jobs:
           echo "excluded groups: $groups"
           rerun=0
           [ "${{ github.event_name }}" = "pull_request" ] && rerun=1
-          ./mvnw -B "-P$coverage_profile" test "-Dtest=$(python3 ../.github/scripts/test-shards.py select ${{ matrix.shard }} 8)" -Dsurefire.rerunFailingTestsCount=$rerun -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false "-Dtest.excludedGroups=$groups"
+          ./mvnw -B "-P$coverage_profile" test "-Dtest=$(python3 ../.github/scripts/test-shards.py select ${{ matrix.shard }} ${{ strategy.job-total }})" -Dsurefire.rerunFailingTestsCount=$rerun -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false "-Dtest.excludedGroups=$groups"
 
       - name: Save the Maven repository
         if: success() && github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master') && matrix.shard == 0 && steps.maven-cache.outputs.cache-hit != 'true'
@@ -628,7 +628,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     name: frontend-tests (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7
@@ -648,7 +648,7 @@ jobs:
 
       - name: Run the frontend test shard
         working-directory: frontend
-        run: npm run test -- --shard=${{ matrix.shard }}/3 --exclude src/test/unhandledBaseline.test.js
+        run: npm run test -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --exclude src/test/unhandledBaseline.test.js
 
       - name: Run the baseline guard against the base branch
         if: matrix.shard == 1
