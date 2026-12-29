@@ -4,7 +4,7 @@ section: students
 roles: [administrativo, subdirector, director]
 status: borrador
 screens: ["reportes"]
-last_review: 2026-12-14
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -23,6 +23,8 @@ Administrativo, Subdirector y Director. Para ver el índice hace falta el permis
 4. Si el reporte está disponible, hacé clic en su fila para abrirlo.
 
 ## Reglas
+
+- Entre los reportes disponibles están la matriz de estados por materia, la nómina de alumnos y los alumnos regulares sin materias en curso.
 
 - Los reportes en **Próximamente** todavía no se pueden abrir.
 - El índice solo muestra los reportes; no genera ningún archivo por sí mismo.
