@@ -496,6 +496,6 @@ Sin captura, con motivo:
 - `monthly-and-yearly/end-of-term`: sin captura: la pantalla es Períodos, ya capturada en `set-up-school-year/open-school-year`; no se encontró en la interfaz una acción de fin de término propia.
 - `monthly-and-yearly/monthly-and-yearly-checklist`: sin captura: es una lista de recordatorios sin pantalla propia.
 
-Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, `cohort-retention`, `combined-risk`, cobranza) siguen sin imagen.
+Las entradas (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, `cohort-retention`, `combined-risk`, cobranza) siguen sin imagen; salvo cobranza, ya están publicadas.
 
-Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).
+Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (publicadas, todavía sin imagen) y `billing/billing-pending-redesign` (cobranza en rediseño).

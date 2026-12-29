@@ -2,7 +2,7 @@
 title: Ver los alumnos con riesgo combinado
 section: students
 roles: [subdirector, director]
-status: borrador
+status: publicado
 screens: ["analitica/riesgo-combinado"]
 last_review: 2026-12-19
 ---
