@@ -29,6 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
 import java.security.SecureRandom;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -188,6 +189,36 @@ class SessionRelockIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void lockedOutAccountCannotUnlockEvenWithTheRightPassword() throws Exception {
+        Cookie cookie = signIn(USERNAME);
+        lock(cookie);
+        jdbcTemplate.update("update person set locked_until = ? where id = ?",
+                Timestamp.valueOf(ApplicationTime.now().plusMinutes(10)), personId);
+
+        unlock(cookie, Map.of("password", PASSWORD)).andExpect(status().isUnauthorized());
+        refresh(cookie).andExpect(status().isLocked());
+    }
+
+    @Test
+    void unlockWithPasskeyWithoutUserVerificationIsRejected() throws Exception {
+        Cookie cookie = signIn(USERNAME);
+        lock(cookie);
+
+        unlockWithPasskey(cookie, authenticator, personId, false).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_PASSKEY"));
+        refresh(cookie).andExpect(status().isLocked());
+    }
+
+    @Test
+    void unlockedCookieCannotBeUsedToUnlockAgain() throws Exception {
+        Cookie cookie = signIn(USERNAME);
+        lock(cookie);
+        unlock(cookie, Map.of("password", PASSWORD)).andExpect(status().isOk());
+
+        unlock(cookie, Map.of("password", PASSWORD)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void unlockWithoutCookieIsRejected() throws Exception {
         mockMvc.perform(post("/auth/unlock").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"password\":\"" + PASSWORD + "\"}"))
@@ -216,12 +247,17 @@ class SessionRelockIT extends AbstractIntegrationTest {
     }
 
     private ResultActions unlockWithPasskey(Cookie cookie, SoftwareAuthenticator device, Long ownerId) throws Exception {
+        return unlockWithPasskey(cookie, device, ownerId, true);
+    }
+
+    private ResultActions unlockWithPasskey(Cookie cookie, SoftwareAuthenticator device, Long ownerId,
+                                            boolean userVerified) throws Exception {
         String options = mockMvc.perform(post("/auth/passkey/login/options")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         Map<String, Object> publicKey = JsonPath.read(options, "$.publicKey");
         byte[] handle = jdbcTemplate.queryForObject("select user_handle from person_passkey_handle where person_id = ?", byte[].class, ownerId);
         return unlock(cookie, Map.of("challengeId", JsonPath.<String>read(options, "$.challengeId"),
-                "credential", device.authenticate(publicKey, ORIGIN, RP_ID, true, 1, handle)));
+                "credential", device.authenticate(publicKey, ORIGIN, RP_ID, userVerified, 1, handle)));
     }
 
     private int activeTokensOf(Long ownerId) {

@@ -252,4 +252,46 @@ describe('RelockGate', () => {
     expect(await screen.findByText(LOCKED_TITLE)).toBeInTheDocument();
     expect(screen.getByLabelText('borrador', { selector: 'input' })).toBeInTheDocument();
   });
+
+  it('locksAndUnlocksTogetherWithAnotherTab', async () => {
+    seedEnrolledSession({ tab: true });
+    mockSession();
+    renderApp();
+    await screen.findByText('shell');
+    const otherTab = new BroadcastChannel('session-relock');
+
+    otherTab.postMessage('locked');
+    expect(await screen.findByText(LOCKED_TITLE)).toBeInTheDocument();
+    expect(calls).not.toContain('lock');
+
+    otherTab.postMessage('unlocked');
+    await waitFor(() => expect(screen.queryByText(LOCKED_TITLE)).not.toBeInTheDocument());
+    expect(calls).not.toContain('unlock');
+    otherTab.close();
+  });
+
+  it('unlocksOfflineWithTheDevicePasskeyWithoutCallingTheServer', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    vi.stubGlobal('isSecureContext', true);
+    vi.stubGlobal('PublicKeyCredential', class {});
+    const get = vi.fn().mockResolvedValue({
+      id: 'id',
+      type: 'public-key',
+      rawId: new ArrayBuffer(1),
+      response: { clientDataJSON: new ArrayBuffer(1), authenticatorData: new ArrayBuffer(1), signature: new ArrayBuffer(1) },
+    });
+    Object.defineProperty(navigator, 'credentials', { value: { get }, configurable: true });
+    localStorage.setItem('passkeyDevice', JSON.stringify({ passkeyId: 1 }));
+    seedEnrolledSession();
+    mockSession();
+    renderApp();
+
+    await user.click(await screen.findByRole('button', { name: 'Desbloquear con huella o rostro' }));
+
+    await waitFor(() => expect(screen.queryByText(LOCKED_TITLE)).not.toBeInTheDocument());
+    expect(get.mock.calls[0][0].publicKey.userVerification).toBe('required');
+    expect(calls).not.toContain('unlock');
+    vi.unstubAllGlobals();
+  });
 });
