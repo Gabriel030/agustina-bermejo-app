@@ -3411,13 +3411,17 @@
           "message" : {
             "type" : "string"
           },
+          "monthlyInvoiceRunId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "nightlyRunId" : {
             "format" : "int64",
             "type" : "integer"
           },
           "type" : {
             "type" : "string",
-            "x-extensible-enum" : [ "NIGHTLY_RUN_FAILED", "NIGHTLY_RUN_COMPLETED_WITH_ERRORS", "NIGHTLY_RUN_MISSED" ]
+            "x-extensible-enum" : [ "NIGHTLY_RUN_FAILED", "NIGHTLY_RUN_COMPLETED_WITH_ERRORS", "NIGHTLY_RUN_MISSED", "MONTHLY_INVOICE_RUN_MISSED", "MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED" ]
           }
         },
         "required" : [ "businessDate", "message", "nightlyRunId", "type" ],
@@ -8324,6 +8328,11 @@
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
             "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
           },
           "currency" : {
             "enum" : [ "ARS", "USD" ],
@@ -23390,6 +23399,9 @@
           "area" : {
             "type" : "string"
           },
+          "awardedTitle" : {
+            "type" : "string"
+          },
           "catalogPublishedAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -31322,6 +31334,11 @@
           },
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
+            "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
             "type" : [ "string", "null" ]
           },
           "enrollmentFeeAmount" : {

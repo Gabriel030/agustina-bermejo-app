@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { ArrowDownRight, ArrowUpRight, Check, Minus, X } from 'lucide-react';
 import { StatCard } from '@/components/StatCard';
 import { Stagger } from '@/components/Stagger';
@@ -71,6 +72,7 @@ function Footer({ children }) {
 }
 
 export function MonthKpis({ filters, month }) {
+  const accountBase = `/${useLocation().pathname.split('/')[1]}/facturacion`;
   const onTime = useMonthlyMetric('on-time-payment', filters);
   const issued = useMonthlyMetric('issued-invoices', filters);
   const lateFees = useMonthlyMetric('late-fees', filters);
@@ -103,7 +105,7 @@ export function MonthKpis({ filters, month }) {
               </Footer>
             )}
           </StatCard>
-          <StatCard label="Facturas emitidas">
+          <StatCard label="Facturas emitidas" to={issued.isError ? undefined : `${accountBase}?tab=comprobantes`}>
             <Value loading={issued.isLoading} error={issued.isError} onRetry={() => issued.refetch()}>
               {formatChartValue(issuedInvoiceCount(issued.data, month))}
             </Value>
@@ -133,6 +135,7 @@ export function MonthKpis({ filters, month }) {
 }
 
 export function TodayKpis({ currency, dashboard }) {
+  const accountBase = `/${useLocation().pathname.split('/')[1]}/facturacion`;
   const { data, isLoading, isError } = dashboard;
   const retry = () => dashboard.refetch();
   const totals = (data?.totalsByCurrency ?? []).find((candidate) => candidate.totalDebt?.currency === currency);
@@ -144,12 +147,12 @@ export function TodayKpis({ currency, dashboard }) {
       <h2 className="text-size-11 font-bold uppercase tracking-wide text-ink-soft">Hoy · todas las ofertas</h2>
       <div className={GRID}>
         <Stagger className="min-w-0">
-          <StatCard label="Deuda total">
+          <StatCard label="Deuda total" to={isLoading || isError ? undefined : `${accountBase}?estado=con-cuota-vencida`}>
             <Value loading={isLoading} error={isError} onRetry={retry} tone="text-danger">
               {formatMoney(totals?.totalDebt) || '—'}
             </Value>
           </StatCard>
-          <StatCard label="Alumnos con deuda vencida">
+          <StatCard label="Alumnos con deuda vencida" to={isLoading || isError ? undefined : `${accountBase}?estado=con-cuota-vencida`}>
             <Value loading={isLoading} error={isError} onRetry={retry} tone="text-danger">
               {studentsInDebt}
             </Value>

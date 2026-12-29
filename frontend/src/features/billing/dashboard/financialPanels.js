@@ -276,6 +276,23 @@ export const FINANCIAL_PANELS = [
       };
     },
   },
+  {
+    id: 'annual-upfront-discards',
+    tab: 'ISSUING',
+    title: 'Pedidos de pago anual descartados',
+    subtitle: 'Cantidad por mes, según el motivo',
+    info: 'Se cuenta en el mes en que el pedido se descartó.',
+    unavailableText: 'No aplica a cursos',
+    build(metric) {
+      const series = [
+        describe(metric, 'cancelledByStudent', 'Cancelados por el alumno', { color: COLORS[1] }),
+        describe(metric, 'deadlineExpired', 'Vencidos', { color: COLORS[5] }),
+        describe(metric, 'paymentRejected', 'Pago rechazado', { color: COLORS[0] }),
+        describe(metric, 'withdrawal', 'Por baja', { color: COLORS[2] }),
+      ];
+      return { rows: buildRows(metric), series };
+    },
+  },
 ];
 
 const ON_TIME_GOOD_FROM = 80;

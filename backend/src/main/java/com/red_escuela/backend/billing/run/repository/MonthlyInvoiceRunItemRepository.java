@@ -42,4 +42,7 @@ public interface MonthlyInvoiceRunItemRepository extends JpaRepository<MonthlyIn
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select item from MonthlyInvoiceRunItem item where item.id = :id")
     Optional<MonthlyInvoiceRunItem> findByIdForUpdate(@Param("id") Long id);
+
+    java.util.List<com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItem> findByResultAndMonthlyInvoiceRunIdIn(
+            com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult result, java.util.Collection<Long> monthlyInvoiceRunIds);
 }

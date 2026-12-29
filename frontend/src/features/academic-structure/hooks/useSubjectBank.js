@@ -17,7 +17,7 @@ export function useSubjectBank() {
   const cohorts = useQueries({ queries: activePrograms.map((program) => programCohortsQueryOptions(program.id)) });
   const cohortsByProgramId = Object.fromEntries(activePrograms.map((program, index) => [program.id, cohorts[index].data ?? []]));
 
-  const rows = buildSubjectBankRows({ subjects: subjectList, schemes: schemes.data });
+  const rows = buildSubjectBankRows({ subjects: subjectList, schemes: schemes.data, programs: programList });
   const totalActiveSections = activeSubjects.reduce((total, subject) => total + (subject.activeSectionCount ?? 0), 0);
 
   return {

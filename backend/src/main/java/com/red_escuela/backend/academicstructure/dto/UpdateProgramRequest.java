@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.academicstructure.entity.ProgramLevel;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.validation.NonNegativeMoney;
 import lombok.Getter;
@@ -34,4 +35,5 @@ public class UpdateProgramRequest {
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<String> graduationProfile;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<String> admissionRequirements;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private CatalogArea area;
+    @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<@Size(max = 200) String> awardedTitle;
 }

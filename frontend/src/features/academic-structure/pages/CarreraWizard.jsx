@@ -52,6 +52,7 @@ function estadoInicial() {
     price: '',
     enrollmentFee: '',
     totalHoursRequired: '',
+    awardedTitle: '',
     graduationProfile: '',
     admissionRequirements: '',
   };
@@ -188,6 +189,7 @@ function Paso2Contenido({ state, dispatch }) {
         price: { amount: String(parseFloat(state.price)), currency: 'ARS' },
         enrollmentFeeAmount: { amount: String(parseFloat(state.enrollmentFee)), currency: 'ARS' },
         ...(state.totalHoursRequired && { totalHoursRequired: parseInt(state.totalHoursRequired) }),
+        ...(state.awardedTitle.trim() && { awardedTitle: state.awardedTitle.trim() }),
         ...(state.graduationProfile.trim() && { graduationProfile: state.graduationProfile.trim() }),
         ...(state.admissionRequirements.trim() && { admissionRequirements: state.admissionRequirements.trim() }),
       };
@@ -248,6 +250,15 @@ function Paso2Contenido({ state, dispatch }) {
         </FormField>
       </div>
 
+      <FormField id="program-awarded-title" label="Título que otorga" optional>
+        <Input
+          id="program-awarded-title"
+          maxLength={200}
+          value={state.awardedTitle}
+          onChange={(e) => dispatch({ type: 'SET', campo: 'awardedTitle', valor: e.target.value })}
+        />
+      </FormField>
+
       <FormField id="program-profile" label="Perfil del egresado" optional>
         <Textarea
           id="program-profile"
@@ -302,6 +313,7 @@ const FIELD_KEYS = [
   'price',
   'enrollmentFee',
   'totalHoursRequired',
+  'awardedTitle',
   'graduationProfile',
   'admissionRequirements',
 ];

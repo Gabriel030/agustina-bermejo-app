@@ -10,6 +10,7 @@ public enum NotificationTopic implements NotificationRecipient {
     EVALUATION_CONFIG_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
     BILLING_CONFIGURATION_SUPERVISION(new PermissionRecipient("billing.read_prices")),
     DISCOUNT_SUPERVISION(new RoleRecipient("DIRECTOR")),
+    PAYMENT_PROOF_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO")),
     GRADUATION_SUPERVISION(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR"), new RoleRecipient("DIRECTOR")),
     ENROLLMENT_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR"), new RoleRecipient("PRECEPTOR")),
     COLLECTION_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
