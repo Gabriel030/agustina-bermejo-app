@@ -556,6 +556,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ATTENDANCE_ALREADY_RECORDED` | no | `AttendanceAlreadyRecordedException` | attendance |
 | `ATTENDANCE_CHANGE_REQUEST_NOT_DECIDED` | no | `AttendanceChangeRequestNotDecidedException` | attendance |
 | `ATTENDANCE_DECISION_REVERT_WINDOW_EXPIRED` | no | `AttendanceDecisionRevertWindowExpiredException` | attendance |
+| `ATTENDANCE_JUSTIFICATION_NOT_DECIDED` | no | `AttendanceJustificationNotDecidedException` | attendance |
 | `AUTHORIZATION_PENDING` | no | `AuthorizationPendingException` | billing |
 | `BILLING_ACTIVATION_BLOCKED_BY_COHORTS_WITHOUT_TEMPLATE` | no | `BillingActivationBlockedByCohortsWithoutTemplateException` | platform |
 | `BILLING_CONFIGURATION_FROZEN` | no | `BillingConfigurationFrozenException` | billing |
@@ -1198,6 +1199,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/attendance/{id}/justification-proof` | `AttendanceController#submitJustificationProof` |
 | POST | `/attendance/{id}/justify` | `AttendanceController#justify` |
 | POST | `/attendance/{id}/reject-justification` | `AttendanceController#rejectJustification` |
+| POST | `/attendance/{id}/revert-justification-decision` | `AttendanceJustificationController#revertJustificationDecision` |
 | POST | `/auth/activate` | `AuthController#activateAccount` |
 | POST | `/auth/activation-token/status` | `AuthController#checkActivationTokenStatus` |
 | POST | `/auth/forgot-password` | `AuthController#forgotPassword` |
