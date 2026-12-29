@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, ClipboardList, GraduationCap, Layers, Plus, School, Users, XCircle } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
@@ -18,7 +18,8 @@ import { useSubjectBank } from '@/features/academic-structure/hooks/useSubjectBa
 import { useApproveSubject, useRejectSubject } from '@/features/academic-structure/hooks/useSubjects';
 import { SUBJECT_STATUS_CONFIG } from '@/features/academic-structure/lib/subjectBank';
 
-const NEW_SUBJECT_PATH = '/director/gestion-academica/nueva';
+const SUBJECT_BANK_PATH = '/director/gestion-academica';
+const NEW_SUBJECT_PATH = `${SUBJECT_BANK_PATH}/nueva`;
 const APPROVALS_PATH = '/director/aprobaciones';
 
 function SummaryValue({ value, legend }) {
@@ -118,24 +119,30 @@ function buildColumns({ onApprove, onReject }) {
       header: '',
       enableSorting: false,
       meta: { cardAction: true },
-      cell: ({ row }) =>
-        row.original.status === 'PENDING_APPROVAL' ? (
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onReject(row.original.id)}
-              className="text-danger hover:border-danger/50 hover:text-danger"
-            >
-              <XCircle className="mr-1.5 h-3.5 w-3.5" />
-              Rechazar
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => onApprove(row.original.id)}>
-              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-              Aprobar
-            </Button>
-          </div>
-        ) : null,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link to={`${SUBJECT_BANK_PATH}/${row.original.id}/programa`}>Programa</Link>
+          </Button>
+          {row.original.status === 'PENDING_APPROVAL' && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onReject(row.original.id)}
+                className="text-danger hover:border-danger/50 hover:text-danger"
+              >
+                <XCircle className="mr-1.5 h-3.5 w-3.5" />
+                Rechazar
+              </Button>
+              <Button variant="primary" size="sm" onClick={() => onApprove(row.original.id)}>
+                <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                Aprobar
+              </Button>
+            </>
+          )}
+        </div>
+      ),
     },
   ];
 }

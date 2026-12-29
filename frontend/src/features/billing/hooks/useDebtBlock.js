@@ -45,3 +45,11 @@ export function useRevokeDebtBlockException(studentId) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: exceptionsKey(studentId) }),
   });
 }
+
+export function useChangeSubjectDebtBlock() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ subjectId, payload }) => apiFetch(`/subjects/${subjectId}/debt-block`, { method: 'PUT', body: JSON.stringify(payload) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['subjects'] }),
+  });
+}
