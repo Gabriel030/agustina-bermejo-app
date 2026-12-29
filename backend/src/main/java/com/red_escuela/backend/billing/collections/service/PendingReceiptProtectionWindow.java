@@ -18,9 +18,12 @@ public class PendingReceiptProtectionWindow {
     }
 
     public LocalDate earliestProtectedUploadDateAsOf(LocalDate reference) {
-        int cap = configurationReader.findLatePaymentSettingsEffectiveOn(reference)
+        return businessDayCalendar.nthBusinessDayOnOrBefore(reference, protectionCapAsOf(reference) + 1);
+    }
+
+    public int protectionCapAsOf(LocalDate reference) {
+        return configurationReader.findLatePaymentSettingsEffectiveOn(reference)
                 .map(LatePaymentTerms::pendingReceiptProtectionBusinessDays)
                 .orElse(LatePaymentTerms.DEFAULT_PENDING_RECEIPT_PROTECTION_BUSINESS_DAYS);
-        return businessDayCalendar.nthBusinessDayOnOrBefore(reference, cap + 1);
     }
 }
