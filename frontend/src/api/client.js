@@ -4,6 +4,7 @@
  */
 import { MaintenanceError, NetworkError, createCircuitBreaker, isMaintenanceResponse, rateLimitMessage, runWithRetry } from '@/api/retryPolicy';
 import { ApiError } from '@/api/apiError';
+import { needsRoleSwitch } from '@/api/activeRoleSession';
 import { hasSessionHint, markSessionActive, sessionRefreshRequest } from '@/api/sessionHint';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
@@ -192,7 +193,7 @@ function requestSessionRefresh() {
 async function refreshSession() {
   if (!hasSessionHint()) return false;
 
-  const response = await rawFetch('/auth/refresh', sessionRefreshRequest());
+  const response = await rawFetch('/auth/refresh', sessionRefreshRequest(accessToken));
   if (response.status === 423 && onSessionLocked) return 'locked';
   if (!response.ok) return false;
 
@@ -210,9 +211,17 @@ function expireSession() {
   throw new AuthError();
 }
 
+async function switchToUrlRole() {
+  if ((await requestSessionRefresh()) !== 'locked') return;
+  onSessionLocked();
+  await lockGate?.promise;
+  if (needsRoleSwitch(accessToken)) await requestSessionRefresh();
+}
+
 async function fetchWithAuth(path, options) {
   if (offlineSessionMode && !path.startsWith('/auth/')) throw new NetworkError();
   if (lockGate && !path.startsWith('/auth/')) await lockGate.promise;
+  if (!path.startsWith('/auth/') && needsRoleSwitch(accessToken)) await switchToUrlRole();
   const tokenSent = accessToken;
   let response = await sendWithRetryPolicy(path, options);
 

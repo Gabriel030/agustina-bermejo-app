@@ -15,7 +15,7 @@ public class RefreshTokenService implements RefreshTokenUseCase {
     }
 
     @Override
-    public AuthTokens refresh(String rawRefreshToken, ClientContext clientContext) {
-        return refreshTokenRotation.rotate(rawRefreshToken, clientContext);
+    public AuthTokens refresh(String rawRefreshToken, ClientContext clientContext, String activeRole) {
+        return refreshTokenRotation.rotate(rawRefreshToken, clientContext, activeRole);
     }
 }

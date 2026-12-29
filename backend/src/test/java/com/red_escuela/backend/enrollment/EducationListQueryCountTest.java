@@ -173,7 +173,7 @@ class EducationListQueryCountTest extends AbstractIntegrationTest {
         }
         entityManager.flush();
         entityManager.clear();
-        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(String.valueOf(director.getId()), null));
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(String.valueOf(director.getId()), null, "ROLE_DIRECTOR"));
 
         List<StaffResponse> responses = QueryCountAssertions.assertAtMostQueries(entityManagerFactory, STAFF_LIST_QUERIES,
                 () -> listStaffUseCase.list(new ListStaffCommand(null, null, null)).stream()

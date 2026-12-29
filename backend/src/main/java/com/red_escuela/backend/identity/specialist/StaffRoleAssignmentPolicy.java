@@ -4,6 +4,8 @@ import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
+import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.red_escuela.backend.identity.exception.RoleNotAssignableByActorException;
 import org.springframework.stereotype.Service;
 
@@ -13,15 +15,12 @@ import java.util.Optional;
 
 @Service
 public class StaffRoleAssignmentPolicy {
-    private final CurrentPersonService currentPersonService;
-
     private final EmailChangeRequester emailChangeRequester;
 
     private final RoleManagementFinder roleManagementFinder;
 
-    public StaffRoleAssignmentPolicy(CurrentPersonService currentPersonService, EmailChangeRequester emailChangeRequester,
+    public StaffRoleAssignmentPolicy(EmailChangeRequester emailChangeRequester,
                                      RoleManagementFinder roleManagementFinder) {
-        this.currentPersonService = currentPersonService;
         this.emailChangeRequester = emailChangeRequester;
         this.roleManagementFinder = roleManagementFinder;
     }
@@ -34,8 +33,7 @@ public class StaffRoleAssignmentPolicy {
         if (targetRole == null) {
             throw new RoleNotAssignableByActorException("desconocido");
         }
-        Person actor = currentPersonService.resolveCurrentPerson();
-        List<String> actorRoleNames = actor.getRoles().stream().map(Role::getName).toList();
+        List<String> actorRoleNames = AuthenticatedRoles.namesOf(SecurityContextHolder.getContext().getAuthentication());
         boolean authorized = roleManagementFinder.assignableRoleNames(actorRoleNames).contains(targetRole);
         if (!authorized) {
             throw new RoleNotAssignableByActorException(targetRole);
@@ -51,8 +49,7 @@ public class StaffRoleAssignmentPolicy {
     }
 
     public Set<String> visibleRolesForCurrentActor() {
-        Person actor = currentPersonService.resolveCurrentPerson();
-        List<String> actorRoleNames = actor.getRoles().stream().map(Role::getName).toList();
+        List<String> actorRoleNames = AuthenticatedRoles.namesOf(SecurityContextHolder.getContext().getAuthentication());
         return roleManagementFinder.visibleRoleNames(actorRoleNames);
     }
 
