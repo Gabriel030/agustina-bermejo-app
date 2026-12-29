@@ -74,7 +74,10 @@ function mockInbox({ corrections: initialCorrections = [CORRECTION], justificati
       return HttpResponse.json(ATTENDANCE);
     }),
     http.get(`${API}/attendance/change-requests`, () => HttpResponse.json(corrections)),
-    http.get(`${API}/attendance/justifications`, () => HttpResponse.json({ items: justifications, totalElements: justifications.length })),
+    http.get(`${API}/attendance/justifications`, ({ request }) => {
+      const items = new URL(request.url).searchParams.get('status') === 'PENDING' ? justifications : [];
+      return HttpResponse.json({ items, totalElements: items.length });
+    }),
   );
   return calls;
 }
@@ -159,7 +162,9 @@ describe('SolicitudesAsistencia', () => {
     server.use(
       http.get(`${API}/attendance/change-requests`, () => HttpResponse.json([])),
       http.get(`${API}/attendance/justifications`, ({ request }) => {
-        const size = Number(new URL(request.url).searchParams.get('size'));
+        const { searchParams } = new URL(request.url);
+        if (searchParams.get('status') !== 'PENDING') return HttpResponse.json({ items: [], totalElements: 0 });
+        const size = Number(searchParams.get('size'));
         sizes.push(size);
         const total = size > 100 ? 3 : 150;
         const items = Array.from({ length: size > 100 ? 3 : 2 }, (_, i) => ({ ...JUSTIFICATION, attendanceId: i + 1 }));

@@ -17,6 +17,26 @@ export function useResolvedAttendanceRequests({ result, size = RESOLVED_PAGE_SIZ
   });
 }
 
+export function useResolvedJustifications({ status, size = RESOLVED_PAGE_SIZE }) {
+  return useQuery({
+    queryKey: ['attendance', 'justifications', status, size],
+    queryFn: () => apiFetch(`/attendance/justifications?status=${status}&page=0&size=${size}`),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useRevertJustificationDecision() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ attendanceId, reason }) =>
+      apiFetch(`/attendance/${attendanceId}/revert-justification-decision`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['attendance', 'justifications'] }),
+  });
+}
+
 export function useRevertAttendanceDecision() {
   const queryClient = useQueryClient();
   return useMutation({
