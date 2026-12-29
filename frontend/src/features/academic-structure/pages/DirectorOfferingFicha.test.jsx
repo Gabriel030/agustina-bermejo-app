@@ -151,7 +151,7 @@ describe('director offering record', () => {
     await startEditing(user);
     await user.click(await screen.findByRole('radio', { name: /Por hora cátedra/ }));
 
-    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toBeDisabled();
   });
 
   it('asksBeforeLeavingTheEditionWithPendingChanges', async () => {

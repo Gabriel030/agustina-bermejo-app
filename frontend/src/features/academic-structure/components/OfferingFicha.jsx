@@ -2,12 +2,12 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, Pencil } from 'lucide-react';
 import { Card } from '@/components/Card';
-import { ChangesBar } from '@/components/ChangesBar';
 import { ChangesTable } from '@/components/ChangesTable';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { FieldError } from '@/components/FieldError';
 import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
+import { StickyActionBar } from '@/components/StickyActionBar';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -171,20 +171,30 @@ export function FichaHeaderActions({ ficha, hasChanges }) {
 
 export function FichaChangesBar({ ficha, changeCount, errors }) {
   if (!ficha.editing) return null;
+  const blocked = Object.keys(errors).length > 0;
+  const idle = changeCount === 0;
   return (
-    <ChangesBar
-      className="sticky bottom-3 z-10 shadow-lg"
-      changeCount={changeCount}
-      blockedReason={Object.keys(errors).length > 0 ? 'Corregí los campos marcados para poder revisar' : undefined}
-      info="Los cambios no se aplican hasta que los confirmás."
-      onDiscard={() => {
-        ficha.discard();
-        toast.success('Cambios descartados');
-      }}
-      onReview={() => {
-        if (Object.keys(errors).length === 0) ficha.setStep('changes');
-      }}
-    />
+    <StickyActionBar
+      aria-label="Cambios por aplicar"
+      summary={idle ? 'Sin cambios por aplicar' : `${changeCount} ${changeCount === 1 ? 'cambio' : 'cambios'} por aplicar`}
+      hint={idle ? 'Cambiá un valor para habilitar «Revisar cambios»' : blocked ? 'Corregí los campos marcados para poder revisar' : 'No se aplican hasta que los confirmás.'}
+    >
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11"
+        disabled={idle}
+        onClick={() => {
+          ficha.discard();
+          toast.success('Cambios descartados');
+        }}
+      >
+        Descartar
+      </Button>
+      <Button type="button" variant="primary" className="min-h-11" disabled={idle || blocked} onClick={() => ficha.setStep('changes')}>
+        Revisar cambios
+      </Button>
+    </StickyActionBar>
   );
 }
 
