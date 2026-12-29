@@ -100,9 +100,6 @@ public class Program {
     @Column(name = "level")
     private ProgramLevel level;
 
-    @Column(name = "awarded_title", length = 200)
-    private String awardedTitle;
-
     @Column(name = "graduation_profile", columnDefinition = "TEXT")
     private String graduationProfile;
 
@@ -120,6 +117,9 @@ public class Program {
             throw new CurricularYearOutOfRangeException(curricularYear, totalYears);
         }
     }
+
+    @Column(name = "awarded_title", length = 200)
+    private String awardedTitle;
 
     public Money priceAsMoney() {
         return listPrice;
