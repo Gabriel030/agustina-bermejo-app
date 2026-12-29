@@ -724,6 +724,7 @@ class EnrollmentPaymentStandingIT extends AbstractLateFeeScenarioIT {
 
     @Test
     @Tag("D-337")
+    @Tag("D-337")
     void theStudentIsToldOnceWithTheOverdueAmountOnTheDayTheEnrollmentIsSuspended() {
         arrange(YEAR);
         overdueInstallmentDueOn(d(YEAR, 5, 10));
