@@ -100,6 +100,10 @@ public class SessionUnlockTransaction {
     }
 
     private void verifyPasskey(Person person, SessionUnlockCommand command) {
+        if (isLockedOut(person)) {
+            recordAttempt(person, false, command.ipAddress());
+            throw new InvalidCredentialsException();
+        }
         ConsumedPasskeyChallenge challenge = passkeyChallengeStore.consume(command.challengeId(), PasskeyChallengePurpose.LOGIN)
                 .orElseThrow(() -> passkeyRejected(person, command));
         AssertionResult result = passkeyAssertionFinisher.finish(challenge, command.credential())

@@ -29,6 +29,7 @@ function confirmOnThisDevice() {
 function messageFor(error) {
   if (error?.code === 'PASSKEY_CANCELLED' || error?.code === 'PASSKEY_TIMEOUT') return 'No confirmaste tu identidad. Probá de nuevo.';
   if (error?.code === 'INVALID_CREDENTIALS') return 'La contraseña no es correcta.';
+  if (error?.code === 'ACCOUNT_LOCKED') return 'La cuenta está bloqueada por intentos fallidos. Probá de nuevo en unos minutos.';
   if (error?.code === 'INVALID_PASSKEY') return 'Esa huella no corresponde a esta sesión. Usá tu contraseña.';
   if (error?.name === 'NetworkError') return 'Necesitás conexión para confirmar. Probá de nuevo.';
   return describeError(error);
@@ -80,7 +81,10 @@ export function RelockScreen() {
       }
       const options = await apiFetch('/auth/passkey/login/options', { method: 'POST' });
       const credential = await getPasskeyAssertion(options.publicKey);
-      await unlock({ challengeId: options.challengeId, credential });
+      await unlock({ challengeId: options.challengeId, credential }).catch((error) => {
+        if (error?.code !== 'INVALID_CREDENTIALS') throw error;
+        throw Object.assign(new Error(error.code), { code: 'ACCOUNT_LOCKED' });
+      });
     });
   }
 

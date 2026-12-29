@@ -294,4 +294,31 @@ describe('RelockGate', () => {
     expect(calls).not.toContain('unlock');
     vi.unstubAllGlobals();
   });
+
+  it('keepsTheDevicePasskeyWhenALockedAccountTriesToUnlockWithIt', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('isSecureContext', true);
+    vi.stubGlobal('PublicKeyCredential', class {});
+    const get = vi.fn().mockResolvedValue({
+      id: 'id',
+      type: 'public-key',
+      rawId: new ArrayBuffer(1),
+      response: { clientDataJSON: new ArrayBuffer(1), authenticatorData: new ArrayBuffer(1), signature: new ArrayBuffer(1) },
+    });
+    Object.defineProperty(navigator, 'credentials', { value: { get }, configurable: true });
+    localStorage.setItem('passkeyDevice', JSON.stringify({ passkeyId: 1 }));
+    seedEnrolledSession();
+    mockSession();
+    server.use(
+      http.post(`${API}/auth/passkey/login/options`, () => HttpResponse.json({ challengeId: 'c', publicKey: { challenge: 'AAAA' } })),
+      http.post(`${API}/auth/unlock`, () => HttpResponse.json(errorBody('INVALID_CREDENTIALS'), { status: 401 })),
+    );
+    renderApp();
+
+    await user.click(await screen.findByRole('button', { name: 'Desbloquear con huella o rostro' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('La cuenta está bloqueada por intentos fallidos.');
+    expect(localStorage.getItem('passkeyDevice')).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
 });

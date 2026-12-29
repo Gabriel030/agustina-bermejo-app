@@ -200,6 +200,18 @@ class SessionRelockIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void lockedOutAccountCannotUnlockWithItsOwnPasskey() throws Exception {
+        Cookie cookie = signIn(USERNAME);
+        lock(cookie);
+        jdbcTemplate.update("update person set locked_until = ? where id = ?",
+                Timestamp.valueOf(ApplicationTime.now().plusMinutes(10)), personId);
+
+        unlockWithPasskey(cookie, authenticator, personId).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
+        refresh(cookie).andExpect(status().isLocked());
+    }
+
+    @Test
     void unlockWithPasskeyWithoutUserVerificationIsRejected() throws Exception {
         Cookie cookie = signIn(USERNAME);
         lock(cookie);
