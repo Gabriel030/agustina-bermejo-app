@@ -33,6 +33,7 @@ GET,/attendance/{id}/justification-attachment,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,A
 POST,/attendance/{id}/justification-proof,DENY,DENY,OWNER,DENY,DENY,DENY,ALLOW,DENY,attendance-section-instructor,
 POST,/attendance/{id}/justify,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
 POST,/attendance/{id}/reject-justification,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+POST,/attendance/{id}/revert-justification-decision,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
 POST,/auth/activate,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 POST,/auth/forgot-password,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,
 POST,/auth/google,PUBLIC,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,,

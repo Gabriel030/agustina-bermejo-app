@@ -1,5 +1,12 @@
 package com.red_escuela.backend.attendance.controller;
 
+import com.red_escuela.backend.attendance.dto.AttendanceResponse;
+import com.red_escuela.backend.attendance.dto.RevertAttendanceJustificationDecisionRequest;
+import com.red_escuela.backend.attendance.usecase.record.RevertAttendanceJustificationDecisionCommand;
+import com.red_escuela.backend.attendance.usecase.record.RevertAttendanceJustificationDecisionUseCase;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import com.red_escuela.backend.attendance.domain.AttendanceJustificationStatus;
 import com.red_escuela.backend.attendance.dto.AttendanceJustificationPage;
 import com.red_escuela.backend.attendance.usecase.record.ListAttendanceJustificationsUseCase;
@@ -21,8 +28,12 @@ public class AttendanceJustificationController {
 
     private final GetAttendanceJustificationAttachmentUseCase getAttendanceJustificationAttachmentUseCase;
 
+    private final RevertAttendanceJustificationDecisionUseCase revertAttendanceJustificationDecisionUseCase;
+
     public AttendanceJustificationController(ListAttendanceJustificationsUseCase listAttendanceJustificationsUseCase,
-                                             GetAttendanceJustificationAttachmentUseCase getAttendanceJustificationAttachmentUseCase) {
+                                             GetAttendanceJustificationAttachmentUseCase getAttendanceJustificationAttachmentUseCase,
+                                             RevertAttendanceJustificationDecisionUseCase revertAttendanceJustificationDecisionUseCase) {
+        this.revertAttendanceJustificationDecisionUseCase = revertAttendanceJustificationDecisionUseCase;
         this.listAttendanceJustificationsUseCase = listAttendanceJustificationsUseCase;
         this.getAttendanceJustificationAttachmentUseCase = getAttendanceJustificationAttachmentUseCase;
     }
@@ -44,5 +55,13 @@ public class AttendanceJustificationController {
                         .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(attachment.fileName()).build().toString())
                         .body(attachment.content()))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/attendance/{id}/revert-justification-decision")
+    @RequiresPermission(code = "attendance.review_justification")
+    public AttendanceResponse revertJustificationDecision(@PathVariable Long id,
+                                                          @Valid @RequestBody RevertAttendanceJustificationDecisionRequest request) {
+        return revertAttendanceJustificationDecisionUseCase.revert(
+                new RevertAttendanceJustificationDecisionCommand(id, request.reason()));
     }
 }
