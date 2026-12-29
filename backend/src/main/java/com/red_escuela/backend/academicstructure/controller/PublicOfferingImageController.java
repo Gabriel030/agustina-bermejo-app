@@ -20,7 +20,7 @@ public class PublicOfferingImageController {
         this.readOfferingImage = readOfferingImage;
     }
 
-    @GetMapping("/{fileName:.+}")
+    @GetMapping("/{fileName}")
     public ResponseEntity<byte[]> image(@PathVariable String fileName) {
         return readOfferingImage.readOfferingImage(fileName)
                 .map(content -> ResponseEntity.ok()
