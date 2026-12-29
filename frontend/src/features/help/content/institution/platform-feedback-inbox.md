@@ -2,7 +2,7 @@
 title: Revisar el feedback de los institutos
 section: institution
 roles: [platform_admin]
-status: borrador
+status: publicado
 screens: ["feedback"]
 last_review: 2026-12-25
 ---

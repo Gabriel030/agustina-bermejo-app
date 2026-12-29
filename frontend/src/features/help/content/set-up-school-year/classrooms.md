@@ -2,7 +2,7 @@
 title: Cargar y editar las aulas
 section: set-up-school-year
 roles: [preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["aulas"]
 last_review: 2026-12-19
 ---

@@ -2,7 +2,7 @@
 title: Leer el inicio de Administrativo y Subdirector
 section: first-day
 roles: [administrativo, subdirector]
-status: borrador
+status: publicado
 screens: ["inicio"]
 last_review: 2026-12-29
 ---

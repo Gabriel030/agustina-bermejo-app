@@ -2,7 +2,7 @@
 title: Probar las reglas de aprobación con notas de ejemplo
 section: set-up-school-year
 roles: [director, subdirector]
-status: borrador
+status: publicado
 screens: ["reglas-de-aprobacion/probar"]
 last_review: 2026-12-24
 ---

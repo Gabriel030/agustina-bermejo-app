@@ -2,7 +2,7 @@
 title: Ajustar los turnos del instituto
 section: set-up-school-year
 roles: [director]
-status: borrador
+status: publicado
 screens: ["turnos"]
 last_review: 2026-12-19
 ---
