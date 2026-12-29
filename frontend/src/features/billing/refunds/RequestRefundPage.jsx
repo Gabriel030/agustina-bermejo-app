@@ -31,6 +31,7 @@ import {
   requestRefundErrorMessage,
   validateRefundForm,
 } from './refundForm';
+import { useCan } from '@/hooks/useCan';
 
 const EXCEEDS_CODES = ['INSUFFICIENT_ACCOUNT_CREDIT', 'REFUND_EXCEEDS_AVAILABLE_AMOUNT'];
 
@@ -59,7 +60,7 @@ export function RequestRefundPage() {
   const { id: studentId } = useParams();
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_refunds_and_debt_blocks_without_approval');
   const studentPath = `/${roleBase}/alumnos/${studentId}?view=financiero`;
 
   const eligibilityQuery = useRefundEligibility(studentId);
@@ -278,18 +279,18 @@ export function RequestRefundPage() {
             preview={preview}
             isLoading={previewQuery.isFetching}
             isError={previewQuery.isError}
-            isDirector={isDirector}
+            appliesDirectly={appliesDirectly}
             amountMessage={previewAmountMessage()}
           />
         </Card>
       </div>
 
-      <StickyActionBar summary={typedAmount} hint={isDirector ? 'Se aprueba ahora' : 'Queda pendiente de la dirección'}>
+      <StickyActionBar summary={typedAmount} hint={appliesDirectly ? 'Se aprueba ahora' : 'Queda pendiente de la dirección'}>
         <Button asChild variant="outline" className="min-h-11">
           <Link to={studentPath}>Cancelar</Link>
         </Button>
         <Button type="submit" form="refund-request-form" variant="primary" className="min-h-11" loading={mutation.isPending}>
-          {isDirector ? 'Registrar reembolso' : 'Pedir reembolso'}
+          {appliesDirectly ? 'Registrar reembolso' : 'Pedir reembolso'}
         </Button>
       </StickyActionBar>
       <ConfirmActionDialog
@@ -300,17 +301,17 @@ export function RequestRefundPage() {
             setUnknownOutcome(false);
           }
         }}
-        title={isDirector ? `¿Registrar el reembolso de ${studentName}?` : `¿Pedir el reembolso de ${studentName}?`}
+        title={appliesDirectly ? `¿Registrar el reembolso de ${studentName}?` : `¿Pedir el reembolso de ${studentName}?`}
         description={
           unknownOutcome
             ? UNKNOWN_OUTCOME_MESSAGE
             : pendingPayload
             ? `${formatMoney(pendingPayload.amount)} a la cuenta ${pendingPayload.destinationAccount ?? ''}. ${
-                isDirector ? 'Se aprueba ahora y la plata queda reservada.' : 'Queda pendiente de la dirección y la plata queda reservada.'
+                appliesDirectly ? 'Se aprueba ahora y la plata queda reservada.' : 'Queda pendiente de la dirección y la plata queda reservada.'
               }`
             : ''
         }
-        confirmLabel={unknownOutcome ? 'Reintentar' : isDirector ? 'Registrar reembolso' : 'Pedir reembolso'}
+        confirmLabel={unknownOutcome ? 'Reintentar' : appliesDirectly ? 'Registrar reembolso' : 'Pedir reembolso'}
         confirmVariant="default"
         pending={mutation.isPending}
         onConfirm={handleConfirm}

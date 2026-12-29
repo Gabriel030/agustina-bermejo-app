@@ -36,9 +36,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import com.red_escuela.backend.testsupport.FailingEventListenersConfiguration;
 import com.red_escuela.backend.testsupport.FailingEventListenersConfiguration.FailingAttendanceListener;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -54,7 +52,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@Import(FailingEventListenersConfiguration.class)
 class AttendanceTransactionBoundaryIT extends AbstractIntegrationTest {
 
     private static final LocalDate CLASS_DAY = LocalDate.of(2025, 9, 15);

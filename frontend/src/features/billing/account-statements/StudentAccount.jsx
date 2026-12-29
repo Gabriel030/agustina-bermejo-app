@@ -6,7 +6,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/context/AuthContext';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { formatDate, invoiceDisplayStatus, invoiceStatusInfo, invoiceSubtitle, invoiceTitle, isInvoicePayable } from '@/lib/billing';
@@ -33,6 +32,7 @@ import { useRoleBasePath } from '@/features/academic-structure';
 import { smoothScrollBehavior } from '@/lib/scrollBehavior';
 import { PAYMENT_STANDING_CONFIG } from '@/features/billing/paymentStanding';
 import { openReceiptFile } from './openReceiptFile';
+import { useCan } from '@/hooks/useCan';
 
 function formatMonto(money) {
   return formatMoney(money) || '-';
@@ -228,8 +228,8 @@ export function StudentAccount({ studentId }) {
   const navigate = useNavigate();
   const [showCashPayment, setShowCashPayment] = useState(false);
   const [cancelTarget, setCancelTarget] = useState(null);
-  const { usuario } = useAuth();
-  const canCollect = (usuario?.roles ?? []).some((role) => ['ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'].includes(role));
+  const canRegisterCash = useCan('billing.register_cash_payment');
+  const canSubmitReceipt = useCan('billing.submit_bank_transfer_receipt');
 
   const { data: selectedStudent, isError: studentFailed } = useLegajoAlumno(studentId);
   const {
@@ -295,13 +295,13 @@ export function StudentAccount({ studentId }) {
                 </div>
               )}
               <div className="flex flex-col gap-2 sm:flex-row">
-                {canCollect && (
+                {canRegisterCash && (
                   <Button variant="primary" className="w-full sm:w-auto" onClick={() => setShowCashPayment(true)} disabled={!debtIsCurrent}>
                     <CreditCard size={14} className="mr-1.5" />
                     Cobrar en efectivo
                   </Button>
                 )}
-                {canCollect && (
+                {canSubmitReceipt && (
                   <UploadReceiptButton
                     disabled={!debtIsCurrent || !hasPayableInvoices}
                     reason={debtIsCurrent && !hasPayableInvoices ? 'No tiene cuotas pendientes.' : null}

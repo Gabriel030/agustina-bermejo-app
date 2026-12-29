@@ -30,7 +30,6 @@ import com.red_escuela.backend.testsupport.AtomicityTestSupport;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import com.red_escuela.backend.testsupport.IdentityBoundarySpyBeans;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -53,7 +52,6 @@ import static org.mockito.Mockito.reset;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@IdentityBoundarySpyBeans
 class StaffStudentTransactionBoundaryIT extends AbstractIntegrationTest {
 
     private static final String PREFIX = "txb";

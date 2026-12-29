@@ -104,16 +104,18 @@ class DetectChangesTest(unittest.TestCase):
         result = self.run_script(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/feature', CI_FULL='true')
         self.assertEqual(('true', 'true', 'true', 'false', 'false'), (result['relevant'], result['frontend'], result['run_demo_seed'], result['reuse_backend'], result['reuse_frontend']))
 
-    def test_pull_request_touching_the_demo_catalog_runs_the_demo_seed_job(self):
+    def test_pull_request_touching_the_demo_catalog_does_not_run_the_demo_seed_job_by_itself(self):
         result = self.pull_request_changing({'backend/src/main/java/com/red_escuela/backend/demo/DemoCatalog.java': 'x'})
-        self.assertEqual('true', result['run_demo_seed'])
+        self.assertEqual('false', result['run_demo_seed'])
 
-    def test_pull_request_touching_a_demo_config_runs_the_demo_seed_job(self):
-        result = self.pull_request_changing({'backend/src/main/java/com/red_escuela/backend/config/DemoEducationalSeedRunner.java': 'x'})
-        self.assertEqual('true', result['run_demo_seed'])
-
-    def test_pull_request_touching_a_migration_runs_the_demo_seed_job(self):
+    def test_pull_request_touching_a_migration_does_not_run_the_demo_seed_job_by_itself(self):
         result = self.pull_request_changing({'backend/src/main/resources/db/migration/V999__x.sql': 'x'})
+        self.assertEqual('false', result['run_demo_seed'])
+
+    def test_pull_request_with_the_demo_seed_label_runs_the_demo_seed_job(self):
+        self.start_pull_request_branch()
+        commit_files(self.repo, {'backend/B.java': 'x'}, 'change')
+        result = self.run_script(GITHUB_EVENT_NAME='pull_request', GITHUB_REF='refs/pull/1/merge', PR_BASE_SHA=self.base, PR_BASE_REF='develop', DEMO_SEED_REQUESTED='true')
         self.assertEqual('true', result['run_demo_seed'])
 
     def test_pull_request_touching_other_backend_code_skips_the_demo_seed_job(self):

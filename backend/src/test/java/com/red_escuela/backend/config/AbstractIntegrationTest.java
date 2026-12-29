@@ -1,5 +1,7 @@
 package com.red_escuela.backend.config;
 
+import org.springframework.context.annotation.Import;
+import com.red_escuela.backend.testsupport.FailingEventListenersConfiguration;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import com.red_escuela.backend.shared.time.MutableClock;
 import java.time.Clock;
@@ -28,6 +30,7 @@ import java.util.stream.Stream;
 @ExtendWith(TestDatabaseIsolation.class)
 @AutoConfigureMockMvc
 @SharedSpyBeans
+@Import(FailingEventListenersConfiguration.class)
 public abstract class AbstractIntegrationTest {
     protected static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine")
             .withTmpFs(Map.of("/var/lib/postgresql/data", "rw"))

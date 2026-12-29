@@ -23,9 +23,15 @@ public class CurriculumPlanEnrollmentLock {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public CurriculumPlan lockOpenForNewStudents(Long planId) {
+        return lockOpenForNewStudentsStarting(planId, LocalDate.now(clock));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public CurriculumPlan lockOpenForNewStudentsStarting(Long planId, LocalDate studiesStart) {
+        LocalDate today = LocalDate.now(clock);
         CurriculumPlan plan = curriculumPlanRepository.findByIdForShare(planId)
                 .orElseThrow(() -> new CurriculumPlanNotFoundException(planId));
-        plan.requireOpenForNewStudents(LocalDate.now(clock));
+        plan.requireOpenForNewStudents(studiesStart.isAfter(today) ? studiesStart : today);
         return plan;
     }
 }

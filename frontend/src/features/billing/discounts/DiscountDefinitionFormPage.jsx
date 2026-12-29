@@ -38,6 +38,7 @@ import {
   validateDefinitionForm,
 } from './discountDefinitionForm';
 import { PROMOTION_APPLIES_TO, appliesToLabel, isAwaitingAuthorization } from './discountLabels';
+import { useCan } from '@/hooks/useCan';
 
 const ALL_COHORTS = 'ALL';
 const TYPE_OPTIONS = [
@@ -75,7 +76,7 @@ export function DiscountDefinitionFormPage({ mode }) {
   const promotionMode = mode === 'promotion';
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
   const listPath = `/${roleBase}/descuentos${promotionMode ? '?tab=promotions' : ''}`;
 
   const [values, setValues] = useState(() => initialFormValues(mode));
@@ -106,7 +107,7 @@ export function DiscountDefinitionFormPage({ mode }) {
   const typeHint = TYPE_HINTS[values.discountType];
   const noun = promotionMode ? 'promoción' : 'descuento';
   const title = promotionMode ? 'Nueva promoción de cohorte' : 'Nuevo descuento';
-  const submitLabel = isDirector ? `Crear ${noun}` : 'Enviar al ADMIN';
+  const submitLabel = appliesDirectly ? `Crear ${noun}` : 'Enviar al ADMIN';
 
   function update(field, value) {
     setValues((current) => applyFieldChange(current, field, value));
@@ -340,7 +341,7 @@ export function DiscountDefinitionFormPage({ mode }) {
         <aside className="flex flex-col gap-4">
           <ValidationPanel state={panelState} />
           <ExamplePanel values={values} />
-          {!isDirector && (
+          {!appliesDirectly && (
             <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
               Tu propuesta queda pendiente hasta que el ADMIN la apruebe. No se publica antes.
             </p>

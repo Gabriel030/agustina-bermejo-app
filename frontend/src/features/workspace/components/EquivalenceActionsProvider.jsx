@@ -5,16 +5,17 @@ import { EquivalenceVoidDialog } from '@/features/workspace/components/Equivalen
 import { EquivalenceActionsContext } from '@/features/workspace/hooks/EquivalenceActionsContext';
 import { EQUIVALENCES_SECTION_ID } from '@/features/workspace/lib/subjectEquivalences';
 import { useActiveRole } from '@/hooks/useActiveRole';
-
-const ROLES_WITH_ACTIONS = ['administrativo', 'director'];
+import { useCan } from '@/hooks/useCan';
 
 export function EquivalenceActionsProvider({ studentId, programEnrollmentId, children }) {
   const { roleBase } = useActiveRole();
+  const canRecordPermission = useCan('enrollment.record_subject_equivalence');
+  const canVoidPermission = useCan('enrollment.void_subject_equivalence');
   const access = useEquivalenceAccess();
   const [recordRequest, setRecordRequest] = useState(null);
   const [voidRequest, setVoidRequest] = useState(null);
   const triggerRef = useRef(null);
-  const visible = ROLES_WITH_ACTIONS.includes(roleBase);
+  const visible = (canRecordPermission || canVoidPermission) && roleBase !== 'subdirector';
 
   const value = useMemo(
     () => ({

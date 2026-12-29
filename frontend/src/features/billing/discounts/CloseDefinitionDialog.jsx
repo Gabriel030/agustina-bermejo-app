@@ -5,23 +5,23 @@ import { isAwaitingAuthorization } from './discountLabels';
 
 export const CLOSURE_REASON_MAX_LENGTH = 450;
 
-function closureCopy({ isDirector, isPromotion, name }) {
+function closureCopy({ appliesDirectly, isPromotion, name }) {
   const noun = isPromotion ? 'promoción' : 'descuento';
   const article = isPromotion ? 'la' : 'lo';
   const state = isPromotion ? 'abierta' : 'vigente';
   return {
-    title: isDirector ? `Cerrar "${name}"` : `Proponer cerrar "${name}"`,
-    description: isDirector
+    title: appliesDirectly ? `Cerrar "${name}"` : `Proponer cerrar "${name}"`,
+    description: appliesDirectly
       ? `Deja de ofrecerse desde hoy. Los alumnos que ya ${article} obtuvieron ${article} conservan. No se puede reabrir.`
       : `El ADMIN decide. Mientras tanto ${isPromotion ? 'la' : 'el'} ${noun} sigue ${state}.`,
-    confirmLabel: isDirector ? `Cerrar ${noun}` : 'Enviar al ADMIN',
-    successMessage: isDirector ? (isPromotion ? 'Promoción cerrada.' : 'Descuento cerrado.') : 'Pedido de cierre enviado al ADMIN.',
+    confirmLabel: appliesDirectly ? `Cerrar ${noun}` : 'Enviar al ADMIN',
+    successMessage: appliesDirectly ? (isPromotion ? 'Promoción cerrada.' : 'Descuento cerrado.') : 'Pedido de cierre enviado al ADMIN.',
   };
 }
 
-export function CloseDefinitionDialog({ open, onClose, definition, isDirector, onClosed, onSeeRequests }) {
+export function CloseDefinitionDialog({ open, onClose, definition, appliesDirectly, onClosed, onSeeRequests }) {
   const mutation = useCloseDiscountDefinition();
-  const copy = closureCopy({ isDirector, isPromotion: definition.discountType === 'COHORT_PROMOTION', name: definition.name });
+  const copy = closureCopy({ appliesDirectly, isPromotion: definition.discountType === 'COHORT_PROMOTION', name: definition.name });
 
   async function confirm(reason) {
     try {
@@ -49,7 +49,7 @@ export function CloseDefinitionDialog({ open, onClose, definition, isDirector, o
       descripcion={copy.description}
       placeholder={`Qué lo motiva (hasta ${CLOSURE_REASON_MAX_LENGTH} caracteres)`}
       confirmarLabel={copy.confirmLabel}
-      confirmarVariant={isDirector ? 'destructive' : 'default'}
+      confirmarVariant={appliesDirectly ? 'destructive' : 'default'}
       maxLength={CLOSURE_REASON_MAX_LENGTH}
       mensajeRequerido="El motivo es obligatorio."
     />

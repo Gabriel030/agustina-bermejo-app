@@ -20,15 +20,15 @@ function PreviewPart({ part }) {
   );
 }
 
-function Approver({ isDirector }) {
-  const Icon = isDirector ? CheckCircle2 : Clock;
+function Approver({ appliesDirectly }) {
+  const Icon = appliesDirectly ? CheckCircle2 : Clock;
   return (
     <div className="flex items-start gap-3 rounded-control bg-neutral-bg px-4 py-3">
-      <Icon className={isDirector ? 'mt-0.5 size-4 text-success' : 'mt-0.5 size-4 text-warning'} aria-hidden="true" />
+      <Icon className={appliesDirectly ? 'mt-0.5 size-4 text-success' : 'mt-0.5 size-4 text-warning'} aria-hidden="true" />
       <div className="flex flex-col text-sm">
-        <span className="font-semibold text-ink">{isDirector ? 'Se aprueba ahora' : 'Lo aprueba la dirección'}</span>
+        <span className="font-semibold text-ink">{appliesDirectly ? 'Se aprueba ahora' : 'Lo aprueba la dirección'}</span>
         <span className="text-xs text-ink-soft">
-          {isDirector
+          {appliesDirectly
             ? 'Lo pedís como ADMIN, no necesita otra aprobación.'
             : 'Queda pendiente de autorización del ADMIN y la plata se reserva desde ahora.'}
         </span>
@@ -37,7 +37,7 @@ function Approver({ isDirector }) {
   );
 }
 
-export function RefundSplitPreview({ hasValidAmount, preview, isLoading, isError, isDirector, amountMessage }) {
+export function RefundSplitPreview({ hasValidAmount, preview, isLoading, isError, appliesDirectly, amountMessage }) {
   const parts = hasValidAmount ? (preview?.parts ?? []) : [];
 
   let body;
@@ -66,7 +66,7 @@ export function RefundSplitPreview({ hasValidAmount, preview, isLoading, isError
       <h2 className="font-heading text-base font-semibold text-ink">Cómo se reparte</h2>
       <p className="px-1 text-xs text-ink-faint">Se devuelve primero lo pagado más recientemente, siempre por el mismo método del pago.</p>
       {body}
-      <Approver isDirector={isDirector} />
+      <Approver appliesDirectly={appliesDirectly} />
     </div>
   );
 }

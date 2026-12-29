@@ -20,12 +20,6 @@ export const INITIAL_EXAM_BOARD_FORM = {
   tribunalInstructorIds: [],
 };
 
-const CREATOR_ROLES = ['preceptor', 'administrativo', 'subdirector', 'director'];
-
-export function canCreateExamBoard(role) {
-  return CREATOR_ROLES.includes(role);
-}
-
 function withSeconds(value) {
   return value.length === 16 ? `${value}:00` : value;
 }

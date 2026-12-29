@@ -13,8 +13,8 @@ import { GROUP_LABELS, menuEntriesOf } from './paymentReversals';
 
 const ICONS = { chargeback: Undo2, reversal: Undo2, revocation: Ban };
 
-export function PaymentActionsMenu({ payment, isDirector, onSelect }) {
-  const entries = menuEntriesOf(payment, isDirector);
+export function PaymentActionsMenu({ payment, canRevokeApproval, onSelect }) {
+  const entries = menuEntriesOf(payment, canRevokeApproval);
   if (entries.length === 0) {
     return (
       <span className="text-ink-faint" aria-label="Sin acciones disponibles">

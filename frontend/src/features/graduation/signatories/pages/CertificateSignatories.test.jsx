@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -53,6 +54,10 @@ async function openSignatory(user, name) {
 function pngFile(overrides = {}) {
   return new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'firma.png', { type: 'image/png', ...overrides });
 }
+
+beforeEach(() => {
+  server.use(permissionsOf(() => auth.roles));
+});
 
 describe('CertificateSignatories', () => {
   beforeEach(() => {

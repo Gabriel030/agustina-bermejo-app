@@ -18,9 +18,9 @@ import { useTerminos } from '@/features/academic-structure';
 import { useDebtBlockExceptions, useGrantDebtBlockException, useRevokeDebtBlockException } from '@/features/billing/hooks/useDebtBlock';
 import { formatearFechaCorta } from '@/lib/avisos';
 import { DEBT_BLOCK_CONTEXTS, DEBT_BLOCK_CONTEXT_LABELS } from './debtBlockLabels';
+import { useCan } from '@/hooks/useCan';
 
 const REASON_MAX = 500;
-const DIRECTOR_ROLE_BASES = ['director', 'subdirector'];
 
 function isTermStillOpen(term) {
   return Boolean(term.endDate) && new Date(term.endDate) > new Date();
@@ -172,8 +172,8 @@ function ExceptionsTable({ items, onRevoke, canRevokeDirectorGrants }) {
   );
 }
 
-export function DebtBlockExceptionsSection({ studentId, roleBase }) {
-  const canRevokeDirectorGrants = DIRECTOR_ROLE_BASES.includes(roleBase);
+export function DebtBlockExceptionsSection({ studentId }) {
+  const canRevokeDirectorGrants = useCan('billing.apply_refunds_and_debt_blocks_without_approval');
   const query = useDebtBlockExceptions(studentId);
   const grant = useGrantDebtBlockException(studentId);
   const revoke = useRevokeDebtBlockException(studentId);

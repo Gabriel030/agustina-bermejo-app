@@ -23,6 +23,7 @@ import {
   PENDING_STATUSES,
   sumRefundAmount,
 } from './authorizationRequests';
+import { useCan } from '@/hooks/useCan';
 
 const PENDING_SEARCH = { statuses: PENDING_STATUSES, sort: 'EXPIRES_ON', descending: false };
 const HISTORY_SEARCH = { statuses: HISTORY_STATUSES, sort: 'REQUESTED_AT', descending: true };
@@ -31,14 +32,14 @@ function normalize(text) {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-function emptyStateFor({ isDirector, history, searching }) {
+function emptyStateFor({ decides, history, searching }) {
   if (searching) {
     return { title: 'Nada coincide con la búsqueda', description: 'Cambiá lo que escribiste para ver más pedidos.' };
   }
   if (history) {
     return { title: 'Todavía no hay decisiones', description: 'Lo que se decida o se retire aparece acá.' };
   }
-  if (isDirector) {
+  if (decides) {
     return { title: 'Nada espera tu decisión', description: 'Cuando alguien pida algo que necesite tu aprobación, aparece acá.' };
   }
   return { title: 'No tenés pedidos pendientes', description: 'Los pedidos que mandes a Dirección se ven acá hasta que se decidan.' };
@@ -48,7 +49,7 @@ export function AuthorizationInboxPage({ embedded = false }) {
   const { usuario } = useAuth();
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const decides = useCan('billing.decide_authorization_request');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [pendingPage, setPendingPage] = useState(0);
@@ -93,14 +94,14 @@ export function AuthorizationInboxPage({ embedded = false }) {
   }, [query.data, search]);
 
   const columns = useMemo(
-    () => buildAuthorizationColumns({ isDirector, history, user: usuario, roleBase, onWithdraw: setWithdrawing }),
-    [isDirector, history, usuario, roleBase],
+    () => buildAuthorizationColumns({ decides, history, user: usuario, roleBase, onWithdraw: setWithdrawing }),
+    [decides, history, usuario, roleBase],
   );
 
   const totalPages = Math.max(1, Math.ceil((query.data?.totalElements ?? 0) / INBOX_PAGE_SIZE));
-  const empty = emptyStateFor({ isDirector, history, searching: search.trim() !== '' });
-  const pendingLabel = isDirector ? 'Pendientes' : 'Abiertos';
-  const historyLabel = isDirector ? 'Historial' : 'Resueltos';
+  const empty = emptyStateFor({ decides, history, searching: search.trim() !== '' });
+  const pendingLabel = decides ? 'Pendientes' : 'Abiertos';
+  const historyLabel = decides ? 'Historial' : 'Resueltos';
   const historyTotal = historyQuery.data?.totalElements;
 
   function changePage(next) {
@@ -110,13 +111,13 @@ export function AuthorizationInboxPage({ embedded = false }) {
 
   return (
     <EmbeddablePage embedded={embedded}
-      title={isDirector ? 'Operaciones de facturación' : 'Aprobaciones'}
+      title={decides ? 'Operaciones de facturación' : 'Aprobaciones'}
       titleHelp={
-        isDirector ? undefined : (
+        decides ? undefined : (
           <InfoTip>Acá ves el estado de lo que pediste a Dirección. Podés retirar tus pedidos mientras sigan pendientes.</InfoTip>
         )
       }
-      description={isDirector ? 'Todo lo de facturación que espera tu decisión' : 'El estado de lo que pediste a Dirección.'}
+      description={decides ? 'Todo lo de facturación que espera tu decisión' : 'El estado de lo que pediste a Dirección.'}
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <StatCard
@@ -165,8 +166,8 @@ export function AuthorizationInboxPage({ embedded = false }) {
       <TableToolbar
         search={search}
         onSearchChange={setSearch}
-        searchLabel={isDirector ? 'Buscar por alumno' : 'Buscar pedido'}
-        searchPlaceholder={isDirector ? 'Buscar por alumno' : 'Buscar pedido'}
+        searchLabel={decides ? 'Buscar por alumno' : 'Buscar pedido'}
+        searchPlaceholder={decides ? 'Buscar por alumno' : 'Buscar pedido'}
       />
 
       <DataTable

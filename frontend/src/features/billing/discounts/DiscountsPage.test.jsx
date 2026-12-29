@@ -6,6 +6,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DiscountsPage } from './DiscountsPage';
 import { API, CATALOG, PROMOTIONS, mockOffers, promotion } from './discountFixtures';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -52,6 +53,7 @@ describe('DiscountsPage', () => {
 
   it('lists scholarships and annual upfront discounts with a status and links to the detail', async () => {
     mockDefinitions([...CATALOG, ...PROMOTIONS]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     const link = await screen.findByRole('link', { name: 'Pago anual anticipado 2027' });
@@ -65,12 +67,14 @@ describe('DiscountsPage', () => {
 
   it('offers the ADMIN a direct create button and the administrative a proposal', async () => {
     mockDefinitions(CATALOG);
+    server.use(permissionsOf(() => auth.roles));
     const view = renderWithProviders(<DiscountsPage />);
 
     expect(await screen.findByRole('link', { name: 'Nuevo descuento' })).toHaveAttribute('href', '/director/descuentos/nuevo');
     view.unmount();
 
     auth.roles = ['ADMINISTRATIVO'];
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
     expect(await screen.findByRole('link', { name: 'Proponer descuento' })).toHaveAttribute('href', '/administrativo/descuentos/nuevo');
   });
@@ -78,6 +82,7 @@ describe('DiscountsPage', () => {
   it('filters the catalog by status with the Excel style column filter', async () => {
     mockDefinitions(CATALOG);
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     await screen.findByRole('link', { name: 'Beca vieja' });
@@ -90,6 +95,7 @@ describe('DiscountsPage', () => {
 
   it('shows skeleton rows while loading', () => {
     server.use(http.get(`${API}/discount-definitions`, () => new Promise(() => {})));
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     expect(screen.getByLabelText('Cargando')).toBeInTheDocument();
@@ -97,16 +103,18 @@ describe('DiscountsPage', () => {
 
   it('shows the screen title, the description and a single create button next to the title', async () => {
     mockDefinitions(CATALOG);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Descuentos' })).toBeInTheDocument();
     expect(screen.getByText('Descuentos y promociones que se aplican al calcular la cuota.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: 'Becas y pago anual' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Nuevo descuento' })).toHaveLength(1);
+    expect(await screen.findAllByRole('link', { name: 'Nuevo descuento' })).toHaveLength(1);
   });
 
   it('shows the type pill and the value of each discount', async () => {
     mockDefinitions(CATALOG);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     const row = (await screen.findByRole('link', { name: 'Pago anual anticipado 2027' })).closest('tr');
@@ -119,6 +127,7 @@ describe('DiscountsPage', () => {
   it('searches the catalog by name', async () => {
     mockDefinitions(CATALOG);
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     await screen.findByRole('link', { name: 'Beca vieja' });
@@ -138,6 +147,7 @@ describe('DiscountsPage', () => {
       }),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     const closedRow = (await screen.findByRole('link', { name: 'Beca vieja' })).closest('tr');
@@ -154,6 +164,7 @@ describe('DiscountsPage', () => {
   it('keeps the proposal wording for the administrative on the row action', async () => {
     auth.roles = ['ADMINISTRATIVO'];
     mockDefinitions(CATALOG);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     const row = (await screen.findByRole('link', { name: 'Pago anual anticipado 2027' })).closest('tr');
@@ -162,6 +173,7 @@ describe('DiscountsPage', () => {
 
   it('shows an empty state with the create button only in the header', async () => {
     mockDefinitions([]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     expect(await screen.findByText('Todavía no hay descuentos')).toBeInTheDocument();
@@ -172,6 +184,7 @@ describe('DiscountsPage', () => {
   it('shows an error with retry', async () => {
     server.use(http.get(`${API}/discount-definitions`, () => new HttpResponse(null, { status: 500 })));
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
 
     expect(await screen.findByText('No pudimos cargar los datos.')).toBeInTheDocument();
@@ -184,6 +197,7 @@ describe('DiscountsPage', () => {
   it('shows the derived promotion status, scope names, quota and the enrollment window', async () => {
     mockDefinitions([...CATALOG, ...PROMOTIONS]);
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />, { route: '/director/descuentos?tab=promotions' });
     mockLostBenefits([]);
 
@@ -207,6 +221,7 @@ describe('DiscountsPage', () => {
 
   it('hides the lost benefits block when there are no promotions', async () => {
     mockDefinitions(CATALOG);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />, { route: '/director/descuentos?tab=promotions' });
 
     expect(await screen.findByText('Todavía no hay promociones')).toBeInTheDocument();
@@ -218,6 +233,7 @@ describe('DiscountsPage', () => {
     const requests = [];
     mockLostBenefits([lostBenefit()], 25, (params) => requests.push(Object.fromEntries(params)));
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />, { route: '/director/descuentos?tab=promotions' });
 
     const student = await screen.findByRole('link', { name: 'Medina, Sofía' });
@@ -242,6 +258,7 @@ describe('DiscountsPage', () => {
   it('explains when no lost benefit matches the filters', async () => {
     mockDefinitions([promotion()]);
     mockLostBenefits([]);
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />, { route: '/director/descuentos?tab=promotions' });
 
     expect(await screen.findByText('No hay beneficios perdidos')).toBeInTheDocument();
@@ -250,6 +267,7 @@ describe('DiscountsPage', () => {
   it('shows the pending requests notice with the link to approvals for each role', async () => {
     mockDefinitions(CATALOG);
     mockOffers({ pendingRequests: 2 });
+    server.use(permissionsOf(() => auth.roles));
     const view = renderWithProviders(<DiscountsPage />);
 
     expect(await screen.findByText('2 pedidos esperan tu decisión')).toBeInTheDocument();
@@ -257,6 +275,7 @@ describe('DiscountsPage', () => {
     view.unmount();
 
     auth.roles = ['ADMINISTRATIVO'];
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
     expect(await screen.findByText('Tenés 2 pedidos esperando al ADMIN')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver mis pedidos' })).toHaveAttribute('href', '/administrativo/aprobaciones');
@@ -280,6 +299,7 @@ describe('DiscountsPage', () => {
       }),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />, { route: '/director/descuentos?tab=granted' });
 
     const student = await screen.findByRole('link', { name: 'Medina, Sofía' });
@@ -300,6 +320,7 @@ describe('DiscountsPage', () => {
   it('explains when no granted discount exists', async () => {
     mockDefinitions(CATALOG);
     server.use(http.get(`${API}/student-discounts`, () => HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 })));
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />, { route: '/director/descuentos?tab=granted' });
 
     expect(await screen.findByText('Todavía no se otorgó ningún descuento')).toBeInTheDocument();

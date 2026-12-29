@@ -6,7 +6,7 @@ import { discountKind, discountValue } from './studentDiscountView';
 
 export const REVOCATION_REASON_MAX_LENGTH = 450;
 
-export function RevokeDiscountDialog({ discount, isDirector, onClose, onSeeRequests }) {
+export function RevokeDiscountDialog({ discount, appliesDirectly, onClose, onSeeRequests }) {
   const mutation = useRevokeStudentDiscount();
   const label = `${discountKind(discount).toLowerCase()} de ${discountValue(discount)}`;
 
@@ -33,15 +33,15 @@ export function RevokeDiscountDialog({ discount, isDirector, onClose, onSeeReque
       onConfirmar={confirm}
       confirmando={mutation.isPending}
       requerido
-      titulo={isDirector ? `Revocar ${label}` : `Proponer revocar ${label}`}
+      titulo={appliesDirectly ? `Revocar ${label}` : `Proponer revocar ${label}`}
       descripcion={
-        isDirector
+        appliesDirectly
           ? 'Deja de aplicarse desde la próxima cuota a emitir. Las cuotas ya emitidas no cambian y no se devuelve dinero. No se puede deshacer.'
           : 'El ADMIN decide. Si nadie lo decide antes de fin de mes, la propuesta vence y el descuento sigue vigente.'
       }
       placeholder={`Qué lo motiva (hasta ${REVOCATION_REASON_MAX_LENGTH} caracteres)`}
-      confirmarLabel={isDirector ? 'Revocar descuento' : 'Enviar al ADMIN'}
-      confirmarVariant={isDirector ? 'destructive' : 'default'}
+      confirmarLabel={appliesDirectly ? 'Revocar descuento' : 'Enviar al ADMIN'}
+      confirmarVariant={appliesDirectly ? 'destructive' : 'default'}
       maxLength={REVOCATION_REASON_MAX_LENGTH}
       mensajeRequerido="El motivo es obligatorio."
     />

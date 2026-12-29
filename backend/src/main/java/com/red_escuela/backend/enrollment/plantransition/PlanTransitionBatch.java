@@ -1,5 +1,10 @@
 package com.red_escuela.backend.enrollment.plantransition;
 
+import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotApprovedException;
+import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotEditableException;
+import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotPreviewedException;
+import com.red_escuela.backend.enrollment.exception.PlanTransitionBatchNotSubmittedException;
+import com.red_escuela.backend.enrollment.exception.PlanTransitionNotSegregatedException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -57,6 +62,15 @@ public class PlanTransitionBatch {
     @Column(name = "approved_at")
     private LocalDateTime approvedAt;
 
+    @Column(name = "returned_by_id")
+    private Long returnedById;
+
+    @Column(name = "returned_at")
+    private LocalDateTime returnedAt;
+
+    @Column(name = "returned_notes")
+    private String returnedNotes;
+
     @Column(name = "closed_at")
     private LocalDateTime closedAt;
 
@@ -90,6 +104,100 @@ public class PlanTransitionBatch {
     public boolean acceptsPreview() {
         return status == PlanTransitionBatchStatus.DRAFT || status == PlanTransitionBatchStatus.PREVIEWED
                 || status == PlanTransitionBatchStatus.IN_REVIEW;
+    }
+
+    public void requireDecidable() {
+        requirePreviewed();
+        if (status == PlanTransitionBatchStatus.APPLYING || status == PlanTransitionBatchStatus.APPLIED
+                || status == PlanTransitionBatchStatus.CANCELLED) {
+            throw new PlanTransitionBatchNotEditableException(id);
+        }
+    }
+
+    public void reopenReview() {
+        requireDecidable();
+        status = PlanTransitionBatchStatus.IN_REVIEW;
+        clearSignatures();
+    }
+
+    public void requireSubmittable() {
+        requirePreviewed();
+        if (status != PlanTransitionBatchStatus.PREVIEWED && status != PlanTransitionBatchStatus.IN_REVIEW) {
+            throw new PlanTransitionBatchNotEditableException(id);
+        }
+    }
+
+    public void submit(Long submitterId, LocalDateTime now) {
+        requireSubmittable();
+        status = PlanTransitionBatchStatus.SUBMITTED;
+        submittedById = submitterId;
+        submittedAt = now;
+        returnedById = null;
+        returnedAt = null;
+        returnedNotes = null;
+    }
+
+    public void returnToReview(Long returnerId, LocalDateTime now, String observations) {
+        requireSubmitted();
+        status = PlanTransitionBatchStatus.IN_REVIEW;
+        clearSignatures();
+        returnedById = returnerId;
+        returnedAt = now;
+        returnedNotes = observations;
+    }
+
+    public void approve(Long approverId, LocalDateTime now) {
+        requireSubmitted();
+        if (approverId.equals(submittedById)) {
+            throw new PlanTransitionNotSegregatedException(id);
+        }
+        status = PlanTransitionBatchStatus.APPROVED;
+        approvedById = approverId;
+        approvedAt = now;
+    }
+
+    public void requireAppliable() {
+        if (status != PlanTransitionBatchStatus.APPROVED && status != PlanTransitionBatchStatus.APPLYING
+                && status != PlanTransitionBatchStatus.APPLIED) {
+            throw new PlanTransitionBatchNotApprovedException(id);
+        }
+    }
+
+    public void startApplying() {
+        if (status == PlanTransitionBatchStatus.APPROVED) {
+            status = PlanTransitionBatchStatus.APPLYING;
+        }
+    }
+
+    public void finishApplying(boolean needsReview, boolean awaitingCandidates, LocalDateTime now) {
+        if (needsReview) {
+            status = PlanTransitionBatchStatus.IN_REVIEW;
+            clearSignatures();
+        } else if (awaitingCandidates) {
+            status = PlanTransitionBatchStatus.APPROVED;
+        } else {
+            status = PlanTransitionBatchStatus.APPLIED;
+            closedAt = now;
+        }
+    }
+
+    private void requirePreviewed() {
+        if (status == PlanTransitionBatchStatus.DRAFT) {
+            throw new PlanTransitionBatchNotPreviewedException(id);
+        }
+    }
+
+    private void requireSubmitted() {
+        if (status != PlanTransitionBatchStatus.SUBMITTED) {
+            throw new PlanTransitionBatchNotSubmittedException(id);
+        }
+    }
+
+    private void clearSignatures() {
+        submittedById = null;
+        submittedAt = null;
+        approvedById = null;
+        approvedAt = null;
     }
 
     public String snapshot() {

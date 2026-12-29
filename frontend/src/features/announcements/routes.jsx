@@ -10,10 +10,10 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['docente'], path: 'mis-comisiones/:sectionId', trail: HOOK_TRAIL, element: <DocenteComisionDetalle /> },
-    { roles: ['docente'], path: 'mis-comisiones/:sectionId/avisos/nuevo', trail: HOOK_TRAIL, element: <AvisoWizard /> },
-    { roles: ['docente'], path: 'mis-comisiones/:sectionId/avisos/:avisoId/editar', trail: HOOK_TRAIL, element: <AvisoEditar /> },
-    { roles: ['preceptor', 'director'], path: 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/avisos', trail: PAGE_TRAIL, element: <StaffSectionAnnouncements /> },
-    { roles: ['preceptor', 'director'], path: 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/avisos/:announcementId', trail: PAGE_TRAIL, element: <StaffAnnouncementReaders /> },
+    { roles: ['docente'], path: 'mis-comisiones/:sectionId', permission: 'announcement.read', trail: HOOK_TRAIL, element: <DocenteComisionDetalle /> },
+    { roles: ['docente'], path: 'mis-comisiones/:sectionId/avisos/nuevo', permission: 'announcement.create', trail: HOOK_TRAIL, element: <AvisoWizard /> },
+    { roles: ['docente'], path: 'mis-comisiones/:sectionId/avisos/:avisoId/editar', permission: 'announcement.update', trail: HOOK_TRAIL, element: <AvisoEditar /> },
+    { roles: ['preceptor', 'director'], path: 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/avisos', permission: 'announcement.access_all_sections', trail: PAGE_TRAIL, element: <StaffSectionAnnouncements /> },
+    { roles: ['preceptor', 'director'], path: 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/avisos/:announcementId', permission: 'announcement.access_all_sections', trail: PAGE_TRAIL, element: <StaffAnnouncementReaders /> },
   ],
 };

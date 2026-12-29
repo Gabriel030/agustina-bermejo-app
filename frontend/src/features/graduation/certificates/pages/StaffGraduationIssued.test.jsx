@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -42,6 +43,10 @@ async function openDetail(user, name) {
 function renderPage() {
   return renderWithProviders(<StaffGraduationCertificates />);
 }
+
+beforeEach(() => {
+  server.use(permissionsOf(() => auth.roles));
+});
 
 describe('StaffGraduationCertificates · Emitidos', () => {
   beforeEach(() => {

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { Link } from 'react-router-dom';
 import { FilePlus2, MoreHorizontal } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
@@ -211,7 +212,7 @@ function pendingColumns({ onAction, canRequest }) {
   ];
 }
 
-function issuedColumns({ isDirector, onAction, onDownload, onCopyLink }) {
+function issuedColumns({ canRevoke, onAction, onDownload, onCopyLink }) {
   return [
     {
       id: 'student',
@@ -270,7 +271,7 @@ function issuedColumns({ isDirector, onAction, onDownload, onCopyLink }) {
               <DropdownMenuContent align="end" className="bg-dialog-bg">
                 <DropdownMenuItem onSelect={() => onDownload(row.original)}>Descargar PDF</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onCopyLink(row.original)}>Copiar enlace de verificación</DropdownMenuItem>
-                {isDirector && row.original.status === 'VALID' && (
+                {canRevoke && row.original.status === 'VALID' && (
                   <DropdownMenuItem variant="destructive" onSelect={() => onAction('revoke', row.original)}>
                     Revocar
                   </DropdownMenuItem>
@@ -304,10 +305,10 @@ function PendingTable({ rows, query, role, canRequest, onAction, emptyState }) {
   );
 }
 
-function IssuedTable({ rows, query, isDirector, onAction, onDownload, onCopyLink, emptyState }) {
+function IssuedTable({ rows, query, canRevoke, onAction, onDownload, onCopyLink, emptyState }) {
   const columns = useMemo(
-    () => issuedColumns({ isDirector, onAction, onDownload, onCopyLink }),
-    [isDirector, onAction, onDownload, onCopyLink],
+    () => issuedColumns({ canRevoke, onAction, onDownload, onCopyLink }),
+    [canRevoke, onAction, onDownload, onCopyLink],
   );
   return (
     <DataTable
@@ -342,6 +343,7 @@ export function StaffRegularCertificates() {
   const isDirector = roles.includes('DIRECTOR');
   const canRequestException = roles.includes('ADMINISTRATIVO');
   const role = isDirector ? 'director' : 'administrativo';
+  const canRevoke = useCan('certificate.revoke');
 
   const pending = usePendingRegularRequests();
   const issued = useIssuedRegularCertificates();
@@ -468,7 +470,7 @@ export function StaffRegularCertificates() {
           <IssuedTable
             rows={issuedRows}
             query={issued}
-            isDirector={isDirector}
+            canRevoke={canRevoke}
             onAction={onAction}
             onDownload={onDownload}
             onCopyLink={onCopyLink}
@@ -479,7 +481,7 @@ export function StaffRegularCertificates() {
           <IssuedTable
             rows={revokedRows}
             query={issued}
-            isDirector={isDirector}
+            canRevoke={canRevoke}
             onAction={onAction}
             onDownload={onDownload}
             onCopyLink={onCopyLink}

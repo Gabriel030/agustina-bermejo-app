@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -25,6 +26,7 @@ const STUDENT = studentFixture({ id: 9, nombre: 'Lucía', apellido: 'Pérez', dn
 function renderAs(role, record = STUDENT) {
   auth.roles = [role.toUpperCase()];
   server.use(
+    permissionsOf(() => auth.roles),
     http.get(`${API}/students/9`, () => HttpResponse.json(record)),
     http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
     http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
@@ -40,6 +42,7 @@ function renderAs(role, record = STUDENT) {
 function captureUpdate(response = () => HttpResponse.json(STUDENT)) {
   const captured = { calls: 0, body: null };
   server.use(
+    permissionsOf(() => auth.roles),
     http.put(`${API}/students/9`, async ({ request }) => {
       captured.calls += 1;
       captured.body = await request.json();
