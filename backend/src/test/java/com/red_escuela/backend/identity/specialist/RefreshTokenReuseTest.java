@@ -32,7 +32,8 @@ class RefreshTokenReuseTest {
     private final AuthTokenIssuer issuer = mock(AuthTokenIssuer.class);
     private final SessionRevoker sessionRevoker = mock(SessionRevoker.class);
     private final RefreshTokenRotator service =
-            new RefreshTokenRotator(repository, issuer, sessionRevoker, new RefreshReuseGracePolicy(30));
+            new RefreshTokenRotator(repository, issuer, sessionRevoker, new RefreshReuseGracePolicy(30),
+                    mock(SessionRelockPolicy.class));
     private final String hash = TokenHashUtil.sha256Hex(RAW_TOKEN);
     private final Person person = activePerson();
 

@@ -3,6 +3,7 @@ package com.red_escuela.backend.identity.specialist;
 import com.red_escuela.backend.identity.dto.AuthTokens;
 import com.red_escuela.backend.identity.dto.ClientContext;
 import com.red_escuela.backend.identity.exception.InvalidRefreshTokenException;
+import com.red_escuela.backend.identity.exception.SessionLockedException;
 import com.red_escuela.backend.identity.repository.RefreshTokenRepository;
 import com.red_escuela.backend.identity.repository.RefreshTokenState;
 import com.red_escuela.backend.identity.util.TokenHashUtil;
@@ -26,8 +27,12 @@ public class RefreshTokenRotator {
     private final SessionRevoker sessionRevoker;
     private final RefreshReuseGracePolicy reuseGracePolicy;
 
+    private final SessionRelockPolicy sessionRelockPolicy;
+
     public RefreshTokenRotator(RefreshTokenRepository refreshTokenRepository, AuthTokenIssuer authTokenIssuer,
-                                SessionRevoker sessionRevoker, RefreshReuseGracePolicy reuseGracePolicy) {
+                                SessionRevoker sessionRevoker, RefreshReuseGracePolicy reuseGracePolicy,
+                                SessionRelockPolicy sessionRelockPolicy) {
+        this.sessionRelockPolicy = sessionRelockPolicy;
         this.refreshTokenRepository = refreshTokenRepository;
         this.authTokenIssuer = authTokenIssuer;
         this.sessionRevoker = sessionRevoker;
@@ -43,6 +48,9 @@ public class RefreshTokenRotator {
 
         boolean lostRace = false;
         if (isUsable(state, now)) {
+            if (sessionRelockPolicy.isLocked(state, now)) {
+                throw new SessionLockedException();
+            }
             if (refreshTokenRepository.rotateIfActive(hash, now, clientContext.userAgentHash()) > 0) {
                 return authTokenIssuer.issueTokens(state.getPerson(), state.getId(), activeRole);
             }
