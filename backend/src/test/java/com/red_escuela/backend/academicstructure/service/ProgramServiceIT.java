@@ -183,6 +183,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         set.setLevel(Optional.of(ProgramLevel.GRADUATE));
         set.setGraduationProfile(Optional.of("  Perfil del egresado  "));
         set.setAdmissionRequirements(Optional.of("Secundario completo"));
+        set.setAwardedTitle(Optional.of("  Analista de Sistemas  "));
         programService.update(program.getId(), set);
 
         assertThat(program.getTotalHoursRequired()).isEqualTo(200);
@@ -190,6 +191,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         assertThat(program.getLevel()).isEqualTo(ProgramLevel.GRADUATE);
         assertThat(program.getGraduationProfile()).isEqualTo("Perfil del egresado");
         assertThat(program.getAdmissionRequirements()).isEqualTo("Secundario completo");
+        assertThat(program.getAwardedTitle()).isEqualTo("Analista de Sistemas");
 
         UpdateProgramRequest clear = new UpdateProgramRequest();
         clear.setTotalHoursRequired(Optional.empty());
@@ -197,6 +199,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         clear.setLevel(Optional.empty());
         clear.setGraduationProfile(Optional.of("   "));
         clear.setAdmissionRequirements(Optional.empty());
+        clear.setAwardedTitle(Optional.of("   "));
         programService.update(program.getId(), clear);
 
         assertThat(program.getTotalHoursRequired()).isNull();
@@ -204,6 +207,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         assertThat(program.getLevel()).isNull();
         assertThat(program.getGraduationProfile()).isNull();
         assertThat(program.getAdmissionRequirements()).isNull();
+        assertThat(program.getAwardedTitle()).isNull();
     }
 
     @Test

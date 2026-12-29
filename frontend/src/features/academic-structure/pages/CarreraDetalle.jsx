@@ -478,6 +478,15 @@ export function CarreraDetalle() {
           </div>
         </Card>
 
+        {program.awardedTitle && (
+          <Card className="p-4">
+            <h2 className="mb-1 text-size-11 font-bold uppercase tracking-widest text-ink-faint">
+              Título que otorga
+            </h2>
+            <p className="break-words text-size-13-5 text-ink">{program.awardedTitle}</p>
+          </Card>
+        )}
+
         {program.graduationProfile && (
           <Card className="p-4">
             <h2 className="mb-1 text-size-11 font-bold uppercase tracking-widest text-ink-faint">

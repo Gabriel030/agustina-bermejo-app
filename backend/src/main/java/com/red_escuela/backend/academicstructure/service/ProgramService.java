@@ -80,6 +80,7 @@ public class ProgramService {
                 .level(request.level())
                 .graduationProfile(request.graduationProfile())
                 .admissionRequirements(request.admissionRequirements())
+                .awardedTitle(request.awardedTitle() == null || request.awardedTitle().isBlank() ? null : request.awardedTitle().trim())
                 .status(StatusType.ACTIVE)
                 .currency(currency)
                 .catalogArea(request.area())
@@ -116,6 +117,7 @@ public class ProgramService {
         applyClearable(request.getLevel(), program::setLevel);
         applyClearable(blankAsEmpty(request.getGraduationProfile()), program::setGraduationProfile);
         applyClearable(blankAsEmpty(request.getAdmissionRequirements()), program::setAdmissionRequirements);
+        applyClearable(blankAsEmpty(request.getAwardedTitle()), program::setAwardedTitle);
         Optional.ofNullable(request.getArea()).ifPresent(program::assignCatalogArea);
         return withListPrices(programRepository.save(program));
     }

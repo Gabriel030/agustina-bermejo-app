@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.springframework.lang.Nullable;
 
 import com.red_escuela.backend.shared.domain.Currency;
@@ -27,14 +28,15 @@ public record CreateProgramRequest(
         String admissionRequirements,
         Currency currency,
         @Nullable CatalogArea area,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean usesCredits) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean usesCredits,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 200) String awardedTitle) {
 
     public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
                                 Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
                                 ProgramLevel level, String graduationProfile, String admissionRequirements,
                                 Currency currency) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, currency, null, null);
+                level, graduationProfile, admissionRequirements, currency, null, null, null);
     }
 
     public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
@@ -42,7 +44,15 @@ public record CreateProgramRequest(
                                 ProgramLevel level, String graduationProfile, String admissionRequirements,
                                 Currency currency, CatalogArea area) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, currency, area, null);
+                level, graduationProfile, admissionRequirements, currency, area, null, null);
+    }
+
+    public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
+                                Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
+                                ProgramLevel level, String graduationProfile, String admissionRequirements,
+                                Currency currency, CatalogArea area, Boolean usesCredits) {
+        this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
+                level, graduationProfile, admissionRequirements, currency, area, usesCredits, null);
     }
 
     public boolean usesCreditsOrDefault() {
@@ -53,6 +63,6 @@ public record CreateProgramRequest(
                                 Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
                                 ProgramLevel level, String graduationProfile, String admissionRequirements) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, null, null, null);
+                level, graduationProfile, admissionRequirements, null, null, null, null);
     }
 }

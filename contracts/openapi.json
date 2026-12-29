@@ -8312,6 +8312,11 @@
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
             "type" : [ "string", "null" ]
           },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "currency" : {
             "enum" : [ "ARS", "USD" ],
             "type" : "string"
@@ -23349,6 +23354,9 @@
           "area" : {
             "type" : "string"
           },
+          "awardedTitle" : {
+            "type" : "string"
+          },
           "catalogPublishedAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -31234,6 +31242,11 @@
           },
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
+            "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
             "type" : [ "string", "null" ]
           },
           "enrollmentFeeAmount" : {
