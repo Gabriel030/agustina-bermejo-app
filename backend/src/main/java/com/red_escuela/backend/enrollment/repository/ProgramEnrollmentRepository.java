@@ -63,6 +63,16 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
                                                     @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
 
     @Query("""
+            select e.id as enrollmentId, e.student.id as studentId, e.program.id as programId, e.status as status,
+                   c.cursadaStart as cursadaStart, e.entryYear as entryYear,
+                   e.expectedGraduationOn as expectedGraduationOn
+            from ProgramEnrollment e left join e.programCohort c
+            where e.plan.id = :planId and e.status in :statuses and e.id = :enrollmentId
+            """)
+    java.util.Optional<TransitionSourceRow> findTransitionSource(@Param("planId") Long planId,
+            @Param("statuses") Collection<ProgramEnrollmentStatus> statuses, @Param("enrollmentId") Long enrollmentId);
+
+    @Query("""
             select e.id as enrollmentId, p.lastname as lastname, p.name as name, c.id as cohortId, c.code as cohortCode,
                    c.cursadaStart as cursadaStart, e.entryYear as entryYear
             from ProgramEnrollment e join e.student s join s.person p left join e.programCohort c

@@ -88,6 +88,22 @@ public class TransitionFactsReader {
         return programEnrollmentRepository.findTransitionSources(fromPlanId, CANDIDATE_STATUSES);
     }
 
+    public Optional<TransitionSourceRow> findSource(Long fromPlanId, Long enrollmentId) {
+        return programEnrollmentRepository.findTransitionSource(fromPlanId, CANDIDATE_STATUSES, enrollmentId);
+    }
+
+    public Map<Long, TransitionCourseStatus> findOpenCoursework(Long enrollmentId, LocalDate today) {
+        return attemptsBySubject(enrollmentId, today).entrySet().stream()
+                .map(entry -> Map.entry(entry.getKey(), courseStatusPolicy.statusOf(false, entry.getValue())))
+                .filter(entry -> entry.getValue() == TransitionCourseStatus.IN_PROGRESS
+                        || entry.getValue() == TransitionCourseStatus.REGULAR_FINAL_PENDING)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    public Set<Long> findOpenExamBoardSubjectIds(Long enrollmentId) {
+        return openExamBoardPort.findSubjectIdsWithOpenExamBoard(enrollmentId);
+    }
+
     public TransitionStudentFacts read(TransitionPreviewContext context, TransitionSourceRow source) {
         Long enrollmentId = source.getEnrollmentId();
         LocalDate cohortStart = cohortStartPolicy.cohortStartOf(source.getCursadaStart(), source.getEntryYear())

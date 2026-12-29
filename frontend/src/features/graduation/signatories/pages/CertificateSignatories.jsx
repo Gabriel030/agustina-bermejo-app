@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { Plus, Lock, PenLine } from 'lucide-react';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { PageContainer } from '@/components/PageContainer';
@@ -9,14 +10,13 @@ import { Skeleton } from '@/components/Skeleton';
 import { Buscador } from '@/components/Buscador';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/context/AuthContext';
 import { SignatoriesTable } from '@/features/graduation/signatories/components/SignatoriesTable';
 import { SignatoryForm } from '@/features/graduation/signatories/components/SignatoryForm';
 import { useCertificateSignatories } from '@/features/graduation/signatories/hooks/useCertificateSignatories';
 
 export function CertificateSignatories() {
-  const { usuario } = useAuth();
-  const isDirector = (usuario?.roles ?? []).includes('DIRECTOR');
+  const { permissionCodes } = useMyPermissions();
+  const canManage = permissionCodes?.has('certificate.signers_manage') ?? false;
   const [editing, setEditing] = useState(null);
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState('');
@@ -34,7 +34,7 @@ export function CertificateSignatories() {
     setCreating(true);
   }
 
-  const action = isDirector && !signatories.isError && (
+  const action = canManage && !signatories.isError && (
     <Button type="button" variant="primary" onClick={startCreating}>
       <Plus aria-hidden="true" className="size-4" />
       Nuevo firmante
@@ -68,12 +68,12 @@ export function CertificateSignatories() {
             icon={PenLine}
             title="Todavía no hay firmantes cargados"
             description={
-              isDirector
+              canManage
                 ? 'Sin firmantes no se pueden emitir certificados ni constancias. Cargá al primero con su rol, su firma escaneada y los documentos que puede firmar.'
                 : 'Sin firmantes no se pueden emitir certificados ni constancias. Pedile al ADMIN que cargue los firmantes.'
             }
             action={
-              isDirector && (
+              canManage && (
                 <Button type="button" variant="primary" onClick={startCreating}>
                   Crear el primer firmante
                 </Button>
@@ -86,7 +86,7 @@ export function CertificateSignatories() {
     return (
       <div className="flex flex-col gap-3">
         <Buscador ariaLabel="Buscar por nombre o cargo" placeholder="Buscar por nombre o cargo" value={search} onChange={setSearch} />
-        <SignatoriesTable rows={visibleRows} canEdit={isDirector} searching={needle !== ''} onOpen={openSignatory} />
+        <SignatoriesTable rows={visibleRows} canEdit={canManage} searching={needle !== ''} onOpen={openSignatory} />
       </div>
     );
   }
@@ -97,7 +97,7 @@ export function CertificateSignatories() {
       description="Quiénes firman los certificados y constancias y qué documentos puede firmar cada uno."
       action={action || undefined}
     >
-      {!isDirector && !signatories.isError && <ReadOnlyNotice>Los firmantes los administra el ADMIN.</ReadOnlyNotice>}
+      {permissionCodes != null && !canManage && !signatories.isError && <ReadOnlyNotice>Los firmantes los administra el ADMIN.</ReadOnlyNotice>}
       {renderBody()}
       <Sheet
         open={creating || editing !== null}
@@ -117,7 +117,7 @@ export function CertificateSignatories() {
             <SignatoryForm
               key={creating ? 'new' : editing.id}
               signatory={creating ? null : editing}
-              canEdit={isDirector}
+              canEdit={canManage}
               onClose={() => {
                 setCreating(false);
                 setEditing(null);

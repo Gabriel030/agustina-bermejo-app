@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { CircleAlert, Fingerprint } from 'lucide-react';
 import { InstitutionBrand } from '@/components/InstitutionBrand';
 import { Notice } from '@/components/Notice';
+import { PageTitle } from '@/components/PageTitle';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast-store';
 import { useAuth } from '@/context/AuthContext';
@@ -47,7 +48,7 @@ export function LoginPasskeyOffer({ password, onDone }) {
   return (
     <div className="flex flex-col gap-3.5">
       <InstitutionBrand />
-      <h1 className="text-center font-heading text-size-20 font-bold text-ink">Activá la huella o el rostro</h1>
+      <PageTitle className="text-center">Activá la huella o el rostro</PageTitle>
       <p className="text-center text-size-13 text-ink-soft">
         Activala solo si este celular es tuyo. Te la vamos a pedir al volver a abrir la app.
       </p>

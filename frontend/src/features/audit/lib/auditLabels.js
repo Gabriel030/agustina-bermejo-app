@@ -149,6 +149,8 @@ const ACTIONS = {
   PLAN_TRANSITION_BATCH_SUBMITTED: ['Lote de pase enviado a aprobación', 'info'],
   PLAN_TRANSITION_BATCH_RETURNED: ['Lote de pase devuelto con observaciones', 'warning'],
   PLAN_TRANSITION_BATCH_APPROVED: ['Lote de pase aprobado', 'success'],
+  PLAN_TRANSITION_BATCH_APPLIED: ['Lote de pase aplicado', 'success'],
+  ENROLLMENT_PLAN_TRANSITIONED: ['Alumno pasado de plan', 'success'],
   PLAN_MAPPING_SUBMITTED: ['Mapeo entre planes enviado al Director', 'info'],
   PLAN_MAPPING_RETURNED: ['Mapeo entre planes devuelto con observaciones', 'warning'],
   PERSON_PERMISSION_EXTENDED: ['Permiso agregado a una persona', 'info'],

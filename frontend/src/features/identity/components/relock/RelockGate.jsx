@@ -1,4 +1,5 @@
 import { Dialog } from 'radix-ui';
+import { PageTitle } from '@/components/PageTitle';
 import { useAuth } from '@/context/AuthContext';
 import { RelockScreen } from '@/features/identity/components/relock/RelockScreen';
 
@@ -10,7 +11,7 @@ export function RelockGate({ children }) {
   if (lock === 'cold') {
     return (
       <main className="min-h-screen bg-background">
-        <h1 className="sr-only">Sesión bloqueada</h1>
+        <PageTitle className="sr-only">Sesión bloqueada</PageTitle>
         <RelockScreen />
       </main>
     );

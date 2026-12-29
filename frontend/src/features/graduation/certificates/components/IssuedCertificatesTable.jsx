@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { FieldError } from '@/components/FieldError';
 import { Download, Eye } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
-import { useAuth } from '@/context/AuthContext';
 import { StatusPill } from '@/components/StatusPill';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -109,7 +109,7 @@ function issuedColumns({ onDetail, onDownload }) {
   ];
 }
 
-function IssuedCertificateDetail({ certificateId, isDirector, onClose, onOpenCertificate, onDownload, onAction }) {
+function IssuedCertificateDetail({ certificateId, canRevoke, onClose, onOpenCertificate, onDownload, onAction }) {
   const detail = useGraduationCertificateDetail(certificateId);
   const certificate = detail.data;
 
@@ -173,7 +173,7 @@ function IssuedCertificateDetail({ certificateId, isDirector, onClose, onOpenCer
                   Descargar PDF
                 </Button>
               )}
-              {isDirector && isRevocable(certificate) && (
+              {canRevoke && isRevocable(certificate) && (
                 <>
                   <Button variant="outline" onClick={() => onAction('reissue', certificate)}>
                     Reemitir
@@ -207,8 +207,7 @@ function CertificateOperationDialog({ operation, revoke, reissue, onClose }) {
 }
 
 export function IssuedCertificatesTable() {
-  const { usuario } = useAuth();
-  const isDirector = (usuario?.roles ?? []).includes('DIRECTOR');
+  const canRevoke = useCan('certificate.revoke');
   const [filters, setFilters] = useState([]);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -274,7 +273,7 @@ export function IssuedCertificatesTable() {
       {detailId != null && (
         <IssuedCertificateDetail
           certificateId={detailId}
-          isDirector={isDirector}
+          canRevoke={canRevoke}
           onClose={() => setDetailId(null)}
           onOpenCertificate={setDetailId}
           onDownload={downloadCertificate}

@@ -5,6 +5,7 @@ import com.red_escuela.backend.notification.domain.BillingOperationNotification;
 import com.red_escuela.backend.notification.domain.NotificationTopic;
 import com.red_escuela.backend.notification.entity.NotificationType;
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -21,7 +22,7 @@ class PlanTransitionEventsNotificationListenerTest {
     private final ProcessedEffectGuard effectGuard = mock(ProcessedEffectGuard.class);
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
     private final PlanTransitionEventsNotificationListener listener =
-            new PlanTransitionEventsNotificationListener(effectGuard, eventPublisher);
+            new PlanTransitionEventsNotificationListener(effectGuard, eventPublisher, mock(EntityManager.class));
 
     @BeforeEach
     void runGuardedEffects() {
