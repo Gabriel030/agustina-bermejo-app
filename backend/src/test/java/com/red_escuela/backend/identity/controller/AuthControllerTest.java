@@ -104,20 +104,20 @@ class AuthControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/auth/refresh")
                         .header("User-Agent", "test-browser")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(original))))
+                        .content(objectMapper.writeValueAsString(new RefreshRequest(original, null))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.refreshToken").doesNotExist());
 
         mockMvc.perform(post("/auth/refresh")
                         .header("User-Agent", "test-browser")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(original))))
+                        .content(objectMapper.writeValueAsString(new RefreshRequest(original, null))))
                 .andExpect(status().isOk());
 
         mockMvc.perform(post("/auth/refresh")
                         .header("User-Agent", "test-browser")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(original))))
+                        .content(objectMapper.writeValueAsString(new RefreshRequest(original, null))))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -138,7 +138,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
 
         mockMvc.perform(post("/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RefreshRequest(tokens))))
+                        .content(objectMapper.writeValueAsString(new RefreshRequest(tokens, null))))
                 .andExpect(status().isUnauthorized());
     }
 

@@ -24559,6 +24559,9 @@
       },
       "RefreshRequest" : {
         "properties" : {
+          "activeRole" : {
+            "type" : "string"
+          },
           "refreshToken" : {
             "type" : "string"
           }

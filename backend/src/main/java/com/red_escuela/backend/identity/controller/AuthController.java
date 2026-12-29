@@ -158,7 +158,8 @@ public class AuthController {
         String rawToken = refreshCookieSession.resolveToken(httpRequest, request == null ? null : request.refreshToken())
                 .orElseThrow(InvalidRefreshTokenException::new);
         ClientContext clientContext = ClientContext.of(httpRequest.getHeader("User-Agent"), httpRequest.getRemoteAddr());
-        AuthTokens tokens = refreshTokenUseCase.refresh(rawToken, clientContext);
+        AuthTokens tokens = refreshTokenUseCase.refresh(rawToken, clientContext,
+                request == null ? null : request.activeRole());
         return withRefreshCookie(HttpStatus.OK, tokens);
     }
 

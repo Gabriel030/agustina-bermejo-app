@@ -61,9 +61,9 @@ class RefreshTokenReuseTest {
         stored(token);
         when(repository.markGraceUsedIfAvailable(hash)).thenReturn(1);
         AuthTokens tokens = new AuthTokens("access", "refresh", 900L);
-        when(issuer.issueTokens(person, token.getId())).thenReturn(tokens);
+        when(issuer.issueTokens(person, token.getId(), null)).thenReturn(tokens);
 
-        assertThat(service.rotate(RAW_TOKEN, CLIENT)).isSameAs(tokens);
+        assertThat(service.rotate(RAW_TOKEN, CLIENT, null)).isSameAs(tokens);
 
         verify(sessionRevoker, never()).revokeAllSessions(any());
     }
@@ -72,7 +72,7 @@ class RefreshTokenReuseTest {
     void reuseAfterGraceWindowRevokesAllSessions() {
         stored(rotatedSecondsAgo(31, CLIENT));
 
-        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         verify(sessionRevoker).revokeAllSessions(person);
         verify(repository, never()).markGraceUsedIfAvailable(anyString());
@@ -82,10 +82,10 @@ class RefreshTokenReuseTest {
     void reuseWithDifferentUserAgentRevokesAllSessions() {
         stored(rotatedSecondsAgo(5, ClientContext.of("browser-b", "10.0.0.1")));
 
-        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         verify(sessionRevoker).revokeAllSessions(person);
-        verify(issuer, never()).issueTokens(any(), any());
+        verify(issuer, never()).issueTokens(any(), any(), any());
     }
 
     @Test
@@ -93,17 +93,17 @@ class RefreshTokenReuseTest {
         stored(rotatedSecondsAgo(5, CLIENT));
         when(repository.markGraceUsedIfAvailable(hash)).thenReturn(0);
 
-        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         verify(sessionRevoker).revokeAllSessions(person);
-        verify(issuer, never()).issueTokens(any(), any());
+        verify(issuer, never()).issueTokens(any(), any(), any());
     }
 
     @Test
     void tokenRevokedWithoutRotationMarkRevokesAllSessionsEvenInsideWindow() {
         stored(liveToken().revoked());
 
-        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         verify(sessionRevoker).revokeAllSessions(person);
         verify(repository, never()).markGraceUsedIfAvailable(anyString());
@@ -113,7 +113,7 @@ class RefreshTokenReuseTest {
     void unknownRefreshTokenDoesNotRevokeAnything() {
         when(repository.findStateByTokenHash(hash)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         verify(sessionRevoker, never()).revokeAllSessions(any());
         verify(repository, never()).rotateIfActive(anyString(), any(), anyString());
@@ -124,7 +124,7 @@ class RefreshTokenReuseTest {
         stored(new StubRefreshTokenState(person, ApplicationTime.now().minusMinutes(1))
                 .rotated(ApplicationTime.now().minusSeconds(5), CLIENT.userAgentHash()));
 
-        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         verify(sessionRevoker, never()).revokeAllSessions(any());
     }
@@ -135,9 +135,9 @@ class RefreshTokenReuseTest {
         stored(token);
         when(repository.rotateIfActive(anyString(), any(LocalDateTime.class), anyString())).thenReturn(1);
         AuthTokens tokens = new AuthTokens("access", "refresh", 900L);
-        when(issuer.issueTokens(person, token.getId())).thenReturn(tokens);
+        when(issuer.issueTokens(person, token.getId(), null)).thenReturn(tokens);
 
-        assertThat(service.rotate(RAW_TOKEN, CLIENT)).isSameAs(tokens);
+        assertThat(service.rotate(RAW_TOKEN, CLIENT, null)).isSameAs(tokens);
 
         verify(repository).rotateIfActive(anyString(), any(LocalDateTime.class), org.mockito.ArgumentMatchers.eq(CLIENT.userAgentHash()));
         verify(sessionRevoker, never()).revokeAllSessions(any());
@@ -151,9 +151,9 @@ class RefreshTokenReuseTest {
         when(repository.rotateIfActive(anyString(), any(LocalDateTime.class), anyString())).thenReturn(0);
         when(repository.markGraceUsedIfAvailable(hash)).thenReturn(1);
         AuthTokens tokens = new AuthTokens("access", "refresh", 900L);
-        when(issuer.issueTokens(person, afterRace.getId())).thenReturn(tokens);
+        when(issuer.issueTokens(person, afterRace.getId(), null)).thenReturn(tokens);
 
-        assertThat(service.rotate(RAW_TOKEN, CLIENT)).isSameAs(tokens);
+        assertThat(service.rotate(RAW_TOKEN, CLIENT, null)).isSameAs(tokens);
 
         verify(sessionRevoker, never()).revokeAllSessions(any());
     }
@@ -165,7 +165,7 @@ class RefreshTokenReuseTest {
         when(repository.findStateByTokenHash(hash)).thenReturn(Optional.of(beforeRace), Optional.of(afterLogout));
         when(repository.rotateIfActive(anyString(), any(LocalDateTime.class), anyString())).thenReturn(0);
 
-        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> service.rotate(RAW_TOKEN, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         verify(sessionRevoker, never()).revokeAllSessions(any());
     }
