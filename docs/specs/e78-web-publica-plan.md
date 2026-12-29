@@ -17,11 +17,13 @@ Decisiones del dueño del 29-dic sobre las preguntas de esta spec (conservan su 
 | # | Decisión |
 |---|---|
 | P1, P2 | Con facturación apagada se cobra igual, con un interruptor propio «cobro online»: un importe de inscripción por oferta, sin generar deuda. |
-| P3 | El pago de un curso asegura el lugar; el de una carrera no. |
+| P3 | El lugar queda asegurado al acreditarse el pago, nunca antes. |
 | P4 | La web se prueba primero en una dirección de prueba; pasa a `agustinabermejo.edu.ar` recién cuando haya conformidad. El corte de dominio es lo último. La plataforma sigue en `plataforma.`. |
-| P6 | Cursos: el usuario se crea al acreditarse el pago. Carreras: al confirmar el correo. |
-| P7 | Las carreras pagan cuando se aprueba la documentación. |
+| P6, P7 | **El instituto elige la modalidad de inscripción de cada carrera y curso** (reemplaza la decisión anterior por tipo de oferta): **A, pago directo** (paga y queda con lugar y usuario al acreditarse) o **B, aprobación y después pago** (se inscribe, el instituto aprueba y recién ahí paga). Ambas valen para carreras y cursos. |
+| — | En la modalidad B nadie manda enlaces de pago a mano: el personal solo aprueba o rechaza, y el sistema envía el enlace, recuerda, vence y confirma. |
 | P9 | **Sin copia de respaldo en DonWeb.** El sitio sale solo desde la PC del instituto (§8). |
+
+**Valor por defecto recomendado (a confirmar):** cursos A, carreras B.
 
 Además, el dueño aprobó (29-dic) estas capacidades:
 
@@ -31,8 +33,9 @@ Además, el dueño aprobó (29-dic) estas capacidades:
 | Publicar y despublicar la preinscripción, con fecha de apertura y cierre | 3 |
 | Cerrada: la ficha se ve igual, con la fecha de apertura y «Avisame», que entra a Interesados | 3 |
 | Texto y condiciones de la inscripción editables por el instituto | 3 |
-| Aprobar antes de cobrar, opcional por oferta y **apagado por defecto** | 3 y 4 |
-| Flujo: ficha con precio, fechas y cupo → datos mínimos → pago → resto de datos y documentación | 3 y 4 |
+| Modalidad de inscripción por oferta: pago directo, o aprobación y después pago | 3 y 4 |
+| Bandeja para aprobar o rechazar, con enlace de pago, recordatorios y vencimiento automáticos | 3 y 4 |
+| Flujo en pago directo: ficha con precio, fechas y cupo → datos mínimos → pago → resto de datos y documentación | 3 y 4 |
 | Pantalla donde el comprador ve el estado de su inscripción | 3 y 4 |
 
 ## 2. Fases
@@ -41,8 +44,8 @@ Además, el dueño aprobó (29-dic) estas capacidades:
 |---|---|---|---|---|
 | 1 | **1A** (entregable sola): imagen de carrera y curso cargada por el instituto y visible en el catálogo de la app. **1B**: sitio público de solo lectura con precios y botón a la plataforma, en la dirección de prueba | [fase 1](e78-web-publica-fase-1-catalogo-publico.md) | — | 1A: ninguna. 1B: P14 |
 | 2 | El instituto edita páginas, menú, imágenes y textos, y publica | [fase 2](e78-web-publica-fase-2-editor.md) | 1B | P5 |
-| 3 | Preinscripción sin cuenta previa (ventana de fechas, «Avisame», condiciones editables, estado para el comprador), con alta de cuenta y acceso, sin cobro | [fase 3](e78-web-publica-fase-3-preinscripcion.md) | 1B | P8 |
-| 4 | Checkout web con Mercado Pago detrás de una interfaz, con aprobación previa opcional | [fase 4](e78-web-publica-fase-4-checkout.md) | 3 | — (antes, registrar las decisiones de billing) |
+| 3 | Preinscripción sin cuenta previa (ventana de fechas, «Avisame», condiciones editables, estado para el comprador), con alta de cuenta y acceso, sin cobro | [fase 3](e78-web-publica-fase-3-preinscripcion.md) | 1B | P8, P15, P17, P18 |
+| 4 | Checkout web con Mercado Pago detrás de una interfaz, con las dos modalidades de inscripción | [fase 4](e78-web-publica-fase-4-checkout.md) | 3 | P15 a P18 (y registrar antes las decisiones de billing) |
 | 5 | Migración desde WordPress, redirecciones y, con conformidad del dueño, corte del dominio | [fase 5](e78-web-publica-fase-5-migracion.md) | 2, 4 | P10, P11 |
 | 6 | El mismo checkout dentro de la plataforma (alumnos) y enganche con facturación completa | [fase 6](e78-web-publica-fase-6-checkout-plataforma.md) | 4 | P12 |
 
@@ -98,7 +101,7 @@ Tal como está el código, con `BillingMode.OFF` **no se puede cobrar ni mostrar
 - La compra es una **orden**, no una factura: no crea deuda, ni cuota, ni bloquea nada. Con facturación `OFF`/`MIRROR` la orden pagada queda como registro que Administración concilia.
 - Con `FULL`, la fase 6 traslada el pago a la factura que corresponda, sin cobrar dos veces.
 - Los precios públicos salen de una proyección propia del sitio (no de los endpoints anotados), con su interruptor «mostrar precios en la web».
-- Antes de programar la fase 4 se registran en `docs/billing/decision-registry.md` las decisiones que precisan D-546 y D-226 (cobro online con `OFF`) y D-531 (el pago de un curso asegura el lugar). Sin eso, el checkout contradice el registro.
+- Antes de programar la fase 4 se registran en `docs/billing/decision-registry.md` las decisiones que precisan D-546 y D-226 (cobro online con `OFF`) D-531 (el pago acreditado asegura el lugar), D-227 (en carreras con pago directo se cobra antes de aprobar) y D-085/D-254 (cobro en ventanilla de una inscripción a curso). Sin eso, el checkout contradice el registro.
 
 ## 6. Arquitectura
 
@@ -129,7 +132,7 @@ La imagen de carrera y curso vive en `academicstructure` (no en `website`): la u
 - Migraciones Flyway: esta spec no reserva números; revalidar con `scripts/next-migration.sh`.
 - Permisos por el sistema de roles dinámicos (E70), sin literales de rol.
 - Pantallas en Dirección B, mockup con `ux-advisor` y OK del dueño antes de codificar; claro, oscuro, 390 y 1280.
-- Textos al comprador: el pago asegura el lugar **solo en cursos**; en carreras no usar «reservar», «cupo» ni «lugar».
+- Textos al comprador: decir que hay lugar asegurado **solo después de acreditado el pago**; antes, no usar «reservar».
 - Datos personales: nunca en URLs, logs ni en el HTML publicado.
 
 ## 8. Riesgos transversales
@@ -166,6 +169,10 @@ Lo que sí se hace para reducirlo:
 | P12 | Con `FULL`, ¿a qué se imputa lo ya pagado en la web? | a) Factura de admisión (curso o matrícula), como D-329. b) Saldo a favor en la cuenta corriente (D-144). | **a**, con **b** para el excedente. |
 | P13 | Política de reembolso publicada: ¿se mantiene igual en el sitio nuevo? | a) Sí. b) Revisarla. | **b**: revisar el texto junto con la regla de lugar (§1) y con los derechos del consumidor. |
 | P14 | ¿Cuál es la dirección de prueba? DEV solo se ve por Tailscale y tiene cuentas demo con contraseñas conocidas, así que **no se publica**. Otra dirección implica un registro DNS y un sitio nuevo en el puente, con certificado (el nombre queda visible en registros públicos). | a) Subdominio de prueba (p. ej. `web.agustinabermejo.edu.ar`) que sirve desde PROD solo el sitio estático, con contraseña y `noindex`. b) Un tercer entorno público con base propia y pagos de prueba. c) Solo dentro de Tailscale, en DEV. | **a**: se muestra a quien el dueño quiera sin exponer DEV ni sumar otro entorno. Los pagos se prueban antes en DEV con sandbox (la reconciliación cubre que el aviso no llegue a DEV). **c** sirve para las primeras vueltas. |
+| P15 | Las carreras no tienen cupo en el modelo actual. ¿Se limita la cantidad de inscripciones? | a) Límite opcional por oferta (sin valor, no hay límite). b) Sin límite en carreras. | **a**: en pago directo evita cobrar de más. |
+| P16 | En una carrera con pago directo, si después se rechaza la documentación, ¿qué pasa con la plata y la inscripción? | a) Administración revisa: pide corregir o da de baja y devuelve. b) No se devuelve. | **a**, y decirlo en las condiciones antes de pagar. |
+| P17 | ¿Qué rol atiende la bandeja de solicitudes? Hoy la de ingreso a carreras la ven Preceptor y Administrativo. | a) Administrativo y Preceptor aprueban o rechazan; ventanilla solo Administrativo. b) Solo Administrativo. c) También Dirección. | **a**: mantiene lo de hoy y el Preceptor no cobra (D-110). Queda configurable por permisos. |
+| P18 | En B, ¿la aprobación retiene el lugar hasta que venza el plazo de pago? | a) No: se asegura al acreditarse (P3). b) Sí, hasta el vencimiento. | **a**. |
 
 ## 10. Fuera de alcance de la épica
 

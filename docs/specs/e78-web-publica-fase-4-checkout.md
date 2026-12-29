@@ -1,42 +1,68 @@
 # E78 fase 4 — Checkout con proveedor intercambiable (Mercado Pago)
 
-Plan y convenciones: [plan](e78-web-publica-plan.md), en especial §5. Sin preguntas pendientes. Decidido: interruptor «cobro online» sin generar deuda, importe de inscripción por oferta, y el pago asegura el lugar en cursos (no en carreras). Antes de programar: registrar las decisiones en `docs/billing/decision-registry.md` (§5 del plan).
+Plan y convenciones: [plan](e78-web-publica-plan.md), en especial §5. Bloquean: P15, P16, P17, P18. Decidido: interruptor «cobro online» sin generar deuda, importe de inscripción por oferta, modalidad por oferta, lugar asegurado al acreditarse y enlaces de pago automáticos. Antes de programar: registrar en `docs/billing/decision-registry.md` las decisiones de §5 del plan.
 
 ## Depende de
 Fase 3 (`CheckoutOrder`). Queda para la fase 6: pagar facturas desde la app con el mismo componente.
 
 ## Flujos
-Correo confirmado → resumen (oferta, importe, política de devolución con aceptación) → «Pagar» → pantalla del proveedor → vuelta a la página de estado → la acreditación llega por aviso del proveedor, nunca por la URL de retorno.
+Orden habilitada para pagar (según la modalidad, abajo) → resumen (oferta, importe, política de devolución con aceptación) → «Pagar» → pantalla del proveedor → vuelta a la página de estado → la acreditación llega por aviso del proveedor, nunca por la URL de retorno.
 
 | Resultado | Orden | Cuenta | Comprador |
 |---|---|---|---|
-| Aprobado | `PAID` → `FULFILLED` | se crea (curso) | correo con activación y comprobante interno |
-| Pendiente (efectivo, revisión) | `AWAITING_PAYMENT` | no | correo «estamos esperando tu pago»; se avisa al acreditarse |
-| Rechazado o abandonado | `AWAITING_PAYMENT` | no | puede reintentar sobre la misma orden |
-| Vencido sin pago (48 h, D-538) | `EXPIRED` | no | enlace para empezar de nuevo |
-| Aprobado después de vencer | se acredita y audita (D-538) | se crea | igual que aprobado |
-| Aprobado sin lugar en el curso | `NEEDS_REVIEW` | se crea | Administración lo contacta (reprogramar, transferir o devolver) |
+| Aprobado | `PAID` → `FULFILLED` | se crea si faltaba | correo con comprobante interno (y activación si es cuenta nueva) |
+| Pendiente (efectivo, revisión) | `AWAITING_PAYMENT` | sin cambios | correo «estamos esperando tu pago»; se avisa al acreditarse |
+| Rechazado o abandonado | `AWAITING_PAYMENT` | sin cambios | puede reintentar sobre la misma orden |
+| Intento del proveedor vencido (48 h, D-538) | `AWAITING_PAYMENT` | sin cambios | puede volver a intentar hasta que venza la orden |
+| Aprobado después de vencer | se acredita y audita (D-538) | como aprobado | si hay lugar, igual que aprobado; si no, revisión |
+| Aprobado sin lugar | `NEEDS_REVIEW` | se crea si faltaba | Administración lo contacta (reprogramar, transferir o devolver) |
 | Segundo pago de una orden ya paga | auditado | — | Administración devuelve |
 | Devolución o contracargo | `REFUNDED` | se conserva | alerta a Administración; la baja es manual |
 
-Si el dueño quiere cobrar por transferencia con comprobante desde el inicio, es un segundo adaptador (manual) con aprobación de Administración.
+La transferencia con comprobante, si se quiere desde el inicio, es otro adaptador con aprobación de Administración.
 
-## Aprobar antes de cobrar (opcional por oferta)
-Excepción a «el curso se paga al preinscribirse», **apagada por defecto**. Las carreras siempre aprueban antes de cobrar (P7), así que el interruptor solo cambia los cursos.
+## Cuándo se ofrece pagar (según la modalidad de la orden)
 
-- Dado un curso con la opción apagada, cuando se confirma el correo, entonces se puede pagar en el momento.
-- Dado un curso con la opción prendida, entonces la orden queda «En revisión», sin botón de pago.
-- Dada la aprobación del personal, entonces el comprador recibe el enlace de pago; el usuario se crea y el lugar se asegura recién al acreditarse.
-- Dado el rechazo con motivo, entonces se le avisa y no se le cobra nada.
-- Dado que el curso se llenó mientras estaba en revisión, entonces no se le ofrece pagar y se le informa.
-- Dado un cambio de la opción, entonces las órdenes ya creadas siguen con la regla que tenían al crearse.
+| Modalidad | Se ofrece pagar | Al acreditarse |
+|---|---|---|
+| A `DIRECT_PAYMENT` | al confirmar el correo | crea usuario, inscribe y asegura lugar |
+| B `APPROVAL_THEN_PAYMENT` | al aprobarse | crea usuario si faltaba, inscribe y asegura lugar |
 
-La orden copia `approveBeforePayment` al crearse; estados: `CONFIRMED → AWAITING_APPROVAL → AWAITING_PAYMENT`. Tests: `courseWithApprovalCannotPayBeforeApproval`, `rejectedOrderIsNeverCharged`, `approvalDoesNotHoldSeat`.
+- Dada una orden B sin aprobar, cuando se pide el pago, entonces el servidor lo rechaza.
+- Dada una orden B rechazada, entonces nunca se le puede cobrar.
+- Dada una carrera en A, cuando se acredita el pago, entonces queda inscripta con la documentación pendiente, que se completa después; si se rechaza, se resuelve según P16.
+- Dado el último lugar pagado por dos personas, entonces una queda inscripta y la otra `NEEDS_REVIEW`.
+
+Antes de implementar la carrera en A, verificar contra el circuito actual cómo se inscribe sin aprobación previa (hoy es obligatoria, D-227).
+
+## Enlace de pago, recordatorios y vencimiento (sin intervención del personal)
+El enlace lleva a la pantalla de estado de la orden, con un token propio; cada vez que se toca «Pagar» se crea o reutiliza el intento del proveedor (48 h, D-538). Plazos configurables por instituto; valor inicial propuesto: vence a los 7 días, recordatorios 3 y 1 días antes.
+
+- Dada una aprobación (B) o un correo confirmado (A), entonces el sistema envía solo el correo con el enlace y la fecha de vencimiento.
+- Dada una orden sin pagar, cuando llega cada plazo de recordatorio, entonces sale un solo correo por plazo; no sale si ya pagó, venció, se canceló o hay un pago en proceso.
+- Dado el vencimiento, entonces la orden pasa a `EXPIRED`, el enlace deja de cobrar, se cancela el intento pendiente, en una carrera se cierra la solicitud y la persona puede volver a inscribirse; el cupo no estaba retenido (P18) y, si lo estuviera, se libera. Se avisa por correo.
+- Dado un pago en proceso al vencer, entonces no se vence hasta que el proveedor lo resuelva o caduque su intento.
+- Dado el botón «Reenviar» del personal, entonces sale el mismo correo; con «Generar enlace nuevo», el anterior deja de servir y el plazo se reinicia. Ambas quedan auditadas.
+- Dado un comprador con el enlace perdido o vencido, cuando pide uno nuevo desde la pantalla de estado, entonces llega al correo registrado (nunca se muestra en pantalla), con límite de pedidos; si la orden venció, solo se renueva si la inscripción sigue abierta y hay lugar.
+- Dada la acreditación, entonces se crea el usuario (si faltaba), se inscribe y se confirma por correo sin que nadie haga nada.
+- Dado un correo que rebota o no se puede enviar, entonces la orden lo muestra en la bandeja y se alerta.
+
+## Cobro en efectivo o ventanilla
+Se registra desde la misma bandeja, como un intento del adaptador manual.
+
+- Dada una orden habilitada para pagar, cuando quien tiene `checkout.register_manual_payment` registra importe, fecha y medio, entonces produce exactamente los mismos efectos que un pago online y queda auditado.
+- Dada una orden ya pagada, vencida o sin aprobar, entonces no se puede registrar el cobro.
+- Dado un cobro registrado por error, entonces se anula con motivo y la orden pasa a revisión; nunca se borra.
+- Dado un Preceptor, entonces por defecto no registra cobros (D-110; ver P17).
+
+Para cursos, hoy D-085 y D-254 limitan el cobro a medios digitales: la decisión nueva de §5 tiene que precisarlo.
+
+Tests: `approvalModeOrderCannotPayBeforeApproval`, `approvalSendsPaymentLinkAutomatically`, `rejectedOrderIsNeverCharged`, `eachReminderIsSentOnce`, `expiredOrderStopsCharging`, `regeneratedLinkInvalidatesPrevious`, `selfServiceLinkGoesOnlyToRegisteredEmail`, `manualPaymentFulfillsLikeOnline`, `directPaymentOnProgramEnrollsWithPendingDocuments`, `lastSeatIsAssignedOnce`; los plazos, con reloj simulado.
 
 ## Criterios de aceptación
-- Dado un curso, cuando el comprador paga con los datos mínimos, entonces no se le pide ningún otro dato ni archivo antes del pago; el resto se completa después, con cuenta.
+- Dada una orden A, cuando el comprador paga con los datos mínimos, entonces no se le pide ningún otro dato ni archivo antes del pago; el resto se completa después, con cuenta.
 - Dada una orden pendiente o rechazada, cuando abre su pantalla de estado, entonces puede pagar o reintentar desde ahí.
-- Dado un curso, cuando se acredita el pago, entonces la persona queda con su lugar asegurado; en una carrera el pago llega después de aprobada la documentación y no asegura lugar.
+- Dado un pago acreditado, entonces la persona queda con su lugar asegurado, en carreras y cursos.
 - Dado `onlineCheckout` apagado, entonces no hay botón de pago y la preinscripción funciona como en la fase 3.
 - Dado facturación `OFF` y `onlineCheckout` prendido, cuando se aprueba el pago, entonces no se crea factura, deuda ni movimiento de cuenta corriente, y la orden queda pagada.
 - Dado el mismo aviso recibido tres veces, entonces hay un pago, una cuenta y una inscripción.
@@ -72,7 +98,7 @@ PaymentSettlementPort: supports(subjectType) · settle(reference, ApprovedPaymen
 Credenciales: hoy `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` por variable de entorno; se mantienen así por instalación. `onlineCheckout` se prende desde el panel de medios de pago y no depende de `BillingMode.FULL`.
 
 ## Migración (sin número)
-`payment_attempt`; traslado o vista de los checkouts y eventos de MP existentes sin perder el reproceso de D-554; columnas de pago en `checkout_order`; interruptor.
+plazos de pago y recordatorios, token de enlace y registro de recordatorios enviados; `payment_attempt`; traslado o vista de los checkouts y eventos de MP existentes sin perder el reproceso de D-554; columnas de pago en `checkout_order`; interruptor.
 
 ## Observabilidad
 Log por intento y aviso con referencia e id externo; alertas `ALERTA_PASARELA` existentes más orden pagada sin cumplir, `NEEDS_REVIEW` y reconciliación fallida.
