@@ -24,6 +24,10 @@ export function areaOf(areas, healthArea) {
   return areas.find((area) => area.area === healthArea);
 }
 
+export function needsAttention(areas, ...healthAreaNames) {
+  return healthAreaNames.some((name) => opensReasons(areaOf(areas, name)));
+}
+
 function freeShare(free, total) {
   return percentOrNoData(percentOf(free, total));
 }

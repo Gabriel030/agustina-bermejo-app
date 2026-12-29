@@ -13,6 +13,7 @@ import { useProgramViewerStatus } from '@/features/enrollment/hooks/useCatalogVi
 import { OfferCampaignBanner } from '@/features/crm';
 import { CatalogBlock } from '@/features/enrollment/components/CatalogBlock';
 import { CatalogItemList } from '@/features/enrollment/components/CatalogItemList';
+import { CatalogTextSection } from '@/features/enrollment/components/CatalogTextSection';
 import {
   CatalogDetailLayout,
   CatalogDetailLoadError,
@@ -115,6 +116,9 @@ export function DetalleCarrera() {
           </Card>
         </CatalogBlock>
       )}
+
+      <CatalogTextSection heading="Perfil del egresado" text={programa.graduationProfile} />
+      <CatalogTextSection heading="Requisitos de ingreso" text={programa.admissionRequirements} />
 
       <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Plan de estudio</h2>
       <CatalogBlock query={planQuery} resource="el plan de estudio" skeletonClassName="h-40">
