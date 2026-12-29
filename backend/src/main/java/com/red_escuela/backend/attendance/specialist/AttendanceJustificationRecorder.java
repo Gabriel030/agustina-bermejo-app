@@ -23,12 +23,14 @@ public class AttendanceJustificationRecorder {
     public void justifyByStaff(Attendance attendance, String reason, String attachmentUrl, String exceptionReason) {
         String effectiveReason = reasonWithException(attendance, reason, exceptionReason);
         markJustifiedByCurrentActor(attendance);
+        attendance.setJustificationRecordedByStaff(true);
         attendance.setJustificationReason(effectiveReason);
         attendance.setJustificationAttachmentUrl(attachmentUrl);
     }
 
     public void markJustifiedByCurrentActor(Attendance attendance) {
-        attendance.setStatus(AttendanceStatus.JUSTIFIED);
+        attendance.justify();
+        attendance.setJustificationRecordedByStaff(false);
         attendance.setJustifiedBy(actorResolver.currentActor());
         attendance.setJustifiedAt(ApplicationTime.now());
     }

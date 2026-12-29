@@ -63,6 +63,7 @@ public class AttendanceJustificationLister {
                 status.name(), attendance.getJustificationRejectionReason(), decidedAt, sectionCode,
                 decidedBy == null ? null : decidedBy.getName() + " " + decidedBy.getLastname(),
                 AttendanceDecisionRevertWindow.isOpen(decidedAt, ApplicationTime.today()),
-                AttendanceDecisionRevertWindow.lastRevertibleDay(decidedAt));
+                AttendanceDecisionRevertWindow.lastRevertibleDay(decidedAt),
+                attendance.isJustificationRecordedByStaff());
     }
 }

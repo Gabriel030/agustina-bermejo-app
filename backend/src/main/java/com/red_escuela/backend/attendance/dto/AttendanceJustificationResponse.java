@@ -12,5 +12,6 @@ public record AttendanceJustificationResponse(
         @Nullable String code,
         @Nullable String decidedByName,
         @Nullable Boolean revertible,
-        @Nullable LocalDate revertibleUntil) {
+        @Nullable LocalDate revertibleUntil,
+        @Nullable Boolean recordedByStaff) {
 }
