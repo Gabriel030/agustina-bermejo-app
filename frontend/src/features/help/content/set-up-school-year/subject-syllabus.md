@@ -1,8 +1,8 @@
 ---
 title: Cargar y publicar el programa de una materia o módulo
 section: set-up-school-year
-roles: [administrativo, subdirector]
-status: borrador
+roles: [administrativo, subdirector, director]
+status: publicado
 screens: ["gestion-academica/:id/programa", "gestion-academica/cursos/:courseId/modulos/:courseSubjectId/programa"]
 last_review: 2026-12-29
 ---
@@ -11,9 +11,11 @@ last_review: 2026-12-29
 
 Para guardar el programa de cada materia y de cada módulo de curso, y publicar versiones nuevas sin perder las anteriores.
 
+![Programa de una materia sin cargar, con las opciones para empezar](/ayuda/capturas/programa-de-materia.webp)
+
 ## Quién puede
 
-Administrativo y Subdirector con permiso para administrar materias. Sin ese permiso se puede ver pero no cambiar.
+Administrativo y Subdirector con permiso para administrar materias. Sin ese permiso se puede ver pero no cambiar. El Director consulta el programa desde el banco de materias, con el botón **Programa**.
 
 ## Pasos
 

@@ -485,6 +485,8 @@ Completa la primera mitad pendiente del lote 2a y la segunda mitad. Los fixtures
 | `set-up-school-year/review-academic-offer` | `revisar-oferta.webp` | `oferta-academica` | Hecha |
 | `set-up-school-year/study-plan` | `plan-de-estudios.webp` | `gestion-academica/carreras/:id` (pestaña Versiones) | Hecha |
 | `first-day/change-email` | `cambio-de-email.webp` | `revisar-cambio-email` | Hecha |
+| `set-up-school-year/subject-syllabus` | `programa-de-materia.webp` | `gestion-academica/:id/programa` | Hecha |
+| `students/student-roster-reports` | `nomina-de-alumnos.webp` | `reportes/nomina-de-alumnos` | Hecha |
 
 Sin captura, con motivo:
 
