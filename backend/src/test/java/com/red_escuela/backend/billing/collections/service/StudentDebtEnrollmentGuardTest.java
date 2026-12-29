@@ -39,6 +39,7 @@ class StudentDebtEnrollmentGuardTest {
     private final WithdrawnEnrollmentDebtFactsLoader withdrawnDebtFacts = mock(WithdrawnEnrollmentDebtFactsLoader.class);
     private final StudentOverdueDebtFinder overdueDebtFinder = mock(StudentOverdueDebtFinder.class);
     private final BillingConfigurationReader configurationReader = mock(BillingConfigurationReader.class);
+    private final ReenrollmentBlockAnnouncer blockAnnouncer = mock(ReenrollmentBlockAnnouncer.class);
     private BillingMode mode = BillingMode.FULL;
     private StudentDebtEnrollmentGuard guard;
 
@@ -48,7 +49,7 @@ class StudentDebtEnrollmentGuardTest {
         InvoicePolicySetsConfiguration policies = new InvoicePolicySetsConfiguration();
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         guard = new StudentDebtEnrollmentGuard(withdrawnDebtFacts, overdueDebtFinder, configurationReader, () -> mode,
-                policies.reenrollmentDebtPolicySet(), new CollectionsPolicySetsConfiguration().newEnrollmentDebtPolicySet(), clock);
+                policies.reenrollmentDebtPolicySet(), new CollectionsPolicySetsConfiguration().newEnrollmentDebtPolicySet(), blockAnnouncer, clock);
     }
 
     private void blockingRuleIs(boolean enabled) {
@@ -59,6 +60,22 @@ class StudentDebtEnrollmentGuardTest {
 
     private void studentHasOverdueDebt() {
         when(overdueDebtFinder.hasOverdueDebt(STUDENT_ID, TODAY)).thenReturn(true);
+    }
+
+    @Test
+    void aPendingRequestBlockingTheReturnIsAnnouncedBeforeRejecting() {
+        when(withdrawnDebtFacts.loadFactsOf(STUDENT_ID)).thenReturn(new OutstandingDebtFacts(STUDENT_ID, true, true));
+
+        assertThatThrownBy(() -> guard.verifyNoOutstandingDebt(STUDENT_ID)).isInstanceOf(OutstandingDebtBlocksReenrollmentException.class);
+        org.mockito.Mockito.verify(blockAnnouncer).announce(STUDENT_ID, TODAY);
+    }
+
+    @Test
+    void plainDebtOfAWithdrawnEnrollmentIsNotAnnounced() {
+        when(withdrawnDebtFacts.loadFactsOf(STUDENT_ID)).thenReturn(new OutstandingDebtFacts(STUDENT_ID, true, false));
+
+        assertThatThrownBy(() -> guard.verifyNoOutstandingDebt(STUDENT_ID)).isInstanceOf(OutstandingDebtBlocksReenrollmentException.class);
+        org.mockito.Mockito.verifyNoInteractions(blockAnnouncer);
     }
 
     @Test

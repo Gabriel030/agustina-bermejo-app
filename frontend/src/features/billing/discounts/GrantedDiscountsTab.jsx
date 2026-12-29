@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Gift } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/charts/InfoTip';
@@ -69,6 +69,7 @@ export function GrantedDiscountsTab({ roleBase }) {
     page: page - 1,
     size: PAGE_SIZE,
   });
+  const navigate = useNavigate();
   const columns = useMemo(() => buildColumns(roleBase), [roleBase]);
   const filtering = status !== ALL || type !== ALL;
   const totalPages = Math.max(1, Math.ceil((query.data?.totalElements ?? 0) / PAGE_SIZE));
@@ -105,6 +106,7 @@ export function GrantedDiscountsTab({ roleBase }) {
         columns={columns}
         data={query.data?.items}
         getRowId={(discount) => String(discount.id)}
+        onRowClick={(item) => navigate(`/${roleBase}/alumnos/${item.studentId}?view=financiero`)}
         isLoading={query.isLoading}
         isError={query.isError}
         onRetry={() => query.refetch()}

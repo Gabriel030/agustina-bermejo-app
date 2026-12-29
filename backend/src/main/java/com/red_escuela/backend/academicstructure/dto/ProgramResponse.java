@@ -28,6 +28,7 @@ public class ProgramResponse implements CatalogPriced<ProgramResponse> {
     private final String level;
     private final String graduationProfile;
     private final String admissionRequirements;
+    private final String awardedTitle;
 
     @Override
     public ProgramResponse withoutPrices() {
@@ -56,6 +57,7 @@ public class ProgramResponse implements CatalogPriced<ProgramResponse> {
                 .level(program.getLevel() == null ? null : program.getLevel().name())
                 .graduationProfile(program.getGraduationProfile())
                 .admissionRequirements(program.getAdmissionRequirements())
+                .awardedTitle(program.getAwardedTitle())
                 .build();
     }
 }

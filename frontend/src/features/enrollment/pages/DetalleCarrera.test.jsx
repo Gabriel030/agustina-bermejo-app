@@ -62,6 +62,7 @@ describe('DetalleCarrera', () => {
           name: 'Carrera de prueba',
           status: 'ACTIVE',
           visibleInCatalog: true,
+          awardedTitle: 'Analista de Sistemas',
           graduationProfile: 'Diseña sistemas',
           admissionRequirements: '   ',
         }),
@@ -70,6 +71,7 @@ describe('DetalleCarrera', () => {
     renderDetalle();
 
     expect(await screen.findByText('Diseña sistemas')).toBeInTheDocument();
+    expect(screen.getByText('Analista de Sistemas')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Perfil del egresado' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Requisitos de ingreso' })).not.toBeInTheDocument();
   });
