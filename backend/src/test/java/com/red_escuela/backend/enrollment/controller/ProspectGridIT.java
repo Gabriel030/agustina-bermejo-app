@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.red_escuela.backend.enrollment.entity.DocumentType;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.enrollment.dto.CreateProspectRequest;
 import com.red_escuela.backend.identity.entity.Institution;
@@ -223,6 +224,27 @@ class ProspectGridIT extends AbstractIntegrationTest {
         JsonNode facets = json(facetsOf("search", tag, "nextTask", "NONE"));
         assertThat(facets.get("total").asLong()).isEqualTo(1);
         assertThat(facetCount(facets, "nextTask", "value", "UPCOMING")).isEqualTo(1);
+    }
+
+    @Test
+    void documentationIsCompleteOnlyWhenEveryRequiredDocumentWasUploaded() throws Exception {
+        long complete = seed("Kira", "CONTACTED", "WEB", preceptor, 2, 3);
+        long partial = seed("Lucas", "CONTACTED", "WEB", preceptor, 2, 3);
+        for (DocumentType type : DocumentType.values()) {
+            addDocument(complete, type);
+        }
+        addDocument(partial, DocumentType.DNI_FRENTE);
+
+        assertThat(firstNames(json(listOf("search", tag, "documentation", "COMPLETE")))).containsExactly("Kira");
+        assertThat(firstNames(json(listOf("search", tag, "documentation", "INCOMPLETE")))).containsExactly("Lucas");
+        JsonNode facets = json(facetsOf("search", tag, "documentation", "COMPLETE"));
+        assertThat(facets.get("total").asLong()).isEqualTo(1);
+        assertThat(facetCount(facets, "documentation", "value", "INCOMPLETE")).isEqualTo(1);
+    }
+
+    private void addDocument(long studentId, DocumentType type) {
+        jdbc.update("insert into student_document (student_id, type, file_path, uploaded_at) values (?, ?, ?, now())",
+                studentId, type.name(), "test/" + studentId + "/" + type.name());
     }
 
     private void addTask(long studentId, LocalDate due) throws Exception {

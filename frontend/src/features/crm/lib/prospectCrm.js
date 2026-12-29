@@ -42,6 +42,11 @@ export const TASK_FILTER_LABEL = {
   UPCOMING: 'Próximas',
 };
 
+export const DOCUMENTATION_LABEL = {
+  COMPLETE: 'Completa',
+  INCOMPLETE: 'Con faltantes',
+};
+
 export const NEXT_TASK_LABEL = {
   OVERDUE: 'Vencida',
   TODAY: 'Hoy',

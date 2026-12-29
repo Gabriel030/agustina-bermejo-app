@@ -10988,6 +10988,20 @@
         "required" : [ "allowedMarkers", "documentType", "hasUnpublishedChanges" ],
         "type" : "object"
       },
+      "DocumentationFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "COMPLETE", "INCOMPLETE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
+        "type" : "object"
+      },
       "DocumentationSummary" : {
         "properties" : {
           "complete" : {
@@ -23865,6 +23879,12 @@
           "assigneeTruncated" : {
             "type" : "boolean"
           },
+          "documentation" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentationFacet"
+            },
+            "type" : "array"
+          },
           "lastContact" : {
             "items" : {
               "$ref" : "#/components/schemas/LastContactFacet"
@@ -23894,7 +23914,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "assignee", "assigneeTruncated", "lastContact", "nextTask", "source", "stage", "total" ],
+        "required" : [ "assignee", "assigneeTruncated", "documentation", "lastContact", "nextTask", "source", "stage", "total" ],
         "type" : "object"
       },
       "ProspectFollowUpResponse" : {
@@ -167282,6 +167302,17 @@
           }
         }, {
           "in" : "query",
+          "name" : "documentation",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "COMPLETE", "INCOMPLETE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
           "name" : "registeredFrom",
           "required" : false,
           "schema" : {
@@ -168159,6 +168190,17 @@
           "schema" : {
             "items" : {
               "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "documentation",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "COMPLETE", "INCOMPLETE" ],
               "type" : "string"
             },
             "type" : "array"

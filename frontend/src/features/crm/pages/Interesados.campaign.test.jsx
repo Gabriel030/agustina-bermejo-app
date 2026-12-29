@@ -43,6 +43,7 @@ const facets = {
   assigneeTruncated: false,
   lastContact: [{ value: 'NEVER', count: 1 }],
   nextTask: [],
+  documentation: [],
 };
 const emptyPage = { items: [], page: 0, size: 5, totalElements: 0 };
 

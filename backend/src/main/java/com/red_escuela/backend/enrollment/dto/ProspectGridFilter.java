@@ -20,14 +20,16 @@ public record ProspectGridFilter(
         Set<ProspectLastContactBucket> lastContact,
         LocalDate registeredFrom,
         LocalDate registeredTo,
-        Set<ProspectNextTaskBucket> nextTask) {
+        Set<ProspectNextTaskBucket> nextTask,
+        Set<ProspectDocumentationBucket> documentation) {
 
     public enum Column {
         STAGE,
         SOURCE,
         ASSIGNEE,
         LAST_CONTACT,
-        NEXT_TASK
+        NEXT_TASK,
+        DOCUMENTATION
     }
 
     public static ProspectGridFilter of(String search, String name, String email, ProspectStage stage,
@@ -35,11 +37,12 @@ public record ProspectGridFilter(
                                         Boolean withoutSource, Long assignedPersonId, List<Long> assignedPersonIds,
                                         Boolean unassigned, List<ProspectLastContactBucket> lastContact,
                                         LocalDate registeredFrom, LocalDate registeredTo,
-                                        List<ProspectNextTaskBucket> nextTask) {
+                                        List<ProspectNextTaskBucket> nextTask,
+                                        List<ProspectDocumentationBucket> documentation) {
         return new ProspectGridFilter(search, name, email, merged(stages, stage), merged(sources, source),
                 Boolean.TRUE.equals(withoutSource), merged(assignedPersonIds, assignedPersonId),
                 Boolean.TRUE.equals(unassigned), merged(lastContact, null), registeredFrom, registeredTo,
-                merged(nextTask, null));
+                merged(nextTask, null), merged(documentation, null));
     }
 
     private static <T> Set<T> merged(List<T> values, T single) {
@@ -54,21 +57,28 @@ public record ProspectGridFilter(
     }
 
     public static ProspectGridFilter none() {
-        return new ProspectGridFilter(null, null, null, Set.of(), Set.of(), false, Set.of(), false, Set.of(), null, null, Set.of());
+        return new ProspectGridFilter(null, null, null, Set.of(), Set.of(), false, Set.of(), false, Set.of(), null, null, Set.of(), Set.of());
     }
 
     public ProspectGridFilter without(Column column) {
         return switch (column) {
             case STAGE -> new ProspectGridFilter(search, name, email, Set.of(), sources, withoutSource, assignedPersonIds,
-                    unassigned, lastContact, registeredFrom, registeredTo, nextTask);
+                    unassigned, lastContact, registeredFrom, registeredTo, nextTask,
+                    documentation);
             case SOURCE -> new ProspectGridFilter(search, name, email, stages, Set.of(), false, assignedPersonIds,
-                    unassigned, lastContact, registeredFrom, registeredTo, nextTask);
+                    unassigned, lastContact, registeredFrom, registeredTo, nextTask,
+                    documentation);
             case ASSIGNEE -> new ProspectGridFilter(search, name, email, stages, sources, withoutSource, Set.of(), false,
-                    lastContact, registeredFrom, registeredTo, nextTask);
+                    lastContact, registeredFrom, registeredTo, nextTask,
+                    documentation);
             case LAST_CONTACT -> new ProspectGridFilter(search, name, email, stages, sources, withoutSource,
-                    assignedPersonIds, unassigned, Set.of(), registeredFrom, registeredTo, nextTask);
+                    assignedPersonIds, unassigned, Set.of(), registeredFrom, registeredTo, nextTask,
+                    documentation);
             case NEXT_TASK -> new ProspectGridFilter(search, name, email, stages, sources, withoutSource,
-                    assignedPersonIds, unassigned, lastContact, registeredFrom, registeredTo, Set.of());
+                    assignedPersonIds, unassigned, lastContact, registeredFrom, registeredTo, Set.of(),
+                    documentation);
+            case DOCUMENTATION -> new ProspectGridFilter(search, name, email, stages, sources, withoutSource,
+                    assignedPersonIds, unassigned, lastContact, registeredFrom, registeredTo, nextTask, Set.of());
         };
     }
 }

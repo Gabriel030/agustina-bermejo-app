@@ -1,5 +1,5 @@
 import { filterValue, sortParam } from '@/features/crm/lib/gridState';
-import { CONTACT_TYPE_LABEL, LAST_CONTACT_LABEL, NEXT_TASK_LABEL, SOURCE_LABEL, STAGE_LABEL, TASK_FILTER_LABEL } from '@/features/crm/lib/prospectCrm';
+import { CONTACT_TYPE_LABEL, DOCUMENTATION_LABEL, LAST_CONTACT_LABEL, NEXT_TASK_LABEL, SOURCE_LABEL, STAGE_LABEL, TASK_FILTER_LABEL } from '@/features/crm/lib/prospectCrm';
 
 export const NONE = 'none';
 
@@ -10,6 +10,7 @@ export const PROSPECT_GRID_COLUMNS = {
   assignee: 'select',
   lastContactAt: 'select',
   nextTaskDueDate: 'select',
+  documents: 'select',
   registeredAt: 'range',
 };
 
@@ -50,6 +51,7 @@ export function buildProspectParams(grid) {
     unassigned: assignee.none || undefined,
     lastContact: filterValue(grid.columnFilters, 'lastContactAt'),
     nextTask: filterValue(grid.columnFilters, 'nextTaskDueDate'),
+    documentation: filterValue(grid.columnFilters, 'documents'),
     registeredFrom: registered?.from || undefined,
     registeredTo: registered?.to || undefined,
   };
@@ -106,6 +108,7 @@ export function toProspectFacets(data) {
       count,
     })),
     lastContactAt: data.lastContact.map(({ value, count }) => ({ value, label: LAST_CONTACT_LABEL[value] ?? value, count })),
+    documents: data.documentation.map(({ value, count }) => ({ value, label: DOCUMENTATION_LABEL[value] ?? value, count })),
     nextTaskDueDate: data.nextTask.map(({ value, count }) => ({ value, label: NEXT_TASK_LABEL[value] ?? value, count })),
   };
 }

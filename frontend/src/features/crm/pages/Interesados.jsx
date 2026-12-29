@@ -114,6 +114,7 @@ function buildColumns() {
       id: 'documents',
       header: 'Documentación',
       accessorFn: (prospect) => prospect.missingDocuments.length,
+      meta: { filterable: true, filterTitle: 'documentación', keepOrder: true },
       enableSorting: false,
       cell: ({ row }) =>
         row.original.missingDocuments.length === 0 ? (
