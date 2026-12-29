@@ -21,18 +21,10 @@ import {
   invalidFieldsSummary,
   validateProgramFields,
 } from '@/features/academic-structure/lib/offeringForm';
+import { LEVEL_OPTIONS, toProgramPayload } from '@/features/academic-structure/lib/offeringDraft';
 import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
-
-const LEVEL_OPTIONS = [
-  { value: '', label: 'Sin especificar' },
-  { value: 'UNDERGRADUATE', label: 'Pregrado' },
-  { value: 'BACHELOR', label: 'De grado' },
-  { value: 'GRADUATE', label: 'Posgrado' },
-  { value: 'EXTENSION', label: 'Extensión' },
-  { value: 'DIPLOMA', label: 'Diplomatura' },
-];
 
 export function CarreraEditarDatos() {
   const { id } = useParams();
@@ -104,19 +96,19 @@ function CarreraEditarDatosForm({ id, program }) {
     setSubmitError(null);
     if (countErrors(found) > 0) return;
     try {
-      await updateProgram.mutateAsync({
-        name: name.trim(),
-        totalYears: parseInt(totalYears),
-        level: level || null,
-        teachingMode: teachingMode || null,
-        ...(area && { area }),
-        usesCredits,
-        ...(usesCredits && totalCreditsRequired && { totalCreditsRequired: parseInt(totalCreditsRequired) }),
-        totalHoursRequired: totalHoursRequired ? parseInt(totalHoursRequired) : null,
-        awardedTitle: awardedTitle.trim() || null,
-        graduationProfile: graduationProfile.trim() || null,
-        admissionRequirements: admissionRequirements.trim() || null,
-      });
+      await updateProgram.mutateAsync(toProgramPayload({
+        name,
+        totalYears,
+        level,
+        teachingMode,
+        area,
+        usesCredits: usesCredits ? 'yes' : 'no',
+        totalCreditsRequired,
+        totalHoursRequired,
+        awardedTitle,
+        graduationProfile,
+        admissionRequirements,
+      }));
       toast.success('Datos actualizados');
       navigate(paths.programDetail(id));
     } catch (err) {

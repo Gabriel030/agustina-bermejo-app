@@ -74,10 +74,6 @@ export function buildRegimeChangeRows(saved, draft) {
   ];
 }
 
-export function applyRegimeQuestion(draft) {
-  return `¿Aplicar el régimen ${REGIME_LABELS[draft.regime].toLowerCase()}?`;
-}
-
 export function toRegimePayload(draft) {
   return { regime: draft.regime, classHourMinutes: draftMinutes(draft) };
 }

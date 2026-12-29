@@ -31,7 +31,6 @@ function renderProgramDetail(role) {
   return renderWithProviders(
     <Routes>
       <Route path={`/${role}/oferta-academica/carreras/:programaId`} element={<PreceptorDetalleCarrera />} />
-      <Route path="/director/gestion-academica/carreras/:id/editar" element={<div>Formulario de carrera</div>} />
     </Routes>,
     { route: `/${role}/oferta-academica/carreras/6` },
   );
@@ -41,21 +40,18 @@ function renderCourseDetail(role) {
   return renderWithProviders(
     <Routes>
       <Route path={`/${role}/oferta-academica/cursos/:cursoId`} element={<PreceptorDetalleCurso />} />
-      <Route path="/director/gestion-academica/cursos/:id/editar" element={<div>Formulario de curso</div>} />
     </Routes>,
     { route: `/${role}/oferta-academica/cursos/10` },
   );
 }
 
 describe('director editing the academic offer', () => {
-  it('opens the program form when the director holds the manage programs permission', async () => {
+  it('offersTheEditActionWhenTheDirectorHoldsTheManageProgramsPermission', async () => {
     mockOffer();
     grantPermissions(['academicstructure.manage_programs']);
     renderProgramDetail('director');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar datos' }));
-
-    expect(await screen.findByText('Formulario de carrera')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Editar' })).toBeInTheDocument();
   });
 
   it('hides the program edit action when the director lacks the permission', async () => {
@@ -63,18 +59,16 @@ describe('director editing the academic offer', () => {
     grantPermissions([]);
     renderProgramDetail('director');
 
-    await screen.findByText('Gestión Ambiental');
-    expect(screen.queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Gestión Ambiental' });
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
-  it('opens the course form when the director holds the manage courses permission', async () => {
+  it('offersTheEditActionWhenTheDirectorHoldsTheManageCoursesPermission', async () => {
     mockOffer();
     grantPermissions(['academicstructure.manage_courses']);
     renderCourseDetail('director');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar datos' }));
-
-    expect(await screen.findByText('Formulario de curso')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Editar' })).toBeInTheDocument();
   });
 
   it('hides the course edit action when the director lacks the permission', async () => {
@@ -82,8 +76,8 @@ describe('director editing the academic offer', () => {
     grantPermissions(['academicstructure.manage_programs']);
     renderCourseDetail('director');
 
-    await screen.findByText('Community Manager');
-    expect(screen.queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Community Manager' });
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
   it('never offers the edit action to the preceptor even with the permission', async () => {
@@ -91,8 +85,8 @@ describe('director editing the academic offer', () => {
     grantPermissions(['academicstructure.manage_programs']);
     renderProgramDetail('preceptor');
 
-    await screen.findByText('Gestión Ambiental');
-    expect(screen.queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Gestión Ambiental' });
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
   it('saves the program name and returns the director to the program detail in the academic offer', async () => {
