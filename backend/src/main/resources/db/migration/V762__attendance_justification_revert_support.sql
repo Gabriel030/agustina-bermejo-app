@@ -1,6 +1,7 @@
 alter table attendance add column justification_recorded_by_staff boolean not null default false;
 alter table attendance add column justification_previous_absence_type_id bigint
     references absence_type (id) on delete set null;
+create index idx_attendance_justification_previous_absence_type on attendance (justification_previous_absence_type_id);
 
 do $$
 declare
