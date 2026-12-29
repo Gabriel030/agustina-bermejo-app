@@ -1,6 +1,6 @@
 # E78 fase 4 — Checkout con proveedor intercambiable (Mercado Pago)
 
-Plan y convenciones: [plan](e78-web-publica-plan.md), en especial §5. Bloquean: P1, P2, P3 y la decisión nueva en `docs/billing/decision-registry.md`.
+Plan y convenciones: [plan](e78-web-publica-plan.md), en especial §5. Sin preguntas pendientes. Decidido: interruptor «cobro online» sin generar deuda, importe de inscripción por oferta, y el pago asegura el lugar en cursos (no en carreras). Antes de programar: registrar las decisiones en `docs/billing/decision-registry.md` (§5 del plan).
 
 ## Depende de
 Fase 3 (`CheckoutOrder`). Queda para la fase 6: pagar facturas desde la app con el mismo componente.
@@ -22,6 +22,7 @@ Correo confirmado → resumen (oferta, importe, política de devolución con ace
 Si el dueño quiere cobrar por transferencia con comprobante desde el inicio, es un segundo adaptador (manual) con aprobación de Administración.
 
 ## Criterios de aceptación
+- Dado un curso, cuando se acredita el pago, entonces la persona queda con su lugar asegurado; en una carrera el pago llega después de aprobada la documentación y no asegura lugar.
 - Dado `onlineCheckout` apagado, entonces no hay botón de pago y la preinscripción funciona como en la fase 3.
 - Dado facturación `OFF` y `onlineCheckout` prendido, cuando se aprueba el pago, entonces no se crea factura, deuda ni movimiento de cuenta corriente, y la orden queda pagada.
 - Dado el mismo aviso recibido tres veces, entonces hay un pago, una cuenta y una inscripción.
@@ -52,7 +53,7 @@ PaymentGateway: createOnlineCheckout(OnlineCheckoutRequest{reference, title, amo
                 parseAndVerifyWebhookNotification(request) · findPayment(externalId | reference)
 PaymentSettlementPort: supports(subjectType) · settle(reference, ApprovedPayment) · reverse(reference, reason)
 ```
-`POST /public/checkout/orders/{publicReference}/payments` → `{redirectUrl}` (idempotente mientras el intento siga vigente; el enlace se entrega al correo confirmado). Importe según P2: `OfferingPage.webEnrollmentFee: Money?` si es la opción a.
+`POST /public/checkout/orders/{publicReference}/payments` → `{redirectUrl}` (idempotente mientras el intento siga vigente; el enlace se entrega al correo confirmado). Importe: `OfferingPage.webEnrollmentFee: Money?`, propio de cada oferta; sin importe, la oferta no ofrece pago.
 
 Credenciales: hoy `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET` por variable de entorno; se mantienen así por instalación. `onlineCheckout` se prende desde el panel de medios de pago y no depende de `BillingMode.FULL`.
 

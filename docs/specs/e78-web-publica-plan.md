@@ -1,6 +1,6 @@
 # E78 — Sitio público del instituto, preinscripción y checkout: plan de implementación
 
-Estado: **borrador para decisión del dueño** (29-dic-2026). Verificado contra `origin/develop` `030fc08ec`. Solo está aprobado el boceto de imagen por carrera y curso (fase 1, rebanada 1A; #3117). Nada de esta spec está implementado.
+Estado: **borrador para decisión del dueño** (29-dic-2026). Verificado contra `origin/develop` `030fc08ec`. Las decisiones del dueño del 29-dic están en §1; lo pendiente, en §9. Nada de esta spec está implementado.
 
 ## Método
 
@@ -12,18 +12,29 @@ Pedido del dueño (29-dic): reemplazar el sitio actual por uno propio, moderno, 
 
 Decisiones ya tomadas por el dueño: se publica en el mismo servidor; los precios se muestran y salen de la plataforma; el instituto edita textos, imágenes, páginas y menú; se arranca con facturación apagada; imagen por carrera y curso en la tarjeta del catálogo y en el detalle (foto recortada, sin texto), según el [boceto aprobado](https://claude.ai/artifact/WxyWmcKddH7uXrVuNpEbM9).
 
+Decisiones del dueño del 29-dic sobre las preguntas de esta spec (conservan su número original):
+
+| # | Decisión |
+|---|---|
+| P1, P2 | Con facturación apagada se cobra igual, con un interruptor propio «cobro online»: un importe de inscripción por oferta, sin generar deuda. |
+| P3 | El pago de un curso asegura el lugar; el de una carrera no. |
+| P4 | La web se prueba primero en una dirección de prueba; pasa a `agustinabermejo.edu.ar` recién cuando haya conformidad. El corte de dominio es lo último. La plataforma sigue en `plataforma.`. |
+| P6 | Cursos: el usuario se crea al acreditarse el pago. Carreras: al confirmar el correo. |
+| P7 | Las carreras pagan cuando se aprueba la documentación. |
+| P9 | **Sin copia de respaldo en DonWeb.** El sitio sale solo desde la PC del instituto (§8). |
+
 ## 2. Fases
 
 | Fase | Entrega observable | Documento | Depende de | Preguntas que la bloquean |
 |---|---|---|---|---|
-| 1 | **1A** (entregable sola): imagen de carrera y curso cargada por el instituto y visible en el catálogo de la app. **1B**: sitio público de solo lectura con precios y botón a la plataforma | [fase 1](e78-web-publica-fase-1-catalogo-publico.md) | — | 1A: ninguna. 1B: P4, P9 |
+| 1 | **1A** (entregable sola): imagen de carrera y curso cargada por el instituto y visible en el catálogo de la app. **1B**: sitio público de solo lectura con precios y botón a la plataforma, en la dirección de prueba | [fase 1](e78-web-publica-fase-1-catalogo-publico.md) | — | 1A: ninguna. 1B: P14 |
 | 2 | El instituto edita páginas, menú, imágenes y textos, y publica | [fase 2](e78-web-publica-fase-2-editor.md) | 1B | P5 |
-| 3 | Preinscripción sin cuenta previa, con alta de cuenta y acceso (sin cobro) | [fase 3](e78-web-publica-fase-3-preinscripcion.md) | 1B | P6, P7, P8 |
-| 4 | Checkout web con Mercado Pago detrás de una interfaz | [fase 4](e78-web-publica-fase-4-checkout.md) | 3 | P1, P2, P3 |
-| 5 | Migración desde WordPress, redirecciones y corte del dominio | [fase 5](e78-web-publica-fase-5-migracion.md) | 2, 4 | P9, P10, P11 |
+| 3 | Preinscripción sin cuenta previa, con alta de cuenta y acceso (sin cobro) | [fase 3](e78-web-publica-fase-3-preinscripcion.md) | 1B | P8 |
+| 4 | Checkout web con Mercado Pago detrás de una interfaz | [fase 4](e78-web-publica-fase-4-checkout.md) | 3 | — (antes, registrar las decisiones de billing) |
+| 5 | Migración desde WordPress, redirecciones y, con conformidad del dueño, corte del dominio | [fase 5](e78-web-publica-fase-5-migracion.md) | 2, 4 | P10, P11 |
 | 6 | El mismo checkout dentro de la plataforma (alumnos) y enganche con facturación completa | [fase 6](e78-web-publica-fase-6-checkout-plataforma.md) | 4 | P12 |
 
-El corte del dominio (fase 5) va después del checkout porque hoy el WordPress **tiene un cobro online configurado** (§3): cortar antes quitaría una capacidad. Si P10 responde que la tienda no se usa, la fase 5 puede adelantarse detrás de la 3.
+El corte del dominio es el último paso de la épica: se hace cuando el dueño declara conformidad con lo probado en la dirección de prueba (criterio en la fase 5). Además hoy el WordPress **tiene un cobro online configurado** (§3), así que cortar antes del checkout quitaría una capacidad.
 
 ## 3. Sitio actual (relevado el 29-dic por la API pública)
 
@@ -70,14 +81,12 @@ Tal como está el código, con `BillingMode.OFF` **no se puede cobrar ni mostrar
 5. La preferencia de MP necesita una factura.
 6. `shared/module/CatalogPriceVisibilityAdvice` borra los precios de las respuestas `GET` anotadas con `@HidesPricesWhenBillingOff` a quien no tenga `catalog.view_prices_when_billing_off`; un visitante anónimo no lo tiene.
 
-**Diseño propuesto (a confirmar en P1):** separar «cobro online de la web» del «motor de facturación».
+**Diseño decidido (P1):** separar «cobro online de la web» del «motor de facturación».
 - Interruptor propio por instituto `onlineCheckout` (apagado por defecto), independiente del modo de facturación.
 - La compra es una **orden**, no una factura: no crea deuda, ni cuota, ni bloquea nada. Con facturación `OFF`/`MIRROR` la orden pagada queda como registro que Administración concilia.
 - Con `FULL`, la fase 6 traslada el pago a la factura que corresponda, sin cobrar dos veces.
 - Los precios públicos salen de una proyección propia del sitio (no de los endpoints anotados), con su interruptor «mostrar precios en la web».
-- Exige una **decisión nueva en `docs/billing/decision-registry.md`** que precise D-546 y D-226, escrita antes de programar la fase 4. Sin ella, el checkout contradice el registro.
-
-«Facturación apagada» admite otra lectura: construir el checkout, probarlo en sandbox y dejarlo apagado. Con el interruptor, ambas lecturas usan el mismo código.
+- Antes de programar la fase 4 se registran en `docs/billing/decision-registry.md` las decisiones que precisan D-546 y D-226 (cobro online con `OFF`) y D-531 (el pago de un curso asegura el lugar). Sin eso, el checkout contradice el registro.
 
 ## 6. Arquitectura
 
@@ -108,26 +117,25 @@ La imagen de carrera y curso vive en `academicstructure` (no en `website`): la u
 - Migraciones Flyway: esta spec no reserva números; revalidar con `scripts/next-migration.sh`.
 - Permisos por el sistema de roles dinámicos (E70), sin literales de rol.
 - Pantallas en Dirección B, mockup con `ux-advisor` y OK del dueño antes de codificar; claro, oscuro, 390 y 1280.
-- Textos al comprador: no usar «reservar», «cupo» ni «lugar» hasta resolver P3 (hay tensión con D-531).
+- Textos al comprador: el pago asegura el lugar **solo en cursos**; en carreras no usar «reservar», «cupo» ni «lugar».
 - Datos personales: nunca en URLs, logs ni en el HTML publicado.
 
 ## 8. Riesgos transversales
 
-### Publicar en la PC del instituto
+### Publicar en la PC del instituto: riesgo aceptado
 
-Un corte de luz o de internet, o un disco roto, dejaría el instituto **sin sitio** (hoy el WordPress está en un hosting). Además, un ataque o un pico sobre la web comparte máquina con la base real y con DEV.
+Un corte de luz o de internet, o un disco roto, deja al instituto **sin sitio** (hoy el WordPress está en un hosting). **El dueño decidió no tener copia de respaldo en DonWeb (P9): el riesgo queda aceptado.** El puente sigue solo reenviando. Además, un ataque o un pico sobre la web comparte máquina con la base real y con DEV.
+
+Lo que sí se hace para reducirlo:
 
 | Mitigación | Fase | Qué cubre |
 |---|---|---|
-| El sitio se publica como **HTML estático** | 1B | Casi nada de carga sobre backend y base; soporta picos. |
-| **Copia del sitio estático en el puente DonWeb**, que lo sirve aunque la PC esté caída (P9) | 5 | El sitio sigue en línea; solo fallan preinscripción y pago, con aviso y contacto alternativo. |
+| El sitio se publica como **HTML estático** | 1B | Casi nada de carga sobre backend y base; soporta picos y sigue visible si cae solo el backend. |
 | Monitor externo de `/`, `/api/actuator/health` y certificado, con aviso al dueño | 5 | Enterarse en minutos. |
 | UPS para PC y router; arranque automático tras un corte | 5 | Cortes cortos. |
-| Copia de seguridad **fuera del servidor** (hoy no la hay, según el mapa) | 5 | Pérdida del disco. |
+| Copia de seguridad de datos **fuera del servidor** (hoy no la hay, según el mapa) | 5 | Pérdida del disco (recuperar, no evitar la caída). |
 | Reconciliación que consulta al proveedor los intentos pendientes | 4 | Pagos cuyo aviso llegó con la PC caída. |
 | WordPress intacto 30 días y vuelta atrás por DNS | 5 | Falla del sitio nuevo. |
-
-El dueño pidió «mismo servidor»: la copia en el puente mantiene a la PC como origen único, pero conviene que lo confirme (P9).
 
 ### Otros
 
@@ -139,20 +147,14 @@ El dueño pidió «mismo servidor»: la copia en el puente mantiene a la PC como
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| P1 | Con facturación apagada, ¿la web cobra de verdad? | a) Sí, con un interruptor propio «cobro online», sin generar deuda (§5). b) Se construye y queda apagado. c) Recién con facturación completa. | **a**, naciendo apagado y prendiéndolo después de probar. |
-| P2 | ¿Qué se cobra al preinscribirse? (Hoy: ARS 50.000 cursos, ARS 200.000 carreras; en la plataforma los cursos no tienen matrícula, D-039.) | a) Un «importe de inscripción web» configurable por oferta. b) Cursos: el precio del curso (primera cuota o pago único); carreras: la matrícula de ingreso. c) Importe único por tipo, como hoy. | **a**: refleja lo que hacen hoy sin deformar precios; en `FULL` se acredita contra la primera cuota o la matrícula (P12). |
-| P3 | ¿El pago garantiza lugar en la comisión? | a) Sí: retiene el lugar al acreditarse. b) No: solo preinscribe. | **a** para cursos (es lo que promete la política actual), sin retener mientras el pago está pendiente; requiere precisar D-531. |
-| P4 | ¿Dirección del sitio? | a) Sitio en el dominio raíz y la app en `plataforma.` (como hoy). b) Todo en `plataforma.`. | **a**. |
 | P5 | ¿Cuán libre es el editor? | a) Bloques predefinidos. b) Constructor libre de arrastrar y soltar. c) Solo texto e imagen por página. d) Seguir editando en WordPress y que la plataforma aporte catálogo y checkout. | **a**. b cuesta varias veces más y permite romper el diseño; d es la más barata pero no es lo pedido. |
-| P6 | ¿Cuándo se crea el usuario? | Ver alternativas en la fase 3. | Cursos: al **acreditarse el pago** (o al confirmar el correo si no hay cobro). Carreras: al confirmar el correo, porque hay que subir documentación. |
-| P7 | ¿Carreras: se paga al preinscribirse o al aprobar? | a) Al aprobar (D-227). b) Al preinscribirse, con devolución si se rechaza. | **a**: ya está decidido y evita devoluciones. |
 | P8 | ¿Menores pueden preinscribirse y pagar? | a) Sí, con datos del adulto responsable y su confirmación antes de inscribir. b) Solo un adulto, a nombre del menor. c) No online. | **a**, con los textos revisados por quien asesore legalmente. |
-| P9 | ¿Se acepta la copia estática en el puente DonWeb? | a) Sí. b) Solo la PC. c) Sitio en un hosting externo. | **a**. |
 | P10 | ¿Se venden inscripciones hoy por la tienda? ¿Hay pedidos a conservar? | a) Sí: exportar pedidos antes del corte y reemplazar en fase 4. b) No: se descarta y el corte puede adelantarse. | Que Administración lo confirme mirando el panel; asumir **a** hasta entonces. |
 | P11 | ¿Qué pasa con analítica, WhatsApp, mapas y videos? | a) Sin terceros salvo enlaces (WhatsApp como enlace). b) Volver a sumar Google Analytics con aviso de cookies. | **a** al principio; b exige abrir la CSP y consentimiento. |
 | P12 | Con `FULL`, ¿a qué se imputa lo ya pagado en la web? | a) Factura de admisión (curso o matrícula), como D-329. b) Saldo a favor en la cuenta corriente (D-144). | **a**, con **b** para el excedente. |
-| P13 | Política de reembolso publicada: ¿se mantiene igual en el sitio nuevo? | a) Sí. b) Revisarla. | **b**: revisar el texto junto con P3 y con los derechos del consumidor. |
+| P13 | Política de reembolso publicada: ¿se mantiene igual en el sitio nuevo? | a) Sí. b) Revisarla. | **b**: revisar el texto junto con la regla de lugar (§1) y con los derechos del consumidor. |
+| P14 | ¿Cuál es la dirección de prueba? DEV solo se ve por Tailscale y tiene cuentas demo con contraseñas conocidas, así que **no se publica**. Otra dirección implica un registro DNS y un sitio nuevo en el puente, con certificado (el nombre queda visible en registros públicos). | a) Subdominio de prueba (p. ej. `web.agustinabermejo.edu.ar`) que sirve desde PROD solo el sitio estático, con contraseña y `noindex`. b) Un tercer entorno público con base propia y pagos de prueba. c) Solo dentro de Tailscale, en DEV. | **a**: se muestra a quien el dueño quiera sin exponer DEV ni sumar otro entorno. Los pagos se prueban antes en DEV con sandbox (la reconciliación cubre que el aviso no llegue a DEV). **c** sirve para las primeras vueltas. |
 
 ## 10. Fuera de alcance de la épica
 
-Blog con comentarios, sitio multiidioma, cupones en la web, cobro de cuotas sin sesión, tarjeta embebida en el propio formulario, MODO y dLocal (la interfaz los admite), facturación fiscal (Épica 20), inscripción anónima a charlas informativas (depende de #1570) y migración de usuarios de WooCommerce.
+Blog con comentarios, sitio multiidioma, cupones en la web, cobro de cuotas sin sesión, tarjeta embebida en el propio formulario, MODO y dLocal (la interfaz los admite), facturación fiscal (Épica 20), inscripción anónima a charlas informativas (depende de #1570) y migración de usuarios de WooCommerce y copia de respaldo del sitio fuera de la PC (P9).

@@ -1,6 +1,6 @@
 # E78 fase 1 — Imagen de la oferta y sitio público de solo lectura
 
-Plan y convenciones: [plan](e78-web-publica-plan.md). Dos rebanadas: **1A** se entrega sola y no tiene preguntas pendientes; **1B** está bloqueada por P4 y P9.
+Plan y convenciones: [plan](e78-web-publica-plan.md). Dos rebanadas: **1A** se entrega sola y no tiene preguntas pendientes; **1B** está bloqueada por P14 (dirección de prueba).
 
 ## Depende de
 Nada. Relacionado: #3117 (relevamiento e imágenes de los cursos) y #2696 (tarjetas). Al terminar quedan sin resolver: edición de contenido (fase 2), preinscripción (fase 3) y corte de dominio (fase 5).
@@ -80,7 +80,7 @@ SiteSettings(siteName, showPrices, platformUrl, contactEmail?, contactPhone?, ad
 - `academicstructure.api.PublicOfferingFinder` devuelve `PublicOfferingView(type, id, name, level, teachingMode, duration, listPrice: Money?, imageKey?)` usando el lector de precio de lista existente.
 - `GET|PUT /website/offering-pages/{type}/{offeringId}` (permiso `website.edit`), `POST /website/publications` (permiso `website.publish`).
 - No hay endpoint anónimo de catálogo: el visitante solo recibe archivos; la publicación copia las imágenes al snapshot.
-- Caddy: el host del sitio sirve el volumen publicado; sin caer en el `index.html` de la app. Mientras no haya corte, se publica en un host o ruta provisoria con `noindex`.
+- Caddy: el host del sitio sirve el volumen publicado; sin caer en el `index.html` de la app. Hasta el corte se publica solo en la dirección de prueba (P14), con `noindex` y, si es pública, con contraseña; el dominio actual no se toca.
 
 ## Especialistas y errores
 `SitePublisher.publish()` genera en un directorio temporal y cambia de forma atómica; si falla, queda la versión anterior. `OfferingPageFinder`. Publica al pedirlo, al cambiar catálogo o precio (evento asíncrono) y por tarea horaria. Excepciones: `SitePublicationException`, `DuplicateSlugException`.
@@ -98,4 +98,4 @@ Log por publicación (quién, cuántas páginas, duración, error) y alerta si l
 Plantillas propias del sitio con los tokens de Dirección B (no reutilizan componentes React). En la app: pantalla «Ficha pública» armada con los componentes de `docs/context/components.md`. Boceto del sitio y de la pantalla antes de codificar.
 
 ## Verificación
-Publicar en DEV, apagar el backend y navegar; revisar el HTML sin JavaScript; medir Lighthouse (SEO y accesibilidad) y 390/1280 en claro y oscuro.
+Publicar en DEV y luego en la dirección de prueba, apagar el backend y navegar; revisar el HTML sin JavaScript; medir Lighthouse (SEO y accesibilidad) y 390/1280 en claro y oscuro.

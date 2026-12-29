@@ -1,17 +1,17 @@
 # E78 fase 3 — Preinscripción y acceso a la plataforma (sin cobro)
 
-Plan y convenciones: [plan](e78-web-publica-plan.md). Bloquean: P6, P7, P8.
+Plan y convenciones: [plan](e78-web-publica-plan.md). Bloquea: P8. Decidido (P6, P7): el curso crea el usuario al acreditarse el pago; la carrera, al confirmar el correo, y paga al aprobarse la documentación.
 
 ## Depende de
 Fase 1B. Entrega el recorrido comprador → cuenta → acceso; el pago se inserta en la fase 4. Antes de empezar: comprobar el envío real de correo.
 
-## Cuándo se crea el usuario: alternativas
+## Cuándo se crea el usuario (decidido: opción C)
 
 | Opción | A favor | En contra |
 |---|---|---|
 | A. Registrarse primero y comprar después | Reutiliza `/auth/register` tal cual | Pide usuario y contraseña antes de avanzar; se pierden interesados |
 | B. Crear la cuenta recién al aprobarse el pago, sin verificar antes el correo | Menos cuentas basura | Un correo mal escrito deja a alguien que pagó sin acceso; no sirve para subir documentación |
-| C. **Orden sin cuenta, correo verificado y cuenta en el momento justo** (recomendada) | Sin fricción, sin cuentas basura, acceso siempre a un correo comprobado | Hay que modelar la orden |
+| C. **Orden sin cuenta, correo verificado y cuenta en el momento justo** (**elegida**) | Sin fricción, sin cuentas basura, acceso siempre a un correo comprobado | Hay que modelar la orden |
 
 Con C:
 - **Curso**: datos → confirmar correo → (pago, fase 4) → al acreditarse se crea la cuenta → correo de activación para elegir contraseña. Sin cobro, la cuenta se crea al confirmar el correo.
