@@ -111,6 +111,21 @@ describe('DataImportListPage', () => {
     expect(within(row).getByText('Borrador')).toBeInTheDocument();
   });
 
+  it('filters by errors leaving out batches that were not reviewed', async () => {
+    servePage([
+      batch({ id: 1, files: [PERSONS_FILE], counters: [{ entityType: 'PERSONS', rowsByStatus: { VALID: 5, ERROR: 3 } }] }),
+      batch({ id: 2, files: [{ ...PERSONS_FILE, originalName: 'carreras.csv' }], counters: [] }),
+    ]);
+    renderList();
+    await screen.findByText('personas.csv');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrar por errores' }));
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'errores: desde' }), '0');
+
+    await waitFor(() => expect(screen.queryByText('carreras.csv')).not.toBeInTheDocument());
+    expect(screen.getByText('personas.csv')).toBeInTheDocument();
+  });
+
   it('shows the batch name when it has no files yet', async () => {
     servePage([batch({ files: [] })]);
     renderList();

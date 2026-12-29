@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { PageContainer } from '@/components/PageContainer';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
+import { rangeFilter } from '@/components/table/filterState';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/billing';
@@ -73,14 +74,15 @@ const COLUMNS = [
     id: 'rows',
     header: 'Filas',
     accessorFn: batchRowCount,
-    meta: { align: 'right', headerClassName: 'w-[10%]' },
+    meta: { align: 'right', filterable: true, filterType: 'range', rangeKind: 'count', filterTitle: 'filas', headerClassName: 'w-[10%]' },
     cell: ({ row }) => <span className="tabular-nums">{formatDecimal(batchRowCount(row.original))}</span>,
   },
   {
     id: 'errors',
     header: 'Errores',
     accessorFn: (batch) => batchErrorCount(batch) ?? -1,
-    meta: { align: 'right', headerClassName: 'w-[10%]' },
+    meta: { align: 'right', filterable: true, filterType: 'range', rangeKind: 'count', filterTitle: 'errores', headerClassName: 'w-[10%]' },
+    filterFn: (row, columnId, range) => row.getValue(columnId) >= 0 && rangeFilter(row, columnId, range),
     cell: ({ row }) => {
       const errors = batchErrorCount(row.original);
       if (errors == null) return EMPTY;
