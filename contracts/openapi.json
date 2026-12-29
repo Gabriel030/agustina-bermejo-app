@@ -10993,6 +10993,20 @@
         "required" : [ "allowedMarkers", "documentType", "hasUnpublishedChanges" ],
         "type" : "object"
       },
+      "DocumentationFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "COMPLETE", "INCOMPLETE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
+        "type" : "object"
+      },
       "DocumentationSummary" : {
         "properties" : {
           "complete" : {
@@ -18385,6 +18399,20 @@
         "required" : [ "optedIn", "updatedAt" ],
         "type" : "object"
       },
+      "NextTaskFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
+        "type" : "object"
+      },
       "NightlyBillingExecutionResponse" : {
         "properties" : {
           "run" : {
@@ -23859,9 +23887,21 @@
           "assigneeTruncated" : {
             "type" : "boolean"
           },
+          "documentation" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentationFacet"
+            },
+            "type" : "array"
+          },
           "lastContact" : {
             "items" : {
               "$ref" : "#/components/schemas/LastContactFacet"
+            },
+            "type" : "array"
+          },
+          "nextTask" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NextTaskFacet"
             },
             "type" : "array"
           },
@@ -23882,7 +23922,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "assignee", "assigneeTruncated", "lastContact", "source", "stage", "total" ],
+        "required" : [ "assignee", "assigneeTruncated", "documentation", "lastContact", "nextTask", "source", "stage", "total" ],
         "type" : "object"
       },
       "ProspectFollowUpResponse" : {
@@ -167264,6 +167304,28 @@
           }
         }, {
           "in" : "query",
+          "name" : "nextTask",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "documentation",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "COMPLETE", "INCOMPLETE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
           "name" : "registeredFrom",
           "required" : false,
           "schema" : {
@@ -168130,6 +168192,28 @@
           "schema" : {
             "items" : {
               "enum" : [ "NEVER", "WITHIN_3_DAYS", "BETWEEN_3_AND_7_DAYS", "OVER_7_DAYS" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nextTask",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "documentation",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "COMPLETE", "INCOMPLETE" ],
               "type" : "string"
             },
             "type" : "array"
