@@ -51,6 +51,7 @@ const facets = {
   ],
   assigneeTruncated: false,
   lastContact: [{ value: 'NEVER', count: 3 }],
+  nextTask: [{ value: 'NONE', count: 3 }],
 };
 
 const followUp = { studentId: 11, stage: 'NEW', source: 'WEB', lossReason: null, assignedPersonId: null, assignedPersonName: null, version: 0, updatedAt: '2026-12-01T10:00:00Z' };

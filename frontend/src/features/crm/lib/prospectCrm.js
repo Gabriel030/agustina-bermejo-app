@@ -42,6 +42,13 @@ export const TASK_FILTER_LABEL = {
   UPCOMING: 'Próximas',
 };
 
+export const NEXT_TASK_LABEL = {
+  OVERDUE: 'Vencida',
+  TODAY: 'Hoy',
+  UPCOMING: 'Próxima',
+  NONE: 'Sin tarea',
+};
+
 export const LAST_CONTACT_LABEL = {
   NEVER: 'Sin contacto',
   WITHIN_3_DAYS: 'Hace menos de 3 días',

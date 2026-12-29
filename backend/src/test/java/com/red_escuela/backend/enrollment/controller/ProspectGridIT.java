@@ -209,6 +209,29 @@ class ProspectGridIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void nextTaskBucketsFilterAndCountTheProspectsByTheirNextOpenTask() throws Exception {
+        long overdue = seed("Hugo", "CONTACTED", "WEB", preceptor, 2, 3);
+        long upcoming = seed("Ines", "CONTACTED", "WEB", preceptor, 2, 3);
+        seed("Juan", "CONTACTED", "WEB", preceptor, 2, 3);
+        addTask(overdue, LocalDate.now());
+        addTask(upcoming, LocalDate.now().plusDays(4));
+
+        assertThat(firstNames(json(listOf("search", tag, "nextTask", "TODAY")))).containsExactly("Hugo");
+        assertThat(firstNames(json(listOf("search", tag, "nextTask", "UPCOMING")))).containsExactly("Ines");
+        assertThat(firstNames(json(listOf("search", tag, "nextTask", "NONE")))).containsExactly("Juan");
+        assertThat(json(listOf("search", tag, "nextTask", "OVERDUE")).get("totalElements").asLong()).isZero();
+        JsonNode facets = json(facetsOf("search", tag, "nextTask", "NONE"));
+        assertThat(facets.get("total").asLong()).isEqualTo(1);
+        assertThat(facetCount(facets, "nextTask", "value", "UPCOMING")).isEqualTo(1);
+    }
+
+    private void addTask(long studentId, LocalDate due) throws Exception {
+        mockMvc.perform(post("/prospects/{id}/tasks", studentId).header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"description\":\"Llamar\",\"dueDate\":\"" + due + "\"}")).andExpect(status().isCreated());
+    }
+
+    @Test
     void lastContactAndNextTaskDateAreExposedOnEachRow() throws Exception {
         long studentId = seed("Gabi", "CONTACTED", "WEB", preceptor, 2, 3);
         LocalDate due = LocalDate.now().plusDays(4);

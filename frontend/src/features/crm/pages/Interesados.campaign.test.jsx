@@ -42,6 +42,7 @@ const facets = {
   assignee: [{ personId: null, label: null, count: 1 }],
   assigneeTruncated: false,
   lastContact: [{ value: 'NEVER', count: 1 }],
+  nextTask: [],
 };
 const emptyPage = { items: [], page: 0, size: 5, totalElements: 0 };
 

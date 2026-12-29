@@ -5,6 +5,7 @@ import com.red_escuela.backend.enrollment.dto.ProspectFollowUpResponse;
 import com.red_escuela.backend.enrollment.dto.ProspectGridFilter;
 import com.red_escuela.backend.enrollment.dto.ProspectLastContactBucket;
 import com.red_escuela.backend.enrollment.dto.ProspectListItemResponse;
+import com.red_escuela.backend.enrollment.dto.ProspectNextTaskBucket;
 import com.red_escuela.backend.enrollment.dto.ProspectSort;
 import com.red_escuela.backend.enrollment.entity.DocumentType;
 import com.red_escuela.backend.enrollment.entity.ProspectSource;
@@ -77,8 +78,11 @@ public class ProspectGridReader {
         List<ProspectFacetsResponse.LastContactFacet> lastContact = Arrays.stream(ProspectLastContactBucket.values())
                 .map(value -> new ProspectFacetsResponse.LastContactFacet(value,
                         facets.lastContact().getOrDefault(value, 0L))).toList();
+        List<ProspectFacetsResponse.NextTaskFacet> nextTask = Arrays.stream(ProspectNextTaskBucket.values())
+                .map(value -> new ProspectFacetsResponse.NextTaskFacet(value,
+                        facets.nextTask().getOrDefault(value, 0L))).toList();
         return new ProspectFacetsResponse(facets.total(), stage, source, assignees(facets, assigneeQuery),
-                facets.assigneeTruncated(), lastContact);
+                facets.assigneeTruncated(), lastContact, nextTask);
     }
 
     private List<ProspectFacetsResponse.AssigneeFacet> assignees(ProspectGridQuery.Facets facets, String assigneeQuery) {

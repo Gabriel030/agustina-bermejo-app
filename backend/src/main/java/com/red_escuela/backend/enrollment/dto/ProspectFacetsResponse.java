@@ -12,7 +12,8 @@ public record ProspectFacetsResponse(
         List<SourceFacet> source,
         List<AssigneeFacet> assignee,
         boolean assigneeTruncated,
-        List<LastContactFacet> lastContact) {
+        List<LastContactFacet> lastContact,
+        List<NextTaskFacet> nextTask) {
 
     public record StageFacet(ProspectStage value, long count) {
     }
@@ -21,6 +22,9 @@ public record ProspectFacetsResponse(
     }
 
     public record AssigneeFacet(@Schema(nullable = true) Long personId, @Schema(nullable = true) String label, long count) {
+    }
+
+    public record NextTaskFacet(ProspectNextTaskBucket value, long count) {
     }
 
     public record LastContactFacet(ProspectLastContactBucket value, long count) {

@@ -91,6 +91,7 @@ function buildColumns() {
       id: 'nextTaskDueDate',
       header: 'Próxima tarea',
       accessorFn: (prospect) => prospect.nextTaskDueDate,
+      meta: { filterable: true, filterTitle: 'próxima tarea', keepOrder: true },
       cell: ({ row }) =>
         row.original.nextTaskDueDate ? (
           isPastDay(row.original.nextTaskDueDate) ? (

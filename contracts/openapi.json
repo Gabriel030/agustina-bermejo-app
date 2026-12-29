@@ -18380,6 +18380,20 @@
         "required" : [ "optedIn", "updatedAt" ],
         "type" : "object"
       },
+      "NextTaskFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
+        "type" : "object"
+      },
       "NightlyBillingExecutionResponse" : {
         "properties" : {
           "run" : {
@@ -23739,6 +23753,12 @@
             },
             "type" : "array"
           },
+          "nextTask" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NextTaskFacet"
+            },
+            "type" : "array"
+          },
           "source" : {
             "items" : {
               "$ref" : "#/components/schemas/SourceFacet"
@@ -23756,7 +23776,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "assignee", "assigneeTruncated", "lastContact", "source", "stage", "total" ],
+        "required" : [ "assignee", "assigneeTruncated", "lastContact", "nextTask", "source", "stage", "total" ],
         "type" : "object"
       },
       "ProspectFollowUpResponse" : {
@@ -166196,6 +166216,17 @@
           }
         }, {
           "in" : "query",
+          "name" : "nextTask",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
           "name" : "registeredFrom",
           "required" : false,
           "schema" : {
@@ -167062,6 +167093,17 @@
           "schema" : {
             "items" : {
               "enum" : [ "NEVER", "WITHIN_3_DAYS", "BETWEEN_3_AND_7_DAYS", "OVER_7_DAYS" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nextTask",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
               "type" : "string"
             },
             "type" : "array"

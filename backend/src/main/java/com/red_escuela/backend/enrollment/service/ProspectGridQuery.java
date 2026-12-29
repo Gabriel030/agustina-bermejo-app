@@ -2,6 +2,7 @@ package com.red_escuela.backend.enrollment.service;
 
 import com.red_escuela.backend.enrollment.dto.ProspectGridFilter;
 import com.red_escuela.backend.enrollment.dto.ProspectLastContactBucket;
+import com.red_escuela.backend.enrollment.dto.ProspectNextTaskBucket;
 import com.red_escuela.backend.enrollment.dto.ProspectSort;
 import com.red_escuela.backend.enrollment.dto.SortDirection;
 import com.red_escuela.backend.enrollment.entity.ProspectSource;
@@ -46,6 +47,9 @@ public class ProspectGridQuery {
             + " when c.last_at >= :cutoff3 then 'WITHIN_3_DAYS' when c.last_at >= :cutoff7 then 'BETWEEN_3_AND_7_DAYS'"
             + " else 'OVER_7_DAYS' end";
 
+    private static final String NEXT_TASK_BUCKET = "case when t.next_due is null then 'NONE'"
+            + " when t.next_due < :today then 'OVERDUE' when t.next_due = :today then 'TODAY' else 'UPCOMING' end";
+
     public record Row(Long studentId, Long personId, String firstName, String lastName, String email, String phoneNumber,
                       Boolean emailVerified, LocalDateTime registeredAt, LocalDateTime lastContactAt,
                       LocalDate nextTaskDueDate) {
@@ -59,7 +63,8 @@ public class ProspectGridQuery {
 
     public record Facets(long total, Map<ProspectStage, Long> stage, Map<ProspectSource, Long> source, long withoutSource,
                          List<AssigneeCount> assignee, long unassigned, boolean assigneeTruncated,
-                         Map<ProspectLastContactBucket, Long> lastContact) {
+                         Map<ProspectLastContactBucket, Long> lastContact,
+                         Map<ProspectNextTaskBucket, Long> nextTask) {
     }
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -89,7 +94,8 @@ public class ProspectGridQuery {
         long total = count(conditions(filter, params), params);
         return new Facets(total, stageFacet(filter, now), sourceFacet(filter, now), withoutSourceCount(filter, now),
                 assigneeFacet(filter, assigneeQuery, assigneeLimit, now), unassignedCount(filter, now),
-                assigneeFacetTruncated(filter, assigneeQuery, assigneeLimit, now), lastContactFacet(filter, now));
+                assigneeFacetTruncated(filter, assigneeQuery, assigneeLimit, now), lastContactFacet(filter, now),
+                nextTaskFacet(filter, now));
     }
 
     private Map<ProspectStage, Long> stageFacet(ProspectGridFilter filter, LocalDateTime now) {
@@ -162,6 +168,17 @@ public class ProspectGridQuery {
         return counts;
     }
 
+    private Map<ProspectNextTaskBucket, Long> nextTaskFacet(ProspectGridFilter filter, LocalDateTime now) {
+        MapSqlParameterSource params = baseParams(now);
+        String where = conditions(filter.without(ProspectGridFilter.Column.NEXT_TASK), params);
+        Map<ProspectNextTaskBucket, Long> counts = new java.util.EnumMap<>(ProspectNextTaskBucket.class);
+        jdbc.query("select " + NEXT_TASK_BUCKET + " as value, count(*) as total" + FROM + where + " group by 1", params,
+                rs -> {
+                    counts.put(ProspectNextTaskBucket.valueOf(rs.getString("value")), rs.getLong("total"));
+                });
+        return counts;
+    }
+
     private long count(String where, MapSqlParameterSource params) {
         Long total = jdbc.queryForObject("select count(*)" + FROM + where, params, Long.class);
         return total == null ? 0 : total;
@@ -170,7 +187,8 @@ public class ProspectGridQuery {
     private static MapSqlParameterSource baseParams(LocalDateTime now) {
         return new MapSqlParameterSource()
                 .addValue("cutoff3", Timestamp.valueOf(now.minusDays(3)))
-                .addValue("cutoff7", Timestamp.valueOf(now.minusDays(7)));
+                .addValue("cutoff7", Timestamp.valueOf(now.minusDays(7)))
+                .addValue("today", java.sql.Date.valueOf(now.toLocalDate()));
     }
 
     private static String conditions(ProspectGridFilter filter, MapSqlParameterSource params) {
@@ -207,6 +225,10 @@ public class ProspectGridQuery {
         if (!filter.lastContact().isEmpty()) {
             where.append(" and (").append(filter.lastContact().stream().map(ProspectGridQuery::bucketCondition)
                     .collect(Collectors.joining(" or "))).append(")");
+        }
+        if (!filter.nextTask().isEmpty()) {
+            where.append(" and (").append(NEXT_TASK_BUCKET).append(") in (:nextTask)");
+            params.addValue("nextTask", names(filter.nextTask()));
         }
         if (filter.registeredFrom() != null) {
             where.append(" and s.registered_at >= :registeredFrom");
