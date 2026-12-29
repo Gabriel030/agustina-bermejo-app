@@ -1,5 +1,6 @@
-package com.red_escuela.backend.attendance.specialist;
+package com.red_escuela.backend.attendance.service;
 
+import com.red_escuela.backend.attendance.dto.AttendanceResponse;
 import com.red_escuela.backend.attendance.entity.Attendance;
 import com.red_escuela.backend.attendance.entity.AttendanceStatus;
 import com.red_escuela.backend.attendance.events.AttendanceStatusChangedEvent;
@@ -7,6 +8,7 @@ import com.red_escuela.backend.attendance.exception.AttendanceDecisionRevertWind
 import com.red_escuela.backend.attendance.exception.AttendanceJustificationNotDecidedException;
 import com.red_escuela.backend.attendance.domain.AttendanceDecisionRevertWindow;
 import com.red_escuela.backend.attendance.repository.AttendanceRepository;
+import com.red_escuela.backend.attendance.specialist.AttendanceFinder;
 import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
 import com.red_escuela.backend.shared.audit.AuditRecord;
@@ -37,7 +39,7 @@ public class RevertAttendanceJustificationDecisionTransaction {
     }
 
     @Transactional
-    public Attendance revert(Long attendanceId, String reason) {
+    public AttendanceResponse revert(Long attendanceId, String reason) {
         Attendance attendance = attendanceFinder.findOrThrow(attendanceId);
         AttendanceStatus revertedStatus = attendance.getStatus();
         LocalDateTime decidedAt = decidedAt(attendance);
@@ -53,7 +55,7 @@ public class RevertAttendanceJustificationDecisionTransaction {
         auditTrail.record(new AuditRecord(AuditAction.ATTENDANCE_CHANGE_DECISION_REVERTED,
                 AuditEntityType.STUDENT, saved.studentId(),
                 revertedStatus.name() + " " + saved.getClassDate(), saved.getStatus().name(), reason.trim()));
-        return saved;
+        return AttendanceResponse.from(saved);
     }
 
     private LocalDateTime decidedAt(Attendance attendance) {

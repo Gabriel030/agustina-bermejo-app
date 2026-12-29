@@ -1,10 +1,11 @@
-package com.red_escuela.backend.attendance.specialist;
+package com.red_escuela.backend.attendance.service;
 
 import com.red_escuela.backend.attendance.entity.Attendance;
 import com.red_escuela.backend.attendance.entity.AttendanceStatus;
 import com.red_escuela.backend.attendance.exception.AttendanceDecisionRevertWindowExpiredException;
 import com.red_escuela.backend.attendance.exception.AttendanceJustificationNotDecidedException;
 import com.red_escuela.backend.attendance.repository.AttendanceRepository;
+import com.red_escuela.backend.attendance.specialist.AttendanceFinder;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.shared.audit.service.AuditTrail;

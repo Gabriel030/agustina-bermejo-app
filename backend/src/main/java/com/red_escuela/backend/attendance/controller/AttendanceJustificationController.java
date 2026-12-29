@@ -61,7 +61,7 @@ public class AttendanceJustificationController {
     @RequiresPermission(code = "attendance.review_justification")
     public AttendanceResponse revertJustificationDecision(@PathVariable Long id,
                                                           @Valid @RequestBody RevertAttendanceJustificationDecisionRequest request) {
-        return AttendanceResponse.from(revertAttendanceJustificationDecisionUseCase.revert(
-                new RevertAttendanceJustificationDecisionCommand(id, request.reason())));
+        return revertAttendanceJustificationDecisionUseCase.revert(
+                new RevertAttendanceJustificationDecisionCommand(id, request.reason()));
     }
 }

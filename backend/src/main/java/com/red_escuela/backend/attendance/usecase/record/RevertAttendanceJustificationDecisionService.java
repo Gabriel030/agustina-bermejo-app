@@ -1,7 +1,7 @@
 package com.red_escuela.backend.attendance.usecase.record;
 
-import com.red_escuela.backend.attendance.entity.Attendance;
-import com.red_escuela.backend.attendance.specialist.RevertAttendanceJustificationDecisionTransaction;
+import com.red_escuela.backend.attendance.dto.AttendanceResponse;
+import com.red_escuela.backend.attendance.service.RevertAttendanceJustificationDecisionTransaction;
 import com.red_escuela.backend.shared.UseCase;
 
 @UseCase
@@ -14,7 +14,7 @@ public class RevertAttendanceJustificationDecisionService implements RevertAtten
     }
 
     @Override
-    public Attendance revert(RevertAttendanceJustificationDecisionCommand command) {
+    public AttendanceResponse revert(RevertAttendanceJustificationDecisionCommand command) {
         return revertTransaction.revert(command.attendanceId(), command.reason());
     }
 }
