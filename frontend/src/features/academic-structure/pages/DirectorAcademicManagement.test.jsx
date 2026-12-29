@@ -76,6 +76,15 @@ describe('DirectorAcademicManagement', () => {
     expect(screen.getByText('Motivo: Sin bibliografía')).toBeInTheDocument();
   });
 
+  it('links every subject to its program', async () => {
+    mockBank();
+    renderWithProviders(<DirectorAcademicManagement />);
+
+    await screen.findByRole('table');
+    expect(within(rowOf('Anatomía')).getByRole('link', { name: 'Programa' })).toHaveAttribute('href', '/director/gestion-academica/1/programa');
+    expect(within(rowOf('Farmacología')).getByRole('link', { name: 'Programa' })).toHaveAttribute('href', '/director/gestion-academica/2/programa');
+  });
+
   it('filters by name or code from the short search box', async () => {
     mockBank();
     const user = userEvent.setup();
