@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.usecase.examboard;
 
+import com.red_escuela.backend.evaluation.dto.ExamRightQuoteResponse;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationEligibilityResponse;
 import com.red_escuela.backend.evaluation.specialist.ExamBoardRegistrationManager;
 import com.red_escuela.backend.shared.UseCase;
@@ -18,6 +19,7 @@ public class GetExamBoardRegistrationEligibilityService implements GetExamBoardR
     public ExamBoardRegistrationEligibilityResponse get(GetExamBoardRegistrationEligibilityCommand command) {
         DebtBlockDecision decision = examBoardRegistrationManager.decideDebtBlockOfStudent(
                 command.studentId(), command.examBoardId(), command.programSectionEnrollmentId());
-        return ExamBoardRegistrationEligibilityResponse.from(decision);
+        return ExamBoardRegistrationEligibilityResponse.from(decision).withExamRight(ExamRightQuoteResponse.from(
+                examBoardRegistrationManager.quoteExamRight(command.studentId(), command.programSectionEnrollmentId())));
     }
 }

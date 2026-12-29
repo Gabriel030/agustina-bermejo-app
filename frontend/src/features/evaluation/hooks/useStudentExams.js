@@ -28,7 +28,10 @@ export function useInscribirmeAMesa() {
   return useMutation({
     mutationFn: ({ examBoardId, programSectionEnrollmentId }) =>
       apiFetch('/me/exam-board-registrations', { method: 'POST', body: JSON.stringify({ examBoardId, programSectionEnrollmentId }) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me', 'exam-board-registrations'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['me', 'exam-board-registrations'] });
+      queryClient.invalidateQueries({ queryKey: ['me', 'exam-boards'] });
+    },
   });
 }
 
@@ -36,7 +39,10 @@ export function useDarmeDeBajaDeMesa() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (registrationId) => apiFetch(`/me/exam-board-registrations/${registrationId}/withdraw`, { method: 'POST' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me', 'exam-board-registrations'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['me', 'exam-board-registrations'] });
+      queryClient.invalidateQueries({ queryKey: ['me', 'exam-boards'] });
+    },
   });
 }
 

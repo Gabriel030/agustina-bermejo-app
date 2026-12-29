@@ -54,7 +54,8 @@ class ExamBoardRegistrationFeeTermTest {
         Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
         manager = new ExamBoardRegistrationManager(registrationRepository, examBoardRepository, sectionEnrollmentFinder,
                 lateExamApprovalChecker, eligibilityEvaluator, mock(FinalExamPrerequisiteChecker.class), feePort,
-                mock(GradeItemRepository.class), mock(DebtBlockGuardPort.class), mock(ExamBoardCapacityKeeper.class), clock);
+                mock(GradeItemRepository.class), mock(DebtBlockGuardPort.class), mock(ExamBoardCapacityKeeper.class),
+                org.mockito.Mockito.mock(com.red_escuela.backend.shared.module.ExamRightPort.class), clock);
     }
 
     private ExamBoard board(Term term, LocalDateTime examDate) {

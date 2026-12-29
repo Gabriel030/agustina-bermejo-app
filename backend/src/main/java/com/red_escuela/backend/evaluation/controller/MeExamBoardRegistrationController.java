@@ -55,7 +55,8 @@ public class MeExamBoardRegistrationController {
         Student student = currentStudentService.resolveCurrentStudent();
         return examBoardRegistrationService.listByStudent(student.getId()).stream()
                 .map(r -> MyExamBoardRegistrationResponse.from(
-                        r, gradeItemService.getExamBoardScore(r.getExamBoard().getId(), r.getProgramSubjectSectionEnrollment().getId())))
+                        r, gradeItemService.getExamBoardScore(r.getExamBoard().getId(), r.getProgramSubjectSectionEnrollment().getId()))
+                        .withExamFee(examBoardRegistrationService.issuedExamFee(r.getId())))
                 .toList();
     }
 

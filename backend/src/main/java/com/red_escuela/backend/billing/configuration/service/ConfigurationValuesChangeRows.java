@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.configuration.service;
 
 import com.red_escuela.backend.billing.configuration.domain.AllocationSettings;
+import com.red_escuela.backend.billing.configuration.domain.ExamRightRule;
 import com.red_escuela.backend.billing.configuration.domain.AnnualUpfrontSettings;
 import com.red_escuela.backend.billing.configuration.domain.BillingDashboardGoals;
 import com.red_escuela.backend.billing.configuration.domain.CohortEntryDiscount;
@@ -74,6 +75,11 @@ final class ConfigurationValuesChangeRows {
                 buildFlagRow("Seguir emitiendo con deuda vencida", read(today, IssuanceSettings::continueIssuingWhileOverdue), proposed.continueIssuingWhileOverdue()),
                 buildCountRow("Reintentos de emisión", read(today, IssuanceSettings::maxRetryAttempts), proposed.maxRetryAttempts(), null, null),
                 buildListRow("Espera entre reintentos", hoursOf(read(today, IssuanceSettings::retryBackoffHours)), hoursOf(proposed.retryBackoffHours())));
+    }
+
+    static List<ChangeRow> buildExamRightRows(ExamRightRule today, ExamRightRule proposed) {
+        return List.of(buildFlagRow("Emitir el derecho de examen al inscribirse", read(today, ExamRightRule::issuanceEnabled), proposed.issuanceEnabled()),
+                buildCountRow("Meses sin costo", read(today, ExamRightRule::freeMonths), proposed.freeMonths(), "mes", "meses"));
     }
 
     static List<ChangeRow> buildAllocationRows(AllocationSettings today, AllocationSettings proposed) {

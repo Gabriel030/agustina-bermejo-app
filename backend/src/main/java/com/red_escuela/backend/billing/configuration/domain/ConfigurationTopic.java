@@ -12,7 +12,7 @@ public record ConfigurationTopic(ConfigurationScope scope, Long programId, Long 
             case COURSE_TERMS -> courseId != null && programId == null && termId == null && cohortId == null;
             case PROGRAM_REMINDER_SCHEDULE -> termId == null && courseId == null && cohortId == null;
             case COURSE_REMINDER_SCHEDULE -> programId == null && termId == null && cohortId == null;
-            case LATE_PAYMENT, ISSUANCE, ALLOCATION, IRREGULAR_TERMS, COLLECTION_REMINDERS, BILLING_DASHBOARD_GOALS -> programId == null && termId == null && courseId == null && cohortId == null;
+            case LATE_PAYMENT, ISSUANCE, ALLOCATION, IRREGULAR_TERMS, COLLECTION_REMINDERS, BILLING_DASHBOARD_GOALS, EXAM_RIGHT -> programId == null && termId == null && courseId == null && cohortId == null;
         };
         if (!valid) {
             throw new InvalidConfigurationValuesException("El tema no corresponde al ámbito " + scope);
@@ -63,7 +63,7 @@ public record ConfigurationTopic(ConfigurationScope scope, Long programId, Long 
             case COURSE_TERMS -> scope + ":C" + courseId;
             case PROGRAM_REMINDER_SCHEDULE -> programId == null ? scope.name() : scope + ":P" + programId;
             case COURSE_REMINDER_SCHEDULE -> courseId == null ? scope.name() : scope + ":C" + courseId;
-            case LATE_PAYMENT, ISSUANCE, ALLOCATION, IRREGULAR_TERMS, COLLECTION_REMINDERS, BILLING_DASHBOARD_GOALS -> scope.name();
+            case LATE_PAYMENT, ISSUANCE, ALLOCATION, IRREGULAR_TERMS, COLLECTION_REMINDERS, BILLING_DASHBOARD_GOALS, EXAM_RIGHT -> scope.name();
         };
     }
 }
