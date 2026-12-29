@@ -263,3 +263,46 @@ describe('SolicitudesAsistencia resolved tab', () => {
     expect(toastMock.success).not.toHaveBeenCalled();
   });
 });
+
+describe('SolicitudesAsistencia resolved justifications', () => {
+  it('reverts a justification decision through the attendance endpoint', async () => {
+    const user = userEvent.setup();
+    let revert = null;
+    mockResolved([]);
+    server.use(
+      http.get(`${API}/attendance/justifications`, ({ request }) => {
+        const status = new URL(request.url).searchParams.get('status');
+        const items = status === 'REJECTED'
+          ? [{
+              attendanceId: 77,
+              studentName: 'Bruno Sosa',
+              subjectName: 'Historia del Arte',
+              sectionName: 'Comisión A',
+              classDate: '2026-11-19',
+              reason: 'Turno médico',
+              status: 'REJECTED',
+              rejectionReason: 'El comprobante no se lee.',
+              decidedAt: '2026-11-24T10:00:00',
+              decidedByName: null,
+              revertible: true,
+              revertibleUntil: '2026-12-01',
+            }]
+          : [];
+        return HttpResponse.json({ items, totalElements: items.length });
+      }),
+      http.post(`${API}/attendance/:id/revert-justification-decision`, async ({ params, request }) => {
+        revert = { id: params.id, body: await request.json() };
+        return HttpResponse.json({ id: 77, enrollmentId: 5, classDate: '2026-11-19', status: 'JUSTIFICATION_PENDING' });
+      }),
+    );
+    renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
+
+    await user.click(await screen.findByRole('button', { name: /^Revertir, hasta/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/sigue sin justificar/)).toBeInTheDocument();
+    await user.type(within(dialog).getByRole('textbox'), 'Se rechazó por error');
+    await user.click(within(dialog).getByRole('button', { name: /Revertir/ }));
+
+    await waitFor(() => expect(revert).toEqual({ id: '77', body: { reason: 'Se rechazó por error' } }));
+  });
+});

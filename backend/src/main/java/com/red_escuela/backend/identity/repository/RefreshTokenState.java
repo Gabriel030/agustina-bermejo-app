@@ -18,4 +18,8 @@ public interface RefreshTokenState {
     String getRotatedUserAgentHash();
 
     Boolean getGraceUsed();
+
+    LocalDateTime getCreatedAt();
+
+    LocalDateTime getLockedAt();
 }

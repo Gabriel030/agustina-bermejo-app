@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["gestion-academica", "gestion-academica/nueva", "gestion-academica/:id", "gestion-academica/cursos/nueva", "gestion-academica/cursos/:id", "gestion-academica/cursos/:id/editar"]
-last_review: 2026-12-21
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -12,6 +12,8 @@ last_review: 2026-12-21
 La materia es la unidad que se suma al plan de una carrera. Se crea en el banco de materias y necesita la aprobación del director antes de poder usarse. El curso es una oferta aparte, con su propio cupo, cuota y temario, que no depende de una carrera.
 
 ![Pantalla Gestión académica con el resumen de carreras, cursos y materias](/ayuda/capturas/crear-materia-y-curso.webp)
+
+![Banco de materias con el estado, la carrera y la carga horaria de cada una](/ayuda/capturas/banco-de-materias.webp)
 
 ## Quién puede
 

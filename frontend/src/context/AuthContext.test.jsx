@@ -31,6 +31,11 @@ vi.mock('@/api/client', () => ({
   setSessionExpiredHandler: vi.fn(),
   setOfflineSessionMode: vi.fn(),
   resetCircuits: vi.fn(),
+  holdRequestsForLock: vi.fn(),
+  releaseHeldRequests: vi.fn(),
+  rejectHeldRequests: vi.fn(),
+  lockSessionOnServer: vi.fn(),
+  setSessionLockedHandler: vi.fn(),
 }));
 
 describe('restoreStoredSession', () => {

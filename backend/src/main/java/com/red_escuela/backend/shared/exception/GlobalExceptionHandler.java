@@ -1,5 +1,6 @@
 package com.red_escuela.backend.shared.exception;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import com.red_escuela.backend.shared.errortracking.ServerErrorReporter;
 import com.red_escuela.backend.shared.logging.LogSanitizer;
 import org.slf4j.Logger;
@@ -62,6 +63,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnauthorizedException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ErrorCodeResponse handleUnauthorized(UnauthorizedException exception) {
+        return ErrorCodeResponse.of(exception);
+    }
+
+    @Hidden
+    @ExceptionHandler(LockedException.class)
+    @ResponseStatus(HttpStatus.LOCKED)
+    public ErrorCodeResponse handleLocked(LockedException exception) {
         return ErrorCodeResponse.of(exception);
     }
 

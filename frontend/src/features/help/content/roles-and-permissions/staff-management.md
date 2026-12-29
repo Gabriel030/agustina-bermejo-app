@@ -4,7 +4,7 @@ section: roles-and-permissions
 roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["personal", "personal/:id"]
-last_review: 2026-12-02
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -60,6 +60,8 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 2. Tocá «Reactivar» y confirmá con «Confirmar reactivación».
 
 ## Reglas
+
+- En la lista y en la ficha se ve si la cuenta está activa, con **Invitación pendiente** o **Nunca ingresó**. Mientras no esté activa, la ficha ofrece **Reenviar invitación** en lugar de **Resetear contraseña**.
 
 - Cada rol solo da de alta y gestiona los roles indicados arriba. El Director ve a todo el personal, pero en los legajos de Docentes y Preceptores no aparecen las acciones.
 - Un Administrativo o un Subdirector solo ven en la lista a Docentes y Preceptores.
