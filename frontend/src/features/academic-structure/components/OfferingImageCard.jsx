@@ -63,14 +63,14 @@ export function OfferingImageCard({ resource, id, imageUrl, permission }) {
             imageUrl={imageUrl}
             className="rounded-control"
             fallback={
-              <div className="flex aspect-video w-full items-center justify-center rounded-control bg-neutral-bg text-size-12 text-ink-faint">
+              <div className="flex aspect-video w-full items-center justify-center rounded-control border border-dashed border-border text-size-12 text-ink-faint">
                 Sin imagen
               </div>
             }
           />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">Imagen</h2>
+          <h2 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Imagen</h2>
           <p className="mt-1 text-size-12 text-ink-faint">
             Se ve en el catálogo y en el detalle. Se recorta al centro en 16:9; conviene una foto sin texto.
           </p>
