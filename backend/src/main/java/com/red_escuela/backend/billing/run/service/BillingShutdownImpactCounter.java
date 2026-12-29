@@ -38,7 +38,8 @@ public class BillingShutdownImpactCounter implements BillingShutdownImpactPort {
             "MonthlyInvoiceSimulationJob",
             "MpWebhookReceivedEventReprocessingJob",
             "NightlyBillingJob",
-            "OverdueReceiptReviewAlertJob");
+            "OverdueReceiptReviewAlertJob",
+            "ReceiptProtectionExpiryAlertJob");
 
     private static final Set<PaymentStatus> UNRECONCILED_PAYMENT_STATUSES = Set.of(PaymentStatus.PENDING, PaymentStatus.AUTHORIZED);
     private static final Set<MonthlyInvoiceRunStatus> MONTHLY_RUNS_IN_PROGRESS =
