@@ -9,6 +9,7 @@ import { GrantDiscountPage } from './GrantDiscountPage';
 import { API, CATALOG, mockOffers } from './discountFixtures';
 import { currentMonth, shiftMonth } from './grantForm';
 import { studentFixture } from '@/test/fixtures/students';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -44,6 +45,7 @@ function previewResponse(overrides) {
 }
 
 function renderGrant(enrollment = 'program-4') {
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
       <Route path="/:role/alumnos/:id/descuentos/nuevo" element={<GrantDiscountPage />} />
@@ -242,6 +244,7 @@ describe('GrantDiscountPage', () => {
 
   it('asks to pick an enrollment from the record when none is given', async () => {
     mockOffers();
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(
       <Routes>
         <Route path="/:role/alumnos/:id/descuentos/nuevo" element={<GrantDiscountPage />} />

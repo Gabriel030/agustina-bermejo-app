@@ -8,6 +8,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { DiscountDefinitionFormPage } from './DiscountDefinitionFormPage';
 import { typeDate } from '@/test/typeDate';
 import { API, mockOffers } from './discountFixtures';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -21,6 +22,7 @@ vi.setConfig({ testTimeout: 30000 });
 
 function renderForm(mode) {
   const path = mode === 'promotion' ? 'promociones/nueva' : 'nuevo';
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
       <Route path={`/:role/descuentos/${path}`} element={<DiscountDefinitionFormPage mode={mode} />} />

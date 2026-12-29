@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/Skeleton';
 import { TabCount } from '@/components/TabCount';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAuth } from '@/context/AuthContext';
 import { useMonthlyRuns, useSimulateMonthlyRun } from '@/features/billing/hooks/useMonthlyRuns';
 import { ManualIssuanceSimulationPanel } from './ManualIssuanceSimulationPanel';
 import { MonthlyRunHeader } from './MonthlyRunHeader';
@@ -19,13 +18,13 @@ import { RunProgressCard } from './RunProgressCard';
 import { RunReviewBanner } from './RunReviewBanner';
 import { RunSupervisionBanner } from './RunSupervisionBanner';
 import { countProblemItems, currentPeriod, findRealRun, formatPeriod, nextAutomaticIssuance, periodOf } from './monthlyRunLabels';
+import { useCan } from '@/hooks/useCan';
 
 export function MonthlyRunPage() {
   const maxPeriod = currentPeriod();
   const [period, setPeriod] = useState(maxPeriod);
   const [simulationOpen, setSimulationOpen] = useState(false);
-  const { usuario } = useAuth();
-  const isDirector = Boolean(usuario?.roles?.includes('DIRECTOR'));
+  const canIssue = useCan('billing.issue_monthly_invoices_manually');
   const simulation = useSimulateMonthlyRun();
   const periodRuns = useMonthlyRuns({ period });
   const allRuns = useMonthlyRuns();
@@ -63,14 +62,14 @@ export function MonthlyRunPage() {
           <Button
             type="button"
             variant="outline"
-            disabled={!isDirector || isRunning || simulation.isPending}
-            aria-describedby={isDirector ? undefined : 'execute-now-reason'}
+            disabled={!canIssue || isRunning || simulation.isPending}
+            aria-describedby={canIssue ? undefined : 'execute-now-reason'}
             onClick={runSimulation}
           >
             <Send aria-hidden="true" />
             Ejecutar emisión ahora
           </Button>
-          {!isDirector && (
+          {!canIssue && (
             <span id="execute-now-reason" className="text-xs text-ink-soft">
               La emisión la hace dirección.
             </span>
@@ -104,7 +103,7 @@ export function MonthlyRunPage() {
               period={period}
               run={run}
               isCurrentPeriod={period === maxPeriod}
-              isDirector={isDirector}
+              canIssueManually={canIssue}
               simulation={simulation}
               onRerun={runSimulation}
               onClose={closeSimulation}

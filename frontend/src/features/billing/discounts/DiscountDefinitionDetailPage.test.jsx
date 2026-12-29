@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DiscountDefinitionDetailPage } from './DiscountDefinitionDetailPage';
 import { API, definition, mockOffers, money, promotion } from './discountFixtures';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -19,6 +20,7 @@ vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await im
 vi.setConfig({ testTimeout: 20000 });
 
 function renderDetail(id) {
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
       <Route path="/:role/descuentos/:id" element={<DiscountDefinitionDetailPage />} />
