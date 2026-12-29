@@ -64,6 +64,13 @@ public class Attendance {
     @Column(name = "justification_rejected_at")
     private LocalDateTime justificationRejectedAt;
 
+    @Column(name = "justification_recorded_by_staff", nullable = false)
+    private boolean justificationRecordedByStaff;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "justification_previous_absence_type_id")
+    private AbsenceType justificationPreviousAbsenceType;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "absence_type_id")
     private AbsenceType absenceType;
@@ -107,8 +114,24 @@ public class Attendance {
         status = requestedStatus;
     }
 
+    public void justify() {
+        if (isAbsenceRecord()) {
+            justificationPreviousAbsenceType = absenceType;
+        }
+        status = AttendanceStatus.JUSTIFIED;
+    }
+
     public void reopenJustification() {
-        status = AttendanceStatus.JUSTIFICATION_PENDING;
+        boolean wasApproved = status == AttendanceStatus.JUSTIFIED;
+        status = justificationRecordedByStaff ? AttendanceStatus.ABSENT : AttendanceStatus.JUSTIFICATION_PENDING;
+        if (wasApproved) {
+            absenceType = justificationPreviousAbsenceType;
+        }
+        if (justificationRecordedByStaff) {
+            justificationReason = null;
+            justificationAttachmentUrl = null;
+            justificationRecordedByStaff = false;
+        }
         justifiedBy = null;
         justifiedAt = null;
         justificationRejectionReason = null;

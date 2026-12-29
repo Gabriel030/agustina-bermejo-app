@@ -1,5 +1,8 @@
 package com.red_escuela.backend.attendance.service;
 
+import com.red_escuela.backend.academicstructure.entity.Subject;
+import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.attendance.entity.AbsenceType;
 import com.red_escuela.backend.attendance.entity.Attendance;
 import com.red_escuela.backend.attendance.entity.AttendanceStatus;
 import com.red_escuela.backend.attendance.exception.AttendanceDecisionRevertWindowExpiredException;
@@ -7,6 +10,7 @@ import com.red_escuela.backend.attendance.exception.AttendanceJustificationNotDe
 import com.red_escuela.backend.attendance.repository.AttendanceRepository;
 import com.red_escuela.backend.attendance.specialist.AttendanceFinder;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
+import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.shared.audit.service.AuditTrail;
 import com.red_escuela.backend.shared.time.ApplicationTime;
@@ -47,12 +51,20 @@ class RevertAttendanceJustificationDecisionTransactionTest {
                 attendanceRepository, attendanceFinder, auditTrail, eventPublisher);
         Student student = new Student();
         student.setId(3L);
+        Person person = new Person();
+        person.setId(4L);
+        student.setPerson(person);
         SubjectSectionEnrollment enrollment = new SubjectSectionEnrollment();
         enrollment.setStudent(student);
         attendance = new Attendance();
         attendance.setId(9L);
         attendance.setProgramSubjectSectionEnrollment(enrollment);
         attendance.setClassDate(LocalDate.of(2026, 4, 6));
+        Subject subject = new Subject();
+        subject.setName("Matematica");
+        SubjectSection section = new SubjectSection();
+        section.setSubject(subject);
+        enrollment.setSubjectSection(section);
         when(attendanceFinder.findOrThrow(9L)).thenReturn(attendance);
     }
 
@@ -100,5 +112,36 @@ class RevertAttendanceJustificationDecisionTransactionTest {
         assertThatThrownBy(() -> transaction.revert(9L, "Error"))
                 .isInstanceOf(AttendanceJustificationNotDecidedException.class);
         verifyNoInteractions(auditTrail, eventPublisher);
+    }
+
+    @Test
+    void revertingAnApprovalRestoresTheAbsenceType() {
+        AbsenceType halfAbsence = new AbsenceType();
+        attendance.setStatus(AttendanceStatus.JUSTIFICATION_PENDING);
+        attendance.setAbsenceType(halfAbsence);
+        attendance.justify();
+        attendance.setAbsenceType(null);
+        attendance.setJustificationReason("Fiebre");
+        attendance.setJustifiedAt(ApplicationTime.now());
+        when(attendanceRepository.save(attendance)).thenReturn(attendance);
+
+        transaction.revert(9L, "Error");
+
+        assertThat(attendance.getAbsenceType()).isSameAs(halfAbsence);
+    }
+
+    @Test
+    void revertingAStaffJustificationReturnsToAbsent() {
+        attendance.setStatus(AttendanceStatus.ABSENT);
+        attendance.justify();
+        attendance.setJustificationRecordedByStaff(true);
+        attendance.setJustificationReason("Turno");
+        attendance.setJustifiedAt(ApplicationTime.now());
+        when(attendanceRepository.save(attendance)).thenReturn(attendance);
+
+        transaction.revert(9L, "Error");
+
+        assertThat(attendance.getStatus()).isEqualTo(AttendanceStatus.ABSENT);
+        assertThat(attendance.getJustificationReason()).isNull();
     }
 }

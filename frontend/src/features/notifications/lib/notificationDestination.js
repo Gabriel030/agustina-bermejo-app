@@ -54,6 +54,7 @@ export const NOTIFICATION_DESTINATIONS = {
   ATTENDANCE_CHANGE_REQUEST_REJECTED: [docenteOrUnknown('/docente/tomar-asistencia?tab=pedidos')],
   ATTENDANCE_JUSTIFICATION_APPROVED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   ATTENDANCE_JUSTIFICATION_REJECTED: [alumno('/alumno/mis-carreras?tab=asistencia')],
+  ATTENDANCE_JUSTIFICATION_REOPENED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   GRADUATION_REQUEST_CREATED: [STUDENT_PROGRAMS],
   GRADUATION_REQUEST_PENDING_REVIEW: [
     forRoles(['administrativo'], withId(({ id, base }) => `/${base}/egresos-por-verificar/${id}`, ({ base }) => `/${base}/egresos-por-verificar`)),
