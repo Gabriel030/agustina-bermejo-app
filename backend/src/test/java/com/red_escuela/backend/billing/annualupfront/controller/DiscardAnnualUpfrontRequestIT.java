@@ -149,6 +149,20 @@ class DiscardAnnualUpfrontRequestIT extends AbstractAnnualUpfrontRequestIT {
     }
 
     @Test
+    @Tag("D-446")
+    void afterThreeDiscardedRequestsTheFourthIsStillCreated() throws Exception {
+        String token = studentToken();
+        for (int attempt = 0; attempt < 3; attempt++) {
+            discard(requestOf(learner, token).get("id").asLong(), token, 200);
+        }
+
+        JsonNode fourth = requestOf(learner, token);
+
+        assertThat(fourth.get("status").asString("")).isEqualTo("AWAITING_PAYMENT");
+        assertThat(count("select count(*) from annual_upfront_request where program_enrollment_id = " + learner.programEnrollmentId() + " and status = 'DISCARDED'")).isEqualTo(3);
+    }
+
+    @Test
     void afterDiscardingTheStudentCanRequestTheYearAgain() throws Exception {
         String token = studentToken();
         Long firstId = requestOf(learner, token).get("id").asLong();
