@@ -38,7 +38,8 @@ class MeExamBoardRegistrationControllerTest {
         when(registrationManager.registerProgramEnrollmentOfStudent(any(), any(), isNull()))
                 .thenThrow(new InvalidDataAccessApiUsageException("The given id must not be null"));
         mockMvc = MockMvcBuilders.standaloneSetup(new MeExamBoardRegistrationController(
-                        currentStudentService, registrationManager, mock(ExamBoardManager.class), mock(GradeItemRecorder.class)))
+                        currentStudentService, registrationManager, mock(ExamBoardManager.class), mock(GradeItemRecorder.class),
+                        mock(com.red_escuela.backend.evaluation.usecase.examboard.GetIssuedExamFeeUseCase.class)))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
