@@ -51,7 +51,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import com.red_escuela.backend.graduation.certificate.engine.CertificateCode;
 import com.red_escuela.backend.graduation.certificate.engine.CertificatePdfRenderer;
 import com.red_escuela.backend.graduation.certificate.engine.CertificateSnapshot;
@@ -261,11 +260,11 @@ class ExamRegistrationIssuanceIT extends AbstractIntegrationTest {
         });
     }
 
-    @MockitoSpyBean
+    @Autowired
     private CertificatePdfRenderer renderer;
-    @MockitoSpyBean
+    @Autowired
     private CertificateDigest digest;
-    @MockitoSpyBean
+    @Autowired
     private VerifiableDocumentRegistry verifiableDocumentRegistry;
     @Value("${app.frontend.base-url}")
     private String frontendBaseUrl;
