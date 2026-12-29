@@ -10,9 +10,10 @@ import { HealthAreaSummary } from '@/features/platform/components/HealthAreaSumm
 import { HealthAvailability } from '@/features/platform/components/HealthAvailability';
 import { HealthHistory } from '@/features/platform/components/HealthHistory';
 import { HealthStateBanner } from '@/features/platform/components/HealthStateBanner';
-import { LastReportSection } from '@/features/platform/components/LastReportSection';
+import { CollapsibleReportSection, LastReportSection } from '@/features/platform/components/LastReportSection';
 import { useInstituteHealth } from '@/features/platform/hooks/useInstituteHealth';
 import { applicationItems, databaseItems, httpItems, lastHourItems, serverItems } from '@/features/platform/lib/lastReportItems';
+import { needsAttention } from '@/features/platform/lib/healthAreas';
 import { healthStateOf } from '@/features/platform/lib/instanceHealth';
 import { ROUTE_COLUMNS } from '@/features/platform/components/routeColumns';
 import { formatAge, reportAgeSeconds } from '@/features/platform/lib/lastReportView';
@@ -64,11 +65,11 @@ function LastReportBlocks({ health }) {
       <HealthStateBanner state={health.state} reasons={health.reasons} ageSeconds={ageSeconds} />
       <HealthAreaSummary report={report} state={health.state} areas={health.areas} />
       <h2 className="font-heading text-size-18 font-semibold text-ink">Detalle del último reporte</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        <LastReportSection title="Servidor" items={serverItems(report.host)} />
-        <LastReportSection title="Base de datos" items={databaseItems(report.database)} />
-        <LastReportSection title="Aplicación" items={applicationItems(report.jvm, report.app)} />
-        <LastReportSection title="HTTP" items={httpItems(http)} />
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <CollapsibleReportSection title="Servidor" items={serverItems(report.host)} defaultOpen={needsAttention(health.areas, 'HOST')} />
+        <CollapsibleReportSection title="Base de datos" items={databaseItems(report.database)} defaultOpen={needsAttention(health.areas, 'DATABASE', 'BACKUP')} />
+        <CollapsibleReportSection title="Aplicación" items={applicationItems(report.jvm, report.app)} defaultOpen={needsAttention(health.areas, 'APPLICATION')} />
+        <CollapsibleReportSection title="HTTP" items={httpItems(http)} defaultOpen={needsAttention(health.areas, 'APPLICATION')} />
       </div>
       {http.topRoutes?.length > 0 && <RoutesTable routes={http.topRoutes} />}
       {lastHour ? (
