@@ -16,6 +16,7 @@ import { inboxPath } from '../authorization/authorizationRequests';
 import { useOfferNames } from '../hooks/useOfferNames';
 import { PRICE_STATUS, REASON_MAX_LENGTH, VERSION_STATUS, amountOf, offerName, priceStatusKey } from './pricing';
 import { useCancelPriceVersion, usePriceHistory, usePrices } from './usePrices';
+import { useCan } from '@/hooks/useCan';
 
 function Breakdown({ version }) {
   const hasDiscount = amountOf(version.marketingDiscountAmount) > 0;
@@ -93,7 +94,8 @@ function HistoryTable({ priceId }) {
 export function PriceDetailPage() {
   const { priceId } = useParams();
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_pricing_and_configuration_without_approval');
+  const canCancelScheduled = useCan('billing.cancel_price_version');
   const prices = usePrices();
   const names = useOfferNames();
   const cancel = useCancelPriceVersion();
@@ -132,7 +134,7 @@ export function PriceDetailPage() {
   const status = PRICE_STATUS[statusKey];
   const current = price.currentVersion;
   const hasProposal = Boolean(price.openProposal);
-  const ctaLabel = !current ? 'Cargar el primer precio' : isDirector ? 'Publicar cambio de precio' : 'Proponer cambio de precio';
+  const ctaLabel = !current ? 'Cargar el primer precio' : appliesDirectly ? 'Publicar cambio de precio' : 'Proponer cambio de precio';
 
   async function confirmCancel(reason) {
     try {
@@ -188,7 +190,7 @@ export function PriceDetailPage() {
         <Button asChild={!hasProposal} variant="primary" disabled={hasProposal}>
           {hasProposal ? <span>{ctaLabel}</span> : <Link to={`${listPath}/${price.priceId}/nueva-version`}>{ctaLabel}</Link>}
         </Button>
-        {isDirector && price.nextScheduledVersion && (
+        {canCancelScheduled && price.nextScheduledVersion && (
           <Button variant="outline" onClick={() => setCancelling(true)}>
             Cancelar el cambio del {formatDate(price.nextScheduledVersion.effectiveFrom)}
           </Button>

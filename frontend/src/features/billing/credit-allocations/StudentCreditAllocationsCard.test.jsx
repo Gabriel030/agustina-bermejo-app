@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { StudentCreditAllocationsCard } from './StudentCreditAllocationsCard';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 
@@ -46,6 +47,7 @@ const undoneAllocation = allocation({
 function renderCard({ roles = ['DIRECTOR'], allocations = [allocation(), undoneAllocation] } = {}) {
   auth.roles = roles;
   server.use(http.get(`${API}/students/7/current-account/allocations`, () => HttpResponse.json({ allocations })));
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <>
       <Toaster />
@@ -80,6 +82,7 @@ describe('StudentCreditAllocationsCard', () => {
   it('given the request fails, when it loads, then it offers to retry', async () => {
     auth.roles = ['DIRECTOR'];
     server.use(http.get(`${API}/students/7/current-account/allocations`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })));
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<StudentCreditAllocationsCard studentId={7} />);
 
     expect(await screen.findByText('No pudimos cargar las imputaciones.')).toBeInTheDocument();

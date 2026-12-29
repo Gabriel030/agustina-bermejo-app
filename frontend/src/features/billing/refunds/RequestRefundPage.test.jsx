@@ -9,6 +9,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { RequestRefundPage } from './RequestRefundPage';
 import { studentFixture } from '@/test/fixtures/students';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ roles: ['ADMINISTRATIVO'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -84,6 +85,7 @@ async function submitAndConfirm(user, name) {
 
 function renderPage() {
   server.use(http.get(`${API}/students/7`, () => HttpResponse.json(studentFixture({ id: 7, nombre: 'Martina', apellido: 'Acosta' }))));
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
       <Route path="/:role/alumnos/:id/reembolsos/nuevo" element={<RequestRefundPage />} />
@@ -106,6 +108,14 @@ describe('RequestRefundPage', () => {
     toastMock.error.mockClear();
     mockEligibility();
     mockPreview();
+  });
+
+  it('given a subdirector, when the refund is requested, then it is applied directly like the director', async () => {
+    auth.roles = ['SUBDIRECTOR'];
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: 'Registrar reembolso' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pedir reembolso' })).not.toBeInTheDocument();
   });
 
   it('shows the maximum refundable amount', async () => {

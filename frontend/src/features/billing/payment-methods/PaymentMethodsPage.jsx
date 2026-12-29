@@ -5,12 +5,12 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAuth } from '@/context/AuthContext';
 import { PaymentMethodsAuditTab } from './PaymentMethodsAuditTab';
 import { PaymentMethodsTab } from './PaymentMethodsTab';
 import { SettingChangeDialog } from './SettingChangeDialog';
 import { pendingChanges, toSettingEntries } from './paymentMethods';
 import { useInstituteSettings } from './useInstituteSettings';
+import { useCan } from '@/hooks/useCan';
 
 function LoadingSettings() {
   return (
@@ -26,7 +26,7 @@ function LoadingSettings() {
   );
 }
 
-function SettingsContent({ settings, isDirector, onRefresh }) {
+function SettingsContent({ settings, canChange, onRefresh }) {
   const [tab, setTab] = useState('methods');
   const [drafts, setDrafts] = useState({});
   const [reviewing, setReviewing] = useState(false);
@@ -53,15 +53,15 @@ function SettingsContent({ settings, isDirector, onRefresh }) {
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="gap-4">
-      {isDirector && (
+      {canChange && (
         <TabsList variant="line">
           <TabsTrigger value="methods">Medios</TabsTrigger>
           <TabsTrigger value="audit">Historial de cambios</TabsTrigger>
         </TabsList>
       )}
       <TabsContent value="methods" className="flex flex-col gap-4">
-        <PaymentMethodsTab entries={entries} drafts={drafts} readOnly={!isDirector} onToggle={toggle} />
-        {isDirector && (
+        <PaymentMethodsTab entries={entries} drafts={drafts} readOnly={!canChange} onToggle={toggle} />
+        {canChange && (
           <ChangesBar
             changeCount={changes.length}
             info="Primero revisás qué cambia y después guardás con un motivo."
@@ -71,7 +71,7 @@ function SettingsContent({ settings, isDirector, onRefresh }) {
           />
         )}
       </TabsContent>
-      {isDirector && (
+      {canChange && (
         <TabsContent value="audit">
           <PaymentMethodsAuditTab />
         </TabsContent>
@@ -84,15 +84,14 @@ function SettingsContent({ settings, isDirector, onRefresh }) {
 }
 
 export function PaymentMethodsPage() {
-  const { usuario } = useAuth();
   const query = useInstituteSettings();
-  const isDirector = usuario?.roles?.includes('DIRECTOR') === true;
+  const canChange = useCan('platform.change_payment_methods');
 
   return (
     <PageContainer title="Medios de pago" description="Qué medios usa el instituto para cobrar.">
       {query.isPending && <LoadingSettings />}
       {query.isError && <LoadErrorState error={query.error} onRetry={() => query.refetch()} resource="los medios de pago" />}
-      {query.data && <SettingsContent settings={query.data} isDirector={isDirector} onRefresh={() => query.refetch()} />}
+      {query.data && <SettingsContent settings={query.data} canChange={canChange} onRefresh={() => query.refetch()} />}
     </PageContainer>
   );
 }

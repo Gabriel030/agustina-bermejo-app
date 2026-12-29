@@ -121,11 +121,11 @@ function entryOf(kind, payment) {
   };
 }
 
-export function menuEntriesOf(payment, isDirector) {
+export function menuEntriesOf(payment, canRevokeApproval) {
   const entries = [];
   if (payment.status === 'APPROVED') {
     if (payment.methodType !== 'CASH') entries.push(entryOf('chargeback', payment));
-    if (isDirector) entries.push(entryOf('revocation', payment));
+    if (canRevokeApproval) entries.push(entryOf('revocation', payment));
   }
   if (payment.status === 'CHARGED_BACK' && payment.chargeback && !payment.chargeback.reversedOn) {
     entries.push(entryOf('reversal', payment));

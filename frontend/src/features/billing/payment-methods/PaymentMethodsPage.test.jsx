@@ -8,6 +8,7 @@ import { server } from '@/test/mocks/server';
 import { myModulesFixture } from '@/test/fixtures/myModules';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PaymentMethodsPage } from './PaymentMethodsPage';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 const SETTINGS_URL = `${API}/institute-settings`;
@@ -75,6 +76,7 @@ describe('PaymentMethodsPage', () => {
 
   it('showsCashAndTransferWithSwitchesAndTheGatewayAsAnOffDisabledSwitch', async () => {
     serveSettings();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     expect(await screen.findByRole('switch', { name: 'Efectivo' })).toBeChecked();
@@ -89,6 +91,7 @@ describe('PaymentMethodsPage', () => {
   it('explainsTheMasterSwitchOfBillingNotificationsInATip', async () => {
     serveSettings();
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     await user.click(await screen.findByRole('button', { name: 'Más información sobre avisos de facturación' }));
@@ -99,6 +102,7 @@ describe('PaymentMethodsPage', () => {
   it('showsTheChangesBarDisabledUntilASwitchMoves', async () => {
     serveSettings();
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     const bar = await screen.findByRole('region', { name: 'Cambios por aplicar' });
@@ -116,6 +120,7 @@ describe('PaymentMethodsPage', () => {
   it('countsNoChangeWhenASwitchGoesBackToItsSavedValue', async () => {
     serveSettings();
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     await toggle(user, 'Efectivo');
@@ -130,6 +135,7 @@ describe('PaymentMethodsPage', () => {
     const puts = vi.fn();
     server.use(http.put(`${SETTINGS_URL}/payment-methods/CASH`, () => puts() ?? HttpResponse.json({})));
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     await toggle(user, 'Efectivo');
@@ -143,6 +149,7 @@ describe('PaymentMethodsPage', () => {
   it('keepsTheDraftAndTheSwitchesUntouchedOnTheServerUntilTheChangeIsConfirmed', async () => {
     serveSettings();
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     const dialog = await openDialogFor(user, 'Efectivo');
@@ -175,6 +182,7 @@ describe('PaymentMethodsPage', () => {
       }),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     await toggle(user, 'Efectivo');
@@ -213,6 +221,7 @@ describe('PaymentMethodsPage', () => {
       http.put(`${SETTINGS_URL}/payment-methods/BANK_TRANSFER`, rejectWith(409, { code: 'LAST_DIGITAL_PAYMENT_METHOD_REQUIRED', details: { openOnlineInvoices: 2 } })),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     await toggle(user, 'Efectivo');
@@ -232,6 +241,7 @@ describe('PaymentMethodsPage', () => {
   it('requiresAReasonOfFiveToFiveHundredCharactersWithACounter', async () => {
     serveSettings();
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     const dialog = await openDialogFor(user, 'Efectivo');
@@ -261,6 +271,7 @@ describe('PaymentMethodsPage', () => {
       }),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     const dialog = await openDialogFor(user, 'Efectivo');
@@ -284,6 +295,7 @@ describe('PaymentMethodsPage', () => {
       }),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     const dialog = await openDialogFor(user, 'Avisos de facturación');
@@ -303,6 +315,7 @@ describe('PaymentMethodsPage', () => {
       ),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     const dialog = await openDialogFor(user, 'Transferencia');
@@ -335,6 +348,7 @@ describe('PaymentMethodsPage', () => {
       }),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     const dialog = await openDialogFor(user, 'Efectivo');
@@ -352,6 +366,7 @@ describe('PaymentMethodsPage', () => {
   it('showsTheScreenInReadOnlyModeForTheAdministrativeWithASingleBannerAndNoAuditTab', async () => {
     auth.usuario = { roles: ['ADMINISTRATIVO'] };
     serveSettings();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     expect(await screen.findByText('Los cambios los hace el ADMIN.')).toBeInTheDocument();
@@ -365,6 +380,7 @@ describe('PaymentMethodsPage', () => {
   it('listsTheRequirementsToChargeByCardWithTheBillingModeState', async () => {
     serveSettings();
     server.use(http.get('http://localhost:8080/me/modules', () => HttpResponse.json(myModulesFixture('FULL'))));
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     expect(await screen.findByText('Qué hace falta para cobrar con tarjeta')).toBeInTheDocument();
@@ -380,6 +396,7 @@ describe('PaymentMethodsPage', () => {
         return HttpResponse.json(settings());
       }),
     );
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     expect(screen.getByLabelText('Cargando medios de pago')).toHaveAttribute('aria-busy', 'true');
@@ -393,6 +410,7 @@ describe('PaymentMethodsPage', () => {
       http.get(SETTINGS_URL, () => (fail ? HttpResponse.json({ code: 'INTERNAL_ERROR', retryable: false }, { status: 500 }) : HttpResponse.json(settings()))),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     expect(await screen.findByText('No pudimos cargar los medios de pago')).toBeInTheDocument();
@@ -405,6 +423,7 @@ describe('PaymentMethodsPage', () => {
   it('listsTheAuditWithWhoWhenAndWhyAndFiltersByWhatChanged', async () => {
     serveSettings();
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     await user.click(await screen.findByRole('tab', { name: 'Historial de cambios' }));
@@ -424,6 +443,7 @@ describe('PaymentMethodsPage', () => {
     serveSettings();
     server.use(http.get(AUDIT_URL, () => HttpResponse.json({ code: 'INTERNAL_ERROR', retryable: false }, { status: 500 })));
     const user = userEvent.setup();
+    server.use(permissionsOf(() => auth.usuario.roles));
     renderWithProviders(<PaymentMethodsPage />);
 
     await user.click(await screen.findByRole('tab', { name: 'Historial de cambios' }));

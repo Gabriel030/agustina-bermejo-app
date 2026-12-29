@@ -6,6 +6,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { FinancieroTab } from './FinancieroTab';
 import { myModulesFixture } from '@/test/fixtures/myModules';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 
@@ -23,6 +24,7 @@ function mockStudent({ obligations, exemptions = [], courses = [], discounts = [
 
 describe('FinancieroTab', () => {
   it('stays as coming soon for roles that cannot grant exemptions', async () => {
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancieroTab studentId={9} />);
 
     expect(await screen.findByText('Disponible próximamente')).toBeInTheDocument();
@@ -38,6 +40,7 @@ describe('FinancieroTab', () => {
       }),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancieroTab studentId={9} puedeHabilitar roleBase="director" />);
 
     await user.click(await screen.findByRole('button', { name: 'Permitir inscripción sin matrícula 1' }));
@@ -66,6 +69,7 @@ describe('FinancieroTab', () => {
       return new HttpResponse(null, { status: 204 });
     }));
     const user = userEvent.setup();
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancieroTab studentId={9} puedeHabilitar roleBase="director" />);
 
     expect(await screen.findByText('Habilitado sin pagar')).toBeInTheDocument();
@@ -84,6 +88,7 @@ describe('FinancieroTab', () => {
 
   it('shows an empty state when the career has no enrollment fee configured', async () => {
     mockStudent({ obligations: [] });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancieroTab studentId={9} puedeHabilitar roleBase="director" />);
 
     expect(await screen.findByText('Sin matrícula configurada')).toBeInTheDocument();
@@ -91,6 +96,7 @@ describe('FinancieroTab', () => {
 
   it('shows the discounts of the only enrollment and offers to grant one', async () => {
     mockStudent({ obligations: [], discounts: [] });
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancieroTab studentId={9} puedeHabilitar roleBase="director" />);
 
     expect(await screen.findByText('Inscripción:')).toBeInTheDocument();
@@ -115,17 +121,18 @@ describe('FinancieroTab', () => {
         ])),
     );
     const user = userEvent.setup();
+    server.use(permissionsOf(() => ['administrativo']));
     renderWithProviders(<FinancieroTab studentId={9} puedeHabilitar roleBase="administrativo" />);
 
     expect(await screen.findByText('Matrícula 1 del año')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Proponer descuento' })).toHaveAttribute('href', '/administrativo/alumnos/9/descuentos/nuevo?enrollment=program-4');
+    expect((await screen.findByRole('link', { name: 'Proponer descuento' }))).toHaveAttribute('href', '/administrativo/alumnos/9/descuentos/nuevo?enrollment=program-4');
     await user.click(screen.getByRole('combobox', { name: 'Inscripción' }));
     await user.click(await screen.findByRole('option', { name: 'Primeros Auxilios · curso' }));
 
     expect(await screen.findByText('Ingreso Primeros Auxilios')).toBeInTheDocument();
     expect(screen.getByText('1 de 2')).toBeInTheDocument();
     expect(screen.queryByText('Matrícula 1 del año')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Proponer descuento' })).toHaveAttribute('href', '/administrativo/alumnos/9/descuentos/nuevo?enrollment=course-11');
+    expect((await screen.findByRole('link', { name: 'Proponer descuento' }))).toHaveAttribute('href', '/administrativo/alumnos/9/descuentos/nuevo?enrollment=course-11');
   });
 });
 
@@ -140,6 +147,7 @@ describe('FinancieroTab — mirror mode', () => {
         return HttpResponse.json([]);
       }),
     );
+    server.use(permissionsOf(() => ['director']));
     renderWithProviders(<FinancieroTab studentId={9} puedeHabilitar roleBase="director" />);
 
     expect(await screen.findByRole('heading', { name: 'Descuentos' })).toBeInTheDocument();
