@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -23,7 +24,10 @@ const API = 'http://localhost:8080';
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
+let renderedRole = 'administrativo';
+
 function renderSheet(role, sheet = closureSheet()) {
+  renderedRole = role;
   mockClosureSheetEndpoints(server, sheet);
   return renderWithProviders(
     <Routes>
@@ -38,6 +42,10 @@ const confirmedSheet = () => closureSheet({ status: 'TEACHER_CONFIRMED', availab
 function rowOf(name) {
   return screen.getByRole('rowheader', { name }).closest('tr');
 }
+
+beforeEach(() => {
+  server.use(permissionsOf(() => [renderedRole]));
+});
 
 describe('StaffClosureSheet', () => {
   it('offersTheSharedBackLinkToTheClosuresList', async () => {

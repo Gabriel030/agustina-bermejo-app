@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -52,6 +53,7 @@ const SECTIONS = [
 function mockStudent({ programs = [PROGRAM_ENROLLMENT], courses = [] } = {}) {
   const gradeRequests = [];
   server.use(
+    permissionsOf(() => auth.roles),
     http.get(`${API}/students/9`, () => HttpResponse.json(studentFixture({ id: 9, nombre: 'Valentina', apellido: 'Suárez', status: 'ACTIVE' }))),
     http.get(`${API}/students/9/program-enrollments`, () => HttpResponse.json(programs)),
     http.get(`${API}/students/9/course-enrollments`, () => HttpResponse.json(courses)),
@@ -98,6 +100,7 @@ function renderLegajo() {
 function mockRegularity(overrides) {
   const requests = [];
   server.use(
+    permissionsOf(() => auth.roles),
     http.get(`${API}/regular-certificates/eligibility`, ({ request }) => {
       requests.push(new URL(request.url).search);
       return HttpResponse.json({
@@ -162,6 +165,7 @@ describe('LegajoAlumno academic and evaluation tabs', () => {
     mockStudent();
     mockRegularity();
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9/program-enrollments`, () =>
         HttpResponse.json([completed ? { ...PROGRAM_ENROLLMENT, enrollmentDate: '2023-03-14T10:00:00', cohortCode: '2023-1C' } : PROGRAM_ENROLLMENT]),
       ),
@@ -204,6 +208,7 @@ describe('LegajoAlumno academic and evaluation tabs', () => {
     mockStudent();
     mockRegularity();
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/program-enrollments/4/cohort-suggestion`, () => HttpResponse.json({ cohortCode: '2023-1C', enrollmentDate: '2023-03-14' })),
       http.post(`${API}/program-enrollments/4/cohort`, () => HttpResponse.json({ code: 'INTERNAL_ERROR', retryable: false }, { status: 500 })),
     );
@@ -344,7 +349,7 @@ describe('LegajoAlumno academic and evaluation tabs', () => {
 
   it('offers a retry when the progress cannot be loaded', async () => {
     mockStudent();
-    server.use(http.get(`${API}/program-enrollments/4/progress`, () => HttpResponse.json({ message: 'boom' }, { status: 500 })));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/4/progress`, () => HttpResponse.json({ message: 'boom' }, { status: 500 })));
     const user = userEvent.setup();
     renderLegajo();
 

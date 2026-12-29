@@ -49,8 +49,13 @@ export function useReactivarPersonal(personId) {
 }
 
 export function useResetPersonalPassword(personId) {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () =>
       apiFetch(`/staff/${personId}/reset-password`, { method: 'POST' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['personal'] });
+      queryClient.invalidateQueries({ queryKey: ['personal', personId] });
+    },
   });
 }

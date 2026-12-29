@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { PageContainer } from '@/components/PageContainer';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { TableToolbar } from '@/components/table/TableToolbar';
-import { useAuth } from '@/context/AuthContext';
 import { describeError } from '@/api/describeError';
 import { IssueSelectedButton } from '@/features/graduation/certificates/components/IssueSelectedButton';
 import { useGraduationCertificateCounts } from '@/features/graduation/certificates/hooks/useGraduationCertificateCounts';
@@ -31,9 +31,8 @@ import {
 } from '@/features/graduation/certificates/lib/staffGraduationCertificates';
 
 export function StaffGraduationCertificates() {
-  const { usuario } = useAuth();
-  const isDirector = (usuario?.roles ?? []).includes('DIRECTOR');
-  const pendingReviews = usePendingImportedReviewCount({ enabled: isDirector });
+  const canReviewImported = useCan('graduation.review_imported_certificate');
+  const pendingReviews = usePendingImportedReviewCount({ enabled: canReviewImported });
   const [view, setView] = useState('eligible');
   const [filters, setFilters] = useState([]);
   const [query, setQuery] = useState('');
@@ -191,7 +190,7 @@ export function StaffGraduationCertificates() {
           pressed={view === 'issued'}
           onClick={() => setView('issued')}
         />
-        {isDirector && (
+        {canReviewImported && (
           <KpiFilterChip
             variant="segmented"
             label={reviewLabel}
@@ -205,7 +204,7 @@ export function StaffGraduationCertificates() {
 
       {view === 'eligible' && eligibleView}
       {view === 'issued' && <IssuedCertificatesTable />}
-      {view === 'review' && isDirector && <ImportedReviewPanel />}
+      {view === 'review' && canReviewImported && <ImportedReviewPanel />}
 
       <EligibleBatchConfirmDialog
         rows={issuance}

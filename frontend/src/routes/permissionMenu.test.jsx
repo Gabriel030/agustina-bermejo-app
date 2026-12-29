@@ -34,6 +34,7 @@ describe.each(FILTERED_ROLES)('menu of %s following the permission grid', (role)
   });
 
   it('shows every screen when the role holds all the permissions', async () => {
+    server.use(grants(allScreenPermissionCodes()));
     const { result } = renderMenu(role);
 
     await waitFor(() => mappedSlugsOf(role).forEach((slug) => expect(hrefsOf(result)).toContain(`/${role}/${slug}`)));

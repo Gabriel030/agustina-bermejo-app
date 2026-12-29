@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { Card } from '@/components/Card';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { Button } from '@/components/ui/button';
@@ -58,7 +59,8 @@ function ReopenBar({ pending, onReopen }) {
 }
 
 export function ClosureActionBar({ role, sheet, pending, onApprove, onReopen }) {
+  const canReopen = useCan('evaluation.reopen_commission_closure');
   if (role === 'administrativo' && sheet.status !== 'CLOSED') return <ApproveBar sheet={sheet} pending={pending} onApprove={onApprove} />;
-  if (role === 'director' && sheet.status === 'CLOSED') return <ReopenBar pending={pending} onReopen={onReopen} />;
+  if (canReopen && sheet.status === 'CLOSED') return <ReopenBar pending={pending} onReopen={onReopen} />;
   return null;
 }

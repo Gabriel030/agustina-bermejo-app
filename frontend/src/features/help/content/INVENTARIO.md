@@ -176,7 +176,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `firmantes` | administrativo, subdirector, director | administrativo, subdirector, director | exams-and-graduation/certificate-template-and-signatories | I |  |
 | `gestion-academica` | administrativo, subdirector, director | administrativo, subdirector, director | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
-| `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan | F |  |
+| `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan, set-up-school-year/correct-study-plan, set-up-school-year/deactivate-career-and-cohort | F |  |
 | `gestion-academica/planes/:planId/resolucion` | administrativo, director | — | set-up-school-year/resolution-and-plan-mapping | F |  |
 | `gestion-academica/asignar-evaluacion` | administrativo, director | — | set-up-school-year/subject-evaluation | F |  |
 | `gestion-academica/carreras/:id/editar` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |

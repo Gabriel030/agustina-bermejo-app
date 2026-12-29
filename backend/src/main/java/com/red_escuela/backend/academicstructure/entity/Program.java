@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import com.red_escuela.backend.academicstructure.domain.ProgramDuration;
 import java.util.Objects;
 import com.red_escuela.backend.academicstructure.domain.AttendanceRegime;
 import com.red_escuela.backend.academicstructure.domain.CatalogArea;
@@ -52,6 +53,9 @@ public class Program {
 
     @Column(name = "total_years")
     private Integer totalYears;
+
+    @Column(name = "total_months")
+    private Integer totalMonths;
 
     @Builder.Default
     @Column(name = "total_credits_required", nullable = false)
@@ -155,6 +159,7 @@ public class Program {
 
     public void adoptCurriculumTotals(CurriculumPlan plan) {
         this.totalYears = plan.getTotalYears();
+        this.totalMonths = plan.getTotalMonths();
         this.usesCredits = plan.isUsesCredits();
         this.totalCreditsRequired = plan.getTotalCreditsRequired();
         this.totalHoursRequired = plan.getTotalHoursRequired();
@@ -163,4 +168,15 @@ public class Program {
     public void assignCatalogArea(CatalogArea area) {
         this.catalogArea = area;
     }
+
+    public Integer durationInMonths() {
+        return ProgramDuration.monthsFor(totalYears, totalMonths);
+    }
+
+    @PrePersist
+    @PreUpdate
+    void alignDurationWithYears() {
+        totalMonths = durationInMonths();
+    }
+
 }

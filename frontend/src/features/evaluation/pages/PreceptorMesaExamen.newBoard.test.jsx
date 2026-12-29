@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -14,6 +15,7 @@ globalThis.ResizeObserver ??= class {
 };
 
 function renderList(role, route = '/preceptor/mesas-de-examen') {
+  server.use(permissionsOf(() => [role]));
   server.use(http.get(`${API}/exam-boards`, () => HttpResponse.json([])));
   return renderWithProviders(<PreceptorMesaExamen role={role} />, { route });
 }

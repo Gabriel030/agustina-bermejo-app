@@ -7,6 +7,7 @@ import { Route, Routes } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ReminderSettingsPage } from './ReminderSettingsPage';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 const SCHEDULES = `${API}/billing-configuration/collection-reminder-schedules`;
@@ -97,6 +98,7 @@ beforeEach(() => {
 });
 
 function renderPage(route = '/administrativo/recordatorios-de-pago') {
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
       <Route path="/:role/recordatorios-de-pago" element={<ReminderSettingsPage />} />

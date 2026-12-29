@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { StudentDiscountsSection } from './StudentDiscountsSection';
 import { API, money } from './discountFixtures';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
@@ -88,6 +89,7 @@ function mockDiscounts(items) {
 }
 
 function renderSection(roleBase = 'director') {
+  server.use(permissionsOf(() => [roleBase]));
   return renderWithProviders(<StudentDiscountsSection studentId={9} enrollment={ENROLLMENT} roleBase={roleBase} />);
 }
 

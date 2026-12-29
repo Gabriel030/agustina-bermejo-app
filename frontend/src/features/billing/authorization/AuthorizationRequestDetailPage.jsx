@@ -36,6 +36,7 @@ import {
   requesterRoleLabel,
   requestActionErrorMessage,
 } from './authorizationRequests';
+import { useCan } from '@/hooks/useCan';
 
 const EFFECT_DOT = {
   SUCCESS: 'bg-success',
@@ -160,6 +161,7 @@ export function AuthorizationRequestDetailPage() {
   const { id } = useParams();
   const { usuario } = useAuth();
   const { roleBase } = useActiveRole();
+  const decides = useCan('billing.decide_authorization_request');
   const inboxHref = inboxPath(roleBase);
 
   const detailQuery = useAuthorizationRequest(id);
@@ -187,7 +189,7 @@ export function AuthorizationRequestDetailPage() {
   const { request } = detail;
   const pending = request.status === 'PENDING';
   const own = isRequester(request, usuario);
-  const canDecide = canDecideRequest(request, usuario);
+  const canDecide = canDecideRequest(request, usuario, decides);
   const status = displayStatus(request);
   const due = dueInfo(request.expiresOn);
   const approveLabel = request.amount ? `Aprobar ${formatMoney(request.amount)}` : 'Aprobar';
@@ -289,7 +291,7 @@ export function AuthorizationRequestDetailPage() {
       {pending && own && (
         <ActionBar
           title="Esperando a la dirección"
-          subtitle={roleBase === 'director' ? 'Lo tiene que decidir otra persona de dirección.' : 'Mientras siga pendiente, podés retirarlo.'}
+          subtitle={decides ? 'Lo tiene que decidir otra persona de dirección.' : 'Mientras siga pendiente, podés retirarlo.'}
         >
           <Button type="button" variant="outline" className="min-h-11 text-danger" onClick={() => setWithdrawOpen(true)}>
             Retirar pedido

@@ -26,6 +26,7 @@ import {
   formatRange,
   typeLabel,
 } from './discountLabels';
+import { useCan } from '@/hooks/useCan';
 
 function ReadOnlyField({ label, value }) {
   const id = `detail-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`;
@@ -59,7 +60,7 @@ export function DiscountDefinitionDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
   const query = useDiscountDefinition(id);
   const names = useOfferNames();
   const [closing, setClosing] = useState(false);
@@ -86,7 +87,7 @@ export function DiscountDefinitionDetailPage() {
     : null;
   const scope = [scopeLabel(definition, names), cohortLabel].filter(Boolean).join(' · ');
   const noun = promotion ? 'promoción' : 'descuento';
-  const closeLabel = isDirector ? `Cerrar ${noun}` : 'Proponer cierre';
+  const closeLabel = appliesDirectly ? `Cerrar ${noun}` : 'Proponer cierre';
 
   return (
     <PageContainer title={definition.name}>
@@ -109,7 +110,7 @@ export function DiscountDefinitionDetailPage() {
             </span>
           </div>
           {!closed && (
-            <Button type="button" variant={isDirector ? 'destructive' : 'outline'} onClick={() => setClosing(true)}>
+            <Button type="button" variant={appliesDirectly ? 'destructive' : 'outline'} onClick={() => setClosing(true)}>
               {closeLabel}
             </Button>
           )}
@@ -142,7 +143,7 @@ export function DiscountDefinitionDetailPage() {
         <CloseDefinitionDialog
           open
           definition={definition}
-          isDirector={isDirector}
+          appliesDirectly={appliesDirectly}
           onClose={() => setClosing(false)}
           onClosed={() => navigate(listPath)}
           onSeeRequests={() => navigate(inboxPath(roleBase))}

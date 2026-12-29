@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -16,6 +17,7 @@ const API = 'http://localhost:8080';
 
 beforeEach(() => {
   server.use(
+    permissionsOf(() => authMock.roles),
     http.get(`${API}/students/cohort-codes`, () => HttpResponse.json([])),
     http.get(`${API}/prospects`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
   );
@@ -53,6 +55,7 @@ async function openProspectsTab(user) {
 describe('PadronAlumnos prospects tab', () => {
   it('lists the missing documents of each prospect', async () => {
     server.use(
+      permissionsOf(() => authMock.roles),
       http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
       http.get(`${API}/prospects`, () =>
         HttpResponse.json(prospectsPage([prospect(), prospect({ id: 6, nombre: 'Beto', apellido: 'Gil', email: 'beto@demo.test', missingDocuments: [] })])),
@@ -70,6 +73,7 @@ describe('PadronAlumnos prospects tab', () => {
   it('sends the search text and the page to the server and shows the results', async () => {
     const requests = [];
     server.use(
+      permissionsOf(() => authMock.roles),
       http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
       http.get(`${API}/prospects`, ({ request }) => {
         const params = new URL(request.url).searchParams;
@@ -97,6 +101,7 @@ describe('PadronAlumnos prospects tab', () => {
 
   it('shows the search empty state when no prospect matches', async () => {
     server.use(
+      permissionsOf(() => authMock.roles),
       http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
       http.get(`${API}/prospects`, () => HttpResponse.json(prospectsPage([]))),
     );
@@ -110,6 +115,7 @@ describe('PadronAlumnos prospects tab', () => {
 
   it('shows the empty state when there are no prospects', async () => {
     server.use(
+      permissionsOf(() => authMock.roles),
       http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
       http.get(`${API}/prospects`, () => HttpResponse.json(prospectsPage([]))),
     );
@@ -123,6 +129,7 @@ describe('PadronAlumnos prospects tab', () => {
   it('shows a retryable error when the prospects cannot be loaded', async () => {
     let attempts = 0;
     server.use(
+      permissionsOf(() => authMock.roles),
       http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })),
       http.get(`${API}/prospects`, ({ request }) => {
         if (new URL(request.url).searchParams.get('size') !== '10') return HttpResponse.json(prospectsPage([]));
@@ -160,7 +167,7 @@ function student(overrides = {}) {
 }
 
 function serveStudents(items) {
-  server.use(http.get(`${API}/students`, () => HttpResponse.json(prospectsPage(items))));
+  server.use(permissionsOf(() => authMock.roles), http.get(`${API}/students`, () => HttpResponse.json(prospectsPage(items))));
 }
 
 const SIGNAL_TEXTS = ['Asistencia en riesgo', 'Libre por inasistencias', 'Email sin verificar', 'Documentación pendiente'];
@@ -219,6 +226,7 @@ describe('PadronAlumnos active student signals', () => {
     authMock.roles = ['PRECEPTOR'];
     let attempts = 0;
     server.use(
+      permissionsOf(() => authMock.roles),
       http.get(`${API}/students`, () => {
         attempts += 1;
         return attempts === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(prospectsPage([student()]));
@@ -264,7 +272,7 @@ describe('PadronAlumnos withdrawn students', () => {
 describe('PadronAlumnos new student button', () => {
   it.each([['DIRECTOR'], ['PRECEPTOR'], ['ADMINISTRATIVO']])('is visible for %s', async (role) => {
     authMock.roles = [role];
-    server.use(http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })));
+    server.use(permissionsOf(() => authMock.roles), http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })));
     renderWithProviders(<PadronAlumnos />);
 
     expect(await screen.findByRole('button', { name: 'Nuevo alumno' })).toBeInTheDocument();
@@ -272,7 +280,7 @@ describe('PadronAlumnos new student button', () => {
 
   it('is hidden for a teacher', async () => {
     authMock.roles = ['DOCENTE'];
-    server.use(http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })));
+    server.use(permissionsOf(() => authMock.roles), http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 25, totalElements: 0 })));
     renderWithProviders(<PadronAlumnos />);
 
     await screen.findByText('Padrón de alumnos del instituto.');

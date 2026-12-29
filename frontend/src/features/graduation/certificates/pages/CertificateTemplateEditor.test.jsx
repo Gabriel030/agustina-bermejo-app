@@ -1,4 +1,5 @@
 import { signatorySummary } from '@/test/fixtures/signatories';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -55,6 +56,10 @@ function pngFile(name = 'logo.png', size = 1024) {
 async function findTitleField() {
   return screen.findByLabelText('Título del certificado');
 }
+
+beforeEach(() => {
+  server.use(permissionsOf(() => auth.roles));
+});
 
 describe('CertificateTemplateEditor', () => {
   beforeEach(() => {

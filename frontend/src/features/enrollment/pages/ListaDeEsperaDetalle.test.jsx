@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -31,7 +32,7 @@ const queue = {
 };
 
 function renderDetail(role = 'administrativo') {
-  server.use(http.get(`${API}/waitlists/PROGRAM_SECTION/1`, () => HttpResponse.json(queue)));
+  server.use(permissionsOf(() => [role]), http.get(`${API}/waitlists/PROGRAM_SECTION/1`, () => HttpResponse.json(queue)));
   return renderWithProviders(
     <>
       <Routes>

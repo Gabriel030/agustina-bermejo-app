@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import com.red_escuela.backend.academicstructure.domain.ProgramDuration;
 import com.red_escuela.backend.academicstructure.domain.CohortIntake;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import jakarta.persistence.*;
@@ -51,6 +52,9 @@ public class ProgramCohort {
     @Column(name = "cursada_start", nullable = false)
     private LocalDate cursadaStart;
 
+    @Column(name = "expected_graduation_on")
+    private LocalDate expectedGraduationOn;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by_id", nullable = false)
     private Person createdBy;
@@ -63,6 +67,11 @@ public class ProgramCohort {
 
     @Column(name = "deactivated_at")
     private LocalDateTime deactivatedAt;
+
+    public void scheduleExpectedGraduation() {
+        this.expectedGraduationOn = ProgramDuration.expectedGraduationOn(cursadaStart, plan.durationInMonths())
+                .orElse(null);
+    }
 
     public boolean isOpen() {
         return openedAt != null;

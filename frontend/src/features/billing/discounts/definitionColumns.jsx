@@ -17,7 +17,7 @@ import {
 
 const TYPE_TONE = { SCHOLARSHIP: 'accent', ANNUAL_UPFRONT: 'neutral', EARLY_PAYMENT: 'accent' };
 
-function closeActionColumn({ isDirector, onClose }) {
+function closeActionColumn({ appliesDirectly, onClose }) {
   return {
     id: 'action',
     header: '',
@@ -26,13 +26,13 @@ function closeActionColumn({ isDirector, onClose }) {
     cell: ({ row }) =>
       row.original.status === 'CLOSED' ? null : (
         <Button type="button" variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={() => onClose(row.original)}>
-          {isDirector ? 'Cerrar' : 'Proponer cierre'}
+          {appliesDirectly ? 'Cerrar' : 'Proponer cierre'}
         </Button>
       ),
   };
 }
 
-export function buildCatalogColumns({ basePath, isDirector, onClose }) {
+export function buildCatalogColumns({ basePath, appliesDirectly, onClose }) {
   return [
     {
       id: 'name',
@@ -76,11 +76,11 @@ export function buildCatalogColumns({ basePath, isDirector, onClose }) {
       meta: { filterable: true, filterTitle: 'estado', filterLabel: (key) => DEFINITION_STATUS[key]?.label ?? key },
       cell: ({ row }) => <DiscountStatusPill entry={row.original} />,
     },
-    closeActionColumn({ isDirector, onClose }),
+    closeActionColumn({ appliesDirectly, onClose }),
   ];
 }
 
-export function buildPromotionColumns({ basePath, names, isDirector, onClose }) {
+export function buildPromotionColumns({ basePath, names, appliesDirectly, onClose }) {
   return [
     {
       id: 'name',
@@ -127,6 +127,6 @@ export function buildPromotionColumns({ basePath, names, isDirector, onClose }) 
       cell: ({ row }) => <PromotionStatusPill status={row.original.cohortPromotionStatus} />,
       meta: { filterable: true, filterTitle: 'estado', filterLabel: (key) => COHORT_PROMOTION_STATUS[key]?.label ?? key },
     },
-    closeActionColumn({ isDirector, onClose }),
+    closeActionColumn({ appliesDirectly, onClose }),
   ];
 }
