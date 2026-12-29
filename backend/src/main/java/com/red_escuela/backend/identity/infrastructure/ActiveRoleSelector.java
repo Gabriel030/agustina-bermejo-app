@@ -8,11 +8,8 @@ import java.util.Optional;
 
 final class ActiveRoleSelector {
 
-    private static final String PLATFORM_ROLE = "PLATFORM_ADMIN";
-
     private static final Comparator<Role> DEFAULT_ORDER = Comparator
-            .comparing((Role role) -> PLATFORM_ROLE.equals(role.getName()))
-            .thenComparingInt(Role::getDisplayOrder)
+            .comparingInt(Role::getDisplayOrder)
             .thenComparing(Role::getName);
 
     private ActiveRoleSelector() {

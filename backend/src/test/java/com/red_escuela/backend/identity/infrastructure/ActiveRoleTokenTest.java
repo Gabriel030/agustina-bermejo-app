@@ -19,8 +19,8 @@ class ActiveRoleTokenTest {
     }
 
     @Test
-    void platformRoleIsNeverTheDefaultWhenAnotherRoleExists() {
-        assertThat(activeRoleOf(personWith(role("PLATFORM_ADMIN", 0), role("DOCENTE", 5)), null)).isEqualTo("DOCENTE");
+    void platformRoleIsNotTheDefaultWhenAnInstituteRoleExists() {
+        assertThat(activeRoleOf(personWith(role("PLATFORM_ADMIN", 7), role("DOCENTE", 5)), null)).isEqualTo("DOCENTE");
     }
 
     @Test
