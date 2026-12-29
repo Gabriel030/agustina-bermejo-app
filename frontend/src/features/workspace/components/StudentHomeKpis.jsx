@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { Clock, RefreshCw, Star } from 'lucide-react';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Skeleton } from '@/components/Skeleton';
@@ -30,13 +29,10 @@ export function StudentHomeKpis({ activeCount, progress, programName, hasSeveral
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <StatCard label={<StatLabel icon={Clock}>Materias en curso</StatLabel>}>
+      <StatCard label={<StatLabel icon={Clock}>Materias en curso</StatLabel>} to="/alumno/mis-carreras" hint="Ver mis materias">
         <div className="font-heading text-size-22 font-bold text-ink">{activeCount}</div>
-        <Button asChild variant="link" size="inline" className="min-h-11 text-size-12 font-bold">
-          <Link to="/alumno/mis-carreras">Ver mis materias</Link>
-        </Button>
       </StatCard>
-      <StatCard label={<StatLabel icon={Star}>{usesCredits || progressFailed ? 'Créditos' : 'Obligatorias pendientes'}</StatLabel>}>
+      <StatCard label={<StatLabel icon={Star}>{usesCredits || progressFailed ? 'Créditos' : 'Obligatorias pendientes'}</StatLabel>} to={progressFailed ? undefined : '/alumno/mis-carreras?tab=plan-de-estudio'}>
         {progressFailed ? (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-size-13 font-semibold text-danger-ink">No pudimos cargar tus créditos</span>

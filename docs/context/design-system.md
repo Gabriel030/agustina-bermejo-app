@@ -161,3 +161,10 @@ Estado al 5-dic-2026, verificado contra el código de develop. Facturación qued
 - Filtro por riesgo del roster (`StaffSectionRoster`) en móvil: backlog del planificador sin reproducir en el código (`DataTable` ofrece filtros en tarjetas).
 - Tablas con `ui/table` directa (13 archivos, entre ellos la grilla de notas de DC-21) y 3 columnas para los chips segmentados a 390 px.
 - Facturación: fuera de la épica por DC-01.
+
+## Resúmenes y filas que llevan al detalle
+
+- Una `StatCard` cuyo dato se ve en otra pantalla o sección recibe `to`, con el filtro ya aplicado si corresponde. Sin destino o sin permiso no recibe `to`: no es clickeable ni muestra la flecha. Las que filtran en la misma pantalla siguen siendo `KpiFilterChip`.
+- Una fila de `DataTable` con detalle natural recibe `onRowClick`; si solo algunas filas lo tienen, además `isRowClickable`. La tabla resuelve teclado (Enter o espacio), foco visible y flecha, e ignora los clics en enlaces, botones y menús.
+- Una `StatCard` con `to` no lleva botones ni enlaces adentro.
+- Si la fila tiene varios destinos posibles (una materia en varias carreras), la fila no navega y cada destino es un enlace en su celda.
