@@ -1,5 +1,13 @@
 package com.red_escuela.backend.billing.annualupfront.controller;
 
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.red_escuela.backend.shared.domain.Currency;
+import com.red_escuela.backend.billing.reporting.domain.CountValue;
+import com.red_escuela.backend.billing.reporting.domain.MonthRange;
+import com.red_escuela.backend.billing.reporting.domain.MetricFilter;
+import com.red_escuela.backend.billing.reporting.service.AnnualUpfrontDiscardsMetricQuery;
 import tools.jackson.databind.JsonNode;
 import com.red_escuela.backend.billing.discount.DiscountDraftBuilder;
 import com.red_escuela.backend.billing.discount.domain.DiscountDefinition;
@@ -22,6 +30,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Tag("D-198")
 @Tag("D-286")
 class DiscardAnnualUpfrontRequestIT extends AbstractAnnualUpfrontRequestIT {
+
+    @Autowired
+    private AnnualUpfrontDiscardsMetricQuery discardsMetric;
 
     private JsonNode requestOf(IssuingScenarioFactory.Learner someLearner, String token) throws Exception {
         return objectMapper.readTree(requestOf(someLearner, true, "v1", UUID.randomUUID().toString(), token, 201).getResponse().getContentAsString());
@@ -53,6 +64,12 @@ class DiscardAnnualUpfrontRequestIT extends AbstractAnnualUpfrontRequestIT {
         assertThat(count("select count(*) from student_discount where origin = 'ANNUAL_UPFRONT_REQUEST' and status = 'REVOKED' and program_enrollment_id = " + learner.programEnrollmentId()))
                 .isEqualTo(1);
         assertThat(count("select count(*) from student_discount where status = 'ACTIVE' and origin = 'ANNUAL_UPFRONT_REQUEST' and program_enrollment_id = " + learner.programEnrollmentId())).isZero();
+        YearMonth decidedMonth = YearMonth.from(jdbc.queryForObject("select decided_at from annual_upfront_request where id = ?", LocalDateTime.class, requestId));
+        MetricFilter filter = new MetricFilter(new MonthRange(decidedMonth, decidedMonth), Currency.ARS, null, null, null);
+        assertThat(discardsMetric.findSeries(filter).series())
+                .filteredOn(series -> series.key().equals("cancelledByStudent"))
+                .singleElement()
+                .satisfies(series -> assertThat(series.values()).containsExactly(new CountValue(1)));
     }
 
     @Test
@@ -129,6 +146,20 @@ class DiscardAnnualUpfrontRequestIT extends AbstractAnnualUpfrontRequestIT {
         assertThat(count("select count(*) from student_discount where discount_definition_id = " + promotion.getId() + " and status = 'ACTIVE' and program_enrollment_id = " + next.programEnrollmentId()))
                 .isEqualTo(1);
         assertThat(count("select count(*) from student_discount where discount_definition_id = " + promotion.getId() + " and status = 'ACTIVE'")).isEqualTo(1);
+    }
+
+    @Test
+    @Tag("D-446")
+    void afterThreeDiscardedRequestsTheFourthIsStillCreated() throws Exception {
+        String token = studentToken();
+        for (int attempt = 0; attempt < 3; attempt++) {
+            discard(requestOf(learner, token).get("id").asLong(), token, 200);
+        }
+
+        JsonNode fourth = requestOf(learner, token);
+
+        assertThat(fourth.get("status").asString("")).isEqualTo("AWAITING_PAYMENT");
+        assertThat(count("select count(*) from annual_upfront_request where program_enrollment_id = " + learner.programEnrollmentId() + " and status = 'DISCARDED'")).isEqualTo(3);
     }
 
     @Test

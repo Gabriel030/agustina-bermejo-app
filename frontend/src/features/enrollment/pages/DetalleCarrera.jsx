@@ -117,6 +117,7 @@ export function DetalleCarrera() {
         </CatalogBlock>
       )}
 
+      <CatalogTextSection heading="Título que otorga" text={programa.awardedTitle} />
       <CatalogTextSection heading="Perfil del egresado" text={programa.graduationProfile} />
       <CatalogTextSection heading="Requisitos de ingreso" text={programa.admissionRequirements} />
 

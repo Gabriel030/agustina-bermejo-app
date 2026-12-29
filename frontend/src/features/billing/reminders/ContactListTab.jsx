@@ -1,6 +1,6 @@
 import { CircleCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -137,6 +137,7 @@ export function ContactListTab({ accountBase }) {
     currency: currency === ALL_CURRENCIES ? undefined : currency,
     onlyNewlyListed: onlyNew,
   });
+  const navigate = useNavigate();
   const columns = useMemo(() => buildContactColumns(accountBase), [accountBase]);
   const items = useMemo(() => list.data?.items ?? [], [list.data]);
   const visible = useMemo(() => items.filter((item) => matchesSearch(item, search)), [items, search]);
@@ -204,6 +205,7 @@ export function ContactListTab({ accountBase }) {
           columns={columns}
           data={visible}
           getRowId={(item) => String(item.studentId)}
+          onRowClick={(item) => navigate(`${accountBase}/facturacion?alumno=${item.studentId}`)}
           isLoading={list.isLoading}
           isError={list.isError}
           onRetry={list.refetch}

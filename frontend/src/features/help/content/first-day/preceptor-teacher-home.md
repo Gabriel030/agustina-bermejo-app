@@ -2,7 +2,7 @@
 title: Leer el inicio de Preceptor y Docente
 section: first-day
 roles: [preceptor, docente]
-status: borrador
+status: publicado
 screens: ["inicio"]
 last_review: 2026-12-29
 ---

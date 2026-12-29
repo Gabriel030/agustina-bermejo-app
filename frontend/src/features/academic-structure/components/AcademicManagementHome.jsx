@@ -37,7 +37,7 @@ function KpiGrid({ summary }) {
   const hasOpenCohorts = summary.openCohortsCount > 0;
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <StatCard label="Carreras activas" className="p-3 md:p-5">
+      <StatCard label="Carreras activas" to={`${BASE_PATH}?section=carreras`} className="p-3 md:p-5">
         <div className="flex items-start justify-between gap-2">
           <KpiValue
             value={summary.activeProgramsCount}
@@ -46,7 +46,7 @@ function KpiGrid({ summary }) {
           <BookOpen className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
         </div>
       </StatCard>
-      <StatCard label="Cursos activos" className="p-3 md:p-5">
+      <StatCard label="Cursos activos" to={`${BASE_PATH}?section=cursos`} className="p-3 md:p-5">
         <div className="flex items-start justify-between gap-2">
           <KpiValue
             value={summary.activeCoursesCount}
@@ -55,7 +55,7 @@ function KpiGrid({ summary }) {
           <GraduationCap className="size-4 shrink-0 text-ink-faint" aria-hidden="true" />
         </div>
       </StatCard>
-      <StatCard label="Materias en el banco" className="p-3 md:p-5">
+      <StatCard label="Materias en el banco" to={`${BASE_PATH}?section=materias&tab=ACTIVE`} className="p-3 md:p-5">
         <div className="flex items-start justify-between gap-2">
           <KpiValue
             value={summary.subjectsCount}

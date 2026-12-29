@@ -2,7 +2,7 @@
 title: Revisar los alumnos en riesgo por inasistencias
 section: students
 roles: [preceptor, administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["asistencia/en-riesgo"]
 last_review: 2026-12-07
 ---

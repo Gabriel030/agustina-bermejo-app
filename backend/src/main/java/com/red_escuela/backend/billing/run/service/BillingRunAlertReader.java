@@ -1,5 +1,13 @@
 package com.red_escuela.backend.billing.run.service;
 
+import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRun;
+import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItem;
+import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunItemResult;
+import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunMode;
+import com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunStatus;
+import com.red_escuela.backend.billing.run.repository.MonthlyInvoiceRunItemRepository;
+import com.red_escuela.backend.billing.run.repository.MonthlyInvoiceRunRepository;
+import java.util.Set;
 import com.red_escuela.backend.billing.run.domain.NightlyBillingRun;
 import com.red_escuela.backend.billing.run.domain.NightlyBillingRunStatus;
 import com.red_escuela.backend.billing.run.domain.NightlyBillingSchedule;
@@ -31,13 +39,20 @@ public class BillingRunAlertReader {
     private static final Map<BillingRunAlertType, String> MESSAGE_BY_TYPE = Map.of(
             BillingRunAlertType.NIGHTLY_RUN_FAILED, "El proceso nocturno falló y se detuvo",
             BillingRunAlertType.NIGHTLY_RUN_COMPLETED_WITH_ERRORS, "El proceso nocturno terminó con errores",
-            BillingRunAlertType.NIGHTLY_RUN_MISSED, "El proceso nocturno no corrió");
+            BillingRunAlertType.NIGHTLY_RUN_MISSED, "El proceso nocturno no corrió",
+            BillingRunAlertType.MONTHLY_INVOICE_RUN_MISSED, "La corrida mensual no corrió",
+            BillingRunAlertType.MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED, "La corrida mensual agotó los reintentos de algunas inscripciones");
     private static final CronExpression WATCHDOG_CRON = CronExpression.parse(NightlyBillingSchedule.WATCHDOG_CRON);
 
     private final NightlyBillingRunRepository nightlyRunRepository;
+    private final MonthlyInvoiceRunRepository monthlyRunRepository;
+    private final MonthlyInvoiceRunItemRepository monthlyItemRepository;
     private final Clock clock;
 
-    public BillingRunAlertReader(NightlyBillingRunRepository nightlyRunRepository, Clock clock) {
+    public BillingRunAlertReader(NightlyBillingRunRepository nightlyRunRepository, MonthlyInvoiceRunRepository monthlyRunRepository,
+                                 MonthlyInvoiceRunItemRepository monthlyItemRepository, Clock clock) {
+        this.monthlyRunRepository = monthlyRunRepository;
+        this.monthlyItemRepository = monthlyItemRepository;
         this.nightlyRunRepository = nightlyRunRepository;
         this.clock = clock;
     }
@@ -50,7 +65,9 @@ public class BillingRunAlertReader {
         Stream<BillingRunAlertResponse> alertsOfRuns = runs.stream().filter(run -> ALERT_TYPE_BY_STATUS.containsKey(run.getStatus())).map(this::alertOfRun);
         Stream<BillingRunAlertResponse> alertsOfMissedNights = findMissedBusinessDates(runs, lowerBound, upperBound, today).stream()
                 .map(date -> alertOf(BillingRunAlertType.NIGHTLY_RUN_MISSED, date, null));
-        return Stream.concat(alertsOfRuns, alertsOfMissedNights).sorted(Comparator.comparing(BillingRunAlertResponse::businessDate).reversed()).toList();
+        Stream<BillingRunAlertResponse> alertsOfNights = Stream.concat(alertsOfRuns, alertsOfMissedNights);
+        Stream<BillingRunAlertResponse> alertsOfMonths = Stream.concat(findMissedMonthlyRuns(lowerBound, upperBound), findExhaustedRetries(lowerBound, upperBound));
+        return Stream.concat(alertsOfNights, alertsOfMonths).sorted(Comparator.comparing(BillingRunAlertResponse::businessDate).reversed()).toList();
     }
 
     private static void rejectInvertedRange(LocalDate lowerBound, LocalDate upperBound) {
@@ -64,7 +81,31 @@ public class BillingRunAlertReader {
     }
 
     private static BillingRunAlertResponse alertOf(BillingRunAlertType type, LocalDate businessDate, Long nightlyRunId) {
-        return new BillingRunAlertResponse(type, businessDate, nightlyRunId, MESSAGE_BY_TYPE.get(type));
+        return new BillingRunAlertResponse(type, businessDate, nightlyRunId, MESSAGE_BY_TYPE.get(type), null);
+    }
+
+    private Stream<BillingRunAlertResponse> findMissedMonthlyRuns(LocalDate lowerBound, LocalDate upperBound) {
+        Set<LocalDate> periodsWithRun = monthlyRunRepository
+                .findByModeAndStatusNotAndPeriodBetween(MonthlyInvoiceRunMode.REAL, MonthlyInvoiceRunStatus.FAILED, lowerBound, upperBound).stream()
+                .map(MonthlyInvoiceRun::getPeriod)
+                .collect(Collectors.toSet());
+        LocalDateTime now = LocalDateTime.now(clock);
+        return monthlyRunRepository.findFirstByModeOrderByPeriodAsc(MonthlyInvoiceRunMode.REAL).stream()
+                .flatMap(first -> lowerBound.datesUntil(upperBound.plusDays(1))
+                        .filter(date -> date.getDayOfMonth() == 1 && !date.isBefore(first.getPeriod())))
+                .filter(period -> !periodsWithRun.contains(period))
+                .filter(period -> watchdogHasAlreadyLookedAt(period, now))
+                .map(period -> alertOf(BillingRunAlertType.MONTHLY_INVOICE_RUN_MISSED, period, null));
+    }
+
+    private Stream<BillingRunAlertResponse> findExhaustedRetries(LocalDate lowerBound, LocalDate upperBound) {
+        Map<Long, LocalDate> businessDateByRunId = monthlyRunRepository.findByBusinessDateBetween(lowerBound, upperBound).stream()
+                .collect(Collectors.toMap(MonthlyInvoiceRun::getId, MonthlyInvoiceRun::getBusinessDate));
+        BillingRunAlertType type = BillingRunAlertType.MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED;
+        return monthlyItemRepository.findByResultAndMonthlyInvoiceRunIdIn(MonthlyInvoiceRunItemResult.RETRIES_EXHAUSTED, businessDateByRunId.keySet()).stream()
+                .map(MonthlyInvoiceRunItem::getMonthlyInvoiceRunId)
+                .distinct()
+                .map(runId -> new BillingRunAlertResponse(type, businessDateByRunId.get(runId), null, MESSAGE_BY_TYPE.get(type), runId));
     }
 
     private List<LocalDate> findMissedBusinessDates(List<NightlyBillingRun> runsInRange, LocalDate lowerBound, LocalDate upperBound, LocalDate today) {
@@ -72,6 +113,9 @@ public class BillingRunAlertReader {
         LocalDate firstDayWithHistory = nightlyRunRepository.findFirstByOrderByBusinessDateAsc().map(NightlyBillingRun::getBusinessDate).orElse(today.plusDays(1));
         LocalDate firstCandidate = lowerBound.isAfter(firstDayWithHistory) ? lowerBound : firstDayWithHistory;
         LocalDateTime now = LocalDateTime.now(clock);
+        if (firstCandidate.isAfter(upperBound)) {
+            return List.of();
+        }
         return firstCandidate.datesUntil(upperBound.plusDays(1))
                 .filter(date -> !runByDate.containsKey(date))
                 .filter(date -> watchdogHasAlreadyLookedAt(date, now))

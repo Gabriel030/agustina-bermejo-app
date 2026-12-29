@@ -2,7 +2,7 @@
 title: Encender o apagar WhatsApp
 section: institution
 roles: [director]
-status: borrador
+status: publicado
 screens: ["whatsapp"]
 last_review: 2026-12-05
 ---

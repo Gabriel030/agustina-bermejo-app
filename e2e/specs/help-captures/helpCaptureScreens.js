@@ -421,6 +421,49 @@ export const HELP_CAPTURES = [
     ready: (page) => expect(page.getByText('Enfermería Básica').first()).toBeVisible(),
   },
   {
+    slug: 'programa-de-materia',
+    task: 'set-up-school-year/subject-syllabus',
+    path: '/administrativo/gestion-academica/11/programa',
+    roles: ['ADMINISTRATIVO'],
+    overrides: {
+      '/me/permissions': { permissionCodes: ['academicstructure.manage_subjects'] },
+      '/subjects/11': lote2b.SUBJECTS_PAGE[0],
+      '/subjects/11/syllabus': { syllabusId: null, current: null, draft: null, origin: null, relation: null, sharedByCount: 0, versions: [] },
+    },
+    ready: (page) => expect(page.getByText('Esta materia todavía no tiene programa')).toBeVisible(),
+    act: async (page) => {
+      await page.getByRole('dialog').getByRole('button', { name: /cerrar|close/i }).click();
+      await page.getByRole('button', { name: 'Entendido' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    },
+  },
+  {
+    slug: 'nomina-de-alumnos',
+    task: 'students/student-roster-reports',
+    path: '/administrativo/reportes/nomina-de-alumnos?programId=3&planId=1',
+    roles: ['ADMINISTRATIVO'],
+    overrides: {
+      '/me/permissions': { permissionCodes: ['reports.read', 'reports.read_student_roster', 'reports.export'] },
+      '/programs': lote2a.CATALOG_PROGRAMS,
+      '/programs/3/curriculum-plans': [{ id: 1, programId: 3, name: 'Plan 2024', versionNumber: 1, status: 'ACTIVE', validFrom: '2024-03-01', validUntil: null, graduationDeadline: null, resolution: null }],
+      '/reports/student-roster': {
+        items: [
+          { studentId: 1, enrollmentId: 1, lastname: 'Ejemplo', name: 'Uno', documentNumber: '00000001', cohortCode: 'ENF-2025', entryYear: 2025, activeSubjectCount: 4, condition: 'REGULAR' },
+          { studentId: 2, enrollmentId: 2, lastname: 'Ejemplo', name: 'Dos', documentNumber: '00000002', cohortCode: 'ENF-2025', entryYear: 2025, activeSubjectCount: 0, condition: 'REGULAR' },
+        ],
+        page: 0,
+        size: 20,
+        totalElements: 2,
+      },
+    },
+    ready: (page) => expect(page.getByText('Ejemplo').first()).toBeVisible(),
+    act: async (page) => {
+      await page.getByRole('dialog').getByRole('button', { name: /cerrar|close/i }).click();
+      await page.getByRole('button', { name: 'Entendido' }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    },
+  },
+  {
     slug: 'feriados',
     task: 'set-up-school-year/holidays',
     path: '/administrativo/feriados',

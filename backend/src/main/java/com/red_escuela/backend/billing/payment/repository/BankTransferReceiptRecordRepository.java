@@ -62,6 +62,21 @@ public interface BankTransferReceiptRecordRepository extends Repository<BankTran
             """, nativeQuery = true)
     List<ReceiptAwaitingReviewAlert> findPendingWithoutReviewAlertUploadedBefore(@Param("uploadedBefore") LocalDateTime uploadedBefore);
 
+    @Query(value = """
+            select id as receiptId, payment_id as paymentId, invoice_id as invoiceId, uploaded_at as uploadedAt
+            from bank_transfer_receipt
+            where status = 'PENDING_REVIEW' and protection_expiry_alert_sent_at is null and uploaded_at < :uploadedBefore
+            order by uploaded_at, id
+            """, nativeQuery = true)
+    List<ReceiptAwaitingReviewAlert> findPendingWithoutProtectionExpiryAlertUploadedBefore(@Param("uploadedBefore") LocalDateTime uploadedBefore);
+
+    @Modifying
+    @Query(value = """
+            update bank_transfer_receipt set protection_expiry_alert_sent_at = :sentAt
+            where id = :receiptId and status = 'PENDING_REVIEW' and protection_expiry_alert_sent_at is null
+            """, nativeQuery = true)
+    int markProtectionExpiryAlertSent(@Param("receiptId") Long receiptId, @Param("sentAt") LocalDateTime sentAt);
+
     @Modifying
     @Query(value = """
             update bank_transfer_receipt set review_alert_sent_at = :sentAt
