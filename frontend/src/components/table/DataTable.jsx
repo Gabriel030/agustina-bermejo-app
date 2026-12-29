@@ -224,6 +224,11 @@ function RowCard({ row, renderExpanded, expandLabel, onRowClick, expandOnRowClic
           </div>
         );
       })}
+      {onRowClick && titleCells.length === 0 && (
+        <div className="flex justify-end">
+          <RowChevron />
+        </div>
+      )}
       {(actionCells.length > 0 || renderExpanded) && (
         <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-sm">
           <div className="flex min-w-0 flex-1 flex-col gap-2">

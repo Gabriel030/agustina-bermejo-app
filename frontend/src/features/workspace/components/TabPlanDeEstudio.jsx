@@ -32,6 +32,9 @@ import {
   normalizeStatusFilter,
   formatFinalScore,
 } from '@/features/workspace/lib/curriculumPlan';
+import { useNavigate } from 'react-router-dom';
+import { PlanSubjectName } from '@/components/alumno/PlanSubjectName';
+import { studentSubjectPath, subjectRowProps } from '@/lib/studentSubjectPath';
 
 const WARNING_MESSAGES = {
   PLAN_CHANGED_AFTER_ENROLLMENT: {
@@ -75,11 +78,11 @@ function PlanStatusCell({ row }) {
   );
 }
 
-function PlanRowCells({ row, usesCredits }) {
+function PlanRowCells({ row, usesCredits, path }) {
   return (
     <>
       <TableCell className="font-semibold text-ink">
-        <div className="truncate">{row.subjectName}</div>
+        <div className="truncate"><PlanSubjectName path={path} name={row.subjectName} /></div>
         <div className="text-size-12 font-normal text-ink-faint">{row.subjectCode}</div>
       </TableCell>
       {usesCredits && <TableCell className="text-right tabular-nums">{formatEarnedCredits(row)}</TableCell>}
@@ -99,6 +102,8 @@ function PlanRowCells({ row, usesCredits }) {
 }
 
 export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnrollment, equivalencesAnchorId }) {
+  const navigate = useNavigate();
+  const pathOf = (row) => (audience === 'student' ? studentSubjectPath(row.enrollmentId) : null);
   const compact = useMediaQuery('(max-width: 767px)');
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = normalizeStatusFilter(searchParams.get('estado'));
@@ -223,7 +228,7 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
                       {row.curricularYear != null ? `${row.curricularYear}° año` : 'Sin año asignado'}
                     </h2>
                   )}
-                  <PlanSubjectCard row={row} usesCredits={usesCredits} />
+                  <PlanSubjectCard row={row} usesCredits={usesCredits} path={pathOf(row)} />
                 </Fragment>
               );
             })
@@ -290,8 +295,8 @@ export function TabPlanDeEstudio({ carreraId, audience = 'student', onViewEnroll
                       return (
                         <Fragment key={row.key}>
                           {newGroup && <AnioGroupHeaderRow anio={row.curricularYear} colSpan={columnCount} />}
-                          <TableRow>
-                            <PlanRowCells row={row} usesCredits={usesCredits} />
+                          <TableRow className={pathOf(row) ? 'cursor-pointer' : undefined} {...subjectRowProps(pathOf(row), navigate)}>
+                            <PlanRowCells row={row} usesCredits={usesCredits} path={pathOf(row)} />
                           </TableRow>
                         </Fragment>
                       );

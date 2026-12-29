@@ -587,3 +587,16 @@ describe('DataTable clickable rows', () => {
     expect(onRowClick).not.toHaveBeenCalled();
   });
 });
+
+describe('DataTable cards without a title column', () => {
+  it('still shows the chevron on clickable cards', () => {
+    const columns = [{ id: 'name', header: 'Name', accessorKey: 'name' }];
+    const viewport = window.matchMedia;
+    window.matchMedia = (query) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} });
+
+    const { container } = render(<DataTable columns={columns} data={[{ name: 'Row' }]} getRowId={(row) => row.name} onRowClick={() => {}} />);
+
+    expect(container.querySelector('svg')).not.toBeNull();
+    window.matchMedia = viewport;
+  });
+});

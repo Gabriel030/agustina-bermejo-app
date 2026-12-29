@@ -95,6 +95,7 @@ export function SignatoriesTable({ rows, canEdit, searching, onOpen }) {
     <DataTable
       columns={columns}
       data={rows}
+      onRowClick={onOpen}
       getRowId={(row) => String(row.id)}
       initialSorting={[{ id: 'name', desc: false }]}
       pageSize={STANDARD_PAGE_SIZE}

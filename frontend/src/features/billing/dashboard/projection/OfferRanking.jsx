@@ -8,6 +8,8 @@ import { InfoTip } from '@/components/InfoTip';
 import { formatPercent } from '@/lib/formatNumber';
 import { cn, formatMoney, moneyValue } from '@/lib/utils';
 import { changeOf } from './forecastView';
+import { Link, useLocation } from 'react-router-dom';
+import { useCan } from '@/hooks/useCan';
 
 const TITLE = 'Qué más aporta';
 
@@ -28,8 +30,23 @@ function Change({ changePercent }) {
   );
 }
 
-const COLUMNS = [
-  { id: 'name', header: 'Oferta', accessorKey: 'name', meta: { cardTitle: true } },
+function buildColumns(offerPath) {
+  return [
+  {
+    id: 'name',
+    header: 'Oferta',
+    accessorKey: 'name',
+    meta: { cardTitle: true },
+    cell: ({ row }) => {
+      const path = offerPath(row.original);
+      if (!path) return row.original.name;
+      return (
+        <Link to={path} className="font-semibold text-primary hover:underline">
+          {row.original.name}
+        </Link>
+      );
+    },
+  },
   {
     id: 'activeStudents',
     header: 'Activos',
@@ -70,6 +87,7 @@ const COLUMNS = [
       meta: { align: 'right', cardLabel: 'Vs. 12 meses anteriores' },
     },
   ];
+}
 
   const INITIAL_SORTING = [{ id: 'projected', desc: true }];
 
@@ -84,6 +102,17 @@ const COLUMNS = [
   export function OfferRanking({ offers, loading, error, onRetry, onSelect }) {
     const [type, setType] = useState('PROGRAM');
     const [search, setSearch] = useState('');
+  const role = useLocation().pathname.split('/')[1];
+  const canOpenPrograms = useCan('academicstructure.manage_programs') && (role === 'director' || role === 'administrativo');
+  const canOpenCourses = useCan('academicstructure.manage_courses') && role === 'administrativo';
+  const columns = useMemo(
+    () =>
+      buildColumns((offer) => {
+        if (offer.offerType === 'PROGRAM') return canOpenPrograms ? `/${role}/gestion-academica/carreras/${offer.offerId}` : null;
+        return canOpenCourses ? `/${role}/gestion-academica/cursos/${offer.offerId}` : null;
+      }),
+    [canOpenPrograms, canOpenCourses, role],
+  );
     const activeType = OFFER_TYPES.find((candidate) => candidate.value === type);
     const term = search.trim().toLowerCase();
     const rows = useMemo(() => {
@@ -115,7 +144,7 @@ const COLUMNS = [
           </>
         )}
         <DataTable
-          columns={COLUMNS}
+          columns={columns}
           data={rows}
           getRowId={offerKey}
           isLoading={loading}

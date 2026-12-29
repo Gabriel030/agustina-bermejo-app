@@ -46,6 +46,7 @@ export function toPlanRow(subject) {
   return {
     key: `plan-${subject.programSubjectId}`,
     subjectName: subject.subjectName,
+    enrollmentId: subject.currentEnrollmentId ?? null,
     subjectCode: subject.subjectCode,
     curricularYear: subject.curricularYear,
     curricularTerm: subject.curricularTerm,

@@ -96,6 +96,7 @@ export function ExceptionsTable({ group, exceptions, names, selectedId, canAdd, 
       <DataTable
         columns={columns}
         data={exceptions}
+        onRowClick={(exception) => onSelect(exception.targetId)}
         getRowId={(exception) => String(exception.targetId)}
         emptyState={<EmptyState title="Sin excepciones" description="Todos siguen la política general de este grupo." />}
         minWidth={640}
