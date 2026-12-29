@@ -1,6 +1,6 @@
 import { SearchX, CircleCheck, Hourglass, Clock, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { PageTitle } from '@/components/PageTitle';
 import { Card } from '@/components/Card';
@@ -61,6 +61,7 @@ function emptyStateFor(tab, search) {
 
 export function StaffAnnouncementReaders() {
   const { cycleId, sectionId, announcementId } = useParams();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [chosenTab, setChosenTab] = useState(null);
   const { basePath, sectionType, sectionLabel, announcementsPath, breadcrumb } = useStaffSectionContext(cycleId, sectionId);
@@ -136,6 +137,7 @@ export function StaffAnnouncementReaders() {
           columns={columns}
           data={visible}
           getRowId={(recipient) => String(recipient.studentId)}
+          onRowClick={(recipient) => navigate(`${basePath}/alumnos/${recipient.studentId}`)}
           initialSorting={[{ id: 'name', desc: false }]}
           minWidth={480}
           pageSize={PAGE_SIZE}

@@ -1,6 +1,6 @@
 import { Hourglass, Info, Landmark, Lock, Receipt, TriangleAlert, Wallet } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { DisabledReason } from '@/components/DisabledReason';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
@@ -202,6 +202,7 @@ function Kpis({ totals, ready, isFetching }) {
 
 export function Presupuesto() {
   const basePath = useReviewBasePath();
+  const navigate = useNavigate();
   const { permissionCodes } = useMyPermissions();
   const canRead = permissionCodes?.has(READ_PERMISSION) ?? true;
   const canManage = permissionCodes?.has(MANAGE_PERMISSION) ?? false;
@@ -327,6 +328,7 @@ export function Presupuesto() {
                 columns={columns}
                 data={budgets.data?.items}
                 getRowId={(budget) => String(budget.id)}
+                onRowClick={(budget) => navigate(`${basePath}/crm/presupuesto/${budget.id}`)}
                 minWidth={980}
                 isLoading={budgets.isLoading}
                 isFetching={budgets.isFetching && !budgets.isLoading}

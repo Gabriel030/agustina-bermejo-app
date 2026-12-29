@@ -56,6 +56,25 @@ describe('DirectorAcademicManagement', () => {
     expect(screen.getByText(`Ciclo ${new Date().getFullYear()}`)).toBeInTheDocument();
   });
 
+  it('links the summary cards to where each number is shown', async () => {
+    mockBank();
+    renderWithProviders(<DirectorAcademicManagement />);
+
+    expect(await screen.findByRole('link', { name: /En el banco/ })).toHaveAttribute('href', '/director/gestion-academica?estado=activas');
+    expect(screen.getByRole('link', { name: /Comisiones activas/ })).toHaveAttribute('href', '/director/oferta-academica');
+    expect(screen.queryByRole('link', { name: /En la oferta/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Cohortes/ })).not.toBeInTheDocument();
+  });
+
+  it('makes only subjects with a single program clickable', async () => {
+    mockBank();
+    renderWithProviders(<DirectorAcademicManagement />);
+
+    await screen.findByRole('table');
+    await waitFor(() => expect(rowOf('Anatomía')).toHaveAttribute('tabindex', '0'));
+    expect(rowOf('Farmacología')).not.toHaveAttribute('tabindex');
+  });
+
   it('lists every subject in one table with program, regime, hours and sections', async () => {
     mockBank();
     renderWithProviders(<DirectorAcademicManagement />);

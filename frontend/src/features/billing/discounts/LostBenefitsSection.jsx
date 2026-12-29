@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Gift } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -61,6 +61,7 @@ export function LostBenefitsSection({ roleBase, promotions }) {
     page: page - 1,
     size: LOST_BENEFITS_PAGE_SIZE,
   });
+  const navigate = useNavigate();
   const columns = useMemo(() => buildColumns(roleBase), [roleBase]);
   const total = query.data?.total ?? 0;
   const filtering = promotionId !== ALL || feeType !== ALL;
@@ -101,6 +102,7 @@ export function LostBenefitsSection({ roleBase, promotions }) {
           columns={columns}
           data={query.data?.items}
           getRowId={(item) => String(item.promotionRedemptionId)}
+          onRowClick={(item) => navigate(`/${roleBase}/alumnos/${item.studentId}?view=financiero`)}
           isLoading={query.isLoading}
           isError={query.isError}
           onRetry={() => query.refetch()}

@@ -87,7 +87,8 @@ describe('AlumnoInicio — identidad y KPIs', () => {
   it('currentSubjectsCardLinksToMySubjects', async () => {
     mountHome(...studentHomeHandlers());
     const label = await screen.findByText('Materias en curso', { selector: 'span' });
-    const link = within(label.parentElement.parentElement).getByRole('link', { name: 'Ver mis materias' });
+    const link = screen.getByRole('link', { name: /Ver mis materias/ });
+    expect(link).toContainElement(label);
     expect(link).toHaveAttribute('href', '/alumno/mis-carreras');
   });
 

@@ -29,7 +29,16 @@ export function statusLabelOf(status) {
   return SUBJECT_STATUS_CONFIG[status]?.label ?? status;
 }
 
-export function buildSubjectBankRows({ subjects, schemes }) {
+function programIdsByName(programs) {
+  const idsByName = new Map();
+  (programs ?? []).forEach((program) => {
+    idsByName.set(program.name, idsByName.has(program.name) ? null : program.id);
+  });
+  return idsByName;
+}
+
+export function buildSubjectBankRows({ subjects, schemes, programs }) {
+  const idByName = programIdsByName(programs);
   const schemeById = Object.fromEntries((schemes ?? []).map((scheme) => [scheme.id, scheme]));
   return (subjects ?? []).map((subject) => {
     const programNames = subject.programNames ?? [];
@@ -43,6 +52,7 @@ export function buildSubjectBankRows({ subjects, schemes }) {
       rejectionReason: subject.rejectionReason,
       programLabel: programNames.length ? programNames.join(', ') : NO_PROGRAM_LABEL,
       hasProgram: programNames.length > 0,
+      programLinks: programNames.map((name) => ({ name, id: idByName.get(name) ?? null })),
       regimeLabel: REGIME_LABELS[regime],
       hours: (subject.weeklyHours ?? 0) + (subject.weeklyHoursLab ?? 0),
       sectionCount: subject.activeSectionCount ?? null,
