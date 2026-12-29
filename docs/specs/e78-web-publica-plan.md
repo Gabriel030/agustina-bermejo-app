@@ -23,14 +23,26 @@ Decisiones del dueño del 29-dic sobre las preguntas de esta spec (conservan su 
 | P7 | Las carreras pagan cuando se aprueba la documentación. |
 | P9 | **Sin copia de respaldo en DonWeb.** El sitio sale solo desde la PC del instituto (§8). |
 
+Además, el dueño aprobó (29-dic) estas capacidades:
+
+| Capacidad | Fase |
+|---|---|
+| Link propio y compartible por carrera o curso | 1B |
+| Publicar y despublicar la preinscripción, con fecha de apertura y cierre | 3 |
+| Cerrada: la ficha se ve igual, con la fecha de apertura y «Avisame», que entra a Interesados | 3 |
+| Texto y condiciones de la inscripción editables por el instituto | 3 |
+| Aprobar antes de cobrar, opcional por oferta y **apagado por defecto** | 3 y 4 |
+| Flujo: ficha con precio, fechas y cupo → datos mínimos → pago → resto de datos y documentación | 3 y 4 |
+| Pantalla donde el comprador ve el estado de su inscripción | 3 y 4 |
+
 ## 2. Fases
 
 | Fase | Entrega observable | Documento | Depende de | Preguntas que la bloquean |
 |---|---|---|---|---|
 | 1 | **1A** (entregable sola): imagen de carrera y curso cargada por el instituto y visible en el catálogo de la app. **1B**: sitio público de solo lectura con precios y botón a la plataforma, en la dirección de prueba | [fase 1](e78-web-publica-fase-1-catalogo-publico.md) | — | 1A: ninguna. 1B: P14 |
 | 2 | El instituto edita páginas, menú, imágenes y textos, y publica | [fase 2](e78-web-publica-fase-2-editor.md) | 1B | P5 |
-| 3 | Preinscripción sin cuenta previa, con alta de cuenta y acceso (sin cobro) | [fase 3](e78-web-publica-fase-3-preinscripcion.md) | 1B | P8 |
-| 4 | Checkout web con Mercado Pago detrás de una interfaz | [fase 4](e78-web-publica-fase-4-checkout.md) | 3 | — (antes, registrar las decisiones de billing) |
+| 3 | Preinscripción sin cuenta previa (ventana de fechas, «Avisame», condiciones editables, estado para el comprador), con alta de cuenta y acceso, sin cobro | [fase 3](e78-web-publica-fase-3-preinscripcion.md) | 1B | P8 |
+| 4 | Checkout web con Mercado Pago detrás de una interfaz, con aprobación previa opcional | [fase 4](e78-web-publica-fase-4-checkout.md) | 3 | — (antes, registrar las decisiones de billing) |
 | 5 | Migración desde WordPress, redirecciones y, con conformidad del dueño, corte del dominio | [fase 5](e78-web-publica-fase-5-migracion.md) | 2, 4 | P10, P11 |
 | 6 | El mismo checkout dentro de la plataforma (alumnos) y enganche con facturación completa | [fase 6](e78-web-publica-fase-6-checkout-plataforma.md) | 4 | P12 |
 

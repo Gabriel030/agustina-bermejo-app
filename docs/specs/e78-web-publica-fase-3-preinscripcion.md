@@ -5,6 +5,38 @@ Plan y convenciones: [plan](e78-web-publica-plan.md). Bloquea: P8. Decidido (P6,
 ## Depende de
 Fase 1B. Entrega el recorrido comprador → cuenta → acceso; el pago se inserta en la fase 4. Antes de empezar: comprobar el envío real de correo.
 
+## Orden del flujo
+1. **Ficha**: precio, fechas de la inscripción y, en cursos, cupo y si quedan lugares.
+2. **Datos mínimos**: nombre, apellido, correo, teléfono, documento (D-228) y fecha de nacimiento (define si hace falta tutor), más la aceptación de las condiciones.
+3. Confirmar el correo.
+4. **Pago** (fase 4).
+5. **Resto de datos y documentación**, ya con cuenta.
+
+Las carreras no siguen el paso 4 en ese lugar: pagan después de aprobada la documentación (P7).
+
+- Dado un curso, entonces la ficha muestra el cupo y si quedan lugares (`PublicOfferingView` suma `capacity` y disponibilidad desde `enrollment.api`); se republica ante cada inscripción o baja y el servidor lo vuelve a controlar al pagar.
+- Dada una carrera, entonces la ficha no promete lugar.
+
+## Ventana de inscripción, «Avisame» y condiciones
+El instituto publica o despublica la preinscripción de cada oferta, le pone fecha de apertura y cierre y edita el texto y las condiciones. La ficha sigue visible con la preinscripción cerrada.
+
+- Dada una oferta publicada con la preinscripción apagada, entonces la ficha se ve y no admite preinscribirse.
+- Dada una fecha de apertura futura, cuando un visitante abre la ficha, entonces ve «Abre el DD/MM» y el botón «Avisame» en lugar de «Preinscribirme».
+- Dado que no hay fecha de apertura cargada o ya cerró, entonces ve «Inscripción cerrada» y «Avisame», sin inventar una fecha.
+- Dada la hora de apertura o de cierre, entonces el servidor la aplica aunque el HTML publicado todavía muestre el estado anterior (la fecha de cierre incluye todo ese día, en la zona horaria de la aplicación).
+- Dado un visitante que usa «Avisame» con nombre y correo y acepta la privacidad, entonces queda en Interesados con la oferta de interés, y repetirlo no duplica el pedido.
+- Dado que la inscripción abre, entonces Administración ve quiénes pidieron aviso. El envío automático del aviso queda fuera de esta fase.
+- Dado un texto de condiciones editado, entonces rige para las preinscripciones nuevas y cada orden conserva la versión que aceptó.
+- Dada una preinscripción publicada sin condiciones cargadas, entonces no se puede publicar.
+
+## Estado para el comprador
+Pantalla `/inscripcion/orden/:ref`, a la que se llega desde el enlace del correo.
+
+- Dada una orden, cuando el comprador abre su enlace, entonces ve la oferta, el estado en palabras («Falta confirmar tu correo», «En revisión», «Falta el pago», «Inscripción confirmada», «Vencida», «Cancelada»), el paso siguiente y las condiciones que aceptó.
+- Dado un curso pagado y acreditado, entonces puede decir que el lugar está reservado; en cualquier otro caso no.
+- Dado el enlace en manos de otra persona, entonces no muestra datos personales.
+- Dada una referencia inexistente, entonces responde «no encontrada» sin más información.
+
 ## Cuándo se crea el usuario (decidido: opción C)
 
 | Opción | A favor | En contra |
@@ -29,7 +61,7 @@ La contraseña nunca viaja por correo: se usa `ActivationTokenIssuer` y `/auth/a
 | Menor de edad | Se piden tutor, correo y vínculo (reglas de `LegalRegistrationCompleter`); el pagador es el adulto; la inscripción queda pendiente hasta su confirmación (`GuardianConfirmation*`). |
 | No confirma el correo | La orden vence a los 7 días (configurable) y sus datos se borran a los 90. |
 | Curso sin lugar | Se avisa antes; se ofrece la lista de espera existente una vez creada la cuenta. |
-| Cohorte sin admisión abierta | La ficha no ofrece preinscripción; ofrece consultar. |
+| Cohorte sin admisión abierta | La ficha no ofrece preinscripción; muestra «Avisame», aunque la ventana de la web esté abierta. |
 
 La documentación que hoy pide el formulario de cursos (DNI, título, partida) no se adjunta en la preinscripción anónima: se sube ya con cuenta.
 
@@ -56,7 +88,10 @@ CheckoutOrder(id, publicReference UUID, offeringType, offeringId, cohortId?, sta
   buyerName, buyerLastName, email, phone, documentType, documentNumber, birthDate,
   guardianName?, guardianEmail?, guardianRelationship?, consents, amount Money?,
   personId?, enrollmentId?, applicationId?, idempotencyKey único, createdAt, expiresAt)
-status: AWAITING_EMAIL → CONFIRMED → FULFILLED | NEEDS_REVIEW | EXPIRED | CANCELLED
+termsVersionId
+OfferingEnrollmentWindow(offeringType, offeringId, published, opensOn?, closesOn?, approveBeforePayment = false)
+EnrollmentTermsVersion(id, offeringType, offeringId, body, createdAt, createdBy)
+status: AWAITING_EMAIL → CONFIRMED → (AWAITING_APPROVAL) → FULFILLED | NEEDS_REVIEW | EXPIRED | CANCELLED
         (la fase 4 agrega AWAITING_PAYMENT, PAID y REFUNDED)
 ```
 
@@ -65,6 +100,10 @@ Públicos (rate limit por IP y por correo, campo trampa):
 - `POST /public/checkout/orders/confirm-email` (token en el cuerpo).
 - `GET /public/checkout/orders/{publicReference}` → solo estado y nombre de la oferta.
 
+- `POST /public/checkout/opening-alerts {offeringType, offeringId, name, email, privacyAccepted}` → `202`; registra un `Prospect` con la oferta de interés (las columnas de oferta se suman acá o en la fase 2, la que llegue primero).
+
+`GET|PUT /checkout/offerings/{type}/{offeringId}/enrollment-window` y `.../terms` (permiso `checkout.manage`); la publicación del sitio toma de `checkout.api` el estado y las fechas.
+
 Personal: `GET /checkout/orders`, `POST /checkout/orders/{id}/resolve` (permiso `checkout.manage`).
 
 En `identity.api`: especialista que encuentra o crea persona y alumno sin contraseña, registra consentimientos y emite activación. En `enrollment.api`: especialistas para inscribir a curso y abrir solicitud de carrera.
@@ -72,13 +111,13 @@ En `identity.api`: especialista que encuentra o crea persona y alumno sin contra
 Pantallas: rutas públicas de la SPA `plataforma./inscripcion/:type/:slug` y `/inscripcion/orden/:ref`; el sitio solo enlaza.
 
 ## Migración (sin número)
-`checkout_order` con índices por `public_reference`, `email`, `status`; permiso `checkout.manage`.
+`offering_enrollment_window`, `enrollment_terms_version`, `checkout_order` con índices por `public_reference`, `email`, `status`; permiso `checkout.manage`.
 
 ## Observabilidad
 Transiciones con referencia pública (sin datos personales en el log); métricas de órdenes por estado y correos de activación fallidos; alerta de `NEEDS_REVIEW` sin atender.
 
 ## Tests
-`existingEmailGetsSameResponseAndNoDuplicatePerson`, `sameDocumentWithOtherEmailNeedsReview`, `minorWithoutGuardianIsRejected`, `repeatedSubmitCreatesOneOrder`, `accountIsCreatedOnlyAfterEmailConfirmation`, `expiredOrderCannotBeFulfilled`, `publicStatusExposesNoPersonalData`. E2E: visitante hasta ver su curso.
+`existingEmailGetsSameResponseAndNoDuplicatePerson`, `sameDocumentWithOtherEmailNeedsReview`, `minorWithoutGuardianIsRejected`, `repeatedSubmitCreatesOneOrder`, `accountIsCreatedOnlyAfterEmailConfirmation`, `expiredOrderCannotBeFulfilled`, `publicStatusExposesNoPersonalData`, `closedWindowRejectsOrder`, `windowIsEnforcedEvenWithStaleSnapshot`, `openingAlertCreatesOneProspect`, `orderKeepsAcceptedTermsVersion`, `windowWithoutTermsCannotBePublished`, `approveBeforePaymentIsOffByDefault`. E2E: visitante hasta ver su curso.
 
 ## Verificación
 En DEV con correo real: casos nuevo, existente, menor y carrera.

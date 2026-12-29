@@ -21,7 +21,21 @@ Correo confirmado → resumen (oferta, importe, política de devolución con ace
 
 Si el dueño quiere cobrar por transferencia con comprobante desde el inicio, es un segundo adaptador (manual) con aprobación de Administración.
 
+## Aprobar antes de cobrar (opcional por oferta)
+Excepción a «el curso se paga al preinscribirse», **apagada por defecto**. Las carreras siempre aprueban antes de cobrar (P7), así que el interruptor solo cambia los cursos.
+
+- Dado un curso con la opción apagada, cuando se confirma el correo, entonces se puede pagar en el momento.
+- Dado un curso con la opción prendida, entonces la orden queda «En revisión», sin botón de pago.
+- Dada la aprobación del personal, entonces el comprador recibe el enlace de pago; el usuario se crea y el lugar se asegura recién al acreditarse.
+- Dado el rechazo con motivo, entonces se le avisa y no se le cobra nada.
+- Dado que el curso se llenó mientras estaba en revisión, entonces no se le ofrece pagar y se le informa.
+- Dado un cambio de la opción, entonces las órdenes ya creadas siguen con la regla que tenían al crearse.
+
+La orden copia `approveBeforePayment` al crearse; estados: `CONFIRMED → AWAITING_APPROVAL → AWAITING_PAYMENT`. Tests: `courseWithApprovalCannotPayBeforeApproval`, `rejectedOrderIsNeverCharged`, `approvalDoesNotHoldSeat`.
+
 ## Criterios de aceptación
+- Dado un curso, cuando el comprador paga con los datos mínimos, entonces no se le pide ningún otro dato ni archivo antes del pago; el resto se completa después, con cuenta.
+- Dada una orden pendiente o rechazada, cuando abre su pantalla de estado, entonces puede pagar o reintentar desde ahí.
 - Dado un curso, cuando se acredita el pago, entonces la persona queda con su lugar asegurado; en una carrera el pago llega después de aprobada la documentación y no asegura lugar.
 - Dado `onlineCheckout` apagado, entonces no hay botón de pago y la preinscripción funciona como en la fase 3.
 - Dado facturación `OFF` y `onlineCheckout` prendido, cuando se aprueba el pago, entonces no se crea factura, deuda ni movimiento de cuenta corriente, y la orden queda pagada.

@@ -55,6 +55,9 @@ Un PR de backend y contrato, uno de front. Cargar en DEV las imágenes de #3117 
 1. Un visitante ve portada, menú y oferta, abre una ficha y entra a la plataforma con un botón visible en todas las páginas.
 2. Dirección completa la ficha pública de una oferta y la publica.
 
+- Dada una carrera o curso publicado, entonces tiene una dirección propia, legible y estable que se puede compartir y abre directo esa ficha, con título, descripción e imagen en la vista previa del enlace.
+- Dada la pantalla «Ficha pública», cuando el personal elige «Copiar enlace», entonces obtiene esa dirección.
+- Dado un cambio de la dirección de una ficha, entonces el enlace compartido antes redirige a la nueva.
 - Dado un visitante sin sesión, cuando abre la portada, entonces ve las ofertas activas con `visibleInCatalog`, con su imagen de 1A, y el botón «Ingresar a la plataforma» lleva al login de `plataforma.`.
 - Dado un curso con precio vigente, facturación `OFF` y «mostrar precios» activo, cuando se publica, entonces la ficha muestra el precio con su moneda.
 - Dado «mostrar precios» apagado, entonces el HTML publicado no contiene ningún importe.
@@ -75,7 +78,10 @@ Módulo `website` nuevo.
 ```
 OfferingPage(id, offeringType PROGRAM|COURSE, offeringId, slug único, summary, body, updatedAt, updatedBy)
 SiteSettings(siteName, showPrices, platformUrl, contactEmail?, contactPhone?, address?, whatsappUrl?)
+OfferingSlugHistory(offeringPageId, slug)
 ```
+
+La dirección es `/carreras/{slug}` o `/cursos/{slug}`; la publicación agrega las etiquetas de vista previa (Open Graph) y vuelca los slugs anteriores como redirecciones.
 
 - `academicstructure.api.PublicOfferingFinder` devuelve `PublicOfferingView(type, id, name, level, teachingMode, duration, listPrice: Money?, imageKey?)` usando el lector de precio de lista existente.
 - `GET|PUT /website/offering-pages/{type}/{offeringId}` (permiso `website.edit`), `POST /website/publications` (permiso `website.publish`).
@@ -86,7 +92,7 @@ SiteSettings(siteName, showPrices, platformUrl, contactEmail?, contactPhone?, ad
 `SitePublisher.publish()` genera en un directorio temporal y cambia de forma atómica; si falla, queda la versión anterior. `OfferingPageFinder`. Publica al pedirlo, al cambiar catálogo o precio (evento asíncrono) y por tarea horaria. Excepciones: `SitePublicationException`, `DuplicateSlugException`.
 
 ## Migración (sin número)
-`offering_page`, `site_settings`, `site_publication(id, published_at, published_by, status, error)`; permisos `website.edit` y `website.publish`; `FeatureCode` del módulo, apagado.
+`offering_page`, `offering_slug_history`, `site_settings`, `site_publication(id, published_at, published_by, status, error)`; permisos `website.edit` y `website.publish`; `FeatureCode` del módulo, apagado.
 
 ## Observabilidad
 Log por publicación (quién, cuántas páginas, duración, error) y alerta si la última publicación falló o tiene más de 24 h.
