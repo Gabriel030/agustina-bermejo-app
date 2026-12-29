@@ -31,6 +31,7 @@ Propiedades `app.retention.*` (variable de entorno entre paréntesis), con valor
 | `app.retention.notification-delivery-months` (`RETENTION_NOTIFICATION_DELIVERY_MONTHS`) | 12 |
 | `app.retention.collection-reminder-delivery-months` (`RETENTION_COLLECTION_REMINDER_DELIVERY_MONTHS`) | 36 |
 | `app.retention.processed-effect-months` (`RETENTION_PROCESSED_EFFECT_MONTHS`) | 6 |
+| `app.retention.mp-webhook-event-months` (`RETENTION_MP_WEBHOOK_EVENT_MONTHS`) | 24 |
 | `app.retention.batch-size` (`RETENTION_BATCH_SIZE`) | 1000 filas por transacción |
 | `app.retention.max-batches-per-run` (`RETENTION_MAX_BATCHES_PER_RUN`) | 1000 lotes por tabla y corrida |
 | `app.feedback.retention.enabled` (`FEEDBACK_RETENTION_ENABLED`) | `true`. Con `false` ninguno de los dos jobs de feedback borra |

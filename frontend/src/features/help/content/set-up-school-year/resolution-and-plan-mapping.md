@@ -2,7 +2,7 @@
 title: Cargar la resolución y mapear el plan nuevo
 section: set-up-school-year
 roles: [administrativo, director]
-status: borrador
+status: publicado
 screens: ["gestion-academica/planes/:planId/resolucion"]
 last_review: 2026-12-23
 ---

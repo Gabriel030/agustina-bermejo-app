@@ -2,7 +2,7 @@
 title: Armar y publicar un conjunto de reglas de aprobación
 section: set-up-school-year
 roles: [director, subdirector]
-status: borrador
+status: publicado
 screens: ["reglas-de-aprobacion", "reglas-de-aprobacion/nuevo", "reglas-de-aprobacion/:id"]
 last_review: 2026-12-25
 ---
