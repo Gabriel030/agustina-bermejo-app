@@ -31,6 +31,8 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `set-up-school-year/study-plan.md` | Versionar el plan de estudios | Administrativo, Subdirector | F |
 | `set-up-school-year/offer-category.md` | Asignar la categoría a una carrera o un curso | Administrativo, Subdirector, Preceptor, Director | F |
 | `set-up-school-year/create-subject-and-course.md` | Crear una materia y un curso | Administrativo, Subdirector, Director | F |
+| `set-up-school-year/subject-syllabus.md` | Cargar y publicar el programa de una materia o módulo | Administrativo, Subdirector | E64 |
+| `set-up-school-year/subject-options-and-prerequisites.md` | Definir opciones de una materia y correlativas por momento | Administrativo, Subdirector, Director | E47 |
 | `set-up-school-year/subject-evaluation.md` | Definir la evaluación de una materia y encontrar las que no la tienen | Administrativo, Subdirector | F |
 | `set-up-school-year/open-school-year.md` | Abrir el ciclo lectivo | Preceptor, Administrativo, Subdirector, Director | F |
 | `set-up-school-year/open-cohort.md` | Abrir una cohorte | Preceptor | F |
@@ -60,6 +62,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `students/informative-sessions.md` | Reuniones informativas | Alumno | H |
 | `students/manage-informative-sessions.md` | Programar reuniones informativas | Preceptor, Director | H |
 | `students/status-matrix.md` | Consultar la matriz de estados por materia | Administrativo, Subdirector, Director | I |
+| `students/student-roster-reports.md` | Sacar la nómina de alumnos y los regulares sin materias en curso | Administrativo, Subdirector, Director | E51 |
 | `exams-and-graduation/exam-boards.md` | Crear y gestionar mesas de examen | Docente, Preceptor, Administrativo, Subdirector, Director | I |
 | `exams-and-graduation/grade-publication-authorization.md` | Autorizar la publicación de notas | Docente, Subdirector, Director | I |
 | `exams-and-graduation/exam-registration.md` | Inscribirse a una mesa de examen | Alumno | I |
@@ -176,6 +179,8 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `firmantes` | administrativo, subdirector, director | administrativo, subdirector, director | exams-and-graduation/certificate-template-and-signatories | I |  |
 | `gestion-academica` | administrativo, subdirector, director | administrativo, subdirector, director | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
+| `gestion-academica/:id/programa` | administrativo, subdirector | — | set-up-school-year/subject-syllabus | F |  |
+| `gestion-academica/cursos/:courseId/modulos/:courseSubjectId/programa` | administrativo, subdirector | — | set-up-school-year/subject-syllabus | F |  |
 | `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan, set-up-school-year/correct-study-plan, set-up-school-year/deactivate-career-and-cohort | F |  |
 | `gestion-academica/planes/:planId/resolucion` | administrativo, director | — | set-up-school-year/resolution-and-plan-mapping | F |  |
 | `gestion-academica/asignar-evaluacion` | administrativo, director | — | set-up-school-year/subject-evaluation | F |  |
@@ -265,6 +270,8 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `asistencia/en-riesgo` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/at-risk-students | H |  |
 | `reportes` | administrativo, subdirector, director | administrativo, subdirector, director | students/academic-reports | I |  |
 | `reportes/matriz-de-estados` | administrativo, subdirector, director | — | students/status-matrix | I |  |
+| `reportes/nomina-de-alumnos` | administrativo, subdirector, director | — | students/student-roster-reports | I |  |
+| `reportes/regulares-sin-cursar` | administrativo, subdirector, director | — | students/student-roster-reports | I |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |
 | `solicitudes-de-ingreso/:id` | preceptor, administrativo, subdirector | — | students/enrollment-applications | H |  |
 | `terminos-del-pago-anual` | director | director | billing/billing-pending-redesign | J |  |
