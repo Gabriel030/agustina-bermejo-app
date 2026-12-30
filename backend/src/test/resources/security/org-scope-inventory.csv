@@ -121,6 +121,7 @@ GET /me/section-enrollments/{id}/attendance/risk,academic,student+enrollment+sec
 GET /me/section-enrollments/{id}/change-section-candidates,academic,enrollment+section,LINK
 GET /me/section-enrollments/{id}/evaluation-dates,academic,student+enrollment+section,LINK
 GET /me/section-enrollments/{id}/grade-items,academic,student+enrollment+section,LINK
+GET /me/section-enrollments/{id}/grade-projection,academic,student+enrollment+section,LINK
 GET /me/section-evaluation-configs,academic+identity,person+section,LINK
 GET /me/section-evaluation-configs/{sectionId},academic+identity,person+section,LINK
 GET /me/student-discounts,academic+billing,student+payment,LINK
