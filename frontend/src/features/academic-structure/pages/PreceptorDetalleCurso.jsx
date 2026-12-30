@@ -13,6 +13,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useCourse } from '@/features/academic-structure/hooks/useCourses';
 import { CourseFicha } from '@/features/academic-structure/components/CourseFicha';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 import { useCiclos, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
@@ -239,6 +240,13 @@ export function PreceptorDetalleCurso() {
       )}
       back={{ to: `${basePath}/oferta-academica?tab=cursos`, label: 'Oferta académica' }}
     >
+      <OfferingImageCard
+        resource="courses"
+        id={cursoId}
+        imageUrl={curso.imageUrl}
+        permission="academicstructure.manage_courses"
+      />
+
       <div id="ciclos" className="flex flex-col gap-4">
         {loadingCiclos ? (
           <Skeleton className="h-[200px] w-full rounded-control" />
