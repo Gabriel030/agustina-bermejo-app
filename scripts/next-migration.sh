@@ -4,15 +4,148 @@ set -euo pipefail
 ROOT="${NEXT_MIGRATION_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 MIGRATION_DIR="backend/src/main/resources/db/migration/"
 REFS=(origin/develop origin/master)
+ISSUE="${MIGRATION_RESERVATIONS_ISSUE:-2535}"
 
 usage() {
-  echo "Uso: scripts/next-migration.sh [--check <n>]" >&2
+  echo "Uso: scripts/next-migration.sh [--check <n> | --reserve <descripción> | --verify | --hook]" >&2
   exit 2
+}
+
+current_branch() {
+  if [[ -n "${MIGRATION_BRANCH:-}" ]]; then
+    printf '%s\n' "$MIGRATION_BRANCH"
+  else
+    git -C "$ROOT" rev-parse --abbrev-ref HEAD
+  fi
+}
+
+reservations() {
+  local bodies
+  if [[ -n "${MIGRATION_RESERVATIONS_FILE:-}" ]]; then
+    bodies="$(cat "$MIGRATION_RESERVATIONS_FILE")"
+  else
+    bodies="$(cd "$ROOT" && gh api --paginate "repos/{owner}/{repo}/issues/$ISSUE/comments" \
+      --jq '.[] | select(.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR") | .body')" || return 1
+  fi
+  printf '%s\n' "$bodies" | tr -d '\r' | sed -nE 's/^RESERVA V([0-9]+) rama:([^ ]+).*$/\1 \2/p'
+}
+
+reservation_owner() {
+  awk -v n="$2" '$1 == n { print $2; exit }' <<<"$1"
+}
+
+merged_max() {
+  local ref
+  for ref in "${REFS[@]}"; do
+    git -C "$ROOT" ls-tree -r --name-only "$ref" "$MIGRATION_DIR" 2>/dev/null
+  done | sed -nE 's|.*/V0*([0-9]+)__.*\.sql$|\1|p' | sort -n | tail -1
+}
+
+reserve() {
+  local description="$1" branch taken max number
+  branch="$(current_branch)"
+  if [[ "$branch" == "HEAD" || "$branch" == "develop" || "$branch" == "master" ]]; then
+    echo "Creá primero tu rama: la reserva queda a nombre de la rama." >&2
+    exit 1
+  fi
+  git -C "$ROOT" fetch -q origin develop master || true
+  while true; do
+    taken="$(reservations)" || { echo "No se pudo leer el issue #$ISSUE." >&2; exit 3; }
+    max="$( { merged_max; awk '{ print $1 }' <<<"$taken"; } | sort -n | tail -1)"
+    number=$((${max:-0} + 1))
+    (cd "$ROOT" && gh issue comment "$ISSUE" --body "RESERVA V$number rama:$branch
+$description" >/dev/null)
+    taken="$(reservations)"
+    if [[ "$(reservation_owner "$taken" "$number")" == "$branch" ]]; then
+      echo "$number"
+      return
+    fi
+  done
+}
+
+new_migration_numbers() {
+  local base
+  base="$(git -C "$ROOT" merge-base HEAD origin/develop)"
+  {
+    git -C "$ROOT" diff --name-only --diff-filter=AR "$base" -- "$MIGRATION_DIR"
+    git -C "$ROOT" ls-files --others --exclude-standard -- "$MIGRATION_DIR"
+  } | sed -nE 's|.*/V0*([0-9]+)__.*\.sql$|\1|p' | sort -un
+}
+
+require_reserved() {
+  local number="$1" branch="$2" taken="$3" owner
+  owner="$(reservation_owner "$taken" "$number")"
+  if [[ "$owner" != "$branch" ]]; then
+    if [[ -n "$owner" ]]; then
+      echo "V$number está reservada por la rama $owner." >&2
+    else
+      echo "V$number no está reservada." >&2
+    fi
+    echo "Reservá con: scripts/next-migration.sh --reserve \"<épica y para qué>\" (línea en el issue #$ISSUE: RESERVA V<n> rama:$branch)" >&2
+    return 1
+  fi
+}
+
+verify() {
+  local numbers number branch taken max failed=0
+  numbers="$(new_migration_numbers)"
+  [[ -n "$numbers" ]] || return 0
+  branch="$(current_branch)"
+  taken="$(reservations)" || { echo "No se pudo leer el issue #$ISSUE." >&2; return 3; }
+  max="$(git -C "$ROOT" ls-tree -r --name-only origin/develop "$MIGRATION_DIR" \
+    | sed -nE 's|.*/V0*([0-9]+)__.*\.sql$|\1|p' | sort -n | tail -1)"
+  for number in $numbers; do
+    if [[ "$number" -le "${max:-0}" ]]; then
+      echo "V$number no es mayor que V$max, la última de develop: hay que renumerarla." >&2
+      failed=1
+    fi
+    require_reserved "$number" "$branch" "$taken" || failed=1
+  done
+  return $failed
+}
+
+hook() {
+  local input file command directory number taken status
+  input="$(cat)"
+  file="$(jq -r '.tool_input.file_path // empty' <<<"$input")"
+  command="$(jq -r '.tool_input.command // empty' <<<"$input")"
+  if [[ -n "$file" ]]; then
+    [[ "$file" =~ /db/migration/V0*([0-9]+)__[^/]*\.sql$ ]] || return 0
+    number="${BASH_REMATCH[1]}"
+    [[ -e "$file" ]] && return 0
+    directory="$(dirname "$file")"
+    ROOT="$(git -C "$directory" rev-parse --show-toplevel 2>/dev/null)" || return 0
+    taken="$(reservations 2>/dev/null)" || return 0
+    require_reserved "$number" "$(current_branch)" "$taken" || return 2
+    return 0
+  fi
+  grep -qE 'git push|gh pr create' <<<"$command" || return 0
+  directory="$(jq -r '.cwd // empty' <<<"$input")"
+  ROOT="$(git -C "${directory:-.}" rev-parse --show-toplevel 2>/dev/null)" || return 0
+  status=0
+  verify || status=$?
+  [[ $status -eq 1 ]] && return 2
+  return 0
 }
 
 check_number=""
 case "${1:-}" in
   "") ;;
+  --reserve)
+    [[ $# -eq 2 ]] || usage
+    reserve "$2"
+    exit 0
+    ;;
+  --verify)
+    status=0
+    verify || status=$?
+    exit $status
+    ;;
+  --hook)
+    status=0
+    hook || status=$?
+    exit $status
+    ;;
   --check)
     [[ $# -eq 2 && "$2" =~ ^[0-9]+$ ]] || usage
     check_number=$((10#$2))
