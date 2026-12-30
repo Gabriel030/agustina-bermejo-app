@@ -4,7 +4,6 @@ import com.red_escuela.backend.identity.api.TeachingAssignmentKind;
 import com.red_escuela.backend.identity.api.TeachingAssignmentView;
 import com.red_escuela.backend.identity.dto.StaffWithdrawImpactResponse;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.PreceptorAssignmentRepository;
@@ -17,7 +16,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,11 +38,8 @@ class StaffWithdrawImpactReaderTest {
 
     @Test
     void countsEveryAssignmentAndListsOnlyTheFirstFive() {
-        Role role = mock(Role.class);
-        when(role.isAssignableStaff()).thenReturn(true);
-        when(role.getName()).thenReturn("DOCENTE");
         Person person = mock(Person.class);
-        when(person.getRoles()).thenReturn(Set.of(role));
+        when(staffRoleAssignmentPolicy.resolveStaffRoles(person)).thenReturn(List.of("DOCENTE"));
         when(personRepository.findById(7L)).thenReturn(Optional.of(person));
         when(staffTeachingAssignmentsReader.readActiveAssignments(7L)).thenReturn(LongStream.rangeClosed(1, 6)
                 .mapToObj(id -> new TeachingAssignmentView(TeachingAssignmentKind.values()[0], id, "Comisión " + id))
@@ -68,7 +63,6 @@ class StaffWithdrawImpactReaderTest {
     @Test
     void personWithoutStaffRoleIsRejected() {
         Person person = mock(Person.class);
-        when(person.getRoles()).thenReturn(Set.of());
         when(personRepository.findById(8L)).thenReturn(Optional.of(person));
 
         assertThatThrownBy(() -> reader.read(8L)).isInstanceOf(PersonNotFoundException.class);

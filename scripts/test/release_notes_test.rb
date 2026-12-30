@@ -37,6 +37,18 @@ class ReleaseNotesTest < Minitest::Test
     ReleaseNotes::Validator.new(@root).violations(fragment('sample', content))
   end
 
+  def test_compiled_fails_while_fragments_remain
+    fragment('pending', VALID)
+    status = nil
+    _, errors = capture_io { status = ReleaseNotes::Cli.new(@root).run(['compiled']) }
+    assert_equal 1, status
+    assert_includes errors, 'pending.md'
+  end
+
+  def test_compiled_passes_without_fragments
+    assert_equal 0, ReleaseNotes::Cli.new(@root).run(['compiled'])
+  end
+
   def test_valid_fragment_has_no_violations
     assert_empty violations(VALID)
   end

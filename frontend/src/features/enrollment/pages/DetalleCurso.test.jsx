@@ -60,6 +60,30 @@ describe('DetalleCurso', () => {
     expect(screen.getByText('Módulo 1 — Fundamentos')).toBeInTheDocument();
   });
 
+  it('shows the awarded title, audience and requirements and omits empty sections', async () => {
+    server.use(
+      http.get(`${API}/courses/1`, () =>
+        HttpResponse.json({
+          id: 1,
+          name: 'Curso de prueba',
+          status: 'ACTIVE',
+          visibleInCatalog: true,
+          awardedTitle: 'Operador Contable',
+          audienceAndOutcomes: 'Para quienes recién empiezan',
+          admissionRequirements: '   ',
+        }),
+      ),
+      http.get(`${API}/courses/1/subjects`, () => HttpResponse.json([])),
+    );
+    renderDetalle();
+
+    expect(await screen.findByText('Operador Contable')).toBeInTheDocument();
+    expect(screen.getByText('Para quienes recién empiezan')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Título que otorga' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'A quién va dirigido y qué se aprende' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Requisitos de ingreso' })).not.toBeInTheDocument();
+  });
+
   // Auditoría 2026-09-04 (calidad de tests): el handler devolvía siempre 201 sin mirar si
   // realmente llegó un comprobante adjunto — un bug que dejara el FormData sin el archivo
   // (ej. el estado del wizard no capturó el archivo subido) hubiera pasado inadvertido. Se
