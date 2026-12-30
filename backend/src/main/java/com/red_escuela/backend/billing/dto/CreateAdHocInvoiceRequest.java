@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.validation.PositiveMoney;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 
 public record CreateAdHocInvoiceRequest(
@@ -13,6 +14,6 @@ public record CreateAdHocInvoiceRequest(
         @NotNull @PositiveMoney Money amount,
         @NotNull LocalDate dueDate,
         @NotBlank String description,
-        Long subjectId,
-        Long examBoardRegistrationId) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long subjectId,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long examBoardRegistrationId) {
 }
