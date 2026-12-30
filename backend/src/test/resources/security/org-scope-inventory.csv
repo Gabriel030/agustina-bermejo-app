@@ -209,6 +209,7 @@ GET /staff/role-change-impact,identity,person,ROLE
 GET /staff/{id},identity,person,ROLE
 GET /staff/{id}/assignments,academic+identity,person+section,ROLE
 GET /staff/{id}/passkeys,identity,person,ROLE
+GET /staff/{id}/withdraw-impact,identity,person,ROLE
 GET /student-discounts,academic+billing,student+payment,ROLE
 GET /students,academic,student,ROLE
 GET /students/career-names,academic,student,ROLE
