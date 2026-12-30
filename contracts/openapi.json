@@ -7065,7 +7065,16 @@
       },
       "CourseResponse" : {
         "properties" : {
+          "admissionRequirements" : {
+            "type" : "string"
+          },
           "area" : {
+            "type" : "string"
+          },
+          "audienceAndOutcomes" : {
+            "type" : "string"
+          },
+          "awardedTitle" : {
             "type" : "string"
           },
           "capacity" : {
@@ -7515,8 +7524,23 @@
       },
       "CreateCourseRequest" : {
         "properties" : {
+          "admissionRequirements" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
+            "type" : [ "string", "null" ]
+          },
+          "audienceAndOutcomes" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
             "type" : [ "string", "null" ]
           },
           "capacity" : {
@@ -31041,8 +31065,23 @@
       },
       "UpdateCourseRequest" : {
         "properties" : {
+          "admissionRequirements" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
+            "type" : [ "string", "null" ]
+          },
+          "audienceAndOutcomes" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
             "type" : [ "string", "null" ]
           },
           "capacity" : {
