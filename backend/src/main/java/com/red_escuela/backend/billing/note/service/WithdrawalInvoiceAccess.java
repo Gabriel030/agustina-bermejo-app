@@ -38,6 +38,10 @@ public class WithdrawalInvoiceAccess {
         return invoiceQueries.findInvoiceIdsWithPendingAuthorizationRequest(invoiceIds);
     }
 
+    public boolean wasInWithdrawalCancellationRequest(Long invoiceId) {
+        return invoiceQueries.wasInWithdrawalCancellationRequest(invoiceId);
+    }
+
     public Optional<LocalDate> findTermStartOfTemplate(Long templateId) {
         return termStarts.findTermStartOfTemplate(templateId);
     }
