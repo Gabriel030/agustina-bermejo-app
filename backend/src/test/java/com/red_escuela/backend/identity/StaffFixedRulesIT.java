@@ -112,6 +112,25 @@ class StaffFixedRulesIT extends AbstractIntegrationTest {
         return ids;
     }
 
+    @Test
+    void staffCreationWithATakenEmailIsRejectedNamingTheEmail() throws Exception {
+        Person director = person("DIRECTOR");
+        Person existing = person("DOCENTE");
+        String key = "fr" + System.nanoTime() + SEQUENCE.incrementAndGet();
+        CreateStaffRequest request = new CreateStaffRequest("Nombre", "Apellido", existing.getEmail().value(),
+                String.valueOf(60000000 + SEQUENCE.incrementAndGet()), null, "Calle", "1", null, key, null, null, null,
+                "PRECEPTOR");
+
+        var response = mockMvc.perform(post("/staff").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", bearer(director))
+                        .content(objectMapper.writeValueAsString(request)))
+                .andReturn().getResponse();
+
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(objectMapper.readTree(response.getContentAsString()).get("code").asString())
+                .isEqualTo("EMAIL_ALREADY_EXISTS");
+    }
+
     private int createStaffAs(Person actor, String role) throws Exception {
         int number = SEQUENCE.incrementAndGet();
         String key = "fr" + System.nanoTime() + number;

@@ -54,6 +54,19 @@ describe('GestionPersonal', () => {
     expect(screen.getByRole('option', { name: 'Preceptor' })).toBeInTheDocument();
   });
 
+  it('names the email when another person already uses it', async () => {
+    server.use(http.post(`${API}/staff`, () => HttpResponse.json(errorBody('EMAIL_ALREADY_EXISTS'), { status: 400 })));
+    const user = userEvent.setup();
+    renderWithProviders(<GestionPersonal />);
+
+    await openCreateModal(user);
+    await fillRequiredFields(user, 'Docente');
+    await user.click(screen.getByRole('button', { name: 'Crear personal' }));
+
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('Ese correo ya lo usa otra persona. Cargá uno distinto.'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('tells the user when the DNI or email already exists and keeps the form open', async () => {
     server.use(http.post(`${API}/staff`, () => HttpResponse.json(errorBody('DNI_ALREADY_EXISTS'), { status: 400 })));
     const user = userEvent.setup();

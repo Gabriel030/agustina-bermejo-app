@@ -112,11 +112,12 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
     }
 
     @Test
-    void creatingStaffWithAnExistingDniReturns409() throws Exception {
+    void creatingStaffWithAnExistingDniAndEmailIsRejectedNamingTheEmail() throws Exception {
         Person admin = persistPerson("access.admin4", "70000030", "ADMINISTRATIVO");
         createStaff(admin, "70000111", "DOCENTE").andExpect(status().isCreated());
 
-        createStaff(admin, "70000111", "PRECEPTOR").andExpect(status().isConflict());
+        createStaff(admin, "70000111", "PRECEPTOR").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EMAIL_ALREADY_EXISTS"));
     }
 
     @Test
