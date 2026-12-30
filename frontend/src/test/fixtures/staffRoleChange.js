@@ -1,6 +1,6 @@
 export const staffRoleChangeImpact = (overrides = {}) => ({
-  fromRole: 'PRECEPTOR',
-  toRole: 'ADMINISTRATIVO',
+  fromRoles: ['PRECEPTOR'],
+  toRoles: ['ADMINISTRATIVO'],
   gainedPermissions: [{ code: 'announcement.create', description: 'Crear avisos', fixedToDirector: false, directorIrrevocable: false, sensitive: false }],
   lostPermissions: [{ code: 'announcement.delete', description: 'Eliminar avisos', fixedToDirector: false, directorIrrevocable: false, sensitive: false }],
   teachingAssignmentCount: 0,
@@ -14,7 +14,7 @@ export const staffMember = (overrides = {}) => ({
   apellido: 'Quiroga',
   dni: '20111222',
   email: 'marcela.quiroga@demo.test',
-  role: 'PRECEPTOR',
+  roles: ['PRECEPTOR'],
   status: 'ACTIVE',
   telefono: null,
   username: 'mquiroga',

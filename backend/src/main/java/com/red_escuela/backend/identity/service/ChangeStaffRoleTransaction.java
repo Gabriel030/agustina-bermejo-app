@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.service;
 
+import java.util.List;
+import java.util.Comparator;
 import com.red_escuela.backend.identity.dto.ChangeStaffRoleRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
@@ -48,30 +50,46 @@ public class ChangeStaffRoleTransaction {
         Person person = personRepository.findByIdForUpdate(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
         requireNotDirector(person);
-        Role previous = staffRoleAssignmentPolicy.findStaffRole(person)
-                .orElseThrow(() -> new PersonNotFoundException(personId));
-        String previousRole = previous.getName();
-        String newRole = request.role();
-        Role role = roleRepository.findByName(newRole)
-                .filter(Role::isAssignableStaff)
-                .orElseThrow(() -> new InvalidStaffRoleException(newRole));
-        if (previousRole.equals(newRole)) {
-            throw new StaffRoleUnchangedException(newRole);
+        List<Role> previous = staffRoleAssignmentPolicy.findStaffRoles(person);
+        if (previous.isEmpty()) {
+            throw new PersonNotFoundException(personId);
         }
-        requireNoActiveTeachingAssignments(person, previous);
-        person.getRoles().removeIf(current -> previousRole.equals(current.getName()));
-        person.getRoles().add(role);
+        List<Role> requested = request.roles().stream()
+                .distinct()
+                .map(this::requireStaffRole)
+                .sorted(Comparator.comparingInt(Role::getDisplayOrder))
+                .toList();
+        List<String> previousNames = previous.stream().map(Role::getName).toList();
+        List<String> requestedNames = requested.stream().map(Role::getName).toList();
+        List<Role> added = requested.stream().filter(role -> !previousNames.contains(role.getName())).toList();
+        List<Role> removed = previous.stream().filter(role -> !requestedNames.contains(role.getName())).toList();
+        if (added.isEmpty() && removed.isEmpty()) {
+            throw new StaffRoleUnchangedException(String.join(", ", requestedNames));
+        }
+        added.forEach(role -> staffRoleAssignmentPolicy.requireManagedRole(role.getName()));
+        removed.forEach(role -> staffRoleAssignmentPolicy.requireManagedRole(role.getName()));
+        requireNoActiveTeachingAssignments(person, previous, requested);
+        List<String> removedNames = removed.stream().map(Role::getName).toList();
+        person.getRoles().removeIf(current -> removedNames.contains(current.getName()));
+        person.getRoles().addAll(added);
         personRepository.save(person);
-        if (role.isTeaches()) {
+        if (added.stream().anyMatch(Role::isTeaches)) {
             staffInstructorProfileCreator.createInstructorProfileFor(person);
         }
         sessionRevoker.revokeAllSessions(person);
-        identityAuditRecorder.recordStaffRoleChanged(person, previousRole, newRole, request.reason());
-        return new UpdatedStaff(person, newRole);
+        identityAuditRecorder.recordStaffRoleChanged(person, String.join(", ", previousNames),
+                String.join(", ", requestedNames), request.reason());
+        return new UpdatedStaff(person, requestedNames);
     }
 
-    private void requireNoActiveTeachingAssignments(Person person, Role previousRole) {
-        if (!previousRole.isTeaches()) {
+    private Role requireStaffRole(String name) {
+        return roleRepository.findByName(name)
+                .filter(Role::isAssignableStaff)
+                .orElseThrow(() -> new InvalidStaffRoleException(name));
+    }
+
+    private void requireNoActiveTeachingAssignments(Person person, List<Role> previous, List<Role> requested) {
+        if (previous.stream().noneMatch(Role::isTeaches) || requested.stream().anyMatch(Role::isTeaches)) {
             return;
         }
         int assignmentCount = staffTeachingAssignmentsReader.readActiveAssignments(person.getId()).size();

@@ -18,8 +18,8 @@ const VALID_REASON = 'Pasa a trabajar en administración';
 
 const staffList = [
   staffMember(),
-  staffMember({ id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', role: 'PRECEPTOR' }),
-  staffMember({ id: 10, nombre: 'Ana', apellido: 'Directora', dni: '20111000', role: 'DIRECTOR' }),
+  staffMember({ id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', roles: ['PRECEPTOR'] }),
+  staffMember({ id: 10, nombre: 'Ana', apellido: 'Directora', dni: '20111000', roles: ['DIRECTOR'] }),
 ];
 
 function serveStaff(list = staffList) {
@@ -98,9 +98,9 @@ describe('PermissionsPage by person tab', () => {
     const user = userEvent.setup();
     const bodies = [];
     server.use(
-      http.put(`${API}/staff/:id/role`, async ({ request }) => {
+      http.put(`${API}/staff/:id/roles`, async ({ request }) => {
         bodies.push(await request.json());
-        return HttpResponse.json(staffMember({ role: 'ADMINISTRATIVO' }));
+        return HttpResponse.json(staffMember({ roles: ['ADMINISTRATIVO'] }));
       }),
     );
     renderWithProviders(<PermissionsPage />);
@@ -123,18 +123,18 @@ describe('PermissionsPage by person tab', () => {
     await user.type(reasonField, VALID_REASON);
     await user.click(within(dialog).getByRole('button', { name: 'Confirmar cambio' }));
 
-    await vi.waitFor(() => expect(bodies).toEqual([{ role: 'ADMINISTRATIVO', reason: VALID_REASON }]));
+    await vi.waitFor(() => expect(bodies).toEqual([{ roles: ['ADMINISTRATIVO'], reason: VALID_REASON }]));
     await vi.waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Quiroga, Marcela ahora es Administrativo.'));
   });
 
   it('blocks the confirmation when the teacher has active teaching assignments', async () => {
     const user = userEvent.setup();
-    serveStaff([staffMember({ role: 'DOCENTE' })]);
+    serveStaff([staffMember({ roles: ['DOCENTE'] })]);
     server.use(
       http.get(`${API}/staff/role-change-impact`, () =>
         HttpResponse.json(
           staffRoleChangeImpact({
-            fromRole: 'DOCENTE',
+            fromRoles: ['DOCENTE'],
             teachingAssignmentCount: 2,
             teachingAssignments: [
               { kind: 'COMMISSION', label: 'Matemática I - Comisión A', referenceId: 5 },
@@ -156,7 +156,7 @@ describe('PermissionsPage by person tab', () => {
 
   it('shows the translated message when the backend rejects the change with a conflict', async () => {
     const user = userEvent.setup();
-    server.use(http.put(`${API}/staff/:id/role`, () => HttpResponse.json(errorBody('STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS'), { status: 409 })));
+    server.use(http.put(`${API}/staff/:id/roles`, () => HttpResponse.json(errorBody('STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS'), { status: 409 })));
     renderWithProviders(<PermissionsPage />);
     const dialog = await openRoleChange(user);
     await goToConfirmStep(user, dialog);
