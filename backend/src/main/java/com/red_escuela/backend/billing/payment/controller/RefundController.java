@@ -8,6 +8,7 @@ import com.red_escuela.backend.billing.payment.dto.RefundRequestGroupResponse;
 import com.red_escuela.backend.billing.payment.dto.RefundRequestResponse;
 import com.red_escuela.backend.billing.payment.dto.RefundResponse;
 import com.red_escuela.backend.billing.payment.dto.RequestRefundRequest;
+import com.red_escuela.backend.billing.payment.service.RefundResponseAssembler;
 import com.red_escuela.backend.billing.payment.usecase.CompleteRefundUseCase;
 import com.red_escuela.backend.billing.payment.usecase.FailRefundUseCase;
 import com.red_escuela.backend.billing.payment.usecase.ListStudentRefundsUseCase;
@@ -38,14 +39,17 @@ public class RefundController {
     private final FailRefundUseCase failRefundUseCase;
     private final ListStudentRefundsUseCase listStudentRefundsUseCase;
     private final CurrentActorFinder currentActorFinder;
+    private final RefundResponseAssembler refundResponses;
 
     public RefundController(RequestRefundUseCase requestRefundUseCase, CompleteRefundUseCase completeRefundUseCase, FailRefundUseCase failRefundUseCase,
-                            ListStudentRefundsUseCase listStudentRefundsUseCase, CurrentActorFinder currentActorFinder) {
+                            ListStudentRefundsUseCase listStudentRefundsUseCase, CurrentActorFinder currentActorFinder,
+                            RefundResponseAssembler refundResponses) {
         this.requestRefundUseCase = requestRefundUseCase;
         this.completeRefundUseCase = completeRefundUseCase;
         this.failRefundUseCase = failRefundUseCase;
         this.listStudentRefundsUseCase = listStudentRefundsUseCase;
         this.currentActorFinder = currentActorFinder;
+        this.refundResponses = refundResponses;
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -83,7 +87,7 @@ public class RefundController {
             @ApiResponse(responseCode = "404", description = "REFUND_NOT_FOUND"),
             @ApiResponse(responseCode = "409", description = "ILLEGAL_REFUND_STATUS_TRANSITION (la devolución no está aprobada), REFUND_METHOD_MISMATCH o INSUFFICIENT_ACCOUNT_CREDIT")})
     public RefundResponse completeRefund(@PathVariable Long refundId, @Valid @RequestBody CompleteRefundRequest request) {
-        return RefundResponse.from(completeRefundUseCase.completeRefund(refundId, request));
+        return refundResponses.toResponse(completeRefundUseCase.completeRefund(refundId, request));
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -94,38 +98,37 @@ public class RefundController {
             @ApiResponse(responseCode = "404", description = "REFUND_NOT_FOUND"),
             @ApiResponse(responseCode = "409", description = "ILLEGAL_REFUND_STATUS_TRANSITION (la devolución no está aprobada)")})
     public RefundResponse failRefund(@PathVariable Long refundId, @Valid @RequestBody FailRefundRequest request) {
-        return RefundResponse.from(failRefundUseCase.failRefund(refundId, request));
+        return refundResponses.toResponse(failRefundUseCase.failRefund(refundId, request));
     }
 
     @GetMapping("/students/{studentId}/refunds")
     @RequiresPermission(code = "billing.read_student_billing")
     @ApiResponses({@ApiResponse(responseCode = "404", description = "STUDENT_NOT_FOUND: el alumno no existe")})
     public List<RefundResponse> listRefundsOfStudent(@PathVariable Long studentId) {
-        return listStudentRefundsUseCase.listRefundsOfStudent(studentId).stream().map(RefundResponse::from).toList();
+        return refundResponses.toResponses(listStudentRefundsUseCase.listRefundsOfStudent(studentId));
     }
 
     @GetMapping("/me/refunds")
     @PreAuthorize("hasRole('ALUMNO')")
     public List<RefundResponse> listOwnRefunds() {
-        return listStudentRefundsUseCase.listRefundsOfCurrentStudent(currentActorFinder.currentStudentId()).stream().map(RefundResponse::from).toList();
+        return refundResponses.toResponses(listStudentRefundsUseCase.listRefundsOfCurrentStudent(currentActorFinder.currentStudentId()));
     }
 
     @GetMapping("/students/{studentId}/refund-requests")
     @RequiresPermission(code = "billing.read_student_billing")
     @ApiResponses({@ApiResponse(responseCode = "404", description = "STUDENT_NOT_FOUND: el alumno no existe")})
     public List<RefundRequestGroupResponse> listRefundRequestsOfStudent(@PathVariable Long studentId) {
-        return listStudentRefundsUseCase.listRefundRequestsOfStudent(studentId).stream().map(RefundRequestGroupResponse::from).toList();
+        return refundResponses.toGroupResponses(listStudentRefundsUseCase.listRefundRequestsOfStudent(studentId));
     }
 
     @GetMapping("/me/refund-requests")
     @PreAuthorize("hasRole('ALUMNO')")
     public List<RefundRequestGroupResponse> listOwnRefundRequests() {
-        return listStudentRefundsUseCase.listRefundRequestsOfCurrentStudent(currentActorFinder.currentStudentId()).stream()
-                .map(RefundRequestGroupResponse::from).toList();
+        return refundResponses.toGroupResponses(listStudentRefundsUseCase.listRefundRequestsOfCurrentStudent(currentActorFinder.currentStudentId()));
     }
 
     private ResponseEntity<RefundRequestResponse> respondTo(RefundRequestResult result) {
         HttpStatus status = result.isAwaitingAuthorization() ? HttpStatus.ACCEPTED : HttpStatus.CREATED;
-        return ResponseEntity.status(status).body(RefundRequestResponse.from(result));
+        return ResponseEntity.status(status).body(refundResponses.toRequestResponse(result));
     }
 }

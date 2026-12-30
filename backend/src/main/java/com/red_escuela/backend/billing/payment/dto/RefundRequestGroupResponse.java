@@ -9,8 +9,8 @@ import java.util.List;
 public record RefundRequestGroupResponse(Long refundRequestId, Long authorizationRequestId, LocalDate requestedOn, Money totalAmount, Money completedAmount,
                                          Money pendingAmount, List<RefundResponse> parts) {
 
-    public static RefundRequestGroupResponse from(RefundRequestGroup group) {
+    public static RefundRequestGroupResponse from(RefundRequestGroup group, List<RefundResponse> parts) {
         return new RefundRequestGroupResponse(group.refundRequestId(), group.authorizationRequestId(), group.requestedOn(), group.totalAmount(), group.completedAmount(),
-                group.pendingAmount(), group.parts().stream().map(RefundResponse::from).toList());
+                group.pendingAmount(), parts);
     }
 }

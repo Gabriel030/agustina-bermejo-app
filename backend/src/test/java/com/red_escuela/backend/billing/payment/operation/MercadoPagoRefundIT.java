@@ -4,12 +4,14 @@ import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class MercadoPagoRefundIT extends AbstractRefundIT {
@@ -29,6 +31,12 @@ class MercadoPagoRefundIT extends AbstractRefundIT {
         onlinePayment(debtor, "1000.00", EARLY_MARCH);
         MvcResult result = mockMvc.perform(requestOnBehalf(debtor, staffToken("DIRECTOR"), "400.00")).andExpect(status().isCreated()).andReturn();
         return partIds(bodyOf(result)).getFirst();
+    }
+
+    private String completionMethodOfTheOnlyRefund(Debtor debtor) throws Exception {
+        MvcResult result = mockMvc.perform(get("/students/{studentId}/refunds", debtor.studentId())
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + staffToken("ADMINISTRATIVO"))).andExpect(status().isOk()).andReturn();
+        return bodyOf(result).get(0).get("completionMethodType").asString("");
     }
 
     @Test
@@ -53,6 +61,7 @@ class MercadoPagoRefundIT extends AbstractRefundIT {
         Debtor debtor = debtor();
         long refundId = approvedRefundOfAnOnlinePayment(debtor);
         gatewayEnabled(false);
+        assertThat(completionMethodOfTheOnlyRefund(debtor)).isEqualTo("BANK_TRANSFER");
 
         mockMvc.perform(completion(refundId, staffToken("ADMINISTRATIVO"), "2027-03-09", "TRF-MP", "BANK_TRANSFER")).andExpect(status().isOk());
 
@@ -70,6 +79,7 @@ class MercadoPagoRefundIT extends AbstractRefundIT {
         Debtor debtor = debtor();
         long refundId = approvedRefundOfAnOnlinePayment(debtor);
         gatewayEnabled(true);
+        assertThat(completionMethodOfTheOnlyRefund(debtor)).isEqualTo("CARD");
 
         MvcResult result = mockMvc.perform(completion(refundId, staffToken("ADMINISTRATIVO"), "2027-03-09", "TRF-MP", "BANK_TRANSFER")).andReturn();
 

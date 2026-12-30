@@ -79,7 +79,7 @@ public class CompleteRefundOperation implements BillingOperation<CompleteRefundC
         refund.requireTransitionBy(RefundEvent.REFUND_COMPLETED);
         Payment payment = payments.findById(refund.getPaymentId()).orElseThrow(PaymentNotFoundException::new);
         completionPolicies.evaluateRulesUntilFirstViolation(new RefundCompletionCheck(refund.getMethodType(), command.methodType(), command.completedOn(),
-                refund.getRequestedOn(), today, command.reference(), isGatewayUnavailableFor(payment))).throwIfDenied(RefundRejections::rejectionOf);
+                refund.getRequestedOn(), today, command.reference(), gatewayRegistry.isOnlineButUnavailable(payment.getGateway()))).throwIfDenied(RefundRejections::rejectionOf);
         String reference = command.reference().strip();
         String concept = "Devolución " + refund.getId() + " del pago " + payment.getId();
         accountService.recordRefundPaidDebit(account, refund.getId(), refund.getAmount(), command.completedOn(), concept);
@@ -94,10 +94,6 @@ public class CompleteRefundOperation implements BillingOperation<CompleteRefundC
         log.info("Devolución completada: devolución={}, pago={}, cuenta={}, monto={}, fecha={}, actor={}", refund.getId(), payment.getId(), accountId,
                 refund.getAmount().value().amount(), command.completedOn(), command.actor());
         return refund;
-    }
-
-    private boolean isGatewayUnavailableFor(Payment payment) {
-        return payment.getGateway().isOnlineProvider() && !gatewayRegistry.isEnabledByConfiguration(payment.getGateway());
     }
 
     @Override

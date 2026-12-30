@@ -28,6 +28,7 @@ function refund(overrides) {
     failureReason: null,
     rejectionReason: null,
     ...overrides,
+    completionMethodType: overrides.completionMethodType ?? overrides.methodType ?? 'BANK_TRANSFER',
   };
 }
 
@@ -193,8 +194,8 @@ describe('RefundsSection', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('completes a part paid online as a transfer by default', async () => {
-    mockRefunds([refund({ id: 2, paymentId: 56, methodType: 'CARD', requestedOn: '2020-01-01' })]);
+  it('completes a part paid online as a transfer while the gateway is unavailable', async () => {
+    mockRefunds([refund({ id: 2, paymentId: 56, methodType: 'CARD', completionMethodType: 'BANK_TRANSFER', requestedOn: '2020-01-01' })]);
     let received;
     server.use(
       http.post(`${API}/refunds/2/completion`, async ({ request }) => {
@@ -208,7 +209,8 @@ describe('RefundsSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Marcar como hecho el pago #56' }));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByLabelText('Método')).toHaveDisplayValue('Transferencia (pasarela no disponible)');
+    expect(within(dialog).getByLabelText('Método')).toHaveDisplayValue('Transferencia');
+    expect(within(dialog).getByText('La pasarela no está disponible: se registra como transferencia.')).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText('Referencia'), 'OP-124');
     await user.click(within(dialog).getByRole('button', { name: 'Marcar como hecho' }));
 
@@ -294,7 +296,7 @@ describe('RefundsSection', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(message);
   });
 
-  it.each(['ILLEGAL_REFUND_STATUS_TRANSITION', 'REFUND_METHOD_MISMATCH'])(
+  it.each(['ILLEGAL_REFUND_STATUS_TRANSITION', 'REFUND_NOT_FOUND'])(
     'closes the dialog and reloads the list when the part is stale (%s)',
     async (code) => {
       let loads = 0;
@@ -318,6 +320,29 @@ describe('RefundsSection', () => {
       await waitFor(() => expect(loads).toBeGreaterThan(1));
     },
   );
+
+  it('keeps the dialog open with the new method when the gateway availability changes', async () => {
+    let completionMethodType = 'BANK_TRANSFER';
+    server.use(
+      http.get(`${API}/students/7/refunds`, () =>
+        HttpResponse.json([refund({ id: 2, paymentId: 56, methodType: 'CARD', completionMethodType, requestedOn: '2020-01-01' })])),
+      http.post(`${API}/refunds/2/completion`, () => {
+        completionMethodType = 'CARD';
+        return HttpResponse.json(errorBody('REFUND_METHOD_MISMATCH'), { status: 409 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<RefundsSection studentId={7} />);
+    await expandFirstRequest(user);
+
+    await user.click(screen.getByRole('button', { name: 'Marcar como hecho el pago #56' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Referencia'), 'OP-1');
+    await user.click(within(dialog).getByRole('button', { name: 'Marcar como hecho' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Cambió la disponibilidad de la pasarela.');
+    await waitFor(() => expect(within(dialog).getByLabelText('Método')).toHaveDisplayValue('Tarjeta'));
+  });
 
   it('marks a part as failed with a reason', async () => {
     mockRefunds([refund({ id: 2, paymentId: 56 })]);
