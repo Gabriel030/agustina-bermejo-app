@@ -5,9 +5,11 @@ import com.red_escuela.backend.billing.collections.service.StudentOverdueDebtFin
 import com.red_escuela.backend.billing.configuration.domain.ExamRightRule;
 import com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader;
 import com.red_escuela.backend.billing.exception.ChargeRejectedException;
+import com.red_escuela.backend.billing.invoice.domain.ExamRightRelease;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus;
+import com.red_escuela.backend.billing.invoice.domain.event.ExamRightRefundDueEvent;
 import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingResult;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.invoice.service.InvoiceIssuingRequestFactory;
@@ -30,6 +32,7 @@ import com.red_escuela.backend.shared.module.ExamRightContext;
 import com.red_escuela.backend.shared.module.ExamRightPort;
 import com.red_escuela.backend.shared.module.ExamRightQuote;
 import com.red_escuela.backend.shared.module.ExamRightStatus;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,13 +58,15 @@ public class BillingExamRightAdapter implements ExamRightPort {
     private final InvoiceIssuingService invoiceIssuingService;
     private final BillingOperationPipeline pipeline;
     private final CancelInvoiceOperation cancelInvoiceOperation;
+    private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     public BillingExamRightAdapter(BillingConfigurationReader configurationReader, CurrentBillingModePort billingMode,
                                 ProgramEnrollmentFinder programEnrollmentFinder, ProgramProgressReader programProgressReader, PriceReader priceReader,
                                 StudentOverdueDebtFinder overdueDebtFinder, ExamFeeOverdueDebtGuard overdueDebtGuard, InvoiceRepository invoiceRepository,
                                 InvoiceIssuingService invoiceIssuingService, BillingOperationPipeline pipeline,
-                                   CancelInvoiceOperation cancelInvoiceOperation, Clock clock) {
+                                   CancelInvoiceOperation cancelInvoiceOperation,
+                                   ApplicationEventPublisher eventPublisher, Clock clock) {
         this.configurationReader = configurationReader;
         this.billingMode = billingMode;
         this.programEnrollmentFinder = programEnrollmentFinder;
@@ -73,6 +78,7 @@ public class BillingExamRightAdapter implements ExamRightPort {
         this.invoiceIssuingService = invoiceIssuingService;
         this.pipeline = pipeline;
         this.cancelInvoiceOperation = cancelInvoiceOperation;
+        this.eventPublisher = eventPublisher;
         this.clock = clock;
     }
 
@@ -110,13 +116,12 @@ public class BillingExamRightAdapter implements ExamRightPort {
     @Override
     @Transactional
     public void charge(ExamRightContext context, Long examBoardRegistrationId) {
+        List<Invoice> previous = invoiceRepository.findByExamBoardRegistration(examBoardRegistrationId, FeeType.EXAM_FEE);
+        List<Invoice> live = previous.stream().filter(invoice -> invoice.getPaymentStatus() != InvoicePaymentStatus.CANCELLED).toList();
+        live.forEach(Invoice::clearExamRightRelease);
         LocalDate today = LocalDate.now(clock);
         Optional<ExamRightRule> rule = activeRule(today);
-        if (rule.isEmpty() || !statusOf(context, rule.get(), today).isCharged()) {
-            return;
-        }
-        List<Invoice> previous = invoiceRepository.findByExamBoardRegistration(examBoardRegistrationId, FeeType.EXAM_FEE);
-        if (previous.stream().anyMatch(invoice -> invoice.getPaymentStatus() != InvoicePaymentStatus.CANCELLED)) {
+        if (!live.isEmpty() || rule.isEmpty() || !statusOf(context, rule.get(), today).isCharged()) {
             return;
         }
         ProgramEnrollmentBilling enrollment = programEnrollmentFinder.requireBilling(context.programEnrollmentId());
@@ -141,9 +146,30 @@ public class BillingExamRightAdapter implements ExamRightPort {
     @Override
     @Transactional
     public void release(Long examBoardRegistrationId) {
+        releaseFees(examBoardRegistrationId, ExamRightRelease.STUDENT_WITHDRAWAL);
+    }
+
+    @Override
+    @Transactional
+    public void releaseForCancelledBoard(Long examBoardRegistrationId) {
+        releaseFees(examBoardRegistrationId, ExamRightRelease.BOARD_CANCELLED);
+    }
+
+    private void releaseFees(Long examBoardRegistrationId, ExamRightRelease release) {
         invoiceRepository.findByExamBoardRegistration(examBoardRegistrationId, FeeType.EXAM_FEE).stream()
-                .filter(Invoice::isPayable)
-                .forEach(invoice -> cancel(invoice.getId()));
+                .filter(invoice -> invoice.getPaymentStatus() != InvoicePaymentStatus.CANCELLED)
+                .forEach(invoice -> releaseFee(invoice, release));
+    }
+
+    private void releaseFee(Invoice invoice, ExamRightRelease release) {
+        if (invoice.isPayable()) {
+            cancel(invoice.getId());
+            return;
+        }
+        invoice.markExamRightReleased(release);
+        if (invoice.isPaidExamRightOfCancelledBoard()) {
+            eventPublisher.publishEvent(new ExamRightRefundDueEvent(invoice.getId()));
+        }
     }
 
     private void cancel(Long invoiceId) {

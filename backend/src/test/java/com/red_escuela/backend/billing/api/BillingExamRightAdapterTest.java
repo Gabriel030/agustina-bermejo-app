@@ -41,6 +41,7 @@ class BillingExamRightAdapterTest {
             mock(ProgramEnrollmentFinder.class, org.mockito.Answers.RETURNS_DEEP_STUBS), programProgressReader, mock(PriceReader.class),
             mock(StudentOverdueDebtFinder.class), mock(ExamFeeOverdueDebtGuard.class), mock(InvoiceRepository.class),
             mock(InvoiceIssuingService.class), mock(BillingOperationPipeline.class), mock(CancelInvoiceOperation.class),
+            mock(org.springframework.context.ApplicationEventPublisher.class),
             Clock.fixed(Instant.parse("2027-03-03T12:00:00Z"), ZoneOffset.UTC));
 
     private final ExamRightContext context = new ExamRightContext(1L, 2L, 3L, TODAY.minusMonths(1));

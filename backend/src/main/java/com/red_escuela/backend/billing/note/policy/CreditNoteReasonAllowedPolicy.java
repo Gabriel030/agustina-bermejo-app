@@ -20,7 +20,8 @@ public final class CreditNoteReasonAllowedPolicy implements Policy<CreditNoteIss
         if (reason == CreditNoteReason.BILLING_ERROR || reason == CreditNoteReason.LATE_FEE_ANNULMENT) {
             return PolicyVerdict.allow(ruleName());
         }
-        boolean refundsPaidInvoice = reason == CreditNoteReason.WAITLIST_EXPIRED || reason == CreditNoteReason.EARLY_PAYMENT_DISCOUNT;
+        boolean refundsPaidInvoice = reason == CreditNoteReason.WAITLIST_EXPIRED || reason == CreditNoteReason.EARLY_PAYMENT_DISCOUNT
+                || reason == CreditNoteReason.EXAM_BOARD_CANCELLED;
         if (refundsPaidInvoice && context.invoice().currentDestination() == CreditNoteDestination.FREE_CREDIT) {
             return PolicyVerdict.allow(ruleName());
         }

@@ -1,5 +1,8 @@
 package com.red_escuela.backend.billing.examright;
 
+import com.red_escuela.backend.billing.note.service.ExamRightSettlementListener;
+import com.red_escuela.backend.evaluation.specialist.ExamBoardCanceler;
+import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
 import com.red_escuela.backend.academicstructure.entity.Subject;
 import com.red_escuela.backend.academicstructure.entity.Term;
@@ -45,6 +48,11 @@ class ExamRightChargeIT extends ReproductionFixture {
     private InvoiceRepository invoiceRepository;
     @Autowired
     private GetMyExamFeesUseCase getMyExamFees;
+
+    @Autowired
+    private ExamRightSettlementListener settlement;
+    @Autowired
+    private ExamBoardCanceler examBoardCanceler;
 
     private void configureRule(int freeMonths) {
         entityManager.createNativeQuery("delete from configuration_version_status_change where configuration_version_id in "
@@ -185,5 +193,116 @@ class ExamRightChargeIT extends ReproductionFixture {
 
         assertThat(quote.status()).isEqualTo(ExamRightStatus.FREE);
         assertThat(quote.freeUntil()).isEqualTo(termEnd.plusMonths(12));
+    }
+
+    private ExamBoardRegistration chargedRegistration() {
+        configureRule(0);
+        Subject subject = subject("Algebra");
+        Term term = termEnding(LocalDate.now().minusMonths(1));
+        SubjectSectionEnrollment enrollment = regularEnrollment(subject, term);
+        ExamBoard board = examBoard(subject, term);
+        publishPrice(enrollment.getProgramEnrollment().getProgram().getId());
+        flushAndClear();
+        ExamBoardRegistration registration = registrationManager.registerProgramEnrollment(board.getId(), enrollment.getId());
+        flushAndClear();
+        return registration;
+    }
+
+    private Invoice feeOf(ExamBoardRegistration registration) {
+        return examFeesOf(registration).getFirst();
+    }
+
+    private void submitReceipt(ExamBoardRegistration registration) {
+        feeOf(registration).markPaymentUnderReview(LocalDate.now(), actor(), "comprobante");
+        flushAndClear();
+    }
+
+    private void rejectReceipt(ExamBoardRegistration registration) {
+        feeOf(registration).releasePaymentReview(LocalDate.now(), 0, actor(), "rechazado");
+        flushAndClear();
+    }
+
+    private void pay(ExamBoardRegistration registration) {
+        Invoice invoice = feeOf(registration);
+        invoice.allocateFullInvoicePayment(invoice.getAmounts().outstandingAmount(), LocalDate.now(), actor());
+        flushAndClear();
+    }
+
+    private StatusChangeActor actor() {
+        return new StatusChangeActor(person().getId(), null);
+    }
+
+    private long refundCreditNoteRequests() {
+        flushAndClear();
+        return ((Number) entityManager.createNativeQuery("select count(*) from authorization_request where reason like '%EXAM_BOARD_CANCELLED%'")
+                .getSingleResult()).longValue();
+    }
+
+    private void cancelBoard(ExamBoardRegistration registration) {
+        Long boardId = entityManager.find(ExamBoardRegistration.class, registration.getId()).getExamBoard().getId();
+        examBoardCanceler.cancel(boardId, "Sin tribunal");
+        flushAndClear();
+    }
+
+    @Test
+    void feeUnderReviewAtWithdrawalIsCancelledWhenTheReceiptIsRejected() {
+        ExamBoardRegistration registration = chargedRegistration();
+        submitReceipt(registration);
+        registrationManager.withdraw(registration.getId());
+        rejectReceipt(registration);
+
+        assertThat(settlement.cancelIfReleased(feeOf(registration).getId())).isTrue();
+
+        assertThat(feeOf(registration).getPaymentStatus()).isEqualTo(InvoicePaymentStatus.CANCELLED);
+    }
+
+    @Test
+    void feeOfAnActiveRegistrationStaysWhenTheReceiptIsRejected() {
+        ExamBoardRegistration registration = chargedRegistration();
+        submitReceipt(registration);
+        registrationManager.withdraw(registration.getId());
+        registrationManager.registerProgramEnrollment(
+                entityManager.find(ExamBoardRegistration.class, registration.getId()).getExamBoard().getId(),
+                entityManager.find(ExamBoardRegistration.class, registration.getId()).getProgramSubjectSectionEnrollment().getId());
+        flushAndClear();
+        rejectReceipt(registration);
+
+        assertThat(settlement.cancelIfReleased(feeOf(registration).getId())).isFalse();
+    }
+
+    @Test
+    void cancellingTheBoardRequestsTheRefundOfAPaidFee() {
+        ExamBoardRegistration registration = chargedRegistration();
+        pay(registration);
+        cancelBoard(registration);
+
+        assertThat(settlement.requestRefundIfBoardCancelled(feeOf(registration).getId())).isTrue();
+
+        assertThat(refundCreditNoteRequests()).isEqualTo(1);
+    }
+
+    @Test
+    void receiptApprovedAfterTheBoardWasCancelledRequestsTheRefund() {
+        ExamBoardRegistration registration = chargedRegistration();
+        submitReceipt(registration);
+        cancelBoard(registration);
+
+        assertThat(settlement.requestRefundIfBoardCancelled(feeOf(registration).getId())).isFalse();
+        pay(registration);
+
+        assertThat(settlement.requestRefundIfBoardCancelled(feeOf(registration).getId())).isTrue();
+        assertThat(refundCreditNoteRequests()).isEqualTo(1);
+    }
+
+    @Test
+    void feePaidByAStudentWhoWithdrewIsNotRefunded() {
+        ExamBoardRegistration registration = chargedRegistration();
+        submitReceipt(registration);
+        registrationManager.withdraw(registration.getId());
+        cancelBoard(registration);
+        pay(registration);
+
+        assertThat(settlement.requestRefundIfBoardCancelled(feeOf(registration).getId())).isFalse();
+        assertThat(refundCreditNoteRequests()).isZero();
     }
 }

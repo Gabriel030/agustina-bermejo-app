@@ -17,6 +17,7 @@ final class CreditNoteReasonLabels {
             case ADVANCE_ENROLLMENT_FEE_EXPIRED -> "Matrícula anticipada vencida";
             case WAITLIST_EXPIRED -> "Lista de espera vencida";
             case EARLY_PAYMENT_DISCOUNT -> "Descuento por pronto pago";
+            case EXAM_BOARD_CANCELLED -> "Mesa de examen cancelada";
         };
     }
 }

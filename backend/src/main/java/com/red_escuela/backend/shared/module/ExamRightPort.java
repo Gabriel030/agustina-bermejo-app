@@ -13,4 +13,6 @@ public interface ExamRightPort {
     Money issuedFee(Long examBoardRegistrationId);
 
     void release(Long examBoardRegistrationId);
+
+    void releaseForCancelledBoard(Long examBoardRegistrationId);
 }

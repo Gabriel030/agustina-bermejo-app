@@ -45,7 +45,7 @@ public class ExamBoardCanceler {
         List<Long> studentPersonIds = participants.studentPersonIdsOf(registered);
         registered.forEach(registration -> registration.setStatus(ExamBoardRegistrationStatus.WITHDRAWN));
         registrationRepository.saveAll(registered);
-        registered.forEach(registration -> examRight.release(registration.getId()));
+        registered.forEach(registration -> examRight.releaseForCancelledBoard(registration.getId()));
         ExamBoard saved = examBoardRepository.save(examBoard);
         eventPublisher.publishEvent(ExamBoardCanceledEvent.canceledFor(examBoardId, participants.subjectNameOf(saved), saved.getExamDate(),
                 studentPersonIds, participants.tribunalPersonIdsOf(saved), reason));

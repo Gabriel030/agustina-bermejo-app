@@ -4,4 +4,4 @@ title: Derecho de examen al inscribirse a una mesa
 roles: [administrativo, director]
 epic: E18
 ---
-En Precios podés definir cuántos meses se rinde sin costo desde que se aprueba la cursada. El alumno ve el costo antes de inscribirse.
+En Precios definís los meses sin costo tras la cursada. El alumno ve el costo al inscribirse. Si se cancela la mesa, se pide devolver lo pagado.
