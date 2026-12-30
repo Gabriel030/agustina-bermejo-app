@@ -42,7 +42,7 @@ public class StaffWithdrawImpactReader {
                 .map(Role::getName)
                 .findFirst()
                 .orElseThrow(() -> new PersonNotFoundException(personId));
-        staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, staffRole);
+        staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, List.of(staffRole));
         List<TeachingAssignmentView> assignments = staffTeachingAssignmentsReader.readActiveAssignments(personId);
         List<StaffTeachingAssignmentResponse> shortList = assignments.stream()
                 .limit(SHORT_LIST_SIZE)
