@@ -45,7 +45,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -63,6 +67,9 @@ import java.util.Optional;
 import static com.red_escuela.backend.billing.account.domain.AccountTestData.ars;
 import static com.red_escuela.backend.billing.invoice.domain.InvoiceTestData.ACTOR;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Tag("D-311")
 @Tag("D-300")
@@ -264,6 +271,44 @@ class LeftOutInvoiceCancellationOnReceiptRejectionIT extends AbstractInvoiceCanc
         assertThat(jdbc.queryForMap("select issued_by_process, authorization_request_id from credit_note where invoice_id = ?", june.getId()))
                 .containsEntry("issued_by_process", "REJECTED_WITHDRAWAL_RECEIPT_CANCELLATION").containsEntry("authorization_request_id", null);
         invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
+    @Tag("D-247")
+    void rejectingTheReceiptNeverLetsTheAccountCreditPayTheInstallmentLeftOutOfTheWithdrawal() throws Exception {
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
+        ProgramEnrollment enrollment = newProgramEnrollment(newStudentId());
+        Invoice june = BillingTestFixtures.invoice().forProgramEnrollment(enrollment).ofType(FeeType.MONTHLY_INSTALLMENT).forPeriod(YearMonth.of(2027, 6))
+                .dueOn(LocalDate.of(2027, 6, 10)).withBaseAmount(ars("80000.00").value()).build();
+        MutableClock.INSTANCE.setDate(LocalDate.of(2027, 4, 9));
+        long receiptId = submitReceipt(enrollment.getStudent().getId(), june.getId(), "2027-04-09");
+        withdraw(enrollment, LocalDate.of(2027, 4, 15));
+        Long accountId = june.getStudentCurrentAccountId();
+        payAccount(accountId, "80000.00", LocalDate.of(2027, 4, 15));
+
+        mockMvc.perform(post("/bank-transfer-receipts/{id}/reject", receiptId).header("Authorization", "Bearer " + newStaff("DIRECTOR").token())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rejectionReason\":\"No coincide\"}")).andExpect(status().isOk());
+
+        Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(paymentStatusOf(june.getId())).isEqualTo("CANCELLED"));
+        assertThat(creditNoteCountOf(june.getId())).isEqualTo(1L);
+        assertThat(jdbc.queryForObject("select unallocated_credit_amount from student_current_account where id = ?", BigDecimal.class, accountId))
+                .isEqualByComparingTo("80000.00");
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    private long submitReceipt(Long studentId, Long invoiceId, String transferDate) throws Exception {
+        String token = inTransaction(() -> {
+            Person person = studentRepository.findById(studentId).orElseThrow().getPerson();
+            person.getRoles().add(roleRepository.findByName("ALUMNO").orElseThrow());
+            return jwtService.generateAccessToken(person);
+        });
+        mockMvc.perform(multipart("/me/bank-transfer-receipts")
+                        .file(new MockMultipartFile("file", "comprobante.pdf", "application/pdf", "%PDF-1.4 baja".getBytes(StandardCharsets.UTF_8)))
+                        .param("invoiceIds", invoiceId.toString()).param("declaredAmount", "80000.00").param("currency", "ARS").param("transferDate", transferDate)
+                        .param("operationNumber", "BAJA-" + System.nanoTime()).param("originAccount", "0170099220000067797370").param("holderName", "Ana Pérez")
+                        .param("bankName", "Banco Nación").header("Idempotency-Key", UUID.randomUUID().toString()).header("Authorization", "Bearer " + token))
+                .andExpect(status().is2xxSuccessful());
+        return jdbc.queryForObject("select id from bank_transfer_receipt order by id desc limit 1", Long.class);
     }
 
     @Test
