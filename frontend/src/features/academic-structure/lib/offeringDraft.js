@@ -60,6 +60,14 @@ export const COURSE_SECTIONS = [
       { key: 'registrationEnd', label: 'Cierre de inscripción', type: 'datetime-local', format: formatDateTime },
     ],
   },
+  {
+    title: 'Título y destinatarios',
+    fields: [
+      { key: 'awardedTitle', label: 'Título que otorga', wide: true, maxLength: 200 },
+      { key: 'audienceAndOutcomes', label: 'A quién va dirigido y qué se aprende', type: 'area', wide: true },
+      { key: 'admissionRequirements', label: 'Requisitos de admisión', type: 'area', wide: true },
+    ],
+  },
 ];
 
 const text = (value) => value?.toString() ?? '';
@@ -114,6 +122,9 @@ export function toCourseDraft(course) {
     durationHours: text(course.durationHours),
     registrationStart: dateTimeLocal(course.registrationStart),
     registrationEnd: dateTimeLocal(course.registrationEnd),
+    awardedTitle: text(course.awardedTitle),
+    audienceAndOutcomes: text(course.audienceAndOutcomes),
+    admissionRequirements: text(course.admissionRequirements),
   };
 }
 
@@ -129,6 +140,9 @@ export function toCoursePayload(draft, currency = 'ARS') {
     durationHours: draft.durationHours.trim() ? parseInt(draft.durationHours) : null,
     registrationStart: draft.registrationStart || null,
     registrationEnd: draft.registrationEnd || null,
+    awardedTitle: draft.awardedTitle.trim(),
+    audienceAndOutcomes: draft.audienceAndOutcomes.trim(),
+    admissionRequirements: draft.admissionRequirements.trim(),
   };
 }
 

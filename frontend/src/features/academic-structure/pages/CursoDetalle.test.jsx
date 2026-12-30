@@ -70,3 +70,32 @@ describe('CursoDetalle course hours', () => {
     else expect(screen.queryByText(/horas/)).not.toBeInTheDocument();
   });
 });
+
+describe('CursoDetalle sheet texts', () => {
+  function mockCourse(extra) {
+    server.use(
+      http.get(`${API}/courses/5`, () => HttpResponse.json({ ...COURSE, ...extra })),
+      http.get(`${API}/courses/5/subjects`, () => HttpResponse.json([])),
+    );
+  }
+
+  it('shows the filled sheet texts and skips the empty ones', async () => {
+    mockCourse({ awardedTitle: 'Operador Contable', audienceAndOutcomes: '   ', admissionRequirements: 'Secundario completo' });
+    renderPage();
+
+    await screen.findByText('Operador Contable');
+    expect(screen.getByText('Título que otorga')).toBeInTheDocument();
+    expect(screen.getByText('Requisitos de admisión')).toBeInTheDocument();
+    expect(screen.getByText('Secundario completo')).toBeInTheDocument();
+    expect(screen.queryByText('A quién va dirigido y qué se aprende')).not.toBeInTheDocument();
+  });
+
+  it('shows no sheet card when the course has no sheet texts', async () => {
+    mockCourse({});
+    renderPage();
+
+    await screen.findByText('Primeros auxilios');
+    expect(screen.queryByText('Título que otorga')).not.toBeInTheDocument();
+    expect(screen.queryByText('Requisitos de admisión')).not.toBeInTheDocument();
+  });
+});
