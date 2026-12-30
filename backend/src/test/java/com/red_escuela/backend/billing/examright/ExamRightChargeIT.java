@@ -271,6 +271,7 @@ class ExamRightChargeIT extends ReproductionFixture {
     }
 
     @Test
+    @Tag("D-579")
     void cancellingTheBoardRequestsTheRefundOfAPaidFee() {
         ExamBoardRegistration registration = chargedRegistration();
         pay(registration);
@@ -282,6 +283,7 @@ class ExamRightChargeIT extends ReproductionFixture {
     }
 
     @Test
+    @Tag("D-579")
     void receiptApprovedAfterTheBoardWasCancelledRequestsTheRefund() {
         ExamBoardRegistration registration = chargedRegistration();
         submitReceipt(registration);
@@ -295,6 +297,7 @@ class ExamRightChargeIT extends ReproductionFixture {
     }
 
     @Test
+    @Tag("D-579")
     void feePaidByAStudentWhoWithdrewIsNotRefunded() {
         ExamBoardRegistration registration = chargedRegistration();
         submitReceipt(registration);
