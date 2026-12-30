@@ -41,7 +41,7 @@ describe('GestionPersonal', () => {
     server.use(http.get(`${API}/staff`, () => HttpResponse.json([])));
   });
 
-  it('offers the director only the roles the backend lets them create', async () => {
+  it('offers the director every staff role', async () => {
     auth.roles = ['DIRECTOR'];
     const user = userEvent.setup();
     renderWithProviders(<GestionPersonal />);
@@ -50,8 +50,8 @@ describe('GestionPersonal', () => {
     await user.click(screen.getByRole('combobox', { name: 'Rol' }));
 
     expect(await screen.findByRole('option', { name: 'Administrativo' })).toBeInTheDocument();
-    expect(screen.queryByRole('option', { name: 'Docente' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('option', { name: 'Preceptor' })).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Docente' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Preceptor' })).toBeInTheDocument();
   });
 
   it('tells the user when the DNI or email already exists and keeps the form open', async () => {

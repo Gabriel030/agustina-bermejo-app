@@ -83,8 +83,8 @@ class StaffFixedRulesIT extends AbstractIntegrationTest {
         assertThat(createStaffAs(administrative, "SUBDIRECTOR")).isEqualTo(403);
         assertThat(createStaffAs(director, "ADMINISTRATIVO")).isEqualTo(201);
         assertThat(createStaffAs(director, "SUBDIRECTOR")).isEqualTo(201);
-        assertThat(createStaffAs(director, "DOCENTE")).isEqualTo(403);
-        assertThat(createStaffAs(director, "PRECEPTOR")).isEqualTo(403);
+        assertThat(createStaffAs(director, "DOCENTE")).isEqualTo(201);
+        assertThat(createStaffAs(director, "PRECEPTOR")).isEqualTo(201);
     }
 
     @Test

@@ -84,13 +84,13 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
     }
 
     @Test
-    void directorCannotCreateTeachersOrPreceptors() throws Exception {
+    void directorCreatesTeachersAndPreceptors() throws Exception {
         Person director = persistPerson("access.director2", "70000025", "DIRECTOR");
 
-        createStaff(director, "70000105", "DOCENTE").andExpect(status().isForbidden());
-        createStaff(director, "70000106", "PRECEPTOR").andExpect(status().isForbidden());
+        createStaff(director, "70000105", "DOCENTE").andExpect(status().isCreated());
+        createStaff(director, "70000106", "PRECEPTOR").andExpect(status().isCreated());
 
-        assertThat(countRows("Person", "e.dni in ('70000105', '70000106')")).isZero();
+        assertThat(countRows("Person", "e.dni in ('70000105', '70000106')")).isEqualTo(2);
     }
 
     @Test
