@@ -8,7 +8,6 @@ import com.red_escuela.backend.billing.payment.dto.RefundRequestGroupResponse;
 import com.red_escuela.backend.billing.payment.dto.RefundRequestResponse;
 import com.red_escuela.backend.billing.payment.dto.RefundResponse;
 import com.red_escuela.backend.billing.payment.dto.RequestRefundRequest;
-import com.red_escuela.backend.billing.payment.service.RefundResponseAssembler;
 import com.red_escuela.backend.billing.payment.usecase.CompleteRefundUseCase;
 import com.red_escuela.backend.billing.payment.usecase.FailRefundUseCase;
 import com.red_escuela.backend.billing.payment.usecase.ListStudentRefundsUseCase;
