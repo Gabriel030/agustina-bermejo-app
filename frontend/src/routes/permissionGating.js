@@ -1,28 +1,24 @@
-import screenPermissions from '@/routes/screenPermissions.json';
+import { roleRoutesFor, ROLE_ROUTES } from '@/routes/featureRoutes';
 
-export const PERMISSION_FILTERED_ROLES = ['docente', 'preceptor', 'administrativo', 'subdirector', 'director'];
+const codesOf = (route) => route.anyOf ?? (route.permission ? [route.permission] : []);
 
-export function followsPermissionGrid(role) {
-  return PERMISSION_FILTERED_ROLES.includes(role);
+export function needsPermissions(role) {
+  return roleRoutesFor(role).some((route) => !route.public);
 }
 
 export function requiredPermissionsFor(role, slug) {
-  const entry = screenPermissions.screens[slug];
-  if (!entry) return null;
-  return entry.byRole?.[role] ?? entry.codes ?? null;
+  const route = roleRoutesFor(role).find((candidate) => candidate.path === slug);
+  if (!route) return null;
+  return route.public ? [] : codesOf(route);
 }
 
 export function isScreenGranted(role, slug, permissionCodes) {
-  if (permissionCodes == null || !followsPermissionGrid(role)) return true;
   const required = requiredPermissionsFor(role, slug);
-  if (!required || required.length === 0) return true;
-  return required.some((code) => permissionCodes.has(code));
+  if (required == null) return false;
+  if (roleRoutesFor(role).find((route) => route.path === slug).public) return true;
+  return required.some((code) => permissionCodes?.has(code));
 }
 
 export function allScreenPermissionCodes() {
-  const codes = Object.values(screenPermissions.screens).flatMap((entry) => [
-    ...(entry.codes ?? []),
-    ...Object.values(entry.byRole ?? {}).flat(),
-  ]);
-  return [...new Set(codes)].sort();
+  return [...new Set(ROLE_ROUTES.flatMap(codesOf))].sort();
 }

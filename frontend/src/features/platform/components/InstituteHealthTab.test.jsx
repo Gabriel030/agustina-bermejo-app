@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { healthAreas, platformInstanceHealth, platformInstanceLastReport, platformInstanceReport, reportedAt } from '@/test/fixtures/platformInstanceReport';
@@ -11,7 +12,12 @@ import {
 } from '@/test/mocks/platformInstanceReportHandlers';
 import { InstituteHealthTab } from './InstituteHealthTab';
 
-const section = async (name) => within(await screen.findByRole('region', { name }));
+const section = async (name) => {
+  const region = await screen.findByRole('region', { name });
+  const trigger = within(region).queryByRole('button', { name });
+  if (trigger?.getAttribute('aria-expanded') === 'false') await userEvent.click(trigger);
+  return within(region);
+};
 
 const serveHealth = (overrides) => server.use(platformInstanceHealthHandler(platformInstanceHealth(overrides)));
 
@@ -27,6 +33,15 @@ describe('InstituteHealthTab', () => {
     renderWithProviders(<InstituteHealthTab instituteId={1} />);
     expect(await screen.findByRole('heading', { name: 'Último reporte hace menos de 1 min' })).toBeInTheDocument();
     expect(screen.queryByText(/Sin reporte hace/)).not.toBeInTheDocument();
+  });
+
+  it('opensOnlyTheDetailBlocksOfAreasThatNeedAttention', async () => {
+    serveHealth({ areas: healthAreas({ BACKUP: { state: 'WARNING' } }) });
+    renderWithProviders(<InstituteHealthTab instituteId={1} />);
+    expect(await screen.findByRole('button', { name: 'Base de datos' })).toHaveAttribute('aria-expanded', 'true');
+    ['Servidor', 'Aplicación', 'HTTP'].forEach((name) =>
+      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'false'),
+    );
   });
 
   it('showsServerFiguresWithSizesAndPercentages', async () => {

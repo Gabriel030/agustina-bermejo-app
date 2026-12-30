@@ -208,7 +208,7 @@ create index ix_passkey_challenge_expires on passkey_challenge (expires_at);
 
 ### 5.9 Auditoría, privacidad y rate limit
 
-- `AuditAction` nuevas: `PASSKEY_REGISTERED`, `PASSKEY_RENAMED`, `PASSKEY_REMOVED`, `PASSKEY_REVOKED_BY_ADMIN`, `PASSKEY_SUSPECT_COUNTER`. Registran persona, id de passkey y nombre; nunca la clave, el `credentialId` completo ni el `User-Agent` íntegro. Verificar en S1 si `AuditAction` tiene restricción en base (enum como texto sin `check` constraint: **no verificado**).
+- `AuditAction` nuevas: `PASSKEY_REGISTERED`, `PASSKEY_RENAMED`, `PASSKEY_REMOVED`, `PASSKEYS_REVOKED`, `PASSKEY_SUSPECT_COUNTER`. Registran persona, id de passkey y nombre; nunca la clave, el `credentialId` completo ni el `User-Agent` íntegro. Verificar en S1 si `AuditAction` tiene restricción en base (enum como texto sin `check` constraint: **no verificado**).
 - Rate limit: `PasskeyRateLimiter` por IP en `options` y `verify` (10/min, configurable), 429 con el mensaje común del login; y por persona en el registro (misma capacidad que MFA).
 - Retención: `IdentityDataRetentionJob` borra `passkey_challenge` vencidos o consumidos con más de un día.
 - Datos personales: el nombre del dispositivo lo escribe la persona y se muestra solo a ella y a quien tenga el permiso de revocar. El repo es público: ningún dato real en fixtures ni en el PR.

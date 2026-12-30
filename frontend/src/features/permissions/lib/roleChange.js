@@ -15,21 +15,23 @@ export const TEACHING_KIND_LABELS = {
 
 export const staffFullName = (person) => `${person.apellido}, ${person.nombre}`;
 
+export const staffRolesLabel = (roles) => roles.map(roleLabel).join(', ');
+
 export function peopleByRole(people) {
   const byRole = new Map();
-  (people ?? []).forEach((person) => byRole.set(person.role, [...(byRole.get(person.role) ?? []), person]));
+  (people ?? []).forEach((person) => person.roles.forEach((role) => byRole.set(role, [...(byRole.get(role) ?? []), person])));
   return byRole;
 }
 
-export function buildRoleChangeRows({ fromRole, toRole, impact, grid }) {
+export function buildRoleChangeRows({ fromRoles, toRole, impact, grid }) {
   const granted = grantedByRole(grid);
   const gained = impact.gainedPermissions.length;
   const lost = impact.lostPermissions.length;
-  const currentCount = granted.get(fromRole)?.size;
+  const currentCount = fromRoles.length === 1 ? granted.get(fromRoles[0])?.size : undefined;
   const hasCurrentCount = currentCount !== undefined;
   const unchanged = gained === 0 && lost === 0;
   return [
-    { key: 'role', label: 'Rol', today: roleLabel(fromRole), next: roleLabel(toRole), difference: 'Cambia' },
+    { key: 'role', label: 'Rol', today: staffRolesLabel(fromRoles), next: roleLabel(toRole), difference: 'Cambia' },
     {
       key: 'permissions',
       label: 'Permisos',

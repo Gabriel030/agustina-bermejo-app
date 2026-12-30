@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.dto;
 
+import com.red_escuela.backend.identity.entity.AccountStatus;
+import com.red_escuela.backend.shared.time.ApplicationTime;
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.identity.api.StudentAttendanceRisk;
 import com.red_escuela.backend.identity.entity.Student;
@@ -16,7 +18,8 @@ public record StudentResponse(
         StudentAttendanceRisk attendanceRisk, List<String> missingRequiredDocuments,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> cohortCodes,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String legajo,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> careerNames) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> careerNames,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) AccountStatus accountStatus) {
 
     public static StudentResponse from(Student student, boolean includeWithdrawalReason) {
         return from(student, includeWithdrawalReason, StudentAttendanceRisk.NONE, List.of(), List.of(), List.of());
@@ -46,6 +49,7 @@ public record StudentResponse(
                 missingRequiredDocuments,
                 cohortCodes,
                 person.getFile(),
-                careerNames);
+                careerNames,
+                person.accountStatus(ApplicationTime.now()));
     }
 }

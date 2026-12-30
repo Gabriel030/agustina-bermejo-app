@@ -41,11 +41,12 @@ public class ProgramCohortRecorder {
 
     public ProgramCohort save(ProgramCohort cohort) {
         if (cohort.getPlan() == null) {
-            cohort.setPlan(currentCurriculumPlanProvider.currentPlanOfProgramId(cohort.getProgramId()));
+            cohort.setPlan(currentCurriculumPlanProvider.planInForceOn(cohort.getProgramId(), cohort.getCursadaStart()));
         }
         if (cohort.getCode() == null) {
             cohort.setCode(codeGenerator.generate(cohort.getProgramId(), cohort.getTermId(), cohort.getIntake(), cohort.getCursadaStart()));
         }
+        cohort.scheduleExpectedGraduation();
         return programCohortRepository.save(cohort);
     }
 }

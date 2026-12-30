@@ -60,12 +60,12 @@ public class WaitlistExpiryRefundRequester {
         Money available = eligibility.availableToRefund().value();
         Money amount = creditNoteAmount.isGreaterThan(available) ? available : creditNoteAmount;
         if (amount.isZero()) {
-            log.warn("Devolución por lista de espera no pedida: la nota de crédito {} ya no tiene saldo a favor disponible", event.creditNoteNumber());
+            log.warn("Devolución por anulación del instituto no pedida: la nota de crédito {} ya no tiene saldo a favor disponible", event.creditNoteNumber());
             return false;
         }
         RefundPlanOutcome plan = recorder.evaluatePlanFor(account, amount, RefundDestination.none(), null, LocalDate.now(clock));
         if (!plan.isAllowed()) {
-            log.warn("Devolución por lista de espera no pedida: nota de crédito={}, motivos={}", event.creditNoteNumber(),
+            log.warn("Devolución por anulación del instituto no pedida: nota de crédito={}, motivos={}", event.creditNoteNumber(),
                     plan.violations().stream().map(PolicyViolation::code).toList());
             return false;
         }
@@ -73,7 +73,7 @@ public class WaitlistExpiryRefundRequester {
         IssueRefundCommand command = new IssueRefundCommand(studentId, amount, destination.account(), destination.holder(), systemActor.systemPersonId(), false, null,
                 IDEMPOTENCY_KEY_PREFIX + event.creditNoteId());
         BillingOperationOutcome<?> outcome = systemActor.callAsSystem(() -> pipeline.runOperation(issueOperation, command));
-        log.info("Devolución pedida por vencimiento de lista de espera: notaDeCredito={}, alumno={}, monto={}, pendienteDeAprobacion={}", event.creditNoteNumber(), studentId,
+        log.info("Devolución pedida por anulación del instituto: notaDeCredito={}, alumno={}, monto={}, pendienteDeAprobacion={}", event.creditNoteNumber(), studentId,
                 amount.amount(), outcome instanceof BillingOperationOutcome.AwaitingAuthorization<?>);
         return true;
     }

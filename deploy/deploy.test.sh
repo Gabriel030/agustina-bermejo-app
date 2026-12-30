@@ -86,6 +86,13 @@ echo "smoke $*" >> "$STUB_DIR/calls.log"
 [ -f "$MAINTENANCE_DIR/ON" ] && echo "smoke-saw-maintenance-on" >> "$STUB_DIR/calls.log"
 exit "$STUB_SMOKE_RC"
 STUB
+  cat > "$bin/iptables" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  *DOCKER*) [ "$STUB_DOCKER_CHAIN" = 1 ] || exit 1 ;;
+esac
+exit 0
+STUB
   chmod +x "$bin"/*
 }
 
@@ -99,6 +106,7 @@ new_scenario() {
   echo 5 > "$scenario/stubs/db_version"
   : > "$scenario/stubs/calls.log"
   export STUB_DIR="$scenario/stubs"
+  export STUB_DOCKER_CHAIN=1
   export PATH="$scenario/bin:$ORIGINAL_PATH"
   export BACKUP_DIR="$scenario/backups"
   export DEPLOY_MIN_FREE_MB=1
@@ -172,6 +180,20 @@ expect "an unknown SHA is rejected before touching anything" '[ "$status" -ne 0 
 new_scenario deploy-by-non-hex-name
 STUB_TAG_EXISTS=0 STUB_SHA_EXISTS=1 run_deploy produccion-1 --yes
 expect "a name that is neither a tag nor hexadecimal is rejected" '[ "$status" -ne 0 ] && grep -q "tampoco es el SHA" "$output"'
+new_scenario missing-docker-network-rules
+STUB_DOCKER_CHAIN=0 run_deploy v1.1.0 --yes
+expect "missing Docker network rules stop the deploy before touching anything" '[ "$status" -ne 0 ] && grep -q "reglas de red de Docker" "$output" && ! calls | grep -qE "pg_dump|checkout|up -d"'
+
+new_scenario smoke-url-uses-published-port
+printf 'APP_VERSION=v1.1.0\nSITE_ADDRESS=:80\nHTTP_PORT=8081\n' > "$scenario/repo/deploy/.env"
+run_deploy v1.1.0 --yes
+expect "a plain HTTP site is smoke tested on the published port" '[ "$status" -eq 0 ] && calls | grep -q "smoke --require-migrations http://localhost:8081"'
+
+new_scenario smoke-url-uses-bind-address
+printf 'APP_VERSION=v1.1.0\nSITE_ADDRESS=:80\nHTTP_PORT=8080\nBIND_IP=100.64.0.1\n' > "$scenario/repo/deploy/.env"
+run_deploy v1.1.0 --yes
+expect "a plain HTTP site bound to one address is smoke tested on it" '[ "$status" -eq 0 ] && calls | grep -q "smoke --require-migrations http://100.64.0.1:8080"'
+
 new_scenario missing-tag
 STUB_TAG_EXISTS=0 run_deploy v9.9.9 --yes
 expect "missing tag fails" '[ "$status" -ne 0 ]'

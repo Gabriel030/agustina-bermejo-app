@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarClock, FileClock, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ExamRightTab } from '../exam-right/ExamRightTab';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -16,6 +18,7 @@ import { inboxPath } from '../authorization/authorizationRequests';
 import { useOfferNames } from '../hooks/useOfferNames';
 import { PRICE_STATUS, amountOf, countByPresence, offerKind, offerName, priceStatusKey, priceStatusKeys } from './pricing';
 import { usePrices } from './usePrices';
+import { useCan } from '@/hooks/useCan';
 
 const FILTERS = [
   { key: 'PROPOSAL', label: 'Propuestas pendientes', icon: FileClock },
@@ -23,8 +26,8 @@ const FILTERS = [
   { key: 'NONE', label: 'Conceptos sin precio', icon: TriangleAlert },
 ];
 
-function hintFor(key, count, roleBase) {
-  if (key === 'PROPOSAL') return roleBase === 'director' ? 'Para aprobar' : 'Esperan la decisión de Dirección';
+function hintFor(key, count, decides) {
+  if (key === 'PROPOSAL') return decides ? 'Para aprobar' : 'Esperan la decisión de Dirección';
   if (key === 'SCHEDULED') return 'Todavía no vigentes';
   return count === 0 ? 'Todos tienen precio vigente' : 'No se pueden facturar';
 }
@@ -40,14 +43,14 @@ function nextChangeOf(price) {
   return next ? `${formatDate(next.effectiveFrom)} · ${formatMoney(next.finalAmount)}` : null;
 }
 
-function rowActionOf(price, roleBase) {
+function rowActionOf(price, roleBase, appliesDirectly) {
   const listPath = `/${roleBase}/precios`;
   if (price.openProposal) return { label: 'Revisar propuesta', to: inboxPath(roleBase) };
   if (!price.currentVersion) return { label: 'Cargar precio', to: `${listPath}/${price.priceId}/nueva-version` };
-  return { label: roleBase === 'director' ? 'Programar cambio' : 'Proponer cambio', to: `${listPath}/${price.priceId}/nueva-version` };
+  return { label: appliesDirectly ? 'Programar cambio' : 'Proponer cambio', to: `${listPath}/${price.priceId}/nueva-version` };
 }
 
-function buildColumns(roleBase) {
+function buildColumns(roleBase, appliesDirectly) {
   return [
     {
       id: 'concept',
@@ -123,7 +126,7 @@ function buildColumns(roleBase) {
       enableSorting: false,
       meta: { cardAction: true },
       cell: ({ row }) => {
-        const action = rowActionOf(row.original.price, roleBase);
+        const action = rowActionOf(row.original.price, roleBase, appliesDirectly);
         return (
           <Button asChild variant="outline" size="sm" className="pointer-coarse:min-h-11">
             <Link to={action.to}>{action.label}</Link>
@@ -158,10 +161,15 @@ export function PricesPage() {
   const names = useOfferNames();
   const [filter, setFilter] = useState(null);
   const [search, setSearch] = useState('');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'derecho-de-examen' ? 'derecho-de-examen' : 'precios';
+  const showTab = (value) => setParams(value === 'precios' ? {} : { tab: value }, { replace: true });
 
   const list = useMemo(() => prices.data ?? [], [prices.data]);
   const counts = useMemo(() => countByPresence(list), [list]);
-  const columns = useMemo(() => buildColumns(roleBase), [roleBase]);
+  const appliesDirectly = useCan('billing.apply_pricing_and_configuration_without_approval');
+  const decides = useCan('billing.decide_authorization_request');
+  const columns = useMemo(() => buildColumns(roleBase, appliesDirectly), [roleBase, appliesDirectly]);
 
   const rows = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -171,10 +179,20 @@ export function PricesPage() {
       .filter((row) => !term || row.offer.toLowerCase().includes(term) || row.concept.toLowerCase().includes(term));
   }, [list, filter, search, names]);
 
+  const missingExamFees = list.filter((price) => price.feeType === 'EXAM_FEE' && offerKind(price) === 'Carrera' && !price.currentVersion).length;
   const hasNarrowing = Boolean(filter) || search.trim() !== '';
 
   return (
     <PageContainer title="Precios" description="El precio de cada concepto de cada carrera y curso, con sus cambios programados.">
+      <Tabs value={tab} onValueChange={showTab}>
+        <TabsList variant="line">
+          <TabsTrigger value="precios">Precios</TabsTrigger>
+          <TabsTrigger value="derecho-de-examen">Derecho de examen</TabsTrigger>
+        </TabsList>
+        <TabsContent value="derecho-de-examen" className="pt-4">
+          <ExamRightTab pricesMissing={missingExamFees} onShowPrices={() => showTab('precios')} />
+        </TabsContent>
+        <TabsContent value="precios" className="flex flex-col gap-4 pt-4">
       {prices.isError ? (
         <LoadErrorState error={prices.error} onRetry={prices.refetch} resource="los precios" bare />
       ) : (
@@ -193,7 +211,7 @@ export function PricesPage() {
                 <StatCard
                   label={item.label}
                   icon={item.icon}
-                  hint={prices.isLoading ? undefined : hintFor(item.key, counts[item.key], roleBase)}
+                  hint={prices.isLoading ? undefined : hintFor(item.key, counts[item.key], decides)}
                   className={`w-full ${filter === item.key ? 'ring-2 ring-primary/50' : ''}`}
                 >
                   <span className="font-heading text-3xl font-bold text-ink">{prices.isLoading ? '—' : counts[item.key]}</span>
@@ -234,6 +252,8 @@ export function PricesPage() {
           </div>
         </>
       )}
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   );
 }

@@ -30,7 +30,9 @@ public class FileStorageService {
     );
 
     private static final int AVATAR_MIN_SIDE_PIXELS = 64;
-    private static final int AVATAR_MAX_SIDE_PIXELS = 4096;
+    private static final int IMAGE_MAX_SIDE_PIXELS = 4096;
+    private static final int OFFERING_IMAGE_MIN_WIDTH_PIXELS = 320;
+    private static final int OFFERING_IMAGE_MIN_HEIGHT_PIXELS = 180;
 
     private final Path uploadsDirectory;
 
@@ -71,6 +73,27 @@ public class FileStorageService {
             Path dest = dir.resolve(personId + "_" + UUID.randomUUID() + "." + extension);
             Files.copy(content, dest, StandardCopyOption.REPLACE_EXISTING);
             return uploadsDirectory.relativize(dest).toString();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public String storeOfferingImage(MultipartFile file) {
+        String extension = switch (declaredContentType(file)) {
+            case "image/jpeg" -> "jpg";
+            case "image/png" -> "png";
+            default -> throw new UnsupportedFileTypeException(declaredContentType(file));
+        };
+        requireSignatureOf(extension, file);
+        if (!isDecodableImage(extension, file, OFFERING_IMAGE_MIN_WIDTH_PIXELS, OFFERING_IMAGE_MIN_HEIGHT_PIXELS)) {
+            throw new InvalidImageException();
+        }
+        Path directory = uploadsDirectory.resolve(OfferingImagePaths.DIRECTORY);
+        try (InputStream content = file.getInputStream()) {
+            Files.createDirectories(directory);
+            Path destination = directory.resolve(UUID.randomUUID() + "." + extension);
+            Files.copy(content, destination, StandardCopyOption.REPLACE_EXISTING);
+            return uploadsDirectory.relativize(destination).toString();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -128,12 +151,12 @@ public class FileStorageService {
     }
 
     private static void requireDecodableAvatarImage(String extension, MultipartFile file) {
-        if (!isDecodableAvatarImage(extension, file)) {
+        if (!isDecodableImage(extension, file, AVATAR_MIN_SIDE_PIXELS, AVATAR_MIN_SIDE_PIXELS)) {
             throw new InvalidImageException();
         }
     }
 
-    private static boolean isDecodableAvatarImage(String extension, MultipartFile file) {
+    private static boolean isDecodableImage(String extension, MultipartFile file, int minWidth, int minHeight) {
         String expectedFormat = "jpg".equals(extension) ? "jpeg" : extension;
         try (InputStream content = file.getInputStream(); ImageInputStream stream = ImageIO.createImageInputStream(content)) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);
@@ -148,7 +171,7 @@ public class FileStorageService {
                 }
                 int width = reader.getWidth(0);
                 int height = reader.getHeight(0);
-                if (!isAvatarSide(width) || !isAvatarSide(height)) {
+                if (width < minWidth || height < minHeight || width > IMAGE_MAX_SIDE_PIXELS || height > IMAGE_MAX_SIDE_PIXELS) {
                     return false;
                 }
                 return reader.read(0) != null;
@@ -158,10 +181,6 @@ public class FileStorageService {
         } catch (IOException | RuntimeException e) {
             return false;
         }
-    }
-
-    private static boolean isAvatarSide(int side) {
-        return side >= AVATAR_MIN_SIDE_PIXELS && side <= AVATAR_MAX_SIDE_PIXELS;
     }
 
     private static void requireSignatureOf(String extension, MultipartFile file) {

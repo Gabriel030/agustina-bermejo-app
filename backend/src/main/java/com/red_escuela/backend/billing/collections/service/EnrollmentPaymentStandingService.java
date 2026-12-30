@@ -42,11 +42,13 @@ public class EnrollmentPaymentStandingService {
     private final ApplicationEventPublisher eventPublisher;
     private final EnrollmentStudentFinder enrollmentStudentFinder;
     private final PendingReceiptProtectionWindow protectionWindow;
+    private final SuspensionNoticePublisher suspensionNotice;
 
     public EnrollmentPaymentStandingService(EnrollmentPaymentStandingRepository standingRepository, EnrollmentDebtFactsQuery factsQuery,
                                             EnrollmentMonthCloseFactsLoader closeFactsLoader,
                                             ApplicationEventPublisher eventPublisher, EnrollmentStudentFinder enrollmentStudentFinder,
-                                            PendingReceiptProtectionWindow protectionWindow) {
+                                            PendingReceiptProtectionWindow protectionWindow, SuspensionNoticePublisher suspensionNotice) {
+        this.suspensionNotice = suspensionNotice;
         this.protectionWindow = protectionWindow;
         this.eventPublisher = eventPublisher;
         this.enrollmentStudentFinder = enrollmentStudentFinder;
@@ -115,11 +117,20 @@ public class EnrollmentPaymentStandingService {
             EnrollmentPaymentStatus before = standing.getStatus();
             YearMonth suspendedSince = standing.suspendedSince();
             standing.applyEvent(event, businessDate, STANDING_ACTOR);
+            if (before != EnrollmentPaymentStatus.SUSPENDED && standing.getStatus() == EnrollmentPaymentStatus.SUSPENDED) {
+                suspensionNotice.announce(standing.kind(), standing.enrollmentId(), findStudentPersonIdOf(standing), businessDate);
+            }
             if (before == EnrollmentPaymentStatus.SUSPENDED && standing.getStatus() == EnrollmentPaymentStatus.UP_TO_DATE) {
                 publishSuspensionLifted(standing, suspendedSince == null ? YearMonth.from(businessDate) : suspendedSince, YearMonth.from(businessDate));
             }
             log.info("Estado de cobranza: tipo={}, inscripcion={}, evento={}, de={}, a={}", standing.kind(), standing.enrollmentId(), event, before, standing.getStatus());
         }
+    }
+
+    private Optional<Long> findStudentPersonIdOf(EnrollmentPaymentStanding standing) {
+        return standing.kind() == EnrollmentKind.PROGRAM
+                ? enrollmentStudentFinder.findStudentPersonIdByProgramEnrollmentId(standing.enrollmentId())
+                : enrollmentStudentFinder.findStudentPersonIdByCourseEnrollmentId(standing.enrollmentId());
     }
 
     private void publishSuspensionLifted(EnrollmentPaymentStanding standing, YearMonth suspendedSince, YearMonth suspendedUntil) {

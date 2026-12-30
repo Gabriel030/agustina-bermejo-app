@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
-import { canEditOffer, offerPaths } from '@/features/academic-structure/lib/offerPaths';
+import { canEditOffer } from '@/features/academic-structure/lib/offerPaths';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { Users, MapPin, Clock, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
@@ -12,14 +11,15 @@ import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
-import { useCurso } from '@/hooks/useCatalogo';
+import { useCourse } from '@/features/academic-structure/hooks/useCourses';
+import { CourseFicha } from '@/features/academic-structure/components/CourseFicha';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 import { useCiclos, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionPendingScheduleNotice } from '@/features/academic-structure/components/SectionPendingScheduleNotice';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
-import { formatCourseDuration } from '@/lib/courseDuration';
 
 const CICLO_STATUS_CONFIG = {
   DRAFT: { label: 'En construcción', tone: 'neutral' },
@@ -184,14 +184,14 @@ export function PreceptorDetalleCurso() {
   const navigate = useNavigate();
   const basePath = useRoleBasePath();
   const { permissionCodes } = useMyPermissions();
-  const canEdit = canEditOffer(permissionCodes, basePath, 'academicstructure.manage_courses');
+  const canEdit = basePath === '/director' && canEditOffer(permissionCodes, basePath, 'academicstructure.manage_courses');
   const {
     data: curso,
     isLoading: loadingCurso,
     isError: cursoFailed,
     error: cursoError,
     refetch: refetchCurso,
-  } = useCurso(cursoId);
+  } = useCourse(cursoId);
   const {
     data: ciclos,
     isLoading: loadingCiclos,
@@ -227,29 +227,27 @@ export function PreceptorDetalleCurso() {
   }
 
   return (
-    <PageContainer
-      title={curso?.name}
-      description={`${formatCourseDuration(curso?.durationMonths)} · ${categoryLabel(curso?.area)}`}
+    <CourseFicha
+      key={cursoId}
+      courseId={cursoId}
+      course={curso}
+      basePath={basePath}
+      canEdit={canEdit}
+      actions={basePath !== '/director' && (
+        <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+          Iniciar alta de ciclo
+        </Button>
+      )}
       back={{ to: `${basePath}/oferta-academica?tab=cursos`, label: 'Oferta académica' }}
-      action={
-        (canEdit || basePath !== '/director') && (
-          <div className="flex flex-wrap gap-2 max-sm:w-full">
-            {canEdit && (
-              <Button variant="outline" onClick={() => navigate(offerPaths(basePath).courseEdit(cursoId))}>
-                <Pencil className="mr-1.5 h-4 w-4" />
-                Editar datos
-              </Button>
-            )}
-            {basePath !== '/director' && (
-              <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-                Iniciar alta de ciclo
-              </Button>
-            )}
-          </div>
-        )
-      }
     >
-      <div className="flex flex-col gap-4">
+      <OfferingImageCard
+        resource="courses"
+        id={cursoId}
+        imageUrl={curso.imageUrl}
+        permission="academicstructure.manage_courses"
+      />
+
+      <div id="ciclos" className="flex flex-col gap-4">
         {loadingCiclos ? (
           <Skeleton className="h-[200px] w-full rounded-control" />
         ) : ciclosFailed ? (
@@ -262,6 +260,6 @@ export function PreceptorDetalleCurso() {
           <SeccionDetalle ciclo={cicloActivo} />
         )}
       </div>
-    </PageContainer>
+    </CourseFicha>
   );
 }

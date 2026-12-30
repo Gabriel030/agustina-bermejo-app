@@ -2,9 +2,9 @@
 title: Leer el inicio de Preceptor y Docente
 section: first-day
 roles: [preceptor, docente]
-status: borrador
+status: publicado
 screens: ["inicio"]
-last_review: 2026-12-11
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -26,8 +26,9 @@ Preceptor y Docente. Se abre desde **Inicio**, la primera entrada de la barra su
 ## Reglas
 
 - Preceptor ve **Justificaciones**, **Cambios de asistencia**, **Solicitudes de ingreso**, **Listas de espera con cupo libre** (listas con lugar libre y gente esperando; abre las listas ya filtradas), **Documentación pendiente** (alumnos activos a los que les falta un documento obligatorio; abre el padrón ya filtrado) y **Alumnos en riesgo**.
-- Docente ve **Evaluaciones sin enviar a aprobación** (comisiones de carrera con la configuración en borrador), **Comisiones con notas sin publicar**, **Asistencia sin tomar** (comisiones con una clase reciente sin asistencia) y **Mesas de examen** (solo las que integrás, en los próximos 7 días).
-- Para el docente el orden es: configuraciones fuera de plazo, notas sin publicar, asistencia sin tomar y, al final, configuraciones en borrador dentro de plazo.
+- Preceptor ve además **Mesas de examen que necesitan atención**: mesas para cerrar el acta o próximas sin tribunal.
+- Docente ve **Evaluaciones sin enviar** (comisiones de carrera con la evaluación en borrador), **Notas sin publicar** y **Asistencia de hoy** (las clases del día; tocá **Pasar lista**). Las tres se muestran aunque estén en cero.
+- En el Inicio del Docente, las evaluaciones fuera de plazo van primero.
 - Las tarjetas con más días de espera van primero. Se ponen amarillas a partir de 3 días y rojas a partir de 7.
 - Si una tarjeta no carga, tocá **Reintentar** en esa tarjeta; las demás siguen funcionando.
 - Si no hay nada pendiente, ves «Todo al día».

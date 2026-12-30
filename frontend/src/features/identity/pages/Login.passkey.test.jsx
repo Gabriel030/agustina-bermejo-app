@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { errorBody } from '@/test/fixtures/errors';
 import { server } from '@/test/mocks/server';
@@ -18,7 +19,9 @@ function CurrentLocation() {
 }
 
 function renderLogin() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
+    <QueryClientProvider client={queryClient}>
     <GoogleOAuthProvider clientId="test-client-id">
       <MemoryRouter initialEntries={['/login']}>
         <AuthProvider>
@@ -28,7 +31,8 @@ function renderLogin() {
           </Routes>
         </AuthProvider>
       </MemoryRouter>
-    </GoogleOAuthProvider>,
+    </GoogleOAuthProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -231,5 +235,68 @@ describe('Login with passkey', () => {
 
     await waitFor(() => expect(isPasskeyDevice()).toBe(false));
     expect(screen.queryByRole('button', { name: 'Ingresar con huella o rostro' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Passkey offer during login', () => {
+  async function signInWithPassword() {
+    localStorage.clear();
+    serveLogin();
+    server.use(http.post(`${API}/auth/login`, () => HttpResponse.json({ accessToken: 'access-password', expiresIn: 900 })));
+    const user = userEvent.setup();
+    renderLogin();
+    await waitFor(() => expect(screen.getByPlaceholderText('DNI o email')).toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await user.type(screen.getByPlaceholderText('DNI o email'), 'prueba.login');
+    await user.type(screen.getByPlaceholderText('••••••••'), 'Test1234');
+    await user.click(screen.getByRole('button', { name: 'Ingresar' }));
+    await screen.findByRole('button', { name: 'Activar huella' });
+    return user;
+  }
+
+  it('holdsTheNavigationWhileTheOfferIsOpen', async () => {
+    await signInWithPassword();
+    expect(screen.queryByTestId('current-location')).not.toBeInTheDocument();
+  });
+
+  it('snoozesAndContinuesWithNotNow', async () => {
+    const user = await signInWithPassword();
+    await user.click(screen.getByRole('button', { name: 'Ahora no' }));
+    expect(await screen.findByTestId('current-location')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('passkeyOffer')).until).toBeGreaterThan(Date.now());
+  });
+
+  it('neverAsksAgainOnThisDevice', async () => {
+    const user = await signInWithPassword();
+    await user.click(screen.getByRole('button', { name: 'No volver a preguntar en este equipo' }));
+    expect(await screen.findByTestId('current-location')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('passkeyOffer'))).toEqual({ never: true });
+  });
+
+  it('activatesWithTheTypedPasswordAndContinues', async () => {
+    const create = vi.fn().mockResolvedValue({
+      id: 'abc',
+      rawId: new Uint8Array([1]).buffer,
+      type: 'public-key',
+      getClientExtensionResults: () => ({}),
+      response: { clientDataJSON: new Uint8Array([2]).buffer, attestationObject: new Uint8Array([3]).buffer },
+    });
+    let sentPassword;
+    const user = await signInWithPassword();
+    Object.defineProperty(navigator, 'credentials', { value: { create }, configurable: true });
+    server.use(
+      http.post(`${API}/me/passkeys/registration/options`, async ({ request }) => {
+        sentPassword = (await request.json()).currentPassword;
+        return HttpResponse.json({ challengeId: 'r1', publicKey: { challenge: 'AQID', user: { id: 'AQ', name: 'a', displayName: 'A' } } });
+      }),
+      http.post(`${API}/me/passkeys/registration/verify`, () =>
+        HttpResponse.json({ id: 9, deviceName: 'Navegador', deviceKind: 'PHONE', createdAt: '2026-12-28T10:00:00', lastUsedAt: null, suspect: false }, { status: 201 })),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Activar huella' }));
+
+    expect(await screen.findByTestId('current-location')).toBeInTheDocument();
+    expect(sentPassword).toBe('Test1234');
+    expect(isPasskeyDevice()).toBe(true);
   });
 });

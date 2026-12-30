@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["gestion-academica", "gestion-academica/nueva", "gestion-academica/:id", "gestion-academica/cursos/nueva", "gestion-academica/cursos/:id", "gestion-academica/cursos/:id/editar"]
-last_review: 2026-12-21
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -12,6 +12,8 @@ last_review: 2026-12-21
 La materia es la unidad que se suma al plan de una carrera. Se crea en el banco de materias y necesita la aprobación del director antes de poder usarse. El curso es una oferta aparte, con su propio cupo, cuota y temario, que no depende de una carrera.
 
 ![Pantalla Gestión académica con el resumen de carreras, cursos y materias](/ayuda/capturas/crear-materia-y-curso.webp)
+
+![Banco de materias con el estado, la carrera y la carga horaria de cada una](/ayuda/capturas/banco-de-materias.webp)
 
 ## Quién puede
 
@@ -35,6 +37,8 @@ Aprobar una materia (Director):
 1. Entrá a «Carreras y materias». Aparece «Pendientes de aprobación».
 2. En la fila de la materia tocá «Aprobar». Aparece «Materia aprobada».
 3. Para rechazarla tocá «Rechazar», escribí el motivo y confirmá. Administración ve ese motivo en la materia rechazada y puede corregirla y volver a enviarla con «Volver a enviar a aprobación».
+
+En la ficha de la materia, **Programa** abre su programa (ver «Cargar y publicar el programa de una materia o módulo») y **Opciones de la materia** define si cuenta para egresar, si entra en el promedio y si se puede rendir libre.
 
 Dar de baja o reactivar una materia: en su ficha, «Dar de baja» y «Reactivar». Una materia dada de baja pasa a la solapa «Inactivas» del banco.
 

@@ -1,7 +1,7 @@
 name: Epic board
 
 on:
-  pull_request_target:
+  pull_request:
     types: [closed, labeled, unlabeled]
     branches: [develop]
   workflow_dispatch:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   board:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

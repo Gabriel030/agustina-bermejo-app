@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
@@ -32,7 +33,6 @@ import { ExamBoardCorrectionsCard } from '@/features/evaluation/components/ExamB
 import { AUTHORIZE_GRADE_PERMISSION } from '@/features/evaluation/lib/examBoardGradeChanges';
 import { ExamBoardGradesSection } from '@/features/evaluation/components/ExamBoardGradesSection';
 import { ExamCertificatesSection } from '@/features/evaluation/components/ExamCertificatesSection';
-import { canCreateExamBoard } from '@/features/evaluation/lib/examBoardForm';
 import { certificateCaps } from '@/features/evaluation/lib/examCertificates';
 import { buildExamBoardListColumns } from '@/features/evaluation/components/examBoardListColumns';
 import { EXAM_BOARD_EMPTY_TITLE, EXAM_BOARD_SEGMENTS, countExamBoardsByStatus, examBoardSegment, filterExamBoards } from '@/features/evaluation/lib/examBoardList';
@@ -142,7 +142,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
   const puedeGestionarMesas = permissionCodes?.has(MANAGE_EXAM_BOARDS_PERMISSION) ?? false;
   const edita = gestiona || role === 'director';
   const puedeInscribirAMano = edita && puedeGestionarMesas;
-  const reabre = role === 'director' && mesa.status === 'CLOSED';
+  const reabre = (permissionCodes?.has('evaluation.reopen_exam_board') ?? false) && mesa.status === 'CLOSED';
   const capacity = mesa.capacity ?? null;
   const sinCupo = capacity !== null && inscriptos >= capacity;
   const motivoEdicionTribunal = !puedeGestionarMesas ? 'Para cambiar el tribunal hace falta el permiso de gestión de mesas.' : motivoNoModificable ?? (conNotaFinal ? 'Con notas cargadas no se puede modificar el tribunal.' : null);
@@ -347,7 +347,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
         <ExamBoardCorrectionsCard boardId={mesaId} closed={mesa.status === 'CLOSED'} canAuthorize={permissionCodes?.has(AUTHORIZE_GRADE_PERMISSION) ?? false} />
       )}
 
-      {certificateCaps(role).issues && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} role={role} onBack={onBack} />}
+      {certificateCaps(role).issues && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} onBack={onBack} />}
 
       {reprogramando && (
         <ReprogramarMesaDialog open onClose={() => setReprogramando(false)} mesa={mesa} enviando={reprogramar.isPending} onConfirmar={enviarReprogramacion} />
@@ -395,6 +395,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
 }
 
 export function PreceptorMesaExamen({ role = 'preceptor' }) {
+  const puedeCrearMesas = useCan('evaluation.manage_exam_boards');
   const basePath = useRoleBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
   const segment = examBoardSegment(searchParams.get('status'));
@@ -441,7 +442,7 @@ export function PreceptorMesaExamen({ role = 'preceptor' }) {
       title="Mesas de examen"
       description={role === 'docente' ? 'Mesas en las que sos parte del tribunal.' : 'Llamados agendados, cerrados y cancelados.'}
       action={
-        canCreateExamBoard(role) && (
+        puedeCrearMesas && (
           <Button asChild variant="primary" className="min-h-11 w-full md:min-h-8 md:w-auto">
             <Link to={`${listPath}/nuevo`}>
               <Plus aria-hidden="true" />

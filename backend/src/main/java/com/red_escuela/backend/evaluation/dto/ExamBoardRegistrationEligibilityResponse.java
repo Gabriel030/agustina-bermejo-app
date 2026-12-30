@@ -12,13 +12,18 @@ public record ExamBoardRegistrationEligibilityResponse(
         int overdueDocuments,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Money overdueAmount,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime exceptionExpiresAt,
-        boolean paymentUnderReview) {
+        boolean paymentUnderReview,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) ExamRightQuoteResponse examRight) {
+
+    public ExamBoardRegistrationEligibilityResponse withExamRight(ExamRightQuoteResponse quote) {
+        return new ExamBoardRegistrationEligibilityResponse(eligible, blockReason, overdueDocuments, overdueAmount, exceptionExpiresAt, paymentUnderReview, quote);
+    }
 
     public static ExamBoardRegistrationEligibilityResponse from(DebtBlockDecision decision) {
         if (decision.allowed()) {
-            return new ExamBoardRegistrationEligibilityResponse(true, null, 0, null, decision.exceptionExpiresAt(), false);
+            return new ExamBoardRegistrationEligibilityResponse(true, null, 0, null, decision.exceptionExpiresAt(), false, null);
         }
         return new ExamBoardRegistrationEligibilityResponse(false, ExamBoardRegistrationBlockReason.DEBT, decision.overdueDocuments(),
-                decision.overdueAmount(), null, decision.paymentUnderReview());
+                decision.overdueAmount(), null, decision.paymentUnderReview(), null);
     }
 }

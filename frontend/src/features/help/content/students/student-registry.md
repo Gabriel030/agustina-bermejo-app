@@ -4,7 +4,7 @@ section: students
 roles: [preceptor, administrativo, subdirector, director]
 status: publicado
 screens: ["alumnos", "alumnos/:id", "alumnos/nuevo", "oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos"]
-last_review: 2026-12-21
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -27,6 +27,9 @@ El **Padrón de alumnos** lista a todos; el legajo muestra la ficha completa de 
 6. Para ver los inscriptos de una comisión, abrí la comisión desde **Ciclos y comisiones**: **Inscriptos y asistencia**.
 
 ## Reglas
+
+- En el listado y en la ficha se ve el estado de la cuenta: **Cuenta activa**, **Invitación pendiente** (tiene una contraseña temporal vigente) o **Nunca ingresó**.
+- A quien todavía no activó la cuenta se le puede tocar **Reenviar invitación**. Si tiene el email sin verificar, **Reenviar verificación**.
 
 - En **Académico** ves créditos (o las obligatorias pendientes, si la carrera no usa créditos), promedio, condición y, por materia, si es elegible para egresar.
 - Una materia puede figurar como **Promocionada · falta aprobar**: queda pendiente mientras falte aprobar una correlativa. Se aprueba sola cuando se aprueba esa correlativa.

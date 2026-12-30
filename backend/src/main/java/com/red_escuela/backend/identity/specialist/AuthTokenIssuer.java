@@ -19,9 +19,12 @@ public class AuthTokenIssuer {
     private final JwtService jwtService;
     private final SecureTokenGenerator secureTokenGenerator;
     private final long refreshTokenExpirationDays;
+    private final SessionRelockPolicy sessionRelockPolicy;
 
     public AuthTokenIssuer(RefreshTokenRepository refreshTokenRepository, JwtService jwtService, SecureTokenGenerator secureTokenGenerator,
-                            @Value("${jwt.refresh-token-expiration-days}") long refreshTokenExpirationDays) {
+                            @Value("${jwt.refresh-token-expiration-days}") long refreshTokenExpirationDays,
+                            SessionRelockPolicy sessionRelockPolicy) {
+        this.sessionRelockPolicy = sessionRelockPolicy;
         this.refreshTokenRepository = refreshTokenRepository;
         this.jwtService = jwtService;
         this.secureTokenGenerator = secureTokenGenerator;
@@ -33,10 +36,15 @@ public class AuthTokenIssuer {
     }
 
     public AuthTokens issueTokens(Person person, Long parentTokenId) {
-        String accessToken = jwtService.generateAccessToken(person);
+        return issueTokens(person, parentTokenId, null);
+    }
+
+    public AuthTokens issueTokens(Person person, Long parentTokenId, String activeRole) {
+        String accessToken = jwtService.generateAccessToken(person, activeRole);
         String refreshToken = issueRefreshToken(person, parentTokenId);
         long expiresIn = Duration.ofMinutes(jwtService.getAccessTokenExpirationMinutes()).toSeconds();
-        return new AuthTokens(accessToken, refreshToken, expiresIn, person.isMustChangePassword());
+        return new AuthTokens(accessToken, refreshToken, expiresIn, person.isMustChangePassword(),
+                sessionRelockPolicy.appliesTo(person.getId()));
     }
 
     private String issueRefreshToken(Person person, Long parentTokenId) {

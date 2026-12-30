@@ -76,7 +76,7 @@ class ListStaffServiceIntegrationTest extends AbstractIntegrationTest {
         actor.setLastname("ACTOR" + roleName);
         entityManager.flush();
         SecurityContextHolder.getContext().setAuthentication(
-                new TestingAuthenticationToken(actor.getId().toString(), null));
+                new TestingAuthenticationToken(actor.getId().toString(), null, "ROLE_" + roleName));
     }
 
     private List<String> lastnames(ListStaffCommand command) {

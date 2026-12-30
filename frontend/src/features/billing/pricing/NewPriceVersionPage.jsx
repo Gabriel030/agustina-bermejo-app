@@ -33,6 +33,7 @@ import {
   whatHappens,
 } from './pricing';
 import { usePriceImpact, usePriceValidation, usePrices, usePublishPriceVersion } from './usePrices';
+import { useCan } from '@/hooks/useCan';
 
 const NO_YEAR = 'none';
 const DEBOUNCE_MS = 400;
@@ -77,7 +78,7 @@ export function NewPriceVersionPage() {
   const { priceId } = useParams();
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_pricing_and_configuration_without_approval');
   const listPath = `/${roleBase}/precios`;
   const prices = usePrices();
   const names = useOfferNames();
@@ -298,7 +299,7 @@ export function NewPriceVersionPage() {
           <Link to={`${listPath}/${priceId}`}>Cancelar</Link>
         </Button>
         <Button variant="primary" onClick={submit} disabled={!canSubmit} loading={publish.isPending}>
-          {isDirector ? 'Publicar cambio' : 'Enviar propuesta'}
+          {appliesDirectly ? 'Publicar cambio' : 'Enviar propuesta'}
         </Button>
       </div>
     </PageContainer>

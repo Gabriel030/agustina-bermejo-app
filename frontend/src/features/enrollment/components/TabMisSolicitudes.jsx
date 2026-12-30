@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -56,6 +56,7 @@ const COLUMNS = [
 // navegan a un detalle: no existe pantalla de detalle de solicitud de curso
 // (no hace falta — no tiene documentación que subir, ver spec funcional).
 export function TabMisSolicitudes() {
+  const navigate = useNavigate();
   const { data: solicitudesCarrera, isLoading: cargandoCarrera, isError: errorCarrera, refetch: refetchCarrera } = useMisSolicitudesCarrera();
   const { data: solicitudesCurso, isLoading: cargandoCurso, isError: errorCurso, refetch: refetchCurso } = useMisSolicitudesCurso();
 
@@ -102,6 +103,8 @@ export function TabMisSolicitudes() {
       <DataTable
         columns={COLUMNS}
         data={filas}
+        onRowClick={(fila) => navigate(fila.href)}
+        isRowClickable={(fila) => Boolean(fila.href)}
         getRowId={(fila) => fila.key}
         caption="Mis solicitudes"
         emptyState={emptyState}

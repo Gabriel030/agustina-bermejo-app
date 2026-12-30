@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -75,6 +76,10 @@ async function abrirMesa(user, tab) {
 
 installFixedClock();
 
+beforeEach(() => {
+  server.use(permissionsOf(() => ['DIRECTOR']));
+});
+
 describe('PreceptorMesaExamen: cupo, tribunal y reapertura', () => {
   it('given a closed board without grades, when the director reopens it with a reason, then the reason is sent', async () => {
     mockMesa(mesa({ status: 'CLOSED' }), [anotado(1)]);
@@ -114,6 +119,7 @@ describe('PreceptorMesaExamen: cupo, tribunal y reapertura', () => {
   });
 
   it('given a closed board, then a preceptor does not see the reopen button', async () => {
+    server.use(permissionsOf(() => ['PRECEPTOR']));
     mockMesa(mesa({ status: 'CLOSED' }), [anotado(1)]);
     const user = userEvent.setup();
     renderWithProviders(<PreceptorMesaExamen />);

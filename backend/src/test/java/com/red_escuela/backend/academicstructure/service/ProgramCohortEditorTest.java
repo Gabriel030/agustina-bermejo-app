@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -36,6 +37,7 @@ class ProgramCohortEditorTest {
         enrollmentActivityPort = mock(CurriculumPlanEnrollmentActivityPort.class);
         editor = new ProgramCohortEditor(cohortRepository, enrollmentActivityPort);
         cohort = new ProgramCohort();
+        cohort.setPlan(CurriculumPlan.builder().totalYears(3).totalMonths(30).build());
         cohort.setAdmissionStart(LocalDate.of(2026, 12, 1));
         cohort.setAdmissionEnd(LocalDate.of(2027, 1, 5));
         cohort.setCursadaStart(LocalDate.of(2027, 3, 1));
@@ -52,6 +54,7 @@ class ProgramCohortEditorTest {
         assertThat(cohort.getAdmissionStart()).isEqualTo(NEW_DATES.admissionStart());
         assertThat(cohort.getAdmissionEnd()).isEqualTo(NEW_DATES.admissionEnd());
         assertThat(cohort.getCursadaStart()).isEqualTo(NEW_DATES.cursadaStart());
+        assertThat(cohort.getExpectedGraduationOn()).isEqualTo(LocalDate.of(2029, 9, 14));
     }
 
     @Test

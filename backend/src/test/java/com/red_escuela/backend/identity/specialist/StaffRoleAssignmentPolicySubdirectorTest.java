@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.red_escuela.backend.identity.api.SeededRoles;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.api.SeededRoleManagement;
@@ -50,12 +52,9 @@ class StaffRoleAssignmentPolicySubdirectorTest {
     }
 
     private StaffRoleAssignmentPolicy policyActingAs(String roleName) {
-        Role role = SeededRoles.role(roleName);
-        Person actor = new Person();
-        actor.getRoles().add(role);
-        CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(actor);
-        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class), SeededRoleManagement.finder());
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("1", null, "ROLE_" + roleName));
+        return new StaffRoleAssignmentPolicy(mock(EmailChangeRequester.class), SeededRoleManagement.finder());
     }
 
     @Test
@@ -64,15 +63,15 @@ class StaffRoleAssignmentPolicySubdirectorTest {
         Person director = personWithRole("DIRECTOR");
         Person subdirector = personWithRole("SUBDIRECTOR");
 
-        assertThat(policy.resolveStaffRole(director)).isNull();
-        assertThatThrownBy(() -> policy.requireManageableOrNotFound(1L, policy.resolveStaffRole(director)))
+        assertThat(policy.resolveStaffRoles(director)).isEmpty();
+        assertThatThrownBy(() -> policy.requireManageableOrNotFound(1L, policy.resolveStaffRoles(director)))
                 .isInstanceOf(PersonNotFoundException.class);
-        assertThatThrownBy(() -> policy.requireCanAssign(policy.resolveStaffRole(director)))
+        assertThatThrownBy(() -> policy.requireCanAssignAll(policy.resolveStaffRoles(director)))
                 .isInstanceOf(RoleNotAssignableByActorException.class);
-        assertThat(policy.resolveStaffRole(subdirector)).isEqualTo("SUBDIRECTOR");
-        assertThatThrownBy(() -> policy.requireManageableOrNotFound(2L, policy.resolveStaffRole(subdirector)))
+        assertThat(policy.resolveStaffRoles(subdirector)).containsExactly("SUBDIRECTOR");
+        assertThatThrownBy(() -> policy.requireManageableOrNotFound(2L, policy.resolveStaffRoles(subdirector)))
                 .isInstanceOf(PersonNotFoundException.class);
-        assertThatThrownBy(() -> policy.requireCanAssign(policy.resolveStaffRole(subdirector)))
+        assertThatThrownBy(() -> policy.requireCanAssignAll(policy.resolveStaffRoles(subdirector)))
                 .isInstanceOf(RoleNotAssignableByActorException.class);
     }
 
@@ -80,9 +79,9 @@ class StaffRoleAssignmentPolicySubdirectorTest {
     void subdirectorCanManageTeacherAndPreceptor() {
         StaffRoleAssignmentPolicy policy = policyActingAs("SUBDIRECTOR");
 
-        assertThatCode(() -> policy.requireManageableOrNotFound(3L, policy.resolveStaffRole(personWithRole("DOCENTE"))))
+        assertThatCode(() -> policy.requireManageableOrNotFound(3L, policy.resolveStaffRoles(personWithRole("DOCENTE"))))
                 .doesNotThrowAnyException();
-        assertThatCode(() -> policy.requireManageableOrNotFound(4L, policy.resolveStaffRole(personWithRole("PRECEPTOR"))))
+        assertThatCode(() -> policy.requireManageableOrNotFound(4L, policy.resolveStaffRoles(personWithRole("PRECEPTOR"))))
                 .doesNotThrowAnyException();
     }
 
@@ -90,7 +89,7 @@ class StaffRoleAssignmentPolicySubdirectorTest {
     void directorCanManageSubdirector() {
         StaffRoleAssignmentPolicy policy = policyActingAs("DIRECTOR");
 
-        assertThatCode(() -> policy.requireManageableOrNotFound(5L, policy.resolveStaffRole(personWithRole("SUBDIRECTOR"))))
+        assertThatCode(() -> policy.requireManageableOrNotFound(5L, policy.resolveStaffRoles(personWithRole("SUBDIRECTOR"))))
                 .doesNotThrowAnyException();
     }
 

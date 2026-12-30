@@ -4,11 +4,11 @@ import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/context/AuthContext';
 import { useEstadoMatriculaDeInscripcion } from '@/features/identity';
 import { formatDate, formatMoney, invoiceDisplayStatus, invoiceStatusInfo, isAdvanceEnrollmentFeeInvoice } from '@/lib/billing';
 import { advanceErrorMessage, advanceKindOf, advanceOf, advanceYearOf, formatLongDate } from './advanceEnrollmentFee';
 import { useRequestAdvanceEnrollmentFee } from './useAdvanceEnrollmentFee';
+import { useCan } from '@/hooks/useCan';
 
 const BLOCKED_REASONS = {
   debt: 'El alumno tiene cuotas vencidas: tiene que regularizarlas primero.',
@@ -50,9 +50,8 @@ function GenerateDialog({ open, onOpenChange, enrollmentId, advance, concept }) 
 }
 
 export function AdvanceEnrollmentFeeStaffSection({ enrollmentId, invoices = [] }) {
-  const { usuario } = useAuth();
   const [confirming, setConfirming] = useState(false);
-  const canGenerate = (usuario?.roles ?? []).some((role) => ['ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'].includes(role));
+  const canGenerate = useCan('billing.request_advance_enrollment_fee');
   const statusQuery = useEstadoMatriculaDeInscripcion(canGenerate ? enrollmentId : null);
 
   if (!canGenerate) return null;

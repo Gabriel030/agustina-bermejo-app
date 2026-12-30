@@ -14,6 +14,8 @@ import {
   isSelectable,
   kindLabelOf,
 } from '@/features/graduation/certificates/lib/staffGraduationCertificates';
+import { useNavigate } from 'react-router-dom';
+import { useStudentRecordPath } from '@/hooks/useStudentRecordPath';
 
 const DASH = '—';
 
@@ -105,6 +107,8 @@ function eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue
 }
 
 export function EligibleGraduatesTable({ rows, query, isLoading, isError, onRetry, selected, canSelectMore, onToggle, onPreview, onIssue, pagination, onPageChange, columnFilters, onColumnFiltersChange }) {
+  const navigate = useNavigate();
+  const recordPath = useStudentRecordPath();
   const columns = useMemo(
     () => eligibleColumns({ selected, canSelectMore, onToggle, onPreview, onIssue }),
     [selected, canSelectMore, onToggle, onPreview, onIssue],
@@ -116,6 +120,8 @@ export function EligibleGraduatesTable({ rows, query, isLoading, isError, onRetr
       columnFilters={columnFilters}
       onColumnFiltersChange={onColumnFiltersChange}
       columns={columns}
+      onRowClick={(row) => navigate(recordPath(row.studentId))}
+      isRowClickable={(row) => Boolean(recordPath(row.studentId))}
       data={rows}
       getRowId={eligibleKey}
       isLoading={isLoading}

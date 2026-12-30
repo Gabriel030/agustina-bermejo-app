@@ -2,7 +2,7 @@
 title: Simular la cuota de un alumno
 section: billing
 roles: [administrativo, subdirector, director]
-status: borrador
+status: publicado
 screens: ["simulador-de-cuota"]
 last_review: 2026-12-11
 ---

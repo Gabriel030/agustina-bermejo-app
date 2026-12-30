@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Info, Users, Clock } from 'lucide-react';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
 import { PageContainer } from '@/components/PageContainer';
@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTable } from '@/components/table/DataTable';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { WaitlistEntryMenu } from '@/features/enrollment/components/WaitlistEntryMenu';
 import { WaitlistVerdictPill } from '@/features/enrollment/components/WaitlistVerdictPill';
 import {
@@ -28,6 +29,7 @@ import {
   historyActionPresentation,
 } from '@/features/enrollment/lib/waitlist';
 import { formatearFecha } from '@/lib/comisiones';
+import { useStudentRecordPath } from '@/hooks/useStudentRecordPath';
 
 const KINDS = Object.keys(WAITLIST_KIND_LABEL);
 
@@ -114,6 +116,8 @@ function buildColumns(nextPosition, queue, canAct) {
 }
 
 function QueueTab({ queue, canAct }) {
+  const navigate = useNavigate();
+  const recordPath = useStudentRecordPath();
   const nextPosition = firstEligiblePosition(queue.entries);
   const columns = useMemo(() => buildColumns(nextPosition, queue, canAct), [nextPosition, queue, canAct]);
   return (
@@ -123,6 +127,8 @@ function QueueTab({ queue, canAct }) {
         mobileLayout="cards"
         columns={columns}
         data={queue.entries}
+        onRowClick={(entry) => navigate(recordPath(entry.student.id))}
+        isRowClickable={(entry) => Boolean(recordPath(entry.student.id))}
         getRowId={(entry) => String(entry.enrollmentId)}
         minWidth={760}
         emptyState={<EmptyState icon={Users} title="La cola está vacía" description="No hay personas esperando en esta lista." />}
@@ -190,7 +196,8 @@ function IconNotice({ icon: Icon, tone, children }) {
 
 export function ListaDeEsperaDetalle() {
   const { kind, id } = useParams();
-  const { activeRole, roleBase } = useActiveRole();
+  const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
   const [tab, setTab] = useState('queue');
   const validKind = KINDS.includes(kind);
   const queue = useWaitlistQueue(validKind ? kind : null, id);
@@ -212,7 +219,8 @@ export function ListaDeEsperaDetalle() {
   }
 
   const data = queue.data;
-  const isReadOnly = activeRole === 'PRECEPTOR';
+  const canManage = permissionCodes?.has('enrollment.manage_waitlist') ?? false;
+  const isReadOnly = permissionCodes != null && !canManage;
   const hasFreeSeat = data.free != null && data.free > 0 && data.waiting > 0;
 
   return (
@@ -251,7 +259,7 @@ export function ListaDeEsperaDetalle() {
           <TabsTrigger value="history" className="h-full md:h-[calc(100%-1px)]">Historial</TabsTrigger>
         </TabsList>
         <TabsContent value="queue" className="mt-0">
-          <QueueTab queue={data} canAct={!isReadOnly} />
+          <QueueTab queue={data} canAct={canManage} />
         </TabsContent>
         <TabsContent value="history" className="mt-0">
           <HistoryTab kind={kind} id={id} active={tab === 'history'} />

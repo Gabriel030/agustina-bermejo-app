@@ -21,18 +21,10 @@ import {
   invalidFieldsSummary,
   validateProgramFields,
 } from '@/features/academic-structure/lib/offeringForm';
+import { LEVEL_OPTIONS, toProgramPayload } from '@/features/academic-structure/lib/offeringDraft';
 import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
-
-const LEVEL_OPTIONS = [
-  { value: '', label: 'Sin especificar' },
-  { value: 'UNDERGRADUATE', label: 'Pregrado' },
-  { value: 'BACHELOR', label: 'De grado' },
-  { value: 'GRADUATE', label: 'Posgrado' },
-  { value: 'EXTENSION', label: 'Extensión' },
-  { value: 'DIPLOMA', label: 'Diplomatura' },
-];
 
 export function CarreraEditarDatos() {
   const { id } = useParams();
@@ -75,6 +67,7 @@ function CarreraEditarDatosForm({ id, program }) {
   const [usesCredits, setUsesCredits] = useState(program.usesCredits !== false);
   const [totalCreditsRequired, setTotalCreditsRequired] = useState(program.totalCreditsRequired?.toString() ?? '');
   const [totalHoursRequired, setTotalHoursRequired] = useState(program.totalHoursRequired?.toString() ?? '');
+  const [awardedTitle, setAwardedTitle] = useState(program.awardedTitle ?? '');
   const [graduationProfile, setGraduationProfile] = useState(program.graduationProfile ?? '');
   const [admissionRequirements, setAdmissionRequirements] = useState(program.admissionRequirements ?? '');
   const [errors, setErrors] = useState({});
@@ -89,6 +82,7 @@ function CarreraEditarDatosForm({ id, program }) {
     usesCredits !== (program.usesCredits !== false) ||
     totalCreditsRequired !== (program.totalCreditsRequired?.toString() ?? '') ||
     totalHoursRequired !== (program.totalHoursRequired?.toString() ?? '') ||
+    awardedTitle !== (program.awardedTitle ?? '') ||
     graduationProfile !== (program.graduationProfile ?? '') ||
     admissionRequirements !== (program.admissionRequirements ?? '');
   const { requestNavigation, guardDialog } = useUnsavedChangesGuard(dirty);
@@ -102,18 +96,19 @@ function CarreraEditarDatosForm({ id, program }) {
     setSubmitError(null);
     if (countErrors(found) > 0) return;
     try {
-      await updateProgram.mutateAsync({
-        name: name.trim(),
-        totalYears: parseInt(totalYears),
-        level: level || null,
-        teachingMode: teachingMode || null,
-        ...(area && { area }),
-        usesCredits,
-        ...(usesCredits && totalCreditsRequired && { totalCreditsRequired: parseInt(totalCreditsRequired) }),
-        totalHoursRequired: totalHoursRequired ? parseInt(totalHoursRequired) : null,
-        graduationProfile: graduationProfile.trim() || null,
-        admissionRequirements: admissionRequirements.trim() || null,
-      });
+      await updateProgram.mutateAsync(toProgramPayload({
+        name,
+        totalYears,
+        level,
+        teachingMode,
+        area,
+        usesCredits: usesCredits ? 'yes' : 'no',
+        totalCreditsRequired,
+        totalHoursRequired,
+        awardedTitle,
+        graduationProfile,
+        admissionRequirements,
+      }));
       toast.success('Datos actualizados');
       navigate(paths.programDetail(id));
     } catch (err) {
@@ -187,6 +182,15 @@ function CarreraEditarDatosForm({ id, program }) {
               min={0}
               value={totalHoursRequired}
               onChange={(e) => setTotalHoursRequired(e.target.value)}
+            />
+          </FormField>
+
+          <FormField id="program-awarded-title" label="Título que otorga" optional>
+            <Input
+              id="program-awarded-title"
+              maxLength={200}
+              value={awardedTitle}
+              onChange={(e) => setAwardedTitle(e.target.value)}
             />
           </FormField>
 

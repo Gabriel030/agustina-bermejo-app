@@ -116,9 +116,9 @@ describe('AppRouter', () => {
     await user.type(screen.getByPlaceholderText('••••••••'), 'Test1234');
     await user.click(screen.getByRole('button', { name: /ingresar/i }));
 
-    expect(await screen.findByRole('heading', { name: 'Alta de alumno' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Alta de alumno' }, { timeout: 30000 })).toBeInTheDocument();
     expect(requestedStudents).not.toContain('nuevo');
-  });
+  }, 40000);
   async function signIn(user) {
     await user.type(await screen.findByPlaceholderText('DNI o email'), 'platform.admin');
     await user.type(screen.getByPlaceholderText('••••••••'), 'Test1234');

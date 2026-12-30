@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.configuration.service;
 
 import com.red_escuela.backend.billing.configuration.domain.AllocationSettings;
+import com.red_escuela.backend.billing.configuration.domain.ExamRightRule;
 import com.red_escuela.backend.billing.configuration.domain.AnnualUpfrontSettings;
 import com.red_escuela.backend.billing.configuration.domain.BillingDashboardGoals;
 import com.red_escuela.backend.billing.configuration.domain.CohortEntryDiscount;
@@ -98,6 +99,10 @@ public class BillingConfigurationReader {
 
     public Optional<IssuanceSettings> findIssuanceSettingsEffectiveOn(LocalDate date) {
         return findEffective(ConfigurationTopic.ofGlobal(ConfigurationScope.ISSUANCE), date, IssuanceSettings.class);
+    }
+
+    public Optional<ExamRightRule> findExamRightRuleEffectiveOn(LocalDate date) {
+        return findEffective(ConfigurationTopic.ofGlobal(ConfigurationScope.EXAM_RIGHT), date, ExamRightRule.class);
     }
 
     public Optional<AllocationSettings> findAllocationSettingsEffectiveOn(LocalDate date) {

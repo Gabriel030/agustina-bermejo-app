@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -31,6 +32,7 @@ describe('LegajoAlumno — load failure', () => {
   it('shows the error state instead of an endless skeleton and loads the record again on retry', async () => {
     let calls = 0;
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => {
         calls += 1;
         return calls === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(STUDENT);
@@ -57,7 +59,7 @@ describe('LegajoAlumno — load failure', () => {
   });
 
   it('showsTheStudentNameAsThePageTitleWithDniAndStatusAndTheEnrollAction', async () => {
-    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)), http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)), http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])));
     renderWithProviders(
       <Routes>
         <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
@@ -73,7 +75,7 @@ describe('LegajoAlumno — load failure', () => {
   });
 
   it('showsNoTitleAndNoEnrollActionForAWithdrawnStudent', async () => {
-    server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })), http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))), http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })), http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])));
     renderWithProviders(
       <Routes>
         <Route path="/:rol/alumnos/:id" element={<LegajoAlumno />} />
@@ -88,6 +90,7 @@ describe('LegajoAlumno — load failure', () => {
 
   it('shows the minor indicator, the guardian and the emergency contact in the personal data tab', async () => {
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () =>
         HttpResponse.json({
           ...STUDENT,
@@ -118,6 +121,7 @@ describe('LegajoAlumno — load failure', () => {
 
   it('hides the guardian sections for an adult without guardian', async () => {
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, minor: false })),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
@@ -141,6 +145,7 @@ describe('LegajoAlumno — deep links to a tab', () => {
     ['financiero', 'Financiero'],
   ])('opens the %s tab when the view query asks for it', async (view, label) => {
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
@@ -157,6 +162,7 @@ describe('LegajoAlumno — deep links to a tab', () => {
 
   it('has no financial tab when billing is off, even if the view query asks for it', async () => {
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('OFF'))),
       http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
@@ -182,6 +188,7 @@ describe('LegajoAlumno — failed actions', () => {
   function renderAs(role) {
     auth.roles = [role.toUpperCase()];
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
@@ -196,6 +203,7 @@ describe('LegajoAlumno — failed actions', () => {
 
   it('keepsTheWithdrawalModalOpenAndExplainsTheActiveEnrollmentsConflict', async () => {
     server.use(
+      permissionsOf(() => auth.roles),
       http.post(`${API}/students/9/withdraw`, () =>
         HttpResponse.json({ code: 'STUDENT_HAS_ACTIVE_ENROLLMENTS', retryable: false }, { status: 409 }),
       ),
@@ -214,6 +222,7 @@ describe('LegajoAlumno — failed actions', () => {
 
   it('showsTheFailureInsideTheResetPasswordModalInsteadOfClosingSilently', async () => {
     server.use(
+      permissionsOf(() => auth.roles),
       http.post(`${API}/students/9/reset-password`, () =>
         HttpResponse.json({ code: 'INTERNAL_ERROR', retryable: false }, { status: 500 }),
       ),
@@ -232,6 +241,7 @@ describe('LegajoAlumno — failed actions', () => {
     let status = 'DELETED';
     auth.roles = ['DIRECTOR'];
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status })),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
@@ -262,6 +272,7 @@ describe('LegajoAlumno — failed actions', () => {
     let called = false;
     auth.roles = ['DIRECTOR'];
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, status: 'DELETED' })),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
@@ -296,6 +307,7 @@ describe('LegajoAlumno — failed actions', () => {
 describe('LegajoAlumno — legacy file', () => {
   it('shows the previous file number when the student has one', async () => {
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => HttpResponse.json({ ...STUDENT, legacyFile: 'L-4471' })),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),
@@ -312,6 +324,7 @@ describe('LegajoAlumno — legacy file', () => {
 
   it('hides the previous file number when the student has none', async () => {
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/students/9`, () => HttpResponse.json(STUDENT)),
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture('FULL'))),
       http.get(`${API}/students/:id/mirror-external-payer/status`, () => HttpResponse.json({ paidExternally: false })), http.get(`${API}/auth/passkey/availability`, () => HttpResponse.json({ available: false })), http.get(`${API}/*`, () => HttpResponse.json([])),

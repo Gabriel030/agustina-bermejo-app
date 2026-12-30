@@ -15,7 +15,8 @@ public enum MetricPanel {
     COLLECTIONS_STOCK("collections-stock"),
     OVERDUE_STUDENTS_BY_AGE("overdue-students-by-age"),
     PAYMENT_STANDING_CHANGES("payment-standing-changes"),
-    NIGHTLY_HEALTH("nightly-health");
+    NIGHTLY_HEALTH("nightly-health"),
+    ANNUAL_UPFRONT_DISCARDS("annual-upfront-discards");
 
     private final String path;
 

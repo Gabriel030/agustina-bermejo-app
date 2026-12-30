@@ -60,7 +60,8 @@ class ExamBoardManualRegistrationRulesTest {
         manager = new ExamBoardRegistrationManager(registrationRepository, examBoardRepository, sectionEnrollmentFinder,
                 mock(LateExamApprovalChecker.class), mock(FinalExamEligibilityEvaluator.class), prerequisiteChecker,
                 mock(EnrollmentFeeRequirementPort.class), mock(GradeItemRepository.class), debtGuard,
-                mock(ExamBoardCapacityKeeper.class), clock);
+                mock(ExamBoardCapacityKeeper.class),
+                org.mockito.Mockito.mock(com.red_escuela.backend.shared.module.ExamRightPort.class), clock);
         subject = new Subject();
         subject.setId(3L);
         board = new ExamBoard();

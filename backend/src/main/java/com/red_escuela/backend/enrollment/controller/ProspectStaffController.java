@@ -6,8 +6,10 @@ import com.red_escuela.backend.enrollment.dto.CreateProspectRequest;
 import com.red_escuela.backend.enrollment.dto.ChangeProspectFollowUpRequest;
 import com.red_escuela.backend.enrollment.dto.ProspectFollowUpResponse;
 import com.red_escuela.backend.enrollment.dto.ProspectFacetsResponse;
+import com.red_escuela.backend.enrollment.dto.ProspectDocumentationBucket;
 import com.red_escuela.backend.enrollment.dto.ProspectGridFilter;
 import com.red_escuela.backend.enrollment.dto.ProspectLastContactBucket;
+import com.red_escuela.backend.enrollment.dto.ProspectNextTaskBucket;
 import com.red_escuela.backend.enrollment.dto.ProspectListItemResponse;
 import com.red_escuela.backend.enrollment.entity.ProspectSource;
 import com.red_escuela.backend.enrollment.entity.ProspectStage;
@@ -96,6 +98,8 @@ public class ProspectStaffController {
             @RequestParam(required = false) List<Long> assignedPersonIds,
             @RequestParam(required = false) Boolean unassigned,
             @RequestParam(required = false) List<ProspectLastContactBucket> lastContact,
+            @RequestParam(required = false) List<ProspectNextTaskBucket> nextTask,
+            @RequestParam(required = false) List<ProspectDocumentationBucket> documentation,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate registeredFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate registeredTo,
             @RequestParam(required = false) String sort,
@@ -103,7 +107,7 @@ public class ProspectStaffController {
             @RequestParam(defaultValue = "25") int size) {
         return listProspects.list(new ListProspectsCommand(ProspectGridFilter.of(search, name, email, stage, stages, source,
                 sources, withoutSource, assignedPersonId, assignedPersonIds, unassigned, lastContact, registeredFrom,
-                registeredTo), ProspectSort.parse(sort), page, size));
+                registeredTo, nextTask, documentation), ProspectSort.parse(sort), page, size));
     }
 
     @RequiresModule(RequiresModule.CRM)
@@ -129,13 +133,15 @@ public class ProspectStaffController {
             @RequestParam(required = false) List<Long> assignedPersonIds,
             @RequestParam(required = false) Boolean unassigned,
             @RequestParam(required = false) List<ProspectLastContactBucket> lastContact,
+            @RequestParam(required = false) List<ProspectNextTaskBucket> nextTask,
+            @RequestParam(required = false) List<ProspectDocumentationBucket> documentation,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate registeredFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate registeredTo,
             @RequestParam(required = false) String assigneeQuery,
             @RequestParam(required = false) Integer limit) {
         return getProspectFacets.getProspectFacets(new GetProspectFacetsCommand(ProspectGridFilter.of(search, name, email,
                 stage, stages, source, sources, withoutSource, assignedPersonId, assignedPersonIds, unassigned, lastContact,
-                registeredFrom, registeredTo), assigneeQuery, limit));
+                registeredFrom, registeredTo, nextTask, documentation), assigneeQuery, limit));
     }
 
     @RequiresModule(RequiresModule.CRM)

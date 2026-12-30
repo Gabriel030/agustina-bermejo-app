@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { ChangesBar } from '@/components/ChangesBar';
@@ -7,7 +8,6 @@ import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { TabCount } from '@/components/TabCount';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAuth } from '@/context/AuthContext';
 import { WhatsAppApiSettingDialog } from './WhatsAppApiSettingDialog';
 import { WhatsAppHistoryPanel } from './WhatsAppHistoryPanel';
 import { WhatsAppStatusCard } from './WhatsAppStatusCard';
@@ -118,9 +118,8 @@ function WhatsAppContent({ setting, readOnly, onRefresh }) {
 }
 
 export function WhatsAppApiPage() {
-  const { usuario } = useAuth();
   const query = useWhatsAppSetting();
-  const readOnly = usuario?.roles?.includes('DIRECTOR') !== true;
+  const readOnly = !useCan('platform.change_whatsapp_settings');
   const forbidden = query.isError && query.error?.status === 403;
 
   return (

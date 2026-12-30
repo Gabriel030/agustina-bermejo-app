@@ -96,6 +96,14 @@ check_required_variables() {
   fi
 }
 
+check_docker_network() {
+  case "$(docker_network_rules_state)" in
+    present) ok "Reglas de red de Docker presentes" ;;
+    missing) fallo "Faltan las reglas de red de Docker (cadena DOCKER de iptables): reiniciar Docker antes de desplegar" ;;
+    *) aviso "No se pudieron leer las reglas de iptables (correr como root para verificarlas)" ;;
+  esac
+}
+
 published_ports() {
   docker ps --format '{{.Label "com.docker.compose.service"}}|{{.Ports}}' 2>/dev/null || true
 }
@@ -197,6 +205,7 @@ say "== Verificación de instalación (solo lectura) =="
 check_docker_present
 check_backup_space
 check_required_variables
+check_docker_network
 check_published_ports
 check_ssh_listening
 check_ufw

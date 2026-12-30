@@ -2,7 +2,7 @@ import { formatDate, formatMoney } from '@/lib/billing';
 import { ActionsCell, DueCell, RequesterCell, StatusCell, SubjectCell, TypeCell } from './AuthorizationCells';
 import { daysUntil, displayStatusKey, familyLabel, REQUEST_STATUS } from './authorizationRequests';
 
-export function buildAuthorizationColumns({ isDirector, history, user, roleBase, onWithdraw }) {
+export function buildAuthorizationColumns({ decides, history, user, roleBase, onWithdraw }) {
   const columns = [
     {
       id: 'type',
@@ -36,7 +36,7 @@ export function buildAuthorizationColumns({ isDirector, history, user, roleBase,
     },
   ];
 
-  if (isDirector) {
+  if (decides) {
     columns.push({
       id: 'requestedBy',
       header: 'Pedido por',

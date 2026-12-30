@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.configuration.service;
 
 import com.red_escuela.backend.billing.configuration.domain.AllocationSettings;
+import com.red_escuela.backend.billing.configuration.domain.ExamRightRule;
 import com.red_escuela.backend.billing.configuration.domain.AnnualUpfrontSettings;
 import com.red_escuela.backend.billing.configuration.domain.BillingDashboardGoals;
 import com.red_escuela.backend.billing.configuration.domain.CohortEntryDiscount;
@@ -45,6 +46,7 @@ public class BillingConfigurationChangeRowsAssembler {
                     new CohortEntryDiscount(reader.cohortEntryDiscountEffectiveOn(topic.cohortId(), today)), proposed);
             case LatePaymentTerms proposed -> ConfigurationValuesChangeRows.buildLatePaymentRows(reader.findLatePaymentSettingsEffectiveOn(today).orElse(null), proposed);
             case IssuanceSettings proposed -> ConfigurationValuesChangeRows.buildIssuanceRows(reader.findIssuanceSettingsEffectiveOn(today).orElse(null), proposed);
+            case ExamRightRule proposed -> ConfigurationValuesChangeRows.buildExamRightRows(reader.findExamRightRuleEffectiveOn(today).orElse(null), proposed);
             case AllocationSettings proposed -> ConfigurationValuesChangeRows.buildAllocationRows(reader.findAllocationSettingsEffectiveOn(today).orElse(null), proposed);
             case AnnualUpfrontSettings proposed -> ConfigurationValuesChangeRows.buildAnnualUpfrontRows(
                     reader.findAnnualUpfrontSettingsEffectiveOn(topic.programId(), topic.termId(), today).orElse(null), proposed);

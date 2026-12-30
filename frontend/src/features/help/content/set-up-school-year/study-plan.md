@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector]
 status: publicado
 screens: ["gestion-academica/carreras/:id"]
-last_review: 2026-12-21
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -23,6 +23,8 @@ En la solapa «Versiones», cada fila muestra cuántas materias tiene y su estad
 
 Agregar una materia al plan:
 
+![Plan de estudios con las materias de cada año y sus botones Editar y Correlativas](/ayuda/capturas/plan-de-estudios-por-anio.webp)
+
 1. Abrí la carrera. En «Plan de estudios» hay un bloque por año. Arriba, el selector «Versión» muestra la vigente; para cargar materias en un borrador, elegí el borrador. Las versiones vencidas o bloqueadas se ven en solo lectura.
 2. Tocá «Agregar materia», arriba o dentro del año que corresponda.
 3. En el panel «Agregar materia», buscá la materia en «Buscar materia activa…» y elegila.
@@ -32,11 +34,15 @@ Agregar una materia al plan:
 
 Definir correlativas:
 
+![Panel Correlativas y co-requisitos con lo que exige cada correlativa para cursar, rendir y promocionar](/ayuda/capturas/correlativas-del-plan.webp)
+
 1. En la fila de la materia tocá «Correlativas».
-2. En el panel «Correlativas y co-requisitos», en «Nueva correlativa», elegí la «Materia correlativa» y la «Condición»: Aprobada, o Cursada regular o aprobada. Si querés, indicá la «Nota mínima (opcional)».
-3. Tocá «Agregar». Aparece «Correlativa agregada».
-4. Para un co-requisito, usá «Nuevo co-requisito», elegí la materia y tocá «Agregar».
-5. Para quitar una correlativa o un co-requisito, usá el botón de papelera de su fila.
+2. En el panel «Correlativas y co-requisitos» tocá «Agregar una», o «Agregar varias» para elegir varias materias de un mismo año.
+3. Elegí la materia correlativa y, para cada momento («Para cursar», «Para rendir el final» y «Para promocionar»), qué se exige: «No exige», «Regularizada» o «Aprobada». Si querés, indicá la «Nota mínima».
+4. Tocá «Agregar», o «Crear N correlativas» si elegiste varias.
+5. Para cambiar lo que exige una correlativa ya cargada, cambiá los selectores de su tarjeta y tocá «Guardar».
+6. Para un co-requisito, tocá «Agregar co-requisito», elegí la materia y tocá «Agregar».
+7. Para quitar una correlativa o un co-requisito, usá el botón de papelera y confirmá.
 
 Quitar una materia: en su fila tocá «Quitar del plan» y confirmá con «Quitar del plan». La materia queda inactiva en el plan. Para recuperarla, usá «Volver a agregar al plan».
 
@@ -68,7 +74,7 @@ Vencer una versión:
 - En una carrera «Con créditos», los créditos son obligatorios al agregar la materia. En una carrera «Sin créditos» el campo no aparece.
 - Una materia no se puede desactivar mientras sea correlativa de otra que sigue activa. Primero se quita la correlatividad.
 - Una cohorte solo se puede abrir si su plan de estudios está vigente.
-- Una versión con alumnos matriculados no se edita. Los alumnos de una versión vencida siguen en ella hasta egresar.
+- Una versión con alumnos matriculados no se edita como un borrador. El Director puede corregirla (ver «Corregir un plan de estudios con alumnos»). Los alumnos de una versión vencida siguen en ella hasta egresar.
 - Activar una versión vence la vigente anterior. Esta pantalla no pasa alumnos de una versión a otra.
 - El plan de una cohorte se fija al crearla. La pantalla de cohortes no permite cambiarlo.
 

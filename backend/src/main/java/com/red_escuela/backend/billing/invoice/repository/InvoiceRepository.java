@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.invoice.repository;
 
+import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceDocumentStatus;
 import com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus;
@@ -46,6 +47,9 @@ public interface InvoiceRepository extends Repository<Invoice, Long> {
 
     @Query("select distinct i.studentCurrentAccountId from Invoice i where i.id in :ids")
     List<Long> findAccountIdsOfInvoices(@Param("ids") java.util.Collection<Long> ids);
+
+    @Query("select distinct i from Invoice i join i.lines l where l.examBoardRegistrationId = :registrationId and l.feeType = :feeType")
+    List<Invoice> findByExamBoardRegistration(@Param("registrationId") Long registrationId, @Param("feeType") FeeType feeType);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from Invoice i where i.id = :id")

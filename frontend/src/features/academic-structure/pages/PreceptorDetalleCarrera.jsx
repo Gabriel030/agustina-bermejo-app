@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ChevronRight, Users, Calendar, ClipboardList, Pencil, Plus } from 'lucide-react';
+import { Users, Calendar, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
@@ -9,18 +9,18 @@ import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
-import { usePrograma } from '@/hooks/useCatalogo';
+import { useProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { useCiclos, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
-import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
-import { canEditOffer, offerPaths } from '@/features/academic-structure/lib/offerPaths';
+import { canEditOffer } from '@/features/academic-structure/lib/offerPaths';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionPendingScheduleNotice } from '@/features/academic-structure/components/SectionPendingScheduleNotice';
-import { ProgramAttendanceRegimeCard } from '@/features/academic-structure/components/ProgramAttendanceRegimeCard';
+import { ProgramFicha } from '@/features/academic-structure/components/ProgramFicha';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 
 const CICLO_STATUS_CONFIG = {
   DRAFT: { label: 'En construcción', tone: 'neutral' },
@@ -195,7 +195,7 @@ function PanelCiclo({ ciclo }) {
 export function PreceptorDetalleCarrera() {
   const basePath = useRoleBasePath();
   const { permissionCodes } = useMyPermissions();
-  const canEdit = canEditOffer(permissionCodes, basePath, 'academicstructure.manage_programs');
+  const canEdit = basePath === '/director' && canEditOffer(permissionCodes, basePath, 'academicstructure.manage_programs');
   const { programaId } = useParams();
   const navigate = useNavigate();
   const {
@@ -204,7 +204,7 @@ export function PreceptorDetalleCarrera() {
     isError: programaFailed,
     error: programaError,
     refetch: refetchPrograma,
-  } = usePrograma(programaId);
+  } = useProgram(programaId);
   const {
     data: ciclos,
     isLoading: loadingCiclos,
@@ -245,30 +245,27 @@ export function PreceptorDetalleCarrera() {
   }
 
   return (
-    <PageContainer
-      title={programa?.name}
-      description={`${programa?.totalYears} ${programa?.totalYears === 1 ? 'año' : 'años'} · ${categoryLabel(programa?.area)}`}
+    <ProgramFicha
+      key={programaId}
+      programId={programaId}
+      program={programa}
+      basePath={basePath}
+      canEdit={canEdit}
+      actions={basePath !== '/director' && (
+        <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+          Iniciar alta de ciclo
+        </Button>
+      )}
       back={{ to: `${basePath}/oferta-academica?tab=carreras`, label: 'Oferta académica' }}
-      action={
-        (canEdit || basePath !== '/director') && (
-          <div className="flex flex-wrap gap-2 max-sm:w-full">
-            {canEdit && (
-              <Button variant="outline" onClick={() => navigate(offerPaths(basePath).programEdit(programaId))}>
-                <Pencil className="mr-1.5 h-4 w-4" />
-                Editar datos
-              </Button>
-            )}
-            {basePath !== '/director' && (
-              <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
-                Iniciar alta de ciclo
-              </Button>
-            )}
-          </div>
-        )
-      }
     >
-      <div className="flex flex-col gap-4">
-        <ProgramAttendanceRegimeCard programId={programaId} canEdit={basePath === '/director'} />
+      <OfferingImageCard
+        resource="programs"
+        id={programaId}
+        imageUrl={programa.imageUrl}
+        permission="academicstructure.manage_programs"
+      />
+
+      <div id="ciclos" className="flex flex-col gap-4">
         <div className="flex gap-2 border-b border-surface-border pb-2">
           <ChoiceChip tone="text" selected={!verAnteriores} onClick={() => setVerAnteriores(false)}>
             Actuales
@@ -298,6 +295,6 @@ export function PreceptorDetalleCarrera() {
           </div>
         )}
       </div>
-    </PageContainer>
+    </ProgramFicha>
   );
 }

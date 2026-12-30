@@ -13,6 +13,7 @@ import { creditBalanceFixture, creditNoteFixture, invoiceFixture, money } from '
 import { CreateCreditNotePage } from './CreateCreditNotePage';
 import { studentFixture } from '@/test/fixtures/students';
 import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 
@@ -65,6 +66,7 @@ function FichaStub() {
 }
 
 function renderPage() {
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <>
       <Toaster />

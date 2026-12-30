@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, ClipboardList, GraduationCap, Layers, Plus, School, Users, XCircle } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
@@ -14,12 +14,48 @@ import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
 import { matchesSearch } from '@/lib/catalog';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { useSubjectBank } from '@/features/academic-structure/hooks/useSubjectBank';
 import { useApproveSubject, useRejectSubject } from '@/features/academic-structure/hooks/useSubjects';
 import { SUBJECT_STATUS_CONFIG } from '@/features/academic-structure/lib/subjectBank';
 
-const NEW_SUBJECT_PATH = '/director/gestion-academica/nueva';
+const SUBJECT_BANK_PATH = '/director/gestion-academica';
+const NEW_SUBJECT_PATH = `${SUBJECT_BANK_PATH}/nueva`;
 const APPROVALS_PATH = '/director/aprobaciones';
+const OFFER_PATH = '/director/oferta-academica';
+const CAREERS_PATH = `${OFFER_PATH}?tab=carreras`;
+const OFFER_PERMISSION = 'academicstructure.manage_offering_cycle';
+const PROGRAMS_PATH = `${SUBJECT_BANK_PATH}/carreras`;
+const STATUS_PARAM = 'estado';
+const ACTIVE_STATUS_VALUE = 'activas';
+const ACTIVE_SUBJECTS_PATH = `${SUBJECT_BANK_PATH}?${STATUS_PARAM}=${ACTIVE_STATUS_VALUE}`;
+const ACTIVE_STATUS_FILTERS = [{ id: 'status', value: [SUBJECT_STATUS_CONFIG.ACTIVE.label] }];
+
+function singleProgramId(subject) {
+  return subject.programLinks.length === 1 ? subject.programLinks[0].id : null;
+}
+
+function ProgramCell({ subject }) {
+  const tone = subject.hasProgram ? 'text-ink-soft' : 'text-ink-faint';
+  const className = cn('block min-w-40 max-w-72 whitespace-normal', tone);
+  if (subject.programLinks.length < 2) return <span className={className}>{subject.programLabel}</span>;
+  return (
+    <span className={className}>
+      {subject.programLinks.map((program, index) => (
+        <span key={program.name}>
+          {index > 0 && ', '}
+          {program.id === null ? (
+            program.name
+          ) : (
+            <Link to={`${PROGRAMS_PATH}/${program.id}`} className="inline-block font-semibold text-primary hover:underline pointer-coarse:min-h-11">
+              {program.name}
+            </Link>
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function SummaryValue({ value, legend }) {
   return (
@@ -33,18 +69,20 @@ function SummaryValue({ value, legend }) {
 function SummaryCards({ bank }) {
   const activeSubjects = bank.rows.filter((row) => row.status === 'ACTIVE').length;
   const { cohorts } = bank;
+  const { permissionCodes } = useMyPermissions();
+  const canSeeOffer = Boolean(permissionCodes?.has(OFFER_PERMISSION));
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <StatCard label="Carreras" icon={GraduationCap} className="max-md:p-3">
+      <StatCard label="Carreras" icon={GraduationCap} to={canSeeOffer ? CAREERS_PATH : undefined} className="max-md:p-3">
         <SummaryValue value={bank.activeProgramsCount} legend="En la oferta" />
       </StatCard>
-      <StatCard label="Materias" icon={Layers} className="max-md:p-3">
+      <StatCard label="Materias" icon={Layers} to={ACTIVE_SUBJECTS_PATH} className="max-md:p-3">
         <SummaryValue value={activeSubjects} legend="En el banco" />
       </StatCard>
       <StatCard label="Para aprobar" icon={ClipboardList} to={APPROVALS_PATH} className="max-md:p-3">
         <SummaryValue value={bank.pendingCount} legend="Pendientes de decisión" />
       </StatCard>
-      <StatCard label="Comisiones activas" icon={Users} className="max-md:p-3">
+      <StatCard label="Comisiones activas" icon={Users} to={canSeeOffer ? OFFER_PATH : undefined} className="max-md:p-3">
         <SummaryValue value={bank.activeSectionsCount ?? '—'} legend={`Ciclo ${new Date().getFullYear()}`} />
       </StatCard>
       <StatCard label="Cohortes" icon={School} className="max-md:p-3">
@@ -86,9 +124,7 @@ function buildColumns({ onApprove, onReject }) {
       header: 'Carrera',
       accessorFn: (row) => row.programLabel,
       meta: { filterable: true, filterTitle: 'Carrera', cardBlock: true },
-      cell: ({ row }) => (
-        <span className={cn('block min-w-40 max-w-72 whitespace-normal', row.original.hasProgram ? 'text-ink-soft' : 'text-ink-faint')}>{row.original.programLabel}</span>
-      ),
+      cell: ({ row }) => <ProgramCell subject={row.original} />,
     },
     {
       id: 'regime',
@@ -118,24 +154,30 @@ function buildColumns({ onApprove, onReject }) {
       header: '',
       enableSorting: false,
       meta: { cardAction: true },
-      cell: ({ row }) =>
-        row.original.status === 'PENDING_APPROVAL' ? (
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onReject(row.original.id)}
-              className="text-danger hover:border-danger/50 hover:text-danger"
-            >
-              <XCircle className="mr-1.5 h-3.5 w-3.5" />
-              Rechazar
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => onApprove(row.original.id)}>
-              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
-              Aprobar
-            </Button>
-          </div>
-        ) : null,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link to={`${SUBJECT_BANK_PATH}/${row.original.id}/programa`}>Programa</Link>
+          </Button>
+          {row.original.status === 'PENDING_APPROVAL' && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onReject(row.original.id)}
+                className="text-danger hover:border-danger/50 hover:text-danger"
+              >
+                <XCircle className="mr-1.5 h-3.5 w-3.5" />
+                Rechazar
+              </Button>
+              <Button variant="primary" size="sm" onClick={() => onApprove(row.original.id)}>
+                <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                Aprobar
+              </Button>
+            </>
+          )}
+        </div>
+      ),
     },
   ];
 }
@@ -146,7 +188,23 @@ export function DirectorAcademicManagement() {
   const approveSubject = useApproveSubject();
   const rejectSubject = useRejectSubject();
   const [search, setSearch] = useState('');
-  const [columnFilters, setColumnFilters] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeOnly = searchParams.get(STATUS_PARAM) === ACTIVE_STATUS_VALUE;
+  const [columnFilters, setColumnFilters] = useState(() => (activeOnly ? ACTIVE_STATUS_FILTERS : []));
+  const [appliedActiveOnly, setAppliedActiveOnly] = useState(activeOnly);
+  const bankHeading = useRef(null);
+  if (activeOnly !== appliedActiveOnly) {
+    setAppliedActiveOnly(activeOnly);
+    if (activeOnly) setColumnFilters(ACTIVE_STATUS_FILTERS);
+  }
+  useEffect(() => {
+    if (activeOnly) bankHeading.current?.scrollIntoView?.({ block: 'start' });
+  }, [activeOnly]);
+
+  function clearFilters() {
+    setColumnFilters([]);
+    if (activeOnly) setSearchParams({}, { replace: true });
+  }
   const [subjectToReject, setSubjectToReject] = useState(null);
 
   const { mutateAsync: approve } = approveSubject;
@@ -188,7 +246,7 @@ export function DirectorAcademicManagement() {
     >
       <SummaryCards bank={bank} />
       <section className="flex flex-col gap-3" aria-labelledby="subject-bank-heading">
-        <h2 id="subject-bank-heading" className="font-heading text-size-15 font-semibold text-ink">
+        <h2 ref={bankHeading} id="subject-bank-heading" className="font-heading text-size-15 font-semibold text-ink">
           Banco de materias
         </h2>
         <TableToolbar
@@ -197,7 +255,7 @@ export function DirectorAcademicManagement() {
           searchLabel="Buscar materia"
           searchPlaceholder="Buscar materia o código"
           activeFilters={countActiveFilters(columnFilters)}
-          onClearFilters={() => setColumnFilters([])}
+          onClearFilters={clearFilters}
         />
         {bank.isError ? (
           <LoadErrorState onRetry={bank.refetch} resource="las materias" bare />
@@ -206,6 +264,8 @@ export function DirectorAcademicManagement() {
             columns={columns}
             data={rows}
             getRowId={(row) => String(row.id)}
+            isRowClickable={(subject) => singleProgramId(subject) !== null}
+            onRowClick={(subject) => navigate(`${PROGRAMS_PATH}/${singleProgramId(subject)}`)}
             isLoading={bank.isLoading}
             caption="Materias"
             minWidth={880}

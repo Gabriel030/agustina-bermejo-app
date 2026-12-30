@@ -1,4 +1,4 @@
-import { allScreenPermissionCodes } from '@/routes/permissionGating';
+import screenPermissionCodes from '@/test/mocks/screenPermissionCodes.json';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { examBoardTribunalHandlers } from '@/test/mocks/examBoardTribunalHandlers';
 import { gradeRoundingHandlers } from '@/test/mocks/gradeRoundingHandlers';
@@ -38,6 +38,7 @@ import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
+import { examRightHandlers } from '@/test/mocks/examRightHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
 import { annualUpfrontConfigurationHandlers } from '@/test/mocks/annualUpfrontConfigurationHandlers';
 import { campaignHandlers } from '@/test/mocks/campaignHandlers';
@@ -178,7 +179,7 @@ const pngResponse = () =>
 const draftVersion = () =>
   certificateTemplateVersion({ id: 2, versionNumber: 4, status: 'DRAFT', basedOnVersionNumber: 3, publishedAt: null, publishedBy: null });
 
-const personResponse = (overrides = {}) => ({
+export const personResponse = (overrides = {}) => ({
   id: 1,
   nombre: 'Prueba',
   apellido: 'Login',
@@ -229,6 +230,8 @@ export const handlers = [
   http.delete(`${API}/staff/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/students/:id/passkeys`, () => HttpResponse.json({ items: [] })),
   http.delete(`${API}/students/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/auth/lock`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/auth/unlock`, () => HttpResponse.json({ accessToken: 'unlocked-token', expiresIn: 900, relockEnabled: true })),
   http.post(`${API}/auth/passkey/login/options`, () => new HttpResponse(null, { status: 404 })),
   http.post(`${API}/auth/passkey/login/verify`, () => new HttpResponse(null, { status: 404 })),
   http.get(`${API}/people/search`, () =>
@@ -675,22 +678,22 @@ export const handlers = [
   ),
   http.get(`${API}/staff`, () =>
     HttpResponse.json([
-      { id: 31, nombre: 'Marcela', apellido: 'Quiroga', dni: '20111222', email: 'marcela.quiroga@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'mquiroga', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', email: 'julian.ferreyra@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'jferreyra', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 33, nombre: 'Sofía', apellido: 'Paredes', dni: '20111224', email: 'sofia.paredes@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'sparedes', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 34, nombre: 'Tomás', apellido: 'Aguirre', dni: '20111225', email: 'tomas.aguirre@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'taguirre', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 35, nombre: 'Lucía', apellido: 'Benítez', dni: '20111226', email: 'lucia.benitez@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'lbenitez', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 31, nombre: 'Marcela', apellido: 'Quiroga', dni: '20111222', email: 'marcela.quiroga@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'mquiroga', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', email: 'julian.ferreyra@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'jferreyra', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 33, nombre: 'Sofía', apellido: 'Paredes', dni: '20111224', email: 'sofia.paredes@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'sparedes', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 34, nombre: 'Tomás', apellido: 'Aguirre', dni: '20111225', email: 'tomas.aguirre@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'taguirre', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 35, nombre: 'Lucía', apellido: 'Benítez', dni: '20111226', email: 'lucia.benitez@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'lbenitez', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
     ]),
   ),
   http.get(`${API}/staff/role-change-impact`, ({ request }) => {
     const url = new URL(request.url);
-    const overrides = Object.fromEntries(['fromRole', 'toRole'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name)]));
+    const overrides = Object.fromEntries(['fromRoles', 'toRoles'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name).split(',')]));
     return HttpResponse.json(staffRoleChangeImpact(overrides));
   }),
-  http.put(`${API}/staff/:id/role`, async ({ params, request }) => {
+  http.put(`${API}/staff/:id/roles`, async ({ params, request }) => {
     const body = await request.json().catch(() => ({}));
-    return HttpResponse.json(staffMember({ id: Number(params.id), role: body.role ?? 'PRECEPTOR' }));
+    return HttpResponse.json(staffMember({ id: Number(params.id), roles: body.roles ?? ['PRECEPTOR'] }));
   }),
   http.put(`${API}/cohorts/:id/responsible-preceptors`, async ({ request }) => {
     const body = await request.json().catch(() => ({ responsiblePreceptorIds: [] }));
@@ -745,6 +748,10 @@ export const handlers = [
   http.get(`${API}/curriculum-plans/:id/mappings`, () => HttpResponse.json([])),
   http.get(`${API}/courses`, () => HttpResponse.json([])),
   http.get(`${API}/informative-sessions`, () => HttpResponse.json([])),
+  http.put(`${API}/courses/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${API}/courses/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.put(`${API}/programs/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${API}/programs/:id/image`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/courses/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Curso de prueba', durationMonths: 3, registrationOpen: true, full: false }),
   ),
@@ -859,7 +866,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...allScreenPermissionCodes(), 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...screenPermissionCodes, 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },
@@ -1001,6 +1008,7 @@ export const handlers = [
   ...annualUpfrontConfigurationHandlers,
   ...campaignHandlers,
   ...examBoardRegistrationEligibilityHandlers,
+  ...examRightHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
   ...billingRecipientHandlers,

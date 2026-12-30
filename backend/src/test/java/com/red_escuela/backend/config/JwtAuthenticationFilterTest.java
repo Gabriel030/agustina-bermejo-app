@@ -58,7 +58,7 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
-    void withValidTokenBuildsAuthenticationWithTheClaimRoles() throws Exception {
+    void withValidTokenBuildsAuthenticationWithOnlyTheActiveRole() throws Exception {
         Person person = personWithRoles("DOCENTE", "PRECEPTOR");
         String token = jwtService.generateAccessToken(person);
 
@@ -74,7 +74,7 @@ class JwtAuthenticationFilterTest {
         assertThat(authentication.getName()).isEqualTo("7");
         assertThat(authentication.getAuthorities())
                 .extracting(GrantedAuthority::getAuthority)
-                .containsExactlyInAnyOrder("ROLE_DOCENTE", "ROLE_PRECEPTOR");
+                .containsExactly("ROLE_DOCENTE");
         assertThat(chain.getRequest()).isNotNull();
     }
 

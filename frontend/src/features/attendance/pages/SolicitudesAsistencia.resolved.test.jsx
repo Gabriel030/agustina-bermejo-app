@@ -195,7 +195,7 @@ describe('SolicitudesAsistencia resolved tab', () => {
 
   it.each([
     ['approved correction', APPROVED_CORRECTION, 'Revertir aprobación', 'La asistencia de Mateo Giménez vuelve a «Ausente» y la solicitud vuelve a Pendientes. Queda registrado quién la revirtió y por qué.', 'Explicá por qué se revierte la aprobación'],
-    ['approved justification', APPROVED_JUSTIFICATION, 'Revertir justificación aprobada', 'La inasistencia de Valentina Suárez vuelve a «Ausente» y la justificación vuelve a Pendientes. Queda registrado quién la revirtió y por qué.', 'Explicá por qué se revierte la aprobación'],
+    ['approved justification', APPROVED_JUSTIFICATION, 'Revertir justificación aprobada', 'La inasistencia de Valentina Suárez vuelve a «Ausente» y la justificación vuelve a Pendientes. Vuelve a contar como falta: si pierde la regularidad, se revoca su constancia emitida. Queda registrado quién la revirtió y por qué.', 'Explicá por qué se revierte la aprobación'],
     ['rejected correction', REJECTED_CORRECTION, 'Revertir rechazo', 'La solicitud vuelve a Pendientes para que la decidas de nuevo. La asistencia no cambia. Queda registrado quién la revirtió y por qué.', 'Explicá por qué se revierte el rechazo'],
     ['rejected justification', REJECTED_JUSTIFICATION, 'Revertir rechazo de justificación', 'La justificación vuelve a Pendientes para que la decidas de nuevo. La inasistencia sigue como Ausente. Queda registrado quién la revirtió y por qué.', 'Explicá por qué se revierte el rechazo'],
   ])('opens the revert dialog for %s with its own copy', async (_name, request, title, description, placeholder) => {
@@ -261,5 +261,78 @@ describe('SolicitudesAsistencia resolved tab', () => {
     );
     await waitFor(() => expect(calls.resultParams.length).toBeGreaterThan(fetchesBefore));
     expect(toastMock.success).not.toHaveBeenCalled();
+  });
+});
+
+describe('SolicitudesAsistencia resolved justifications', () => {
+  it('reverts a justification decision through the attendance endpoint', async () => {
+    const user = userEvent.setup();
+    let revert = null;
+    mockResolved([]);
+    server.use(
+      http.get(`${API}/attendance/justifications`, ({ request }) => {
+        const status = new URL(request.url).searchParams.get('status');
+        const items = status === 'REJECTED'
+          ? [{
+              attendanceId: 77,
+              studentName: 'Bruno Sosa',
+              subjectName: 'Historia del Arte',
+              sectionName: 'Comisión A',
+              classDate: '2026-11-19',
+              reason: 'Turno médico',
+              status: 'REJECTED',
+              rejectionReason: 'El comprobante no se lee.',
+              decidedAt: '2026-11-24T10:00:00',
+              decidedByName: null,
+              revertible: true,
+              revertibleUntil: '2026-12-01',
+            }]
+          : [];
+        return HttpResponse.json({ items, totalElements: items.length });
+      }),
+      http.post(`${API}/attendance/:id/revert-justification-decision`, async ({ params, request }) => {
+        revert = { id: params.id, body: await request.json() };
+        return HttpResponse.json({ id: 77, enrollmentId: 5, classDate: '2026-11-19', status: 'JUSTIFICATION_PENDING' });
+      }),
+    );
+    renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
+
+    await user.click(await screen.findByRole('button', { name: /^Revertir, hasta/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/sigue sin justificar/)).toBeInTheDocument();
+    await user.type(within(dialog).getByRole('textbox'), 'Se rechazó por error');
+    await user.click(within(dialog).getByRole('button', { name: /Revertir/ }));
+
+    await waitFor(() => expect(revert).toEqual({ id: '77', body: { reason: 'Se rechazó por error' } }));
+  });
+});
+
+describe('SolicitudesAsistencia resolved ordering', () => {
+  it('hides older decisions while another list still has newer pages', async () => {
+    mockResolved([APPROVED_CORRECTION], 5);
+    server.use(
+      http.get(`${API}/attendance/justifications`, ({ request }) => {
+        const status = new URL(request.url).searchParams.get('status');
+        const items = status === 'REJECTED'
+          ? [{
+              attendanceId: 78,
+              studentName: 'Bruno Sosa',
+              subjectName: 'Historia del Arte',
+              sectionName: 'Comisión A',
+              classDate: '2026-10-01',
+              reason: 'Turno médico',
+              status: 'REJECTED',
+              rejectionReason: 'El comprobante no se lee.',
+              decidedAt: '2026-10-02T10:00:00',
+              revertible: false,
+            }]
+          : [];
+        return HttpResponse.json({ items, totalElements: items.length });
+      }),
+    );
+    renderWithProviders(<SolicitudesAsistencia />, { route: '/?tab=resueltas' });
+
+    expect(await screen.findByText('Mateo Giménez')).toBeInTheDocument();
+    expect(screen.queryByText('Bruno Sosa')).not.toBeInTheDocument();
   });
 });

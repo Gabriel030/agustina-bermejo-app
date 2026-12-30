@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector]
 status: publicado
 screens: ["gestion-academica/carreras/nueva", "gestion-academica/carreras/:id/editar"]
-last_review: 2026-12-24
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -45,7 +45,9 @@ Otras acciones de la ficha:
 
 ## Qué pasa después
 
-Se abre la ficha de la carrera, con las solapas «Plan de estudios», «Años lectivos» y «Cohortes». El siguiente paso es armar el plan. Ver «Versionar el plan de estudios».
+![Ficha de una carrera con su estado, el catálogo y el régimen de asistencia](/ayuda/capturas/ficha-de-carrera.webp)
+
+Se abre la ficha de la carrera, con las solapas «Plan de estudios», «Versiones» y «Cohortes» (y «Años lectivos» si la facturación está activa). El siguiente paso es armar el plan. Ver «Versionar el plan de estudios».
 
 ## Errores comunes
 

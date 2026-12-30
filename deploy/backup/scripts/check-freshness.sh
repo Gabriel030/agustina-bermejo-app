@@ -2,7 +2,7 @@
 set -uo pipefail
 . /opt/backup/lib.sh
 
-max_hours="${BACKUP_MAX_AGE_HOURS:-5}"
+max_hours="${BACKUP_MAX_AGE_HOURS:-2}"
 latest_name=$(latest_complete_dump)
 if [ -z "$latest_name" ]; then
   notify "NO HAY NINGUN BACKUP COMPLETO (dump + archivo de /data) en $BACKUP_DIR"

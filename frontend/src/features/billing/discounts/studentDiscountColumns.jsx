@@ -11,7 +11,7 @@ import {
   discountValue,
 } from './studentDiscountView';
 
-export function buildStudentDiscountColumns({ isDirector, onRevoke }) {
+export function buildStudentDiscountColumns({ appliesDirectly, onRevoke }) {
   return [
     {
       id: 'kind',
@@ -50,8 +50,8 @@ export function buildStudentDiscountColumns({ isDirector, onRevoke }) {
       enableSorting: false,
       cell: ({ row }) =>
         row.original.status === 'ACTIVE' ? (
-          <Button type="button" variant="outline" size="xs" aria-label={`${isDirector ? 'Revocar' : 'Proponer revocar'} ${discountKind(row.original).toLowerCase()}`} onClick={() => onRevoke(row.original)}>
-            {isDirector ? 'Revocar' : 'Proponer revocar'}
+          <Button type="button" variant="outline" size="xs" aria-label={`${appliesDirectly ? 'Revocar' : 'Proponer revocar'} ${discountKind(row.original).toLowerCase()}`} onClick={() => onRevoke(row.original)}>
+            {appliesDirectly ? 'Revocar' : 'Proponer revocar'}
           </Button>
         ) : null,
       meta: { align: 'right', headerClassName: 'w-36' },

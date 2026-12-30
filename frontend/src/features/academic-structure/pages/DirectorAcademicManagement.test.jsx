@@ -56,6 +56,35 @@ describe('DirectorAcademicManagement', () => {
     expect(screen.getByText(`Ciclo ${new Date().getFullYear()}`)).toBeInTheDocument();
   });
 
+  it('links the summary cards to where each number is shown', async () => {
+    mockBank();
+    renderWithProviders(<DirectorAcademicManagement />);
+
+    expect(await screen.findByRole('link', { name: /En el banco/ })).toHaveAttribute('href', '/director/gestion-academica?estado=activas');
+    expect(await screen.findByRole('link', { name: /Comisiones activas/ })).toHaveAttribute('href', '/director/oferta-academica');
+    expect(await screen.findByRole('link', { name: /En la oferta/ })).toHaveAttribute('href', '/director/oferta-academica?tab=carreras');
+    expect(screen.queryByRole('link', { name: /Cohortes/ })).not.toBeInTheDocument();
+  });
+
+  it('does not link to the offer without its permission', async () => {
+    mockBank();
+    server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [] })));
+    renderWithProviders(<DirectorAcademicManagement />);
+
+    expect(await screen.findByRole('link', { name: /En el banco/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /En la oferta/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Comisiones activas/ })).not.toBeInTheDocument();
+  });
+
+  it('makes only subjects with a single program clickable', async () => {
+    mockBank();
+    renderWithProviders(<DirectorAcademicManagement />);
+
+    await screen.findByRole('table');
+    await waitFor(() => expect(rowOf('Anatomía')).toHaveAttribute('tabindex', '0'));
+    expect(rowOf('Farmacología')).not.toHaveAttribute('tabindex');
+  });
+
   it('lists every subject in one table with program, regime, hours and sections', async () => {
     mockBank();
     renderWithProviders(<DirectorAcademicManagement />);
@@ -74,6 +103,15 @@ describe('DirectorAcademicManagement', () => {
     expect(within(pharmacology).getByText('Sin carrera')).toBeInTheDocument();
     expect(within(pharmacology).getByText('Sin definir')).toBeInTheDocument();
     expect(screen.getByText('Motivo: Sin bibliografía')).toBeInTheDocument();
+  });
+
+  it('links every subject to its program', async () => {
+    mockBank();
+    renderWithProviders(<DirectorAcademicManagement />);
+
+    await screen.findByRole('table');
+    expect(within(rowOf('Anatomía')).getByRole('link', { name: 'Programa' })).toHaveAttribute('href', '/director/gestion-academica/1/programa');
+    expect(within(rowOf('Farmacología')).getByRole('link', { name: 'Programa' })).toHaveAttribute('href', '/director/gestion-academica/2/programa');
   });
 
   it('filters by name or code from the short search box', async () => {

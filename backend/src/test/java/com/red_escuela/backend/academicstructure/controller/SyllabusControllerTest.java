@@ -396,6 +396,41 @@ class SyllabusControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void readerWithoutManagePermissionSeesOnlyTheCurrentVersion() throws Exception {
+        String manager = tokenWithRole("ADMINISTRATIVO");
+        String student = tokenWithRole("ALUMNO");
+        Subject subject = persistSubject();
+        saveDraft("/subjects", subject.getId(), manager, draftBody("Unidad 1", "Primera"));
+        publish("/subjects", subject.getId(), manager);
+        saveDraft("/subjects", subject.getId(), manager, draftBody("Unidad 1", "Segunda"));
+        publish("/subjects", subject.getId(), manager);
+        saveDraft("/subjects", subject.getId(), manager, draftBody("Unidad 1", "Borrador"));
+
+        mockMvc.perform(get("/subjects/{id}/syllabus", subject.getId()).header("Authorization", student))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.current.number").value(2))
+                .andExpect(jsonPath("$.draft").doesNotExist()).andExpect(jsonPath("$.versions.length()").value(1));
+        mockMvc.perform(get("/subjects/{id}/syllabus/versions/2", subject.getId()).header("Authorization", student))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/subjects/{id}/syllabus/versions/1", subject.getId()).header("Authorization", student))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/subjects/{id}/syllabus/versions/3", subject.getId()).header("Authorization", student))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void directorSeesDraftAndHistory() throws Exception {
+        String manager = tokenWithRole("ADMINISTRATIVO");
+        Subject subject = persistSubject();
+        saveDraft("/subjects", subject.getId(), manager, draftBody("Unidad 1", "Primera"));
+        publish("/subjects", subject.getId(), manager);
+        saveDraft("/subjects", subject.getId(), manager, draftBody("Unidad 1", "Borrador"));
+
+        mockMvc.perform(get("/subjects/{id}/syllabus", subject.getId()).header("Authorization", tokenWithRole("DIRECTOR")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.draft.number").value(2))
+                .andExpect(jsonPath("$.versions.length()").value(2));
+    }
+
+    @Test
     void unknownSubjectReturnsNotFound() throws Exception {
         String token = tokenWithRole("ADMINISTRATIVO");
 

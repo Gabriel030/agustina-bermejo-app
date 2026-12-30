@@ -37,6 +37,7 @@ import {
   isAuthorizationAck,
   receiptsLocation,
 } from './creditNotes';
+import { useCan } from '@/hooks/useCan';
 
 const STEPS = [
   { key: 'amounts', label: 'Importes' },
@@ -103,7 +104,7 @@ export function CreateCreditNotePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
 
   const overviewQuery = useAdminBillingOverview(studentId);
   const { data: student } = useStudentHeader(studentId);
@@ -163,7 +164,7 @@ export function CreateCreditNotePage() {
 
   const draft = creditNoteDraftOf(invoice, form);
   const statusLabel = invoiceStatusInfo(invoice.paymentStatus).label;
-  const executesImmediately = isDirector;
+  const executesImmediately = appliesDirectly;
   const creditPending = draft.paid && !creditBalance;
   const total = fromCents(draft.totalCents, draft.currency);
 

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -90,6 +91,7 @@ const WAIVED_SUBJECT = subject({
 
 function mockStudent({ programs = [PROGRAM_ENROLLMENT], courses = [] } = {}) {
   server.use(
+    permissionsOf(() => auth.roles),
     http.get(`${API}/students/9`, () => HttpResponse.json(studentFixture({ id: 9, nombre: 'Valentina', apellido: 'Suárez', status: 'ACTIVE' }))),
     http.get(`${API}/students/9/program-enrollments`, () => HttpResponse.json(programs)),
     http.get(`${API}/students/9/course-enrollments`, () => HttpResponse.json(courses)),
@@ -101,6 +103,7 @@ function mockStudent({ programs = [PROGRAM_ENROLLMENT], courses = [] } = {}) {
 
 function mockProgress(programEnrollmentId, subjects, programName) {
   server.use(
+    permissionsOf(() => auth.roles),
     http.get(`${API}/program-enrollments/${programEnrollmentId}/progress/subjects`, () =>
       HttpResponse.json(progress(programEnrollmentId, subjects, programName)),
     ),
@@ -188,6 +191,7 @@ describe('LegajoAlumno study plan tab', () => {
     mockStudent();
     let calls = 0;
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/program-enrollments/4/progress/subjects`, () => {
         calls += 1;
         return calls === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(progress(4, [subject()]));
@@ -204,7 +208,7 @@ describe('LegajoAlumno study plan tab', () => {
   it('keeps the tab visible and shows no-access inside it when the read is forbidden', async () => {
     auth.roles = ['SUBDIRECTOR'];
     mockStudent();
-    server.use(http.get(`${API}/program-enrollments/4/progress/subjects`, () => new HttpResponse(null, { status: 403 })));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/4/progress/subjects`, () => new HttpResponse(null, { status: 403 })));
     renderLegajo();
 
     expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
@@ -237,7 +241,7 @@ describe('LegajoAlumno study plan tab', () => {
   it('keeps the map working when equivalences are forbidden and shows no-access only inside their section', async () => {
     mockStudent();
     mockProgress(4, [subject(), AVAILABLE_SUBJECT]);
-    server.use(http.get(`${API}/program-enrollments/4/equivalences`, () => new HttpResponse(null, { status: 403 })));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/4/equivalences`, () => new HttpResponse(null, { status: 403 })));
     renderLegajo('?view=plan-de-estudio&vista=mapa');
 
     const section = await screen.findByRole('region', { name: 'Equivalencias' });
@@ -250,6 +254,7 @@ describe('LegajoAlumno study plan tab', () => {
     mockStudent();
     mockProgress(4, [subject()]);
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/program-enrollments/4/equivalences`, () =>
         HttpResponse.json(activeSubjectEquivalences()),
       ),
@@ -266,7 +271,7 @@ describe('LegajoAlumno study plan tab', () => {
     auth.roles = [role];
     mockStudent();
     mockProgress(4, [subject()]);
-    server.use(http.get(`${API}/program-enrollments/4/equivalences`, () => HttpResponse.json(activeSubjectEquivalences())));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/4/equivalences`, () => HttpResponse.json(activeSubjectEquivalences())));
     renderLegajo();
 
     const section = await screen.findByRole('region', { name: 'Equivalencias' });
@@ -279,7 +284,7 @@ describe('LegajoAlumno study plan tab', () => {
     auth.roles = [role];
     mockStudent();
     mockProgress(4, [subject()]);
-    server.use(http.get(`${API}/program-enrollments/4/equivalences`, () => HttpResponse.json(activeSubjectEquivalences())));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/4/equivalences`, () => HttpResponse.json(activeSubjectEquivalences())));
     renderLegajo();
 
     const section = await screen.findByRole('region', { name: 'Equivalencias' });
@@ -292,6 +297,7 @@ describe('LegajoAlumno study plan tab', () => {
     const withEquivalence = progress(4, [subject()]);
     withEquivalence.summary.approvedByEquivalence = 2;
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/program-enrollments/4/progress/subjects`, () => HttpResponse.json(withEquivalence)),
     );
     const user = userEvent.setup();

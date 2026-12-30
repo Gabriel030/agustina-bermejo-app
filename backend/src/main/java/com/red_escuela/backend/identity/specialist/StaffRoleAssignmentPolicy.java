@@ -1,27 +1,26 @@
 package com.red_escuela.backend.identity.specialist;
 
+import java.util.Comparator;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
+import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.red_escuela.backend.identity.exception.RoleNotAssignableByActorException;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class StaffRoleAssignmentPolicy {
-    private final CurrentPersonService currentPersonService;
-
     private final EmailChangeRequester emailChangeRequester;
 
     private final RoleManagementFinder roleManagementFinder;
 
-    public StaffRoleAssignmentPolicy(CurrentPersonService currentPersonService, EmailChangeRequester emailChangeRequester,
+    public StaffRoleAssignmentPolicy(EmailChangeRequester emailChangeRequester,
                                      RoleManagementFinder roleManagementFinder) {
-        this.currentPersonService = currentPersonService;
         this.emailChangeRequester = emailChangeRequester;
         this.roleManagementFinder = roleManagementFinder;
     }
@@ -34,35 +33,47 @@ public class StaffRoleAssignmentPolicy {
         if (targetRole == null) {
             throw new RoleNotAssignableByActorException("desconocido");
         }
-        Person actor = currentPersonService.resolveCurrentPerson();
-        List<String> actorRoleNames = actor.getRoles().stream().map(Role::getName).toList();
+        List<String> actorRoleNames = AuthenticatedRoles.namesOf(SecurityContextHolder.getContext().getAuthentication());
         boolean authorized = roleManagementFinder.assignableRoleNames(actorRoleNames).contains(targetRole);
         if (!authorized) {
             throw new RoleNotAssignableByActorException(targetRole);
         }
     }
 
-    public void requireManageableOrNotFound(Long personId, String targetRole) {
+    public void requireManagedRole(String targetRole) {
+        if (!visibleRolesForCurrentActor().contains(targetRole)) {
+            throw new RoleNotAssignableByActorException(targetRole);
+        }
+    }
+
+    public void requireCanAssignAll(List<String> targetRoles) {
+        if (targetRoles.isEmpty()) {
+            requireCanAssign(null);
+        }
+        targetRoles.forEach(this::requireCanAssign);
+    }
+
+    public void requireManageableOrNotFound(Long personId, List<String> targetRoles) {
         try {
-            requireCanAssign(targetRole);
+            requireCanAssignAll(targetRoles);
         } catch (RoleNotAssignableByActorException exception) {
             throw new PersonNotFoundException(personId);
         }
     }
 
     public Set<String> visibleRolesForCurrentActor() {
-        Person actor = currentPersonService.resolveCurrentPerson();
-        List<String> actorRoleNames = actor.getRoles().stream().map(Role::getName).toList();
+        List<String> actorRoleNames = AuthenticatedRoles.namesOf(SecurityContextHolder.getContext().getAuthentication());
         return roleManagementFinder.visibleRoleNames(actorRoleNames);
     }
 
-    public String resolveStaffRole(Person person) {
-        return findStaffRole(person).map(Role::getName).orElse(null);
+    public List<String> resolveStaffRoles(Person person) {
+        return findStaffRoles(person).stream().map(Role::getName).toList();
     }
 
-    public Optional<Role> findStaffRole(Person person) {
+    public List<Role> findStaffRoles(Person person) {
         return person.getRoles().stream()
                 .filter(Role::isAssignableStaff)
-                .findFirst();
+                .sorted(Comparator.comparingInt(Role::getDisplayOrder))
+                .toList();
     }
 }

@@ -11,19 +11,22 @@ import {
   withdrawalDateError,
   withdrawalDateRange,
 } from './enrollmentChanges';
+import { permissionCodesOf } from '@/test/mocks/rolePermissions';
+
+const codesOf = (role) => new Set(permissionCodesOf(role));
 
 describe('enrollmentChanges', () => {
   it('keeps whole program and course withdrawals away from the preceptor', () => {
-    expect(permissionsFor('preceptor')).toMatchObject({ canWithdrawSubject: true, canWithdrawProgram: false, canWithdrawCourse: false });
-    expect(permissionsFor('director')).toMatchObject({ canWithdrawProgram: true, canWithdrawModule: true });
-    expect(permissionsFor('alumno').canWithdrawSubject).toBe(false);
+    expect(permissionsFor(codesOf('preceptor'))).toMatchObject({ canWithdrawSubject: true, canWithdrawProgram: false, canWithdrawCourse: false });
+    expect(permissionsFor(codesOf('director'))).toMatchObject({ canWithdrawProgram: true, canWithdrawModule: true });
+    expect(permissionsFor(codesOf('alumno')).canWithdrawSubject).toBe(false);
   });
 
   it('disables the section change for a waitlisted subject and hides actions for closed ones', () => {
-    const actions = sectionActionsOf({ status: 'WAITLISTED' }, permissionsFor('preceptor'));
+    const actions = sectionActionsOf({ status: 'WAITLISTED' }, permissionsFor(codesOf('preceptor')));
     expect(actions.find((action) => action.kind === 'change-section').disabledReason).toMatch(/lista de espera/);
     expect(actions.find((action) => action.kind === 'withdraw-subject').disabledReason).toBeNull();
-    expect(sectionActionsOf({ status: 'WITHDRAWN' }, permissionsFor('preceptor'))).toEqual([]);
+    expect(sectionActionsOf({ status: 'WITHDRAWN' }, permissionsFor(codesOf('preceptor')))).toEqual([]);
   });
 
   it('compares the confirmation word ignoring case and accents', () => {
@@ -66,5 +69,16 @@ describe('enrollmentChanges', () => {
     expect(rows.map((row) => row.key)).toEqual(['section', 'schedule', 'seats', 'attendance']);
     expect(rows[2].next).toBe('3 lugares libres');
     expect(rows[3].unchanged).toBe(true);
+  });
+});
+
+describe('permissionsFor without one permission', () => {
+  it('given the preceptor codes without subject withdrawal, when the actions are built, then only the section change is offered', () => {
+    const codes = codesOf('preceptor');
+    codes.delete('enrollment.withdraw_subject');
+
+    const actions = sectionActionsOf({ status: 'ENROLLED' }, permissionsFor(codes));
+
+    expect(actions.map((action) => action.kind)).toEqual(['change-section']);
   });
 });

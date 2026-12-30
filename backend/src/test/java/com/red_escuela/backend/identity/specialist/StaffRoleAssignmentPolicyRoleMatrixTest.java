@@ -1,5 +1,8 @@
 package com.red_escuela.backend.identity.specialist;
 
+import java.util.List;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.red_escuela.backend.identity.api.SeededRoles;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.api.SeededRoleManagement;
@@ -23,8 +26,8 @@ class StaffRoleAssignmentPolicyRoleMatrixTest {
     @CsvSource({
             "DIRECTOR,ADMINISTRATIVO,true",
             "DIRECTOR,SUBDIRECTOR,true",
-            "DIRECTOR,DOCENTE,false",
-            "DIRECTOR,PRECEPTOR,false",
+            "DIRECTOR,DOCENTE,true",
+            "DIRECTOR,PRECEPTOR,true",
             "DIRECTOR,DIRECTOR,false",
             "DIRECTOR,PLATFORM_ADMIN,false",
             "ADMINISTRATIVO,DOCENTE,true",
@@ -50,11 +53,11 @@ class StaffRoleAssignmentPolicyRoleMatrixTest {
 
         if (allowed) {
             assertThatCode(() -> policy.requireCanAssign(targetRole)).doesNotThrowAnyException();
-            assertThatCode(() -> policy.requireManageableOrNotFound(1L, targetRole)).doesNotThrowAnyException();
+            assertThatCode(() -> policy.requireManageableOrNotFound(1L, List.of(targetRole))).doesNotThrowAnyException();
         } else {
             assertThatThrownBy(() -> policy.requireCanAssign(targetRole))
                     .isInstanceOf(RoleNotAssignableByActorException.class);
-            assertThatThrownBy(() -> policy.requireManageableOrNotFound(1L, targetRole))
+            assertThatThrownBy(() -> policy.requireManageableOrNotFound(1L, List.of(targetRole)))
                     .isInstanceOf(PersonNotFoundException.class);
         }
     }
@@ -85,18 +88,18 @@ class StaffRoleAssignmentPolicyRoleMatrixTest {
     void resolveStaffRoleReturnsOnlyStaffRoles() {
         StaffRoleAssignmentPolicy policy = policyActingAs("DIRECTOR");
 
-        assertThat(policy.resolveStaffRole(personWithRole("DOCENTE"))).isEqualTo("DOCENTE");
-        assertThat(policy.resolveStaffRole(personWithRole("PRECEPTOR"))).isEqualTo("PRECEPTOR");
-        assertThat(policy.resolveStaffRole(personWithRole("ADMINISTRATIVO"))).isEqualTo("ADMINISTRATIVO");
-        assertThat(policy.resolveStaffRole(personWithRole("SUBDIRECTOR"))).isEqualTo("SUBDIRECTOR");
-        assertThat(policy.resolveStaffRole(personWithRole("DIRECTOR"))).isNull();
-        assertThat(policy.resolveStaffRole(personWithRole("ALUMNO"))).isNull();
+        assertThat(policy.resolveStaffRoles(personWithRole("DOCENTE"))).containsExactly("DOCENTE");
+        assertThat(policy.resolveStaffRoles(personWithRole("PRECEPTOR"))).containsExactly("PRECEPTOR");
+        assertThat(policy.resolveStaffRoles(personWithRole("ADMINISTRATIVO"))).containsExactly("ADMINISTRATIVO");
+        assertThat(policy.resolveStaffRoles(personWithRole("SUBDIRECTOR"))).containsExactly("SUBDIRECTOR");
+        assertThat(policy.resolveStaffRoles(personWithRole("DIRECTOR"))).isEmpty();
+        assertThat(policy.resolveStaffRoles(personWithRole("ALUMNO"))).isEmpty();
     }
 
     private StaffRoleAssignmentPolicy policyActingAs(String roleName) {
-        CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(personWithRole(roleName));
-        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class), SeededRoleManagement.finder());
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("1", null, "ROLE_" + roleName));
+        return new StaffRoleAssignmentPolicy(mock(EmailChangeRequester.class), SeededRoleManagement.finder());
     }
 
     private Person personWithRole(String roleName) {

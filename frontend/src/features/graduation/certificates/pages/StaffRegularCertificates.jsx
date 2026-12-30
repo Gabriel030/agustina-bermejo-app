@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCan } from '@/hooks/useCan';
+import { Link, useNavigate } from 'react-router-dom';
 import { FilePlus2, MoreHorizontal } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { apiFetchBlob } from '@/api/client';
@@ -37,6 +38,7 @@ import {
   saveBlob,
   studentSectionPath,
 } from '@/features/graduation/certificates/lib/staffRegularCertificates';
+import { useStudentRecordPath } from '@/hooks/useStudentRecordPath';
 
 const DASH = '—';
 const PENDING_INFO = 'Solo aparecen alumnos que ya cumplen la asistencia. Con facturación activa se emiten solas y no pasan por acá.';
@@ -211,7 +213,7 @@ function pendingColumns({ onAction, canRequest }) {
   ];
 }
 
-function issuedColumns({ isDirector, onAction, onDownload, onCopyLink }) {
+function issuedColumns({ canRevoke, onAction, onDownload, onCopyLink }) {
   return [
     {
       id: 'student',
@@ -270,7 +272,7 @@ function issuedColumns({ isDirector, onAction, onDownload, onCopyLink }) {
               <DropdownMenuContent align="end" className="bg-dialog-bg">
                 <DropdownMenuItem onSelect={() => onDownload(row.original)}>Descargar PDF</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onCopyLink(row.original)}>Copiar enlace de verificación</DropdownMenuItem>
-                {isDirector && row.original.status === 'VALID' && (
+                {canRevoke && row.original.status === 'VALID' && (
                   <DropdownMenuItem variant="destructive" onSelect={() => onAction('revoke', row.original)}>
                     Revocar
                   </DropdownMenuItem>
@@ -304,14 +306,18 @@ function PendingTable({ rows, query, role, canRequest, onAction, emptyState }) {
   );
 }
 
-function IssuedTable({ rows, query, isDirector, onAction, onDownload, onCopyLink, emptyState }) {
+function IssuedTable({ rows, query, canRevoke, onAction, onDownload, onCopyLink, emptyState }) {
+  const navigate = useNavigate();
+  const recordPath = useStudentRecordPath();
   const columns = useMemo(
-    () => issuedColumns({ isDirector, onAction, onDownload, onCopyLink }),
-    [isDirector, onAction, onDownload, onCopyLink],
+    () => issuedColumns({ canRevoke, onAction, onDownload, onCopyLink }),
+    [canRevoke, onAction, onDownload, onCopyLink],
   );
   return (
     <DataTable
       columns={columns}
+      onRowClick={(row) => navigate(recordPath(row.studentId))}
+      isRowClickable={(row) => Boolean(recordPath(row.studentId))}
       data={rows}
       getRowId={(row) => String(row.id)}
       initialSorting={[{ id: 'issuedAt', desc: true }]}
@@ -342,6 +348,7 @@ export function StaffRegularCertificates() {
   const isDirector = roles.includes('DIRECTOR');
   const canRequestException = roles.includes('ADMINISTRATIVO');
   const role = isDirector ? 'director' : 'administrativo';
+  const canRevoke = useCan('certificate.revoke');
 
   const pending = usePendingRegularRequests();
   const issued = useIssuedRegularCertificates();
@@ -468,7 +475,7 @@ export function StaffRegularCertificates() {
           <IssuedTable
             rows={issuedRows}
             query={issued}
-            isDirector={isDirector}
+            canRevoke={canRevoke}
             onAction={onAction}
             onDownload={onDownload}
             onCopyLink={onCopyLink}
@@ -479,7 +486,7 @@ export function StaffRegularCertificates() {
           <IssuedTable
             rows={revokedRows}
             query={issued}
-            isDirector={isDirector}
+            canRevoke={canRevoke}
             onAction={onAction}
             onDownload={onDownload}
             onCopyLink={onCopyLink}

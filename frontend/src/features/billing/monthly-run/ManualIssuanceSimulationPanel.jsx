@@ -61,7 +61,7 @@ function SimulationLines({ lines }) {
   );
 }
 
-export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, isDirector, simulation, onRerun, onClose, onIssued }) {
+export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, canIssueManually, simulation, onRerun, onClose, onIssued }) {
   const [confirming, setConfirming] = useState(false);
   const nightly = useNightlyRuns();
   const today = todayIsoDate();
@@ -75,7 +75,7 @@ export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, is
     { key: 'no-run', ok: !run, text: run ? 'Ya existe corrida del período' : 'Sin corrida previa del período' },
     { key: 'simulation', ok: simulationValid, text: simulationValid ? 'Simulación de hoy lista para emitir' : 'Falta una simulación válida de hoy' },
   ];
-  const canIssue = isDirector && checks.every((check) => check.ok);
+  const canIssue = canIssueManually && checks.every((check) => check.ok);
 
   return (
     <Card className="flex flex-col gap-4 p-4" aria-label="Simulación de la emisión" data-testid="simulation-panel">
@@ -135,12 +135,12 @@ export function ManualIssuanceSimulationPanel({ period, run, isCurrentPeriod, is
       {!result && !simulation.isPending && !simulation.isError && <Preconditions checks={checks} />}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        {!isDirector && <span className="mr-auto text-sm text-ink-soft">La emisión la hace dirección.</span>}
+        {!canIssueManually && <span className="mr-auto text-sm text-ink-soft">La emisión la hace dirección.</span>}
         <Button type="button" variant="ghost" onClick={onRerun} disabled={simulation.isPending}>
           <RefreshCw aria-hidden="true" />
           Volver a simular
         </Button>
-        {isDirector && (
+        {canIssueManually && (
           <Button type="button" disabled={!canIssue} onClick={() => setConfirming(true)}>
             <Send aria-hidden="true" />
             Emitir {summary.installmentCount} cuotas

@@ -54,6 +54,28 @@ describe('DetalleCarrera', () => {
     expect(screen.getByText('Álgebra')).toBeInTheDocument();
   });
 
+  it('shows the graduate profile and admission requirements and omits empty sections', async () => {
+    server.use(
+      http.get(`${API}/programs/1`, () =>
+        HttpResponse.json({
+          id: 1,
+          name: 'Carrera de prueba',
+          status: 'ACTIVE',
+          visibleInCatalog: true,
+          awardedTitle: 'Analista de Sistemas',
+          graduationProfile: 'Diseña sistemas',
+          admissionRequirements: '   ',
+        }),
+      ),
+    );
+    renderDetalle();
+
+    expect(await screen.findByText('Diseña sistemas')).toBeInTheDocument();
+    expect(screen.getByText('Analista de Sistemas')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Perfil del egresado' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Requisitos de ingreso' })).not.toBeInTheDocument();
+  });
+
   it('el botón Inscribirme aparece bloqueado cuando no hay cohortes abiertas', async () => {
     server.use(http.get(`${API}/programs/1/cohorts`, () => HttpResponse.json([])));
     renderDetalle();

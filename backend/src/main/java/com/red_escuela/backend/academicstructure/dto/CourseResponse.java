@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.dto;
 
+import com.red_escuela.backend.shared.storage.OfferingImagePaths;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.shared.domain.Money;
@@ -22,6 +23,10 @@ public class CourseResponse implements CatalogPriced<CourseResponse> {
     private final Integer durationHours;
     private final String status;
     private final boolean visibleInCatalog;
+    private final String imageUrl;
+    private final String awardedTitle;
+    private final String audienceAndOutcomes;
+    private final String admissionRequirements;
     private final String area;
     private final LocalDateTime catalogPublishedAt;
     private final String teachingMode;
@@ -63,6 +68,10 @@ public class CourseResponse implements CatalogPriced<CourseResponse> {
                 .durationHours(course.getDurationHours())
                 .status(course.getIsActive() == null ? null : course.getIsActive().name())
                 .visibleInCatalog(course.isVisibleInCatalog())
+                .imageUrl(OfferingImagePaths.publicUrlOf(course.getImagePath()))
+                .awardedTitle(course.getAwardedTitle())
+                .audienceAndOutcomes(course.getAudienceAndOutcomes())
+                .admissionRequirements(course.getAdmissionRequirements())
                 .area(course.getCatalogArea() == null ? null : course.getCatalogArea().name())
                 .catalogPublishedAt(course.getCatalogPublishedAt())
                 .teachingMode(course.getTeachingMode() == null ? null : course.getTeachingMode().name())

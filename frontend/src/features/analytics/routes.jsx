@@ -6,7 +6,7 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['administrativo', 'director'], path: 'analitica/retencion-por-cohorte', trail: [['Retención por cohorte']], element: <CohortRetentionPage /> },
-    { roles: ['subdirector', 'director'], path: 'analitica/riesgo-combinado', trail: [['Riesgo combinado']], element: <CombinedRiskPage /> },
+    { roles: ['administrativo', 'director'], path: 'analitica/retencion-por-cohorte', permission: 'analytics.read_cohort_retention', trail: [['Retención por cohorte']], element: <CohortRetentionPage /> },
+    { roles: ['subdirector', 'director'], path: 'analitica/riesgo-combinado', permission: 'analytics.read_combined_risk', trail: [['Riesgo combinado']], element: <CombinedRiskPage /> },
   ],
 };

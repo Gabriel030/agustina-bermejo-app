@@ -3,6 +3,7 @@ import { useDocumentosAlumno } from '@/features/identity/hooks/useLegajoAlumno';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Input } from '@/components/ui/input';
+import { awaitsInvitation } from '@/features/identity/lib/accountStatus';
 import { Button } from '@/components/ui/button';
 import { EditStudentPersonalDataForm } from '@/features/identity/components/EditStudentPersonalDataForm';
 import { SEX_LABEL } from '@/features/identity/lib/person';
@@ -86,7 +87,8 @@ function DocumentosSection({ studentId }) {
   );
 }
 
-export function DatosPersonalesTab({ legajo, puedeAccionar, puedeDarDeBaja, puedeReactivar, puedeEditar = false, onReset, onBaja, onReactivar }) {
+export function DatosPersonalesTab({ legajo, puedeAccionar, puedeDarDeBaja, puedeReactivar, puedeEditar = false, onReset, onResendVerification, resendingVerification = false, onBaja, onReactivar }) {
+  const invitation = awaitsInvitation(legajo);
   const [editando, setEditando] = useState(false);
   if (!legajo) return <Skeleton className="h-64 w-full" />;
 
@@ -174,11 +176,22 @@ export function DatosPersonalesTab({ legajo, puedeAccionar, puedeDarDeBaja, pued
             {puedeAccionar && (
               <div className="flex items-center justify-between gap-4 px-4 py-3">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-size-14 font-medium text-ink">Resetear contraseña</span>
+                  <span className="text-size-14 font-medium text-ink">{invitation ? 'Reenviar invitación' : 'Resetear contraseña'}</span>
                   <span className="text-size-12 text-ink-faint">Envía una contraseña temporal al email del alumno; al ingresar tiene que elegir una propia.</span>
                 </div>
                 <Button variant="primary" size="sm" onClick={onReset}>
-                  Resetear contraseña
+                  {invitation ? 'Reenviar invitación' : 'Resetear contraseña'}
+                </Button>
+              </div>
+            )}
+            {puedeAccionar && legajo.emailVerified === false && !invitation && (
+              <div className="flex items-center justify-between gap-4 px-4 py-3">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-size-14 font-medium text-ink">Email sin verificar</span>
+                  <span className="text-size-12 text-ink-faint">Envía de nuevo el enlace de verificación a {legajo.email}.</span>
+                </div>
+                <Button variant="outline" size="sm" onClick={onResendVerification} disabled={resendingVerification}>
+                  Reenviar verificación
                 </Button>
               </div>
             )}

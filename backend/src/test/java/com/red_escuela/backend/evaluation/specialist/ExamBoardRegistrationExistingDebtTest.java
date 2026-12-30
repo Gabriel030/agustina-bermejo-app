@@ -55,7 +55,8 @@ class ExamBoardRegistrationExistingDebtTest {
         Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
         manager = new ExamBoardRegistrationManager(registrationRepository, examBoardRepository, sectionEnrollmentFinder,
                 mock(LateExamApprovalChecker.class), mock(FinalExamEligibilityEvaluator.class), mock(FinalExamPrerequisiteChecker.class),
-                mock(EnrollmentFeeRequirementPort.class), gradeItemRepository, debtGuard, mock(ExamBoardCapacityKeeper.class), clock);
+                mock(EnrollmentFeeRequirementPort.class), gradeItemRepository, debtGuard, mock(ExamBoardCapacityKeeper.class),
+                org.mockito.Mockito.mock(com.red_escuela.backend.shared.module.ExamRightPort.class), clock);
         ExamBoard registeredBoard = scheduledBoard(10L);
         scheduledBoard(11L);
         existingRegistration = new ExamBoardRegistration();

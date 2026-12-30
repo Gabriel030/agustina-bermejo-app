@@ -2104,10 +2104,23 @@
             "format" : "date-time",
             "type" : [ "string", "null" ]
           },
+          "decidedByName" : {
+            "type" : [ "string", "null" ]
+          },
           "reason" : {
             "type" : "string"
           },
+          "recordedByStaff" : {
+            "type" : [ "boolean", "null" ]
+          },
           "rejectionReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "revertible" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "revertibleUntil" : {
+            "format" : "date",
             "type" : [ "string", "null" ]
           },
           "sectionName" : {
@@ -2691,6 +2704,9 @@
             "type" : "integer"
           },
           "mustChangePassword" : {
+            "type" : "boolean"
+          },
+          "relockEnabled" : {
             "type" : "boolean"
           }
         },
@@ -3398,13 +3414,17 @@
           "message" : {
             "type" : "string"
           },
+          "monthlyInvoiceRunId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "nightlyRunId" : {
             "format" : "int64",
             "type" : "integer"
           },
           "type" : {
             "type" : "string",
-            "x-extensible-enum" : [ "NIGHTLY_RUN_FAILED", "NIGHTLY_RUN_COMPLETED_WITH_ERRORS", "NIGHTLY_RUN_MISSED" ]
+            "x-extensible-enum" : [ "NIGHTLY_RUN_FAILED", "NIGHTLY_RUN_COMPLETED_WITH_ERRORS", "NIGHTLY_RUN_MISSED", "MONTHLY_INVOICE_RUN_MISSED", "MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED" ]
           }
         },
         "required" : [ "businessDate", "message", "nightlyRunId", "type" ],
@@ -4018,7 +4038,7 @@
             "type" : "string"
           },
           "reason" : {
-            "enum" : [ "BILLING_ERROR", "CANCELLATION", "LATE_FEE_ANNULMENT", "WITHDRAWAL", "LATE_FEE_CORRECTION", "ADVANCE_ENROLLMENT_FEE_EXPIRED", "WAITLIST_EXPIRED", "EARLY_PAYMENT_DISCOUNT" ],
+            "enum" : [ "BILLING_ERROR", "CANCELLATION", "LATE_FEE_ANNULMENT", "WITHDRAWAL", "LATE_FEE_CORRECTION", "ADVANCE_ENROLLMENT_FEE_EXPIRED", "WAITLIST_EXPIRED", "EARLY_PAYMENT_DISCOUNT", "EXAM_BOARD_CANCELLED" ],
             "type" : "string"
           }
         },
@@ -4734,6 +4754,24 @@
         "required" : [ "capacity" ],
         "type" : "object"
       },
+      "ChangeExamRightRuleRequest" : {
+        "properties" : {
+          "changeReason" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "values" : {
+            "$ref" : "#/components/schemas/ExamRightRuleValues"
+          }
+        },
+        "required" : [ "changeReason", "effectiveFrom", "values" ],
+        "type" : "object"
+      },
       "ChangeFeatureRequest" : {
         "properties" : {
           "enabled" : {
@@ -4993,13 +5031,18 @@
             "minLength" : 0,
             "type" : "string"
           },
-          "role" : {
-            "maxLength" : 50,
-            "minLength" : 0,
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "maxLength" : 50,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
           }
         },
-        "required" : [ "reason", "role" ],
+        "required" : [ "reason", "roles" ],
         "type" : "object"
       },
       "ChangeSubjectDebtBlockRequest" : {
@@ -7027,7 +7070,16 @@
       },
       "CourseResponse" : {
         "properties" : {
+          "admissionRequirements" : {
+            "type" : "string"
+          },
           "area" : {
+            "type" : "string"
+          },
+          "audienceAndOutcomes" : {
+            "type" : "string"
+          },
+          "awardedTitle" : {
             "type" : "string"
           },
           "capacity" : {
@@ -7052,6 +7104,9 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "imageUrl" : {
+            "type" : "string"
           },
           "name" : {
             "type" : "string"
@@ -7474,8 +7529,23 @@
       },
       "CreateCourseRequest" : {
         "properties" : {
+          "admissionRequirements" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
+            "type" : [ "string", "null" ]
+          },
+          "audienceAndOutcomes" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
             "type" : [ "string", "null" ]
           },
           "capacity" : {
@@ -7582,7 +7652,7 @@
             "type" : "array"
           },
           "reason" : {
-            "enum" : [ "BILLING_ERROR", "CANCELLATION", "LATE_FEE_ANNULMENT", "WITHDRAWAL", "LATE_FEE_CORRECTION", "ADVANCE_ENROLLMENT_FEE_EXPIRED", "WAITLIST_EXPIRED", "EARLY_PAYMENT_DISCOUNT" ],
+            "enum" : [ "BILLING_ERROR", "CANCELLATION", "LATE_FEE_ANNULMENT", "WITHDRAWAL", "LATE_FEE_CORRECTION", "ADVANCE_ENROLLMENT_FEE_EXPIRED", "WAITLIST_EXPIRED", "EARLY_PAYMENT_DISCOUNT", "EXAM_BOARD_CANCELLED" ],
             "type" : "string"
           }
         },
@@ -8311,6 +8381,11 @@
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
             "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
           },
           "currency" : {
             "enum" : [ "ARS", "USD" ],
@@ -10988,6 +11063,20 @@
         "required" : [ "allowedMarkers", "documentType", "hasUnpublishedChanges" ],
         "type" : "object"
       },
+      "DocumentationFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "COMPLETE", "INCOMPLETE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
+        "type" : "object"
+      },
       "DocumentationSummary" : {
         "properties" : {
           "complete" : {
@@ -11933,6 +12022,13 @@
           "eligible" : {
             "type" : "boolean"
           },
+          "examRight" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ExamRightQuoteResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "exceptionExpiresAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -12362,6 +12458,89 @@
           }
         },
         "required" : [ "code", "examBoardId", "examBoardLabel", "examDate", "expiresAt", "id", "issuedAt", "origin", "registrationId", "status", "studentId", "studentName", "subjectName", "verificationUrl" ],
+        "type" : "object"
+      },
+      "ExamRightQuoteResponse" : {
+        "properties" : {
+          "amount" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "blockedByOverdueDebt" : {
+            "type" : "boolean"
+          },
+          "freeUntil" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "NOT_APPLICABLE", "FREE", "PERIOD_EXPIRED", "NO_LONGER_PAYS_TUITION", "ALWAYS_CHARGED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "blockedByOverdueDebt", "status" ],
+        "type" : "object"
+      },
+      "ExamRightRuleValues" : {
+        "properties" : {
+          "freeMonths" : {
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "issuanceEnabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "freeMonths", "issuanceEnabled" ],
+        "type" : "object"
+      },
+      "ExamRightRuleVersionResponse" : {
+        "properties" : {
+          "changeReason" : {
+            "type" : "string"
+          },
+          "decidedById" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "decidedByName" : {
+            "type" : [ "string", "null" ]
+          },
+          "decisionReason" : {
+            "type" : "string"
+          },
+          "directPublication" : {
+            "type" : "boolean"
+          },
+          "effectiveFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "proposedById" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "proposedByName" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "PROPOSED", "SCHEDULED", "EFFECTIVE", "SUPERSEDED", "REJECTED", "WITHDRAWN", "EXPIRED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "values" : {
+            "$ref" : "#/components/schemas/ExamRightRuleValues"
+          }
+        },
+        "required" : [ "changeReason", "decidedById", "decisionReason", "directPublication", "effectiveFrom", "id", "proposedById", "status", "values" ],
         "type" : "object"
       },
       "ExceptionFacet" : {
@@ -17467,7 +17646,8 @@
       "MonetaryAdjustmentRequest" : {
         "properties" : {
           "amount" : {
-            "$ref" : "#/components/schemas/Money"
+            "$ref" : "#/components/schemas/Money",
+            "description" : "Obligatorio con type NOMINAL; no se envía con PROPORTIONAL"
           },
           "ratePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
@@ -17480,7 +17660,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amount", "ratePercent", "type" ],
+        "required" : [ "type" ],
         "type" : "object"
       },
       "Money" : {
@@ -18196,6 +18376,19 @@
         "required" : [ "enrollmentId", "examBoard", "id", "score", "status" ],
         "type" : "object"
       },
+      "MyExamFeeResponse" : {
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "registrationId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "amount", "registrationId" ],
+        "type" : "object"
+      },
       "MyModulesResponse" : {
         "properties" : {
           "analytics" : {
@@ -18378,6 +18571,20 @@
           }
         },
         "required" : [ "optedIn", "updatedAt" ],
+        "type" : "object"
+      },
+      "NextTaskFacet" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "value" : {
+            "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "value" ],
         "type" : "object"
       },
       "NightlyBillingExecutionResponse" : {
@@ -21383,8 +21590,42 @@
         "required" : [ "after", "before", "field" ],
         "type" : "object"
       },
+      "PlanTransitionApplyResponse" : {
+        "properties" : {
+          "appliedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "batchId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "failedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "skippedStaleCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "PREVIEWED", "IN_REVIEW", "SUBMITTED", "APPROVED", "APPLYING", "APPLIED", "CANCELLED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "appliedCount", "batchId", "failedCount", "skippedStaleCount", "status" ],
+        "type" : "object"
+      },
       "PlanTransitionBatchResponse" : {
         "properties" : {
+          "approvedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "approvedById" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "candidateCount" : {
             "format" : "int64",
             "type" : "integer"
@@ -21392,6 +21633,12 @@
           "countsByCategory" : {
             "items" : {
               "$ref" : "#/components/schemas/PlanTransitionCategoryCountResponse"
+            },
+            "type" : "array"
+          },
+          "countsByDecision" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PlanTransitionDecisionCountResponse"
             },
             "type" : "array"
           },
@@ -21430,16 +21677,31 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "returnedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "returnedNotes" : {
+            "type" : "string"
+          },
           "status" : {
             "enum" : [ "DRAFT", "PREVIEWED", "IN_REVIEW", "SUBMITTED", "APPROVED", "APPLYING", "APPLIED", "CANCELLED" ],
             "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "submittedById" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "toPlanId" : {
             "format" : "int64",
             "type" : "integer"
           }
         },
-        "required" : [ "candidateCount", "countsByCategory", "countsByPrincipalCategory", "countsByRecommendation", "createdAt", "fromPlanId", "id", "mappingId", "notes", "previewedAt", "status", "toPlanId" ],
+        "required" : [ "approvedAt", "approvedById", "candidateCount", "countsByCategory", "countsByDecision", "countsByPrincipalCategory", "countsByRecommendation", "createdAt", "fromPlanId", "id", "mappingId", "notes", "previewedAt", "returnedAt", "returnedNotes", "status", "submittedAt", "submittedById", "toPlanId" ],
         "type" : "object"
       },
       "PlanTransitionCandidateDetailResponse" : {
@@ -21582,6 +21844,69 @@
           }
         },
         "required" : [ "code", "label" ],
+        "type" : "object"
+      },
+      "PlanTransitionDecisionCountResponse" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "decision" : {
+            "enum" : [ "PENDING", "APPLY", "POSTPONE", "EXCLUDE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "decision" ],
+        "type" : "object"
+      },
+      "PlanTransitionDecisionRequest" : {
+        "properties" : {
+          "candidateIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "category" : {
+            "enum" : [ "EGRESO_EN_TRAMITE", "DATOS_FALTANTES", "PROTEGIDO_FALTA_FINAL", "CON_FINAL_PENDIENTE_DE_MESA", "CON_CURSADA_EN_CURSO", "CON_APROBADAS_ELIMINADAS", "CON_REGULAR_SIN_FINAL", "CON_REEMPLAZOS", "CON_MATERIAS_NUEVAS", "FUERA_DE_PLAZO", "REINGRESO", "SIN_CAMBIOS" ],
+            "type" : "string"
+          },
+          "decision" : {
+            "enum" : [ "PENDING", "APPLY", "POSTPONE", "EXCLUDE" ],
+            "type" : "string"
+          },
+          "decisionFinal" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "targetValid" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "candidateIds", "category", "decision", "reason" ],
+        "type" : "object"
+      },
+      "PlanTransitionDecisionResultResponse" : {
+        "properties" : {
+          "batch" : {
+            "$ref" : "#/components/schemas/PlanTransitionBatchResponse"
+          },
+          "skippedBlockedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "updatedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "batch", "skippedBlockedCount", "updatedCount" ],
         "type" : "object"
       },
       "PlanTransitionRecommendationCountResponse" : {
@@ -23231,6 +23556,9 @@
           "area" : {
             "type" : "string"
           },
+          "awardedTitle" : {
+            "type" : "string"
+          },
           "catalogPublishedAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -23244,6 +23572,9 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "imageUrl" : {
+            "type" : "string"
           },
           "level" : {
             "type" : "string"
@@ -23733,9 +24064,21 @@
           "assigneeTruncated" : {
             "type" : "boolean"
           },
+          "documentation" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentationFacet"
+            },
+            "type" : "array"
+          },
           "lastContact" : {
             "items" : {
               "$ref" : "#/components/schemas/LastContactFacet"
+            },
+            "type" : "array"
+          },
+          "nextTask" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NextTaskFacet"
             },
             "type" : "array"
           },
@@ -23756,7 +24099,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "assignee", "assigneeTruncated", "lastContact", "source", "stage", "total" ],
+        "required" : [ "assignee", "assigneeTruncated", "documentation", "lastContact", "nextTask", "source", "stage", "total" ],
         "type" : "object"
       },
       "ProspectFollowUpResponse" : {
@@ -24441,6 +24784,9 @@
       },
       "RefreshRequest" : {
         "properties" : {
+          "activeRole" : {
+            "type" : "string"
+          },
           "refreshToken" : {
             "type" : "string"
           }
@@ -26219,11 +26565,33 @@
         "required" : [ "gradeType", "reason", "sequenceNumber" ],
         "type" : "object"
       },
+      "ReturnPlanTransitionBatchRequest" : {
+        "properties" : {
+          "notes" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "notes" ],
+        "type" : "object"
+      },
       "RevertAttendanceChangeRequestDecisionRequest" : {
         "properties" : {
           "reason" : {
             "maxLength" : 500,
             "minLength" : 10,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "RevertAttendanceJustificationDecisionRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
             "type" : "string"
           }
         },
@@ -27563,6 +27931,30 @@
         "required" : [ "createdAt", "expiresAt", "id" ],
         "type" : "object"
       },
+      "SessionUnlockRequest" : {
+        "properties" : {
+          "challengeId" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "credential" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          },
+          "idToken" : {
+            "maxLength" : 4096,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "SetAbsenceTypeActiveRequest" : {
         "properties" : {
           "active" : {
@@ -28081,6 +28473,10 @@
       },
       "StaffRecordResponse" : {
         "properties" : {
+          "accountStatus" : {
+            "enum" : [ "ACTIVE", "INVITATION_PENDING", "NEVER_SIGNED_IN" ],
+            "type" : "string"
+          },
           "apellido" : {
             "type" : "string"
           },
@@ -28123,8 +28519,11 @@
           "nombre" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "status" : {
             "type" : "string"
@@ -28136,11 +28535,15 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "authProvider", "dni", "documentType", "domicilio", "email", "emailVerified", "failedLoginAttempts", "id", "lockedUntil", "nombre", "role", "status", "telefono", "username" ],
+        "required" : [ "apellido", "authProvider", "dni", "documentType", "domicilio", "email", "emailVerified", "failedLoginAttempts", "id", "lockedUntil", "nombre", "roles", "status", "telefono", "username" ],
         "type" : "object"
       },
       "StaffResponse" : {
         "properties" : {
+          "accountStatus" : {
+            "enum" : [ "ACTIVE", "INVITATION_PENDING", "NEVER_SIGNED_IN" ],
+            "type" : "string"
+          },
           "apellido" : {
             "type" : "string"
           },
@@ -28167,8 +28570,11 @@
           "nombre" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "status" : {
             "type" : "string"
@@ -28180,13 +28586,16 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "createdAt", "dni", "email", "id", "lastAccessAt", "nombre", "role", "status", "telefono", "username" ],
+        "required" : [ "apellido", "createdAt", "dni", "email", "id", "lastAccessAt", "nombre", "roles", "status", "telefono", "username" ],
         "type" : "object"
       },
       "StaffRoleChangeImpactResponse" : {
         "properties" : {
-          "fromRole" : {
-            "type" : "string"
+          "fromRoles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "gainedPermissions" : {
             "items" : {
@@ -28210,11 +28619,14 @@
             },
             "type" : "array"
           },
-          "toRole" : {
-            "type" : "string"
+          "toRoles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "fromRole", "gainedPermissions", "lostPermissions", "teachingAssignmentCount", "teachingAssignments", "toRole" ],
+        "required" : [ "fromRoles", "gainedPermissions", "lostPermissions", "teachingAssignmentCount", "teachingAssignments", "toRoles" ],
         "type" : "object"
       },
       "StaffSearchItemResponse" : {
@@ -28229,11 +28641,14 @@
           "lastName" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "firstName", "id", "lastName", "role" ],
+        "required" : [ "firstName", "id", "lastName", "roles" ],
         "type" : "object"
       },
       "StaffTeachingAssignmentResponse" : {
@@ -28823,6 +29238,10 @@
       },
       "StudentRecordResponse" : {
         "properties" : {
+          "accountStatus" : {
+            "enum" : [ "ACTIVE", "INVITATION_PENDING", "NEVER_SIGNED_IN" ],
+            "type" : "string"
+          },
           "apellido" : {
             "type" : "string"
           },
@@ -28975,6 +29394,10 @@
       },
       "StudentResponse" : {
         "properties" : {
+          "accountStatus" : {
+            "enum" : [ "ACTIVE", "INVITATION_PENDING", "NEVER_SIGNED_IN" ],
+            "type" : "string"
+          },
           "apellido" : {
             "type" : "string"
           },
@@ -30663,8 +31086,23 @@
       },
       "UpdateCourseRequest" : {
         "properties" : {
+          "admissionRequirements" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
+            "type" : [ "string", "null" ]
+          },
+          "audienceAndOutcomes" : {
+            "maxLength" : 5000,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
             "type" : [ "string", "null" ]
           },
           "capacity" : {
@@ -31089,6 +31527,11 @@
           },
           "area" : {
             "enum" : [ "BUSINESS_ADMINISTRATION", "TECHNOLOGY", "DESIGN", "HEALTH", "SOCIAL_SCIENCES", "LANGUAGES_AND_COMMUNICATION", null ],
+            "type" : [ "string", "null" ]
+          },
+          "awardedTitle" : {
+            "maxLength" : 200,
+            "minLength" : 0,
             "type" : [ "string", "null" ]
           },
           "enrollmentFeeAmount" : {
@@ -40543,6 +40986,163 @@
         "tags" : [ "attendance-controller" ]
       }
     },
+    "/attendance/{id}/revert-justification-decision" : {
+      "post" : {
+        "operationId" : "AttendanceJustification_revertJustificationDecision",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RevertAttendanceJustificationDecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttendanceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "attendance-justification-controller" ]
+      }
+    },
     "/audit-log" : {
       "get" : {
         "operationId" : "AuditLog_listAuditLog",
@@ -40552,7 +41152,7 @@
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "STAFF_WITHDRAWN", "STAFF_REACTIVATED", "STAFF_CREATED", "STAFF_ROLE_CHANGED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED", "PASSWORD_CHANGED", "STUDENT_WITHDRAWN", "STUDENT_REACTIVATED", "ENROLLMENT_WITHDRAWN_BY_STAFF", "ENROLLMENT_SECTION_CHANGED_BY_STAFF", "DATA_IMPORT_CREATED", "DATA_IMPORT_COMMITTED", "DATA_IMPORT_RETRIED", "DATA_IMPORT_SEALED", "DATA_IMPORT_ROLLED_BACK", "DATA_IMPORT_ROLLBACK_BLOCKED", "DATA_IMPORT_REPORT_DOWNLOADED", "DATA_IMPORT_TEMPLATE_DOWNLOADED", "CONTACT_CONSENT_GRANTED", "CONTACT_CONSENT_REVOKED", "WAITLIST_PROMOTED_AUTOMATICALLY", "WAITLIST_PROMOTED_BY_STAFF", "WAITLIST_PRIORITIZED_BY_STAFF", "WAITLIST_REMOVED_BY_STAFF", "WAITLIST_EXPIRED", "BROADCAST_CONFIRMED", "BROADCAST_CANCELLED", "BROADCAST_RECIPIENT_DATA_ANONYMIZED", "BROADCAST_RECIPIENTS_PURGED", "BROADCAST_COMPLETED", "WHATSAPP_API_ENABLED", "WHATSAPP_API_DISABLED", "GATEWAY_PAYMENT_AMOUNT_MISMATCH", "GATEWAY_PAYMENT_CHECKOUT_EXPIRED", "GATEWAY_PAYMENT_UNMATCHED", "GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT", "CERTIFICATE_EXCEPTION_DIRECT_CREATED", "CERTIFICATE_SIGNATORY_CREATED", "CERTIFICATE_SIGNATORY_UPDATED", "CERTIFICATE_SIGNATORY_PERMS_CHANGED", "CERTIFICATE_SIGNATORY_DEACTIVATED", "CERTIFICATE_SIGNATORY_ACTIVATED", "CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED", "CERTIFICATE_SIGNATORY_SIGNATURE_DELETED", "PERMISSION_GRID_CHANGED", "CALENDAR_FEED_TOKEN_ROTATED", "CALENDAR_FEED_TOKEN_REVOKED", "GRADUATION_CERTIFICATE_DOWNLOADED", "GRADUATION_CERTIFICATE_PDF_MISMATCH", "PERMISSION_SENSITIVE_CHANGED", "DOCUMENT_PDF_DOWNLOADED", "DOCUMENT_PDF_HASH_MISMATCH", "DOCUMENT_TEMPLATE_PUBLISHED", "REGULAR_CERTIFICATE_ISSUED", "REGULAR_CERTIFICATE_REVOKED", "APPROVED_SUBJECTS_CERT_ISSUED", "APPROVED_SUBJECTS_CERT_REVOKED", "INTERMEDIATE_TITLE_CERT_REQUESTED", "INTERMEDIATE_TITLE_CERT_ISSUED", "INTERMEDIATE_TITLE_CERT_REJECTED", "INTERMEDIATE_TITLE_CERT_REVOKED", "EXAM_CERTIFICATE_ISSUED", "EXAM_CERTIFICATE_BATCH_ISSUED", "EXAM_CERTIFICATE_REVOKED", "DOCUMENT_GENERATED_BY_STUDENT", "DOCUMENT_SETTINGS_CHANGED", "ATTENDANCE_RISK_THRESHOLD_CHANGED", "EXAM_BOARD_SETTINGS_CHANGED", "DISCOUNT_OFFER_THRESHOLD_CHANGED", "CAMPAIGN_CREATED", "CAMPAIGN_UPDATED", "CAMPAIGN_ACTIVATED", "CAMPAIGN_ENDED", "CAMPAIGN_PROSPECT_ATTRIBUTED", "CAMPAIGN_RESERVATION_REJECTED", "DOCUMENT_DEBT_EXC_ISSUED", "DOCUMENT_DEBT_EXC_USED", "DOCUMENT_DEBT_EXC_EXPIRED", "DOCUMENT_DEBT_EXC_DOWNLOADED", "GRADUATION_CERTIFICATE_REVIEW_ENABLED", "GRADUATION_CERTIFICATE_REVIEW_DISABLED", "PROGRAM_DEACTIVATED_WITH_STUDENTS", "SUBJECT_EQUIVALENCE_RECORDED", "SUBJECT_EQUIVALENCE_VOIDED", "ATTENDANCE_CHANGE_DECISION_REVERTED", "PRECEPTOR_ASSIGNED", "PRECEPTOR_UNASSIGNED", "PRECEPTOR_COVERAGE_CREATED", "PRECEPTOR_COVERAGE_ENDED", "PRECEPTOR_COVERAGE_CANCELLED", "DEBT_BLOCK_RULE_CHANGED", "DEBT_BLOCK_EXCEPTION_GRANTED", "DEBT_BLOCK_EXCEPTION_REVOKED", "LISTING_EXPORTED", "SUBJECT_DEBT_BLOCK_CHANGED", "SUBJECT_EVALUATION_SCHEME_CHANGED", "PROSPECT_FOLLOW_UP_CHANGED", "PROSPECT_CONTACT_REGISTERED", "PROSPECT_TASK_CREATED", "PROSPECT_TASK_COMPLETED", "PROSPECT_CLAIMED", "PROSPECT_APPLICATION_STARTED", "PROSPECT_OPENED_FROM_INFORMATIVE_SESSION", "ENROLLMENT_BILLING_TEMPLATE_CHANGED", "DEBT_BLOCK_EXCEPTION_EXPIRED", "DISCOUNT_BUDGET_CREATED", "DISCOUNT_BUDGET_LIMIT_CHANGED", "DISCOUNT_BUDGET_ENTRY_RECORDED", "DISCOUNT_OFFER_REQUESTED", "DISCOUNT_OFFER_APPROVED", "DISCOUNT_OFFER_EXCEPTION_APPROVED", "DISCOUNT_OFFER_REJECTED", "DISCOUNT_OFFER_EXPIRED", "DISCOUNT_OFFER_CANCELLED", "DISCOUNT_OFFER_GRANTED", "DISCOUNT_OFFER_GRANT_FAILED", "DISCOUNT_OFFER_AWAITING_AUTHORIZATION", "INSTITUTE_CREDENTIAL_REGENERATED", "MIRROR_EXTERNAL_PAYER_MARKED", "MIRROR_EXTERNAL_PAYER_UNMARKED", "WHATSAPP_DAILY_LIMIT_CHANGED", "EVENT_DEAD_LETTER_REPLAYED", "EMAIL_VERIFICATION_RESENT_BY_STAFF", "TEMPORARY_CREDENTIALS_ISSUED", "COLLECTION_CASE_TAKEN", "COLLECTION_CASE_REASSIGNED", "COLLECTION_CONTACT_REGISTERED", "PAYMENT_PROMISE_REGISTERED", "PAYMENT_PROMISE_BROKEN", "COLLECTION_TASK_CREATED", "COLLECTION_TASK_COMPLETED", "MONTHLY_RUN_INVOICES_CANCELLED", "PASSKEY_REGISTERED", "PASSKEY_RENAMED", "PASSKEY_REMOVED", "PASSKEY_SUSPECT_COUNTER", "PASSKEYS_REVOKED", "RESOLUTION_CREATED", "RESOLUTION_UPDATED", "PLAN_MAPPING_PUBLISHED", "SYLLABUS_DRAFT_SAVED", "SYLLABUS_PUBLISHED", "SYLLABUS_ASSOCIATED", "SYLLABUS_DISSOCIATED", "BILLING_RECIPIENT_CHANGED", "PLAN_TRANSITION_BATCH_PREVIEWED", "PLAN_MAPPING_SUBMITTED", "PLAN_MAPPING_RETURNED", "PLATFORM_FEEDBACK_STATUS_CHANGED", "PLATFORM_FEEDBACK_NOTE_ADDED", "PLATFORM_FEEDBACK_EXPORTED", "PERSON_PERMISSION_EXTENDED", "PERSON_PERMISSION_REDUCED", "PERSON_PERMISSION_REVOKED", "PERSON_PERMISSION_EXPIRED", "PERSON_PERMISSIONS_RESTORED", "GRADE_ROUNDING_CHANGED", "GRADING_RULE_SET_CREATED", "GRADING_RULE_SET_DRAFT_SAVED", "GRADING_RULE_SET_PUBLISHED", "GRADING_RULE_SET_COPIED", "GRADING_RULE_SET_RETIRED", "GRADING_RULE_SET_ASSIGNMENT_CHANGED" ],
+              "enum" : [ "STAFF_WITHDRAWN", "STAFF_REACTIVATED", "STAFF_CREATED", "STAFF_ROLE_CHANGED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED", "PASSWORD_CHANGED", "STUDENT_WITHDRAWN", "STUDENT_REACTIVATED", "ENROLLMENT_WITHDRAWN_BY_STAFF", "ENROLLMENT_SECTION_CHANGED_BY_STAFF", "DATA_IMPORT_CREATED", "DATA_IMPORT_COMMITTED", "DATA_IMPORT_RETRIED", "DATA_IMPORT_SEALED", "DATA_IMPORT_ROLLED_BACK", "DATA_IMPORT_ROLLBACK_BLOCKED", "DATA_IMPORT_REPORT_DOWNLOADED", "DATA_IMPORT_TEMPLATE_DOWNLOADED", "CONTACT_CONSENT_GRANTED", "CONTACT_CONSENT_REVOKED", "WAITLIST_PROMOTED_AUTOMATICALLY", "WAITLIST_PROMOTED_BY_STAFF", "WAITLIST_PRIORITIZED_BY_STAFF", "WAITLIST_REMOVED_BY_STAFF", "WAITLIST_EXPIRED", "BROADCAST_CONFIRMED", "BROADCAST_CANCELLED", "BROADCAST_RECIPIENT_DATA_ANONYMIZED", "BROADCAST_RECIPIENTS_PURGED", "BROADCAST_COMPLETED", "WHATSAPP_API_ENABLED", "WHATSAPP_API_DISABLED", "GATEWAY_PAYMENT_AMOUNT_MISMATCH", "GATEWAY_PAYMENT_CHECKOUT_EXPIRED", "GATEWAY_PAYMENT_UNMATCHED", "GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT", "CERTIFICATE_EXCEPTION_DIRECT_CREATED", "CERTIFICATE_SIGNATORY_CREATED", "CERTIFICATE_SIGNATORY_UPDATED", "CERTIFICATE_SIGNATORY_PERMS_CHANGED", "CERTIFICATE_SIGNATORY_DEACTIVATED", "CERTIFICATE_SIGNATORY_ACTIVATED", "CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED", "CERTIFICATE_SIGNATORY_SIGNATURE_DELETED", "PERMISSION_GRID_CHANGED", "CALENDAR_FEED_TOKEN_ROTATED", "CALENDAR_FEED_TOKEN_REVOKED", "GRADUATION_CERTIFICATE_DOWNLOADED", "GRADUATION_CERTIFICATE_PDF_MISMATCH", "PERMISSION_SENSITIVE_CHANGED", "DOCUMENT_PDF_DOWNLOADED", "DOCUMENT_PDF_HASH_MISMATCH", "DOCUMENT_TEMPLATE_PUBLISHED", "REGULAR_CERTIFICATE_ISSUED", "REGULAR_CERTIFICATE_REVOKED", "APPROVED_SUBJECTS_CERT_ISSUED", "APPROVED_SUBJECTS_CERT_REVOKED", "INTERMEDIATE_TITLE_CERT_REQUESTED", "INTERMEDIATE_TITLE_CERT_ISSUED", "INTERMEDIATE_TITLE_CERT_REJECTED", "INTERMEDIATE_TITLE_CERT_REVOKED", "EXAM_CERTIFICATE_ISSUED", "EXAM_CERTIFICATE_BATCH_ISSUED", "EXAM_CERTIFICATE_REVOKED", "DOCUMENT_GENERATED_BY_STUDENT", "DOCUMENT_SETTINGS_CHANGED", "ATTENDANCE_RISK_THRESHOLD_CHANGED", "EXAM_BOARD_SETTINGS_CHANGED", "DISCOUNT_OFFER_THRESHOLD_CHANGED", "CAMPAIGN_CREATED", "CAMPAIGN_UPDATED", "CAMPAIGN_ACTIVATED", "CAMPAIGN_ENDED", "CAMPAIGN_PROSPECT_ATTRIBUTED", "CAMPAIGN_RESERVATION_REJECTED", "DOCUMENT_DEBT_EXC_ISSUED", "DOCUMENT_DEBT_EXC_USED", "DOCUMENT_DEBT_EXC_EXPIRED", "DOCUMENT_DEBT_EXC_DOWNLOADED", "GRADUATION_CERTIFICATE_REVIEW_ENABLED", "GRADUATION_CERTIFICATE_REVIEW_DISABLED", "PROGRAM_DEACTIVATED_WITH_STUDENTS", "SUBJECT_EQUIVALENCE_RECORDED", "SUBJECT_EQUIVALENCE_VOIDED", "ATTENDANCE_CHANGE_DECISION_REVERTED", "PRECEPTOR_ASSIGNED", "PRECEPTOR_UNASSIGNED", "PRECEPTOR_COVERAGE_CREATED", "PRECEPTOR_COVERAGE_ENDED", "PRECEPTOR_COVERAGE_CANCELLED", "DEBT_BLOCK_RULE_CHANGED", "DEBT_BLOCK_EXCEPTION_GRANTED", "DEBT_BLOCK_EXCEPTION_REVOKED", "LISTING_EXPORTED", "SUBJECT_DEBT_BLOCK_CHANGED", "SUBJECT_EVALUATION_SCHEME_CHANGED", "PROSPECT_FOLLOW_UP_CHANGED", "PROSPECT_CONTACT_REGISTERED", "PROSPECT_TASK_CREATED", "PROSPECT_TASK_COMPLETED", "PROSPECT_CLAIMED", "PROSPECT_APPLICATION_STARTED", "PROSPECT_OPENED_FROM_INFORMATIVE_SESSION", "ENROLLMENT_BILLING_TEMPLATE_CHANGED", "DEBT_BLOCK_EXCEPTION_EXPIRED", "DISCOUNT_BUDGET_CREATED", "DISCOUNT_BUDGET_LIMIT_CHANGED", "DISCOUNT_BUDGET_ENTRY_RECORDED", "DISCOUNT_OFFER_REQUESTED", "DISCOUNT_OFFER_APPROVED", "DISCOUNT_OFFER_EXCEPTION_APPROVED", "DISCOUNT_OFFER_REJECTED", "DISCOUNT_OFFER_EXPIRED", "DISCOUNT_OFFER_CANCELLED", "DISCOUNT_OFFER_GRANTED", "DISCOUNT_OFFER_GRANT_FAILED", "DISCOUNT_OFFER_AWAITING_AUTHORIZATION", "INSTITUTE_CREDENTIAL_REGENERATED", "MIRROR_EXTERNAL_PAYER_MARKED", "MIRROR_EXTERNAL_PAYER_UNMARKED", "WHATSAPP_DAILY_LIMIT_CHANGED", "EVENT_DEAD_LETTER_REPLAYED", "EMAIL_VERIFICATION_RESENT_BY_STAFF", "TEMPORARY_CREDENTIALS_ISSUED", "COLLECTION_CASE_TAKEN", "COLLECTION_CASE_REASSIGNED", "COLLECTION_CONTACT_REGISTERED", "PAYMENT_PROMISE_REGISTERED", "PAYMENT_PROMISE_BROKEN", "COLLECTION_TASK_CREATED", "COLLECTION_TASK_COMPLETED", "MONTHLY_RUN_INVOICES_CANCELLED", "PASSKEY_REGISTERED", "PASSKEY_RENAMED", "PASSKEY_REMOVED", "PASSKEY_SUSPECT_COUNTER", "PASSKEYS_REVOKED", "SESSION_UNLOCKED", "RESOLUTION_CREATED", "RESOLUTION_UPDATED", "PLAN_MAPPING_PUBLISHED", "SYLLABUS_DRAFT_SAVED", "SYLLABUS_PUBLISHED", "SYLLABUS_ASSOCIATED", "SYLLABUS_DISSOCIATED", "BILLING_RECIPIENT_CHANGED", "PLAN_TRANSITION_BATCH_PREVIEWED", "PLAN_MAPPING_SUBMITTED", "PLAN_MAPPING_RETURNED", "PLAN_TRANSITION_BATCH_DECIDED", "PLAN_TRANSITION_POSTPONED", "PLAN_TRANSITION_BATCH_SUBMITTED", "PLAN_TRANSITION_BATCH_RETURNED", "PLAN_TRANSITION_BATCH_APPROVED", "PLAN_TRANSITION_BATCH_APPLIED", "ENROLLMENT_PLAN_TRANSITIONED", "PLATFORM_FEEDBACK_STATUS_CHANGED", "PLATFORM_FEEDBACK_NOTE_ADDED", "PLATFORM_FEEDBACK_EXPORTED", "PERSON_PERMISSION_EXTENDED", "PERSON_PERMISSION_REDUCED", "PERSON_PERMISSION_REVOKED", "PERSON_PERMISSION_EXPIRED", "PERSON_PERMISSIONS_RESTORED", "GRADE_ROUNDING_CHANGED", "GRADING_RULE_SET_CREATED", "GRADING_RULE_SET_DRAFT_SAVED", "GRADING_RULE_SET_PUBLISHED", "GRADING_RULE_SET_COPIED", "GRADING_RULE_SET_RETIRED", "GRADING_RULE_SET_ASSIGNMENT_CHANGED" ],
               "type" : "string"
             },
             "type" : "array"
@@ -41666,6 +42266,137 @@
           }
         },
         "tags" : [ "legal-document-controller" ]
+      }
+    },
+    "/auth/lock" : {
+      "post" : {
+        "operationId" : "SessionRelock_lock",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "session-relock-controller" ]
       }
     },
     "/auth/login" : {
@@ -42947,6 +43678,16 @@
             },
             "description" : "Unprocessable Content"
           },
+          "423" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Locked"
+          },
           "429" : {
             "content" : {
               "application/json" : {
@@ -43278,6 +44019,154 @@
           }
         },
         "tags" : [ "auth-controller" ]
+      }
+    },
+    "/auth/unlock" : {
+      "post" : {
+        "operationId" : "SessionRelock_unlock",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SessionUnlockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "session-relock-controller" ]
       }
     },
     "/auth/verify-reset-code" : {
@@ -46207,6 +47096,443 @@
           }
         },
         "tags" : [ "collection-reminder-settings-controller" ]
+      }
+    },
+    "/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/changes" : {
+      "post" : {
+        "operationId" : "ExamRightRule_proposeOrPublishChange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeExamRightRuleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "exam-right-rule-controller" ]
+      }
+    },
+    "/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/validation" : {
+      "post" : {
+        "operationId" : "ExamRightRule_validateChange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeExamRightRuleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConfigurationChangeValidationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "exam-right-rule-controller" ]
+      }
+    },
+    "/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/versions" : {
+      "get" : {
+        "operationId" : "ExamRightRule_listVersions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExamRightRuleVersionResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "exam-right-rule-controller" ]
       }
     },
     "/billing-configuration/collection-reminder-schedules" : {
@@ -77571,6 +78897,300 @@
           }
         },
         "tags" : [ "course-controller" ]
+      }
+    },
+    "/courses/{id}/image" : {
+      "delete" : {
+        "operationId" : "OfferingImage_removeCourse",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "offering-image-controller" ]
+      },
+      "put" : {
+        "operationId" : "OfferingImage_uploadCourse",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "offering-image-controller" ]
       }
     },
     "/courses/{id}/payment-plan-options" : {
@@ -118823,6 +120443,147 @@
         "tags" : [ "me-exam-board-registration-controller" ]
       }
     },
+    "/me/exam-board-registrations/exam-fees" : {
+      "get" : {
+        "operationId" : "MeExamFee_mine",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MyExamFeeResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "me-exam-fee-controller" ]
+      }
+    },
     "/me/exam-board-registrations/{id}/withdraw" : {
       "post" : {
         "operationId" : "MeExamBoardRegistration_withdraw",
@@ -138600,6 +140361,300 @@
         "tags" : [ "plan-transition-batch-controller" ]
       }
     },
+    "/plan-transition-batches/{id}/apply" : {
+      "post" : {
+        "operationId" : "PlanTransitionBatch_apply",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanTransitionApplyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-transition-batch-controller" ]
+      }
+    },
+    "/plan-transition-batches/{id}/approve" : {
+      "post" : {
+        "operationId" : "PlanTransitionBatch_approve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanTransitionBatchResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-transition-batch-controller" ]
+      }
+    },
     "/plan-transition-batches/{id}/candidates" : {
       "get" : {
         "operationId" : "PlanTransitionBatch_listCandidates",
@@ -138952,9 +141007,625 @@
         "tags" : [ "plan-transition-batch-controller" ]
       }
     },
+    "/plan-transition-batches/{id}/candidates/{candidateId}/apply" : {
+      "post" : {
+        "operationId" : "PlanTransitionBatch_applyCandidate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "candidateId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanTransitionApplyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-transition-batch-controller" ]
+      }
+    },
+    "/plan-transition-batches/{id}/decisions" : {
+      "put" : {
+        "operationId" : "PlanTransitionBatch_decide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanTransitionDecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanTransitionDecisionResultResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-transition-batch-controller" ]
+      }
+    },
     "/plan-transition-batches/{id}/preview" : {
       "post" : {
         "operationId" : "PlanTransitionBatch_generatePreview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanTransitionBatchResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-transition-batch-controller" ]
+      }
+    },
+    "/plan-transition-batches/{id}/return" : {
+      "post" : {
+        "operationId" : "PlanTransitionBatch_returnToReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReturnPlanTransitionBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanTransitionBatchResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "plan-transition-batch-controller" ]
+      }
+    },
+    "/plan-transition-batches/{id}/submit" : {
+      "post" : {
+        "operationId" : "PlanTransitionBatch_submit",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -139606,7 +142277,7 @@
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "STAFF_WITHDRAWN", "STAFF_REACTIVATED", "STAFF_CREATED", "STAFF_ROLE_CHANGED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED", "PASSWORD_CHANGED", "STUDENT_WITHDRAWN", "STUDENT_REACTIVATED", "ENROLLMENT_WITHDRAWN_BY_STAFF", "ENROLLMENT_SECTION_CHANGED_BY_STAFF", "DATA_IMPORT_CREATED", "DATA_IMPORT_COMMITTED", "DATA_IMPORT_RETRIED", "DATA_IMPORT_SEALED", "DATA_IMPORT_ROLLED_BACK", "DATA_IMPORT_ROLLBACK_BLOCKED", "DATA_IMPORT_REPORT_DOWNLOADED", "DATA_IMPORT_TEMPLATE_DOWNLOADED", "CONTACT_CONSENT_GRANTED", "CONTACT_CONSENT_REVOKED", "WAITLIST_PROMOTED_AUTOMATICALLY", "WAITLIST_PROMOTED_BY_STAFF", "WAITLIST_PRIORITIZED_BY_STAFF", "WAITLIST_REMOVED_BY_STAFF", "WAITLIST_EXPIRED", "BROADCAST_CONFIRMED", "BROADCAST_CANCELLED", "BROADCAST_RECIPIENT_DATA_ANONYMIZED", "BROADCAST_RECIPIENTS_PURGED", "BROADCAST_COMPLETED", "WHATSAPP_API_ENABLED", "WHATSAPP_API_DISABLED", "GATEWAY_PAYMENT_AMOUNT_MISMATCH", "GATEWAY_PAYMENT_CHECKOUT_EXPIRED", "GATEWAY_PAYMENT_UNMATCHED", "GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT", "CERTIFICATE_EXCEPTION_DIRECT_CREATED", "CERTIFICATE_SIGNATORY_CREATED", "CERTIFICATE_SIGNATORY_UPDATED", "CERTIFICATE_SIGNATORY_PERMS_CHANGED", "CERTIFICATE_SIGNATORY_DEACTIVATED", "CERTIFICATE_SIGNATORY_ACTIVATED", "CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED", "CERTIFICATE_SIGNATORY_SIGNATURE_DELETED", "PERMISSION_GRID_CHANGED", "CALENDAR_FEED_TOKEN_ROTATED", "CALENDAR_FEED_TOKEN_REVOKED", "GRADUATION_CERTIFICATE_DOWNLOADED", "GRADUATION_CERTIFICATE_PDF_MISMATCH", "PERMISSION_SENSITIVE_CHANGED", "DOCUMENT_PDF_DOWNLOADED", "DOCUMENT_PDF_HASH_MISMATCH", "DOCUMENT_TEMPLATE_PUBLISHED", "REGULAR_CERTIFICATE_ISSUED", "REGULAR_CERTIFICATE_REVOKED", "APPROVED_SUBJECTS_CERT_ISSUED", "APPROVED_SUBJECTS_CERT_REVOKED", "INTERMEDIATE_TITLE_CERT_REQUESTED", "INTERMEDIATE_TITLE_CERT_ISSUED", "INTERMEDIATE_TITLE_CERT_REJECTED", "INTERMEDIATE_TITLE_CERT_REVOKED", "EXAM_CERTIFICATE_ISSUED", "EXAM_CERTIFICATE_BATCH_ISSUED", "EXAM_CERTIFICATE_REVOKED", "DOCUMENT_GENERATED_BY_STUDENT", "DOCUMENT_SETTINGS_CHANGED", "ATTENDANCE_RISK_THRESHOLD_CHANGED", "EXAM_BOARD_SETTINGS_CHANGED", "DISCOUNT_OFFER_THRESHOLD_CHANGED", "CAMPAIGN_CREATED", "CAMPAIGN_UPDATED", "CAMPAIGN_ACTIVATED", "CAMPAIGN_ENDED", "CAMPAIGN_PROSPECT_ATTRIBUTED", "CAMPAIGN_RESERVATION_REJECTED", "DOCUMENT_DEBT_EXC_ISSUED", "DOCUMENT_DEBT_EXC_USED", "DOCUMENT_DEBT_EXC_EXPIRED", "DOCUMENT_DEBT_EXC_DOWNLOADED", "GRADUATION_CERTIFICATE_REVIEW_ENABLED", "GRADUATION_CERTIFICATE_REVIEW_DISABLED", "PROGRAM_DEACTIVATED_WITH_STUDENTS", "SUBJECT_EQUIVALENCE_RECORDED", "SUBJECT_EQUIVALENCE_VOIDED", "ATTENDANCE_CHANGE_DECISION_REVERTED", "PRECEPTOR_ASSIGNED", "PRECEPTOR_UNASSIGNED", "PRECEPTOR_COVERAGE_CREATED", "PRECEPTOR_COVERAGE_ENDED", "PRECEPTOR_COVERAGE_CANCELLED", "DEBT_BLOCK_RULE_CHANGED", "DEBT_BLOCK_EXCEPTION_GRANTED", "DEBT_BLOCK_EXCEPTION_REVOKED", "LISTING_EXPORTED", "SUBJECT_DEBT_BLOCK_CHANGED", "SUBJECT_EVALUATION_SCHEME_CHANGED", "PROSPECT_FOLLOW_UP_CHANGED", "PROSPECT_CONTACT_REGISTERED", "PROSPECT_TASK_CREATED", "PROSPECT_TASK_COMPLETED", "PROSPECT_CLAIMED", "PROSPECT_APPLICATION_STARTED", "PROSPECT_OPENED_FROM_INFORMATIVE_SESSION", "ENROLLMENT_BILLING_TEMPLATE_CHANGED", "DEBT_BLOCK_EXCEPTION_EXPIRED", "DISCOUNT_BUDGET_CREATED", "DISCOUNT_BUDGET_LIMIT_CHANGED", "DISCOUNT_BUDGET_ENTRY_RECORDED", "DISCOUNT_OFFER_REQUESTED", "DISCOUNT_OFFER_APPROVED", "DISCOUNT_OFFER_EXCEPTION_APPROVED", "DISCOUNT_OFFER_REJECTED", "DISCOUNT_OFFER_EXPIRED", "DISCOUNT_OFFER_CANCELLED", "DISCOUNT_OFFER_GRANTED", "DISCOUNT_OFFER_GRANT_FAILED", "DISCOUNT_OFFER_AWAITING_AUTHORIZATION", "INSTITUTE_CREDENTIAL_REGENERATED", "MIRROR_EXTERNAL_PAYER_MARKED", "MIRROR_EXTERNAL_PAYER_UNMARKED", "WHATSAPP_DAILY_LIMIT_CHANGED", "EVENT_DEAD_LETTER_REPLAYED", "EMAIL_VERIFICATION_RESENT_BY_STAFF", "TEMPORARY_CREDENTIALS_ISSUED", "COLLECTION_CASE_TAKEN", "COLLECTION_CASE_REASSIGNED", "COLLECTION_CONTACT_REGISTERED", "PAYMENT_PROMISE_REGISTERED", "PAYMENT_PROMISE_BROKEN", "COLLECTION_TASK_CREATED", "COLLECTION_TASK_COMPLETED", "MONTHLY_RUN_INVOICES_CANCELLED", "PASSKEY_REGISTERED", "PASSKEY_RENAMED", "PASSKEY_REMOVED", "PASSKEY_SUSPECT_COUNTER", "PASSKEYS_REVOKED", "RESOLUTION_CREATED", "RESOLUTION_UPDATED", "PLAN_MAPPING_PUBLISHED", "SYLLABUS_DRAFT_SAVED", "SYLLABUS_PUBLISHED", "SYLLABUS_ASSOCIATED", "SYLLABUS_DISSOCIATED", "BILLING_RECIPIENT_CHANGED", "PLAN_TRANSITION_BATCH_PREVIEWED", "PLAN_MAPPING_SUBMITTED", "PLAN_MAPPING_RETURNED", "PLATFORM_FEEDBACK_STATUS_CHANGED", "PLATFORM_FEEDBACK_NOTE_ADDED", "PLATFORM_FEEDBACK_EXPORTED", "PERSON_PERMISSION_EXTENDED", "PERSON_PERMISSION_REDUCED", "PERSON_PERMISSION_REVOKED", "PERSON_PERMISSION_EXPIRED", "PERSON_PERMISSIONS_RESTORED", "GRADE_ROUNDING_CHANGED", "GRADING_RULE_SET_CREATED", "GRADING_RULE_SET_DRAFT_SAVED", "GRADING_RULE_SET_PUBLISHED", "GRADING_RULE_SET_COPIED", "GRADING_RULE_SET_RETIRED", "GRADING_RULE_SET_ASSIGNMENT_CHANGED" ],
+              "enum" : [ "STAFF_WITHDRAWN", "STAFF_REACTIVATED", "STAFF_CREATED", "STAFF_ROLE_CHANGED", "PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED", "PASSWORD_CHANGED", "STUDENT_WITHDRAWN", "STUDENT_REACTIVATED", "ENROLLMENT_WITHDRAWN_BY_STAFF", "ENROLLMENT_SECTION_CHANGED_BY_STAFF", "DATA_IMPORT_CREATED", "DATA_IMPORT_COMMITTED", "DATA_IMPORT_RETRIED", "DATA_IMPORT_SEALED", "DATA_IMPORT_ROLLED_BACK", "DATA_IMPORT_ROLLBACK_BLOCKED", "DATA_IMPORT_REPORT_DOWNLOADED", "DATA_IMPORT_TEMPLATE_DOWNLOADED", "CONTACT_CONSENT_GRANTED", "CONTACT_CONSENT_REVOKED", "WAITLIST_PROMOTED_AUTOMATICALLY", "WAITLIST_PROMOTED_BY_STAFF", "WAITLIST_PRIORITIZED_BY_STAFF", "WAITLIST_REMOVED_BY_STAFF", "WAITLIST_EXPIRED", "BROADCAST_CONFIRMED", "BROADCAST_CANCELLED", "BROADCAST_RECIPIENT_DATA_ANONYMIZED", "BROADCAST_RECIPIENTS_PURGED", "BROADCAST_COMPLETED", "WHATSAPP_API_ENABLED", "WHATSAPP_API_DISABLED", "GATEWAY_PAYMENT_AMOUNT_MISMATCH", "GATEWAY_PAYMENT_CHECKOUT_EXPIRED", "GATEWAY_PAYMENT_UNMATCHED", "GATEWAY_PAYMENT_DUPLICATE_FOR_CHECKOUT", "CERTIFICATE_EXCEPTION_DIRECT_CREATED", "CERTIFICATE_SIGNATORY_CREATED", "CERTIFICATE_SIGNATORY_UPDATED", "CERTIFICATE_SIGNATORY_PERMS_CHANGED", "CERTIFICATE_SIGNATORY_DEACTIVATED", "CERTIFICATE_SIGNATORY_ACTIVATED", "CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED", "CERTIFICATE_SIGNATORY_SIGNATURE_DELETED", "PERMISSION_GRID_CHANGED", "CALENDAR_FEED_TOKEN_ROTATED", "CALENDAR_FEED_TOKEN_REVOKED", "GRADUATION_CERTIFICATE_DOWNLOADED", "GRADUATION_CERTIFICATE_PDF_MISMATCH", "PERMISSION_SENSITIVE_CHANGED", "DOCUMENT_PDF_DOWNLOADED", "DOCUMENT_PDF_HASH_MISMATCH", "DOCUMENT_TEMPLATE_PUBLISHED", "REGULAR_CERTIFICATE_ISSUED", "REGULAR_CERTIFICATE_REVOKED", "APPROVED_SUBJECTS_CERT_ISSUED", "APPROVED_SUBJECTS_CERT_REVOKED", "INTERMEDIATE_TITLE_CERT_REQUESTED", "INTERMEDIATE_TITLE_CERT_ISSUED", "INTERMEDIATE_TITLE_CERT_REJECTED", "INTERMEDIATE_TITLE_CERT_REVOKED", "EXAM_CERTIFICATE_ISSUED", "EXAM_CERTIFICATE_BATCH_ISSUED", "EXAM_CERTIFICATE_REVOKED", "DOCUMENT_GENERATED_BY_STUDENT", "DOCUMENT_SETTINGS_CHANGED", "ATTENDANCE_RISK_THRESHOLD_CHANGED", "EXAM_BOARD_SETTINGS_CHANGED", "DISCOUNT_OFFER_THRESHOLD_CHANGED", "CAMPAIGN_CREATED", "CAMPAIGN_UPDATED", "CAMPAIGN_ACTIVATED", "CAMPAIGN_ENDED", "CAMPAIGN_PROSPECT_ATTRIBUTED", "CAMPAIGN_RESERVATION_REJECTED", "DOCUMENT_DEBT_EXC_ISSUED", "DOCUMENT_DEBT_EXC_USED", "DOCUMENT_DEBT_EXC_EXPIRED", "DOCUMENT_DEBT_EXC_DOWNLOADED", "GRADUATION_CERTIFICATE_REVIEW_ENABLED", "GRADUATION_CERTIFICATE_REVIEW_DISABLED", "PROGRAM_DEACTIVATED_WITH_STUDENTS", "SUBJECT_EQUIVALENCE_RECORDED", "SUBJECT_EQUIVALENCE_VOIDED", "ATTENDANCE_CHANGE_DECISION_REVERTED", "PRECEPTOR_ASSIGNED", "PRECEPTOR_UNASSIGNED", "PRECEPTOR_COVERAGE_CREATED", "PRECEPTOR_COVERAGE_ENDED", "PRECEPTOR_COVERAGE_CANCELLED", "DEBT_BLOCK_RULE_CHANGED", "DEBT_BLOCK_EXCEPTION_GRANTED", "DEBT_BLOCK_EXCEPTION_REVOKED", "LISTING_EXPORTED", "SUBJECT_DEBT_BLOCK_CHANGED", "SUBJECT_EVALUATION_SCHEME_CHANGED", "PROSPECT_FOLLOW_UP_CHANGED", "PROSPECT_CONTACT_REGISTERED", "PROSPECT_TASK_CREATED", "PROSPECT_TASK_COMPLETED", "PROSPECT_CLAIMED", "PROSPECT_APPLICATION_STARTED", "PROSPECT_OPENED_FROM_INFORMATIVE_SESSION", "ENROLLMENT_BILLING_TEMPLATE_CHANGED", "DEBT_BLOCK_EXCEPTION_EXPIRED", "DISCOUNT_BUDGET_CREATED", "DISCOUNT_BUDGET_LIMIT_CHANGED", "DISCOUNT_BUDGET_ENTRY_RECORDED", "DISCOUNT_OFFER_REQUESTED", "DISCOUNT_OFFER_APPROVED", "DISCOUNT_OFFER_EXCEPTION_APPROVED", "DISCOUNT_OFFER_REJECTED", "DISCOUNT_OFFER_EXPIRED", "DISCOUNT_OFFER_CANCELLED", "DISCOUNT_OFFER_GRANTED", "DISCOUNT_OFFER_GRANT_FAILED", "DISCOUNT_OFFER_AWAITING_AUTHORIZATION", "INSTITUTE_CREDENTIAL_REGENERATED", "MIRROR_EXTERNAL_PAYER_MARKED", "MIRROR_EXTERNAL_PAYER_UNMARKED", "WHATSAPP_DAILY_LIMIT_CHANGED", "EVENT_DEAD_LETTER_REPLAYED", "EMAIL_VERIFICATION_RESENT_BY_STAFF", "TEMPORARY_CREDENTIALS_ISSUED", "COLLECTION_CASE_TAKEN", "COLLECTION_CASE_REASSIGNED", "COLLECTION_CONTACT_REGISTERED", "PAYMENT_PROMISE_REGISTERED", "PAYMENT_PROMISE_BROKEN", "COLLECTION_TASK_CREATED", "COLLECTION_TASK_COMPLETED", "MONTHLY_RUN_INVOICES_CANCELLED", "PASSKEY_REGISTERED", "PASSKEY_RENAMED", "PASSKEY_REMOVED", "PASSKEY_SUSPECT_COUNTER", "PASSKEYS_REVOKED", "SESSION_UNLOCKED", "RESOLUTION_CREATED", "RESOLUTION_UPDATED", "PLAN_MAPPING_PUBLISHED", "SYLLABUS_DRAFT_SAVED", "SYLLABUS_PUBLISHED", "SYLLABUS_ASSOCIATED", "SYLLABUS_DISSOCIATED", "BILLING_RECIPIENT_CHANGED", "PLAN_TRANSITION_BATCH_PREVIEWED", "PLAN_MAPPING_SUBMITTED", "PLAN_MAPPING_RETURNED", "PLAN_TRANSITION_BATCH_DECIDED", "PLAN_TRANSITION_POSTPONED", "PLAN_TRANSITION_BATCH_SUBMITTED", "PLAN_TRANSITION_BATCH_RETURNED", "PLAN_TRANSITION_BATCH_APPROVED", "PLAN_TRANSITION_BATCH_APPLIED", "ENROLLMENT_PLAN_TRANSITIONED", "PLATFORM_FEEDBACK_STATUS_CHANGED", "PLATFORM_FEEDBACK_NOTE_ADDED", "PLATFORM_FEEDBACK_EXPORTED", "PERSON_PERMISSION_EXTENDED", "PERSON_PERMISSION_REDUCED", "PERSON_PERMISSION_REVOKED", "PERSON_PERMISSION_EXPIRED", "PERSON_PERMISSIONS_RESTORED", "GRADE_ROUNDING_CHANGED", "GRADING_RULE_SET_CREATED", "GRADING_RULE_SET_DRAFT_SAVED", "GRADING_RULE_SET_PUBLISHED", "GRADING_RULE_SET_COPIED", "GRADING_RULE_SET_RETIRED", "GRADING_RULE_SET_ASSIGNMENT_CHANGED" ],
               "type" : "string"
             },
             "type" : "array"
@@ -163536,6 +166207,300 @@
         "tags" : [ "elective-group-controller" ]
       }
     },
+    "/programs/{id}/image" : {
+      "delete" : {
+        "operationId" : "OfferingImage_removeProgram",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "offering-image-controller" ]
+      },
+      "put" : {
+        "operationId" : "OfferingImage_uploadProgram",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "offering-image-controller" ]
+      }
+    },
     "/programs/{id}/payment-plan-options" : {
       "post" : {
         "operationId" : "PaymentPlanOption_createForProgram",
@@ -166196,6 +169161,28 @@
           }
         }, {
           "in" : "query",
+          "name" : "nextTask",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "documentation",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "COMPLETE", "INCOMPLETE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
           "name" : "registeredFrom",
           "required" : false,
           "schema" : {
@@ -167062,6 +170049,28 @@
           "schema" : {
             "items" : {
               "enum" : [ "NEVER", "WITHIN_3_DAYS", "BETWEEN_3_AND_7_DAYS", "OVER_7_DAYS" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nextTask",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "OVERDUE", "TODAY", "UPCOMING", "NONE" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "documentation",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "COMPLETE", "INCOMPLETE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -169929,6 +172938,153 @@
           }
         },
         "tags" : [ "sentry-tunnel-controller" ]
+      }
+    },
+    "/public/offering-images/{fileName}" : {
+      "get" : {
+        "operationId" : "PublicOfferingImage_image",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fileName",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "public-offering-image-controller" ]
       }
     },
     "/public/unsubscribe/{token}" : {
@@ -176497,17 +179653,23 @@
         "operationId" : "Staff_getRoleChangeImpact",
         "parameters" : [ {
           "in" : "query",
-          "name" : "fromRole",
+          "name" : "fromRoles",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",
-          "name" : "toRole",
+          "name" : "toRoles",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",
@@ -177685,10 +180847,10 @@
         "tags" : [ "staff-controller" ]
       }
     },
-    "/staff/{id}/role" : {
+    "/staff/{id}/roles" : {
       "put" : {
-        "description" : "Repetir el mismo cambio responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS",
-        "operationId" : "Staff_changeRole",
+        "description" : "Fija el conjunto de roles de personal. Repetir el mismo conjunto responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS",
+        "operationId" : "Staff_changeRoles",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -180047,6 +183209,146 @@
           }
         },
         "tags" : [ "student-controller" ]
+      }
+    },
+    "/students/{id}/email-verification/resend" : {
+      "post" : {
+        "operationId" : "StudentEmailVerification_resend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "student-email-verification-controller" ]
       }
     },
     "/students/{id}/passkeys" : {

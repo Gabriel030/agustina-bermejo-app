@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -70,7 +71,7 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
 
         mockMvc.perform(changeRole(director, target.getId(), "SUBDIRECTOR", "Reorganización del equipo"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("SUBDIRECTOR"));
+                .andExpect(jsonPath("$.roles[0]").value("SUBDIRECTOR"));
 
         assertThat(roleNames(target)).containsExactly("SUBDIRECTOR");
         Map<String, Object> audit = jdbc.queryForMap(
@@ -100,7 +101,7 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
         mockMvc.perform(changeRole(director, teacher.getId(), "PRECEPTOR", "Pase a preceptoría"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS"));
-        mockMvc.perform(get("/staff/role-change-impact").param("fromRole", "DOCENTE").param("toRole", "PRECEPTOR")
+        mockMvc.perform(get("/staff/role-change-impact").param("fromRoles", "DOCENTE").param("toRoles", "PRECEPTOR")
                         .param("personId", teacher.getId().toString()).header("Authorization", bearer(director)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.teachingAssignmentCount").value(1))
@@ -153,11 +154,11 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.teachingAssignmentCount").value(0));
         mockMvc.perform(changeRole(director, teacher.getId(), "PRECEPTOR", "Pase a preceptoría"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("PRECEPTOR"));
+                .andExpect(jsonPath("$.roles[0]").value("PRECEPTOR"));
     }
 
     private MockHttpServletRequestBuilder impactOf(Person actor, Person teacher) {
-        return get("/staff/role-change-impact").param("fromRole", "DOCENTE").param("toRole", "PRECEPTOR")
+        return get("/staff/role-change-impact").param("fromRoles", "DOCENTE").param("toRoles", "PRECEPTOR")
                 .param("personId", teacher.getId().toString()).header("Authorization", bearer(actor));
     }
 
@@ -216,7 +217,7 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
 
         mockMvc.perform(changeRole(director, teacher.getId(), "PRECEPTOR", "Pase a preceptoría"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("PRECEPTOR"));
+                .andExpect(jsonPath("$.roles[0]").value("PRECEPTOR"));
     }
 
     @Test
@@ -261,13 +262,36 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
 
         mockMvc.perform(changeRole(director, administrative.getId(), "DOCENTE", "Pase a docencia"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("DOCENTE"));
+                .andExpect(jsonPath("$.roles[0]").value("DOCENTE"));
         mockMvc.perform(changeRole(director, preceptor.getId(), "ADMINISTRATIVO", "Ascenso"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("ADMINISTRATIVO"));
+                .andExpect(jsonPath("$.roles[0]").value("ADMINISTRATIVO"));
 
         assertThat(roleNames(administrative)).containsExactly("DOCENTE");
         assertThat(roleNames(preceptor)).containsExactly("ADMINISTRATIVO");
+    }
+
+    @Test
+    void teacherWithAssignmentsCanGainASecondRoleKeepingTheTeachingOne() throws Exception {
+        Person director = person("DIRECTOR");
+        Person teacher = person("DOCENTE");
+
+        mockMvc.perform(changeRole(director, teacher.getId(), "DOCENTE,PRECEPTOR", "Suma preceptoría"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.roles.length()").value(2))
+                .andExpect(jsonPath("$.roles", containsInAnyOrder("DOCENTE", "PRECEPTOR")));
+    }
+
+    @Test
+    void emptyRoleSetReturnsBadRequest() throws Exception {
+        Person director = person("DIRECTOR");
+        Person target = person("ADMINISTRATIVO");
+
+        mockMvc.perform(put("/staff/" + target.getId() + "/roles")
+                        .header("Authorization", bearer(director))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"roles\":[],\"reason\":\"Sin roles\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -317,21 +341,21 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
         List<String> fromCodes = grantedCodes("ADMINISTRATIVO");
         List<String> toCodes = grantedCodes("SUBDIRECTOR");
 
-        mockMvc.perform(get("/staff/role-change-impact").param("fromRole", "ADMINISTRATIVO").param("toRole", "SUBDIRECTOR")
+        mockMvc.perform(get("/staff/role-change-impact").param("fromRoles", "ADMINISTRATIVO").param("toRoles", "SUBDIRECTOR")
                         .header("Authorization", bearer(director)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fromRole").value("ADMINISTRATIVO"))
-                .andExpect(jsonPath("$.toRole").value("SUBDIRECTOR"))
+                .andExpect(jsonPath("$.fromRoles[0]").value("ADMINISTRATIVO"))
+                .andExpect(jsonPath("$.toRoles[0]").value("SUBDIRECTOR"))
                 .andExpect(jsonPath("$.gainedPermissions.length()").value(toCodes.stream().filter(code -> !fromCodes.contains(code)).count()))
                 .andExpect(jsonPath("$.lostPermissions.length()").value(fromCodes.stream().filter(code -> !toCodes.contains(code)).count()));
     }
 
     @Test
     void impactRejectsNonStaffRoleAndNonDirector() throws Exception {
-        mockMvc.perform(get("/staff/role-change-impact").param("fromRole", "ADMINISTRATIVO").param("toRole", "DIRECTOR")
+        mockMvc.perform(get("/staff/role-change-impact").param("fromRoles", "ADMINISTRATIVO").param("toRoles", "DIRECTOR")
                         .header("Authorization", bearer(person("DIRECTOR"))))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(get("/staff/role-change-impact").param("fromRole", "ADMINISTRATIVO").param("toRole", "SUBDIRECTOR")
+        mockMvc.perform(get("/staff/role-change-impact").param("fromRoles", "ADMINISTRATIVO").param("toRoles", "SUBDIRECTOR")
                         .header("Authorization", bearer(person("ADMINISTRATIVO"))))
                 .andExpect(status().isForbidden());
     }
@@ -353,10 +377,10 @@ class ChangeStaffRoleIT extends AbstractIntegrationTest {
     }
 
     private MockHttpServletRequestBuilder changeRole(Person actor, Long targetId, String role, String reason) {
-        return put("/staff/" + targetId + "/role")
+        return put("/staff/" + targetId + "/roles")
                 .header("Authorization", bearer(actor))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"role\":\"" + role + "\",\"reason\":\"" + reason + "\"}");
+                .content("{\"roles\":[\"" + role.replace(",", "\",\"") + "\"],\"reason\":\"" + reason + "\"}");
     }
 
     private String bearer(Person person) {

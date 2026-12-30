@@ -6,11 +6,15 @@ import { EnrollmentPicker } from '@/features/identity/components/EnrollmentPicke
 import { useEnrollmentOptions } from '@/features/identity/hooks/useStudentAcademicRecord';
 import { parseEnrollmentKey } from '@/features/identity/lib/academicRecord';
 import { TabPlanDeEstudio, EquivalencesSection, EquivalenceActionsProvider, EquivalenceMobileBar, EQUIVALENCES_SECTION_ID } from '@/features/workspace';
-import { useActiveRole } from '@/hooks/useActiveRole';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 
 export function PlanDeEstudioTab({ studentId, enrollmentKey, onEnrollmentChange, onViewGrades }) {
   const { options, isLoading, isError, refetch } = useEnrollmentOptions(studentId);
-  const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
+  const readOnlyEquivalences =
+    permissionCodes != null &&
+    !permissionCodes.has('enrollment.record_subject_equivalence') &&
+    !permissionCodes.has('enrollment.void_subject_equivalence');
 
   if (isLoading) {
     return (
@@ -57,7 +61,7 @@ export function PlanDeEstudioTab({ studentId, enrollmentKey, onEnrollmentChange,
             equivalencesAnchorId={EQUIVALENCES_SECTION_ID}
             onViewEnrollment={(sectionEnrollmentId) => onViewGrades(selected.key, sectionEnrollmentId)}
           />
-          <EquivalencesSection key={`equivalences-${selected.key}`} programEnrollmentId={id} readOnlyNotice={roleBase === 'preceptor'} />
+          <EquivalencesSection key={`equivalences-${selected.key}`} programEnrollmentId={id} readOnlyNotice={readOnlyEquivalences} />
           <EquivalenceMobileBar programEnrollmentId={id} />
         </EquivalenceActionsProvider>
       )}

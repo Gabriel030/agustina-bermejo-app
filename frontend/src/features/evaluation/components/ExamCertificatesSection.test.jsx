@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -30,6 +31,7 @@ function candidate(overrides) {
 }
 
 function renderSection(role = 'docente') {
+  server.use(permissionsOf(() => [role]));
   return renderWithProviders(<ExamCertificatesSection mesaId={9} role={role} />);
 }
 

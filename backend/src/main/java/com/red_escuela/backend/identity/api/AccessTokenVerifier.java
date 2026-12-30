@@ -31,10 +31,18 @@ public class AccessTokenVerifier {
             if (admittedState.isEmpty()) {
                 return Optional.empty();
             }
-            return Optional.of(new AuthenticatedPrincipal(claims.getSubject(), roles == null ? List.of() : roles,
-                    admittedState.get().mustChangePassword()));
+            return activeRoles(roles == null ? List.of() : roles, claims.get(JwtService.ACTIVE_ROLE_CLAIM, String.class))
+                    .map(active -> new AuthenticatedPrincipal(claims.getSubject(), active,
+                            admittedState.get().mustChangePassword()));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }
+    }
+
+    private Optional<List<String>> activeRoles(List<String> heldRoles, String activeRole) {
+        if (activeRole == null) {
+            return Optional.of(heldRoles).filter(roles -> roles.size() <= 1);
+        }
+        return Optional.of(List.of(activeRole)).filter(heldRoles::containsAll);
     }
 }

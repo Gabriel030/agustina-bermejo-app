@@ -80,7 +80,7 @@ export function StaffClosureSheet({ role }) {
   const { permissionCodes } = useMyPermissions();
   const canReadClassBook = permissionCodes?.has('attendance.read_section') ?? false;
   const classBookPath = `${basePath}/libro-de-temas/${sectionId}${kind === 'COURSE' ? '?type=COURSE' : ''}`;
-  const isDirector = role === 'director';
+  const canManageExceptions = permissionCodes?.has('evaluation.manage_closure_exceptions') ?? false;
   const mutationPending = approve.isPending || reopen.isPending || grant.isPending || revoke.isPending;
 
   const renderRowActions = useCallback(
@@ -95,7 +95,7 @@ export function StaffClosureSheet({ role }) {
     ),
     [sheet, grant, revoke],
   );
-  const rowActions = isDirector ? renderRowActions : null;
+  const rowActions = canManageExceptions ? renderRowActions : null;
 
   if (isLoading) {
     return (

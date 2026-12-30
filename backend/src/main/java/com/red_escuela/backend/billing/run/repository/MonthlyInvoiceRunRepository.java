@@ -19,6 +19,12 @@ import java.util.List;
 
 public interface MonthlyInvoiceRunRepository extends JpaRepository<MonthlyInvoiceRun, Long> {
 
+    List<MonthlyInvoiceRun> findByBusinessDateBetween(LocalDate from, LocalDate to);
+
+    List<MonthlyInvoiceRun> findByModeAndStatusNotAndPeriodBetween(com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunMode mode, MonthlyInvoiceRunStatus status, LocalDate from, LocalDate to);
+
+    java.util.Optional<MonthlyInvoiceRun> findFirstByModeOrderByPeriodAsc(com.red_escuela.backend.billing.run.domain.MonthlyInvoiceRunMode mode);
+
     long countByStatusIn(Collection<MonthlyInvoiceRunStatus> statuses);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)

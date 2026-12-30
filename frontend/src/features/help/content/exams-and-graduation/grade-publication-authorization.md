@@ -15,7 +15,7 @@ En algunas materias las notas no las publica el docente: las envía a autorizaci
 
 - **Director y Subdirector:** revisan la bandeja, autorizan y devuelven. Hace falta el permiso de autorizar la publicación de notas; por defecto lo tienen los dos roles.
 - **Docente:** envía las notas de su materia a autorización desde la planilla de notas.
-- Qué materias usan este circuito se define al crear o editar la materia, en la opción **Publicación**: **El docente publica** o **Dirección autoriza antes**.
+- Qué materias usan este circuito se define al crear o editar la materia, en la opción **Publicación**: **El docente publica** o **Dirección autoriza antes**. Al agregar un módulo a un curso, la opción aparece después de guardarlo.
 
 ## Pasos
 
@@ -37,7 +37,7 @@ En algunas materias las notas no las publica el docente: las envía a autorizaci
 
 - Cada fila es una evaluación de una materia en una comisión, con la cantidad de notas, quién la envió y cuándo.
 - Al publicar varias a la vez, o se publican todas o no se publica ninguna: si una falla, el aviso lo dice, la lista se actualiza y tu selección sigue.
-- Una evaluación devuelta vuelve a borrador y el docente recibe tu motivo. Muestra el estado **Devuelta** hasta que la reenvíe.
+- Una evaluación devuelta vuelve a borrador y el docente recibe tu motivo y ve en la planilla quién la devolvió y cuándo. Muestra el estado **Devuelta** hasta que la reenvíe.
 - Una evaluación ya publicada queda bloqueada: no se puede cargar ni editar desde la planilla.
 - El **Historial** registra cada paso: **Enviada a autorización**, **Devuelta al docente** y **Publicada**.
 
@@ -46,6 +46,7 @@ En algunas materias las notas no las publica el docente: las envía a autorizaci
 - Al publicar, el alumnado ve las notas en su pantalla y recibe un aviso. Antes de eso no ve nada de esa evaluación, ni siquiera mientras está pendiente.
 - Al devolver, el docente corrige y reenvía; la evaluación vuelve a la bandeja.
 - La evaluación publicada sale de la bandeja.
+- Una comisión con notas esperando autorización no se puede cerrar: el aviso lista las evaluaciones y, con el permiso, enlaza a **Notas por publicar**.
 
 ## Errores comunes
 

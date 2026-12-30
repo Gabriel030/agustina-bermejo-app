@@ -13,6 +13,7 @@ import { useProgramViewerStatus } from '@/features/enrollment/hooks/useCatalogVi
 import { OfferCampaignBanner } from '@/features/crm';
 import { CatalogBlock } from '@/features/enrollment/components/CatalogBlock';
 import { CatalogItemList } from '@/features/enrollment/components/CatalogItemList';
+import { CatalogTextSection } from '@/features/enrollment/components/CatalogTextSection';
 import {
   CatalogDetailLayout,
   CatalogDetailLoadError,
@@ -72,6 +73,7 @@ export function DetalleCarrera() {
       backTo={CATALOG_PATH}
       hiddenNotice={viewer.state === 'PREVIEW' && !isListedInCatalog(programa) ? 'Programa no visible en el catálogo' : null}
       title={programa.name}
+      imageUrl={programa.imageUrl}
       summary={programSummary(programa)}
       action={
         <CatalogViewerAction
@@ -115,6 +117,10 @@ export function DetalleCarrera() {
           </Card>
         </CatalogBlock>
       )}
+
+      <CatalogTextSection heading="Título que otorga" text={programa.awardedTitle} />
+      <CatalogTextSection heading="Perfil del egresado" text={programa.graduationProfile} />
+      <CatalogTextSection heading="Requisitos de ingreso" text={programa.admissionRequirements} />
 
       <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Plan de estudio</h2>
       <CatalogBlock query={planQuery} resource="el plan de estudio" skeletonClassName="h-40">

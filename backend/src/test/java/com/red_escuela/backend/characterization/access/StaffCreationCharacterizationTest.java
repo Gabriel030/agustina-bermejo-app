@@ -36,7 +36,7 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
 
         createStaff(admin, "70000101", "DOCENTE")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("DOCENTE"))
+                .andExpect(jsonPath("$.roles[0]").value("DOCENTE"))
                 .andExpect(jsonPath("$.dni").value("70000101"))
                 .andExpect(jsonPath("$.username").value("70000101"))
                 .andExpect(jsonPath("$.email").value("staff.70000101@example.com"));
@@ -58,7 +58,7 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
 
         createStaff(admin, "70000102", "PRECEPTOR")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("PRECEPTOR"));
+                .andExpect(jsonPath("$.roles[0]").value("PRECEPTOR"));
 
         Person created = entityManager.createQuery("select p from Person p where p.dni = '70000102'", Person.class)
                 .getSingleResult();
@@ -80,17 +80,17 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
 
         createStaff(director, "70000104", "ADMINISTRATIVO")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("ADMINISTRATIVO"));
+                .andExpect(jsonPath("$.roles[0]").value("ADMINISTRATIVO"));
     }
 
     @Test
-    void directorCannotCreateTeachersOrPreceptors() throws Exception {
+    void directorCreatesTeachersAndPreceptors() throws Exception {
         Person director = persistPerson("access.director2", "70000025", "DIRECTOR");
 
-        createStaff(director, "70000105", "DOCENTE").andExpect(status().isForbidden());
-        createStaff(director, "70000106", "PRECEPTOR").andExpect(status().isForbidden());
+        createStaff(director, "70000105", "DOCENTE").andExpect(status().isCreated());
+        createStaff(director, "70000106", "PRECEPTOR").andExpect(status().isCreated());
 
-        assertThat(countRows("Person", "e.dni in ('70000105', '70000106')")).isZero();
+        assertThat(countRows("Person", "e.dni in ('70000105', '70000106')")).isEqualTo(2);
     }
 
     @Test
@@ -112,11 +112,12 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
     }
 
     @Test
-    void creatingStaffWithAnExistingDniReturns409() throws Exception {
+    void creatingStaffWithAnExistingDniAndEmailIsRejectedNamingTheEmail() throws Exception {
         Person admin = persistPerson("access.admin4", "70000030", "ADMINISTRATIVO");
         createStaff(admin, "70000111", "DOCENTE").andExpect(status().isCreated());
 
-        createStaff(admin, "70000111", "PRECEPTOR").andExpect(status().isConflict());
+        createStaff(admin, "70000111", "PRECEPTOR").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("EMAIL_ALREADY_EXISTS"));
     }
 
     @Test

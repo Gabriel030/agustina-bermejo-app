@@ -42,6 +42,7 @@ import com.red_escuela.backend.identity.usecase.auth.ResetPasswordCommand;
 import com.red_escuela.backend.identity.usecase.auth.ResetPasswordUseCase;
 import com.red_escuela.backend.identity.usecase.auth.VerifyResetCodeCommand;
 import com.red_escuela.backend.identity.usecase.auth.VerifyResetCodeUseCase;
+import com.red_escuela.backend.shared.exception.ErrorCodeResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -154,11 +155,16 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = AuthResponse.class))),
+            @ApiResponse(responseCode = "423", content = @Content(schema = @Schema(implementation = ErrorCodeResponse.class)))
+    })
     public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody(required = false) RefreshRequest request, HttpServletRequest httpRequest) {
         String rawToken = refreshCookieSession.resolveToken(httpRequest, request == null ? null : request.refreshToken())
                 .orElseThrow(InvalidRefreshTokenException::new);
         ClientContext clientContext = ClientContext.of(httpRequest.getHeader("User-Agent"), httpRequest.getRemoteAddr());
-        AuthTokens tokens = refreshTokenUseCase.refresh(rawToken, clientContext);
+        AuthTokens tokens = refreshTokenUseCase.refresh(rawToken, clientContext,
+                request == null ? null : request.activeRole());
         return withRefreshCookie(HttpStatus.OK, tokens);
     }
 

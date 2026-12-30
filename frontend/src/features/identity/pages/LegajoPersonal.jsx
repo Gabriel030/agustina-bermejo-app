@@ -14,10 +14,12 @@ import { useLegajoPersonal } from '@/features/identity/hooks/useLegajoPersonal';
 import { useWithdrawPersonal, useReactivarPersonal, useResetPersonalPassword, useEditarPersonal } from '@/features/identity/hooks/useAccionesPersonal';
 import { DarDeBajaPersonalModal } from '@/features/identity/components/DarDeBajaPersonalModal';
 import { ReactivarPersonalModal } from '@/features/identity/components/ReactivarPersonalModal';
+import { AccountStatusPill } from '@/features/identity/components/AccountStatusPill';
+import { awaitsInvitation } from '@/features/identity/lib/accountStatus';
 import { ResetPasswordModal } from '@/features/identity/components/ResetPasswordModal';
 import { EditarPersonalModal } from '@/features/identity/components/EditarPersonalModal';
 import { confirmationDeadlineLabel } from '@/features/identity/emailChange';
-import { canManageStaffRole } from '@/features/identity/staffRoles';
+import { canManageStaffRoles } from '@/features/identity/staffRoles';
 import { PersonPasskeysSection } from '@/features/identity/components/passkeys/PersonPasskeysSection';
 
 function staffActionErrorMessage(err, fallback) {
@@ -59,13 +61,14 @@ export function LegajoPersonal() {
   const [pendingEmail, setPendingEmail] = useState(null);
   const [resetBlocked, setResetBlocked] = useState(false);
 
-  const puedeAccionar = !!legajo && canManageStaffRole(usuario?.roles, legajo.role);
+  const puedeAccionar = !!legajo && canManageStaffRoles(usuario?.roles, legajo.roles);
 
   const withdrawMutation = useWithdrawPersonal(id);
   const reactivarMutation = useReactivarPersonal(id);
   const resetMutation = useResetPersonalPassword(id);
   const editarMutation = useEditarPersonal(id);
 
+  const invitation = awaitsInvitation(legajo);
   const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/director/permisos' : null;
   const badge = legajo ? ESTADO_BADGE[legajo.status] : null;
   const nombre = legajo ? `${legajo.apellido}, ${legajo.nombre}` : '';
@@ -80,9 +83,10 @@ export function LegajoPersonal() {
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span>
-              {ETIQUETA_ROL[legajo.role] ?? legajo.role} · DNI {legajo.dni}
+              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? role).join(', ')} · DNI {legajo.dni}
             </span>
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
+            {legajo.status === 'ACTIVE' && <AccountStatusPill status={legajo.accountStatus} />}
             {pendingEmail && <StatusPill tone="warning">Cambio de email enviado a confirmar</StatusPill>}
           </span>
         ) : undefined
@@ -151,11 +155,11 @@ export function LegajoPersonal() {
                     <div className="flex flex-col divide-y divide-border rounded-control border border-border">
                       <div className="flex items-center justify-between gap-4 px-4 py-3">
                         <div className="flex flex-col gap-0.5">
-                          <span className="text-size-14 font-medium text-ink">Resetear contraseña</span>
+                          <span className="text-size-14 font-medium text-ink">{invitation ? 'Reenviar invitación' : 'Resetear contraseña'}</span>
                           <span className="text-size-12 text-ink-faint">Envía una contraseña temporal al email del personal; al ingresar tiene que elegir una propia.</span>
                         </div>
                         <Button variant="primary" size="sm" onClick={() => setResetOpen(true)}>
-                          Resetear contraseña
+                          {invitation ? 'Reenviar invitación' : 'Resetear contraseña'}
                         </Button>
                       </div>
                       {resetBlocked && (
@@ -239,6 +243,7 @@ export function LegajoPersonal() {
         open={resetOpen}
         onClose={() => setResetOpen(false)}
         email={legajo?.email}
+        invitation={invitation}
         onConfirmar={() =>
           resetMutation.mutateAsync().catch((err) => {
             if (err?.code === 'STAFF_PASSWORD_RESET_BLOCKED') {

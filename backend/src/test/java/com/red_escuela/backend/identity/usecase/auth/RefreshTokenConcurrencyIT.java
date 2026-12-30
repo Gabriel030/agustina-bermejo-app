@@ -59,7 +59,7 @@ class RefreshTokenConcurrencyIT extends AbstractIntegrationTest {
     void twoSimultaneousRefreshesOfSameTokenBothSucceedWithoutRevokingSessions() throws Exception {
         Person person = persistPerson("refresh-race-" + System.nanoTime());
         String refreshToken = authTokenIssuer.issueTokens(person).refreshToken();
-        Callable<AuthTokens> refresh = () -> refreshTokenUseCase.refresh(refreshToken, CLIENT);
+        Callable<AuthTokens> refresh = () -> refreshTokenUseCase.refresh(refreshToken, CLIENT, null);
 
         List<Outcome<AuthTokens>> outcomes = ConcurrentRace.run(List.of(refresh, refresh));
 
@@ -72,7 +72,7 @@ class RefreshTokenConcurrencyIT extends AbstractIntegrationTest {
     void threeSimultaneousRefreshesOfSameTokenRevokeAllSessions() throws Exception {
         Person person = persistPerson("refresh-race3-" + System.nanoTime());
         String refreshToken = authTokenIssuer.issueTokens(person).refreshToken();
-        Callable<AuthTokens> refresh = () -> refreshTokenUseCase.refresh(refreshToken, CLIENT);
+        Callable<AuthTokens> refresh = () -> refreshTokenUseCase.refresh(refreshToken, CLIENT, null);
 
         List<Outcome<AuthTokens>> outcomes = ConcurrentRace.run(List.of(refresh, refresh, refresh));
 

@@ -17,7 +17,7 @@ public class GetBackupStatusService implements GetBackupStatusUseCase {
     private final int configuredTargetRpoHours;
 
     public GetBackupStatusService(BackupStatusSource statusSource, Clock clock,
-                                  @Value("${app.backup.target-rpo-hours:4}") int configuredTargetRpoHours) {
+                                  @Value("${app.backup.target-rpo-hours:1}") int configuredTargetRpoHours) {
         if (configuredTargetRpoHours < 1) {
             throw new IllegalArgumentException("app.backup.target-rpo-hours debe ser mayor o igual a 1");
         }

@@ -71,15 +71,15 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         Person person = persistPerson("reuse-rotated-" + System.nanoTime());
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
         String otherDevice = authTokenIssuer.issueTokens(person).refreshToken();
-        AuthTokens rotated = refreshTokenUseCase.refresh(tokenA, CLIENT);
+        AuthTokens rotated = refreshTokenUseCase.refresh(tokenA, CLIENT, null);
         MutableClock.INSTANCE.advance(Duration.ofSeconds(GRACE_SECONDS + 1));
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(rotated.refreshToken(), CLIENT))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(rotated.refreshToken(), CLIENT, null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(otherDevice, CLIENT))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(otherDevice, CLIENT, null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
     }
 
@@ -91,7 +91,7 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         logoutUseCase.logout(closedByLogout);
         assertThat(activeSessions(person)).isEqualTo(1);
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(closedByLogout, CLIENT))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(closedByLogout, CLIENT, null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
@@ -103,14 +103,14 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         Person person = persistPerson("grace-inside-" + System.nanoTime());
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
         String otherDevice = authTokenIssuer.issueTokens(person).refreshToken();
-        AuthTokens rotated = refreshTokenUseCase.refresh(tokenA, CLIENT);
+        AuthTokens rotated = refreshTokenUseCase.refresh(tokenA, CLIENT, null);
         MutableClock.INSTANCE.advance(Duration.ofSeconds(GRACE_SECONDS));
 
-        AuthTokens retried = refreshTokenUseCase.refresh(tokenA, CLIENT);
+        AuthTokens retried = refreshTokenUseCase.refresh(tokenA, CLIENT, null);
 
         assertThat(retried.refreshToken()).isNotIn(tokenA, rotated.refreshToken());
         assertThat(activeSessions(person)).isEqualTo(3);
-        assertThat(refreshTokenUseCase.refresh(otherDevice, CLIENT).refreshToken()).isNotBlank();
+        assertThat(refreshTokenUseCase.refresh(otherDevice, CLIENT, null).refreshToken()).isNotBlank();
     }
 
     @Test
@@ -118,10 +118,10 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         startFixedClock();
         Person person = persistPerson("grace-second-" + System.nanoTime());
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
-        refreshTokenUseCase.refresh(tokenA, CLIENT);
-        refreshTokenUseCase.refresh(tokenA, CLIENT);
+        refreshTokenUseCase.refresh(tokenA, CLIENT, null);
+        refreshTokenUseCase.refresh(tokenA, CLIENT, null);
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
     }
@@ -131,9 +131,9 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         startFixedClock();
         Person person = persistPerson("grace-agent-" + System.nanoTime());
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
-        refreshTokenUseCase.refresh(tokenA, CLIENT);
+        refreshTokenUseCase.refresh(tokenA, CLIENT, null);
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, ClientContext.of("browser-b", "10.0.0.1")))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, ClientContext.of("browser-b", "10.0.0.1"), null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
@@ -147,7 +147,7 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         authTokenIssuer.issueTokens(person);
         logoutUseCase.logout(closedByLogout);
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(closedByLogout, CLIENT))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(closedByLogout, CLIENT, null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
@@ -161,10 +161,10 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         sessionRevoker.revokeAllSessions(person);
         String freshSession = authTokenIssuer.issueTokens(person).refreshToken();
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(token, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(token, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(freshSession, CLIENT))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(freshSession, CLIENT, null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
     }
 
@@ -174,7 +174,7 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         Person person = persistPerson("grace-unknown-" + System.nanoTime());
         authTokenIssuer.issueTokens(person);
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh("not-a-real-token", CLIENT))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh("not-a-real-token", CLIENT, null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isEqualTo(1);
@@ -185,11 +185,11 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         startFixedClock();
         Person person = persistPerson("grace-chain-" + System.nanoTime());
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
-        refreshTokenUseCase.refresh(tokenA, CLIENT);
-        String fromGrace = refreshTokenUseCase.refresh(tokenA, CLIENT).refreshToken();
+        refreshTokenUseCase.refresh(tokenA, CLIENT, null);
+        String fromGrace = refreshTokenUseCase.refresh(tokenA, CLIENT, null).refreshToken();
 
-        AuthTokens rotated = refreshTokenUseCase.refresh(fromGrace, CLIENT);
-        AuthTokens retried = refreshTokenUseCase.refresh(fromGrace, CLIENT);
+        AuthTokens rotated = refreshTokenUseCase.refresh(fromGrace, CLIENT, null);
+        AuthTokens retried = refreshTokenUseCase.refresh(fromGrace, CLIENT, null);
 
         assertThat(rotated.refreshToken()).isNotEqualTo(retried.refreshToken());
     }
@@ -199,12 +199,12 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         startFixedClock();
         Person person = persistPerson("grace-revokeall-" + System.nanoTime());
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
-        refreshTokenUseCase.refresh(tokenA, CLIENT);
+        refreshTokenUseCase.refresh(tokenA, CLIENT, null);
         MutableClock.INSTANCE.advance(Duration.ofSeconds(10));
         sessionRevoker.revokeAllSessions(person);
         MutableClock.INSTANCE.advance(Duration.ofSeconds(10));
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
     }
@@ -214,10 +214,10 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         startFixedClock();
         Person person = persistPerson("grace-childlogout-" + System.nanoTime());
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
-        String child = refreshTokenUseCase.refresh(tokenA, CLIENT).refreshToken();
+        String child = refreshTokenUseCase.refresh(tokenA, CLIENT, null).refreshToken();
         logoutUseCase.logout(child);
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
     }
@@ -227,12 +227,12 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         startFixedClock();
         Person person = persistPerson("grace-childsession-" + System.nanoTime());
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
-        String child = refreshTokenUseCase.refresh(tokenA, CLIENT).refreshToken();
+        String child = refreshTokenUseCase.refresh(tokenA, CLIENT, null).refreshToken();
         Long childId = refreshTokenRepository.findByTokenHash(com.red_escuela.backend.identity.util.TokenHashUtil.sha256Hex(child))
                 .orElseThrow().getId();
         sessionRevoker.revokeSession(childId, person);
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, CLIENT, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
     }
@@ -243,9 +243,9 @@ class RefreshReuseIT extends AbstractIntegrationTest {
         Person person = persistPerson("grace-noagent-" + System.nanoTime());
         ClientContext noAgent = ClientContext.of(null, "10.0.0.1");
         String tokenA = authTokenIssuer.issueTokens(person).refreshToken();
-        refreshTokenUseCase.refresh(tokenA, noAgent);
+        refreshTokenUseCase.refresh(tokenA, noAgent, null);
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, noAgent)).isInstanceOf(InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokenA, noAgent, null)).isInstanceOf(InvalidRefreshTokenException.class);
 
         assertThat(activeSessions(person)).isZero();
     }

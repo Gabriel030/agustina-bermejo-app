@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
@@ -76,6 +76,7 @@ const SUBJECT_COLUMNS = [
 ];
 
 export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isError, error, onRetry }) {
+  const navigate = useNavigate();
   let body;
   if (isLoading) {
     body = (
@@ -105,6 +106,7 @@ export function StudentCurrentSubjects({ subjects, hasProgram, isLoading, isErro
       <DataTable
         columns={SUBJECT_COLUMNS}
         data={subjects}
+        onRowClick={(subject) => navigate(subjectPath(subject))}
         getRowId={(subject) => subject.id}
         caption="Materias en curso"
         emptyState={emptyState}

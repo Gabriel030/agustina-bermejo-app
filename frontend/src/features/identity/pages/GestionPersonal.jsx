@@ -8,6 +8,8 @@ import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
+import { AccountStatusPill } from '@/features/identity/components/AccountStatusPill';
+import { awaitsInvitation } from '@/features/identity/lib/accountStatus';
 import { formatearFecha } from '@/lib/comisiones';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
@@ -28,7 +30,10 @@ const ETIQUETA_ROL = {
   SUBDIRECTOR: 'Subdirector',
 };
 
+const rolesLabel = (roles) => roles.map((role) => ETIQUETA_ROL[role] ?? role).join(', ');
+
 function createStaffErrorMessage(err) {
+  if (err?.code === 'EMAIL_ALREADY_EXISTS') return 'Ese correo ya lo usa otra persona. Cargá uno distinto.';
   if (err?.code === 'DNI_ALREADY_EXISTS') return 'Ya existe una persona con ese DNI o ese email.';
   if (err?.status === 403) return 'No tenés permiso para dar de alta personal con ese rol.';
   if (err?.status === 400) return 'Revisá los datos: completá los campos obligatorios y usá un email válido.';
@@ -71,6 +76,9 @@ function buildColumns({ withDni }) {
         <div className="flex min-w-0 flex-col whitespace-normal">
           <span className="font-heading text-size-14 font-semibold leading-tight text-ink">{fullName(row.original)}</span>
           <span className="break-all text-size-12 text-ink-faint">{row.original.email}</span>
+          {row.original.status === 'ACTIVE' && awaitsInvitation(row.original) && (
+            <span className="mt-1"><AccountStatusPill status={row.original.accountStatus} /></span>
+          )}
         </div>
       ),
     },
@@ -88,9 +96,9 @@ function buildColumns({ withDni }) {
     {
       id: 'role',
       header: 'Rol',
-      accessorFn: (person) => ETIQUETA_ROL[person.role] ?? person.role,
+      accessorFn: (person) => rolesLabel(person.roles),
       meta: { filterable: true, filterTitle: 'rol' },
-      cell: ({ row }) => <StatusPill tone="neutral">{ETIQUETA_ROL[row.original.role] ?? row.original.role}</StatusPill>,
+      cell: ({ row }) => <StatusPill tone="neutral">{rolesLabel(row.original.roles)}</StatusPill>,
     },
     ...(withDni
       ? []

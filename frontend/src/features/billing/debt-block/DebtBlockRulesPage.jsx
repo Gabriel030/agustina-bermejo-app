@@ -18,6 +18,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useChangeDebtBlockRule, useDebtBlockRules } from '@/features/billing/hooks/useDebtBlock';
+import { SubjectDebtRulesSection } from './SubjectDebtRulesSection';
 import { COUNTABLE_INVOICE_TYPES, DEBT_BLOCK_CONTEXTS, describeCountedTypes, describeRule } from './debtBlockLabels';
 
 const STEPS = [
@@ -301,6 +302,7 @@ export function DebtBlockRulesPage() {
             onDiscard={discardAll}
             onReview={() => !invalid && setStep('confirm')}
           />
+          <SubjectDebtRulesSection />
         </div>
       )}
     </PageContainer>

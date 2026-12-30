@@ -261,6 +261,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
 | `PLAN_CORRECTION_INVALID` | no | `PlanCorrectionInvalidException` | academicstructure |
+| `PLAN_TRANSITION_DECISION_REASON_REQUIRED` | no | `PlanTransitionDecisionReasonRequiredException` | enrollment |
 | `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
 | `PLATFORM_FEEDBACK_REQUEST_INVALID` | no | `PlatformFeedbackRequestInvalidException` | feedback |
 | `PRECEPTOR_ASSIGNMENT_TARGET_INVALID` | no | `PreceptorAssignmentTargetInvalidException` | identity |
@@ -360,6 +361,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
 | `PERMISSION_GRID_FORBIDDEN` | no | `PermissionGridForbiddenException` | identity |
 | `PLAN_MAPPING_NOT_SEGREGATED` | no | `PlanMappingNotSegregatedException` | academicstructure |
+| `PLAN_TRANSITION_NOT_SEGREGATED` | no | `PlanTransitionNotSegregatedException` | enrollment |
 | `REFRESH_CSRF_REJECTED` | no | `RefreshCsrfRejectedException` | identity |
 | `ROLE_NOT_ASSIGNABLE_BY_ACTOR` | no | `RoleNotAssignableByActorException` | identity |
 | `SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN` | no | `SubjectDebtBlockChangeForbiddenException` | academicstructure |
@@ -554,6 +556,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ATTENDANCE_ALREADY_RECORDED` | no | `AttendanceAlreadyRecordedException` | attendance |
 | `ATTENDANCE_CHANGE_REQUEST_NOT_DECIDED` | no | `AttendanceChangeRequestNotDecidedException` | attendance |
 | `ATTENDANCE_DECISION_REVERT_WINDOW_EXPIRED` | no | `AttendanceDecisionRevertWindowExpiredException` | attendance |
+| `ATTENDANCE_JUSTIFICATION_NOT_DECIDED` | no | `AttendanceJustificationNotDecidedException` | attendance |
 | `AUTHORIZATION_PENDING` | no | `AuthorizationPendingException` | billing |
 | `BILLING_ACTIVATION_BLOCKED_BY_COHORTS_WITHOUT_TEMPLATE` | no | `BillingActivationBlockedByCohortsWithoutTemplateException` | platform |
 | `BILLING_CONFIGURATION_FROZEN` | no | `BillingConfigurationFrozenException` | billing |
@@ -659,8 +662,10 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ELECTIVE_GROUP_ALREADY_EXISTS` | no | `ElectiveGroupAlreadyExistsException` | academicstructure |
 | `ELECTIVE_GROUP_IN_USE` | no | `ElectiveGroupInUseException` | academicstructure |
 | `ELECTIVE_RANGE_LOCKED` | no | `ElectiveRangeLockedException` | academicstructure |
+| `EMAIL_ALREADY_VERIFIED` | no | `EmailAlreadyVerifiedException` | identity |
 | `EMAIL_CHANGE_NEEDS_OWNER_EMAIL` | no | `EmailChangeNeedsOwnerEmailException` | identity |
 | `EMAIL_CHANGE_PENDING_BY_OWNER` | no | `EmailChangePendingByOwnerException` | identity |
+| `EMAIL_VERIFICATION_ADDRESS_MISSING` | no | `EmailVerificationAddressMissingException` | identity |
 | `EMPTY_AUDIENCE` | no | `EmptyAudienceException` | notification |
 | `ENROLLMENT_ALREADY_REINSTATED` | no | `EnrollmentAlreadyReinstatedException` | attendance |
 | `ENROLLMENT_FEE_ALREADY_ISSUED` | no | `EnrollmentFeeAlreadyIssuedException` | billing |
@@ -853,7 +858,15 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PLAN_HAS_OPEN_TRANSFER_BATCH` | no | `PlanHasOpenTransferBatchException` | academicstructure |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
 | `PLAN_MAPPING_NOT_SUBMITTED` | no | `PlanMappingNotSubmittedException` | academicstructure |
+| `PLAN_TRANSITION_APPLY_DISABLED` | no | `PlanTransitionApplyDisabledException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_APPROVED` | no | `PlanTransitionBatchNotApprovedException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_EDITABLE` | no | `PlanTransitionBatchNotEditableException` | enrollment |
 | `PLAN_TRANSITION_BATCH_NOT_PREVIEWABLE` | no | `PlanTransitionBatchNotPreviewableException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_PREVIEWED` | no | `PlanTransitionBatchNotPreviewedException` | enrollment |
+| `PLAN_TRANSITION_BATCH_NOT_SUBMITTED` | no | `PlanTransitionBatchNotSubmittedException` | enrollment |
+| `PLAN_TRANSITION_CANDIDATE_BLOCKED` | no | `PlanTransitionCandidateBlockedException` | enrollment |
+| `PLAN_TRANSITION_CANDIDATE_NOT_APPLICABLE` | no | `PlanTransitionCandidateNotApplicableException` | enrollment |
+| `PLAN_TRANSITION_DECISIONS_PENDING` | no | `PlanTransitionDecisionsPendingException` | enrollment |
 | `PLATFORM_FEEDBACK_STATUS_TRANSITION_INVALID` | no | `PlatformFeedbackStatusTransitionInvalidException` | feedback |
 | `POSSIBLE_DUPLICATE_BANK_TRANSFER` | no | `PossibleDuplicateBankTransferException` | billing |
 | `PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS` | no | `PreceptorAssignmentAlreadyExistsException` | identity |
@@ -1083,10 +1096,17 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `UNKNOWN_PERMISSION_ROLE` | no | `UnknownPermissionRoleException` | identity |
 | `UNKNOWN_TEMPLATE_VARIABLE` | no | `UnknownTemplateVariableException` | notification |
 
+### HTTP 423
+
+| Código | Reintentable | Excepción | Módulo |
+|---|---|---|---|
+| `SESSION_LOCKED` | no | `SessionLockedException` | identity |
+
 ### HTTP 429
 
 | Código | Reintentable | Excepción | Módulo |
 |---|---|---|---|
+| `EMAIL_VERIFICATION_RESEND_TOO_SOON` | sí | `EmailVerificationResendTooSoonException` | identity |
 | `FEEDBACK_BACKLOG_FULL` | sí | `FeedbackBacklogFullException` | feedback |
 | `FEEDBACK_RATE_LIMITED` | sí | `FeedbackRateLimitedException` | feedback |
 | `GUARDIAN_CONFIRMATION_RESEND_LIMIT` | sí | `GuardianConfirmationResendLimitException` | identity |
@@ -1185,12 +1205,14 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/attendance/{id}/justification-proof` | `AttendanceController#submitJustificationProof` |
 | POST | `/attendance/{id}/justify` | `AttendanceController#justify` |
 | POST | `/attendance/{id}/reject-justification` | `AttendanceController#rejectJustification` |
+| POST | `/attendance/{id}/revert-justification-decision` | `AttendanceJustificationController#revertJustificationDecision` |
 | POST | `/auth/activate` | `AuthController#activateAccount` |
 | POST | `/auth/activation-token/status` | `AuthController#checkActivationTokenStatus` |
 | POST | `/auth/forgot-password` | `AuthController#forgotPassword` |
 | POST | `/auth/google` | `AuthController#loginWithGoogle` |
 | POST | `/auth/google/register` | `AuthController#registerWithGoogle` |
 | POST | `/auth/legal/guardian-confirmation` | `LegalDocumentController#confirmGuardianAcceptance` |
+| POST | `/auth/lock` | `SessionRelockController#lock` |
 | POST | `/auth/login` | `AuthController#login` |
 | POST | `/auth/logout` | `AuthController#logout` |
 | POST | `/auth/mfa/enrollment/confirm` | `MfaController#confirmEnrollment` |
@@ -1201,6 +1223,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/auth/refresh` | `AuthController#refresh` |
 | POST | `/auth/register` | `AuthController#register` |
 | POST | `/auth/reset-password` | `AuthController#resetPassword` |
+| POST | `/auth/unlock` | `SessionRelockController#unlock` |
 | POST | `/auth/verify-reset-code` | `AuthController#verifyResetCode` |
 | POST | `/authorization-requests/{id}/approve` | `AuthorizationRequestController#approve` |
 | POST | `/authorization-requests/{id}/reject` | `AuthorizationRequestController#reject` |
@@ -1211,6 +1234,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/validation` | `AnnualUpfrontSettingsController#validateChange` |
 | POST | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/changes` | `CollectionReminderSettingsController#proposeOrPublishChange` |
 | POST | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/validation` | `CollectionReminderSettingsController#validateChange` |
+| POST | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/changes` | `ExamRightRuleController#proposeOrPublishChange` |
+| POST | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/validation` | `ExamRightRuleController#validateChange` |
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/changes` | `CollectionReminderScheduleController#proposeGroupChange` |
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/exceptions/{targetId}/changes` | `CollectionReminderScheduleController#proposeExceptionChange` |
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/exceptions/{targetId}/removal` | `CollectionReminderScheduleController#proposeExceptionRemoval` |
@@ -1442,7 +1467,12 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/payments/{paymentId}/chargebacks` | `PaymentReversalController#registerChargeback` |
 | POST | `/payments/{paymentId}/chargebacks/preview` | `PaymentReversalPreviewController#previewChargebackRegistration` |
 | POST | `/plan-transition-batches` | `PlanTransitionBatchController#create` |
+| POST | `/plan-transition-batches/{id}/apply` | `PlanTransitionBatchController#apply` |
+| POST | `/plan-transition-batches/{id}/approve` | `PlanTransitionBatchController#approve` |
+| POST | `/plan-transition-batches/{id}/candidates/{candidateId}/apply` | `PlanTransitionBatchController#applyCandidate` |
 | POST | `/plan-transition-batches/{id}/preview` | `PlanTransitionBatchController#generatePreview` |
+| POST | `/plan-transition-batches/{id}/return` | `PlanTransitionBatchController#returnToReview` |
+| POST | `/plan-transition-batches/{id}/submit` | `PlanTransitionBatchController#submit` |
 | POST | `/platform/event-dead-letters/{publicationId}/replay` | `PlatformEventDeadLetterController#replayEventDeadLetter` |
 | POST | `/preceptor-assignments` | `PreceptorAssignmentController#assign` |
 | POST | `/preceptor-coverage/reassign` | `PreceptorCoverageController#reassign` |
@@ -1524,6 +1554,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/staff/{id}/withdraw` | `StaffController#withdraw` |
 | POST | `/student-discounts/{id}/revocation` | `StudentDiscountController#revokeStudentDiscount` |
 | POST | `/students/{id}/course-enrollments` | `CourseEnrollmentController#enroll` |
+| POST | `/students/{id}/email-verification/resend` | `StudentEmailVerificationController#resend` |
 | POST | `/students/{id}/program-enrollments` | `ProgramEnrollmentController#enroll` |
 | POST | `/students/{id}/reactivate` | `StudentController#reactivate` |
 | POST | `/students/{id}/reset-password` | `StudentController#resetPassword` |

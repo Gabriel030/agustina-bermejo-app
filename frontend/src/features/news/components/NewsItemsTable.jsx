@@ -102,6 +102,7 @@ export function NewsItemsTable({ items, emptyState, onOpen, onMove, canReorder }
     <DataTable
       columns={columns}
       data={items}
+      onRowClick={onOpen}
       getRowId={(item) => String(item.id)}
       initialSorting={[{ id: 'displayOrder', desc: false }]}
       pageSize={STANDARD_PAGE_SIZE}

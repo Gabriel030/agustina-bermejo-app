@@ -1,5 +1,7 @@
 package com.red_escuela.backend.evaluation.usecase.examboard;
 
+import com.red_escuela.backend.shared.module.ExamRightQuote;
+import org.junit.jupiter.api.BeforeEach;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationBlockReason;
 import com.red_escuela.backend.evaluation.dto.ExamBoardRegistrationEligibilityResponse;
 import com.red_escuela.backend.evaluation.specialist.ExamBoardRegistrationManager;
@@ -18,6 +20,11 @@ class GetExamBoardRegistrationEligibilityServiceTest {
 
     private final ExamBoardRegistrationManager manager = mock(ExamBoardRegistrationManager.class);
     private final GetExamBoardRegistrationEligibilityService service = new GetExamBoardRegistrationEligibilityService(manager);
+
+    @BeforeEach
+    void quoteNothing() {
+        when(manager.quoteExamRight(7L, 9L)).thenReturn(ExamRightQuote.notApplicable());
+    }
 
     @Test
     void blockedDecisionBecomesDebtReasonWithTheFigures() {

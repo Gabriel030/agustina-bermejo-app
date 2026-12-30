@@ -60,7 +60,7 @@ class StaffUseCaseTest extends AbstractIntegrationTest {
         entityManager.flush();
 
         SecurityContextHolder.getContext().setAuthentication(
-                new TestingAuthenticationToken(actor.getId().toString(), null));
+                new TestingAuthenticationToken(actor.getId().toString(), null, "ROLE_" + roleName));
     }
 
     private CreateStaffRequest requestParaRol(String dni, String role) {
@@ -98,25 +98,26 @@ class StaffUseCaseTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void directorCreatingATeacherFails() {
+    void directorCreatingATeacherWorks() {
         authenticateAsActor("B0000004", "DIRECTOR");
 
-        assertThatThrownBy(() -> createStaffUseCase.create(requestParaRol("B0000014", "DOCENTE")))
-                .isInstanceOf(RoleNotAssignableByActorException.class);
+        Person created = createStaffUseCase.create(requestParaRol("B0000014", "DOCENTE")).person();
+
+        assertThat(created.getRoles()).extracting(Role::getName).containsExactly("DOCENTE");
     }
 
     @Test
-    void directorCannotEditATeacherAndAdministrativeCan() {
+    void directorAndAdministrativeCanEditATeacher() {
         authenticateAsActor("B0000005", "ADMINISTRATIVO");
-        Person docente = createStaffUseCase.create(requestParaRol("B0000015", "DOCENTE")).person();
+        Person teacher = createStaffUseCase.create(requestParaRol("B0000015", "DOCENTE")).person();
+        UpdateStaffRequest edit = new UpdateStaffRequest("nuevo@example.com", null, null, null, null, null, null, null, null);
 
         authenticateAsActor("B0000006", "DIRECTOR");
-        UpdateStaffRequest edicion = new UpdateStaffRequest("nuevo@example.com", null, null, null, null, null, null, null, null);
-        assertThatThrownBy(() -> updateStaffUseCase.update(new UpdateStaffCommand(docente.getId(), edicion)))
-                .isInstanceOf(RoleNotAssignableByActorException.class);
-
+        Person editedByDirector = updateStaffUseCase.update(new UpdateStaffCommand(teacher.getId(), edit)).person();
         authenticateAsActor("B0000007", "ADMINISTRATIVO");
-        Person editado = updateStaffUseCase.update(new UpdateStaffCommand(docente.getId(), edicion)).person();
-        assertThat(editado.emailValue()).isEqualTo(docente.emailValue());
+        Person editedByAdministrative = updateStaffUseCase.update(new UpdateStaffCommand(teacher.getId(), edit)).person();
+
+        assertThat(editedByDirector.emailValue()).isEqualTo(teacher.emailValue());
+        assertThat(editedByAdministrative.emailValue()).isEqualTo(teacher.emailValue());
     }
 }

@@ -723,6 +723,23 @@ class EnrollmentPaymentStandingIT extends AbstractLateFeeScenarioIT {
     }
 
     @Test
+    @Tag("D-337")
+    @Tag("D-337")
+    void theStudentIsToldOnceWithTheOverdueAmountOnTheDayTheEnrollmentIsSuspended() {
+        arrange(YEAR);
+        overdueInstallmentDueOn(d(YEAR, 5, 10));
+
+        evaluate(d(YEAR, 5, 20));
+        evaluate(d(YEAR, 6, 1));
+        evaluate(d(YEAR, 6, 2));
+
+        assertThat(statusOf(enrollment.getId())).isEqualTo(EnrollmentPaymentStatus.SUSPENDED);
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(20)).untilAsserted(() -> assertThat(jdbc.queryForList(
+                "select message from notification where type = 'SUSPENSION_APPLIED' and related_entity_id = ?", String.class, enrollment.getId()))
+                .singleElement().asString().contains("ARS 100.000,00"));
+    }
+
+    @Test
     @Tag("D-490")
     @Tag("D-473")
     void aChargebackBetweenTheCutoffAndTheFirstOfTheMonthRunDoesNotSuspendWhoPaidOnTime() {

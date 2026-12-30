@@ -258,7 +258,7 @@ class PasswordResetTest extends AbstractIntegrationTest {
         String exchangeToken = verifyResetCodeUseCase.verify(new VerifyResetCodeCommand("sesiones1@example.com", "999999"));
         resetPasswordUseCase.reset(new ResetPasswordCommand(exchangeToken, "Nueva123"));
 
-        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokens.refreshToken(), ClientContext.of("test-agent", "127.0.0.1")))
+        assertThatThrownBy(() -> refreshTokenUseCase.refresh(tokens.refreshToken(), ClientContext.of("test-agent", "127.0.0.1"), null))
                 .isInstanceOf(InvalidRefreshTokenException.class);
     }
 }

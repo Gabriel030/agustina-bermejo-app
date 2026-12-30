@@ -10,6 +10,7 @@ import { todayIsoDate } from '@/lib/billing';
 import { ManualIssuanceSimulationPanel } from './ManualIssuanceSimulationPanel';
 import { MonthlyRunPage } from './MonthlyRunPage';
 import { currentPeriod, formatPeriod, isNightlyCompletedOn, isSimulationValid, summarizeSimulation } from './monthlyRunLabels';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 const PERIOD = currentPeriod();
@@ -87,6 +88,7 @@ function mockBackend({ runs = [], nightlyRuns = [nightly()], simulation = simula
 }
 
 async function openSimulation() {
+  server.use(permissionsOf(() => auth.roles));
   renderWithProviders(
     <>
       <MonthlyRunPage />
@@ -115,7 +117,8 @@ describe('manual issuance simulation panel', () => {
   it('shows no due date for an item without one', async () => {
     mockBackend();
     const simulation = { data: simulationResponse({ lines: [line({ dueDate: null })] }), isPending: false, isError: false };
-    renderWithProviders(<ManualIssuanceSimulationPanel period={PERIOD} run={null} isCurrentPeriod isDirector simulation={simulation} onRerun={() => {}} onClose={() => {}} onIssued={() => {}} />);
+    server.use(permissionsOf(() => auth.roles));
+    renderWithProviders(<ManualIssuanceSimulationPanel period={PERIOD} run={null} isCurrentPeriod canIssueManually simulation={simulation} onRerun={() => {}} onClose={() => {}} onIssued={() => {}} />);
 
     await userEvent.click(screen.getByText('Ver detalle por inscripción'));
     expect(screen.getAllByText('Sin vencimiento').length).toBeGreaterThan(1);
@@ -241,6 +244,7 @@ describe('manual issuance confirmation dialog', () => {
         return HttpResponse.json(realRun(), { status: 201 });
       },
     });
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<MonthlyRunPage />);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ejecutar emisión ahora' }));

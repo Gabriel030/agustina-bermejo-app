@@ -139,6 +139,17 @@ public class Person {
         return googleSubjectId != null && (password == null || password.isBlank());
     }
 
+    public AccountStatus accountStatus(LocalDateTime now) {
+        boolean hasPassword = password != null && !password.isBlank();
+        if (hasPassword ? !mustChangePassword : googleSubjectId != null) {
+            return AccountStatus.ACTIVE;
+        }
+        if (hasPassword && temporaryPasswordExpiresAt != null && temporaryPasswordExpiresAt.isAfter(now)) {
+            return AccountStatus.INVITATION_PENDING;
+        }
+        return AccountStatus.NEVER_SIGNED_IN;
+    }
+
     public boolean isEmailEditableByStaff() {
         return googleSubjectId == null || (password != null && !password.isBlank());
     }

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { errorBody } from '@/test/fixtures/errors';
 import { toast } from '@/components/ui/toast-store';
 import { DebtBlockExceptionsSection } from './DebtBlockExceptionsSection';
@@ -67,7 +68,8 @@ describe('DebtBlockExceptionsSection', () => {
 
   it('disables the revocation of an exception granted by the director, with the reason, for the administrative', async () => {
     useExceptions([exception({ grantedByDirector: true })]);
-    renderWithProviders(<DebtBlockExceptionsSection studentId={7} roleBase="administrativo" />);
+    server.use(permissionsOf(() => ['administrativo']));
+    renderWithProviders(<DebtBlockExceptionsSection studentId={7} />);
 
     const revoke = await screen.findByRole('button', { name: /Revocar habilitación/ });
 
@@ -77,7 +79,8 @@ describe('DebtBlockExceptionsSection', () => {
 
   it('lets the subdirector revoke an exception granted by the director', async () => {
     useExceptions([exception({ grantedByDirector: true })]);
-    renderWithProviders(<DebtBlockExceptionsSection studentId={7} roleBase="subdirector" />);
+    server.use(permissionsOf(() => ['subdirector']));
+    renderWithProviders(<DebtBlockExceptionsSection studentId={7} />);
 
     expect(await screen.findByRole('button', { name: /Revocar habilitación/ })).toBeEnabled();
   });

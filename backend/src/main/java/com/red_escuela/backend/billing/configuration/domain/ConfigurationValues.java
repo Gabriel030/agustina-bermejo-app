@@ -16,11 +16,12 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = CollectionReminderSettings.class, name = "COLLECTION_REMINDERS"),
         @JsonSubTypes.Type(value = BillingDashboardGoals.class, name = "BILLING_DASHBOARD_GOALS"),
         @JsonSubTypes.Type(value = ProgramReminderSchedule.class, name = "PROGRAM_REMINDER_SCHEDULE"),
-        @JsonSubTypes.Type(value = CourseReminderSchedule.class, name = "COURSE_REMINDER_SCHEDULE")
+        @JsonSubTypes.Type(value = CourseReminderSchedule.class, name = "COURSE_REMINDER_SCHEDULE"),
+        @JsonSubTypes.Type(value = ExamRightRule.class, name = "EXAM_RIGHT")
 })
 public sealed interface ConfigurationValues
         permits YearBillingTerms, CohortEntryDiscount, LatePaymentTerms, IssuanceSettings, AllocationSettings, AnnualUpfrontSettings, CourseTerms, IrregularTermTypes, CollectionReminderSettings,
-        BillingDashboardGoals, ProgramReminderSchedule, CourseReminderSchedule {
+        BillingDashboardGoals, ProgramReminderSchedule, CourseReminderSchedule, ExamRightRule {
 
     ConfigurationScope scope();
 
