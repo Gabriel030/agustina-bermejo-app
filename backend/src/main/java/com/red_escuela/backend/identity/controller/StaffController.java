@@ -90,14 +90,14 @@ public class StaffController {
     @RequiresPermission(code = "identity.create_staff")
     public StaffResponse createStaff(@Valid @RequestBody CreateStaffRequest request) {
         StaffUseCaseResult result = createStaffUseCase.create(request);
-        return StaffResponse.from(result.person(), result.role());
+        return StaffResponse.from(result.person(), result.roles());
     }
 
     @PutMapping("/{id}")
     @RequiresPermission(code = "identity.update_staff")
     public StaffResponse updateStaff(@PathVariable Long id, @Valid @RequestBody UpdateStaffRequest request) {
         StaffUseCaseResult result = updateStaffUseCase.update(new UpdateStaffCommand(id, request));
-        return StaffResponse.from(result.person(), result.role());
+        return StaffResponse.from(result.person(), result.roles());
     }
 
     @GetMapping
@@ -108,7 +108,7 @@ public class StaffController {
             @RequestParam(required = false) String search) {
         return listStaffUseCase.list(new ListStaffCommand(role, status, search))
                 .stream()
-                .map(item -> StaffResponse.from(item.staff().person(), item.staff().role(), item.lastAccessAt()))
+                .map(item -> StaffResponse.from(item.staff().person(), item.staff().roles(), item.lastAccessAt()))
                 .toList();
     }
 
@@ -116,7 +116,7 @@ public class StaffController {
     @RequiresPermission(code = "identity.read_staff")
     public StaffRecordResponse getRecord(@PathVariable Long id) {
         var result = getStaffRecordUseCase.getRecord(id);
-        return StaffRecordResponse.from(result.person(), result.role(), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
+        return StaffRecordResponse.from(result.person(), result.roles(), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
     }
 
     @PostMapping("/{id}/withdraw")
@@ -133,19 +133,20 @@ public class StaffController {
         reactivateStaffUseCase.reactivate(id);
     }
 
-    @PutMapping("/{id}/role")
-    @Operation(description = "Repetir el mismo cambio responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS")
+    @PutMapping("/{id}/roles")
+    @Operation(description = "Fija el conjunto de roles de personal. Repetir el mismo conjunto responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS")
     @RequiresPermission(code = "identity.change_staff_role")
-    public StaffResponse changeRole(@PathVariable Long id, @Valid @RequestBody ChangeStaffRoleRequest request) {
+    public StaffResponse changeRoles(@PathVariable Long id, @Valid @RequestBody ChangeStaffRoleRequest request) {
         StaffUseCaseResult result = changeStaffRoleUseCase.changeRole(new ChangeStaffRoleCommand(id, request));
-        return StaffResponse.from(result.person(), result.role());
+        return StaffResponse.from(result.person(), result.roles());
     }
 
     @GetMapping("/role-change-impact")
     @RequiresPermission(code = "identity.change_staff_role")
-    public StaffRoleChangeImpactResponse getRoleChangeImpact(@RequestParam String fromRole, @RequestParam String toRole,
+    public StaffRoleChangeImpactResponse getRoleChangeImpact(@RequestParam List<String> fromRoles,
+                                                             @RequestParam List<String> toRoles,
                                                              @RequestParam(required = false) Long personId) {
-        return getStaffRoleChangeImpactUseCase.get(fromRole, toRole, personId);
+        return getStaffRoleChangeImpactUseCase.get(fromRoles, toRoles, personId);
     }
 
     @PostMapping("/{id}/reset-password")

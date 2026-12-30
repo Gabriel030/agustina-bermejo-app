@@ -147,7 +147,7 @@ describe('PeopleSearch', () => {
     mockAccess({ students: true, prospects: false, staff: true });
     mockSearch({
       students: { items: [{ ...JIMENA, firstName: 'Silvia', lastName: 'Doble' }], total: 1 },
-      staff: { items: [{ id: 50, firstName: 'Silvia', lastName: 'Doble', role: 'PRECEPTOR' }], total: 1 },
+      staff: { items: [{ id: 50, firstName: 'Silvia', lastName: 'Doble', roles: ['PRECEPTOR'] }], total: 1 },
     });
     const user = setup();
     await openAndType(user, 'doble');
@@ -160,7 +160,7 @@ describe('PeopleSearch', () => {
     mockAccess({ students: true, prospects: false, staff: true });
     mockSearch({
       students: { items: [LUCIA], total: 1 },
-      staff: { items: [{ id: 50, firstName: 'Marta', lastName: 'Gómez', role: 'DOCENTE' }], total: 1 },
+      staff: { items: [{ id: 50, firstName: 'Marta', lastName: 'Gómez', roles: ['DOCENTE'] }], total: 1 },
     });
     const user = setup();
     await openAndType(user, '38112045');
@@ -170,7 +170,7 @@ describe('PeopleSearch', () => {
 
   it('opensTheStaffFicha', async () => {
     mockAccess({ students: false, prospects: false, staff: true });
-    mockSearch({ staff: { items: [{ id: 50, firstName: 'Marta', lastName: 'Gómez', role: 'DOCENTE' }], total: 1 } });
+    mockSearch({ staff: { items: [{ id: 50, firstName: 'Marta', lastName: 'Gómez', roles: ['DOCENTE'] }], total: 1 } });
     const user = setup();
     await openAndType(user, 'gomez');
     await user.click(await screen.findByText('Gómez, Marta'));

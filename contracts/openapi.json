@@ -5031,13 +5031,18 @@
             "minLength" : 0,
             "type" : "string"
           },
-          "role" : {
-            "maxLength" : 50,
-            "minLength" : 0,
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "maxLength" : 50,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
           }
         },
-        "required" : [ "reason", "role" ],
+        "required" : [ "reason", "roles" ],
         "type" : "object"
       },
       "ChangeSubjectDebtBlockRequest" : {
@@ -17641,7 +17646,8 @@
       "MonetaryAdjustmentRequest" : {
         "properties" : {
           "amount" : {
-            "$ref" : "#/components/schemas/Money"
+            "$ref" : "#/components/schemas/Money",
+            "description" : "Obligatorio con type NOMINAL; no se envía con PROPORTIONAL"
           },
           "ratePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
@@ -17654,7 +17660,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amount", "ratePercent", "type" ],
+        "required" : [ "type" ],
         "type" : "object"
       },
       "Money" : {
@@ -28513,8 +28519,11 @@
           "nombre" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "status" : {
             "type" : "string"
@@ -28526,7 +28535,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "authProvider", "dni", "documentType", "domicilio", "email", "emailVerified", "failedLoginAttempts", "id", "lockedUntil", "nombre", "role", "status", "telefono", "username" ],
+        "required" : [ "apellido", "authProvider", "dni", "documentType", "domicilio", "email", "emailVerified", "failedLoginAttempts", "id", "lockedUntil", "nombre", "roles", "status", "telefono", "username" ],
         "type" : "object"
       },
       "StaffResponse" : {
@@ -28561,8 +28570,11 @@
           "nombre" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "status" : {
             "type" : "string"
@@ -28574,13 +28586,16 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "createdAt", "dni", "email", "id", "lastAccessAt", "nombre", "role", "status", "telefono", "username" ],
+        "required" : [ "apellido", "createdAt", "dni", "email", "id", "lastAccessAt", "nombre", "roles", "status", "telefono", "username" ],
         "type" : "object"
       },
       "StaffRoleChangeImpactResponse" : {
         "properties" : {
-          "fromRole" : {
-            "type" : "string"
+          "fromRoles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "gainedPermissions" : {
             "items" : {
@@ -28604,11 +28619,14 @@
             },
             "type" : "array"
           },
-          "toRole" : {
-            "type" : "string"
+          "toRoles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "fromRole", "gainedPermissions", "lostPermissions", "teachingAssignmentCount", "teachingAssignments", "toRole" ],
+        "required" : [ "fromRoles", "gainedPermissions", "lostPermissions", "teachingAssignmentCount", "teachingAssignments", "toRoles" ],
         "type" : "object"
       },
       "StaffSearchItemResponse" : {
@@ -28623,11 +28641,14 @@
           "lastName" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "firstName", "id", "lastName", "role" ],
+        "required" : [ "firstName", "id", "lastName", "roles" ],
         "type" : "object"
       },
       "StaffTeachingAssignmentResponse" : {
@@ -179632,17 +179653,23 @@
         "operationId" : "Staff_getRoleChangeImpact",
         "parameters" : [ {
           "in" : "query",
-          "name" : "fromRole",
+          "name" : "fromRoles",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",
-          "name" : "toRole",
+          "name" : "toRoles",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",
@@ -180820,10 +180847,10 @@
         "tags" : [ "staff-controller" ]
       }
     },
-    "/staff/{id}/role" : {
+    "/staff/{id}/roles" : {
       "put" : {
-        "description" : "Repetir el mismo cambio responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS",
-        "operationId" : "Staff_changeRole",
+        "description" : "Fija el conjunto de roles de personal. Repetir el mismo conjunto responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS",
+        "operationId" : "Staff_changeRoles",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",

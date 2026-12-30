@@ -19,7 +19,7 @@ import { awaitsInvitation } from '@/features/identity/lib/accountStatus';
 import { ResetPasswordModal } from '@/features/identity/components/ResetPasswordModal';
 import { EditarPersonalModal } from '@/features/identity/components/EditarPersonalModal';
 import { confirmationDeadlineLabel } from '@/features/identity/emailChange';
-import { canManageStaffRole } from '@/features/identity/staffRoles';
+import { canManageStaffRoles } from '@/features/identity/staffRoles';
 import { PersonPasskeysSection } from '@/features/identity/components/passkeys/PersonPasskeysSection';
 
 function staffActionErrorMessage(err, fallback) {
@@ -61,7 +61,7 @@ export function LegajoPersonal() {
   const [pendingEmail, setPendingEmail] = useState(null);
   const [resetBlocked, setResetBlocked] = useState(false);
 
-  const puedeAccionar = !!legajo && canManageStaffRole(usuario?.roles, legajo.role);
+  const puedeAccionar = !!legajo && canManageStaffRoles(usuario?.roles, legajo.roles);
 
   const withdrawMutation = useWithdrawPersonal(id);
   const reactivarMutation = useReactivarPersonal(id);
@@ -83,7 +83,7 @@ export function LegajoPersonal() {
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span>
-              {ETIQUETA_ROL[legajo.role] ?? legajo.role} · DNI {legajo.dni}
+              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? role).join(', ')} · DNI {legajo.dni}
             </span>
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
             {legajo.status === 'ACTIVE' && <AccountStatusPill status={legajo.accountStatus} />}

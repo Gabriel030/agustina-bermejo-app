@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.usecase.staff;
 
+import java.util.List;
 import com.red_escuela.backend.identity.dto.CreateStaffRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.service.CreateStaffTransaction;
@@ -16,6 +17,6 @@ public class CreateStaffService implements CreateStaffUseCase {
     @Override
     public StaffUseCaseResult create(CreateStaffRequest request) {
         Person person = createStaffTransaction.create(request);
-        return new StaffUseCaseResult(person, request.role());
+        return new StaffUseCaseResult(person, List.of(request.role()));
     }
 }

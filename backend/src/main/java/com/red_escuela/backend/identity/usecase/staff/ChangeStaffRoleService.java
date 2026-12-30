@@ -15,6 +15,6 @@ public class ChangeStaffRoleService implements ChangeStaffRoleUseCase {
     @Override
     public StaffUseCaseResult changeRole(ChangeStaffRoleCommand command) {
         UpdatedStaff updated = changeStaffRoleTransaction.changeRole(command.personId(), command.request());
-        return new StaffUseCaseResult(updated.person(), updated.role());
+        return new StaffUseCaseResult(updated.person(), updated.roles());
     }
 }

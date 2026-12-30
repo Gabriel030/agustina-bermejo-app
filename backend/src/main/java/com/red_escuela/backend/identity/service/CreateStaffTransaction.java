@@ -5,6 +5,7 @@ import com.red_escuela.backend.identity.dto.CreateStaffRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.DniAlreadyExistsException;
+import com.red_escuela.backend.identity.exception.EmailAlreadyExistsException;
 import com.red_escuela.backend.identity.exception.InvalidStaffRoleException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
@@ -12,6 +13,7 @@ import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
 import com.red_escuela.backend.identity.specialist.PersonFactory;
 import com.red_escuela.backend.identity.specialist.StaffInstructorProfileCreator;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
+import com.red_escuela.backend.shared.domain.EmailAddress;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +49,9 @@ public class CreateStaffTransaction {
                 .filter(Role::isAssignableStaff)
                 .orElseThrow(() -> new InvalidStaffRoleException(requestedRole));
         staffRoleAssignmentPolicy.requireCanAssign(requestedRole);
+        if (personRepository.findByEmail(EmailAddress.of(request.email())).isPresent()) {
+            throw new EmailAlreadyExistsException(request.email());
+        }
 
         Person person = personFactory.createBasePerson(request.nombre(), request.apellido(), request.email());
         person.changeDocument(request.documentType(), request.dni());
