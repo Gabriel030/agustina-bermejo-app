@@ -20,6 +20,7 @@ import { SectionScheduleRequestAction } from '@/features/academic-structure/comp
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionPendingScheduleNotice } from '@/features/academic-structure/components/SectionPendingScheduleNotice';
 import { ProgramFicha } from '@/features/academic-structure/components/ProgramFicha';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 
 const CICLO_STATUS_CONFIG = {
   DRAFT: { label: 'En construcción', tone: 'neutral' },
@@ -257,6 +258,13 @@ export function PreceptorDetalleCarrera() {
       )}
       back={{ to: `${basePath}/oferta-academica?tab=carreras`, label: 'Oferta académica' }}
     >
+      <OfferingImageCard
+        resource="programs"
+        id={programaId}
+        imageUrl={programa.imageUrl}
+        permission="academicstructure.manage_programs"
+      />
+
       <div id="ciclos" className="flex flex-col gap-4">
         <div className="flex gap-2 border-b border-surface-border pb-2">
           <ChoiceChip tone="text" selected={!verAnteriores} onClick={() => setVerAnteriores(false)}>

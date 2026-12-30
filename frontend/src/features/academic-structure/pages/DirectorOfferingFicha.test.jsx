@@ -189,4 +189,25 @@ describe('director offering record', () => {
     const violations = takeContractDeviations().flatMap((deviation) => deviation.violations);
     expect(violations.filter((violation) => !violation.includes('/registration'))).toEqual([]);
   });
+
+  it('letsTheDirectorUploadTheImageFromBothRecords', async () => {
+    const program = renderProgram();
+    expect(await screen.findByRole('button', { name: 'Subir imagen' })).toBeInTheDocument();
+    program.unmount();
+
+    renderCourse();
+    expect(await screen.findByRole('button', { name: 'Subir imagen' })).toBeInTheDocument();
+  });
+
+  it('showsThePreceptorTheImageWithoutOfferingToChangeIt', async () => {
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [] })),
+      http.get(`${API}/programs/6`, () => HttpResponse.json({ ...PROGRAM, imageUrl: '/public/offering-images/program.jpg' })),
+    );
+    renderProgram('preceptor');
+
+    expect(await screen.findByTestId('offering-image')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cambiar imagen' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quitar' })).not.toBeInTheDocument();
+  });
 });
