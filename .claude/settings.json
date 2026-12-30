@@ -55,6 +55,17 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": "Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Validando reserva de migración...",
+            "timeout": 60,
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/next-migration.sh\" --hook"
+          }
+        ]
+      },
+      {
         "matcher": "Bash",
         "hooks": [
           {
