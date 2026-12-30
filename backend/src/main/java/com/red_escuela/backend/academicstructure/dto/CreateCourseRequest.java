@@ -5,6 +5,7 @@ import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Positive;
 import org.springframework.lang.Nullable;
 
@@ -22,7 +23,18 @@ public record CreateCourseRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime registrationStart, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime registrationEnd, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Currency currency,
         @Nullable @Positive(message = "La carga horaria debe ser mayor a cero") Integer durationHours,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<Long> responsiblePreceptorIds,
-        @Nullable CatalogArea area) {
+        @Nullable CatalogArea area,
+        @Nullable @Size(max = 200) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String awardedTitle,
+        @Nullable @Size(max = 5000) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String audienceAndOutcomes,
+        @Nullable @Size(max = 5000) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String admissionRequirements) {
+
+    public CreateCourseRequest(String name, Long termId, String schedule, Integer capacity, Money price,
+                               Integer durationMonths, TeachingMode teachingMode,
+                               LocalDateTime registrationStart, LocalDateTime registrationEnd, Currency currency,
+                               Integer durationHours, List<Long> responsiblePreceptorIds, CatalogArea area) {
+        this(name, termId, schedule, capacity, price, durationMonths, teachingMode, registrationStart, registrationEnd,
+                currency, durationHours, responsiblePreceptorIds, area, null, null, null);
+    }
 
     public CreateCourseRequest(String name, Long termId, String schedule, Integer capacity, Money price,
                                Integer durationMonths, TeachingMode teachingMode,

@@ -87,6 +87,52 @@ class CourseServiceIT extends AbstractIntegrationTest {
         return courseService.create(request(name, ars("1000"), null, OPENING, CLOSING));
     }
 
+    private CreateCourseRequest requestWithSheet(String title, String audience, String requirements) {
+        return new CreateCourseRequest("Con ficha", term.getId(), "Lunes 18hs", 30, ars("1000"), 6, TeachingMode.ONLINE, null, null,
+                null, null, java.util.List.of(preceptors.createPreceptorId()), null, title, audience, requirements);
+    }
+
+    @Test
+    void sheetTextsAreStoredTrimmedOnCreate() {
+        Course course = courseService.create(requestWithSheet("  Operador Contable  ", "Para quienes recién empiezan", "Secundario completo"));
+
+        assertThat(course.getAwardedTitle()).isEqualTo("Operador Contable");
+        assertThat(course.getAudienceAndOutcomes()).isEqualTo("Para quienes recién empiezan");
+        assertThat(course.getAdmissionRequirements()).isEqualTo("Secundario completo");
+    }
+
+    @Test
+    void sheetTextsStayEmptyWhenNotSent() {
+        Course course = createCourse("Sin ficha");
+
+        assertThat(course.getAwardedTitle()).isNull();
+        assertThat(course.getAudienceAndOutcomes()).isNull();
+        assertThat(course.getAdmissionRequirements()).isNull();
+    }
+
+    @Test
+    void updatingWithoutSheetTextsKeepsThem() {
+        Course course = courseService.create(requestWithSheet("Operador", "Público", "Requisitos"));
+
+        Course updated = courseService.update(course.getId(), new UpdateCourseRequest("Otro nombre", null, null, null, null, null, null, null));
+
+        assertThat(updated.getAwardedTitle()).isEqualTo("Operador");
+        assertThat(updated.getAudienceAndOutcomes()).isEqualTo("Público");
+        assertThat(updated.getAdmissionRequirements()).isEqualTo("Requisitos");
+    }
+
+    @Test
+    void updatingSheetTextsReplacesThemAndBlankClearsThem() {
+        Course course = courseService.create(requestWithSheet("Operador", "Público", "Requisitos"));
+
+        Course updated = courseService.update(course.getId(), new UpdateCourseRequest(null, null, null, null, null, null, null, null,
+                null, null, "Analista", "   ", "Nuevos requisitos"));
+
+        assertThat(updated.getAwardedTitle()).isEqualTo("Analista");
+        assertThat(updated.getAudienceAndOutcomes()).isNull();
+        assertThat(updated.getAdmissionRequirements()).isEqualTo("Nuevos requisitos");
+    }
+
     @Test
     void aCourseWithAPriceAndNoCurrencyDefaultsToPesosAndStartsActive() {
         Course course = courseService.create(request("Con precio", ars("1000"), null, null, null));

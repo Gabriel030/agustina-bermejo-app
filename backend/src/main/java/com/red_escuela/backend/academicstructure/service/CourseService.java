@@ -71,6 +71,9 @@ public class CourseService {
                 .isActive(StatusType.ACTIVE)
                 .currency(currency)
                 .catalogArea(request.area())
+                .awardedTitle(textOrNull(request.awardedTitle()))
+                .audienceAndOutcomes(textOrNull(request.audienceAndOutcomes()))
+                .admissionRequirements(textOrNull(request.admissionRequirements()))
                 .build();
         course.requireValidRegistrationWindow();
         Course saved = courseRepository.save(course);
@@ -98,6 +101,9 @@ public class CourseService {
         Optional.ofNullable(request.registrationStart()).ifPresent(course::setRegistrationStart);
         Optional.ofNullable(request.registrationEnd()).ifPresent(course::setRegistrationEnd);
         Optional.ofNullable(request.area()).ifPresent(course::assignCatalogArea);
+        Optional.ofNullable(request.awardedTitle()).ifPresent(text -> course.setAwardedTitle(textOrNull(text)));
+        Optional.ofNullable(request.audienceAndOutcomes()).ifPresent(text -> course.setAudienceAndOutcomes(textOrNull(text)));
+        Optional.ofNullable(request.admissionRequirements()).ifPresent(text -> course.setAdmissionRequirements(textOrNull(text)));
         course.requireValidRegistrationWindow();
         Course saved = courseRepository.save(course);
         capacityChangeEvents.courseChanged(saved.getId(), previousCapacity, saved.getCapacity());
@@ -114,6 +120,10 @@ public class CourseService {
         }
         Person actor = currentPersonService.resolveCurrentPerson();
         offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofCourse(course.getId()), OfferingFee.MONTHLY_INSTALLMENT, requested, actor.getId());
+    }
+
+    private static String textOrNull(String text) {
+        return text == null || text.isBlank() ? null : text.trim();
     }
 
     public List<Course> list(StatusType status, Boolean visibleInCatalog) {

@@ -153,6 +153,15 @@ public class Course {
     @Column(name = "duration_hours")
     private Integer durationHours;
 
+    @Column(name = "awarded_title", length = 200)
+    private String awardedTitle;
+
+    @Column(name = "audience_and_outcomes", columnDefinition = "TEXT")
+    private String audienceAndOutcomes;
+
+    @Column(name = "admission_requirements", columnDefinition = "TEXT")
+    private String admissionRequirements;
+
     public void assignCatalogArea(CatalogArea area) {
         this.catalogArea = area;
     }
