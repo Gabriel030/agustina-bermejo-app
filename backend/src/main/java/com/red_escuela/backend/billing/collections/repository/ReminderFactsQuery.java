@@ -117,4 +117,22 @@ public class ReminderFactsQuery {
 
     public record StudentPersonRow(Long studentId, Long personId) {
     }
+
+    public List<InvoiceEnrollmentRow> findEnrollmentsOfInvoices(Collection<Long> invoiceIds) {
+        if (invoiceIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query("""
+                select invoice_id, program_enrollment_id, course_enrollment_id
+                from invoice_line
+                where invoice_id in (:invoiceIds)
+                  and (program_enrollment_id is not null or course_enrollment_id is not null)
+                order by invoice_id, id
+                """, new MapSqlParameterSource().addValue("invoiceIds", invoiceIds),
+                (rs, rowNumber) -> new InvoiceEnrollmentRow(rs.getLong("invoice_id"), rs.getObject("program_enrollment_id", Long.class),
+                        rs.getObject("course_enrollment_id", Long.class)));
+    }
+
+    public record InvoiceEnrollmentRow(Long invoiceId, Long programEnrollmentId, Long courseEnrollmentId) {
+    }
 }

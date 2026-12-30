@@ -1,5 +1,6 @@
 package com.red_escuela.backend.notification.specialist;
 
+import com.red_escuela.backend.billing.api.ReminderPolicyEmailSettingsQuery;
 import com.red_escuela.backend.billing.api.CollectionReminderApplicabilityQuery;
 import com.red_escuela.backend.billing.api.CollectionReminderEmailsQuery;
 import com.red_escuela.backend.billing.api.StoredReminderEmails;
@@ -46,14 +47,16 @@ class CollectionReminderEmailDispatchSourceTest {
     private CollectionReminderEmailsQuery emails;
     private NotificationPreferenceFinder preferences;
     private CollectionReminderEmailDispatchSource source;
+    private ReminderPolicyEmailSettingsQuery policySettings;
 
     @BeforeEach
     void setUp() {
         applicability = mock(CollectionReminderApplicabilityQuery.class);
         emails = mock(CollectionReminderEmailsQuery.class);
         preferences = mock(NotificationPreferenceFinder.class);
+        policySettings = mock(ReminderPolicyEmailSettingsQuery.class);
         when(preferences.isPreDueReminderEmailEnabled(PERSON_ID)).thenReturn(true);
-        source = new CollectionReminderEmailDispatchSource(applicability, emails, preferences, new CollectionReminderMessageComposer());
+        source = new CollectionReminderEmailDispatchSource(applicability, emails, preferences, new CollectionReminderMessageComposer(), policySettings);
     }
 
     private static PlannedReminderMessage mixedDigest() {

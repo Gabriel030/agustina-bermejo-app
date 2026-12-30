@@ -1,5 +1,8 @@
 package com.red_escuela.backend.billing.configuration.service;
 
+import com.red_escuela.backend.billing.api.ReminderPolicyEmailSettingsQuery;
+import com.red_escuela.backend.billing.api.ReminderPolicyWindow;
+import java.time.LocalTime;
 import com.red_escuela.backend.billing.configuration.domain.ConfigurationTopic;
 import com.red_escuela.backend.billing.configuration.domain.ConfigurationValues;
 import com.red_escuela.backend.billing.configuration.domain.ProgramReminderSchedule;
@@ -137,6 +140,9 @@ class ReminderScheduleResolutionIT extends AbstractIntegrationTest {
                 MARCH_FOURTH);
         publish(ConfigurationTopic.ofReminderScheduleException(TeachingGroup.PROGRAMS, nursingId), programSchedule(4, ReminderSendingOverrides.none()), MARCH_FOURTH);
     }
+
+    @Autowired
+    private ReminderPolicyEmailSettingsQuery policySettings;
 
     @Test
     @Tag("D-368")
@@ -286,5 +292,21 @@ class ReminderScheduleResolutionIT extends AbstractIntegrationTest {
     private int beforeDueDaysOn(LocalDate date) {
         return reader.reminderScheduleFor(new ReminderScheduleTarget(TeachingGroup.PROGRAMS, null), date).notices().stream()
                 .filter(notice -> notice.noticeKey().equals("before-due")).findFirst().orElseThrow().offsetDays();
+    }
+    @Test
+    @Tag("D-369")
+    void theWindowOfAnExceptionAndTheCapOfItsGroupReachTheSendingOfMails() {
+        publish(ConfigurationTopic.ofReminderScheduleGroup(TeachingGroup.PROGRAMS),
+                programSchedule(5, new ReminderSendingOverrides(null, null, LocalTime.of(9, 0), LocalTime.of(11, 0), 200, null, null)), MARCH_FOURTH);
+        publish(ConfigurationTopic.ofReminderScheduleException(TeachingGroup.PROGRAMS, nursingId),
+                programSchedule(4, new ReminderSendingOverrides(null, null, LocalTime.of(10, 0), LocalTime.of(12, 0), null, null, null)), MARCH_FOURTH);
+        ReminderScheduleTarget nursing = new ReminderScheduleTarget(TeachingGroup.PROGRAMS, nursingId);
+
+        assertThat(reader.reminderScheduleFor(nursing, MARCH_FOURTH).settings().emailWindowStart()).isEqualTo(LocalTime.of(10, 0));
+        assertThat(reader.findDailyEmailCapScope(nursing, MARCH_FOURTH))
+                .contains(ConfigurationTopic.ofReminderScheduleGroup(TeachingGroup.PROGRAMS).scope().name() + ":"
+                        + ConfigurationTopic.ofReminderScheduleGroup(TeachingGroup.PROGRAMS).key());
+        assertThat(policySettings.policyWindowsEffectiveOn(MARCH_FOURTH))
+                .contains(new ReminderPolicyWindow(LocalTime.of(10, 0), LocalTime.of(12, 0)));
     }
 }

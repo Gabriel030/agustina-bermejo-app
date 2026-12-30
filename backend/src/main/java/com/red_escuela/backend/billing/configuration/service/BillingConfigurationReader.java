@@ -141,6 +141,19 @@ public class BillingConfigurationReader {
         return resolveReminderSchedule(target, date, Objects.requireNonNull(proposal, "proposal"));
     }
 
+    public Optional<String> findDailyEmailCapScope(ReminderScheduleTarget target, LocalDate date) {
+        List<ConfigurationTopic> mostSpecificFirst = new ArrayList<>();
+        if (target.targetId() != null) {
+            mostSpecificFirst.add(ConfigurationTopic.ofReminderScheduleException(target.group(), target.targetId()));
+        }
+        mostSpecificFirst.add(ConfigurationTopic.ofReminderScheduleGroup(target.group()));
+        return mostSpecificFirst.stream()
+                .filter(topic -> findReminderScheduleVersion(topic, date)
+                        .filter(version -> !version.schedule().followsGroupSchedule() && version.schedule().sendingOverrides().dailyEmailCap() != null).isPresent())
+                .map(topic -> topic.scope().name() + ":" + topic.key())
+                .findFirst();
+    }
+
     private ResolvedReminderSchedule resolveReminderSchedule(ReminderScheduleTarget target, LocalDate date, ReminderScheduleProposal proposal) {
         Optional<ReminderScheduleVersion> exception = target.targetId() == null ? Optional.empty()
                 : proposedVersionFor(proposal, target.group(), target.targetId())
