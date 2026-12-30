@@ -1234,6 +1234,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/billing-configuration/ANNUAL_UPFRONT/programs/{programId}/terms/{termId}/validation` | `AnnualUpfrontSettingsController#validateChange` |
 | POST | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/changes` | `CollectionReminderSettingsController#proposeOrPublishChange` |
 | POST | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/validation` | `CollectionReminderSettingsController#validateChange` |
+| POST | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/changes` | `ExamRightRuleController#proposeOrPublishChange` |
+| POST | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/validation` | `ExamRightRuleController#validateChange` |
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/changes` | `CollectionReminderScheduleController#proposeGroupChange` |
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/exceptions/{targetId}/changes` | `CollectionReminderScheduleController#proposeExceptionChange` |
 | POST | `/billing-configuration/collection-reminder-schedules/{group}/exceptions/{targetId}/removal` | `CollectionReminderScheduleController#proposeExceptionRemoval` |
