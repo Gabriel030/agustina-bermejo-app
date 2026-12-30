@@ -6,14 +6,19 @@ Plan y convenciones: [plan](e79-web-datos-plan.md). Sin decisiones pendientes (D
 Fase 1 (documento de catálogo y módulo). Deja para la fase 5 las páginas, el menú y las novedades.
 
 ## Dónde vive
-Decidido por el dueño (30-dic): la ficha web es la pestaña **«Web»** dentro de la ficha de carrera y de la ficha de curso, junto a la académica. No hay pantalla aparte. En cursos se monta sobre la ficha única (`CourseSheetPage`); esa unificación tiene que estar en `develop` antes de empezar la pantalla.
+Decidido por el dueño (30-dic):
+
+- **Carreras:** la ficha web es la pestaña **«Web»** dentro de la ficha de carrera, junto a la académica. No hay pantalla aparte.
+- **Cursos:** lo que ve la web se carga en el alta y en la ficha del curso, **sin pestaña «Web»**. Ese trabajo **queda fuera de esta fase**: va en el issue #3162. Mantiene consentimiento en los comentarios, texto plano y el formato de `sections` del [plan](e79-web-datos-plan.md) §6, que es lo que el documento de catálogo entrega para cursos y carreras por igual.
+
+Lo que sigue describe las carreras. Quién carga en cursos la frase corta, la dirección legible, el destacado y el orden de las secciones queda por definir en #3162.
 
 - Los datos académicos (título que otorga, requisitos, fechas, plan de estudios, precios) se ven en la pestaña **sin poder editarlos**; se cambian en la ficha académica.
 - Solo es editable lo editorial: frase corta, «De qué se trata», secciones, dirección legible y destacado.
 - «De qué se trata» viene precargado con el texto académico (`Course.audienceAndOutcomes`, `Program.graduationProfile`). Mientras no se guarde un texto propio, la web muestra el académico y sigue sus cambios; al guardar uno propio manda ese, con la opción de volver al académico.
 
 ## Flujos y criterios
-El personal abre la pestaña «Web» de una oferta, completa frase corta, texto y secciones, las ordena, las oculta y guarda. La web las recibe en el siguiente pedido.
+El personal abre la pestaña «Web» de una carrera, completa frase corta, texto y secciones, las ordena, las oculta y guarda. La web las recibe en el siguiente pedido.
 
 - Dado un usuario sin `website.edit` o con el módulo apagado, la pestaña no aparece.
 - Dada una oferta sin texto web propio, el documento informa el texto académico vigente.
@@ -59,7 +64,7 @@ Log de cambios de ficha con oferta y autor.
 `managementAreaIsAcceptedAndExposed`, `aboutTextFollowsAcademicTextUntilOverridden`, `academicChangeKeepsOwnText`, `webTabIsHiddenWithoutPermission`, `hiddenSectionIsNotExposed`, `emptySectionIsNotVisible`, `duplicateSlugIsRejected`, `previousSlugIsReported`, `testimonialWithoutConsentIsNotExposed`, `editWithoutPermissionIsForbidden`.
 
 ## Componentes
-Pestaña «Web» en la ficha de carrera y en `CourseSheetPage`: datos académicos en solo lectura, campos editoriales, lista ordenable de secciones, visibilidad y vista previa de texto. Boceto aprobado antes de codificar.
+Pestaña «Web» en la ficha de carrera: datos académicos en solo lectura, campos editoriales, lista ordenable de secciones, visibilidad y vista previa de texto. Boceto aprobado antes de codificar.
 
 ## Verificación
-Cargar una carrera y un curso en DEV y comparar el documento con la maqueta.
+Cargar una carrera en DEV y comparar el documento con la maqueta; la de un curso se verifica con #3162.
