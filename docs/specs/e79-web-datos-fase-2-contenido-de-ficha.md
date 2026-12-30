@@ -11,7 +11,7 @@ Decidido por el dueño (30-dic):
 - **Carreras:** la ficha web es la pestaña **«Web»** dentro de la ficha de carrera, junto a la académica. No hay pantalla aparte.
 - **Cursos:** lo que ve la web se carga en el alta y en la ficha del curso, **sin pestaña «Web»**. Ese trabajo **queda fuera de esta fase**: va en el issue #3162. Mantiene consentimiento en los comentarios, texto plano y el formato de `sections` del [plan](e79-web-datos-plan.md) §6, que es lo que el documento de catálogo entrega para cursos y carreras por igual.
 
-Lo que sigue describe las carreras. Quién carga en cursos la frase corta, la dirección legible, el destacado y el orden de las secciones queda por definir en #3162.
+Lo que sigue describe las carreras. La frase corta, la dirección legible (única, con las anteriores), el destacado y el orden y visibilidad de las secciones de un curso también van en su ficha (#3162); falta confirmar que los cargue quien tenga `website.edit` con el módulo encendido.
 
 - Los datos académicos (título que otorga, requisitos, fechas, plan de estudios, precios) se ven en la pestaña **sin poder editarlos**; se cambian en la ficha académica.
 - Solo es editable lo editorial: frase corta, «De qué se trata», secciones, dirección legible y destacado.
