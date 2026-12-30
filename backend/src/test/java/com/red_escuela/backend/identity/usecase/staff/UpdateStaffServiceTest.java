@@ -74,7 +74,7 @@ class UpdateStaffServiceTest {
         assertThat(address.getPostalCode()).isEqualTo("5000");
         assertThat(address.getCountry()).isEqualTo("UY");
         assertThat(result.person()).isSameAs(teacher);
-        assertThat(result.role()).isEqualTo("DOCENTE");
+        assertThat(result.roles()).containsExactly("DOCENTE");
         verify(personRepository).save(teacher);
     }
 
@@ -119,7 +119,7 @@ class UpdateStaffServiceTest {
                 new UpdateStaffRequest(null, "444", null, null, null, null, null, null, null)));
 
         assertThat(administrative.getPhoneNumber()).isEqualTo("444");
-        assertThat(result.role()).isEqualTo("ADMINISTRATIVO");
+        assertThat(result.roles()).containsExactly("ADMINISTRATIVO");
     }
 
     @Test

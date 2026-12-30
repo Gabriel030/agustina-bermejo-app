@@ -678,22 +678,22 @@ export const handlers = [
   ),
   http.get(`${API}/staff`, () =>
     HttpResponse.json([
-      { id: 31, nombre: 'Marcela', apellido: 'Quiroga', dni: '20111222', email: 'marcela.quiroga@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'mquiroga', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', email: 'julian.ferreyra@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'jferreyra', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 33, nombre: 'Sofía', apellido: 'Paredes', dni: '20111224', email: 'sofia.paredes@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'sparedes', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 34, nombre: 'Tomás', apellido: 'Aguirre', dni: '20111225', email: 'tomas.aguirre@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'taguirre', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 35, nombre: 'Lucía', apellido: 'Benítez', dni: '20111226', email: 'lucia.benitez@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'lbenitez', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 31, nombre: 'Marcela', apellido: 'Quiroga', dni: '20111222', email: 'marcela.quiroga@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'mquiroga', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', email: 'julian.ferreyra@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'jferreyra', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 33, nombre: 'Sofía', apellido: 'Paredes', dni: '20111224', email: 'sofia.paredes@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'sparedes', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 34, nombre: 'Tomás', apellido: 'Aguirre', dni: '20111225', email: 'tomas.aguirre@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'taguirre', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 35, nombre: 'Lucía', apellido: 'Benítez', dni: '20111226', email: 'lucia.benitez@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'lbenitez', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
     ]),
   ),
   http.get(`${API}/staff/role-change-impact`, ({ request }) => {
     const url = new URL(request.url);
-    const overrides = Object.fromEntries(['fromRole', 'toRole'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name)]));
+    const overrides = Object.fromEntries(['fromRoles', 'toRoles'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name).split(',')]));
     return HttpResponse.json(staffRoleChangeImpact(overrides));
   }),
-  http.put(`${API}/staff/:id/role`, async ({ params, request }) => {
+  http.put(`${API}/staff/:id/roles`, async ({ params, request }) => {
     const body = await request.json().catch(() => ({}));
-    return HttpResponse.json(staffMember({ id: Number(params.id), role: body.role ?? 'PRECEPTOR' }));
+    return HttpResponse.json(staffMember({ id: Number(params.id), roles: body.roles ?? ['PRECEPTOR'] }));
   }),
   http.put(`${API}/cohorts/:id/responsible-preceptors`, async ({ request }) => {
     const body = await request.json().catch(() => ({ responsiblePreceptorIds: [] }));

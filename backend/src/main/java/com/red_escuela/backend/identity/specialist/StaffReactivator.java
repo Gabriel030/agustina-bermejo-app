@@ -1,7 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
+import java.util.List;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.infrastructure.AccountAccessStateCache;
 import com.red_escuela.backend.identity.repository.PersonRepository;
@@ -41,12 +41,11 @@ public class StaffReactivator {
     public void reactivate(Long personId) {
         Person person = personRepository.findById(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
-        String staffRole = person.getRoles().stream()
-                .filter(Role::isAssignableStaff)
-                .map(Role::getName)
-                .findFirst()
-                .orElseThrow(() -> new PersonNotFoundException(personId));
-        staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, staffRole);
+        List<String> staffRoles = staffRoleAssignmentPolicy.resolveStaffRoles(person);
+        if (staffRoles.isEmpty()) {
+            throw new PersonNotFoundException(personId);
+        }
+        staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, staffRoles);
         if (person.getStatus() != StatusType.INACTIVE) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El miembro del personal no está dado de baja");
         }

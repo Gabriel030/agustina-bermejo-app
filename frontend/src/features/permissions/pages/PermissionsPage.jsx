@@ -83,7 +83,7 @@ function PermissionsGrid({ catalog, grid }) {
     setTab('grid');
   };
   const clearPersonFilter = () => setSearchParams({});
-  const personRoleChanged = person ? draft.changes.some((change) => change.role === person.role) : false;
+  const personRoleChanged = person ? draft.changes.some((change) => person.roles.includes(change.role)) : false;
 
   const visibleModules = catalog.modules
     .filter((module) => !moduleFilter || module.module === moduleFilter)
@@ -154,7 +154,7 @@ function PermissionsGrid({ catalog, grid }) {
         </Notice>
       )}
       {person && <PersonFilterBanner person={person} editable={editable} onChangeRole={setRoleChangeTarget} onClearFilter={clearPersonFilter} />}
-      {person && personRoleChanged && <AffectedPeopleNotice roleId={person.role} people={staffByRole.get(person.role) ?? []} />}
+      {person && personRoleChanged && <AffectedPeopleNotice roleId={person.roles[0]} people={staffByRole.get(person.roles[0]) ?? []} />}
       <PermissionToolbar
         modules={catalog.modules}
         query={query}
@@ -173,12 +173,12 @@ function PermissionsGrid({ catalog, grid }) {
         <div className={`hidden border-b border-border bg-table-head text-size-12 font-bold text-ink-soft ${GRID_COLUMNS}`}>
           <div className="px-4 py-2.5">Módulo y permiso</div>
           {roles.map((role) => (
-            <div key={role.id} className={cn('px-2 py-2.5 text-center', role.id === person?.role && 'bg-accent-soft text-ink')}>
+            <div key={role.id} className={cn('px-2 py-2.5 text-center', person?.roles.includes(role.id) && 'bg-accent-soft text-ink')}>
               <span className="flex flex-col items-center gap-0.5">
                 {role.label}
                 <RolePermissionFilter role={role} selected={roleFilters[role.id]} onChange={(value) => changeRoleFilter(role.id, value)} />
               </span>
-              {role.id === person?.role && <StatusPill tone="accent" className="mt-1 block">Su rol</StatusPill>}
+              {person?.roles.includes(role.id) && <StatusPill tone="accent" className="mt-1 block">Su rol</StatusPill>}
             </div>
           ))}
         </div>
@@ -193,7 +193,7 @@ function PermissionsGrid({ catalog, grid }) {
               editable={editable}
               onToggleOpen={() => toggleOpen(module.module)}
               draft={draft}
-              personRole={person?.role}
+              personRole={person?.roles[0]}
             />
           ))
         ) : (

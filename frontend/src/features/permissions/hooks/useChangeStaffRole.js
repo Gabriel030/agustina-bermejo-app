@@ -5,7 +5,7 @@ export function useChangeStaffRole() {
   const queryClient = useQueryClient();
   return useMutation({
     meta: { handlesOwnError: true },
-    mutationFn: ({ personId, role, reason }) => apiFetch(`/staff/${personId}/role`, { method: 'PUT', body: JSON.stringify({ role, reason }) }),
+    mutationFn: ({ personId, roles, reason }) => apiFetch(`/staff/${personId}/roles`, { method: 'PUT', body: JSON.stringify({ roles, reason }) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['personal'] }),
   });
 }

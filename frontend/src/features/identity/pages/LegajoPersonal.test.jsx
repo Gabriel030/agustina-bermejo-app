@@ -27,7 +27,7 @@ function record(role) {
     username: '90300012',
     email: 'pedro@demo.test',
     telefono: null,
-    role,
+    roles: [role],
     status: 'ACTIVE',
     domicilio: null,
     authProvider: 'LOCAL',
@@ -40,7 +40,7 @@ function record(role) {
 
 function updated(role) {
   const { id, nombre, apellido, dni, username, email, telefono, status } = record(role);
-  return { id, nombre, apellido, dni, username, email, telefono, role, status, createdAt: null, lastAccessAt: null };
+  return { id, nombre, apellido, dni, username, email, telefono, roles: [role], status, createdAt: null, lastAccessAt: null };
 }
 
 function mount() {

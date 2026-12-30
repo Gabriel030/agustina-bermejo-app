@@ -104,7 +104,7 @@ function Results({ data, dualPeople, onOpen, onSeeAll }) {
         }
         return (
           <CommandItem key={`staff-${person.id}`} value={`staff-${person.id}`} className={ITEM_CLASS} onSelect={() => onOpen('personal', person.id)}>
-            <PersonRow person={person} secondary={STAFF_ROLE_LABEL[person.role] ?? person.role} dualType={dualPeople.has(`staff-${person.id}`) ? 'Personal' : null} />
+            <PersonRow person={person} secondary={person.roles.map((role) => STAFF_ROLE_LABEL[role] ?? role).join(', ')} dualType={dualPeople.has(`staff-${person.id}`) ? 'Personal' : null} />
           </CommandItem>
         );
       })}
