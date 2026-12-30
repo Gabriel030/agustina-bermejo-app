@@ -79,6 +79,7 @@ GET /me/course-enrollment-preview,academic,enrollment,LINK
 GET /me/course-enrollments,academic,enrollment,LINK
 GET /me/course-enrollments/{id},academic,student+enrollment+section,LINK
 GET /me/course-enrollments/{id}/invoices,academic+billing,enrollment+payment,LINK
+GET /me/course-enrollments/{id}/withdrawal-requests,academic,enrollment,LINK
 GET /me/course-section-enrollments,academic,student+enrollment+section,LINK
 GET /me/course-section-enrollments/{id},academic,student+enrollment+section,LINK
 GET /me/course-section-enrollments/{id}/attendance,academic,student+enrollment+section,LINK

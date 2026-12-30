@@ -178,6 +178,7 @@ exports[`route table > keeps every path, role and page unchanged 1`] = `
   "role|preceptor,administrativo,director,subdirector|crm/presupuesto|Presupuesto",
   "role|preceptor,administrativo,director,subdirector|crm/resumen|Resumen",
   "role|preceptor,administrativo,director,subdirector|crm/tablero|Tablero",
+  "role|preceptor,administrativo,director,subdirector|inscripciones/bajas-de-curso|BajasDeCurso",
   "role|preceptor,administrativo,director,subdirector|inscripciones/listas-de-espera/:kind/:id|ListaDeEsperaDetalle",
   "role|preceptor,administrativo,director,subdirector|inscripciones/listas-de-espera|ListasDeEspera",
   "role|preceptor,administrativo,director,subdirector|listas-de-espera/:kind/:id|LegacyWaitlistDetailRedirect",
