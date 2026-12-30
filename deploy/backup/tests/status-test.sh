@@ -37,6 +37,7 @@ add_pair 20401231T060000Z
 add_pre_release v1.2.3 20410308T100000Z
 "$scripts/status.sh" > /dev/null
 check "status.json cumple el esquema del contrato" "" "$(validates)"
+check "sin BACKUP_TARGET_RPO_HOURS el objetivo es de 1 hora" "1" "$(jq '.targetRpoHours' "$status_json")"
 check "un nivel por cada tipo con backups, mas el pre-release" "INTRADAY DAILY WEEKLY QUARTERLY PRE_RELEASE" "$(jq -r '[.tiers[].tier] | join(" ")' "$status_json")"
 check "INTRADAY cuenta las corridas del dia en curso" "2" "$(jq '.tiers[] | select(.tier=="INTRADAY") | .kept' "$status_json")"
 check "el nivel INTRADAY apunta al ultimo backup" "2041-03-10T08:00:00Z" "$(jq -r '.tiers[] | select(.tier=="INTRADAY") | .takenAt' "$status_json")"
