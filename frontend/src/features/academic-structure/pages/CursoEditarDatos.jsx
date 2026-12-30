@@ -21,6 +21,7 @@ import {
   validateCourseBasics,
   validateCourseDetail,
 } from '@/features/academic-structure/lib/offeringForm';
+import { toCoursePayload } from '@/features/academic-structure/lib/offeringDraft';
 import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
@@ -101,18 +102,18 @@ function CursoEditarDatosForm({ id, course }) {
     setSubmitError(null);
     if (countErrors(found) > 0) return;
     try {
-      await updateCourse.mutateAsync({
-        name: name.trim(),
-        capacity: parseInt(capacity),
-        ...(price && { price: { amount: String(parseFloat(price)), currency: course.price?.currency ?? 'ARS' } }),
-        ...(teachingMode && { teachingMode }),
-        ...(area && { area }),
-        schedule: schedule.trim() || null,
-        durationMonths: parseInt(durationMonths),
-        durationHours: durationHours.trim() ? parseInt(durationHours) : null,
-        registrationStart: registrationStart || null,
-        registrationEnd: registrationEnd || null,
-      });
+      await updateCourse.mutateAsync(toCoursePayload({
+        name,
+        capacity,
+        price,
+        teachingMode,
+        area,
+        schedule,
+        durationMonths,
+        durationHours,
+        registrationStart,
+        registrationEnd,
+      }, course.price?.currency));
       toast.success('Datos actualizados');
       navigate(paths.courseDetail(id));
     } catch (err) {

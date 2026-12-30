@@ -499,7 +499,7 @@ export function CarreraDetalle() {
           </Card>
         )}
 
-        <ProgramAttendanceRegimeCard programId={id} canEdit={false} />
+        <ProgramAttendanceRegimeCard programId={id} />
 
         <Tabs value={activeTab} onValueChange={(tab) => setSearchParams({ tab }, { replace: true })}>
           <TabsList
