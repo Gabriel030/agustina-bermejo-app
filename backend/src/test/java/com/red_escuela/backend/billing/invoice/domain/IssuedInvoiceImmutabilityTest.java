@@ -22,7 +22,8 @@ class IssuedInvoiceImmutabilityTest {
             "addChargeLineToDraft", "addDiscountToDraftLine", "submitDraftForPayment", "issueInvoice", "discardDraftInvoice",
             "markPaymentUnderReview", "releasePaymentReview", "releasePaymentReviewWithoutLateTerms", "allocateFullInvoicePayment", "reversePaymentAllocation",
             "applyCreditNote", "markInvoiceAsOverdue", "pullRecordedDomainEvents", "assignInvoiceToProgramEnrollment", "assignInvoiceToCourseEnrollment", "assignDraftToMonthlyRun",
-            "currency", "findProgramEnrollmentId", "findCourseEnrollmentId", "requirePayable", "requirePendingDraftOfRun");
+            "currency", "findProgramEnrollmentId", "findCourseEnrollmentId", "requirePayable", "requirePendingDraftOfRun",
+            "markExamRightReleased", "clearExamRightRelease");
 
     @Test
     void anIssuedInvoiceRejectsLinesAndDiscountsAndNothingChanges() {
