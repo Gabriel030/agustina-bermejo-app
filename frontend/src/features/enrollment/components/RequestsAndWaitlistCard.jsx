@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/Card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DataTable } from '@/components/table/DataTable';
+import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { useCan } from '@/hooks/useCan';
@@ -18,7 +19,7 @@ const LINK_CLASS = 'inline-flex min-h-11 items-center text-size-13 font-semibold
 function Counter({ label, value, to, linkLabel }) {
   return (
     <div>
-      <p className="text-size-11 font-bold uppercase tracking-widest text-ink-faint">{label}</p>
+      <p className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">{label}</p>
       <p className="font-heading text-size-20 font-bold tabular-nums text-ink">{value}</p>
       {to && value > 0 && (
         <Link to={to} className={LINK_CLASS}>
@@ -29,36 +30,51 @@ function Counter({ label, value, to, linkLabel }) {
   );
 }
 
-function PendingTable({ personHeader, rows, total, reviewLabel }) {
+function buildColumns(personHeader, reviewLabel) {
+  return [
+    {
+      id: 'person',
+      header: personHeader,
+      accessorFn: (row) => row.person,
+      enableSorting: false,
+      meta: { cardTitle: true },
+      cell: ({ row }) => <span className="whitespace-normal break-words font-semibold text-ink">{row.original.person}</span>,
+    },
+    {
+      id: 'requestedAt',
+      header: 'Pedido',
+      accessorFn: (row) => row.requestedAt,
+      enableSorting: false,
+      cell: ({ row }) => <span className="tabular-nums text-ink">{formatearFecha(row.original.requestedAt.slice(0, 10))}</span>,
+    },
+    {
+      id: 'review',
+      header: '',
+      enableSorting: false,
+      meta: { align: 'right' },
+      cell: ({ row }) =>
+        row.original.to && (
+          <Link to={row.original.to} aria-label={`${reviewLabel} ${row.original.person}`} className={LINK_CLASS}>
+            Revisar
+          </Link>
+        ),
+    },
+  ];
+}
+
+function PendingTable({ caption, personHeader, rows, total, reviewLabel }) {
   if (rows.length === 0) return null;
   return (
     <div className="flex flex-col gap-1">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{personHeader}</TableHead>
-            <TableHead>Pedido</TableHead>
-            <TableHead>
-              <span className="sr-only">Acción</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.id}>
-              <TableCell className="whitespace-normal break-words font-semibold text-ink">{row.person}</TableCell>
-              <TableCell className="tabular-nums text-ink">{formatearFecha(row.requestedAt.slice(0, 10))}</TableCell>
-              <TableCell className="text-right">
-                {row.to && (
-                  <Link to={row.to} aria-label={`${reviewLabel} ${row.person}`} className={LINK_CLASS}>
-                    Revisar
-                  </Link>
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <DataTable
+        compact
+        caption={caption}
+        columns={buildColumns(personHeader, reviewLabel)}
+        data={rows}
+        getRowId={(row) => String(row.id)}
+        minWidth={420}
+        emptyState={<EmptyState title="No hay pedidos pendientes" />}
+      />
       {total > rows.length && (
         <p className="text-size-12 text-ink-faint">
           Se muestran {rows.length} de {total}.
@@ -118,6 +134,7 @@ function CourseSection({ courseId, showWithdrawals, showWaitlist }) {
       </div>
       {showWithdrawals && (
         <PendingTable
+          caption="Bajas pedidas"
           personHeader="Alumno"
           reviewLabel="Revisar el pedido de"
           total={requests.length}
@@ -162,6 +179,7 @@ function ProgramSection({ programId, showApplications, showWaitlist }) {
       </div>
       {showApplications && (
         <PendingTable
+          caption="Solicitudes de ingreso pendientes"
           personHeader="Aspirante"
           reviewLabel="Revisar la solicitud de"
           total={requests.length}
