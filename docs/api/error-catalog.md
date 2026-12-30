@@ -606,6 +606,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_CYCLE_NOT_READY` | no | `CourseCycleNotReadyException` | academicstructure |
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
+| `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |
 | `CREDIT_NOTE_DIRECTOR_APPROVAL_REQUIRED` | no | `CreditNoteDirectorApprovalRequiredException` | billing |
 | `CREDIT_NOTE_DISTRIBUTION_MISMATCH` | no | `CreditNoteDistributionMismatchException` | billing |
 | `CREDIT_NOTE_EXCEEDS_CREDITABLE_AMOUNT` | no | `CreditNoteExceedsCreditableAmountException` | billing |
@@ -1426,6 +1427,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/exam-board-registrations` | `MeExamBoardRegistrationController#register` |
 | POST | `/me/exam-board-registrations/{id}/withdraw` | `MeExamBoardRegistrationController#withdraw` |
 | POST | `/me/invoices/{id}/bank-transfer-receipts` | `MeInvoiceController#uploadReceipt` |
+| POST | `/me/invoices/{id}/course-upfront-terms` | `MeInvoiceController#acceptCourseUpfrontTerms` |
 | POST | `/me/invoices/{id}/mp-preference` | `MeInvoiceController#createMpPreference` |
 | POST | `/me/legal-acceptances` | `LegalDocumentController#acceptCurrentDocuments` |
 | POST | `/me/legal-acceptances/guardian-confirmation/resend` | `LegalDocumentController#resendGuardianConfirmation` |

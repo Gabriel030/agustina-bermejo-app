@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Banknote, CreditCard, ChevronLeft } from 'lucide-react';
 import { Card } from '@/components/Card';
@@ -9,12 +10,18 @@ import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { cn } from '@/lib/utils';
 import { usePaymentReturn } from '@/hooks/usePaymentReturn';
+import { CourseUpfrontTermsRow } from '@/features/billing/course-upfront/CourseUpfrontTermsRow';
+import {
+  isAcceptancePending,
+  useAcceptCourseUpfrontTerms,
+  useCourseUpfrontTerms,
+} from '@/features/billing/course-upfront/useCourseUpfrontTerms';
 import { InvoiceSummary } from '@/features/billing/components/InvoiceSummary';
 import { usePaymentConfig, usePriceBreakdown } from '@/hooks/useBilling';
 
 const PAYABLE_STATUSES = ['PENDING', 'OVERDUE'];
 
-function CardPaymentOption({ enabled, onSelect }) {
+function CardPaymentOption({ enabled, blocked, onSelect }) {
   const content = (
     <Card interactive={enabled} className={cn('flex items-start gap-4 p-5', enabled ? 'hover:shadow-md' : 'cursor-default')}>
       <div
@@ -43,7 +50,7 @@ function CardPaymentOption({ enabled, onSelect }) {
     return <div aria-disabled="true">{content}</div>;
   }
   return (
-    <Button type="button" variant="row" size="row" onClick={onSelect} className="min-h-11 p-0 hover:bg-transparent active:translate-y-0">
+    <Button type="button" variant="row" size="row" onClick={onSelect} disabled={blocked} className="min-h-11 p-0 hover:bg-transparent active:translate-y-0">
       {content}
     </Button>
   );
@@ -62,6 +69,21 @@ export function AlumnoPagarSeleccion() {
   } = usePriceBreakdown(invoiceId);
   const payable = !breakdownFailed && (!breakdown || PAYABLE_STATUSES.includes(breakdown.status));
   const settled = !breakdownFailed && !payable;
+  const terms = useCourseUpfrontTerms(invoiceId);
+  const acceptTerms = useAcceptCourseUpfrontTerms(invoiceId);
+  const [checked, setChecked] = useState(false);
+  const acceptancePending = isAcceptancePending(terms.data);
+  const blocked = acceptancePending && (!checked || acceptTerms.isPending);
+  const loadingOptions = loadingConfig || terms.isPending;
+  const optionsFailed = configFailed || terms.isError;
+
+  function choose(path) {
+    if (!acceptancePending) {
+      goTo(path);
+      return;
+    }
+    acceptTerms.mutate(terms.data.version, { onSuccess: () => goTo(path) });
+  }
 
   const tieneTransferencia = Boolean(config?.bankCbu || config?.bankAlias);
   const tieneMp = config?.mpEnabled === true;
@@ -93,20 +115,32 @@ export function AlumnoPagarSeleccion() {
         </Card>
       )}
 
-      {payable && loadingConfig && <Skeleton className="h-24" />}
+      {payable && loadingOptions && <Skeleton className="h-24" />}
 
-      {payable && !loadingConfig && configFailed && (
+      {payable && !loadingOptions && configFailed && (
         <LoadErrorState error={configError} onRetry={refetchConfig} resource="los medios de pago" />
       )}
 
-      {payable && !loadingConfig && !configFailed && (
+      {payable && !loadingOptions && !configFailed && terms.isError && (
+        <LoadErrorState error={terms.error} onRetry={terms.refetch} resource="las condiciones del curso" />
+      )}
+
+      {payable && !loadingOptions && !optionsFailed && (
         <div className="flex flex-col gap-4">
+          {acceptancePending && <CourseUpfrontTermsRow terms={terms.data} checked={checked} onCheckedChange={setChecked} />}
+          {acceptTerms.isError && (
+            <p role="alert" className="text-sm text-danger">
+              No pudimos registrar tu aceptación. Probá de nuevo.
+            </p>
+          )}
+
           {tieneTransferencia && (
             <Button
               type="button"
               variant="row"
               size="row"
-              onClick={() => goTo(`/alumno/pagos/${invoiceId}/transferencia`)}
+              onClick={() => choose(`/alumno/pagos/${invoiceId}/transferencia`)}
+              disabled={blocked}
               className="min-h-11 p-0 hover:bg-transparent active:translate-y-0"
             >
               <Card className="flex items-start gap-4 p-5 transition-shadow hover:shadow-md">
@@ -132,7 +166,8 @@ export function AlumnoPagarSeleccion() {
 
           <CardPaymentOption
             enabled={tieneMp}
-            onSelect={() => goTo(`/alumno/pagos/${invoiceId}/online`)}
+            blocked={blocked}
+            onSelect={() => choose(`/alumno/pagos/${invoiceId}/online`)}
           />
         </div>
       )}
