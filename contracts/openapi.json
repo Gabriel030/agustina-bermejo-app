@@ -132431,7 +132431,7 @@
     },
     "/me/section-enrollments/{id}/grade-projection" : {
       "get" : {
-        "operationId" : "MeAcademicRecord_myGradeProjection",
+        "operationId" : "MeGradeProjection_myGradeProjection",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -132573,7 +132573,7 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "me-academic-record-controller" ]
+        "tags" : [ "me-grade-projection-controller" ]
       }
     },
     "/me/section-enrollments/{id}/withdraw" : {

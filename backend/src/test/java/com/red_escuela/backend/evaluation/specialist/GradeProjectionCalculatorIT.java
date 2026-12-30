@@ -12,10 +12,11 @@ import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.EvaluationKind;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.Goal;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.GoalKind;
+import com.red_escuela.backend.evaluation.domain.GradeProjection;
+import com.red_escuela.backend.enrollment.exception.SectionEnrollmentNotFoundException;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.EvaluationKind;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.Goal;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.GoalKind;
 import org.assertj.core.groups.Tuple;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.GradeAggregationMethod;
@@ -52,6 +53,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -108,9 +110,9 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         persistGrade(enrollment, GradeItemType.EXAM, 1, "8");
         publish(section, GradeItemType.EXAM, 1);
 
-        GradeProjectionView projection = project(enrollment);
+        GradeProjection projection = project(enrollment);
 
-        assertThat(projection.state()).isEqualTo(GradeProjectionView.State.PROJECTED);
+        assertThat(projection.state()).isEqualTo(GradeProjection.State.PROJECTED);
         assertThat(projection.hasFinal()).isTrue();
         assertThat(projection.goals()).extracting(Goal::kind).containsExactly(GoalKind.PROMOTION, GoalKind.REGULARITY);
         assertThat(minimumsOf(projection.goals().get(0)))
@@ -126,7 +128,7 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         persistGrade(enrollment, GradeItemType.EXAM, 1, "8");
         publish(section, GradeItemType.EXAM, 1);
 
-        GradeProjectionView projection = project(enrollment);
+        GradeProjection projection = project(enrollment);
 
         assertThat(projection.hasFinal()).isFalse();
         assertThat(projection.goals()).extracting(Goal::kind).containsExactly(GoalKind.APPROVAL);
@@ -141,7 +143,7 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         persistGrade(enrollment, GradeItemType.EXAM, 1, "5");
         publish(section, GradeItemType.EXAM, 1);
 
-        GradeProjectionView projection = project(enrollment);
+        GradeProjection projection = project(enrollment);
 
         Goal promotion = projection.goals().get(0);
         assertThat(promotion.reachable()).isFalse();
@@ -156,7 +158,7 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         persistGrade(enrollment, GradeItemType.EXAM, 1, "3");
         publish(section, GradeItemType.EXAM, 1);
 
-        GradeProjectionView projection = project(enrollment);
+        GradeProjection projection = project(enrollment);
 
         assertThat(projection.goals()).extracting(Goal::reachable).containsExactly(false, false);
     }
@@ -174,7 +176,7 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         persistGrade(enrollment, GradeItemType.EXAM, 1, "9");
         publish(section, GradeItemType.EXAM, 1);
 
-        GradeProjectionView projection = project(enrollment);
+        GradeProjection projection = project(enrollment);
 
         assertThat(minimumsOf(projection.goals().get(0))).containsExactly(Tuple.tuple(EvaluationKind.EXAM, 2, grade("9")));
         assertThat(minimumsOf(projection.goals().get(1))).containsExactly(Tuple.tuple(EvaluationKind.EXAM, 2, grade("1")));
@@ -193,7 +195,7 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         persistGrade(enrollment, GradeItemType.EXAM, 1, "8");
         publish(section, GradeItemType.EXAM, 1);
 
-        assertThat(project(enrollment).state()).isEqualTo(GradeProjectionView.State.NO_DATA);
+        assertThat(project(enrollment).state()).isEqualTo(GradeProjection.State.NO_DATA);
     }
 
     @Test
@@ -202,7 +204,7 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         SubjectSectionEnrollment enrollment = persistEnrollment(section, EnrollmentStatus.IN_PROGRESS);
         persistGrade(enrollment, GradeItemType.EXAM, 1, "8");
 
-        assertThat(project(enrollment).state()).isEqualTo(GradeProjectionView.State.NO_DATA);
+        assertThat(project(enrollment).state()).isEqualTo(GradeProjection.State.NO_DATA);
     }
 
     @Test
@@ -214,7 +216,7 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         persistGrade(enrollment, GradeItemType.EXAM, 1, "8");
         publish(section, GradeItemType.EXAM, 1);
 
-        assertThat(project(enrollment).state()).isEqualTo(GradeProjectionView.State.NO_DATA);
+        assertThat(project(enrollment).state()).isEqualTo(GradeProjection.State.NO_DATA);
     }
 
     @Test
@@ -222,7 +224,18 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
         SubjectSection section = persistSection(scheme(2, 0, true, "4", "6", "7"), null);
         SubjectSectionEnrollment enrollment = persistEnrollment(section, EnrollmentStatus.REGULAR);
 
-        assertThat(project(enrollment).state()).isEqualTo(GradeProjectionView.State.NOT_APPLICABLE);
+        assertThat(project(enrollment).state()).isEqualTo(GradeProjection.State.NOT_APPLICABLE);
+    }
+
+    @Test
+    void anotherStudentCannotReadTheProjection() {
+        SubjectSection section = persistSection(scheme(2, 0, true, "4", "6", "7"), null);
+        SubjectSectionEnrollment enrollment = persistEnrollment(section, EnrollmentStatus.IN_PROGRESS);
+        Long stranger = persistStudent().getId();
+        entityManager.flush();
+
+        assertThatThrownBy(() -> calculator.calculateProgramEnrollment(stranger, enrollment.getId()))
+                .isInstanceOf(SectionEnrollmentNotFoundException.class);
     }
 
     private static List<Tuple> minimumsOf(Goal goal) {
@@ -232,10 +245,10 @@ class GradeProjectionCalculatorIT extends AbstractIntegrationTest {
                 .toList();
     }
 
-    private GradeProjectionView project(SubjectSectionEnrollment enrollment) {
+    private GradeProjection project(SubjectSectionEnrollment enrollment) {
         entityManager.flush();
         entityManager.clear();
-        return calculator.calculateProgramEnrollment(enrollment.getId());
+        return calculator.calculateProgramEnrollment(enrollment.getStudent().getId(), enrollment.getId());
     }
 
     private GradingRuleSetEntity persistRuleSet(List<GradingRule> rules) {

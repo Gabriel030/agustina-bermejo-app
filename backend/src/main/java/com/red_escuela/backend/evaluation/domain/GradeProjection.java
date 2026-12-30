@@ -1,10 +1,10 @@
-package com.red_escuela.backend.evaluation.api;
+package com.red_escuela.backend.evaluation.domain;
 
 import com.red_escuela.backend.shared.domain.Grade;
 
 import java.util.List;
 
-public record GradeProjectionView(State state, boolean hasFinal, int courseworkCount, List<Goal> goals) {
+public record GradeProjection(State state, boolean hasFinal, int courseworkCount, List<Goal> goals) {
 
     public enum State {
         NOT_APPLICABLE, NO_DATA, PROJECTED
@@ -27,11 +27,11 @@ public record GradeProjectionView(State state, boolean hasFinal, int courseworkC
     public record Evaluation(EvaluationKind kind, int sequence) {
     }
 
-    public static GradeProjectionView notApplicable() {
-        return new GradeProjectionView(State.NOT_APPLICABLE, false, 0, List.of());
+    public static GradeProjection notApplicable() {
+        return new GradeProjection(State.NOT_APPLICABLE, false, 0, List.of());
     }
 
-    public static GradeProjectionView noData() {
-        return new GradeProjectionView(State.NO_DATA, false, 0, List.of());
+    public static GradeProjection noData() {
+        return new GradeProjection(State.NO_DATA, false, 0, List.of());
     }
 }

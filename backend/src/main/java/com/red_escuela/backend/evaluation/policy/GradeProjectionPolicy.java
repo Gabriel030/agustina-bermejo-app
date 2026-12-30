@@ -1,10 +1,10 @@
 package com.red_escuela.backend.evaluation.policy;
 
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.Evaluation;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.EvaluationKind;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.Goal;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.GoalKind;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.Requirement;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.Evaluation;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.EvaluationKind;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.Goal;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.GoalKind;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.Requirement;
 import com.red_escuela.backend.evaluation.rules.ComparisonOperator;
 import com.red_escuela.backend.evaluation.rules.GradingRule;
 import com.red_escuela.backend.evaluation.rules.GradingRuleSet;

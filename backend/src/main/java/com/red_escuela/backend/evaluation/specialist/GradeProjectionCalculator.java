@@ -6,9 +6,9 @@ import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.enrollment.api.SectionEnrollmentFinder;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.Goal;
-import com.red_escuela.backend.evaluation.api.GradeProjectionView.GoalKind;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.Goal;
+import com.red_escuela.backend.evaluation.domain.GradeProjection.GoalKind;
+import com.red_escuela.backend.evaluation.domain.GradeProjection;
 import com.red_escuela.backend.evaluation.domain.ResolvedGradingRuleSet;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.GradeAggregationMethod;
@@ -69,31 +69,31 @@ public class GradeProjectionCalculator {
         this.gradeRoundingResolver = gradeRoundingResolver;
     }
 
-    public GradeProjectionView calculateProgramEnrollment(Long enrollmentId) {
-        SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
+    public GradeProjection calculateProgramEnrollment(Long studentId, Long enrollmentId) {
+        SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.requireProgramEnrollmentOf(enrollmentId, studentId);
         EnrollmentStatus status = enrollment.getStatus();
         if (status != EnrollmentStatus.ENROLLED && status != EnrollmentStatus.IN_PROGRESS) {
-            return GradeProjectionView.notApplicable();
+            return GradeProjection.notApplicable();
         }
         SubjectSection section = enrollment.getSubjectSection();
         EvaluationScheme scheme = schemeLoader.ofProgramSection(section);
         if (scheme == null || enrollment.isPromotionExpired()) {
-            return GradeProjectionView.noData();
+            return GradeProjection.noData();
         }
         int exams = scheme.getExamCountExpected() == null ? 0 : scheme.getExamCountExpected();
         int coursework = courseworkCountFinder.findExpectedCount(SectionKind.PROGRAM, section.getId());
         Optional<Map<RuleInstance, Grade>> loaded = loadedGradesOf(enrollmentId, section.getId(), exams, coursework);
         if (loaded.isEmpty() || loaded.get().isEmpty()) {
-            return GradeProjectionView.noData();
+            return GradeProjection.noData();
         }
         List<RuleInstance> slots = slotsOf(exams, coursework);
         if (loaded.get().size() == slots.size()) {
-            return GradeProjectionView.notApplicable();
+            return GradeProjection.notApplicable();
         }
         boolean hasFinal = Boolean.TRUE.equals(scheme.getHasFinal());
         Optional<ResolvedGradingRuleSet> rules = resolveRuleSet(section);
         if (!canProject(scheme, rules, hasFinal)) {
-            return GradeProjectionView.noData();
+            return GradeProjection.noData();
         }
         GradeRoundingRule rounding = gradeRoundingResolver.ofProgramSection(section);
         Decision decision = grades -> {
@@ -113,14 +113,14 @@ public class GradeProjectionCalculator {
                         ? List.of(EnrollmentStatus.REGULAR, EnrollmentStatus.APPROVED)
                         : List.of(EnrollmentStatus.APPROVED)));
         if (passing.isEmpty()) {
-            return GradeProjectionView.noData();
+            return GradeProjection.noData();
         }
         if (hasFinal) {
             projectionPolicy.project(GoalKind.PROMOTION, slots, loaded.get(), decision.reaches(List.of(EnrollmentStatus.APPROVED)))
                     .ifPresent(goals::add);
         }
         goals.add(passing.get());
-        return new GradeProjectionView(GradeProjectionView.State.PROJECTED, hasFinal, coursework, List.copyOf(goals));
+        return new GradeProjection(GradeProjection.State.PROJECTED, hasFinal, coursework, List.copyOf(goals));
     }
 
     private boolean canProject(EvaluationScheme scheme, Optional<ResolvedGradingRuleSet> rules, boolean hasFinal) {
