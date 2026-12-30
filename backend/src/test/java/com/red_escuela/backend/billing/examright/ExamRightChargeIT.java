@@ -127,13 +127,13 @@ class ExamRightChargeIT extends ReproductionFixture {
 
         assertThat(examFeesOf(registration)).singleElement()
                 .satisfies(invoice -> assertThat(invoice.getPaymentStatus()).isEqualTo(InvoicePaymentStatus.PENDING));
-        assertThat(registrationManager.issuedExamFee(registration.getId())).isNotNull();
+        assertThat(registrationManager.issuedExamFees(enrollment.getStudent().getId()).get(registration.getId())).isNotNull();
 
         registrationManager.withdraw(registration.getId());
 
         assertThat(examFeesOf(registration)).singleElement()
                 .satisfies(invoice -> assertThat(invoice.getPaymentStatus()).isEqualTo(InvoicePaymentStatus.CANCELLED));
-        assertThat(registrationManager.issuedExamFee(registration.getId())).isNull();
+        assertThat(registrationManager.issuedExamFees(enrollment.getStudent().getId()).get(registration.getId())).isNull();
 
         registrationManager.registerProgramEnrollment(board.getId(), enrollment.getId());
 

@@ -41,6 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.Set;
 
 @Service
@@ -117,8 +119,15 @@ public class ExamBoardRegistrationManager {
     }
 
     @Transactional(readOnly = true)
-    public Money issuedExamFee(Long registrationId) {
-        return examRight.issuedFee(registrationId);
+    public Map<Long, Money> issuedExamFees(Long studentId) {
+        Map<Long, Money> fees = new LinkedHashMap<>();
+        for (ExamBoardRegistration registration : listByStudent(studentId)) {
+            Money amount = examRight.issuedFee(registration.getId());
+            if (amount != null) {
+                fees.put(registration.getId(), amount);
+            }
+        }
+        return fees;
     }
 
     private ExamRightContext examRightContextOf(SubjectSectionEnrollment enrollment) {
