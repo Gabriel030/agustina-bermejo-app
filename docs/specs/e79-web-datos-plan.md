@@ -1,6 +1,6 @@
 # E79 — Datos de la plataforma para la web propia: plan de implementación
 
-Estado: **borrador** (30-dic-2026). Decididas D1 a D9 (§10); falta D10. Épica: #3149. Relacionada: E78 (#3119), #3117, #1570, #2696. Verificado contra `origin/develop` `b843f55a7`. Nada de esta spec está implementado.
+Estado: **borrador** (30-dic-2026). Decididas D1 a D10 (§10). Épica: #3149. Relacionada: E78 (#3119), #3117, #1570, #2696. Verificado contra `origin/develop` `b843f55a7`. Nada de esta spec está implementado.
 
 Referencia de lo que la web muestra: [maqueta del sitio](https://claude.ai/artifact/AUeGKaCW4G7HvSZcA6xJie) (en iteración; si cambia, revisar §5).
 
@@ -145,7 +145,7 @@ Las imágenes siguen en `/public/offering-images/*`; la web las copia a su propi
 | 2 | El personal carga en la plataforma la ficha web y la web la recibe | [fase 2](e79-web-datos-fase-2-contenido-de-ficha.md) | 1 | — |
 | 3 | La web publicada en dirección de prueba sigue en pie con el backend apagado | [fase 3](e79-web-datos-fase-3-web-con-copia.md) | 1 | — |
 | 4 | Consultas y «Avisame» de la web llegan a Interesados | [fase 4](e79-web-datos-fase-4-consultas.md) | 1, 3 | — |
-| 5 | El instituto edita páginas, menú y novedades, y la web los muestra | [fase 5](e79-web-datos-fase-5-paginas-y-menu.md) | 2, 3 | D10 |
+| 5 | El instituto edita páginas, menú y novedades, y la web los muestra | [fase 5](e79-web-datos-fase-5-paginas-y-menu.md) | 2, 3 | — |
 
 Preinscripción y pago siguen siendo las fases 3 y 4 de E78.
 
@@ -189,7 +189,7 @@ La confirmación de correo, el estado de la inscripción, la documentación y el
 | D7 | Áreas de la web | a) Usar la lista actual de la plataforma. b) Agregar «Gestión» | **Decidido (30-dic): b** |
 | D8 | Con la plataforma caída, ¿qué pasa con una consulta? | a) La web la guarda cifrada hasta 7 días y la reenvía. b) Muestra error y ofrece WhatsApp | **Decidido (30-dic): b** |
 | D9 | ¿Comentarios de alumnos con nombre? | a) Sí, con consentimiento registrado. b) Sin nombre. c) No publicar | **Decidido (30-dic): a** |
-| D10 | ¿Cuán libre es el editor de páginas? (P5 de E78) | a) Bloques predefinidos. b) Constructor libre de arrastrar y soltar. c) Solo texto e imagen | **a**: b cuesta varias veces más y permite romper el diseño |
+| D10 | ¿Cuán libre es el editor de páginas? (P5 de E78) | a) Bloques predefinidos. b) Constructor libre de arrastrar y soltar. c) Solo texto e imagen | **Decidido (30-dic): a** |
 
 Siguen abiertas las de E78 que afectan a la preinscripción (P8 menores, P15 cupo, P17 bandeja). El tratamiento de datos personales requiere revisión legal (Ley 25.326).
 

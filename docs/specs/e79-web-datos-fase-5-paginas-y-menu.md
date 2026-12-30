@@ -1,6 +1,6 @@
 # E79 fase 5 — Páginas, menú y novedades
 
-Plan y convenciones: [plan](e79-web-datos-plan.md). Bloquea: D10 (esta fase asume la opción a, bloques predefinidos).
+Plan y convenciones: [plan](e79-web-datos-plan.md). Sin decisiones pendientes (D10 resuelta: bloques predefinidos).
 
 ## Depende de
 Fases 2 y 3. Toma de [E78 fase 2](e78-web-publica-fase-2-editor.md) los bloques, el menú, las revisiones y las redirecciones. Cambia la salida: la plataforma entrega datos y la web los dibuja. La consulta de contacto es la de la fase 4. Queda sin resolver la importación del contenido actual (E78 fase 5).
