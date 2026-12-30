@@ -143,11 +143,12 @@ class UpdateStaffServiceTest {
     }
 
     @Test
-    void directorCannotUpdateATeacher() {
-        target("DOCENTE");
+    void directorUpdatesATeacher() {
+        Person teacher = target("DOCENTE");
 
-        assertThatThrownBy(() -> serviceActingAs("DIRECTOR").update(new UpdateStaffCommand(TARGET_ID, onlyNulls())))
-                .isInstanceOf(RoleNotAssignableByActorException.class);
+        serviceActingAs("DIRECTOR").update(new UpdateStaffCommand(TARGET_ID, onlyNulls()));
+
+        verify(personRepository).save(teacher);
     }
 
     @Test

@@ -25,8 +25,8 @@ class StaffRoleAssignmentPolicyRoleMatrixTest {
     @CsvSource({
             "DIRECTOR,ADMINISTRATIVO,true",
             "DIRECTOR,SUBDIRECTOR,true",
-            "DIRECTOR,DOCENTE,false",
-            "DIRECTOR,PRECEPTOR,false",
+            "DIRECTOR,DOCENTE,true",
+            "DIRECTOR,PRECEPTOR,true",
             "DIRECTOR,DIRECTOR,false",
             "DIRECTOR,PLATFORM_ADMIN,false",
             "ADMINISTRATIVO,DOCENTE,true",
