@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
-export function useRoleChangeImpact({ fromRole, toRole, personId, enabled }) {
+export function useRoleChangeImpact({ fromRoles, toRole, personId, enabled }) {
   return useQuery({
-    queryKey: ['permissions', 'role-change-impact', { fromRole, toRole, personId }],
-    queryFn: () => apiFetch(`/staff/role-change-impact?fromRole=${fromRole}&toRole=${toRole}&personId=${personId}`),
-    enabled: Boolean(enabled && fromRole && toRole && personId),
+    queryKey: ['permissions', 'role-change-impact', { fromRoles, toRole, personId }],
+    queryFn: () => apiFetch(`/staff/role-change-impact?fromRoles=${fromRoles.join()}&toRoles=${toRole}&personId=${personId}`),
+    enabled: Boolean(enabled && fromRoles.length && toRole && personId),
     retry: false,
   });
 }

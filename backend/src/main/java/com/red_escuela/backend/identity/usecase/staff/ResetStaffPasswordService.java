@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.usecase.staff;
 
+import java.util.List;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.repository.PersonRepository;
@@ -30,11 +31,11 @@ public class ResetStaffPasswordService implements ResetStaffPasswordUseCase {
     public void resetPassword(Long personId) {
         Person person = personRepository.findById(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
-        String staffRole = staffRoleAssignmentPolicy.resolveStaffRole(person);
-        if (staffRole == null) {
+        List<String> staffRoles = staffRoleAssignmentPolicy.resolveStaffRoles(person);
+        if (staffRoles.isEmpty()) {
             throw new PersonNotFoundException(personId);
         }
-        staffRoleAssignmentPolicy.requireCanAssign(staffRole);
+        staffRoleAssignmentPolicy.requireCanAssignAll(staffRoles);
         staffRoleAssignmentPolicy.requireNoEmailChangeInFlight(person);
         temporaryCredentialsReissuer.reissue(personId);
         log.info("Contraseña temporal emitida por reset: personId={}", personId);

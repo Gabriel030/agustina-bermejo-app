@@ -27,7 +27,7 @@ function record(role) {
     username: '90300012',
     email: 'pedro@demo.test',
     telefono: null,
-    role,
+    roles: [role],
     status: 'ACTIVE',
     domicilio: null,
     authProvider: 'LOCAL',
@@ -40,7 +40,7 @@ function record(role) {
 
 function updated(role) {
   const { id, nombre, apellido, dni, username, email, telefono, status } = record(role);
-  return { id, nombre, apellido, dni, username, email, telefono, role, status, createdAt: null, lastAccessAt: null };
+  return { id, nombre, apellido, dni, username, email, telefono, roles: [role], status, createdAt: null, lastAccessAt: null };
 }
 
 function mount() {
@@ -58,15 +58,13 @@ describe('LegajoPersonal', () => {
     toastMock.error.mockClear();
   });
 
-  it('does not offer the director actions on teachers that the backend forbids', async () => {
+  it('lets the director manage teaching staff', async () => {
     auth.roles = ['DIRECTOR'];
     server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))));
     mount();
 
-    expect(await screen.findByRole('heading', { name: 'Paz, Pedro' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Resetear contraseña' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dar de baja' })).toBeInTheDocument();
   });
 
   it('lets the director manage administrative staff', async () => {

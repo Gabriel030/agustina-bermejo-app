@@ -47,7 +47,7 @@ public class ListStaffService implements ListStaffUseCase {
                 .and(PersonSpecifications.withSearch(command.search()));
 
         List<StaffUseCaseResult> staff = personRepository.findAllWithRoles(spec, Sort.by("lastname", "name")).stream()
-                .map(person -> new StaffUseCaseResult(person, staffRoleAssignmentPolicy.resolveStaffRole(person)))
+                .map(person -> new StaffUseCaseResult(person, staffRoleAssignmentPolicy.resolveStaffRoles(person)))
                 .toList();
         List<Person> people = staff.stream().map(StaffUseCaseResult::person).toList();
         Map<Person, LocalDateTime> lastAccessByPerson = staffLastAccessReader.lastAccessByPerson(people);

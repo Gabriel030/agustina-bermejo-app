@@ -30,7 +30,10 @@ const ETIQUETA_ROL = {
   SUBDIRECTOR: 'Subdirector',
 };
 
+const rolesLabel = (roles) => roles.map((role) => ETIQUETA_ROL[role] ?? role).join(', ');
+
 function createStaffErrorMessage(err) {
+  if (err?.code === 'EMAIL_ALREADY_EXISTS') return 'Ese correo ya lo usa otra persona. Cargá uno distinto.';
   if (err?.code === 'DNI_ALREADY_EXISTS') return 'Ya existe una persona con ese DNI o ese email.';
   if (err?.status === 403) return 'No tenés permiso para dar de alta personal con ese rol.';
   if (err?.status === 400) return 'Revisá los datos: completá los campos obligatorios y usá un email válido.';
@@ -93,9 +96,9 @@ function buildColumns({ withDni }) {
     {
       id: 'role',
       header: 'Rol',
-      accessorFn: (person) => ETIQUETA_ROL[person.role] ?? person.role,
+      accessorFn: (person) => rolesLabel(person.roles),
       meta: { filterable: true, filterTitle: 'rol' },
-      cell: ({ row }) => <StatusPill tone="neutral">{ETIQUETA_ROL[row.original.role] ?? row.original.role}</StatusPill>,
+      cell: ({ row }) => <StatusPill tone="neutral">{rolesLabel(row.original.roles)}</StatusPill>,
     },
     ...(withDni
       ? []

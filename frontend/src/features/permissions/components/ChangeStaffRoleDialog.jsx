@@ -17,7 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useChangeStaffRole } from '@/features/permissions/hooks/useChangeStaffRole';
 import { useRoleChangeImpact } from '@/features/permissions/hooks/useRoleChangeImpact';
 import { MAX_REASON_LENGTH, MIN_REASON_LENGTH, roleLabel } from '@/features/permissions/lib/permissionGrid';
-import { ASSIGNABLE_ROLES, ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, staffFullName } from '@/features/permissions/lib/roleChange';
+import { ASSIGNABLE_ROLES, ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { Notice } from '@/components/Notice';
@@ -49,7 +49,7 @@ function PermissionDiffList({ title, permissions, tone }) {
 }
 
 function ChooseRoleStep({ person, selectedRole, onSelect }) {
-  const options = ASSIGNABLE_ROLES.filter((role) => role.id !== person.role);
+  const options = ASSIGNABLE_ROLES.filter((role) => person.roles.length !== 1 || role.id !== person.roles[0]);
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-size-13 font-bold text-ink">Nuevo rol</legend>
@@ -95,7 +95,7 @@ function ConfirmStep({ person, toRole, grid, impactQuery, reason, onReasonChange
 
   return (
     <div className="flex flex-col gap-4">
-      <ChangesTable rows={buildRoleChangeRows({ fromRole: person.role, toRole, impact, grid })} />
+      <ChangesTable rows={buildRoleChangeRows({ fromRoles: person.roles, toRole, impact, grid })} />
       <div className="flex flex-col">
         <PermissionDiffList tone="gain" title={`Gana ${impact.gainedPermissions.length} ${impact.gainedPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={impact.gainedPermissions} />
         <PermissionDiffList tone="loss" title={`Pierde ${impact.lostPermissions.length} ${impact.lostPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={impact.lostPermissions} />
@@ -161,7 +161,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
   const [reasonTouched, setReasonTouched] = useState(false);
   const [serverError, setServerError] = useState(null);
   const changeRole = useChangeStaffRole();
-  const impactQuery = useRoleChangeImpact({ fromRole: person.role, toRole, personId: person.id, enabled: step === 'confirm' });
+  const impactQuery = useRoleChangeImpact({ fromRoles: person.roles, toRole, personId: person.id, enabled: step === 'confirm' });
   const hasAssignments = (impactQuery.data?.teachingAssignmentCount ?? 0) > 0;
   const reasonTooShort = reason.trim().length < MIN_REASON_LENGTH;
   const stepNumber = step === 'choose' ? 1 : 2;
@@ -172,7 +172,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
     if (reasonTooShort || hasAssignments) return;
     setServerError(null);
     try {
-      await changeRole.mutateAsync({ personId: person.id, role: toRole, reason: reason.trim() });
+      await changeRole.mutateAsync({ personId: person.id, roles: [toRole], reason: reason.trim() });
       toast.success(`${staffFullName(person)} ahora es ${roleLabel(toRole)}.`);
       onClose();
     } catch (failure) {
@@ -235,7 +235,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
         <SheetContent side="bottom" className={cn('max-h-[88vh] overflow-y-auto rounded-t-control p-4')}>
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
-            <SheetDescription>Hoy es {roleLabel(person.role)}.</SheetDescription>
+            <SheetDescription>Hoy es {staffRolesLabel(person.roles)}.</SheetDescription>
           </SheetHeader>
           {body}
           <SheetFooter className="flex-row justify-end gap-2">{actions}</SheetFooter>
@@ -249,7 +249,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-170">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Hoy es {roleLabel(person.role)}.</DialogDescription>
+          <DialogDescription>Hoy es {staffRolesLabel(person.roles)}.</DialogDescription>
         </DialogHeader>
         {body}
         <DialogFooter>{actions}</DialogFooter>

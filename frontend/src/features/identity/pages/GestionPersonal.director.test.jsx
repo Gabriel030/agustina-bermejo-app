@@ -14,8 +14,8 @@ vi.mock('@/context/AuthContext', () => ({
 const API = 'http://localhost:8080';
 
 const STAFF = [
-  { id: 1, nombre: 'Lucía', apellido: 'Gómez', email: 'lucia@demo.test', dni: '30111222', role: 'ADMINISTRATIVO', status: 'ACTIVE', telefono: '1100000000', username: 'u', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-  { id: 2, nombre: 'Bruno', apellido: 'Aguirre', email: 'bruno@ejemplo.test', dni: '30111333', role: 'SUBDIRECTOR', status: 'ACTIVE', telefono: '1100000000', username: 'u', createdAt: null, lastAccessAt: null },
+  { id: 1, nombre: 'Lucía', apellido: 'Gómez', email: 'lucia@demo.test', dni: '30111222', roles: ['ADMINISTRATIVO'], status: 'ACTIVE', telefono: '1100000000', username: 'u', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+  { id: 2, nombre: 'Bruno', apellido: 'Aguirre', email: 'bruno@ejemplo.test', dni: '30111333', roles: ['SUBDIRECTOR'], status: 'ACTIVE', telefono: '1100000000', username: 'u', createdAt: null, lastAccessAt: null },
 ];
 
 function mockStaff(requests = []) {

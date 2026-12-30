@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.api;
 
+import java.util.List;
+import java.util.Comparator;
 import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
@@ -36,7 +38,7 @@ public class StaffSearchReader {
         Page<Person> page = personRepository.findAll(spec, PageRequest.of(0, limit, Sort.by("lastname", "name").and(Sort.by("id"))));
         return new StaffSearchPage(page.getContent().stream()
                 .map(person -> new StaffSearchHit(person.getId(), person.getName(), person.getLastname(),
-                        staffRoleOf(person)))
+                        staffRolesOf(person)))
                 .toList(), page.getTotalElements());
     }
 
@@ -45,7 +47,11 @@ public class StaffSearchReader {
                 AuthenticatedRoles.namesOf(SecurityContextHolder.getContext().getAuthentication()));
     }
 
-    private String staffRoleOf(Person person) {
-        return person.getRoles().stream().filter(Role::isAssignableStaff).map(Role::getName).findFirst().orElse(null);
+    private List<String> staffRolesOf(Person person) {
+        return person.getRoles().stream()
+                .filter(Role::isAssignableStaff)
+                .sorted(Comparator.comparingInt(Role::getDisplayOrder))
+                .map(Role::getName)
+                .toList();
     }
 }

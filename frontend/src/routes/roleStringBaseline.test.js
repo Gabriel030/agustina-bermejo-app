@@ -20,7 +20,7 @@ const FROZEN_BASELINE = {
   'src/features/graduation/certificates/pages/StaffRegularCertificates.jsx': 2,
   'src/features/identity/components/NotificationMatrix.jsx': 2,
   'src/features/identity/pages/LegajoPersonal.jsx': 1,
-  'src/features/identity/staffRoles.js': 6,
+  'src/features/identity/staffRoles.js': 4,
   'src/features/news/lib/newsItems.js': 4,
   'src/features/permissions/lib/permissionGrid.js': 6,
   'src/layouts/RoleShell.jsx': 1,
