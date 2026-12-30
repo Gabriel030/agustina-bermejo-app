@@ -1,5 +1,12 @@
 package com.red_escuela.backend.billing.controller;
 
+import com.red_escuela.backend.billing.courseupfront.dto.AcceptCourseUpfrontTermsRequest;
+import com.red_escuela.backend.billing.courseupfront.dto.CourseUpfrontTermsResponse;
+import com.red_escuela.backend.billing.courseupfront.usecase.CourseUpfrontTermsUseCase;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.RequestBody;
 import com.red_escuela.backend.billing.dto.EnrollmentPaymentStatusResponse;
 import com.red_escuela.backend.billing.dto.MeEnrollmentBillingStatusResponse;
 import com.red_escuela.backend.billing.usecase.invoice.GetOwnCourseEnrollmentBillingStatusUseCase;
@@ -36,6 +43,7 @@ import java.util.stream.Stream;
 public class MeInvoiceController {
 
     private final InvoiceQueryService invoiceQueryService;
+    private final CourseUpfrontTermsUseCase courseUpfrontTermsUseCase;
     private final BankTransferReceiptResponseAssembler receiptResponseAssembler;
     private final CurrentActorFinder currentActorFinder;
     private final UploadPaymentReceiptUseCase uploadPaymentReceiptUseCase;
@@ -51,7 +59,9 @@ public class MeInvoiceController {
                                 CreateMpPreferenceUseCase createMpPreferenceUseCase,
                                 GetOwnCourseEnrollmentBillingStatusUseCase getOwnCourseEnrollmentBillingStatusUseCase,
                                 GetOwnProgramEnrollmentBillingStatusUseCase getOwnProgramEnrollmentBillingStatusUseCase,
-                                BankTransferReceiptResponseAssembler receiptResponseAssembler) {
+                                BankTransferReceiptResponseAssembler receiptResponseAssembler,
+                                CourseUpfrontTermsUseCase courseUpfrontTermsUseCase) {
+        this.courseUpfrontTermsUseCase = courseUpfrontTermsUseCase;
         this.invoiceQueryService = invoiceQueryService;
         this.receiptResponseAssembler = receiptResponseAssembler;
         this.currentActorFinder = currentActorFinder;
@@ -68,6 +78,7 @@ public class MeInvoiceController {
     @ResponseStatus(HttpStatus.CREATED)
     public MpPreferenceResponse createMpPreference(@PathVariable Long id) {
         Long studentId = currentActorFinder.currentStudentId();
+        courseUpfrontTermsUseCase.requireAcceptedToPay(studentId, List.of(id));
         return createMpPreferenceUseCase.create(id, studentId);
     }
 
@@ -76,7 +87,24 @@ public class MeInvoiceController {
     @ResponseStatus(HttpStatus.CREATED)
     public BankTransferReceiptResponse uploadReceipt(@PathVariable Long id, @RequestPart MultipartFile comprobante) {
         Long studentId = currentActorFinder.currentStudentId();
+        courseUpfrontTermsUseCase.requireAcceptedToPay(studentId, List.of(id));
         return receiptResponseAssembler.assembleBankTransferReceiptResponse(uploadPaymentReceiptUseCase.upload(id, studentId, comprobante));
+    }
+
+    @GetMapping("/invoices/{id}/course-upfront-terms")
+    public CourseUpfrontTermsResponse courseUpfrontTerms(@PathVariable Long id) {
+        Long studentId = currentActorFinder.currentStudentId();
+        return courseUpfrontTermsUseCase.termsOfOwnInvoice(studentId, id);
+    }
+
+    @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
+    @PostMapping("/invoices/{id}/course-upfront-terms")
+    @ApiResponses({
+            @ApiResponse(responseCode = "404", description = "La factura no existe o no es del alumno"),
+            @ApiResponse(responseCode = "409", description = "COURSE_UPFRONT_TERMS_NOT_ACCEPTED")})
+    public CourseUpfrontTermsResponse acceptCourseUpfrontTerms(@PathVariable Long id, @Valid @RequestBody AcceptCourseUpfrontTermsRequest request) {
+        Long studentId = currentActorFinder.currentStudentId();
+        return courseUpfrontTermsUseCase.acceptTermsOfOwnInvoice(studentId, currentActorFinder.currentPersonId(), id, request);
     }
 
     @GetMapping("/bank-transfer-receipts")
