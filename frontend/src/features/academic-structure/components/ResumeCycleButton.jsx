@@ -12,7 +12,7 @@ export function ResumeCycleButton({ cycle }) {
   const navigate = useNavigate();
   const basePath = useRoleBasePath();
   const label = RESUME_LABELS[cycle.status];
-  if (!label) return null;
+  if (!label || basePath === '/director') return null;
 
   return (
     <Button
