@@ -1,5 +1,6 @@
 package com.red_escuela.backend.notification.delivery.domain;
 
+import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -307,5 +308,29 @@ class EmailDispatchPlannerTest {
         reasons.forEach(reason -> assertThat(DeliveryStatusReason.require(reason)).isEqualTo(reason));
         assertThat(reasons).allMatch(reason -> reason.length() <= DeliveryStatusReason.MAX_LENGTH);
         assertThatThrownBy(() -> new DispatchDiscard(1L, " ")).isInstanceOf(IllegalArgumentException.class);
+    }
+    @Test
+    @Tag("D-369")
+    void theCapOfAPolicyDefersItsOwnMailsWithoutHoldingBackTheOnesOfOtherPolicies() {
+        List<DispatchCandidate> candidates = List.of(mail(1L, postDueItem("a", MARCH_NINTH, 1)), mail(2L, postDueItem("b", MARCH_NINTH, 1)),
+                mail(3L, postDueItem("c", MARCH_NINTH, 2)));
+
+        EmailDispatchPlan plan = planner.planFor(candidates, MARCH_TENTH, MARCH_ELEVENTH, DAILY_CAP, Map.of(1L, "programs", 2L, "programs"),
+                Map.of("programs", 1));
+
+        assertThat(idsOf(plan.toSend())).containsExactly(1L, 3L);
+        assertThat(idsOf(plan.toDefer())).containsExactly(2L);
+    }
+
+    @Test
+    @Tag("D-369")
+    void thePolicyCapNeverRaisesTheCapOfTheInstitute() {
+        List<DispatchCandidate> candidates = List.of(mail(1L, postDueItem("a", MARCH_NINTH, 1)), mail(2L, postDueItem("b", MARCH_NINTH, 1)));
+
+        EmailDispatchPlan plan = planner.planFor(candidates, MARCH_TENTH, MARCH_ELEVENTH, 1, Map.of(1L, "programs", 2L, "programs"),
+                Map.of("programs", 300));
+
+        assertThat(idsOf(plan.toSend())).containsExactly(1L);
+        assertThat(idsOf(plan.toDefer())).containsExactly(2L);
     }
 }
