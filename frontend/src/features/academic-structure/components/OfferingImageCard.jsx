@@ -72,7 +72,7 @@ export function OfferingImageCard({ resource, id, imageUrl, permission }) {
         <div className="min-w-0 flex-1">
           <h2 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Imagen</h2>
           <p className="mt-1 text-size-12 text-ink-faint">
-            Se ve en el catálogo y en el detalle. Se recorta al centro en 16:9; conviene una foto sin texto.
+            Se ve en el catálogo y en el detalle. Se recorta al centro en 16:9; conviene una foto sin texto. Los cambios se guardan al instante.
           </p>
         </div>
         {canManage && (

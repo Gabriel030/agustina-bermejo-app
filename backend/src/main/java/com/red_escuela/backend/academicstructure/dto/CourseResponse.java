@@ -24,6 +24,9 @@ public class CourseResponse implements CatalogPriced<CourseResponse> {
     private final String status;
     private final boolean visibleInCatalog;
     private final String imageUrl;
+    private final String awardedTitle;
+    private final String audienceAndOutcomes;
+    private final String admissionRequirements;
     private final String area;
     private final LocalDateTime catalogPublishedAt;
     private final String teachingMode;
@@ -66,6 +69,9 @@ public class CourseResponse implements CatalogPriced<CourseResponse> {
                 .status(course.getIsActive() == null ? null : course.getIsActive().name())
                 .visibleInCatalog(course.isVisibleInCatalog())
                 .imageUrl(OfferingImagePaths.publicUrlOf(course.getImagePath()))
+                .awardedTitle(course.getAwardedTitle())
+                .audienceAndOutcomes(course.getAudienceAndOutcomes())
+                .admissionRequirements(course.getAdmissionRequirements())
                 .area(course.getCatalogArea() == null ? null : course.getCatalogArea().name())
                 .catalogPublishedAt(course.getCatalogPublishedAt())
                 .teachingMode(course.getTeachingMode() == null ? null : course.getTeachingMode().name())
