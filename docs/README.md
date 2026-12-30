@@ -100,6 +100,13 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e70-roles-dinamicos.md](specs/e70-roles-dinamicos.md) | E70: roles dinámicos: roles, rasgos y permisos en base de datos (dinero incluido), reemplazo de los usos de nombres de rol en backend y front, migración de los roles fijos a filas, varios roles por persona y plan de rebanadas mergeables (spec, sin código, sin mockup) | borrador |
 | [p2392-reportes-financieros-exportables.md](specs/p2392-reportes-financieros-exportables.md) | Pedido #2392: reportes financieros exportables (paneles del tablero, proyección, libro de cobranzas y facturación emitida) sobre el exportador común (spec corta, sin código) | borrador |
 | [e48-centro-de-configuracion.md](specs/e48-centro-de-configuracion.md) | E48: centro de configuración del instituto por áreas (spec) | borrador |
+| [e78-web-publica-plan.md](specs/e78-web-publica-plan.md) | E78: sitio público, plan de implementación (spec, sin código) | borrador |
+| [e78-web-publica-fase-1-catalogo-publico.md](specs/e78-web-publica-fase-1-catalogo-publico.md) | E78: sitio público, fase 1, imagen de la oferta y sitio de solo lectura (spec, sin código) | borrador |
+| [e78-web-publica-fase-2-editor.md](specs/e78-web-publica-fase-2-editor.md) | E78: sitio público, fase 2, editor de contenido (spec, sin código) | borrador |
+| [e78-web-publica-fase-3-preinscripcion.md](specs/e78-web-publica-fase-3-preinscripcion.md) | E78: sitio público, fase 3, preinscripción y acceso (spec, sin código) | borrador |
+| [e78-web-publica-fase-4-checkout.md](specs/e78-web-publica-fase-4-checkout.md) | E78: sitio público, fase 4, checkout con Mercado Pago (spec, sin código) | borrador |
+| [e78-web-publica-fase-5-migracion.md](specs/e78-web-publica-fase-5-migracion.md) | E78: sitio público, fase 5, migración desde WordPress y corte (spec, sin código) | borrador |
+| [e78-web-publica-fase-6-checkout-plataforma.md](specs/e78-web-publica-fase-6-checkout-plataforma.md) | E78: sitio público, fase 6, checkout dentro de la plataforma (spec, sin código) | borrador |
 
 ## Release (`docs/release/`)
 
