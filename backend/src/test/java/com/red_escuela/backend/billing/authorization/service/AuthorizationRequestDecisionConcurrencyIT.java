@@ -3,7 +3,7 @@ package com.red_escuela.backend.billing.authorization.service;
 import com.red_escuela.backend.billing.authorization.domain.AuthorizationRequest;
 import com.red_escuela.backend.billing.authorization.usecase.RejectAuthorizationRequestUseCase;
 import com.red_escuela.backend.billing.authorization.usecase.WithdrawAuthorizationRequestUseCase;
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.config.ConcurrentRace;
@@ -59,7 +59,7 @@ class AuthorizationRequestDecisionConcurrencyIT extends AbstractIntegrationTest 
             firstDirectorId = persistPerson("DIR1" + System.nanoTime(), "DIRECTOR").getId();
             secondDirectorId = persistPerson("DIR2" + System.nanoTime(), "DIRECTOR").getId();
             AuthorizationRequest request = AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}",
-                    AuthorizationRole.DIRECTOR, "Requires the director", requesterId, null, Instant.now());
+                    AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "Requires the director", requesterId, null, Instant.now());
             entityManager.persist(request);
             entityManager.flush();
             requestId = request.getId();

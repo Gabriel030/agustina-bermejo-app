@@ -7,6 +7,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DiscountDefinitionDetailPage } from './DiscountDefinitionDetailPage';
 import { API, definition, mockOffers, money, promotion } from './discountFixtures';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -19,6 +20,7 @@ vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await im
 vi.setConfig({ testTimeout: 20000 });
 
 function renderDetail(id) {
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
       <Route path="/:role/descuentos/:id" element={<DiscountDefinitionDetailPage />} />
@@ -64,6 +66,14 @@ describe('DiscountDefinitionDetailPage', () => {
     await waitFor(() => expect(screen.getByLabelText('Alcance')).toHaveValue('Enfermería · Febrero 2027'));
     expect(screen.getByLabelText('Aplica a')).toHaveAttribute('readonly');
   });
+
+it('shows the limit day of an early payment discount', async () => {
+  mockDefinition(definition({ id: 3, name: 'Pronto pago 2027', discountType: 'EARLY_PAYMENT', earlyPaymentLimitDay: 10 }));
+  renderDetail(3);
+
+  expect(await screen.findByRole('heading', { name: 'Pronto pago 2027' }, { timeout: 5000 })).toBeInTheDocument();
+  expect(screen.getByText('Paga hasta el día 10')).toBeInTheDocument();
+});
 
   it('closes a promotion directly for the ADMIN with a required reason', async () => {
     mockDefinition(promotion());

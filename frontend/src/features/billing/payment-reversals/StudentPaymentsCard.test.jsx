@@ -8,6 +8,7 @@ import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { todayIsoDate } from '@/lib/billing';
 import { StudentPaymentsCard } from './StudentPaymentsCard';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 
@@ -105,6 +106,7 @@ function mockPayments(payments) {
 function renderCard({ roles = ['ADMINISTRATIVO'], payments = [payment()] } = {}) {
   auth.roles = roles;
   mockPayments(payments);
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <>
       <Toaster />
@@ -151,6 +153,7 @@ describe('StudentPaymentsCard', () => {
   it('shows an error with retry when the payments cannot be loaded', async () => {
     server.use(http.get(`${API}/students/7/payments`, () => new HttpResponse(null, { status: 500 })));
     auth.roles = ['ADMINISTRATIVO'];
+    server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<StudentPaymentsCard studentId={7} />);
 
     expect(await screen.findByText('No pudimos cargar los pagos.')).toBeInTheDocument();

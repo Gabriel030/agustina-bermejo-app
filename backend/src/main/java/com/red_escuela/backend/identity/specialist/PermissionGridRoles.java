@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component
 public class PermissionGridRoles {
@@ -29,11 +32,25 @@ public class PermissionGridRoles {
     }
 
     @Transactional(readOnly = true)
+    public Map<String, Role> byName() {
+        return roleRepository.findAll().stream()
+                .filter(role -> !PLATFORM_ADMIN.equals(role.getName()))
+                .collect(Collectors.toMap(Role::getName, Function.identity()));
+    }
+
+    @Transactional(readOnly = true)
     public List<String> names() {
         return roleRepository.findAll().stream()
                 .map(Role::getName)
                 .filter(name -> !PLATFORM_ADMIN.equals(name))
                 .sorted()
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Role> ordered() {
+        return roleRepository.findAllByOrderByDisplayOrderAscNameAsc().stream()
+                .filter(role -> !PLATFORM_ADMIN.equals(role.getName()))
                 .toList();
     }
 }

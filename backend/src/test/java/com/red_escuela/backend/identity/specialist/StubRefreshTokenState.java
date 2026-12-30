@@ -14,6 +14,8 @@ final class StubRefreshTokenState implements RefreshTokenState {
     private LocalDateTime rotatedAt;
     private String rotatedUserAgentHash;
     private Boolean graceUsed = false;
+    private LocalDateTime createdAt = LocalDateTime.of(2000, 1, 1, 0, 0);
+    private LocalDateTime lockedAt;
 
     StubRefreshTokenState(Person person, LocalDateTime expiresAt) {
         this.person = person;
@@ -70,5 +72,25 @@ final class StubRefreshTokenState implements RefreshTokenState {
     @Override
     public Boolean getGraceUsed() {
         return graceUsed;
+    }
+
+    StubRefreshTokenState createdAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+        return this;
+    }
+
+    StubRefreshTokenState lockedAt(LocalDateTime lockedAt) {
+        this.lockedAt = lockedAt;
+        return this;
+    }
+
+    @Override
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    @Override
+    public LocalDateTime getLockedAt() {
+        return lockedAt;
     }
 }

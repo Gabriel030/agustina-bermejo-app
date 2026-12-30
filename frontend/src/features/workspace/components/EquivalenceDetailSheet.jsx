@@ -80,10 +80,10 @@ function EquivalenceDetailContent({ equivalence, onRequestVoid }) {
   );
 }
 
-export function EquivalenceDetailSheet({ equivalence, open, onOpenChange, onCloseAutoFocus, onRequestVoid }) {
+export function EquivalenceDetailSheet({ equivalence, usesCredits = true, open, onOpenChange, onCloseAutoFocus, onRequestVoid }) {
   const compact = useMediaQuery('(max-width: 767px)');
   if (!equivalence) return null;
-  const facts = [equivalence.subjectCode, equivalence.credits != null ? `${equivalence.credits} cr.` : null].filter(Boolean);
+  const facts = [equivalence.subjectCode, usesCredits && equivalence.credits != null ? `${equivalence.credits} cr.` : null].filter(Boolean);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

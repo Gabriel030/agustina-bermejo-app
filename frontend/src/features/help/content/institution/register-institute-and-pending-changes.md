@@ -2,7 +2,7 @@
 title: Registrar un instituto y aplicar cambios en bloque
 section: institution
 roles: [platform_admin]
-status: borrador
+status: publicado
 screens: ["institutos/nuevo", "institutos/:instituteId"]
 last_review: 2026-12-24
 ---

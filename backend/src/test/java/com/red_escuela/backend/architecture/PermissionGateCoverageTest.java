@@ -1,5 +1,6 @@
 package com.red_escuela.backend.architecture;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.shared.permission.RequiresPermissionWithoutInheritance;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,7 @@ class PermissionGateCoverageTest {
             ROOT + ".identity.controller.MePermissionController",
             ROOT + ".identity.controller.UiStateController",
             ROOT + ".identity.controller.AuthController",
+            ROOT + ".identity.controller.SessionRelockController",
             ROOT + ".identity.controller.MfaController",
             ROOT + ".identity.controller.PasskeyController",
             ROOT + ".identity.controller.CancelEmailChangeController",
@@ -56,6 +58,7 @@ class PermissionGateCoverageTest {
             ROOT + ".platform.controller.InstituteSyncController",
             ROOT + ".notification.controller.MeNotificationController",
             ROOT + ".feedback.controller.FeedbackController",
+            ROOT + ".releasenotes.controller.ReleaseNotesController",
             ROOT + ".notification.broadcast.controller.ContactConsentController",
             ROOT + ".notification.broadcast.controller.PublicUnsubscribeController",
             ROOT + ".shared.errortracking.SentryTunnelController",
@@ -82,6 +85,7 @@ class PermissionGateCoverageTest {
             ROOT + ".academicrecord.controller.MeCourseEnrollmentDetailController",
             ROOT + ".academicrecord.controller.MeCourseSectionEnrollmentController",
             ROOT + ".academicrecord.controller.PublicCalendarFeedController",
+            ROOT + ".academicstructure.controller.PublicOfferingImageController",
             ROOT + ".identity.controller.WebAppManifestController");
 
     private static final Set<String> ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(
@@ -97,6 +101,10 @@ class PermissionGateCoverageTest {
 
 
     private static final Set<String> ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE = Set.of(
+            "PublicOfferingImageController#image",
+            "MeTeachingSectionController#mine");
+
+    private static final Set<String> OPEN_TO_AUTHENTICATED_ENDPOINTS = Set.of(
             "AcademicOfferingCycleController#list",
             "AcademicOfferingCycleController#get",
             "AcademicOfferingCycleController#getSections",
@@ -114,7 +122,6 @@ class PermissionGateCoverageTest {
             "ElectiveGroupController#get",
             "ElectiveGroupController#listByProgram",
             "HolidayController#list",
-            "MeTeachingSectionController#mine",
             "ProgramController#list",
             "ProgramController#get",
             "ProgramController#getPricing",
@@ -128,6 +135,10 @@ class PermissionGateCoverageTest {
             "ShiftRangeController#list",
             "SubjectController#list",
             "SubjectController#get",
+            "SubjectSyllabusController#get",
+            "SubjectSyllabusController#getVersion",
+            "CourseSubjectSyllabusController#get",
+            "CourseSubjectSyllabusController#getVersion",
             "SubjectSectionController#listBySubject",
             "SubjectSectionController#get",
             "SubjectSectionController#listInstructors",
@@ -316,6 +327,9 @@ class PermissionGateCoverageTest {
                 if (ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE.contains(endpoint) || ENROLLMENT_ENDPOINTS_FIXED_TO_STUDENT.contains(endpoint) || ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE.contains(endpoint) || BILLING_ENDPOINTS_WITHOUT_GRID_RULE.contains(endpoint)) {
                     continue;
                 }
+                if (AnnotatedElementUtils.findMergedAnnotation(method, OpenToAuthenticated.class) != null) {
+                    continue;
+                }
                 if (!usesGate(method, controller)) {
                     uncovered.add(controller.getSimpleName() + "#" + method.getName());
                 }
@@ -390,6 +404,27 @@ class PermissionGateCoverageTest {
     }
 
     @Test
+    void openToAuthenticatedEndpointsAreExactlyTheExplicitReadOnlyWhitelist() throws Exception {
+        Set<String> annotated = new HashSet<>();
+        List<String> notReads = new ArrayList<>();
+        for (Class<?> controller : controllers()) {
+            for (Method method : controller.getDeclaredMethods()) {
+                if (method.getAnnotation(OpenToAuthenticated.class) == null) {
+                    continue;
+                }
+                String endpoint = controller.getSimpleName() + "#" + method.getName();
+                annotated.add(endpoint);
+                RequestMapping mapping = AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class);
+                if (mapping == null || !java.util.Arrays.equals(mapping.method(), new org.springframework.web.bind.annotation.RequestMethod[]{org.springframework.web.bind.annotation.RequestMethod.GET})) {
+                    notReads.add(endpoint);
+                }
+            }
+        }
+        assertThat(notReads).as("open-to-authenticated endpoints must be GET reads").isEmpty();
+        assertThat(annotated).isEqualTo(OPEN_TO_AUTHENTICATED_ENDPOINTS);
+    }
+
+    @Test
     void academicstructureEndpointsExemptFromTheGridKeepOnlyTheirFixedRule() throws Exception {
         List<String> violations = new ArrayList<>();
         Set<String> declared = new HashSet<>();
@@ -421,7 +456,8 @@ class PermissionGateCoverageTest {
                 continue;
             }
             for (Method method : controller.getDeclaredMethods()) {
-                if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) != null && !usesGate(method, controller)) {
+                if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) != null && !usesGate(method, controller)
+                        && method.getAnnotation(OpenToAuthenticated.class) == null) {
                     withoutGate.add(controller.getSimpleName() + "#" + method.getName());
                 }
             }

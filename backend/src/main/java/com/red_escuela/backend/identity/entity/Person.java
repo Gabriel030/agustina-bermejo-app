@@ -139,6 +139,17 @@ public class Person {
         return googleSubjectId != null && (password == null || password.isBlank());
     }
 
+    public AccountStatus accountStatus(LocalDateTime now) {
+        boolean hasPassword = password != null && !password.isBlank();
+        if (hasPassword ? !mustChangePassword : googleSubjectId != null) {
+            return AccountStatus.ACTIVE;
+        }
+        if (hasPassword && temporaryPasswordExpiresAt != null && temporaryPasswordExpiresAt.isAfter(now)) {
+            return AccountStatus.INVITATION_PENDING;
+        }
+        return AccountStatus.NEVER_SIGNED_IN;
+    }
+
     public boolean isEmailEditableByStaff() {
         return googleSubjectId == null || (password != null && !password.isBlank());
     }
@@ -157,5 +168,9 @@ public class Person {
         DocumentNumber document = DocumentNumber.of(resolved, number);
         this.documentType = document.type();
         this.dni = document.value();
+    }
+
+    public boolean admitsPreceptorAssignment() {
+        return roles.stream().anyMatch(Role::isAdmitsPreceptorAssignment);
     }
 }

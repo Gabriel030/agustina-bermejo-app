@@ -9,6 +9,8 @@ import { resetCircuits, setCircuitOptions, setRetrySleep } from '../api/client';
 import { warmUpContract } from './contract/validateAgainstContract';
 import { formatContractDeviations, takeContractDeviations } from './contract/withContract';
 
+vi.mock('@/features/release-notes/lib/releaseNotesSource', () => ({ RELEASES: [], CURRENT_RELEASE: null }));
+
 configure({ asyncUtilTimeout: 10000 });
 vi.setConfig({ testTimeout: 20000 });
 expect.extend(axeMatchers);

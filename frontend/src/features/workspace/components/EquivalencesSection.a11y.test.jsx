@@ -10,6 +10,7 @@ import { restoreViewport, useCompactViewport } from '@/test/compactViewport';
 import { errorBody } from '@/test/fixtures/errors';
 import { activeSubjectEquivalences, outOfPlanSubjectEquivalence, voidedSubjectEquivalence } from '@/test/fixtures/subjectEquivalences';
 import { EQUIVALENCE_ENROLLMENT_IDS } from '@/test/mocks/subjectEquivalenceHandlers';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { EquivalenceActionsProvider } from './EquivalenceActionsProvider';
 import { EquivalenceMobileBar } from './EquivalenceMobileBar';
 import { EquivalencesSection } from './EquivalencesSection';
@@ -55,6 +56,7 @@ const progress = {
   programEnrollmentId: ENROLLMENT,
   programName: 'Tecnicatura de prueba',
   summary: {
+    usesCredits: true,
     completionPercent: 25,
     accumulatedCredits: 3,
     requiredCredits: 12,
@@ -90,6 +92,7 @@ const failure = (status, code) => HttpResponse.json(errorBody(code), { status })
 beforeEach(() => {
   auth.roles = ['ADMINISTRATIVO'];
   server.use(
+    permissionsOf(() => auth.roles),
     http.get(`${API}/program-enrollments/:id/progress/subjects`, () => HttpResponse.json(progress)),
     http.get(`${API}/students/:id/documents`, () => HttpResponse.json([{ id: 51, type: 'ANALITICO_SECUNDARIO', uploadedAt: '2026-03-10T09:00:00' }])),
   );
@@ -140,7 +143,7 @@ describe('EquivalencesSection accessibility', () => {
 
   it.each(THEMES)('emptySectionHasNoAxeViolationsIn%sTheme', async (theme) => {
     setTheme(theme);
-    server.use(http.get(`${API}/program-enrollments/:id/equivalences`, () => HttpResponse.json([])));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/:id/equivalences`, () => HttpResponse.json([])));
     const { container } = renderSection();
 
     expect(await screen.findByText('Sin equivalencias')).toBeInTheDocument();
@@ -149,7 +152,7 @@ describe('EquivalencesSection accessibility', () => {
 
   it.each(THEMES)('errorSectionHasNoAxeViolationsIn%sTheme', async (theme) => {
     setTheme(theme);
-    server.use(http.get(`${API}/program-enrollments/:id/equivalences`, () => failure(500, 'INTERNAL_ERROR')));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/:id/equivalences`, () => failure(500, 'INTERNAL_ERROR')));
     const { container } = renderSection();
 
     expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
@@ -158,7 +161,7 @@ describe('EquivalencesSection accessibility', () => {
 
   it.each(THEMES)('forbiddenSectionHasNoAxeViolationsIn%sTheme', async (theme) => {
     setTheme(theme);
-    server.use(http.get(`${API}/program-enrollments/:id/equivalences`, () => failure(403, 'FORBIDDEN')));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/:id/equivalences`, () => failure(403, 'FORBIDDEN')));
     const { container } = renderSection();
 
     expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
@@ -227,7 +230,7 @@ describe('EquivalenceRecordDialog accessibility', () => {
     ['forbidden', () => failure(403, 'FORBIDDEN')],
     ['failed', () => failure(500, 'INTERNAL_ERROR')],
   ])('documentPickerIn%sStateHasNoAxeViolations', async (_state, resolver) => {
-    server.use(http.get(`${API}/students/:id/documents`, resolver));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/students/:id/documents`, resolver));
     const user = userEvent.setup();
     renderSection();
     await openRecordDialog(user);

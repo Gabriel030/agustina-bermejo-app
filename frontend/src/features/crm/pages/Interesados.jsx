@@ -91,6 +91,7 @@ function buildColumns() {
       id: 'nextTaskDueDate',
       header: 'Próxima tarea',
       accessorFn: (prospect) => prospect.nextTaskDueDate,
+      meta: { filterable: true, filterTitle: 'próxima tarea', keepOrder: true },
       cell: ({ row }) =>
         row.original.nextTaskDueDate ? (
           isPastDay(row.original.nextTaskDueDate) ? (
@@ -113,6 +114,7 @@ function buildColumns() {
       id: 'documents',
       header: 'Documentación',
       accessorFn: (prospect) => prospect.missingDocuments.length,
+      meta: { filterable: true, filterTitle: 'documentación', keepOrder: true },
       enableSorting: false,
       cell: ({ row }) =>
         row.original.missingDocuments.length === 0 ? (

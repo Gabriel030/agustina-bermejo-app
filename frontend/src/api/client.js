@@ -4,6 +4,7 @@
  */
 import { MaintenanceError, NetworkError, createCircuitBreaker, isMaintenanceResponse, rateLimitMessage, runWithRetry } from '@/api/retryPolicy';
 import { ApiError } from '@/api/apiError';
+import { needsRoleSwitch } from '@/api/activeRoleSession';
 import { hasSessionHint, markSessionActive, sessionRefreshRequest } from '@/api/sessionHint';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
@@ -139,6 +140,44 @@ function sendWithRetryPolicy(path, options) {
   });
 }
 
+let lockGate = null;
+let onSessionLocked = null;
+
+export function setSessionLockedHandler(handler) {
+  onSessionLocked = handler;
+}
+
+export function holdRequestsForLock() {
+  if (lockGate) return;
+  let release;
+  let reject;
+  const promise = new Promise((resolve, fail) => {
+    release = resolve;
+    reject = fail;
+  });
+  promise.catch(() => {});
+  lockGate = { promise, release, reject };
+}
+
+export function releaseHeldRequests() {
+  const gate = lockGate;
+  lockGate = null;
+  gate?.release();
+}
+
+export function rejectHeldRequests() {
+  const gate = lockGate;
+  lockGate = null;
+  gate?.reject(new AuthError());
+}
+
+export async function lockSessionOnServer() {
+  await refreshInFlight?.catch(() => {});
+  accessToken = null;
+  const response = await rawFetch('/auth/lock', { method: 'POST' });
+  return response.ok;
+}
+
 let refreshInFlight = null;
 let sessionExpiredNotified = false;
 
@@ -154,7 +193,8 @@ function requestSessionRefresh() {
 async function refreshSession() {
   if (!hasSessionHint()) return false;
 
-  const response = await rawFetch('/auth/refresh', sessionRefreshRequest());
+  const response = await rawFetch('/auth/refresh', sessionRefreshRequest(accessToken));
+  if (response.status === 423 && onSessionLocked) return 'locked';
   if (!response.ok) return false;
 
   const tokens = await response.json();
@@ -171,14 +211,28 @@ function expireSession() {
   throw new AuthError();
 }
 
+async function switchToUrlRole() {
+  if ((await requestSessionRefresh()) !== 'locked') return;
+  onSessionLocked();
+  await lockGate?.promise;
+  if (needsRoleSwitch(accessToken)) await requestSessionRefresh();
+}
+
 async function fetchWithAuth(path, options) {
   if (offlineSessionMode && !path.startsWith('/auth/')) throw new NetworkError();
+  if (lockGate && !path.startsWith('/auth/')) await lockGate.promise;
+  if (!path.startsWith('/auth/') && needsRoleSwitch(accessToken)) await switchToUrlRole();
   const tokenSent = accessToken;
   let response = await sendWithRetryPolicy(path, options);
 
   if (response.status === 401 && !path.startsWith('/auth/')) {
     const alreadyRefreshed = accessToken !== null && accessToken !== tokenSent;
-    const refreshed = alreadyRefreshed || (await requestSessionRefresh());
+    let refreshed = alreadyRefreshed || (await requestSessionRefresh());
+    if (refreshed === 'locked') {
+      onSessionLocked();
+      await lockGate?.promise;
+      refreshed = accessToken !== null || (await requestSessionRefresh()) === true;
+    }
     if (!refreshed) expireSession();
     response = await sendWithRetryPolicy(path, options);
     if (response.status === 401) expireSession();
@@ -223,5 +277,5 @@ export async function apiFetchBlob(path, options = {}) {
   const response = await fetchWithAuth(path, { timeoutMs: UPLOAD_TIMEOUT_MS, ...options });
   const filename = response.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] ?? 'archivo';
   const blob = await response.blob();
-  return { blob, filename };
+  return { blob, filename, headers: response.headers };
 }

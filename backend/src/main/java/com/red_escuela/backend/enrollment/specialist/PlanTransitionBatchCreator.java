@@ -35,11 +35,16 @@ public class PlanTransitionBatchCreator {
 
     @Transactional
     public Long create(Long fromPlanId, Long toPlanId, String notes) {
+        return createOnBehalfOf(currentActorFinder.currentPersonId(), fromPlanId, toPlanId, notes);
+    }
+
+    @Transactional
+    public Long createOnBehalfOf(Long createdById, Long fromPlanId, Long toPlanId, String notes) {
         requireConsecutivePlansOfTheSameProgram(fromPlanId, toPlanId);
         Long mappingId = publishedPlanMappingFinder.findPublishedMappingId(fromPlanId, toPlanId)
                 .orElseThrow(() -> new PlanMappingNotPublishedException(fromPlanId, toPlanId));
         PlanTransitionBatch batch = PlanTransitionBatch.draft(fromPlanId, toPlanId, mappingId,
-                currentActorFinder.currentPersonId(), LocalDateTime.now(clock), notes);
+                createdById, LocalDateTime.now(clock), notes);
         return batchRepository.saveAndFlush(batch).getId();
     }
 

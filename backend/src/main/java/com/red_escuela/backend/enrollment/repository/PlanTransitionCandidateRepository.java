@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.repository;
 
+import com.red_escuela.backend.enrollment.plantransition.PlanTransitionDecision;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionCandidate;
 import com.red_escuela.backend.enrollment.policy.PlanTransitionRecommendation;
 import com.red_escuela.backend.enrollment.policy.TransitionCategory;
@@ -22,6 +23,12 @@ public interface PlanTransitionCandidateRepository
         long getTotal();
     }
 
+    interface DecisionCount {
+        PlanTransitionDecision getDecision();
+
+        long getTotal();
+    }
+
     interface RecommendationCount {
         PlanTransitionRecommendation getRecommendation();
 
@@ -30,7 +37,19 @@ public interface PlanTransitionCandidateRepository
 
     Optional<PlanTransitionCandidate> findByIdAndBatchId(Long id, Long batchId);
 
+    List<PlanTransitionCandidate> findByBatchIdOrderById(Long batchId);
+
+    long countByBatchIdAndDecision(Long batchId, PlanTransitionDecision decision);
+
+    @Query("""
+            select c.decision as decision, count(c) as total from PlanTransitionCandidate c
+            where c.batchId = :batchId group by c.decision
+            """)
+    List<DecisionCount> countByDecision(@Param("batchId") Long batchId);
+
     long countByBatchId(Long batchId);
+
+    long countByBatchIdAndRecommendation(Long batchId, PlanTransitionRecommendation recommendation);
 
     @Query("""
             select cat as category, count(c) as total from PlanTransitionCandidate c join c.categories cat
@@ -51,6 +70,10 @@ public interface PlanTransitionCandidateRepository
     List<RecommendationCount> countByRecommendation(@Param("batchId") Long batchId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("delete from PlanTransitionCandidate c where c.batchId = :batchId")
-    void deleteByBatchId(@Param("batchId") Long batchId);
+    @Query("""
+            delete from PlanTransitionCandidate c
+            where c.batchId = :batchId and (c.result is null
+                or c.result <> com.red_escuela.backend.enrollment.plantransition.PlanTransitionResult.APPLIED)
+            """)
+    void deleteUnappliedByBatchId(@Param("batchId") Long batchId);
 }

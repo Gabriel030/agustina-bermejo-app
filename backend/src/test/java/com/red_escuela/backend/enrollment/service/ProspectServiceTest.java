@@ -165,7 +165,7 @@ class ProspectServiceTest {
     }
 
     private static ProspectFollowUpResponse newFollowUp(Long studentId) {
-        return new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, null, 0L, null);
+        return new ProspectFollowUpResponse(studentId, ProspectStage.NEW, null, null, null, null, 0L, null, null, null);
     }
 
     private static StudentOnboardingSummary prospect(Long id) {

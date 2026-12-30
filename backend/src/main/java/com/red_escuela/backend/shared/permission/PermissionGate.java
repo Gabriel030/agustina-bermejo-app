@@ -2,22 +2,20 @@ package com.red_escuela.backend.shared.permission;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Collectors;
 
 @Component("permissionGate")
 public class PermissionGate {
 
-    private static final String ROLE_PREFIX = "ROLE_";
-
     private final PermissionSnapshotCache cache;
+    private final PersonPermissionSnapshotCache extensionCache;
 
-    public PermissionGate(PermissionSnapshotCache cache) {
+    public PermissionGate(PermissionSnapshotCache cache, PersonPermissionSnapshotCache extensionCache) {
         this.cache = cache;
+        this.extensionCache = extensionCache;
     }
 
     public boolean allows(Authentication authentication, String permission) {
@@ -29,30 +27,43 @@ public class PermissionGate {
     }
 
     public Set<String> grantedTo(Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+        if (isNotAuthenticated(authentication)) {
             return Set.of();
         }
         PermissionSnapshot snapshot = cache.current();
-        return AuthenticatedRoles.namesOf(authentication).stream()
-                .flatMap(role -> snapshot.permissionsOf(role).stream())
-                .collect(Collectors.toCollection(TreeSet::new));
+        Long personId = personIdOf(authentication);
+        Set<String> granted = new TreeSet<>();
+        for (String role : AuthenticatedRoles.namesOf(authentication)) {
+            PersonPermissionSnapshot extensions = extensionCache.current(personId, role);
+            granted.addAll(extensions.effectiveOver(snapshot.permissionsOf(role)));
+        }
+        return granted;
     }
 
     private boolean decide(Authentication authentication, String permission) {
-        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+        if (isNotAuthenticated(authentication)) {
             return false;
         }
         PermissionSnapshot snapshot = cache.current();
-        for (GrantedAuthority authority : authentication.getAuthorities()) {
-            String name = authority.getAuthority();
-            if (name == null || !name.startsWith(ROLE_PREFIX)) {
-                continue;
-            }
-            String role = name.substring(ROLE_PREFIX.length());
-            if (snapshot.grants(role, permission)) {
+        Long personId = personIdOf(authentication);
+        for (String role : AuthenticatedRoles.namesOf(authentication)) {
+            PersonPermissionSnapshot extensions = extensionCache.current(personId, role);
+            if (extensions.allows(permission, snapshot.grants(role, permission))) {
                 return true;
             }
         }
         return false;
+    }
+
+    private boolean isNotAuthenticated(Authentication authentication) {
+        return authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken;
+    }
+
+    private Long personIdOf(Authentication authentication) {
+        try {
+            return Long.valueOf(authentication.getName());
+        } catch (NumberFormatException notAPerson) {
+            return null;
+        }
     }
 }

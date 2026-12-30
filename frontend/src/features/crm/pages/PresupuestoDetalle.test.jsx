@@ -22,6 +22,7 @@ const budget = {
   limit: money('4800000.00'),
   reserved: money('1200000.00'),
   consumed: money('3600000.00'),
+  usageLevel: 'NORMAL',
   exceeded: money('450000.00'),
   remaining: money('0.00'),
   version: 5,

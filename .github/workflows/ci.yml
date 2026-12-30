@@ -57,6 +57,7 @@ jobs:
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_NUMBER: ${{ github.event.number }}
           CI_FULL: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'ci-full') }}
+          DEMO_SEED_REQUESTED: ${{ contains(github.event.pull_request.labels.*.name, 'ci-demo-seed') }}
           TESTED_TREE_DIR: ${{ runner.temp }}/tested-tree-out
         run: bash .github/scripts/detect-changes.sh
 
@@ -148,25 +149,6 @@ jobs:
       - name: Validate the Grafana dashboard JSON
         run: python3 -m json.tool deploy/monitoring/grafana/dashboards/overview.json > /dev/null
 
-  backend-contract:
-    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
-    needs: changes
-    if: needs.changes.outputs.relevant == 'true' && github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Check the OpenAPI contract for breaking changes
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'contract-break-approved') }}
-        shell: bash
-        run: |
-          set -uo pipefail
-          git fetch origin "${{ github.base_ref }}"
-          if ! git show "origin/${{ github.base_ref }}:contracts/openapi.json" > "$RUNNER_TEMP/openapi-base.json" 2>/dev/null; then
-            echo "The base branch has no contracts/openapi.json yet: skipping the breaking-change check"
-            exit 0
-          fi
-          scripts/oasdiff-breaking.sh "$RUNNER_TEMP/openapi-base.json" contracts/openapi.json
-
   backend-tests:
     runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
@@ -174,7 +156,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     name: backend-tests (${{ matrix.shard }})
     permissions:
       contents: read
@@ -198,7 +180,7 @@ jobs:
           python3 .github/scripts/test-shards.py use "$RUNNER_TEMP/baseline"
 
       - name: Verify the shard assignment covers every test class once
-        run: python3 .github/scripts/test-shards.py verify 8
+        run: python3 .github/scripts/test-shards.py verify ${{ strategy.job-total }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -240,7 +222,7 @@ jobs:
           echo "excluded groups: $groups"
           rerun=0
           [ "${{ github.event_name }}" = "pull_request" ] && rerun=1
-          ./mvnw -B "-P$coverage_profile" test "-Dtest=$(python3 ../.github/scripts/test-shards.py select ${{ matrix.shard }} 8)" -Dsurefire.rerunFailingTestsCount=$rerun -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false "-Dtest.excludedGroups=$groups"
+          ./mvnw -B "-P$coverage_profile" test "-Dtest=$(python3 ../.github/scripts/test-shards.py select ${{ matrix.shard }} ${{ strategy.job-total }})" -Dsurefire.rerunFailingTestsCount=$rerun -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false "-Dtest.excludedGroups=$groups"
 
       - name: Save the Maven repository
         if: success() && github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master') && matrix.shard == 0 && steps.maven-cache.outputs.cache-hit != 'true'
@@ -410,137 +392,6 @@ jobs:
         working-directory: backend
         run: ./mvnw -B test -Dtest='DocsIndexTest,ErrorCatalogTest,PolicyCatalogTest,BillingDecisionCoverageTest,BillingDecisionRegistryTest,MutationTestingConfigurationTest,ModuleDocumentationTest,BillingEndpointModeClassificationTest,BillingMirrorEndpointsIT' -Dtest.excludedGroups=none -Dsurefire.failIfNoSpecifiedTests=false -Darchunit.freeze.store.default.allowStoreUpdate=false
 
-  test-report:
-    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
-    needs: [changes, backend-tests]
-    if: always() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true')
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Fetch the pull request base commit
-        if: github.event_name == 'pull_request'
-        run: git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
-
-      - name: Self-test of the report scripts
-        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
-
-      - name: Download the shard reports
-        if: needs.changes.outputs.reuse_backend != 'true'
-        uses: actions/download-artifact@v8
-        with:
-          pattern: shard-reports-*
-          path: shards
-
-      - name: Inherit the shard reports of the pull request that already verified this tree
-        if: needs.changes.outputs.reuse_backend == 'true'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REUSE_RUN: ${{ needs.changes.outputs.reuse_run }}
-        run: gh run download "$REUSE_RUN" --repo "${{ github.repository }}" -p 'shard-reports-*' -D shards
-
-      - name: Summarize what the reuse saved
-        if: needs.changes.outputs.reuse_backend == 'true' && hashFiles('shards/**/meta.json') != ''
-        env:
-          REUSE_PR: ${{ needs.changes.outputs.reuse_pr }}
-          REUSE_RUN: ${{ needs.changes.outputs.reuse_run }}
-        run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import glob, json, os
-          metas = [json.load(open(p)) for p in glob.glob('shards/*/meta.json')]
-          clock = sum(max(m.get('end', 0) - m.get('start', 0), 0) for m in metas)
-          print('### Reused from PR #%s (run %s)' % (os.environ['REUSE_PR'], os.environ['REUSE_RUN']))
-          print('- Shards not executed: %d' % len(metas))
-          print('- Compute saved: about %.1f minutes of runner time' % (clock / 60.0))
-          PY
-
-      - name: Download the integration-branch baseline
-        if: needs.changes.outputs.baseline_run != ''
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run download "${{ needs.changes.outputs.baseline_run }}" --repo "${{ github.repository }}" -n test-baseline -D baseline
-
-      - name: Build the report and enforce the Spring context cap
-        id: report
-        if: hashFiles('shards/**/meta.json') != ''
-        shell: bash
-        run: |
-          set -uo pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD > changed.txt || true
-          fi
-          args=(aggregate --shards shards --out report-out --enforcement ${{ github.event_name == 'pull_request' && 'warn' || 'block' }})
-          [ -f baseline/metrics.json ] && args+=(--baseline baseline/metrics.json)
-          [ -f changed.txt ] && args+=(--changed changed.txt)
-          python3 .github/scripts/test-report.py "${args[@]}"
-          status=$?
-          [ -f report-out/report.md ] && cat report-out/report.md >> "$GITHUB_STEP_SUMMARY"
-          echo "status=$status" >> "$GITHUB_OUTPUT"
-
-      - name: Upload the report for the pull request comment
-        if: github.event_name == 'pull_request' && hashFiles('report-out/report.md') != ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-report-comment
-          path: report-out/report.md
-          retention-days: 1
-
-      - name: Add this run to the timing history
-        continue-on-error: true
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && (needs.backend-tests.result == 'success' || needs.changes.outputs.reuse_backend == 'true') && hashFiles('report-out/metrics.json') != ''
-        run: |
-          mkdir -p baseline-out
-          python3 .github/scripts/test-shards.py accumulate shards --history baseline --out baseline-out
-          cp report-out/metrics.json baseline-out/metrics.json
-
-      - name: Publish the timings as the baseline for pull requests
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && (needs.backend-tests.result == 'success' || needs.changes.outputs.reuse_backend == 'true') && hashFiles('baseline-out/metrics.json') != ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-baseline
-          path: baseline-out
-          retention-days: 60
-
-      - name: Fail when the Spring context cap is exceeded
-        if: steps.report.outputs.status != '' && steps.report.outputs.status != '0' && needs.changes.outputs.reuse_backend != 'true'
-        run: exit 1
-
-  test-report-comment:
-    runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
-    needs: [test-report]
-    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.test-report.result != 'skipped'
-    permissions:
-      actions: read
-      pull-requests: write
-    steps:
-      - name: Download the report
-        uses: actions/download-artifact@v8
-        continue-on-error: true
-        with:
-          name: test-report-comment
-          path: report-out
-
-      - name: Comment the report on the pull request
-        if: hashFiles('report-out/report.md') != ''
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -uo pipefail
-          repo="${{ github.repository }}"
-          number="${{ github.event.pull_request.number }}"
-          existing=$(gh api "repos/$repo/issues/$number/comments" --paginate --jq '.[] | select(.body | contains("<!-- test-time-report -->")) | .id' | head -n 1)
-          if [ -n "$existing" ]; then
-            gh api --method PATCH "repos/$repo/issues/comments/$existing" -F body=@report-out/report.md > /dev/null
-          else
-            gh api --method POST "repos/$repo/issues/$number/comments" -F body=@report-out/report.md > /dev/null
-          fi
-
   demo-seed:
     runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: changes
@@ -577,17 +428,133 @@ jobs:
 
   backend:
     runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
-    needs: [changes, backend-tests, backend-extra-tests, backend-contract, test-report, demo-seed, docs-guard]
+    needs: [changes, backend-tests, backend-extra-tests, demo-seed, docs-guard]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
     steps:
+      - uses: actions/checkout@v7
+        if: needs.changes.outputs.relevant == 'true'
+
+      - name: Check the OpenAPI contract for breaking changes
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'contract-break-approved') }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          git fetch origin "${{ github.base_ref }}"
+          if ! git show "origin/${{ github.base_ref }}:contracts/openapi.json" > "$RUNNER_TEMP/openapi-base.json" 2>/dev/null; then
+            echo "The base branch has no contracts/openapi.json yet: skipping the breaking-change check"
+            exit 0
+          fi
+          scripts/oasdiff-breaking.sh "$RUNNER_TEMP/openapi-base.json" contracts/openapi.json
+
+      - name: Fetch the pull request base commit
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && github.event_name == 'pull_request' }}
+        run: git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+
+      - name: Self-test of the report scripts
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') }}
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
+      - name: Download the shard reports
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && needs.changes.outputs.reuse_backend != 'true' }}
+        uses: actions/download-artifact@v8
+        with:
+          pattern: shard-reports-*
+          path: shards
+
+      - name: Inherit the shard reports of the pull request that already verified this tree
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && needs.changes.outputs.reuse_backend == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REUSE_RUN: ${{ needs.changes.outputs.reuse_run }}
+        run: gh run download "$REUSE_RUN" --repo "${{ github.repository }}" -p 'shard-reports-*' -D shards
+
+      - name: Summarize what the reuse saved
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && needs.changes.outputs.reuse_backend == 'true' && hashFiles('shards/**/meta.json') != '' }}
+        env:
+          REUSE_PR: ${{ needs.changes.outputs.reuse_pr }}
+          REUSE_RUN: ${{ needs.changes.outputs.reuse_run }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, json, os
+          metas = [json.load(open(p)) for p in glob.glob('shards/*/meta.json')]
+          clock = sum(max(m.get('end', 0) - m.get('start', 0), 0) for m in metas)
+          print('### Reused from PR #%s (run %s)' % (os.environ['REUSE_PR'], os.environ['REUSE_RUN']))
+          print('- Shards not executed: %d' % len(metas))
+          print('- Compute saved: about %.1f minutes of runner time' % (clock / 60.0))
+          PY
+
+      - name: Download the integration-branch baseline
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && needs.changes.outputs.baseline_run != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ needs.changes.outputs.baseline_run }}" --repo "${{ github.repository }}" -n test-baseline -D baseline
+
+      - name: Build the report and enforce the Spring context cap
+        id: report
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && hashFiles('shards/**/meta.json') != '' }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD > changed.txt || true
+          fi
+          args=(aggregate --shards shards --out report-out --enforcement ${{ github.event_name == 'pull_request' && 'warn' || 'block' }})
+          [ -f baseline/metrics.json ] && args+=(--baseline baseline/metrics.json)
+          [ -f changed.txt ] && args+=(--changed changed.txt)
+          python3 .github/scripts/test-report.py "${args[@]}"
+          status=$?
+          [ -f report-out/report.md ] && cat report-out/report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Add this run to the timing history
+        continue-on-error: true
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && github.event_name == 'push' && github.ref == 'refs/heads/develop' && (needs.backend-tests.result == 'success' || needs.changes.outputs.reuse_backend == 'true') && hashFiles('report-out/metrics.json') != '' }}
+        run: |
+          mkdir -p baseline-out
+          python3 .github/scripts/test-shards.py accumulate shards --history baseline --out baseline-out
+          cp report-out/metrics.json baseline-out/metrics.json
+
+      - name: Publish the timings as the baseline for pull requests
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && github.event_name == 'push' && github.ref == 'refs/heads/develop' && (needs.backend-tests.result == 'success' || needs.changes.outputs.reuse_backend == 'true') && hashFiles('baseline-out/metrics.json') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-baseline
+          path: baseline-out
+          retention-days: 60
+
+      - name: Comment the report on the pull request
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('report-out/report.md') != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          repo="${{ github.repository }}"
+          number="${{ github.event.pull_request.number }}"
+          existing=$(gh api "repos/$repo/issues/$number/comments" --paginate --jq '.[] | select(.body | contains("<!-- test-time-report -->")) | .id' | head -n 1)
+          if [ -n "$existing" ]; then
+            gh api --method PATCH "repos/$repo/issues/comments/$existing" -F body=@report-out/report.md > /dev/null
+          else
+            gh api --method POST "repos/$repo/issues/$number/comments" -F body=@report-out/report.md > /dev/null
+          fi
+
+      - name: Fail when the Spring context cap is exceeded
+        if: ${{ !cancelled() && needs.changes.outputs.relevant == 'true' && (needs.backend-tests.result != 'skipped' || needs.changes.outputs.reuse_backend == 'true') && steps.report.outputs.status != '' && steps.report.outputs.status != '0' && needs.changes.outputs.reuse_backend != 'true' }}
+        run: exit 1
+
       - name: Aggregate the backend results
+        if: always()
         shell: bash
         env:
           CHANGES: ${{ needs.changes.result }}
           TESTS: ${{ needs.backend-tests.result }}
           EXTRA: ${{ needs.backend-extra-tests.result }}
-          CONTRACT: ${{ needs.backend-contract.result }}
-          REPORT: ${{ needs.test-report.result }}
           DEMO_SEED: ${{ needs.demo-seed.result }}
           DOCS_GUARD: ${{ needs.docs-guard.result }}
           RUN_DOCS_GUARD: ${{ needs.changes.outputs.docs_guard }}
@@ -598,7 +565,7 @@ jobs:
           REUSE_RUN: ${{ needs.changes.outputs.reuse_run }}
         run: |
           set -uo pipefail
-          echo "changes=$CHANGES tests=$TESTS extra=$EXTRA contract=$CONTRACT report=$REPORT"
+          echo "changes=$CHANGES tests=$TESTS extra=$EXTRA"
           if [ "$CHANGES" != "success" ]; then exit 1; fi
           if [ "$RUN_DEMO_SEED" = "true" ] && [ "$DEMO_SEED" != "success" ] && [ "$DEMO_SEED" != "skipped" ]; then
             echo "The demo seed tests (DemoSeedIT, DemoEducationalSeedIT, DemoFullSeedIT) failed: the demo data is broken." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -618,7 +585,7 @@ jobs:
             [ "$EXTRA" = "success" ] || [ "$EXTRA" = "skipped" ]
             exit $?
           fi
-          [ "$TESTS" = "success" ] && [ "$REPORT" = "success" ] && { [ "$CONTRACT" = "success" ] || [ "$CONTRACT" = "skipped" ]; }
+          [ "$TESTS" = "success" ]
 
   frontend-tests:
     runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
@@ -627,7 +594,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     name: frontend-tests (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7
@@ -647,7 +614,7 @@ jobs:
 
       - name: Run the frontend test shard
         working-directory: frontend
-        run: npm run test -- --shard=${{ matrix.shard }}/3 --exclude src/test/unhandledBaseline.test.js
+        run: npm run test -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --exclude src/test/unhandledBaseline.test.js
 
       - name: Run the baseline guard against the base branch
         if: matrix.shard == 1

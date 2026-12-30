@@ -17,7 +17,7 @@ public final class DiscountBudgetCategories {
             case ANNUAL_UPFRONT -> Set.of(DiscountBudgetCategory.FULL_PAYMENT);
             case COHORT_ENTRY -> Set.of(DiscountBudgetCategory.ENROLLMENT_FEE);
             case COHORT_PROMOTION -> Set.of(promotionCategoryOf(definition));
-            case PAYMENT_METHOD -> Set.of();
+            case PAYMENT_METHOD, EARLY_PAYMENT -> Set.of();
         };
     }
 

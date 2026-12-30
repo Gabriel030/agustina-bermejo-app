@@ -198,8 +198,8 @@ class CollectionReminderApplicabilityIT extends AbstractIntegrationTest {
     void anOpenCancellationRequestMakesTheReminderNotApplicable() {
         Invoice invoice = installment();
         Long reminderId = storedReminderWithMailNoticesOn(invoice);
-        Long requestId = jdbc.queryForObject("insert into authorization_request (operation_type, operation_payload, required_role, reason, status, requested_by_id, requested_at) "
-                + "values ('CANCEL_INVOICE', '{}'::jsonb, 'DIRECTOR', 'Baja', 'PENDING', ?, now()) returning id", Long.class, student.getPerson().getId());
+        Long requestId = jdbc.queryForObject("insert into authorization_request (operation_type, operation_payload, required_permission, reason, status, requested_by_id, requested_at) "
+                + "values ('CANCEL_INVOICE', '{}'::jsonb, 'billing.decide_authorization_request', 'Baja', 'PENDING', ?, now()) returning id", Long.class, student.getPerson().getId());
         jdbc.update("insert into authorization_request_invoice (authorization_request_id, invoice_id) values (?, ?)", requestId, invoice.getId());
 
         assertThat(applicabilityQuery.isStillApplicable(reminderId, LocalDate.of(2027, 3, 9))).isFalse();

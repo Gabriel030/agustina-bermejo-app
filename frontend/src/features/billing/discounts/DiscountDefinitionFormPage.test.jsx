@@ -8,6 +8,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { DiscountDefinitionFormPage } from './DiscountDefinitionFormPage';
 import { typeDate } from '@/test/typeDate';
 import { API, mockOffers } from './discountFixtures';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -21,6 +22,7 @@ vi.setConfig({ testTimeout: 30000 });
 
 function renderForm(mode) {
   const path = mode === 'promotion' ? 'promociones/nueva' : 'nuevo';
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
       <Route path={`/:role/descuentos/${path}`} element={<DiscountDefinitionFormPage mode={mode} />} />
@@ -127,6 +129,26 @@ describe('DiscountDefinitionFormPage', () => {
     expect(toastMock.error).toHaveBeenCalledWith('Revisá los campos marcados.');
     expect(created).toBe(false);
   });
+
+it('asks for the limit day of an early payment discount and sends it', async () => {
+  let created;
+  mockCreate(201, { id: 3 }, (body) => (created = body));
+  const user = userEvent.setup();
+  renderForm('discount');
+
+  await pick(user, 'Tipo', 'Pronto pago');
+  await user.type(screen.getByRole('textbox', { name: 'Nombre' }), 'Pronto pago 2027');
+  await user.type(screen.getByRole('spinbutton', { name: 'Porcentaje' }), '10');
+  await user.click(screen.getByRole('button', { name: 'Crear descuento' }));
+  expect(await screen.findByText('Indicá el día límite del mes.')).toBeInTheDocument();
+  expect(created).toBeUndefined();
+
+  await user.type(screen.getByRole('spinbutton', { name: 'Día límite del mes' }), '10');
+  await user.click(screen.getByRole('button', { name: 'Crear descuento' }));
+
+  expect(await screen.findByText('Lista de descuentos')).toBeInTheDocument();
+  expect(created).toMatchObject({ discountType: 'EARLY_PAYMENT', applicableInvoiceType: 'MONTHLY_INSTALLMENT', earlyPaymentLimitDay: 10 });
+});
 
   it('does not ask for a value on scholarships and sends no calculation', async () => {
     let created;

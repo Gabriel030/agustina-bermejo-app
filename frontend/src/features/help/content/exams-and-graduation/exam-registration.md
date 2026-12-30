@@ -27,6 +27,7 @@ Anotarte al final de una materia que ya cursaste.
 
 ## Reglas
 
+- Si la mesa alcanzó su cupo, muestra «Sin cupo» y no podés inscribirte.
 - Solo podés estar anotado a un llamado por materia: en los demás aparece «Ya estás inscripto a otro llamado».
 - Si superaste el máximo de inasistencias (**Libre por inasistencias**), tenés que justificarlas antes de inscribirte.
 - Si Preceptoría cancela el llamado, lo ves como **Mesa cancelada**.

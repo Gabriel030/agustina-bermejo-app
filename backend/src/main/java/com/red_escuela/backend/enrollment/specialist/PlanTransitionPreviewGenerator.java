@@ -3,6 +3,7 @@ package com.red_escuela.backend.enrollment.specialist;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionBatch;
 import com.red_escuela.backend.enrollment.plantransition.PlanTransitionCandidate;
 import com.red_escuela.backend.enrollment.policy.PlanTransitionAssessmentPolicy;
+import com.red_escuela.backend.enrollment.policy.PlanTransitionRecommendation;
 import com.red_escuela.backend.enrollment.policy.PlanTransitionRecommendationPolicy;
 import com.red_escuela.backend.enrollment.policy.TransitionAssessment;
 import com.red_escuela.backend.enrollment.policy.TransitionCategory;
@@ -44,6 +45,15 @@ public class PlanTransitionPreviewGenerator {
             candidateOf(context, source).ifPresent(candidates::add);
         }
         previewKeeper.record(batchId, candidates);
+    }
+
+    public long countRecommendedToApply(Long fromPlanId, Long toPlanId) {
+        TransitionPreviewContext context = factsReader.contextOf(null, fromPlanId, toPlanId);
+        return factsReader.findSources(fromPlanId).stream()
+                .map(source -> assessmentPolicy.assess(readFactsOrUnreadable(context, source)))
+                .map(recommendationPolicy::recommend)
+                .filter(recommendation -> recommendation.recommendation() == PlanTransitionRecommendation.APPLY)
+                .count();
     }
 
     private Optional<PlanTransitionCandidate> candidateOf(TransitionPreviewContext context, TransitionSourceRow source) {

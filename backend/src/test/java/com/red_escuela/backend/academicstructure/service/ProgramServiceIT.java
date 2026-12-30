@@ -183,6 +183,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         set.setLevel(Optional.of(ProgramLevel.GRADUATE));
         set.setGraduationProfile(Optional.of("  Perfil del egresado  "));
         set.setAdmissionRequirements(Optional.of("Secundario completo"));
+        set.setAwardedTitle(Optional.of("  Analista de Sistemas  "));
         programService.update(program.getId(), set);
 
         assertThat(program.getTotalHoursRequired()).isEqualTo(200);
@@ -190,6 +191,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         assertThat(program.getLevel()).isEqualTo(ProgramLevel.GRADUATE);
         assertThat(program.getGraduationProfile()).isEqualTo("Perfil del egresado");
         assertThat(program.getAdmissionRequirements()).isEqualTo("Secundario completo");
+        assertThat(program.getAwardedTitle()).isEqualTo("Analista de Sistemas");
 
         UpdateProgramRequest clear = new UpdateProgramRequest();
         clear.setTotalHoursRequired(Optional.empty());
@@ -197,6 +199,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         clear.setLevel(Optional.empty());
         clear.setGraduationProfile(Optional.of("   "));
         clear.setAdmissionRequirements(Optional.empty());
+        clear.setAwardedTitle(Optional.of("   "));
         programService.update(program.getId(), clear);
 
         assertThat(program.getTotalHoursRequired()).isNull();
@@ -204,6 +207,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         assertThat(program.getLevel()).isNull();
         assertThat(program.getGraduationProfile()).isNull();
         assertThat(program.getAdmissionRequirements()).isNull();
+        assertThat(program.getAwardedTitle()).isNull();
     }
 
     @Test
@@ -211,7 +215,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
         assertThatThrownBy(() -> programService.update(MISSING_ID, new UpdateProgramRequest()))
                 .isInstanceOf(ProgramNotFoundException.class);
         assertThatThrownBy(() -> programService.get(MISSING_ID)).isInstanceOf(ProgramNotFoundException.class);
-        assertThatThrownBy(() -> programService.deactivate(MISSING_ID)).isInstanceOf(ProgramNotFoundException.class);
+        assertThatThrownBy(() -> programService.deactivate(MISSING_ID, null)).isInstanceOf(ProgramNotFoundException.class);
         assertThatThrownBy(() -> programService.reactivate(MISSING_ID)).isInstanceOf(ProgramNotFoundException.class);
     }
 
@@ -219,7 +223,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
     void deactivatingAndReactivatingAProgramTogglesItsStatusAndTheStatusFilter() {
         Program program = createProgram("Alternar");
 
-        programService.deactivate(program.getId());
+        programService.deactivate(program.getId(), null);
         assertThat(programService.list(StatusType.INACTIVE, null)).extracting(Program::getId).contains(program.getId());
         assertThat(programService.list(StatusType.ACTIVE, null)).extracting(Program::getId).doesNotContain(program.getId());
 

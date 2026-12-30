@@ -17,6 +17,8 @@ public record InstituteOverviewResponse(
         @Nullable String appVersion,
         @Nullable LocalDateTime lastSeenAt,
         InstituteConnectionState connectionState,
+        HealthStatusResponse health,
+        @Nullable LocalDateTime lastReportAt,
         List<ReportedModuleResponse> modules,
         List<PendingFeatureChangeResponse> pendingChanges) {
 
@@ -24,7 +26,7 @@ public record InstituteOverviewResponse(
         return new InstituteOverviewResponse(
                 overview.id(), overview.name(), overview.webAddress(), overview.environment(), overview.hostLabel(),
                 overview.appVersion(), overview.lastSeenAt(),
-                overview.connectionState(), overview.modules().stream().map(ReportedModuleResponse::of).toList(),
+                overview.connectionState(), HealthStatusResponse.of(overview.health()), overview.lastReportAt(), overview.modules().stream().map(ReportedModuleResponse::of).toList(),
                 overview.pendingChanges().stream().map(PendingFeatureChangeResponse::of).toList());
     }
 }

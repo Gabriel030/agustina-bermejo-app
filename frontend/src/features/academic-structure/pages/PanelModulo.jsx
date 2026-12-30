@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { useAddCourseSubject } from '@/features/academic-structure/hooks/useCourses';
 import { NativeSelect } from '@/components/ui/native-select';
 import { FormField } from '@/features/academic-structure/components/FormField';
+import { GradePublicationCircuitField } from '@/features/academic-structure/components/GradePublicationCircuitField';
+import { useCanChangeGradeCircuit } from '@/features/academic-structure/hooks/useCanChangeGradeCircuit';
 
 const RECURRENCE_OPTIONS = [
   { value: '', label: 'Sin especificar' },
@@ -20,6 +22,8 @@ export function PanelModulo({ open, onClose, courseId }) {
   const [subjectRecurrence, setSubjectRecurrence] = useState('');
   const [qualificationType, setQualificationType] = useState('');
   const [error, setError] = useState(null);
+  const [savedModule, setSavedModule] = useState(null);
+  const canChangeGradeCircuit = useCanChangeGradeCircuit();
   const addModule = useAddCourseSubject(courseId);
 
   function handleClose() {
@@ -29,6 +33,7 @@ export function PanelModulo({ open, onClose, courseId }) {
     setSubjectRecurrence('');
     setQualificationType('');
     setError(null);
+    setSavedModule(null);
     onClose();
   }
 
@@ -39,7 +44,7 @@ export function PanelModulo({ open, onClose, courseId }) {
     }
     setError(null);
     try {
-      await addModule.mutateAsync({
+      const created = await addModule.mutateAsync({
         name: name.trim(),
         ...(weeklyWorkload && { weeklyWorkload: parseInt(weeklyWorkload) }),
         ...(sortOrder && { sortOrder: parseInt(sortOrder) }),
@@ -47,6 +52,10 @@ export function PanelModulo({ open, onClose, courseId }) {
         ...(qualificationType.trim() && { qualificationType: qualificationType.trim() }),
       });
       toast.success('Módulo agregado');
+      if (canChangeGradeCircuit) {
+        setSavedModule(created);
+        return;
+      }
       handleClose();
     } catch {
       setError('No se pudo agregar el módulo. Intentá de nuevo.');
@@ -57,9 +66,24 @@ export function PanelModulo({ open, onClose, courseId }) {
     <Sheet open={open} onOpenChange={(v) => !v && handleClose()}>
       <SheetContent className="flex flex-col gap-4 overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Agregar módulo</SheetTitle>
+          <SheetTitle>{savedModule ? savedModule.name : 'Agregar módulo'}</SheetTitle>
         </SheetHeader>
 
+        {savedModule ? (
+          <div className="flex flex-col gap-4">
+            <GradePublicationCircuitField
+              kind="course-subjects"
+              subjectId={savedModule.id}
+              initial={savedModule.gradePublicationCircuit}
+              idPrefix="module-circuit"
+            />
+            <div className="flex justify-end">
+              <Button variant="primary" size="sm" onClick={handleClose}>
+                Listo
+              </Button>
+            </div>
+          </div>
+        ) : (
         <div className="flex flex-col gap-4">
           <FormField id="module-name" label="Nombre">
             <Input
@@ -128,6 +152,7 @@ export function PanelModulo({ open, onClose, courseId }) {
             </Button>
           </div>
         </div>
+        )}
       </SheetContent>
     </Sheet>
   );

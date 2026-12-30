@@ -230,7 +230,7 @@ class AcademicStructureFindingsReproductionIT extends AbstractIntegrationTest {
         ProgramSubject second = programSubject(program, fixtures.subject("MateriaH14B"), 2, CurricularTerm.FIRST);
         entityManager.flush();
         programSubjectService.addPrerequisite(second.getId(),
-                new AddPrerequisiteRequest(first.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(first.getId(), RequirementType.APPROVED, null, null, null, null));
 
         assertThatThrownBy(() -> programSubjectService.update(first.getId(),
                 new UpdateProgramSubjectRequest(2, CurricularTerm.SECOND, null, null, null, null)))
@@ -244,7 +244,7 @@ class AcademicStructureFindingsReproductionIT extends AbstractIntegrationTest {
         ProgramSubject second = programSubject(program, fixtures.subject("MateriaH14D"), 2, CurricularTerm.FIRST);
         entityManager.flush();
         programSubjectService.addPrerequisite(second.getId(),
-                new AddPrerequisiteRequest(first.getId(), RequirementType.APPROVED, null, null));
+                new AddPrerequisiteRequest(first.getId(), RequirementType.APPROVED, null, null, null, null));
 
         assertThatThrownBy(() -> programSubjectService.deactivate(first.getId())).isInstanceOf(RuntimeException.class);
     }

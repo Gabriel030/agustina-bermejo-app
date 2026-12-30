@@ -33,6 +33,7 @@ import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.time.MutableClock;
+import com.red_escuela.backend.testsupport.SlowTest;
 import com.red_escuela.backend.testsupport.TestCurriculumPlans;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
@@ -49,10 +50,13 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+@SlowTest(reason = "Seeds two curriculum plans and eleven enrollments for every edge case before each transition batch flow")
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -402,6 +406,209 @@ class PlanTransitionBatchControllerTest extends AbstractIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void aDecisionAgainstTheRecommendationNeedsAReason() throws Exception {
+        long batchId = previewedBatch();
+        long overdue = candidateOf(batchId, "overdue").get("id").asLong();
+
+        decide(batchId, "EXCLUDE", "  ", overdue).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PLAN_TRANSITION_DECISION_REASON_REQUIRED"));
+        decide(batchId, "APPLY", null, overdue).andExpect(status().isOk())
+                .andExpect(jsonPath("$.updatedCount").value(1))
+                .andExpect(jsonPath("$.batch.status").value("IN_REVIEW"));
+        decide(batchId, "EXCLUDE", "Pide terminar con su plan", overdue).andExpect(status().isOk());
+
+        assertThat(candidateOf(batchId, "overdue").get("decision").asText()).isEqualTo("EXCLUDE");
+    }
+
+    @Test
+    void blockedCandidatesCannotBeDecidedToApply() throws Exception {
+        long batchId = previewedBatch();
+
+        for (String blocked : List.of("graduating", "withoutCohortNorYear")) {
+            decide(batchId, "APPLY", "Lo pide", candidateOf(batchId, blocked).get("id").asLong())
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("PLAN_TRANSITION_CANDIDATE_BLOCKED"));
+            assertThat(candidateOf(batchId, blocked).get("decision").asText()).isEqualTo("PENDING");
+        }
+    }
+
+    @Test
+    void decidingByCategoryReachesEveryCandidateOfItAndSkipsBlockedOnes() throws Exception {
+        long batchId = previewedBatch();
+        int overdue = ids(list(batchId, "category", "FUERA_DE_PLAZO")).size();
+        int graduating = ids(list(batchId, "category", "EGRESO_EN_TRAMITE")).size();
+        assertThat(overdue).isGreaterThan(1);
+        assertThat(graduating).isPositive();
+
+        decideCategory(batchId, "APPLY", "FUERA_DE_PLAZO")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.updatedCount").value(overdue))
+                .andExpect(jsonPath("$.skippedBlockedCount").value(0));
+        decideCategory(batchId, "APPLY", "EGRESO_EN_TRAMITE")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.updatedCount").value(0))
+                .andExpect(jsonPath("$.skippedBlockedCount").value(graduating));
+    }
+
+    @Test
+    void postponingIsAuditedPerStudent() throws Exception {
+        long batchId = previewedBatch();
+        long overdue = candidateOf(batchId, "overdue").get("id").asLong();
+        long paused = candidateOf(batchId, "overduePaused").get("id").asLong();
+
+        decide(batchId, "POSTPONE", "Espera la mesa", overdue, paused).andExpect(status().isOk());
+
+        assertThat(auditCount("PLAN_TRANSITION_POSTPONED")).isEqualTo(2);
+        assertThat(auditCount("PLAN_TRANSITION_BATCH_DECIDED")).isEqualTo(1);
+    }
+
+    @Test
+    void aBatchWithPendingDecisionsOrWithoutPreviewCannotBeSubmitted() throws Exception {
+        long draft = createBatch();
+        perform(post("/plan-transition-batches/{id}/submit", draft), administrativeToken, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PLAN_TRANSITION_BATCH_NOT_PREVIEWED"));
+        generatePreview(draft);
+        decide(draft, "APPLY", null, candidateOf(draft, "overdue").get("id").asLong()).andExpect(status().isOk());
+
+        perform(post("/plan-transition-batches/{id}/submit", draft), administrativeToken, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PLAN_TRANSITION_DECISIONS_PENDING"));
+    }
+
+    @Test
+    void whoeverSubmittedTheBatchCannotApproveIt() throws Exception {
+        long batchId = decidedBatch();
+        perform(post("/plan-transition-batches/{id}/submit", batchId), directorToken, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUBMITTED"))
+                .andExpect(jsonPath("$.submittedById").isNumber())
+                .andExpect(jsonPath("$.submittedAt").isNotEmpty());
+
+        perform(post("/plan-transition-batches/{id}/approve", batchId), directorToken, null)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("PLAN_TRANSITION_NOT_SEGREGATED"));
+        perform(post("/plan-transition-batches/{id}/approve", batchId), tokenWithRole("DIRECTOR"), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"))
+                .andExpect(jsonPath("$.approvedById").isNumber());
+        assertThat(auditCount("PLAN_TRANSITION_BATCH_SUBMITTED")).isEqualTo(1);
+        assertThat(auditCount("PLAN_TRANSITION_BATCH_APPROVED")).isEqualTo(1);
+    }
+
+    @Test
+    void onlyTheDirectorCanApproveOrReturnASubmittedBatch() throws Exception {
+        long batchId = decidedBatch();
+        perform(post("/plan-transition-batches/{id}/approve", batchId), directorToken, null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PLAN_TRANSITION_BATCH_NOT_SUBMITTED"));
+        submit(batchId);
+
+        perform(post("/plan-transition-batches/{id}/approve", batchId), administrativeToken, null)
+                .andExpect(status().isForbidden());
+        perform(post("/plan-transition-batches/{id}/return", batchId), administrativeToken, "{\"notes\":\"x\"}")
+                .andExpect(status().isForbidden());
+        perform(post("/plan-transition-batches/{id}/return", batchId), directorToken, "{\"notes\":\"Revisar pausados\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_REVIEW"))
+                .andExpect(jsonPath("$.returnedNotes").value("Revisar pausados"))
+                .andExpect(jsonPath("$.submittedById").isEmpty());
+        assertThat(auditCount("PLAN_TRANSITION_BATCH_RETURNED")).isEqualTo(1);
+    }
+
+    @Test
+    void changingADecisionAfterSubmittingOrApprovingReturnsTheBatchToReview() throws Exception {
+        long batchId = decidedBatch();
+        long overdue = candidateOf(batchId, "overdue").get("id").asLong();
+        submit(batchId);
+        perform(post("/plan-transition-batches/{id}/approve", batchId), directorToken, null).andExpect(status().isOk());
+
+        decide(batchId, "APPLY", null, overdue).andExpect(jsonPath("$.updatedCount").value(1))
+                .andExpect(jsonPath("$.batch.status").value("IN_REVIEW"))
+                .andExpect(jsonPath("$.batch.approvedById").isEmpty());
+        submit(batchId);
+        decide(batchId, "APPLY", null, overdue).andExpect(jsonPath("$.updatedCount").value(0))
+                .andExpect(jsonPath("$.batch.status").value("SUBMITTED"));
+        decide(batchId, "POSTPONE", "Cambió de idea", overdue)
+                .andExpect(jsonPath("$.batch.status").value("IN_REVIEW"))
+                .andExpect(jsonPath("$.batch.submittedById").isEmpty());
+    }
+
+    @Test
+    void recalculatingKeepsDecisionsOfUnchangedFactsAndResetsTheOthers() throws Exception {
+        long batchId = previewedBatch();
+        decide(batchId, "APPLY", null, candidateOf(batchId, "overdue").get("id").asLong()).andExpect(status().isOk());
+        decide(batchId, "POSTPONE", "Espera", candidateOf(batchId, "overduePaused").get("id").asLong())
+                .andExpect(status().isOk());
+        persistGraduationRequest(students.get("overdue"));
+        entityManager.flush();
+
+        perform(post("/plan-transition-batches/{id}/preview", batchId), administrativeToken, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_REVIEW"));
+
+        assertThat(candidateOf(batchId, "overdue").get("decision").asText()).isEqualTo("PENDING");
+        assertThat(candidateOf(batchId, "overduePaused").get("decision").asText()).isEqualTo("POSTPONE");
+        assertThat(jdbcTemplate.queryForObject("select count(*) from plan_transition_candidate "
+                + "where batch_id = ? and decision_reason = 'Espera' and decided_by_id is not null and decided_at is not null",
+                Integer.class, batchId)).isEqualTo(1);
+    }
+
+    private long previewedBatch() throws Exception {
+        long batchId = createBatch();
+        generatePreview(batchId);
+        return batchId;
+    }
+
+    private long decidedBatch() throws Exception {
+        long batchId = previewedBatch();
+        for (String recommendation : List.of("APPLY", "POSTPONE", "EXCLUDE")) {
+            List<Long> candidateIds = jdbcTemplate.queryForList(
+                    "select id from plan_transition_candidate where batch_id = ? and recommendation = ?",
+                    Long.class, batchId, recommendation);
+            if (recommendation.equals("APPLY")) {
+                decide(batchId, "POSTPONE", "Espera", candidateIds.toArray(Long[]::new)).andExpect(status().isOk());
+            } else {
+                decide(batchId, recommendation, null, candidateIds.toArray(Long[]::new)).andExpect(status().isOk());
+            }
+        }
+        return batchId;
+    }
+
+    private void submit(long batchId) throws Exception {
+        perform(post("/plan-transition-batches/{id}/submit", batchId), administrativeToken, null)
+                .andExpect(status().isOk());
+    }
+
+    private ResultActions decide(long batchId, String decision, String reason, Long... candidateIds) throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("decision", decision);
+        body.put("reason", reason);
+        body.put("candidateIds", List.of(candidateIds));
+        return perform(put("/plan-transition-batches/{id}/decisions", batchId), administrativeToken,
+                objectMapper.writeValueAsString(body));
+    }
+
+    private ResultActions decideCategory(long batchId, String decision, String category) throws Exception {
+        return perform(put("/plan-transition-batches/{id}/decisions", batchId), administrativeToken,
+                objectMapper.writeValueAsString(Map.of("decision", decision, "category", category,
+                        "reason", "Fuera de plazo")));
+    }
+
+    private ResultActions perform(MockHttpServletRequestBuilder request, String token, String body) throws Exception {
+        request.header("Authorization", token);
+        if (body != null) {
+            request.contentType(MediaType.APPLICATION_JSON).content(body);
+        }
+        return mockMvc.perform(request);
+    }
+
+    private int auditCount(String action) {
+        entityManager.flush();
+        return jdbcTemplate.queryForObject("select count(*) from audit_log where action = ?", Integer.class, action);
+    }
+
     private long createBatch() throws Exception {
         publishMapping();
         String response = mockMvc.perform(post("/plan-transition-batches").header("Authorization", administrativeToken)
@@ -436,8 +643,11 @@ class PlanTransitionBatchControllerTest extends AbstractIntegrationTest {
                         .header("Authorization", administrativeToken).contentType(MediaType.APPLICATION_JSON)
                         .content(rows))
                 .andExpect(status().isOk());
-        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId)
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId)
                         .header("Authorization", administrativeToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId)
+                        .header("Authorization", directorToken))
                 .andExpect(status().isOk());
     }
 

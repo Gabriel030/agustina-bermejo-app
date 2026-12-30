@@ -14,6 +14,7 @@ import { usePasskeyAvailability, usePasskeys } from '@/features/identity/hooks/u
 import { isPasskeySupported } from '@/features/identity/lib/passkeyBrowser';
 import { isPasswordChangeRequired } from '@/features/identity/lib/passkeyErrors';
 import { formatDate } from '@/lib/billing';
+import { forgetPasskeyDeviceIfRemoved } from '@/lib/passkeyDevice';
 
 const MAX_PASSKEYS = 10;
 const TEMPORARY_PASSWORD_MESSAGE = 'Primero cambiá tu contraseña temporal. Después vas a poder activar la huella.';
@@ -94,6 +95,7 @@ export function PasskeySettingsSection() {
   }
 
   function handleRemoved(passkey) {
+    forgetPasskeyDeviceIfRemoved(passkey.id, items.filter((item) => item.id !== passkey.id).length);
     setRemoving(null);
     setFeedback(`Quitamos «${passkey.deviceName}». Ya no podés entrar con ese dispositivo.`);
   }

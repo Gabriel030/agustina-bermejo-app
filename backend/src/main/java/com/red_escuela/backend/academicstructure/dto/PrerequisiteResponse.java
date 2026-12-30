@@ -7,7 +7,8 @@ import com.red_escuela.backend.academicstructure.entity.ProgramSubjectPrerequisi
 
 public record PrerequisiteResponse(
         Long id, Long prerequisiteProgramSubjectId, String prerequisiteSubjectCode, String prerequisiteSubjectName,
-        RequirementType requirementType, BigDecimal minGrade, String notes) {
+        RequirementType requirementType, RequirementType examRequirementType,
+        RequirementType promotionRequirementType, BigDecimal minGrade, String notes) {
 
     public static PrerequisiteResponse from(ProgramSubjectPrerequisite prerequisite) {
         return new PrerequisiteResponse(
@@ -16,6 +17,8 @@ public record PrerequisiteResponse(
                 prerequisite.getPrerequisiteProgramSubject().getSubject().getCode(),
                 prerequisite.getPrerequisiteProgramSubject().getSubject().getName(),
                 prerequisite.getRequirementType(),
+                prerequisite.getExamRequirementType(),
+                prerequisite.getPromotionRequirementType(),
                 Grade.valueOrNull(prerequisite.getMinGrade()),
                 prerequisite.getNotes());
     }

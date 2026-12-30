@@ -5,6 +5,7 @@ import { OFFLINE_BUSTER, OFFLINE_MAX_AGE_MS, offlineDehydrateOptions, offlinePer
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from '@/context/AuthContext';
+import { RelockGate } from '@/features/identity/components/relock/RelockGate';
 import { useBrandingIcons } from '@/lib/useBrandingIcons';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppRouter } from '@/routes/AppRouter';
@@ -41,7 +42,9 @@ export function App() {
                 <MotionConfig reducedMotion="user">
                   <LazyMotion features={loadMotionFeatures}>
                     <BrandingIcons />
-                    <AppRouter />
+                    <RelockGate>
+                      <AppRouter />
+                    </RelockGate>
                   </LazyMotion>
                 </MotionConfig>
               </AuthProvider>

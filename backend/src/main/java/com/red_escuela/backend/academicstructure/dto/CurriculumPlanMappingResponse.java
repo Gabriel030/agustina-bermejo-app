@@ -20,6 +20,11 @@ public record CurriculumPlanMappingResponse(
         LocalDateTime createdAt,
         @Schema(nullable = true) Long publishedById,
         @Schema(nullable = true) LocalDateTime publishedAt,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long submittedById,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime submittedAt,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long returnedById,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime returnedAt,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) String returnedNotes,
         List<CurriculumPlanMappingItemResponse> items,
         @Schema(nullable = true) PlanMappingValidationResponse validation,
         @Schema(nullable = true) String validationSnapshot,
@@ -32,9 +37,10 @@ public record CurriculumPlanMappingResponse(
                 .map(row -> CurriculumPlanMappingItemResponse.from(row, facts))
                 .toList();
         boolean outdated = mapping.isPublished() && validation.hasCoverageGaps();
-        PlanMappingValidationResponse liveValidation = mapping.isDraft() ? PlanMappingValidationResponse.from(validation) : null;
+        PlanMappingValidationResponse liveValidation = mapping.isOpenDraft() ? PlanMappingValidationResponse.from(validation) : null;
         return new CurriculumPlanMappingResponse(mapping.getId(), mapping.getFromPlanId(), mapping.getToPlanId(),
                 PlanMappingPlanResponse.from(fromPlan), PlanMappingPlanResponse.from(toPlan), mapping.getVersion(), mapping.getStatus(), mapping.getCreatedAt(), mapping.getPublishedById(),
-                mapping.getPublishedAt(), items, liveValidation, mapping.getValidationSnapshot(), outdated);
+                mapping.getPublishedAt(), mapping.getSubmittedById(), mapping.getSubmittedAt(), mapping.getReturnedById(),
+                mapping.getReturnedAt(), mapping.getReturnedNotes(), items, liveValidation, mapping.getValidationSnapshot(), outdated);
     }
 }

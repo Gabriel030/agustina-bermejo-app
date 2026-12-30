@@ -2,7 +2,7 @@
 title: Ver mi calendario de docente
 section: first-day
 roles: [docente]
-status: borrador
+status: publicado
 screens: ["calendario"]
 last_review: 2026-12-24
 ---

@@ -3,6 +3,7 @@ import { apiFetch } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
 import { getPasskeyAssertion, isPasskeyConditionalLoginAvailable, isPasskeySupported } from '@/features/identity/lib/passkeyBrowser';
 import { isSilentPasskeyLoginError } from '@/features/identity/lib/passkeyLoginErrors';
+import { forgetPasskeyDevice, isPasskeyDevice, markPasskeyDevice } from '@/lib/passkeyDevice';
 
 export function usePasskeyLogin({ onMfaChallenge, onError }) {
   const { loginWithPasskey } = useAuth();
@@ -10,6 +11,9 @@ export function usePasskeyLogin({ onMfaChallenge, onError }) {
   const [waiting, setWaiting] = useState(false);
   const [conditionalRun, setConditionalRun] = useState(0);
   const conditionalController = useRef(null);
+  const buttonController = useRef(null);
+  const [remembered, setRemembered] = useState(isPasskeyDevice);
+  const [primary] = useState(() => window.matchMedia?.('(pointer: coarse)').matches === true);
 
   useEffect(() => {
     if (!isPasskeySupported()) return;
@@ -21,15 +25,28 @@ export function usePasskeyLogin({ onMfaChallenge, onError }) {
   const signIn = useCallback(
     async ({ mediation, signal }) => {
       const options = await apiFetch('/auth/passkey/login/options', { method: 'POST' });
-      const credential = await getPasskeyAssertion(options.publicKey, { mediation, signal });
-      const result = await loginWithPasskey(options.challengeId, credential);
-      if (result?.mfaChallenge) onMfaChallenge(result.mfaChallenge);
+      if (signal?.aborted) return;
+      try {
+        const credential = await getPasskeyAssertion(options.publicKey, { mediation, signal });
+        const result = await loginWithPasskey(options.challengeId, credential);
+        markPasskeyDevice();
+        setRemembered(true);
+        if (result?.mfaChallenge) onMfaChallenge(result.mfaChallenge);
+      } catch (error) {
+        if (error?.code === 'INVALID_PASSKEY') {
+          forgetPasskeyDevice();
+          setRemembered(false);
+        }
+        throw error;
+      }
     },
     [loginWithPasskey, onMfaChallenge],
   );
 
+  const asMainAction = available && remembered && primary;
+
   useEffect(() => {
-    if (!available) return undefined;
+    if (!available || asMainAction) return undefined;
     const controller = new AbortController();
     conditionalController.current = controller;
     isPasskeyConditionalLoginAvailable()
@@ -39,7 +56,7 @@ export function usePasskeyLogin({ onMfaChallenge, onError }) {
         onError(error);
       });
     return () => controller.abort();
-  }, [available, conditionalRun, signIn, onError]);
+  }, [available, asMainAction, conditionalRun, signIn, onError]);
 
   const abortConditional = useCallback(() => conditionalController.current?.abort(), []);
   const resumeConditional = useCallback(() => setConditionalRun((run) => run + 1), []);
@@ -49,7 +66,8 @@ export function usePasskeyLogin({ onMfaChallenge, onError }) {
     onError(null);
     setWaiting(true);
     try {
-      await signIn({});
+      buttonController.current = new AbortController();
+      await signIn({ signal: buttonController.current.signal });
     } catch (error) {
       if (!isSilentPasskeyLoginError(error)) onError(error);
       resumeConditional();
@@ -58,5 +76,7 @@ export function usePasskeyLogin({ onMfaChallenge, onError }) {
     }
   }, [abortConditional, onError, resumeConditional, signIn]);
 
-  return { available, waiting, signInWithButton, abortConditional, resumeConditional };
+  const cancel = useCallback(() => buttonController.current?.abort(), []);
+
+  return { available, remembered, asMainAction, waiting, signInWithButton, cancel, abortConditional, resumeConditional };
 }

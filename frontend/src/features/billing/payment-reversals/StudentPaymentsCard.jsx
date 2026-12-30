@@ -4,7 +4,6 @@ import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
-import { useAuth } from '@/context/AuthContext';
 import { formatDate, formatMoney, invoiceTitle } from '@/lib/billing';
 import { moneyValue } from '@/lib/utils';
 import { useStudentPayments } from '../hooks/usePaymentReversals';
@@ -12,6 +11,7 @@ import { refundMethodLabel } from '../refunds/refundRequests';
 import { PaymentActionsMenu } from './PaymentActionsMenu';
 import { ReversalDialog } from './ReversalDialog';
 import { PAYMENT_STATUS } from './paymentReversals';
+import { useCan } from '@/hooks/useCan';
 
 export const STUDENT_PAYMENTS_ANCHOR = 'student-payments';
 
@@ -42,7 +42,7 @@ function PaymentStatusCell({ payment }) {
   );
 }
 
-function buildColumns({ isDirector, onSelect }) {
+function buildColumns({ canRevokeApproval, onSelect }) {
   return [
     {
       id: 'paidOn',
@@ -88,15 +88,14 @@ function buildColumns({ isDirector, onSelect }) {
       id: 'actions',
       header: () => <span className="sr-only">Acciones</span>,
       enableSorting: false,
-      cell: ({ row }) => <PaymentActionsMenu payment={row.original} isDirector={isDirector} onSelect={(kind) => onSelect(kind, row.original)} />,
+      cell: ({ row }) => <PaymentActionsMenu payment={row.original} canRevokeApproval={canRevokeApproval} onSelect={(kind) => onSelect(kind, row.original)} />,
       meta: { align: 'right', headerClassName: 'w-14' },
     },
   ];
 }
 
 export function StudentPaymentsCard({ studentId, invoices = [] }) {
-  const { usuario } = useAuth();
-  const isDirector = usuario?.roles?.includes('DIRECTOR') ?? false;
+  const canRevokeApproval = useCan('billing.revoke_payment_approval');
   const { data, isLoading, isError, refetch } = useStudentPayments(studentId);
   const [selection, setSelection] = useState(null);
 
@@ -117,7 +116,7 @@ export function StudentPaymentsCard({ studentId, invoices = [] }) {
           <p className="text-xs text-ink-faint">Contracargos y revocaciones se hacen desde acá. Las cuotas se actualizan solas.</p>
         </div>
         <DataTable
-          columns={buildColumns({ isDirector, onSelect: (kind, payment) => setSelection({ kind, paymentId: payment.id }) })}
+          columns={buildColumns({ canRevokeApproval, onSelect: (kind, payment) => setSelection({ kind, paymentId: payment.id }) })}
           data={data}
           getRowId={(payment) => String(payment.id)}
           isLoading={isLoading}
@@ -134,7 +133,7 @@ export function StudentPaymentsCard({ studentId, invoices = [] }) {
             />
           }
         />
-        {!isDirector && (
+        {!canRevokeApproval && (
           <p className="flex items-center gap-2 px-5 py-3 text-xs text-ink-faint">
             <Lock className="size-3.5" aria-hidden="true" />
             La revocación de aprobaciones la hace el ADMIN.

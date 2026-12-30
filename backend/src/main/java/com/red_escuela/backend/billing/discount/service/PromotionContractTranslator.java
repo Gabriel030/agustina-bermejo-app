@@ -99,7 +99,7 @@ public class PromotionContractTranslator {
             InvoiceType invoiceType = invoiceTypeOf(benefit.feeType());
             Integer installments = invoiceType == InvoiceType.MONTHLY_INSTALLMENT ? benefit.invoiceScopeCount() : null;
             drafts.add(new DiscountDefinitionDraft(request.description(), DiscountDefinitionType.COHORT_PROMOTION, invoiceType, benefit.value().toAdjustment(), installments,
-                    request.eligibilityValidFrom(), null, DEFAULT_PRIORITY, null, programId, null, courseId, request.eligibilityValidFrom(), request.eligibilityValidTo(), null));
+                    request.eligibilityValidFrom(), null, DEFAULT_PRIORITY, null, programId, null, courseId, request.eligibilityValidFrom(), request.eligibilityValidTo(), null, null));
         }
         return drafts;
     }

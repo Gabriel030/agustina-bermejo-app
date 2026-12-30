@@ -39,7 +39,6 @@ import java.util.stream.Stream;
 @Service
 public class CreatePreceptorCoverageTransaction {
 
-    private static final String PRECEPTOR_ROLE = "PRECEPTOR";
 
     private final PersonRepository personRepository;
     private final PreceptorAssignmentRepository preceptorAssignmentRepository;
@@ -119,7 +118,7 @@ public class CreatePreceptorCoverageTransaction {
 
     private void requirePreceptorReplacement(Long replacementPersonId) {
         Person replacement = findPerson(replacementPersonId);
-        if (replacement.getRoles().stream().noneMatch(role -> PRECEPTOR_ROLE.equals(role.getName()))) {
+        if (!replacement.admitsPreceptorAssignment()) {
             throw new PreceptorRoleRequiredException(replacementPersonId);
         }
         if (replacement.getStatus() != StatusType.ACTIVE) {

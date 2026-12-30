@@ -3,9 +3,11 @@ package com.red_escuela.backend.identity.repository;
 import com.red_escuela.backend.shared.persistence.LikePatterns;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.entity.Role;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
@@ -15,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Function;
 
 public final class PersonSpecifications {
 
@@ -49,8 +52,33 @@ public final class PersonSpecifications {
         return (root, query, cb) -> cb.exists(roleSubquery(root, query, cb, roleName));
     }
 
+    public static Specification<Person> withTeachingRole() {
+        return (root, query, cb) -> cb.exists(roleMatching(root, query, cb, role -> cb.isTrue(role.get("teaches"))));
+    }
+
+    public static Specification<Person> withPreceptorAssignmentRole() {
+        return (root, query, cb) -> cb.exists(roleMatching(root, query, cb, role -> cb.isTrue(role.get("admitsPreceptorAssignment"))));
+    }
+
+    public static Specification<Person> withAdministrativeRole() {
+        return (root, query, cb) -> cb.exists(roleMatching(root, query, cb, role -> cb.and(
+                cb.isTrue(role.get("staff")),
+                cb.isFalse(role.get("system")),
+                cb.isFalse(role.get("teaches")),
+                cb.isFalse(role.get("admitsPreceptorAssignment")))));
+    }
+
     public static Specification<Person> withoutRoleNamed(String roleName) {
         return (root, query, cb) -> cb.not(cb.exists(roleSubquery(root, query, cb, roleName)));
+    }
+
+    private static Subquery<Long> roleMatching(Root<Person> root, CriteriaQuery<?> query, CriteriaBuilder cb,
+                                               Function<Join<Person, Role>, Predicate> rolePredicate) {
+        Subquery<Long> subquery = query.subquery(Long.class);
+        Root<Person> holder = subquery.from(Person.class);
+        Join<Person, Role> role = holder.join("roles", JoinType.INNER);
+        subquery.select(holder.get("id")).where(cb.equal(holder.get("id"), root.get("id")), rolePredicate.apply(role));
+        return subquery;
     }
 
     private static Subquery<Long> roleSubquery(Root<Person> root, CriteriaQuery<?> query, CriteriaBuilder cb, String roleName) {

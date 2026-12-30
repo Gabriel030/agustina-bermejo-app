@@ -53,6 +53,26 @@ class InvoiceDiscountCalculatorTest {
     }
 
     @Test
+    @Tag("D-295")
+    void campaignFifteenPercentBeatsIndividualOfferTenPercentWhateverTheInputOrder() {
+        var individualOffer = candidate(DiscountType.INDIVIDUAL, 1, MONTHLY, "100.00", "10.00");
+        var campaign = candidate(DiscountType.COHORT_PROMOTION, 2, MONTHLY, "100.00", "15.00");
+
+        assertThat(calculator.selectBestDiscountPerInvoiceLine(MONTHLY, List.of(individualOffer, campaign))).containsExactly(Map.entry(1, campaign));
+        assertThat(calculator.selectBestDiscountPerInvoiceLine(MONTHLY, List.of(campaign, individualOffer))).containsExactly(Map.entry(1, campaign));
+    }
+
+    @Test
+    @Tag("D-295")
+    void individualOfferFifteenPercentBeatsCampaignTenPercentWhateverTheInputOrder() {
+        var individualOffer = candidate(DiscountType.INDIVIDUAL, 1, MONTHLY, "100.00", "15.00");
+        var campaign = candidate(DiscountType.COHORT_PROMOTION, 2, MONTHLY, "100.00", "10.00");
+
+        assertThat(calculator.selectBestDiscountPerInvoiceLine(MONTHLY, List.of(individualOffer, campaign))).containsExactly(Map.entry(1, individualOffer));
+        assertThat(calculator.selectBestDiscountPerInvoiceLine(MONTHLY, List.of(campaign, individualOffer))).containsExactly(Map.entry(1, individualOffer));
+    }
+
+    @Test
     void aTieOfSavingAndTypeGoesToTheLowestSourceIdWhateverTheInputOrder() {
         var low = candidate(DiscountType.COHORT_PROMOTION, 3, MONTHLY, "100.00", "30.00");
         var high = candidate(DiscountType.COHORT_PROMOTION, 8, MONTHLY, "100.00", "30.00");

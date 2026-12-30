@@ -418,6 +418,24 @@
       "issues": [
         1108
       ]
+    },
+    {
+      "id": "E73",
+      "name": "E73 Novedades de versión #2896",
+      "total": 6,
+      "done_at_baseline": null,
+      "done_at_seed": 0,
+      "total_estimated": false,
+      "next_step": "S1 (backend, #2943) y S5 (proceso) en paralelo; luego S2, S3 y S4, S6 al final (spec #2901)",
+      "refs": [
+        "e73",
+        "novedades",
+        "release-notes"
+      ],
+      "issues": [
+        2896,
+        2901
+      ]
     }
   ],
   "seed_date": "2026-12-05"

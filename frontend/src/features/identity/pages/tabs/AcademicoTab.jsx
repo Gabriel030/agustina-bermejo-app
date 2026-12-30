@@ -9,8 +9,8 @@ import { Skeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
-import { useAuth } from '@/context/AuthContext';
-import { useActiveRole } from '@/hooks/useActiveRole';
+import { useCan } from '@/hooks/useCan';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { FaltasDeMateria } from '@/features/attendance';
 import { EnrollmentPicker } from '@/features/identity/components/EnrollmentPicker';
 import { EnrollmentActionsMenu } from '@/features/identity/components/EnrollmentActionsMenu';
@@ -179,11 +179,8 @@ function PendingList({ title, items }) {
   );
 }
 
-const REGULARITY_VIEWER_ROLES = ['ADMINISTRATIVO', 'SUBDIRECTOR', 'DIRECTOR'];
-
 function RegularityLine({ programEnrollmentId }) {
-  const { usuario } = useAuth();
-  const canView = (usuario?.roles ?? []).some((role) => REGULARITY_VIEWER_ROLES.includes(role));
+  const canView = useCan('certificate.regular_view');
   const { data } = useStudentRegularity('PROGRAM', programEnrollmentId, canView);
   if (!canView || !data) return null;
   const { label, tone, details } = describeRegularity(data);
@@ -234,6 +231,7 @@ function ProgramRecord({ studentId, option, programEnrollmentId, onViewGrades, a
 
   const data = progress.data;
   const creditsPercent = data && data.creditosRequeridos > 0 ? (data.creditosAcumulados / data.creditosRequeridos) * 100 : 0;
+  const usesCredits = data?.usesCredits !== false;
 
   const canWithdrawProgram = permissions.canWithdrawProgram && isEnrollmentActionable(option.status);
 
@@ -275,11 +273,17 @@ function ProgramRecord({ studentId, option, programEnrollmentId, onViewGrades, a
           [1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24 w-full rounded-card" />)
         ) : (
           <>
-            <StatCard label="Créditos">
-              <span className={BIG_NUMBER}>{data.creditosAcumulados}</span>
-              <span className="text-size-13 text-ink-faint"> / {data.creditosRequeridos}</span>
-              <ProgressBar value={creditsPercent} showValue={false} className="mt-2" label="Avance de créditos" />
-            </StatCard>
+            {usesCredits ? (
+              <StatCard label="Créditos">
+                <span className={BIG_NUMBER}>{data.creditosAcumulados}</span>
+                <span className="text-size-13 text-ink-faint"> / {data.creditosRequeridos}</span>
+                <ProgressBar value={creditsPercent} showValue={false} className="mt-2" label="Avance de créditos" />
+              </StatCard>
+            ) : (
+              <StatCard label="Obligatorias pendientes">
+                <span className={BIG_NUMBER}>{data.obligatoriasPendientes.length}</span>
+              </StatCard>
+            )}
             <StatCard label="Promedio general">
               <span className={BIG_NUMBER}>{formatDecimal(data.promedioGeneral)}</span>
             </StatCard>
@@ -415,8 +419,8 @@ function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
 
 export function AcademicoTab({ studentId, enrollmentKey, onEnrollmentChange, onViewGrades, absences }) {
   const { options, isLoading, isError, refetch } = useEnrollmentOptions(studentId);
-  const { roleBase } = useActiveRole();
-  const permissions = useMemo(() => permissionsFor(roleBase), [roleBase]);
+  const { permissionCodes } = useMyPermissions();
+  const permissions = useMemo(() => permissionsFor(permissionCodes), [permissionCodes]);
   const flow = useEnrollmentChangeFlow(studentId);
 
   if (isLoading) {

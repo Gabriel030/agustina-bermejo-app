@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -54,6 +55,7 @@ const progress = {
   programEnrollmentId: ENROLLMENT,
   programName: 'Tecnicatura de prueba',
   summary: {
+    usesCredits: true,
     completionPercent: 25,
     accumulatedCredits: 3,
     requiredCredits: 12,
@@ -96,6 +98,7 @@ beforeEach(() => {
   counters.equivalences = 0;
   recorded = null;
   server.use(
+    permissionsOf(() => auth.roles),
     http.get(`${API}/program-enrollments/:id/progress/subjects`, () => {
       counters.progress += 1;
       return HttpResponse.json(progress);
@@ -265,6 +268,7 @@ describe('equivalence record form', () => {
       release = resolve;
     });
     server.use(
+      permissionsOf(() => auth.roles),
       http.post(`${API}/program-enrollments/:id/equivalences`, async () => {
         await gate;
         return HttpResponse.json(subjectEquivalence({ id: 310 }), { status: 201 });
@@ -324,7 +328,7 @@ describe('equivalence record form', () => {
     ['ENROLLMENT_NOT_ACTIVE', 'La inscripción a la carrera no está activa.'],
   ])('shows %s as a conflict, refreshes the data and offers Cerrar', async (code, message) => {
     const user = userEvent.setup();
-    server.use(http.post(`${API}/program-enrollments/:id/equivalences`, () => failure(409, code)));
+    server.use(permissionsOf(() => auth.roles), http.post(`${API}/program-enrollments/:id/equivalences`, () => failure(409, code)));
     renderSection();
     const dialog = await openRecordDialog(user);
     await fillForm(user);
@@ -350,7 +354,7 @@ describe('equivalence record form', () => {
     ['SUBJECT_NOT_IN_PLAN', 'Materia del plan'],
   ])('maps the 422 %s to its field and keeps it invalid back in step 1', async (code, label) => {
     const user = userEvent.setup();
-    server.use(http.post(`${API}/program-enrollments/:id/equivalences`, () => failure(422, code)));
+    server.use(permissionsOf(() => auth.roles), http.post(`${API}/program-enrollments/:id/equivalences`, () => failure(422, code)));
     renderSection();
     const dialog = await openRecordDialog(user);
     await fillForm(user);
@@ -368,7 +372,7 @@ describe('equivalence record form', () => {
 
   it('shows a network failure inside the dialog and lets the user retry', async () => {
     const user = userEvent.setup();
-    server.use(http.post(`${API}/program-enrollments/:id/equivalences`, () => HttpResponse.error()));
+    server.use(permissionsOf(() => auth.roles), http.post(`${API}/program-enrollments/:id/equivalences`, () => HttpResponse.error()));
     renderSection();
     const dialog = await openRecordDialog(user);
     await fillForm(user);
@@ -385,7 +389,7 @@ describe('equivalence record form', () => {
 
   it('turns the buttons off with a visible reason after a 403', async () => {
     const user = userEvent.setup();
-    server.use(http.post(`${API}/program-enrollments/:id/equivalences`, () => failure(403, 'FORBIDDEN')));
+    server.use(permissionsOf(() => auth.roles), http.post(`${API}/program-enrollments/:id/equivalences`, () => failure(403, 'FORBIDDEN')));
     renderSection();
     const dialog = await openRecordDialog(user);
     await fillForm(user);
@@ -422,7 +426,7 @@ describe('equivalence document picker', () => {
 
   it('shows a loading state while the documents arrive', async () => {
     const user = userEvent.setup();
-    server.use(http.get(`${API}/students/:id/documents`, () => new Promise(() => {})));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/students/:id/documents`, () => new Promise(() => {})));
     const picker = await openPicker(user);
 
     expect(picker).toBeDisabled();
@@ -432,7 +436,7 @@ describe('equivalence document picker', () => {
 
   it('isolates a load error: the form keeps working and the picker can retry', async () => {
     const user = userEvent.setup();
-    server.use(http.get(`${API}/students/:id/documents`, () => failure(500, 'INTERNAL_ERROR')));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/students/:id/documents`, () => failure(500, 'INTERNAL_ERROR')));
     const picker = await openPicker(user);
 
     expect(await screen.findByText(/No se pudieron cargar los documentos/)).toBeInTheDocument();
@@ -444,7 +448,7 @@ describe('equivalence document picker', () => {
 
   it('explains an empty legajo', async () => {
     const user = userEvent.setup();
-    server.use(http.get(`${API}/students/:id/documents`, () => HttpResponse.json([])));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/students/:id/documents`, () => HttpResponse.json([])));
     await openPicker(user);
 
     expect(await screen.findByText('El legajo todavía no tiene documentos subidos.')).toBeInTheDocument();
@@ -452,7 +456,7 @@ describe('equivalence document picker', () => {
 
   it('explains a 403 on the legajo and still lets the user continue without a document', async () => {
     const user = userEvent.setup();
-    server.use(http.get(`${API}/students/:id/documents`, () => failure(403, 'FORBIDDEN')));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/students/:id/documents`, () => failure(403, 'FORBIDDEN')));
     await openPicker(user);
 
     expect(await screen.findByText(/No tenés permiso para ver los documentos del legajo/)).toBeInTheDocument();
@@ -465,7 +469,7 @@ describe('equivalence record on a compact viewport', () => {
   it('shows a single record action in the sticky bar with the active count and opens a bottom sheet', async () => {
     useCompactViewport();
     const user = userEvent.setup();
-    server.use(http.get(`${API}/program-enrollments/:id/equivalences`, () => HttpResponse.json([subjectEquivalence()])));
+    server.use(permissionsOf(() => auth.roles), http.get(`${API}/program-enrollments/:id/equivalences`, () => HttpResponse.json([subjectEquivalence()])));
     renderSection();
 
     const bar = await screen.findByRole('region', { name: 'Acciones de equivalencias' });
@@ -507,6 +511,7 @@ describe('equivalence void', () => {
   beforeEach(() => {
     voidBody = null;
     server.use(
+      permissionsOf(() => auth.roles),
       http.get(`${API}/program-enrollments/:id/equivalences`, () => HttpResponse.json([activeEquivalence])),
       http.post(`${API}/program-enrollments/:id/equivalences/:equivalenceId/void`, async ({ request }) => {
         voidBody = await request.json();
@@ -571,7 +576,7 @@ describe('equivalence void', () => {
 
   it('shows the own message for an already voided equivalence and offers Cerrar', async () => {
     const user = userEvent.setup();
-    server.use(http.post(`${API}/program-enrollments/:id/equivalences/:equivalenceId/void`, () => failure(409, 'EQUIVALENCE_ALREADY_VOIDED')));
+    server.use(permissionsOf(() => auth.roles), http.post(`${API}/program-enrollments/:id/equivalences/:equivalenceId/void`, () => failure(409, 'EQUIVALENCE_ALREADY_VOIDED')));
     const dialog = await openVoidDialog(user);
     await user.type(within(dialog).getByLabelText('Motivo de la anulación'), 'Cargada contra la materia equivocada.');
 
@@ -583,7 +588,7 @@ describe('equivalence void', () => {
 
   it('maps a server reason error to the field', async () => {
     const user = userEvent.setup();
-    server.use(http.post(`${API}/program-enrollments/:id/equivalences/:equivalenceId/void`, () => failure(422, 'EQUIVALENCE_REASON_INVALID')));
+    server.use(permissionsOf(() => auth.roles), http.post(`${API}/program-enrollments/:id/equivalences/:equivalenceId/void`, () => failure(422, 'EQUIVALENCE_REASON_INVALID')));
     const dialog = await openVoidDialog(user);
     await user.type(within(dialog).getByLabelText('Motivo de la anulación'), 'Cargada contra la materia equivocada.');
 
@@ -595,7 +600,7 @@ describe('equivalence void', () => {
 
   it('turns the void action off with its own reason after a 403', async () => {
     const user = userEvent.setup();
-    server.use(http.post(`${API}/program-enrollments/:id/equivalences/:equivalenceId/void`, () => failure(403, 'FORBIDDEN')));
+    server.use(permissionsOf(() => auth.roles), http.post(`${API}/program-enrollments/:id/equivalences/:equivalenceId/void`, () => failure(403, 'FORBIDDEN')));
     const dialog = await openVoidDialog(user);
     await user.type(within(dialog).getByLabelText('Motivo de la anulación'), 'Cargada contra la materia equivocada.');
 

@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.authorization.domain;
 
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.shared.domain.statemachine.ExhaustiveTransitionExpectations;
 import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
@@ -76,7 +76,7 @@ class AuthorizationRequestStateMachineTest {
     }
 
     private static AuthorizationRequest requestIn(AuthorizationRequestStatus status) {
-        AuthorizationRequest request = AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}", AuthorizationRole.DIRECTOR,
+        AuthorizationRequest request = AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}", AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST,
                 "why", 1L, null, NOW);
         switch (status) {
             case PENDING -> {

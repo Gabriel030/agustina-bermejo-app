@@ -1,12 +1,13 @@
 import { Lock, Pencil, UserMinus } from 'lucide-react';
+import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Toggle } from '@/components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatScore, scoreTextState } from '../lib/gradeGrid';
-import { BLOCK_REASON_TEXT, isBlockedRow, isGradableRow } from '../lib/examBoardGrades';
+import { BLOCK_REASON_TEXT, isAwaitingAuthorization, isBlockedRow, isGradableRow, savedPartialText } from '../lib/examBoardGrades';
 
-export const CLOSED_CORRECTION_REASON = 'El acta está cerrada: la nota ya no se puede corregir';
+export const NO_CORRECTION_PERMISSION_REASON = 'Para corregir notas hace falta el permiso de carga de notas del final';
 export const SAVED_ABSENT_HINT = 'Ausente guardado: solo puede pasar a una nota';
 
 function focusSibling(input, step) {
@@ -49,6 +50,11 @@ export function ExamBoardStudentCell({ row }) {
           </TooltipProvider>
         )}
       </span>
+      {row.manualRegistration && (
+        <StatusPill tone="accent" icon={null}>
+          Manual · con motivo
+        </StatusPill>
+      )}
       <span className="text-size-12 font-normal text-ink-faint">
         DNI {row.dni} · {row.attemptNumber}.º intento
       </span>
@@ -56,7 +62,48 @@ export function ExamBoardStudentCell({ row }) {
   );
 }
 
+export function ExamBoardPartialScoreCell({ row, draft, mode, lockedReason, field, onChange }) {
+  const label = field === 'written' ? 'escrita' : 'oral';
+  const saved = field === 'written' ? row.writtenScore : row.oralScore;
+  const textKey = `${field}Text`;
+  if (!isGradableRow(row)) {
+    return <span className="text-size-14 tabular-nums text-ink">{saved == null ? '—' : formatScore(saved)}</span>;
+  }
+  if (mode === 'read') return <span className="text-size-14 text-ink-faint">—</span>;
+  const absent = draft ? draft.absent : row.status === 'ABSENT';
+  const text = draft ? draft[textKey] : savedPartialText(saved);
+  const invalid = Boolean(draft) && !absent && scoreTextState(text) === 'invalid';
+  const errorId = `board-${field}-error-${row.id}`;
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <WithReason reason={mode === 'locked' ? lockedReason : null}>
+        <Input
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          aria-label={`Nota ${label} de ${row.studentName}`}
+          aria-invalid={invalid ? true : undefined}
+          aria-describedby={invalid ? errorId : undefined}
+          placeholder={absent ? '—' : '1 a 10'}
+          value={absent ? '' : text}
+          disabled={mode === 'locked' || absent}
+          onChange={(event) => onChange(row, { [textKey]: event.target.value, absent: false })}
+          className="h-10 w-20 px-1.5 text-center text-size-14 tabular-nums"
+        />
+      </WithReason>
+      {invalid && (
+        <span id={errorId} className="text-size-12 text-danger">
+          Entre 1 y 10
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function ExamBoardGradeCell({ row, draft, mode, lockedReason, error, onChange }) {
+  if (isAwaitingAuthorization(row)) {
+    return <span className="text-size-14 font-semibold tabular-nums text-ink-soft">{formatScore(row.pendingFinalScore)}</span>;
+  }
   if (!isGradableRow(row)) {
     return <span className="text-size-14 font-semibold text-ink">{row.finalScore == null ? '—' : formatScore(row.finalScore)}</span>;
   }
@@ -156,7 +203,7 @@ export function ExamBoardCorrectButton({ row, access, onCorrect }) {
     );
   }
   return (
-    <WithReason reason={CLOSED_CORRECTION_REASON}>
+    <WithReason reason={NO_CORRECTION_PERMISSION_REASON}>
       <Button type="button" variant="outline" size="sm" disabled aria-label={`Corregir la nota de ${row.studentName}`} className="min-h-11 md:min-h-7">
         <Pencil aria-hidden="true" />
         <span className="sr-only md:not-sr-only">Corregir</span>

@@ -285,8 +285,8 @@ class CollectionReminderPlanningIT extends AbstractIntegrationTest {
                 MARCH_FIRST, MARCH_ELEVENTH);
         jdbc.update("insert into bank_transfer_receipt (invoice_id, file_path, uploaded_at, status, version) values (?, 'comprobante.pdf', timestamp '2099-01-01 10:00:00', 'PENDING_REVIEW', 0)",
                 withReceipt.getId());
-        Long requestId = jdbc.queryForObject("insert into authorization_request (operation_type, operation_payload, required_role, reason, status, requested_by_id, requested_at) "
-                + "values ('CANCEL_INVOICE', '{}'::jsonb, 'DIRECTOR', 'Baja', 'PENDING', ?, now()) returning id", Long.class, director.getId());
+        Long requestId = jdbc.queryForObject("insert into authorization_request (operation_type, operation_payload, required_permission, reason, status, requested_by_id, requested_at) "
+                + "values ('CANCEL_INVOICE', '{}'::jsonb, 'billing.decide_authorization_request', 'Baja', 'PENDING', ?, now()) returning id", Long.class, director.getId());
         jdbc.update("insert into authorization_request_invoice (authorization_request_id, invoice_id) values (?, ?)", requestId, withCancellation.getId());
 
         planOn(MARCH_FIRST, student);

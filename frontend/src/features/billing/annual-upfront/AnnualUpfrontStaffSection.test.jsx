@@ -8,6 +8,7 @@ import { createDeferred } from '@/test/deferred';
 import { errorBody } from '@/test/fixtures/errors';
 import { annualQuote, annualRequest } from '@/test/fixtures/annualUpfront';
 import { AnnualUpfrontStaffSection } from './AnnualUpfrontStaffSection';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 const API = 'http://localhost:8080';
 const auth = vi.hoisted(() => ({ roles: ['ADMINISTRATIVO'] }));
@@ -21,6 +22,7 @@ function mount(requests, quote = { eligible: false, reasonCode: 'ANNUAL_UPFRONT_
     http.get(`${API}/program-enrollments/3/annual-upfront-requests`, () => HttpResponse.json(requests)),
     http.get(`${API}/program-enrollments/3/annual-upfront/quote`, () => HttpResponse.json(quote)),
   );
+  server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(<AnnualUpfrontStaffSection enrollmentId={3} studentId={12} />);
 }
 
@@ -104,6 +106,7 @@ describe('AnnualUpfrontStaffSection', () => {
       calls += 1;
       return HttpResponse.json([]);
     }));
+    server.use(permissionsOf(() => auth.roles));
     const { container } = renderWithProviders(<AnnualUpfrontStaffSection enrollmentId={3} studentId={12} />);
     expect(container).toBeEmptyDOMElement();
     await new Promise((resolve) => setTimeout(resolve, 0));

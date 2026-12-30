@@ -7,7 +7,7 @@ export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['director', 'administrativo'], path: 'comunicaciones', trail: [['Comunicaciones']], element: <BroadcastListPage /> },
-    { roles: ['director', 'administrativo'], path: 'comunicaciones/:broadcastId', trail: PAGE_TRAIL, element: <BroadcastDetailPage /> },
+    { roles: ['director', 'administrativo'], path: 'comunicaciones', permission: 'notification.read_broadcasts', trail: [['Comunicaciones']], element: <BroadcastListPage /> },
+    { roles: ['director', 'administrativo'], path: 'comunicaciones/:broadcastId', permission: 'notification.read_broadcasts', trail: PAGE_TRAIL, element: <BroadcastDetailPage /> },
   ],
 };

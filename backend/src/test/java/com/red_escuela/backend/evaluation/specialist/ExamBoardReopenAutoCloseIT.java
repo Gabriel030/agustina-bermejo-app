@@ -27,6 +27,7 @@ import com.red_escuela.backend.evaluation.repository.ExamBoardAuditRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardInstructorRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRegistrationRepository;
 import com.red_escuela.backend.evaluation.repository.ExamBoardRepository;
+import com.red_escuela.backend.evaluation.repository.GradeItemRepository;
 import com.red_escuela.backend.evaluation.repository.SectionGradeItemPublicationRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.identity.entity.Institution;
@@ -154,7 +155,8 @@ class ExamBoardReopenAutoCloseIT extends AbstractIntegrationTest {
 
         CurrentActorFinder actorFinder = mock(CurrentActorFinder.class);
         when(actorFinder.currentPersonId()).thenReturn(fixtures.person().getId());
-        reopener = new ExamBoardReopener(examBoardRepository, auditRepository, actorFinder, clock);
+        reopener = new ExamBoardReopener(examBoardRepository, auditRepository, actorFinder,
+                new ExamBoardChangeChecker(registrationRepository, mock(GradeItemRepository.class)), clock);
         TermEndClosureReview review = new TermEndClosureReview(mock(EndedSectionFinder.class), closureRepository, publicationRepository,
                 mock(ClosureNotificationTargetsFinder.class), examBoardRepository, registrationRepository, auditRepository, instructorRepository);
         job = new TermEndEscalationJob(review, mock(CommissionClosureAutoCloser.class), reminderRepository, examBoardManager, registrationRepository, examBoardRepository,

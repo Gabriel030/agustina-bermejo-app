@@ -132,7 +132,7 @@ public class MonthlyInstallmentRowProcessor {
         PreviewTally tally = new PreviewTally();
         for (PlannedInvoice charge : monthPlan.plan().charges()) {
             tally.add(charge.kind(), charge.dueDate(), invoiceIssuingPreviewer.previewInvoiceIssuing(InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(monthPlan.context().enrollment(),
-                    monthPlan.context().selection(), charge, InvoiceIssuingReason.COURSE_MONTHLY_RUN)));
+                    monthPlan.context().selection(), charge)));
         }
         TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
         return tally.previewFor(monthPlan.plan());

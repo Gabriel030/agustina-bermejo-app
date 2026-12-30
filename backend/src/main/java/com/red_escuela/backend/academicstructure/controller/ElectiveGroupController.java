@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.AssignElectiveGroupRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateElectiveGroupRequest;
 import com.red_escuela.backend.academicstructure.dto.ElectiveGroupResponse;
@@ -42,16 +43,19 @@ public class ElectiveGroupController {
         return ElectiveGroupResponse.from(electiveGroupService.update(id, request));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/elective-groups")
     public List<ElectiveGroupResponse> list() {
         return electiveGroupService.list().stream().map(ElectiveGroupResponse::from).toList();
     }
 
+    @OpenToAuthenticated
     @GetMapping("/elective-groups/{id}")
     public ElectiveGroupResponse get(@PathVariable Long id) {
         return ElectiveGroupResponse.from(electiveGroupService.get(id));
     }
 
+    @OpenToAuthenticated
     @GetMapping("/programs/{id}/elective-groups")
     public List<ProgramElectiveGroupResponse> listByProgram(@PathVariable Long id) {
         return electiveGroupService.listByProgram(id).stream().map(ProgramElectiveGroupResponse::from).toList();

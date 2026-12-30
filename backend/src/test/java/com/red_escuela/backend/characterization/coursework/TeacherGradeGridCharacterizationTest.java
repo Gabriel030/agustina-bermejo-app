@@ -1,25 +1,14 @@
 package com.red_escuela.backend.characterization.coursework;
 
 import com.red_escuela.backend.academicstructure.domain.InstructorRole;
-import com.red_escuela.backend.academicstructure.entity.Course;
-import com.red_escuela.backend.academicstructure.entity.CourseSubject;
-import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
-import com.red_escuela.backend.academicstructure.entity.CourseSubjectSectionInstructor;
-import com.red_escuela.backend.academicstructure.entity.Instructor;
-import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.attendance.dto.AttendanceEntry;
 import com.red_escuela.backend.attendance.dto.CargarAsistenciaRequest;
 import com.red_escuela.backend.attendance.entity.AttendanceStatus;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
-import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.evaluation.dto.CreateGradeItemRequest;
 import com.red_escuela.backend.evaluation.entity.EvaluationScheme;
 import com.red_escuela.backend.evaluation.entity.GradeItemType;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.shared.domain.Percentage;
-import com.red_escuela.backend.shared.domain.StatusType;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -176,52 +165,6 @@ class TeacherGradeGridCharacterizationTest extends CourseworkCharacterizationSup
 
         getAs(classroom.teacher(), "/program-sections/999999999/grade-grid").andExpect(status().isNotFound());
         getAs(classroom.teacher(), "/course-sections/999999999/grade-grid").andExpect(status().isNotFound());
-    }
-
-    private record CourseClassroom(Person teacher, CourseSubjectSection section, CourseSubjectSectionEnrollment enrollment) {
-    }
-
-    private CourseClassroom courseClassroom(String key, String dniBase, EvaluationScheme scheme) {
-        Person teacher = persistPerson(key + ".teacher", dniBase + "1", "DOCENTE");
-        Instructor instructor = persistInstructor(teacher);
-        Student student = persistStudent(persistPerson(key + ".student", dniBase + "2", "ALUMNO"));
-        Term term = persistTerm(null, null);
-        Course course = new Course();
-        course.setName("Curso " + key);
-        course.setTerm(term);
-        entityManager.persist(course);
-        CourseSubject courseSubject = new CourseSubject();
-        courseSubject.setCourse(course);
-        courseSubject.setName("Modulo " + key);
-        entityManager.persist(courseSubject);
-        CourseSubjectSection section = new CourseSubjectSection();
-        section.setName("Comision " + key);
-        section.setCourseSubject(courseSubject);
-        section.setTerm(term);
-        section.setStatus(StatusType.ACTIVE);
-        section.setEvaluationSchemeId(scheme == null ? null : scheme.getId());
-        entityManager.persist(section);
-        CourseSubjectSectionInstructor assignment = new CourseSubjectSectionInstructor();
-        assignment.setSection(section);
-        assignment.setInstructor(instructor);
-        assignment.setRole(InstructorRole.LEAD);
-        entityManager.persist(assignment);
-        CourseEnrollment courseEnrollment = new CourseEnrollment();
-        courseEnrollment.setStudent(student);
-        courseEnrollment.setCourse(course);
-        courseEnrollment.setStatus(EnrollmentStatus.IN_PROGRESS);
-        courseEnrollment.setEnrollmentDate(LocalDateTime.now());
-        entityManager.persist(courseEnrollment);
-        CourseSubjectSectionEnrollment enrollment = new CourseSubjectSectionEnrollment();
-        enrollment.setStudent(student);
-        enrollment.setCourseEnrollment(courseEnrollment);
-        enrollment.setCourseSubjectSection(section);
-        enrollment.setStatus(EnrollmentStatus.IN_PROGRESS);
-        enrollment.setEnrolledAt(LocalDateTime.now());
-        enrollment.setAttemptNumber(1);
-        entityManager.persist(enrollment);
-        entityManager.flush();
-        return new CourseClassroom(teacher, section, enrollment);
     }
 
     @Test

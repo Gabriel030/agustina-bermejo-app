@@ -8,7 +8,7 @@ import com.red_escuela.backend.billing.operation.AuthorizationRequestDescription
 import com.red_escuela.backend.billing.operation.AuthorizationRequestDescription.DetailBlock;
 import com.red_escuela.backend.billing.operation.AuthorizationRequestDescription.EffectLine;
 import com.red_escuela.backend.billing.operation.AuthorizationRequestDescription.EffectTone;
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperation;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import com.red_escuela.backend.billing.operation.BillingOperations;
@@ -40,7 +40,7 @@ class AuthorizationRequestDescriptionAssemblerTest {
     }
 
     private AuthorizationRequest requestOf(BillingOperationType type, String payload) {
-        return AuthorizationRequest.open(type, payload, AuthorizationRole.DIRECTOR, "Motivo del pedido", 3L, null, Instant.parse("2026-10-20T10:00:00Z"));
+        return AuthorizationRequest.open(type, payload, AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "Motivo del pedido", 3L, null, Instant.parse("2026-10-20T10:00:00Z"));
     }
 
     private AuthorizationRequestDescriber<StubContext> describerOf(BillingOperationType type, java.util.function.Function<StubContext, AuthorizationRequestDescription> description) {

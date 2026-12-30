@@ -8,6 +8,6 @@ import java.time.LocalDate;
 @NamedInterface("api")
 public record CurriculumPlanView(Long id, Long programId, Integer versionNumber, String name,
                                  CurriculumPlanStatus status, LocalDate validFrom, LocalDate validUntil,
-                                 LocalDate graduationDeadline, Integer totalYears, Integer totalCreditsRequired,
+                                 LocalDate graduationDeadline, Integer totalYears, boolean usesCredits, Integer totalCreditsRequired,
                                  Integer totalHoursRequired) {
 }

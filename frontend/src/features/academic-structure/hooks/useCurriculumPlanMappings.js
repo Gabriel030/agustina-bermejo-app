@@ -56,6 +56,23 @@ export function useRefreshCurriculumPlanMappingProposals(planId, mappingId) {
   });
 }
 
+export function useSubmitCurriculumPlanMapping(planId, mappingId) {
+  const invalidate = useInvalidateMappingData(planId, mappingId);
+  return useMutation({
+    mutationFn: () => apiFetch(`/curriculum-plan-mappings/${mappingId}/submit`, { method: 'POST' }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useReturnCurriculumPlanMapping(planId, mappingId) {
+  const invalidate = useInvalidateMappingData(planId, mappingId);
+  return useMutation({
+    mutationFn: (notes) =>
+      apiFetch(`/curriculum-plan-mappings/${mappingId}/return`, { method: 'POST', body: JSON.stringify({ notes }) }),
+    onSuccess: invalidate,
+  });
+}
+
 export function usePublishCurriculumPlanMapping(planId, mappingId) {
   const invalidate = useInvalidateMappingData(planId, mappingId);
   return useMutation({

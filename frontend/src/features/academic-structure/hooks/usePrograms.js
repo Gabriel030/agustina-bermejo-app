@@ -43,7 +43,8 @@ export function useUpdateProgram(id) {
 export function useDeactivateProgram() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id) => apiFetch(`/programs/${id}/deactivate`, { method: 'POST' }),
+    mutationFn: ({ id, reason }) =>
+      apiFetch(`/programs/${id}/deactivate`, { method: 'POST', ...(reason ? { body: JSON.stringify({ reason }) } : {}) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['programs'] }),
   });
 }
@@ -137,7 +138,40 @@ export function useAddPrerequisite(programSubjectId) {
         method: 'POST',
         body: JSON.stringify(body),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prerequisites', programSubjectId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prerequisites', programSubjectId] });
+      queryClient.invalidateQueries({ queryKey: ['prerequisite-history', programSubjectId] });
+    },
+  });
+}
+
+export function useAddPrerequisitesInBulk(programSubjectId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body) =>
+      apiFetch(`/program-subjects/${programSubjectId}/prerequisites/bulk`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prerequisites', programSubjectId] });
+      queryClient.invalidateQueries({ queryKey: ['prerequisite-history', programSubjectId] });
+    },
+  });
+}
+
+export function useUpdatePrerequisiteRequirements() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) =>
+      apiFetch(`/program-subjects/prerequisites/${id}/requirements`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prerequisites'] });
+      queryClient.invalidateQueries({ queryKey: ['prerequisite-history'] });
+    },
   });
 }
 
@@ -145,7 +179,27 @@ export function useRemovePrerequisite() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id) => apiFetch(`/program-subjects/prerequisites/${id}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prerequisites'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['prerequisites'] });
+      queryClient.invalidateQueries({ queryKey: ['prerequisite-history'] });
+    },
+  });
+}
+
+export function usePrerequisiteRemovalPreview(prerequisiteId) {
+  return useQuery({
+    queryKey: ['prerequisite-removal-preview', prerequisiteId],
+    queryFn: () => apiFetch(`/program-subjects/prerequisites/${prerequisiteId}/removal-preview`),
+    enabled: !!prerequisiteId,
+    gcTime: 0,
+  });
+}
+
+export function usePrerequisiteHistory(programSubjectId) {
+  return useQuery({
+    queryKey: ['prerequisite-history', programSubjectId],
+    queryFn: () => apiFetch(`/program-subjects/${programSubjectId}/prerequisite-history?page=0&size=100`),
+    enabled: !!programSubjectId,
   });
 }
 
@@ -173,7 +227,10 @@ export function useRemoveCorequisite() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id) => apiFetch(`/program-subjects/corequisites/${id}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['corequisites'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['corequisites'] });
+      queryClient.invalidateQueries({ queryKey: ['prerequisite-history'] });
+    },
   });
 }
 
@@ -215,5 +272,13 @@ export function useRemoveElectiveGroup(programId) {
     mutationFn: (groupId) =>
       apiFetch(`/programs/${programId}/elective-groups/${groupId}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-elective-groups', programId] }),
+  });
+}
+
+export function useUpdateElectiveGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) => apiFetch(`/elective-groups/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['elective-groups'] }),
   });
 }

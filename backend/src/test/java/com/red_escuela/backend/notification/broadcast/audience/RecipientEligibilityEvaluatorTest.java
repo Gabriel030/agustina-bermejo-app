@@ -9,6 +9,7 @@ import com.red_escuela.backend.notification.broadcast.specialist.ContactConsentL
 import com.red_escuela.backend.notification.broadcast.audience.domain.AudienceRecipient;
 import com.red_escuela.backend.notification.broadcast.audience.domain.ExclusionReason;
 import com.red_escuela.backend.notification.broadcast.audience.specialist.RecipientEligibilityEvaluator;
+import com.red_escuela.backend.notification.delivery.suppression.specialist.SuppressedEmailAddressKeeper;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -23,7 +24,8 @@ class RecipientEligibilityEvaluatorTest {
 
     private final ContactConsentLedger ledger = mock(ContactConsentLedger.class);
     private final MinorGuardianEmailCollisionFinder minorGuardianEmailCollisionFinder = mock(MinorGuardianEmailCollisionFinder.class);
-    private final RecipientEligibilityEvaluator evaluator = new RecipientEligibilityEvaluator(ledger, minorGuardianEmailCollisionFinder);
+    private final SuppressedEmailAddressKeeper suppressedAddressKeeper = mock(SuppressedEmailAddressKeeper.class);
+    private final RecipientEligibilityEvaluator evaluator = new RecipientEligibilityEvaluator(ledger, minorGuardianEmailCollisionFinder, suppressedAddressKeeper);
 
     private static AudienceRecipient recipient(String email, boolean verified, String phone) {
         return new AudienceRecipient(1L, "Ana Pérez", email, verified, phone);
@@ -90,5 +92,23 @@ class RecipientEligibilityEvaluatorTest {
 
         assertThat(evaluator.findExclusionReason(recipient(null, false, "+5491155551234"), ChannelType.WHATSAPP_LINK, BroadcastCategory.INSTITUTIONAL)).isEmpty();
         verifyNoInteractions(minorGuardianEmailCollisionFinder);
+    }
+
+    @Test
+    void suppressedEmailIsExcludedAsHardBounceBeforeConsentIsChecked() {
+        when(suppressedAddressKeeper.findSuppressedAmong(any())).thenReturn(java.util.Set.of("a@x.com"));
+
+        assertThat(evaluator.findExclusionReason(recipient("A@x.com", true, null), ChannelType.EMAIL, BroadcastCategory.INSTITUTIONAL))
+                .contains(ExclusionReason.SUPPRESSED_HARD_BOUNCE);
+        verifyNoInteractions(ledger);
+    }
+
+    @Test
+    void suppressedEmailDoesNotAffectPhoneChannels() {
+        consent(ConsentDecision.permitted());
+
+        assertThat(evaluator.findExclusionReason(recipient("a@x.com", true, "1123456789"), ChannelType.WHATSAPP_LINK, BroadcastCategory.INSTITUTIONAL))
+                .isEmpty();
+        verifyNoInteractions(suppressedAddressKeeper);
     }
 }

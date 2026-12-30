@@ -73,7 +73,7 @@ function ImpactBlock({ kind, impact }) {
   );
 }
 
-export function ReminderConfirmStep({ kind, scope, base, draft, isDirector, onBack, onDone }) {
+export function ReminderConfirmStep({ kind, scope, base, draft, appliesDirectly, onBack, onDone }) {
   const [effectiveFrom, setEffectiveFrom] = useState(tomorrowIso());
   const [reason, setReason] = useState('');
   const [serverViolations, setServerViolations] = useState([]);
@@ -165,7 +165,7 @@ export function ReminderConfirmStep({ kind, scope, base, draft, isDirector, onBa
           Volver a los cambios
         </Button>
         <Button variant="primary" onClick={submit} disabled={!canSubmit} loading={submitting}>
-          {isDirector ? 'Publicar cambio' : 'Enviar propuesta'}
+          {appliesDirectly ? 'Publicar cambio' : 'Enviar propuesta'}
         </Button>
       </div>
     </div>

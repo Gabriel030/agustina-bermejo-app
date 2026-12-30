@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.api;
 
+import com.red_escuela.backend.academicstructure.domain.ProgramDuration;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlan;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanRepository;
@@ -28,6 +29,10 @@ public class CurriculumPlanFinder {
         return toView(requirePlan(planId));
     }
 
+    public Optional<LocalDate> expectedGraduationOn(Long planId, LocalDate cursadaStart) {
+        return ProgramDuration.expectedGraduationOn(cursadaStart, requirePlan(planId).durationInMonths());
+    }
+
     public void requireOpenForNewStudents(Long planId) {
         requirePlan(planId).requireOpenForNewStudents(LocalDate.now(clock));
     }
@@ -43,6 +48,6 @@ public class CurriculumPlanFinder {
     private static CurriculumPlanView toView(CurriculumPlan plan) {
         return new CurriculumPlanView(plan.getId(), plan.getProgram().getId(), plan.getVersionNumber(), plan.getName(),
                 plan.getStatus(), plan.getValidFrom(), plan.getValidUntil(), plan.getGraduationDeadline(),
-                plan.getTotalYears(), plan.getTotalCreditsRequired(), plan.getTotalHoursRequired());
+                plan.getTotalYears(), plan.isUsesCredits(), plan.getTotalCreditsRequired(), plan.getTotalHoursRequired());
     }
 }

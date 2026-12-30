@@ -56,6 +56,7 @@ export function DirectorEgresoDetalle() {
   const pillEstadoTramite = ESTADO_TRAMITE_LABEL[egreso.status] ?? { label: egreso.status, tone: 'warning' };
   const pillPago = pago ? (ESTADO_PAGO_LABEL[pago.standing] ?? { label: pago.standing, tone: 'neutral' }) : null;
   const missingMandatorySubjects = progreso?.obligatoriasPendientes ?? [];
+  const usesCredits = progreso?.usesCredits !== false;
   const meetsRequirements = !progresoFailed && progreso?.elegibleParaCompletar !== false;
   const deciding = aprobar.isPending || rechazar.isPending;
 
@@ -96,6 +97,10 @@ export function DirectorEgresoDetalle() {
     }
   }
 
+  const studentPath = egreso.studentId ? `/director/alumnos/${egreso.studentId}` : undefined;
+  const academicPath = studentPath && `${studentPath}?view=academico`;
+  const billingPath = studentPath && `${studentPath}?view=financiero`;
+
   return (
     <PageContainer
       back={{ to: GRADUATIONS_TRAY, label: 'Egresos' }}
@@ -109,22 +114,24 @@ export function DirectorEgresoDetalle() {
       }
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <StatCard label="Créditos">
-          <div className="font-heading text-size-22 font-bold text-ink">
-            {cargandoProgreso ? '—' : `${progreso?.creditosAcumulados ?? 0} / ${progreso?.creditosRequeridos ?? 0}`}
-          </div>
-        </StatCard>
-        <StatCard label="Promedio general">
+        {usesCredits && (
+          <StatCard label="Créditos" to={academicPath}>
+            <div className="font-heading text-size-22 font-bold text-ink">
+              {cargandoProgreso ? '—' : `${progreso?.creditosAcumulados ?? 0} / ${progreso?.creditosRequeridos ?? 0}`}
+            </div>
+          </StatCard>
+        )}
+        <StatCard label="Promedio general" to={academicPath}>
           <div className="font-heading text-size-22 font-bold text-ink">
             {cargandoProgreso || progreso?.promedioGeneral == null ? '—' : progreso.promedioGeneral.toFixed(2)}
           </div>
         </StatCard>
-        <StatCard label="Materias obligatorias pendientes">
+        <StatCard label="Materias obligatorias pendientes" to={academicPath}>
           <div className="font-heading text-size-22 font-bold text-ink">
             {cargandoProgreso ? '—' : missingMandatorySubjects.length}
           </div>
         </StatCard>
-        <StatCard label="Estado de facturación">
+        <StatCard label="Estado de facturación" to={pillPago ? billingPath : undefined}>
           <div className="mt-1">
             {pillPago ? <StatusPill tone={pillPago.tone}>{pillPago.label}</StatusPill> : <span className="text-size-14 text-ink-faint">—</span>}
           </div>
@@ -209,7 +216,7 @@ export function DirectorEgresoDetalle() {
           <>
             <div className="font-semibold">{egreso.studentName}</div>
             <div>{egreso.programName}</div>
-            <div>Créditos: {progreso?.creditosAcumulados ?? 0} / {progreso?.creditosRequeridos ?? 0}</div>
+            {usesCredits && <div>Créditos: {progreso?.creditosAcumulados ?? 0} / {progreso?.creditosRequeridos ?? 0}</div>}
           </>
         }
       />

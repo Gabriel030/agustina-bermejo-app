@@ -1,3 +1,4 @@
-programName,level,totalYears,totalCreditsRequired,totalHours,teachingMode,status,listPrice,listEnrollmentFee,currency,graduationProfile
-Tecnicatura Superior en Administración,UNDERGRADUATE,3,120,1800,IN_PERSON,ACTIVE,85000,40000,ARS,Técnico/a superior con formación en gestión administrativa.
-Diplomatura en Gestión de Pymes,DIPLOMA,1,40,300,HYBRID,INACTIVE,60000,30000,ARS,
+programName,level,totalYears,totalCreditsRequired,totalHours,teachingMode,status,listPrice,listEnrollmentFee,currency,graduationProfile,usesCredits
+Tecnicatura Superior en Administración,UNDERGRADUATE,3,120,1800,IN_PERSON,ACTIVE,85000,40000,ARS,Técnico/a superior con formación en gestión administrativa.,true
+Diplomatura en Gestión de Pymes,DIPLOMA,1,40,300,HYBRID,INACTIVE,60000,30000,ARS,,true
+Tecnicatura Superior en Seguridad e Higiene,UNDERGRADUATE,3,,1600,IN_PERSON,ACTIVE,70000,35000,ARS,,false

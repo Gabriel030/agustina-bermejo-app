@@ -11,7 +11,7 @@ import { useCreateCurriculumPlanMapping, useCurriculumPlanMappings } from '@/fea
 import { pickWorkingMapping } from '@/features/academic-structure/lib/resolutionPlan';
 import { GitCompareArrows } from 'lucide-react';
 
-export function PlanMappingSection({ plan, previousPlanId, canMap }) {
+export function PlanMappingSection({ plan, previousPlanId, canMap, canApply }) {
   const planId = plan.id;
   const mappingsQuery = useCurriculumPlanMappings(planId);
   const createMapping = useCreateCurriculumPlanMapping(planId);
@@ -39,8 +39,8 @@ export function PlanMappingSection({ plan, previousPlanId, canMap }) {
     }
   }
 
-  if (working?.status === 'DRAFT') {
-    return <PlanMappingEditor plan={plan} planId={planId} mappingId={working.id} canMap={canMap} />;
+  if (working?.status === 'DRAFT' || working?.status === 'SUBMITTED') {
+    return <PlanMappingEditor plan={plan} planId={planId} mappingId={working.id} canMap={canMap} canApply={canApply} />;
   }
 
   const noPreviousPlan = !previousPlanId;
@@ -60,7 +60,7 @@ export function PlanMappingSection({ plan, previousPlanId, canMap }) {
   if (working?.status === 'PUBLISHED') {
     return (
       <div className="flex flex-col gap-4">
-        <PlanMappingEditor plan={plan} planId={planId} mappingId={working.id} canMap={false} />
+        <PlanMappingEditor plan={plan} planId={planId} mappingId={working.id} canMap={false} canApply={canApply} />
         {canMap && <div className="flex justify-end">{createButton}</div>}
       </div>
     );

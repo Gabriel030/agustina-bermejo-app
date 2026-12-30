@@ -1,5 +1,8 @@
 package com.red_escuela.backend.identity.specialist;
 
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.red_escuela.backend.identity.api.SeededRoles;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
@@ -43,19 +46,15 @@ class StaffRoleAssignmentPolicySubdirectorTest {
 
     @Test
     void subdirectorIsStaffAndOnlyTheDirectorSeesIt() {
-        assertThat(StaffRoleAssignmentPolicy.STAFF_ROLES).contains("SUBDIRECTOR");
+        assertThat(SeededRoles.role("SUBDIRECTOR").isAssignableStaff()).isTrue();
         assertThat(policyActingAs("DIRECTOR").visibleRolesForCurrentActor()).contains("SUBDIRECTOR");
         assertThat(policyActingAs("ADMINISTRATIVO").visibleRolesForCurrentActor()).doesNotContain("SUBDIRECTOR");
     }
 
     private StaffRoleAssignmentPolicy policyActingAs(String roleName) {
-        Role role = new Role();
-        role.setName(roleName);
-        Person actor = new Person();
-        actor.getRoles().add(role);
-        CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(actor);
-        return new StaffRoleAssignmentPolicy(currentPersonService, mock(EmailChangeRequester.class), SeededRoleManagement.finder());
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("1", null, "ROLE_" + roleName));
+        return new StaffRoleAssignmentPolicy(mock(EmailChangeRequester.class), SeededRoleManagement.finder());
     }
 
     @Test
@@ -103,8 +102,7 @@ class StaffRoleAssignmentPolicySubdirectorTest {
     }
 
     private Person personWithRole(String roleName) {
-        Role role = new Role();
-        role.setName(roleName);
+        Role role = SeededRoles.role(roleName);
         Person person = new Person();
         person.getRoles().add(role);
         return person;

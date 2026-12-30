@@ -43,7 +43,7 @@ public class BillingOperationPipeline {
             }
             PreProcessingResult result = handler.handleBeforeProcessing(type, context, priorAuthorization);
             if (result instanceof PreProcessingResult.RequiresAuthorization required) {
-                Long requestId = authorizationRequests.openAuthorizationRequest(type, context, required.requiredRole(), required.reason(), required.expiresOn());
+                Long requestId = authorizationRequests.openAuthorizationRequest(type, context, required.requiredPermission(), required.reason(), required.expiresOn());
                 log.info("Operation awaiting authorization: type={}, authorizationRequestId={}", type, requestId);
                 handlers.subList(0, index + 1).forEach(awaiting -> awaiting.handleAwaitingAuthorization(type, context, requestId));
                 return new BillingOperationOutcome.AwaitingAuthorization<>(requestId);

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import com.red_escuela.backend.academicstructure.domain.ProgramDuration;
 import java.util.Objects;
 import com.red_escuela.backend.academicstructure.domain.AttendanceRegime;
 import com.red_escuela.backend.academicstructure.domain.CatalogArea;
@@ -53,6 +54,9 @@ public class Program {
     @Column(name = "total_years")
     private Integer totalYears;
 
+    @Column(name = "total_months")
+    private Integer totalMonths;
+
     @Builder.Default
     @Column(name = "total_credits_required", nullable = false)
     private Integer totalCreditsRequired = 0;
@@ -88,6 +92,9 @@ public class Program {
         }
     }
 
+    @Column(name = "image_path", length = 500)
+    private String imagePath;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "teaching_mode")
     private TeachingMode teachingMode;
@@ -113,6 +120,9 @@ public class Program {
             throw new CurricularYearOutOfRangeException(curricularYear, totalYears);
         }
     }
+
+    @Column(name = "awarded_title", length = 200)
+    private String awardedTitle;
 
     public Money priceAsMoney() {
         return listPrice;
@@ -142,14 +152,21 @@ public class Program {
     @Column(name = "version")
     private Long version;
 
+    @Builder.Default
+    @Column(name = "uses_credits", nullable = false)
+    private boolean usesCredits = true;
+
     public boolean hasCurriculumTotalsOf(CurriculumPlan plan) {
         return Objects.equals(totalYears, plan.getTotalYears())
+                && usesCredits == plan.isUsesCredits()
                 && Objects.equals(totalCreditsRequired, plan.getTotalCreditsRequired())
                 && Objects.equals(totalHoursRequired, plan.getTotalHoursRequired());
     }
 
     public void adoptCurriculumTotals(CurriculumPlan plan) {
         this.totalYears = plan.getTotalYears();
+        this.totalMonths = plan.getTotalMonths();
+        this.usesCredits = plan.isUsesCredits();
         this.totalCreditsRequired = plan.getTotalCreditsRequired();
         this.totalHoursRequired = plan.getTotalHoursRequired();
     }
@@ -157,4 +174,15 @@ public class Program {
     public void assignCatalogArea(CatalogArea area) {
         this.catalogArea = area;
     }
+
+    public Integer durationInMonths() {
+        return ProgramDuration.monthsFor(totalYears, totalMonths);
+    }
+
+    @PrePersist
+    @PreUpdate
+    void alignDurationWithYears() {
+        totalMonths = durationInMonths();
+    }
+
 }

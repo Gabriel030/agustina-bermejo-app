@@ -17,7 +17,7 @@ export function useAprobarJustificacion() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (attendanceId) => apiFetch(`/attendance/${attendanceId}/approve-justification`, { method: 'POST' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PENDING_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['attendance', 'justifications'] }),
   });
 }
 
@@ -26,6 +26,6 @@ export function useRechazarJustificacion() {
   return useMutation({
     mutationFn: ({ attendanceId, reason }) =>
       apiFetch(`/attendance/${attendanceId}/reject-justification`, { method: 'POST', body: JSON.stringify({ reason }) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PENDING_KEY }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['attendance', 'justifications'] }),
   });
 }

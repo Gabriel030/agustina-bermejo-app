@@ -3,6 +3,8 @@ import { NavLink } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { NavItemCount } from '@/components/NavItemCount';
+import { navItemAriaLabel } from '@/lib/navItemAriaLabel';
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
@@ -19,9 +21,10 @@ export const MENU_ROW_ACTIVE = 'bg-accent-soft text-(--accent)';
 export function MenuLink({ item, menus }) {
   const Icon = item.icon;
   return (
-    <NavLink to={item.to} onClick={menus.close} className={({ isActive }) => cn(MENU_ROW, isActive && MENU_ROW_ACTIVE)}>
+    <NavLink to={item.to} onClick={menus.close} aria-label={navItemAriaLabel(item)} className={({ isActive }) => cn(MENU_ROW, isActive && MENU_ROW_ACTIVE)}>
       {Icon && <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />}
       <span className="truncate">{item.label}</span>
+      <NavItemCount item={item} />
     </NavLink>
   );
 }

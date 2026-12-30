@@ -35,8 +35,12 @@ public class BillingForecastController {
                                                @RequestParam(required = false) Long courseId,
                                                @RequestParam(required = false) BigDecimal moraPercent,
                                                @RequestParam(required = false) BigDecimal dropPercent,
-                                               @RequestParam(required = false) Boolean scheduledIncreases) {
+                                               @RequestParam(required = false) Boolean scheduledIncreases,
+                                               @RequestParam(required = false) BigDecimal dropPercentYear,
+                                               @RequestParam(required = false) BigDecimal increasePercent,
+                                               @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth increaseFrom) {
         return BillingForecastResponse.from(getBillingForecast.getBillingForecast(
-                new GetBillingForecastCommand(from, months, currency, programId, courseId, moraPercent, dropPercent, scheduledIncreases)));
+                new GetBillingForecastCommand(from, months, currency, programId, courseId, moraPercent, dropPercent, scheduledIncreases,
+                        dropPercentYear, increasePercent, increaseFrom)));
     }
 }

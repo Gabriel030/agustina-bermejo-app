@@ -1,6 +1,7 @@
 package com.red_escuela.backend.graduation.certificate.approvedsubjects.specialist;
 
 import com.red_escuela.backend.academicstructure.api.ProgramCurriculumFinder;
+import com.red_escuela.backend.academicstructure.api.ProgramSubjectView;
 import com.red_escuela.backend.enrollment.api.ApprovedSubjectGrade;
 import com.red_escuela.backend.enrollment.api.ApprovedSubjectGradesReader;
 import com.red_escuela.backend.enrollment.api.ProgramEnrollmentFinder;
@@ -169,7 +170,9 @@ public class ApprovedSubjectsCertificateIssuer implements ApprovedSubjectsCertif
         List<ApprovedSubjectLine> approved = gradesReader.listApprovedSubjectGrades(student.getId(), enrollment.getId()).stream()
                 .map(this::lineOf)
                 .toList();
-        int totalSubjects = programCurriculumFinder.findActiveProgramSubjectsOfPlan(enrollment.getPlan().getId()).size();
+        int totalSubjects = (int) programCurriculumFinder.findActiveProgramSubjectsOfPlan(enrollment.getPlan().getId()).stream()
+                .filter(ProgramSubjectView::countsTowardGraduation)
+                .count();
         return snapshotFactory.create(new ApprovedSubjectsSnapshotFactory.Input(holder.holderFullName(), holder.documentTypeLabel(),
                 holder.documentNumber(), programName, holder.institutionName(), approved, totalSubjects, null, now.toLocalDate(),
                 validityDays, holder.signatories()));
@@ -177,7 +180,7 @@ public class ApprovedSubjectsCertificateIssuer implements ApprovedSubjectsCertif
 
     private ApprovedSubjectLine lineOf(ApprovedSubjectGrade grade) {
         return new ApprovedSubjectLine(grade.subjectName(), grade.curricularYear(), Grade.valueOrNull(grade.grade()), grade.approvedOn(),
-                grade.keptOutOfPlan());
+                grade.keptOutOfPlan(), grade.outOfAverage());
     }
 
     private void requireDailyAllowance(Long studentId, LocalDateTime now) {

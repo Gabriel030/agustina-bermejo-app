@@ -14,6 +14,7 @@ import { LostBenefitsSection } from './LostBenefitsSection';
 import { PendingRequestsNotice } from './PendingRequestsNotice';
 import { buildCatalogColumns, buildPromotionColumns } from './definitionColumns';
 import { CATALOG_DISCOUNT_TYPES, definitionStatusKey } from './discountLabels';
+import { useCan } from '@/hooks/useCan';
 
 const TABS = ['catalog', 'promotions', 'granted'];
 const DEFAULT_TAB = 'catalog';
@@ -48,7 +49,7 @@ function CreateButton({ to, label }) {
 
 export function DiscountsPage() {
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
   const basePath = `/${roleBase}/descuentos`;
   const navigate = useNavigate();
   const [closing, setClosing] = useState(null);
@@ -66,8 +67,8 @@ export function DiscountsPage() {
     () => (definitionsQuery.data ?? []).filter((entry) => entry.discountType === 'COHORT_PROMOTION'),
     [definitionsQuery.data],
   );
-  const catalogColumns = useMemo(() => buildCatalogColumns({ basePath, isDirector, onClose: setClosing }), [basePath, isDirector]);
-  const promotionColumns = useMemo(() => buildPromotionColumns({ basePath, names, isDirector, onClose: setClosing }), [basePath, names, isDirector]);
+  const catalogColumns = useMemo(() => buildCatalogColumns({ basePath, appliesDirectly, onClose: setClosing }), [basePath, appliesDirectly]);
+  const promotionColumns = useMemo(() => buildPromotionColumns({ basePath, names, appliesDirectly, onClose: setClosing }), [basePath, names, appliesDirectly]);
 
   function changeTab(next) {
     setSearchParams(next === DEFAULT_TAB ? {} : { tab: next }, { replace: true });
@@ -75,9 +76,9 @@ export function DiscountsPage() {
 
   const createAction =
     tab === 'promotions' ? (
-      <CreateButton to={`${basePath}/promociones/nueva`} label={isDirector ? 'Nueva promoción' : 'Proponer promoción'} />
+      <CreateButton to={`${basePath}/promociones/nueva`} label={appliesDirectly ? 'Nueva promoción' : 'Proponer promoción'} />
     ) : tab === 'catalog' ? (
-      <CreateButton to={`${basePath}/nuevo`} label={isDirector ? 'Nuevo descuento' : 'Proponer descuento'} />
+      <CreateButton to={`${basePath}/nuevo`} label={appliesDirectly ? 'Nuevo descuento' : 'Proponer descuento'} />
     ) : undefined;
 
   return (
@@ -100,7 +101,7 @@ export function DiscountsPage() {
             tip={CATALOG_TIP}
             searchLabel="Buscar descuento"
             emptyTitle="Todavía no hay descuentos"
-            emptyDescription={isDirector ? 'Creá el primero para ofrecerlo a los alumnos.' : 'Proponé el primero y el ADMIN lo aprueba.'}
+            emptyDescription={appliesDirectly ? 'Creá el primero para ofrecerlo a los alumnos.' : 'Proponé el primero y el ADMIN lo aprueba.'}
             entries={catalogEntries}
             isLoading={definitionsQuery.isLoading}
             isError={definitionsQuery.isError}
@@ -109,7 +110,7 @@ export function DiscountsPage() {
             detailPath={(entry) => `${basePath}/${entry.id}`}
             mobileGroups={CATALOG_GROUPS}
             closing={closing}
-            isDirector={isDirector}
+            appliesDirectly={appliesDirectly}
             onCloseDialog={() => setClosing(null)}
             onSeeRequests={() => navigate(inboxPath(roleBase))}
           />
@@ -121,7 +122,7 @@ export function DiscountsPage() {
             tip={PROMOTIONS_TIP}
             searchLabel="Buscar promoción"
             emptyTitle="Todavía no hay promociones"
-            emptyDescription={isDirector ? 'Creá una para una carrera, una cohorte o un curso.' : 'Proponé la primera y el ADMIN la aprueba.'}
+            emptyDescription={appliesDirectly ? 'Creá una para una carrera, una cohorte o un curso.' : 'Proponé la primera y el ADMIN la aprueba.'}
             entries={promotionEntries}
             isLoading={definitionsQuery.isLoading || names.isLoading}
             isError={definitionsQuery.isError}
@@ -130,7 +131,7 @@ export function DiscountsPage() {
             detailPath={(entry) => `${basePath}/${entry.id}`}
             mobileGroups={PROMOTION_GROUPS}
             closing={closing}
-            isDirector={isDirector}
+            appliesDirectly={appliesDirectly}
             onCloseDialog={() => setClosing(null)}
             onSeeRequests={() => navigate(inboxPath(roleBase))}
           />

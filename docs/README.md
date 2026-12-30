@@ -22,6 +22,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [testing.md](context/testing.md) | Mapa de herramientas de test y criterio de qué test escribir | vigente |
 | [debugging.md](context/debugging.md) | Correr todo local y resolver arranques fallidos | vigente |
 | [ci-costos.md](context/ci-costos.md) | Minutos facturables del CI por job, fórmula mensual y tope de gasto | vigente |
+| [release-notes.md](context/release-notes.md) | Novedades de versión: regla un archivo por PR, formato, check `sin-novedad` y compilación en el corte del release | vigente |
 | [runner-propio.md](context/runner-propio.md) | Runner propio de Actions con la variable `CI_RUNNER`: requisitos, instalación y seguridad | vigente |
 | [workflow.md](context/workflow.md) | Git, CI local, commits, PRs, migraciones y backport | vigente |
 | [test-users.md](context/test-users.md) | Usuarios de prueba y con cuál probar cada flujo | vigente |

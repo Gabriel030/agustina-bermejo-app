@@ -17,7 +17,8 @@ public class GetBillingForecastService implements GetBillingForecastUseCase {
     @Override
     public ForecastResult getBillingForecast(GetBillingForecastCommand command) {
         ForecastRequest request = new ForecastRequest(command.from(), command.months(), command.currency(), command.programId(), command.courseId(),
-                command.moraPercent(), command.dropPercent(), command.scheduledIncreases());
+                command.moraPercent(), command.dropPercent(), command.scheduledIncreases(), command.dropPercentYear(), command.increasePercent(),
+                command.increaseFrom());
         return forecastAssembler.assembleForecast(request);
     }
 }

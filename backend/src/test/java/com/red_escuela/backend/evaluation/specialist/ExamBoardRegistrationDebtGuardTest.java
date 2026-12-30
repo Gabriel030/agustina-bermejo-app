@@ -67,7 +67,7 @@ class ExamBoardRegistrationDebtGuardTest {
         Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
         manager = new ExamBoardRegistrationManager(registrationRepository, examBoardRepository, sectionEnrollmentFinder,
                 mock(LateExamApprovalChecker.class), eligibilityEvaluator, mock(FinalExamPrerequisiteChecker.class), feePort,
-                mock(GradeItemRepository.class), debtGuard, clock);
+                mock(GradeItemRepository.class), debtGuard, mock(ExamBoardCapacityKeeper.class), clock);
         ExamBoard board = new ExamBoard();
         board.setId(10L);
         board.setExamDate(NOW.plusDays(10));

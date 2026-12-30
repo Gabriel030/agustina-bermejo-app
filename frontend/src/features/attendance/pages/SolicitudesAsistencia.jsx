@@ -26,7 +26,9 @@ import {
 import {
   RESOLVED_PAGE_SIZE,
   useResolvedAttendanceRequests,
+  useResolvedJustifications,
   useRevertAttendanceDecision,
+  useRevertJustificationDecision,
 } from '@/features/attendance/hooks/useResolvedAttendanceRequests';
 import { formatDayKey, revertDialogCopy } from '@/features/attendance/lib/attendanceDecisionRevert';
 import { requestAge } from '@/features/attendance/lib/requestAge';
@@ -126,6 +128,38 @@ function toResolvedItem(r) {
   };
 }
 
+function toResolvedJustificationItem(j) {
+  return {
+    ...toJustificationItem(j),
+    key: `resolved-justification-${j.attendanceId}`,
+    resolution: {
+      result: j.status,
+      decidedByName: j.decidedByName,
+      decidedAt: j.decidedAt,
+      rejectionReason: j.rejectionReason,
+      attendanceId: j.attendanceId,
+      direct: true,
+      recordedByStaff: j.recordedByStaff === true,
+      revertible: j.revertible === true,
+      revertibleUntil: j.revertibleUntil,
+      studentName: j.studentName,
+    },
+  };
+}
+
+function newestContiguous(pages) {
+  const decidedAt = (item) => String(item.resolution.decidedAt);
+  const cutoff = pages
+    .filter((page) => page.items.length > 0 && page.total > page.items.length)
+    .map((page) => decidedAt(page.items[page.items.length - 1]))
+    .sort()
+    .pop();
+  return pages
+    .flatMap((page) => page.items)
+    .filter((item) => !cutoff || decidedAt(item) >= cutoff)
+    .sort((a, b) => decidedAt(b).localeCompare(decidedAt(a)));
+}
+
 function ReversalLine({ reversal, prefix }) {
   return (
     <div className="text-size-12-5 text-ink-soft" data-testid="reversal-line">
@@ -211,7 +245,9 @@ function ResolutionCell({ item, onRevert }) {
     <div className="flex min-w-0 flex-col items-start gap-1.5 whitespace-normal" data-testid="resolution-footer">
       {pill && <StatusPill tone={pill.tone}>{pill.label}</StatusPill>}
       <span className="text-size-12-5 text-ink-soft">
-        {pill?.verb} por {resolution.decidedByName ?? 'sistema'} · {formatDayKey(resolution.decidedAt)}
+        {pill?.verb}
+        {resolution.decidedByName || !resolution.direct ? ` por ${resolution.decidedByName ?? 'sistema'}` : ''} ·{' '}
+        {formatDayKey(resolution.decidedAt)}
       </span>
       {item.reversal && <ReversalLine reversal={item.reversal} prefix="Revertida antes por" />}
       {resolution.result === 'REJECTED' && resolution.rejectionReason && (
@@ -334,6 +370,7 @@ export function SolicitudesAsistencia() {
   const approveJustification = useAprobarJustificacion();
   const rejectJustification = useRechazarJustificacion();
   const revertDecision = useRevertAttendanceDecision();
+  const revertJustification = useRevertJustificationDecision();
   const isCompactViewport = useMediaQuery('(max-width: 767px)');
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
@@ -347,15 +384,27 @@ export function SolicitudesAsistencia() {
   const [rejecting, setRejecting] = useState(null);
   const [reverting, setReverting] = useState(null);
   const resolved = useResolvedAttendanceRequests({ size: resolvedSize });
+  const approvedJustifications = useResolvedJustifications({ status: 'APPROVED', size: resolvedSize });
+  const rejectedJustifications = useResolvedJustifications({ status: 'REJECTED', size: resolvedSize });
+  const resolvedJustifications = [approvedJustifications, rejectedJustifications];
 
   const correctionItems = (corrections.data ?? []).map(toRequestItem);
   const justificationItems = (justifications.data?.items ?? []).map(toJustificationItem);
   const justificationTotal = justifications.data?.totalElements ?? justificationItems.length;
   const pendingTotal = correctionItems.length + justificationTotal;
-  const resolvedItems = (resolved.data?.items ?? []).map(toResolvedItem);
-  const resolvedTotal = resolved.data?.totalElements ?? resolvedItems.length;
+  const resolvedItems = newestContiguous([
+    { items: (resolved.data?.items ?? []).map(toResolvedItem), total: resolved.data?.totalElements },
+    ...resolvedJustifications.map((result) => ({
+      items: (result.data?.items ?? []).map(toResolvedJustificationItem),
+      total: result.data?.totalElements,
+    })),
+  ]);
+  const resolvedTotal = [resolved, ...resolvedJustifications].reduce(
+    (total, result) => total + (result.data?.totalElements ?? result.data?.items?.length ?? 0),
+    0,
+  );
   const showingResolved = section === 'resolved';
-  const activeQueries = showingResolved ? [resolved] : [corrections, justifications];
+  const activeQueries = showingResolved ? [resolved, ...resolvedJustifications] : [corrections, justifications];
   const isLoading = activeQueries.some((result) => result.isLoading);
   const failed = activeQueries.find((result) => result.isError && result.data === undefined);
   const busy =
@@ -390,8 +439,16 @@ export function SolicitudesAsistencia() {
 
   async function confirmRevert(reason) {
     try {
-      await revertDecision.mutateAsync({ id: reverting.resolution.requestId, reason });
-      toast.success('Decisión revertida. La solicitud volvió a Pendientes.');
+      if (reverting.resolution.direct) {
+        await revertJustification.mutateAsync({ attendanceId: reverting.resolution.attendanceId, reason });
+      } else {
+        await revertDecision.mutateAsync({ id: reverting.resolution.requestId, reason });
+      }
+      toast.success(
+        reverting.resolution.recordedByStaff
+          ? 'Decisión revertida. La inasistencia volvió a Ausente.'
+          : 'Decisión revertida. La solicitud volvió a Pendientes.',
+      );
     } catch (error) {
       toast.error(describeError(error).message);
     }
@@ -406,6 +463,8 @@ export function SolicitudesAsistencia() {
         result: reverting.resolution.result,
         studentName: reverting.resolution.studentName,
         previousStatusLabel: reverting.resolution.previousStatusLabel,
+        direct: reverting.resolution.direct,
+        recordedByStaff: reverting.resolution.recordedByStaff,
       })
     : null;
   const columns = showingResolved
@@ -475,7 +534,7 @@ export function SolicitudesAsistencia() {
             shown={resolvedItems.length}
             total={resolvedTotal}
             noun="solicitudes"
-            fetching={resolved.isFetching}
+            fetching={resolved.isFetching || resolvedJustifications.some((result) => result.isFetching)}
             onMore={() => setResolvedSize((size) => size + RESOLVED_PAGE_SIZE)}
           />
         )}
@@ -502,7 +561,7 @@ export function SolicitudesAsistencia() {
       <ModalMotivo
         open={reverting !== null}
         onClose={() => setReverting(null)}
-        confirmando={revertDecision.isPending}
+        confirmando={revertDecision.isPending || revertJustification.isPending}
         requerido
         minLength={MIN_REJECTION_REASON_LENGTH}
         showCounter

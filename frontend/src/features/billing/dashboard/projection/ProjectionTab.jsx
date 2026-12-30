@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Camera, CalendarClock, CircleDollarSign, FileClock, Info, Sigma, SlidersHorizontal, TrendingUp, X } from 'lucide-react';
+import { Camera, CalendarClock, CircleDollarSign, Info, LogOut, SlidersHorizontal, TrendingUp, X } from 'lucide-react';
+import { InfoTip } from '@/components/InfoTip';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
@@ -7,7 +8,7 @@ import { StatCard } from '@/components/StatCard';
 import { StackedBarChart, TrendBarChart } from '@/components/charts';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast-store';
-import { CEILING_ASSUMPTIONS, FORECAST_MONTHS, useForecast } from '@/features/billing/hooks/useForecast';
+import { FORECAST_MONTHS, useForecast } from '@/features/billing/hooks/useForecast';
 import { useForecastSnapshots, useSaveForecastSnapshot } from '@/features/billing/hooks/useForecastSnapshots';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -18,11 +19,13 @@ import { formatLongMonth, formatShortMonth } from '../dashboardMetrics';
 import { AssumptionsSheet } from './AssumptionsSheet';
 import { ForecastHistory } from './ForecastHistory';
 import { OfferRanking } from './OfferRanking';
-import { LAYER_SERIES, POSSIBLE_SERIES, hasAnyAmount, layerRowsOf, layerTotal, offerScopeOf, possibleRowsOf, scenarioLabel } from './forecastView';
+import { LAYER_SERIES, POSSIBLE_SERIES, endingsOf, hasAnyAmount, increaseSentence, layerRowsOf, layerTotal, offerScopeOf, possibleRowsOf, presetAssumptions, scenarioLabel } from './forecastView';
 
 const SAVE_PERMISSION = 'billing.save_forecast_snapshot';
 const SAVE_ERROR = 'No pudimos guardar la foto. Probá de nuevo.';
-const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4';
+const GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4';
+const PROJECTED_TIP = 'Cobrado + emitido pendiente + proyectado por plan de cuotas, en el mes en que se espera cobrar. No incluye a los posibles.';
+const ENDINGS_TIP = 'Alumnos que egresan o terminan el curso dentro de los 12 meses: desde ese mes ya no se les cobra.';
 const POSSIBLE_ROW_HEIGHT = 44;
 const VALUE_LABEL_ROOM = 1.25;
 
@@ -53,29 +56,46 @@ function ForecastHeader({ forecast, assumptions, onEdit, onSave, saving }) {
   );
 }
 
+function KpiLabel({ text, tip }) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      {text}
+      <InfoTip label={`Qué significa ${text}`}>{tip}</InfoTip>
+    </span>
+  );
+}
+
 function ForecastCards({ forecast, loading }) {
   const currency = forecast?.currency;
   const total = (layer) => (forecast ? layerTotal(forecast.layers[layer], currency) : null);
+  const paid = total('paid');
+  const issued = total('issued');
+  const collectedAndIssued = forecast ? layerTotal([...forecast.layers.paid, ...forecast.layers.issued], currency) : null;
+  const ending = forecast ? endingsOf(forecast.endings) : null;
   return (
     <div className={GRID}>
-      <StatCard label="Cobrado" icon={CircleDollarSign} hint="Pagos imputados en el período">
-        <Amount loading={loading} money={total('paid')} />
-      </StatCard>
-      <StatCard label="Emitido por cobrar" icon={FileClock} hint="Facturas emitidas sin pagar, por vencimiento">
-        <Amount loading={loading} money={total('issued')} />
-      </StatCard>
-      <StatCard label="Proyectado" icon={TrendingUp} hint="Cuotas que faltan emitir, según el plan de cada alumno">
-        <Amount loading={loading} money={total('projected')} />
-      </StatCard>
-      <StatCard label={`Total a ${FORECAST_MONTHS} meses`} icon={Sigma} hint="Cobrado, emitido y proyectado; sin los posibles">
+      <StatCard label={<KpiLabel text={`Proyectado ${FORECAST_MONTHS} meses`} tip={PROJECTED_TIP} />} icon={TrendingUp}>
         <Amount loading={loading} money={forecast?.total} />
+      </StatCard>
+      <StatCard
+        label="Cobrado y emitido"
+        icon={CircleDollarSign}
+        hint={forecast ? `Cobrado ${formatMoney(paid)} · pendiente ${formatMoney(issued)}` : undefined}
+      >
+        <Amount loading={loading} money={collectedAndIssued} />
+      </StatCard>
+      <StatCard label={<KpiLabel text="Dejan de pagar" tip={ENDINGS_TIP} />} icon={LogOut} hint={ending?.caption ?? undefined}>
+        <div className="font-heading text-base font-bold sm:text-2xl">
+          {loading || !ending ? '…' : ending.value}
+          {!loading && ending?.unit && <span className="ml-1 text-base font-semibold text-ink-soft">{ending.unit}</span>}
+        </div>
       </StatCard>
     </div>
   );
 }
 
 export function ProjectionTab({ filters }) {
-  const [assumptions, setAssumptions] = useState(CEILING_ASSUMPTIONS);
+  const [assumptions, setAssumptions] = useState(() => presetAssumptions('base'));
   const [editing, setEditing] = useState(false);
   const [selectedOffer, setSelectedOffer] = useState(null);
   const { permissionCodes } = useMyPermissions();
@@ -109,9 +129,9 @@ const save = () => {
       currency: forecast.currency,
       programId: filters.programId ?? null,
       courseId: filters.courseId ?? null,
-      moraPercent: assumptions.moraPercent,
-      dropPercent: assumptions.dropPercent,
-      scheduledIncreases: assumptions.scheduledIncreases,
+      moraPercent: forecast.assumptions.moraPercent,
+      dropPercent: forecast.assumptions.dropPercent,
+      scheduledIncreases: forecast.assumptions.scheduledIncreases,
     },
     {
       onSuccess: (snapshot) => toast.success(`Foto del mes guardada: ${formatShortMonth(snapshot.cutoffDate.slice(0, 7))}, escenario ${scenarioLabel(assumptions)}`),
@@ -130,7 +150,7 @@ const apply = (next) => {
       <ForecastCards forecast={forecast} loading={loading} />
       {forecast?.ceiling && (
         <Notice tone="accent" icon={Info} title="Es un techo.">
-          Con mora y bajas en 0 % se supone que todos pagan a tiempo y nadie se da de baja. Ajustá los supuestos para ver un escenario más prudente.
+          Con mora y bajas en 0 % se asume que todo lo emitido se cobra y nadie abandona. {increaseSentence(forecast.assumptions)} Podés cambiarlo en «Supuestos».
         </Notice>
       )}
       {selectedOffer && (

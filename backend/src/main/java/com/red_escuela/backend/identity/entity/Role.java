@@ -55,4 +55,8 @@ public class Role {
     @Version
     @Column(name = "version", nullable = false)
     private long version;
+
+    public boolean isAssignableStaff() {
+        return staff && !system;
+    }
 }

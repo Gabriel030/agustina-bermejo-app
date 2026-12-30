@@ -1,5 +1,6 @@
 package com.red_escuela.backend.shared.permission;
 
+import com.red_escuela.backend.testsupport.PermissionGates;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -14,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PermissionGateGrantedToTest {
 
     private final InMemoryPermissionPolicyStore store = new InMemoryPermissionPolicyStore();
-    private final PermissionGate gate = new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC()));
+    private final PermissionGate gate = PermissionGates.withoutPersonExtensions(new PermissionSnapshotCache(store, Clock.systemUTC()));
 
     PermissionGateGrantedToTest() {
         store.replace(new PermissionSnapshot(Map.of(
@@ -59,7 +60,7 @@ class PermissionGateGrantedToTest {
         assertThat(gate.grantedTo(person)).contains("attendance.take");
 
         store.replace(new PermissionSnapshot(Map.of("DOCENTE", Set.of("announcement.create"))));
-        PermissionGate fresh = new PermissionGate(new PermissionSnapshotCache(store, Clock.systemUTC()));
+        PermissionGate fresh = PermissionGates.withoutPersonExtensions(new PermissionSnapshotCache(store, Clock.systemUTC()));
 
         assertThat(fresh.grantedTo(person)).containsExactly("announcement.create");
     }

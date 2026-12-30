@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { NavItemCount } from '@/components/NavItemCount';
+import { navItemAriaLabel } from '@/lib/navItemAriaLabel';
 import { containsTarget, countLinks } from '@/routes/navModel';
 
 export const DRAWER_ROW =
@@ -17,6 +19,7 @@ function LinkRow({ entry, isCurrent, onNavigate }) {
   return (
     <Link
       to={to}
+      aria-label={navItemAriaLabel(entry.item)}
       data-row-id={entry.id}
       aria-current={isCurrent ? 'page' : undefined}
       onClick={onNavigate}
@@ -24,6 +27,7 @@ function LinkRow({ entry, isCurrent, onNavigate }) {
     >
       {Icon && <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />}
       <span className="min-w-0 flex-1 truncate">{label}</span>
+      <NavItemCount item={entry.item} />
       {isCurrent && <CurrentMark />}
     </Link>
   );

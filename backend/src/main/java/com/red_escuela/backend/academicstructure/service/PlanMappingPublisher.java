@@ -6,7 +6,6 @@ import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingV
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingValidator;
 import com.red_escuela.backend.academicstructure.entity.CurriculumPlanMapping;
 import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingInvalidException;
-import com.red_escuela.backend.academicstructure.domain.CurriculumPlanMappingNotEditableException;
 import com.red_escuela.backend.academicstructure.exception.CurriculumPlanMappingNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.CurriculumPlanMappingRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
@@ -43,9 +42,8 @@ public class PlanMappingPublisher {
     public void publish(Long mappingId) {
         CurriculumPlanMapping mapping = mappingRepository.findByIdForUpdate(mappingId)
                 .orElseThrow(() -> new CurriculumPlanMappingNotFoundException(mappingId));
-        if (!mapping.isDraft()) {
-            throw new CurriculumPlanMappingNotEditableException(mappingId);
-        }
+        Long publisherId = currentActorFinder.currentPersonId();
+        mapping.requirePublishableBy(publisherId);
         PlanMappingValidation validation = PlanMappingValidator.validate(
                 factsReader.factsOf(mapping.getFromPlanId(), mapping.getToPlanId(), mapping.rows()));
         if (!validation.publishable()) {
@@ -54,7 +52,7 @@ public class PlanMappingPublisher {
         Optional<CurriculumPlanMapping> previous = mappingRepository.findByFromPlanIdAndToPlanIdAndStatus(
                 mapping.getFromPlanId(), mapping.getToPlanId(), PlanMappingStatus.PUBLISHED);
         previous.ifPresent(this::supersede);
-        mapping.publish(currentActorFinder.currentPersonId(), LocalDateTime.now(clock), summaryOf(validation));
+        mapping.publish(publisherId, LocalDateTime.now(clock), summaryOf(validation));
         mappingRepository.saveAndFlush(mapping);
         String before = previous.map(CurriculumPlanMapping::snapshot).orElse(null);
         auditTrail.record(new AuditRecord(AuditAction.PLAN_MAPPING_PUBLISHED, AuditEntityType.CURRICULUM_PLAN_MAPPING,

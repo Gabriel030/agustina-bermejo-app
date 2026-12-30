@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.CreateHolidayRequest;
 import com.red_escuela.backend.academicstructure.dto.HolidayResponse;
 import com.red_escuela.backend.academicstructure.dto.UpdateHolidayRequest;
@@ -37,6 +38,7 @@ public class HolidayController {
         this.deleteHolidayUseCase = deleteHolidayUseCase;
     }
 
+    @OpenToAuthenticated
     @GetMapping("/holidays")
     public List<HolidayResponse> list() {
         return listHolidaysUseCase.list();

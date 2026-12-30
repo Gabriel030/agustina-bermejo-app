@@ -4,6 +4,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComposedTrendChart } from './ComposedTrendChart';
 import { StackedBarChart } from './StackedBarChart';
+import { TrendLineChart } from './TrendLineChart';
 import { TrendBarChart } from './TrendBarChart';
 import { detectCurrency, formatChartValue, normalizeChartData, numericValue } from './chartFormat';
 
@@ -288,5 +289,38 @@ describe('TrendBarChart horizontal orientation', () => {
 
     expect(screen.getByRole('cell', { name: 'Tecnicatura en Programación' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ver como gráfico' })).toBeInTheDocument();
+  });
+});
+
+describe('TrendLineChart fixed vertical domain', () => {
+  it('keeps the axis from 0 to 100 when the data stays low', () => {
+    const low = [
+      { label: '10:00', cpu: 4 },
+      { label: '10:05', cpu: 9 },
+    ];
+    const { container } = render(<TrendLineChart title='CPU' data={low} series={[{ key: 'cpu', label: 'CPU', unit: 'percent' }]} yDomain={[0, 100]} />);
+
+    const ticks = yAxes(container)[0].map((text) => Number.parseFloat(text));
+    expect(Math.min(...ticks)).toBe(0);
+    expect(Math.max(...ticks)).toBe(100);
+  });
+
+  it('lets the axis follow the data without a fixed domain', () => {
+    const low = [
+      { label: '10:00', cpu: 4 },
+      { label: '10:05', cpu: 9 },
+    ];
+    const { container } = render(<TrendLineChart title='CPU' data={low} series={[{ key: 'cpu', label: 'CPU', unit: 'percent' }]} />);
+
+    const ticks = yAxes(container)[0].map((text) => Number.parseFloat(text));
+    expect(Math.max(...ticks)).toBeLessThan(100);
+  });
+});
+
+describe('system units', () => {
+  it('formats milliseconds and megabytes', () => {
+    expect(normalize(formatChartValue(240, { unit: 'milliseconds' }))).toBe('240 ms');
+    expect(normalize(formatChartValue(700.4, { unit: 'megabytes' }))).toBe('700,4 MB');
+    expect(formatChartValue(null, { unit: 'milliseconds' })).toBe('—');
   });
 });

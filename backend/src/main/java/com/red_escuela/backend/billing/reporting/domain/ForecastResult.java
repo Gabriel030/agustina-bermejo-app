@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public record ForecastResult(Currency currency, LocalDate cutoff, List<YearMonth> months, Optional<YearMonth> partialMonth, ForecastAssumptions assumptions,
                              boolean ceiling, List<ForecastMonthAmount> paid, List<ForecastMonthAmount> issued, List<ForecastMonthAmount> projected,
-                             List<ForecastOfferProjection> byOffer, List<ForecastPossible> possibles, Money total) {
+                             List<ForecastOfferProjection> byOffer, List<ForecastPossible> possibles, Money total, ForecastEndings endings) {
 
     public ForecastResult {
         months = List.copyOf(months);

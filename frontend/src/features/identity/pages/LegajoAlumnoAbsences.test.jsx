@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -52,6 +53,7 @@ const ABSENCE = {
 
 function mockStudent() {
   server.use(
+    permissionsOf(() => auth.usuario.roles),
     http.get(`${API}/students/9`, () => HttpResponse.json(studentFixture({ id: 9, nombre: 'Valentina', apellido: 'Suárez', status: 'ACTIVE' }))),
     http.get(`${API}/students/9/program-enrollments`, () =>
       HttpResponse.json([{ id: 4, programId: 2, programName: 'Tecnicatura en Gestión Cultural', status: 'ENROLLED', studentId: 9 }])),
@@ -60,6 +62,7 @@ function mockStudent() {
       HttpResponse.json({
         programEnrollmentId: 4,
         creditosAcumulados: 10,
+        usesCredits: true,
         creditosRequeridos: 120,
         promedioGeneral: 7,
         hasActiveCoursework: true,

@@ -2,6 +2,7 @@ import { lazyPage } from '@/routes/lazyPage';
 import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { PAGE_TRAIL } from '@/routes/trails';
 const AdministrativoSubjects = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjects'), 'AdministrativoSubjects');
+const AdministrativoEvaluationAssignment = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoEvaluationAssignment'), 'AdministrativoEvaluationAssignment');
 const AdministrativoSubjectWizard = lazyPage(() => import('@/features/academic-structure/pages/AdministrativoSubjectWizard'), 'AdministrativoSubjectWizard');
 const CarreraWizard = lazyPage(() => import('@/features/academic-structure/pages/CarreraWizard'), 'CarreraWizard');
 const DirectorAniosLectivos = lazyPage(() => import('@/features/academic-structure/pages/DirectorAniosLectivos'), 'DirectorAniosLectivos');
@@ -24,36 +25,42 @@ const Classrooms = lazyPage(() => import('@/features/academic-structure/pages/Cl
 const Shifts = lazyPage(() => import('@/features/academic-structure/pages/Shifts'), 'Shifts');
 const PreceptorCoverage = lazyPage(() => import('@/features/academic-structure/pages/PreceptorCoverage'), 'PreceptorCoverage');
 const ResolutionPlanPage = lazyPage(() => import('@/features/academic-structure/pages/ResolutionPlanPage'), 'ResolutionPlanPage');
+const SubjectSyllabusPage = lazyPage(() => import('@/features/academic-structure/pages/SubjectSyllabusPage'), 'SubjectSyllabusPage');
+const CourseSubjectSyllabusPage = lazyPage(() => import('@/features/academic-structure/pages/CourseSubjectSyllabusPage'), 'CourseSubjectSyllabusPage');
 
 export const routes = {
   public: [],
   shared: [],
   role: [
-    { roles: ['director'], path: 'aprobaciones/oferta-academica', trail: PAGE_TRAIL, element: <ApprovalsTypeRedirect type="oferta-academica" /> },
-    { roles: ['director'], path: 'aprobaciones/oferta-academica/:id', trail: PAGE_TRAIL, element: <DirectorOfertaCicloDetalle /> },
-    { roles: ['administrativo'], path: 'gestion-academica', trail: [['Gestión académica']], element: <AdministrativoSubjects /> },
-    { roles: ['administrativo', 'director'], path: 'gestion-academica/nueva', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
-    { roles: ['administrativo'], path: 'gestion-academica/:id', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
-    { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/nueva', trail: PAGE_TRAIL, element: <CarreraWizard /> },
-    { roles: ['administrativo'], path: 'gestion-academica/carreras/:id', trail: PAGE_TRAIL, element: <CarreraDetalle /> },
-    { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/:id/editar', trail: PAGE_TRAIL, element: <CarreraEditarDatos /> },
-    { roles: ['administrativo', 'director'], path: 'gestion-academica/cursos/nueva', trail: PAGE_TRAIL, element: <CursoWizard /> },
-    { roles: ['administrativo'], path: 'gestion-academica/cursos/:id', trail: PAGE_TRAIL, element: <CursoDetalle /> },
-    { roles: ['administrativo', 'director'], path: 'gestion-academica/cursos/:id/editar', trail: PAGE_TRAIL, element: <CursoEditarDatos /> },
-    { roles: ['administrativo', 'director'], path: 'feriados', trail: [['Feriados']], element: <AdministrativoHolidays /> },
-    { roles: ['director'], path: 'gestion-academica', trail: [['Gestión académica']], element: <DirectorAcademicManagement /> },
-    { roles: ['director'], path: 'financiero/anios-lectivos', module: 'billing', trail: [['Financiero', 'financiero'], ['Años lectivos']], element: <DirectorAniosLectivos /> },
-    { roles: ['director', 'administrativo'], path: 'preceptores', trail: [['Preceptores']], element: <PreceptorCoverage />, excludeSubdirector: true },
-    { roles: ['preceptor', 'director'], path: 'oferta-academica', trail: [['Oferta académica']], element: <PreceptorOfertaAcademica /> },
-    { roles: ['preceptor', 'director'], path: 'oferta-academica/carreras/:programaId', trail: PAGE_TRAIL, element: <PreceptorDetalleCarrera /> },
-    { roles: ['preceptor', 'director'], path: 'oferta-academica/cursos/:cursoId', trail: PAGE_TRAIL, element: <PreceptorDetalleCurso /> },
-    { roles: ['preceptor', 'director'], path: 'oferta-academica/calendario', trail: PAGE_TRAIL, element: <PreceptorCalendario /> },
-    { roles: ['preceptor'], path: 'oferta-academica/nuevo-ciclo', trail: PAGE_TRAIL, element: <PreceptorNuevoCiclo /> },
-    { roles: ['administrativo', 'director'], path: 'gestion-academica/planes/:planId/resolucion', trail: [['Gestión académica', 'gestion-academica'], ['Resolución y mapeo del plan']], element: <ResolutionPlanPage /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'aulas', trail: [['Aulas']], element: <Classrooms /> },
-    { roles: ['director'], path: 'turnos', trail: [['Turnos']], element: <Shifts /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos', trail: [['Períodos']], element: <PreceptorPeriodos /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos/nuevo', trail: PAGE_TRAIL, element: <PreceptorPeriodoForm /> },
-    { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos/:termId/editar', trail: PAGE_TRAIL, element: <PreceptorPeriodoForm /> },
+    { roles: ['director'], path: 'aprobaciones/oferta-academica', anyOf: ['academicstructure.review_offering_cycle', 'academicstructure.review_section_modification', 'academicstructure.review_subject'], trail: PAGE_TRAIL, element: <ApprovalsTypeRedirect type="oferta-academica" /> },
+    { roles: ['director'], path: 'aprobaciones/oferta-academica/:id', anyOf: ['academicstructure.review_offering_cycle', 'academicstructure.review_section_modification', 'academicstructure.review_subject'], trail: PAGE_TRAIL, element: <DirectorOfertaCicloDetalle /> },
+    { roles: ['administrativo'], path: 'gestion-academica', anyOf: ['academicstructure.manage_subjects', 'academicstructure.manage_programs', 'academicstructure.manage_courses', 'academicstructure.manage_sections'], trail: [['Gestión académica']], element: <AdministrativoSubjects /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/nueva', permission: 'academicstructure.manage_subjects', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/asignar-evaluacion', anyOf: ['academicstructure.assign_subject_evaluation_scheme', 'academicstructure.manage_subjects'], trail: [['Gestión académica', 'gestion-academica'], ['Asignar evaluación']], element: <AdministrativoEvaluationAssignment /> },
+    { roles: ['administrativo'], path: 'gestion-academica/:id', permission: 'academicstructure.manage_subjects', trail: PAGE_TRAIL, element: <AdministrativoSubjectWizard /> },
+    { roles: ['director'], path: 'gestion-academica/:id/programa', anyOf: ['academicstructure.manage_subjects', 'academicstructure.manage_programs', 'academicstructure.manage_courses', 'academicstructure.manage_sections'], trail: [['Gestión académica', 'gestion-academica'], ['Programa de la materia']], element: <SubjectSyllabusPage /> },
+    { roles: ['administrativo'], path: 'gestion-academica/:id/programa', permission: 'academicstructure.manage_subjects', trail: [['Gestión académica', 'gestion-academica'], ['Programa de la materia']], element: <SubjectSyllabusPage /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/nueva', permission: 'academicstructure.manage_programs', trail: PAGE_TRAIL, element: <CarreraWizard /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/:id', permission: 'academicstructure.manage_programs', trail: PAGE_TRAIL, element: <CarreraDetalle /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/carreras/:id/editar', permission: 'academicstructure.manage_programs', trail: PAGE_TRAIL, element: <CarreraEditarDatos /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/cursos/nueva', permission: 'academicstructure.manage_courses', trail: PAGE_TRAIL, element: <CursoWizard /> },
+    { roles: ['administrativo'], path: 'gestion-academica/cursos/:id', permission: 'academicstructure.manage_courses', trail: PAGE_TRAIL, element: <CursoDetalle /> },
+    { roles: ['administrativo'], path: 'gestion-academica/cursos/:courseId/modulos/:courseSubjectId/programa', permission: 'academicstructure.manage_subjects', trail: [['Gestión académica', 'gestion-academica'], ['Programa del módulo']], element: <CourseSubjectSyllabusPage /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/cursos/:id/editar', permission: 'academicstructure.manage_courses', trail: PAGE_TRAIL, element: <CursoEditarDatos /> },
+    { roles: ['administrativo', 'director'], path: 'feriados', permission: 'academicstructure.manage_holidays', trail: [['Feriados']], element: <AdministrativoHolidays /> },
+    { roles: ['director'], path: 'gestion-academica', anyOf: ['academicstructure.manage_subjects', 'academicstructure.manage_programs', 'academicstructure.manage_courses', 'academicstructure.manage_sections'], trail: [['Gestión académica']], element: <DirectorAcademicManagement /> },
+    { roles: ['director'], path: 'financiero/anios-lectivos', permission: 'academicstructure.manage_program_cohorts', module: 'billing', trail: [['Financiero', 'financiero'], ['Años lectivos']], element: <DirectorAniosLectivos /> },
+    { roles: ['director', 'administrativo'], path: 'preceptores', permission: 'academicstructure.manage_preceptor_coverage', trail: [['Preceptores']], element: <PreceptorCoverage />, excludeSubdirector: true },
+    { roles: ['preceptor', 'director'], path: 'oferta-academica', permission: 'academicstructure.manage_offering_cycle', trail: [['Oferta académica']], element: <PreceptorOfertaAcademica /> },
+    { roles: ['preceptor', 'director'], path: 'oferta-academica/carreras/:programaId', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <PreceptorDetalleCarrera /> },
+    { roles: ['preceptor', 'director'], path: 'oferta-academica/cursos/:cursoId', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <PreceptorDetalleCurso /> },
+    { roles: ['preceptor', 'director'], path: 'oferta-academica/calendario', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <PreceptorCalendario /> },
+    { roles: ['preceptor'], path: 'oferta-academica/nuevo-ciclo', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <PreceptorNuevoCiclo /> },
+    { roles: ['administrativo', 'director'], path: 'gestion-academica/planes/:planId/resolucion', permission: 'academicstructure.resolution_view', trail: [['Gestión académica', 'gestion-academica'], ['Resolución y mapeo del plan']], element: <ResolutionPlanPage /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'aulas', permission: 'academicstructure.manage_classrooms', trail: [['Aulas']], element: <Classrooms /> },
+    { roles: ['director'], path: 'turnos', permission: 'academicstructure.manage_shift_ranges', trail: [['Turnos']], element: <Shifts /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos', permission: 'academicstructure.manage_terms', trail: [['Períodos']], element: <PreceptorPeriodos /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos/nuevo', permission: 'academicstructure.manage_terms', trail: PAGE_TRAIL, element: <PreceptorPeriodoForm /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'periodos/:termId/editar', permission: 'academicstructure.manage_terms', trail: PAGE_TRAIL, element: <PreceptorPeriodoForm /> },
   ],
 };

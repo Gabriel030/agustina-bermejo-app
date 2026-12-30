@@ -1,5 +1,8 @@
 package com.red_escuela.backend.identity.specialist;
 
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.red_escuela.backend.identity.api.SeededRoles;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.api.SeededRoleManagement;
 import com.red_escuela.backend.identity.entity.Person;
@@ -34,19 +37,14 @@ class StaffRoleAssignmentPolicyPlatformAdminTest {
 
     @Test
     void platformAdminIsNeitherStaffNorVisibleToDirector() {
-        assertThat(StaffRoleAssignmentPolicy.STAFF_ROLES).doesNotContain("PLATFORM_ADMIN");
+        assertThat(SeededRoles.role("PLATFORM_ADMIN").isAssignableStaff()).isFalse();
         assertThat(policyActingAs("DIRECTOR").visibleRolesForCurrentActor()).doesNotContain("PLATFORM_ADMIN");
     }
 
     private StaffRoleAssignmentPolicy policyActingAs(String roleName) {
-        Role role = new Role();
-        role.setName(roleName);
-        Person actor = new Person();
-        actor.getRoles().add(role);
-        CurrentPersonService currentPersonService = mock(CurrentPersonService.class);
-        when(currentPersonService.resolveCurrentPerson()).thenReturn(actor);
-        return new StaffRoleAssignmentPolicy(currentPersonService,
-                org.mockito.Mockito.mock(com.red_escuela.backend.identity.specialist.EmailChangeRequester.class),
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("1", null, "ROLE_" + roleName));
+        return new StaffRoleAssignmentPolicy(org.mockito.Mockito.mock(com.red_escuela.backend.identity.specialist.EmailChangeRequester.class),
                 SeededRoleManagement.finder());
     }
 }

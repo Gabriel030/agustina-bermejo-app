@@ -9,6 +9,9 @@ import { axe } from '@/test/axe';
 
 const logout = vi.fn();
 let currentUser;
+const badge = { canSee: true, hasUnseen: false };
+
+vi.mock('@/features/release-notes/hooks/useReleaseNotesBadge', () => ({ useReleaseNotesBadge: () => badge }));
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: currentUser, logout }),
@@ -66,6 +69,8 @@ beforeEach(() => {
   localStorage.clear();
   logout.mockClear();
   currentUser = { id: 1, nombre: 'Ana', apellido: 'Perez', roles: ['DIRECTOR'] };
+  badge.canSee = true;
+  badge.hasUnseen = false;
 });
 
 describe('MobileMenu levels', () => {
@@ -281,5 +286,24 @@ describe('MobileMenu help', () => {
     await openDrawer();
 
     expect(screen.getByRole('link', { name: 'Manual de ayuda' })).toHaveAttribute('href', '/ayuda');
+  });
+  it('offersTheNovedadesRowInsideTheDrawerForThoseWhoCanSeeReleaseNotes', async () => {
+    await openDrawer();
+
+    expect(screen.getByRole('link', { name: 'Novedades' })).toHaveAttribute('href', '/novedades');
+  });
+
+  it('marksTheNovedadesRowWhenThereAreUnseenNotes', async () => {
+    badge.hasUnseen = true;
+    await openDrawer();
+
+    expect(screen.getByRole('link', { name: /Novedades\s*Nueva/ })).toBeInTheDocument();
+  });
+
+  it('hidesTheNovedadesRowWhenTheRoleCannotSeeReleaseNotes', async () => {
+    badge.canSee = false;
+    await openDrawer();
+
+    expect(screen.queryByRole('link', { name: /Novedades/ })).not.toBeInTheDocument();
   });
 });

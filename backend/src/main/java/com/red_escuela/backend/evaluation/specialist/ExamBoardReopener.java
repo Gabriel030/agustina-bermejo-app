@@ -25,13 +25,15 @@ public class ExamBoardReopener {
     private final ExamBoardRepository examBoardRepository;
     private final ExamBoardAuditRepository auditRepository;
     private final CurrentActorFinder currentActorFinder;
+    private final ExamBoardChangeChecker changeChecker;
     private final Clock clock;
 
     public ExamBoardReopener(ExamBoardRepository examBoardRepository, ExamBoardAuditRepository auditRepository,
-                             CurrentActorFinder currentActorFinder, Clock clock) {
+                             CurrentActorFinder currentActorFinder, ExamBoardChangeChecker changeChecker, Clock clock) {
         this.examBoardRepository = examBoardRepository;
         this.auditRepository = auditRepository;
         this.currentActorFinder = currentActorFinder;
+        this.changeChecker = changeChecker;
         this.clock = clock;
     }
 
@@ -46,6 +48,7 @@ public class ExamBoardReopener {
         if (examBoard.getStatus() != ExamBoardStatus.CLOSED) {
             throw new ExamBoardNotClosedException(examBoardId);
         }
+        changeChecker.requireNoGrades(examBoardId);
         examBoard.reopen();
         ExamBoard saved = examBoardRepository.save(examBoard);
         auditRepository.save(ExamBoardAudit.builder()

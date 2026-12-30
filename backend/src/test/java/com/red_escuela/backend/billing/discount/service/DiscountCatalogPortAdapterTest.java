@@ -16,6 +16,8 @@ import com.red_escuela.backend.shared.module.DiscountCatalogItem;
 import com.red_escuela.backend.shared.module.DiscountOfferKind;
 import com.red_escuela.backend.shared.module.DiscountCostEstimate;
 import com.red_escuela.backend.shared.module.DiscountCostQuery;
+import com.red_escuela.backend.shared.module.DiscountDefinitionKind;
+import com.red_escuela.backend.shared.module.DiscountDefinitionSummary;
 import com.red_escuela.backend.shared.module.DiscountTerms;
 import com.red_escuela.backend.shared.pricing.OfferingReference;
 import org.junit.jupiter.api.Tag;
@@ -183,5 +185,45 @@ class DiscountCatalogPortAdapterTest {
 
         assertThat(estimate.status()).isEqualTo(DiscountCostEstimate.Status.DEFINITION_NOT_FOUND);
         assertThat(estimate.cost()).isEmpty();
+    }
+
+    @Test
+    void findingAnExistingDefinitionReturnsItsKindWindowAndNotArchived() {
+        LocalDate from = LocalDate.of(2031, 4, 1);
+        LocalDate to = LocalDate.of(2031, 6, 30);
+        when(repository.findById(5L)).thenReturn(Optional.of(definitionOf(5L,
+                DiscountDraftBuilder.cohortPromotion().named("Promo").withPercent("10").withEnrollmentWindow(from, to))));
+
+        DiscountDefinitionSummary summary = adapter.findDefinition(5L).orElseThrow();
+
+        assertThat(summary.discountDefinitionId()).isEqualTo(5L);
+        assertThat(summary.name()).isEqualTo("Promo");
+        assertThat(summary.kind()).isEqualTo(DiscountDefinitionKind.COHORT_PROMOTION);
+        assertThat(summary.archived()).isFalse();
+        assertThat(summary.enrollmentWindowFrom()).contains(from);
+        assertThat(summary.enrollmentWindowTo()).contains(to);
+    }
+
+    @Test
+    void findingAClosedDefinitionReportsItArchived() {
+        DiscountDefinition definition = definitionOf(6L, DiscountDraftBuilder.scholarship());
+        ReflectionTestUtils.setField(definition, "status", DiscountDefinitionStatus.CLOSED);
+        when(repository.findById(6L)).thenReturn(Optional.of(definition));
+
+        assertThat(adapter.findDefinition(6L).orElseThrow().archived()).isTrue();
+    }
+
+    @Test
+    void findingAnEarlyPaymentDefinitionReportsItsKind() {
+        when(repository.findById(8L)).thenReturn(Optional.of(definitionOf(8L, DiscountDraftBuilder.earlyPayment().withPercent("5"))));
+
+        assertThat(adapter.findDefinition(8L).orElseThrow().kind()).isEqualTo(DiscountDefinitionKind.EARLY_PAYMENT);
+    }
+
+    @Test
+    void findingAMissingDefinitionReturnsEmpty() {
+        when(repository.findById(7L)).thenReturn(Optional.empty());
+
+        assertThat(adapter.findDefinition(7L)).isEmpty();
     }
 }

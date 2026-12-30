@@ -31,19 +31,21 @@ public class CommissionClosureTeacherConfirmer {
     private final CommissionClosureAuditRepository auditRepository;
     private final CommissionClosureSnapshotRecorder snapshotRecorder;
     private final ClosureColumnsFinder closureColumnsFinder;
+    private final ClosurePendingPublicationChecker pendingPublicationChecker;
     private final CurrentActorFinder currentActorFinder;
     private final Clock clock;
 
     public CommissionClosureTeacherConfirmer(SectionFinder sectionFinder, SectionTeachingFinder sectionTeachingFinder,
             CommissionClosureRepository closureRepository, CommissionClosureAuditRepository auditRepository,
             CommissionClosureSnapshotRecorder snapshotRecorder, ClosureColumnsFinder closureColumnsFinder,
-            CurrentActorFinder currentActorFinder, Clock clock) {
+            ClosurePendingPublicationChecker pendingPublicationChecker, CurrentActorFinder currentActorFinder, Clock clock) {
         this.sectionFinder = sectionFinder;
         this.sectionTeachingFinder = sectionTeachingFinder;
         this.closureRepository = closureRepository;
         this.auditRepository = auditRepository;
         this.snapshotRecorder = snapshotRecorder;
         this.closureColumnsFinder = closureColumnsFinder;
+        this.pendingPublicationChecker = pendingPublicationChecker;
         this.currentActorFinder = currentActorFinder;
         this.clock = clock;
     }
@@ -57,6 +59,7 @@ public class CommissionClosureTeacherConfirmer {
                 .orElseThrow(() -> new ClosureNotAvailableException(sectionId)).getId();
         CommissionClosure closure = closureRepository.findByIdForUpdate(closureId).orElseThrow();
         requireOpenForTeacher(closure);
+        pendingPublicationChecker.requireNoPendingPublication(kind, sectionId);
         if (!closureColumnsFinder.allPublished(closureColumnsFinder.findColumns(kind, sectionId))) {
             throw new PublishedGradesIncompleteException(sectionId);
         }

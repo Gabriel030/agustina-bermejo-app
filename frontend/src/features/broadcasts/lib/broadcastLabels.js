@@ -41,6 +41,7 @@ export const EXCLUSION_REASON_LABEL = {
   NO_VALID_PHONE: 'Sin teléfono válido',
   NO_CHANNEL_ADDRESS: 'Sin dirección para el canal',
   MISSING_TEMPLATE_VARIABLE: 'Falta un dato de la plantilla',
+  SUPPRESSED_HARD_BOUNCE: 'Correo con rebote duro anterior',
 };
 
 const SUM_GROUPS = {

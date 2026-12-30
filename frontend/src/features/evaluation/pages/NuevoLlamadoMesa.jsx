@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useCan } from '@/hooks/useCan';
 import { CircleCheck, Lock } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
@@ -15,7 +16,6 @@ import { useCreateExamBoard, useExamBoardFormOptions } from '../hooks/useCreateE
 import {
   INITIAL_EXAM_BOARD_FORM,
   SUBJECT_KIND,
-  canCreateExamBoard,
   examBoardCreationErrorMessage,
   examBoardPayload,
   examBoardSummaryRows,
@@ -60,11 +60,11 @@ function CreatedBoard({ boardsPath, createdId, onCreateAnother }) {
   );
 }
 
-export function NuevoLlamadoMesa({ role }) {
+export function NuevoLlamadoMesa() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const boardsPath = `/${pathname.split('/')[1]}/mesas-de-examen`;
-  const allowed = canCreateExamBoard(role);
+  const allowed = useCan('evaluation.manage_exam_boards');
 
   const [step, setStep] = useState('changes');
   const [values, setValues] = useState(INITIAL_EXAM_BOARD_FORM);

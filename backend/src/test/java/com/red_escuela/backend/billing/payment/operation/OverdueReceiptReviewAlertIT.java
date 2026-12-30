@@ -11,6 +11,7 @@ import com.red_escuela.backend.notification.entity.NotificationType;
 import com.red_escuela.backend.notification.repository.NotificationRepository;
 import org.springframework.modulith.events.IncompleteEventPublications;
 import com.red_escuela.backend.shared.time.MutableClock;
+import com.red_escuela.backend.billing.payment.service.ReceiptProtectionExpiryAlerter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -38,6 +39,9 @@ class OverdueReceiptReviewAlertIT extends AbstractBankTransferReceiptHttpIT {
 
     @Autowired
     OverdueReceiptReviewAlerter alerter;
+
+    @Autowired
+    ReceiptProtectionExpiryAlerter protectionExpiryAlerter;
     @Autowired
     ApprovePaymentReceiptUseCase approveUseCase;
     @Autowired
@@ -105,6 +109,25 @@ class OverdueReceiptReviewAlertIT extends AbstractBankTransferReceiptHttpIT {
     private int alertOn(LocalDate date) {
         clockAt(date, 9, 0);
         return alerter.alertOverdueReviews();
+    }
+
+    @Test
+    @Tag("D-510")
+    void theAdministrativeStaffIsToldOnceWhenTheReceiptStopsProtectingTheInstallment() {
+        BankTransferReceiptSubmissionResult receipt = uploadedAt(MONDAY, 10, 0);
+
+        assertThat(protectionExpiryAlertOn(THURSDAY)).isZero();
+        assertThat(protectionExpiryAlertOn(MONDAY.plusDays(21))).isPositive();
+        assertThat(protectionExpiryAlertOn(MONDAY.plusDays(22))).isZero();
+
+        await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> assertThat(overdueNotificationsOf(administrative, receipt.receiptId())).isEqualTo(1));
+        assertThat(overdueNotificationsOf(director, receipt.receiptId())).isZero();
+        alertOn(MONDAY.plusDays(22));
+    }
+
+    private int protectionExpiryAlertOn(LocalDate date) {
+        clockAt(date, 9, 0);
+        return protectionExpiryAlerter.alertExpiringProtections();
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.AssignInstructorRequest;
 import com.red_escuela.backend.academicstructure.dto.CourseSubjectSectionResponse;
 import com.red_escuela.backend.academicstructure.dto.SectionInstructorResponse;
@@ -51,11 +52,13 @@ public class CourseSectionController {
         sectionService.reactivate(id);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/course-subjects/{id}/sections")
     public List<CourseSubjectSectionResponse> listByCourseSubject(@PathVariable Long id, @RequestParam(required = false) StatusType status) {
         return sectionService.listByCourseSubject(id, status).stream().map(CourseSubjectSectionResponse::from).toList();
     }
 
+    @OpenToAuthenticated
     @GetMapping("/course-sections/{id}")
     public CourseSubjectSectionResponse get(@PathVariable Long id) {
         return CourseSubjectSectionResponse.from(sectionService.get(id));
@@ -69,6 +72,7 @@ public class CourseSectionController {
         return toResponse(assignment);
     }
 
+    @OpenToAuthenticated
     @GetMapping("/course-sections/{id}/instructors")
     public List<SectionInstructorResponse> listInstructors(@PathVariable Long id) {
         return sectionService.listInstructors(id).stream().map(this::toResponse).toList();

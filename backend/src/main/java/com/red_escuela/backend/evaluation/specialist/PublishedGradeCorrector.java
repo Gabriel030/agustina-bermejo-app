@@ -113,6 +113,10 @@ public class PublishedGradeCorrector {
     }
 
     private String normalizedReason(String reason) {
+        return requireValidReason(reason);
+    }
+
+    public static String requireValidReason(String reason) {
         String trimmed = reason == null ? "" : reason.trim();
         if (trimmed.length() < MIN_REASON_LENGTH || trimmed.length() > MAX_REASON_LENGTH) {
             throw new InvalidGradeCorrectionReasonException(MIN_REASON_LENGTH, MAX_REASON_LENGTH);

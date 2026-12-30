@@ -45,7 +45,7 @@ export function GoalLine({ value, label, axis = LEFT_AXIS }) {
       stroke={GOAL_COLOR}
       strokeDasharray="6 4"
       ifOverflow="extendDomain"
-      label={{ value: label, position: 'insideTopRight', dy: -8, fill: GOAL_COLOR, fontSize: 12 }}
+      label={{ value: label, position: 'insideBottomRight', fill: GOAL_COLOR, fontSize: 12 }}
     />
   );
 }
@@ -196,6 +196,7 @@ export function CartesianChart({
   rowColor,
   valueLabelFormatter,
   domainMax,
+  yDomain,
   toggleableLegend = false,
   defaultTable = false,
 }) {
@@ -291,6 +292,7 @@ export function CartesianChart({
               <YAxis
                 yAxisId={LEFT_AXIS}
                 hide={valueLabels}
+                domain={yDomain}
                 tick={AXIS_TICK}
                 tickLine={false}
                 axisLine={false}

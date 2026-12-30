@@ -1,4 +1,5 @@
-import { moneyValue } from '@/lib/utils';
+import { formatPercent } from '@/lib/formatNumber';
+import { formatMoney, moneyValue } from '@/lib/utils';
 import { formatShortMonth } from '../dashboardMetrics';
 
 export const POSSIBLE_STAGE_LABELS = { UNPAID_REQUEST: 'Solicitudes sin pagar' };
@@ -58,10 +59,57 @@ export function hasAnyAmount(rows) {
   return rows.some((row) => LAYER_SERIES.some((series) => moneyValue(row[series.key]) > 0));
 }
 
-export function scenarioLabel(assumptions) {
-  const increases = assumptions.scheduledIncreases === false ? ', sin aumentos programados' : '';
-  if (assumptions.moraPercent === 0 && assumptions.dropPercent === 0) return `Techo, sin mora ni bajas${increases}`;
-  return `Mora ${percentText(assumptions.moraPercent)} % y bajas ${percentText(assumptions.dropPercent)} % por mes${increases}`;
+const HORIZON_MONTHS = 12;
+const DEFAULT_INCREASE_OFFSET = 3;
+
+export const PRESETS = [
+  { id: 'base', label: 'Base', moraPercent: 0, dropPercentYear: 0, increasePercent: 8 },
+  { id: 'pessimistic', label: 'Pesimista', moraPercent: 8, dropPercentYear: 6, increasePercent: 8 },
+  { id: 'optimistic', label: 'Optimista', moraPercent: 0, dropPercentYear: 0, increasePercent: 12 },
+];
+
+export function horizonMonthsOf(now = new Date()) {
+  return Array.from({ length: HORIZON_MONTHS }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() + index, 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  });
+}
+
+export function presetAssumptions(presetId, now = new Date()) {
+  const preset = PRESETS.find((candidate) => candidate.id === presetId);
+  const { moraPercent, dropPercentYear, increasePercent } = preset;
+  return { moraPercent, dropPercentYear, increasePercent, increaseFrom: horizonMonthsOf(now)[DEFAULT_INCREASE_OFFSET] };
+}
+
+export function presetOf(assumptions, now = new Date()) {
+  return PRESETS.find((preset) => {
+    const expected = presetAssumptions(preset.id, now);
+    return Object.keys(expected).every((key) => expected[key] === assumptions[key]);
+  });
+}
+
+export function scenarioLabel(assumptions, now = new Date()) {
+  return presetOf(assumptions, now)?.label ?? 'a medida';
+}
+
+export function increaseSentence(assumptions) {
+  if (!assumptions.increasePercent || !assumptions.increaseFrom) return '';
+  return `Aumento programado: ${percentText(assumptions.increasePercent)} % desde ${formatShortMonth(assumptions.increaseFrom)}.`;
+}
+
+export function changeOf(changePercent) {
+  if (changePercent === null || changePercent === undefined) return null;
+  return { rising: changePercent >= 0, text: formatPercent(Math.abs(changePercent)) };
+}
+
+export function endingsOf(endings) {
+  if (!endings || endings.people === 0) return { value: 'Nadie', unit: null, caption: null };
+  const monthly = formatMoney(endings.monthlyAmount);
+  return {
+    value: String(endings.people),
+    unit: endings.people === 1 ? 'egresa' : 'egresan',
+    caption: endings.firstMonth ? `−${monthly} por mes desde ${formatShortMonth(endings.firstMonth)}` : null,
+  };
 }
 
 export function percentError(text) {

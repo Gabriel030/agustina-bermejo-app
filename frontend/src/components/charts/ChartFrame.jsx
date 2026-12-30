@@ -59,7 +59,7 @@ export function ChartFrame({
               type="button"
               variant="ghost"
               size="sm"
-              className="text-accent-ink hover:text-accent-ink"
+              className="text-accent-ink hover:text-accent-ink pointer-coarse:min-h-11"
               aria-label={toggleLabel}
               onClick={() => setShowTable((current) => !current)}
             >
@@ -81,7 +81,7 @@ export function ChartFrame({
           title="No se pudo cargar"
           action={
             onRetry && (
-              <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+              <Button type="button" variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={onRetry}>
                 Reintentar
               </Button>
             )

@@ -63,6 +63,7 @@ class CurriculumPlanMappingControllerTest extends AbstractIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     private String staffToken;
+    private String directorToken;
     private CurriculumPlan oldPlan;
     private CurriculumPlan newPlan;
     private Subject anatomy;
@@ -73,6 +74,7 @@ class CurriculumPlanMappingControllerTest extends AbstractIntegrationTest {
     @BeforeEach
     void seedTwoPlans() {
         staffToken = tokenWithRole("ADMINISTRATIVO");
+        directorToken = tokenWithRole("DIRECTOR");
         Program program = new Program();
         program.setName("Enfermería " + UUID.randomUUID());
         program.setStatus(StatusType.ACTIVE);
@@ -186,7 +188,13 @@ class CurriculumPlanMappingControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(put("/curriculum-plan-mappings/{id}/items", mappingId).header("Authorization", staffToken)
                         .contentType(MediaType.APPLICATION_JSON).content(confirmedRows()))
                 .andExpect(status().isOk());
-        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId).header("Authorization", staffToken))
+        submitAndPublish(mappingId);
+    }
+
+    private void submitAndPublish(long mappingId) throws Exception {
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId).header("Authorization", staffToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId).header("Authorization", directorToken))
                 .andExpect(status().isOk());
     }
 
@@ -204,7 +212,7 @@ class CurriculumPlanMappingControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.items[?(@.kind == 'ADDED')].proposed").value(true))
                 .andExpect(jsonPath("$.validation.publishable").value(false))
                 .andExpect(jsonPath("$.validation.errors[0].code").value("APPROVED_SUBJECT_UNCONFIRMED"));
-        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId).header("Authorization", staffToken))
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId).header("Authorization", staffToken))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CURRICULUM_PLAN_MAPPING_INVALID"));
     }
@@ -240,8 +248,7 @@ class CurriculumPlanMappingControllerTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.version").value(2))
                 .andExpect(jsonPath("$.items[?(@.kind == 'REPLACED')].notes").value("Biología reemplaza a Anatomía"))
                 .andExpect(jsonPath("$.validation.publishable").value(true));
-        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", secondId).header("Authorization", staffToken))
-                .andExpect(status().isOk());
+        submitAndPublish(secondId);
 
         mockMvc.perform(get("/curriculum-plans/{id}/mappings", newPlan.getId()).header("Authorization", staffToken))
                 .andExpect(jsonPath("$[0].version").value(2))
@@ -429,5 +436,206 @@ class CurriculumPlanMappingControllerTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON).content(withRule))
                 .andExpect(jsonPath("$.validation.publishable").value(true))
                 .andExpect(jsonPath("$.items[?(@.kind == 'EQUIVALENT')].mergeRule").value("ANY"));
+    }
+
+    private void confirmRows(long mappingId) throws Exception {
+        mockMvc.perform(put("/curriculum-plan-mappings/{id}/items", mappingId).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(confirmedRows()))
+                .andExpect(status().isOk());
+    }
+
+    private long submittedMapping() throws Exception {
+        long mappingId = draftMapping();
+        confirmRows(mappingId);
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId).header("Authorization", staffToken))
+                .andExpect(status().isOk());
+        return mappingId;
+    }
+
+    private int auditCount(String action, long mappingId) {
+        return jdbcTemplate.queryForObject("select count(*) from audit_log where action = ? and entity_id = ?",
+                Integer.class, action, mappingId);
+    }
+
+    private String statusOf(long mappingId) {
+        return jdbcTemplate.queryForObject("select status from curriculum_plan_mapping where id = ?", String.class, mappingId);
+    }
+
+    @Test
+    void submitByAdministrativeMovesDraftToSubmitted() throws Exception {
+        long mappingId = draftMapping();
+        confirmRows(mappingId);
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId).header("Authorization", staffToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUBMITTED"))
+                .andExpect(jsonPath("$.submittedById").isNumber())
+                .andExpect(jsonPath("$.submittedAt").isNotEmpty())
+                .andExpect(jsonPath("$.returnedNotes").isEmpty())
+                .andExpect(jsonPath("$.validation.publishable").value(true));
+        assertThat(auditCount("PLAN_MAPPING_SUBMITTED", mappingId)).isEqualTo(1);
+    }
+
+    @Test
+    void submitWithBlockingValidationErrorsIsRejected() throws Exception {
+        long mappingId = draftMapping();
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId).header("Authorization", staffToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CURRICULUM_PLAN_MAPPING_INVALID"));
+
+        assertThat(statusOf(mappingId)).isEqualTo("DRAFT");
+        assertThat(auditCount("PLAN_MAPPING_SUBMITTED", mappingId)).isZero();
+    }
+
+    @Test
+    void preceptorCannotSubmit() throws Exception {
+        long mappingId = draftMapping();
+        confirmRows(mappingId);
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId)
+                        .header("Authorization", tokenWithRole("PRECEPTOR")))
+                .andExpect(status().isForbidden());
+
+        assertThat(statusOf(mappingId)).isEqualTo("DRAFT");
+    }
+
+    @Test
+    void submittedMappingIsNotEditable() throws Exception {
+        long mappingId = submittedMapping();
+
+        mockMvc.perform(put("/curriculum-plan-mappings/{id}/items", mappingId).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(confirmedRows()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CURRICULUM_PLAN_MAPPING_NOT_EDITABLE"));
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/refresh-proposals", mappingId).header("Authorization", staffToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CURRICULUM_PLAN_MAPPING_NOT_EDITABLE"));
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId).header("Authorization", staffToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CURRICULUM_PLAN_MAPPING_NOT_EDITABLE"));
+    }
+
+    @Test
+    void submittedMappingStillBlocksASecondDraftForTheSamePlans() throws Exception {
+        submittedMapping();
+
+        mockMvc.perform(post("/curriculum-plans/{id}/mappings", newPlan.getId()).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"fromPlanId\":" + oldPlan.getId() + "}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CURRICULUM_PLAN_MAPPING_DRAFT_EXISTS"));
+    }
+
+    @Test
+    void directorPublishesSubmittedMapping() throws Exception {
+        long mappingId = submittedMapping();
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId).header("Authorization", directorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PUBLISHED"))
+                .andExpect(jsonPath("$.publishedById").isNumber())
+                .andExpect(jsonPath("$.submittedById").isNumber());
+        assertThat(auditCount("PLAN_MAPPING_PUBLISHED", mappingId)).isEqualTo(1);
+    }
+
+    @Test
+    void publishFromDraftIsRejected() throws Exception {
+        long mappingId = draftMapping();
+        confirmRows(mappingId);
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId).header("Authorization", directorToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PLAN_MAPPING_NOT_SUBMITTED"));
+
+        assertThat(statusOf(mappingId)).isEqualTo("DRAFT");
+    }
+
+    @Test
+    void submitterCannotPublishOwnMapping() throws Exception {
+        long mappingId = draftMapping();
+        confirmRows(mappingId);
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId).header("Authorization", directorToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId).header("Authorization", directorToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("PLAN_MAPPING_NOT_SEGREGATED"));
+
+        assertThat(statusOf(mappingId)).isEqualTo("SUBMITTED");
+    }
+
+    @Test
+    void subdirectorCannotPublish() throws Exception {
+        long mappingId = submittedMapping();
+        String subdirectorToken = tokenWithRole("SUBDIRECTOR");
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId).header("Authorization", subdirectorToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/return", mappingId).header("Authorization", subdirectorToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"notes\":\"Revisar\"}"))
+                .andExpect(status().isForbidden());
+
+        assertThat(statusOf(mappingId)).isEqualTo("SUBMITTED");
+    }
+
+    @Test
+    void administrativeCannotPublishNorReturn() throws Exception {
+        long mappingId = submittedMapping();
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/publish", mappingId).header("Authorization", staffToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/return", mappingId).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"notes\":\"Revisar\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void directorReturnsWithNotesAndMappingGoesBackToDraft() throws Exception {
+        long mappingId = submittedMapping();
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/return", mappingId).header("Authorization", directorToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"notes\":\"Falta justificar Anatomía\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DRAFT"))
+                .andExpect(jsonPath("$.returnedNotes").value("Falta justificar Anatomía"))
+                .andExpect(jsonPath("$.returnedById").isNumber())
+                .andExpect(jsonPath("$.returnedAt").isNotEmpty())
+                .andExpect(jsonPath("$.submittedById").isEmpty());
+        assertThat(auditCount("PLAN_MAPPING_RETURNED", mappingId)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject("select reason from audit_log where action = 'PLAN_MAPPING_RETURNED' "
+                + "and entity_id = ?", String.class, mappingId)).isEqualTo("Falta justificar Anatomía");
+        mockMvc.perform(put("/curriculum-plan-mappings/{id}/items", mappingId).header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON).content(confirmedRows()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.returnedNotes").value("Falta justificar Anatomía"));
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/submit", mappingId).header("Authorization", staffToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUBMITTED"))
+                .andExpect(jsonPath("$.returnedNotes").isEmpty())
+                .andExpect(jsonPath("$.returnedById").isEmpty());
+    }
+
+    @Test
+    void returnWithoutNotesIsRejected() throws Exception {
+        long mappingId = submittedMapping();
+
+        for (String body : new String[] {"{}", "{\"notes\":\"\"}", "{\"notes\":\"   \"}",
+                "{\"notes\":\"" + "x".repeat(1001) + "\"}"}) {
+            mockMvc.perform(post("/curriculum-plan-mappings/{id}/return", mappingId)
+                            .header("Authorization", directorToken).contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+
+        assertThat(statusOf(mappingId)).isEqualTo("SUBMITTED");
+    }
+
+    @Test
+    void returnFromDraftIsRejected() throws Exception {
+        long mappingId = draftMapping();
+
+        mockMvc.perform(post("/curriculum-plan-mappings/{id}/return", mappingId).header("Authorization", directorToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"notes\":\"Revisar\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PLAN_MAPPING_NOT_SUBMITTED"));
     }
 }

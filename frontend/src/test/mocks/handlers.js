@@ -1,6 +1,9 @@
-import { allScreenPermissionCodes } from '@/routes/permissionGating';
+import screenPermissionCodes from '@/test/mocks/screenPermissionCodes.json';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
+import { examBoardTribunalHandlers } from '@/test/mocks/examBoardTribunalHandlers';
+import { gradeRoundingHandlers } from '@/test/mocks/gradeRoundingHandlers';
 import { http, HttpResponse } from 'msw';
+import { assignmentResponseFixture } from '@/test/fixtures/subjectEvaluationAssignment';
 import { studentFixture } from '@/test/fixtures/students';
 import { feeSimulationFixture } from '@/test/fixtures/feeSimulation';
 import { annualTerms, auditedAnnualTerms } from '@/test/fixtures/annualTerms';
@@ -24,6 +27,10 @@ import { constanciasHandlers } from '@/test/mocks/constanciasHandlers';
 import { onboardingHandlers } from '@/test/mocks/onboardingHandlers';
 import { billingRecipientHandlers } from '@/test/mocks/billingRecipientHandlers';
 import { feedbackHandlers } from '@/test/mocks/feedbackHandlers';
+import { prerequisiteAuditHandlers } from '@/test/mocks/prerequisiteAuditHandlers';
+import { platformFeedbackHandlers } from '@/test/mocks/platformFeedbackHandlers';
+import { platformInstanceReportHandlers } from '@/test/mocks/platformInstanceReportHandlers';
+import { releaseNotesHandlers } from '@/test/mocks/releaseNotesHandlers';
 import { reportHandlers } from '@/test/mocks/reportHandlers';
 import { subjectEquivalenceHandlers } from '@/test/mocks/subjectEquivalenceHandlers';
 import { termClosureHandlers } from '@/test/mocks/termClosureHandlers';
@@ -33,11 +40,14 @@ import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
 import { annualUpfrontConfigurationHandlers } from '@/test/mocks/annualUpfrontConfigurationHandlers';
+import { campaignHandlers } from '@/test/mocks/campaignHandlers';
 import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers';
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
 import { permissionCatalog, permissionGrid } from '@/test/fixtures/permissions';
+import { gradingRuleSetHandlers } from '@/test/mocks/gradingRuleSetHandlers';
+import { syllabusHandlers } from '@/test/mocks/syllabusHandlers';
 
 const API = 'http://localhost:8080';
 
@@ -68,6 +78,7 @@ const curriculumProgress = (programEnrollmentId) => ({
   programEnrollmentId,
   programName: 'Tecnicatura de prueba',
   summary: {
+    usesCredits: true,
     completionPercent: 66.67,
     accumulatedCredits: 6,
     requiredCredits: 9,
@@ -167,7 +178,7 @@ const pngResponse = () =>
 const draftVersion = () =>
   certificateTemplateVersion({ id: 2, versionNumber: 4, status: 'DRAFT', basedOnVersionNumber: 3, publishedAt: null, publishedBy: null });
 
-const personResponse = (overrides = {}) => ({
+export const personResponse = (overrides = {}) => ({
   id: 1,
   nombre: 'Prueba',
   apellido: 'Login',
@@ -218,6 +229,8 @@ export const handlers = [
   http.delete(`${API}/staff/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/students/:id/passkeys`, () => HttpResponse.json({ items: [] })),
   http.delete(`${API}/students/:id/passkeys`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/auth/lock`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/auth/unlock`, () => HttpResponse.json({ accessToken: 'unlocked-token', expiresIn: 900, relockEnabled: true })),
   http.post(`${API}/auth/passkey/login/options`, () => new HttpResponse(null, { status: 404 })),
   http.post(`${API}/auth/passkey/login/verify`, () => new HttpResponse(null, { status: 404 })),
   http.get(`${API}/people/search`, () =>
@@ -229,6 +242,8 @@ export const handlers = [
   ),
   ...curriculumProgressHandlers,
   ...preceptorCoverageHandlers,
+  ...gradingRuleSetHandlers,
+  ...syllabusHandlers,
   http.get(`${API}/grade-publication/inbox/summary`, () => HttpResponse.json({ enabled: false, pendingCount: 0 })),
   http.get(`${API}/approvals/pending-count`, () =>
     HttpResponse.json({ total: 0, graduations: 0, offerings: 0, evaluationConfigs: 0, exceptions: 0, gradePublications: 0, billingAuthorizations: 0 }),
@@ -391,6 +406,8 @@ export const handlers = [
   http.get(`${API}/course-sections/:id/class-sessions/:date/revisions`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/reinstatement-settings`, () => HttpResponse.json({ enabled: false })),
   http.get(`${API}/attendance/risk-threshold-settings`, () => HttpResponse.json({ nearLimitPercent: 80 })),
+  ...examBoardTribunalHandlers,
+  ...gradeRoundingHandlers,
   http.get(`${API}/me/attendance-change-requests`, () => HttpResponse.json([])),
   http.get(`${API}/attendance/change-requests/resolved`, () =>
     HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0 }),
@@ -629,7 +646,7 @@ export const handlers = [
   http.get(`${API}/institutions`, () => HttpResponse.json([{ id: 1, name: 'Instituto de prueba' }])),
   http.get(`${API}/programs`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id`, ({ params }) =>
-    HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0 }),
+    HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0, usesCredits: true }),
   ),
   http.get(`${API}/programs/:id/attendance-regime`, ({ params }) =>
     HttpResponse.json({ programId: Number(params.id), regime: 'PER_CLASS', classHourMinutes: null }),
@@ -718,18 +735,22 @@ export const handlers = [
     HttpResponse.json({
       id: Number(params.id), programId: 1, versionNumber: 1, name: 'Plan v1', status: 'ACTIVE',
       validFrom: '2026-03-01', validUntil: null, graduationDeadline: null,
-      totalYears: 3, totalCreditsRequired: 0, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 0,
+      totalYears: 3, totalCreditsRequired: 0, usesCredits: true, totalHoursRequired: null, locked: false, enrolledStudentCount: 0, subjectCount: 0,
       resolution: { id: 1, number: 'SIN-DATOS', issuer: 'SIN DATOS', dataPending: true },
     }),
   ),
   http.get(`${API}/curriculum-plans/:id/subjects`, () => HttpResponse.json([])),
   http.get(`${API}/academic-resolutions`, () => HttpResponse.json([])),
   http.get(`${API}/curriculum-plans/:id/precheck`, ({ params }) =>
-    HttpResponse.json({ planId: Number(params.id), previousPlanId: null, blocked: false, availableCredits: 0, requiredCredits: null, missingCredits: 0, totalsDefined: false, warnings: [] }),
+    HttpResponse.json({ planId: Number(params.id), previousPlanId: null, blocked: false, usesCredits: true, availableCredits: 0, requiredCredits: null, missingCredits: 0, totalsDefined: false, warnings: [] }),
   ),
   http.get(`${API}/curriculum-plans/:id/mappings`, () => HttpResponse.json([])),
   http.get(`${API}/courses`, () => HttpResponse.json([])),
   http.get(`${API}/informative-sessions`, () => HttpResponse.json([])),
+  http.put(`${API}/courses/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${API}/courses/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.put(`${API}/programs/:id/image`, () => new HttpResponse(null, { status: 204 })),
+  http.delete(`${API}/programs/:id/image`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/courses/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Curso de prueba', durationMonths: 3, registrationOpen: true, full: false }),
   ),
@@ -844,7 +865,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: allScreenPermissionCodes() })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...screenPermissionCodes, 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },
@@ -858,6 +879,7 @@ export const handlers = [
       billingNotifications: { enabled: false },
       externalBilling: { enabled: false },
       crm: { enabled: true },
+      chat: { enabled: true },
     }),
   ),
   http.get(`${API}/students/:id/debt-block-exceptions`, () => HttpResponse.json([])),
@@ -893,7 +915,52 @@ export const handlers = [
   http.get(`${API}/terms`, () => HttpResponse.json([])),
   http.get(`${API}/holidays`, () => HttpResponse.json([])),
   http.get(`${API}/subjects`, () => HttpResponse.json([])),
+  http.get(`${API}/subjects/:subjectId/graduation-impact`, ({ params, request }) =>
+    HttpResponse.json({
+      subjectId: Number(params.subjectId),
+      excludedFromGraduation: new URL(request.url).searchParams.get('excludedFromGraduation') === 'true',
+      affectedCount: 0,
+      affected: [],
+    }),
+  ),
   http.get(`${API}/evaluation-schemes`, () => HttpResponse.json([])),
+  http.post(`${API}/grading-rule-sets/simulations`, () =>
+    HttpResponse.json({ missing: [], outcome: 'IN_PROGRESS', pending: false, condition: null, appliedRuleName: null }),
+  ),
+  http.get(`${API}/grading-rule-sets`, () =>
+    HttpResponse.json([
+      {
+        id: null,
+        name: 'Plantilla por defecto del sistema',
+        systemDefault: true,
+        status: 'ACTIVE',
+        publishedVersionNumber: 1,
+        draftVersionNumber: null,
+        updatedAt: null,
+        updatedById: null,
+        family: 'GRADES',
+      },
+    ]),
+  ),
+  http.post(`${API}/subjects/grading-rule-set-assignments/preview`, () => HttpResponse.json({ gradingRuleSetId: null, acceptedCount: 0, blockedCount: 0, items: [] })),
+  http.post(`${API}/subjects/grading-rule-set-assignments`, () => HttpResponse.json({ gradingRuleSetId: null, acceptedCount: 0, blockedCount: 0, items: [] })),
+  http.put(`${API}/course-subjects/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.put(`${API}/program-sections/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.put(`${API}/course-sections/:id/grading-rule-set`, ({ params }) =>
+    HttpResponse.json({ targetId: Number(params.id), gradingRuleSetId: null, previousGradingRuleSetId: null }),
+  ),
+  http.get(`${API}/program-sections/:id/grading-rule-set`, () =>
+    HttpResponse.json({ gradingRuleSetId: null, gradingRuleSetName: 'Plantilla por defecto del sistema', source: 'SYSTEM_TEMPLATE', versionNumber: null, validFromCycleId: null }),
+  ),
+  http.get(`${API}/course-sections/:id/grading-rule-set`, () =>
+    HttpResponse.json({ gradingRuleSetId: null, gradingRuleSetName: 'Plantilla por defecto del sistema', source: 'SYSTEM_TEMPLATE', versionNumber: null, validFromCycleId: null }),
+  ),
+  http.post(`${API}/subjects/evaluation-scheme-assignments/preview`, () => HttpResponse.json(assignmentResponseFixture())),
+  http.post(`${API}/subjects/evaluation-scheme-assignments`, () => HttpResponse.json(assignmentResponseFixture())),
   http.get(`${API}/programs/:id/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/elective-groups`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id/year-billing-templates`, () => HttpResponse.json([])),
@@ -922,6 +989,7 @@ export const handlers = [
   http.post(`${API}/course-sections/:id/modification-request/approve`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/course-sections/:id/modification-request/reject`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
+  http.get(`${API}/roles`, () => HttpResponse.json(contractObject('/roles', { roles: [] }))),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.get(`${API}/me/certificate-exceptions`, () => new HttpResponse(null, { status: 204 })),
@@ -937,9 +1005,14 @@ export const handlers = [
   ...newsItemHandlers,
   ...forecastHandlers,
   ...annualUpfrontConfigurationHandlers,
+  ...campaignHandlers,
   ...examBoardRegistrationEligibilityHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
   ...billingRecipientHandlers,
   ...feedbackHandlers,
+  ...prerequisiteAuditHandlers,
+  ...platformFeedbackHandlers,
+  ...platformInstanceReportHandlers,
+  ...releaseNotesHandlers,
 ];

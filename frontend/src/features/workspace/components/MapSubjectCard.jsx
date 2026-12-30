@@ -15,7 +15,7 @@ function describeScore(subject, byEquivalence) {
 
 const RELATION_LABEL = { prerequisite: 'correlativa', dependent: 'desbloquea' };
 
-export function MapSubjectCard({ subject, creditsDefined = true, selected = false, relation = null, dimmed = false, onSelect, cardRef, audience = 'student' }) {
+export function MapSubjectCard({ subject, usesCredits = true, selected = false, relation = null, dimmed = false, onSelect, cardRef, audience = 'student' }) {
   const status = CURRICULUM_STATE_TO_PLAN_STATUS[subject.state];
   const byEquivalence = isApprovedByEquivalence(subject);
   const score = describeScore(subject, byEquivalence);
@@ -47,7 +47,7 @@ export function MapSubjectCard({ subject, creditsDefined = true, selected = fals
       <span className="flex flex-wrap items-center gap-x-2 text-size-12 text-ink-faint">
         <span>{subject.subjectCode}</span>
         {term && <span>{term}</span>}
-        {creditsDefined && <span className="tabular-nums">{formatCredits(subject.credits)} cr.</span>}
+        {usesCredits && <span className="tabular-nums">{formatCredits(subject.credits)} cr.</span>}
       </span>
       <span className="flex flex-wrap items-center gap-1.5">
         <PlanStatusPill status={status} />

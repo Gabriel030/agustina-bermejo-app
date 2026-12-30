@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Objects;
 
 public record ForecastInput(Currency currency, YearMonth from, int months, LocalDate cutoff, ForecastAssumptions assumptions,
-                            List<ForecastPaidFact> paid, List<ForecastIssuedFact> issued, List<ForecastCharge> charges, List<ForecastPossibleFact> possibles) {
+                            List<ForecastPaidFact> paid, List<ForecastIssuedFact> issued, List<ForecastCharge> charges, List<ForecastPossibleFact> possibles,
+                            List<ForecastEnrollmentStanding> enrollments, List<ForecastOfferPaidFact> previousPaid) {
 
     public ForecastInput {
         Objects.requireNonNull(currency, "currency");
@@ -22,5 +23,12 @@ public record ForecastInput(Currency currency, YearMonth from, int months, Local
         issued = List.copyOf(issued);
         charges = List.copyOf(charges);
         possibles = List.copyOf(possibles);
+        enrollments = List.copyOf(enrollments);
+        previousPaid = List.copyOf(previousPaid);
+    }
+
+    public ForecastInput(Currency currency, YearMonth from, int months, LocalDate cutoff, ForecastAssumptions assumptions, List<ForecastPaidFact> paid,
+                         List<ForecastIssuedFact> issued, List<ForecastCharge> charges, List<ForecastPossibleFact> possibles) {
+        this(currency, from, months, cutoff, assumptions, paid, issued, charges, possibles, List.of(), List.of());
     }
 }

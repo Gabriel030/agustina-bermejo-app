@@ -6,6 +6,7 @@ export const BOARD_RESULT = {
   FAILED: { tone: 'danger', label: 'Desaprobado' },
   ABSENT: { tone: 'neutral', label: 'Ausente' },
   PENDING: { tone: 'accent', label: 'Pendiente' },
+  AWAITING_AUTHORIZATION: { tone: 'warning', label: 'Pendiente de autorizar' },
   NOT_REGULAR: { tone: 'warning', label: 'Sin cursada regular' },
   FREE_BY_ABSENCES: { tone: 'danger', label: 'Libre por inasistencias' },
 };
@@ -28,14 +29,24 @@ export const BLOCK_REASON_RESULT = {
   FREE_BY_ABSENCES: 'FREE_BY_ABSENCES',
 };
 
+export function isAwaitingAuthorization(row) {
+  return row.pendingFinalChangeId != null;
+}
+
 export function isGradableRow(row) {
-  return row.status !== 'WITHDRAWN' && row.finalScore == null && !isBlockedRow(row);
+  return row.status !== 'WITHDRAWN' && row.finalScore == null && !isBlockedRow(row) && !isAwaitingAuthorization(row);
+}
+
+export function savedPartialText(score) {
+  return score == null ? '' : formatScore(score);
 }
 
 export function patchBoardDraft(drafts, row, patch) {
-  const next = { text: '', absent: isSavedAbsent(row), ...drafts[row.id], ...patch };
+  const baseline = { writtenText: savedPartialText(row.writtenScore), oralText: savedPartialText(row.oralScore) };
+  const next = { text: '', absent: isSavedAbsent(row), ...baseline, ...drafts[row.id], ...patch };
   const rest = { ...drafts };
-  if (next.text === '' && next.absent === isSavedAbsent(row)) {
+  const untouched = next.text === '' && next.writtenText === baseline.writtenText && next.oralText === baseline.oralText;
+  if (untouched && next.absent === isSavedAbsent(row)) {
     delete rest[row.id];
     return rest;
   }
@@ -50,7 +61,8 @@ export function removeBoardDraft(drafts, registrationId) {
 }
 
 export function isInvalidBoardDraft(draft) {
-  return Boolean(draft) && !draft.absent && scoreTextState(draft.text) === 'invalid';
+  if (!draft || draft.absent) return false;
+  return [draft.text, draft.writtenText, draft.oralText].some((text) => scoreTextState(text) === 'invalid');
 }
 
 export function hasInvalidBoardDraft(drafts) {
@@ -62,25 +74,41 @@ function draftScore(draft) {
   return parseScore(draft.text);
 }
 
+function partialChange(text, saved) {
+  if (scoreTextState(text) !== 'valid') return null;
+  const value = parseScore(text);
+  return value === (saved == null ? null : Number(saved)) ? null : value;
+}
+
 export function boardChanges(rows, drafts) {
   return rows.flatMap((row) => {
     const draft = drafts[row.id];
     if (!draft || !isGradableRow(row)) return [];
-    if (draft.absent && !isSavedAbsent(row)) return [{ row, absent: true, score: null }];
+    if (draft.absent && !isSavedAbsent(row)) return [{ row, absent: true, score: null, writtenScore: null, oralScore: null }];
+    if (draft.absent) return [];
     const score = draftScore(draft);
-    return score === null ? [] : [{ row, absent: false, score }];
+    const writtenScore = partialChange(draft.writtenText, row.writtenScore);
+    const oralScore = partialChange(draft.oralText, row.oralScore);
+    if (score === null && writtenScore === null && oralScore === null) return [];
+    return [{ row, absent: false, score, writtenScore, oralScore }];
   });
 }
 
 export function buildFinalGradesPayload(rows, drafts) {
   return {
-    items: boardChanges(rows, drafts).map(({ row, absent, score }) =>
-      absent ? { registrationId: row.id, absent: true } : { registrationId: row.id, score },
-    ),
+    items: boardChanges(rows, drafts).map(({ row, absent, score, writtenScore, oralScore }) => {
+      if (absent) return { registrationId: row.id, absent: true };
+      const item = { registrationId: row.id };
+      if (writtenScore !== null) item.writtenScore = writtenScore;
+      if (oralScore !== null) item.oralScore = oralScore;
+      if (score !== null) item.score = score;
+      return item;
+    }),
   };
 }
 
 export function boardRowResult(row, draft) {
+  if (isAwaitingAuthorization(row)) return 'AWAITING_AUTHORIZATION';
   if (draft?.absent) return 'ABSENT';
   const score = draftScore(draft);
   if (score !== null) return score >= row.minApprovalGrade ? 'PASSED' : 'FAILED';
@@ -91,12 +119,13 @@ export function boardRowResult(row, draft) {
 }
 
 export function summarizeBoard(rows, drafts) {
-  const counts = { total: rows.length, graded: 0, absent: 0, pending: 0 };
+  const counts = { total: rows.length, graded: 0, absent: 0, pending: 0, awaiting: 0 };
   rows.forEach((row) => {
     const result = boardRowResult(row, drafts[row.id]);
     if (result === 'PASSED' || result === 'FAILED') counts.graded += 1;
     else if (result === 'ABSENT') counts.absent += 1;
     else if (result === 'PENDING') counts.pending += 1;
+    else if (result === 'AWAITING_AUTHORIZATION') counts.awaiting += 1;
   });
   return counts;
 }
@@ -106,14 +135,32 @@ function savedLabel(row) {
   return row.finalScore == null ? 'Sin nota' : formatScore(row.finalScore);
 }
 
-export function boardChangeRows(rows, drafts) {
-  return boardChanges(rows, drafts).map(({ row, absent, score }) => ({
+function partialChangeRow(row, key, label, saved, value) {
+  return {
+    key: `${row.id}-${key}`,
+    label: `${row.studentName} · ${label}`,
+    today: saved == null ? 'Sin nota' : formatScore(saved),
+    next: formatScore(value),
+    difference: saved == null ? 'Se carga' : correctionDifference(saved, value),
+  };
+}
+
+function finalChangeRow(row, absent, score, drafts) {
+  return {
     key: row.id,
     label: row.studentName,
     today: savedLabel(row),
     next: absent ? 'Ausente' : formatScore(score),
     difference: `${BOARD_RESULT[boardRowResult(row, undefined)].label} → ${BOARD_RESULT[boardRowResult(row, drafts[row.id])].label}`,
-  }));
+  };
+}
+
+export function boardChangeRows(rows, drafts) {
+  return boardChanges(rows, drafts).flatMap(({ row, absent, score, writtenScore, oralScore }) => [
+    ...(writtenScore === null ? [] : [partialChangeRow(row, 'written', 'Nota escrita', row.writtenScore, writtenScore)]),
+    ...(oralScore === null ? [] : [partialChangeRow(row, 'oral', 'Nota oral', row.oralScore, oralScore)]),
+    ...(absent || score !== null ? [finalChangeRow(row, absent, score, drafts)] : []),
+  ]);
 }
 
 export function summarizeBoardSave(changes) {
@@ -135,9 +182,13 @@ export function boardRoleCaps(role) {
 }
 
 export function correctionAccess({ role, mesa, row }) {
-  if (role !== 'docente' || row.status === 'WITHDRAWN' || row.finalScore == null) return 'none';
+  if (role !== 'docente' || row.status === 'WITHDRAWN' || row.finalScore == null || isAwaitingAuthorization(row)) return 'none';
   if (mesa.status === 'SCHEDULED') return boardAccess({ role, mesa }) === 'edit' ? 'enabled' : 'none';
-  return mesa.status === 'CLOSED' ? 'closed' : 'none';
+  return mesa.status === 'CLOSED' ? 'enabled' : 'none';
+}
+
+export function buildClosedCorrectionPayload(form) {
+  return { newScore: form.value, reason: form.reason };
 }
 
 export function boardCorrectionForm({ row, scoreText, absent, reasonText }) {

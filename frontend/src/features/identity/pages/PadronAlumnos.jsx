@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useCan } from '@/hooks/useCan';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarX, FileWarning, MailWarning, MessageSquareText, UserPlus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
@@ -13,6 +14,9 @@ import { TableToolbar } from '@/components/table/TableToolbar';
 import { formatDate } from '@/lib/billing';
 import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
 import { useAlumnos, useStudentCareerNames, useStudentCohortCodes } from '@/features/identity/hooks/useAlumnos';
+import { useResendStudentInvitation, useResendStudentVerification } from '@/features/identity/hooks/useAccionesLegajo';
+import { ACCOUNT_STATUS, awaitsInvitation } from '@/features/identity/lib/accountStatus';
+import { ResetPasswordModal } from '@/features/identity/components/ResetPasswordModal';
 import { useStaffProspects } from '@/features/identity/hooks/useProspectos';
 import { missingDocumentsSummary } from '@/features/identity/lib/studentRegistration';
 
@@ -27,7 +31,6 @@ const MISSING_DOCUMENTS = 'documentacion-pendiente';
 const MAX_VISIBLE_ALERTS = 2;
 const SORT_KEYS = { name: 'lastname', legajo: 'legajo' };
 
-const STAFF_REGISTRATION_ROLES = ['preceptor', 'administrativo', 'subdirector', 'director'];
 
 function fullName(person) {
   return `${person.apellido}, ${person.nombre}`;
@@ -49,7 +52,10 @@ function activeStudentAlerts(student) {
       detail: missingDocumentsSummary(student.missingRequiredDocuments),
     });
   }
-  if (student.emailVerified === false) {
+  if (awaitsInvitation(student)) {
+    const account = ACCOUNT_STATUS[student.accountStatus];
+    alerts.push({ key: 'account', tone: account.tone, label: account.label, detail: account.detail });
+  } else if (student.emailVerified === false) {
     alerts.push({ key: 'email', tone: 'neutral', icon: MailWarning, label: 'Email sin verificar' });
   }
   return alerts;
@@ -117,7 +123,28 @@ function sortParamOf(sorting) {
   return key ? `${key},${current.desc ? 'desc' : 'asc'}` : undefined;
 }
 
-function buildStudentColumns({ withdrawn, missingCohortLabel }) {
+function AlertsCell({ student, canResend, onResendInvitation, onResendVerification, pending }) {
+  const invitation = awaitsInvitation(student);
+  const unverified = !invitation && student.emailVerified === false;
+  const actionable = canResend && student.email;
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <AlertPills alerts={activeStudentAlerts(student)} />
+      {actionable && invitation && (
+        <Button variant="link" size="sm" className="h-auto p-0 max-md:h-11" aria-label={`Reenviar invitación a ${fullName(student)}`} onClick={() => onResendInvitation(student)}>
+          Reenviar invitación
+        </Button>
+      )}
+      {actionable && unverified && (
+        <Button variant="link" size="sm" className="h-auto p-0 max-md:h-11" disabled={pending} aria-label={`Reenviar verificación a ${fullName(student)}`} onClick={() => onResendVerification(student.id)}>
+          Reenviar verificación
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function buildStudentColumns({ withdrawn, missingCohortLabel, accountActions }) {
   return [
     {
       id: 'name',
@@ -159,7 +186,7 @@ function buildStudentColumns({ withdrawn, missingCohortLabel }) {
           header: 'Alertas',
           enableSorting: false,
           meta: { filterable: true, filterAlways: true, filterSingle: true, filterTitle: 'alertas', cardBlock: true },
-          cell: ({ row }) => <AlertPills alerts={activeStudentAlerts(row.original)} />,
+          cell: ({ row }) => <AlertsCell student={row.original} {...accountActions} />,
         },
   ];
 }
@@ -211,6 +238,9 @@ export function PadronAlumnos() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { roleBase: rolBase } = useActiveRole();
+  const canResetPassword = useCan('identity.reset_student_password');
+  const canResend = canResetPassword && rolBase !== 'director';
+  const canRegisterStudent = useCan('enrollment.manage_prospects');
 
   const tabFromUrl = searchParams.get('tab');
   const tabId = TABS.find((tab) => tab.id === tabFromUrl) ? tabFromUrl : 'activos';
@@ -278,10 +308,18 @@ export function PadronAlumnos() {
   };
 
   const missingCohortLabel = rolBase === 'administrativo' ? 'Sin cohorte' : null;
-  const columns = useMemo(
-    () => (isProspects ? buildProspectColumns() : buildStudentColumns({ withdrawn: isWithdrawn, missingCohortLabel })),
-    [isProspects, isWithdrawn, missingCohortLabel],
-  );
+  const [invitationTarget, setInvitationTarget] = useState(null);
+  const invitationMutation = useResendStudentInvitation();
+  const verificationMutation = useResendStudentVerification();
+  const accountActions = {
+    canResend,
+    onResendInvitation: setInvitationTarget,
+    onResendVerification: verificationMutation.mutate,
+    pending: verificationMutation.isPending,
+  };
+  const columns = isProspects
+    ? buildProspectColumns()
+    : buildStudentColumns({ withdrawn: isWithdrawn, missingCohortLabel, accountActions });
 
   const columnFilters = useMemo(() => {
     const filters = [];
@@ -328,7 +366,7 @@ export function PadronAlumnos() {
       title="Alumnos"
       description="Padrón de alumnos del instituto."
       action={
-        STAFF_REGISTRATION_ROLES.includes(rolBase) ? (
+        canRegisterStudent ? (
           <Button variant="primary" className="max-md:h-11 max-md:w-full" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>
             <UserPlus className="size-4" aria-hidden="true" />
             Nuevo alumno
@@ -385,6 +423,15 @@ export function PadronAlumnos() {
           filteredEmptyState={emptyState}
         />
       </div>
+
+      <ResetPasswordModal
+        open={!!invitationTarget}
+        onClose={() => setInvitationTarget(null)}
+        email={invitationTarget?.email}
+        invitation
+        onConfirmar={() => invitationMutation.mutateAsync(invitationTarget?.id)}
+        isPending={invitationMutation.isPending}
+      />
     </PageContainer>
   );
 }

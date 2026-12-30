@@ -22,7 +22,7 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 1. A la izquierda está el logo del instituto. Al tocarlo volvés al inicio.
 2. Al lado están los menús de tu rol. Algunos se agrupan (por ejemplo «Personas» o «Académico») y se abren al tocarlos.
 3. A la derecha hay un interruptor de modo claro y oscuro, la campana de «Notificaciones» (con la cantidad sin leer) y tu menú de usuario.
-4. En tu menú de usuario ves tu nombre, el selector de rol si tenés más de uno, «Mi perfil» y «Cerrar sesión».
+4. En tu menú de usuario ves tu nombre, el selector de rol si tenés más de uno, «Mi perfil», «Novedades» (todos los roles menos el Alumno; con la marca «Nueva» cuando hay algo sin ver), «Ayuda» (todos los roles menos el Alumno) y «Cerrar sesión».
 
 **La barra superior en el celular**
 

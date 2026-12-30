@@ -31,6 +31,8 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
         java.time.LocalDate getCursadaStart();
 
         Integer getEntryYear();
+
+        java.time.LocalDate getExpectedGraduationOn();
     }
 
     interface TransitionEnrollmentRow {
@@ -51,7 +53,8 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
 
     @Query("""
             select e.id as enrollmentId, e.student.id as studentId, e.program.id as programId, e.status as status,
-                   c.cursadaStart as cursadaStart, e.entryYear as entryYear
+                   c.cursadaStart as cursadaStart, e.entryYear as entryYear,
+                   e.expectedGraduationOn as expectedGraduationOn
             from ProgramEnrollment e left join e.programCohort c
             where e.plan.id = :planId and e.status in :statuses
             order by e.id
@@ -60,12 +63,42 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
                                                     @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
 
     @Query("""
+            select e.id as enrollmentId, e.student.id as studentId, e.program.id as programId, e.status as status,
+                   c.cursadaStart as cursadaStart, e.entryYear as entryYear,
+                   e.expectedGraduationOn as expectedGraduationOn
+            from ProgramEnrollment e left join e.programCohort c
+            where e.plan.id = :planId and e.status in :statuses and e.id = :enrollmentId
+            """)
+    java.util.Optional<TransitionSourceRow> findTransitionSource(@Param("planId") Long planId,
+            @Param("statuses") Collection<ProgramEnrollmentStatus> statuses, @Param("enrollmentId") Long enrollmentId);
+
+    @Query("""
             select e.id as enrollmentId, p.lastname as lastname, p.name as name, c.id as cohortId, c.code as cohortCode,
                    c.cursadaStart as cursadaStart, e.entryYear as entryYear
             from ProgramEnrollment e join e.student s join s.person p left join e.programCohort c
             where e.id in :ids
             """)
     List<TransitionEnrollmentRow> findTransitionEnrollmentRows(@Param("ids") Collection<Long> ids);
+
+    interface GraduationImpactCandidateRow {
+        Long getEnrollmentId();
+
+        String getLastname();
+
+        String getName();
+    }
+
+    @Query("""
+            select e.id as enrollmentId, p.lastname as lastname, p.name as name
+            from ProgramEnrollment e join e.student s join s.person p
+            where e.status in :statuses
+              and e.plan.id in (select ps.plan.id from ProgramSubject ps
+                                where ps.subject.id = :subjectId
+                                  and (ps.status is null or ps.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE))
+            order by p.lastname, p.name, e.id
+            """)
+    List<GraduationImpactCandidateRow> findGraduationImpactCandidates(@Param("subjectId") Long subjectId,
+                                                                    @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
 
     boolean existsByStudentIdAndProgramIdAndIdNot(Long studentId, Long programId, Long id);
 
@@ -143,6 +176,14 @@ public interface ProgramEnrollmentRepository extends JpaRepository<ProgramEnroll
     int deleteByIdIn(@Param("ids") Collection<Long> ids);
 
     boolean existsByProgramIdAndStatusIn(Long programId, Collection<ProgramEnrollmentStatus> statuses);
+
+    boolean existsByProgramCohortId(Long programCohortId);
+
+    long countByProgramIdAndStatusIn(Long programId, Collection<ProgramEnrollmentStatus> statuses);
+
+    @Query("select e from ProgramEnrollment e left join fetch e.programCohort where e.plan.id = :planId and e.status in :statuses order by e.id")
+    List<ProgramEnrollment> findByPlanIdAndStatusInWithCohort(@Param("planId") Long planId,
+            @Param("statuses") Collection<ProgramEnrollmentStatus> statuses);
 
     boolean existsByPlanIdAndStatusIn(Long planId, Collection<ProgramEnrollmentStatus> statuses);
 

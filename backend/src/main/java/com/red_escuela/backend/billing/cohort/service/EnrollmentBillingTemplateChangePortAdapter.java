@@ -27,6 +27,6 @@ public class EnrollmentBillingTemplateChangePortAdapter implements EnrollmentBil
     @Transactional(noRollbackFor = AuthorizationPendingException.class)
     public void changeBillingTemplate(Long programEnrollmentId, Long newTemplateId) {
         pipeline.runOperation(operation, new ChangeEnrollmentBillingTemplateCommand(programEnrollmentId, newTemplateId, actorResolver.currentPersonId(),
-                actorResolver.currentActorIsDirectorOrSubdirector())).resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);
+                actorResolver.currentActorAppliesPricingAndConfigurationWithoutApproval())).resultOrThrowIfAwaitingAuthorization(AuthorizationPendingException::new);
     }
 }

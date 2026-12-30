@@ -17,5 +17,5 @@ export function useMyPermissions({ enabled = true } = {}) {
   const query = useQuery({ ...myPermissionsQuery, enabled });
   const codes = query.data?.permissionCodes;
   const permissionCodes = useMemo(() => (Array.isArray(codes) ? new Set(codes) : null), [codes]);
-  return { permissionCodes, isLoading: enabled && query.isLoading, isError: enabled && query.isError };
+  return { permissionCodes, isLoading: enabled && query.isLoading, isError: enabled && query.isError, refetch: query.refetch };
 }

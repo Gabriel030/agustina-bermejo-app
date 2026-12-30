@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,7 +32,7 @@ class ProgramWithdrawalAtomicityIT extends AbstractIntegrationTest {
     private TransactionTemplate transactionTemplate;
     @Autowired
     private ProgramEnrollmentService programEnrollmentService;
-    @MockitoSpyBean
+    @Autowired
     private ApprovedSubjectsEnrollmentCertificateRevoker approvedSubjectsRevoker;
 
     private record Committed(Long programEnrollmentId, Long sectionEnrollmentId, Long regularId, Long approvedId) {

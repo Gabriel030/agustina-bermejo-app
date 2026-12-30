@@ -23,6 +23,7 @@ import java.util.UUID;
 @Service
 public class JwtService {
     public static final String TOKEN_VERSION_CLAIM = "tv";
+    public static final String ACTIVE_ROLE_CLAIM = "activeRole";
 
     private final SecretKey signingKey;
     private final long accessTokenExpirationMinutes;
@@ -53,6 +54,10 @@ public class JwtService {
     }
 
     public String generateAccessToken(Person person) {
+        return generateAccessToken(person, null);
+    }
+
+    public String generateAccessToken(Person person, String requestedRole) {
         Instant now = Instant.now();
         List<String> roles = person.getRoles().stream().map(Role::getName).sorted().toList();
 
@@ -62,6 +67,7 @@ public class JwtService {
                 .id(UUID.randomUUID().toString())
                 .subject(String.valueOf(person.getId()))
                 .claim("roles", roles)
+                .claim(ACTIVE_ROLE_CLAIM, ActiveRoleSelector.select(person.getRoles(), requestedRole).orElse(null))
                 .claim(TOKEN_VERSION_CLAIM, person.getTokenVersion())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(Duration.ofMinutes(accessTokenExpirationMinutes))))

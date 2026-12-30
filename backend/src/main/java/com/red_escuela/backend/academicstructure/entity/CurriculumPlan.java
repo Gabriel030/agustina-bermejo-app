@@ -1,5 +1,9 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import com.red_escuela.backend.academicstructure.domain.ProgramDuration;
+import com.red_escuela.backend.academicstructure.domain.CreditsUsage;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanNotOpenForNewStudentsException;
 import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanDatesException;
 import com.red_escuela.backend.academicstructure.domain.InvalidCurriculumPlanTransitionException;
@@ -66,6 +70,13 @@ public class CurriculumPlan {
     @Column(name = "total_years")
     private Integer totalYears;
 
+    @Column(name = "total_months")
+    private Integer totalMonths;
+
+    @Builder.Default
+    @Column(name = "uses_credits", nullable = false)
+    private boolean usesCredits = true;
+
     @Builder.Default
     @Column(name = "total_credits_required", nullable = false)
     private Integer totalCreditsRequired = 0;
@@ -85,6 +96,8 @@ public class CurriculumPlan {
                 .status(CurriculumPlanStatus.ACTIVE)
                 .validFrom(validFrom)
                 .totalYears(program.getTotalYears())
+                .totalMonths(program.getTotalMonths())
+                .usesCredits(program.isUsesCredits())
                 .totalCreditsRequired(program.getTotalCreditsRequired())
                 .totalHoursRequired(program.getTotalHoursRequired())
                 .build();
@@ -92,6 +105,13 @@ public class CurriculumPlan {
 
     public static CurriculumPlan draftVersionOf(Program program, int versionNumber, String name, LocalDate validFrom,
                                                 Integer totalYears, Integer totalCreditsRequired, Integer totalHoursRequired) {
+        return draftVersionOf(program, versionNumber, name, validFrom, totalYears, totalCreditsRequired,
+                totalHoursRequired, program.isUsesCredits());
+    }
+
+    public static CurriculumPlan draftVersionOf(Program program, int versionNumber, String name, LocalDate validFrom,
+                                                Integer totalYears, Integer totalCreditsRequired, Integer totalHoursRequired,
+                                                boolean usesCredits) {
         return CurriculumPlan.builder()
                 .program(program)
                 .versionNumber(versionNumber)
@@ -99,7 +119,9 @@ public class CurriculumPlan {
                 .status(CurriculumPlanStatus.DRAFT)
                 .validFrom(validFrom)
                 .totalYears(totalYears)
-                .totalCreditsRequired(totalCreditsRequired == null ? 0 : totalCreditsRequired)
+                .totalMonths(ProgramDuration.monthsFor(totalYears, program.getTotalMonths()))
+                .usesCredits(usesCredits)
+                .totalCreditsRequired(CreditsUsage.creditsOf(usesCredits, totalCreditsRequired, "totalCreditsRequired"))
                 .totalHoursRequired(totalHoursRequired)
                 .build();
     }
@@ -143,11 +165,19 @@ public class CurriculumPlan {
     }
 
     public void changeTotals(Integer newTotalYears, Integer newTotalCreditsRequired, Integer newTotalHoursRequired) {
+        changeTotals(newTotalYears, newTotalCreditsRequired, newTotalHoursRequired, null);
+    }
+
+    public void changeTotals(Integer newTotalYears, Integer newTotalCreditsRequired, Integer newTotalHoursRequired,
+                             Boolean newUsesCredits) {
         if (newTotalYears != null) {
             totalYears = newTotalYears;
         }
-        if (newTotalCreditsRequired != null) {
-            totalCreditsRequired = newTotalCreditsRequired;
+        if (newUsesCredits != null) {
+            usesCredits = newUsesCredits;
+        }
+        if (newTotalCreditsRequired != null || !usesCredits) {
+            totalCreditsRequired = CreditsUsage.creditsOf(usesCredits, newTotalCreditsRequired, "totalCreditsRequired");
         }
         if (newTotalHoursRequired != null) {
             totalHoursRequired = newTotalHoursRequired;
@@ -156,6 +186,8 @@ public class CurriculumPlan {
 
     public void mirrorTotalsOf(Program source) {
         totalYears = source.getTotalYears();
+        totalMonths = source.getTotalMonths();
+        usesCredits = source.isUsesCredits();
         totalCreditsRequired = source.getTotalCreditsRequired();
         totalHoursRequired = source.getTotalHoursRequired();
     }
@@ -192,4 +224,15 @@ public class CurriculumPlan {
             throw new InvalidCurriculumPlanDatesException("la fecha límite de egreso es anterior al vencimiento");
         }
     }
+
+    public Integer durationInMonths() {
+        return ProgramDuration.monthsFor(totalYears, totalMonths);
+    }
+
+    @PrePersist
+    @PreUpdate
+    void alignDurationWithYears() {
+        totalMonths = durationInMonths();
+    }
+
 }

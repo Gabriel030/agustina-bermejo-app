@@ -5,6 +5,9 @@ import { GoogleLogin } from '@react-oauth/google';
 import { CircleAlert, Fingerprint } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { Card } from '@/components/Card';
+import { InstitutionBrand } from '@/components/InstitutionBrand';
+import { LoginPasskeyOffer } from '@/features/identity/components/passkeys/LoginPasskeyOffer';
+import { canOfferPasskeyAtLogin } from '@/lib/passkeyDevice';
 import { Notice } from '@/components/Notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +43,9 @@ export function Login() {
   const [mfaChallenge, setMfaChallenge] = useState(null);
   const [registrandoConGoogle, setRegistrandoConGoogle] = useState(false);
   const [passkeyNotice, setPasskeyNotice] = useState(null);
+  const [passwordChosen, setPasswordChosen] = useState(false);
+  const [offerDone, setOfferDone] = useState(false);
+  const [offerSecret, setOfferSecret] = useState(null);
   const cooldown = useCooldown();
   const { usuario, login, loginWithGoogle, registerWithGoogle } = useAuth();
   const navigate = useNavigate();
@@ -47,10 +53,17 @@ export function Login() {
 
   const handlePasskeyMfaChallenge = useCallback((challenge) => setMfaChallenge(challenge), []);
   const handlePasskeyError = useCallback(
-    (passkeyError) => setPasskeyNotice(passkeyError ? { message: passkeyLoginErrorMessage(passkeyError), tone: passkeyLoginErrorTone(passkeyError) } : null),
+    (passkeyError) => {
+      if (passkeyError?.code === 'PASSKEY_PASSWORD_REQUIRED') setPasswordChosen(true);
+      setPasskeyNotice(passkeyError ? { message: passkeyLoginErrorMessage(passkeyError), tone: passkeyLoginErrorTone(passkeyError), code: passkeyError.code } : null);
+    },
     [],
   );
   const passkeyLogin = usePasskeyLogin({ onMfaChallenge: handlePasskeyMfaChallenge, onError: handlePasskeyError });
+
+  const offeringPasskey =
+    Boolean(usuario) && !usuario.mustChangePassword && !offerDone && offerSecret !== null &&
+    passkeyLogin.available && canOfferPasskeyAtLogin();
 
   useEffect(() => {
     apiFetch('/institutions')
@@ -65,7 +78,7 @@ export function Login() {
   // duplica este redirect — dos navegaciones compitiendo por el mismo cambio
   // de `usuario` es una carrera real (una puede pisar el `from` de la otra).
   useEffect(() => {
-    if (!usuario) return;
+    if (!usuario || offeringPasskey) return;
     // Un alumno recién registrado (local o vía Google) no tiene rol todavía —
     // hasta su primera aprobación (ver RegistrationService) — mismo fallback
     // que ya usa Registrarse.jsx, acá faltaba y armaba "/undefined/inicio".
@@ -74,7 +87,7 @@ export function Login() {
       ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
       : postLoginPathFor(usuario);
     navigate(destino, { replace: true });
-  }, [usuario, location.state, navigate]);
+  }, [usuario, offeringPasskey, location.state, navigate]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -86,10 +99,12 @@ export function Login() {
     }
     setEnviando(true);
     passkeyLogin.abortConditional();
+    setOfferSecret(password);
     try {
       const result = await login(username, password);
       if (result?.mfaChallenge) setMfaChallenge(result.mfaChallenge);
     } catch (err) {
+      setOfferSecret(null);
       setError(messageForAuthError(err, { fallback: INVALID_CREDENTIALS_MESSAGE }));
       cooldown.start(cooldownSecondsFor(err));
       passkeyLogin.resumeConditional();
@@ -102,6 +117,7 @@ export function Login() {
     setError(null);
     setGoogleIdTokenPendiente(null);
     const idToken = credentialResponse.credential;
+    setOfferSecret('');
     try {
       const result = await loginWithGoogle(idToken);
       if (result?.mfaChallenge) setMfaChallenge(result.mfaChallenge);
@@ -133,6 +149,16 @@ export function Login() {
     setError(message ?? null);
   }
 
+  if (offeringPasskey) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <Card className="w-full max-w-[436px] p-10 pb-9">
+          <LoginPasskeyOffer password={offerSecret} onDone={() => setOfferDone(true)} />
+        </Card>
+      </div>
+    );
+  }
+
   if (mfaChallenge) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
@@ -143,9 +169,77 @@ export function Login() {
     );
   }
 
+  const passkeyNoticeBox = !error && passkeyNotice && (
+    <Notice
+      tone={passkeyNotice.tone}
+      role={passkeyNotice.tone === 'danger' ? 'alert' : 'status'}
+      className="flex items-start gap-2"
+    >
+      <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <span>{passkeyNotice.message}</span>
+    </Notice>
+  );
+
+  function passkeyActions(variant) {
+    const retrying = passkeyNotice?.code === 'PASSKEY_CANCELLED';
+    return (
+      <>
+        <Button
+          type="button"
+          variant={variant}
+          disabled={passkeyLogin.waiting || enviando}
+          aria-busy={passkeyLogin.waiting || undefined}
+          onClick={passkeyLogin.signInWithButton}
+          className="w-full gap-2 rounded-control py-6 text-size-14-5 font-bold"
+        >
+          <Fingerprint aria-hidden="true" />
+          {passkeyLogin.waiting ? 'Esperando tu dispositivo…' : retrying ? 'Reintentar con huella o rostro' : 'Ingresar con huella o rostro'}
+        </Button>
+        {passkeyLogin.waiting && (
+          <>
+            <p role="status" className="text-center text-size-12 text-ink-soft">
+              Confirmá tu identidad con la huella, el rostro o el PIN de tu dispositivo.
+            </p>
+            <Button type="button" variant="ghost" onClick={passkeyLogin.cancel}>
+              Cancelar
+            </Button>
+          </>
+        )}
+      </>
+    );
+  }
+
+  if (passkeyLogin.asMainAction && !passwordChosen) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <Card className="w-full max-w-[436px] p-10 pb-9">
+          <InstitutionBrand className="mb-4" />
+          <AuthCardTitle title="Ingresá a tu cuenta" />
+          <div className="flex flex-col gap-3.5">
+            <p className="text-center text-size-13 text-ink-soft">Este equipo tiene activado el ingreso con huella o rostro.</p>
+            {passkeyNoticeBox}
+            {passkeyActions('primary')}
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full rounded-control py-6 text-size-14-5 font-bold"
+              onClick={() => {
+                passkeyLogin.cancel();
+                setPasswordChosen(true);
+              }}
+            >
+              Ingresar con contraseña
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <Card className="w-full max-w-[436px] p-10 pb-9">
+        <InstitutionBrand className="mb-4" />
         <AuthCardTitle title="Ingresá a tu cuenta" />
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
@@ -192,16 +286,7 @@ export function Login() {
               <span>{error}</span>
             </Notice>
           )}
-          {!error && passkeyNotice && (
-            <Notice
-              tone={passkeyNotice.tone}
-              role={passkeyNotice.tone === 'danger' ? 'alert' : 'status'}
-              className="flex items-start gap-2"
-            >
-              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>{passkeyNotice.message}</span>
-            </Notice>
-          )}
+          {passkeyNoticeBox}
 
           <Button
             type="submit"
@@ -212,26 +297,7 @@ export function Login() {
             {enviando ? 'Ingresando…' : cooldown.active ? `Reintentar en ${cooldown.secondsLeft} s` : 'Ingresar'}
           </Button>
 
-          {passkeyLogin.available && (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={passkeyLogin.waiting || enviando}
-                aria-busy={passkeyLogin.waiting || undefined}
-                onClick={passkeyLogin.signInWithButton}
-                className="w-full gap-2 rounded-control py-6 text-size-14-5 font-bold"
-              >
-                <Fingerprint aria-hidden="true" />
-                {passkeyLogin.waiting ? 'Esperando tu huella…' : 'Ingresar con huella'}
-              </Button>
-              {passkeyLogin.waiting && (
-                <p role="status" className="text-center text-size-12 text-ink-soft">
-                  Confirmá tu identidad con la huella, el rostro o el PIN de tu dispositivo.
-                </p>
-              )}
-            </>
-          )}
+          {passkeyLogin.available && passkeyLogin.remembered && passkeyActions('outline')}
 
           <div className="my-2 flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />

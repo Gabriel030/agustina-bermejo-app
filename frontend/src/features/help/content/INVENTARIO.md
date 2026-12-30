@@ -31,6 +31,8 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `set-up-school-year/study-plan.md` | Versionar el plan de estudios | Administrativo, Subdirector | F |
 | `set-up-school-year/offer-category.md` | Asignar la categoría a una carrera o un curso | Administrativo, Subdirector, Preceptor, Director | F |
 | `set-up-school-year/create-subject-and-course.md` | Crear una materia y un curso | Administrativo, Subdirector, Director | F |
+| `set-up-school-year/subject-syllabus.md` | Cargar y publicar el programa de una materia o módulo | Administrativo, Subdirector | E64 |
+| `set-up-school-year/subject-options-and-prerequisites.md` | Definir opciones de una materia y correlativas por momento | Administrativo, Subdirector, Director | E47 |
 | `set-up-school-year/subject-evaluation.md` | Definir la evaluación de una materia y encontrar las que no la tienen | Administrativo, Subdirector | F |
 | `set-up-school-year/open-school-year.md` | Abrir el ciclo lectivo | Preceptor, Administrativo, Subdirector, Director | F |
 | `set-up-school-year/open-cohort.md` | Abrir una cohorte | Preceptor | F |
@@ -60,6 +62,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `students/informative-sessions.md` | Reuniones informativas | Alumno | H |
 | `students/manage-informative-sessions.md` | Programar reuniones informativas | Preceptor, Director | H |
 | `students/status-matrix.md` | Consultar la matriz de estados por materia | Administrativo, Subdirector, Director | I |
+| `students/student-roster-reports.md` | Sacar la nómina de alumnos y los regulares sin materias en curso | Administrativo, Subdirector, Director | E51 |
 | `exams-and-graduation/exam-boards.md` | Crear y gestionar mesas de examen | Docente, Preceptor, Administrativo, Subdirector, Director | I |
 | `exams-and-graduation/grade-publication-authorization.md` | Autorizar la publicación de notas | Docente, Subdirector, Director | I |
 | `exams-and-graduation/exam-registration.md` | Inscribirse a una mesa de examen | Alumno | I |
@@ -84,6 +87,7 @@ Carpetas en inglés (kebab-case) por regla de nombres de archivo. Equivalencia c
 | `institution/register-institute-and-pending-changes.md` | Registrar un instituto y aplicar cambios en bloque | Admin de plataforma | J |
 | `institution/first-director.md` | Crear el primer director | Admin de plataforma | J |
 | `institution/whatsapp-api.md` | Encender o apagar WhatsApp | Director | J |
+| `institution/release-notes.md` | Ver las novedades del sistema | Docente, Preceptor, Administrativo, Subdirector, Director | E73 |
 | `billing/billing-pending-redesign.md` | Cobranza (pendiente de rediseño) | Alumno, Administrativo, Subdirector, Director | J |
 
 ## 2. Pantallas y rutas reales (tabla principal)
@@ -160,8 +164,12 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `egresos-por-verificar/:id` | administrativo, subdirector | — | exams-and-graduation/verify-graduation | I |  |
 | `emision-mensual` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `emision-mensual/:runId/borradores` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
+| `reglas-de-aprobacion/probar` | director, subdirector | director, subdirector | set-up-school-year/grading-rules-simulator | E54 |  |
+| `reglas-de-aprobacion` | director, subdirector | director, subdirector | set-up-school-year/grading-rule-sets | E54 |  |
+| `reglas-de-aprobacion/nuevo` | director, subdirector | director, subdirector | set-up-school-year/grading-rule-sets | E54 |  |
+| `reglas-de-aprobacion/:id` | director, subdirector | director, subdirector | set-up-school-year/grading-rule-sets | E54 |  |
 | `esquemas-evaluacion` | director | director | students/grades-and-evaluation | H |  |
-| `facturacion` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
+| `facturacion` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign; billing/undo-credit-allocation (tarjeta Imputaciones) | J |  |
 | `simulador-de-cuota` | administrativo, subdirector, director | administrativo, subdirector, director | billing/fee-simulator | J |  |
 | `facturacion/alumnos/:studentId/cargar-comprobante` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
 | `facturacion/cuotas/:invoiceId/nota-de-credito` | administrativo, subdirector, director | — | billing/billing-pending-redesign | J |  |
@@ -171,8 +179,11 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `firmantes` | administrativo, subdirector, director | administrativo, subdirector, director | exams-and-graduation/certificate-template-and-signatories | I |  |
 | `gestion-academica` | administrativo, subdirector, director | administrativo, subdirector, director | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
-| `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan | F |  |
+| `gestion-academica/:id/programa` | administrativo, subdirector | — | set-up-school-year/subject-syllabus | F |  |
+| `gestion-academica/cursos/:courseId/modulos/:courseSubjectId/programa` | administrativo, subdirector | — | set-up-school-year/subject-syllabus | F |  |
+| `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan, set-up-school-year/correct-study-plan, set-up-school-year/deactivate-career-and-cohort | F |  |
 | `gestion-academica/planes/:planId/resolucion` | administrativo, director | — | set-up-school-year/resolution-and-plan-mapping | F |  |
+| `gestion-academica/asignar-evaluacion` | administrativo, director | — | set-up-school-year/subject-evaluation | F |  |
 | `gestion-academica/carreras/:id/editar` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/carreras/nueva` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/cursos/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
@@ -203,7 +214,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `medios-de-pago` | administrativo, subdirector, director | administrativo, subdirector, director | billing/billing-pending-redesign | J |  |
 | `mesas-de-examen` | docente, preceptor, administrativo, subdirector, director | docente, preceptor, administrativo, subdirector, director | exams-and-graduation/exam-boards | I |  |
 | `mesas-de-examen/nuevo` | preceptor, administrativo, subdirector, director | — | exams-and-graduation/exam-boards | I | Botón Nuevo llamado; el docente ve «No tenés acceso a esta pantalla» |
-| `mis-carreras` | alumno | alumno | students/student-courses-and-careers | H |  |
+| `mis-carreras` | alumno | alumno | students/student-courses-and-careers; students/request-exceptions-as-student (Trámites) | H |  |
 | `mis-carreras/materias/:id` | alumno | — | students/student-courses-and-careers; students/student-evaluation-dates | H |  |
 | `mis-carreras` (botón «Inscribirme a materias») | alumno | — | students/enroll-in-subjects | H | Dentro de la pantalla de Mis carreras |
 | `mis-certificados` | alumno | alumno | exams-and-graduation/student-certificates | I |  |
@@ -259,6 +270,8 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `asistencia/en-riesgo` | preceptor, administrativo, subdirector, director | preceptor, administrativo, subdirector, director | students/at-risk-students | H |  |
 | `reportes` | administrativo, subdirector, director | administrativo, subdirector, director | students/academic-reports | I |  |
 | `reportes/matriz-de-estados` | administrativo, subdirector, director | — | students/status-matrix | I |  |
+| `reportes/nomina-de-alumnos` | administrativo, subdirector, director | — | students/student-roster-reports | I |  |
+| `reportes/regulares-sin-cursar` | administrativo, subdirector, director | — | students/student-roster-reports | I |  |
 | `solicitudes-de-ingreso` | preceptor, administrativo, subdirector | preceptor, administrativo, subdirector | students/enrollment-applications | H |  |
 | `solicitudes-de-ingreso/:id` | preceptor, administrativo, subdirector | — | students/enrollment-applications | H |  |
 | `terminos-del-pago-anual` | director | director | billing/billing-pending-redesign | J |  |
@@ -372,6 +385,7 @@ Se llegan desde otra pantalla o desde una notificación. Si la entrada no está 
 Entradas por enlace, correo, QR o pie. El personal no las busca en el menú, pero el manual debe explicarlas si el personal las guía a alguien.
 
 - Públicas: `/login`, `/registrarse`, `/olvide-mi-contrasena`, `/activar`, `/verificar-email`, `/revisar-cambio-email`, `/cancelar-cambio-email`, `/baja` (desde el correo), `/no-autorizado`, `/verificar/:code` (QR), `/legal/terminos` y `/legal/privacidad` (pie; fuera del manual).
+- `/novedades` (Novedades) no está en el menú de rol sino en el menú de usuario, con un aviso al ingresar: se cubre en `institution/release-notes`.
 - `/perfil` (Mi perfil) no está en el menú de rol sino en el menú de usuario: se cubre en `first-day/complete-profile`.
 - `/confirmar-responsable`: no tiene entrada en ningún menú ni enlace encontrado en esta lectura. Hay que confirmar quién llega y para qué; hasta entonces queda como «SIN SECCIÓN (verificar)».
 - `corridas-de-facturacion`: no está en el menú (oculta) y se llega desde Facturación y desde notificaciones. Pendiente de rediseño.
@@ -397,6 +411,8 @@ Entradas por enlace, correo, QR o pie. El personal no las busca en el menú, per
 ## 8. Capturas (E35-K)
 
 Generación: `npm run help-captures` en `e2e/` (Playwright sobre el build, datos ficticios, versión enmascarada, WebP en `frontend/public/ayuda/capturas/`). Una captura por tarea, en claro y escritorio. Sintaxis y reglas en `README.md`, sección «Capturas».
+
+Cuatro capturas se tomaron a mano en producción el 29-dic-2026, sin datos de personas, y `help-captures` no las genera: `banco-de-materias`, `ficha-de-carrera`, `plan-de-estudios-por-anio` y `correlativas-del-plan`.
 
 Regeneradas el 9-dic-2026 tras E36 y P-17 (51 capturas: restyling a Card y cajas de excepciones y matrícula). Corregida la ruta de «Solicitudes de ingreso» en `helpCaptureScreens.js` (`/administrativo/solicitudes-de-ingreso`).
 
@@ -469,6 +485,8 @@ Completa la primera mitad pendiente del lote 2a y la segunda mitad. Los fixtures
 | `set-up-school-year/review-academic-offer` | `revisar-oferta.webp` | `oferta-academica` | Hecha |
 | `set-up-school-year/study-plan` | `plan-de-estudios.webp` | `gestion-academica/carreras/:id` (pestaña Versiones) | Hecha |
 | `first-day/change-email` | `cambio-de-email.webp` | `revisar-cambio-email` | Hecha |
+| `set-up-school-year/subject-syllabus` | `programa-de-materia.webp` | `gestion-academica/:id/programa` | Hecha |
+| `students/student-roster-reports` | `nomina-de-alumnos.webp` | `reportes/nomina-de-alumnos` | Hecha |
 
 Sin captura, con motivo:
 
@@ -478,6 +496,6 @@ Sin captura, con motivo:
 - `monthly-and-yearly/end-of-term`: sin captura: la pantalla es Períodos, ya capturada en `set-up-school-year/open-school-year`; no se encontró en la interfaz una acción de fin de término propia.
 - `monthly-and-yearly/monthly-and-yearly-checklist`: sin captura: es una lista de recordatorios sin pantalla propia.
 
-Las entradas en `borrador` (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, `cohort-retention`, `combined-risk`, cobranza) siguen sin imagen.
+Las entradas (`director-home`, `staff-home`, `whatsapp-api`, `at-risk-students`, `cohort-retention`, `combined-risk`, cobranza) siguen sin imagen; salvo cobranza, ya están publicadas.
 
-Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (borrador; sin imagen hasta su publicación) y `billing/billing-pending-redesign` (cobranza en rediseño).
+Fuera de este lote: `first-day/director-home`, `first-day/staff-home` y `institution/whatsapp-api` (publicadas, todavía sin imagen) y `billing/billing-pending-redesign` (cobranza en rediseño).

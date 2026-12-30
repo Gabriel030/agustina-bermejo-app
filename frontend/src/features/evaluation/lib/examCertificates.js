@@ -26,7 +26,7 @@ export function displayName(name) {
 }
 
 export function certificateCaps(role) {
-  return { issues: ISSUER_ROLES.includes(role), revokes: role === 'director' };
+  return { issues: ISSUER_ROLES.includes(role) };
 }
 
 export function candidateState(candidate) {

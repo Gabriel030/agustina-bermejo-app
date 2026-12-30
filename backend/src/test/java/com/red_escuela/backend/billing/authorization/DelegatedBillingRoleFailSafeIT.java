@@ -153,7 +153,6 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
 
     private void assertEveryRoleBehavesFailSafe(String mode) throws Exception {
         delegateToPreceptor(MANAGE_DEFINITION);
-        delegateToPreceptor(DECIDE_REQUEST);
 
         postJson(DEFINITIONS, director, annualUpfront(mode + " director")).andExpect(status().isCreated());
         assertThat(definitionsNamed(mode + " director")).isEqualTo(1L);
@@ -204,23 +203,23 @@ class DelegatedBillingRoleFailSafeIT extends AbstractIntegrationTest {
             "billing.decide_authorization_request", "billing.run_billing", "billing.issue_monthly_invoices_manually", "billing.manage_promotion",
             "billing.cancel_price_version", "billing.manage_payment_plan_options", "billing.manage_year_billing_template",
             "billing.set_late_payment_settings", "billing.manage_payment_gateway", "billing.publish_annual_upfront_terms", "billing.revoke_payment_approval"})
-    void permissionsWithoutAnApprovalFlowAreFixedToTheDirectorAndTheGridRefusesToDelegateThem(String code) throws Exception {
-        assertThat(jdbc.queryForObject("select fixed_to_director from permission where code = ?", Boolean.class, code)).isTrue();
+    void permissionsWithoutAnApprovalFlowAreDelegableThroughTheGridOnlyWithSensitiveConfirmation(String code) throws Exception {
+        assertThat(jdbc.queryForObject("select fixed_to_director from permission where code = ?", Boolean.class, code)).isFalse();
+        assertThat(jdbc.queryForObject("select sensitive from permission where code = ?", Boolean.class, code)).isTrue();
         assertThat(jdbc.queryForObject("select count(*) from role_permission where role <> 'DIRECTOR' and permission_id = (select id from permission where code = ?)", Long.class, code)).isZero();
 
         Map<String, Object> change = Map.of("role", "PRECEPTOR", "permissionCode", code, "granted", true);
-        Map<String, Object> request = Map.of("reason", "Delegar la decisión", "sensitiveConfirmed", true, "changes", List.of(change));
+        Map<String, Object> unconfirmed = Map.of("reason", "Delegar la decisión", "sensitiveConfirmed", false, "changes", List.of(change));
         mockMvc.perform(put("/permissions/grid").header("Authorization", "Bearer " + jwtService.generateAccessToken(director)).contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("FIXED_TO_DIRECTOR_PERMISSION_NOT_EDITABLE"));
+                        .content(objectMapper.writeValueAsString(unconfirmed)))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("SENSITIVE_PERMISSION_CONFIRMATION_REQUIRED"));
+        assertThat(preceptorRowsOf(code)).isZero();
 
-        assertThat(jdbc.queryForObject("select count(*) from role_permission where role = 'PRECEPTOR' and permission_id = (select id from permission where code = ?)", Long.class, code)).isZero();
-        String catalog = mockMvc.perform(get("/permissions/catalog").header("Authorization", "Bearer " + jwtService.generateAccessToken(director)))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        boolean markedAsFixed = objectMapper.readTree(catalog).get("modules").valueStream()
-                .flatMap(module -> module.get("permissions").valueStream())
-                .anyMatch(permission -> code.equals(permission.get("code").asString()) && permission.get("fixedToDirector").asBoolean());
-        assertThat(markedAsFixed).isTrue();
+        putGrid(List.of(change)).andExpect(status().isOk());
+        assertThat(preceptorRowsOf(code)).isEqualTo(1L);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'PERMISSION_SENSITIVE_CHANGED'", Long.class)).isPositive();
+        jdbc.update("delete from role_permission where role = 'PRECEPTOR' and permission_id = (select id from permission where code = ?)", code);
+        cache.invalidate();
     }
 
     private ResultActions putGrid(List<Map<String, Object>> changes) throws Exception {

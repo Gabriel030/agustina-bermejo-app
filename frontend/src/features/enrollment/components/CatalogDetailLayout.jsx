@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { EyeOff } from 'lucide-react';
 import { Notice } from '@/components/Notice';
+import { OfferingImage } from '@/components/OfferingImage';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -55,7 +56,7 @@ export function CatalogViewerAction({ viewer, previewText, notices, enrollAction
   return enrollAction;
 }
 
-export function CatalogDetailLayout({ backTo, title, summary, action, hiddenNotice, children }) {
+export function CatalogDetailLayout({ backTo, title, summary, action, hiddenNotice, imageUrl, children }) {
   return (
     <PageContainer title={title} description={summary} action={action} back={{ to: backTo, label: 'Catálogo' }}>
       {hiddenNotice && (
@@ -65,9 +66,7 @@ export function CatalogDetailLayout({ backTo, title, summary, action, hiddenNoti
         </Notice>
       )}
 
-      <div className="aspect-video w-full rounded-card bg-primary/20 flex items-center justify-center">
-        <span className="text-size-14 font-semibold text-ink-faint">Video introductorio próximamente</span>
-      </div>
+      <OfferingImage imageUrl={imageUrl} className="max-h-105 rounded-card" />
 
       {children}
     </PageContainer>

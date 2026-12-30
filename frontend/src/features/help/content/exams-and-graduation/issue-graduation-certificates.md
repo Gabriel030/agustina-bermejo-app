@@ -23,7 +23,7 @@ El Director aprueba el egreso y Administración emite los certificados de egreso
 Director, aprobar:
 
 1. Entrá a **Aprobaciones** y abrí **Egresos**.
-2. Abrí la solicitud. Ves créditos, promedio general, materias obligatorias pendientes, asistencia por materia y estado de facturación (**Al día** o **Sin información**).
+2. Abrí la solicitud. Ves créditos (si la carrera los usa), promedio general, materias obligatorias pendientes, asistencia por materia y estado de facturación (**Al día** o **Sin información**).
 3. Tocá **Aprobar egreso** o **Rechazar egreso**, con motivo.
 
 Emitir certificados:

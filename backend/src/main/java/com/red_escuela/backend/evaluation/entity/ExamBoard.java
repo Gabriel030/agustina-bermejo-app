@@ -52,6 +52,9 @@ public class ExamBoard {
     @Column(name = "status", nullable = false)
     private ExamBoardStatus status;
 
+    @Column(name = "capacity")
+    private Integer capacity;
+
     @Column(name = "canceled_at")
     private LocalDateTime canceledAt;
 
@@ -60,6 +63,12 @@ public class ExamBoard {
 
     @Column(name = "rescheduled_from")
     private LocalDateTime rescheduledFrom;
+
+    @Column(name = "book_number", length = 40)
+    private String bookNumber;
+
+    @Column(name = "folio_number", length = 40)
+    private String folioNumber;
 
     @OneToMany(mappedBy = "examBoard", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ExamBoardInstructor> tribunal;
@@ -72,6 +81,11 @@ public class ExamBoard {
             throw new ExamBoardNotYetTakenException(id);
         }
         status = ExamBoardStatus.CLOSED;
+    }
+
+    public void recordBookAndFolio(String newBookNumber, String newFolioNumber) {
+        bookNumber = newBookNumber;
+        folioNumber = newFolioNumber;
     }
 
     public void reopen() {

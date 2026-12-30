@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.red_escuela.backend.shared.permission.PermissionGate;
 import com.red_escuela.backend.shared.permission.PermissionSnapshot;
 import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
+import com.red_escuela.backend.testsupport.PermissionGates;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
@@ -29,7 +29,7 @@ class AmountsVisibilityPolicyTest {
     private static AmountsVisibilityPolicy policyGranting(Map<String, Set<String>> permissionsByRole) {
         PermissionSnapshotCache cache = mock(PermissionSnapshotCache.class);
         when(cache.current()).thenReturn(new PermissionSnapshot(permissionsByRole));
-        return new AmountsVisibilityPolicy(new PermissionGate(cache));
+        return new AmountsVisibilityPolicy(PermissionGates.withoutPersonExtensions(cache));
     }
 
     private static Authentication userWith(String... authorities) {

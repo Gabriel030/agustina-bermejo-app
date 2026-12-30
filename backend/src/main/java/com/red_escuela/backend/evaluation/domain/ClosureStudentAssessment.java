@@ -11,7 +11,8 @@ import java.util.Optional;
 public record ClosureStudentAssessment(
         Long enrollmentId, Long studentId, Optional<ClosureFinalCondition> finalCondition, Grade promotionGrade,
         Boolean attendanceOk, Boolean gradeOk, PaymentsStanding payments, boolean documentsComplete,
-        Boolean correlativesOk, Optional<PrerequisiteBatchResult> prerequisites, List<ClosureAlert> alerts) {
+        Boolean correlativesOk, Optional<PrerequisiteBatchResult> prerequisites, List<ClosureAlert> alerts,
+        Optional<AppliedGradingRule> appliedRule) {
 
     public Boolean administrativeOk() {
         return switch (payments) {

@@ -111,7 +111,7 @@ describe('pilot screens accessibility (jsdom does not measure color contrast, co
       ),
       http.get(`${API}/me/program-enrollments/5/progress`, () =>
         HttpResponse.json(
-          contractObject('/me/program-enrollments/{id}/progress', { programEnrollmentId: 5, creditosAcumulados: 20, creditosRequeridos: 60, obligatoriasPendientes: [], gruposElectivos: [], hasActiveCoursework: true }),
+          contractObject('/me/program-enrollments/{id}/progress', { programEnrollmentId: 5, creditosAcumulados: 20, creditosRequeridos: 60, usesCredits: true, obligatoriasPendientes: [], gruposElectivos: [], hasActiveCoursework: true }),
         ),
       ),
       http.get(`${API}/me/regular-certificates/eligibility`, () =>

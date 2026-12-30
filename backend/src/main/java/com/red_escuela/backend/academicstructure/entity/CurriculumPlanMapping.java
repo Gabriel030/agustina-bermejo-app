@@ -3,6 +3,8 @@ package com.red_escuela.backend.academicstructure.entity;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingRow;
 import com.red_escuela.backend.academicstructure.domain.planmapping.PlanMappingStatus;
 import com.red_escuela.backend.academicstructure.domain.CurriculumPlanMappingNotEditableException;
+import com.red_escuela.backend.academicstructure.domain.PlanMappingNotSegregatedException;
+import com.red_escuela.backend.academicstructure.domain.PlanMappingNotSubmittedException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -53,6 +55,21 @@ public class CurriculumPlanMapping {
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
 
+    @Column(name = "submitted_by_id")
+    private Long submittedById;
+
+    @Column(name = "submitted_at")
+    private LocalDateTime submittedAt;
+
+    @Column(name = "returned_by_id")
+    private Long returnedById;
+
+    @Column(name = "returned_at")
+    private LocalDateTime returnedAt;
+
+    @Column(name = "returned_notes")
+    private String returnedNotes;
+
     @Column(name = "validation_snapshot")
     private String validationSnapshot;
 
@@ -84,14 +101,42 @@ public class CurriculumPlanMapping {
         return status == PlanMappingStatus.DRAFT;
     }
 
+    public boolean isSubmitted() {
+        return status == PlanMappingStatus.SUBMITTED;
+    }
+
+    public boolean isOpenDraft() {
+        return isDraft() || isSubmitted();
+    }
+
     public void replaceRows(List<PlanMappingRow> rows) {
         requireDraft();
         items.clear();
         addRows(rows);
     }
 
-    public void publish(Long publisherId, LocalDateTime now, String validation) {
+    public void submit(Long submitterId, LocalDateTime now) {
         requireDraft();
+        status = PlanMappingStatus.SUBMITTED;
+        submittedById = submitterId;
+        submittedAt = now;
+        returnedById = null;
+        returnedAt = null;
+        returnedNotes = null;
+    }
+
+    public void returnToDraft(Long returnerId, LocalDateTime now, String notes) {
+        requireSubmitted();
+        status = PlanMappingStatus.DRAFT;
+        submittedById = null;
+        submittedAt = null;
+        returnedById = returnerId;
+        returnedAt = now;
+        returnedNotes = notes;
+    }
+
+    public void publish(Long publisherId, LocalDateTime now, String validation) {
+        requirePublishableBy(publisherId);
         status = PlanMappingStatus.PUBLISHED;
         publishedById = publisherId;
         publishedAt = now;
@@ -110,6 +155,19 @@ public class CurriculumPlanMapping {
 
     private void addRows(List<PlanMappingRow> rows) {
         rows.stream().map(row -> CurriculumPlanMappingItem.of(this, row)).forEach(items::add);
+    }
+
+    public void requirePublishableBy(Long publisherId) {
+        requireSubmitted();
+        if (publisherId.equals(submittedById)) {
+            throw new PlanMappingNotSegregatedException(id);
+        }
+    }
+
+    public void requireSubmitted() {
+        if (!isSubmitted()) {
+            throw new PlanMappingNotSubmittedException(id);
+        }
     }
 
     public void requireDraft() {

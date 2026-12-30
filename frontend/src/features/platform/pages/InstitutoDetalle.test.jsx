@@ -6,6 +6,7 @@ import { Route, Routes } from 'react-router-dom';
 import { resetCircuits, setRetrySleep } from '@/api/client';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { instituteHealthStatus } from '@/test/fixtures/platformInstanceReport';
 import { InstitutoDetalle } from './InstitutoDetalle';
 
 const API = 'http://localhost:8080';
@@ -20,6 +21,8 @@ const institute = {
   appVersion: '1.42.0',
   lastSeenAt: '2026-12-18T10:00:00',
   connectionState: 'CONNECTED',
+  health: instituteHealthStatus(),
+  lastReportAt: '2026-12-18T10:00:00',
   modules: [
     { code: 'BILLING', enabled: true, mode: 'FULL', version: 3 },
     { code: 'ANALYTICS', enabled: false, mode: 'OFF', version: 1 },
@@ -133,6 +136,23 @@ describe('InstitutoDetalle', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Pedir cambio' }));
 
     expect(await within(dialog).findByText('La función ya estaba en ese estado.')).toBeInTheDocument();
+  });
+
+  it('showsTheLastReportOfTheInstanceInTheHealthTab', async () => {
+    renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Salud' }));
+
+    expect(await screen.findByRole('heading', { name: /Último reporte hace/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Servidor' })).toBeInTheDocument();
+  });
+
+  it('showsTheMetricsChartsAndTheRoutesInTheMetricsTab', async () => {
+    renderPage();
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Métricas' }));
+
+    expect(await screen.findByRole('heading', { name: 'Latencia p95' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Rango de tiempo' })).toBeInTheDocument();
+    expect(await screen.findByRole('table', { name: 'Rutas del rango elegido' })).toBeInTheDocument();
   });
 
   it('listsTheHistoryWithTheRejectedResult', async () => {

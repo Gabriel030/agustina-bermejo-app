@@ -45,7 +45,7 @@ class CommissionClosureApproverTest {
     private final CommissionClosureApprover approver = new CommissionClosureApprover(
             mock(SectionFinder.class), mock(SectionTermEndFinder.class), closureRepository,
             mock(CommissionClosureAuditRepository.class), studentRepository, exceptionRepository, locker, snapshotRecorder,
-            columnsFinder, outcomeApplier, mock(ClosureReportNumberAllocator.class), actorFinder,
+            columnsFinder, mock(ClosurePendingPublicationChecker.class), outcomeApplier, mock(ClosureReportNumberAllocator.class), actorFinder,
             mock(ApplicationEventPublisher.class), Clock.fixed(Instant.parse("2026-12-20T10:00:00Z"), ZoneOffset.UTC));
 
     private CommissionClosure closureIn(ClosureStatus status) {

@@ -75,6 +75,7 @@ Completar una fila por prueba ejecutada. Dejar «no probada» si se salteó.
 | | `BackupFailed` y `BackupMissing` | | |
 | | `RestoreTestStale` | | |
 | | `EventDeadLetterNotEmpty` | | |
+| | `FeedbackAttachmentUploadStuck` | | |
 | | `CriticalScheduledJobFailing` | | |
 | | Certificado por vencer | | |
 | | Fallo del DDNS | | |

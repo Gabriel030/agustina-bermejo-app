@@ -36,6 +36,8 @@ const INFORMATIVE_SESSIONS = alumnoOrUnknown('/alumno/reuniones-informativas');
 const PAYMENT_PROOF_BILLING = billingStaff('facturacion');
 
 export const NOTIFICATION_DESTINATIONS = {
+  PLAN_CORRECTION_STUDENT: [STUDY_PLAN_TAB],
+  PLAN_CORRECTION_PRECEPTOR: [staff(['preceptor'], 'oferta-academica')],
   SECTION_EVAL_CONFIG_PROPOSED: [forRoles(['director'], toPath('/director/aprobaciones/configuracion-evaluacion'))],
   SECTION_EVAL_CONFIG_APPROVED: [TEACHER_SECTIONS],
   SECTION_EVAL_CONFIG_REJECTED: [TEACHER_SECTIONS],
@@ -52,6 +54,7 @@ export const NOTIFICATION_DESTINATIONS = {
   ATTENDANCE_CHANGE_REQUEST_REJECTED: [docenteOrUnknown('/docente/tomar-asistencia?tab=pedidos')],
   ATTENDANCE_JUSTIFICATION_APPROVED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   ATTENDANCE_JUSTIFICATION_REJECTED: [alumno('/alumno/mis-carreras?tab=asistencia')],
+  ATTENDANCE_JUSTIFICATION_REOPENED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   GRADUATION_REQUEST_CREATED: [STUDENT_PROGRAMS],
   GRADUATION_REQUEST_PENDING_REVIEW: [
     forRoles(['administrativo'], withId(({ id, base }) => `/${base}/egresos-por-verificar/${id}`, ({ base }) => `/${base}/egresos-por-verificar`)),
@@ -74,6 +77,7 @@ export const NOTIFICATION_DESTINATIONS = {
   DIRECTOR_APPROVAL_REQUEST_REJECTED: [staff(STAFF_INTAKE, 'alumnos'), SUBJECTS_TAB],
   COURSE_WAITLIST_EXPIRED: [alumno('/alumno/mis-cursos')],
   SUSPENSION_LIFTED: [alumno('/alumno/inicio')],
+  SUSPENSION_APPLIED: [alumno('/alumno/inicio')],
   STUDENT_REACTIVATED: [alumno('/alumno/inicio')],
   SUBJECT_WITHDRAWN: [SUBJECTS_TAB],
   WAITLIST_PROMOTED: [SUBJECTS_TAB],
@@ -107,6 +111,8 @@ export const NOTIFICATION_DESTINATIONS = {
   GRADE_CORRECTED: [STUDENT_GRADES],
   GRADES_SUBMITTED_FOR_AUTHORIZATION: [forRoles(['director'], toPath('/director/aprobaciones/notas-por-publicar'))],
   GRADES_RETURNED: [TEACHER_SECTIONS],
+  PLAN_TRANSITION_BATCH_SUGGESTED: [],
+  ENROLLMENT_PLAN_TRANSITIONED: [],
   SUBJECT_APPROVAL_REVERTED: [SUBJECTS_TAB],
   SUBJECT_EQUIVALENCE_RECORDED: [STUDY_PLAN_TAB],
   SUBJECT_EQUIVALENCE_VOIDED: [STUDY_PLAN_TAB],
@@ -174,7 +180,7 @@ export const NOTIFICATION_DESTINATIONS = {
 };
 
 function grantsScreen(candidate, role, permissionCodes) {
-  return !candidate.screen || isScreenGranted(role, candidate.screen, permissionCodes);
+  return !candidate.screen || permissionCodes == null || isScreenGranted(role, candidate.screen, permissionCodes);
 }
 
 export function notificationDestination(notification, activeRole, permissionCodes = null) {

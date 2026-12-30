@@ -10,8 +10,10 @@ import { formatMoney } from '@/lib/utils';
 import { useMyModules } from '@/hooks/useMyModules';
 import { formatCredits, groupSubjectsByYear, isListedInCatalog, programSummary, subjectTag } from '@/lib/catalog';
 import { useProgramViewerStatus } from '@/features/enrollment/hooks/useCatalogViewer';
+import { OfferCampaignBanner } from '@/features/crm';
 import { CatalogBlock } from '@/features/enrollment/components/CatalogBlock';
 import { CatalogItemList } from '@/features/enrollment/components/CatalogItemList';
+import { CatalogTextSection } from '@/features/enrollment/components/CatalogTextSection';
 import {
   CatalogDetailLayout,
   CatalogDetailLoadError,
@@ -39,6 +41,7 @@ export function DetalleCarrera() {
   const planQuery = useProgramaPlanDeEstudio(id);
   const viewer = useProgramViewerStatus(id);
   const programa = programQuery.data;
+  const usesCredits = programa?.usesCredits !== false;
 
   if (programQuery.isError) {
     return (
@@ -70,6 +73,7 @@ export function DetalleCarrera() {
       backTo={CATALOG_PATH}
       hiddenNotice={viewer.state === 'PREVIEW' && !isListedInCatalog(programa) ? 'Programa no visible en el catálogo' : null}
       title={programa.name}
+      imageUrl={programa.imageUrl}
       summary={programSummary(programa)}
       action={
         <CatalogViewerAction
@@ -94,6 +98,7 @@ export function DetalleCarrera() {
         />
       }
     >
+      <OfferCampaignBanner programId={id} cohorts={cohortsQuery.data} cohortsPending={cohortsQuery.isPending} />
       {billingEnabled && (
         <CatalogBlock query={pricingQuery} resource="los precios">
           <Card className="flex flex-wrap gap-6 p-5">
@@ -113,6 +118,10 @@ export function DetalleCarrera() {
         </CatalogBlock>
       )}
 
+      <CatalogTextSection heading="Título que otorga" text={programa.awardedTitle} />
+      <CatalogTextSection heading="Perfil del egresado" text={programa.graduationProfile} />
+      <CatalogTextSection heading="Requisitos de ingreso" text={programa.admissionRequirements} />
+
       <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Plan de estudio</h2>
       <CatalogBlock query={planQuery} resource="el plan de estudio" skeletonClassName="h-40">
         {planQuery.data?.length === 0 && (
@@ -125,7 +134,7 @@ export function DetalleCarrera() {
             items={group.items.map((subject) => ({
               id: subject.id,
               title: subject.subjectName,
-              detail: formatCredits(subject.credits),
+              detail: usesCredits ? formatCredits(subject.credits) : null,
               tag: subjectTag(subject),
             }))}
           />

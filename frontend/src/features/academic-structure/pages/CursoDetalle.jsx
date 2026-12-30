@@ -18,6 +18,7 @@ import {
   useSetCourseCatalogVisibility,
 } from '@/features/academic-structure/hooks/useCourses';
 import { useTerminos } from '@/features/academic-structure/hooks/useTerminos';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 import { PanelModulo } from './PanelModulo';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
@@ -32,7 +33,7 @@ const MODULE_STATUS_CONFIG = {
   INACTIVE: { label: 'Inactivo', tone: 'neutral' },
 };
 
-function ModuleRow({ mod }) {
+function ModuleRow({ mod, courseId }) {
   const cfg = MODULE_STATUS_CONFIG[mod.status] ?? { label: mod.status, tone: 'neutral' };
   return (
     <div className="flex w-full items-center gap-4 rounded-control px-4 py-3 transition-colors hover:bg-neutral-bg/60">
@@ -49,6 +50,9 @@ function ModuleRow({ mod }) {
         )}
       </div>
       {mod.status === 'INACTIVE' && <StatusPill tone={cfg.tone}>{cfg.label}</StatusPill>}
+      <Button variant="outline" size="sm" asChild>
+        <Link to={`/administrativo/gestion-academica/cursos/${courseId}/modulos/${mod.id}/programa`}>Programa</Link>
+      </Button>
     </div>
   );
 }
@@ -203,6 +207,8 @@ export function CursoDetalle() {
           </div>
         </div>
 
+        <OfferingImageCard resource="courses" id={id} imageUrl={course.imageUrl} permission="academicstructure.manage_courses" />
+
         <Card className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -265,7 +271,7 @@ export function CursoDetalle() {
           <Card className="p-2">
             <div className="divide-y divide-neutral-bg">
               {sortedModules.map((mod) => (
-                <ModuleRow key={mod.id} mod={mod} />
+                <ModuleRow key={mod.id} mod={mod} courseId={id} />
               ))}
             </div>
           </Card>

@@ -20,7 +20,6 @@ import com.red_escuela.backend.shared.time.ApplicationTime;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import com.red_escuela.backend.testsupport.IdentityBoundarySpyBeans;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -37,7 +36,6 @@ import static org.mockito.Mockito.reset;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@IdentityBoundarySpyBeans
 class AuthTransactionBoundaryIT extends AbstractIntegrationTest {
 
     private static final String USERNAME = "tx.boundary";

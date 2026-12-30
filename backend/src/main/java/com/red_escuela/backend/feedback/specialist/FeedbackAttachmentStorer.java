@@ -28,11 +28,11 @@ public class FeedbackAttachmentStorer {
         this.feedbackAttachmentRepository = feedbackAttachmentRepository;
     }
 
-    public void storeImagesOf(UUID submissionId, List<MultipartFile> images) {
-        IntStream.range(0, images.size()).forEach(index -> storeImage(submissionId, (short) (index + 1), images.get(index)));
+    public List<FeedbackAttachment> storeImagesOf(UUID submissionId, List<MultipartFile> images) {
+        return IntStream.range(0, images.size()).mapToObj(index -> storeImage(submissionId, (short) (index + 1), images.get(index))).toList();
     }
 
-    private void storeImage(UUID submissionId, short position, MultipartFile image) {
+    private FeedbackAttachment storeImage(UUID submissionId, short position, MultipartFile image) {
         StoredFeedbackImage storedImage = storeOnDisk(submissionId, image);
         transactionBoundFileCleanup.deleteIfRolledBack(storedImage.relativePath());
         FeedbackAttachment attachment = FeedbackAttachment.builder()
@@ -43,7 +43,7 @@ public class FeedbackAttachmentStorer {
                 .sizeBytes(storedImage.sizeBytes())
                 .sha256(storedImage.sha256())
                 .build();
-        feedbackAttachmentRepository.save(attachment);
+        return feedbackAttachmentRepository.save(attachment);
     }
 
     private StoredFeedbackImage storeOnDisk(UUID submissionId, MultipartFile image) {

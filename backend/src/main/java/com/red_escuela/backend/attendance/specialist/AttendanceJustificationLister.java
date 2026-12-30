@@ -1,5 +1,7 @@
 package com.red_escuela.backend.attendance.specialist;
 
+import com.red_escuela.backend.attendance.domain.AttendanceDecisionRevertWindow;
+import com.red_escuela.backend.shared.time.ApplicationTime;
 import com.red_escuela.backend.attendance.dto.AttendanceJustificationPage;
 import com.red_escuela.backend.attendance.dto.AttendanceJustificationResponse;
 import com.red_escuela.backend.attendance.entity.Attendance;
@@ -26,14 +28,22 @@ public class AttendanceJustificationLister {
 
     @Transactional(readOnly = true)
     public AttendanceJustificationPage listByStatus(AttendanceJustificationStatus status, int page, int size) {
-        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE),
-                Sort.by("classDate").ascending().and(Sort.by("id").ascending()));
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE), sortFor(status));
         Page<Attendance> found = switch (status) {
             case PENDING -> attendanceRepository.findByStatus(AttendanceStatus.JUSTIFICATION_PENDING, pageable);
             case APPROVED -> attendanceRepository.findByStatusAndJustificationReasonIsNotNull(AttendanceStatus.JUSTIFIED, pageable);
             case REJECTED -> attendanceRepository.findByStatusAndJustificationRejectionReasonIsNotNull(AttendanceStatus.ABSENT, pageable);
         };
         return new AttendanceJustificationPage(found.getContent().stream().map(a -> toResponse(a, status)).toList(), found.getTotalElements());
+    }
+
+    private Sort sortFor(AttendanceJustificationStatus status) {
+        Sort order = switch (status) {
+            case PENDING -> Sort.by("classDate").ascending();
+            case APPROVED -> Sort.by("justifiedAt").descending();
+            case REJECTED -> Sort.by("justificationRejectedAt").descending();
+        };
+        return order.and(Sort.by("id").ascending());
     }
 
     private AttendanceJustificationResponse toResponse(Attendance attendance, AttendanceJustificationStatus status) {
@@ -47,8 +57,13 @@ public class AttendanceJustificationLister {
                 : attendance.getCourseSubjectSectionEnrollment().getCourseSubjectSection().getCode();
         var decidedAt = status == AttendanceJustificationStatus.REJECTED ? attendance.getJustificationRejectedAt()
                 : status == AttendanceJustificationStatus.APPROVED ? attendance.getJustifiedAt() : null;
+        var decidedBy = status == AttendanceJustificationStatus.APPROVED ? attendance.getJustifiedBy() : null;
         return new AttendanceJustificationResponse(attendance.getId(), student.getName() + " " + student.getLastname(), subjectName,
                 sectionName, attendance.getClassDate(), attendance.getJustificationReason(), attendance.getJustificationAttachmentUrl(),
-                status.name(), attendance.getJustificationRejectionReason(), decidedAt, sectionCode);
+                status.name(), attendance.getJustificationRejectionReason(), decidedAt, sectionCode,
+                decidedBy == null ? null : decidedBy.getName() + " " + decidedBy.getLastname(),
+                AttendanceDecisionRevertWindow.isOpen(decidedAt, ApplicationTime.today()),
+                AttendanceDecisionRevertWindow.lastRevertibleDay(decidedAt),
+                attendance.isJustificationRecordedByStaff());
     }
 }

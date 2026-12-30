@@ -8,20 +8,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class ExpectedGraduationDateResolver {
 
-    private static final int MONTHS_PER_YEAR = 12;
-
     private final CurriculumPlanFinder curriculumPlanFinder;
 
     public ExpectedGraduationDateResolver(CurriculumPlanFinder curriculumPlanFinder) {
         this.curriculumPlanFinder = curriculumPlanFinder;
     }
 
-    public Optional<LocalDate> resolve(LocalDate cohortStart, Long planId) {
-        Integer totalYears = curriculumPlanFinder.findOrThrow(planId).totalYears();
-        if (cohortStart == null || totalYears == null) {
-            return Optional.empty();
-        }
-        LocalDate expectedGraduationOn = cohortStart.plusMonths((long) totalYears * MONTHS_PER_YEAR).minusDays(1);
-        return Optional.of(expectedGraduationOn);
+    public Optional<LocalDate> resolve(LocalDate recorded, LocalDate cohortStart, Long planId) {
+        return Optional.ofNullable(recorded)
+                .or(() -> curriculumPlanFinder.expectedGraduationOn(planId, cohortStart));
     }
 }

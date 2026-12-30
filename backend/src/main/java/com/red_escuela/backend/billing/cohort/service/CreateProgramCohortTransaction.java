@@ -66,7 +66,7 @@ public class CreateProgramCohortTransaction {
         Percentage requested = request.entryFeeDiscountPercent() != null ? request.entryFeeDiscountPercent() : defaultDiscount;
         LocalDate today = LocalDate.now(clock);
         ConfigurationTopic topic = ConfigurationTopic.ofCohortEntry(saved.id());
-        boolean proposalRequired = !requested.equals(defaultDiscount) && !actorResolver.currentActorIsDirectorOrSubdirector();
+        boolean proposalRequired = !requested.equals(defaultDiscount) && !actorResolver.currentActorAppliesPricingAndConfigurationWithoutApproval();
         Percentage published = proposalRequired ? defaultDiscount : requested;
         if (published.points().signum() > 0) {
             publisher.publishVersion(topic, new CohortEntryDiscount(published), today, INITIAL_VERSION_REASON, actorId);

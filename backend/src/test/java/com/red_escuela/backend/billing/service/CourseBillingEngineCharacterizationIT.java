@@ -12,6 +12,7 @@ import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
 import com.red_escuela.backend.billing.run.service.CreateAdHocInvoiceForCourseEnrollmentTransaction;
+import com.red_escuela.backend.billing.simulation.domain.HypotheticalPayment;
 import com.red_escuela.backend.billing.simulation.service.FeeSimulationService;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
@@ -141,7 +142,7 @@ class CourseBillingEngineCharacterizationIT extends AbstractIntegrationTest {
         Enrolled enrolled = enrolledInRunningCourse();
 
         var preview = rowProcessor.previewCourseEnrollmentIssuance(enrolled.enrollmentId(), APRIL, TODAY, TODAY);
-        var simulation = simulationService.simulateCourseEnrollmentMonth(enrolled.enrollmentId(), APRIL);
+        var simulation = simulationService.simulateCourseEnrollmentMonth(enrolled.enrollmentId(), APRIL, HypotheticalPayment.none());
         var report = rowProcessor.reportCourseEnrollmentIssuance(enrolled.enrollmentId(), APRIL, TODAY);
 
         assertThat(report.issuedInvoiceIds()).hasSize(1);

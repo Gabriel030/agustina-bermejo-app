@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.api;
 
+import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.repository.PersonRepository;
@@ -19,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class StaffSearchReader {
 
     private final PersonRepository personRepository;
-    private static final Set<String> STAFF_ROLES = Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR");
 
     private final RoleManagementFinder roleManagementFinder;
 
@@ -41,12 +41,11 @@ public class StaffSearchReader {
     }
 
     private Set<String> visibleRolesForCurrentActor() {
-        Long actorId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
-        Person actor = personRepository.findById(actorId).orElseThrow();
-        return roleManagementFinder.visibleRoleNames(actor.getRoles().stream().map(Role::getName).toList());
+        return roleManagementFinder.visibleRoleNames(
+                AuthenticatedRoles.namesOf(SecurityContextHolder.getContext().getAuthentication()));
     }
 
     private String staffRoleOf(Person person) {
-        return person.getRoles().stream().map(Role::getName).filter(STAFF_ROLES::contains).findFirst().orElse(null);
+        return person.getRoles().stream().filter(Role::isAssignableStaff).map(Role::getName).findFirst().orElse(null);
     }
 }

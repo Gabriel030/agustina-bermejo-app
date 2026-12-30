@@ -1,6 +1,6 @@
 package com.red_escuela.backend.billing.authorization.domain;
 
-import com.red_escuela.backend.billing.operation.AuthorizationRole;
+import com.red_escuela.backend.billing.operation.AuthorizationPermission;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ class AuthorizationRequestTest {
     private static final Instant T1 = Instant.parse("2026-10-08T10:00:00Z");
 
     private AuthorizationRequest openRequest() {
-        return AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}", AuthorizationRole.DIRECTOR, "why",
+        return AuthorizationRequest.open(BillingOperationType.CREATE_LATE_PAYMENT_SETTINGS, "{}", AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "why",
                 1L, LocalDate.of(2026, 12, 1), T0);
     }
 

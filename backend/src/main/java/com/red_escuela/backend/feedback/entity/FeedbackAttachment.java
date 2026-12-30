@@ -14,6 +14,7 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -44,6 +45,9 @@ public class FeedbackAttachment {
 
     @Column(name = "size_bytes", nullable = false, updatable = false)
     private int sizeBytes;
+
+    @Column(name = "uploaded_at")
+    private Instant uploadedAt;
 
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "sha256", nullable = false, updatable = false, length = 64)

@@ -70,6 +70,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
@@ -128,7 +129,7 @@ class ProgramEnrollmentRulesTest {
         student.setId(7L);
         program = new Program();
         program.setId(4L);
-        lenient().when(curriculumPlanEnrollmentLock.lockOpenForNewStudents(21L)).thenReturn(PLAN);
+        lenient().when(curriculumPlanEnrollmentLock.lockOpenForNewStudentsStarting(eq(21L), any())).thenReturn(PLAN);
     }
 
     private ProgramCohort cohort(LocalDate start, LocalDate end) {
@@ -202,7 +203,7 @@ class ProgramEnrollmentRulesTest {
     void enrollFailsWhenThePlanOfTheCohortIsNotOpenForNewStudents() {
         givenStudentAndProgram();
         givenOpenCohort();
-        when(curriculumPlanEnrollmentLock.lockOpenForNewStudents(21L))
+        when(curriculumPlanEnrollmentLock.lockOpenForNewStudentsStarting(eq(21L), any()))
                 .thenThrow(new CurriculumPlanNotOpenForNewStudentsException(21L));
 
         assertThatThrownBy(() -> service.enroll(7L, new CreateProgramEnrollmentRequest(4L, 9L)))

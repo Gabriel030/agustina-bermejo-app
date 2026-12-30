@@ -4,7 +4,7 @@ section: students
 roles: [preceptor, administrativo, subdirector, director]
 status: publicado
 screens: ["alumnos", "alumnos/:id", "alumnos/nuevo", "oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos"]
-last_review: 2026-12-21
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -28,7 +28,10 @@ El **Padrón de alumnos** lista a todos; el legajo muestra la ficha completa de 
 
 ## Reglas
 
-- En **Académico** ves créditos, promedio, condición y, por materia, si es elegible para egresar.
+- En el listado y en la ficha se ve el estado de la cuenta: **Cuenta activa**, **Invitación pendiente** (tiene una contraseña temporal vigente) o **Nunca ingresó**.
+- A quien todavía no activó la cuenta se le puede tocar **Reenviar invitación**. Si tiene el email sin verificar, **Reenviar verificación**.
+
+- En **Académico** ves créditos (o las obligatorias pendientes, si la carrera no usa créditos), promedio, condición y, por materia, si es elegible para egresar.
 - Una materia puede figurar como **Promocionada · falta aprobar**: queda pendiente mientras falte aprobar una correlativa. Se aprueba sola cuando se aprueba esa correlativa.
 - Pendiente de #1775: la promoción pendiente vence a los 5 años por defecto (configurable). Esta frase no vale hasta que se mergee ese PR.
 - Un alumno menor de edad lleva la marca **Menor de edad**.

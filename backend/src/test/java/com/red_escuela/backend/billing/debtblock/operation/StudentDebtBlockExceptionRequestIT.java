@@ -110,10 +110,10 @@ class StudentDebtBlockExceptionRequestIT extends AbstractStudentDiscountIssuingI
 
         DebtBlockExceptionPendingAuthorizationResponse response = requestAsStudent(learner);
 
-        Map<String, Object> request = jdbc.queryForMap("select requested_by_id, status, required_role, reason from authorization_request where id = ?", response.authorizationRequestId());
+        Map<String, Object> request = jdbc.queryForMap("select requested_by_id, status, required_permission, reason from authorization_request where id = ?", response.authorizationRequestId());
         assertThat(request.get("requested_by_id")).isEqualTo(personIdOf(learner.studentId()));
         assertThat(request.get("status")).isEqualTo("PENDING");
-        assertThat(request.get("required_role")).isEqualTo("DIRECTOR");
+        assertThat(request.get("required_permission")).isEqualTo("billing.decide_authorization_request");
         assertThat(request.get("reason")).isEqualTo("Estoy armando un plan de pagos");
         assertThat(jdbc.queryForObject("select count(*) from debt_block_exception where student_id = ?", Long.class, learner.studentId())).isZero();
         DebtBlockExceptionRequestStateResponse state = stateOf(learner);

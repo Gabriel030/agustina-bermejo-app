@@ -17,6 +17,10 @@ public record EffectiveModules(BillingMode billingMode, FeatureSnapshot snapshot
         return snapshot.isEnabled(FeatureCode.CRM);
     }
 
+    public boolean chatEnabled() {
+        return snapshot.isEnabled(FeatureCode.CHAT);
+    }
+
     public boolean availableWithBilling(FeatureCode code) {
         return billingEnabled() && snapshot.isEnabled(code);
     }

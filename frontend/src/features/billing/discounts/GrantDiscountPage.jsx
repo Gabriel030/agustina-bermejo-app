@@ -33,6 +33,7 @@ import {
   previewReady,
   validateGrantValues,
 } from './grantForm';
+import { useCan } from '@/hooks/useCan';
 
 const TYPE_OPTIONS = [
   { value: 'INDIVIDUAL', label: 'Descuento individual' },
@@ -61,7 +62,7 @@ export function GrantDiscountPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
-  const isDirector = roleBase === 'director';
+  const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
   const studentPath = `/${roleBase}/alumnos/${studentId}?view=financiero`;
   const enrollment = useMemo(() => parseEnrollmentKey(searchParams.get('enrollment')), [searchParams]);
 
@@ -101,7 +102,7 @@ export function GrantDiscountPage() {
     label: appliesToLabel(type),
   }));
   const fieldError = (field) => (showErrors ? errors[field] : undefined);
-  const noun = isDirector ? 'Otorgar descuento' : 'Proponer descuento';
+  const noun = appliesDirectly ? 'Otorgar descuento' : 'Proponer descuento';
 
   function update(field, value) {
     setValues((current) => applyGrantChange(current, field, value));
@@ -247,7 +248,7 @@ export function GrantDiscountPage() {
                 <Link to={studentPath}>Cancelar</Link>
               </Button>
               <Button type="submit" variant="primary" loading={mutation.isPending}>
-                {isDirector ? 'Otorgar descuento' : 'Enviar al ADMIN'}
+                {appliesDirectly ? 'Otorgar descuento' : 'Enviar al ADMIN'}
               </Button>
             </div>
           </form>
@@ -255,7 +256,7 @@ export function GrantDiscountPage() {
 
         <aside className="flex flex-col gap-4">
           <GrantEffectPanel preview={preview} values={values} isLoading={previewQuery.isFetching || !settled} isReady={ready} isError={previewQuery.isError} error={previewQuery.error} onRetry={previewQuery.refetch} />
-          {!isDirector && (
+          {!appliesDirectly && (
             <p className="rounded-card bg-neutral-bg px-4 py-3 text-sm text-ink-soft">
               Queda pendiente hasta que el ADMIN lo apruebe. Si nadie decide antes del primer día del período de inicio, la propuesta vence.
             </p>

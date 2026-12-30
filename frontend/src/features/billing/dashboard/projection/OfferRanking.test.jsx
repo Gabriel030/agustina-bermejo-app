@@ -35,7 +35,7 @@ describe('OfferRanking', () => {
     await screen.findByRole('heading', { name: 'Qué más aporta' });
     await waitFor(() => expect(offerNames()).toEqual(['Tecnicatura en Programación', 'Logística y Transporte', 'Seguridad e Higiene']));
     const firstRow = within(rankingTable()).getAllByRole('row')[1];
-    expect(within(firstRow).getByText(/ %$/)).toBeInTheDocument();
+    expect(within(firstRow).getAllByRole('cell')[4]).toHaveTextContent(/ %$/);
     expect(screen.getByText('Tocá una fila para ver su proyección mensual en el gráfico de arriba.')).toBeInTheDocument();
   });
 
@@ -76,5 +76,29 @@ describe('OfferRanking', () => {
     await user.click(back);
     expect(await screen.findByLabelText(/^Ingresos por mes: cobrado/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Volver al total/ })).not.toBeInTheDocument();
+  });
+
+  it('given the ranking, when it loads, then each row shows its students and the change against the previous months', async () => {
+    renderWithProviders(<ProjectionTab filters={FILTERS} />);
+    await waitFor(() => expect(offerNames()).toHaveLength(3));
+
+    const [program, logistics] = within(rankingTable()).getAllByRole('row').slice(1);
+    const programCells = within(program).getAllByRole('cell');
+    expect(programCells[1]).toHaveTextContent('42');
+    expect(programCells[2]).toHaveTextContent('40');
+    expect(within(program).getByText(/▲/)).toBeInTheDocument();
+    expect(within(logistics).getByText(/▼/)).toBeInTheDocument();
+  });
+
+  it('given an offer without history, when the courses are listed, then its change reads a dash', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ProjectionTab filters={FILTERS} />);
+    await waitFor(() => expect(offerNames()).toHaveLength(3));
+
+    await user.click(screen.getByRole('button', { name: /Cursos/ }));
+
+    await waitFor(() => expect(offerNames()).toEqual(['Inglés', 'Excel avanzado']));
+    const excel = within(rankingTable()).getAllByRole('row')[2];
+    expect(within(excel).getAllByRole('cell')[5]).toHaveTextContent('—');
   });
 });

@@ -22,3 +22,4 @@ export { DEBT_BLOCK_CONTEXT_LABELS } from './debt-block/debtBlockLabels';
 export { PAYMENT_STANDING_CONFIG } from './paymentStanding';
 export { OwnBillingRecipientTab } from './recipient/OwnBillingRecipientTab';
 export { StudentBillingRecipientSection } from './recipient/StudentBillingRecipientSection';
+export { TERMS_MAX_LENGTH, TERMS_MIN_LENGTH, isTermsTextValid } from './annual-upfront/terms/annualTerms';

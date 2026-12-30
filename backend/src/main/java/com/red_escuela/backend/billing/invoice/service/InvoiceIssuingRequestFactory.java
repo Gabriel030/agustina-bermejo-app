@@ -52,8 +52,8 @@ public final class InvoiceIssuingRequestFactory {
                 selection == null ? null : selection.getId(), planned.templateId(), planned.slot(), false, null, null, null, null, null, requestedBy);
     }
 
-    public static InvoiceIssuingRequest createCourseEnrollmentRequest(CourseEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
-                                                                      InvoiceIssuingReason reason) {
+    public static InvoiceIssuingRequest createCourseEnrollmentRequest(CourseEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned) {
+        InvoiceIssuingReason reason = planned.upfront() ? InvoiceIssuingReason.COURSE_UPFRONT_RUN : InvoiceIssuingReason.COURSE_MONTHLY_RUN;
         return new InvoiceIssuingRequest(enrollment.studentId(), null, enrollment.id(), null, enrollment.courseId(), null,
                 FeeType.MONTHLY_INSTALLMENT, planned.period(), planned.dueDate(), planned.priceDate(), reason, selection == null ? null : selection.getId(),
                 null, null, false, null, null, null, null, null, actor());

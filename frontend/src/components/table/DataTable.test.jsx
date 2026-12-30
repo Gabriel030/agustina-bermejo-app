@@ -541,3 +541,62 @@ describe('DataTable standard box and rows', () => {
     expect(onRetry).toHaveBeenCalled();
   });
 });
+
+describe('DataTable clickable rows', () => {
+  const menuColumns = [
+    ...columns,
+    { id: 'actions', header: '', enableSorting: false, cell: () => <button type="button">Editar</button> },
+  ];
+
+  it('opensTheRowWithEnterAndSpace', async () => {
+    const onRowClick = vi.fn();
+    const user = userEvent.setup();
+    renderTable({ onRowClick });
+
+    screen.getByRole('row', { name: /Beta/ }).focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+
+    expect(onRowClick).toHaveBeenCalledTimes(2);
+    expect(onRowClick).toHaveBeenLastCalledWith(data[0]);
+  });
+
+  it('doesNotOpenTheRowFromAButtonInsideIt', async () => {
+    const onRowClick = vi.fn();
+    const user = userEvent.setup();
+    renderTable({ columns: menuColumns, onRowClick });
+
+    const button = within(screen.getByRole('row', { name: /Beta/ })).getByRole('button', { name: 'Editar' });
+    await user.click(button);
+    button.focus();
+    await user.keyboard('{Enter}');
+
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it('leavesRowsWithoutDestinationInert', async () => {
+    const onRowClick = vi.fn();
+    const user = userEvent.setup();
+    renderTable({ onRowClick, isRowClickable: (row) => row.status === 'A' });
+
+    const inert = screen.getByRole('row', { name: /Alfa/ });
+    await user.click(within(inert).getByText('Alfa'));
+
+    expect(inert).not.toHaveAttribute('tabindex');
+    expect(screen.getByRole('row', { name: /Beta/ })).toHaveAttribute('tabindex', '0');
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+});
+
+describe('DataTable cards without a title column', () => {
+  it('still shows the chevron on clickable cards', () => {
+    const columns = [{ id: 'name', header: 'Name', accessorKey: 'name' }];
+    const viewport = window.matchMedia;
+    window.matchMedia = (query) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} });
+
+    const { container } = render(<DataTable columns={columns} data={[{ name: 'Row' }]} getRowId={(row) => row.name} onRowClick={() => {}} />);
+
+    expect(container.querySelector('svg')).not.toBeNull();
+    window.matchMedia = viewport;
+  });
+});

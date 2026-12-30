@@ -47,6 +47,16 @@ describe('NotificationBell', () => {
     expect(bell).not.toHaveTextContent('12');
   });
 
+  it('spans the phone screen minus equal side margins and keeps a fixed width from sm up', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(`${API}/me/notifications`, () => HttpResponse.json(pageOf([]))));
+    renderWithProviders(<NotificationBell />);
+
+    await user.click(await screen.findByRole('button', { name: 'Notificaciones' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Notificaciones' })).toHaveClass('w-[calc(100vw-2rem)]', 'sm:w-[22rem]');
+  });
+
   it('is named just Notificaciones when everything is read', async () => {
     server.use(http.get(`${API}/me/notifications`, () => HttpResponse.json(pageOf([]))));
     renderWithProviders(<NotificationBell />);

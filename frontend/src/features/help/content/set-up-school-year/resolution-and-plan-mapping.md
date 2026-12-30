@@ -2,7 +2,7 @@
 title: Cargar la resolución y mapear el plan nuevo
 section: set-up-school-year
 roles: [administrativo, director]
-status: borrador
+status: publicado
 screens: ["gestion-academica/planes/:planId/resolucion"]
 last_review: 2026-12-23
 ---
@@ -28,7 +28,7 @@ Cuando dos materias vigentes se convierten en una sola, la tabla muestra un bloq
 
 ## Reglas
 
-- El chequeo previo advierte, pero solo los créditos bloquean: si las materias no alcanzan los créditos requeridos, el plan no se puede activar.
+- El chequeo previo advierte, pero solo los créditos bloquean: si las materias no alcanzan los créditos requeridos, el plan no se puede activar. Una carrera «Sin créditos» no tiene ese bloqueo.
 - **Guardar cambios** guarda el borrador. **Recalcular propuestas** vuelve a calcular los tipos sugeridos.
 - **Publicar mapeo** solo se habilita cuando no quedan errores.
 - Publicar no cambia de plan a ningún alumno: solo habilita la vista previa y el pase.

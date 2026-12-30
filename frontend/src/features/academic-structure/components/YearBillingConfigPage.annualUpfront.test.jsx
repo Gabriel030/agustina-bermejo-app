@@ -182,9 +182,50 @@ describe('YearBillingConfigPage annual upfront block', () => {
 
     expect(screen.getAllByRole('heading', { name: 'Qué va a pasar' })).toHaveLength(1);
     expect(screen.getByText('Se cierra la definición actual del pago anual (12 %).')).toBeInTheDocument();
-    expect(screen.getByText('Rige la nueva definición con 14 % y términos en versión nueva.')).toBeInTheDocument();
+    expect(screen.getByText('Rige la nueva definición con 14 %.')).toBeInTheDocument();
+    expect(screen.queryByText(/Se publica una versión nueva de los términos/)).not.toBeInTheDocument();
     expect(screen.getByText('Último día para pedir el pago anual.')).toBeInTheDocument();
     expect(screen.getByText('28/02/2027')).toBeInTheDocument();
+  });
+
+  it('given the new terms field, when the percent has not changed, then it is empty and disabled', async () => {
+    mockAnnualUpfront();
+    renderPage();
+
+    const terms = await screen.findByLabelText('Términos nuevos (opcional)');
+    expect(terms).toHaveValue('');
+    expect(terms).toBeDisabled();
+    expect(screen.getByText('Solo se publica cuando cambia el descuento.')).toBeInTheDocument();
+  });
+
+  it('given a changed percent and terms text shorter than 50 characters, when reviewing, then the review stays blocked and the field says why', async () => {
+    mockAnnualUpfront();
+    const user = userEvent.setup();
+    renderPage();
+
+    const percent = await screen.findByLabelText('Descuento');
+    await user.clear(percent);
+    await user.type(percent, '14');
+    const terms = screen.getByLabelText('Términos nuevos (opcional)');
+    await user.type(terms, 'a'.repeat(49));
+
+    expect(await screen.findByText('Los términos nuevos van de 50 a 20000 caracteres.')).toBeInTheDocument();
+    expect(screen.getByText('49 caracteres (de 50 a 20000)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar cambios' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('given a changed percent and valid terms text, when confirming, then the timeline says a new terms version is published', async () => {
+    mockAnnualUpfront();
+    const user = userEvent.setup();
+    renderPage();
+
+    const percent = await screen.findByLabelText('Descuento');
+    await user.clear(percent);
+    await user.type(percent, '14');
+    await user.type(screen.getByLabelText('Términos nuevos (opcional)'), 'a'.repeat(50));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+
+    expect(screen.getByText('Se publica una versión nueva de los términos. Quien aceptó la anterior y todavía no pidió el pago anual tendrá que aceptar la nueva.')).toBeInTheDocument();
   });
 
   it('given the annual upfront terms, when opening the info tip, then shows the terms and who receives it in separate blocks', async () => {
@@ -195,7 +236,7 @@ describe('YearBillingConfigPage annual upfront block', () => {
     await user.click(await screen.findByRole('button', { name: 'Términos vigentes y quién lo recibe' }));
 
     expect(await screen.findByText('Términos vigentes: versión 3')).toBeInTheDocument();
-    expect(screen.getByText('Si cambia el porcentaje o la fecha, se publica una versión nueva.')).toBeInTheDocument();
+    expect(screen.getByText('Para publicar una versión nueva, completá «Términos nuevos» al cambiar el descuento.')).toBeInTheDocument();
     expect(screen.getByText('Quién lo recibe')).toBeInTheDocument();
     expect(screen.getByText('No se ofrece a quien tiene beca vigente ni deuda vencida.')).toBeInTheDocument();
   });

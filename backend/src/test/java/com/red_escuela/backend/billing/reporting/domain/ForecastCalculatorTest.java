@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Tag;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import com.red_escuela.backend.shared.domain.InvalidPercentageException;
 import com.red_escuela.backend.shared.domain.NegativeMoneyAmountException;
+import com.red_escuela.backend.shared.domain.Percentage;
+import com.red_escuela.backend.shared.domain.SignedPercentage;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -218,6 +220,141 @@ class ForecastCalculatorTest {
         assertThatThrownBy(() -> calculator.calculateForecast(inputWith(ceiling(), 2, List.of(), List.of(), List.of(),
                 List.of(new ForecastPossibleFact(ForecastPossibleFact.UNPAID_REQUEST, 1, usd("1"))))))
                 .isInstanceOf(CurrencyMismatchException.class);
+    }
+
+    @Test
+    void noEnrollmentEndingYieldsEmptyEndings() {
+        ForecastResult result = calculator.calculateForecast(input(ceiling(), 3, List.of(chargeOf(1L, PROGRAMMING, FROM, "100"), chargeOf(1L, PROGRAMMING, JAN, "100"),
+                chargeOf(1L, PROGRAMMING, FEB, "100"))));
+
+        assertThat(result.endings().people()).isZero();
+        assertThat(result.endings().monthlyAmount()).isEqualTo(ars("0"));
+        assertThat(result.endings().firstMonth()).isEmpty();
+    }
+
+    @Test
+    void enrollmentWithoutChargeInTheLastMonthEndsAndItsLastChargeIsWhatStopsBeingCollected() {
+        ForecastResult result = calculator.calculateForecast(input(assumptions("10", "0", true), 3, List.of(
+                chargeOf(1L, PROGRAMMING, FROM, "100"), chargeOf(1L, PROGRAMMING, JAN, "120"),
+                chargeOf(2L, PROGRAMMING, FROM, "100"), chargeOf(2L, PROGRAMMING, JAN, "100"), chargeOf(2L, PROGRAMMING, FEB, "100"))));
+
+        assertThat(result.endings().people()).isEqualTo(1);
+        assertThat(result.endings().monthlyAmount()).isEqualTo(ars("120"));
+        assertThat(result.endings().firstMonth()).contains(FEB);
+    }
+
+    @Test
+    void endingsAddUpEveryEnrollmentAndReportTheEarliestFirstMonth() {
+        ForecastResult result = calculator.calculateForecast(input(ceiling(), 3, List.of(
+                chargeOf(1L, PROGRAMMING, FROM, "100"),
+                chargeOf(2L, ENGLISH, FROM, "50"), chargeOf(2L, ENGLISH, JAN, "70"),
+                chargeOf(3L, PROGRAMMING, FEB, "10"))));
+
+        assertThat(result.endings().people()).isEqualTo(2);
+        assertThat(result.endings().monthlyAmount()).isEqualTo(ars("170"));
+        assertThat(result.endings().firstMonth()).contains(JAN);
+    }
+
+    @Test
+    void increaseMultipliesProjectedChargesFromTheChosenMonthOnly() {
+        ForecastAssumptions increase = ceiling().withIncrease(Percentage.ofPoints(new BigDecimal("10")), JAN);
+
+        ForecastResult result = calculator.calculateForecast(input(increase, 3, List.of(charge(PROGRAMMING, FROM, "1000"), charge(PROGRAMMING, JAN, "1000"),
+                charge(PROGRAMMING, FEB, "1000"))));
+
+        assertThat(amountOf(result.projected(), FROM)).isEqualTo(ars("1000"));
+        assertThat(amountOf(result.projected(), JAN)).isEqualTo(ars("1100"));
+        assertThat(amountOf(result.projected(), FEB)).isEqualTo(ars("1100"));
+        assertThat(result.assumptions().increaseFrom()).contains(JAN);
+    }
+
+    @Test
+    void increaseDoesNotTouchPaidNorIssuedLayers() {
+        ForecastAssumptions increase = ceiling().withIncrease(Percentage.ofPoints(new BigDecimal("50")), FROM);
+
+        ForecastResult result = calculator.calculateForecast(inputWith(increase, 2, List.of(new ForecastPaidFact(FROM, ars("200"))),
+                List.of(new ForecastIssuedFact(LocalDate.of(2027, 1, 10), ars("300"))), List.of(), List.of()));
+
+        assertThat(sumOf(result.paid())).isEqualTo(ars("200"));
+        assertThat(sumOf(result.issued())).isEqualTo(ars("300"));
+    }
+
+    @Test
+    void increaseCombinesWithMoraOnTheSameCharge() {
+        ForecastAssumptions combined = assumptions("10", "0", true).withIncrease(Percentage.ofPoints(new BigDecimal("20")), FROM);
+
+        ForecastResult result = calculator.calculateForecast(input(combined, 1, List.of(charge(PROGRAMMING, FROM, "1000"))));
+
+        assertThat(amountOf(result.projected(), FROM)).isEqualTo(ars("1080"));
+    }
+
+    @Test
+    void yearlyDropLeavesTheGivenShareOfStudentsAtTheEleventhMonth() {
+        ForecastAssumptions yearly = ceiling().withYearlyDrop(Percentage.ofPoints(new BigDecimal("40")));
+        YearMonth eleventh = FROM.plusMonths(11);
+
+        ForecastResult result = calculator.calculateForecast(input(yearly, 12, List.of(charge(PROGRAMMING, FROM, "1000"), charge(PROGRAMMING, eleventh, "1000"))));
+
+        assertThat(amountOf(result.projected(), FROM)).isEqualTo(ars("1000"));
+        assertThat(amountOf(result.projected(), eleventh).amount()).isBetween(new BigDecimal("599.00"), new BigDecimal("600.00"));
+        assertThat(result.assumptions().dropPercentYear()).contains(Percentage.ofPoints(new BigDecimal("40")));
+        assertThat(result.ceiling()).isFalse();
+    }
+
+    @Test
+    void yearlyDropOfOneHundredPercentZeroesEveryMonthAfterTheFirst() {
+        ForecastAssumptions yearly = ceiling().withYearlyDrop(Percentage.ofPoints(new BigDecimal("100")));
+
+        ForecastResult result = calculator.calculateForecast(input(yearly, 2, List.of(charge(PROGRAMMING, FROM, "1000"), charge(PROGRAMMING, JAN, "1000"))));
+
+        assertThat(amountOf(result.projected(), FROM)).isEqualTo(ars("1000"));
+        assertThat(amountOf(result.projected(), JAN)).isEqualTo(ars("0"));
+    }
+
+    @Test
+    void offerCountsActiveStudentsAndThoseWithTheEnrollmentFeeSettled() {
+        List<ForecastEnrollmentStanding> standings = List.of(new ForecastEnrollmentStanding(PROGRAMMING, 1L, true), new ForecastEnrollmentStanding(PROGRAMMING, 2L, false),
+                new ForecastEnrollmentStanding(PROGRAMMING, 3L, true), new ForecastEnrollmentStanding(ENGLISH, 4L, true));
+
+        ForecastResult result = calculator.calculateForecast(inputWithOffers(ceiling(), 2, List.of(chargeOf(1L, PROGRAMMING, FROM, "100"), chargeOf(4L, ENGLISH, FROM, "50")),
+                standings, List.of()));
+
+        ForecastOfferProjection programming = result.byOffer().stream().filter(offer -> offer.offer().equals(PROGRAMMING)).findFirst().orElseThrow();
+        ForecastOfferProjection english = result.byOffer().stream().filter(offer -> offer.offer().equals(ENGLISH)).findFirst().orElseThrow();
+        assertThat(programming.activeStudents()).isEqualTo(3);
+        assertThat(programming.enrollmentFeePaidStudents()).isEqualTo(2);
+        assertThat(english.activeStudents()).isEqualTo(1);
+        assertThat(english.enrollmentFeePaidStudents()).isEqualTo(1);
+    }
+
+    @Test
+    void offerComparesProjectedAgainstThePreviousTwelveMonthsPaid() {
+        ForecastResult result = calculator.calculateForecast(inputWithOffers(ceiling(), 2, List.of(chargeOf(1L, PROGRAMMING, FROM, "150"), chargeOf(2L, ENGLISH, FROM, "40")),
+                List.of(), List.of(new ForecastOfferPaidFact(PROGRAMMING, ars("100")), new ForecastOfferPaidFact(ENGLISH, ars("80")),
+                        new ForecastOfferPaidFact(PROGRAMMING, ars("0.00")))));
+
+        ForecastOfferProjection programming = result.byOffer().stream().filter(offer -> offer.offer().equals(PROGRAMMING)).findFirst().orElseThrow();
+        ForecastOfferProjection english = result.byOffer().stream().filter(offer -> offer.offer().equals(ENGLISH)).findFirst().orElseThrow();
+        assertThat(programming.previousTwelveMonthsPaid()).isEqualTo(ars("100"));
+        assertThat(programming.changeVsPrevious()).contains(SignedPercentage.ofPoints(new BigDecimal("50.00")));
+        assertThat(english.changeVsPrevious()).contains(SignedPercentage.ofPoints(new BigDecimal("-50.00")));
+    }
+
+    @Test
+    void offerWithoutPreviousPaymentsHasNoChange() {
+        ForecastResult result = calculator.calculateForecast(input(ceiling(), 2, List.of(charge(PROGRAMMING, FROM, "150"))));
+
+        assertThat(result.byOffer().get(0).previousTwelveMonthsPaid()).isEqualTo(ars("0"));
+        assertThat(result.byOffer().get(0).changeVsPrevious()).isEmpty();
+    }
+
+    @Test
+    void offerWithPreviousPaymentsButNoProjectionStillAppearsWithZeroProjected() {
+        ForecastResult result = calculator.calculateForecast(inputWithOffers(ceiling(), 2, List.of(), List.of(), List.of(new ForecastOfferPaidFact(ENGLISH, ars("80")))));
+
+        assertThat(result.byOffer()).hasSize(1);
+        assertThat(result.byOffer().get(0).projected()).isEqualTo(ars("0"));
+        assertThat(result.byOffer().get(0).changeVsPrevious()).contains(SignedPercentage.ofPoints(new BigDecimal("-100.00")));
     }
 
     @Test

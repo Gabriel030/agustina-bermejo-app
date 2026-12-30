@@ -55,7 +55,7 @@ class ExamBoardRegistrationExistingDebtTest {
         Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
         manager = new ExamBoardRegistrationManager(registrationRepository, examBoardRepository, sectionEnrollmentFinder,
                 mock(LateExamApprovalChecker.class), mock(FinalExamEligibilityEvaluator.class), mock(FinalExamPrerequisiteChecker.class),
-                mock(EnrollmentFeeRequirementPort.class), gradeItemRepository, debtGuard, clock);
+                mock(EnrollmentFeeRequirementPort.class), gradeItemRepository, debtGuard, mock(ExamBoardCapacityKeeper.class), clock);
         ExamBoard registeredBoard = scheduledBoard(10L);
         scheduledBoard(11L);
         existingRegistration = new ExamBoardRegistration();

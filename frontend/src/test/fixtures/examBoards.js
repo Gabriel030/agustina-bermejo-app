@@ -9,6 +9,7 @@ export function examBoardFixture(overrides = {}) {
     examDate: '2026-12-01T09:00:00',
     classroom: null,
     registeredCount: null,
+    capacity: null,
     status: 'SCHEDULED',
     registrationStart: '2026-11-01T09:00:00',
     registrationEnd: '2026-11-20T09:00:00',
@@ -17,6 +18,10 @@ export function examBoardFixture(overrides = {}) {
     canceledAt: null,
     cancelReason: null,
     rescheduledFrom: null,
+    bookNumber: null,
+    folioNumber: null,
+    presidentInstructorId: null,
+    tribunalMembers: [],
     ...overrides,
   };
 }
@@ -28,6 +33,9 @@ export function examBoardSubjectFixture(overrides = {}) {
     gradePublicationCircuit: 'DIRECT',
     regularityValidityYears: null,
     lateExamAllowed: true,
+    excludedFromGraduation: false,
+    excludedFromAverage: false,
+    freeExamAllowed: false,
     name: 'Didáctica',
     description: null,
     gradeMode: 'NUMERIC',

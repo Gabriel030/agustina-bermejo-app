@@ -23,6 +23,7 @@ const MODULES_FULL = {
   billingNotifications: { enabled: false },
   externalBilling: { enabled: false },
   crm: { enabled: true },
+  chat: { enabled: true },
 };
 const REGULAR_STUDENT = {
   kind: 'PROGRAM',
@@ -52,6 +53,7 @@ function mockStudent() {
       HttpResponse.json({
         programEnrollmentId: 5,
         creditosAcumulados: 10,
+        usesCredits: true,
         creditosRequeridos: 144,
         obligatoriasPendientes: [],
         gruposElectivos: [],

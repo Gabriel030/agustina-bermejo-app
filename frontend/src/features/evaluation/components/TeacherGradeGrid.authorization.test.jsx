@@ -36,7 +36,7 @@ function gridWith(columns, circuit = 'SECRETARIAT_AUTHORIZATION') {
   };
 }
 
-const draftColumn = { type: 'EXAM', sequenceNumber: 1, date: null, published: false, publishedAt: null, submissionStatus: null, returnReason: null };
+const draftColumn = { type: 'EXAM', sequenceNumber: 1, date: null, published: false, publishedAt: null, submissionStatus: null, returnReason: null, returnedByName: null, returnedAt: null };
 
 function useGrid(body) {
   server.use(http.get(`${API}/program-sections/7/grade-grid`, () => HttpResponse.json(body)));
@@ -75,6 +75,13 @@ describe('TeacherGradeGrid with authorization circuit', () => {
     expect(await screen.findByText('Pendiente de autorización')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Enviar Parcial 1/ })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Parcial 1 de Benítez, Lucía')).toHaveAttribute('readonly');
+  });
+
+  it('shows who returned the column and when next to the reason', async () => {
+    useGrid(gridWith([{ ...draftColumn, submissionStatus: 'RETURNED', returnReason: 'Faltan dos recuperatorios', returnedByName: 'Marta Ríos', returnedAt: '2026-12-14T09:30:00' }]));
+    renderWithProviders(<TeacherGradeGrid sectionId="7" kind="PROGRAM" />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Devuelto por Marta Ríos el 14 de dic de 2026');
   });
 
   it('shows the return reason and lets the teacher resend a returned column', async () => {

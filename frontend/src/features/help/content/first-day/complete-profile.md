@@ -26,7 +26,7 @@ Todos los roles: Alumno, Docente, Preceptor, Administrativo, Subdirector, Direct
 
 **Solapa «Mis datos»**
 
-1. Para poner tu foto, tocá la imagen de «Foto de perfil» y elegí un archivo JPG o PNG de hasta 5 MB.
+1. Para poner o cambiar tu foto, tocá «Cambiar foto» en «Foto de perfil». Podés sacarla con la cámara o elegirla de la galería, recortarla y guardarla. El paso a paso está en «Poner o cambiar mi foto de perfil».
 2. Revisá «Nombre» y «Apellido». Aparecen bloqueados: no se editan desde acá.
 3. Completá «Documento», «Sexo», «Email» y «Teléfono».
 4. En «Domicilio» completá «Calle», «Número», «Piso / Dpto», «Ciudad», «Provincia», «Código postal» y «País».
@@ -54,7 +54,7 @@ Muestra los documentos legales que aceptaste y las «Novedades por correo».
 - «Nombre» y «Apellido» no se pueden cambiar desde Mi perfil.
 - Cambiar el documento o el email pide tu contraseña actual. Si tu cuenta ingresa con Google y no tiene contraseña, pide volver a ingresar con Google.
 - El documento nuevo se actualiza en el momento. El email nuevo no rige hasta que lo confirmes (ver «Cambiar el email de la cuenta»).
-- La foto tiene que ser JPG o PNG y no pasar los 5 MB.
+- La foto puede ser JPG, PNG o WebP, de hasta 25 MB; se recorta y se reduce sola.
 - Con la verificación en dos pasos activa, al ingresar te pedimos además un código de tu aplicación. Cada código de recuperación sirve una sola vez.
 - Para el administrador de plataforma la verificación en dos pasos es obligatoria y no se puede desactivar.
 - La contraseña nueva tiene al menos 8 caracteres, una mayúscula y un número.
@@ -70,7 +70,7 @@ Los datos quedan guardados en tu perfil. Si cambiás la contraseña, se cierran 
 
 ## Errores comunes
 
-- «La foto tiene que ser JPG o PNG de hasta 5 MB.» Elegí otra imagen.
+- Problemas con la foto: ver «Poner o cambiar mi foto de perfil».
 - «No pudimos verificar el código. Revisá el código y la hora de tu teléfono.» Revisá que la hora del teléfono sea automática o usá un código de recuperación.
 - «Ingresá tu contraseña actual.» Falta completar ese campo al confirmar cambios.
 - «La contraseña actual no es correcta.» Escribila de nuevo.

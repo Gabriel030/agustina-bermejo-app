@@ -7,6 +7,7 @@ import { TrayRowDecision } from '@/components/director/TrayRowDecision';
 import { useTrayDecision } from '@/hooks/useTrayDecision';
 import { useSubjects, useApproveSubject, useRejectSubject } from '@/features/academic-structure/hooks/useSubjects';
 import { buildSubjectBankRows } from '@/features/academic-structure/lib/subjectBank';
+import { useNavigate } from 'react-router-dom';
 
 const SUBJECT_DECISION_COPY = {
   approveTitle: 'Aprobar materia',
@@ -54,6 +55,7 @@ function buildColumns(renderDecision) {
 }
 
 export function DirectorMateriasPorAprobar({ embedded = false }) {
+  const navigate = useNavigate();
   const pendingSubjects = useSubjects('PENDING_APPROVAL');
   const approveSubject = useApproveSubject();
   const rejectSubject = useRejectSubject();
@@ -90,6 +92,7 @@ export function DirectorMateriasPorAprobar({ embedded = false }) {
         <DataTable
           columns={buildColumns(renderDecision)}
           data={rows}
+          onRowClick={(subject) => navigate(`/director/gestion-academica/${subject.id}/programa`)}
           getRowId={(subject) => String(subject.id)}
           isLoading={pendingSubjects.isLoading}
           isError={pendingSubjects.isError}

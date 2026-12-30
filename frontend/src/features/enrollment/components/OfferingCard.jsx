@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
+import { Megaphone } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { OfferingImage } from '@/components/OfferingImage';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
@@ -11,17 +13,44 @@ function AdmissionBadge({ item, badge }) {
   return <StatusPill tone={badge.tone}>{badge.label}</StatusPill>;
 }
 
-export function OfferingCard({ item, badge }) {
+function CampaignMark({ item, campaign, pending }) {
+  if (item.kind !== 'program') return null;
+  return (
+    <div className="flex min-h-[26px] min-w-0 max-w-full items-center">
+      {pending && <Skeleton className="h-[26px] w-40 max-w-full rounded-full" />}
+      {!pending && campaign && (
+        <StatusPill tone="accent" icon={Megaphone} className="min-w-0 max-w-full truncate">
+          {`Campaña: ${campaign.name}`}
+        </StatusPill>
+      )}
+    </div>
+  );
+}
+
+export function OfferingCard({ item, badge, campaign, campaignPending = false }) {
   const areaLabel = AREA_LABELS[item.area];
   const meta = [item.duration, item.modality].filter(Boolean);
   return (
     <li>
-      <Card className="flex h-full min-w-0 flex-col gap-2 p-4">
+      <Card className="flex h-full min-w-0 flex-col overflow-hidden p-0">
+        <OfferingImage
+          imageUrl={item.imageUrl}
+          fallback={
+            <div
+              aria-hidden="true"
+              className="flex aspect-video w-full items-center justify-center bg-accent-soft font-heading text-size-20 font-bold text-(--accent)"
+            >
+              {item.name.slice(0, 1).toUpperCase()}
+            </div>
+          }
+        />
+        <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusPill tone="neutral">{item.typeLabel}</StatusPill>
           {areaLabel && <StatusPill tone="accent">{areaLabel}</StatusPill>}
           <AdmissionBadge item={item} badge={badge} />
         </div>
+        <CampaignMark item={item} campaign={campaign} pending={campaignPending} />
         <h3 className="font-heading text-size-15 font-semibold text-ink">{item.name}</h3>
         {meta.length > 0 && (
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-size-13 text-ink-soft">
@@ -36,6 +65,7 @@ export function OfferingCard({ item, badge }) {
               Ver detalle
             </Link>
           </Button>
+        </div>
         </div>
       </Card>
     </li>

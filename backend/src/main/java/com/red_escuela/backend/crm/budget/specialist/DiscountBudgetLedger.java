@@ -9,7 +9,7 @@ import com.red_escuela.backend.crm.budget.exception.DiscountBudgetEntryAmountInv
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetEntryExceedsHeldException;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetExceptionNotNeededException;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetExceptionReasonRequiredException;
-import com.red_escuela.backend.crm.budget.exception.DiscountBudgetInsufficientBalanceException;
+import com.red_escuela.backend.crm.budget.exception.DiscountBudgetCeilingReachedException;
 import com.red_escuela.backend.crm.budget.exception.DiscountBudgetNotFoundException;
 import com.red_escuela.backend.crm.budget.repository.DiscountBudgetEntryRepository;
 import com.red_escuela.backend.crm.budget.repository.DiscountBudgetRepository;
@@ -80,7 +80,7 @@ public class DiscountBudgetLedger {
             return;
         }
         if (!fits) {
-            throw new DiscountBudgetInsufficientBalanceException();
+            throw new DiscountBudgetCeilingReachedException();
         }
     }
 

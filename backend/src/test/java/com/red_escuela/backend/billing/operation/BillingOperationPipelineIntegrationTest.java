@@ -32,7 +32,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -104,7 +103,7 @@ class BillingOperationPipelineIntegrationTest extends AbstractIntegrationTest {
     private ApplicationEventPublisher eventPublisher;
     @Autowired
     private IncompleteEventPublications incompleteEventPublications;
-    @MockitoSpyBean
+    @Autowired
     private InAppNotificationChannel inAppChannel;
 
     private Person director;
@@ -281,7 +280,7 @@ class BillingOperationPipelineIntegrationTest extends AbstractIntegrationTest {
     @Tag("D-051")
     @Tag("D-176")
     void pendingAuthorizationDoesNotProcessAndApprovalResumesTheOperation() {
-        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, "Cambio de mora propuesto"));
+        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "Cambio de mora propuesto"));
         authenticateAs(administrative);
 
         AuthorizationPendingException pending = catchPending(() -> createPolicy.create(request(5, LocalDate.now())));
@@ -309,7 +308,7 @@ class BillingOperationPipelineIntegrationTest extends AbstractIntegrationTest {
     @Tag("D-051")
     @Tag("D-176")
     void approvalOfARequestWhoseOperationIsNoLongerValidIsKeptAsRejectedOnResume() {
-        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, "r"));
+        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "r"));
         authenticateAs(administrative);
         MutableClock.INSTANCE.setDate(LocalDate.of(2031, 3, 1));
         AuthorizationPendingException pending = catchPending(() -> createPolicy.create(request(5, LocalDate.of(2031, 3, 1))));
@@ -327,7 +326,7 @@ class BillingOperationPipelineIntegrationTest extends AbstractIntegrationTest {
     @Test
     @Tag("D-176")
     void onlyTheRequiredRoleDecidesAndOnlyTheRequesterWithdraws() {
-        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, "r"));
+        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "r"));
         authenticateAs(administrative);
         Long id = catchPending(() -> createPolicy.create(request(5, LocalDate.now()))).authorizationRequestId();
 
@@ -347,7 +346,7 @@ class BillingOperationPipelineIntegrationTest extends AbstractIntegrationTest {
     @Test
     @Tag("D-176")
     void aRejectedRequestNeverProcessesTheOperation() {
-        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorization(AuthorizationRole.DIRECTOR, "r"));
+        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorization(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "r"));
         authenticateAs(administrative);
         Long id = catchPending(() -> createPolicy.create(request(5, LocalDate.now()))).authorizationRequestId();
         authenticateAs(director);
@@ -364,7 +363,7 @@ class BillingOperationPipelineIntegrationTest extends AbstractIntegrationTest {
     @Tag("D-180")
     void aPendingRequestWhoseDateArrivesExpiresAndTellsTheRequester() {
         MutableClock.INSTANCE.setDate(LocalDate.of(2031, 11, 1));
-        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorizationUntil(AuthorizationRole.DIRECTOR, "r", LocalDate.of(2031, 12, 1)));
+        AUTHORIZATION_DEMAND.set(PreProcessingResult.requireAuthorizationUntil(AuthorizationPermission.DECIDE_AUTHORIZATION_REQUEST, "r", LocalDate.of(2031, 12, 1)));
         authenticateAs(administrative);
         Long expiring = catchPending(() -> createPolicy.create(request(5, LocalDate.of(2031, 12, 1)))).authorizationRequestId();
         Long stillOpen = catchPending(() -> createPolicy.create(request(6, LocalDate.of(2031, 12, 1)))).authorizationRequestId();

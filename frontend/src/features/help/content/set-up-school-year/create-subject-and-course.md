@@ -4,7 +4,7 @@ section: set-up-school-year
 roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["gestion-academica", "gestion-academica/nueva", "gestion-academica/:id", "gestion-academica/cursos/nueva", "gestion-academica/cursos/:id", "gestion-academica/cursos/:id/editar"]
-last_review: 2026-12-21
+last_review: 2026-12-29
 ---
 
 ## Para qué sirve
@@ -12,6 +12,8 @@ last_review: 2026-12-21
 La materia es la unidad que se suma al plan de una carrera. Se crea en el banco de materias y necesita la aprobación del director antes de poder usarse. El curso es una oferta aparte, con su propio cupo, cuota y temario, que no depende de una carrera.
 
 ![Pantalla Gestión académica con el resumen de carreras, cursos y materias](/ayuda/capturas/crear-materia-y-curso.webp)
+
+![Banco de materias con el estado, la carrera y la carga horaria de cada una](/ayuda/capturas/banco-de-materias.webp)
 
 ## Quién puede
 
@@ -26,7 +28,7 @@ Crear una materia (Administrativo o Subdirector):
 2. Tocá «Nueva materia».
 3. Paso «Identificación»: completá «Código» (hasta 4 caracteres) y «Nombre».
 4. Paso «Detalle programático»: cargá las «Horas semanales teóricas» o las «Horas semanales prácticas». Alcanza con una de las dos. Podés sumar una «Descripción».
-5. Paso «Dictado y evaluación»: elegí la «Modalidad de calificación» (Numérica 1–10 o Aprobado / Desaprobado). Si querés, indicá los «Intentos máximos de examen final».
+5. Paso «Dictado y evaluación»: elegí la «Modalidad de calificación» (Numérica 1–10 o Aprobado / Desaprobado) y completá el bloque «Evaluación» (obligatorio; ver «Definir la evaluación de una materia»). Si querés, indicá los «Intentos máximos de examen final».
 6. Tocá «Guardar borrador». Si falta algo, debajo del botón dice «Para guardar falta completar:» y lo que falta.
 7. En el paso «Aprobación» tocá «Enviar a aprobación».
 
@@ -36,12 +38,14 @@ Aprobar una materia (Director):
 2. En la fila de la materia tocá «Aprobar». Aparece «Materia aprobada».
 3. Para rechazarla tocá «Rechazar», escribí el motivo y confirmá. Administración ve ese motivo en la materia rechazada y puede corregirla y volver a enviarla con «Volver a enviar a aprobación».
 
+En la ficha de la materia, **Programa** abre su programa (ver «Cargar y publicar el programa de una materia o módulo») y **Opciones de la materia** define si cuenta para egresar, si entra en el promedio y si se puede rendir libre.
+
 Dar de baja o reactivar una materia: en su ficha, «Dar de baja» y «Reactivar». Una materia dada de baja pasa a la solapa «Inactivas» del banco.
 
 Crear un curso (Administrativo o Subdirector):
 
 1. En «Carreras y materias» elegí la solapa «Cursos» y tocá «Nuevo curso».
-2. Paso «Datos básicos»: completá «Nombre del curso», «Período académico», «Cupo», «Cuota mensual» y «Responsable». Si querés, elegí la «Modalidad».
+2. Paso «Datos básicos»: completá «Nombre del curso», «Período académico», «Cupo», «Cuota mensual» y «Responsable». Elegí la «Categoría» (obligatoria) y, si querés, la «Modalidad». Ver «Asignar la categoría a una carrera o un curso».
 3. En «Responsable» elegí al menos un preceptor. Es el preceptor de todo el curso.
 4. Tocá «Continuar».
 5. Paso «Detalle»: completá «Duración (meses)». Si querés, agregá «Horario», «Carga horaria (horas)», «Inicio de inscripción» y «Cierre de inscripción».

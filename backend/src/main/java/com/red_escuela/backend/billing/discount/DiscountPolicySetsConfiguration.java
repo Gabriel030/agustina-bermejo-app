@@ -11,6 +11,7 @@ import com.red_escuela.backend.billing.discount.policy.DiscountDefinitionCheck;
 import com.red_escuela.backend.billing.discount.policy.DiscountDefinitionCoherencePolicy;
 import com.red_escuela.backend.billing.discount.policy.DiscountScopeMatchesTypePolicy;
 import com.red_escuela.backend.billing.discount.policy.DiscountTypeAvailableInCatalogPolicy;
+import com.red_escuela.backend.billing.discount.policy.EarlyPaymentTermsPolicy;
 import com.red_escuela.backend.billing.discount.policy.EnrollmentFeeDiscountBeforeIssuePolicy;
 import com.red_escuela.backend.billing.discount.policy.InstallmentCountOnlyForMonthlyInstallmentsPolicy;
 import com.red_escuela.backend.billing.discount.policy.ProposalNotExpiredPolicy;
@@ -45,6 +46,7 @@ public class DiscountPolicySetsConfiguration {
                 new DiscountScopeMatchesTypePolicy(),
                 new CohortPromotionTermsPolicy(),
                 new ScholarshipOnlyForMonthlyInstallmentsPolicy(),
+                new EarlyPaymentTermsPolicy(),
                 new DiscountTypeAvailableInCatalogPolicy(),
                 new InstallmentCountOnlyForMonthlyInstallmentsPolicy(),
                 new DiscountCurrencyMatchesOfferingPolicy());
