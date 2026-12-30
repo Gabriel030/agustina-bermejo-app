@@ -7,6 +7,7 @@ import com.red_escuela.backend.evaluation.events.ClosureApprovedEvent;
 import com.red_escuela.backend.evaluation.events.ClosureConfirmationReminderEvent;
 import com.red_escuela.backend.evaluation.events.ClosureExceptionGrantedEvent;
 import com.red_escuela.backend.evaluation.events.ClosureReopenedEvent;
+import com.red_escuela.backend.evaluation.events.ClosureTeacherConfirmedEvent;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.notification.domain.ClosureNotification;
 import com.red_escuela.backend.notification.domain.NotificationTopic;
@@ -113,6 +114,17 @@ class ClosureEventsNotificationListenerTest {
         assertThat(notification.message()).contains("7 días", "Teorías · A");
         assertThat(notification.relatedEntityType()).isEqualTo("SubjectSection");
         assertThat(notification.relatedEntityId()).isEqualTo(9L);
+    }
+
+    @Test
+    void teacherConfirmationAsksTheSecretariatToApproveTheClosure() {
+        listener.notifyClosureAwaitingApproval(ClosureTeacherConfirmedEvent.of(5L));
+
+        ClosureNotification notification = published(1).get(0);
+        assertThat(notification.type()).isEqualTo(NotificationType.CLOSURE_AWAITING_APPROVAL);
+        assertThat(notification.recipients()).containsExactly(NotificationTopic.CLOSURE_SECRETARIAT);
+        assertThat(notification.message()).contains("Teorías · A", "falta tu aprobación");
+        assertThat(notification.relatedEntityId()).isEqualTo(5L);
     }
 
     private List<Long> recipientPersonIds(ClosureNotification notification) {

@@ -103,7 +103,7 @@ public class CancelInvoicesAfterWithdrawalOperation implements BillingOperation<
             notes.add(item.kind() == WithdrawalCancellationKind.CANCEL_INVOICE
                     ? cancelInvoiceOperation.cancelWithoutAllocatingCredit(cancellationOf(command, item)) : reduceInvoiceLines(command, item));
         }
-        StatusChangeActor actor = StatusChangeActor.ofPerson(command.requestedByPersonId());
+        StatusChangeActor actor = command.actor();
         accountIds.stream().sorted().forEach(accountId -> allocationService.allocateAccountCreditToOldestInvoices(accountService.lockStudentCurrentAccount(accountId),
                 LocalDate.now(clock), actor));
         log.info("Cancelación de períodos posteriores a la baja: facturas={}, notasDeCredito={}, authorizationRequestId={}", command.items().size(), notes.size(),
@@ -131,7 +131,7 @@ public class CancelInvoicesAfterWithdrawalOperation implements BillingOperation<
         Invoice invoice = invoices.lockInvoice(item.invoiceId()).orElseThrow(() -> new CreditNoteInvoiceNotFoundException(item.invoiceId()));
         requireReducible(item, invoice);
         LocalDate businessDate = LocalDate.now(clock);
-        StatusChangeActor actor = StatusChangeActor.ofPerson(command.requestedByPersonId());
+        StatusChangeActor actor = command.actor();
         List<CreditNoteLineRequest> lineRequests = item.lines().stream()
                 .map(line -> new CreditNoteLineRequest(line.lineNumber(), NonNegativeMoney.of(line.amount()))).toList();
         CreditNote note = CreditNote.issueCreditNoteForInvoice(invoice, CreditNoteReason.CANCELLATION, command.justification(), lineRequests,

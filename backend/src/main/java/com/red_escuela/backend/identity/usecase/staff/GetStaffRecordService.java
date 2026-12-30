@@ -31,6 +31,6 @@ public class GetStaffRecordService implements GetStaffRecordUseCase {
         if (!isVisibleStaff) {
             throw new PersonNotFoundException(personId);
         }
-        return new StaffUseCaseResult(person, staffRoleAssignmentPolicy.resolveStaffRole(person));
+        return new StaffUseCaseResult(person, staffRoleAssignmentPolicy.resolveStaffRoles(person));
     }
 }

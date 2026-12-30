@@ -5045,13 +5045,18 @@
             "minLength" : 0,
             "type" : "string"
           },
-          "role" : {
-            "maxLength" : 50,
-            "minLength" : 0,
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "maxLength" : 50,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
           }
         },
-        "required" : [ "reason", "role" ],
+        "required" : [ "reason", "roles" ],
         "type" : "object"
       },
       "ChangeSubjectDebtBlockRequest" : {
@@ -7376,7 +7381,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "amount", "description", "dueDate", "examBoardRegistrationId", "feeType", "subjectId" ],
+        "required" : [ "amount", "description", "dueDate", "feeType" ],
         "type" : "object"
       },
       "CreateAnnouncementRequest" : {
@@ -28547,8 +28552,11 @@
           "nombre" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "status" : {
             "type" : "string"
@@ -28560,7 +28568,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "authProvider", "dni", "documentType", "domicilio", "email", "emailVerified", "failedLoginAttempts", "id", "lockedUntil", "nombre", "role", "status", "telefono", "username" ],
+        "required" : [ "apellido", "authProvider", "dni", "documentType", "domicilio", "email", "emailVerified", "failedLoginAttempts", "id", "lockedUntil", "nombre", "roles", "status", "telefono", "username" ],
         "type" : "object"
       },
       "StaffResponse" : {
@@ -28595,8 +28603,11 @@
           "nombre" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "status" : {
             "type" : "string"
@@ -28608,13 +28619,16 @@
             "type" : "string"
           }
         },
-        "required" : [ "apellido", "createdAt", "dni", "email", "id", "lastAccessAt", "nombre", "role", "status", "telefono", "username" ],
+        "required" : [ "apellido", "createdAt", "dni", "email", "id", "lastAccessAt", "nombre", "roles", "status", "telefono", "username" ],
         "type" : "object"
       },
       "StaffRoleChangeImpactResponse" : {
         "properties" : {
-          "fromRole" : {
-            "type" : "string"
+          "fromRoles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "gainedPermissions" : {
             "items" : {
@@ -28638,11 +28652,14 @@
             },
             "type" : "array"
           },
-          "toRole" : {
-            "type" : "string"
+          "toRoles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "fromRole", "gainedPermissions", "lostPermissions", "teachingAssignmentCount", "teachingAssignments", "toRole" ],
+        "required" : [ "fromRoles", "gainedPermissions", "lostPermissions", "teachingAssignmentCount", "teachingAssignments", "toRoles" ],
         "type" : "object"
       },
       "StaffSearchItemResponse" : {
@@ -28657,11 +28674,14 @@
           "lastName" : {
             "type" : "string"
           },
-          "role" : {
-            "type" : "string"
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "firstName", "id", "lastName", "role" ],
+        "required" : [ "firstName", "id", "lastName", "roles" ],
         "type" : "object"
       },
       "StaffTeachingAssignmentResponse" : {
@@ -28679,6 +28699,26 @@
           }
         },
         "required" : [ "kind", "label", "referenceId" ],
+        "type" : "object"
+      },
+      "StaffWithdrawImpactResponse" : {
+        "properties" : {
+          "preceptorAssignmentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "teachingAssignmentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "teachingAssignments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaffTeachingAssignmentResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "preceptorAssignmentCount", "teachingAssignmentCount", "teachingAssignments" ],
         "type" : "object"
       },
       "StageCount" : {
@@ -179968,17 +180008,23 @@
         "operationId" : "Staff_getRoleChangeImpact",
         "parameters" : [ {
           "in" : "query",
-          "name" : "fromRole",
+          "name" : "fromRoles",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",
-          "name" : "toRole",
+          "name" : "toRoles",
           "required" : true,
           "schema" : {
-            "type" : "string"
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           }
         }, {
           "in" : "query",
@@ -181156,10 +181202,10 @@
         "tags" : [ "staff-controller" ]
       }
     },
-    "/staff/{id}/role" : {
+    "/staff/{id}/roles" : {
       "put" : {
-        "description" : "Repetir el mismo cambio responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS",
-        "operationId" : "Staff_changeRole",
+        "description" : "Fija el conjunto de roles de personal. Repetir el mismo conjunto responde 409 STAFF_ROLE_UNCHANGED; un Docente con comisiones, actas o mesas vigentes responde 409 STAFF_HAS_ACTIVE_TEACHING_ASSIGNMENTS",
+        "operationId" : "Staff_changeRoles",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -181329,6 +181375,153 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "staff-controller" ]
+      }
+    },
+    "/staff/{id}/withdraw-impact" : {
+      "get" : {
+        "operationId" : "Staff_withdrawImpact",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffWithdrawImpactResponse"
+                }
+              }
+            },
+            "description" : "OK"
           },
           "400" : {
             "content" : {

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronUp, CreditCard, ReceiptText } from 'lucide-react';
+import { ChevronDown, ChevronUp, CreditCard, FilePlus2, ReceiptText } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
@@ -33,6 +33,7 @@ import { smoothScrollBehavior } from '@/lib/scrollBehavior';
 import { PAYMENT_STANDING_CONFIG } from '@/features/billing/paymentStanding';
 import { openReceiptFile } from './openReceiptFile';
 import { useCan } from '@/hooks/useCan';
+import { useMyModules } from '@/hooks/useMyModules';
 
 function formatMonto(money) {
   return formatMoney(money) || '-';
@@ -231,6 +232,8 @@ export function StudentAccount({ studentId }) {
   const canRegisterCash = useCan('billing.register_cash_payment');
   const canSubmitReceipt = useCan('billing.submit_bank_transfer_receipt');
 
+  const canCreateCharge = useCan('enrollment.create_ad_hoc_invoice');
+  const { billingMode } = useMyModules();
   const { data: selectedStudent, isError: studentFailed } = useLegajoAlumno(studentId);
   const {
     data: overview,
@@ -307,6 +310,12 @@ export function StudentAccount({ studentId }) {
                     reason={debtIsCurrent && !hasPayableInvoices ? 'No tiene cuotas pendientes.' : null}
                     onClick={() => navigate(`${accountBase}/facturacion/alumnos/${studentId}/cargar-comprobante`)}
                   />
+                )}
+                {canCreateCharge && billingMode === 'FULL' && (
+                  <Button variant="outline" className="w-full sm:w-auto" onClick={() => navigate(`${accountBase}/facturacion/alumnos/${studentId}/nuevo-cargo`)}>
+                    <FilePlus2 />
+                    Nuevo cargo
+                  </Button>
                 )}
                 <Button variant="outline" className="w-full sm:w-auto" onClick={backToList}>
                   Volver a la lista

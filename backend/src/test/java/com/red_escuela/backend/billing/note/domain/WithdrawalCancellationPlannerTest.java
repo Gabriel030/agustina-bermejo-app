@@ -4,6 +4,7 @@ import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceFactory;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceLineDraft;
+import com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -142,5 +143,36 @@ class WithdrawalCancellationPlannerTest {
         WithdrawalCancellationPlanner planner = new WithdrawalCancellationPlanner(YearMonth.of(2027, 11), LocalDate.of(2027, 11, 20), templateId -> Optional.empty());
 
         assertThat(planner.planFor(List.of(enrollmentFee(4)), Set.of()).isEmpty()).isTrue();
+    }
+
+    @Test
+    @Tag("D-399")
+    void anAnnualInvoiceAwaitingPaymentIsDiscardedAndNeverRequested() {
+        InvoiceLineDraft line = new InvoiceLineDraft(FeeType.MONTHLY_INSTALLMENT, "Cuota", YearMonth.of(2027, 6), 123L, null, null, null, 5L, "PE:123:A:2027-06", ars("80000.00"));
+        Invoice invoice = InvoiceFactory.createAnnualUpfrontInvoiceDraft(header(InvoiceType.ANNUAL_UPFRONT), List.of(line), Map.of(), ACTOR);
+        invoice.submitDraftForPayment(LocalDate.of(2027, 5, 20).atStartOfDay(), ACTOR);
+
+        WithdrawalCancellationPlan plan = plannerFor(YearMonth.of(2027, 5), LocalDate.of(2027, 5, 15)).planFor(List.of(withId(invoice, 31L)), Set.of());
+
+        assertThat(plan.awaitingPaymentInvoiceIds()).containsExactly(31L);
+        assertThat(plan.requestItems()).isEmpty();
+        assertThat(plan.draftInvoiceIds()).isEmpty();
+        assertThat(plan.isEmpty()).isFalse();
+    }
+
+    @Test
+    @Tag("D-309")
+    void thePaidInstallmentsOfASinglePaymentCourseAreNeitherCreditedNorRequested() {
+        List<Invoice> paid = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            Invoice installment = monthly(40L + i, YearMonth.of(2027, 3).plusMonths(i), true);
+            installment.allocateFullInvoicePayment(installment.getAmounts().outstandingAmount(), installment.getIssueDate(), ACTOR);
+            paid.add(installment);
+        }
+
+        WithdrawalCancellationPlan plan = plannerFor(YearMonth.of(2027, 5), LocalDate.of(2027, 5, 15)).planFor(paid, Set.of());
+
+        assertThat(plan.isEmpty()).isTrue();
+        assertThat(paid).extracting(Invoice::getPaymentStatus).containsOnly(InvoicePaymentStatus.PAID);
     }
 }

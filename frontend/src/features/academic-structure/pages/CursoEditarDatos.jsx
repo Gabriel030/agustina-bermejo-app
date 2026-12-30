@@ -7,6 +7,7 @@ import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
@@ -74,6 +75,9 @@ function CursoEditarDatosForm({ id, course }) {
   const [durationHours, setDurationHours] = useState(course.durationHours?.toString() ?? '');
   const [registrationStart, setRegistrationStart] = useState(isoToDatetimeLocal(course.registrationStart));
   const [registrationEnd, setRegistrationEnd] = useState(isoToDatetimeLocal(course.registrationEnd));
+  const [awardedTitle, setAwardedTitle] = useState(course.awardedTitle ?? '');
+  const [audienceAndOutcomes, setAudienceAndOutcomes] = useState(course.audienceAndOutcomes ?? '');
+  const [admissionRequirements, setAdmissionRequirements] = useState(course.admissionRequirements ?? '');
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
 
@@ -87,7 +91,10 @@ function CursoEditarDatosForm({ id, course }) {
     durationMonths !== (course.durationMonths?.toString() ?? '') ||
     durationHours !== (course.durationHours?.toString() ?? '') ||
     registrationStart !== isoToDatetimeLocal(course.registrationStart) ||
-    registrationEnd !== isoToDatetimeLocal(course.registrationEnd);
+    registrationEnd !== isoToDatetimeLocal(course.registrationEnd) ||
+    awardedTitle !== (course.awardedTitle ?? '') ||
+    audienceAndOutcomes !== (course.audienceAndOutcomes ?? '') ||
+    admissionRequirements !== (course.admissionRequirements ?? '');
   const { requestNavigation, guardDialog } = useUnsavedChangesGuard(dirty);
 
   async function handleGuardar() {
@@ -113,6 +120,9 @@ function CursoEditarDatosForm({ id, course }) {
         durationHours,
         registrationStart,
         registrationEnd,
+        awardedTitle,
+        audienceAndOutcomes,
+        admissionRequirements,
       }, course.price?.currency));
       toast.success('Datos actualizados');
       navigate(paths.courseDetail(id));
@@ -226,6 +236,35 @@ function CursoEditarDatosForm({ id, course }) {
               />
             </FormField>
           </div>
+
+          <FormField id="course-awarded-title" label="Título que otorga" optional>
+            <Input
+              id="course-awarded-title"
+              maxLength={200}
+              value={awardedTitle}
+              onChange={(e) => setAwardedTitle(e.target.value)}
+            />
+          </FormField>
+
+          <FormField id="course-audience" label="A quién va dirigido y qué se aprende" optional>
+            <Textarea
+              id="course-audience"
+              rows={4}
+              maxLength={5000}
+              value={audienceAndOutcomes}
+              onChange={(e) => setAudienceAndOutcomes(e.target.value)}
+            />
+          </FormField>
+
+          <FormField id="course-admission" label="Requisitos de admisión" optional>
+            <Textarea
+              id="course-admission"
+              rows={3}
+              maxLength={5000}
+              value={admissionRequirements}
+              onChange={(e) => setAdmissionRequirements(e.target.value)}
+            />
+          </FormField>
 
           {countErrors(errors) > 0 && (
             <FieldError className="text-size-13">

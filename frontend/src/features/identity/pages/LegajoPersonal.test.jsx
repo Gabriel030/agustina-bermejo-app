@@ -27,7 +27,7 @@ function record(role) {
     username: '90300012',
     email: 'pedro@demo.test',
     telefono: null,
-    role,
+    roles: [role],
     status: 'ACTIVE',
     domicilio: null,
     authProvider: 'LOCAL',
@@ -40,7 +40,7 @@ function record(role) {
 
 function updated(role) {
   const { id, nombre, apellido, dni, username, email, telefono, status } = record(role);
-  return { id, nombre, apellido, dni, username, email, telefono, role, status, createdAt: null, lastAccessAt: null };
+  return { id, nombre, apellido, dni, username, email, telefono, roles: [role], status, createdAt: null, lastAccessAt: null };
 }
 
 function mount() {
@@ -115,6 +115,29 @@ it('does not offer the permissions link to an administrative user', async () => 
     await user.click(await screen.findByRole('button', { name: /Guardar/ }));
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('Revisá los datos: el email no es válido.'));
+  });
+
+  it('warns about current assignments without blocking the withdrawal', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    server.use(
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('PRECEPTOR'))),
+      http.get(`${API}/staff/89/withdraw-impact`, () =>
+        HttpResponse.json({
+          teachingAssignmentCount: 2,
+          teachingAssignments: [{ kind: 'COMMISSION', referenceId: 1, label: 'Anatomía A' }],
+          preceptorAssignmentCount: 1,
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+    mount();
+
+    await user.click(await screen.findByRole('button', { name: 'Dar de baja' }));
+
+    expect(await screen.findByText('Tiene 2 asignaciones docentes vigentes.')).toBeInTheDocument();
+    expect(screen.getByText('y 1 más')).toBeInTheDocument();
+    expect(screen.getByText('Tiene 1 preceptoría asignada.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar baja' })).toBeEnabled();
   });
 
   it('confirms when the contact data was saved', async () => {

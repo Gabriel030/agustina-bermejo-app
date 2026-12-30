@@ -36,7 +36,7 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
 
         createStaff(admin, "70000101", "DOCENTE")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("DOCENTE"))
+                .andExpect(jsonPath("$.roles[0]").value("DOCENTE"))
                 .andExpect(jsonPath("$.dni").value("70000101"))
                 .andExpect(jsonPath("$.username").value("70000101"))
                 .andExpect(jsonPath("$.email").value("staff.70000101@example.com"));
@@ -58,7 +58,7 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
 
         createStaff(admin, "70000102", "PRECEPTOR")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("PRECEPTOR"));
+                .andExpect(jsonPath("$.roles[0]").value("PRECEPTOR"));
 
         Person created = entityManager.createQuery("select p from Person p where p.dni = '70000102'", Person.class)
                 .getSingleResult();
@@ -80,7 +80,7 @@ class StaffCreationCharacterizationTest extends AccessCharacterizationSupport {
 
         createStaff(director, "70000104", "ADMINISTRATIVO")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("ADMINISTRATIVO"));
+                .andExpect(jsonPath("$.roles[0]").value("ADMINISTRATIVO"));
     }
 
     @Test
