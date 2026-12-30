@@ -4,7 +4,6 @@ import com.red_escuela.backend.identity.api.TeachingAssignmentView;
 import com.red_escuela.backend.identity.dto.StaffTeachingAssignmentResponse;
 import com.red_escuela.backend.identity.dto.StaffWithdrawImpactResponse;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.PreceptorAssignmentRepository;
@@ -37,12 +36,11 @@ public class StaffWithdrawImpactReader {
     public StaffWithdrawImpactResponse read(Long personId) {
         Person person = personRepository.findById(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
-        String staffRole = person.getRoles().stream()
-                .filter(Role::isAssignableStaff)
-                .map(Role::getName)
-                .findFirst()
-                .orElseThrow(() -> new PersonNotFoundException(personId));
-        staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, List.of(staffRole));
+        List<String> staffRoles = staffRoleAssignmentPolicy.resolveStaffRoles(person);
+        if (staffRoles.isEmpty()) {
+            throw new PersonNotFoundException(personId);
+        }
+        staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, staffRoles);
         List<TeachingAssignmentView> assignments = staffTeachingAssignmentsReader.readActiveAssignments(personId);
         List<StaffTeachingAssignmentResponse> shortList = assignments.stream()
                 .limit(SHORT_LIST_SIZE)
