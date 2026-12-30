@@ -164,7 +164,7 @@ function DebtorsSection() {
         onSortingChange={changeSorting}
         pagination={{ page: page + 1, totalPages, totalCount: data?.totalElements }}
         onPageChange={(next) => setPage(next - 1)}
-        onRowClick={(row) => navigate(`/${rolePrefix}/alumnos/${row.studentId}`)}
+        onRowClick={(row) => navigate(`/${rolePrefix}/alumnos/${row.studentId}?view=financiero`)}
       />
     </section>
   );

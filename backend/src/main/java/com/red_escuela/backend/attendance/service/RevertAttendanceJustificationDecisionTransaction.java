@@ -3,6 +3,7 @@ package com.red_escuela.backend.attendance.service;
 import com.red_escuela.backend.attendance.dto.AttendanceResponse;
 import com.red_escuela.backend.attendance.entity.Attendance;
 import com.red_escuela.backend.attendance.entity.AttendanceStatus;
+import com.red_escuela.backend.attendance.events.AttendanceJustificationReopenedEvent;
 import com.red_escuela.backend.attendance.events.AttendanceStatusChangedEvent;
 import com.red_escuela.backend.attendance.exception.AttendanceDecisionRevertWindowExpiredException;
 import com.red_escuela.backend.attendance.exception.AttendanceJustificationNotDecidedException;
@@ -52,6 +53,7 @@ public class RevertAttendanceJustificationDecisionTransaction {
         attendance.reopenJustification();
         Attendance saved = attendanceRepository.save(attendance);
         eventPublisher.publishEvent(AttendanceStatusChangedEvent.of(saved));
+        eventPublisher.publishEvent(AttendanceJustificationReopenedEvent.reopenedFor(saved));
         auditTrail.record(new AuditRecord(AuditAction.ATTENDANCE_CHANGE_DECISION_REVERTED,
                 AuditEntityType.STUDENT, saved.studentId(),
                 revertedStatus.name() + " " + saved.getClassDate(), saved.getStatus().name(), reason.trim()));

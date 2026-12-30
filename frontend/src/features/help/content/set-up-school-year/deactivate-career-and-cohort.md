@@ -2,7 +2,7 @@
 title: Desactivar una carrera o dar de baja una cohorte
 section: set-up-school-year
 roles: [administrativo, subdirector]
-status: borrador
+status: publicado
 screens: ["gestion-academica/carreras/:id"]
 last_review: 2026-12-28
 ---

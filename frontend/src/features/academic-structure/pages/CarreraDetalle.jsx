@@ -44,6 +44,7 @@ import { PlanDetailsSheet } from '@/features/academic-structure/components/PlanD
 import { ElectiveGroupSheet } from '@/features/academic-structure/components/ElectiveGroupSheet';
 import { AniosLectivosSection } from '@/features/academic-structure/components/AniosLectivosSection';
 import { ProgramAttendanceRegimeCard } from '@/features/academic-structure/components/ProgramAttendanceRegimeCard';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 import { CohortesSection } from '@/features/academic-structure/components/CohortesSection';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { ProgramDeactivateDialog } from '@/features/academic-structure/components/ProgramDeactivateDialog';
@@ -478,6 +479,8 @@ export function CarreraDetalle() {
           </div>
         </Card>
 
+        <OfferingImageCard resource="programs" id={id} imageUrl={program.imageUrl} permission="academicstructure.manage_programs" />
+
         {program.awardedTitle && (
           <Card className="p-4">
             <h2 className="mb-1 text-size-11 font-bold uppercase tracking-widest text-ink-faint">
@@ -496,7 +499,7 @@ export function CarreraDetalle() {
           </Card>
         )}
 
-        <ProgramAttendanceRegimeCard programId={id} canEdit={false} />
+        <ProgramAttendanceRegimeCard programId={id} />
 
         <Tabs value={activeTab} onValueChange={(tab) => setSearchParams({ tab }, { replace: true })}>
           <TabsList

@@ -147,6 +147,7 @@ export function SimulatedMailsPage() {
           pagination={{ page: page, totalPages: Math.ceil(total / PAGE_SIZE), totalCount: total }}
           onPageChange={setPage}
           columns={columns}
+          onRowClick={setOpened}
           data={mails.data?.items ?? []}
           getRowId={(mail) => String(mail.id)}
           isLoading={mails.isLoading}

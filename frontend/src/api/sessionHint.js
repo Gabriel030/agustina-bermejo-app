@@ -1,3 +1,6 @@
+import { roleToRequest } from '@/api/activeRoleSession';
+import { PLATFORM_ROLE, ROLE_ORDER } from '@/lib/activeRole';
+
 const HINT_KEY = 'sessionHint';
 const LEGACY_REFRESH_KEY = 'refreshToken';
 
@@ -33,9 +36,9 @@ export function hasSessionHint() {
   return storage.getItem(HINT_KEY) === '1' || storage.getItem(LEGACY_REFRESH_KEY) !== null;
 }
 
-export function sessionRefreshRequest() {
-  const legacyToken = readLegacyRefreshToken();
-  return legacyToken
-    ? { method: 'POST', body: JSON.stringify({ refreshToken: legacyToken }) }
-    : { method: 'POST' };
+export function sessionRefreshRequest(accessToken = null) {
+  const refreshToken = readLegacyRefreshToken();
+  const activeRole = roleToRequest(accessToken, [...ROLE_ORDER, PLATFORM_ROLE]);
+  const body = { ...(refreshToken && { refreshToken }), ...(activeRole && { activeRole }) };
+  return Object.keys(body).length ? { method: 'POST', body: JSON.stringify(body) } : { method: 'POST' };
 }

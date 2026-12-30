@@ -116,6 +116,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/public/modules").permitAll()
                 .requestMatchers(HttpMethod.GET, "/legal/documents/current").permitAll()
                 .requestMatchers(HttpMethod.GET, "/public/documents/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/public/offering-images/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/public/calendar/*.ics").permitAll()
                 .requestMatchers(HttpMethod.GET, "/public/unsubscribe/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/public/unsubscribe/*").permitAll()

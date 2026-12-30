@@ -2,7 +2,7 @@
 title: Leer el inicio del Director
 section: first-day
 roles: [director]
-status: borrador
+status: publicado
 screens: ["inicio"]
 last_review: 2026-12-29
 ---

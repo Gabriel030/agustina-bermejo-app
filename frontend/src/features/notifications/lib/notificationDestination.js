@@ -54,6 +54,7 @@ export const NOTIFICATION_DESTINATIONS = {
   ATTENDANCE_CHANGE_REQUEST_REJECTED: [docenteOrUnknown('/docente/tomar-asistencia?tab=pedidos')],
   ATTENDANCE_JUSTIFICATION_APPROVED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   ATTENDANCE_JUSTIFICATION_REJECTED: [alumno('/alumno/mis-carreras?tab=asistencia')],
+  ATTENDANCE_JUSTIFICATION_REOPENED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   GRADUATION_REQUEST_CREATED: [STUDENT_PROGRAMS],
   GRADUATION_REQUEST_PENDING_REVIEW: [
     forRoles(['administrativo'], withId(({ id, base }) => `/${base}/egresos-por-verificar/${id}`, ({ base }) => `/${base}/egresos-por-verificar`)),
@@ -76,6 +77,7 @@ export const NOTIFICATION_DESTINATIONS = {
   DIRECTOR_APPROVAL_REQUEST_REJECTED: [staff(STAFF_INTAKE, 'alumnos'), SUBJECTS_TAB],
   COURSE_WAITLIST_EXPIRED: [alumno('/alumno/mis-cursos')],
   SUSPENSION_LIFTED: [alumno('/alumno/inicio')],
+  SUSPENSION_APPLIED: [alumno('/alumno/inicio')],
   STUDENT_REACTIVATED: [alumno('/alumno/inicio')],
   SUBJECT_WITHDRAWN: [SUBJECTS_TAB],
   WAITLIST_PROMOTED: [SUBJECTS_TAB],

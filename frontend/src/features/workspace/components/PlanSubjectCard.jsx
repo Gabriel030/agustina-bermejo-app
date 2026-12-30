@@ -9,16 +9,23 @@ import {
   formatEarnedCredits,
   formatFinalScore,
 } from '@/features/workspace/lib/curriculumPlan';
+import { useNavigate } from 'react-router-dom';
+import { PlanSubjectName } from '@/components/alumno/PlanSubjectName';
+import { subjectRowProps } from '@/lib/studentSubjectPath';
 
-export function PlanSubjectCard({ row, usesCredits }) {
+export function PlanSubjectCard({ row, usesCredits, path }) {
+  const navigate = useNavigate();
   return (
     <Card
       role="group"
       aria-label={`${row.subjectName}, ${PLAN_STATUS_PILL[row.estado].label}`}
-      className="flex flex-col gap-2 p-3"
+      className={path ? 'flex cursor-pointer flex-col gap-2 p-3' : 'flex flex-col gap-2 p-3'}
+      {...subjectRowProps(path, navigate)}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 font-semibold text-ink">{row.subjectName}</div>
+        <div className="min-w-0 font-semibold text-ink">
+          <PlanSubjectName path={path} name={row.subjectName} />
+        </div>
         <PlanStatusPill status={row.estado} />
       </div>
       {usesCredits && (

@@ -256,6 +256,7 @@ export function IssuedCertificatesTable() {
         onColumnFiltersChange={(updater) => changeFilters(resolveFilters(updater, filters))}
         columns={columns}
         data={rows}
+        onRowClick={(row) => setDetailId(row.id)}
         getRowId={(row) => String(row.id)}
         isLoading={issued.isPending}
         isError={issued.isError}

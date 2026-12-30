@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.api;
 
+import com.red_escuela.backend.shared.permission.AuthenticatedRoles;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.repository.PersonRepository;
@@ -40,9 +41,8 @@ public class StaffSearchReader {
     }
 
     private Set<String> visibleRolesForCurrentActor() {
-        Long actorId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
-        Person actor = personRepository.findById(actorId).orElseThrow();
-        return roleManagementFinder.visibleRoleNames(actor.getRoles().stream().map(Role::getName).toList());
+        return roleManagementFinder.visibleRoleNames(
+                AuthenticatedRoles.namesOf(SecurityContextHolder.getContext().getAuthentication()));
     }
 
     private String staffRoleOf(Person person) {

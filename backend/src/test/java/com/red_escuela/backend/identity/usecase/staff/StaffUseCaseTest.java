@@ -60,7 +60,7 @@ class StaffUseCaseTest extends AbstractIntegrationTest {
         entityManager.flush();
 
         SecurityContextHolder.getContext().setAuthentication(
-                new TestingAuthenticationToken(actor.getId().toString(), null));
+                new TestingAuthenticationToken(actor.getId().toString(), null, "ROLE_" + roleName));
     }
 
     private CreateStaffRequest requestParaRol(String dni, String role) {

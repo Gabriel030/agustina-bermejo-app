@@ -4,5 +4,5 @@ import com.red_escuela.backend.identity.dto.AuthTokens;
 import com.red_escuela.backend.identity.dto.ClientContext;
 
 public interface RefreshTokenUseCase {
-    AuthTokens refresh(String rawRefreshToken, ClientContext clientContext);
+    AuthTokens refresh(String rawRefreshToken, ClientContext clientContext, String activeRole);
 }

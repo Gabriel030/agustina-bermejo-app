@@ -83,7 +83,9 @@ class PreceptorWithdrawnNotificationIT extends AbstractIntegrationTest {
             teacher = persistPerson("wdt" + suffix, "DOCENTE", StatusType.ACTIVE);
             bystander = persistPerson("wdb" + suffix, "ALUMNO", StatusType.ACTIVE);
         });
-        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(actor.getId().toString(), null));
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(actor.getId().toString(), null, actor.getRoles().stream()
+                .map(role -> "ROLE_" + role.getName())
+                .toArray(String[]::new)));
     }
 
     @AfterEach

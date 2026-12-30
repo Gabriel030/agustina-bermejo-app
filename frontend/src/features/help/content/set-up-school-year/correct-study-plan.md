@@ -2,7 +2,7 @@
 title: Corregir un plan de estudios con alumnos
 section: set-up-school-year
 roles: [director]
-status: borrador
+status: publicado
 screens: ["gestion-academica/carreras/:id"]
 last_review: 2026-12-28
 ---

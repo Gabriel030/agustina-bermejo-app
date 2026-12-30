@@ -110,6 +110,8 @@ export function GradingRuleSetListPage() {
           compact
           columns={columns}
           data={ruleSets}
+          onRowClick={(ruleSet) => navigate(`${listPath}/${ruleSet.id}`)}
+          isRowClickable={(ruleSet) => canManage && !ruleSet.systemDefault}
           getRowId={(ruleSet) => String(ruleSet.id)}
           minWidth={640}
           isLoading={listQuery.isPending}
