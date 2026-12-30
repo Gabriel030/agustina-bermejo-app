@@ -52,15 +52,15 @@ Reglas:
 
 ## 4. Migraciones Flyway (fuente de colisiones)
 
-Ya chocaron dos veces (V59, V60) y una rompió el CI de todo `develop`. Antes de crear o renombrar una migración, `scripts/next-migration.sh` imprime el próximo número libre y `scripts/next-migration.sh --check <n>` lo valida. Además:
+El número se **reserva antes de crear el archivo**, con la rama ya creada:
 
 ```bash
-git fetch origin
-git ls-tree --name-only origin/develop backend/src/main/resources/db/migration/ | sort -V | tail -5
-git ls-tree --name-only origin/master  backend/src/main/resources/db/migration/ | sort -V | tail -5
+scripts/next-migration.sh --reserve "E18 aceptación del curso de pago único"
 ```
 
-Desde el 21-dic (DC-92) no hay reservas por bloque: el número se toma con `scripts/next-migration.sh` justo antes de mergear y se revalida con `--check`; si develop avanzó, se renumera. Revisar también los PRs abiertos que agreguen migraciones (`gh pr list --state open --json number,files --jq '.[] | select(.files[].path | test("db/migration")) | .number'`). Usar el siguiente número libre considerando ambas ramas y esos PRs. Una migración ya aplicada en `master` **no se renumera**: se renumera la nueva.
+El comando toma el siguiente número libre entre `develop`, `master` y las reservas, y lo anota en el issue #2535 como `RESERVA V<n> rama:<rama>`. Sin `gh`, se escribe esa línea a mano como comentario del issue.
+
+Lo controlan un hook de Claude Code (al crear el archivo y antes de `git push` o `gh pr create`) y el check `migration-reservation` de cada PR contra `develop`: la migración nueva tiene que estar reservada por esa rama y ser mayor que la última de `develop`. Los PRs con migraciones se mergean en orden de número. Una migración ya aplicada en `master` **no se renumera**: se renumera la nueva.
 
 ## 5. Pull Requests
 

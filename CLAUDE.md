@@ -45,8 +45,9 @@ y `~/.claude/instructions/workflow-git.md`):
   autoriza abrir el PR y mergearlo con la CI verde, esa autorización reemplaza la aprobación
   commit por commit; las decisiones del día a día se toman solas según
   [docs/context/criterio-agentes.md](docs/context/criterio-agentes.md). Nunca `master` ni despliegue.
-- **Migraciones Flyway**: `scripts/next-migration.sh` da el próximo número libre (máximo de
-  `origin/develop` y `origin/master` + 1); revalidarlo con `--check <n>` antes de mergear.
+- **Migraciones Flyway**: antes de crear una, reservar el número con
+  `scripts/next-migration.sh --reserve "<épica y para qué>"` (issue #2535). Lo exigen un
+  hook y el CI.
 - **Abrir o mergear un release**: skill `cell-release`.
 - **Todo diseño o mockup pasa por el agente `ux-advisor`** antes de mostrarse, y no se
   codifica sin aprobación del diseño. Ver `docs/context/frontend.md`.
