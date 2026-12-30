@@ -1,5 +1,7 @@
 # E78 — Sitio público del instituto, preinscripción y checkout: plan de implementación
 
+> **30-dic-2026:** el dueño decidió que la web tiene código y despliegue propios. El sitio estático generado por la plataforma (fase 1B) se reemplaza por [E79](e79-web-datos-plan.md); los cambios por fase están en su §8.
+
 Estado: **borrador para decisión del dueño** (29-dic-2026). Verificado contra `origin/develop` `030fc08ec`. Las decisiones del dueño del 29-dic están en §1; lo pendiente, en §9. Nada de esta spec está implementado.
 
 ## Método

@@ -1,6 +1,6 @@
 # E79 — Datos de la plataforma para la web propia: plan de implementación
 
-Estado: **borrador para decisión del dueño** (30-dic-2026). Épica: #3149. Relacionada: E78 (#3119), #3117, #1570, #2696. Verificado contra `origin/develop` `b843f55a7`. Nada de esta spec está implementado y nada se programa sin aprobación.
+Estado: **borrador** (30-dic-2026). Decididas D1 a D5 (§10); faltan D6 a D9. Épica: #3149. Relacionada: E78 (#3119), #3117, #1570, #2696. Verificado contra `origin/develop` `b843f55a7`. Nada de esta spec está implementado.
 
 Referencia de lo que la web muestra: [maqueta del sitio](https://claude.ai/artifact/AUeGKaCW4G7HvSZcA6xJie) (en iteración; si cambia, revisar §5).
 
@@ -18,7 +18,7 @@ El instituto tiene una web propia, separada de la app, con el catálogo de carre
 
 ## 2. Recomendación
 
-**Híbrido «la web lee y guarda copia».** La web se aloja fuera de la PC del instituto. Su servidor (nunca el navegador) baja el catálogo con una clave de servicio de solo lectura, guarda la última copia buena y la sirve aunque la plataforma no responda. Las consultas pasan también por el servidor de la web, con otro alcance de la clave.
+**Híbrido «la web lee y guarda copia».** La web es una aplicación con despliegue propio que corre en la PC del instituto, en su propio contenedor (decidido, D2). Su servidor (nunca el navegador) baja el catálogo por la red interna con una clave de servicio de solo lectura, guarda la última copia buena y la sirve aunque el backend no responda. Las consultas pasan también por el servidor de la web, con otro alcance de la clave. Los endpoints `/integrations/**` **no se publican a internet**.
 
 | Criterio | A. Estático generado por la plataforma (E78) | B. API con credencial, sin copia | C. Híbrido (recomendado) |
 |---|---|---|---|
@@ -27,9 +27,9 @@ El instituto tiene una web propia, separada de la app, con el catálogo de carre
 | Frescura | Hasta 1 hora | Inmediata | Minutos; vieja durante una caída |
 | Carga sobre la PC del instituto | Todo el tráfico de la web | Cada visita | Un pedido cada pocos minutos |
 | Web con código y diseño propios (pedido E79) | No: la genera la plataforma | Sí | Sí |
-| Costo | Casi nulo | Alojamiento con servidor | Alojamiento con servidor y almacenamiento |
+| Costo | Casi nulo | Un proceso más | Un proceso más y el almacenamiento de la copia |
 
-A es la opción más barata y sigue siendo válida **si el dueño no quiere una web con despliegue propio**; en ese caso E79 no necesita credencial alguna (decisión D1). Una variante de C, en la que la plataforma envía la copia a la web, no expone ningún endpoint de lectura, pero obliga a construir un receptor, reintentos y reconciliación; no se recomienda.
+El dueño decidió (30-dic) que la web tiene código y despliegue propios, así que A queda descartada, y que corre en la PC del instituto: si la PC o su conexión caen, no hay sitio (mismo riesgo que E78 P9). La copia cubre la caída o el despliegue del backend, no la de la máquina. Por eso la fila «Cae la PC» de la columna C solo vale para un alojamiento externo, que no se eligió.
 
 ## 3. Credencial: comparación y modelo
 
@@ -55,15 +55,13 @@ Modelo recomendado:
 
 ## 4. Dónde corre la web
 
-| Opción | ¿La clave llega al navegador? | Sobrevive a la caída de la PC | Nota |
-|---|---|---|---|
-| Aplicación de una sola página que llama a la API | Sí | — | Descartada |
-| Estática, generada con la clave en la compilación | No | Sí | Datos tan viejos como la última compilación |
-| Con servidor propio y copia (alojamiento gestionado o VPS) | No | Sí | **Recomendada** (D2) |
-| En la misma PC del instituto | No | No | Lo más cerrado en red, pero pierde la ventaja principal |
-| En el puente de DonWeb | No | Sí | No: el puente solo reenvía y da acceso a la red privada |
+Decidido (D2): **en la PC del instituto**, como contenedor propio junto a la plataforma.
 
-Una web externa llega a la plataforma por el mismo camino que la app (`https://plataforma…/api/…`); no hay que abrir nada en el router. Los precios y términos de cada alojamiento **no se verificaron**.
+- El visitante llega por el puente de DonWeb, como a la app; no hay que abrir nada en el router.
+- La web habla con el backend por la red interna de Docker. El proxy público responde 404 a `/api/integrations/*`, así que la clave no sirve desde internet. La clave sigue siendo obligatoria.
+- El navegador nunca recibe la clave ni llama al backend para leer el catálogo.
+- Comparte máquina con la base real: el contenedor lleva límite de memoria y CPU, sin acceso a la base ni a los volúmenes de la plataforma.
+- Descartados: alojamiento gestionado y VPS, que habrían sobrevivido a la caída de la PC.
 
 ## 5. Inventario de datos
 
@@ -125,7 +123,7 @@ Las imágenes siguen en `/public/offering-images/*`; la web las copia a su propi
     "awardedTitle": "…", "requirements": "…",
     "duration": {"months": 8, "totalHours": 96},
     "price": {"installment": {"amount": "…", "currency": "ARS"}, "enrollmentFee": null},
-    "availability": "OPEN",
+    "availability": {"status": "FEW_PLACES", "remainingPlaces": 3},
     "startDates": [{"date": "2027-04-03", "month": null, "schedule": "…", "endDate": "2027-11-27"}],
     "studyPlan": [{"year": 1, "term": 1, "subject": "…", "hours": 64, "requires": ["…"]}],
     "sections": [{"key": "FAQ", "position": 8, "visible": true, "items": [{"title": "…", "body": "…"}]}]
@@ -133,7 +131,7 @@ Las imágenes siguen en `/public/offering-images/*`; la web las copia a su propi
 }
 ```
 
-`price` es `null` si «mostrar precios» está apagado. `availability` es `OPEN`, `FEW_PLACES`, `FULL` o `CLOSED`: no se publica el número de vacantes (D4). Agregar campos es compatible; quitar o cambiar uno exige `v2`.
+`price` es `null` si «mostrar precios» está apagado. `availability.status` es `OPEN`, `FEW_PLACES`, `FULL` o `CLOSED`; `availability.remainingPlaces` viaja solo en `FEW_PLACES`, según un umbral que configura el instituto (D4). Agregar campos es compatible; quitar o cambiar uno exige `v2`.
 
 **Caché.** La web pide cada 5 a 10 minutos con `If-None-Match`, guarda la última respuesta buena de forma persistente y la sirve si el pedido falla. Pasadas 72 horas sin copia nueva oculta precios y disponibilidad (D3). Un aviso firmado y sin datos de la plataforma a la web («cambió algo») queda como mejora posterior.
 
@@ -141,14 +139,14 @@ Las imágenes siguen en `/public/offering-images/*`; la web las copia a su propi
 
 | Fase | Entrega observable | Documento | Depende de | Bloquean |
 |---|---|---|---|---|
-| 1 | La web baja el catálogo real con su clave; se emite, rota y revoca | [fase 1](e79-web-datos-fase-1-credencial-y-catalogo.md) | — | D1, D5 |
+| 1 | La web baja el catálogo real con su clave; se emite, rota y revoca | [fase 1](e79-web-datos-fase-1-credencial-y-catalogo.md) | — | — |
 | 2 | El personal carga en la plataforma la ficha web y la web la recibe | [fase 2](e79-web-datos-fase-2-contenido-de-ficha.md) | 1 | D6, D7 |
-| 3 | La web publicada en dirección de prueba sigue en pie con la plataforma apagada | [fase 3](e79-web-datos-fase-3-web-con-copia.md) | 1 | D2, D3 |
+| 3 | La web publicada en dirección de prueba sigue en pie con el backend apagado | [fase 3](e79-web-datos-fase-3-web-con-copia.md) | 1 | — |
 | 4 | Consultas y «Avisame» de la web llegan a Interesados | [fase 4](e79-web-datos-fase-4-consultas.md) | 1, 3 | D8 |
 
 Preinscripción y pago siguen siendo las fases 3 y 4 de E78.
 
-## 8. Qué cambia en E78 si se aprueba C
+## 8. Qué cambia en E78
 
 | E78 | Cambio |
 |---|---|
@@ -157,10 +155,10 @@ Preinscripción y pago siguen siendo las fases 3 y 4 de E78.
 | 2 editor | **Se recorta** a las secciones de ficha (E79 fase 2). El editor de páginas y menú depende de D6 |
 | 3 preinscripción | Se mantiene el modelo; el formulario vive en la web y la orden entra con `intake:write` |
 | 4 checkout, 6 checkout en la app | Sin cambios de fondo |
-| 5 migración y corte | El dominio apunta al alojamiento de la web; redirecciones y SEO pasan a la web |
-| P9 (sin respaldo del sitio) | La web deja de depender de la PC. La copia de seguridad de los **datos** fuera del servidor sigue haciendo falta |
+| 5 migración y corte | El dominio apunta al puente, que reenvía al contenedor de la web; redirecciones y SEO pasan a la web |
+| P9 (sin respaldo del sitio) | Se mantiene: la web corre en la PC. La copia de seguridad de los **datos** fuera del servidor sigue haciendo falta |
 
-Los documentos de E78 no se modifican hasta que el dueño decida D1.
+El plan y la fase 1 de E78 llevan una nota que remite a este documento.
 
 La confirmación de correo, el estado de la inscripción, la documentación y el pago son páginas de la plataforma que el comprador abre directo: «solo la web» vale para leer el catálogo y para crear consultas y órdenes.
 
@@ -179,17 +177,17 @@ La confirmación de correo, el estado de la inscripción, la documentación y el
 
 | # | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
-| D1 | ¿La web tiene código y despliegue propios? | a) Sí: híbrido (C). b) No: seguir con el estático de E78 | **a** si es la web que se está maquetando como proyecto aparte |
-| D2 | ¿Dónde se aloja? | a) Alojamiento gestionado con servidor. b) VPS propio (permite además restringir por red). c) PC del instituto | **a**, comprobando precio y que el plan permita uso institucional. **b** si se quiere que `/integrations` no sea alcanzable desde internet |
-| D3 | Si la plataforma no responde, ¿cuánto se muestran precios y disponibilidad viejos? | a) 72 horas. b) 24 horas. c) Siempre | **a**: un precio viejo publicado puede obligar al instituto |
-| D4 | ¿Se publica el número de lugares? | a) Solo estado. b) Número exacto. c) Número cuando quedan pocos | **a**; **c** si se quiere el «Últimos 3 cupos» de la maqueta, con el umbral configurable |
-| D5 | ¿Quién emite y revoca las claves? | a) Administrador de la plataforma. b) Director con un permiso dedicado | **b** como permiso, con el módulo encendido por el administrador de la plataforma |
+| D1 | ¿La web tiene código y despliegue propios? | a) Sí: híbrido (C). b) No: seguir con el estático de E78 | **Decidido (30-dic): a** |
+| D2 | ¿Dónde se aloja? | a) Alojamiento gestionado. b) VPS propio. c) PC del instituto | **Decidido (30-dic): c** |
+| D3 | Si la plataforma no responde, ¿cuánto se muestran precios y disponibilidad viejos? | a) 72 horas. b) 24 horas. c) Siempre | **Decidido (30-dic): a** |
+| D4 | ¿Se publica el número de lugares? | a) Solo estado. b) Número exacto. c) Número cuando quedan pocos | **Decidido (30-dic): c**, con umbral configurable |
+| D5 | ¿Quién emite y revoca las claves? | a) Administrador de la plataforma. b) Director con un permiso dedicado | **Decidido (30-dic): a** |
 | D6 | ¿Qué edita el instituto en la plataforma? | a) Fichas y datos de contacto; historia, autoridades y galería quedan en la web. b) Todo, incluidas páginas y menú | **a** al principio; **b** reabre el editor de E78 (P5) |
 | D7 | Áreas de la web | a) Usar la lista actual de la plataforma. b) Agregar «Gestión» | **a**, y que la web agrupe los nombres que quiera mostrar |
 | D8 | Con la plataforma caída, ¿qué pasa con una consulta? | a) La web la guarda cifrada hasta 7 días y la reenvía. b) Muestra error y ofrece WhatsApp | **b** al principio: no crea otra base con datos personales |
 | D9 | ¿Comentarios de alumnos con nombre? | a) Sí, con consentimiento registrado. b) Sin nombre. c) No publicar | **a** |
 
-Siguen abiertas las de E78 que afectan a la preinscripción (P8 menores, P15 cupo, P17 bandeja). Alojar o guardar datos personales fuera del país requiere revisión legal (Ley 25.326).
+Siguen abiertas las de E78 que afectan a la preinscripción (P8 menores, P15 cupo, P17 bandeja). El tratamiento de datos personales requiere revisión legal (Ley 25.326).
 
 ## 11. Fuera de alcance
 
