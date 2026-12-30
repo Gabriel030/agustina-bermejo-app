@@ -5,17 +5,21 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/DatePicker';
 import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { todayIsoDate } from '@/lib/billing';
 import { useCompleteRefund } from '../hooks/useRefunds';
 import { RefundPartSummary } from './RefundPartSummary';
 import { STALE_REFUND_CODES, refundErrorMessage, refundMethodLabel } from './refundRequests';
 
 const REFERENCE_MAX_LENGTH = 120;
+const ONLINE_METHODS = ['CARD', 'WALLET'];
 
 export function CompleteRefundDialog({ studentId, refund, onClose }) {
   const today = todayIsoDate();
   const [completedOn, setCompletedOn] = useState(today);
   const [reference, setReference] = useState('');
+  const paidOnline = ONLINE_METHODS.includes(refund.methodType);
+  const [methodType, setMethodType] = useState(paidOnline ? 'BANK_TRANSFER' : refund.methodType);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const mutation = useCompleteRefund();
@@ -38,7 +42,7 @@ export function CompleteRefundDialog({ studentId, refund, onClose }) {
       await mutation.mutateAsync({
         studentId,
         refundId: refund.id,
-        payload: { completedOn, reference: reference.trim(), methodType: refund.methodType },
+        payload: { completedOn, reference: reference.trim(), methodType },
       });
       toast.success('Reembolso marcado como hecho.');
       onClose();
@@ -77,8 +81,20 @@ export function CompleteRefundDialog({ studentId, refund, onClose }) {
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="refund-method">Método</Label>
-            <Input id="refund-method" value={refundMethodLabel(refund.methodType)} readOnly className="cursor-default" />
-            <p className="text-xs text-ink-faint">Es el mismo método del pago original.</p>
+            {paidOnline ? (
+              <>
+                <NativeSelect id="refund-method" value={methodType} onChange={(event) => setMethodType(event.target.value)}>
+                  <NativeSelectOption value="BANK_TRANSFER">Transferencia (pasarela no disponible)</NativeSelectOption>
+                  <NativeSelectOption value={refund.methodType}>{refundMethodLabel(refund.methodType)}</NativeSelectOption>
+                </NativeSelect>
+                <p className="text-xs text-ink-faint">Se pagó por la pasarela: usá transferencia solo mientras no esté disponible.</p>
+              </>
+            ) : (
+              <>
+                <Input id="refund-method" value={refundMethodLabel(refund.methodType)} readOnly className="cursor-default" />
+                <p className="text-xs text-ink-faint">Es el mismo método del pago original.</p>
+              </>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">

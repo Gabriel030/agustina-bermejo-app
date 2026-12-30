@@ -193,6 +193,28 @@ describe('RefundsSection', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
+  it('completes a part paid online as a transfer by default', async () => {
+    mockRefunds([refund({ id: 2, paymentId: 56, methodType: 'CARD', requestedOn: '2020-01-01' })]);
+    let received;
+    server.use(
+      http.post(`${API}/refunds/2/completion`, async ({ request }) => {
+        received = await request.json();
+        return HttpResponse.json(refund({ id: 2, status: 'COMPLETED' }));
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<RefundsSection studentId={7} />);
+    await expandFirstRequest(user);
+
+    await user.click(screen.getByRole('button', { name: 'Marcar como hecho el pago #56' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Método')).toHaveDisplayValue('Transferencia (pasarela no disponible)');
+    await user.type(within(dialog).getByLabelText('Referencia'), 'OP-124');
+    await user.click(within(dialog).getByRole('button', { name: 'Marcar como hecho' }));
+
+    await waitFor(() => expect(received).toMatchObject({ reference: 'OP-124', methodType: 'BANK_TRANSFER' }));
+  });
+
   it('sends the typed completion date as the same iso string', async () => {
     mockRefunds([refund({ id: 2, paymentId: 56, requestedOn: '2020-01-01' })]);
     let received;

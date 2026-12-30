@@ -125,9 +125,7 @@ class RefundSupportIT extends AbstractRefundIT {
         assertThat(previewOnBehalf(debtor, director, "0.00", REQUEST_ACCOUNT, REQUEST_HOLDER).get("blockedBy").get("code").asString("")).isEqualTo("REFUND_AMOUNT_INVALID");
         assertThat(previewOnBehalf(debtor, director, "300000.01", REQUEST_ACCOUNT, REQUEST_HOLDER).get("blockedBy").get("code").asString(""))
                 .isEqualTo("INSUFFICIENT_ACCOUNT_CREDIT");
-        JsonNode aboveManualPayments = previewOnBehalf(debtor, director, "150000.00", REQUEST_ACCOUNT, REQUEST_HOLDER);
-        assertThat(aboveManualPayments.get("blockedBy").get("code").asString("")).isEqualTo("REFUND_EXCEEDS_AVAILABLE_AMOUNT");
-        assertThat(aboveManualPayments.get("parts")).isEmpty();
+        assertThat(previewOnBehalf(debtor, director, "250000.00", REQUEST_ACCOUNT, REQUEST_HOLDER).get("parts")).hasSize(2);
         assertThat(previewOnBehalf(debtor, director, "100000.00", REQUEST_ACCOUNT, REQUEST_HOLDER).get("allowed").asBoolean()).isTrue();
 
         issueAdministrativeFeeWithLedgerDebit(debtor.accountId(), "5000.00", TODAY.minusDays(1));
@@ -167,11 +165,11 @@ class RefundSupportIT extends AbstractRefundIT {
     @Tag("D-159")
     @Tag("D-209")
     @Tag("D-267")
-    void theEligibilityListsTheManualPaymentsNewestFirstWithTheReceiptDestinationAndLeavesOnlinePaymentsOut() throws Exception {
+    void theEligibilityListsThePaymentsNewestFirstWithTheReceiptDestinationIncludingTheOnlineOnes() throws Exception {
         Debtor debtor = debtor();
         long transfer = transferPayment(debtor, "200000.00", FEBRUARY);
         long cash = cashPayment(debtor, "250000.00", EARLY_MARCH);
-        onlinePayment(debtor, "50000.00", EARLY_MARCH);
+        long online = onlinePayment(debtor, "50000.00", EARLY_MARCH);
 
         JsonNode eligibility = getJson("/students/" + debtor.studentId() + "/refund-eligibility", staffToken("ADMINISTRATIVO"));
 
@@ -180,16 +178,17 @@ class RefundSupportIT extends AbstractRefundIT {
         assertThat(decimalOf(eligibility.get("availableToRefund"))).isEqualByComparingTo("500000.00");
         assertThat(eligibility.get("hasOverdueDebt").asBoolean()).isFalse();
         JsonNode payments = eligibility.get("payments");
-        assertThat(payments).hasSize(2);
-        assertThat(payments.get(0).get("paymentId").asLong()).isEqualTo(cash);
-        assertThat(payments.get(0).get("methodType").asString("")).isEqualTo("CASH");
-        assertThat(payments.get(0).get("paidOn").asString("")).isEqualTo(EARLY_MARCH.toString());
-        assertThat(payments.get(0).get("receiptDestinationAccount").isNull()).isTrue();
-        assertThat(payments.get(1).get("paymentId").asLong()).isEqualTo(transfer);
-        assertThat(payments.get(1).get("methodType").asString("")).isEqualTo("BANK_TRANSFER");
-        assertThat(decimalOf(payments.get(1).get("refundableNow"))).isEqualByComparingTo("200000.00");
-        assertThat(payments.get(1).get("receiptDestinationAccount").asString("")).isEqualTo(ORIGIN_ACCOUNT);
-        assertThat(payments.get(1).get("receiptDestinationHolder").asString("")).isEqualTo(ORIGIN_HOLDER);
+        assertThat(payments).hasSize(3);
+        assertThat(payments.get(0).get("paymentId").asLong()).isEqualTo(online);
+        assertThat(payments.get(1).get("paymentId").asLong()).isEqualTo(cash);
+        assertThat(payments.get(1).get("methodType").asString("")).isEqualTo("CASH");
+        assertThat(payments.get(1).get("paidOn").asString("")).isEqualTo(EARLY_MARCH.toString());
+        assertThat(payments.get(1).get("receiptDestinationAccount").isNull()).isTrue();
+        assertThat(payments.get(2).get("paymentId").asLong()).isEqualTo(transfer);
+        assertThat(payments.get(2).get("methodType").asString("")).isEqualTo("BANK_TRANSFER");
+        assertThat(decimalOf(payments.get(2).get("refundableNow"))).isEqualByComparingTo("200000.00");
+        assertThat(payments.get(2).get("receiptDestinationAccount").asString("")).isEqualTo(ORIGIN_ACCOUNT);
+        assertThat(payments.get(2).get("receiptDestinationHolder").asString("")).isEqualTo(ORIGIN_HOLDER);
     }
 
     @Test
@@ -205,15 +204,15 @@ class RefundSupportIT extends AbstractRefundIT {
         String staff = staffToken("DIRECTOR");
 
         JsonNode overdue = getJson("/students/" + indebted.studentId() + "/refund-eligibility", staff);
-        JsonNode noManualPayment = getJson("/students/" + onlyOnline.studentId() + "/refund-eligibility", staff);
+        JsonNode onlyOnlinePayment = getJson("/students/" + onlyOnline.studentId() + "/refund-eligibility", staff);
         JsonNode noAccount = getJson("/students/" + studentWithoutAccount + "/refund-eligibility", staff);
 
         assertThat(overdue.get("hasOverdueDebt").asBoolean()).isTrue();
         assertThat(overdue.get("blockedBy").get("code").asString("")).isEqualTo("REFUND_BLOCKED_BY_OVERDUE_DEBT");
         assertThat(decimalOf(overdue.get("availableToRefund"))).isEqualByComparingTo("100000.00");
-        assertThat(noManualPayment.get("blockedBy").get("code").asString("")).isEqualTo("REFUND_EXCEEDS_AVAILABLE_AMOUNT");
-        assertThat(decimalOf(noManualPayment.get("availableToRefund"))).isEqualByComparingTo("80000.00");
-        assertThat(noManualPayment.get("payments")).isEmpty();
+        assertThat(onlyOnlinePayment.get("blockedBy").isNull()).isTrue();
+        assertThat(decimalOf(onlyOnlinePayment.get("availableToRefund"))).isEqualByComparingTo("80000.00");
+        assertThat(onlyOnlinePayment.get("payments")).hasSize(1);
         assertThat(noAccount.get("blockedBy").get("code").asString("")).isEqualTo("INSUFFICIENT_ACCOUNT_CREDIT");
         assertThat(decimalOf(noAccount.get("availableToRefund"))).isEqualByComparingTo("0.00");
         assertThat(noAccount.get("payments")).isEmpty();

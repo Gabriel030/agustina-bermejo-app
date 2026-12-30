@@ -5,6 +5,7 @@ import com.red_escuela.backend.billing.account.service.StudentCurrentAccountServ
 import com.red_escuela.backend.billing.events.RefundCompletedEvent;
 import com.red_escuela.backend.billing.operation.BillingOperation;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
+import com.red_escuela.backend.billing.payment.gateway.PaymentGatewayRegistry;
 import com.red_escuela.backend.billing.payment.domain.Payment;
 import com.red_escuela.backend.billing.payment.domain.Refund;
 import com.red_escuela.backend.billing.payment.domain.RefundEvent;
@@ -32,14 +33,16 @@ public class CompleteRefundOperation implements BillingOperation<CompleteRefundC
     private final PaymentRepository payments;
     private final RefundRepository refunds;
     private final PolicySet<RefundCompletionCheck> completionPolicies;
+    private final PaymentGatewayRegistry gatewayRegistry;
     private final Clock clock;
 
     public CompleteRefundOperation(StudentCurrentAccountService accountService, PaymentRepository payments, RefundRepository refunds,
-                                   PolicySet<RefundCompletionCheck> refundCompletionPolicySet, Clock clock) {
+                                   PolicySet<RefundCompletionCheck> refundCompletionPolicySet, PaymentGatewayRegistry gatewayRegistry, Clock clock) {
         this.accountService = accountService;
         this.payments = payments;
         this.refunds = refunds;
         this.completionPolicies = refundCompletionPolicySet;
+        this.gatewayRegistry = gatewayRegistry;
         this.clock = clock;
     }
 
@@ -76,17 +79,25 @@ public class CompleteRefundOperation implements BillingOperation<CompleteRefundC
         refund.requireTransitionBy(RefundEvent.REFUND_COMPLETED);
         Payment payment = payments.findById(refund.getPaymentId()).orElseThrow(PaymentNotFoundException::new);
         completionPolicies.evaluateRulesUntilFirstViolation(new RefundCompletionCheck(refund.getMethodType(), command.methodType(), command.completedOn(),
-                refund.getRequestedOn(), today, command.reference())).throwIfDenied(RefundRejections::rejectionOf);
+                refund.getRequestedOn(), today, command.reference(), isGatewayUnavailableFor(payment))).throwIfDenied(RefundRejections::rejectionOf);
         String reference = command.reference().strip();
         String concept = "Devolución " + refund.getId() + " del pago " + payment.getId();
         accountService.recordRefundPaidDebit(account, refund.getId(), refund.getAmount(), command.completedOn(), concept);
         payment.registerRefundedAmount(refund.getAmount(), command.actor(), concept);
-        refund.complete(command.completedOn(), reference, command.actor());
+        if (command.methodType() == refund.getMethodType()) {
+            refund.complete(command.completedOn(), reference, command.actor());
+        } else {
+            refund.completeByBankTransferBecauseGatewayIsUnavailable(command.completedOn(), reference, command.actor());
+        }
         payments.save(payment);
         refunds.save(refund);
         log.info("Devolución completada: devolución={}, pago={}, cuenta={}, monto={}, fecha={}, actor={}", refund.getId(), payment.getId(), accountId,
                 refund.getAmount().value().amount(), command.completedOn(), command.actor());
         return refund;
+    }
+
+    private boolean isGatewayUnavailableFor(Payment payment) {
+        return payment.getGateway().isOnlineProvider() && !gatewayRegistry.isEnabledByConfiguration(payment.getGateway());
     }
 
     @Override
