@@ -17674,7 +17674,8 @@
       "MonetaryAdjustmentRequest" : {
         "properties" : {
           "amount" : {
-            "$ref" : "#/components/schemas/Money"
+            "$ref" : "#/components/schemas/Money",
+            "description" : "Obligatorio con type NOMINAL; no se envía con PROPORTIONAL"
           },
           "ratePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
@@ -17687,7 +17688,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amount", "ratePercent", "type" ],
+        "required" : [ "type" ],
         "type" : "object"
       },
       "Money" : {

@@ -18,7 +18,7 @@ Para dar de alta a las personas que trabajan en el instituto, cambiar sus datos 
 Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 
 - Administrativo y Subdirector: Docente y Preceptor.
-- Director: Administrativo y Subdirector.
+- Director: Docente, Preceptor, Administrativo y Subdirector.
 
 ## Pasos
 
@@ -63,7 +63,7 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 
 - En la lista y en la ficha se ve si la cuenta está activa, con **Invitación pendiente** o **Nunca ingresó**. Mientras no esté activa, la ficha ofrece **Reenviar invitación** en lugar de **Resetear contraseña**.
 
-- Cada rol solo da de alta y gestiona los roles indicados arriba. El Director ve a todo el personal, pero en los legajos de Docentes y Preceptores no aparecen las acciones.
+- Cada rol solo da de alta y gestiona los roles indicados arriba. El Director ve y gestiona a todo el personal.
 - Un Administrativo o un Subdirector solo ven en la lista a Docentes y Preceptores.
 - El DNI y el email no se pueden repetir entre personas.
 - El Nombre, el Apellido y el Documento se cargan al dar de alta. «Editar datos» permite cambiar contacto y domicilio.

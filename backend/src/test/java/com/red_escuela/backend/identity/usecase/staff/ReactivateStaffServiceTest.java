@@ -96,13 +96,12 @@ class ReactivateStaffServiceTest {
     }
 
     @Test
-    void directorCannotReactivateATeacher() {
-        target(StatusType.INACTIVE, "DOCENTE");
+    void directorReactivatesATeacher() {
+        Person teacher = target(StatusType.INACTIVE, "DOCENTE");
 
-        assertThatThrownBy(() -> serviceActingAs("DIRECTOR").reactivate(TARGET_ID))
-                .isInstanceOf(PersonNotFoundException.class);
-        verify(personRepository, never()).save(any());
-        verify(auditTrail, never()).record(any());
+        serviceActingAs("DIRECTOR").reactivate(TARGET_ID);
+
+        assertThat(teacher.getStatus()).isEqualTo(StatusType.ACTIVE);
     }
 
     @Test

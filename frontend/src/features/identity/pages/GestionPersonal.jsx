@@ -31,6 +31,7 @@ const ETIQUETA_ROL = {
 };
 
 function createStaffErrorMessage(err) {
+  if (err?.code === 'EMAIL_ALREADY_EXISTS') return 'Ese correo ya lo usa otra persona. Cargá uno distinto.';
   if (err?.code === 'DNI_ALREADY_EXISTS') return 'Ya existe una persona con ese DNI o ese email.';
   if (err?.status === 403) return 'No tenés permiso para dar de alta personal con ese rol.';
   if (err?.status === 400) return 'Revisá los datos: completá los campos obligatorios y usá un email válido.';

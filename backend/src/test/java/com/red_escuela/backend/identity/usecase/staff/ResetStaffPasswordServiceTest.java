@@ -77,12 +77,12 @@ class ResetStaffPasswordServiceTest {
     }
 
     @Test
-    void directorCannotResetATeacherPasswordBecauseThePolicyOnlyLetsThemManageAdministratives() {
+    void directorResetsATeacherPassword() {
         target("DOCENTE");
 
-        assertThatThrownBy(() -> serviceActingAs("DIRECTOR").resetPassword(TARGET_ID))
-                .isInstanceOf(RoleNotAssignableByActorException.class);
-        verifyNoInteractions(temporaryCredentialsReissuer);
+        serviceActingAs("DIRECTOR").resetPassword(TARGET_ID);
+
+        verify(temporaryCredentialsReissuer).reissue(TARGET_ID);
     }
 
     @Test
