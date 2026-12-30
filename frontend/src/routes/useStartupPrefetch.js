@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { readLastRole, resolveActiveRole } from '@/lib/activeRole';
+import { readLastRole, readTabRole, resolveActiveRole } from '@/lib/activeRole';
 import { myModulesQuery } from '@/hooks/useMyModules';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { firstRealPage } from '@/routes/menuAccess';
@@ -14,6 +14,7 @@ export function useStartupPrefetch(usuario) {
   const role = resolveActiveRole({
     roles: usuario?.roles ?? [],
     urlSegment: pathname.split('/')[1],
+    tabRole: readTabRole(),
     lastRole: userId == null ? null : readLastRole(userId),
   })?.toLowerCase();
 
