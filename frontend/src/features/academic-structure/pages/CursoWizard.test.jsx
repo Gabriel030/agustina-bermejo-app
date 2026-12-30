@@ -196,4 +196,50 @@ describe('CursoWizard', () => {
     expect(requests[0].responsiblePreceptorIds).toEqual([31]);
     takeContractDeviations();
   });
+
+  it('sends the sheet texts trimmed when they are filled in', async () => {
+    const user = userEvent.setup();
+    mockTerms();
+    const requests = [];
+    server.use(
+      http.post(`${API}/courses`, async ({ request }) => {
+        requests.push(await request.json());
+        return HttpResponse.json({ id: 9 }, { status: 201 });
+      }),
+    );
+    renderWithProviders(<CursoWizard />);
+    await completeCourseFirstStep(user);
+    await user.type(await screen.findByLabelText(/Duración \(meses\)/), '3');
+    await user.type(screen.getByLabelText(/^Título que otorga/), '  Operador Contable ');
+    await user.type(screen.getByLabelText(/^A quién va dirigido y qué se aprende/), 'Para quienes recién empiezan');
+    await user.type(screen.getByLabelText(/^Requisitos de admisión/), 'Secundario completo');
+    await user.click(screen.getByRole('button', { name: 'Crear curso' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0].awardedTitle).toBe('Operador Contable');
+    expect(requests[0].audienceAndOutcomes).toBe('Para quienes recién empiezan');
+    expect(requests[0].admissionRequirements).toBe('Secundario completo');
+    takeContractDeviations();
+  });
+
+  it('does not send the sheet texts when they are left empty', async () => {
+    const user = userEvent.setup();
+    mockTerms();
+    const requests = [];
+    server.use(
+      http.post(`${API}/courses`, async ({ request }) => {
+        requests.push(await request.json());
+        return HttpResponse.json({ id: 9 }, { status: 201 });
+      }),
+    );
+    renderWithProviders(<CursoWizard />);
+    await completeCourseFirstStep(user);
+    await user.type(await screen.findByLabelText(/Duración \(meses\)/), '3');
+    await user.click(screen.getByRole('button', { name: 'Crear curso' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0]).not.toHaveProperty('awardedTitle');
+    expect(requests[0]).not.toHaveProperty('audienceAndOutcomes');
+    expect(requests[0]).not.toHaveProperty('admissionRequirements');
+  });
 });
