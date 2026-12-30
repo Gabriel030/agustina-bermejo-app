@@ -1427,7 +1427,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/exam-board-registrations` | `MeExamBoardRegistrationController#register` |
 | POST | `/me/exam-board-registrations/{id}/withdraw` | `MeExamBoardRegistrationController#withdraw` |
 | POST | `/me/invoices/{id}/bank-transfer-receipts` | `MeInvoiceController#uploadReceipt` |
-| POST | `/me/invoices/{id}/course-upfront-terms` | `MeInvoiceController#acceptCourseUpfrontTerms` |
+| POST | `/me/invoices/{id}/course-upfront-terms` | `MeCourseUpfrontTermsController#acceptCourseUpfrontTerms` |
 | POST | `/me/invoices/{id}/mp-preference` | `MeInvoiceController#createMpPreference` |
 | POST | `/me/legal-acceptances` | `LegalDocumentController#acceptCurrentDocuments` |
 | POST | `/me/legal-acceptances/guardian-confirmation/resend` | `LegalDocumentController#resendGuardianConfirmation` |
