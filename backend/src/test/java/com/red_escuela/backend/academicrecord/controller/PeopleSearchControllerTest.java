@@ -214,7 +214,7 @@ class PeopleSearchControllerTest extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/people/search").param("q", "visible marta").header("Authorization", "Bearer " + token))
                 .andExpect(jsonPath("$.staff.items.length()").value(1))
-                .andExpect(jsonPath("$.staff.items[0].role").value("DOCENTE"));
+                .andExpect(jsonPath("$.staff.items[0].roles[0]").value("DOCENTE"));
     }
 
     @Test
@@ -227,6 +227,6 @@ class PeopleSearchControllerTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/people/search").param("q", "doble").header("Authorization", "Bearer " + token))
                 .andExpect(jsonPath("$.students.items.length()").value(1))
                 .andExpect(jsonPath("$.staff.items.length()").value(1))
-                .andExpect(jsonPath("$.staff.items[0].role").value("PRECEPTOR"));
+                .andExpect(jsonPath("$.staff.items[0].roles[0]").value("PRECEPTOR"));
     }
 }

@@ -15,6 +15,7 @@ export function manageableStaffRoles(actorRoles) {
   return [...new Set((actorRoles ?? []).flatMap((role) => MANAGEABLE_STAFF_ROLES_BY_ACTOR[role] ?? []))];
 }
 
-export function canManageStaffRole(actorRoles, staffRole) {
-  return manageableStaffRoles(actorRoles).includes(staffRole);
+export function canManageStaffRoles(actorRoles, staffRoles) {
+  const manageable = manageableStaffRoles(actorRoles);
+  return Boolean(staffRoles?.length) && staffRoles.every((role) => manageable.includes(role));
 }

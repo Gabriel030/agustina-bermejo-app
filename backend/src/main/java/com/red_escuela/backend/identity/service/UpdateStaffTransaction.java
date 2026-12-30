@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.service;
 
+import java.util.List;
 import com.red_escuela.backend.identity.dto.UpdateStaffRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
@@ -26,8 +27,8 @@ public class UpdateStaffTransaction {
     public UpdatedStaff update(Long personId, UpdateStaffRequest request) {
         Person person = personRepository.findById(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
-        String currentRole = staffRoleAssignmentPolicy.resolveStaffRole(person);
-        staffRoleAssignmentPolicy.requireCanAssign(currentRole);
+        List<String> currentRoles = staffRoleAssignmentPolicy.resolveStaffRoles(person);
+        staffRoleAssignmentPolicy.requireCanAssignAll(currentRoles);
 
         if (request.email() != null) {
             emailChangeRequester.requestStaffChange(person, request.email());
@@ -60,6 +61,6 @@ public class UpdateStaffTransaction {
         }
 
         Person saved = personRepository.save(person);
-        return new UpdatedStaff(saved, currentRole);
+        return new UpdatedStaff(saved, currentRoles);
     }
 }

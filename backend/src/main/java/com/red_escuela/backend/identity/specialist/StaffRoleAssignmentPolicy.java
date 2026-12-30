@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.specialist;
 
+import java.util.Comparator;
 import com.red_escuela.backend.identity.api.RoleManagementFinder;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.entity.Person;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Set;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class StaffRoleAssignmentPolicy {
@@ -40,9 +40,22 @@ public class StaffRoleAssignmentPolicy {
         }
     }
 
-    public void requireManageableOrNotFound(Long personId, String targetRole) {
+    public void requireManagedRole(String targetRole) {
+        if (!visibleRolesForCurrentActor().contains(targetRole)) {
+            throw new RoleNotAssignableByActorException(targetRole);
+        }
+    }
+
+    public void requireCanAssignAll(List<String> targetRoles) {
+        if (targetRoles.isEmpty()) {
+            requireCanAssign(null);
+        }
+        targetRoles.forEach(this::requireCanAssign);
+    }
+
+    public void requireManageableOrNotFound(Long personId, List<String> targetRoles) {
         try {
-            requireCanAssign(targetRole);
+            requireCanAssignAll(targetRoles);
         } catch (RoleNotAssignableByActorException exception) {
             throw new PersonNotFoundException(personId);
         }
@@ -53,13 +66,14 @@ public class StaffRoleAssignmentPolicy {
         return roleManagementFinder.visibleRoleNames(actorRoleNames);
     }
 
-    public String resolveStaffRole(Person person) {
-        return findStaffRole(person).map(Role::getName).orElse(null);
+    public List<String> resolveStaffRoles(Person person) {
+        return findStaffRoles(person).stream().map(Role::getName).toList();
     }
 
-    public Optional<Role> findStaffRole(Person person) {
+    public List<Role> findStaffRoles(Person person) {
         return person.getRoles().stream()
                 .filter(Role::isAssignableStaff)
-                .findFirst();
+                .sorted(Comparator.comparingInt(Role::getDisplayOrder))
+                .toList();
     }
 }
