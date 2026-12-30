@@ -38,6 +38,7 @@ import { invitationWaveHandlers } from '@/test/mocks/invitationWaveHandlers';
 import { informativeSessionHandlers } from '@/test/mocks/informativeSessionHandlers';
 import { newsItemHandlers } from '@/test/mocks/newsItemHandlers';
 import { examBoardRegistrationEligibilityHandlers } from '@/test/mocks/examBoardRegistrationEligibilityHandlers';
+import { examRightHandlers } from '@/test/mocks/examRightHandlers';
 import { forecastHandlers } from '@/test/mocks/forecastHandlers';
 import { annualUpfrontConfigurationHandlers } from '@/test/mocks/annualUpfrontConfigurationHandlers';
 import { campaignHandlers } from '@/test/mocks/campaignHandlers';
@@ -1007,6 +1008,7 @@ export const handlers = [
   ...annualUpfrontConfigurationHandlers,
   ...campaignHandlers,
   ...examBoardRegistrationEligibilityHandlers,
+  ...examRightHandlers,
   ...accountStatementHandlers,
   ...onboardingHandlers,
   ...billingRecipientHandlers,

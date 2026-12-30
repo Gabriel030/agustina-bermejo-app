@@ -96,6 +96,10 @@ public class Invoice {
     private InvoiceDocumentStatus documentStatus;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "exam_right_release")
+    private ExamRightRelease examRightRelease;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "payment_status")
     private InvoicePaymentStatus paymentStatus;
 
@@ -195,6 +199,23 @@ public class Invoice {
 
     public Integer getEnrollmentFeeSlot() {
         return getPrimaryLine().getEnrollmentFeeSlot();
+    }
+
+    public void markExamRightReleased(ExamRightRelease release) {
+        examRightRelease = release;
+    }
+
+    public void clearExamRightRelease() {
+        examRightRelease = null;
+    }
+
+    public boolean isExamRightReleased() {
+        return examRightRelease != null;
+    }
+
+    public boolean isPaidExamRightOfCancelledBoard() {
+        return examRightRelease == ExamRightRelease.BOARD_CANCELLED && documentStatus == InvoiceDocumentStatus.ISSUED
+                && paymentStatus == InvoicePaymentStatus.PAID;
     }
 
     public void requirePayable() {

@@ -13,6 +13,11 @@ public class PlainScopeHandlersConfiguration {
     }
 
     @Bean
+    public ConfigurationScopeHandler examRightScopeHandler() {
+        return new PlainScopeHandler(ConfigurationScope.EXAM_RIGHT);
+    }
+
+    @Bean
     public ConfigurationScopeHandler allocationScopeHandler() {
         return new PlainScopeHandler(ConfigurationScope.ALLOCATION);
     }

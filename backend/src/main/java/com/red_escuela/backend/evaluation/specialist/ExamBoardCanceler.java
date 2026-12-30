@@ -1,5 +1,6 @@
 package com.red_escuela.backend.evaluation.specialist;
 
+import com.red_escuela.backend.shared.module.ExamRightPort;
 import com.red_escuela.backend.evaluation.dto.ExamBoardResponse;
 import com.red_escuela.backend.evaluation.entity.ExamBoard;
 import com.red_escuela.backend.evaluation.entity.ExamBoardRegistration;
@@ -22,9 +23,12 @@ public class ExamBoardCanceler {
     private final ExamBoardRegistrationRepository registrationRepository;
     private final ExamBoardChangeChecker participants;
     private final ApplicationEventPublisher eventPublisher;
+    private final ExamRightPort examRight;
 
     public ExamBoardCanceler(ExamBoardRepository examBoardRepository, ExamBoardRegistrationRepository registrationRepository,
-                             ExamBoardChangeChecker participants, ApplicationEventPublisher eventPublisher) {
+                             ExamBoardChangeChecker participants, ApplicationEventPublisher eventPublisher,
+                             ExamRightPort examRight) {
+        this.examRight = examRight;
         this.examBoardRepository = examBoardRepository;
         this.registrationRepository = registrationRepository;
         this.participants = participants;
@@ -41,6 +45,7 @@ public class ExamBoardCanceler {
         List<Long> studentPersonIds = participants.studentPersonIdsOf(registered);
         registered.forEach(registration -> registration.setStatus(ExamBoardRegistrationStatus.WITHDRAWN));
         registrationRepository.saveAll(registered);
+        registered.forEach(registration -> examRight.releaseForCancelledBoard(registration.getId()));
         ExamBoard saved = examBoardRepository.save(examBoard);
         eventPublisher.publishEvent(ExamBoardCanceledEvent.canceledFor(examBoardId, participants.subjectNameOf(saved), saved.getExamDate(),
                 studentPersonIds, participants.tribunalPersonIdsOf(saved), reason));

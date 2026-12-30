@@ -83,6 +83,9 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | CollectionReminderSettingsController | proposeOrPublishChange | POST | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/changes` | WRITE | Configuración: propone o publica cambios de los recordatorios de cobranza |
 | CollectionReminderSettingsController | validateChange | POST | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/validation` | READ | Validación de un cambio de configuración: ValidateBillingConfigurationChangeService no persiste |
 | CollectionReminderSettingsController | listVersions | GET | `/billing-configuration/COLLECTION_REMINDERS/topics/COLLECTION_REMINDERS/versions` | READ | Lectura |
+| ExamRightRuleController | proposeOrPublishChange | POST | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/changes` | WRITE | Configuración: propone o publica la regla del derecho de examen |
+| ExamRightRuleController | validateChange | POST | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/validation` | READ | Validación de un cambio de configuración: ValidateBillingConfigurationChangeService no persiste |
+| ExamRightRuleController | listVersions | GET | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/versions` | READ | Lectura |
 | CreditNoteController | issueOrRequestCreditNote | POST | `/invoices/{invoiceId}/credit-notes` | WRITE | Emite o solicita una nota de crédito |
 | CreditNoteController | listMyCreditNotes | GET | `/me/credit-notes` | READ | Lectura |
 | CreditNoteController | listCreditNotesOfStudent | GET | `/students/{studentId}/credit-notes` | READ | Lectura |

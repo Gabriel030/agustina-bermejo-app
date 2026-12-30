@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card } from '@/components/Card';
+import ConfirmActionDialog from '@/components/ConfirmActionDialog';
 import { ChevronDown, ChevronRight, MapPin } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
@@ -12,10 +14,14 @@ import {
   useMesasDisponibles,
   useMisInscripcionesAMesas,
   useInscribirmeAMesa,
+  useMyExamFees,
   useDarmeDeBajaDeMesa,
   useExamBoardRegistrationEligibility,
 } from '@/features/evaluation/hooks/useStudentExams';
+import { formatMoney } from '@/lib/billing';
 import { TIPOLOGIA_LABEL } from '@/lib/notas';
+import { examRightBlockReason, isExamRightCharged } from '../lib/examRight';
+import { ExamRightNotice } from './ExamRightNotice';
 import { INELIGIBILITY_REASON_TEXT } from '../lib/finalExamEligibility';
 import { DEBT_REASON_LABEL, registrationBlockKind } from '../lib/registrationBlock';
 import { RegistrationDebtNotice } from './RegistrationDebtNotice';
@@ -39,18 +45,37 @@ function formatearFecha(iso) {
 const REGISTRATION_ERROR_MESSAGES = {
   STUDENT_FREE_BY_ABSENCES: 'Superaste el máximo de inasistencias: justificalas para poder inscribirte al final.',
   FINAL_EXAM_REGISTRATION_BLOCKED_BY_DEBT: 'No pudimos inscribirte: tenés deuda pendiente. Regularizala desde Pagos.',
+  OVERDUE_DEBT_BLOCKS_EXAM_FEE: 'Tenés deuda vencida: regularizala desde Pagos para pagar el derecho de examen.',
+  NO_EFFECTIVE_PRICE: 'El derecho de examen todavía no tiene precio. Consultá en Administración.',
 };
+
+const WITHDRAWAL_WARNING = 'Si todavía no pagaste el derecho de examen, se anula. Si ya lo pagaste, no se anula.';
+
+function WithdrawDialog({ registration, pending, onClose, onConfirm }) {
+  return (
+    <ConfirmActionDialog
+      open={!!registration}
+      onOpenChange={(open) => !open && onClose()}
+      title="¿Darte de baja de la mesa?"
+      description={WITHDRAWAL_WARNING}
+      confirmLabel="Darme de baja"
+      pending={pending}
+      buttonClassName="min-h-11"
+      onConfirm={() => onConfirm(registration?.id)}
+    />
+  );
+}
 
 function RegistrationAction({ mesaId, boardFull, programSectionEnrollmentId, blockedByOther, ineligibilityText, registrationError, isPending, onRegister }) {
   const { data: eligibility } = useExamBoardRegistrationEligibility({ examBoardId: mesaId, programSectionEnrollmentId });
   const blockKind = registrationBlockKind(eligibility);
   const reasonId = `registration-reason-${mesaId}`;
-  const reason = blockKind ? DEBT_REASON_LABEL[blockKind] : ineligibilityText;
+  const reason = (blockKind ? DEBT_REASON_LABEL[blockKind] : ineligibilityText) ?? examRightBlockReason(eligibility?.examRight);
   return (
     <div className="flex flex-col items-end gap-1">
       <Button
         variant="primary"
-        onClick={onRegister}
+        onClick={() => onRegister(eligibility?.examRight)}
         disabled={isPending || blockedByOther || boardFull || !!reason}
         aria-describedby={reason ? reasonId : undefined}
         className="min-h-11 md:min-h-8"
@@ -72,6 +97,8 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   const inscribirme = useInscribirmeAMesa();
   const darmeDeBaja = useDarmeDeBajaDeMesa();
   const [registrationError, setRegistrationError] = useState(null);
+  const [toConfirm, setToConfirm] = useState(null);
+  const [toWithdraw, setToWithdraw] = useState(null);
   const ineligibilityText = eligibility?.eligible === false ? INELIGIBILITY_REASON_TEXT[eligibility.reason] : null;
   const noticeEligibility = useExamBoardRegistrationEligibility({ examBoardId: mesas?.[0]?.id, programSectionEnrollmentId });
   const noticeBlockKind = registrationBlockKind(noticeEligibility.data);
@@ -104,7 +131,18 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   // materia — solo puede haber una a la vez (backend lo garantiza), bloquea a las demás.
   const activa = misInscripciones.find((mia) => mia.status === 'REGISTERED' && mia.score == null);
 
+  function pedirInscripcion(mesaId, examRight) {
+    if (isExamRightCharged(examRight)) setToConfirm({ mesaId, amount: examRight.amount });
+    else inscribirseA(mesaId);
+  }
+
+  function pedirBaja(registration) {
+    if (registration.examFee) setToWithdraw(registration);
+    else darmeDeBaja.mutate(registration.id);
+  }
+
   async function inscribirseA(mesaId) {
+    setToConfirm(null);
     setRegistrationError(null);
     try {
       await inscribirme.mutateAsync({ examBoardId: mesaId, programSectionEnrollmentId });
@@ -119,6 +157,7 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
   return (
     <div className="flex flex-col gap-2 border-t border-border p-4">
       <RegistrationDebtNotice eligibility={noticeEligibility.data} isError={noticeEligibility.isError} onRetry={noticeEligibility.refetch} />
+      <ExamRightNotice examRight={noticeEligibility.data?.examRight} />
       <DebtBlockExceptionPanel
         context="FINAL_EXAM"
         termId={mesas[0].termId}
@@ -155,7 +194,7 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
                 <Button
                   variant="outline"
                   className="min-h-11 md:min-h-8 text-danger"
-                  onClick={() => darmeDeBaja.mutate(miInscripcion.id)}
+                  onClick={() => pedirBaja(miInscripcion)}
                   disabled={darmeDeBaja.isPending}
                 >
                   {darmeDeBaja.isPending ? 'Dando de baja…' : 'Darme de baja'}
@@ -170,12 +209,28 @@ export function LlamadosDisponibles({ subjectId, programSectionEnrollmentId, mis
                 ineligibilityText={ineligibilityText}
                 registrationError={registrationError?.examBoardId === mesa.id ? registrationError.message : null}
                 isPending={inscribirme.isPending}
-                onRegister={() => inscribirseA(mesa.id)}
+                onRegister={(examRight) => pedirInscripcion(mesa.id, examRight)}
               />
             )}
           </div>
         );
       })}
+      <ConfirmActionDialog
+        open={!!toConfirm}
+        onOpenChange={(open) => !open && setToConfirm(null)}
+        title="¿Inscribirte a este llamado?"
+        description={`Se emite el derecho de examen por ${formatMoney(toConfirm?.amount)} y lo vas a ver en Mis pagos. Quedás inscripto aunque todavía no lo hayas pagado.`}
+        confirmLabel="Inscribirme"
+        confirmVariant="primary"
+        buttonClassName="min-h-11"
+        onConfirm={() => inscribirseA(toConfirm?.mesaId)}
+      />
+      <WithdrawDialog
+        registration={toWithdraw}
+        pending={darmeDeBaja.isPending}
+        onClose={() => setToWithdraw(null)}
+        onConfirm={(id) => { setToWithdraw(null); darmeDeBaja.mutate(id); }}
+      />
     </div>
   );
 }
@@ -203,13 +258,16 @@ export function TabMesasDeExamen({ carreraId }) {
     refetch: recargarInscripciones,
   } = useMisInscripciones();
   const {
-    data: misMesas,
+    data: misInscripcionesAMesas,
     isLoading: cargandoMesas,
     isError: mesasFallaron,
     refetch: recargarMesas,
   } = useMisInscripcionesAMesas();
+  const { data: examFees } = useMyExamFees();
+  const misMesas = misInscripcionesAMesas?.map((mia) => ({ ...mia, examFee: examFees?.find((fee) => fee.registrationId === mia.id)?.amount }));
   const darmeDeBaja = useDarmeDeBajaDeMesa();
   const [subTab, setSubTab] = useState('para-rendir');
+  const [toWithdraw, setToWithdraw] = useState(null);
   const [expandidoId, setExpandidoId] = useState(null);
 
   const regulares = (inscripciones ?? []).filter((i) => (!carreraId || i.programEnrollmentId === carreraId) && i.status === 'REGULAR');
@@ -311,6 +369,11 @@ export function TabMesasDeExamen({ carreraId }) {
                 {mia.examBoard.status === 'CANCELED' && mia.examBoard.cancelReason && (
                   <div className="text-size-12 text-danger">Motivo: {mia.examBoard.cancelReason}</div>
                 )}
+                {mia.examFee && (
+                  <div className="text-size-12 text-ink-soft">
+                    Derecho emitido: {formatMoney(mia.examFee)} · <Link className="font-semibold underline" to="/alumno/pagos">Ir a Pagos</Link>
+                  </div>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 {mia.score != null && <span className="font-heading text-size-16 font-bold text-ink">{mia.score}</span>}
@@ -320,7 +383,7 @@ export function TabMesasDeExamen({ carreraId }) {
                   {mia.examBoard.status === 'CANCELED' ? 'Mesa cancelada' : mia.status === 'WITHDRAWN' ? 'De baja' : mia.status === 'ABSENT' ? 'Ausente' : mia.score != null ? 'Rendido' : 'Inscripto'}
                 </StatusPill>
                 {mia.status === 'REGISTERED' && mia.score == null && mia.examBoard.status !== 'CANCELED' && (
-                  <Button variant="outline" className="min-h-11 md:min-h-8 text-danger" onClick={() => darmeDeBaja.mutate(mia.id)} disabled={darmeDeBaja.isPending}>
+                  <Button variant="outline" className="min-h-11 md:min-h-8 text-danger" onClick={() => (mia.examFee ? setToWithdraw(mia) : darmeDeBaja.mutate(mia.id))} disabled={darmeDeBaja.isPending}>
                     Darme de baja
                   </Button>
                 )}
@@ -329,6 +392,12 @@ export function TabMesasDeExamen({ carreraId }) {
           ))}
         </div>
       )}
+      <WithdrawDialog
+        registration={toWithdraw}
+        pending={darmeDeBaja.isPending}
+        onClose={() => setToWithdraw(null)}
+        onConfirm={(id) => { setToWithdraw(null); darmeDeBaja.mutate(id); }}
+      />
     </div>
   );
 }

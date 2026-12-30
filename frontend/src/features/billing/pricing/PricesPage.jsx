@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarClock, FileClock, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ExamRightTab } from '../exam-right/ExamRightTab';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -159,6 +161,9 @@ export function PricesPage() {
   const names = useOfferNames();
   const [filter, setFilter] = useState(null);
   const [search, setSearch] = useState('');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'derecho-de-examen' ? 'derecho-de-examen' : 'precios';
+  const showTab = (value) => setParams(value === 'precios' ? {} : { tab: value }, { replace: true });
 
   const list = useMemo(() => prices.data ?? [], [prices.data]);
   const counts = useMemo(() => countByPresence(list), [list]);
@@ -174,10 +179,20 @@ export function PricesPage() {
       .filter((row) => !term || row.offer.toLowerCase().includes(term) || row.concept.toLowerCase().includes(term));
   }, [list, filter, search, names]);
 
+  const missingExamFees = list.filter((price) => price.feeType === 'EXAM_FEE' && offerKind(price) === 'Carrera' && !price.currentVersion).length;
   const hasNarrowing = Boolean(filter) || search.trim() !== '';
 
   return (
     <PageContainer title="Precios" description="El precio de cada concepto de cada carrera y curso, con sus cambios programados.">
+      <Tabs value={tab} onValueChange={showTab}>
+        <TabsList variant="line">
+          <TabsTrigger value="precios">Precios</TabsTrigger>
+          <TabsTrigger value="derecho-de-examen">Derecho de examen</TabsTrigger>
+        </TabsList>
+        <TabsContent value="derecho-de-examen" className="pt-4">
+          <ExamRightTab pricesMissing={missingExamFees} onShowPrices={() => showTab('precios')} />
+        </TabsContent>
+        <TabsContent value="precios" className="flex flex-col gap-4 pt-4">
       {prices.isError ? (
         <LoadErrorState error={prices.error} onRetry={prices.refetch} resource="los precios" bare />
       ) : (
@@ -237,6 +252,8 @@ export function PricesPage() {
           </div>
         </>
       )}
+        </TabsContent>
+      </Tabs>
     </PageContainer>
   );
 }

@@ -68,6 +68,7 @@ public class BillingConfigurationChangeAuthorizationRequestDescriber implements 
             case LATE_PAYMENT -> "Recargo por mora";
             case ISSUANCE -> "Emisión de facturas";
             case ALLOCATION -> "Imputación de pagos";
+            case EXAM_RIGHT -> "Derecho de examen";
             case IRREGULAR_TERMS -> "Tipos de cursada irregular";
             case COLLECTION_REMINDERS -> "Avisos de cobranza";
             case BILLING_DASHBOARD_GOALS -> "Metas del tablero de facturación";

@@ -301,3 +301,46 @@ describe('LlamadosDisponibles debt habilitación', () => {
     expect(screen.queryByRole('button', { name: 'Pedir habilitación' })).not.toBeInTheDocument();
   });
 });
+
+describe('LlamadosDisponibles exam right', () => {
+  function withExamRight(examRight) {
+    server.use(
+      http.get(`${API}/me/exam-boards`, () => HttpResponse.json([examBoardFixture()])),
+      examBoardRegistrationEligibilityHandler(() => HttpResponse.json(examBoardRegistrationEligibility({ examRight }))),
+    );
+    renderWithProviders(<LlamadosDisponibles subjectId={3} programSectionEnrollmentId={9} misInscripciones={[]} />);
+  }
+
+  it('tells until when the registration is free', async () => {
+    withExamRight({ status: 'FREE', freeUntil: '2027-03-31', amount: null, blockedByOverdueDebt: false });
+
+    expect(await screen.findByText(/si te inscribís hasta el 31\/03\/2027/)).toBeInTheDocument();
+  });
+
+  it('asks for confirmation before issuing a charge', async () => {
+    let posted = false;
+    server.use(
+      http.post(`${API}/me/exam-board-registrations`, () => {
+        posted = true;
+        return new HttpResponse(null, { status: 500 });
+      }),
+    );
+    withExamRight({ status: 'ALWAYS_CHARGED', freeUntil: null, amount: { amount: '15000.00', currency: 'ARS' }, blockedByOverdueDebt: false });
+    const user = userEvent.setup();
+    await screen.findByText(/Derecho de examen:/);
+
+    await user.click(screen.getByRole('button', { name: 'Inscribirme a este llamado' }));
+
+    expect(posted).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Inscribirme' }));
+    await screen.findByText('No pudimos inscribirte, probá de nuevo.');
+    expect(posted).toBe(true);
+  });
+
+  it('disables the sign-up when the charge has no price', async () => {
+    withExamRight({ status: 'PERIOD_EXPIRED', freeUntil: '2026-01-31', amount: null, blockedByOverdueDebt: false });
+
+    expect(await screen.findByText('Falta el precio')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inscribirme a este llamado' })).toBeDisabled();
+  });
+});

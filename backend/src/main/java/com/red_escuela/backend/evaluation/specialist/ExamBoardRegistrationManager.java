@@ -2,6 +2,10 @@ package com.red_escuela.backend.evaluation.specialist;
 
 import com.red_escuela.backend.academicstructure.entity.Term;
 import java.time.Clock;
+import com.red_escuela.backend.shared.domain.Money;
+import com.red_escuela.backend.shared.module.ExamRightContext;
+import com.red_escuela.backend.shared.module.ExamRightPort;
+import com.red_escuela.backend.shared.module.ExamRightQuote;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeRequirementPort;
 import com.red_escuela.backend.enrollment.api.EnrollmentFeeRequirementPurpose;
 import com.red_escuela.backend.enrollment.api.LateExamApprovalChecker;
@@ -37,6 +41,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.Set;
 
 @Service
@@ -55,6 +61,7 @@ public class ExamBoardRegistrationManager {
     private final GradeItemRepository gradeItemRepository;
     private final DebtBlockGuardPort debtBlockGuard;
     private final ExamBoardCapacityKeeper capacityKeeper;
+    private final ExamRightPort examRight;
     private final Clock clock;
 
     public ExamBoardRegistrationManager(ExamBoardRegistrationRepository examBoardRegistrationRepository,
@@ -67,7 +74,9 @@ public class ExamBoardRegistrationManager {
             GradeItemRepository gradeItemRepository,
             DebtBlockGuardPort debtBlockGuard,
             ExamBoardCapacityKeeper capacityKeeper,
+            ExamRightPort examRight,
             Clock clock) {
+        this.examRight = examRight;
         this.enrollmentFeeRequirementPort = enrollmentFeeRequirementPort;
         this.examBoardRegistrationRepository = examBoardRegistrationRepository;
         this.examBoardRepository = examBoardRepository;
@@ -101,6 +110,31 @@ public class ExamBoardRegistrationManager {
         ExamBoard examBoard = findExamBoardOrThrow(examBoardId);
         SubjectSectionEnrollment enrollment = sectionEnrollmentFinder.findProgramEnrollment(enrollmentId);
         return debtBlockGuard.decideInTerm(studentId, DebtBlockContext.FINAL_EXAM, enrollment.getSubjectSection().getSubject().finalDebtBlock(), termIdOf(examBoard));
+    }
+
+    @Transactional(readOnly = true)
+    public ExamRightQuote quoteExamRight(Long studentId, Long enrollmentId) {
+        sectionEnrollmentFinder.requireProgramEnrollmentOf(enrollmentId, studentId);
+        return examRight.quote(examRightContextOf(sectionEnrollmentFinder.findProgramEnrollment(enrollmentId)));
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, Money> issuedExamFees(Long studentId) {
+        Map<Long, Money> fees = new LinkedHashMap<>();
+        for (ExamBoardRegistration registration : listByStudent(studentId)) {
+            Money amount = examRight.issuedFee(registration.getId());
+            if (amount != null) {
+                fees.put(registration.getId(), amount);
+            }
+        }
+        return fees;
+    }
+
+    private ExamRightContext examRightContextOf(SubjectSectionEnrollment enrollment) {
+        Term term = enrollment.getSubjectSection().getTerm();
+        return new ExamRightContext(enrollment.getStudent().getId(), enrollment.getProgramEnrollment().getId(),
+                enrollment.getSubjectSection().getSubject().getId(),
+                term == null || term.getEndDate() == null ? null : term.getEndDate().toLocalDate());
     }
 
     @Transactional
@@ -176,6 +210,8 @@ public class ExamBoardRegistrationManager {
         }
 
         capacityKeeper.requireRoom(examBoardId);
+        ExamRightContext examRightContext = examRightContextOf(enrollment);
+        examRight.requireIssuable(examRightContext);
 
         if (lateExamRequired
                 && !lateExamApprovalChecker.consumeApprovedLateExam(programEnrollmentId, enrollmentSubjectId)) {
@@ -186,7 +222,7 @@ public class ExamBoardRegistrationManager {
             ExamBoardRegistration registration = existing.get();
             registration.setStatus(ExamBoardRegistrationStatus.REGISTERED);
             registration.setRegisteredAt(LocalDateTime.now(clock));
-            return examBoardRegistrationRepository.save(registration);
+            return charged(examBoardRegistrationRepository.save(registration), examRightContext);
         }
 
         ExamBoardRegistration created = new ExamBoardRegistration();
@@ -195,10 +231,15 @@ public class ExamBoardRegistrationManager {
         created.setStatus(ExamBoardRegistrationStatus.REGISTERED);
         created.setRegisteredAt(LocalDateTime.now(clock));
         try {
-            return examBoardRegistrationRepository.saveAndFlush(created);
+            return charged(examBoardRegistrationRepository.saveAndFlush(created), examRightContext);
         } catch (DataIntegrityViolationException e) {
             throw new AlreadyRegisteredInExamBoardException(examBoardId, enrollmentId);
         }
+    }
+
+    private ExamBoardRegistration charged(ExamBoardRegistration registration, ExamRightContext context) {
+        examRight.charge(context, registration.getId());
+        return registration;
     }
 
     @Transactional
@@ -282,6 +323,7 @@ public class ExamBoardRegistrationManager {
         requireWithdrawalBeforeExamWithoutFinalGrade(registration);
         registration.setStatus(ExamBoardRegistrationStatus.WITHDRAWN);
         examBoardRegistrationRepository.save(registration);
+        examRight.release(registration.getId());
     }
 
     private void requireWithdrawalBeforeExamWithoutFinalGrade(ExamBoardRegistration registration) {

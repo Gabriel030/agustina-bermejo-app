@@ -66,7 +66,8 @@ class ConfigurationModelContractTest {
                 CollectionReminderSettings.initial(),
                 new BillingDashboardGoals(Percentage.ofPoints(new BigDecimal("85")), null, 3, null),
                 new ProgramReminderSchedule(ReminderSchedule.initial()),
-                new CourseReminderSchedule(ReminderSchedule.followingGroup()));
+                new CourseReminderSchedule(ReminderSchedule.followingGroup()),
+                new ExamRightRule(true, 6));
         assertThat(samples.stream().map(ConfigurationValues::scope)).containsExactly(ConfigurationScope.values());
         for (ConfigurationValues sample : samples) {
             assertThat(ConfigurationValuesCodec.fromJson(ConfigurationValuesCodec.toJson(sample))).isEqualTo(sample);
