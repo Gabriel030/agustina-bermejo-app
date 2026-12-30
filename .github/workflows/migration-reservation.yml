@@ -1,0 +1,31 @@
+name: Migration reservation
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+    branches: [develop]
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: migration-reservation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  migration-reservation:
+    if: ${{ !startsWith(github.head_ref, 'backport/') && !startsWith(github.head_ref, 'release/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Require a reserved and increasing migration number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MIGRATION_BRANCH: ${{ github.head_ref }}
+        run: scripts/next-migration.sh --verify
