@@ -7,3 +7,5 @@ CREATE TABLE course_upfront_acceptance (
     accepted_at TIMESTAMP NOT NULL,
     CONSTRAINT uq_course_upfront_acceptance UNIQUE (course_enrollment_id, terms_version)
 );
+
+CREATE INDEX idx_course_upfront_acceptance_person ON course_upfront_acceptance (accepted_by_person_id);

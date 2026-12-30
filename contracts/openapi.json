@@ -121633,7 +121633,7 @@
     },
     "/me/invoices/{id}/course-upfront-terms" : {
       "get" : {
-        "operationId" : "MeInvoice_courseUpfrontTerms",
+        "operationId" : "MeCourseUpfrontTerms_courseUpfrontTerms",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -121775,10 +121775,10 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "me-invoice-controller" ]
+        "tags" : [ "me-course-upfront-terms-controller" ]
       },
       "post" : {
-        "operationId" : "MeInvoice_acceptCourseUpfrontTerms",
+        "operationId" : "MeCourseUpfrontTerms_acceptCourseUpfrontTerms",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -121930,7 +121930,7 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "me-invoice-controller" ]
+        "tags" : [ "me-course-upfront-terms-controller" ]
       }
     },
     "/me/invoices/{id}/mp-preference" : {
