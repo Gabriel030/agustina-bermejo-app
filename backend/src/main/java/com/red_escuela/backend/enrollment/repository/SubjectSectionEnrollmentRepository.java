@@ -306,4 +306,11 @@ public interface SubjectSectionEnrollmentRepository extends JpaRepository<Subjec
                                                         @Param("status") EnrollmentStatus status,
                                                         @Param("programStatuses") Collection<ProgramEnrollmentStatus> programStatuses,
                                                         @Param("pattern") String pattern);
+
+    @Query("""
+            select e.subjectSection.id from SubjectSectionEnrollment e
+            where e.programEnrollment.program.id = :programId and e.status = :waiting
+            order by e.subjectSection.id
+            """)
+    List<Long> findWaitingSectionIdsByProgram(@Param("programId") Long programId, @Param("waiting") EnrollmentStatus waiting);
 }

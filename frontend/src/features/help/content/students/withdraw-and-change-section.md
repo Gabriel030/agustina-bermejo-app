@@ -58,3 +58,4 @@ Cambiar de comisión (alumno):
 
 - Dejar el motivo vacío o no escribir la palabra de confirmación.
 
+En el detalle de un curso, «Solicitudes y espera» muestra las bajas pedidas y la lista de espera; en el de una carrera, las solicitudes de ingreso pendientes y la lista de espera.

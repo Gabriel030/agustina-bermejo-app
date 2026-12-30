@@ -893,6 +893,7 @@ export const handlers = [
     HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: null })),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
+  http.get(`${API}/waitlists/programs/:programId`, () => HttpResponse.json({ waiting: 0, sectionIds: [] })),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments/:id/withdrawal-requests`, () => HttpResponse.json([])),
   http.post(`${API}/me/course-enrollments/:id/withdrawal-requests`, ({ params }) =>

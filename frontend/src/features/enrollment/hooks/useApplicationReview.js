@@ -6,8 +6,9 @@ import { newIdempotencyKey } from '@/api/idempotencyKey';
 const ROOT = 'program-applications-review';
 export const HISTORY_PAGE_SIZE = 10;
 
-export function usePendingApplications() {
+export function usePendingApplications({ enabled = true } = {}) {
   return useQuery({
+    enabled,
     queryKey: [ROOT, 'pending'],
     queryFn: () => apiFetch('/program-enrollment-applications/pending'),
   });
