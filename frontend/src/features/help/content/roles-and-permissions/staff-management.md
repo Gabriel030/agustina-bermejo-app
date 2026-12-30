@@ -52,7 +52,8 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 **Dar de baja**
 
 1. En el legajo de una persona activa, tocá «Dar de baja».
-2. Confirmá con «Confirmar baja».
+2. La ventana muestra las asignaciones docentes y preceptorías que tiene la persona. Es un aviso: no impide la baja.
+3. Confirmá con «Confirmar baja».
 
 **Reactivar**
 
@@ -73,7 +74,7 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 
 - El primer Director no se da de alta acá: lo crea el Admin de plataforma desde «Primer director».
 
-> Pendiente de verificar: qué pasa con las comisiones y los pendientes de una persona al darla de baja.
+- La baja no reasigna las comisiones, actas ni mesas de la persona. Revisalas antes de confirmar.
 
 ## Qué pasa después
 
