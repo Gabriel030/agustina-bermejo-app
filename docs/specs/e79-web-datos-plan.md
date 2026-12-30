@@ -1,6 +1,6 @@
 # E79 — Datos de la plataforma para la web propia: plan de implementación
 
-Estado: **borrador** (30-dic-2026). Decididas D1 a D5 (§10); faltan D6 a D9. Épica: #3149. Relacionada: E78 (#3119), #3117, #1570, #2696. Verificado contra `origin/develop` `b843f55a7`. Nada de esta spec está implementado.
+Estado: **borrador** (30-dic-2026). Decididas D1 a D9 (§10); falta D10. Épica: #3149. Relacionada: E78 (#3119), #3117, #1570, #2696. Verificado contra `origin/develop` `b843f55a7`. Nada de esta spec está implementado.
 
 Referencia de lo que la web muestra: [maqueta del sitio](https://claude.ai/artifact/AUeGKaCW4G7HvSZcA6xJie) (en iteración; si cambia, revisar §5).
 
@@ -72,7 +72,7 @@ Decidido (D2): **en la PC del instituto**, como contenedor propio junto a la pla
 | Nombre, carrera o curso | Existe | `Program`, `Course` |
 | Publicado | Existe | `visibleInCatalog`, `catalogPublishedAt` |
 | Imagen | Existe, falta cargar | `imagePath` → `imageUrl`; una por oferta, sin texto alternativo |
-| Área (Salud, Gestión, Tecnología) | Existe con otra lista | `catalogArea` no tiene «Gestión» (D7) |
+| Área (Salud, Gestión, Tecnología) | Existe con otra lista | `catalogArea` no tiene «Gestión»; se agrega en la fase 2 (D7) |
 | Modalidad | Existe | `teachingMode` |
 | Duración y horas totales | Existe | `totalYears`/`totalMonths`, `durationMonths`, `totalHoursRequired`, `durationHours` |
 | Título que otorga, requisitos | Existe, falta cargar | `awardedTitle`, `admissionRequirements` |
@@ -93,7 +93,7 @@ Decidido (D2): **en la PC del instituto**, como contenedor propio junto a la pla
 | Orden y visibilidad de secciones | No existe | La maqueta lo guarda en memoria |
 | Orden y destacados del catálogo, dirección legible | No existe | Solo id numérico |
 | Dirección, teléfonos, correo | Existe, no expuesto | `Institution`; `GET /institutions` solo devuelve id y nombre |
-| WhatsApp, horarios de atención, redes, historia, autoridades, galería, novedades | No existe | Contenido institucional (D6) |
+| WhatsApp, horarios de atención, redes, historia, autoridades, galería, novedades | No existe | WhatsApp en la fase 1; el resto en la fase 5 (D6) |
 
 **Escrituras.** La maqueta tiene consulta y preinscripción y no envía nada; no tiene «Avisame» (aprobado en E78). `POST /prospects` no sirve para esto: no guarda oferta de interés, mensaje ni consentimiento.
 
@@ -106,6 +106,8 @@ Base: `/integrations/web/v1`. Solo lo publicable; ningún dato de personas.
 | Método y ruta | Alcance | Para qué | Fase |
 |---|---|---|---|
 | `GET /catalog` | `catalog:read` | Documento completo: sitio, ofertas, plan, secciones. Con `ETag`; `If-None-Match` → 304 | 1 y 2 |
+| `GET /content` | `catalog:read` | Páginas publicadas, menú, novedades y redirecciones, con `ETag` | 5 |
+| `GET /previews/{token}` | `catalog:read` | Borrador de una página para vista previa | 5 |
 | `POST /inquiries` | `intake:write` | Consulta | 4 |
 | `POST /notify-requests` | `intake:write` | «Avisame» | 4 |
 | `POST /checkout/orders` | `intake:write` | Preinscripción (reemplaza el `POST` anónimo de E78 fase 3) | E78 3 |
@@ -116,7 +118,7 @@ Las imágenes siguen en `/public/offering-images/*`; la web las copia a su propi
 {
   "schemaVersion": 1,
   "generatedAt": "2027-02-01T12:00:00Z",
-  "site": {"name": "…", "platformUrl": "…", "contact": {"email": "…", "phone": "…", "address": "…"}},
+  "site": {"name": "…", "platformUrl": "…", "contact": {"email": "…", "phone": "…", "whatsappUrl": "…", "address": "…"}},
   "offerings": [{
     "type": "COURSE", "id": 12, "slug": "…", "name": "…", "area": "HEALTH",
     "teachingMode": "IN_PERSON", "summary": "…", "imageUrl": "/public/offering-images/….jpg",
@@ -140,9 +142,10 @@ Las imágenes siguen en `/public/offering-images/*`; la web las copia a su propi
 | Fase | Entrega observable | Documento | Depende de | Bloquean |
 |---|---|---|---|---|
 | 1 | La web baja el catálogo real con su clave; se emite, rota y revoca | [fase 1](e79-web-datos-fase-1-credencial-y-catalogo.md) | — | — |
-| 2 | El personal carga en la plataforma la ficha web y la web la recibe | [fase 2](e79-web-datos-fase-2-contenido-de-ficha.md) | 1 | D6, D7 |
+| 2 | El personal carga en la plataforma la ficha web y la web la recibe | [fase 2](e79-web-datos-fase-2-contenido-de-ficha.md) | 1 | — |
 | 3 | La web publicada en dirección de prueba sigue en pie con el backend apagado | [fase 3](e79-web-datos-fase-3-web-con-copia.md) | 1 | — |
-| 4 | Consultas y «Avisame» de la web llegan a Interesados | [fase 4](e79-web-datos-fase-4-consultas.md) | 1, 3 | D8 |
+| 4 | Consultas y «Avisame» de la web llegan a Interesados | [fase 4](e79-web-datos-fase-4-consultas.md) | 1, 3 | — |
+| 5 | El instituto edita páginas, menú y novedades, y la web los muestra | [fase 5](e79-web-datos-fase-5-paginas-y-menu.md) | 2, 3 | D10 |
 
 Preinscripción y pago siguen siendo las fases 3 y 4 de E78.
 
@@ -152,7 +155,7 @@ Preinscripción y pago siguen siendo las fases 3 y 4 de E78.
 |---|---|
 | 1A imagen | Ya está en el código. Sin cambios |
 | 1B sitio estático | **Se reemplaza** por E79 fases 1 a 3. Se descartan el publicador, el generador de HTML, el volumen de Caddy y el `sitemap` en la plataforma. Se conservan la ficha pública por oferta, los datos del sitio, los permisos y el módulo |
-| 2 editor | **Se recorta** a las secciones de ficha (E79 fase 2). El editor de páginas y menú depende de D6 |
+| 2 editor | **Se traslada** a E79: fichas (fase 2) y páginas, menú y novedades (fase 5). La plataforma no genera HTML |
 | 3 preinscripción | Se mantiene el modelo; el formulario vive en la web y la orden entra con `intake:write` |
 | 4 checkout, 6 checkout en la app | Sin cambios de fondo |
 | 5 migración y corte | El dominio apunta al puente, que reenvía al contenedor de la web; redirecciones y SEO pasan a la web |
@@ -182,10 +185,11 @@ La confirmación de correo, el estado de la inscripción, la documentación y el
 | D3 | Si la plataforma no responde, ¿cuánto se muestran precios y disponibilidad viejos? | a) 72 horas. b) 24 horas. c) Siempre | **Decidido (30-dic): a** |
 | D4 | ¿Se publica el número de lugares? | a) Solo estado. b) Número exacto. c) Número cuando quedan pocos | **Decidido (30-dic): c**, con umbral configurable |
 | D5 | ¿Quién emite y revoca las claves? | a) Administrador de la plataforma. b) Director con un permiso dedicado | **Decidido (30-dic): a** |
-| D6 | ¿Qué edita el instituto en la plataforma? | a) Fichas y datos de contacto; historia, autoridades y galería quedan en la web. b) Todo, incluidas páginas y menú | **a** al principio; **b** reabre el editor de E78 (P5) |
-| D7 | Áreas de la web | a) Usar la lista actual de la plataforma. b) Agregar «Gestión» | **a**, y que la web agrupe los nombres que quiera mostrar |
-| D8 | Con la plataforma caída, ¿qué pasa con una consulta? | a) La web la guarda cifrada hasta 7 días y la reenvía. b) Muestra error y ofrece WhatsApp | **b** al principio: no crea otra base con datos personales |
-| D9 | ¿Comentarios de alumnos con nombre? | a) Sí, con consentimiento registrado. b) Sin nombre. c) No publicar | **a** |
+| D6 | ¿Qué edita el instituto en la plataforma? | a) Fichas y datos de contacto. b) Todo, incluidas páginas y menú | **Decidido (30-dic): b** |
+| D7 | Áreas de la web | a) Usar la lista actual de la plataforma. b) Agregar «Gestión» | **Decidido (30-dic): b** |
+| D8 | Con la plataforma caída, ¿qué pasa con una consulta? | a) La web la guarda cifrada hasta 7 días y la reenvía. b) Muestra error y ofrece WhatsApp | **Decidido (30-dic): b** |
+| D9 | ¿Comentarios de alumnos con nombre? | a) Sí, con consentimiento registrado. b) Sin nombre. c) No publicar | **Decidido (30-dic): a** |
+| D10 | ¿Cuán libre es el editor de páginas? (P5 de E78) | a) Bloques predefinidos. b) Constructor libre de arrastrar y soltar. c) Solo texto e imagen | **a**: b cuesta varias veces más y permite romper el diseño |
 
 Siguen abiertas las de E78 que afectan a la preinscripción (P8 menores, P15 cupo, P17 bandeja). El tratamiento de datos personales requiere revisión legal (Ley 25.326).
 

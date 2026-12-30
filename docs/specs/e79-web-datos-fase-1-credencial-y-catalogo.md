@@ -28,7 +28,7 @@ Cadena de filtros propia (Chain of Responsibility de Spring Security) como la de
 ```
 ServiceApiKey(id, keyId único, secretHash, name, scope CATALOG_READ|INTAKE_WRITE,
               createdAt, createdById, expiresAt, revokedAt?, lastUsedAt?)
-WebsiteSettings(siteName, platformUrl, showPrices, fewPlacesThreshold, contactEmail?, contactPhone?, address?)
+WebsiteSettings(siteName, platformUrl, showPrices, fewPlacesThreshold, contactEmail?, contactPhone?, whatsappUrl?, address?)
 
 POST   /platform/website/service-keys   → 201 {keyId, secret}   (el secreto, una sola vez)
 GET    /platform/website/service-keys   → sin secreto

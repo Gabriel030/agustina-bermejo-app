@@ -1,6 +1,6 @@
 # E79 fase 4 — Consultas y «Avisame» desde la web
 
-Plan y convenciones: [plan](e79-web-datos-plan.md). Bloquea: D8.
+Plan y convenciones: [plan](e79-web-datos-plan.md). Sin decisiones pendientes (D8 resuelta).
 
 ## Depende de
 Fases 1 y 3. La preinscripción y el pago son E78 fases 3 y 4 y usan el mismo alcance `intake:write`.
@@ -15,7 +15,7 @@ El visitante completa la consulta o «Avisame» en la web; el servidor de la web
 - Dado el campo trampa completado, se responde igual y no se guarda.
 - Superado el límite por IP del visitante, por clave o por contacto: 429 con `Retry-After`.
 - La IP del visitante que reenvía la web solo se acepta con una clave `intake:write` válida.
-- Dada la plataforma caída, la web actúa según D8 y nunca dice «recibida» si no quedó guardada.
+- Dado el backend caído, la web avisa que no pudo enviarla, ofrece WhatsApp con el número de su última copia y no guarda los datos. Nunca dice «recibida» si no quedó guardada.
 - Ningún dato personal va en direcciones ni en logs.
 
 ## Patrones
