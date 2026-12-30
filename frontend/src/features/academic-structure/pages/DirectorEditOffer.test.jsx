@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,9 +6,10 @@ import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorDetalleCarrera } from './PreceptorDetalleCarrera';
-import { PreceptorDetalleCurso } from './PreceptorDetalleCurso';
+import { CourseSheetPage } from './CourseSheetPage';
 import { CarreraEditarDatos } from './CarreraEditarDatos';
-import { CursoEditarDatos } from './CursoEditarDatos';
+
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
 
 const API = 'http://localhost:8080';
 
@@ -39,7 +40,7 @@ function renderProgramDetail(role) {
 function renderCourseDetail(role) {
   return renderWithProviders(
     <Routes>
-      <Route path={`/${role}/oferta-academica/cursos/:cursoId`} element={<PreceptorDetalleCurso />} />
+      <Route path={`/${role}/oferta-academica/cursos/:cursoId`} element={<CourseSheetPage />} />
     </Routes>,
     { route: `/${role}/oferta-academica/cursos/10` },
   );
@@ -116,20 +117,4 @@ describe('director editing the academic offer', () => {
     expect(await screen.findByText('Detalle en oferta')).toBeInTheDocument();
   });
 
-  it('cancels the course edition back to the course detail in the academic offer', async () => {
-    server.use(http.get(`${API}/courses/10`, () => HttpResponse.json(COURSE)));
-    const user = userEvent.setup();
-    renderWithProviders(
-      <Routes>
-        <Route path="/director/gestion-academica/cursos/:id/editar" element={<CursoEditarDatos />} />
-        <Route path="/director/oferta-academica/cursos/:id" element={<div>Detalle de curso en oferta</div>} />
-      </Routes>,
-      { route: '/director/gestion-academica/cursos/10/editar' },
-    );
-
-    await screen.findByDisplayValue('Community Manager');
-    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
-
-    expect(await screen.findByText('Detalle de curso en oferta')).toBeInTheDocument();
-  });
 });

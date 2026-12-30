@@ -10,7 +10,6 @@
   ],
   "noHandMadeNoticeBox": [
     "/src/features/academic-structure/pages/CarreraDetalle.jsx",
-    "/src/features/academic-structure/pages/CursoDetalle.jsx",
     "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
     "/src/features/attendance/components/SeccionAsistencia.jsx",
     "/src/features/enrollment/components/InformativeSessionCard.jsx",
@@ -24,7 +23,6 @@
   ],
   "noHandWrittenPageHeading": [
     "/src/features/academic-structure/pages/CarreraDetalle.jsx",
-    "/src/features/academic-structure/pages/CursoDetalle.jsx",
     "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
     "/src/features/identity/consent/FirstLoginConsentGate.jsx",
     "/src/features/identity/legal/GuardianWaitingScreen.jsx",
@@ -34,7 +32,6 @@
   "noSubFloorTextSize": [
     "/src/features/academic-structure/components/plan-versions/PlanVersionsTab.jsx",
     "/src/features/academic-structure/pages/CarreraDetalle.jsx",
-    "/src/features/academic-structure/pages/CursoDetalle.jsx",
     "/src/features/enrollment/components/InformativeSessionCard.jsx",
     "/src/features/enrollment/components/TopNavCatalogPanel.jsx",
     "/src/features/help/components/HelpToc.jsx",
@@ -46,7 +43,6 @@
   "noTailwindTextScale": [
     "/src/features/academic-structure/components/HolidayCalendar.jsx",
     "/src/features/academic-structure/pages/CarreraDetalle.jsx",
-    "/src/features/academic-structure/pages/CursoDetalle.jsx",
     "/src/features/academic-structure/pages/DirectorOfertaCicloDetalle.jsx",
     "/src/features/broadcasts/pages/BroadcastDetailPage.jsx",
     "/src/features/data-import/pages/DataImportDetailPage.jsx",

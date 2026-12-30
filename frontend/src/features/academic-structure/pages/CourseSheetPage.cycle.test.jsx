@@ -5,10 +5,12 @@ import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { PreceptorDetalleCurso } from './PreceptorDetalleCurso';
+import { CourseSheetPage } from './CourseSheetPage';
 
 const { toastMock } = vi.hoisted(() => ({ toastMock: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
+
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
 
 const API = 'http://localhost:8080';
 
@@ -59,13 +61,13 @@ function mockApprovedCourseOffer(sections = [aSection()]) {
 function renderDetail(role) {
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<PreceptorDetalleCurso />} />
+      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<CourseSheetPage />} />
     </Routes>,
     { route: `/${role}/oferta-academica/cursos/10` },
   );
 }
 
-describe('PreceptorDetalleCurso', () => {
+describe('CourseSheetPage cycle', () => {
   beforeEach(() => {
     toastMock.success.mockClear();
   });

@@ -8,7 +8,6 @@ export function offerPaths(basePath) {
     programDetail: (id) => (isDirector ? `/director/oferta-academica/carreras/${id}` : `/administrativo/gestion-academica/carreras/${id}`),
     courseDetail: (id) => (isDirector ? `/director/oferta-academica/cursos/${id}` : `/administrativo/gestion-academica/cursos/${id}`),
     programEdit: (id) => `${isDirector ? DIRECTOR_BASE : '/administrativo'}/gestion-academica/carreras/${id}/editar`,
-    courseEdit: (id) => `${isDirector ? DIRECTOR_BASE : '/administrativo'}/gestion-academica/cursos/${id}/editar`,
   };
 }
 
