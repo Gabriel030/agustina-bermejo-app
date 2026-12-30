@@ -10,7 +10,11 @@ import com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus;
 import com.red_escuela.backend.billing.invoice.domain.event.InvoicePaymentReviewReleasedEvent;
 import com.red_escuela.backend.billing.invoice.service.InvoiceCreditAccessService;
 import com.red_escuela.backend.billing.note.domain.CancelInvoiceCommand;
+import com.red_escuela.backend.billing.note.domain.CancelInvoicesAfterWithdrawalCommand;
 import com.red_escuela.backend.billing.note.domain.SystemCancellationOrigin;
+import com.red_escuela.backend.billing.note.domain.WithdrawalCancellationItem;
+import com.red_escuela.backend.billing.note.domain.WithdrawalCancellationKind;
+import com.red_escuela.backend.billing.note.domain.WithdrawalCancellationPlan;
 import com.red_escuela.backend.billing.note.domain.WithdrawalCancellationPlanner;
 import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
 import com.red_escuela.backend.enrollment.api.WithdrawalFactsFinder;
@@ -30,7 +34,7 @@ import java.util.Set;
 @Component
 public class LeftOutInvoiceCancellationOnReceiptRejectionListener {
     private static final Logger log = LoggerFactory.getLogger(LeftOutInvoiceCancellationOnReceiptRejectionListener.class);
-    private static final String JUSTIFICATION = "Baja: el comprobante de la matrícula del año siguiente fue rechazado";
+    private static final String JUSTIFICATION = "Baja: el comprobante de un período posterior a la baja fue rechazado";
     private static final Set<InvoicePaymentStatus> UNPAID = Set.of(InvoicePaymentStatus.PENDING, InvoicePaymentStatus.OVERDUE);
 
     private final InvoiceCreditAccessService invoices;
@@ -40,10 +44,12 @@ public class LeftOutInvoiceCancellationOnReceiptRejectionListener {
     private final BillingOperationPipeline pipeline;
     private final CancelInvoiceOperation cancelInvoiceOperation;
     private final DiscountConsumptionService discountConsumption;
+    private final CancelInvoicesAfterWithdrawalOperation reduceInvoiceOperation;
 
     public LeftOutInvoiceCancellationOnReceiptRejectionListener(InvoiceCreditAccessService invoices, WithdrawalInvoiceAccess invoiceAccess, WithdrawalFactsFinder withdrawalFacts,
                                                          StudentCurrentAccountService accountService, BillingOperationPipeline pipeline,
-                                                         CancelInvoiceOperation cancelInvoiceOperation, DiscountConsumptionService discountConsumption) {
+                                                         CancelInvoiceOperation cancelInvoiceOperation, DiscountConsumptionService discountConsumption,
+                                                         CancelInvoicesAfterWithdrawalOperation reduceInvoiceOperation) {
         this.invoices = invoices;
         this.invoiceAccess = invoiceAccess;
         this.withdrawalFacts = withdrawalFacts;
@@ -51,6 +57,7 @@ public class LeftOutInvoiceCancellationOnReceiptRejectionListener {
         this.pipeline = pipeline;
         this.cancelInvoiceOperation = cancelInvoiceOperation;
         this.discountConsumption = discountConsumption;
+        this.reduceInvoiceOperation = reduceInvoiceOperation;
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
@@ -77,17 +84,29 @@ public class LeftOutInvoiceCancellationOnReceiptRejectionListener {
             return false;
         }
         WithdrawnEnrollmentFacts withdrawal = found.get();
-        Set<Long> withPendingRequest = invoiceAccess.findInvoiceIdsWithPendingAuthorizationRequest(List.of(invoiceId));
-        boolean automatic = new WithdrawalCancellationPlanner(YearMonth.from(withdrawal.effectiveDate()), withdrawal.registeredOn(), invoiceAccess::findTermStartOfTemplate)
-                .planFor(List.of(invoice), withPendingRequest).automaticInvoiceIds().contains(invoiceId);
-        if (!automatic) {
+        if (invoiceAccess.wasInWithdrawalCancellationRequest(invoiceId)) {
             return false;
         }
-        pipeline.runOperation(cancelInvoiceOperation,
-                CancelInvoiceCommand.bySystem(invoiceId, SystemCancellationOrigin.REJECTED_RECEIPT_OF_INVOICE_LEFT_OUT_OF_WITHDRAWAL, JUSTIFICATION));
+        Set<Long> withPendingRequest = invoiceAccess.findInvoiceIdsWithPendingAuthorizationRequest(List.of(invoiceId));
+        WithdrawalCancellationPlan plan = new WithdrawalCancellationPlanner(YearMonth.from(withdrawal.effectiveDate()), withdrawal.registeredOn(),
+                invoiceAccess::findTermStartOfTemplate).planFor(List.of(invoice), withPendingRequest);
+        if (plan.automaticInvoiceIds().isEmpty() && plan.requestItems().isEmpty()) {
+            return false;
+        }
+        cancelLaterCharges(invoiceId, plan, withdrawal);
         log.info("Factura que quedó fuera de la baja anulada al rechazarse su comprobante: factura={}, inscripcionPrograma={}, inscripcionCurso={}", invoiceId,
                 withdrawal.programEnrollmentId(), withdrawal.courseEnrollmentId());
         return true;
+    }
+
+    private void cancelLaterCharges(Long invoiceId, WithdrawalCancellationPlan plan, WithdrawnEnrollmentFacts withdrawal) {
+        SystemCancellationOrigin origin = SystemCancellationOrigin.REJECTED_RECEIPT_OF_INVOICE_LEFT_OUT_OF_WITHDRAWAL;
+        Optional<WithdrawalCancellationItem> reduction = plan.requestItems().stream().filter(item -> item.kind() == WithdrawalCancellationKind.REDUCE_LINES).findFirst();
+        if (reduction.isPresent()) {
+            pipeline.runOperation(reduceInvoiceOperation, CancelInvoicesAfterWithdrawalCommand.bySystem(reduction.get(), withdrawal.effectiveDate(), origin));
+            return;
+        }
+        pipeline.runOperation(cancelInvoiceOperation, CancelInvoiceCommand.bySystem(invoiceId, origin, JUSTIFICATION));
     }
 
     private boolean isStillOpenAndUnpaid(Invoice invoice) {

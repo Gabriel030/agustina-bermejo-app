@@ -45,6 +45,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -55,6 +56,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
 import java.util.Optional;
 
 import static com.red_escuela.backend.billing.account.domain.AccountTestData.ars;
@@ -100,6 +103,27 @@ class LeftOutInvoiceCancellationOnReceiptRejectionIT extends AbstractInvoiceCanc
         enrollment.setStatus(ProgramEnrollmentStatus.ENROLLED);
         enrollment.setEnrollmentDate(LocalDateTime.of(2027, 3, 1, 10, 0));
         return programEnrollmentRepository.save(enrollment);
+    }
+
+    private Long annualInvoiceOf(ProgramEnrollment enrollment, YearMonth from, int months) {
+        Long accountId = newAccountId(enrollment.getStudent().getId(), Currency.ARS);
+        Long priceVersionId = PriceFixtures.persistPriceVersion(enrollment.getProgram().getId(), null, FeeType.MONTHLY_INSTALLMENT, "Anual",
+                ars("80000.00").value(), LocalDate.of(2000, 1, 1), enrollment.getStudent().getPerson().getId());
+        return inTransaction(() -> {
+            Person person = studentRepository.findById(enrollment.getStudent().getId()).orElseThrow().getPerson();
+            StudentSnapshot snapshot = new StudentSnapshot(person.getName() + " " + person.getLastname(), person.getDni(), "Calle 1");
+            InvoiceDraftHeader header = new InvoiceDraftHeader(accountId, Currency.ARS, InvoiceDocumentType.INVOICE, InvoiceType.ANNUAL_UPFRONT,
+                    InvoiceIssuingReason.MONTHLY_RUN, null);
+            List<InvoiceLineDraft> lines = IntStream.range(0, months).mapToObj(from::plusMonths)
+                    .map(period -> new InvoiceLineDraft(FeeType.MONTHLY_INSTALLMENT, "Cuota " + period, period, enrollment.getId(), null, null, null, priceVersionId,
+                            "PE:" + enrollment.getId() + ":A:" + period, ars("80000.00")))
+                    .toList();
+            Invoice draft = InvoiceFactory.createAnnualUpfrontInvoiceDraft(header, lines, Map.of(), ACTOR);
+            draft.issueInvoice(numberGenerator.nextInvoiceNumber(InvoiceDocumentType.INVOICE), LocalDate.of(2027, 4, 1), LocalDate.of(2027, 6, 10), snapshot, ACTOR);
+            Invoice saved = invoiceRepository.save(draft);
+            service.recordInvoiceIssuedDebit(service.lockStudentCurrentAccount(accountId), saved, LocalDate.of(2027, 4, 1));
+            return saved.getId();
+        });
     }
 
     private void putUnderReview(Long invoiceId) {
@@ -209,24 +233,69 @@ class LeftOutInvoiceCancellationOnReceiptRejectionIT extends AbstractInvoiceCanc
         assertThat(creditNoteCountOf(fee)).isZero();
     }
 
+    private Invoice monthlyUnderReviewAtTheWithdrawal(ProgramEnrollment enrollment, YearMonth period) {
+        Invoice installment = BillingTestFixtures.invoice().forProgramEnrollment(enrollment).ofType(FeeType.MONTHLY_INSTALLMENT).forPeriod(period)
+                .dueOn(period.atDay(10)).withBaseAmount(ars("80000.00").value()).build();
+        inTransaction(() -> {
+            invoiceRepository.findById(installment.getId()).orElseThrow().markPaymentUnderReview(LocalDate.of(2027, 5, 14), ACTOR, "Comprobante subido");
+            return null;
+        });
+        return installment;
+    }
+
+    private void rejectReceiptAfterWithdrawal(Long invoiceId) {
+        inTransaction(() -> {
+            invoiceRepository.findById(invoiceId).orElseThrow().releasePaymentReviewWithoutLateTerms(LocalDate.of(2027, 5, 16), ACTOR, "Comprobante rechazado");
+            return null;
+        });
+    }
+
     @Test
-    void aMonthlyInstallmentAfterTheWithdrawalMonthIsNotCancelledByTheSystemWhenItsReceiptIsRejected() {
+    void aMonthlyInstallmentAfterTheWithdrawalMonthIsCancelledByTheSystemWhenItsReceiptIsRejected() {
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
         ProgramEnrollment enrollment = newProgramEnrollment(newStudentId());
-        Invoice june = BillingTestFixtures.invoice().forProgramEnrollment(enrollment).ofType(FeeType.MONTHLY_INSTALLMENT).forPeriod(YearMonth.of(2027, 6))
-                .dueOn(LocalDate.of(2027, 6, 10)).withBaseAmount(ars("80000.00").value()).build();
-        inTransaction(() -> {
-            invoiceRepository.findById(june.getId()).orElseThrow().markPaymentUnderReview(LocalDate.of(2027, 5, 14), ACTOR, "Comprobante subido");
-            return null;
-        });
+        Invoice june = monthlyUnderReviewAtTheWithdrawal(enrollment, YearMonth.of(2027, 6));
         withdraw(enrollment, LocalDate.of(2027, 5, 15));
-        inTransaction(() -> {
-            invoiceRepository.findById(june.getId()).orElseThrow().releasePaymentReviewWithoutLateTerms(LocalDate.of(2027, 5, 16), ACTOR, "Comprobante rechazado");
-            return null;
-        });
+        rejectReceiptAfterWithdrawal(june.getId());
 
-        assertThat(cancelAfterRejection(june.getId())).isFalse();
+        assertThat(cancelAfterRejection(june.getId())).isTrue();
 
-        assertThat(paymentStatusOf(june.getId())).isEqualTo("PENDING");
+        assertThat(paymentStatusOf(june.getId())).isEqualTo("CANCELLED");
+        assertThat(jdbc.queryForMap("select issued_by_process, authorization_request_id from credit_note where invoice_id = ?", june.getId()))
+                .containsEntry("issued_by_process", "REJECTED_WITHDRAWAL_RECEIPT_CANCELLATION").containsEntry("authorization_request_id", null);
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
+    void theInstallmentOfTheWithdrawalMonthStaysAsDebtWhenItsReceiptIsRejected() {
+        ProgramEnrollment enrollment = newProgramEnrollment(newStudentId());
+        Invoice may = monthlyUnderReviewAtTheWithdrawal(enrollment, YearMonth.of(2027, 5));
+        withdraw(enrollment, LocalDate.of(2027, 5, 15));
+        rejectReceiptAfterWithdrawal(may.getId());
+
+        assertThat(cancelAfterRejection(may.getId())).isFalse();
+
+        assertThat(paymentStatusOf(may.getId())).isEqualTo("PENDING");
+        assertThat(creditNoteCountOf(may.getId())).isZero();
+    }
+
+    @Test
+    @Tag("D-248")
+    void aMixedAnnualInvoiceLosesOnlyTheMonthsAfterTheWithdrawalWhenItsReceiptIsRejected() {
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
+        ProgramEnrollment enrollment = newProgramEnrollment(newStudentId());
+        Long annual = annualInvoiceOf(enrollment, YearMonth.of(2027, 4), 4);
+        putUnderReview(annual);
+        withdraw(enrollment, LocalDate.of(2027, 5, 15));
+        releaseReview(annual);
+
+        assertThat(cancelAfterRejection(annual)).isTrue();
+
+        assertThat(paymentStatusOf(annual)).isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("select outstanding_amount from invoice where id = ?", BigDecimal.class, annual)).isEqualByComparingTo("160000.00");
+        assertThat(jdbc.queryForObject("select issued_by_process from credit_note where invoice_id = ?", String.class, annual))
+                .isEqualTo("REJECTED_WITHDRAWAL_RECEIPT_CANCELLATION");
+        invariants.assertAllBillingInvariantsHold();
     }
 
     @Test
@@ -264,7 +333,7 @@ class LeftOutInvoiceCancellationOnReceiptRejectionIT extends AbstractInvoiceCanc
     }
 
     @Test
-    void aVoluntarilyWithdrawnCourseEnrollmentIsFoundByTheLookupAndItsInvoiceIsNotCancelledByTheSystem() {
+    void theLaterInstallmentOfAVoluntarilyWithdrawnCourseEnrollmentIsCancelledByTheSystem() {
         Long studentId = newStudentId();
         Long courseEnrollmentId = inTransaction(() -> {
             Term term = TermFixtures.newTerm();
@@ -290,10 +359,10 @@ class LeftOutInvoiceCancellationOnReceiptRejectionIT extends AbstractInvoiceCanc
                 LocalDate.of(2027, 5, 15), LocalDate.of(2027, 5, 15), newStaff("ADMINISTRATIVO").personId(), courseEnrollmentId);
 
         assertThat(withdrawalFacts.findVoluntaryWithdrawalOfCourseEnrollment(courseEnrollmentId)).isPresent();
-        assertThat(cancelAfterRejection(june.getId())).isFalse();
+        assertThat(cancelAfterRejection(june.getId())).isTrue();
 
-        assertThat(paymentStatusOf(june.getId())).isEqualTo("PENDING");
-        assertThat(creditNoteCountOf(june.getId())).isZero();
+        assertThat(paymentStatusOf(june.getId())).isEqualTo("CANCELLED");
+        assertThat(creditNoteCountOf(june.getId())).isEqualTo(1L);
     }
 
     @Test
