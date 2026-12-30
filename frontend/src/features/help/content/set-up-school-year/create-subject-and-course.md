@@ -48,11 +48,13 @@ Crear un curso (Administrativo o Subdirector):
 2. Paso «Datos básicos»: completá «Nombre del curso», «Período académico», «Cupo», «Cuota mensual» y «Responsable». Elegí la «Categoría» (obligatoria) y, si querés, la «Modalidad». Ver «Asignar la categoría a una carrera o un curso».
 3. En «Responsable» elegí al menos un preceptor. Es el preceptor de todo el curso.
 4. Tocá «Continuar».
-5. Paso «Detalle»: completá «Duración (meses)». Si querés, agregá «Horario», «Carga horaria (horas)», «Inicio de inscripción» y «Cierre de inscripción».
+5. Paso «Detalle»: completá «Duración (meses)». Si querés, agregá «Horario», «Carga horaria (horas)», «Inicio de inscripción» y «Cierre de inscripción». Al final están «Título que otorga» (hasta 200 caracteres), «A quién va dirigido y qué se aprende» y «Requisitos de admisión»: son opcionales y el alumno los ve en el catálogo.
 6. Tocá «Crear curso». Aparece «Curso creado» y se abre la ficha.
 7. En la ficha, en «Temario», tocá «Agregar módulo» para cargar los módulos: «Nombre» (obligatorio), «Hs. semanales», «Orden», «Recurrencia» y «Tipo de calificación». Tocá «Agregar».
 
 La ficha del curso es la misma para todos los roles. Con «Editar» se cambian los datos, se revisan y se aplican. En «Publicación» están la imagen, «Desactivar» o «Activar», y «Publicar en catálogo» o «Retirar del catálogo». Cada persona ve las acciones que sus permisos habilitan; el Director y el Preceptor la abren desde «Ciclos y comisiones».
+
+Para cambiar el título, a quién va dirigido o los requisitos de un curso ya creado, tocá «Editar»: están en el bloque «Título y perfil». Si dejás un campo vacío, deja de mostrarse en el catálogo.
 
 ## Reglas
 

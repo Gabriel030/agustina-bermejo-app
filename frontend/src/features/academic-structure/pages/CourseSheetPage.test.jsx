@@ -157,8 +157,8 @@ describe('CourseSheetPage edition', () => {
     expect(screen.getByRole('button', { name: 'Desactivar' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Subir imagen' })).toBeDisabled();
     await user.clear(screen.getByLabelText('Título que otorga'));
-    await user.clear(screen.getByLabelText('Requisitos de ingreso'));
-    await user.type(screen.getByLabelText('Requisitos de ingreso'), 'Mayor de edad');
+    await user.clear(screen.getByLabelText('Requisitos de admisión'));
+    await user.type(screen.getByLabelText('Requisitos de admisión'), 'Mayor de edad');
     await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     await user.click(screen.getByRole('button', { name: 'Aplicar cambios' }));

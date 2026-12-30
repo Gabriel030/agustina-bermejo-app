@@ -62,7 +62,7 @@ export const COURSE_SECTIONS = [
     fields: [
       { key: 'awardedTitle', label: 'Título que otorga', wide: true, maxLength: 200 },
       { key: 'audienceAndOutcomes', label: 'A quién va dirigido y qué se aprende', type: 'area', wide: true, maxLength: 5000 },
-      { key: 'admissionRequirements', label: 'Requisitos de ingreso', type: 'area', wide: true, maxLength: 5000 },
+      { key: 'admissionRequirements', label: 'Requisitos de admisión', type: 'area', wide: true, maxLength: 5000 },
     ],
   },
   {
