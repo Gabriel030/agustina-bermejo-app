@@ -1340,6 +1340,14 @@ order by 1, period_year;
 \echo [V778] academic_offering_cycle suma start_date, end_date, registration_start y registration_end (nulas), las copia del periodo y del curso en las filas de cursos y agrega sus CHECK como NOT VALID. Una ventana de inscripcion invertida en course no se copia. Informativo, cursos que quedan sin ventana:
 select id, name from course where registration_end < registration_start;
 
+\echo [V781] academic_offering_cycle suma teaching_mode y capacity (nulas), las copia del curso en las filas de cursos y agrega sus CHECK como NOT VALID. Informativo, cursos con cupo no positivo (violarian el CHECK):
+select id, name, capacity from course where capacity <= 0;
+
+\echo [V782] Reemplaza el indice unico de comision de curso por periodo por uno sobre borradores identicos. Informativo, borradores de curso repetidos (V782 ABORTA si hay filas):
+select course_id, term_id, count(*) from academic_offering_cycle
+where status = 'DRAFT' and course_id is not null
+group by course_id, term_id having count(*) > 1;
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
