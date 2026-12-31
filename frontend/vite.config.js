@@ -9,6 +9,7 @@ import { manifest } from './pwa.manifest.js'
 import { selectCriticalEntries } from './pwa.precache.js'
 import { readFileSync } from 'node:fs'
 import { pruneContract, serializePrunedContract } from './src/mocks/pruneContract.js'
+import { collectFixturePaths } from './src/mocks/collectFixturePaths.js'
 import { extractInlineScripts, replaceCspMetaWithNonceTemplate, resolveApiOrigin } from './csp.js'
 
 const cspInHeader = (env) => env.VITE_CSP_IN_HEADER === 'true'
@@ -63,7 +64,8 @@ export default defineConfig(({ mode }) => ({
       load(id) {
         if (id !== '\0pruned-contract') return null
         const contract = JSON.parse(readFileSync(fileURLToPath(new URL('../contracts/openapi.json', import.meta.url)), 'utf8'))
-        return serializePrunedContract(pruneContract(contract))
+        const fixturePaths = collectFixturePaths(contract, fileURLToPath(new URL('./src', import.meta.url)))
+        return serializePrunedContract(pruneContract(contract, fixturePaths))
       },
     },
     {
