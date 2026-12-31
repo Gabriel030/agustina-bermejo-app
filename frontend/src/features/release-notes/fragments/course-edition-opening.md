@@ -1,5 +1,5 @@
 ---
-type: improved
+type: new
 title: Abrir comisión de un curso
 roles: [preceptor, director, subdirector]
 epic: E7
