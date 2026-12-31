@@ -7059,6 +7059,10 @@
       },
       "CourseOpenEditionResponse" : {
         "properties" : {
+          "availableSeats" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "endDate" : {
             "format" : "date",
             "type" : [ "string", "null" ]

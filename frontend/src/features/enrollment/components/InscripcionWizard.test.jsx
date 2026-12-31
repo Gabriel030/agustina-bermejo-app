@@ -521,6 +521,35 @@ describe('InscripcionWizard validation with zod', () => {
     expect(await screen.findByText(/vas a quedar inscripto en el curso/)).toBeInTheDocument();
   });
 
+  it('requires choosing an edition when there are several and sends the chosen one', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    server.use(http.post(`${API}/me/course-enrollments`, () => HttpResponse.json({ id: 90 }, { status: 201 })));
+    const user = userEvent.setup();
+    const { container } = renderWizard('curso', {
+      editions: [
+        { id: 40, startDate: '2027-07-05', full: false, availableSeats: 3 },
+        { id: 41, startDate: '2027-08-16', full: true, availableSeats: 0 },
+      ],
+    });
+    await fillValidData(user);
+    expect(continueButton()).toBeDisabled();
+    expect(screen.getByText(/Para continuar falta: la comisión/)).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Comisión'), '41');
+    await user.click(continueButton());
+    expect(screen.getByText(/Esta comisión no tiene cupos disponibles/)).toBeInTheDocument();
+    await fillReceipt(user, container);
+    await user.click(sendButton());
+
+    await waitFor(() => expect(submittedEnrollment(fetchSpy).get('academicOfferingCycleId')).toBe('41'));
+  });
+
+  it('asks nothing when a single edition is open', () => {
+    renderWizard('curso', { editions: [{ id: 40, full: false }] });
+
+    expect(screen.queryByLabelText('Comisión')).not.toBeInTheDocument();
+  });
+
   it('warns informatively before sending when the course is full', async () => {
     const user = userEvent.setup();
     renderWizard('curso', { cursoLleno: true });
