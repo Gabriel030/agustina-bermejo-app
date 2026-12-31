@@ -1,3 +1,4 @@
+import { typeDate } from '@/test/typeDate';
 import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -49,9 +50,9 @@ async function fillForm(user, { admissionStart = '2027-02-01', admissionEnd = '2
   await screen.findByRole('option', { name: '2027' });
   await user.selectOptions(screen.getByLabelText('Ciclo lectivo'), '7');
   await user.selectOptions(screen.getByLabelText('Semestre de ingreso'), 'FIRST');
-  await user.type(screen.getByLabelText('Inicio de admisión'), admissionStart);
-  await user.type(screen.getByLabelText('Fin de admisión'), admissionEnd);
-  await user.type(screen.getByLabelText('Inicio de cursada'), cursadaStart);
+  await typeDate(user, screen.getByLabelText('Inicio de admisión'), admissionStart);
+  await typeDate(user, screen.getByLabelText('Fin de admisión'), admissionEnd);
+  await typeDate(user, screen.getByLabelText('Inicio de cursada'), cursadaStart);
 }
 
 const submit = (user) => user.click(screen.getByRole('button', { name: 'Crear cohorte' }));
@@ -116,7 +117,7 @@ describe('NuevaCohortSheet — billing off', () => {
 
     expect(screen.getByLabelText('Fin de admisión')).toHaveAccessibleDescription('No puede ser anterior al inicio de admisión.');
     expect(screen.getByLabelText('Inicio de cursada')).toHaveAccessibleDescription('No puede ser anterior al inicio de admisión.');
-    expect(screen.getByLabelText('Inicio de admisión')).toHaveValue('2027-02-01');
+    expect(screen.getByLabelText('Inicio de admisión')).toHaveValue('01/02/2027');
     expect(screen.getByLabelText('Semestre de ingreso')).toHaveValue('FIRST');
     expect(requests).toHaveLength(0);
   });
@@ -136,7 +137,7 @@ describe('NuevaCohortSheet — billing off', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Ya existe una cohorte de 1er semestre en el ciclo 2027.');
     expect(alert).toHaveTextContent('Cambiá el semestre o el ciclo lectivo.');
-    expect(screen.getByLabelText('Inicio de cursada')).toHaveValue('2027-04-05');
+    expect(screen.getByLabelText('Inicio de cursada')).toHaveValue('05/04/2027');
     expect(onClose).not.toHaveBeenCalled();
   });
 

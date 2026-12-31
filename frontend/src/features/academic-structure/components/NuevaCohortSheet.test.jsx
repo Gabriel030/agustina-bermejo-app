@@ -1,3 +1,4 @@
+import { typeDate } from '@/test/typeDate';
 import { describe, expect, it } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -67,10 +68,9 @@ describe('NuevaCohortSheet', () => {
     const selects = document.querySelectorAll('select');
     await user.selectOptions(selects[0], '3');
     await user.selectOptions(selects[1], 'FIRST');
-    const dates = document.querySelectorAll('input[type="date"]');
-    await user.type(dates[0], '2026-11-01');
-    await user.type(dates[1], '2026-12-15');
-    await user.type(dates[2], '2027-03-01');
+    await typeDate(user, screen.getByLabelText('Inicio de admisión'), '2026-11-01');
+    await typeDate(user, screen.getByLabelText('Fin de admisión'), '2026-12-15');
+    await typeDate(user, screen.getByLabelText('Inicio de cursada'), '2027-03-01');
     await user.click(screen.getByRole('button', { name: 'Buscar preceptor' }));
     await user.click(await screen.findByRole('option', { name: /Marcela Quiroga/ }));
     await user.click(screen.getByRole('button', { name: 'Listo' }));

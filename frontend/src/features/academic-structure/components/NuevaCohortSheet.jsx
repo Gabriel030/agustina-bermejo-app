@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarRange, TriangleAlert } from 'lucide-react';
 import { describeError } from '@/api/describeError';
+import { DatePicker } from '@/components/DatePicker';
 import { EmptyState } from '@/components/EmptyState';
 import { FieldError } from '@/components/FieldError';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -195,14 +196,14 @@ function NuevaCohortForm({ programId, billingMode, onClose }) {
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="cohort-admission-start" label="Inicio de admisión" error={errors.admissionStart}>
-            <Input {...fieldProps('cohort-admission-start', errors.admissionStart)} type="date" value={form.admissionStart} onChange={(e) => change('admissionStart', e.target.value)} />
+            <DatePicker {...fieldProps('cohort-admission-start', errors.admissionStart)} value={form.admissionStart} onChange={(value) => change('admissionStart', value)} />
           </Field>
           <Field id="cohort-admission-end" label="Fin de admisión" error={errors.admissionEnd}>
-            <Input {...fieldProps('cohort-admission-end', errors.admissionEnd)} type="date" value={form.admissionEnd} onChange={(e) => change('admissionEnd', e.target.value)} />
+            <DatePicker {...fieldProps('cohort-admission-end', errors.admissionEnd)} value={form.admissionEnd} onChange={(value) => change('admissionEnd', value)} />
           </Field>
         </div>
         <Field id="cohort-cursada-start" label="Inicio de cursada" error={errors.cursadaStart}>
-          <Input {...fieldProps('cohort-cursada-start', errors.cursadaStart)} type="date" value={form.cursadaStart} onChange={(e) => change('cursadaStart', e.target.value)} />
+          <DatePicker {...fieldProps('cohort-cursada-start', errors.cursadaStart)} value={form.cursadaStart} onChange={(value) => change('cursadaStart', value)} />
         </Field>
         <PreceptorMultiSelect
           label="Responsable"
