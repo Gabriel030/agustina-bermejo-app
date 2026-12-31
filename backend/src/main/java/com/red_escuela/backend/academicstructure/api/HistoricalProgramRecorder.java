@@ -108,8 +108,8 @@ public class HistoricalProgramRecorder {
         currentPlanProvider.createInitialPlanOf(program);
         Long actorId = currentActorFinder.currentPersonId();
         OfferingReference offering = OfferingReference.ofProgram(program.getId());
-        offeringPriceCatalog.registerInitialOfferingPrice(offering, OfferingFee.MONTHLY_INSTALLMENT, historical.tuition(), actorId);
-        offeringPriceCatalog.registerInitialOfferingPrice(offering, OfferingFee.ENROLLMENT_FEE, historical.enrollmentFee(), actorId);
+        offeringPriceCatalog.registerHistoricalOfferingPrice(offering, OfferingFee.MONTHLY_INSTALLMENT, historical.tuition(), actorId);
+        offeringPriceCatalog.registerHistoricalOfferingPrice(offering, OfferingFee.ENROLLMENT_FEE, historical.enrollmentFee(), actorId);
         return program.getId();
     }
 

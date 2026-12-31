@@ -134,7 +134,7 @@ class PriceProposalConcurrencyIT extends AbstractIntegrationTest {
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
             for (int round = 0; round < ROUNDS; round++) {
-                long programId = createProgram(token, round);
+                long programId = createProgram(jwtService.generateAccessToken(director), round);
                 long priceId = priceId(programId, "MONTHLY_INSTALLMENT");
 
                 List<Integer> statuses = race(executor, priceId, priceId);
@@ -156,7 +156,7 @@ class PriceProposalConcurrencyIT extends AbstractIntegrationTest {
         String token = jwtService.generateAccessToken(firstAdministrative);
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
-            long programId = createProgram(token, 0);
+            long programId = createProgram(jwtService.generateAccessToken(director), 0);
             List<Integer> statuses = new ArrayList<>(race(executor, priceId(programId, "MONTHLY_INSTALLMENT"), priceId(programId, "ENROLLMENT_FEE")));
 
             assertThat(statuses).containsExactly(202, 202);
@@ -176,7 +176,7 @@ class PriceProposalConcurrencyIT extends AbstractIntegrationTest {
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
             for (int round = 0; round < ROUNDS; round++) {
-                long priceId = priceId(createProgram(administrativeToken, round), "MONTHLY_INSTALLMENT");
+                long priceId = priceId(createProgram(jwtService.generateAccessToken(director), round), "MONTHLY_INSTALLMENT");
                 String proposed = mockMvc.perform(post("/prices/{id}/versions", priceId).header("Authorization", "Bearer " + administrativeToken)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"amount\":{\"amount\":120000,\"currency\":\"ARS\"},\"effectiveFrom\":\"" + START + "\",\"changeReason\":\"aumento\"}"))

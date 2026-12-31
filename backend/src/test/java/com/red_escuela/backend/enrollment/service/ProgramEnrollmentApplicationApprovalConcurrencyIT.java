@@ -82,6 +82,7 @@ class ProgramEnrollmentApplicationApprovalConcurrencyIT extends AbstractIntegrat
             program.setTotalYears(3);
             program.setTotalCreditsRequired(0);
             entityManager.persist(program);
+            com.red_escuela.backend.billing.support.PriceFixtures.persistProgramCatalogPrices(program.getId());
             Person director = persistPerson("DIR" + System.nanoTime());
             Term term = TermFixtures.newTerm();
             term.setYear(2026);

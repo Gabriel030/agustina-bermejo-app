@@ -7725,6 +7725,10 @@
           "price" : {
             "$ref" : "#/components/schemas/Money"
           },
+          "priceEffectiveFrom" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "registrationEnd" : {
             "format" : "date-time",
             "type" : "string"
@@ -8569,6 +8573,10 @@
           },
           "price" : {
             "$ref" : "#/components/schemas/Money"
+          },
+          "priceEffectiveFrom" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
           },
           "teachingMode" : {
             "enum" : [ "IN_PERSON", "ONLINE", "HYBRID" ],

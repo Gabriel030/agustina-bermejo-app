@@ -5,14 +5,45 @@ import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.enrollment.exception.CourseNotAvailableException;
 import com.red_escuela.backend.enrollment.exception.ProgramNotAvailableException;
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.academicstructure.api.PricedOfferingFinder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class CatalogAvailabilityGuardTest {
 
-    private final CatalogAvailabilityGuard guard = new CatalogAvailabilityGuard();
+    private final PricedOfferingFinder pricedOfferingFinder = mock(PricedOfferingFinder.class);
+    private final CatalogAvailabilityGuard guard = new CatalogAvailabilityGuard(pricedOfferingFinder);
+
+    @BeforeEach
+    void offeringsArePriced() {
+        when(pricedOfferingFinder.isProgramPriced(any())).thenReturn(true);
+        when(pricedOfferingFinder.isCoursePriced(any())).thenReturn(true);
+    }
+
+    @Test
+    @Tag("D-275")
+    void listedProgramWithoutEffectivePricesIsRejected() {
+        when(pricedOfferingFinder.isProgramPriced(any())).thenReturn(false);
+
+        assertThatThrownBy(() -> guard.requireProgramListed(program(StatusType.ACTIVE, true)))
+                .isInstanceOf(ProgramNotAvailableException.class);
+    }
+
+    @Test
+    @Tag("D-275")
+    void listedCourseWithoutEffectivePriceIsRejected() {
+        when(pricedOfferingFinder.isCoursePriced(any())).thenReturn(false);
+
+        assertThatThrownBy(() -> guard.requireCourseListed(course(StatusType.ACTIVE, true)))
+                .isInstanceOf(CourseNotAvailableException.class);
+    }
 
     @Test
     void activeVisibleProgramIsAccepted() {
