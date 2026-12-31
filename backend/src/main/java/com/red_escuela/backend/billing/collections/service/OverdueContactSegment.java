@@ -1,5 +1,9 @@
 package com.red_escuela.backend.billing.collections.service;
 
+import com.red_escuela.backend.billing.configuration.domain.ReminderScheduleTarget;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 import com.red_escuela.backend.billing.api.StudentSegment;
 import com.red_escuela.backend.billing.api.StudentSegmentMember;
 import com.red_escuela.backend.billing.api.StudentSegmentParameter;
@@ -33,11 +37,14 @@ public class OverdueContactSegment implements StudentSegment {
     private final OverdueContactQuery overdueContactQuery;
     private final BillingConfigurationReader configurationReader;
     private final PendingReceiptProtectionWindow protectionWindow;
+    private final ReminderPolicyResolver policyResolver;
 
-    public OverdueContactSegment(OverdueContactQuery overdueContactQuery, BillingConfigurationReader configurationReader, PendingReceiptProtectionWindow protectionWindow) {
+    public OverdueContactSegment(OverdueContactQuery overdueContactQuery, BillingConfigurationReader configurationReader, PendingReceiptProtectionWindow protectionWindow,
+                                 ReminderPolicyResolver policyResolver) {
         this.overdueContactQuery = overdueContactQuery;
         this.configurationReader = configurationReader;
         this.protectionWindow = protectionWindow;
+        this.policyResolver = policyResolver;
     }
 
     @Override
@@ -62,12 +69,12 @@ public class OverdueContactSegment implements StudentSegment {
 
     @Transactional(readOnly = true)
     public List<StudentSegmentMember> findAllMembers(LocalDate asOf) {
-        return contactsOn(asOf, criteriaEffectiveOn(asOf)).stream().map(contact -> new StudentSegmentMember(contact.studentId())).toList();
+        return contactsOn(asOf, asOf).contacts().stream().map(contact -> new StudentSegmentMember(contact.studentId())).toList();
     }
 
     @Transactional(readOnly = true)
     public Page<OverdueContact> findContacts(LocalDate asOf, Currency currency, Pageable pageable) {
-        List<OverdueContact> contacts = contactsOn(asOf, criteriaEffectiveOn(asOf)).stream()
+        List<OverdueContact> contacts = contactsOn(asOf, asOf).contacts().stream()
                 .filter(contact -> currency == null || contact.owesIn(currency)).toList();
         int from = (int) Math.min(pageable.getOffset(), contacts.size());
         int to = Math.min(from + pageable.getPageSize(), contacts.size());
@@ -76,12 +83,12 @@ public class OverdueContactSegment implements StudentSegment {
 
     @Transactional(readOnly = true)
     public Page<ListedOverdueContact> findListedContacts(LocalDate asOf, OverdueContactFilter filter, Pageable pageable) {
-        OverdueContactCriteria criteria = criteriaEffectiveOn(asOf);
-        List<OverdueContact> today = contactsOn(asOf, criteria);
-        Set<Long> newcomers = OverdueContactSelection.studentsNewlyIn(today, contactsOn(asOf.minusDays(1), criteria));
+        DailyContacts daily = contactsOn(asOf, asOf);
+        List<OverdueContact> today = daily.contacts();
+        Set<Long> newcomers = OverdueContactSelection.studentsNewlyIn(today, contactsOn(asOf.minusDays(1), asOf).contacts());
         List<ListedOverdueContact> listed = today.stream()
                 .map(contact -> new ListedOverdueContact(contact, newcomers.contains(contact.studentId()),
-                        criteria.reasonFor(contact.oldestDaysOverdue(), contact.overdueInstallments()).orElseThrow()))
+                        daily.criteriaByStudent().get(contact.studentId()).reasonFor(contact.oldestDaysOverdue(), contact.overdueInstallments()).orElseThrow()))
                 .filter(filter::accepts).toList();
         int from = (int) Math.min(pageable.getOffset(), listed.size());
         int to = Math.min(from + pageable.getPageSize(), listed.size());
@@ -90,23 +97,43 @@ public class OverdueContactSegment implements StudentSegment {
 
     @Transactional(readOnly = true)
     public ContactListCounts countContacts(LocalDate asOf) {
-        OverdueContactCriteria criteria = criteriaEffectiveOn(asOf);
-        List<OverdueContact> today = contactsOn(asOf, criteria);
-        List<OverdueContact> yesterday = contactsOn(asOf.minusDays(1), criteria);
+        List<OverdueContact> today = contactsOn(asOf, asOf).contacts();
+        List<OverdueContact> yesterday = contactsOn(asOf.minusDays(1), asOf).contacts();
         return new ContactListCounts(today.size(), OverdueContactSelection.studentsNewlyIn(today, yesterday).size());
     }
 
-    private List<OverdueContact> contactsOn(LocalDate date, OverdueContactCriteria criteria) {
-        List<OverdueAccountBalance> balances = overdueContactQuery.findOverdueAccountsAsOf(date, protectionWindow.earliestProtectedUploadDateAsOf(date)).stream()
+    private DailyContacts contactsOn(LocalDate date, LocalDate policyDate) {
+        List<OverdueContactQuery.OverdueAccountRow> rows = overdueContactQuery.findOverdueAccountsAsOf(date, protectionWindow.earliestProtectedUploadDateAsOf(date));
+        Map<Long, OverdueContactCriteria> criteriaByStudent = criteriaByStudentOf(rows, policyDate);
+        List<OverdueAccountBalance> balances = rows.stream()
                 .map(row -> new OverdueAccountBalance(row.studentId(), row.overdueInstallments(), row.oldestDaysOverdue(),
                         Money.of(row.overdueAmount(), Currency.valueOf(row.currency()))))
                 .toList();
-        return OverdueContactSelection.membersOf(criteria, balances);
+        return new DailyContacts(OverdueContactSelection.membersOf(criteriaByStudent::get, balances), criteriaByStudent);
+    }
+
+    private Map<Long, OverdueContactCriteria> criteriaByStudentOf(List<OverdueContactQuery.OverdueAccountRow> rows, LocalDate policyDate) {
+        Map<Long, OverdueContactQuery.OverdueAccountRow> mostOverdue = new HashMap<>();
+        rows.forEach(row -> mostOverdue.merge(row.studentId(), row,
+                (current, candidate) -> candidate.oldestDaysOverdue() > current.oldestDaysOverdue() ? candidate : current));
+        Map<Long, ReminderScheduleTarget> targets = policyResolver.findTargetsOfInvoices(
+                mostOverdue.values().stream().map(OverdueContactQuery.OverdueAccountRow::oldestInvoiceId).toList());
+        Map<Optional<ReminderScheduleTarget>, OverdueContactCriteria> criteriaByTarget = new HashMap<>();
+        Map<Long, OverdueContactCriteria> criteriaByStudent = new HashMap<>();
+        mostOverdue.forEach((studentId, row) -> criteriaByStudent.put(studentId, criteriaByTarget.computeIfAbsent(
+                Optional.ofNullable(targets.get(row.oldestInvoiceId())), target -> criteriaOf(policyResolver.settingsFor(target, policyDate)))));
+        return criteriaByStudent;
+    }
+
+    private static OverdueContactCriteria criteriaOf(CollectionReminderSettings settings) {
+        return new OverdueContactCriteria(settings.contactListDaysOverdue(), settings.contactListOverdueInstallments());
     }
 
     private OverdueContactCriteria criteriaEffectiveOn(LocalDate date) {
-        CollectionReminderSettings settings = configurationReader.collectionReminderSettingsEffectiveOn(date);
-        return new OverdueContactCriteria(settings.contactListDaysOverdue(), settings.contactListOverdueInstallments());
+        return criteriaOf(configurationReader.collectionReminderSettingsEffectiveOn(date));
+    }
+
+    private record DailyContacts(List<OverdueContact> contacts, Map<Long, OverdueContactCriteria> criteriaByStudent) {
     }
 
     public record ContactListCounts(int total, int newlyIn) {

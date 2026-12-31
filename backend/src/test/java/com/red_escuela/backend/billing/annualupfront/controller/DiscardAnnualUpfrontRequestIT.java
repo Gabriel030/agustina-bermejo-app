@@ -15,10 +15,16 @@ import com.red_escuela.backend.billing.invoice.operation.IssuingScenarioFactory;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import com.red_escuela.backend.enrollment.service.EnrollmentWithdrawal;
+import com.red_escuela.backend.enrollment.service.ProgramEnrollmentService;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +39,8 @@ class DiscardAnnualUpfrontRequestIT extends AbstractAnnualUpfrontRequestIT {
 
     @Autowired
     private AnnualUpfrontDiscardsMetricQuery discardsMetric;
+    @Autowired
+    private ProgramEnrollmentService programEnrollmentService;
 
     private JsonNode requestOf(IssuingScenarioFactory.Learner someLearner, String token) throws Exception {
         return objectMapper.readTree(requestOf(someLearner, true, "v1", UUID.randomUUID().toString(), token, 201).getResponse().getContentAsString());
@@ -70,6 +78,26 @@ class DiscardAnnualUpfrontRequestIT extends AbstractAnnualUpfrontRequestIT {
                 .filteredOn(series -> series.key().equals("cancelledByStudent"))
                 .singleElement()
                 .satisfies(series -> assertThat(series.values()).containsExactly(new CountValue(1)));
+    }
+
+    @Test
+    @Tag("D-399")
+    void aWithdrawalDiscardsTheRequestStillAwaitingPaymentSoItCanNoLongerBePaid() throws Exception {
+        publishAnnualPromotion();
+        JsonNode requested = objectMapper.readTree(request(true, "v1", 201).getResponse().getContentAsString());
+        Long invoiceId = requested.get("invoiceId").asLong();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(director.getId().toString(), null, List.of(new SimpleGrantedAuthority("ROLE_DIRECTOR"))));
+        try {
+            programEnrollmentService.withdraw(learner.programEnrollmentId(), EnrollmentWithdrawal.voluntaryRegisteredBy(null, director.getId()));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+
+        assertThat(count("select count(*) from annual_upfront_request where id = " + requested.get("id").asLong() + " and status = 'DISCARDED' and discard_reason = 'WITHDRAWAL'"))
+                .isEqualTo(1);
+        assertThat(count("select count(*) from invoice where id = " + invoiceId + " and document_status = 'DISCARDED'")).isEqualTo(1);
+        assertThat(count("select count(*) from student_discount where status = 'ACTIVE' and origin = 'ANNUAL_UPFRONT_REQUEST' and program_enrollment_id = " + learner.programEnrollmentId())).isZero();
     }
 
     @Test

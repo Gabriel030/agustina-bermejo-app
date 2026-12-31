@@ -95,6 +95,31 @@ describe('PreceptorDetalleCurso', () => {
     expect(screen.getByRole('button', { name: 'Corregir y reenviar' })).toBeInTheDocument();
   });
 
+  it('does not offer the director a resume action that only the preceptor can open', async () => {
+    server.use(
+      http.get(`${API}/courses/10`, () => HttpResponse.json({ id: 10, name: 'Primeros auxilios', durationMonths: 4 })),
+      http.get(`${API}/academic-offering-cycles`, () =>
+        HttpResponse.json([
+          {
+            id: 22,
+            status: 'REJECTED',
+            termId: 7,
+            termName: 'Ciclo lectivo 2027',
+            courseId: 10,
+            createdByName: 'Preceptor Demo',
+            rejectionReason: 'El aula elegida no tiene camillas',
+          },
+        ]),
+      ),
+      http.get(`${API}/academic-offering-cycles/22/sections`, () => HttpResponse.json([])),
+    );
+
+    renderDetail('director');
+
+    expect(await screen.findByText('El aula elegida no tiene camillas')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Corregir y reenviar' })).not.toBeInTheDocument();
+  });
+
   it('offers the schedule change to the preceptor for a section of an approved cycle', async () => {
     mockApprovedCourseOffer();
     renderDetail('preceptor');

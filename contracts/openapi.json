@@ -7348,7 +7348,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "amount", "description", "dueDate", "examBoardRegistrationId", "feeType", "subjectId" ],
+        "required" : [ "amount", "description", "dueDate", "feeType" ],
         "type" : "object"
       },
       "CreateAnnouncementRequest" : {

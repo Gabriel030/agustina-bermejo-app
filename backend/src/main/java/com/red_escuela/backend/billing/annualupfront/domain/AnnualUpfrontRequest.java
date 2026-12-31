@@ -100,6 +100,13 @@ public class AnnualUpfrontRequest {
         this.decidedAt = decidedAt;
     }
 
+    public void discardByWithdrawal(LocalDateTime decidedAt) {
+        Objects.requireNonNull(decidedAt, "decidedAt");
+        this.status = AnnualUpfrontRequestStateMachine.requireTargetFor(status, AnnualUpfrontRequestEvent.WITHDRAWN);
+        this.discardReason = AnnualUpfrontDiscardReason.WITHDRAWAL;
+        this.decidedAt = decidedAt;
+    }
+
     public void startPaymentReview(Long paymentId) {
         Objects.requireNonNull(paymentId, "paymentId");
         this.status = AnnualUpfrontRequestStateMachine.requireTargetFor(status, AnnualUpfrontRequestEvent.PAYMENT_INITIATED);

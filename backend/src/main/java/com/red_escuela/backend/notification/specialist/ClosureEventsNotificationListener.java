@@ -7,6 +7,7 @@ import com.red_escuela.backend.evaluation.events.ClosureApprovedEvent;
 import com.red_escuela.backend.evaluation.events.ClosureConfirmationReminderEvent;
 import com.red_escuela.backend.evaluation.events.ClosureExceptionGrantedEvent;
 import com.red_escuela.backend.evaluation.events.ClosureReopenedEvent;
+import com.red_escuela.backend.evaluation.events.ClosureTeacherConfirmedEvent;
 import com.red_escuela.backend.evaluation.events.ExamBoardAutoClosedEvent;
 import com.red_escuela.backend.evaluation.events.ExamBoardWithoutTribunalEvent;
 import com.red_escuela.backend.evaluation.events.TermEndClosureOverdueEvent;
@@ -34,6 +35,7 @@ public class ClosureEventsNotificationListener {
     static final String NOTIFY_TERM_END_OVERDUE_HANDLER = "ClosureEventsNotificationListener.notifyTermEndClosureOverdue";
     static final String NOTIFY_EXAM_BOARD_AUTO_CLOSED_HANDLER = "ClosureEventsNotificationListener.notifyExamBoardAutoClosed";
     static final String NOTIFY_EXAM_BOARD_WITHOUT_TRIBUNAL_HANDLER = "ClosureEventsNotificationListener.notifyExamBoardWithoutTribunal";
+    static final String NOTIFY_CLOSURE_AWAITING_APPROVAL_HANDLER = "ClosureEventsNotificationListener.notifyClosureAwaitingApproval";
     static final String CLOSURE_ENTITY_TYPE = "CommissionClosure";
 
     private final ProcessedEffectGuard effectGuard;
@@ -63,6 +65,15 @@ public class ClosureEventsNotificationListener {
                             + targets.promotedPendingRequirements() + " promocionadas con correlativa pendiente.",
                     personRecipients(targets.instructorPersonIds()), CLOSURE_ENTITY_TYPE, event.closureId()));
         });
+    }
+
+    @ApplicationModuleListener
+    public void notifyClosureAwaitingApproval(ClosureTeacherConfirmedEvent event) {
+        effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_CLOSURE_AWAITING_APPROVAL_HANDLER, () ->
+                eventPublisher.publishEvent(new ClosureNotification(NotificationType.CLOSURE_AWAITING_APPROVAL,
+                        "El docente confirmó el cierre de " + targetsFinder.findClosureTargets(event.closureId()).sectionLabel()
+                                + ": falta tu aprobación.",
+                        List.of(NotificationTopic.CLOSURE_SECRETARIAT), CLOSURE_ENTITY_TYPE, event.closureId())));
     }
 
     @ApplicationModuleListener

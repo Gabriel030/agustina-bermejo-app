@@ -2,8 +2,6 @@ package com.red_escuela.backend.billing.collections.service;
 
 import com.red_escuela.backend.billing.collections.domain.EnrollmentKind;
 import com.red_escuela.backend.billing.collections.repository.EnrollmentDebtFactsQuery;
-import com.red_escuela.backend.billing.configuration.domain.CollectionReminderSettings;
-import com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader;
 import com.red_escuela.backend.billing.events.EnrollmentSuspendedEvent;
 import com.red_escuela.backend.billing.events.SuspensionLiftedEvent.EnrollmentType;
 import org.springframework.context.ApplicationEventPublisher;
@@ -14,20 +12,20 @@ import java.util.Optional;
 
 @Component
 public class SuspensionNoticePublisher {
-    private final BillingConfigurationReader configurationReader;
+    private final ReminderPolicyResolver policyResolver;
     private final EnrollmentDebtFactsQuery factsQuery;
     private final ApplicationEventPublisher eventPublisher;
 
-    public SuspensionNoticePublisher(BillingConfigurationReader configurationReader, EnrollmentDebtFactsQuery factsQuery,
+    public SuspensionNoticePublisher(ReminderPolicyResolver policyResolver, EnrollmentDebtFactsQuery factsQuery,
                                      ApplicationEventPublisher eventPublisher) {
-        this.configurationReader = configurationReader;
+        this.policyResolver = policyResolver;
         this.factsQuery = factsQuery;
         this.eventPublisher = eventPublisher;
     }
 
     public void announce(EnrollmentKind kind, Long enrollmentId, Optional<Long> studentPersonId, LocalDate suspendedOn) {
-        boolean enabled = configurationReader.findCollectionReminderSettingsEffectiveOn(suspendedOn)
-                .orElse(CollectionReminderSettings.initial())
+        boolean program = kind == EnrollmentKind.PROGRAM;
+        boolean enabled = policyResolver.settingsFor(policyResolver.findTargetOfEnrollment(program ? enrollmentId : null, program ? null : enrollmentId), suspendedOn)
                 .suspensionNoticeEnabled();
         if (!enabled) {
             return;

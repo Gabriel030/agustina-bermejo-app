@@ -21,7 +21,8 @@ public class OverdueContactQuery {
     public List<OverdueAccountRow> findOverdueAccountsAsOf(LocalDate asOf, LocalDate protectionFloor) {
         return jdbc.query("""
                 select a.student_id, i.currency, count(*) as overdue_installments, max(cast(:asOf as date) - i.due_date) as oldest_days_overdue,
-                       sum(i.outstanding_amount) as overdue_amount
+                       sum(i.outstanding_amount) as overdue_amount,
+                       (array_agg(i.id order by i.due_date, i.id))[1] as oldest_invoice_id
                 from invoice i join student_current_account a on a.id = i.student_current_account_id
                 where i.document_status = 'ISSUED'
                   and i.document_type = 'INVOICE'
@@ -36,7 +37,7 @@ public class OverdueContactQuery {
                 order by a.student_id, i.currency
                 """, new MapSqlParameterSource().addValue("asOf", asOf).addValue("protectionFloor", java.sql.Date.valueOf(protectionFloor)),
                 (rs, rowNumber) -> new OverdueAccountRow(rs.getLong("student_id"), rs.getString("currency"), rs.getInt("overdue_installments"),
-                        rs.getInt("oldest_days_overdue"), rs.getBigDecimal("overdue_amount")));
+                        rs.getInt("oldest_days_overdue"), rs.getBigDecimal("overdue_amount"), rs.getLong("oldest_invoice_id")));
     }
 
     public List<StudentIdentityRow> findIdentitiesOf(Collection<Long> studentIds) {
@@ -65,7 +66,7 @@ public class OverdueContactQuery {
                 (rs, rowNumber) -> new LastReminderRow(rs.getLong("student_id"), rs.getObject("last_reminder_date", LocalDate.class)));
     }
 
-    public record OverdueAccountRow(Long studentId, String currency, int overdueInstallments, int oldestDaysOverdue, BigDecimal overdueAmount) {
+    public record OverdueAccountRow(Long studentId, String currency, int overdueInstallments, int oldestDaysOverdue, BigDecimal overdueAmount, Long oldestInvoiceId) {
     }
 
     public record StudentIdentityRow(Long studentId, String name, String lastName, String dni) {

@@ -542,6 +542,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   GUARDIAN_CONFIRMATION_NOT_APPLICABLE: 'No hay una confirmación de responsable pendiente para tu cuenta.',
   GUARDIAN_CONFIRMATION_RESEND_LIMIT: 'Ya enviamos el correo a tu responsable hace poco. Esperá un rato antes de pedirlo otra vez.',
   INVALID_GUARDIAN_CONFIRMATION_TOKEN: 'El enlace de confirmación no es válido o ya venció. Pedile a la persona menor que reenvíe el correo desde su cuenta.',
+  GUARDIAN_EMAIL_SAME_AS_STUDENT: 'El correo del responsable tiene que ser distinto del tuyo.',
   MINOR_GUARDIAN_REQUIRED: 'Si sos menor de 18 años tenés que cargar nombre, correo y vínculo de un responsable.',
   LEGAL_ACCEPTANCE_REQUIRED: 'Para registrarte tenés que aceptar los términos y condiciones y la política de privacidad.',
   NOT_REGULAR: 'No tenés la cursada regular de esta materia.',
