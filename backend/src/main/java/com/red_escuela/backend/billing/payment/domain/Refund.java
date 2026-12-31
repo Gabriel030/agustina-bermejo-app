@@ -35,6 +35,8 @@ import java.util.Objects;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Refund {
 
+    private static final String GATEWAY_UNAVAILABLE_REASON = "pasarela no disponible";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -62,7 +64,7 @@ public class Refund {
     private RefundStatus status;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "method_type", nullable = false, updatable = false)
+    @Column(name = "method_type", nullable = false)
     private PaymentMethodType methodType;
 
     @Embedded
@@ -163,6 +165,16 @@ public class Refund {
         this.completedOn = completedOn;
         this.completionReference = reference;
         changeStatus(RefundEvent.REFUND_COMPLETED, actor, reference);
+    }
+
+    public void completeByBankTransferBecauseGatewayIsUnavailable(LocalDate completedOn, String reference, StatusChangeActor actor) {
+        Objects.requireNonNull(completedOn, "completedOn");
+        Objects.requireNonNull(reference, "reference");
+        requireTransitionBy(RefundEvent.REFUND_COMPLETED);
+        this.methodType = PaymentMethodType.BANK_TRANSFER;
+        this.completedOn = completedOn;
+        this.completionReference = reference;
+        changeStatus(RefundEvent.REFUND_COMPLETED, actor, GATEWAY_UNAVAILABLE_REASON);
     }
 
     public void fail(String reason, StatusChangeActor actor) {

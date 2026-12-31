@@ -12,6 +12,7 @@ import com.red_escuela.backend.billing.invoice.domain.event.InvoicePaidDomainEve
 import com.red_escuela.backend.billing.operation.AnnulledLateFeeReinstatement;
 import com.red_escuela.backend.billing.operation.BillingOperation;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
+import com.red_escuela.backend.billing.operation.ReversedExamRightCancellation;
 import com.red_escuela.backend.billing.payment.domain.Payment;
 import com.red_escuela.backend.billing.payment.domain.PaymentReversalResult;
 import com.red_escuela.backend.billing.payment.exception.PaymentNotFoundException;
@@ -43,11 +44,12 @@ public class RevokeBankTransferApprovalOperation implements BillingOperation<Rev
     private final PolicySet<PaymentReversalCheck> revocationPolicies;
     private final AnnulledLateFeeReinstatement lateFeeReinstatement;
     private final PaymentPendingRefunds pendingRefunds;
+    private final ReversedExamRightCancellation examRightCancellation;
     private final Clock clock;
 
     public RevokeBankTransferApprovalOperation(StudentCurrentAccountService accountService, CurrentAccountAllocationService allocationService, PaymentRepository payments,
                                                PaymentCreditReversal creditReversal, PolicySet<PaymentRejectionCheck> paymentRejectionReasonPolicySet,
-                                               PolicySet<PaymentReversalCheck> paymentApprovalRevocationPolicySet, AnnulledLateFeeReinstatement lateFeeReinstatement, PaymentPendingRefunds pendingRefunds, Clock clock) {
+                                               PolicySet<PaymentReversalCheck> paymentApprovalRevocationPolicySet, AnnulledLateFeeReinstatement lateFeeReinstatement, PaymentPendingRefunds pendingRefunds, ReversedExamRightCancellation examRightCancellation, Clock clock) {
         this.accountService = accountService;
         this.allocationService = allocationService;
         this.payments = payments;
@@ -56,6 +58,7 @@ public class RevokeBankTransferApprovalOperation implements BillingOperation<Rev
         this.revocationPolicies = paymentApprovalRevocationPolicySet;
         this.lateFeeReinstatement = lateFeeReinstatement;
         this.pendingRefunds = pendingRefunds;
+        this.examRightCancellation = examRightCancellation;
         this.clock = clock;
     }
 
@@ -98,6 +101,7 @@ public class RevokeBankTransferApprovalOperation implements BillingOperation<Rev
         PaymentCreditReversal.ReversedPaymentAllocations reversed = creditReversal.reverseAllocationsOf(account, payment, today, concept, command.reviewer());
         accountService.recordPaymentReversalDebit(account, reversed.credit(), today, concept);
         lateFeeReinstatement.reinstateLateFeesAnnulledByTheReversedPayment(reversed.invoicesReopened(), today);
+        examRightCancellation.cancelReleasedExamRightsReopenedByTheReversal(reversed.invoicesReopened());
         AccountCreditAllocationResult reallocation = allocationService.allocateAccountCreditToOldestInvoices(account, today, command.reviewer());
         log.warn("Aprobación de transferencia revocada: pago={}, cuenta={}, monto={}, facturasReabiertas={}, actor={}", payment.getId(), accountId,
                 reversed.credit().getAmount().value().amount(), reversed.invoicesReopened(), command.reviewer());
