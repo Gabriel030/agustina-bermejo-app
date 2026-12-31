@@ -3,14 +3,14 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { SubdirectorLayout } from '@/layouts/SubdirectorLayout';
+import { StaffLayout } from '@/layouts/StaffLayout';
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['SUBDIRECTOR'] }, roles: ['SUBDIRECTOR'], logout: vi.fn() }),
 }));
 
 function renderLayout() {
-  return renderWithProviders(<ThemeProvider><SubdirectorLayout /></ThemeProvider>, { route: '/subdirector/inicio' });
+  return renderWithProviders(<ThemeProvider><StaffLayout role="subdirector" /></ThemeProvider>, { route: '/subdirector/inicio' });
 }
 
 describe('SubdirectorLayout', () => {
