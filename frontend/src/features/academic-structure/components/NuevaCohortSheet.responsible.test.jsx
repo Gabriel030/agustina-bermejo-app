@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { NuevaCohortDialog } from './NuevaCohortDialog';
+import { NuevaCohortSheet } from './NuevaCohortSheet';
 import { termFixture } from '@/test/fixtures/terms';
 
 const API = 'http://localhost:8080';
@@ -48,11 +48,11 @@ function mockCreation() {
   return requests;
 }
 
-describe('NuevaCohortDialog — responsible preceptors', () => {
+describe('NuevaCohortSheet — responsible preceptors', () => {
   it('shows an error and does not send the request when no preceptor was chosen', async () => {
     const requests = mockCreation();
     const user = userEvent.setup();
-    renderWithProviders(<NuevaCohortDialog open onClose={() => {}} programId={12} />);
+    renderWithProviders(<NuevaCohortSheet open onClose={() => {}} programId={12} />);
 
     await fillCohortForm(user);
     await user.click(screen.getByRole('button', { name: 'Crear cohorte' }));
@@ -64,7 +64,7 @@ describe('NuevaCohortDialog — responsible preceptors', () => {
   it('sends the ids of the chosen preceptors when creating the cohort', async () => {
     const requests = mockCreation();
     const user = userEvent.setup();
-    renderWithProviders(<NuevaCohortDialog open onClose={() => {}} programId={12} />);
+    renderWithProviders(<NuevaCohortSheet open onClose={() => {}} programId={12} />);
 
     await fillCohortForm(user);
     await user.click(screen.getByRole('button', { name: 'Buscar preceptor' }));

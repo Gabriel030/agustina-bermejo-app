@@ -9,7 +9,7 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useAcademicManagementSummary } from '@/features/academic-structure/hooks/useAcademicManagementSummary';
 import { useMyModules } from '@/hooks/useMyModules';
-import { NuevaCohortDialog } from './NuevaCohortDialog';
+import { NuevaCohortSheet } from './NuevaCohortSheet';
 import { CohortProgramPickerDialog } from './CohortProgramPickerDialog';
 
 const BASE_PATH = '/gestion-academica';
@@ -244,7 +244,7 @@ export function AcademicManagementHome({ onViewAllPublishedPrograms }) {
         }}
       />
       {canCreateCohort && (
-        <NuevaCohortDialog
+        <NuevaCohortSheet
           open={cohortProgramId !== null}
           onClose={() => setCohortProgramId(null)}
           programId={cohortProgramId}

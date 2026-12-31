@@ -30,12 +30,18 @@ describe('CohortesSection — load failure', () => {
   });
 });
 
-describe('CohortesSection — billing not full', () => {
-  it.each(['MIRROR', 'OFF'])('does not offer to create cohorts in %s mode nor asks for templates', async (mode) => {
-    let askedTemplates = false;
+describe('CohortesSection — billing mode', () => {
+  function mockMode(mode) {
     server.use(
       http.get(`${API}/me/modules`, () => HttpResponse.json(myModulesFixture(mode))),
       http.get(`${API}/programs/7/cohorts`, () => HttpResponse.json([])),
+    );
+  }
+
+  it('does not offer to create cohorts in mirror mode nor asks for templates', async () => {
+    let askedTemplates = false;
+    mockMode('MIRROR');
+    server.use(
       http.get(`${API}/programs/7/year-billing-templates`, () => {
         askedTemplates = true;
         return new HttpResponse(null, { status: 404 });
@@ -46,5 +52,19 @@ describe('CohortesSection — billing not full', () => {
     expect(await screen.findByText('No se pueden crear cohortes mientras tu instituto no facture desde la plataforma.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Nueva cohorte/ })).not.toBeInTheDocument();
     expect(askedTemplates).toBe(false);
+  });
+
+  it('offers to create cohorts when billing is off and opens the side panel', async () => {
+    mockMode('OFF');
+    const user = userEvent.setup();
+    renderWithProviders(<CohortesSection programId={7} programName="Carrera de prueba" />);
+
+    expect(await screen.findByText('Creá una cohorte de ingreso para empezar a recibir inscripciones.')).toBeInTheDocument();
+    const buttons = await screen.findAllByRole('button', { name: /Nueva cohorte/ });
+    expect(buttons).toHaveLength(2);
+    await user.click(buttons[1]);
+
+    const panel = await screen.findByRole('dialog', { name: 'Nueva cohorte de ingreso' });
+    expect(panel).toHaveTextContent('Carrera de prueba');
   });
 });
