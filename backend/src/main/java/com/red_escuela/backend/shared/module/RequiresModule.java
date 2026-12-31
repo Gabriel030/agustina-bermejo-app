@@ -16,6 +16,7 @@ public @interface RequiresModule {
     String CRM = "crm";
     String CRM_COLLECTION = "crm-collection";
     String CHAT = "chat";
+    String WEBSITE = "website";
 
     String value();
 

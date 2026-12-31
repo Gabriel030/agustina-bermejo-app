@@ -867,6 +867,9 @@ export const handlers = [
   http.get(`${API}/me/documents`, () => HttpResponse.json([])),
   http.get(`${API}/me/bank-transfer-receipts`, () => HttpResponse.json([])),
   http.get(`${API}/me/enrollment-payment-status`, () => HttpResponse.json([])),
+  http.get(`${API}/me/invoices/:id/course-upfront-terms`, () =>
+    HttpResponse.json({ required: false, version: 'v1', text: 'Si te das de baja, no se te devuelve ni se acredita nada de lo que ya pagaste de este curso.', acceptedAt: null }),
+  ),
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),

@@ -1,7 +1,9 @@
 package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleResponse;
+import com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.exception.CourseEditionDatesNotAllowedException;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.CycleAlreadyInProgressException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
@@ -44,7 +46,13 @@ public class CreateAcademicOfferingCycleTransaction {
     }
 
     @Transactional
-    public AcademicOfferingCycleResponse create(Long programId, Long courseId, Long termId) {
+    public AcademicOfferingCycleResponse create(CreateAcademicOfferingCycleRequest request) {
+        var programId = request.programId();
+        var courseId = request.courseId();
+        var termId = request.termId();
+        if (programId != null && request.hasCoursePeriod()) {
+            throw new CourseEditionDatesNotAllowedException();
+        }
         var term = termRepository.findById(termId)
                 .orElseThrow(() -> new TermNotFoundException(termId));
 
@@ -73,6 +81,8 @@ public class CreateAcademicOfferingCycleTransaction {
                     .findFirst();
             if (active.isPresent()) throw new CycleAlreadyInProgressException();
             cycle.setCourse(course);
+            cycle.setCoursePeriod(CourseEditionPeriodResolver.resolve(request.startDate(), request.endDate(),
+                    request.registrationStart(), request.registrationEnd(), course, term));
         }
 
         try {

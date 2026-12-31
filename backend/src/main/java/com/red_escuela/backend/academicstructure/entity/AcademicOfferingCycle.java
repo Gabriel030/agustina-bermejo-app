@@ -31,6 +31,9 @@ public class AcademicOfferingCycle {
     @JoinColumn(name = "course_id")
     private Course course;
 
+    @Embedded
+    private CourseEditionPeriod coursePeriod;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private AcademicOfferingCycleStatus status = AcademicOfferingCycleStatus.DRAFT;

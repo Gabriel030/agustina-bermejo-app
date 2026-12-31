@@ -1,7 +1,8 @@
-package com.red_escuela.backend.billing.cohort.service;
+package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.api.ProgramCohortFinder;
 import com.red_escuela.backend.academicstructure.api.ProgramCohortView;
-import com.red_escuela.backend.billing.dto.ProgramCohortCatalogResponse;
+import com.red_escuela.backend.academicstructure.dto.ProgramCohortCatalogResponse;
 import com.red_escuela.backend.identity.api.PersonNameFinder;
 import com.red_escuela.backend.identity.api.PreceptorScopeFinder;
 import org.springframework.stereotype.Service;
@@ -17,14 +18,14 @@ import java.util.Set;
 @Service
 public class ProgramCohortCatalog {
 
-    private final ProgramCohortLister programCohortLister;
+    private final ProgramCohortFinder programCohortFinder;
     private final PreceptorScopeFinder preceptorScopeFinder;
     private final PersonNameFinder personNameFinder;
     private final Clock clock;
 
-    public ProgramCohortCatalog(ProgramCohortLister programCohortLister, PreceptorScopeFinder preceptorScopeFinder,
+    public ProgramCohortCatalog(ProgramCohortFinder programCohortFinder, PreceptorScopeFinder preceptorScopeFinder,
                                                PersonNameFinder personNameFinder, Clock clock) {
-        this.programCohortLister = programCohortLister;
+        this.programCohortFinder = programCohortFinder;
         this.preceptorScopeFinder = preceptorScopeFinder;
         this.personNameFinder = personNameFinder;
         this.clock = clock;
@@ -33,7 +34,7 @@ public class ProgramCohortCatalog {
     @Transactional(readOnly = true)
     public List<ProgramCohortCatalogResponse> list(Long programId) {
         LocalDate today = LocalDate.now(clock);
-        return programCohortLister.listForProgram(programId).stream()
+        return programCohortFinder.findViewsByProgramId(programId).stream()
                 .map(cohort -> ProgramCohortCatalogResponse.from(cohort, programId, today, responsiblesOf(cohort)))
                 .toList();
     }

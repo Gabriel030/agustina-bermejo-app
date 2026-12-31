@@ -13,7 +13,8 @@ public enum FeatureCode {
     BILLING_NOTIFICATIONS,
     EXTERNAL_BILLING,
     CRM,
-    CHAT;
+    CHAT,
+    WEBSITE;
 
     public boolean hasMode() {
         return this == BILLING;
