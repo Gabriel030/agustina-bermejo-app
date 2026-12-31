@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
@@ -191,7 +192,9 @@ class WaitlistCapacityChangeListenerAtomicityIT extends AbstractIntegrationTest 
     }
 
     private void raiseCourseCapacity(Long courseId) {
-        entityManager.find(Course.class, courseId).setCapacity(2);
+        Course course = entityManager.find(Course.class, courseId);
+        course.setCapacity(2);
+        entityManager.find(AcademicOfferingCycle.class, openEditionFor(course)).copyCourseSettings();
         entityManager.flush();
     }
 
@@ -288,6 +291,7 @@ class WaitlistCapacityChangeListenerAtomicityIT extends AbstractIntegrationTest 
         CourseEnrollment enrollment = new CourseEnrollment();
         enrollment.setStudent(student(fixtures));
         enrollment.setCourse(course);
+        enrollment.setAcademicOfferingCycleId(openEditionFor(course));
         enrollment.setStatus(status);
         enrollment.setEnrollmentDate(LocalDateTime.now().minusDays(8));
         entityManager.persist(enrollment);

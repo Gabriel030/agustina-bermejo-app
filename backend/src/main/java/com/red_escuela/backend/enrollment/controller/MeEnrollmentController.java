@@ -77,6 +77,7 @@ public class MeEnrollmentController {
             @ApiResponse(responseCode = "409", description = "POSSIBLE_DUPLICATE_BANK_TRANSFER, RECEIPT_MUST_COVER_OLDEST_INVOICES_FIRST, INVOICE_ALREADY_UNDER_REVIEW, LEGACY_RECEIPT_PENDING_ON_INVOICE, IDEMPOTENCY_KEY_CONFLICT")})
     public CourseEnrollmentApplicationResponse enrollInCourse(
             @RequestParam Long courseId,
+            @RequestParam(required = false) Long academicOfferingCycleId,
             @RequestParam(required = false) String sectionOverrides,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @RequestPart(name = "file", required = false) MultipartFile file,
@@ -89,7 +90,8 @@ public class MeEnrollmentController {
             @RequestParam(name = "holderName", required = false) String holderName,
             @RequestParam(name = "bankName", required = false) String bankName) {
         Student student = currentStudentService.resolveCurrentStudent();
-        CreateCourseEnrollmentRequest request = new CreateCourseEnrollmentRequest(courseId, deserializarOverrides(sectionOverrides));
+        CreateCourseEnrollmentRequest request = new CreateCourseEnrollmentRequest(courseId, deserializarOverrides(sectionOverrides),
+                academicOfferingCycleId);
         CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(student.getId(), request,
                 new CourseTransferReceiptForm(file, invoiceIds, declaredAmount == null || currency == null ? null : Money.of(declaredAmount, currency), transferDate, operationNumber, originAccount, holderName, bankName),
                 idempotencyKey);

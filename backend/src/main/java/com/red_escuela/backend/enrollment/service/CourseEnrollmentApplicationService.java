@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.api.CourseEditionView;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import com.red_escuela.backend.enrollment.api.CourseAdmissionInvoicePort;
@@ -71,7 +72,8 @@ public class CourseEnrollmentApplicationService {
             throw new DniRequiredException(student.getPerson().getId());
         }
         Course course = courseCatalogFinder.findCourseEntity(request.courseId());
-        courseEnrollmentService.validateCanRequestAsStudent(student, course.getId());
+        CourseEditionView edition = courseEnrollmentService.validateCanRequestAsStudent(student, course.getId(),
+                request.academicOfferingCycleId());
         if (hasReceiptPendingReview(studentId, course.getId())) {
             throw new PendingCourseEnrollmentApplicationException(studentId, course.getId());
         }
@@ -82,13 +84,12 @@ public class CourseEnrollmentApplicationService {
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(student);
         application.setCourse(course);
-        application.setAcademicOfferingCycleId(
-                courseCatalogFinder.findSingleApprovedEditionId(course.getId()).orElse(null));
+        application.setAcademicOfferingCycleId(edition.id());
         application.setSectionOverrides(serializeOverrides(request.sectionOverrides()));
         Long invoiceId = invoice.invoiceId();
         application.setInvoiceId(invoiceId);
         if (!invoice.payable()) {
-            application.setCourseEnrollment(courseEnrollmentService.enrollSelfService(studentId, request));
+            application.setCourseEnrollment(courseEnrollmentService.enrollSelfService(studentId, request.forEdition(edition.id())));
             if (invoiceId != null) {
                 courseAdmissionInvoicePort.assignInvoiceToCourseEnrollment(invoiceId, application.getCourseEnrollment().getId());
             }

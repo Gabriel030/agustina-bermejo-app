@@ -59,15 +59,14 @@ class CourseEditionSettingsIT extends AbstractIntegrationTest {
 
         CourseEnrollment onlineEditionOfInPersonCourse = enrolledIn(inPerson, edition(inPerson, TeachingMode.ONLINE));
         CourseEnrollment hybridEditionOfOnlineCourse = enrolledIn(online, edition(online, TeachingMode.HYBRID));
-        CourseEnrollment mixedEditions = enrolledIn(online, edition(online, TeachingMode.ONLINE),
-                edition(online, TeachingMode.IN_PERSON));
+        CourseEnrollment inPersonEditionOfOnlineCourse = enrolledIn(online, edition(online, TeachingMode.IN_PERSON));
         CourseEnrollment legacySectionWithoutEdition = enrolledIn(online, (AcademicOfferingCycle) null);
         CourseEnrollment onlineWithoutModules = enrolledIn(online);
         CourseEnrollment inPersonWithoutModules = enrolledIn(inPerson);
         entityManager.flush();
 
         List<Long> all = List.of(onlineEditionOfInPersonCourse.getId(), hybridEditionOfOnlineCourse.getId(),
-                mixedEditions.getId(), legacySectionWithoutEdition.getId(), onlineWithoutModules.getId(),
+                inPersonEditionOfOnlineCourse.getId(), legacySectionWithoutEdition.getId(), onlineWithoutModules.getId(),
                 inPersonWithoutModules.getId());
 
         assertThat(onlineOnlyEnrollments.findOnlineOnlyCourseEnrollmentIds(all)).containsExactlyInAnyOrder(
@@ -128,6 +127,9 @@ class CourseEditionSettingsIT extends AbstractIntegrationTest {
         enrollment.setCourse(course);
         enrollment.setStatus(EnrollmentStatus.ENROLLED);
         enrollment.setEnrollmentDate(LocalDateTime.of(2062, 2, 1, 9, 0));
+        if (editions.length > 0 && editions[0] != null) {
+            enrollment.setAcademicOfferingCycleId(editions[0].getId());
+        }
         entityManager.persist(enrollment);
         for (AcademicOfferingCycle edition : editions) {
             CourseSubject module = new CourseSubject();

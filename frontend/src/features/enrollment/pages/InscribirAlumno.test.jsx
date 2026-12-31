@@ -203,6 +203,27 @@ describe('InscribirAlumno', () => {
     expect(body).toEqual({ courseId: 5, sectionOverrides: { 11: 23 } });
   });
 
+  it('offers only the sections of the single open edition, even in another term', async () => {
+    useCourseOffer({
+      sections: [
+        section(21, 'A', { termId: 8, academicOfferingCycleId: 40 }),
+        section(22, 'B', { academicOfferingCycleId: 39 }),
+        section(23, 'C', { termId: 8, academicOfferingCycleId: 40 }),
+      ],
+      occupancies: [occupancy(21, 1, 15), occupancy(22, 1, 15), occupancy(23, 1, 15)],
+    });
+    server.use(http.get(`${API}/courses`, () => HttpResponse.json([{ ...COURSE, openEditions: [{ id: 40, full: false }] }])));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'Curso' }));
+    await user.click(await screen.findByRole('radio', { name: /Inglés B1/ }));
+
+    expect(await screen.findByRole('radio', { name: /Comisión A/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Comisión C/ })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Comisión B/ })).not.toBeInTheDocument();
+  });
+
   it('treats a null capacity as no seat limit and sends empty overrides for a single section', async () => {
     useCourseOffer({
       sections: [section(21, 'A', { capacity: 0 })],

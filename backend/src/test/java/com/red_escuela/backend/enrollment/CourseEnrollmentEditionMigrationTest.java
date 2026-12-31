@@ -63,6 +63,23 @@ class CourseEnrollmentEditionMigrationTest {
         }
     }
 
+    @Test
+    void enrollmentsCreatedWithoutEditionAfterTheFirstBackfillAreLinkedByTheSecondOne() {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("782")) {
+            JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+            seed(jdbc);
+            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("784").load().migrate();
+            jdbc.execute("alter table course_enrollment disable trigger all");
+            enrollment(jdbc, 6, 6);
+            jdbc.execute("alter table course_enrollment enable trigger all");
+
+            Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").target("785").load().migrate();
+
+            assertThat(editionOfEnrollment(jdbc, 6)).containsEntry("status", "APPROVED").containsEntry("course_id", 6L);
+            assertThat(editionOfEnrollment(jdbc, 7).get("id")).isEqualTo(700L);
+        }
+    }
+
     private Map<String, Object> editionOfEnrollment(JdbcTemplate jdbc, long enrollmentId) {
         return jdbc.queryForMap("select c.* from course_enrollment e join academic_offering_cycle c "
                 + "on c.id = e.academic_offering_cycle_id where e.id = ?", enrollmentId);

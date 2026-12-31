@@ -18,6 +18,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.entity.CourseEditionPeriod;
+import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
+import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
@@ -33,6 +38,8 @@ class CourseCatalogFinderTest {
     private CourseSubjectRepository courseSubjectRepository;
     @Mock
     private CourseSubjectSectionRepository courseSectionRepository;
+    @Mock
+    private AcademicOfferingCycleRepository cycleRepository;
     @InjectMocks
     private CourseCatalogFinder finder;
 
@@ -49,54 +56,49 @@ class CourseCatalogFinderTest {
         return course;
     }
 
-    @Test
-    void registrationInsideTheWindowIsOpenAndCarriesTheTermId() {
-        when(courseRepository.findById(3L)).thenReturn(Optional.of(course(3L, null, NOW.minusDays(1), NOW.plusDays(1))));
-
-        assertThat(finder.findRegistration(3L, NOW)).isEqualTo(new CourseRegistrationView(3L, 5L, false, true));
+    private static AcademicOfferingCycle edition(Long id, Integer capacity, LocalDateTime opens, LocalDateTime closes) {
+        AcademicOfferingCycle edition = new AcademicOfferingCycle();
+        edition.setId(id);
+        edition.setCapacity(capacity);
+        edition.setCoursePeriod(new CourseEditionPeriod(null, null, opens, closes));
+        return edition;
     }
 
     @Test
-    void registrationAfterTheWindowIsClosed() {
-        when(courseRepository.findById(3L)).thenReturn(Optional.of(course(3L, null, NOW.minusDays(5), NOW.minusDays(1))));
-
-        assertThat(finder.findRegistration(3L, NOW).open()).isFalse();
-    }
-
-    @Test
-    void invertedRegistrationWindowIsFlagged() {
-        when(courseRepository.findById(3L)).thenReturn(Optional.of(course(3L, null, NOW.plusDays(2), NOW.minusDays(2))));
-
-        assertThat(finder.findRegistration(3L, NOW).windowInverted()).isTrue();
-    }
-
-    @Test
-    void capacityIsExhaustedWhenOccupiedSeatsReachIt() {
-        when(courseRepository.findById(3L)).thenReturn(Optional.of(course(3L, 2, null, null)));
-
-        assertThat(finder.hasCapacityFor(3L, 1)).isTrue();
-        assertThat(finder.hasCapacityFor(3L, 2)).isFalse();
-    }
-
-    @Test
-    void unlimitedCapacityAlwaysHasRoom() {
+    void approvedEditionsCarryTheirOwnCapacityAndRegistrationWindow() {
         when(courseRepository.findById(3L)).thenReturn(Optional.of(course(3L, null, null, null)));
+        when(cycleRepository.findByCourseIdAndStatusOrderById(3L, AcademicOfferingCycleStatus.APPROVED)).thenReturn(List.of(
+                edition(8L, 2, NOW.minusDays(1), NOW.plusDays(1)),
+                edition(9L, null, NOW.minusDays(5), NOW.minusDays(1)),
+                edition(10L, null, NOW.plusDays(1), null)));
 
-        assertThat(finder.hasCapacityFor(3L, 1000)).isTrue();
+        assertThat(finder.findApprovedEditions(3L, NOW)).containsExactly(
+                new CourseEditionView(8L, 3L, 2, true),
+                new CourseEditionView(9L, 3L, null, false),
+                new CourseEditionView(10L, 3L, null, false));
+    }
+
+    @Test
+    void editionCapacityIsExhaustedWhenOccupiedSeatsReachIt() {
+        CourseEditionView limited = new CourseEditionView(8L, 3L, 2, true);
+
+        assertThat(limited.hasCapacityFor(1)).isTrue();
+        assertThat(limited.hasCapacityFor(2)).isFalse();
+        assertThat(new CourseEditionView(9L, 3L, null, true).hasCapacityFor(1000)).isTrue();
     }
 
     @Test
     void missingCourseFails() {
         when(courseRepository.findById(3L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> finder.findRegistration(3L, NOW)).isInstanceOf(CourseNotFoundException.class);
+        assertThatThrownBy(() -> finder.findApprovedEditions(3L, NOW)).isInstanceOf(CourseNotFoundException.class);
     }
 
     @Test
-    void courseLockOfMissingCourseFails() {
-        when(courseRepository.findByIdForUpdate(3L)).thenReturn(Optional.empty());
+    void editionLockOfMissingEditionFails() {
+        when(cycleRepository.findByIdForUpdate(3L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> finder.lockCourse(3L)).isInstanceOf(CourseNotFoundException.class);
+        assertThatThrownBy(() -> finder.lockEdition(3L)).isInstanceOf(CycleNotFoundException.class);
     }
 
     @Test
