@@ -6,6 +6,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: net.jqwik:*
+        versions: [">=1.10"]
   - package-ecosystem: npm
     directory: /frontend
     target-branch: develop
