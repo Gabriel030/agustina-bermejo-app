@@ -322,6 +322,97 @@ class CommissionClosureListReaderIT extends AbstractIntegrationTest {
         assertThat(list(null, term, "100%", 0, 10).items()).isEmpty();
     }
 
+    private CommissionClosurePageResponse filtered(Term term, String commission, String instructor, Integer minStudents,
+            Integer maxStudents, ClosureStatus status, int page, int size) {
+        entityManager.flush();
+        entityManager.clear();
+        return listReader.readPage(new CommissionClosureListFilter(status, term.getId(), null, null, false, commission, instructor,
+                minStudents, maxStudents), page, size);
+    }
+
+    private void persistInstructor(SubjectSection section, String name) {
+        Instructor instructor = new Instructor();
+        instructor.setPerson(persistPerson(name));
+        entityManager.persist(instructor);
+        SubjectSectionInstructor assignment = new SubjectSectionInstructor();
+        assignment.setSection(section);
+        assignment.setInstructor(instructor);
+        assignment.setRole(InstructorRole.LEAD);
+        entityManager.persist(assignment);
+    }
+
+    @Test
+    void commissionFilterMatchesSubjectSectionOrCodeButNotTheInstructor() {
+        Term term = persistTerm("commission", PAST);
+        persistProgramSection(term, "Epidemiología", "Comision A");
+        persistInstructor(persistProgramSection(term, "Anatomia", "Comisión Noche"), "Epidemio");
+
+        assertThat(filtered(term, "EPIDEMIO", null, null, null, null, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Epidemiología");
+        assertThat(filtered(term, "noche", null, null, null, null, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Anatomia");
+        assertThat(filtered(term, "  ", null, null, null, null, 0, 10).totalElements()).isEqualTo(2);
+    }
+
+    @Test
+    void instructorFilterMatchesOnlyTheInstructorName() {
+        Term term = persistTerm("instructor", PAST);
+        persistProgramSection(term, "Ramona", "Comision A");
+        persistInstructor(persistProgramSection(term, "Anatomia", "Comision A"), "Ramóna");
+
+        CommissionClosurePageResponse page = filtered(term, null, "ramona", null, null, null, 0, 10);
+
+        assertThat(page.items()).extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Anatomia");
+        assertThat(page.counts().all()).isEqualTo(1);
+    }
+
+    @Test
+    void studentRangeIsInclusiveAndAppliesToCountsTotalAndPagination() {
+        Term term = persistTerm("students", PAST);
+        persistProgramSection(term, "Empty", "A");
+        for (String name : new String[] {"One", "Two", "Three"}) {
+            SubjectSection section = persistProgramSection(term, name, "A");
+            int students = name.equals("One") ? 1 : name.equals("Two") ? 2 : 3;
+            for (int i = 0; i < students; i++) {
+                persistEnrollment(section, EnrollmentStatus.ENROLLED);
+            }
+        }
+
+        CommissionClosurePageResponse page = filtered(term, null, null, 1, 2, null, 1, 1);
+
+        assertThat(page.totalElements()).isEqualTo(2);
+        assertThat(page.counts().all()).isEqualTo(2);
+        assertThat(page.items()).hasSize(1);
+        assertThat(filtered(term, null, null, 3, null, null, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Three");
+        assertThat(filtered(term, null, null, null, 0, null, 0, 10).items())
+                .extracting(CommissionClosureListItemResponse::subjectName).containsExactly("Empty");
+        assertThat(filtered(term, null, null, 3, 1, null, 0, 10).totalElements()).isZero();
+    }
+
+    @Test
+    void columnFiltersCombineAndCountsStillIgnoreTheStatusFilter() {
+        Term term = persistTerm("combined", PAST);
+        SubjectSection pending = persistProgramSection(term, "Nutricion", "A");
+        SubjectSection closedSection = persistProgramSection(term, "Nutricion", "B");
+        SubjectSection otherInstructor = persistProgramSection(term, "Nutricion", "C");
+        for (SubjectSection section : new SubjectSection[] {pending, closedSection, otherInstructor}) {
+            persistEnrollment(section, EnrollmentStatus.ENROLLED);
+        }
+        persistInstructor(pending, "Marta");
+        persistInstructor(closedSection, "Marta");
+        persistInstructor(otherInstructor, "Lucia");
+        closed(closedSection, PAST);
+
+        CommissionClosurePageResponse page = filtered(term, "nutri", "marta", 1, 1, ClosureStatus.CLOSED, 0, 10);
+
+        assertThat(page.totalElements()).isEqualTo(1);
+        assertThat(page.items()).extracting(CommissionClosureListItemResponse::sectionName).containsExactly("B");
+        assertThat(page.counts().all()).isEqualTo(2);
+        assertThat(page.counts().draftAvailable()).isEqualTo(1);
+        assertThat(page.counts().closed()).isEqualTo(1);
+    }
+
     private CommissionClosurePageResponse sorted(Term term, CommissionClosureSort sort, boolean descending, int page, int size) {
         entityManager.flush();
         entityManager.clear();

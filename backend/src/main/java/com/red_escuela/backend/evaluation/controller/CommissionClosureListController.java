@@ -22,13 +22,16 @@ public class CommissionClosureListController {
     }
 
     @GetMapping("/commission-closures")
-    @Operation(description = "Sin sort: pendientes de revisión primero y luego por fecha de estado descendente. Con sort (COMMISSION, TERM, INSTRUCTOR, STUDENTS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza materia, comisión, código y nombre del docente.")
+    @Operation(description = "Sin sort: pendientes de revisión primero y luego por fecha de estado descendente. Con sort (COMMISSION, TERM, INSTRUCTOR, STUDENTS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza materia, comisión, código y nombre del docente. commission alcanza materia, comisión y código, instructor el nombre del docente, y minStudents y maxStudents acotan la cantidad de alumnos con extremos incluidos; los contadores por estado respetan estos filtros.")
     @RequiresPermission(code = "evaluation.read_commission_closures")
     public CommissionClosurePageResponse listCommissionClosures(@RequestParam(required = false) ClosureStatus status,
             @RequestParam(required = false) Long termId, @RequestParam(required = false) String q,
             @RequestParam(required = false) CommissionClosureSort sort, @RequestParam(defaultValue = "false") boolean descending,
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String commission, @RequestParam(required = false) String instructor,
+            @RequestParam(required = false) Integer minStudents, @RequestParam(required = false) Integer maxStudents) {
         return listCommissionClosuresUseCase.list(new ListCommissionClosuresCommand(
-                new CommissionClosureListFilter(status, termId, q, sort, descending), page, size));
+                new CommissionClosureListFilter(status, termId, q, sort, descending, commission, instructor, minStudents, maxStudents),
+                page, size));
     }
 }

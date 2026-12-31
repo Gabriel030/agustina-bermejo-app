@@ -41,24 +41,29 @@ public class CommissionClosureListReader {
         Long termId = filter.termId();
         LocalDateTime now = LocalDateTime.now(clock);
         String pattern = patternOf(filter.query());
-        Map<ClosureStatus, Long> totals = totalsByStatus(now, termId, pattern);
+        String commissionPattern = patternOf(filter.commission());
+        String instructorPattern = patternOf(filter.instructor());
+        List<String> countedStatuses = EnrollmentStatus.occupyingOrGraded().stream().map(Enum::name).toList();
+        Map<ClosureStatus, Long> totals = totalsByStatus(listRepository.countByStatus(now, termId, pattern, commissionPattern,
+                instructorPattern, filter.minStudents(), filter.maxStudents(), countedStatuses));
         CommissionClosureCountsResponse counts = countsOf(totals);
         long totalElements = status == null ? counts.all() : totals.get(status);
         List<CommissionClosureListItemResponse> items = totalElements == 0 || (long) page * size >= totalElements
                 ? List.of()
-                : listRepository.findPage(now, termId, pattern, status == null ? null : status.name(),
+                : listRepository.findPage(now, termId, pattern, commissionPattern, instructorPattern, filter.minStudents(),
+                        filter.maxStudents(), status == null ? null : status.name(),
                         filter.sort() == null ? null : filter.sort().name(), filter.descending(), size, (long) page * size,
-                        EnrollmentStatus.occupyingOrGraded().stream().map(Enum::name).toList())
+                        countedStatuses)
                         .stream().map(CommissionClosureListReader::itemOf).toList();
         return new CommissionClosurePageResponse(items, page, size, totalElements, counts);
     }
 
-    private Map<ClosureStatus, Long> totalsByStatus(LocalDateTime now, Long termId, String pattern) {
+    private static Map<ClosureStatus, Long> totalsByStatus(List<CommissionClosureStatusCount> rows) {
         Map<ClosureStatus, Long> totals = new EnumMap<>(ClosureStatus.class);
         for (ClosureStatus value : ClosureStatus.values()) {
             totals.put(value, 0L);
         }
-        for (CommissionClosureStatusCount row : listRepository.countByStatus(now, termId, pattern)) {
+        for (CommissionClosureStatusCount row : rows) {
             totals.put(ClosureStatus.valueOf(row.getStatus()), row.getTotal());
         }
         return totals;

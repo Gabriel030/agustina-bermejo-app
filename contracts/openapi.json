@@ -64734,7 +64734,7 @@
     },
     "/commission-closures" : {
       "get" : {
-        "description" : "Sin sort: pendientes de revisión primero y luego por fecha de estado descendente. Con sort (COMMISSION, TERM, INSTRUCTOR, STUDENTS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza materia, comisión, código y nombre del docente.",
+        "description" : "Sin sort: pendientes de revisión primero y luego por fecha de estado descendente. Con sort (COMMISSION, TERM, INSTRUCTOR, STUDENTS o STATUS) ordena por esa columna, ascendente salvo descending=true. La búsqueda q alcanza materia, comisión, código y nombre del docente. commission alcanza materia, comisión y código, instructor el nombre del docente, y minStudents y maxStudents acotan la cantidad de alumnos con extremos incluidos; los contadores por estado respetan estos filtros.",
         "operationId" : "CommissionClosureList_listCommissionClosures",
         "parameters" : [ {
           "in" : "query",
@@ -64790,6 +64790,36 @@
           "required" : false,
           "schema" : {
             "default" : 10,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "commission",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "instructor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minStudents",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "maxStudents",
+          "required" : false,
+          "schema" : {
             "format" : "int32",
             "type" : "integer"
           }
