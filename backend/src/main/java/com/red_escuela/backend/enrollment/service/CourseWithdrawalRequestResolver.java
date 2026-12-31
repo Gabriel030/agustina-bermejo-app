@@ -7,7 +7,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 public class CourseWithdrawalRequestResolver {
@@ -18,6 +20,12 @@ public class CourseWithdrawalRequestResolver {
     public CourseWithdrawalRequestResolver(CourseWithdrawalRequestRepository requestRepository, Clock clock) {
         this.requestRepository = requestRepository;
         this.clock = clock;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<LocalDate> requestDateOfPending(Long courseEnrollmentId) {
+        return requestRepository.findByCourseEnrollmentIdAndStatus(courseEnrollmentId, CourseWithdrawalRequestStatus.PENDING)
+                .map(request -> request.getRequestedAt().toLocalDate());
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

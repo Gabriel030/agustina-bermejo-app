@@ -9,10 +9,13 @@ import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.testsupport.TermFixtures;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -123,6 +126,41 @@ class CourseWithdrawalRequestIT extends AbstractCreditNoteIT {
         send(get("/course-withdrawal-requests/history"), staff.token(), null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].id").value(requestId));
+    }
+
+    private LocalDate backdateRequest(Long requestId) {
+        LocalDateTime requestedAt = LocalDateTime.now().minusDays(10);
+        jdbc.update("update course_withdrawal_request set requested_at = ? where id = ?", Timestamp.valueOf(requestedAt), requestId);
+        return requestedAt.toLocalDate();
+    }
+
+    private LocalDate withdrawalDateOf(Enrolled enrolled) {
+        return jdbc.queryForObject("select withdrawal_effective_date from course_enrollment where id = ?", LocalDate.class, enrolled.enrollmentId());
+    }
+
+    @Test
+    @Tag("D-310")
+    void confirmingWithdrawsAsOfTheDayTheStudentAskedForIt() throws Exception {
+        Enrolled enrolled = enrolledStudent();
+        Long requestId = requestWithdrawal(enrolled);
+        LocalDate requestedOn = backdateRequest(requestId);
+
+        send(post("/course-withdrawal-requests/" + requestId + "/confirm"), newStaff("ADMINISTRATIVO").token(), STAFF_REASON)
+                .andExpect(status().isNoContent());
+
+        assertThat(withdrawalDateOf(enrolled)).isEqualTo(requestedOn);
+    }
+
+    @Test
+    @Tag("D-310")
+    void aDirectStaffWithdrawalWithAPendingRequestKeepsTheRequestDate() throws Exception {
+        Enrolled enrolled = enrolledStudent();
+        LocalDate requestedOn = backdateRequest(requestWithdrawal(enrolled));
+
+        send(post("/course-enrollments/" + enrolled.enrollmentId() + "/withdraw"), newStaff("ADMINISTRATIVO").token(), STAFF_REASON)
+                .andExpect(status().isNoContent());
+
+        assertThat(withdrawalDateOf(enrolled)).isEqualTo(requestedOn);
     }
 
     @Test
