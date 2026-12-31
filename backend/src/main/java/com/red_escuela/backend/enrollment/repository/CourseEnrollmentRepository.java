@@ -83,7 +83,21 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
     @Query("select c.term.endDate from CourseEnrollment e join e.course c where e.id = :id")
     java.util.Optional<java.time.LocalDateTime> findCourseTermEndDateByEnrollmentId(@Param("id") Long id);
 
-    @Query("select e.id from CourseEnrollment e where e.id in :ids and e.course.teachingMode = com.red_escuela.backend.academicstructure.entity.TeachingMode.ONLINE")
+    @Query("""
+            select e.id from CourseEnrollment e join e.course c
+            where e.id in :ids
+              and (exists (select s.id from CourseSubjectSectionEnrollment s where s.courseEnrollment = e)
+                   or c.teachingMode = com.red_escuela.backend.academicstructure.entity.TeachingMode.ONLINE)
+              and not exists (
+                  select s.id from CourseSubjectSectionEnrollment s
+                  join s.courseSubjectSection section
+                  left join section.academicOfferingCycle cycle
+                  where s.courseEnrollment = e
+                    and (cycle.teachingMode <> com.red_escuela.backend.academicstructure.entity.TeachingMode.ONLINE
+                         or (cycle.teachingMode is null
+                             and (c.teachingMode is null
+                                  or c.teachingMode <> com.red_escuela.backend.academicstructure.entity.TeachingMode.ONLINE))))
+            """)
     List<Long> findIdsOfOnlineOnlyEnrollments(@Param("ids") Collection<Long> ids);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
