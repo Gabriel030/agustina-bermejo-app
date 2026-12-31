@@ -76,3 +76,10 @@ export function useSubmitCiclo() {
     },
   });
 }
+
+export function useCycleOccupancy(cycleId) {
+  return useQuery({
+    queryKey: ['ciclo-ocupacion', cycleId],
+    queryFn: () => apiFetch(`/academic-offering-cycles/${cycleId}/occupancy`),
+  });
+}

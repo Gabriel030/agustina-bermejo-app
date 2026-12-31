@@ -45,7 +45,7 @@ function renderDetail(role) {
     <Routes>
       <Route path="/:role/oferta-academica/cursos/:cursoId" element={<CourseSheetPage />} />
     </Routes>,
-    { route: `/${role}/oferta-academica/cursos/10` },
+    { route: `/${role}/oferta-academica/cursos/10?comision=22` },
   );
 }
 

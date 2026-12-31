@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { BackLink } from '@/components/BackLink';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { ReadOnlyNotice } from '@/components/ReadOnlyNotice';
@@ -9,6 +10,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast-store';
 import { CourseCycleCard } from '@/features/academic-structure/components/CourseCycleCard';
+import { CourseEditionsTable } from '@/features/academic-structure/components/CourseEditionsTable';
 import { CoursePublicationCard } from '@/features/academic-structure/components/CoursePublicationCard';
 import { CourseSyllabusCard } from '@/features/academic-structure/components/CourseSyllabusCard';
 import {
@@ -132,6 +134,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
   const sendsForApproval = needsStartDate && fields.some((field) => field.key === 'price');
   const { guardDialog } = useUnsavedChangesGuard(editing && fields.length > 0);
   const startsCycle = roleBase === 'preceptor';
+  const selectedCycleId = useSearchParams()[0].get('comision');
 
   async function apply() {
     setFailure(null);
@@ -173,9 +176,9 @@ function CourseSheet({ courseId, course, roleBase, back }) {
               variant="primary"
               disabled={editing}
               aria-describedby={editing ? EDIT_LOCK_HINT_ID : undefined}
-              onClick={() => navigate('/oferta-academica/nuevo-ciclo')}
+              onClick={() => navigate(`/oferta-academica/nuevo-ciclo?courseId=${courseId}`)}
             >
-              Iniciar alta de ciclo
+              Abrir comisión
             </Button>
           )}
           {canEdit && <FichaHeaderActions ficha={ficha} hasChanges={fields.length > 0} />}
@@ -212,7 +215,14 @@ function CourseSheet({ courseId, course, roleBase, back }) {
               approvalsPath={roleBase === 'director' ? '/aprobaciones/facturacion' : null}
               retry="Cargá uno nuevo desde «Editar»."
             />
-            <CourseCycleCard courseId={courseId} locked={editing} />
+            {selectedCycleId ? (
+              <div className="flex flex-col gap-2">
+                <BackLink to={{ search: '' }} label="Volver a las comisiones" />
+                <CourseCycleCard courseId={courseId} cycleId={selectedCycleId} locked={editing} />
+              </div>
+            ) : (
+              <CourseEditionsTable courseId={courseId} locked={editing} />
+            )}
             <CourseRequestsAndWaitlistCard courseId={courseId} />
             <FichaSections sections={SECTIONS_BEFORE_SYLLABUS} {...sectionProps} />
             <CourseSyllabusCard courseId={courseId} locked={editing} />

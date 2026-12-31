@@ -2,7 +2,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   ADMISSION_WINDOW_CLOSED: 'El período de admisión está cerrado.',
   ACTIVATION_TOKEN_EXPIRED: 'El enlace de activación venció. Pedí uno nuevo a la institución.',
   ACTIVATION_TOKEN_INVALID: 'El enlace de activación no es válido o ya fue usado.',
-  AMBIGUOUS_COURSE_EDITION: 'Este curso tiene más de una comisión con inscripción abierta y todavía no podés elegir una desde acá. Consultá en Secretaría.',
+  AMBIGUOUS_COURSE_EDITION: 'Este curso tiene más de una comisión con inscripción abierta. Elegí una.',
   AMBIGUOUS_SECTION: 'Hay más de una comisión posible. Elegí una de la lista.',
   APPLICATION_DECISION_IDEMPOTENCY_KEY_CONFLICT: 'Esta decisión ya se registró de otra forma. Recargá la solicitud para ver el estado actual.',
   APPLICATION_DECISION_IDEMPOTENCY_KEY_INVALID: 'No pudimos identificar el pedido. Recargá la página e intentá de nuevo.',
