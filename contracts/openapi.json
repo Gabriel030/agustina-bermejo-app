@@ -6985,6 +6985,10 @@
       },
       "CourseEnrollmentApplicationResponse" : {
         "properties" : {
+          "academicOfferingCycleId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "courseEnrollmentId" : {
             "format" : "int64",
             "type" : "integer"
@@ -7019,6 +7023,10 @@
       },
       "CourseEnrollmentResponse" : {
         "properties" : {
+          "academicOfferingCycleId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "completionDate" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -18466,6 +18474,10 @@
       },
       "MyCourseEnrollmentResponse" : {
         "properties" : {
+          "academicOfferingCycleId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "completionDate" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]

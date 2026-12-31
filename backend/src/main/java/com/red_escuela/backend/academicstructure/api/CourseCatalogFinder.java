@@ -1,9 +1,12 @@
 package com.red_escuela.backend.academicstructure.api;
 
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
+import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
@@ -15,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 @Component
@@ -25,12 +29,16 @@ public class CourseCatalogFinder {
     private final CourseSubjectRepository courseSubjectRepository;
     private final CourseSubjectSectionRepository courseSectionRepository;
 
+    private final AcademicOfferingCycleRepository cycleRepository;
+
     public CourseCatalogFinder(CourseRepository courseRepository,
                                CourseSubjectRepository courseSubjectRepository,
-                               CourseSubjectSectionRepository courseSectionRepository) {
+                               CourseSubjectSectionRepository courseSectionRepository,
+                               AcademicOfferingCycleRepository cycleRepository) {
         this.courseRepository = courseRepository;
         this.courseSubjectRepository = courseSubjectRepository;
         this.courseSectionRepository = courseSectionRepository;
+        this.cycleRepository = cycleRepository;
     }
 
     public Course findCourseEntity(Long courseId) {
@@ -43,6 +51,12 @@ public class CourseCatalogFinder {
                 && course.getRegistrationStart().isAfter(course.getRegistrationEnd());
         return new CourseRegistrationView(courseId, course.getTerm().getId(), windowInverted,
                 course.isRegistrationOpenAt(moment));
+    }
+
+    public Optional<Long> findSingleApprovedEditionId(Long courseId) {
+        List<AcademicOfferingCycle> editions = cycleRepository.findByCourseIdAndTermIdAndStatus(
+                courseId, findCourseEntity(courseId).getTerm().getId(), AcademicOfferingCycleStatus.APPROVED);
+        return editions.size() == 1 ? Optional.of(editions.get(0).getId()) : Optional.empty();
     }
 
     public boolean hasCapacityFor(Long courseId, long occupiedSeats) {

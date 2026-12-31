@@ -132,6 +132,8 @@ public class CourseEnrollmentService {
         enrollment.setCourse(courseCatalogFinder.findCourseEntity(registration.courseId()));
         enrollment.setStatus(calculateStatusByCourseCapacity(registration.courseId()));
         enrollment.setEnrollmentDate(now);
+        enrollment.setAcademicOfferingCycleId(
+                courseCatalogFinder.findSingleApprovedEditionId(registration.courseId()).orElse(null));
         CourseEnrollment savedEnrollment;
         try {
             savedEnrollment = courseEnrollmentRepository.saveAndFlush(enrollment);

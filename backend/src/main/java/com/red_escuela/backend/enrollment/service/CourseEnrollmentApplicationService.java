@@ -82,6 +82,8 @@ public class CourseEnrollmentApplicationService {
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(student);
         application.setCourse(course);
+        application.setAcademicOfferingCycleId(
+                courseCatalogFinder.findSingleApprovedEditionId(course.getId()).orElse(null));
         application.setSectionOverrides(serializeOverrides(request.sectionOverrides()));
         Long invoiceId = invoice.invoiceId();
         application.setInvoiceId(invoiceId);
@@ -116,6 +118,7 @@ public class CourseEnrollmentApplicationService {
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(enrollment.getStudent());
         application.setCourse(course);
+        application.setAcademicOfferingCycleId(enrollment.getAcademicOfferingCycleId());
         application.setSectionOverrides(serializeOverrides(request.sectionOverrides()));
         application.setInvoiceId(invoiceId);
         application.setCourseEnrollment(enrollment);
