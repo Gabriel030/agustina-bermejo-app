@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Clock, Send } from 'lucide-react';
+import { Clock, Send, UserPlus } from 'lucide-react';
 import { RateLimitedError } from '@/api/client';
 import { DataTable } from '@/components/table/DataTable';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/components/ui/toast-store';
+import { usePassRegistrantToProspect, useSetRegistrantAttendance } from '@/features/informative-sessions/hooks/useRegistrantActions';
 import { useResendRegistrantEmailVerification } from '@/features/informative-sessions/hooks/useResendRegistrantEmailVerification';
 import { describeMutationFailure } from '@/features/informative-sessions/lib/sessionErrors';
 import { toTimeField } from '@/features/informative-sessions/lib/sessionSchedule';
@@ -23,7 +25,6 @@ function isWaiting(registrant) {
 function ResendCell({ sessionId, registrant }) {
   const resend = useResendRegistrantEmailVerification(sessionId);
   const [justSent, setJustSent] = useState(false);
-  if (registrant.emailVerified) return <span className="sr-only">Sin acción</span>;
 
   function send() {
     resend.mutate(registrant.id, {
@@ -71,7 +72,58 @@ function ResendCell({ sessionId, registrant }) {
   );
 }
 
-function buildColumns(sessionId, canResend) {
+function AttendanceCell({ sessionId, registrant }) {
+  const attendance = useSetRegistrantAttendance(sessionId);
+  const attended = attendance.isPending ? attendance.variables.attended : registrant.attended;
+
+  function change(checked) {
+    attendance.mutate(
+      { registrantId: registrant.id, attended: checked === true },
+      { onError: (error) => toast.error(describeMutationFailure(error, `No pudimos guardar la asistencia de ${registrant.displayName}. Probá de nuevo.`)) },
+    );
+  }
+
+  return (
+    <label className="inline-flex min-h-11 items-center gap-2 md:min-h-8">
+      <Checkbox
+        checked={attended}
+        disabled={attendance.isPending}
+        onCheckedChange={change}
+        aria-label={`Asistió ${registrant.displayName}`}
+      />
+      <span className="text-ink-soft">Asistió</span>
+    </label>
+  );
+}
+
+function ProspectCell({ sessionId, registrant }) {
+  const pass = usePassRegistrantToProspect(sessionId);
+  if (registrant.isProspect) return <StatusPill tone="neutral">Ya es interesado</StatusPill>;
+
+  function send() {
+    pass.mutate(registrant.id, {
+      onSuccess: () => toast.success(`${registrant.displayName} pasó a interesados.`),
+      onError: (error) => toast.error(describeMutationFailure(error, `No pudimos pasar a interesado a ${registrant.displayName}. Probá de nuevo.`)),
+    });
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="max-md:h-11"
+      loading={pass.isPending}
+      aria-label={`Pasar a interesado a ${registrant.displayName}`}
+      onClick={send}
+    >
+      {!pass.isPending && <UserPlus aria-hidden="true" />}
+      Pasar a interesado
+    </Button>
+  );
+}
+
+function buildColumns(sessionId, canResend, canRecordAttendance) {
   const columns = [
     {
       id: 'name',
@@ -109,20 +161,34 @@ function buildColumns(sessionId, canResend) {
       cell: ({ row }) => <span className="tabular-nums text-ink-soft">{formatDateTime(row.original.registeredAt)}</span>,
     },
   ];
-  if (canResend) {
+  if (canRecordAttendance) {
     columns.push({
-      id: 'actions',
-      header: '',
+      id: 'attendance',
+      header: 'Asistencia',
       enableSorting: false,
-      meta: { align: 'right' },
-      cell: ({ row }) => <ResendCell sessionId={sessionId} registrant={row.original} />,
+      cell: ({ row }) => <AttendanceCell sessionId={sessionId} registrant={row.original} />,
     });
   }
+  columns.push({
+    id: 'actions',
+    header: '',
+    enableSorting: false,
+    meta: { align: 'right' },
+    cell: ({ row }) => (
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {canResend && !row.original.emailVerified && <ResendCell sessionId={sessionId} registrant={row.original} />}
+        <ProspectCell sessionId={sessionId} registrant={row.original} />
+      </div>
+    ),
+  });
   return columns;
 }
 
-export function RegistrantsList({ sessionId, registrants, canResend = false, emptyState }) {
-  const columns = useMemo(() => buildColumns(sessionId, canResend), [sessionId, canResend]);
+export function RegistrantsList({ sessionId, registrants, canResend = false, canRecordAttendance = false, emptyState }) {
+  const columns = useMemo(
+    () => buildColumns(sessionId, canResend, canRecordAttendance),
+    [sessionId, canResend, canRecordAttendance],
+  );
   return (
     <DataTable
       columns={columns}

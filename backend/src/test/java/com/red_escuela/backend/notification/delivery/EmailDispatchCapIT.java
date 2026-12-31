@@ -1,5 +1,6 @@
 package com.red_escuela.backend.notification.delivery;
 
+import com.red_escuela.backend.notification.delivery.domain.ScopedDispatchSettings;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -163,8 +164,15 @@ class EmailDispatchCapIT extends AbstractIntegrationTest {
         return ids;
     }
 
+    private final Map<Long, ScopedDispatchSettings> scopedByDelivery = new java.util.concurrent.ConcurrentHashMap<>();
+
     private EmailDispatchSource source() {
         return new EmailDispatchSource() {
+            @Override
+            public Optional<ScopedDispatchSettings> scopedSettingsOf(NotificationDelivery delivery, LocalDate date) {
+                return Optional.ofNullable(scopedByDelivery.get(delivery.getId()));
+            }
+
             @Override
             public List<DispatchItem> itemsOf(NotificationDelivery delivery) {
                 return itemsByDelivery.getOrDefault(delivery.getId(), List.of());
@@ -554,5 +562,35 @@ class EmailDispatchCapIT extends AbstractIntegrationTest {
 
     private static void sleepBriefly() {
         LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(8));
+    }
+    @Test
+    @Tag("D-369")
+    void theCapOfAPolicyCountsWhatItAlreadySentTodayAndItsWindowHoldsItsMailsBack() {
+        LocalDate day = LocalDate.of(2031, 6, 10);
+        ScopedDispatchSettings capped = new ScopedDispatchSettings(EmailDispatchWindow.STANDARD, "programs", 1);
+        ScopedDispatchSettings later = new ScopedDispatchSettings(new EmailDispatchWindow(LocalTime.of(10, 0), LocalTime.of(12, 0)), null, 250);
+        Long first = queue(day, 1, day.plusDays(5), false);
+        Long held = queue(day, 1, day.plusDays(5), false);
+        scopedByDelivery.put(first, capped);
+        scopedByDelivery.put(held, later);
+        at(day, 9, 0);
+        jobWithCap(250).dispatchDueEmails();
+
+        assertThat(deliveryOf(first).getStatus()).isNotIn(DeliveryStatus.QUEUED, DeliveryStatus.DEFERRED);
+        assertThat(deliveryOf(held).getStatus()).isEqualTo(DeliveryStatus.QUEUED);
+
+        Long overCap = queue(day, 1, day.plusDays(5), false);
+        scopedByDelivery.put(overCap, capped);
+        at(day, 9, 30);
+        jobWithCap(250).dispatchDueEmails();
+
+        assertThat(deliveryOf(overCap).getStatus()).isEqualTo(DeliveryStatus.DEFERRED);
+        assertThat(deliveryOf(held).getStatus()).isEqualTo(DeliveryStatus.QUEUED);
+
+        at(day, 10, 30);
+        jobWithCap(250).dispatchDueEmails();
+
+        assertThat(deliveryOf(held).getStatus()).isNotIn(DeliveryStatus.QUEUED, DeliveryStatus.DEFERRED);
+        assertThat(deliveryOf(overCap).getStatus()).isEqualTo(DeliveryStatus.DEFERRED);
     }
 }

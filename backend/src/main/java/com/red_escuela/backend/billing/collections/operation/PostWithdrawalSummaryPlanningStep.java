@@ -1,5 +1,10 @@
 package com.red_escuela.backend.billing.collections.operation;
 
+import com.red_escuela.backend.billing.collections.service.ReminderPolicyResolver;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.ToIntFunction;
 import com.red_escuela.backend.academicstructure.api.BusinessDayCalendar;
 import com.red_escuela.backend.billing.collections.domain.NonBusinessDays;
 import com.red_escuela.backend.billing.collections.domain.PostWithdrawalSummaryCandidate;
@@ -7,7 +12,6 @@ import com.red_escuela.backend.billing.collections.domain.PostWithdrawalSummaryS
 import com.red_escuela.backend.billing.collections.domain.WithdrawnEnrollmentDebtLine;
 import com.red_escuela.backend.billing.collections.repository.PostWithdrawalSummaryStore;
 import com.red_escuela.backend.billing.collections.service.PendingReceiptProtectionWindow;
-import com.red_escuela.backend.billing.configuration.service.BillingConfigurationReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -25,16 +29,16 @@ public class PostWithdrawalSummaryPlanningStep {
 
     private final PostWithdrawalSummaryStore summaryStore;
     private final StudentPostWithdrawalSummaryRecorder summaryRecorder;
-    private final BillingConfigurationReader configurationReader;
+    private final ReminderPolicyResolver policyResolver;
     private final BusinessDayCalendar businessDayCalendar;
     private final PendingReceiptProtectionWindow protectionWindow;
 
     public PostWithdrawalSummaryPlanningStep(PostWithdrawalSummaryStore summaryStore, StudentPostWithdrawalSummaryRecorder summaryRecorder,
-                                             BillingConfigurationReader configurationReader, BusinessDayCalendar businessDayCalendar,
+                                             ReminderPolicyResolver policyResolver, BusinessDayCalendar businessDayCalendar,
                                              PendingReceiptProtectionWindow protectionWindow) {
         this.summaryStore = summaryStore;
         this.summaryRecorder = summaryRecorder;
-        this.configurationReader = configurationReader;
+        this.policyResolver = policyResolver;
         this.businessDayCalendar = businessDayCalendar;
         this.protectionWindow = protectionWindow;
     }
@@ -42,10 +46,14 @@ public class PostWithdrawalSummaryPlanningStep {
     public int planPostWithdrawalSummariesOf(LocalDate businessDate) {
         NonBusinessDays nonBusinessDays = nonBusinessDaysFromStartOfMonthTo(businessDate);
         LocalDate summaryDay = PostWithdrawalSummarySchedule.summaryDayOfMonth(YearMonth.from(businessDate), nonBusinessDays);
-        int summaryMonths = configurationReader.collectionReminderSettingsEffectiveOn(businessDate).postWithdrawalSummaryMonths();
         List<WithdrawnEnrollmentDebtLine> debtLines = summaryStore.findPendingDebtLinesOfWithdrawnEnrollments(businessDate, summaryDay, protectionWindow.earliestProtectedUploadDateAsOf(businessDate));
+        Map<List<Long>, Integer> monthsByEnrollment = new HashMap<>();
+        ToIntFunction<WithdrawnEnrollmentDebtLine> summaryMonthsOf = line -> monthsByEnrollment.computeIfAbsent(
+                Arrays.asList(line.programEnrollmentId(), line.courseEnrollmentId()),
+                key -> policyResolver.settingsFor(policyResolver.findTargetOfEnrollment(line.programEnrollmentId(), line.courseEnrollmentId()), businessDate)
+                        .postWithdrawalSummaryMonths());
         int recorded = 0;
-        for (PostWithdrawalSummaryCandidate candidate : PostWithdrawalSummaryCandidate.groupDueOn(debtLines, businessDate, summaryMonths, nonBusinessDays)) {
+        for (PostWithdrawalSummaryCandidate candidate : PostWithdrawalSummaryCandidate.groupDueOn(debtLines, businessDate, summaryMonthsOf, nonBusinessDays)) {
             try {
                 summaryRecorder.recordSummaryOf(candidate, businessDate);
                 recorded++;
@@ -53,7 +61,7 @@ public class PostWithdrawalSummaryPlanningStep {
                 log.warn("Falló el resumen post-baja: alumno={}, fecha={}", candidate.studentId(), businessDate, failure);
             }
         }
-        log.info("Resumen post-baja planificado: fecha={}, meses={}, alumnos={}", businessDate, summaryMonths, recorded);
+        log.info("Resumen post-baja planificado: fecha={}, alumnos={}", businessDate, recorded);
         return recorded;
     }
 
