@@ -14,6 +14,8 @@ import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.validation.NonNegativeMoney;
 
+import java.time.LocalDate;
+
 
 public record CreateProgramRequest(
         @NotBlank String name,
@@ -29,14 +31,23 @@ public record CreateProgramRequest(
         Currency currency,
         @Nullable CatalogArea area,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean usesCredits,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 200) String awardedTitle) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) @Size(max = 200) String awardedTitle,
+        @Nullable @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDate priceEffectiveFrom) {
+
+    public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
+                                Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
+                                ProgramLevel level, String graduationProfile, String admissionRequirements,
+                                Currency currency, CatalogArea area, Boolean usesCredits, String awardedTitle) {
+        this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
+                level, graduationProfile, admissionRequirements, currency, area, usesCredits, awardedTitle, null);
+    }
 
     public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
                                 Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
                                 ProgramLevel level, String graduationProfile, String admissionRequirements,
                                 Currency currency) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, currency, null, null, null);
+                level, graduationProfile, admissionRequirements, currency, null, null, null, null);
     }
 
     public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
@@ -44,7 +55,7 @@ public record CreateProgramRequest(
                                 ProgramLevel level, String graduationProfile, String admissionRequirements,
                                 Currency currency, CatalogArea area) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, currency, area, null, null);
+                level, graduationProfile, admissionRequirements, currency, area, null, null, null);
     }
 
     public CreateProgramRequest(String name, Integer totalYears, Money price, Money enrollmentFeeAmount,
@@ -52,7 +63,7 @@ public record CreateProgramRequest(
                                 ProgramLevel level, String graduationProfile, String admissionRequirements,
                                 Currency currency, CatalogArea area, Boolean usesCredits) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, currency, area, usesCredits, null);
+                level, graduationProfile, admissionRequirements, currency, area, usesCredits, null, null);
     }
 
     public boolean usesCreditsOrDefault() {
@@ -63,6 +74,6 @@ public record CreateProgramRequest(
                                 Integer totalCreditsRequired, Integer totalHoursRequired, TeachingMode teachingMode,
                                 ProgramLevel level, String graduationProfile, String admissionRequirements) {
         this(name, totalYears, price, enrollmentFeeAmount, totalCreditsRequired, totalHoursRequired, teachingMode,
-                level, graduationProfile, admissionRequirements, null, null, null, null);
+                level, graduationProfile, admissionRequirements, null, null, null, null, null);
     }
 }

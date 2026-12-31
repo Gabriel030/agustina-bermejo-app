@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
 
 public record CourseEnrollmentApplicationResponse(
@@ -10,7 +11,8 @@ public record CourseEnrollmentApplicationResponse(
         String paymentStatus,
         String rejectionReason,
         Long courseEnrollmentId,
-        String courseEnrollmentStatus) {
+        String courseEnrollmentStatus,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long academicOfferingCycleId) {
     public static CourseEnrollmentApplicationResponse from(CourseEnrollmentApplication application) {
         return new CourseEnrollmentApplicationResponse(
                 application.getId(),
@@ -20,6 +22,7 @@ public record CourseEnrollmentApplicationResponse(
                 application.getReceiptStatus() == null ? "APPROVED" : application.getReceiptStatus(),
                 application.getReceiptRejectionReason(),
                 application.getCourseEnrollment() == null ? null : application.getCourseEnrollment().getId(),
-                application.getCourseEnrollment() == null ? null : application.getCourseEnrollment().getStatus().name());
+                application.getCourseEnrollment() == null ? null : application.getCourseEnrollment().getStatus().name(),
+                application.getAcademicOfferingCycleId());
     }
 }

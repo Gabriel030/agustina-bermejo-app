@@ -83,6 +83,8 @@ class WebsiteCatalogDataIT extends AbstractIntegrationTest {
         billingMode = jdbc.queryForObject("select mode from platform_feature where code = 'BILLING'", String.class);
         programName = "Vitrina " + UUID.randomUUID();
         programId = transactions.execute(status -> persistProgram(programName));
+        publishPrice(FeeType.MONTHLY_INSTALLMENT, "15000.00");
+        publishPrice(FeeType.ENROLLMENT_FEE, "8000.00");
     }
 
     @AfterEach
@@ -139,7 +141,6 @@ class WebsiteCatalogDataIT extends AbstractIntegrationTest {
 
     @Test
     void catalogOmitsPricesWhenShowPricesIsOff() throws Exception {
-        publishTuition();
         saveSettings(false);
 
         readCatalog(issueKey()).andExpect(jsonPath(offering() + ".price").value(org.hamcrest.Matchers.contains(org.hamcrest.Matchers.nullValue())));
@@ -147,14 +148,14 @@ class WebsiteCatalogDataIT extends AbstractIntegrationTest {
 
     @Test
     void catalogIncludesPricesWhenBillingIsOff() throws Exception {
-        publishTuition();
         saveSettings(true);
         jdbc.update("update platform_feature set enabled = false, mode = 'OFF' where code = 'BILLING'");
         snapshotHolder.refresh();
 
         readCatalog(issueKey())
                 .andExpect(jsonPath(offering() + ".price.installment.amount").value("15000.00"))
-                .andExpect(jsonPath(offering() + ".price.installment.currency").value("ARS"));
+                .andExpect(jsonPath(offering() + ".price.installment.currency").value("ARS"))
+                .andExpect(jsonPath(offering() + ".price.enrollmentFee.amount").value("8000.00"));
     }
 
     @Test
@@ -211,11 +212,11 @@ class WebsiteCatalogDataIT extends AbstractIntegrationTest {
                 + "values (?, ?, ?, ?, 0, 'MANDATORY') returning id", Long.class, programId, planId, subjectId, year);
     }
 
-    private void publishTuition() {
+    private void publishPrice(FeeType fee, String amount) {
         transactions.executeWithoutResult(status -> {
             LocalDate today = LocalDate.now();
-            Price price = Price.forProgram(programId, FeeType.MONTHLY_INSTALLMENT, Currency.ARS, "Cuota");
-            price.publishPriceVersion(NonNegativeMoney.of(new BigDecimal("15000.00"), Currency.ARS), null, today,
+            Price price = Price.forProgram(programId, fee, Currency.ARS, "Precio");
+            price.publishPriceVersion(NonNegativeMoney.of(new BigDecimal(amount), Currency.ARS), null, today,
                     "inicial", director.getId(), true, today, Instant.now());
             entityManager.persist(price);
         });

@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnProperty(prefix = "app.mail.transactional", name = "provider", havingValue = "brevo")
+@ConditionalOnProperty(prefix = "app.mail.transactional", name = "delivery-status-tracking", havingValue = "true")
 public class EmailDeliveryStatusScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(EmailDeliveryStatusScheduler.class);

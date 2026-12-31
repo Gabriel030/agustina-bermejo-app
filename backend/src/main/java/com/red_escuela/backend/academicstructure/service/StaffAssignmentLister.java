@@ -82,8 +82,8 @@ public class StaffAssignmentLister {
         courseLinks.forEach(link -> assignments.add(new StaffAssignmentResponse(
                 link.getSection().getId(), SectionKind.COURSE, link.getSection().getCourseSubject().getName(),
                 link.getSection().getName(), link.getRole(), link.getHoursPerWeek(),
-                link.getSection().getTerm().getDescription(), link.getSection().getTerm().getStartDate(),
-                link.getSection().getTerm().getEndDate(), link.getSection().getStatus(),
+                link.getSection().getTerm().getDescription(), link.getSection().periodStart(),
+                link.getSection().periodEnd(), link.getSection().getStatus(),
                 toSlots(courseSlots.get(link.getSection().getId())))));
         assignments.sort(Comparator.comparing(StaffAssignmentResponse::termStartDate,
                         Comparator.nullsLast(Comparator.reverseOrder()))

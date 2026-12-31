@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   RELEASES_PAGE_SIZE,
   countNotesByType,
+  filterReleasesByQuery,
   filterReleasesByType,
   formatReleaseDate,
+  highlightSegments,
   manualLinkFor,
   pageOfReleases,
 } from '@/features/release-notes/lib/releaseNotesView';
@@ -92,5 +94,25 @@ describe('formatReleaseDate', () => {
 
   it('given no date, when formatting, then returns an empty string', () => {
     expect(formatReleaseDate(null)).toBe('');
+  });
+});
+
+describe('release notes search', () => {
+  const releases = [{ release: 2, date: '2026-01-02', notes: [{ slug: 'a', title: 'Inscripción', body: 'Mesa de examen' }, { slug: 'b', title: 'Otro', body: 'Nada' }] }];
+
+  it('givenAQueryWithDifferentCaseAndAccents_whenFiltering_thenMatchesTitleOrBody', () => {
+    expect(filterReleasesByQuery(releases, 'INSCRIPCION')[0].notes.map((entry) => entry.slug)).toEqual(['a']);
+    expect(filterReleasesByQuery(releases, ' exámen ')[0].notes.map((entry) => entry.slug)).toEqual(['a']);
+    expect(filterReleasesByQuery(releases, 'zzz')).toEqual([]);
+    expect(filterReleasesByQuery(releases, '   ')).toBe(releases);
+  });
+
+  it('givenDecomposedAccents_whenHighlighting_thenKeepsTheOriginalText', () => {
+    const text = 'Inscripcio\u0301n e inscripción';
+
+    const segments = highlightSegments(text, 'inscripcion');
+
+    expect(segments.map((segment) => segment.text).join('')).toBe(text);
+    expect(segments.filter((segment) => segment.match).map((segment) => segment.text)).toEqual(['Inscripcio\u0301n', 'inscripción']);
   });
 });

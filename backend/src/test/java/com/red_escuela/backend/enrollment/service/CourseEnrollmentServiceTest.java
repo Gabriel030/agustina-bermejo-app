@@ -2,6 +2,9 @@ package com.red_escuela.backend.enrollment.service;
 
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.testsupport.AsyncNotifications;
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.enrollment.dto.CreateCourseEnrollmentRequest;
 import com.red_escuela.backend.shared.domain.Address;
@@ -60,6 +63,9 @@ class CourseEnrollmentServiceTest extends AbstractIntegrationTest {
 
     @Autowired
     private CourseEnrollmentRepository courseEnrollmentRepository;
+
+    @Autowired
+    private AcademicOfferingCycleRepository academicOfferingCycleRepository;
 
     @Autowired
     private CourseRepository courseRepository;
@@ -121,6 +127,51 @@ class CourseEnrollmentServiceTest extends AbstractIntegrationTest {
         course.setIsActive(StatusType.ACTIVE);
         course.setWaitlistDeadlineOffsetDays(waitlistDeadlineOffsetDays);
         return courseRepository.save(course);
+    }
+
+    private Long persistEdition(Course course, Term term, AcademicOfferingCycleStatus status) {
+        Person creator = persistStudent("E" + System.nanoTime() % 1_000_000_000L).getPerson();
+        return academicOfferingCycleRepository.save(
+                CourseEditionFixtures.newEdition(course, term, status, creator)).getId();
+    }
+
+    @Test
+    void enrollmentRecordsTheOnlyApprovedEditionOfTheCourseTerm() {
+        Term term = persistTerm(LocalDateTime.now().plusMonths(1));
+        Course course = persistCourse(term, null, null);
+        Long approved = persistEdition(course, term, AcademicOfferingCycleStatus.APPROVED);
+        persistEdition(course, term, AcademicOfferingCycleStatus.DRAFT);
+        persistEdition(course, persistTerm(LocalDateTime.now().plusMonths(8)), AcademicOfferingCycleStatus.APPROVED);
+
+        CourseEnrollment enrollment = courseEnrollmentService.enroll(
+                persistStudent("96000001").getId(), new CreateCourseEnrollmentRequest(course.getId(), null));
+
+        assertThat(enrollment.getAcademicOfferingCycleId()).isEqualTo(approved);
+    }
+
+    @Test
+    void enrollmentKeepsTheEditionEmptyWhenTheCourseTermHasTwoApprovedEditions() {
+        Term term = persistTerm(LocalDateTime.now().plusMonths(1));
+        Course course = persistCourse(term, null, null);
+        persistEdition(course, term, AcademicOfferingCycleStatus.APPROVED);
+        persistEdition(course, term, AcademicOfferingCycleStatus.APPROVED);
+
+        CourseEnrollment enrollment = courseEnrollmentService.enroll(
+                persistStudent("96000002").getId(), new CreateCourseEnrollmentRequest(course.getId(), null));
+
+        assertThat(enrollment.getAcademicOfferingCycleId()).isNull();
+    }
+
+    @Test
+    void enrollmentKeepsTheEditionEmptyWhenNoEditionIsApproved() {
+        Term term = persistTerm(LocalDateTime.now().plusMonths(1));
+        Course course = persistCourse(term, null, null);
+        persistEdition(course, term, AcademicOfferingCycleStatus.CLOSED);
+
+        CourseEnrollment enrollment = courseEnrollmentService.enroll(
+                persistStudent("96000003").getId(), new CreateCourseEnrollmentRequest(course.getId(), null));
+
+        assertThat(enrollment.getAcademicOfferingCycleId()).isNull();
     }
 
     @Test

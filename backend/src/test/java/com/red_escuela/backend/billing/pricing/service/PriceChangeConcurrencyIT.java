@@ -77,7 +77,7 @@ class PriceChangeConcurrencyIT extends AbstractIntegrationTest {
         person.setEmail(username + "@example.com");
         person.setAddress(address);
         person.setStatus(StatusType.ACTIVE);
-        Role role = roleRepository.findByName("ADMINISTRATIVO").orElseThrow();
+        Role role = roleRepository.findByName("DIRECTOR").orElseThrow();
         person.getRoles().add(role);
         return personRepository.save(person);
     }

@@ -27,6 +27,8 @@ import com.red_escuela.backend.shared.domain.Money;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import com.red_escuela.backend.academicstructure.api.PricedOfferingFinder;
 import com.red_escuela.backend.shared.pricing.OfferingFee;
 import com.red_escuela.backend.shared.pricing.OfferingPriceCatalog;
 import com.red_escuela.backend.shared.pricing.OfferingReference;
@@ -41,12 +43,15 @@ public class CourseService {
     private final CurrentPersonService currentPersonService;
     private final CapacityChangeEvents capacityChangeEvents;
     private final CohortResponsibleAssigner responsibleAssigner;
+    private final PricedOfferingFinder pricedOfferingFinder;
     private final AcademicOfferingCycleRepository cycleRepository;
 
     public CourseService(CourseRepository courseRepository, TermRepository termRepository,
                           OfferingPriceCatalog offeringPriceCatalog, OfferingListPriceReader listPriceReader, CurrentPersonService currentPersonService,
                           CapacityChangeEvents capacityChangeEvents, CohortResponsibleAssigner responsibleAssigner,
+                          PricedOfferingFinder pricedOfferingFinder,
                           AcademicOfferingCycleRepository cycleRepository) {
+        this.pricedOfferingFinder = pricedOfferingFinder;
         this.cycleRepository = cycleRepository;
         this.capacityChangeEvents = capacityChangeEvents;
         this.responsibleAssigner = responsibleAssigner;
@@ -86,7 +91,7 @@ public class CourseService {
 
         Person actor = currentPersonService.resolveCurrentPerson();
         responsibleAssigner.assignToCourse(saved.getId(), request.responsiblePreceptorIds(), actor.getId());
-        offeringPriceCatalog.registerInitialOfferingPrice(OfferingReference.ofCourse(saved.getId()), OfferingFee.MONTHLY_INSTALLMENT, request.price(), actor.getId());
+        offeringPriceCatalog.registerInitialOfferingPrice(OfferingReference.ofCourse(saved.getId()), OfferingFee.MONTHLY_INSTALLMENT, request.price(), request.priceEffectiveFrom(), actor.getId());
         return withListPrice(saved);
     }
 
@@ -146,14 +151,20 @@ public class CourseService {
     }
 
     public List<Course> list(StatusType status, Boolean visibleInCatalog, CatalogArea area) {
-        List<Course> courses = courseRepository.findAll(Sort.by("name", "id")).stream()
+        List<Course> matching = courseRepository.findAll(Sort.by("name", "id")).stream()
                 .filter(course -> status == null || course.getIsActive() == status)
                 .filter(course -> visibleInCatalog == null || course.isVisibleInCatalog() == visibleInCatalog)
                 .filter(course -> area == null || course.getCatalogArea() == area)
                 .toList();
+        List<Course> courses = Boolean.TRUE.equals(visibleInCatalog) ? onlyPriced(matching) : matching;
         Map<Long, Money> tuitions = listPriceReader.findCourseTuitions(courses.stream().map(Course::getId).toList());
         courses.forEach(course -> course.showListPrice(tuitions.get(course.getId())));
         return courses;
+    }
+
+    private List<Course> onlyPriced(List<Course> courses) {
+        Set<Long> priced = pricedOfferingFinder.findPricedCourseIds(courses.stream().map(Course::getId).toList());
+        return courses.stream().filter(course -> priced.contains(course.getId())).toList();
     }
 
     public Course get(Long id) {

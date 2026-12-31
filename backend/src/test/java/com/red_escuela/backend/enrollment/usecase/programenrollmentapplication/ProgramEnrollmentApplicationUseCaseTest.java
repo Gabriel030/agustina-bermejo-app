@@ -152,6 +152,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         program.setTotalYears(3);
         program.setTotalCreditsRequired(0);
         entityManager.persist(program);
+        com.red_escuela.backend.billing.support.PriceFixtures.persistProgramCatalogPrices(program.getId());
         return program;
     }
 
@@ -181,6 +182,11 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         cohort.setCreatedBy(createdBy);
         entityManager.persist(cohort);
         return cohort;
+    }
+
+    private void removePricesOf(Program program) {
+        entityManager.createNativeQuery("delete from price_version where price_id in (select id from price where program_id = :programId)")
+                .setParameter("programId", program.getId()).executeUpdate();
     }
 
     private void persistPriceRevision(Program program, BigDecimal amount, Person createdBy) {
@@ -384,6 +390,7 @@ class ProgramEnrollmentApplicationUseCaseTest extends AbstractIntegrationTest {
         entityManager.flush();
         ProgramEnrollmentApplication application = requestProgramEnrollmentApplicationUseCase.request(
                 new RequestProgramEnrollmentApplicationCommand(student, program.getId(), cohort.getId()));
+        removePricesOf(program);
 
         assertThatThrownBy(() -> approveProgramEnrollmentApplicationUseCase.approve(new ApproveProgramEnrollmentApplicationCommand(application.getId(), persistPreceptor())))
                 .isInstanceOf(NoEffectivePriceException.class);

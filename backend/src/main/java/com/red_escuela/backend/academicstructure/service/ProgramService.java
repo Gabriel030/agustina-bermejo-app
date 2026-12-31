@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.api.CurrentCurriculumPlanProvider;
+import com.red_escuela.backend.academicstructure.api.PricedOfferingFinder;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 
 import com.red_escuela.backend.academicstructure.domain.CreditsUsage;
@@ -29,7 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import com.red_escuela.backend.shared.domain.Money;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -48,11 +51,13 @@ public class ProgramService {
     private final CurriculumPlanEditPolicy editPolicy;
     private final CurriculumPlanEnrollmentActivityPort enrollmentActivityPort;
     private final AuditTrail auditTrail;
+    private final PricedOfferingFinder pricedOfferingFinder;
 
     public ProgramService(ProgramRepository programRepository, OfferingPriceCatalog offeringPriceCatalog, OfferingListPriceReader listPriceReader,
                           CurrentPersonService currentPersonService, CurrentCurriculumPlanProvider currentPlanProvider,
                           CurriculumPlanEditPolicy editPolicy, CurriculumPlanEnrollmentActivityPort enrollmentActivityPort,
-                          AuditTrail auditTrail) {
+                          AuditTrail auditTrail, PricedOfferingFinder pricedOfferingFinder) {
+        this.pricedOfferingFinder = pricedOfferingFinder;
         this.programRepository = programRepository;
         this.offeringPriceCatalog = offeringPriceCatalog;
         this.listPriceReader = listPriceReader;
@@ -87,7 +92,7 @@ public class ProgramService {
                 .build();
         program = programRepository.save(program);
         currentPlanProvider.createInitialPlanOf(program);
-        registerInitialOfferingPrices(program, request.price(), request.enrollmentFeeAmount());
+        registerInitialOfferingPrices(program, request.price(), request.enrollmentFeeAmount(), request.priceEffectiveFrom());
         return withListPrices(program);
     }
 
@@ -156,17 +161,23 @@ public class ProgramService {
     }
 
     public List<Program> list(StatusType status, Boolean visibleInCatalog, CatalogArea area, ProgramLevel level) {
-        List<Program> programs = programRepository.findAll(Sort.by("name", "id")).stream()
+        List<Program> matching = programRepository.findAll(Sort.by("name", "id")).stream()
                 .filter(program -> status == null || program.getStatus() == status)
                 .filter(program -> visibleInCatalog == null || program.isVisibleInCatalog() == visibleInCatalog)
                 .filter(program -> area == null || program.getCatalogArea() == area)
                 .filter(program -> level == null || program.getLevel() == level)
                 .toList();
+        List<Program> programs = Boolean.TRUE.equals(visibleInCatalog) ? onlyPriced(matching) : matching;
         List<Long> ids = programs.stream().map(Program::getId).toList();
         Map<Long, Money> tuitions = listPriceReader.findProgramTuitions(ids);
         Map<Long, Money> enrollmentFees = listPriceReader.findProgramEnrollmentFees(ids);
         programs.forEach(program -> program.showListPrices(tuitions.get(program.getId()), enrollmentFees.get(program.getId())));
         return programs;
+    }
+
+    private List<Program> onlyPriced(List<Program> programs) {
+        Set<Long> priced = pricedOfferingFinder.findPricedProgramIds(programs.stream().map(Program::getId).toList());
+        return programs.stream().filter(program -> priced.contains(program.getId())).toList();
     }
 
     public Program get(Long id) {
@@ -226,10 +237,10 @@ public class ProgramService {
         offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofProgram(program.getId()), fee, requested, actor.getId());
     }
 
-    private void registerInitialOfferingPrices(Program program, Money tuitionRequested, Money enrollmentFeeRequested) {
+    private void registerInitialOfferingPrices(Program program, Money tuitionRequested, Money enrollmentFeeRequested, LocalDate requestedStart) {
         Person actor = currentPersonService.resolveCurrentPerson();
-        offeringPriceCatalog.registerInitialOfferingPrice(OfferingReference.ofProgram(program.getId()), OfferingFee.MONTHLY_INSTALLMENT, tuitionRequested, actor.getId());
-        offeringPriceCatalog.registerInitialOfferingPrice(OfferingReference.ofProgram(program.getId()), OfferingFee.ENROLLMENT_FEE, enrollmentFeeRequested, actor.getId());
+        offeringPriceCatalog.registerInitialOfferingPrice(OfferingReference.ofProgram(program.getId()), OfferingFee.MONTHLY_INSTALLMENT, tuitionRequested, requestedStart, actor.getId());
+        offeringPriceCatalog.registerInitialOfferingPrice(OfferingReference.ofProgram(program.getId()), OfferingFee.ENROLLMENT_FEE, enrollmentFeeRequested, requestedStart, actor.getId());
     }
 
     private static Currency resolveCurrency(Money price, Money enrollmentFee, Currency requested) {

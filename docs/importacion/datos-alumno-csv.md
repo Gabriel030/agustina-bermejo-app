@@ -69,7 +69,7 @@ Un alumno **solo puede tener una inscripción por carrera** (clave `dni|carrera`
 | ¿Se manda mail al importar? | **No.** El módulo tiene prohibido enviar correos o dar acceso (`dataimport/package-info.java`). |
 | ¿Cuándo y cómo se manda la invitación? | Cuando alguien con permiso crea una **oleada de invitaciones** sobre un lote ya importado (`POST /invitation-waves`, permiso `notification.manage_invitation_waves`, `notification/invitation/controller/InvitationWaveController.java:99-100`) y la **inicia** (`/start`, permiso `notification.send_invitation_wave`, líneas 155-156). Cada destinatario recibe un link `…/activar?token=…` de un solo uso, vence a los 7 días, y elige su propia contraseña (`notification/invitation/specialist/ActivationInvitationEmailFactory.java:16-33`). |
 | ¿A quién NO se le manda? | Sin mail (`NO_EMAIL`), ya activo (`ALREADY_ACTIVE`), no elegible (`NOT_ELIGIBLE`: persona `INACTIVE`, sin mail o sin rol alumno, `ActivationTokenIssuer.java:42-49`), en otra oleada (`IN_OTHER_WAVE`) o con el mismo mail que su responsable (`SHARED_EMAIL`) (`notification/invitation/domain/InvitationExclusionReason.java`; `InvitationRecipientSendTransaction.java:87-91`). **Los alumnos dados de baja (`INACTIVE`) nunca reciben invitación.** |
-| Topes | Hasta 5000 destinatarios por oleada (`app.invitation-wave.max-recipients`, `InvitationWaveSettings.java:14`), 3 intentos por destinatario, y el proveedor de mail tiene tope global de **300 mails por día** (`app.broadcast.providers.brevo.daily-limit`, `application.properties:316`): la oleada exige que su tope diario no lo supere (`CreateInvitationWaveService.java:30-34`). Con 600 alumnos activos son al menos 2 días de envío. |
+| Topes | Hasta 5000 destinatarios por oleada (`app.invitation-wave.max-recipients`, `InvitationWaveSettings.java:14`), 3 intentos por destinatario, y el proveedor de mail tiene tope global de **300 mails por día** (`app.broadcast.providers.mail.daily-limit`, `application.properties:316`): la oleada exige que su tope diario no lo supere (`CreateInvitationWaveService.java:30-34`). Con 600 alumnos activos son al menos 2 días de envío. |
 | ¿Se puede deshacer? | El lote se puede deshacer **mientras nadie haya activado la cuenta**; una persona con contraseña o acceso bloquea el deshacer (`HistoricalPersonRecorder.java:137-139, 150-153`). Ver §9.2. |
 
 ## 4. Datos imprescindibles para poder crear el login
@@ -205,7 +205,7 @@ El importador **no necesita cambios de columnas** para E61: ya trae mail, DNI, r
 | Ninguno en columnas ni validaciones del CSV | `dataimport` | 0 |
 | Cambiar la fuente del acceso de la oleada: `InvitationActivationTokenRequester` y `ActivationInvitationEmailFactory` pasan a usar el emisor de E61 en vez de `ActivationTokenIssuer` (mantener el link `/activar` para quienes ya tienen invitación) | `notification/invitation` | ~0,5-1 día (S): 2 clases y los tests de la oleada |
 | Validar al **importar** que `email` ≠ `guardianEmail` (decidido el 20-dic, ver §10) | `PersonImportDefinition.validateGuardianDocument` | Hecho (XS) |
-| Opcional: subir `BROADCAST_BREVO_DAILY_LIMIT` si el proveedor lo permite | variable de entorno | 0 de código |
+| Opcional: subir `BROADCAST_MAIL_DAILY_LIMIT` si el proveedor lo permite | variable de entorno | 0 de código |
 
 Decisión: no se toca `notification/invitation` desde E63; el cambio de la oleada lo hace E61.
 

@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 public record TermPeriodView(Long termId, LocalDateTime startDate, LocalDateTime endDate) {
 
     public boolean overlaps(TermPeriodView other) {
-        if (termId.equals(other.termId)) {
+        if (termId != null && termId.equals(other.termId)) {
             return true;
         }
         return !startDate.isAfter(other.endDate) && !other.startDate.isAfter(endDate);

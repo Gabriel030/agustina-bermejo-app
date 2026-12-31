@@ -17,6 +17,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
@@ -29,11 +30,14 @@ public class PublicOfferingFinder {
     private final OfferingPriceResolver offeringPriceResolver;
     private final PublicStudyPlanFinder publicStudyPlanFinder;
     private final Clock clock;
+    private final PricedOfferingFinder pricedOfferingFinder;
 
     PublicOfferingFinder(ProgramRepository programRepository, CourseRepository courseRepository,
                          ProgramCohortRepository programCohortRepository,
                          OfferingPriceResolver offeringPriceResolver,
-                         PublicStudyPlanFinder publicStudyPlanFinder, Clock clock) {
+                         PublicStudyPlanFinder publicStudyPlanFinder, Clock clock,
+                         PricedOfferingFinder pricedOfferingFinder) {
+        this.pricedOfferingFinder = pricedOfferingFinder;
         this.programRepository = programRepository;
         this.courseRepository = courseRepository;
         this.programCohortRepository = programCohortRepository;
@@ -44,19 +48,24 @@ public class PublicOfferingFinder {
 
     public List<PublicOffering> findPublishedPrograms() {
         List<Program> programs = programRepository.findByVisibleInCatalogTrueAndStatusOrderByNameAscIdAsc(StatusType.ACTIVE);
-        List<Long> programIds = programs.stream().map(Program::getId).toList();
+        Set<Long> priced = pricedOfferingFinder.findPricedProgramIds(programs.stream().map(Program::getId).toList());
+        List<Long> programIds = programs.stream().map(Program::getId).filter(priced::contains).toList();
         Map<Long, Money> tuitions = listPrices(programIds, true, OfferingFee.MONTHLY_INSTALLMENT);
         Map<Long, Money> enrollmentFees = listPrices(programIds, true, OfferingFee.ENROLLMENT_FEE);
         LocalDate today = LocalDate.now(clock);
         return programs.stream()
+                .filter(program -> priced.contains(program.getId()))
                 .map(program -> offeringOf(program, tuitions.get(program.getId()), enrollmentFees.get(program.getId()), today))
                 .toList();
     }
 
     public List<PublicOffering> findPublishedCourses() {
         List<Course> courses = courseRepository.findByVisibleInCatalogTrueAndIsActiveOrderByNameAscIdAsc(StatusType.ACTIVE);
-        Map<Long, Money> tuitions = listPrices(courses.stream().map(Course::getId).toList(), false, OfferingFee.MONTHLY_INSTALLMENT);
+        Set<Long> priced = pricedOfferingFinder.findPricedCourseIds(courses.stream().map(Course::getId).toList());
+        Map<Long, Money> tuitions = listPrices(courses.stream().map(Course::getId).filter(priced::contains).toList(),
+                false, OfferingFee.MONTHLY_INSTALLMENT);
         return courses.stream()
+                .filter(course -> priced.contains(course.getId()))
                 .map(course -> offeringOf(course, tuitions.get(course.getId())))
                 .toList();
     }

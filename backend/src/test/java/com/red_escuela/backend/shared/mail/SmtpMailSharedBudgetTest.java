@@ -39,7 +39,7 @@ class SmtpMailSharedBudgetTest {
         CircuitBreakingMailSender identitySender = new CircuitBreakingMailSender(raw,
                 new CircuitBreakerFactory(environment, Clock.systemUTC(), new SimpleMeterRegistry()).breakerNamed(MailCircuit.NAME),
                 new BulkheadFactory(environment, new SimpleMeterRegistry()).bulkheadNamed(MailCircuit.NAME), budget);
-        BrevoEmailService identity = new BrevoEmailService(identitySender, "no-responder@agustinabermejo.edu.ar");
+        SmtpEmailService identity = new SmtpEmailService(identitySender, "no-responder@agustinabermejo.edu.ar");
         SmtpTransactionalEmailGateway gateway = new SmtpTransactionalEmailGateway(identitySender, budget, "no-responder@agustinabermejo.edu.ar", "");
 
         for (int i = 0; i < 5; i++) {

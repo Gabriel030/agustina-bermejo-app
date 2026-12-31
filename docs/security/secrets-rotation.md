@@ -82,7 +82,6 @@ institucional.
 | `BROADCAST_UNSUBSCRIBE_SECRET` | Sí en perfil `prod` (el arranque falla sin él) | `UnsubscribeTokenSigner` | 24 meses o ante fuga; rotarlo rompe los enlaces ya enviados |
 | `POSTGRES_PASSWORD` (= `DB_PASSWORD` en el backend, `PGPASSWORD` en el backup) | Sí (`docker-compose.prod.yml` falla sin ella) | Contenedor `postgres`, backend y servicio `backup` | 12 meses y ante baja de quien la conocía |
 | `MAIL_SMTP_PASSWORD` | Sí con `TRANSACTIONAL_MAIL_PROVIDER=smtp` (también envía recuperación de clave) | `spring.mail.password` | 6 meses o ante fuga; ver «MAIL_SMTP_PASSWORD» |
-| `BREVO_SMTP_KEY` / `BREVO_API_KEY` | Opcionales (con proveedor `mock` no se usan; `BREVO_API_KEY` es obligatoria con `TRANSACTIONAL_MAIL_PROVIDER=brevo`) | `spring.mail.password` y cliente HTTP de Brevo | 6 meses o ante fuga |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | No mientras billing y la pasarela estén apagados (D-226) | Pasarela de Mercado Pago | Solo documentado |
 | `ACTUATOR_PASSWORD` | Opcional para el backend; **obligatoria para el perfil de monitoreo** (Prometheus falla sin ella) | `/actuator` y el scraping de Prometheus | 12 meses |
 | `MFA_ENCRYPTION_KEY` | Sí en perfil `prod` mientras el segundo factor del administrador de plataforma sea obligatorio (el arranque falla sin ella o si no mide exactamente 32 bytes en base64) | `MfaCrypto`: cifra el secreto TOTP y firma los códigos de recuperación | Solo ante fuga; rotarla deja sin efecto todos los segundos factores enrolados |
@@ -152,15 +151,6 @@ institucional.
 - **Impacto**: entre el reinicio y la clave válida los envíos fallan; los avisos se reintentan, los códigos de clave no.
 - **Pasos**: cambiar la contraseña de la casilla en el panel de DonWeb, editar `.env`, `dc up -d backend` y probar con una recuperación de contraseña a una casilla propia. Con una sola contraseña por casilla no hay solapamiento: hacerlo en horario de poco uso.
 - **Rollback**: volver a poner la contraseña anterior en DonWeb y en `.env`.
-
-## BREVO_SMTP_KEY y BREVO_API_KEY
-
-- **Qué lo usa**: mails transaccionales (`spring.mail.password`, `app.mail.brevo.api-key`).
-- **Impacto**: entre el reinicio y la clave válida los envíos fallan. No se verificó en el repo que haya reintento
-  automático: tratar los mails de ese intervalo como posiblemente perdidos y reenviar los críticos a mano.
-- **Pasos**: crear la clave nueva en Brevo (sin revocar la vieja), editar `.env`, `dc up -d backend`, enviar un mail de
-  prueba (recuperación de contraseña a una casilla propia), recién entonces revocar la vieja en Brevo.
-- **Rollback**: restaurar la clave vieja (por eso no se revoca hasta verificar).
 
 ## MP_ACCESS_TOKEN y MP_WEBHOOK_SECRET (solo documentado, D-226)
 
@@ -260,5 +250,4 @@ de producción. Para el backup, agregar el overlay: `scb` = `sc` más `-f deploy
   archivo; `scb up -d`; anotar cuánto duró el intervalo con conexiones nuevas fallando; backend `healthy`; `scb exec backup backup.sh`
   OK. Probar también que omitirla da `POSTGRES_PASSWORD es obligatoria`.
 - [ ] **Clave age** (si staging cifra backups): par nuevo, `scb up -d backup`, backup manual y restauración con la privada nueva.
-- [ ] **Brevo** (solo si se probó con casilla de prueba): rotar la clave y mail de prueba.
 - [ ] Anotar fecha, quién lo corrió, tiempos medidos y desvíos al pie de este documento antes de repetirlo en producción.

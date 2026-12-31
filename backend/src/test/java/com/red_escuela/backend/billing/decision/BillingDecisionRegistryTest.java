@@ -75,6 +75,21 @@ class BillingDecisionRegistryTest {
     }
 
     @Test
+    @Tag("D-310")
+    void decisionRegistryRowsOfTheWithdrawalDateAndTheDroppedDecisions() {
+        DecisionRegistry registry = DecisionRegistry.readFile(Path.of("../docs/billing/decision-registry.md"));
+
+        DecisionRegistryRow withdrawalDate = registry.find("D-310").orElseThrow();
+        assertThat(withdrawalDate.implementation()).isEqualTo("implementada");
+        assertThat(withdrawalDate.isCurrent()).isTrue();
+        assertThat(registry.find("D-249").orElseThrow().status()).isEqualTo("reemplazada por D-310");
+        assertThat(registry.find("D-189").orElseThrow().status()).isEqualTo("reemplazada por D-271");
+        DecisionRegistryRow graduationCredit = registry.find("D-205").orElseThrow();
+        assertThat(graduationCredit.status()).isEqualTo("reemplazada por D-236");
+        assertThat(graduationCredit.decision()).contains("Dada de baja por el dueño");
+    }
+
+    @Test
     void failsWithThePathWhenTheRegistryFileDoesNotExist() {
         assertThatThrownBy(() -> DecisionRegistry.readFile(Path.of("../docs/billing/missing-registry.md")))
                 .isInstanceOf(IllegalStateException.class)

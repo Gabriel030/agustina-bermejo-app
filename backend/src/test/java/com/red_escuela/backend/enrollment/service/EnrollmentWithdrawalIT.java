@@ -261,30 +261,29 @@ class EnrollmentWithdrawalIT extends AbstractCreditNoteIT {
 
     @Test
     @Tag("C-24")
-    void informedDateOfTheWarningMonthIsAuditedWithTheUserWhoRegisteredIt() throws Exception {
+    void theWithdrawalIsDatedOnTheDayItIsRegisteredAndAuditedWithTheUser() throws Exception {
         StudentWithAccount student = newStudentWithAccount();
         Long enrollmentId = newProgramEnrollment(student.studentId(), ENROLLED_AT);
         MutableClock.INSTANCE.setDate(LocalDate.of(2027, 5, 3));
         Staff administrative = newStaff("ADMINISTRATIVO");
 
-        withdrawProgram(enrollmentId, administrative, "{\"effectiveDate\":\"2027-04-28\"}", 204);
+        withdrawProgram(enrollmentId, administrative, "{\"effectiveDate\":\"2027-05-03\"}", 204);
 
-        assertThat(effectiveDateOf(enrollmentId)).isEqualTo("2027-04-28");
+        assertThat(effectiveDateOf(enrollmentId)).isEqualTo("2027-05-03");
         assertThat(jdbc.queryForObject("select withdrawn_by_person_id from program_enrollment where id = ?", Long.class, enrollmentId)).isEqualTo(administrative.personId());
-        assertThat(jdbc.queryForObject("select completion_date::date::text from program_enrollment where id = ?", String.class, enrollmentId)).isEqualTo("2027-04-28");
+        assertThat(jdbc.queryForObject("select completion_date::date::text from program_enrollment where id = ?", String.class, enrollmentId)).isEqualTo("2027-05-03");
     }
 
     @ParameterizedTest(name = "today {0}, enrolled {1}, informed {2} answers {3}")
     @Tag("C-24")
+    @Tag("D-310")
     @CsvSource({
             "2027-05-15, 2027-03-01T10:00:00, 2027-05-15, 204",
-            "2027-05-15, 2027-03-01T10:00:00, 2027-04-01, 204",
-            "2027-05-15, 2027-03-01T10:00:00, 2027-03-31, 400",
+            "2027-05-15, 2027-03-01T10:00:00, 2027-05-14, 400",
+            "2027-05-15, 2027-03-01T10:00:00, 2027-04-01, 400",
             "2027-05-15, 2027-03-01T10:00:00, 2027-05-16, 400",
-            "2028-01-15, 2027-03-01T10:00:00, 2027-12-01, 204",
-            "2028-01-15, 2027-03-01T10:00:00, 2027-11-30, 400",
-            "2027-05-15, 2027-04-10T10:00:00, 2027-04-09, 400",
-            "2027-05-15, 2027-04-10T10:00:00, 2027-04-10, 204"
+            "2028-01-01, 2027-03-01T10:00:00, 2027-12-31, 400",
+            "2027-04-10, 2027-04-10T10:00:00, 2027-04-10, 204"
     })
     void informedDateOutsideTheAllowedRangeIsRejectedWithoutChangingTheEnrollment(String today, String enrolledAt, String informed, int expectedStatus) throws Exception {
         StudentWithAccount student = newStudentWithAccount();
@@ -335,9 +334,9 @@ class EnrollmentWithdrawalIT extends AbstractCreditNoteIT {
         withdrawCourse(enrollmentId, newStaff("ALUMNO"), null, 403);
         assertThat(jdbc.queryForObject("select status from course_enrollment where id = ?", String.class, enrollmentId)).isEqualTo("WAITLISTED");
 
-        withdrawCourse(enrollmentId, newStaff("DIRECTOR"), "{\"effectiveDate\":\"2027-05-10\"}", 204);
+        withdrawCourse(enrollmentId, newStaff("DIRECTOR"), "{\"effectiveDate\":\"2027-05-15\"}", 204);
 
-        assertThat(jdbc.queryForObject("select withdrawal_effective_date::text from course_enrollment where id = ?", String.class, enrollmentId)).isEqualTo("2027-05-10");
+        assertThat(jdbc.queryForObject("select withdrawal_effective_date::text from course_enrollment where id = ?", String.class, enrollmentId)).isEqualTo("2027-05-15");
         Long otherEnrollmentId = newCourseEnrollment(student.studentId(), EnrollmentStatus.WAITLISTED);
         withdrawCourse(otherEnrollmentId, newStaff("ADMINISTRATIVO"), null, 204);
     }

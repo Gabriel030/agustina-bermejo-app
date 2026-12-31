@@ -17,7 +17,7 @@ Internet --443/80--> Caddy (imagen "frontend") --/api/*--> backend:8080 --> post
   `/api/*`; Caddy le saca el prefijo `/api` antes de pasarle el pedido al backend, así que los
   contratos del backend no cambian. No hay CORS ni preflight.
 - **Solo Caddy está expuesto** (puertos 80 y 443). Backend y Postgres están en una red interna
-  de Docker. El backend sale a internet por una red aparte (Brevo, Google, Mercado Pago).
+  de Docker. El backend sale a internet por una red aparte (correo SMTP, Google, Mercado Pago).
 - **Caddy saca y renueva el certificado HTTPS solo** para el dominio de `SITE_ADDRESS`.
 - Las cabeceras de seguridad (CSP, HSTS, etc.) y la política de caché las pone Caddy:
   `frontend/Caddyfile`. `index.html`, `sw.js`, `manifest.webmanifest` y `theme-init.js` van con
@@ -44,7 +44,7 @@ GlitchTip: `deploy/glitchtip/docker-compose.glitchtip.yml`.
 2. Un subdominio gratis de deSEC (`<nombre>.dedyn.io`) con el token de actualización, y el servicio
    `ddns` de este repo corriendo (sección «DNS dinámico (deSEC)»). Caddy no puede sacar el
    certificado hasta que el DNS resuelva a la IP pública.
-3. Credenciales de los servicios externos: Brevo (SMTP), Google Cloud (Client ID de OAuth, con el
+3. Credenciales de los servicios externos: la casilla SMTP, Google Cloud (Client ID de OAuth, con el
    dominio como origen de JavaScript autorizado) y Mercado Pago (access token y secreto del
    webhook). Los dos últimos son opcionales si todavía no se usan.
 
@@ -79,7 +79,7 @@ Editar `deploy/.env`. Las que no se pueden dejar con el valor de ejemplo:
 | `PASSKEY_CHALLENGE_SECONDS` | Opcional, `120` por defecto. Vigencia del desafío de registro o ingreso |
 | `PASSKEY_SATISFIES_MFA` | Opcional, `true` por defecto. Con `true` entrar con huella no pide el código de dos pasos (salvo opción de la persona o rol que lo exige); con `false` se pide siempre |
 | `PASSKEY_MAX_DAYS_WITHOUT_PASSWORD` | Opcional, `30` por defecto, `0` = sin vencimiento. Días desde el último ingreso con usuario y contraseña a partir de los cuales la huella deja de servir y se pide la contraseña (la huella no se borra; el contador se reinicia al ingresar con contraseña) |
-| `MAIL_SMTP_*`, `MAIL_HOURLY_LIMIT`, `MAIL_FROM_ADDRESS` | Los de la casilla SMTP (DonWeb u otra); ver «Correo por SMTP propio». Con Brevo siguen valiendo `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY` |
+| `MAIL_SMTP_*`, `MAIL_HOURLY_LIMIT`, `MAIL_FROM_ADDRESS` | Los de la casilla SMTP (DonWeb u otra); ver «Correo por SMTP propio» |
 | `RESILIENCE_ENABLED` | Opcional. Circuit breakers y bulkheads de las integraciones externas; en `prod` y staging es `true` por defecto. Poner `false` solo para apagarlos ante un incidente. Límites en `docs/context/overload-protection.md` |
 | `GOOGLE_OAUTH_CLIENT_ID` y `VITE_GOOGLE_CLIENT_ID` | El mismo Client ID en las dos |
 
@@ -134,7 +134,7 @@ deploy/provision-institute.sh escuela-norte escuela-norte.dedyn.io --output depl
 - El archivo queda con permisos `600`. No se sube al repo (`deploy/.env` está en `.gitignore`;
   si se usa `--output` en otra carpeta, asegurarse de que también lo esté).
 - **No genera credenciales de terceros.** Quedan vacías y se completan a mano: `APP_VERSION`,
-  Brevo (`BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY`, `BREVO_API_KEY`), Google (`GOOGLE_OAUTH_CLIENT_ID`
+  la casilla SMTP (`MAIL_SMTP_HOST`, `MAIL_SMTP_USERNAME`, `MAIL_SMTP_PASSWORD`), Google (`GOOGLE_OAUTH_CLIENT_ID`
   y `VITE_GOOGLE_CLIENT_ID`) y, si se usan, Mercado Pago.
 - Para varios institutos en un mismo servidor, un archivo por instituto y se elige con
   `--env-file` y `ENV_FILE` (ver «Primer despliegue»).
@@ -464,7 +464,7 @@ Todos viven en `deploy/.env`. Después de cambiar uno: `dc up -d` (recrea solo l
 |---|---|---|
 | `JWT_SECRET` | Invalida los access tokens (15 min): el front renueva con el refresh y nadie pierde la sesión. Para cerrar las sesiones hay que revocar también los refresh tokens (ver el documento de rotación) | Generar uno nuevo, `dc up -d backend` |
 | `POSTGRES_PASSWORD` | Hay que cambiarla también dentro de Postgres; `dc up -d` recrea `postgres` y las conexiones nuevas fallan entre el cambio y el reinicio del backend. El servicio `backup` se recrea aparte | `\password` interactivo dentro de `psql` (no pasar la clave en `-c`), editar `.env` y `dcb up -d`; pasos completos en el documento de rotación |
-| `BREVO_SMTP_KEY` | Sin efecto si se cambia a la vez en Brevo | Crear la clave nueva en Brevo, editar `.env`, `dc up -d backend`, revocar la vieja |
+| `MAIL_SMTP_PASSWORD` | Sin efecto si se cambia a la vez en el proveedor de la casilla | Cambiar la contraseña en el panel de la casilla, editar `.env`, `dc up -d backend` |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | Los cobros online usan el nuevo apenas reinicia | Cambiarlos en el panel de Mercado Pago y en `.env`, `dc up -d backend` |
 | `MFA_ENCRYPTION_KEY` | Deja sin efecto todos los segundos factores enrolados: hay que enrolarlos de nuevo | Solo ante fuga; ver «Segundo factor: recuperar el acceso» y `docs/security/secrets-rotation.md` |
 | `ACTUATOR_PASSWORD` | Solo afecta al monitoreo | Cambiar en `.env` y en el monitoreo |
@@ -555,7 +555,7 @@ Requisito: la PC servidor con 8 GB de RAM o más (DEV suma 2,25 GB de tope a los
    git worktree add ../agustina-bermejo-dev origin/develop
    cd ../agustina-bermejo-dev
    ```
-2. **Variables.** `cp deploy/.env.example deploy/.env.staging`, pegar al final lo de `deploy/staging/.env.staging.example`, cambiar `TS_IP` por la salida de `tailscale ip -4` y `TS_NAME` por el nombre de la PC en la VPN, y completar los secretos con valores **nuevos**. Dejar vacías `ALERT_TELEGRAM_*`, `BREVO_SMTP_*`, `MP_*` y las de Google: `chmod 600 deploy/.env.staging`.
+2. **Variables.** `cp deploy/.env.example deploy/.env.staging`, pegar al final lo de `deploy/staging/.env.staging.example`, cambiar `TS_IP` por la salida de `tailscale ip -4` y `TS_NAME` por el nombre de la PC en la VPN, y completar los secretos con valores **nuevos**. Dejar vacías `ALERT_TELEGRAM_*`, `MAIL_SMTP_*`, `MP_*` y las de Google: `chmod 600 deploy/.env.staging`.
 3. **Primer arranque** (sin versión anterior, `deploy.sh` no sirve todavía): `sc up -d --build` y esperar `Seed demo listo` en `sc logs backend` (unos 9 a 15 minutos).
    El backend no queda `healthy` hasta que termina el seed, así que `sc up -d --build` termina con `dependency failed to start: container ... is unhealthy` y el Caddy queda creado sin arrancar. No es un error del DEV: cuando aparezca `Seed demo listo`, correr `sc up -d --no-deps caddy`. (Medido el 21-dic-2026 en la PC servidor: build de unos 6 minutos, backend arriba a los 90 s y seed completo en 867 s.)
 4. **Probar desde la compu del dueño con Tailscale encendido:** `http://<TS_NAME>:8080`. Desde la red del local no tiene que responder.
@@ -585,7 +585,7 @@ Con `APP_VERSION=<tag-o-sha>` en `deploy/.env.staging`. Lo que pasó en DEV es l
 | Dominio | `SITE_ADDRESS` de producción | otro dominio o subdominio |
 | Archivo de variables | `deploy/.env` | `deploy/.env.staging` |
 | Secretos | los reales | nuevos, nunca reutilizados |
-| Correo | SMTP propio o Brevo | `TRANSACTIONAL_MAIL_PROVIDER=mock`: no sale ningún mail transaccional |
+| Correo | SMTP propio | `TRANSACTIONAL_MAIL_PROVIDER=mock`: no sale ningún mail transaccional |
 
 Atajo (el resto de la sección usa `sc`):
 
@@ -631,7 +631,7 @@ código. El seed `full` sí se corrió (27-nov-2026, Postgres 16 y jar de `devel
 aplica 330 migraciones hasta la V484 en unos 4 s y el seed tarda unos 9 minutos, y el backend queda
 `healthy` **antes** de que termine; esperar `Seed demo listo` en `sc logs backend` antes de ensayar.
 Con `TRANSACTIONAL_MAIL_PROVIDER=mock` los mails de autenticación igual intentan salir por SMTP: dejar
-`BREVO_SMTP_*` vacías en un staging de prueba. Paso a paso, con la salida medida y lo que no se ejecutó:
+`MAIL_SMTP_*` vacías en un staging de prueba. Paso a paso, con la salida medida y lo que no se ejecutó:
 [local-con-dominio-y-seed.md](local-con-dominio-y-seed.md).
 
 ### Correr la prueba posterior al despliegue
@@ -683,30 +683,28 @@ Parametrizado y sin definir: `SITE_ADDRESS` y las URLs del front y del backend d
 servidor donde corre (y si comparte máquina con producción), y el registro DNS. Mientras A2 no se
 resuelva el ejemplo usa `staging.escuela.example.com`.
 
-## Correo por SMTP propio (DonWeb), sin Brevo
+## Correo por SMTP propio (DonWeb)
 
-Con `TRANSACTIONAL_MAIL_PROVIDER=smtp` **todos** los mails salen por un servidor SMTP estándar y ninguno necesita
-`BREVO_API_KEY`: invitaciones, avisos, recordatorios y masivos (gateway `SmtpTransactionalEmailGateway`) y, como siempre,
+Con `TRANSACTIONAL_MAIL_PROVIDER=smtp` **todos** los mails salen por un servidor SMTP estándar: invitaciones, avisos, recordatorios y masivos (gateway `SmtpTransactionalEmailGateway`) y, como siempre,
 recuperación de clave, verificación y cambio de email y confirmación del tutor (por `spring.mail`).
 
 ### Variables a cargar en `deploy/.env`
 
 | Variable | Valor para DonWeb | Notas |
 |---|---|---|
-| `TRANSACTIONAL_MAIL_PROVIDER` | `smtp` | Sin esto, invitaciones, avisos y masivos no salen (`mock`) o van por Brevo |
+| `TRANSACTIONAL_MAIL_PROVIDER` | `smtp` | Sin esto, invitaciones, avisos y masivos no salen (`mock`) |
 | `MAIL_SMTP_HOST` | El servidor SMTP que muestra el panel de DonWeb para la casilla | Sin verificar desde el repo; si queda vacía el arranque no falla pero el envío sí |
 | `MAIL_SMTP_PORT` | `587` (STARTTLS) o `465` (SSL) | |
 | `MAIL_SMTP_ENCRYPTION` | `starttls` con 587, `ssl` con 465, `none` solo para un relay interno | Con `starttls` y `ssl` se exige TLS y se valida el certificado del servidor |
 | `MAIL_SMTP_USERNAME` | `no-responder@agustinabermejo.edu.ar` | En DonWeb el usuario es la dirección completa (sin verificar) |
-| `MAIL_SMTP_PASSWORD` | La contraseña de la casilla (secreta) | Reemplaza a `BREVO_SMTP_KEY` |
+| `MAIL_SMTP_PASSWORD` | La contraseña de la casilla (secreta) | |
 | `MAIL_FROM_ADDRESS` | `no-responder@agustinabermejo.edu.ar` | Tiene que ser la misma casilla autenticada, si no el servidor puede rechazarlo |
 | `MAIL_SENDER_NAME` | Nombre visible, opcional | |
 | `MAIL_HOURLY_LIMIT` | `100` | Tope por hora de la casilla, compartido por todos los envíos. `0` lo apaga |
 | `MAIL_HOURLY_RESERVED_FOR_IDENTITY` | `20` | Parte del tope que avisos y masivos no pueden usar |
-| `BROADCAST_BREVO_DAILY_LIMIT` | A elección (por defecto 300) | Tope diario; el nombre es heredado y rige con cualquier proveedor. DonWeb permite hasta 2.400 por día por casilla |
+| `BROADCAST_MAIL_DAILY_LIMIT` | A elección (por defecto 300) | Tope diario. DonWeb permite hasta 2.400 por día por casilla |
 
-`MAIL_SMTP_USERNAME` y `MAIL_SMTP_PASSWORD` tienen prioridad sobre `BREVO_SMTP_USERNAME` y `BREVO_SMTP_KEY`: si quedan
-**vacías** en el `.env`, el envío falla aunque las de Brevo estén cargadas. `deploy/preflight.sh` exige las `MAIL_SMTP_*` y
+`deploy/preflight.sh` exige las `MAIL_SMTP_*` y
 `MAIL_HOURLY_LIMIT` con `smtp`. `docker-compose.prod.yml` no cambia: el backend ya recibe todo `deploy/.env` por `env_file`.
 El servidor tiene que poder salir al puerto 587 o 465 del host SMTP (el firewall de la red local no debe bloquearlo).
 
@@ -729,8 +727,8 @@ puede haber hasta una hora de envíos que la app no recuerda) y no incluye otros
 
 ### Estado y eventos de entrega
 
-Con `smtp` **no hay seguimiento de entrega**: `EmailDeliveryStatusJob` y `BrevoEmailDeliveryEventFeed` solo existen con
-`brevo`, así que no se consulta ninguna API y no falla ni aparece nada inventado. Un mail aceptado por el servidor SMTP
+Con `smtp` **no hay seguimiento de entrega**: no hay ningún proveedor de eventos de entrega, así que no se consulta
+ninguna API y no falla ni aparece nada inventado. Un mail aceptado por el servidor SMTP
 queda en `SENT` y **no pasa nunca a `DELIVERED`**; los rebotes que DonWeb avise después por mail a la casilla remitente no
 llegan a la app. Lo que sí se registra: rechazo inmediato del servidor (5xx, p. ej. casilla inexistente) como `PROVIDER_REJECTED`
 sin reintento, y fallo temporal (4xx, sin conexión, credenciales) como `PROVIDER_ERROR` con reintentos. Si la casilla remitente
@@ -740,27 +738,27 @@ es una `no-responder`, alguien debería mirar su bandeja de rebotes.
 
 No hubo envío real contra DonWeb: nombre del servidor SMTP, puerto y cifrado que acepta la casilla, usuario, que
 `MAIL_FROM_ADDRESS` coincida con lo autenticado, SPF/DKIM del dominio y los límites de DonWeb (tomados de lo informado por el dueño).
-Probar con la secuencia del ensayo de más abajo, cambiando `brevo` por `smtp`.
+Probar con la secuencia del ensayo de más abajo.
 
-## Prueba de envío masivo con Brevo (punta a punta)
+## Prueba de envío masivo (punta a punta)
 
 Ensayo en **staging** de un masivo real: dos personas adultas, cada una con una casilla propia,
-reciben el mismo envío con `TRANSACTIONAL_MAIL_PROVIDER=brevo`. Sirve para comprobar, con mails
+reciben el mismo envío con `TRANSACTIONAL_MAIL_PROVIDER=smtp`. Sirve para comprobar, con mails
 que llegan de verdad, el remitente, la autenticación del dominio, la cabecera `List-Unsubscribe`,
 el enlace `/baja`, el cupo diario y que el correo no caiga en spam. Antes de esto no se manda
 ningún masivo a personas reales.
 
 Alcance: solo correo masivo institucional. No prueba WhatsApp, no prueba avisos promocionales
 (el consentimiento promocional se habilita con `app.consent.promotional-enabled`, activo por defecto) y no prueba el
-tratamiento automático de rebotes y quejas (no existe; los rebotes se miran en el panel de Brevo).
+tratamiento automático de rebotes y quejas (no existe; los rebotes llegan a la casilla remitente).
 
-### Antes de empezar (lo prepara Gabriel, en Brevo)
+### Antes de empezar (lo prepara Gabriel)
 
-- Remitente verificado (la misma dirección que `MAIL_FROM_ADDRESS`) y dominio autenticado con
-  SPF y DKIM en estado verificado. Desde el repo no se puede saber si está hecho: **sin verificar**.
-- Una API key v3 y una clave SMTP de la cuenta. Son secretas: no se pegan en chats, issues ni commits.
-- Límite diario real del plan. El código asume **300 mails por día con 100 reservados** para
-  transaccionales (`BROADCAST_BREVO_DAILY_LIMIT=300`, `BROADCAST_BREVO_RESERVED_FOR_TRANSACTIONAL=100`).
+- Casilla remitente creada (la misma dirección que `MAIL_FROM_ADDRESS`) y dominio con SPF y DKIM
+  configurados. Desde el repo no se puede saber si está hecho: **sin verificar**.
+- La contraseña de la casilla. Es secreta: no se pega en chats, issues ni commits.
+- Límite diario real del proveedor. El código asume **300 mails por día con 100 reservados** para
+  transaccionales (`BROADCAST_MAIL_DAILY_LIMIT=300`, `BROADCAST_MAIL_RESERVED_FOR_TRANSACTIONAL=100`).
   Ese número es un supuesto: **el límite real lo informa Gabriel** y reemplaza a los valores de
   abajo antes de ensayar.
 - Dos casillas propias de personas adultas, distintas de cualquier cuenta de producción.
@@ -772,16 +770,14 @@ Los valores reales no van en este documento ni en el repo. Nombres verificados c
 
 | Variable | Qué poner | Para qué |
 |---|---|---|
-| `TRANSACTIONAL_MAIL_PROVIDER` | `brevo` (en el ensayo; al final vuelve a `mock`) | Elige el gateway HTTP de Brevo para masivos e invitaciones |
-| `BREVO_API_KEY` | API key v3 (secreta) | Sin ella el backend no arranca con `brevo` |
-| `BREVO_SMTP_USERNAME` | Usuario SMTP de Brevo | Mails de autenticación por SMTP (`spring.mail`) |
-| `BREVO_SMTP_KEY` | Clave SMTP (secreta) | Idem |
-| `BREVO_SENDER_NAME` | Nombre visible del remitente (opcional) | Se envía como `sender.name` |
-| `MAIL_FROM_ADDRESS` | El remitente verificado en Brevo | Se envía como `sender.email` en cada mail |
+| `TRANSACTIONAL_MAIL_PROVIDER` | `smtp` (en el ensayo; al final vuelve a `mock`) | Envía masivos e invitaciones por SMTP |
+| `MAIL_SMTP_*` | Las de la tabla de «Correo por SMTP propio» | Servidor y credenciales de la casilla |
+| `MAIL_SENDER_NAME` | Nombre visible del remitente (opcional) | Acompaña a la dirección del remitente |
+| `MAIL_FROM_ADDRESS` | La dirección de la casilla | Remitente de cada mail |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | Valor nuevo, distinto de `JWT_SECRET` (`openssl rand -base64 48 \| tr -d '\n'`) | Firma los enlaces de baja. Staging corre con perfil `prod`: sin ella no arranca |
 | `FRONTEND_BASE_URL` | URL pública de staging, por ejemplo `https://staging.escuela.example.com` | Arma el enlace `<FRONTEND_BASE_URL>/baja?token=...`. Si queda en `localhost` el enlace no funciona |
-| `BROADCAST_BREVO_DAILY_LIMIT` | El límite real del plan (por defecto 300) | Tope diario de la cuenta |
-| `BROADCAST_BREVO_RESERVED_FOR_TRANSACTIONAL` | Reserva para transaccionales (por defecto 100) | Lo que los masivos no pueden tocar |
+| `BROADCAST_MAIL_DAILY_LIMIT` | El límite real del proveedor (por defecto 300) | Tope diario de la cuenta |
+| `BROADCAST_MAIL_RESERVED_FOR_TRANSACTIONAL` | Reserva para transaccionales (por defecto 100) | Lo que los masivos no pueden tocar |
 | `BROADCAST_DISPATCH_MAX_PER_RUN` | 100 (por defecto) | Máximo de mails por corrida del job (corre cada minuto) |
 | `BROADCAST_DISPATCH_WINDOW_START` / `_END` | `09:00` / `20:00` (por defecto) | Franja de envío, en `APP_TIMEZONE` (por defecto `America/Argentina/Buenos_Aires`) |
 
@@ -795,12 +791,12 @@ y sin transaccionales ese día, un masivo puede usar hasta 200 mails por día (3
 Cada paso dice qué hacer y qué tiene que pasar antes de seguir. Si un paso no da el resultado
 esperado, no se sigue: ver `docs/context/debugging.md`, sección de correo masivo.
 
-1. **Verificar remitente y dominio en Brevo.** Resultado: el remitente figura verificado y SPF y
-   DKIM del dominio están en verificado. (Los nombres exactos de las pantallas de Brevo: sin verificar.)
+1. **Verificar remitente y dominio.** Resultado: la casilla envía y SPF y DKIM del dominio están
+   configurados en el panel del proveedor (sin verificar desde el repo).
 2. **Cargar las variables** de la tabla en `deploy/.env.staging` y `chmod 600 deploy/.env.staging`.
    Resultado: `sc config > /dev/null` termina sin error.
 3. **Levantar staging con la nueva configuración:** `sc up -d` y luego `sc logs backend | tail -n 100`.
-   Resultado: el backend queda `healthy` (`sc ps`), no aparece ningún error por `BREVO_API_KEY` ni por
+   Resultado: el backend queda `healthy` (`sc ps`), no aparece ningún error por
    `BROADCAST_UNSUBSCRIBE_SECRET`.
 4. **Prueba posterior al despliegue:** la de «Correr la prueba posterior al despliegue», contra la
    URL de staging. Resultado: pasa. Si los chequeos de HTTPS fallan por ser staging sin dominio, es
@@ -817,7 +813,7 @@ esperado, no se sigue: ver `docs/context/debugging.md`, sección de correo masiv
 7. **Confirmar el masivo.** Resultado: queda confirmado. Si se confirma fuera de 09:00–20:00 (hora de
    Buenos Aires), los mails quedan en cola hasta la próxima apertura de la franja.
 8. **Esperar uno o dos minutos y mirar el envío.**
-   - `sc logs backend | grep "Mail enviado por Brevo"`: una línea por destinatario, con la casilla
+   - `sc logs backend | grep "Mail enviado por SMTP"`: una línea por destinatario, con la casilla
      enmascarada.
    - En la base, abrir psql dentro del contenedor y correr la consulta:
      ```bash
@@ -829,10 +825,10 @@ esperado, no se sigue: ver `docs/context/debugging.md`, sección de correo masiv
      group by kind, status;
      ```
      Resultado: los mails del masivo en `SENT` (no `SENT_SIMULATED`, que es lo que deja el modo `mock`),
-     con `provider_message_id` no vacío (el id de Brevo, que no empieza con `mock-`).
+     con `provider_message_id` no vacío (el Message-ID, que no empieza con `mock-`).
 9. **Recibir en las dos casillas.** Resultado: llegan con el asunto y el cuerpo con el nombre de cada
-   una, no con `{{nombre}}` literal. Si un mail no llega, ver el paso 12 (spam) y el panel de Brevo
-   (sección «Eventos» o registro de transaccionales, nombre sin verificar).
+   una, no con `{{nombre}}` literal. Si un mail no llega, ver el paso 12 (spam) y la bandeja de rebotes
+   de la casilla remitente.
 10. **Ver la cabecera `List-Unsubscribe`.** Ver la sección de abajo. Resultado: está presente y
     apunta a `<URL de staging>/baja?token=...`.
 11. **Probar el enlace de baja** desde la casilla A: abrir el enlace del cuerpo, confirmar la baja.
@@ -843,26 +839,25 @@ esperado, no se sigue: ver `docs/context/debugging.md`, sección de correo masiv
     la matriz de consentimiento (sin verificar la pantalla exacta).
 13. **Revisar el cupo.** Con los dos envíos hechos, el cupo restante del día baja en 2 respecto de lo
     que había antes del ensayo, según la fórmula de arriba. Resultado: el número coincide con
-    `límite − máximo(transaccionales, reserva) − masivos` (medido con el SQL del paso 8 y el panel de
-    Brevo). Si no coincide, no se ensaya más hasta entender la diferencia.
+    `límite − máximo(transaccionales, reserva) − masivos` (medido con el SQL del paso 8). Si no coincide, no se ensaya más hasta entender la diferencia.
 14. **Volver a `mock` y cerrar el ensayo.** En `deploy/.env.staging`: `TRANSACTIONAL_MAIL_PROVIDER=mock`,
     luego `sc up -d`. Resultado: los envíos siguientes quedan como `SENT_SIMULATED` y no sale ningún mail.
     Se deja una nota en el Issue con fecha, resultado de cada paso y las casillas usadas enmascaradas.
 
 ### Autenticación del dominio: SPF, DKIM y spam
 
-- **Panel de Brevo:** el dominio figura autenticado (SPF y DKIM verificados). Sin eso el mail sale
-  con firma de Brevo y cae en spam con más frecuencia. (Brevo no se consulta desde el repo: sin verificar.)
+- **Dominio:** SPF y DKIM configurados en el proveedor de la casilla. Sin eso el mail cae en spam
+  con más frecuencia (no se consulta desde el repo: sin verificar).
 - **Casilla de destino:** en Gmail, abrir el mail, «Mostrar original». Buscar `spf=pass`,
   `dkim=pass` y `dmarc=pass` en `Authentication-Results`. Resultado: los tres en `pass`.
 - **Spam:** el mail tiene que aparecer en «Recibidos», no en «Spam» ni «Promociones» de la casilla
   de prueba. Si aparece en spam con SPF y DKIM en `pass`, anotarlo y revisar el contenido de la
   plantilla antes del siguiente ensayo (no hay forma de medirlo desde el repo: sin verificar).
 
-### Cómo comprobar que Brevo respeta `List-Unsubscribe`
+### Cómo comprobar que llega `List-Unsubscribe`
 
-El backend manda el enlace en la cabecera `List-Unsubscribe` de cada masivo (el gateway lo pasa como
-`headers` de la API v3). Lo que no está verificado es que Brevo lo reenvíe tal cual al destinatario
+El backend manda el enlace en la cabecera `List-Unsubscribe` de cada masivo (el gateway la agrega al mensaje
+SMTP). Lo que no está verificado es que el proveedor la entregue tal cual al destinatario
 (ver `docs/cell/progress/933-3f.md`, «Pendiente de verificar a mano»). Para verificarlo:
 
 1. En la casilla de prueba, abrir el mail del masivo y elegir «Mostrar original».
@@ -873,7 +868,7 @@ El backend manda el enlace en la cabecera `List-Unsubscribe` de cada masivo (el 
    firma al confirmar, el de la cabecera al enviar), pero no tienen que ser iguales.
 4. Abrir el enlace de la cabecera y comprobar que llega a `/baja`.
 
-Si la cabecera no aparece en el mail recibido, Brevo la está quitando o la cuenta no la permite: no se
+Si la cabecera no aparece en el mail recibido, el proveedor la está quitando: no se
 pasa a masivos reales hasta resolverlo, y se anota en el Issue de #933.
 
 ### Menores

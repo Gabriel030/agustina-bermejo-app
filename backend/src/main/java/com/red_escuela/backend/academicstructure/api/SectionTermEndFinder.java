@@ -1,5 +1,9 @@
 package com.red_escuela.backend.academicstructure.api;
 
+import java.util.stream.Collectors;
+import java.util.function.Function;
+import java.util.Map;
+import java.util.Collection;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
@@ -32,6 +36,11 @@ public class SectionTermEndFinder {
             case PROGRAM -> programTermStartDate(sectionFinder.findProgramSectionEntity(sectionId));
             case COURSE -> courseSectionTermEndResolver.termStartDate(sectionFinder.findCourseSectionEntity(sectionId));
         };
+    }
+
+    public Map<Long, TermPeriodView> findCourseSectionPeriods(Collection<Long> sectionIds) {
+        return sectionIds.stream().distinct().collect(Collectors.toMap(Function.identity(),
+                id -> courseSectionTermEndResolver.periodOf(sectionFinder.findCourseSectionEntity(id))));
     }
 
     private LocalDate programTermStartDate(SubjectSection section) {
