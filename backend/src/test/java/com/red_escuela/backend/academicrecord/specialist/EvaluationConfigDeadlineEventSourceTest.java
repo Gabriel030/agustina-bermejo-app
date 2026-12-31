@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicrecord.dto.CalendarEvent;
 import com.red_escuela.backend.academicrecord.dto.CalendarEventStatus;
 import com.red_escuela.backend.academicrecord.dto.CalendarEventType;
 import com.red_escuela.backend.academicrecord.dto.CalendarOwner;
+import com.red_escuela.backend.academicstructure.api.SectionTermEndFinder;
 import com.red_escuela.backend.academicstructure.api.TermPeriodFinder;
 import com.red_escuela.backend.academicstructure.api.TermPeriodView;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
@@ -29,14 +30,17 @@ class EvaluationConfigDeadlineEventSourceTest {
 
     private final TermPeriodFinder termPeriodFinder = mock(TermPeriodFinder.class);
     private final InstitutionAcademicSettingsReader settingsReader = mock(InstitutionAcademicSettingsReader.class);
+    private final SectionTermEndFinder sectionTermEndFinder = mock(SectionTermEndFinder.class);
     private final EvaluationConfigDeadlineEventSource source =
-            new EvaluationConfigDeadlineEventSource(termPeriodFinder, settingsReader);
+            new EvaluationConfigDeadlineEventSource(termPeriodFinder, sectionTermEndFinder, settingsReader);
 
     private final ActiveSectionView section = new ActiveSectionView(SectionKind.COURSE, 10L, "Comision A", "Anatomia", 5L);
 
     private void givenTermStartingOn(LocalDateTime start, int dueDays) {
         when(termPeriodFinder.findPeriods(any())).thenReturn(Map.of(5L,
                 new TermPeriodView(5L, start, LocalDateTime.of(2026, 6, 30, 0, 0))));
+        when(sectionTermEndFinder.findCourseSectionPeriods(any())).thenReturn(Map.of(10L,
+                new TermPeriodView(null, start, LocalDateTime.of(2026, 6, 30, 0, 0))));
         when(settingsReader.read()).thenReturn(settings(dueDays));
     }
 

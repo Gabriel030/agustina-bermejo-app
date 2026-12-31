@@ -65,7 +65,7 @@ public class SectionWaitlistExpiration {
         WaitlistQueue queue = waitlistQueues.of(WaitlistKind.COURSE_SECTION);
         queue.lock(sectionId);
         List<CourseSubjectSectionEnrollment> waitlisted = courseSectionRepository.findByCourseSubjectSectionIdAndStatusIn(sectionId, List.of(EnrollmentStatus.WAITLISTED));
-        if (waitlisted.isEmpty() || !waitlisted.get(0).getCourseSubjectSection().getTerm().hasEnrollmentEndedAt(now)) {
+        if (waitlisted.isEmpty() || !waitlisted.get(0).getCourseSubjectSection().hasRegistrationEndedAt(now)) {
             return;
         }
         String queueName = queueNameOf(queue, sectionId);

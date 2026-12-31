@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.api.CourseSectionTermEndResolver;
 import com.red_escuela.backend.academicstructure.api.SectionScheduleFinder;
 import com.red_escuela.backend.academicstructure.api.SectionSlotView;
 import com.red_escuela.backend.academicstructure.api.TermPeriodFinder;
@@ -35,14 +36,16 @@ public class StudentScheduleOverlapGuard {
     private final CourseSubjectSectionEnrollmentRepository courseEnrollmentRepository;
     private final SectionScheduleFinder sectionScheduleFinder;
     private final TermPeriodFinder termPeriodFinder;
+    private final CourseSectionTermEndResolver courseSectionTermEndResolver;
 
     public StudentScheduleOverlapGuard(SubjectSectionEnrollmentRepository subjectEnrollmentRepository,
             CourseSubjectSectionEnrollmentRepository courseEnrollmentRepository, SectionScheduleFinder sectionScheduleFinder,
-            TermPeriodFinder termPeriodFinder) {
+            TermPeriodFinder termPeriodFinder, CourseSectionTermEndResolver courseSectionTermEndResolver) {
         this.subjectEnrollmentRepository = subjectEnrollmentRepository;
         this.courseEnrollmentRepository = courseEnrollmentRepository;
         this.sectionScheduleFinder = sectionScheduleFinder;
         this.termPeriodFinder = termPeriodFinder;
+        this.courseSectionTermEndResolver = courseSectionTermEndResolver;
     }
 
     public void requireNoOverlapForProgramSection(Long studentId, Long targetSectionId, Long targetTermId, Long ignoredEnrollmentId) {
@@ -80,8 +83,7 @@ public class StudentScheduleOverlapGuard {
         }
         List<CourseSubjectSectionEnrollment> courseCandidates = new ArrayList<>();
         for (CourseSubjectSectionEnrollment other : courseEnrollmentRepository.findByStudentIdAndStatusInOrderByIdAsc(studentId, ATTENDING_STATUSES)) {
-            Long otherTermId = other.getCourseSubjectSection().getTerm().getId();
-            TermPeriodView otherPeriod = periods.computeIfAbsent(otherTermId, termPeriodFinder::findPeriod);
+            TermPeriodView otherPeriod = courseSectionTermEndResolver.periodOf(other.getCourseSubjectSection());
             if (targetPeriod.overlaps(otherPeriod)) {
                 courseCandidates.add(other);
             }

@@ -67,7 +67,7 @@ public class CycleApproval {
             throw new CycleNotPendingApprovalException(cycleId);
         }
 
-        termOfferingGuard.requireTermOpenForOffering(cycle.getTerm());
+        termOfferingGuard.requireCycleOpenForOffering(cycle);
 
         var subjectSections = subjectSectionRepository.findByAcademicOfferingCycleId(cycleId);
         for (var section : subjectSections) {

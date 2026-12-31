@@ -19,8 +19,11 @@ public interface CourseSubjectSectionRepository extends JpaRepository<CourseSubj
     @Query("select s from CourseSubjectSection s where s.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE and s.shift is not null")
     List<CourseSubjectSection> findActiveWithShift();
 
-    @Query("select new com.red_escuela.backend.academicstructure.repository.EndedSection(s.id, s.term.endDate) from CourseSubjectSection s where s.status = :status and s.term.endDate >= :from and s.term.endDate < :until")
+    @Query("select new com.red_escuela.backend.academicstructure.repository.EndedSection(s.id, t.endDate) from CourseSubjectSection s join s.term t left join s.academicOfferingCycle cy where s.status = :status and cy.coursePeriod.endDate is null and t.endDate >= :from and t.endDate < :until")
     List<EndedSection> findEndedByStatus(@Param("status") StatusType status, @Param("from") java.time.LocalDateTime from, @Param("until") java.time.LocalDateTime until);
+
+    @Query("select new com.red_escuela.backend.academicstructure.repository.EndedSection(s.id, cy.coursePeriod.endDate) from CourseSubjectSection s join s.academicOfferingCycle cy where s.status = :status and cy.coursePeriod.endDate >= :from and cy.coursePeriod.endDate <= :until")
+    List<EndedSection> findEndedEditionsByStatus(@Param("status") StatusType status, @Param("from") java.time.LocalDate from, @Param("until") java.time.LocalDate until);
 
 
     boolean existsByCode(String code);

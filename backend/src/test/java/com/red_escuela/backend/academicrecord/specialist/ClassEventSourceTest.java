@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicrecord.dto.CalendarEvent;
 import com.red_escuela.backend.academicrecord.dto.CalendarOwner;
 import com.red_escuela.backend.academicstructure.api.SectionScheduleFinder;
 import com.red_escuela.backend.academicstructure.api.SectionSlotView;
+import com.red_escuela.backend.academicstructure.api.SectionTermEndFinder;
 import com.red_escuela.backend.academicstructure.api.TermPeriodFinder;
 import com.red_escuela.backend.academicstructure.api.TermPeriodView;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
@@ -31,7 +32,8 @@ class ClassEventSourceTest {
     private final SectionScheduleFinder scheduleFinder = mock(SectionScheduleFinder.class);
     private final TermPeriodFinder termPeriodFinder = mock(TermPeriodFinder.class);
     private final CanceledClassSessionFinder canceledFinder = mock(CanceledClassSessionFinder.class);
-    private final ClassEventSource source = new ClassEventSource(scheduleFinder, termPeriodFinder, canceledFinder);
+    private final SectionTermEndFinder sectionTermEndFinder = mock(SectionTermEndFinder.class);
+    private final ClassEventSource source = new ClassEventSource(scheduleFinder, termPeriodFinder, sectionTermEndFinder, canceledFinder);
 
     private List<CalendarEvent> eventsWithSlots(List<SectionSlotView> slots) {
         when(termPeriodFinder.findPeriods(any())).thenReturn(Map.of(5L,
@@ -40,6 +42,23 @@ class ClassEventSourceTest {
         when(canceledFinder.findCanceled(any(), any(), any(), any())).thenReturn(List.of());
         ActiveSectionView section = new ActiveSectionView(SectionKind.PROGRAM, 10L, "Comision A", "Anatomia", 5L);
         return source.eventsFor(new CalendarQuery(CalendarOwner.student(1L), MONDAY, MONDAY, List.of(section), List.of()));
+    }
+
+    @Test
+    void courseClassesAreLimitedToTheDatesOfTheCourseCommission() {
+        when(termPeriodFinder.findPeriods(any())).thenReturn(Map.of(5L,
+                new TermPeriodView(5L, LocalDateTime.of(2026, 3, 1, 0, 0), LocalDateTime.of(2026, 6, 30, 0, 0))));
+        when(sectionTermEndFinder.findCourseSectionPeriods(any())).thenReturn(Map.of(10L,
+                new TermPeriodView(null, MONDAY.plusWeeks(1).atStartOfDay(), MONDAY.plusWeeks(1).atTime(23, 59, 59))));
+        when(scheduleFinder.findCourseSectionSlots(any(Collection.class))).thenReturn(Map.of(10L,
+                List.of(new SectionSlotView(DayOfWeek.MONDAY, LocalTime.of(18, 0), LocalTime.of(20, 0), "Aula A"))));
+        when(canceledFinder.findCanceled(any(), any(), any(), any())).thenReturn(List.of());
+        ActiveSectionView section = new ActiveSectionView(SectionKind.COURSE, 10L, "Comision A", "Excel", 5L);
+
+        List<CalendarEvent> events = source.eventsFor(new CalendarQuery(CalendarOwner.student(1L),
+                MONDAY, MONDAY.plusWeeks(3), List.of(section), List.of()));
+
+        assertThat(events).extracting(CalendarEvent::date).containsExactly(MONDAY.plusWeeks(1));
     }
 
     @Test
