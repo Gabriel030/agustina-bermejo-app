@@ -173,6 +173,7 @@ begin
   for spec in
     select * from (values
       ('academic_offering_cycle', 'status', array['APPROVED', 'CLOSED', 'DRAFT', 'PENDING_APPROVAL', 'REJECTED']),
+      ('academic_offering_cycle', 'teaching_mode', array['HYBRID', 'IN_PERSON', 'ONLINE']),
       ('announcement', 'audience_key', array['ABSENCES', 'ALL', 'EXAM_FAILED', 'EXAM_MISSING', 'EXAM_PASSED', 'FAILED_COURSE', 'FINAL_FAILED', 'FINAL_PASSED', 'MUST_TAKE_FINAL', 'PASSED', 'PROMOTED', 'TP_FAILED', 'TP_MISSING', 'TP_PASSED']),
       ('announcement', 'audience_quantifier', array['ALL', 'ANY']),
       ('announcement', 'category', array['ADMIN', 'EVALUATION', 'MATERIAL', 'REMINDER', 'SCHEDULING']),
