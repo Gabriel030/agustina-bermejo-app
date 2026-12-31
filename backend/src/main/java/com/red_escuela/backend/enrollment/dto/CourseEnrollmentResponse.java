@@ -7,7 +7,8 @@ import java.time.LocalDateTime;
 
 public record CourseEnrollmentResponse(
         Long id, Long studentId, Long courseId, String courseName, String status,
-        LocalDateTime enrollmentDate, @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime completionDate) {
+        LocalDateTime enrollmentDate, @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime completionDate,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long academicOfferingCycleId) {
 
     public static CourseEnrollmentResponse from(CourseEnrollment courseEnrollment) {
         return new CourseEnrollmentResponse(
@@ -17,6 +18,7 @@ public record CourseEnrollmentResponse(
                 courseEnrollment.getCourse().getName(),
                 courseEnrollment.getStatus() == null ? null : courseEnrollment.getStatus().name(),
                 courseEnrollment.getEnrollmentDate(),
-                courseEnrollment.getCompletionDate());
+                courseEnrollment.getCompletionDate(),
+                courseEnrollment.getAcademicOfferingCycleId());
     }
 }

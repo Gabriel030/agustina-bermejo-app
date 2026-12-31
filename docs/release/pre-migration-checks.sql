@@ -1349,6 +1349,40 @@ select course_id, term_id, count(*) from academic_offering_cycle
 where status = 'DRAFT' and course_id is not null
 group by course_id, term_id having count(*) > 1;
 
+\echo [V784] course_enrollment y course_enrollment_application suman academic_offering_cycle_id (nula) con FK compuesta a la comision del mismo curso, y completa las filas existentes; a los cursos sin comision utilizable les crea una APPROVED. Informativo, cursos con inscriptos, solicitudes o secciones activas sin comision (se crea una APPROVED en ese periodo):
+select cj.course_id, cs.term_id
+from course_section cs
+join course_subject cj on cj.id = cs.course_subject_id
+where cs.academic_offering_cycle_id is null and cs.status = 'ACTIVE' and cj.course_id is not null
+  and not exists (select 1 from academic_offering_cycle c
+                  where c.course_id = cj.course_id and c.term_id = cs.term_id and c.status = 'APPROVED')
+union
+select co.id, co.term_id
+from course co
+where (exists (select 1 from course_enrollment e where e.course_id = co.id)
+    or exists (select 1 from course_enrollment_application a where a.course_id = co.id))
+  and not exists (select 1 from academic_offering_cycle c
+                  where c.course_id = co.id and c.term_id = co.term_id and c.status in ('APPROVED', 'CLOSED'))
+order by 1, 2;
+\echo [V784] Informativo, cursos con ventana de inscripcion invertida: la comision que se les cree queda sin ventana:
+select id as course_id, registration_start, registration_end from course where registration_end < registration_start order by id;
+\echo [V784] Informativo, inscripciones con secciones en mas de una comision (se elige: sub-inscripcion no dada de baja, luego periodo del curso, luego la mas reciente):
+select se.course_enrollment_id, count(distinct cs.academic_offering_cycle_id) as editions
+from course_section_enrollment se
+join course_section cs on cs.id = se.course_section_id
+where cs.academic_offering_cycle_id is not null
+group by se.course_enrollment_id
+having count(distinct cs.academic_offering_cycle_id) > 1
+order by 1;
+\echo [V784] Informativo, secciones de curso no activas sin comision y sin comision APPROVED en su periodo (quedan sin comision):
+select cs.id as course_section_id, cj.course_id, cs.term_id, cs.status
+from course_section cs
+join course_subject cj on cj.id = cs.course_subject_id
+where cs.academic_offering_cycle_id is null and cs.status <> 'ACTIVE' and cj.course_id is not null
+  and not exists (select 1 from academic_offering_cycle c
+                  where c.course_id = cj.course_id and c.term_id = cs.term_id and c.status = 'APPROVED')
+order by cs.id;
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
