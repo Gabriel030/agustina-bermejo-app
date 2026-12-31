@@ -1,6 +1,6 @@
 # (E29) Avisos: borrador, duplicar, plantillas, «enviar ahora» y cancelar el envío
 
-Issue: #2799 · Estado: propuesta, pendiente de decisiones y de aprobación del boceto · Sin código.
+Issue: #2799 · Estado: decisiones aprobadas (DC-234), pendiente de aprobación del boceto · Sin código.
 Boceto (Artifact privado): https://claude.ai/artifact/DfcinGZxd4MLMCkRGCTLfr
 
 ## 1. Hoy
@@ -11,7 +11,7 @@ Boceto (Artifact privado): https://claude.ai/artifact/DfcinGZxd4MLMCkRGCTLfr
 - Preceptor y Director ven los avisos y sus lecturas en solo lectura.
 - Con comisión cerrada no se ofrece crear, editar ni eliminar.
 
-## 2. Reglas (con las recomendaciones de la sección 6)
+## 2. Reglas (según las decisiones de la sección 6)
 
 | Estado | Se ve como | Acciones del docente | Lo ve Preceptor/Director | Lo ve el alumno |
 |---|---|---|---|---|
@@ -105,16 +105,16 @@ Puntos relativos: 3 = chica, 5 = media, 8 = grande. Orden recomendado: 1 → 5. 
 
 **Administrativo:** sin cambios.
 
-## 6. Decisiones pendientes
+## 6. Decisiones (DC-234, 31-dic-2026)
 
-| # | Pregunta | Opciones | Recomendación |
-|---|---|---|---|
-| D1 | ¿A qué estado va un envío cancelado? | a) Vuelve a Borrador · b) Estado propio «Cancelado» | a): menos estados y ya se puede editar y volver a programar |
-| D2 | ¿Quién ve los borradores de una comisión? | a) Solo quien lo creó · b) Todos los docentes de la comisión · c) También Preceptor y Director | b): es la regla actual para editar y eliminar, y evita borradores huérfanos ante un reemplazo |
-| D3 | ¿De quién son las plantillas? | a) Personales · b) Comunes de la institución, las administra Dirección · c) Ambas | a) ahora; b) se puede sumar después |
-| D4 | ¿Qué exige un borrador? | a) Solo título · b) Título y mensaje | a): sirve para anotar la idea |
-| D5 | ¿Duplicar hacia otra comisión? | a) Solo la misma · b) Elegir comisión de destino | a); el caso entre comisiones lo cubren las plantillas |
-| D6 | ¿Duplicar copia «Urgente»? | a) No · b) Sí | a): evita urgencias involuntarias |
+| # | Tema | Decidido |
+|---|---|---|
+| D1 | Envío cancelado | Vuelve a Borrador; no hay estado «Cancelado» |
+| D2 | Borradores de una comisión | Los ven y gestionan todos sus docentes; Preceptor y Director no |
+| D3 | Plantillas | Personales; las comunes de la institución quedan para más adelante |
+| D4 | Qué exige un borrador | Solo título |
+| D5 | Duplicar | Solo en la misma comisión; entre comisiones se usan plantillas |
+| D6 | «Urgente» al duplicar | No se copia |
 
 ## 7. Fuera de alcance
 
