@@ -112,14 +112,24 @@ describe('CourseSheetPage editions table', () => {
     renderSheet('preceptor');
 
     expect(await screen.findByText('Todavía no tiene comisiones')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Abrir comisión' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Abrir comisión' }));
 
     expect(screen.getByTestId('path')).toHaveTextContent('/oferta-academica/nuevo-ciclo?courseId=10');
   });
 
-  it('does not offer to open an edition to the director', async () => {
+  it.each(['director', 'subdirector'])('offers %s to open an edition', async (role) => {
     mockCourse(EDITIONS);
-    renderSheet('director');
+    renderSheet(role);
+
+    await screen.findByRole('link', { name: 'PA-2' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Abrir comisión' }));
+
+    expect(screen.getByTestId('path')).toHaveTextContent('/oferta-academica/nuevo-ciclo?courseId=10');
+  });
+
+  it('does not offer the administrative staff to open an edition', async () => {
+    mockCourse(EDITIONS);
+    renderSheet('administrativo');
 
     await screen.findByRole('link', { name: 'PA-2' });
     expect(screen.queryByRole('button', { name: 'Abrir comisión' })).not.toBeInTheDocument();

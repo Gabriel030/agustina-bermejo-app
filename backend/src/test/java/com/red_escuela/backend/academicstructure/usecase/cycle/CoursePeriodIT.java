@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCoursePeriodRequest;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.exception.CourseEditionDatesNotAllowedException;
 import com.red_escuela.backend.academicstructure.exception.CycleNotEditableException;
@@ -109,6 +110,18 @@ class CoursePeriodIT extends AbstractIntegrationTest {
         assertThatThrownBy(() -> changeCoursePeriod.changeCoursePeriod(created.id(),
                 new UpdateCoursePeriodRequest(LocalDate.of(YEAR, 6, 7), null, null, null)))
                 .isInstanceOf(CycleNotEditableException.class);
+    }
+
+    @Test
+    void courseEditionKeepsTheModalityAndCapacityChosenWhenOpened() {
+        var ids = courseAndTerm();
+
+        var created = createCycle.create(new CreateAcademicOfferingCycleRequest(
+                null, ids[0], ids[1], null, null, null, null, TeachingMode.HYBRID, 18));
+        var stored = getCycle.get(created.id());
+
+        assertThat(stored.teachingMode()).isEqualTo(TeachingMode.HYBRID.name());
+        assertThat(stored.capacity()).isEqualTo(18);
     }
 
     @Test

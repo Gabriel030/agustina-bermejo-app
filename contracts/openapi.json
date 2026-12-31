@@ -7590,6 +7590,12 @@
       },
       "CreateAcademicOfferingCycleRequest" : {
         "properties" : {
+          "capacity" : {
+            "exclusiveMinimum" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "type" : "integer"
+          },
           "courseId" : {
             "format" : "int64",
             "type" : "integer"
@@ -7612,6 +7618,10 @@
           },
           "startDate" : {
             "format" : "date",
+            "type" : "string"
+          },
+          "teachingMode" : {
+            "enum" : [ "IN_PERSON", "ONLINE", "HYBRID" ],
             "type" : "string"
           },
           "termId" : {

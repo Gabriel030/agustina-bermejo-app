@@ -12,7 +12,7 @@ export function ResumeCycleButton({ cycle, ...buttonProps }) {
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
   const label = RESUME_LABELS[cycle.status];
-  if (!label || roleBase === 'director') return null;
+  if (!label || (roleBase === 'director' && !cycle.courseId)) return null;
 
   return (
     <Button
