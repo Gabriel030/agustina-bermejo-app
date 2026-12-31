@@ -129,6 +129,10 @@ GET,/course-enrollments/{id}/student-discounts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,A
 POST,/course-enrollments/{id}/student-discounts,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-enrollments/{id}/student-discounts/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-enrollments/{id}/withdraw,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/course-withdrawal-requests,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/course-withdrawal-requests/history,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/course-withdrawal-requests/{id}/confirm,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
+POST,/course-withdrawal-requests/{id}/reject,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo suficiente""}"
 GET,/course-section-enrollments/{id}/attendance,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-section-enrollments/{id}/attendance/risk,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-section-enrollments/{id}/grade-items,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -355,6 +359,9 @@ GET,/me/course-enrollment-preview,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,
 GET,/me/course-enrollments,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/me/course-enrollments,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/course-enrollments/{id},DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-enrollment,
+GET,/me/course-enrollments/{id}/withdrawal-requests,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-enrollment,
+POST,/me/course-enrollments/{id}/withdrawal-requests,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-enrollment,{}
+POST,/me/course-withdrawal-requests/{id}/cancel,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-withdrawal-request,
 GET,/me/course-enrollments/{id}/invoices,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-enrollment,
 GET,/me/course-section-enrollments,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/me/course-section-enrollments/{id},DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,course-section-enrollment,
