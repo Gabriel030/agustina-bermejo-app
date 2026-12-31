@@ -31,6 +31,8 @@ class LegalRegistrationCompleterTest {
         when(legalMinorChecker.isMinor(any(LocalDate.class))).thenReturn(true);
     }
 
+    private static final String STUDENT = "ana@example.com";
+
     private static RegisterRequest request(String guardianEmail) {
         RegisterRequest request = mock(RegisterRequest.class);
         when(request.acceptedTerms()).thenReturn(true);
@@ -40,7 +42,6 @@ class LegalRegistrationCompleterTest {
         when(request.guardianName()).thenReturn("Marta Perez");
         when(request.guardianRelationship()).thenReturn("Madre");
         when(request.guardianEmail()).thenReturn(guardianEmail);
-        when(request.email()).thenReturn("ana@example.com");
         return request;
     }
 
@@ -49,7 +50,7 @@ class LegalRegistrationCompleterTest {
     void minorCannotUseTheirOwnMailboxAsGuardian(String guardianEmail) {
         RegisterRequest request = request(guardianEmail);
 
-        assertThatThrownBy(() -> completer.requireValid(request))
+        assertThatThrownBy(() -> completer.requireValid(request, STUDENT))
                 .isInstanceOf(GuardianEmailSameAsStudentException.class);
     }
 
@@ -58,6 +59,6 @@ class LegalRegistrationCompleterTest {
     void minorCanRegisterWithADifferentGuardianMailbox(String guardianEmail) {
         RegisterRequest request = request(guardianEmail);
 
-        assertThatCode(() -> completer.requireValid(request)).doesNotThrowAnyException();
+        assertThatCode(() -> completer.requireValid(request, STUDENT)).doesNotThrowAnyException();
     }
 }

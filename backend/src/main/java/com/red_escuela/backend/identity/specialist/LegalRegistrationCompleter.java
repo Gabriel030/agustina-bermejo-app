@@ -1,7 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.api.AccountCreationConsentPort;
-import com.red_escuela.backend.identity.dto.RegisterRequest;
+import com.red_escuela.backend.identity.dto.LegalRegistrationData;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.exception.BirthDateRequiredException;
 import com.red_escuela.backend.identity.exception.GuardianEmailSameAsStudentException;
@@ -40,7 +40,7 @@ public class LegalRegistrationCompleter {
         this.clock = clock;
     }
 
-    public void requireValid(RegisterRequest request) {
+    public void requireValid(LegalRegistrationData request, String studentEmail) {
         if (!Boolean.TRUE.equals(request.acceptedTerms()) || !Boolean.TRUE.equals(request.acceptedPrivacy())
                 || !Boolean.TRUE.equals(request.acceptedInstitutionalNotices())) {
             throw new LegalAcceptanceRequiredException();
@@ -53,13 +53,13 @@ public class LegalRegistrationCompleter {
             throw new MinorGuardianRequiredException();
         }
         if (legalMinorChecker.isMinor(request.birthDate())
-                && mailboxOf(request.guardianEmail()).equals(mailboxOf(request.email()))) {
+                && mailboxOf(request.guardianEmail()).equals(mailboxOf(studentEmail))) {
             throw new GuardianEmailSameAsStudentException();
         }
     }
 
     @Transactional
-    public void complete(Person person, RegisterRequest request) {
+    public void complete(Person person, LegalRegistrationData request) {
         person.setBirthDate(request.birthDate());
         if (request.acceptedNewsletter() != null) {
             newsletterPreferenceRepository.upsert(person.getId(), request.acceptedNewsletter(), LocalDateTime.now(clock));

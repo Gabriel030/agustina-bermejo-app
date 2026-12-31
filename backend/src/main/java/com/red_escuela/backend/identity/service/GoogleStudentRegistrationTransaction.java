@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.service;
 
+import com.red_escuela.backend.identity.dto.GoogleRegisterRequest;
+import com.red_escuela.backend.identity.specialist.LegalRegistrationCompleter;
 import com.red_escuela.backend.identity.dto.AuthTokens;
 import com.red_escuela.backend.identity.entity.Institution;
 import com.red_escuela.backend.identity.entity.Person;
@@ -26,30 +28,34 @@ public class GoogleStudentRegistrationTransaction {
     private final InstitutionRepository institutionRepository;
     private final PersonFactory personFactory;
     private final AuthTokenIssuer authTokenIssuer;
+    private final LegalRegistrationCompleter legalRegistrationCompleter;
 
     public GoogleStudentRegistrationTransaction(GoogleIdTokenService googleIdTokenService,
                                                 PersonRepository personRepository,
                                                 StudentRepository studentRepository,
                                                 InstitutionRepository institutionRepository,
-                                                PersonFactory personFactory, AuthTokenIssuer authTokenIssuer) {
+                                                PersonFactory personFactory, AuthTokenIssuer authTokenIssuer,
+                                                LegalRegistrationCompleter legalRegistrationCompleter) {
         this.googleIdTokenService = googleIdTokenService;
         this.personRepository = personRepository;
         this.studentRepository = studentRepository;
         this.institutionRepository = institutionRepository;
         this.personFactory = personFactory;
         this.authTokenIssuer = authTokenIssuer;
+        this.legalRegistrationCompleter = legalRegistrationCompleter;
     }
 
     @Transactional
-    public AuthTokens register(String idToken, Long institutionId) {
-        var profile = googleIdTokenService.verify(idToken);
+    public AuthTokens register(GoogleRegisterRequest request) {
+        var profile = googleIdTokenService.verify(request.idToken());
 
         if (personRepository.findByEmail(EmailAddress.of(profile.email())).isPresent()) {
             throw new UsernameAlreadyExistsException();
         }
+        legalRegistrationCompleter.requireValid(request, profile.email());
 
-        Institution institution = institutionRepository.findById(institutionId)
-                .orElseThrow(() -> new InstitutionNotFoundException(institutionId));
+        Institution institution = institutionRepository.findById(request.institutionId())
+                .orElseThrow(() -> new InstitutionNotFoundException(request.institutionId()));
 
         try {
             Person person = personFactory.createPersonWithGoogle(
@@ -60,6 +66,8 @@ public class GoogleStudentRegistrationTransaction {
             student.setInstitution(institution);
             student.setOnboardingStatus(StudentOnboardingStatus.CONFIRMADO);
             studentRepository.saveAndFlush(student);
+
+            legalRegistrationCompleter.complete(person, request);
 
             return authTokenIssuer.issueTokens(person);
         } catch (DataIntegrityViolationException e) {
