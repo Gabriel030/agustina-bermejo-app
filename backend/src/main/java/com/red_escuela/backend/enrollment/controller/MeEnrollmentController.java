@@ -11,7 +11,6 @@ import com.red_escuela.backend.enrollment.dto.CreateSectionEnrollmentRequest;
 import com.red_escuela.backend.enrollment.dto.ProgramEnrollmentResponse;
 import com.red_escuela.backend.enrollment.dto.ProgramProgressResponse;
 import com.red_escuela.backend.enrollment.dto.SectionEnrollmentResponse;
-import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.enrollment.entity.SubjectSectionEnrollment;
@@ -23,6 +22,7 @@ import com.red_escuela.backend.identity.specialist.CurrentStudentService;
 import com.red_escuela.backend.enrollment.service.ProgramEnrollmentService;
 import com.red_escuela.backend.enrollment.service.SubjectSectionEnrollmentService;
 import com.red_escuela.backend.enrollment.dto.CourseTransferReceiptForm;
+import com.red_escuela.backend.enrollment.usecase.courseenrollment.RequestCourseEnrollmentUseCase;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -55,6 +55,7 @@ public class MeEnrollmentController {
     private final ProgramEnrollmentService programEnrollmentService;
     private final SubjectSectionEnrollmentService subjectSectionEnrollmentService;
     private final CourseEnrollmentApplicationService courseEnrollmentApplicationService;
+    private final RequestCourseEnrollmentUseCase requestCourseEnrollmentUseCase;
     private final ObjectMapper objectMapper;
 
     public MeEnrollmentController(
@@ -62,11 +63,13 @@ public class MeEnrollmentController {
             ProgramEnrollmentService programEnrollmentService,
             SubjectSectionEnrollmentService subjectSectionEnrollmentService,
             CourseEnrollmentApplicationService courseEnrollmentApplicationService,
+            RequestCourseEnrollmentUseCase requestCourseEnrollmentUseCase,
             ObjectMapper objectMapper) {
         this.currentStudentService = currentStudentService;
         this.programEnrollmentService = programEnrollmentService;
         this.subjectSectionEnrollmentService = subjectSectionEnrollmentService;
         this.courseEnrollmentApplicationService = courseEnrollmentApplicationService;
+        this.requestCourseEnrollmentUseCase = requestCourseEnrollmentUseCase;
         this.objectMapper = objectMapper;
     }
 
@@ -92,10 +95,9 @@ public class MeEnrollmentController {
         Student student = currentStudentService.resolveCurrentStudent();
         CreateCourseEnrollmentRequest request = new CreateCourseEnrollmentRequest(courseId, deserializarOverrides(sectionOverrides),
                 academicOfferingCycleId);
-        CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(student.getId(), request,
+        return requestCourseEnrollmentUseCase.request(student.getId(), request,
                 new CourseTransferReceiptForm(file, invoiceIds, declaredAmount == null || currency == null ? null : Money.of(declaredAmount, currency), transferDate, operationNumber, originAccount, holderName, bankName),
                 idempotencyKey);
-        return CourseEnrollmentApplicationResponse.from(application);
     }
 
     @GetMapping("/course-enrollment-applications")
