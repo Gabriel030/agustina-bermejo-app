@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { axe } from '@/test/axe';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { DirectorLayout } from '@/layouts/DirectorLayout';
+import { StaffLayout } from '@/layouts/StaffLayout';
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['DIRECTOR'] }, roles: ['DIRECTOR'], logout: vi.fn() }),
@@ -13,7 +13,7 @@ describe('RoleShell accessibility', () => {
   it('roleShellHasNoAxeViolations', async () => {
     const { container } = renderWithProviders(
       <ThemeProvider>
-        <DirectorLayout />
+        <StaffLayout role="director" />
       </ThemeProvider>,
       { route: '/director/inicio' },
     );
@@ -24,7 +24,7 @@ describe('RoleShell accessibility', () => {
   it('roleShellExposesSkipLinkAndFocusableMain', () => {
     renderWithProviders(
       <ThemeProvider>
-        <DirectorLayout />
+        <StaffLayout role="director" />
       </ThemeProvider>,
       { route: '/director/inicio' },
     );
