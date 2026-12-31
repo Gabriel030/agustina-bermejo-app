@@ -6,7 +6,7 @@ import { creditsBlockMessage } from '@/features/academic-structure/lib/resolutio
 
 const SUBJECT_ACTION_LINK_CLASS = 'text-size-13 font-medium text-primary underline underline-offset-2';
 
-export function PlanPrecheckPanel({ precheck, subjectsBasePath = null, canOpenSubjects = false }) {
+export function PlanPrecheckPanel({ precheck, canOpenSubjects = false }) {
   const blockMessage = creditsBlockMessage(precheck);
   const warnings = precheck.warnings ?? [];
 
@@ -16,8 +16,8 @@ export function PlanPrecheckPanel({ precheck, subjectsBasePath = null, canOpenSu
         <h3 id="plan-precheck-title" className="text-size-15 font-bold text-ink">
           Chequeo previo
         </h3>
-        {subjectsBasePath && (
-          <Link to={`${subjectsBasePath}/gestion-academica/nueva`} target="_blank" rel="noopener noreferrer" className={SUBJECT_ACTION_LINK_CLASS}>
+        {(
+          <Link to={'/gestion-academica/nueva'} target="_blank" rel="noopener noreferrer" className={SUBJECT_ACTION_LINK_CLASS}>
             Crear materia nueva (se abre en otra pestaña)
           </Link>
         )}
@@ -43,9 +43,9 @@ export function PlanPrecheckPanel({ precheck, subjectsBasePath = null, canOpenSu
             <li key={`${warning.code}-${warning.subjectId}-${index}`} className="flex flex-wrap items-center gap-2">
               <StatusPill tone="warning">Advertencia</StatusPill>
               <span className="text-size-13 text-ink">{warning.message}</span>
-              {subjectsBasePath && canOpenSubjects && warning.code === 'SUBJECT_NOT_ACTIVE' && (
+              {canOpenSubjects && warning.code === 'SUBJECT_NOT_ACTIVE' && (
                 <Link
-                  to={`${subjectsBasePath}/gestion-academica/${warning.subjectId}`}
+                  to={`/gestion-academica/${warning.subjectId}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={SUBJECT_ACTION_LINK_CLASS}

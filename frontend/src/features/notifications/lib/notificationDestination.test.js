@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { rolePrefix } from '@/lib/appPaths';
 import { matchPath } from 'react-router-dom';
 import { TIPO_NOTIFICACION_LABEL } from '@/lib/notificaciones';
 import { NOTIFICATION_DESTINATIONS, notificationDestination } from '@/features/notifications/lib/notificationDestination';
@@ -13,7 +14,8 @@ function routeExists(role, destination) {
     const relative = rest.join('/');
     return roleRoutesFor(role.toLowerCase()).some((route) => matchPath({ path: `/${route.path}`, end: true }, `/${relative}`));
   }
-  return SHARED_ROUTES.some((route) => matchPath({ path: route.path, end: true }, pathname));
+  if (SHARED_ROUTES.some((route) => matchPath({ path: route.path, end: true }, pathname))) return true;
+  return rolePrefix(role.toLowerCase()) === '' && roleRoutesFor(role.toLowerCase()).some((route) => matchPath({ path: `/${route.path}`, end: true }, pathname));
 }
 
 describe('notificationDestination', () => {
@@ -49,16 +51,16 @@ describe('notificationDestination', () => {
     ['WAITLIST_ENTRY_EXPIRED', 'ALUMNO', '/alumno/mis-carreras?tab=materias'],
     ['REGULAR_CERTIFICATE_READY', 'ALUMNO', '/alumno/mis-carreras?tab=tramites'],
     ['ATTENDANCE_JUSTIFICATION_REJECTED', 'ALUMNO', '/alumno/mis-carreras?tab=asistencia'],
-    ['SUBJECT_WITHDRAWN_TEACHER', 'DOCENTE', '/docente/mis-comisiones'],
+    ['SUBJECT_WITHDRAWN_TEACHER', 'DOCENTE', '/mis-comisiones'],
     ['PAYMENT_RECEIPT_REJECTED', 'ALUMNO', '/alumno/pagos'],
-    ['PAYMENT_CHARGED_BACK', 'ADMINISTRATIVO', '/administrativo/facturacion'],
-    ['CLOSURE_REOPENED', 'DIRECTOR', '/director/cierres-de-comision'],
+    ['PAYMENT_CHARGED_BACK', 'ADMINISTRATIVO', '/facturacion'],
+    ['CLOSURE_REOPENED', 'DIRECTOR', '/cierres-de-comision'],
     ['INFORMATIVE_SESSION_CANCELLED', 'ALUMNO', '/alumno/reuniones-informativas'],
     ['INFORMATIVE_SESSION_CHANGED', 'ALUMNO', '/alumno/reuniones-informativas'],
-    ['TERM_CLOSURE_OVERDUE', 'DIRECTOR', '/director/cierres-de-comision'],
-    ['EXAM_BOARD_AUTO_CLOSED', 'DIRECTOR', '/director/mesas-de-examen'],
+    ['TERM_CLOSURE_OVERDUE', 'DIRECTOR', '/cierres-de-comision'],
+    ['EXAM_BOARD_AUTO_CLOSED', 'DIRECTOR', '/mesas-de-examen'],
     ['CERTIFICATE_INVALIDATED', 'ALUMNO', '/alumno/mis-carreras?tab=tramites'],
-    ['EXAM_BOARD_CANCELED', 'DOCENTE', '/docente/mesas-de-examen'],
+    ['EXAM_BOARD_CANCELED', 'DOCENTE', '/mesas-de-examen'],
     ['SUBJECT_EQUIVALENCE_RECORDED', 'ALUMNO', '/alumno/mis-carreras?tab=plan-de-estudio'],
     ['SUBJECT_EQUIVALENCE_VOIDED', 'ALUMNO', '/alumno/mis-carreras?tab=plan-de-estudio'],
   ])('sends %s to the right screen for %s', (type, role, expected) => {
@@ -93,22 +95,20 @@ describe('notificationDestination', () => {
   it.each(emittedCases)('%s reaches a screen that exists for the %s who receives it', (type, role) => {
     const destination = notificationDestination({ type, relatedEntityId: 7 }, role);
     expect(destination, `${role} receives ${type} without a link`).not.toBeNull();
-    const base = role === 'SUBDIRECTOR' ? '/subdirector' : null;
-    if (base) expect(destination.startsWith(base)).toBe(true);
     expect(routeExists(role, destination), `${role}: ${destination}`).toBe(true);
   });
 
   it('uses the entity id when the destination is a detail screen', () => {
     expect(notificationDestination({ type: 'DRAFT_INVOICES_AWAITING_REVIEW', relatedEntityId: 7 }, 'DIRECTOR')).toBe(
-      '/director/emision-mensual/7/borradores',
+      '/emision-mensual/7/borradores',
     );
-    expect(notificationDestination({ type: 'AUTHORIZATION_REQUESTED', relatedEntityId: 4 }, 'ADMINISTRATIVO')).toBe('/administrativo/aprobaciones/4');
+    expect(notificationDestination({ type: 'AUTHORIZATION_REQUESTED', relatedEntityId: 4 }, 'ADMINISTRATIVO')).toBe('/aprobaciones/4');
   });
 
   it('gives a subdirector the administrativo destinations under its own base', () => {
-    expect(notificationDestination({ type: 'PROGRAM_APPLICATION_RECEIVED', relatedEntityId: 5 }, 'SUBDIRECTOR')).toBe('/subdirector/solicitudes-de-ingreso/5');
-    expect(notificationDestination({ type: 'DRAFT_INVOICES_AWAITING_REVIEW', relatedEntityId: 7 }, 'SUBDIRECTOR')).toBe('/subdirector/emision-mensual/7/borradores');
-    expect(notificationDestination({ type: 'CERTIFICATE_EXCEPTION_DECIDED', relatedEntityId: null }, 'SUBDIRECTOR')).toBe('/subdirector/inicio');
+    expect(notificationDestination({ type: 'PROGRAM_APPLICATION_RECEIVED', relatedEntityId: 5 }, 'SUBDIRECTOR')).toBe('/solicitudes-de-ingreso/5');
+    expect(notificationDestination({ type: 'DRAFT_INVOICES_AWAITING_REVIEW', relatedEntityId: 7 }, 'SUBDIRECTOR')).toBe('/emision-mensual/7/borradores');
+    expect(notificationDestination({ type: 'CERTIFICATE_EXCEPTION_DECIDED', relatedEntityId: null }, 'SUBDIRECTOR')).toBe('/inicio');
   });
 
   it('never sends a role to a screen that belongs to another one', () => {
@@ -124,8 +124,8 @@ describe('notificationDestination', () => {
   });
 
   it('links the preceptor withdrawal notice to coverage for Director and Administrativo', () => {
-    expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, 'DIRECTOR')).toBe('/director/preceptores');
-    expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, 'ADMINISTRATIVO')).toBe('/administrativo/preceptores');
+    expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, 'DIRECTOR')).toBe('/preceptores');
+    expect(notificationDestination({ type: 'PRECEPTOR_WITHDRAWN', relatedEntityId: 9 }, 'ADMINISTRATIVO')).toBe('/preceptores');
   });
 
   it('gives the Subdirector the preceptor withdrawal notice without a link, even though it inherits Administrativo', () => {
@@ -133,8 +133,8 @@ describe('notificationDestination', () => {
   });
 
   it('links the replacement expiry notice to the Licencias y reemplazos tab for Director and Administrativo', () => {
-    expect(notificationDestination({ type: 'PRECEPTOR_COVERAGE_EXPIRED', relatedEntityId: 9 }, 'DIRECTOR')).toBe('/director/preceptores?tab=licencias');
-    expect(notificationDestination({ type: 'PRECEPTOR_COVERAGE_EXPIRED', relatedEntityId: 9 }, 'ADMINISTRATIVO')).toBe('/administrativo/preceptores?tab=licencias');
+    expect(notificationDestination({ type: 'PRECEPTOR_COVERAGE_EXPIRED', relatedEntityId: 9 }, 'DIRECTOR')).toBe('/preceptores?tab=licencias');
+    expect(notificationDestination({ type: 'PRECEPTOR_COVERAGE_EXPIRED', relatedEntityId: 9 }, 'ADMINISTRATIVO')).toBe('/preceptores?tab=licencias');
   });
 
   it('gives the Subdirector the replacement expiry notice without a link', () => {
@@ -154,11 +154,11 @@ describe('notificationDestination', () => {
 
   it('gives an administrativo with read_prices the prices link on a price decision', () => {
     const notification = { type: 'PRICE_CHANGE_APPROVED', relatedEntityId: 3 };
-    expect(notificationDestination(notification, 'ADMINISTRATIVO', new Set(['billing.read_prices']))).toBe('/administrativo/precios');
+    expect(notificationDestination(notification, 'ADMINISTRATIVO', new Set(['billing.read_prices']))).toBe('/precios');
   });
 
   it('keeps the billing link while the permission grid has not loaded', () => {
     const notification = { type: 'PRICE_CHANGE_APPROVED', relatedEntityId: 3 };
-    expect(notificationDestination(notification, 'ADMINISTRATIVO', null)).toBe('/administrativo/precios');
+    expect(notificationDestination(notification, 'ADMINISTRATIVO', null)).toBe('/precios');
   });
 });

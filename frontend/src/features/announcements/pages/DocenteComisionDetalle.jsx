@@ -58,7 +58,7 @@ export function DocenteComisionDetalle() {
             description="Puede que no exista o que no esté asignada a vos."
             action={
               <Button variant="outline" className="min-h-11" asChild>
-                <Link to="/docente/mis-comisiones">Volver a Mis comisiones</Link>
+                <Link to="/mis-comisiones">Volver a Mis comisiones</Link>
               </Button>
             }
           />
@@ -74,11 +74,11 @@ export function DocenteComisionDetalle() {
   const sufijoTipo = esCurso ? '?type=COURSE' : '';
 
   function irANuevoAviso() {
-    navigate(`/docente/mis-comisiones/${sectionId}/avisos/nuevo${sufijoTipo}`);
+    navigate(`/mis-comisiones/${sectionId}/avisos/nuevo${sufijoTipo}`);
   }
 
   function irAEditar(aviso) {
-    navigate(`/docente/mis-comisiones/${sectionId}/avisos/${aviso.id}/editar${sufijoTipo}`);
+    navigate(`/mis-comisiones/${sectionId}/avisos/${aviso.id}/editar${sufijoTipo}`);
   }
 
   function cambiarTab(nuevoTab) {
@@ -111,10 +111,10 @@ export function DocenteComisionDetalle() {
       action={
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" className="min-h-11" asChild>
-            <Link to={`/docente/libro-de-temas/${sectionId}${sufijoTipo}`}>Libro de temas</Link>
+            <Link to={`/libro-de-temas/${sectionId}${sufijoTipo}`}>Libro de temas</Link>
           </Button>
           <Button variant="outline" className="min-h-11" asChild>
-            <Link to={`/docente/mis-comisiones/${sectionId}/cierre${sufijoTipo}`}>Cierre</Link>
+            <Link to={`/mis-comisiones/${sectionId}/cierre${sufijoTipo}`}>Cierre</Link>
           </Button>
           {tab === 'avisos' && !cerrada && (
             <Button variant="primary" className="min-h-11" onClick={irANuevoAviso}>

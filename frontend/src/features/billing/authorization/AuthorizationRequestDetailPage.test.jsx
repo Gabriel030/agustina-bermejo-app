@@ -232,7 +232,7 @@ describe('AuthorizationRequestDetailPage as director', () => {
     renderDetail();
 
     expect(await screen.findByText('No encontramos este pedido. Puede que ya no exista.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a Aprobaciones' })).toHaveAttribute('href', '/director/aprobaciones/facturacion');
+    expect(screen.getByRole('link', { name: 'Volver a Aprobaciones' })).toHaveAttribute('href', '/aprobaciones/facturacion');
   });
 
   it('shows a loading skeleton and an error with retry', async () => {

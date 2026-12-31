@@ -19,10 +19,10 @@ import { useSubjectBank } from '@/features/academic-structure/hooks/useSubjectBa
 import { useApproveSubject, useRejectSubject } from '@/features/academic-structure/hooks/useSubjects';
 import { SUBJECT_STATUS_CONFIG } from '@/features/academic-structure/lib/subjectBank';
 
-const SUBJECT_BANK_PATH = '/director/gestion-academica';
+const SUBJECT_BANK_PATH = '/gestion-academica';
 const NEW_SUBJECT_PATH = `${SUBJECT_BANK_PATH}/nueva`;
-const APPROVALS_PATH = '/director/aprobaciones';
-const OFFER_PATH = '/director/oferta-academica';
+const APPROVALS_PATH = '/aprobaciones';
+const OFFER_PATH = '/oferta-academica';
 const CAREERS_PATH = `${OFFER_PATH}?tab=carreras`;
 const OFFER_PERMISSION = 'academicstructure.manage_offering_cycle';
 const PROGRAMS_PATH = `${SUBJECT_BANK_PATH}/carreras`;

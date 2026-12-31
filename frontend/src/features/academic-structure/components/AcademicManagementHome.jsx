@@ -12,7 +12,7 @@ import { useMyModules } from '@/hooks/useMyModules';
 import { NuevaCohortDialog } from './NuevaCohortDialog';
 import { CohortProgramPickerDialog } from './CohortProgramPickerDialog';
 
-const BASE_PATH = '/administrativo/gestion-academica';
+const BASE_PATH = '/gestion-academica';
 const MAX_VISIBLE_ALERTS = 3;
 
 function SectionHeading({ id, className = '', children }) {

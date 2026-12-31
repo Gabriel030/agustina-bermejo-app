@@ -13,7 +13,7 @@ const alumno = (path) => forRoles(['alumno'], toPath(path));
 const alumnoOrUnknown = (path) => forRoles(['alumno', null], toPath(path));
 const docente = (path) => forRoles(['docente'], toPath(path));
 const docenteOrUnknown = (path) => forRoles(['docente', null], toPath(path));
-const staff = (roles, slug) => forRoles(roles, ({ base }) => `/${base}/${slug}`);
+const staff = (roles, slug) => forRoles(roles, () => `/${slug}`);
 const anyone = (build) => ({ roles: null, build });
 
 const billingStaff = (slug) => ({ ...staff(STAFF_BILLING, slug), screen: slug });
@@ -26,7 +26,7 @@ const withId = (build, fallback) => ({ id, base }) => (id ? build({ id, base }) 
 const SUBJECTS_TAB = alumno('/alumno/mis-carreras?tab=materias');
 const STUDY_PLAN_TAB = alumno('/alumno/mis-carreras?tab=plan-de-estudio');
 const PAYMENTS = alumno('/alumno/pagos');
-const TEACHER_SECTIONS = docente('/docente/mis-comisiones');
+const TEACHER_SECTIONS = docente('/mis-comisiones');
 const CLOSURES = staff(STAFF_BILLING, 'cierres-de-comision');
 const STUDENT_GRADES = alumnoOrUnknown('/alumno/mis-carreras?tab=notas');
 const STUDENT_PROGRAMS = alumnoOrUnknown('/alumno/mis-carreras');
@@ -38,31 +38,31 @@ const PAYMENT_PROOF_BILLING = billingStaff('facturacion');
 export const NOTIFICATION_DESTINATIONS = {
   PLAN_CORRECTION_STUDENT: [STUDY_PLAN_TAB],
   PLAN_CORRECTION_PRECEPTOR: [staff(['preceptor'], 'oferta-academica')],
-  SECTION_EVAL_CONFIG_PROPOSED: [forRoles(['director'], toPath('/director/aprobaciones/configuracion-evaluacion'))],
+  SECTION_EVAL_CONFIG_PROPOSED: [forRoles(['director'], toPath('/aprobaciones/configuracion-evaluacion'))],
   SECTION_EVAL_CONFIG_APPROVED: [TEACHER_SECTIONS],
   SECTION_EVAL_CONFIG_REJECTED: [TEACHER_SECTIONS],
   SECTION_EVAL_CONFIG_REMINDER: [TEACHER_SECTIONS],
   OFFER_CYCLE_SUBMITTED: [
-    forRoles(['director'], withId(({ id }) => `/director/aprobaciones/oferta-academica/${id}`, toPath('/director/aprobaciones/oferta-academica'))),
+    forRoles(['director'], withId(({ id }) => `/aprobaciones/oferta-academica/${id}`, toPath('/aprobaciones/oferta-academica'))),
   ],
   OFFER_CYCLE_APPROVED: [staff(['preceptor', 'director'], 'oferta-academica'), ACADEMIC_MANAGEMENT],
   OFFER_CYCLE_REJECTED: [staff(['preceptor', 'director'], 'oferta-academica'), ACADEMIC_MANAGEMENT],
   SECTION_MODIFICATION_REQUESTED: [staff(['director'], 'aprobaciones')],
   SECTION_MODIFICATION_APPROVED: [staff(['preceptor'], 'oferta-academica'), ACADEMIC_MANAGEMENT],
   SECTION_MODIFICATION_REJECTED: [staff(['preceptor'], 'oferta-academica'), ACADEMIC_MANAGEMENT],
-  ATTENDANCE_CHANGE_REQUEST_APPROVED: [docenteOrUnknown('/docente/tomar-asistencia?tab=pedidos')],
-  ATTENDANCE_CHANGE_REQUEST_REJECTED: [docenteOrUnknown('/docente/tomar-asistencia?tab=pedidos')],
+  ATTENDANCE_CHANGE_REQUEST_APPROVED: [docenteOrUnknown('/tomar-asistencia?tab=pedidos')],
+  ATTENDANCE_CHANGE_REQUEST_REJECTED: [docenteOrUnknown('/tomar-asistencia?tab=pedidos')],
   ATTENDANCE_JUSTIFICATION_APPROVED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   ATTENDANCE_JUSTIFICATION_REJECTED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   ATTENDANCE_JUSTIFICATION_REOPENED: [alumno('/alumno/mis-carreras?tab=asistencia')],
   GRADUATION_REQUEST_CREATED: [STUDENT_PROGRAMS],
   GRADUATION_REQUEST_PENDING_REVIEW: [
-    forRoles(['administrativo'], withId(({ id, base }) => `/${base}/egresos-por-verificar/${id}`, ({ base }) => `/${base}/egresos-por-verificar`)),
-    forRoles(['director'], withId(({ id }) => `/director/aprobaciones/egresos/${id}`, toPath('/director/aprobaciones/egresos'))),
+    forRoles(['administrativo'], withId(({ id }) => `/egresos-por-verificar/${id}`, toPath('/egresos-por-verificar'))),
+    forRoles(['director'], withId(({ id }) => `/aprobaciones/egresos/${id}`, toPath('/aprobaciones/egresos'))),
     STUDENT_PROGRAMS,
   ],
   GRADUATION_REQUEST_VERIFIED: [
-    forRoles(['director'], withId(({ id }) => `/director/aprobaciones/egresos/${id}`, toPath('/director/aprobaciones/egresos'))),
+    forRoles(['director'], withId(({ id }) => `/aprobaciones/egresos/${id}`, toPath('/aprobaciones/egresos'))),
     STUDENT_PROGRAMS,
   ],
   GRADUATION_REQUEST_DEBT_BLOCKED: [STUDENT_PROGRAMS],
@@ -70,7 +70,7 @@ export const NOTIFICATION_DESTINATIONS = {
   GRADUATION_REQUEST_REJECTED: [STUDENT_PROGRAMS],
   GRADUATION_REQUEST_OUTDATED: [
     staff(['administrativo'], 'egresos-por-verificar'),
-    forRoles(['director'], withId(({ id }) => `/director/aprobaciones/egresos/${id}`, toPath('/director/aprobaciones/egresos'))),
+    forRoles(['director'], withId(({ id }) => `/aprobaciones/egresos/${id}`, toPath('/aprobaciones/egresos'))),
     STUDENT_PROGRAMS,
   ],
   DIRECTOR_APPROVAL_REQUEST_APPROVED: [staff(STAFF_INTAKE, 'alumnos'), SUBJECTS_TAB],
@@ -105,11 +105,11 @@ export const NOTIFICATION_DESTINATIONS = {
   ANNOUNCEMENT_UPDATED: [
     forRoles(['alumno', null], withId(({ id }) => `/alumno/inicio?aviso=${id}`, toPath('/alumno/inicio'))),
   ],
-  EXAM_BOARD_RESCHEDULED: [alumno('/alumno/mis-carreras?tab=mesas-de-examen'), docente('/docente/mesas-de-examen')],
-  EXAM_BOARD_CANCELED: [alumno('/alumno/mis-carreras?tab=mesas-de-examen'), docente('/docente/mesas-de-examen')],
+  EXAM_BOARD_RESCHEDULED: [alumno('/alumno/mis-carreras?tab=mesas-de-examen'), docente('/mesas-de-examen')],
+  EXAM_BOARD_CANCELED: [alumno('/alumno/mis-carreras?tab=mesas-de-examen'), docente('/mesas-de-examen')],
   GRADES_PUBLISHED: [STUDENT_GRADES],
   GRADE_CORRECTED: [STUDENT_GRADES],
-  GRADES_SUBMITTED_FOR_AUTHORIZATION: [forRoles(['director'], toPath('/director/aprobaciones/notas-por-publicar'))],
+  GRADES_SUBMITTED_FOR_AUTHORIZATION: [forRoles(['director'], toPath('/aprobaciones/notas-por-publicar'))],
   GRADES_RETURNED: [TEACHER_SECTIONS],
   PLAN_TRANSITION_BATCH_SUGGESTED: [],
   ENROLLMENT_PLAN_TRANSITIONED: [],
@@ -120,12 +120,12 @@ export const NOTIFICATION_DESTINATIONS = {
   ENROLLMENT_FEE_EXEMPTION_REVOKED: [PAYMENTS],
   LATE_PAYMENT_SETTINGS_CREATED: [PAYMENT_PROOF_BILLING],
   AUTHORIZATION_REQUESTED: [
-    forRoles(['administrativo'], withId(({ id }) => `/administrativo/aprobaciones/${id}`, toPath('/administrativo/aprobaciones'))),
-    forRoles(['director'], withId(({ id }) => `/director/aprobaciones/facturacion/${id}`, toPath('/director/aprobaciones/facturacion'))),
+    forRoles(['administrativo'], withId(({ id }) => `/aprobaciones/${id}`, toPath('/aprobaciones'))),
+    forRoles(['director'], withId(({ id }) => `/aprobaciones/facturacion/${id}`, toPath('/aprobaciones/facturacion'))),
   ],
   AUTHORIZATION_REQUEST_EXPIRED: [
-    forRoles(['administrativo'], toPath('/administrativo/aprobaciones')),
-    forRoles(['director'], toPath('/director/aprobaciones/facturacion')),
+    forRoles(['administrativo'], toPath('/aprobaciones')),
+    forRoles(['director'], toPath('/aprobaciones/facturacion')),
   ],
   CONFIGURATION_CHANGE_APPROVED: [billingStaff('precios')],
   CONFIGURATION_CHANGE_REJECTED: [billingStaff('precios')],
@@ -141,7 +141,7 @@ export const NOTIFICATION_DESTINATIONS = {
   INFORMATIVE_SESSION_CANCELLED: [INFORMATIVE_SESSIONS],
   INFORMATIVE_SESSION_CHANGED: [INFORMATIVE_SESSIONS],
   PROGRAM_APPLICATION_RECEIVED: [
-    forRoles(STAFF_INTAKE, withId(({ id, base }) => `/${base}/solicitudes-de-ingreso/${id}`, ({ base }) => `/${base}/solicitudes-de-ingreso`)),
+    forRoles(STAFF_INTAKE, withId(({ id }) => `/solicitudes-de-ingreso/${id}`, toPath('/solicitudes-de-ingreso'))),
   ],
   PROGRAM_ENROLLMENT_STALLED: [staff(STAFF_INTAKE, 'solicitudes-de-ingreso')],
   PAYMENT_LEFT_AS_ACCOUNT_CREDIT: [PAYMENTS, PAYMENT_PROOF_BILLING],
@@ -163,9 +163,9 @@ export const NOTIFICATION_DESTINATIONS = {
   MONTHLY_INVOICE_RUN_MISSED: [billingStaff('emision-mensual')],
   MONTHLY_INVOICE_ITEM_RETRIES_EXHAUSTED: [billingStaff('emision-mensual')],
   DRAFT_INVOICES_AWAITING_REVIEW: [
-    forRoles(STAFF_BILLING, withId(({ id, base }) => `/${base}/emision-mensual/${id}/borradores`, ({ base }) => `/${base}/emision-mensual`)),
+    forRoles(STAFF_BILLING, withId(({ id }) => `/emision-mensual/${id}/borradores`, toPath('/emision-mensual'))),
   ],
-  HOLIDAYS_MISSING_FOR_NEXT_YEAR: [forRoles(['administrativo'], toPath('/administrativo/feriados'))],
+  HOLIDAYS_MISSING_FOR_NEXT_YEAR: [forRoles(['administrativo'], toPath('/feriados'))],
   CLOSURE_APPROVED: [STUDENT_GRADES_TAB],
   CLOSURE_APPROVED_SUMMARY: [TEACHER_SECTIONS, CLOSURES],
   CLOSURE_REOPENED: [TEACHER_SECTIONS, CLOSURES, STUDENT_GRADES_TAB],

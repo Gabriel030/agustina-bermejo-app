@@ -16,7 +16,7 @@ describe('DirectorLayout', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Cobranza' }));
     await user.click(screen.getByRole('button', { name: /^Cobrar/ }));
-    expect(screen.getByRole('link', { name: 'Estados de cuenta' })).toHaveAttribute('href', '/director/facturacion');
+    expect(screen.getByRole('link', { name: 'Estados de cuenta' })).toHaveAttribute('href', '/facturacion');
   });
 
   it('offers the terms screen in the menu', async () => {
@@ -25,6 +25,6 @@ describe('DirectorLayout', () => {
 
     await user.click(screen.getByRole('button', { name: 'Oferta y calendario' }));
     await user.click(screen.getByRole('button', { name: /^Calendario/ }));
-    expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/director/periodos');
+    expect(screen.getByRole('link', { name: 'Períodos' })).toHaveAttribute('href', '/periodos');
   });
 });

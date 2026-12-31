@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { CargaInicial } from '@/pages/CargaInicial';
+import { appPath } from '@/lib/appPaths';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { isScreenGranted, needsPermissions } from '@/routes/permissionGating';
 
@@ -29,7 +30,7 @@ export function PermissionGate({ role, path, children }) {
           description="Tu rol no tiene permiso para usarla. Si lo necesitás, pedíselo a Dirección."
           action={
             <Button asChild variant="outline">
-              <Link to={`/${role}/inicio`}>Volver a Inicio</Link>
+              <Link to={appPath(role, 'inicio')}>Volver a Inicio</Link>
             </Button>
           }
         />

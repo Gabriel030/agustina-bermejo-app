@@ -14,7 +14,6 @@ import { describeError } from '@/api/describeError';
 import { formatearFecha } from '@/lib/comisiones';
 import { Button } from '@/components/ui/button';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
-import { useRoleBasePath } from '@/features/academic-structure';
 import {
   useApproveClosure,
   useExportClosure,
@@ -76,10 +75,9 @@ export function StaffClosureSheet({ role }) {
   const [pendingPublication, setPendingPublication] = useState(null);
   const closePrerequisites = useCallback(() => setPrerequisitesFor(null), []);
   const back = closureBackTarget(role, location.state?.from);
-  const basePath = useRoleBasePath();
   const { permissionCodes } = useMyPermissions();
   const canReadClassBook = permissionCodes?.has('attendance.read_section') ?? false;
-  const classBookPath = `${basePath}/libro-de-temas/${sectionId}${kind === 'COURSE' ? '?type=COURSE' : ''}`;
+  const classBookPath = `/libro-de-temas/${sectionId}${kind === 'COURSE' ? '?type=COURSE' : ''}`;
   const canManageExceptions = permissionCodes?.has('evaluation.manage_closure_exceptions') ?? false;
   const mutationPending = approve.isPending || reopen.isPending || grant.isPending || revoke.isPending;
 

@@ -6,8 +6,8 @@ import { classesToday } from '@/features/workspace/lib/todayClasses';
 
 const UNSENT_STATUS = 'DRAFT';
 const COURSE_KIND = 'COURSE';
-const SECTIONS_PATH = '/docente/mis-comisiones';
-const ATTENDANCE_PATH = '/docente/tomar-asistencia';
+const SECTIONS_PATH = '/mis-comisiones';
+const ATTENDANCE_PATH = '/tomar-asistencia';
 const PRIORITY = { overdueConfig: 1, unpublishedGrades: 2, unsentConfig: 4, todayAttendance: 5 };
 const SECTIONS_LINK_LABEL = 'Ver comisiones';
 

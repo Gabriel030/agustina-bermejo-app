@@ -16,6 +16,8 @@ import {
 } from '@/test/mocks/teacherAttendanceHandlers';
 import { ClassBookPage } from '@/features/attendance/pages/ClassBookPage';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 
 const API = 'http://localhost:8080';

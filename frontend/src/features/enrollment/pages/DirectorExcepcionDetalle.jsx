@@ -17,7 +17,7 @@ import {
 import { formatearFecha } from '@/lib/comisiones';
 import { ESTADO_TRAMITE_LABEL, TIPO_EXCEPCION_LABEL, decisionErrorMessage, isAlreadyDecided, MIN_REJECTION_REASON_LENGTH } from '@/lib/aprobaciones';
 
-const EXCEPTIONS_TRAY = '/director/aprobaciones/excepciones';
+const EXCEPTIONS_TRAY = '/aprobaciones/excepciones';
 
 export function DirectorExcepcionDetalle() {
   const { id } = useParams();

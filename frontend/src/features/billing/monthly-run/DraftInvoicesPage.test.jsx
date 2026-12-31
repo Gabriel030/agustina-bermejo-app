@@ -317,7 +317,7 @@ describe('review banner in the monthly run page', () => {
     renderWithProviders(<MonthlyRunPage />, { route: '/director/emision-mensual' });
 
     expect(await screen.findByText('Los borradores de Noviembre 2026 esperan revisión')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Revisar borradores' })).toHaveAttribute('href', '/director/emision-mensual/7/borradores');
+    expect(screen.getByRole('link', { name: 'Revisar borradores' })).toHaveAttribute('href', '/emision-mensual/7/borradores');
     expect(screen.getByText('En revisión')).toBeInTheDocument();
   });
 });

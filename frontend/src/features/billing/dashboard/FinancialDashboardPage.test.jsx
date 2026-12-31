@@ -9,6 +9,8 @@ import { FinancialDashboardPage } from './FinancialDashboardPage';
 import { currentMonth, formatPointsDelta, rangeFor, shiftMonth } from './dashboardMetrics';
 import { permissionsOf } from '@/test/mocks/rolePermissions';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 vi.mock('recharts', async (importOriginal) => {
   const original = await importOriginal();
   return { ...original, ResponsiveContainer: ({ children }) => cloneElement(children, { width: 640, height: 260 }) };

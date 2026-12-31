@@ -15,7 +15,7 @@ const ALL = 'ALL';
 const PAGE_SIZE = 20;
 const TYPE_FILTERS = ['SCHOLARSHIP', 'COHORT_PROMOTION', 'ANNUAL_UPFRONT', 'INDIVIDUAL'];
 
-function buildColumns(roleBase) {
+function buildColumns() {
   return [
     {
       id: 'student',
@@ -25,7 +25,7 @@ function buildColumns(roleBase) {
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col text-left">
           <Link
-            to={`/${roleBase}/alumnos/${row.original.studentId}?view=financiero`}
+            to={`/alumnos/${row.original.studentId}?view=financiero`}
             className="font-semibold text-ink hover:underline focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
           >
             {row.original.studentName ?? `Alumno ${row.original.studentId}`}
@@ -59,7 +59,7 @@ function buildColumns(roleBase) {
   ];
 }
 
-export function GrantedDiscountsTab({ roleBase }) {
+export function GrantedDiscountsTab() {
   const [status, setStatus] = useState(ALL);
   const [type, setType] = useState(ALL);
   const [page, setPage] = useState(1);
@@ -70,7 +70,7 @@ export function GrantedDiscountsTab({ roleBase }) {
     size: PAGE_SIZE,
   });
   const navigate = useNavigate();
-  const columns = useMemo(() => buildColumns(roleBase), [roleBase]);
+  const columns = useMemo(() => buildColumns(), []);
   const filtering = status !== ALL || type !== ALL;
   const totalPages = Math.max(1, Math.ceil((query.data?.totalElements ?? 0) / PAGE_SIZE));
 
@@ -106,7 +106,7 @@ export function GrantedDiscountsTab({ roleBase }) {
         columns={columns}
         data={query.data?.items}
         getRowId={(discount) => String(discount.id)}
-        onRowClick={(item) => navigate(`/${roleBase}/alumnos/${item.studentId}?view=financiero`)}
+        onRowClick={(item) => navigate(`/alumnos/${item.studentId}?view=financiero`)}
         isLoading={query.isLoading}
         isError={query.isError}
         onRetry={() => query.refetch()}

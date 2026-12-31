@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import { rolePrefix } from '@/lib/appPaths';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
-import { pagesFor } from '@/routes/roleMenu';
+import { menuItemsFor, pagesFor } from '@/routes/roleMenu';
 import { firstRealPage, hasRealScreen, pageLabel, visibleMenuItems } from '@/routes/menuAccess';
 
 let currentRole = 'DOCENTE';
@@ -60,19 +61,19 @@ describe('menuAccess', () => {
     const hrefs = (await screen
       .findAllByRole('link', {}, { timeout: 10000 }))
       .map((link) => link.getAttribute('href'))
-      .filter((href) => href?.startsWith(`/${role}/`));
+      .filter((href) => menuItemsFor(role).some((item) => item.to.split('?')[0] === href?.split('?')[0]));
 
     expect(hrefs.length).toBeGreaterThan(0);
     hrefs.forEach((href) => {
-      expect(hasRealScreen(role, href.slice(`/${role}/`.length).split('?')[0])).toBe(true);
+      expect(hasRealScreen(role, href.slice(rolePrefix(role).length + 1).split('?')[0])).toBe(true);
     });
   });
 });
 
 describe('visibleMenuItems with permissions', () => {
   const items = [
-    { to: '/director/inicio', label: 'Inicio' },
-    { to: '/director/permisos', label: 'Roles y permisos' },
+    { to: '/inicio', label: 'Inicio' },
+    { to: '/permisos', label: 'Roles y permisos' },
   ];
 
   it('drops the items whose permission is missing and keeps unmapped ones', () => {

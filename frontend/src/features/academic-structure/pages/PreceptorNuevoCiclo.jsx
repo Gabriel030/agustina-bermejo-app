@@ -1,6 +1,5 @@
 import { Notice } from '@/components/Notice';
 import { useId, useReducer, useState } from 'react';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
@@ -84,10 +83,10 @@ function leadInstructorName(section) {
   return section.instructors?.find((i) => i.role === 'LEAD')?.name ?? 'Sin titular';
 }
 
-function cycleDetailPath(basePath, tipo, programaId, cursoId) {
+function cycleDetailPath(tipo, programaId, cursoId) {
   return tipo === 'programa'
-    ? `${basePath}/oferta-academica/carreras/${programaId}`
-    : `${basePath}/oferta-academica/cursos/${cursoId}`;
+    ? `/oferta-academica/carreras/${programaId}`
+    : `/oferta-academica/cursos/${cursoId}`;
 }
 
 function estadoInicial() {
@@ -189,7 +188,6 @@ function CreatedCyclePeriod({ state, dispatch }) {
 }
 
 function Paso1Periodo({ state, dispatch, onCycleCreated }) {
-  const basePath = useRoleBasePath();
   const { data: terminos, isLoading: loadingTerminos, isError: terminosFailed, refetch: refetchTerminos } = useTerminos();
   const { data: programas, isLoading: loadingProgramas, isError: programasFailed, refetch: refetchProgramas } = useProgramas();
   const { data: cursos, isLoading: loadingCursos, isError: cursosFailed, refetch: refetchCursos } = useCursos();
@@ -286,7 +284,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
           {error.alreadyInProgress && (
             <>
               {' '}
-              <Link to={cycleDetailPath(basePath, state.tipo, state.programaId, state.cursoId)} className="font-medium underline">
+              <Link to={cycleDetailPath(state.tipo, state.programaId, state.cursoId)} className="font-medium underline">
                 {state.tipo === 'programa' ? 'Ir a la carrera' : 'Ir al curso'}
               </Link>
             </>
@@ -576,7 +574,6 @@ function Paso2Comisiones({ state, dispatch }) {
 }
 
 function Paso3Resumen({ state, dispatch }) {
-  const basePath = useRoleBasePath();
   const navigate = useNavigate();
   const submitCiclo = useSubmitCiclo();
   const [error, setError] = useState(null);
@@ -586,7 +583,7 @@ function Paso3Resumen({ state, dispatch }) {
   function handleSubmit() {
     setError(null);
     submitCiclo.mutate(state.cicloId, {
-      onSuccess: () => navigate(cycleDetailPath(basePath, state.tipo, state.programaId, state.cursoId)),
+      onSuccess: () => navigate(cycleDetailPath(state.tipo, state.programaId, state.cursoId)),
       onError: (err) => setError(SUBMIT_ERROR_MESSAGES[err.code] ?? 'No se pudo enviar a aprobación. Probá de nuevo.'),
     });
   }
@@ -666,7 +663,6 @@ function CycleWizard({ resumedCycle, onCycleCreated }) {
 }
 
 function ResumedCycleGate({ cycleId, onCycleCreated }) {
-  const basePath = useRoleBasePath();
   const { data: cycle, isLoading, isError } = useCycle(cycleId);
 
   if (isLoading) return <Skeleton className="h-[200px] w-full rounded-control" />;
@@ -684,7 +680,7 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
           title={NOT_EDITABLE_MESSAGE}
           action={
             <Button variant="outline" asChild>
-              <Link to={cycleDetailPath(basePath, cycle.programId ? 'programa' : 'curso', cycle.programId, cycle.courseId)}>
+              <Link to={cycleDetailPath(cycle.programId ? 'programa' : 'curso', cycle.programId, cycle.courseId)}>
                 Ver el ciclo
               </Link>
             </Button>
@@ -697,7 +693,6 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
 }
 
 export function PreceptorNuevoCiclo() {
-  const basePath = useRoleBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
   const [initialCycleId] = useState(() => searchParams.get('cicloId'));
 
@@ -706,7 +701,7 @@ export function PreceptorNuevoCiclo() {
   }
 
   return (
-    <PageContainer title="Alta de ciclo académico" back={{ to: `${basePath}/oferta-academica`, label: 'Oferta académica' }}>
+    <PageContainer title="Alta de ciclo académico" back={{ to: '/oferta-academica', label: 'Oferta académica' }}>
       <div className="flex flex-col gap-5">
         {initialCycleId
           ? <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />

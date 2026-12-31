@@ -100,7 +100,7 @@ export function PriceDetailPage() {
   const names = useOfferNames();
   const cancel = useCancelPriceVersion();
   const [cancelling, setCancelling] = useState(false);
-  const listPath = `/${roleBase}/precios`;
+  const listPath = '/precios';
   const price = (prices.data ?? []).find((item) => String(item.priceId) === priceId);
 
   if (prices.isLoading) {

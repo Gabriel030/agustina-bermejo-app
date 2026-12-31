@@ -67,7 +67,7 @@ describe('StaffSectionAnnouncements', () => {
     renderList('director');
     await userEvent.click(await screen.findByRole('link', { name: 'Quién lo abrió de Material de la unidad 3' }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/director/oferta-academica/ciclos/15/comisiones/31/avisos/2');
+    expect(screen.getByTestId('location')).toHaveTextContent('/oferta-academica/ciclos/15/comisiones/31/avisos/2');
   });
 
   it('shows the empty state when the section has no announcements', async () => {

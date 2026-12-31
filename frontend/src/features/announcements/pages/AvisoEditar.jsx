@@ -64,7 +64,7 @@ export function AvisoEditar() {
         ? `Se tildó solo porque cambiaste ${unirCambios(cambios)}.`
         : 'Viene destildada: los cambios de texto o categoría no generan notificación.';
 
-  const volverA = `/docente/mis-comisiones/${sectionId}?tab=avisos${esCurso ? '&type=COURSE' : ''}`;
+  const volverA = `/mis-comisiones/${sectionId}?tab=avisos${esCurso ? '&type=COURSE' : ''}`;
 
   if (isError) {
     return (

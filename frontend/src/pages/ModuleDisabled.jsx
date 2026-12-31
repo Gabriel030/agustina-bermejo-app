@@ -1,3 +1,4 @@
+import { appPath } from '@/lib/appPaths';
 import { Lock } from 'lucide-react';
 import { Link } from "react-router-dom";
 import { PageContainer } from "@/components/PageContainer";
@@ -15,7 +16,7 @@ export function ModuleDisabled({ role }) {
           description="Si lo necesitás, consultalo con quien administra tu instituto."
           action={
             <Button asChild variant="outline">
-              <Link to={`/${role}/inicio`}>Volver a Inicio</Link>
+              <Link to={appPath(role, 'inicio')}>Volver a Inicio</Link>
             </Button>
           }
         />

@@ -2,10 +2,8 @@ import { Link } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatPeriod } from './monthlyRunLabels';
-import { useStaffBasePath } from './useStaffBasePath';
 
 export function RunReviewBanner({ period, run }) {
-  const base = useStaffBasePath();
   if (run?.status !== 'AWAITING_REVIEW') return null;
   return (
     <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-warning/40 bg-warning-bg p-4 text-sm text-ink">
@@ -17,7 +15,7 @@ export function RunReviewBanner({ period, run }) {
         </div>
       </div>
       <Button asChild variant="outline">
-        <Link to={`${base}/emision-mensual/${run.id}/borradores`}>Revisar borradores</Link>
+        <Link to={`/emision-mensual/${run.id}/borradores`}>Revisar borradores</Link>
       </Button>
     </div>
   );

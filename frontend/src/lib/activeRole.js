@@ -30,9 +30,15 @@ export function selectableRoles(roles = []) {
   return sortRoles(instituteRoles.length ? instituteRoles : roles);
 }
 
-export function resolveActiveRole({ roles = [], urlSegment, lastRole }) {
-  const fromUrl = urlSegment?.toUpperCase();
+export function roleOfSegment(segment) {
+  const role = segment?.toUpperCase();
+  return ROLE_ORDER.includes(role) || role === PLATFORM_ROLE ? role : null;
+}
+
+export function resolveActiveRole({ roles = [], urlSegment, tabRole, lastRole }) {
+  const fromUrl = roleOfSegment(urlSegment);
   if (fromUrl && roles.includes(fromUrl)) return fromUrl;
+  if (tabRole && roles.includes(tabRole)) return tabRole;
   if (lastRole && roles.includes(lastRole)) return lastRole;
   return selectableRoles(roles)[0] ?? null;
 }
@@ -74,6 +80,24 @@ export function writeLastRole(userId, role) {
 
 export function clearLastRole(userId) {
   safeRemove(lastRoleKey(userId));
+}
+
+const TAB_ROLE_KEY = 'activeRole.tab';
+
+export function readTabRole() {
+  try {
+    return sessionStorage.getItem(TAB_ROLE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function writeTabRole(role) {
+  try {
+    sessionStorage.setItem(TAB_ROLE_KEY, role);
+  } catch {
+    return;
+  }
 }
 
 export function readAskAlways(userId) {

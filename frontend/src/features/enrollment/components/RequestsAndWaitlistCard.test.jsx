@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -7,6 +7,8 @@ import {
   CourseRequestsAndWaitlistCard,
   ProgramRequestsAndWaitlistCard,
 } from '@/features/enrollment/components/RequestsAndWaitlistCard';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 
@@ -56,18 +58,18 @@ describe('RequestsAndWaitlistCard', () => {
     server.use(http.get(`${API}/course-withdrawal-requests`, () => HttpResponse.json([REQUEST])));
 
     renderWithProviders(<CourseRequestsAndWaitlistCard courseId="10" />, {
-      route: '/administrativo/gestion-academica/cursos/10',
+      route: '/gestion-academica/cursos/10',
     });
 
     expect(await screen.findByText('Alumna Uno')).toBeInTheDocument();
     expect(screen.getByText('5')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver en Bajas de curso' })).toHaveAttribute(
       'href',
-      '/administrativo/inscripciones/bajas-de-curso?courseId=10',
+      '/inscripciones/bajas-de-curso?courseId=10',
     );
     expect(screen.getByRole('link', { name: 'Ver lista de espera' })).toHaveAttribute(
       'href',
-      '/administrativo/inscripciones/listas-de-espera/COURSE/10',
+      '/inscripciones/listas-de-espera/COURSE/10',
     );
   });
 
@@ -85,14 +87,14 @@ describe('RequestsAndWaitlistCard', () => {
     server.use(http.get(`${API}/waitlists/programs/2`, () => HttpResponse.json({ waiting: 4, sectionIds: [8] })));
 
     renderWithProviders(<ProgramRequestsAndWaitlistCard programId="2" />, {
-      route: '/administrativo/gestion-academica/carreras/2',
+      route: '/gestion-academica/carreras/2',
     });
 
     expect(await screen.findByText('4')).toBeInTheDocument();
     expect(screen.queryByText('Solicitudes de ingreso pendientes')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver lista de espera' })).toHaveAttribute(
       'href',
-      '/administrativo/inscripciones/listas-de-espera?programId=2',
+      '/inscripciones/listas-de-espera?programId=2',
     );
   });
 

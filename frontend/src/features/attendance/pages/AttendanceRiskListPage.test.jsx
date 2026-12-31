@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -10,6 +10,9 @@ import { useCompactViewport, restoreViewport } from '@/test/compactViewport';
 import { errorBody } from '@/test/fixtures/errors';
 import { attendanceRiskCount, attendanceRiskItem, attendanceRiskPage } from '@/test/fixtures/attendanceRisk';
 import { AttendanceRiskListPage } from './AttendanceRiskListPage';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const API = 'http://localhost:8080';
 const LIST_URL = `${API}/analytics/attendance-risk`;
@@ -40,11 +43,12 @@ function mockListing({ items = [attendanceRiskItem()], totalElements, count = at
   return listRequests;
 }
 
-function renderPage(role = 'director', route = `/${role}/asistencia/en-riesgo`) {
+function renderPage(role = 'director', route = `/asistencia/en-riesgo`) {
+  writeTabRole(role.toUpperCase());
   return renderWithProviders(
     <>
       <Routes>
-        <Route path="/:role/asistencia/en-riesgo" element={<AttendanceRiskListPage />} />
+        <Route path="/asistencia/en-riesgo" element={<AttendanceRiskListPage />} />
       </Routes>
       <LocationProbe />
     </>,
@@ -58,11 +62,12 @@ afterEach(() => {
 
 describe('AttendanceRiskListPage', () => {
   it.each(['director', 'administrativo', 'subdirector', 'preceptor'])('linksEachStudentToTheirDetailForThe%sRole', async (role) => {
+    writeTabRole(role.toUpperCase());
     mockListing();
-    renderPage(role, `/${role}/asistencia/en-riesgo`);
+    renderPage(role, `/asistencia/en-riesgo`);
 
     const link = await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
-    expect(link).toHaveAttribute('href', `/${role}/alumnos/31`);
+    expect(link).toHaveAttribute('href', `/alumnos/31`);
   });
 
   it('showsPercentagesWithoutDecimalsAndTheClassCountAsText', async () => {
@@ -124,7 +129,7 @@ describe('AttendanceRiskListPage', () => {
 
   it('readsTheSortAndTheProgramFromTheUrlAndSendsThem', async () => {
     const requests = mockListing();
-    renderPage('director', '/director/asistencia/en-riesgo?sort=LAST_CLASS&descending=true&programId=7&page=2');
+    renderPage('director', '/asistencia/en-riesgo?sort=LAST_CLASS&descending=true&programId=7&page=2');
 
     await screen.findByRole('link', { name: 'Ver detalle de Gómez, Lucía, Matemática I' });
 
@@ -170,7 +175,7 @@ describe('AttendanceRiskListPage', () => {
 
     await userEvent.click(await screen.findByText('Matemática I'));
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/director/alumnos/31'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/alumnos/31'));
   });
 
   it('saysNobodyIsAtRiskWhenTheListingIsEmptyWithoutFilters', async () => {
@@ -182,12 +187,12 @@ describe('AttendanceRiskListPage', () => {
 
   it('offersToClearFiltersWhenTheFilteredListingIsEmpty', async () => {
     mockListing({ items: [] });
-    renderPage('director', '/director/asistencia/en-riesgo?status=NEAR_LIMIT');
+    renderPage('director', '/asistencia/en-riesgo?status=NEAR_LIMIT');
 
     expect(await screen.findByText('No hay alumnos con estos filtros')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/director\/asistencia\/en-riesgo$/));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/asistencia\/en-riesgo$/));
   });
 
   it('explainsForbiddenAccessWithALinkBackToHome', async () => {
@@ -195,7 +200,7 @@ describe('AttendanceRiskListPage', () => {
     renderPage();
 
     expect(await screen.findByText('No tenés permiso para ver este listado')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ir a Inicio' })).toHaveAttribute('href', '/director/inicio');
+    expect(screen.getByRole('link', { name: 'Ir a Inicio' })).toHaveAttribute('href', '/inicio');
   });
 
   it('retriesTheListingAfterAServerError', async () => {

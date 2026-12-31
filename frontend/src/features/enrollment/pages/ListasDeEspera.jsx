@@ -8,7 +8,6 @@ import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { WAITLIST_FULL_LIST_SIZE, useProgramWaitlistSummary, useWaitlists } from '@/features/enrollment/hooks/useWaitlists';
 import { WAITLIST_KIND_LABEL, expiryUrgency, waitlistPath } from '@/features/enrollment/lib/waitlist';
 import { formatearFecha } from '@/lib/comisiones';
@@ -120,7 +119,6 @@ function initialColumnFilters(searchParams) {
 
 export function ListasDeEspera() {
   const navigate = useNavigate();
-  const basePath = useReviewBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
   const programId = searchParams.get('programId');
   const programQueues = useProgramWaitlistSummary(programId);
@@ -178,7 +176,7 @@ export function ListasDeEspera() {
           caption="Listas de espera"
           columnFilters={columnFilters}
           onColumnFiltersChange={setColumnFilters}
-          onRowClick={(queue) => navigate(`${basePath}/${waitlistPath(queue.kind, queue.id)}`)}
+          onRowClick={(queue) => navigate(`/${waitlistPath(queue.kind, queue.id)}`)}
           emptyState={
             activeFilters > 0 ? (
               <EmptyState variant="filtered" title="Ninguna lista coincide" description="Probá quitar algún filtro." onClearFilters={clearFilters} />

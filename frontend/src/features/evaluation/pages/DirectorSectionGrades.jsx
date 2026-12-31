@@ -9,14 +9,14 @@ export function DirectorSectionGrades() {
   const { data: sections } = useCicloSecciones(cycleId);
   const kind = cycle?.courseId ? 'COURSE' : 'PROGRAM';
   const offeringName = cycle?.courseId ? cycle.courseName : cycle?.programName;
-  const offeringPath = cycle?.courseId ? `/director/oferta-academica/cursos/${cycle.courseId}` : `/director/oferta-academica/carreras/${cycle?.programId}`;
+  const offeringPath = cycle?.courseId ? `/oferta-academica/cursos/${cycle.courseId}` : `/oferta-academica/carreras/${cycle?.programId}`;
   const section = sections?.find((candidate) => String(candidate.id) === String(sectionId));
   const breadcrumb = [
-    { label: 'Oferta académica', to: '/director/oferta-academica' },
+    { label: 'Oferta académica', to: '/oferta-academica' },
     ...(cycle
       ? [
           { label: offeringName, to: offeringPath },
-          { label: cycle.termName, to: `/director/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/inscriptos` },
+          { label: cycle.termName, to: `/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/inscriptos` },
           { label: 'Notas' },
         ]
       : []),
