@@ -151,7 +151,9 @@ class RegistrationFlowTest extends AbstractIntegrationTest {
         course.setTerm(term);
         course.setCapacity(capacity);
         course.setIsActive(StatusType.ACTIVE);
-        return courseRepository.save(course);
+        Course saved = courseRepository.save(course);
+        openEditionFor(saved);
+        return saved;
     }
 
     @Autowired

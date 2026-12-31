@@ -1,5 +1,7 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.dto.UpdateCourseRequest;
+import com.red_escuela.backend.academicstructure.service.CourseService;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.testsupport.AsyncNotifications;
 import com.red_escuela.backend.testsupport.CourseEditionFixtures;
@@ -69,6 +71,9 @@ class CourseEnrollmentServiceTest extends AbstractIntegrationTest {
 
     @Autowired
     private CourseEditionAvailabilityReader availabilityReader;
+
+    @Autowired
+    private CourseService courseService;
 
     @Autowired
     private CourseEnrollmentWaitlistExpiryJob waitlistExpiryJob;
@@ -240,6 +245,31 @@ class CourseEnrollmentServiceTest extends AbstractIntegrationTest {
         assertThat(response.isRegistrationOpen()).isFalse();
         assertThat(response.getFull()).isFalse();
         assertThat(response.getOpenEditions()).isEmpty();
+    }
+
+    @Test
+    void changingTheCourseRegistrationWindowReachesOnlyTheUnclosedEditionsThatSharedIt() {
+        LocalDateTime opens = LocalDateTime.of(2026, 2, 1, 0, 0);
+        LocalDateTime closes = LocalDateTime.of(2026, 2, 28, 23, 59);
+        LocalDateTime newCloses = LocalDateTime.of(2026, 3, 31, 23, 59);
+        Term term = persistTerm(LocalDateTime.now().plusMonths(1));
+        Course course = persistCourse(term, null, null);
+        course.setRegistrationStart(opens);
+        course.setRegistrationEnd(closes);
+        Long shared = persistEditionWithWindow(course, term, opens, closes);
+        Long own = persistEditionWithWindow(course, term, opens, closes.plusDays(5));
+        Long closed = persistEditionWithWindow(course, term, opens, closes);
+        academicOfferingCycleRepository.findById(closed).orElseThrow().setStatus(AcademicOfferingCycleStatus.CLOSED);
+
+        courseService.update(course.getId(), new UpdateCourseRequest(null, null, null, null, null, null, null, newCloses));
+
+        assertThat(registrationEndOf(shared)).isEqualTo(newCloses);
+        assertThat(registrationEndOf(own)).isEqualTo(closes.plusDays(5));
+        assertThat(registrationEndOf(closed)).isEqualTo(closes);
+    }
+
+    private LocalDateTime registrationEndOf(Long editionId) {
+        return academicOfferingCycleRepository.findById(editionId).orElseThrow().getCoursePeriod().getRegistrationEnd();
     }
 
     @Test

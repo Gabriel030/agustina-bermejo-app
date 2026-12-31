@@ -1,5 +1,11 @@
 package com.red_escuela.backend.enrollment.service;
 
+import org.springframework.dao.PessimisticLockingFailureException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
@@ -12,7 +18,6 @@ import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.events.CourseCapacityChangedEvent;
-import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
 import com.red_escuela.backend.academicstructure.events.CourseSectionCapacityChangedEvent;
 import com.red_escuela.backend.academicstructure.events.SectionCapacityChangedEvent;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
@@ -128,16 +133,56 @@ class WaitlistCapacityChangeListenerAtomicityIT extends AbstractIntegrationTest 
     }
 
     @Test
-    void courseCapacityIncreaseWhoseListenerFailsRevertsTheCapacityChange() {
-        Long courseId = seedCourse();
-        Long unknownCourseId = courseId + 1_000_000;
+    void courseCapacityIncreaseWhoseListenerFailsRevertsTheCapacityChange() throws Exception {
+        SeededCourseWaiting seeded = seedCourseWithOneWaitingStudent();
+        CountDownLatch holding = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        ExecutorService holder = Executors.newSingleThreadExecutor();
+        try {
+            Future<?> holderTransaction = holder.submit(() -> inOneTransaction(() -> {
+                jdbcTemplate.queryForList("select id from academic_offering_cycle where id = ? for update", seeded.editionId());
+                holding.countDown();
+                awaitQuietly(release);
+            }));
+            assertThat(holding.await(10, TimeUnit.SECONDS)).isTrue();
 
-        assertThatThrownBy(() -> inOneTransaction(() -> {
-            raiseCourseCapacity(courseId);
-            eventPublisher.publishEvent(CourseCapacityChangedEvent.of(unknownCourseId, 1, 2));
-        })).isInstanceOf(CourseNotFoundException.class);
+            assertThatThrownBy(() -> inOneTransaction(() -> {
+                jdbcTemplate.execute("set local lock_timeout = '300ms'");
+                entityManager.find(Course.class, seeded.courseId()).setCapacity(2);
+                entityManager.flush();
+                eventPublisher.publishEvent(CourseCapacityChangedEvent.of(seeded.courseId(), 1, 2));
+            })).isInstanceOf(PessimisticLockingFailureException.class);
+            release.countDown();
+            holderTransaction.get(10, TimeUnit.SECONDS);
+        } finally {
+            release.countDown();
+            holder.shutdownNow();
+        }
 
-        assertThat(capacityOf("course", courseId)).isEqualTo(1);
+        assertThat(capacityOf("course", seeded.courseId())).isEqualTo(1);
+    }
+
+    private static void awaitQuietly(CountDownLatch latch) {
+        try {
+            latch.await(30, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private SeededCourseWaiting seedCourseWithOneWaitingStudent() {
+        SeededCourseWaiting[] seeded = new SeededCourseWaiting[1];
+        inOneTransaction(() -> {
+            CycleTestFixtures fixtures = new CycleTestFixtures(entityManager);
+            Course course = course(fixtures);
+            courseEnrollment(fixtures, course, EnrollmentStatus.WAITLISTED);
+            entityManager.flush();
+            seeded[0] = new SeededCourseWaiting(course.getId(), openEditionFor(course));
+        });
+        return seeded[0];
+    }
+
+    private record SeededCourseWaiting(Long courseId, Long editionId) {
     }
 
     @Test
