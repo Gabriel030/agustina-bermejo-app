@@ -12,11 +12,11 @@ import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { DataTable } from '@/components/table/DataTable';
 import { useMiInscripcion, useDarmeDeBajaDeMateria } from '@/features/enrollment';
-import { useNotasDeMateria, EvaluationDatesSection } from '@/features/evaluation';
+import { useNotasDeMateria, EvaluationDatesSection, GradeProjectionCard } from '@/features/evaluation';
 import { COLUMNAS_NOTAS, TIPO_NOTA_LABEL, mapearNotasAColumnas } from '@/lib/notas';
 import { SeccionAsistencia } from '@/features/attendance';
 
-const ESTADOS_QUE_ADMITEN_BAJA = new Set(['ENROLLED', 'IN_PROGRESS']);
+const ESTADOS_EN_CURSADA = new Set(['ENROLLED', 'IN_PROGRESS']);
 
 const BADGE_ESTADO = {
   REGULAR: { label: 'Cursada regular', tone: 'success', Icon: Flag },
@@ -112,7 +112,7 @@ export function AlumnoMateriaDetalle() {
   }
 
   const badge = BADGE_ESTADO[inscripcion.status] ?? ESTADO_DESCONOCIDO;
-  const puedeDarseDeBaja = ESTADOS_QUE_ADMITEN_BAJA.has(inscripcion.status);
+  const enCursada = ESTADOS_EN_CURSADA.has(inscripcion.status);
   const { columnas, extras } = mapearNotasAColumnas(notas);
   const emptyGrades = <EmptyState title="Todavía no hay notas cargadas." />;
   const gradeRows = COLUMNAS_NOTAS.filter((columna) => columnas[columna.key] != null).map((columna) => ({
@@ -159,7 +159,7 @@ export function AlumnoMateriaDetalle() {
         </span>
       }
       action={
-        puedeDarseDeBaja && (
+        enCursada && (
           <Button variant="destructive" className="h-11 px-4" onClick={openWithdrawDialog}>
             Darme de baja
           </Button>
@@ -184,6 +184,8 @@ export function AlumnoMateriaDetalle() {
       <SeccionAsistencia sectionEnrollmentId={id} />
 
       <EvaluationDatesSection sectionEnrollmentId={id} />
+
+      {enCursada && <GradeProjectionCard sectionEnrollmentId={id} />}
 
       <Card className="flex flex-col gap-4 p-5">
         <h2 className="flex items-center gap-2 font-heading text-size-15 font-semibold text-ink">

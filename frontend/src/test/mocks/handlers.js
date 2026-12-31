@@ -986,6 +986,9 @@ export const handlers = [
   http.get(`${API}/me/course-section-evaluation-configs`, () => HttpResponse.json([])),
   http.get(`${API}/course-section-evaluation-configs`, () => HttpResponse.json([])),
   http.get(`${API}/me/section-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/me/section-enrollments/:id/grade-projection`, () =>
+    HttpResponse.json({ state: 'NO_DATA', hasFinal: false, courseworkCount: 0, goals: [] }),
+  ),
   http.post(`${API}/me/section-enrollments/:id/change-section`, async ({ params, request }) => {
     const { newSectionId } = await request.json().catch(() => ({}));
     return HttpResponse.json(sectionEnrollment({ id: Number(params.id), sectionId: newSectionId ?? 1 }));
