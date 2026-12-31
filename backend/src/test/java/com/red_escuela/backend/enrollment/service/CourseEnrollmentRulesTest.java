@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.api.PricedOfferingFinder;
 import com.red_escuela.backend.shared.module.DebtBlockContext;
 import com.red_escuela.backend.shared.module.DebtBlockGuardPort;
 import com.red_escuela.backend.shared.module.DebtBlockOverride;
@@ -59,6 +60,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static org.mockito.Mockito.lenient;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -108,11 +110,17 @@ class CourseEnrollmentRulesTest {
     private Student student;
     private Course course;
 
+    private static PricedOfferingFinder pricedOfferingFinder() {
+        PricedOfferingFinder finder = mock(PricedOfferingFinder.class);
+        lenient().when(finder.isCoursePriced(any())).thenReturn(true);
+        return finder;
+    }
+
     @BeforeEach
     void setUp() {
         service = new CourseEnrollmentService(courseEnrollmentRepository, studentFinder, studentEnrollmentEligibility, courseCatalogFinder,
                 sectionFinder, subEnrollmentRepository, studentRoleGranter, enrollmentDebtGuard, withdrawalDateResolver,
-                withdrawalBillingPort, new CatalogAvailabilityGuard(), sectionClosureGuard, CLOCK, waitlistPromoter, debtBlockGuard,
+                withdrawalBillingPort, new CatalogAvailabilityGuard(pricedOfferingFinder()), sectionClosureGuard, CLOCK, waitlistPromoter, debtBlockGuard,
                 mock(CourseWithdrawalRequestResolver.class));
         Person person = new Person();
         person.setId(70L);

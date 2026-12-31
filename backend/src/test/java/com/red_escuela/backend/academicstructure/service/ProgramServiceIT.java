@@ -51,7 +51,7 @@ class ProgramServiceIT extends AbstractIntegrationTest {
     void authenticateAStaffMember() {
         Person staff = new CycleTestFixtures(entityManager).person();
         entityManager.flush();
-        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staff.getId().toString(), null));
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staff.getId().toString(), null, "ROLE_DIRECTOR"));
     }
 
     @AfterEach

@@ -86,7 +86,7 @@ class PriceReadControllerIT extends AbstractIntegrationTest {
         directorPersonId = director.getId();
         directorToken = jwtService.generateAccessToken(director);
         administrativeToken = tokenWithRole("ADMINISTRATIVO");
-        String response = mockMvc.perform(post("/programs").header("Authorization", "Bearer " + administrativeToken).contentType(MediaType.APPLICATION_JSON)
+        String response = mockMvc.perform(post("/programs").header("Authorization", "Bearer " + tokenWithRole("DIRECTOR")).contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("name", "Carrera de lectura " + System.nanoTime(), "totalYears", 3, "totalCreditsRequired", 100,
                                 "price", Map.of("amount", 100000, "currency", "ARS"), "enrollmentFeeAmount", Map.of("amount", 50000, "currency", "ARS")))))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();

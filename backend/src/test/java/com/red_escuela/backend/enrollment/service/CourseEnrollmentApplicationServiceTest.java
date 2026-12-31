@@ -287,13 +287,14 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void requestingWithPaymentWithoutConfiguredPriceRevisionFails() {
+    @org.junit.jupiter.api.Tag("D-275")
+    void requestingWithPaymentWithoutAnEffectivePriceIsRejected() {
         Student student = persistStudent("82000003");
         Course course = persistCourse(20);
         entityManager.flush();
 
         assertThatThrownBy(() -> courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey()))
-                .isInstanceOf(com.red_escuela.backend.billing.pricing.exception.NoEffectivePriceException.class);
+                .isInstanceOf(CourseNotAvailableException.class);
     }
 
     private void persistCourseEnrollment(Student student, Course course, EnrollmentStatus status) {

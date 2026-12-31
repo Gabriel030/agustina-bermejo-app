@@ -39,7 +39,7 @@ class ProgramDeactivationTest {
         enrollmentActivityPort = mock(CurriculumPlanEnrollmentActivityPort.class);
         auditTrail = mock(AuditTrail.class);
         programService = new ProgramService(programRepository, null, null, null, null, null, enrollmentActivityPort,
-                auditTrail);
+                auditTrail, null);
         program = new Program();
         program.setStatus(StatusType.ACTIVE);
         when(programRepository.findById(PROGRAM_ID)).thenReturn(Optional.of(program));
