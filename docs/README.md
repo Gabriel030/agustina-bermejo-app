@@ -107,6 +107,12 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e78-web-publica-fase-4-checkout.md](specs/e78-web-publica-fase-4-checkout.md) | E78: sitio público, fase 4, checkout con Mercado Pago (spec, sin código) | borrador |
 | [e78-web-publica-fase-5-migracion.md](specs/e78-web-publica-fase-5-migracion.md) | E78: sitio público, fase 5, migración desde WordPress y corte (spec, sin código) | borrador |
 | [e78-web-publica-fase-6-checkout-plataforma.md](specs/e78-web-publica-fase-6-checkout-plataforma.md) | E78: sitio público, fase 6, checkout dentro de la plataforma (spec, sin código) | borrador |
+| [e79-web-datos-plan.md](specs/e79-web-datos-plan.md) | E79: datos para la web propia, plan de implementación (spec, sin código) | borrador |
+| [e79-web-datos-fase-1-credencial-y-catalogo.md](specs/e79-web-datos-fase-1-credencial-y-catalogo.md) | E79: web propia, fase 1, clave de servicio y catálogo de solo lectura (spec, sin código) | borrador |
+| [e79-web-datos-fase-2-contenido-de-ficha.md](specs/e79-web-datos-fase-2-contenido-de-ficha.md) | E79: web propia, fase 2, contenido de la ficha web (spec, sin código) | borrador |
+| [e79-web-datos-fase-3-web-con-copia.md](specs/e79-web-datos-fase-3-web-con-copia.md) | E79: web propia, fase 3, la web consume el catálogo y guarda copia (spec, sin código) | borrador |
+| [e79-web-datos-fase-4-consultas.md](specs/e79-web-datos-fase-4-consultas.md) | E79: web propia, fase 4, consultas y «Avisame» (spec, sin código) | borrador |
+| [e79-web-datos-fase-5-paginas-y-menu.md](specs/e79-web-datos-fase-5-paginas-y-menu.md) | E79: web propia, fase 5, páginas, menú y novedades (spec, sin código) | borrador |
 
 ## Release (`docs/release/`)
 
