@@ -4,6 +4,7 @@ import com.red_escuela.backend.billing.configuration.service.BillingConfiguratio
 import com.red_escuela.backend.billing.api.EnrollmentPaymentStandingQuery;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
+import com.red_escuela.backend.billing.invoice.domain.InvoiceIssuingReason;
 import com.red_escuela.backend.billing.entity.PaymentPlanCadence;
 import com.red_escuela.backend.billing.entity.PaymentPlanSelection;
 import com.red_escuela.backend.billing.planning.domain.CourseInvoicePlanningFacts;
@@ -16,9 +17,12 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class CourseInvoicePlanningContextLoader {
@@ -52,12 +56,21 @@ public class CourseInvoicePlanningContextLoader {
         List<Invoice> recurring = invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(enrollmentId).stream()
                 .filter(i -> i.getFeeType() == FeeType.MONTHLY_INSTALLMENT && !i.getPrimaryLine().getChargeKeyReleased()).toList();
         Set<YearMonth> periods = recurring.stream().map(Invoice::getPeriod).collect(Collectors.toSet());
-        long inTerm = recurring.stream().filter(i -> enrollment.termContains(i.getPeriod())).count();
         boolean suspended = standingQuery.findStandingOfCourseEnrollment(enrollment.id())
                 .map(standing -> standing.status().stopsBilling()).orElse(false);
         CourseInvoicePlanningFacts facts = new CourseInvoicePlanningFacts(enrollmentId, month, today, enrollment.status() == EnrollmentStatus.ENROLLED, suspended,
-                selection != null, cadence, selection == null ? null : selection.getEffectiveFrom(), selection == null ? null : selection.getScopeMonths(),
-                enrollment::termContains, enrollment.durationMonths(), periods, inTerm, configurationReader.courseTermsEffectiveOn(enrollment.courseId(), today).monthlyInstallmentDueDays(), issueDate);
+                selection != null, cadence, selection == null ? null : firstUpfrontPeriod(selection.getEffectiveFrom(), enrollment, recurring), selection == null ? null : selection.getScopeMonths(),
+                enrollment::termContains, enrollment.durationMonths(), periods, recurring.size(), configurationReader.courseTermsEffectiveOn(enrollment.courseId(), today).monthlyInstallmentDueDays(), issueDate);
         return new CourseContext(facts, selection, enrollment);
+    }
+
+    private static YearMonth firstUpfrontPeriod(YearMonth selectedFrom, CourseEnrollmentBilling enrollment, List<Invoice> recurring) {
+        Stream<YearMonth> afterAdmission = recurring.stream()
+                .filter(i -> i.getIssuingReason() == InvoiceIssuingReason.COURSE_ADMISSION)
+                .map(i -> i.getPeriod().plusMonths(1));
+        return Stream.concat(Stream.of(selectedFrom, enrollment.termStart()), afterAdmission)
+                .filter(Objects::nonNull)
+                .max(Comparator.naturalOrder())
+                .orElse(null);
     }
 }

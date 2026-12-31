@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.api.CourseEditionDatesView;
 import com.red_escuela.backend.academicstructure.api.CourseEditionView;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
@@ -26,6 +27,7 @@ import com.red_escuela.backend.shared.module.DebtBlockOverride;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Map;
@@ -80,7 +82,7 @@ public class CourseEnrollmentApplicationService {
         debtBlockGuard.verifyAllowedWhilePaying(studentId, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL,
                 receipt == null || receipt.olderInvoiceIds() == null ? List.of() : receipt.olderInvoiceIds());
 
-        CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId());
+        CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId(), courseStartOf(edition.id()));
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(student);
         application.setCourse(course);
@@ -112,7 +114,8 @@ public class CourseEnrollmentApplicationService {
             return enrollment;
         }
         Course course = enrollment.getCourse();
-        Long invoiceId = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId()).invoiceId();
+        Long invoiceId = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId(),
+                courseStartOf(enrollment.getAcademicOfferingCycleId())).invoiceId();
         if (invoiceId == null) {
             return enrollment;
         }
@@ -125,6 +128,10 @@ public class CourseEnrollmentApplicationService {
         application.setCourseEnrollment(enrollment);
         courseEnrollmentApplicationRepository.save(application);
         return enrollment;
+    }
+
+    private LocalDate courseStartOf(Long editionId) {
+        return courseCatalogFinder.findEditionDates(editionId).map(CourseEditionDatesView::startDate).orElse(null);
     }
 
     private void attachReceiptStatus(CourseEnrollmentApplication application, CourseReceiptStatusView receiptStatus) {

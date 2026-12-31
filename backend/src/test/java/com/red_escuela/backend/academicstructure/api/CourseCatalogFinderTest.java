@@ -112,4 +112,24 @@ class CourseCatalogFinderTest {
         assertThat(finder.findCourseIdsWithWaitlistDeadlinePassed(NOW.toLocalDate().plusDays(40))).containsExactly(1L);
         assertThat(finder.findCourseIdsWithWaitlistDeadlinePassed(LocalDate.of(2026, 5, 10))).isEmpty();
     }
+
+    @Test
+    void earliestOpenEditionStartIgnoresClosedAndUndatedEditions() {
+        AcademicOfferingCycle closed = datedEdition(8L, LocalDate.of(2026, 6, 1), NOW.minusDays(1));
+        AcademicOfferingCycle later = datedEdition(9L, LocalDate.of(2026, 10, 1), null);
+        AcademicOfferingCycle sooner = datedEdition(10L, LocalDate.of(2026, 8, 1), null);
+        AcademicOfferingCycle undated = datedEdition(11L, null, null);
+        when(courseRepository.findById(3L)).thenReturn(Optional.of(course(3L, null, null, null)));
+        when(cycleRepository.findByCourseIdAndStatusOrderById(3L, AcademicOfferingCycleStatus.APPROVED))
+                .thenReturn(List.of(closed, later, sooner, undated));
+        List.of(later, sooner, undated).forEach(edition -> when(cycleRepository.findById(edition.getId())).thenReturn(Optional.of(edition)));
+
+        assertThat(finder.findEarliestOpenEditionStart(3L, NOW)).contains(LocalDate.of(2026, 8, 1));
+    }
+
+    private static AcademicOfferingCycle datedEdition(Long id, LocalDate start, LocalDateTime closes) {
+        AcademicOfferingCycle edition = edition(id, null, null, closes);
+        edition.setCoursePeriod(new CourseEditionPeriod(start, null, null, closes));
+        return edition;
+    }
 }

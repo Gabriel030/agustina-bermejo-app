@@ -28,7 +28,7 @@ public record CourseInvoicePlanningFacts(Long enrollmentId, YearMonth month, Loc
 
     public CourseInvoicePlanningFacts withIssuedPeriods(Set<YearMonth> additionalPeriods) {
         Set<YearMonth> merged = new HashSet<>(issuedPeriods);
-        long added = additionalPeriods.stream().filter(period -> merged.add(period) && termContains.test(period)).count();
+        long added = additionalPeriods.stream().filter(period -> merged.add(period)).count();
         return new CourseInvoicePlanningFacts(enrollmentId, month, today, enrolled, suspendedOrWithdrawn, hasPaymentPlan, cadence, upfrontFrom,
                 upfrontScopeMonths, termContains, durationMonths, merged, issuedInTerm + added, recurringFeeDueDays, issueDate);
     }

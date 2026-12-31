@@ -16,11 +16,11 @@ public record CourseEnrollmentBilling(Long id, Long studentId, Long courseId, Cu
         return !period.isBefore(termStart) && !period.isAfter(termEnd);
     }
 
-    public boolean canGenerateInvoice(YearMonth period, long invoicesGeneratedInTerm) {
-        return termContains(period) && (durationMonths == null || invoicesGeneratedInTerm < durationMonths);
+    public boolean canGenerateInvoice(YearMonth period, long invoicesGenerated) {
+        return termContains(period) && (durationMonths == null || invoicesGenerated < durationMonths);
     }
 
-    public Integer remainingInvoices(long invoicesGeneratedInTerm) {
-        return durationMonths == null ? null : durationMonths - (int) invoicesGeneratedInTerm;
+    public Integer remainingInvoices(long invoicesGenerated) {
+        return durationMonths == null ? null : durationMonths - (int) invoicesGenerated;
     }
 }

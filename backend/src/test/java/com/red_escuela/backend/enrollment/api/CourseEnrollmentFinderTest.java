@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
@@ -26,6 +27,8 @@ class CourseEnrollmentFinderTest {
 
     @Mock
     private CourseEnrollmentRepository courseEnrollmentRepository;
+    @Mock
+    private CourseCatalogFinder courseCatalogFinder;
     @InjectMocks
     private CourseEnrollmentFinder finder;
 
