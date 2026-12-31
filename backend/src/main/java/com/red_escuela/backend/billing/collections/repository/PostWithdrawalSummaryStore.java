@@ -29,7 +29,6 @@ public class PostWithdrawalSummaryStore {
             join invoice_line l on l.%2$s = e.id
             join invoice i on i.id = l.invoice_id
             where e.status = 'WITHDRAWN'
-              and e.withdrawn_by_person_id is not null
               and e.withdrawal_effective_date is not null
               and e.withdrawal_effective_date < :summaryMonth
               and i.document_status = 'ISSUED'

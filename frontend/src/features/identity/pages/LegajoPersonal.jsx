@@ -210,6 +210,7 @@ export function LegajoPersonal() {
       <DarDeBajaPersonalModal
         open={bajaOpen}
         onClose={() => setBajaOpen(false)}
+        personId={id}
         nombre={nombre}
         onConfirmar={() =>
           withdrawMutation.mutate(undefined, {

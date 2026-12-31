@@ -13,6 +13,7 @@ import { DocumentField } from '@/components/DocumentField';
 import { validateDocument } from '@/lib/documentType';
 import { Dialog, DialogContent, DialogHeader, DialogFooter } from '@/components/ui/dialog';
 import { Stepper } from '@/components/Stepper';
+import { EmailVerificationNotice } from '@/features/enrollment/components/EmailVerificationNotice';
 import { useAuth } from '@/context/AuthContext';
 import { useMyModules } from '@/hooks/useMyModules';
 import {
@@ -152,6 +153,7 @@ function estadoInicial({ tipo }) {
     visitados: [pasosDe(tipo)[0].key],
     enviando: false,
     error: null,
+    emailUnverified: false,
     exito: false,
     estadoInscripcion: null,
   };
@@ -171,11 +173,13 @@ function reducer(state, action) {
     case 'SET_DOCUMENTO':
       return { ...state, documentos: { ...state.documentos, [action.tipo]: action.file } };
     case 'IR_A_PASO':
-      return { ...state, paso: action.paso, error: null, visitados: marcarVisitado(state, action.paso) };
+      return { ...state, paso: action.paso, error: null, emailUnverified: false, visitados: marcarVisitado(state, action.paso) };
     case 'ENVIANDO':
-      return { ...state, enviando: true, error: null };
+      return { ...state, enviando: true, error: null, emailUnverified: false };
     case 'ERROR':
       return { ...state, enviando: false, error: action.message };
+    case 'EMAIL_UNVERIFIED':
+      return { ...state, enviando: false, emailUnverified: true };
     case 'EXITO':
       return { ...state, enviando: false, exito: true, estadoInscripcion: action.estadoInscripcion ?? null };
     default:
@@ -319,6 +323,10 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
 
       dispatch({ type: 'EXITO', estadoInscripcion: tipo === 'curso' ? resultado?.courseEnrollmentStatus : null });
     } catch (err) {
+      if (err.code === 'EMAIL_NOT_VERIFIED') {
+        dispatch({ type: 'EMAIL_UNVERIFIED' });
+        return;
+      }
       const fallo = tipo === 'curso' && !MENSAJES_ERROR_INSCRIPCION[err.code] ? receiptSubmissionFailure(err) : null;
       if (fallo) setErroresDeComprobante(fallo.fieldErrors);
       dispatch({
@@ -539,6 +547,8 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
             </div>
           )}
 
+          {tipo === 'carrera' && state.emailUnverified && <EmailVerificationNotice />}
+
           {tipo === 'carrera' && state.error && (
             <Notice tone="danger" role="alert">{state.error}</Notice>
           )}
@@ -611,6 +621,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
 
           <BankAccountDetails />
 
+          {state.emailUnverified && <EmailVerificationNotice />}
           {state.error && <Notice tone="danger" role="alert">{state.error}</Notice>}
 
           <div className="flex flex-wrap items-center justify-between gap-2">

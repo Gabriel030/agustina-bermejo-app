@@ -1,5 +1,7 @@
 package com.red_escuela.backend.notification.delivery.domain;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -14,6 +16,11 @@ public final class EmailDispatchPlanner {
             Comparator.comparingInt(PlannedDispatch::priority).thenComparingLong(PlannedDispatch::deliveryId);
 
     public EmailDispatchPlan planFor(List<DispatchCandidate> candidates, LocalDate dispatchDate, LocalDate nextBusinessDay, int remainingCapacity) {
+        return planFor(candidates, dispatchDate, nextBusinessDay, remainingCapacity, Map.of(), Map.of());
+    }
+
+    public EmailDispatchPlan planFor(List<DispatchCandidate> candidates, LocalDate dispatchDate, LocalDate nextBusinessDay, int remainingCapacity,
+                                     Map<Long, String> capScopeByDelivery, Map<String, Integer> remainingByScope) {
         Objects.requireNonNull(dispatchDate, "dispatchDate");
         Objects.requireNonNull(nextBusinessDay, "nextBusinessDay");
         if (!nextBusinessDay.isAfter(dispatchDate)) {
@@ -35,10 +42,22 @@ public final class EmailDispatchPlanner {
             timely.add(dispatchOf(candidate.deliveryId(), dispatchDate, kept, dropped));
         }
         List<PlannedDispatch> ordered = timely.stream().sorted(MOST_URGENT_FIRST).toList();
-        int cutoff = Math.min(remainingCapacity, ordered.size());
-        List<PlannedDispatch> deferred = ordered.subList(cutoff, ordered.size()).stream()
-                .map(dispatch -> dispatchOf(dispatch.deliveryId(), nextBusinessDay, dispatch.keptItems(), dispatch.droppedItems())).toList();
-        return new EmailDispatchPlan(ordered.subList(0, cutoff), deferred, discards);
+        List<PlannedDispatch> sent = new ArrayList<>();
+        List<PlannedDispatch> deferred = new ArrayList<>();
+        Map<String, Integer> leftByScope = new HashMap<>(remainingByScope);
+        for (PlannedDispatch dispatch : ordered) {
+            String scope = capScopeByDelivery.get(dispatch.deliveryId());
+            boolean fitsScope = scope == null || leftByScope.getOrDefault(scope, 0) > 0;
+            if (sent.size() < remainingCapacity && fitsScope) {
+                sent.add(dispatch);
+                if (scope != null) {
+                    leftByScope.merge(scope, -1, Integer::sum);
+                }
+            } else {
+                deferred.add(dispatchOf(dispatch.deliveryId(), nextBusinessDay, dispatch.keptItems(), dispatch.droppedItems()));
+            }
+        }
+        return new EmailDispatchPlan(sent, deferred, discards);
     }
 
     private static PlannedDispatch dispatchOf(long deliveryId, LocalDate scheduledFor, List<DispatchItem> kept, List<DispatchItem> dropped) {

@@ -28,6 +28,8 @@ public interface PreceptorAssignmentRepository extends JpaRepository<PreceptorAs
 
     List<PreceptorAssignment> findByCourseSectionIdIn(Collection<Long> courseSectionIds);
 
+    int countByPersonId(Long personId);
+
     boolean existsByPersonIdAndSubjectSectionId(Long personId, Long subjectSectionId);
 
     boolean existsByPersonIdAndCourseSectionId(Long personId, Long courseSectionId);

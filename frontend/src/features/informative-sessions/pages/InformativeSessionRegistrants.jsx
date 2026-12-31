@@ -23,6 +23,10 @@ function normalizeText(value) {
   return String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
 
+function hasStarted(session) {
+  return session?.status === 'SCHEDULED' && new Date(session.scheduledAt).getTime() <= Date.now();
+}
+
 function LoadingState() {
   return (
     <div className="flex flex-col gap-3" aria-busy="true">
@@ -38,7 +42,7 @@ function CancelledNotice({ session }) {
   const reason = session.cancellationReason;
   return (
     <Notice tone="warning" icon={TriangleAlert} role="status" title="Reunión cancelada">
-      {reason ? `Motivo: «${reason}»` : 'Sin motivo registrado.'}
+      {reason ? `Motivo: «${reason}»` : 'Sin motivo registrado.'} No se registra asistencia.
     </Notice>
   );
 }
@@ -75,6 +79,7 @@ export function InformativeSessionRegistrants() {
     [sessions.upcoming, sessions.past, sessions.cancelled, id],
   );
   const canResend = useMemo(() => sessions.upcoming.some((candidate) => candidate.id === id), [sessions.upcoming, id]);
+  const canRecordAttendance = hasStarted(session);
   const programName = programs?.find((program) => program.id === session?.relatedProgramId)?.name;
   const list = useMemo(() => registrants.data ?? [], [registrants.data]);
   const searchTerm = search.trim();
@@ -121,10 +126,13 @@ export function InformativeSessionRegistrants() {
         {session.status === 'CANCELLED' && <CancelledNotice session={session} />}
         <SessionSummary session={session} programName={programName} />
         <EmailNotice session={session} canResend={canResend} list={list} />
+        {session.status === 'SCHEDULED' && !canRecordAttendance && (
+          <p className="text-size-12 text-ink-soft">La asistencia se puede marcar desde que empieza la reunión.</p>
+        )}
         {list.length > 0 && (
           <TableToolbar search={search} onSearchChange={setSearch} searchLabel="Buscar inscriptos" searchPlaceholder="Buscar por nombre o correo" />
         )}
-        <RegistrantsList key={searchTerm} sessionId={id} registrants={visible} canResend={canResend} emptyState={emptyState} />
+        <RegistrantsList key={searchTerm} sessionId={id} registrants={visible} canResend={canResend} canRecordAttendance={canRecordAttendance} emptyState={emptyState} />
       </>
     );
   }

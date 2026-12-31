@@ -246,4 +246,41 @@ describe('InformativeSessionRegistrants', () => {
     expect(screen.queryByRole('button', { name: /^Reenviar enlace/ })).not.toBeInTheDocument();
     expect(screen.queryByText('La reunión ya se realizó')).not.toBeInTheDocument();
   });
+
+  it('recordsAttendanceOnceTheSessionStarted', async () => {
+    const bodies = [];
+    stub({ scheduled: [pastSession] });
+    server.use(http.put(`${API}/informative-sessions/5/registrants/11/attendance`, async ({ request }) => {
+      bodies.push(await request.json());
+      return new HttpResponse(null, { status: 204 });
+    }));
+    renderPage(5);
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Asistió Lucía Fernández' }));
+
+    await waitFor(() => expect(bodies).toEqual([{ attended: true }]));
+  });
+
+  it('doesNotOfferAttendanceBeforeTheSessionStarts', async () => {
+    stub();
+    renderPage();
+
+    await screen.findByText('Lucía Fernández');
+
+    expect(screen.queryByRole('checkbox', { name: /Asistió/ })).not.toBeInTheDocument();
+  });
+
+  it('passesARegistrantToTheProspects', async () => {
+    const passed = [];
+    stub();
+    server.use(http.post(`${API}/informative-sessions/1/registrants/11/prospect`, () => {
+      passed.push(11);
+      return new HttpResponse(null, { status: 204 });
+    }));
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pasar a interesado a Lucía Fernández' }));
+
+    await waitFor(() => expect(passed).toEqual([11]));
+  });
 });

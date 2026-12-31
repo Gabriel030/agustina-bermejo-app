@@ -1,5 +1,8 @@
 package com.red_escuela.backend.notification.delivery.specialist;
 
+import com.red_escuela.backend.notification.delivery.domain.ScopedDispatchSettings;
+import com.red_escuela.backend.notification.delivery.domain.EmailDispatchWindow;
+import java.time.LocalTime;
 import com.red_escuela.backend.notification.delivery.domain.DeliveryCategory;
 import com.red_escuela.backend.notification.delivery.domain.DeliveryChannel;
 import com.red_escuela.backend.notification.delivery.domain.DeliveryStatus;
@@ -71,14 +74,26 @@ public class EmailDispatchPlanRecorder {
                 stillApplicable.put(delivery.getId(), delivery);
             }
         }
+        LocalTime now = LocalTime.now(clock);
         List<DispatchCandidate> candidates = new ArrayList<>();
+        Map<Long, String> capScopeByDelivery = new HashMap<>();
+        Map<String, Integer> capByScope = new HashMap<>();
         for (NotificationDelivery delivery : locked) {
-            if (stillApplicable.containsKey(delivery.getId())) {
-                candidates.add(new DispatchCandidate(delivery.getId(), itemsOf(delivery)));
+            if (!stillApplicable.containsKey(delivery.getId())) {
+                continue;
             }
+            Optional<ScopedDispatchSettings> scoped = dispatchSource.scopedSettingsOf(delivery, today);
+            if (!scoped.map(ScopedDispatchSettings::window).orElse(settings.window()).isOpenAt(now)) {
+                continue;
+            }
+            scoped.filter(found -> found.capScope() != null).ifPresent(found -> {
+                capScopeByDelivery.put(delivery.getId(), found.capScope());
+                capByScope.put(found.capScope(), found.dailyCap());
+            });
+            candidates.add(new DispatchCandidate(delivery.getId(), itemsOf(delivery)));
         }
         int remaining = remainingCapacityOn(today, settings.dailyCap());
-        EmailDispatchPlan plan = planner.planFor(candidates, today, nextBusinessDay, remaining);
+        EmailDispatchPlan plan = planner.planFor(candidates, today, nextBusinessDay, remaining, capScopeByDelivery, remainingByScope(today, capByScope));
         plan.toDiscard().forEach(discard -> stillApplicable.get(discard.deliveryId()).discard(discard.reason()));
         for (PlannedDispatch deferral : plan.toDefer()) {
             stillApplicable.get(deferral.deliveryId()).deferTo(DeliveryStatusReason.DAILY_CAP_REACHED, deferral.scheduledFor(),
@@ -99,6 +114,12 @@ public class EmailDispatchPlanRecorder {
         log.info("Planificacion de despacho fecha={} candidatos={} cupoRestante={} aEnviar={} diferidos={} descartados={} suprimidos={} recortados={}",
                 today, locked.size(), remaining, plan.toSend().size(), plan.toDefer().size(), plan.toDiscard().size(), suppressed, trimmed);
         return List.copyOf(toSend);
+    }
+
+    public Optional<EmailDispatchWindow> ownWindowOf(Long deliveryId, LocalDate today) {
+        return transactionTemplate.execute(status -> deliveryRepository.findById(deliveryId)
+                .flatMap(delivery -> dispatchSource.scopedSettingsOf(delivery, today))
+                .map(ScopedDispatchSettings::window));
     }
 
     public boolean suppressBeforeSending(Long deliveryId, LocalDate today) {
@@ -130,6 +151,19 @@ public class EmailDispatchPlanRecorder {
             return items;
         }
         return List.of(new DispatchItem("delivery:" + delivery.getId(), NEVER_DUE, false, delivery.getPriority()));
+    }
+
+    private Map<String, Integer> remainingByScope(LocalDate today, Map<String, Integer> capByScope) {
+        if (capByScope.isEmpty()) {
+            return Map.of();
+        }
+        Instant from = today.atStartOfDay(clock.getZone()).toInstant();
+        Instant until = today.plusDays(1).atStartOfDay(clock.getZone()).toInstant();
+        Map<String, Integer> remaining = new HashMap<>(capByScope);
+        deliveryRepository.findSentBetween(DeliveryChannel.EMAIL, DeliveryCategory.COLLECTION_REMINDER, SENT, from, until).forEach(sent ->
+                dispatchSource.scopedSettingsOf(sent, today).map(ScopedDispatchSettings::capScope)
+                        .ifPresent(scope -> remaining.computeIfPresent(scope, (key, left) -> Math.max(0, left - 1))));
+        return remaining;
     }
 
     private int remainingCapacityOn(LocalDate today, int dailyCap) {

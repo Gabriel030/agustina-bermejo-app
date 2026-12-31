@@ -1,5 +1,6 @@
 package com.red_escuela.backend.notification.delivery.specialist;
 
+import com.red_escuela.backend.notification.delivery.domain.ScopedDispatchSettings;
 import com.red_escuela.backend.notification.delivery.domain.DeliveryContent;
 import com.red_escuela.backend.notification.delivery.domain.DispatchItem;
 import com.red_escuela.backend.notification.delivery.entity.NotificationDelivery;
@@ -14,6 +15,10 @@ public interface EmailDispatchSource {
     List<DispatchItem> itemsOf(NotificationDelivery delivery);
 
     Optional<DeliveryContent> contentWithoutItems(NotificationDelivery delivery, Set<String> itemKeys);
+
+    default Optional<ScopedDispatchSettings> scopedSettingsOf(NotificationDelivery delivery, LocalDate date) {
+        return Optional.empty();
+    }
 
     Optional<String> suppressionReasonOf(NotificationDelivery delivery);
 
