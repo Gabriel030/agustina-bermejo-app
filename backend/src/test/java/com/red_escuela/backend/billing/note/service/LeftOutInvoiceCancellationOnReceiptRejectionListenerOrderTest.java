@@ -36,7 +36,8 @@ class LeftOutInvoiceCancellationOnReceiptRejectionListenerOrderTest {
     private final BillingOperationPipeline pipeline = mock(BillingOperationPipeline.class);
     private final CancelInvoiceOperation operation = mock(CancelInvoiceOperation.class);
     private final LeftOutInvoiceCancellationOnReceiptRejectionListener listener =
-            new LeftOutInvoiceCancellationOnReceiptRejectionListener(invoices, invoiceAccess, withdrawalFacts, accountService, pipeline, operation, discountConsumption);
+            new LeftOutInvoiceCancellationOnReceiptRejectionListener(invoices, new LeftOutOfWithdrawalPlanner(invoiceAccess, withdrawalFacts), accountService, pipeline, operation, discountConsumption,
+                    mock(CancelInvoicesAfterWithdrawalOperation.class));
 
     @Test
     void theEnrollmentsOfTheAppliedDiscountsAreLockedFirstThenTheAccountThenTheInvoiceAndOnlyThenTheEnrollmentIsRead() {

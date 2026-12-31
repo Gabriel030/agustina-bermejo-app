@@ -159,6 +159,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `GRADE_ITEM_TYPE_NOT_PUBLISHABLE` | no | `GradeItemTypeNotPublishableException` | evaluation |
 | `GRADE_PUBLICATION_SLOT_INCOMPLETE` | no | `GradePublicationSlotIncompleteException` | evaluation |
 | `GRADE_ROUNDING_YEAR_IN_THE_PAST` | no | `GradeRoundingYearInThePastException` | evaluation |
+| `GUARDIAN_EMAIL_SAME_AS_STUDENT` | no | `GuardianEmailSameAsStudentException` | identity |
 | `GUARDIAN_REQUIRED_FOR_MINOR` | no | `GuardianRequiredForMinorException` | identity |
 | `IDEMPOTENCY_KEY_INVALID` | no | `IdempotencyKeyInvalidException` | billing |
 | `IMPORT_CONFIRMATION_INVALID` | no | `ImportConfirmationInvalidException` | dataimport |
@@ -404,6 +405,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_ENROLLMENT_NOT_FOUND` | no | `CourseEnrollmentNotFoundException` | enrollment |
 | `COURSE_NOT_FOUND` | no | `CourseNotFoundException` | academicstructure |
 | `COURSE_SUBJECT_NOT_FOUND` | no | `CourseSubjectNotFoundException` | academicstructure |
+| `COURSE_WITHDRAWAL_REQUEST_NOT_FOUND` | no | `CourseWithdrawalRequestNotFoundException` | enrollment |
 | `CREDIT_NOTE_INVOICE_NOT_FOUND` | no | `CreditNoteInvoiceNotFoundException` | billing |
 | `CURRICULUM_PLAN_MAPPING_NOT_FOUND` | no | `CurriculumPlanMappingNotFoundException` | academicstructure |
 | `CURRICULUM_PLAN_NOT_FOUND` | no | `CurriculumPlanNotFoundException` | academicstructure |
@@ -608,6 +610,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_CYCLE_NOT_READY` | no | `CourseCycleNotReadyException` | academicstructure |
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
+| `COURSE_WITHDRAWAL_ALREADY_REQUESTED` | no | `CourseWithdrawalAlreadyRequestedException` | enrollment |
+| `COURSE_WITHDRAWAL_NOT_REQUESTABLE` | no | `CourseWithdrawalNotRequestableException` | enrollment |
+| `COURSE_WITHDRAWAL_REQUEST_ALREADY_RESOLVED` | no | `CourseWithdrawalRequestAlreadyResolvedException` | enrollment |
 | `CREDIT_NOTE_DIRECTOR_APPROVAL_REQUIRED` | no | `CreditNoteDirectorApprovalRequiredException` | billing |
 | `CREDIT_NOTE_DISTRIBUTION_MISMATCH` | no | `CreditNoteDistributionMismatchException` | billing |
 | `CREDIT_NOTE_EXCEEDS_CREDITABLE_AMOUNT` | no | `CreditNoteExceedsCreditableAmountException` | billing |
@@ -1317,6 +1322,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-subjects/{id}/deactivate` | `CourseSubjectController#deactivate` |
 | POST | `/course-subjects/{id}/syllabus/draft-from-current` | `CourseSubjectSyllabusController#createDraftFromCurrent` |
 | POST | `/course-subjects/{id}/syllabus/publish` | `CourseSubjectSyllabusController#publish` |
+| POST | `/course-withdrawal-requests/{id}/confirm` | `CourseWithdrawalRequestController#confirm` |
+| POST | `/course-withdrawal-requests/{id}/reject` | `CourseWithdrawalRequestController#reject` |
 | POST | `/courses` | `CourseController#create` |
 | POST | `/courses/{id}/activate` | `CourseController#reactivate` |
 | POST | `/courses/{id}/deactivate` | `CourseController#deactivate` |
@@ -1421,7 +1428,9 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/avatar` | `PersonController#uploadAvatar` |
 | POST | `/me/calendar/feed/token` | `MeCalendarFeedController#rotateMyCalendarFeedToken` |
 | POST | `/me/certificate-exceptions` | `MeCertificateExceptionController#request` |
+| POST | `/me/course-enrollments/{id}/withdrawal-requests` | `MeCourseWithdrawalRequestController#create` |
 | POST | `/me/course-section-evaluation-configs/{courseSectionId}/submit` | `MeSectionEvaluationConfigController#submitCourseSectionForApproval` |
+| POST | `/me/course-withdrawal-requests/{id}/cancel` | `MeCourseWithdrawalRequestController#cancel` |
 | POST | `/me/debt-block-exception-requests` | `MeDebtBlockExceptionRequestController#requestException` |
 | POST | `/me/documents/{type}` | `MeOwnDocumentController#generate` |
 | POST | `/me/email-verification/resend` | `OwnEmailVerificationController#resend` |

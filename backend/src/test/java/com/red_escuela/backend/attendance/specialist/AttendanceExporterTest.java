@@ -4,6 +4,7 @@ import com.red_escuela.backend.attendance.dto.AttendanceHistoryResponse;
 import com.red_escuela.backend.attendance.dto.RosterEntryResponse;
 import com.red_escuela.backend.attendance.dto.ExportedAttendanceFile;
 import com.red_escuela.backend.shared.domain.Percentage;
+import com.red_escuela.backend.shared.export.ExportPersonalDataVisibility;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -44,9 +45,11 @@ class AttendanceExporterTest {
     private AttendanceHistoryBuilder historyBuilder;
     @Mock
     private SectionRosterBuilder rosterBuilder;
+    @Mock
+    private ExportPersonalDataVisibility exportPersonalDataVisibility;
 
     private AttendanceExporter service() {
-        return new AttendanceExporter(sectionAccess, historyBuilder, rosterBuilder);
+        return new AttendanceExporter(sectionAccess, historyBuilder, rosterBuilder, exportPersonalDataVisibility);
     }
 
     private static AttendanceHistoryResponse history() {
@@ -171,6 +174,7 @@ class AttendanceExporterTest {
 
     @Test
     void absenceReportExportsDniAbsencesAndDashesForMissingValues() throws IOException {
+        when(exportPersonalDataVisibility.currentActorSeesPersonalData()).thenReturn(true);
         when(rosterBuilder.buildForProgramSection(SECTION_ID)).thenReturn(rawRoster());
         when(rosterBuilder.sortByAbsences(rawRoster(), null)).thenReturn(report());
 
@@ -182,6 +186,19 @@ class AttendanceExporterTest {
                 List.of("Ana Perez", "30111222", "-", "-", "4", "1", "66.7%", "66.7%"),
                 List.of("Beto Gomez", "-", "-", "-", "0", "0", "-", "-"));
         verifyNoInteractions(historyBuilder);
+    }
+
+    @Test
+    void absenceReportOmitsDniWithoutThePersonalDataPermission() throws IOException {
+        when(rosterBuilder.buildForCourseSection(SECTION_ID)).thenReturn(rawRoster());
+        when(rosterBuilder.sortByAbsences(rawRoster(), null)).thenReturn(report());
+
+        ExportedAttendanceFile file = service().exportCourseSection(SECTION_ID, INSTRUCTOR_ID, "absence-report", XLSX, null);
+
+        assertThat(sheetRows(file)).containsExactly(
+                List.of("Alumno", "Intento", "Cohorte", "Inasistencias", "Por justificar", "% Inasistencia", "% Asistencia"),
+                List.of("Ana Perez", "-", "-", "4", "1", "66.7%", "66.7%"),
+                List.of("Beto Gomez", "-", "-", "0", "0", "-", "-"));
     }
 
     @Test

@@ -14,6 +14,7 @@ const SolicitudesDeIngreso = lazyPage(() => import('@/features/enrollment/pages/
 const SolicitudDeIngresoDetalle = lazyPage(() => import('@/features/enrollment/pages/SolicitudDeIngresoDetalle'), 'SolicitudDeIngresoDetalle');
 const ListasDeEspera = lazyPage(() => import('@/features/enrollment/pages/ListasDeEspera'), 'ListasDeEspera');
 const ListaDeEsperaDetalle = lazyPage(() => import('@/features/enrollment/pages/ListaDeEsperaDetalle'), 'ListaDeEsperaDetalle');
+const BajasDeCurso = lazyPage(() => import('@/features/enrollment/pages/BajasDeCurso'), 'BajasDeCurso');
 const ReunionesInformativas = lazyPage(() => import('@/features/enrollment/pages/ReunionesInformativas'), 'ReunionesInformativas');
 const PadronAlumnos = lazyPage(() => import('@/features/identity/pages/PadronAlumnos'), 'PadronAlumnos');
 import { Navigate } from 'react-router-dom';
@@ -40,6 +41,7 @@ export const routes = {
     { roles: ['preceptor', 'administrativo'], path: 'solicitudes-de-ingreso/:id', permission: 'enrollment.read_program_applications', trail: PAGE_TRAIL, element: <SolicitudDeIngresoDetalle /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'inscripciones/listas-de-espera', permission: 'enrollment.read_waitlists', trail: PAGE_TRAIL, element: <ListasDeEspera /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'inscripciones/listas-de-espera/:kind/:id', permission: 'enrollment.read_waitlists', trail: PAGE_TRAIL, element: <ListaDeEsperaDetalle /> },
+    { roles: ['preceptor', 'administrativo', 'director'], path: 'inscripciones/bajas-de-curso', permission: 'enrollment.read_course_enrollments', trail: PAGE_TRAIL, element: <BajasDeCurso /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'listas-de-espera', permission: 'enrollment.read_waitlists', element: <Navigate to="../inscripciones/listas-de-espera" replace /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'listas-de-espera/:kind/:id', permission: 'enrollment.read_waitlists', element: <LegacyWaitlistDetailRedirect /> },
     { roles: ['alumno'], path: 'mis-cursos', public: true, trail: [['Mis cursos']], element: <AlumnoMisCursos /> },

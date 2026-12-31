@@ -76,6 +76,7 @@ class PermissionGateCoverageTest {
             ROOT + ".graduation.certificate.verification.controller.PublicDocumentController",
             ROOT + ".enrollment.controller.MeCourseAdmissionPreviewController",
             ROOT + ".enrollment.controller.MeCourseEnrollmentController",
+            ROOT + ".enrollment.controller.MeCourseWithdrawalRequestController",
             ROOT + ".enrollment.controller.MeEnrollmentChangeController",
             ROOT + ".enrollment.controller.MeEnrollmentController",
             ROOT + ".enrollment.controller.MeInformativeSessionController",

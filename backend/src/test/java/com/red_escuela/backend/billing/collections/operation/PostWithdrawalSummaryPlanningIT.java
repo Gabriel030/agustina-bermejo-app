@@ -180,7 +180,7 @@ class PostWithdrawalSummaryPlanningIT extends AbstractOverdueContactIT {
 
     @Test
     @Tag("D-338")
-    void aWithdrawalThatIsNotVoluntaryIsLeftToTheNonpaymentHook() {
+    void aWithdrawalForNonPaymentAlsoGetsTheMonthlySummary() {
         Student student = newStudent();
         CourseEnrollment enrollment = newCourseEnrollment(student);
         installmentDueOn(enrollment, JULY_TENTH);
@@ -189,7 +189,7 @@ class PostWithdrawalSummaryPlanningIT extends AbstractOverdueContactIT {
 
         planningStep.planPostWithdrawalSummariesOf(LocalDate.of(2027, 8, 2));
 
-        assertThat(summariesOf(student)).isZero();
+        assertThat(summariesOf(student)).isEqualTo(1);
     }
 
     @Test

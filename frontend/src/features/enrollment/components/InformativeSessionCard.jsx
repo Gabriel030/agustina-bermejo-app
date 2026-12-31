@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
+import { EmailVerificationNotice } from '@/features/enrollment/components/EmailVerificationNotice';
 import { describeError } from '@/api/describeError';
 import { useRegisterForInformativeSession } from '@/features/enrollment/hooks/useInformativeSessions';
 import {
@@ -54,7 +55,8 @@ export function InformativeSessionCard({ session, programName }) {
           </Button>
         )}
       </div>
-      {hasFailed && (
+      {hasFailed && register.error?.code === 'EMAIL_NOT_VERIFIED' && <EmailVerificationNotice />}
+      {hasFailed && register.error?.code !== 'EMAIL_NOT_VERIFIED' && (
         <div role="alert" className="rounded-control bg-danger-bg px-2.5 py-2 text-size-13 text-danger-ink">
           {registerErrorMessage(register.error)}
         </div>

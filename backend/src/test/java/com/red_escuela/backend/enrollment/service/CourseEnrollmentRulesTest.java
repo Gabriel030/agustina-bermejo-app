@@ -64,6 +64,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -111,7 +112,8 @@ class CourseEnrollmentRulesTest {
     void setUp() {
         service = new CourseEnrollmentService(courseEnrollmentRepository, studentFinder, studentEnrollmentEligibility, courseCatalogFinder,
                 sectionFinder, subEnrollmentRepository, studentRoleGranter, enrollmentDebtGuard, withdrawalDateResolver,
-                withdrawalBillingPort, new CatalogAvailabilityGuard(), sectionClosureGuard, CLOCK, waitlistPromoter, debtBlockGuard);
+                withdrawalBillingPort, new CatalogAvailabilityGuard(), sectionClosureGuard, CLOCK, waitlistPromoter, debtBlockGuard,
+                mock(CourseWithdrawalRequestResolver.class));
         Person person = new Person();
         person.setId(70L);
         student = new Student();

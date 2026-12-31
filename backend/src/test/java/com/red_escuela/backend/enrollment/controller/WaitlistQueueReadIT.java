@@ -132,6 +132,30 @@ class WaitlistQueueReadIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void programSummaryCountsOnlyTheWaitingEntriesOfThatProgram() throws Exception {
+        CycleTestFixtures fixtures = new CycleTestFixtures(entityManager);
+        Program program = fixtures.program();
+        Program other = fixtures.program();
+        Term term = fixtures.term(2048);
+        Subject subject = fixtures.subject();
+        AcademicOfferingCycle cycle = fixtures.programCycle(program, term, AcademicOfferingCycleStatus.APPROVED);
+        SubjectSection section = fixtures.section(subject, term, StatusType.ACTIVE, cycle);
+        Institution institution = institution();
+        persistEnrollment(fixtures, institution, program, section, EnrollmentStatus.WAITLISTED, BASE_TIME, null);
+        persistEnrollment(fixtures, institution, program, section, EnrollmentStatus.WAITLISTED, BASE_TIME, null);
+        persistEnrollment(fixtures, institution, program, section, EnrollmentStatus.ENROLLED, BASE_TIME, null);
+        persistEnrollment(fixtures, institution, other, section, EnrollmentStatus.WAITLISTED, BASE_TIME, null);
+        entityManager.flush();
+
+        mockMvc.perform(get("/waitlists/programs/{programId}", program.getId())
+                        .header("Authorization", "Bearer " + tokenWithRole("preceptor-program-wl", "PRECEPTOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.waiting").value(2))
+                .andExpect(jsonPath("$.sectionIds.length()").value(1))
+                .andExpect(jsonPath("$.sectionIds[0]").value(section.getId()));
+    }
+
+    @Test
     void courseQueueExposesTheWaitlistDeadline() throws Exception {
         CycleTestFixtures fixtures = new CycleTestFixtures(entityManager);
         Term term = fixtures.term(2045);
