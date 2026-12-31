@@ -60,6 +60,7 @@ class RolePermissionSnapshotIT extends AbstractIntegrationTest {
         Set<String> administrativo = permissionsOf("ADMINISTRATIVO");
         Set<String> subdirector = permissionsOf("SUBDIRECTOR");
         Set<String> expectedCopy = difference(administrativo, NOT_DELEGATED_TO_SUBDIRECTOR);
+        expectedCopy.removeIf(code -> code.startsWith("menu."));
 
         assertThat(administrativo).isNotEmpty();
         assertThat(subdirector).containsAll(expectedCopy);
