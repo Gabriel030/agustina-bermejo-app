@@ -25284,6 +25284,9 @@
             "format" : "date",
             "type" : [ "string", "null" ]
           },
+          "completionMethodType" : {
+            "type" : "string"
+          },
           "completionReference" : {
             "type" : [ "string", "null" ]
           },
@@ -25322,7 +25325,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "amount", "approvedOn", "authorizationRequestId", "completedOn", "completionReference", "destinationAccount", "destinationHolder", "failureReason", "id", "methodType", "paymentId", "refundRequestId", "rejectionReason", "requestedOn", "status" ],
+        "required" : [ "amount", "approvedOn", "authorizationRequestId", "completedOn", "completionMethodType", "completionReference", "destinationAccount", "destinationHolder", "failureReason", "id", "methodType", "paymentId", "refundRequestId", "rejectionReason", "requestedOn", "status" ],
         "type" : "object"
       },
       "RefundablePaymentResponse" : {
