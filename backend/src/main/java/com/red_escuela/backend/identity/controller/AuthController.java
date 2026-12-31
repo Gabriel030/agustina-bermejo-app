@@ -35,7 +35,6 @@ import com.red_escuela.backend.identity.usecase.auth.LoginWithGoogleUseCase;
 import com.red_escuela.backend.identity.usecase.auth.LogoutUseCase;
 import com.red_escuela.backend.identity.usecase.auth.RefreshTokenUseCase;
 import com.red_escuela.backend.identity.usecase.auth.RegisterUseCase;
-import com.red_escuela.backend.identity.usecase.auth.RegisterWithGoogleCommand;
 import com.red_escuela.backend.identity.usecase.auth.RegisterWithGoogleUseCase;
 import com.red_escuela.backend.identity.usecase.auth.RequestPasswordResetUseCase;
 import com.red_escuela.backend.identity.usecase.auth.ResetPasswordCommand;
@@ -150,7 +149,7 @@ public class AuthController {
         if (!rateLimiter.tryConsumeRegister(httpRequest.getRemoteAddr())) {
             throw new RateLimitExceededException("Demasiados registros desde esta IP, esperá un momento antes de reintentar");
         }
-        AuthTokens tokens = registerWithGoogleUseCase.register(new RegisterWithGoogleCommand(request.idToken(), request.institutionId()));
+        AuthTokens tokens = registerWithGoogleUseCase.register(request);
         return withRefreshCookie(HttpStatus.CREATED, tokens);
     }
 

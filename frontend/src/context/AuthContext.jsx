@@ -384,10 +384,10 @@ export function AuthProvider({ children }) {
     return beginSession(tokens);
   }, [beginSession]);
 
-  const registerWithGoogle = useCallback(async (idToken, institutionId) => {
+  const registerWithGoogle = useCallback(async (data) => {
     const tokens = await apiFetch('/auth/google/register', {
       method: 'POST',
-      body: JSON.stringify({ idToken, institutionId }),
+      body: JSON.stringify(data),
     });
     return beginSession(tokens);
   }, [beginSession]);

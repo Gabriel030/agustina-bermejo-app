@@ -130,4 +130,28 @@ describe('AlumnoPagarSeleccion — load failure', () => {
 
     expect(await screen.findByText('Transferencia bancaria')).toBeInTheDocument();
   });
+
+  it('asks to accept the condition of a single payment course before letting the student pay', async () => {
+    const user = userEvent.setup();
+    const text = 'Si te das de baja, no se te devuelve ni se acredita nada de lo que ya pagaste de este curso.';
+    let accepted = null;
+    server.use(
+      http.get(`${API}/me/invoices/61/course-upfront-terms`, () =>
+        HttpResponse.json({ required: true, version: 'v1', text, acceptedAt: null }),
+      ),
+      http.post(`${API}/me/invoices/61/course-upfront-terms`, async ({ request }) => {
+        accepted = await request.json();
+        return HttpResponse.json({ required: true, version: 'v1', text, acceptedAt: '2027-03-01T10:00:00' });
+      }),
+    );
+    renderSelection(baseBreakdown);
+
+    const card = await screen.findByRole('button', { name: /pagar con tarjeta/i });
+    expect(card).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: text }));
+    await user.click(screen.getByRole('button', { name: /pagar con tarjeta/i }));
+
+    expect(await screen.findByText('online page')).toBeInTheDocument();
+    expect(accepted).toEqual({ termsAccepted: true, termsVersion: 'v1' });
+  });
 });
