@@ -894,6 +894,18 @@ export const handlers = [
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/me/course-enrollments/:id/withdrawal-requests`, () => HttpResponse.json([])),
+  http.post(`${API}/me/course-enrollments/:id/withdrawal-requests`, ({ params }) =>
+    HttpResponse.json(
+      { id: 1, courseEnrollmentId: Number(params.id), status: 'PENDING', reason: null, requestedAt: '2026-12-30T10:00:00', resolvedAt: null, rejectionReason: null },
+      { status: 201 },
+    ),
+  ),
+  http.post(`${API}/me/course-withdrawal-requests/:id/cancel`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/course-withdrawal-requests`, () => HttpResponse.json([])),
+  http.get(`${API}/course-withdrawal-requests/history`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
+  http.post(`${API}/course-withdrawal-requests/:id/confirm`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/course-withdrawal-requests/:id/reject`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/course-enrollments/:id`, ({ params }) =>
     HttpResponse.json({
       id: Number(params.id),

@@ -229,6 +229,7 @@ begin
       ('course_subject', 'status', array['ACTIVE', 'DELETED', 'INACTIVE']),
       ('course_subject', 'subject_recurrence', array['ANNUAL', 'PROMOTIONAL']),
       ('course_subject_prerequisite', 'requirement_type', array['APPROVED', 'NOT_REQUIRED', 'PASSED_COURSEWORK']),
+      ('course_withdrawal_request', 'status', array['CANCELLED', 'CONFIRMED', 'PENDING', 'REJECTED']),
       ('credit_note', 'free_credit_amount_currency', array['ARS', 'USD']),
       ('credit_note', 'offset_amount_currency', array['ARS', 'USD']),
       ('credit_note', 'total_amount_currency', array['ARS', 'USD']),
