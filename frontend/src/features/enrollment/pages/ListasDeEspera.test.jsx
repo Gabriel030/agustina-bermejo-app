@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -22,12 +22,19 @@ const queues = [
   { kind: 'COURSE', id: 3, name: 'Cosmetología Facial', termName: 'Cohorte marzo 2027', capacity: 25, occupied: 24, free: 1, waiting: 3, nextExpiry: '2027-03-20' },
 ];
 
+function LocationProbe() {
+  return <output data-testid="location">{useLocation().search}</output>;
+}
+
 function renderList(route = '/inscripciones/listas-de-espera') {
   return renderWithProviders(
-    <Routes>
-      <Route path="/inscripciones/listas-de-espera" element={<ListasDeEspera />} />
-      <Route path="/inscripciones/listas-de-espera/:kind/:id" element={<div>Detalle de la lista</div>} />
-    </Routes>,
+    <>
+      <Routes>
+        <Route path="/inscripciones/listas-de-espera" element={<ListasDeEspera />} />
+        <Route path="/inscripciones/listas-de-espera/:kind/:id" element={<div>Detalle de la lista</div>} />
+      </Routes>
+      <LocationProbe />
+    </>,
     { route },
   );
 }
@@ -45,6 +52,33 @@ describe('ListasDeEspera', () => {
     expect(screen.queryByText('Cosmetología Facial')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Ver todas' }));
     expect(await screen.findByText('Cosmetología Facial')).toBeInTheDocument();
+  });
+
+  it('readsTheSearchAndColumnFiltersFromTheUrlAndClearsThem', async () => {
+    server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 20, totalElements: 2 })));
+
+    renderList('/inscripciones/listas-de-espera?q=cos&capacity=Con+lugar+libre');
+
+    expect(await screen.findByText('Cosmetología Facial')).toBeInTheDocument();
+    expect(screen.queryByText('Programación II, Comisión A')).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveValue('cos');
+    await userEvent.click(screen.getByRole('button', { name: /Limpiar todos/ }));
+
+    expect(await screen.findByText('Programación II, Comisión A')).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toBeEmptyDOMElement();
+  });
+
+  it('writesTheSearchAndColumnFiltersToTheUrl', async () => {
+    server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 20, totalElements: 2 })));
+    renderList();
+    await screen.findByText('Cosmetología Facial');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'facial');
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar por Tipo/ }));
+    await userEvent.click((await screen.findAllByRole('checkbox'))[1]);
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/q=facial/));
+    expect(screen.getByTestId('location')).toHaveTextContent(/kind=/);
   });
 
   it('leaves the breadcrumb to the role shell', () => {
