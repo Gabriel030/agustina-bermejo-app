@@ -42,8 +42,12 @@ public class Attendance {
     private AttendanceStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "recorded_by_id", nullable = false)
+    @JoinColumn(name = "recorded_by_id")
     private Instructor recordedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recorded_by_person_id")
+    private Person recordedByPerson;
 
     @Column(name = "justification_reason", length = 500)
     private String justificationReason;
@@ -158,6 +162,10 @@ public class Attendance {
 
     public boolean wasRecordedBy(Instructor instructor) {
         return recordedBy != null && recordedBy.getId().equals(instructor.getId());
+    }
+
+    public boolean wasRecordedBy(Person person) {
+        return recordedByPerson != null && recordedByPerson.getId().equals(person.getId());
     }
 
     public AttendanceStatus correct(AttendanceStatus newStatus) {

@@ -32,7 +32,7 @@ public class PreviewAudienceService implements PreviewAudienceUseCase {
 
     @Override
     public AudiencePreviewResponse preview(PreviewAudienceCommand command) {
-        sectionMembership.requireCurrentInstructorOf(command.sectionType(), command.sectionId());
+        sectionMembership.requireCanPublishIn(command.sectionType(), command.sectionId());
 
         SectionSnapshot section = audienceService.snapshotOf(command.sectionType(), command.sectionId());
         List<StudentSnapshot> matched = audienceService.resolve(section, command.spec());

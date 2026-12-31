@@ -1,5 +1,14 @@
 package com.red_escuela.backend.announcement.specialist;
 
+import java.util.Optional;
+import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import com.red_escuela.backend.academicstructure.api.CurrentInstructorIdFinder;
+import com.red_escuela.backend.academicstructure.api.SectionTeachingFinder;
+import com.red_escuela.backend.enrollment.api.EnrollmentPreceptorScopeChecker;
+import com.red_escuela.backend.announcement.exception.NotOwnAnnouncementException;
+import com.red_escuela.backend.announcement.entity.Announcement;
 import com.red_escuela.backend.academicstructure.api.SectionFinder;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.exception.SectionNotFoundException;
@@ -37,9 +46,18 @@ class SectionMembershipCheckerTest {
     private SectionFinder sectionFinder;
     @Mock
     private DataScopeResolver dataScopeResolver;
+    @Mock
+    private EnrollmentPreceptorScopeChecker enrollmentScopeChecker;
+    @Mock
+    private SectionTeachingFinder sectionTeachingFinder;
+    @Mock
+    private CurrentInstructorIdFinder currentInstructorIdFinder;
+    @Mock
+    private CurrentActorFinder currentActorFinder;
 
     private SectionMembershipChecker membership() {
-        return new SectionMembershipChecker(sectionEnrollmentFinder, sectionFinder, dataScopeResolver);
+        return new SectionMembershipChecker(sectionEnrollmentFinder, sectionFinder, dataScopeResolver,
+                enrollmentScopeChecker, sectionTeachingFinder, currentInstructorIdFinder, currentActorFinder);
     }
 
     private void scopeIs(DataScope scope) {
@@ -103,6 +121,49 @@ class SectionMembershipCheckerTest {
         scopeIs(limitedTo(Set.of(4L), Set.of(4L)));
 
         assertThatThrownBy(() -> membership().requireCurrentInstructorOf(SectionType.PROGRAM, 3L))
+                .isInstanceOf(NotSectionInstructorException.class);
+    }
+
+    private Announcement announcementOf(Long authorId) {
+        Person author = new Person();
+        author.setId(authorId);
+        SubjectSection section = new SubjectSection();
+        section.setId(3L);
+        Announcement announcement = Announcement.builder().createdBy(author).build();
+        announcement.setSubjectSection(section);
+        return announcement;
+    }
+
+    private void publishScopeIs(DataScope scope) {
+        when(dataScopeResolver.resolveForCurrentUser(SectionMembershipChecker.PUBLISH_ALL_SECTIONS_PERMISSION)).thenReturn(scope);
+    }
+
+    @Test
+    void assignedStaffWhoDoesNotTeachCanModifyOnlyTheirOwnAnnouncements() {
+        publishScopeIs(limitedTo(Set.of(3L), Set.of()));
+        when(currentInstructorIdFinder.findCurrentInstructorId()).thenReturn(Optional.empty());
+        when(currentActorFinder.currentPersonId()).thenReturn(10L);
+
+        assertThat(membership().canModify(announcementOf(10L))).isTrue();
+        assertThat(membership().canModify(announcementOf(11L))).isFalse();
+        assertThatThrownBy(() -> membership().requireCanModify(announcementOf(11L)))
+                .isInstanceOf(NotOwnAnnouncementException.class);
+    }
+
+    @Test
+    void teacherOfTheSectionCanModifyAnotherAuthorsAnnouncement() {
+        publishScopeIs(limitedTo(Set.of(3L), Set.of()));
+        when(currentInstructorIdFinder.findCurrentInstructorId()).thenReturn(Optional.of(5L));
+        when(sectionTeachingFinder.teaches(SectionKind.PROGRAM, 3L, 5L)).thenReturn(true);
+
+        assertThat(membership().canModify(announcementOf(11L))).isTrue();
+    }
+
+    @Test
+    void publishingOutsideTheAssignedSectionsIsDenied() {
+        publishScopeIs(limitedTo(Set.of(4L), Set.of()));
+
+        assertThatThrownBy(() -> membership().requireCanPublishIn(SectionType.PROGRAM, 3L))
                 .isInstanceOf(NotSectionInstructorException.class);
     }
 

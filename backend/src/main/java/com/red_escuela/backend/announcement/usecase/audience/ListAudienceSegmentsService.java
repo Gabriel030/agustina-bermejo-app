@@ -25,7 +25,7 @@ public class ListAudienceSegmentsService implements ListAudienceSegmentsUseCase 
 
     @Override
     public List<AudienceSegmentResponse> list(SectionType sectionType, Long sectionId) {
-        sectionMembership.requireCurrentInstructorOf(sectionType, sectionId);
+        sectionMembership.requireCanPublishIn(sectionType, sectionId);
 
         SectionSnapshot section = audienceService.snapshotOf(sectionType, sectionId);
         return audienceService.availableKeys(section).stream()

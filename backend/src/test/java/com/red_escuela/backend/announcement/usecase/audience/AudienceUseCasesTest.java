@@ -80,7 +80,7 @@ class AudienceUseCasesTest {
     @Test
     void previewRejectsInstructorWhoDoesNotTeachTheSection() {
         doThrow(new NotSectionInstructorException(SECTION_ID)).when(sectionMembership)
-                .requireCurrentInstructorOf(SectionType.PROGRAM, SECTION_ID);
+                .requireCanPublishIn(SectionType.PROGRAM, SECTION_ID);
 
         assertThatThrownBy(() -> previewService.preview(
                 new PreviewAudienceCommand(SectionType.PROGRAM, SECTION_ID, AudienceSpec.wholeSection())))
@@ -155,7 +155,7 @@ class AudienceUseCasesTest {
     @Test
     void listRejectsInstructorWhoDoesNotTeachTheSection() {
         doThrow(new NotSectionInstructorException(SECTION_ID)).when(sectionMembership)
-                .requireCurrentInstructorOf(SectionType.COURSE, SECTION_ID);
+                .requireCanPublishIn(SectionType.COURSE, SECTION_ID);
 
         assertThatThrownBy(() -> listService.list(SectionType.COURSE, SECTION_ID)).isInstanceOf(NotSectionInstructorException.class);
         verify(audienceService, never()).availableKeys(any());

@@ -26,7 +26,7 @@ const PASOS = [
 ];
 
 export function AvisoWizard() {
-  const { sectionId } = useParams();
+  const { cycleId, sectionId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const tipo = searchParams.get('type') === 'COURSE' ? 'COURSE' : 'PROGRAM';
@@ -45,7 +45,9 @@ export function AvisoWizard() {
   const emailEnabled = useAnnouncementEmailSetting();
   const crearAviso = useCrearAviso(sectionId, tipo);
 
-  const volverA = `/mis-comisiones/${sectionId}?tab=avisos${esCurso ? '&type=COURSE' : ''}`;
+  const volverA = cycleId
+    ? `/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/avisos`
+    : `/mis-comisiones/${sectionId}?tab=avisos${esCurso ? '&type=COURSE' : ''}`;
   const alcanzados = preview?.count ?? 0;
   const programado = valores.cuando === 'programar';
   const sucio = useMemo(
@@ -88,10 +90,10 @@ export function AvisoWizard() {
           <EmptyState
             icon={Lock}
             title="No podés publicar avisos en esta comisión"
-            description="Solo los docentes asignados a la comisión pueden escribirles a sus alumnos."
+            description={cycleId ? 'Solo podés escribirles a los alumnos de las comisiones que tenés asignadas.' : 'Solo los docentes asignados a la comisión pueden escribirles a sus alumnos.'}
             action={
               <Button variant="outline" asChild>
-                <Link to="/mis-comisiones">Volver a Mis comisiones</Link>
+                <Link to={cycleId ? volverA : '/mis-comisiones'}>{cycleId ? 'Volver a Avisos' : 'Volver a Mis comisiones'}</Link>
               </Button>
             }
           />

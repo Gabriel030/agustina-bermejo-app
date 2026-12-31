@@ -27,7 +27,7 @@ import { formatearFechaHora } from '@/lib/avisos';
 import { LoadErrorState } from '@/components/LoadErrorState';
 
 export function AvisoEditar() {
-  const { sectionId, avisoId } = useParams();
+  const { cycleId, sectionId, avisoId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const tipo = searchParams.get('type') === 'COURSE' ? 'COURSE' : 'PROGRAM';
@@ -64,7 +64,9 @@ export function AvisoEditar() {
         ? `Se tildó solo porque cambiaste ${unirCambios(cambios)}.`
         : 'Viene destildada: los cambios de texto o categoría no generan notificación.';
 
-  const volverA = `/mis-comisiones/${sectionId}?tab=avisos${esCurso ? '&type=COURSE' : ''}`;
+  const volverA = cycleId
+    ? `/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/avisos`
+    : `/mis-comisiones/${sectionId}?tab=avisos${esCurso ? '&type=COURSE' : ''}`;
 
   if (isError) {
     return (

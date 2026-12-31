@@ -29,7 +29,7 @@ function SiluetaDeTabla() {
   );
 }
 
-export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLectura, onNuevoAviso, onEditar, onEliminar, eliminando }) {
+export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLectura, onNuevoAviso, onEditar, onEliminar, eliminando, onVerQuienLoAbrio }) {
   const [aEliminar, setAEliminar] = useState(null);
   const [verDestinatariosDe, setVerDestinatariosDe] = useState(null);
   const columnas = useMemo(() => columnasDeAvisos({ onVerDestinatarios: setVerDestinatariosDe }), []);
@@ -95,10 +95,11 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
           renderExpanded={(row) => (
             <DetalleDeAviso
               aviso={row.original}
-              soloLectura={soloLectura}
+              soloLectura={soloLectura || row.original.modifiable === false}
               onEditar={onEditar}
               onEliminar={setAEliminar}
               onVerDestinatarios={setVerDestinatariosDe}
+              onVerQuienLoAbrio={onVerQuienLoAbrio}
             />
           )}
         />

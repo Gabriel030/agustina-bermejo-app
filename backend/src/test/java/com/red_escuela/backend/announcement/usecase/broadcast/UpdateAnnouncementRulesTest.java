@@ -117,7 +117,7 @@ class UpdateAnnouncementRulesTest {
     void updateIsForbiddenForInstructorsWhoDoNotTeachTheSection() {
         Announcement sent = announcement(AnnouncementStatus.SENT);
         givenInstructorAndAnnouncement(sent);
-        doThrow(new NotSectionInstructorException(60L)).when(sectionMembership).requireCurrentInstructorOf(SectionType.PROGRAM, 60L);
+        doThrow(new NotSectionInstructorException(60L)).when(sectionMembership).requireCanModify(any(Announcement.class));
 
         assertThatThrownBy(() -> service.update(command("Nuevo", null, null, null))).isInstanceOf(NotSectionInstructorException.class);
         assertThat(sent.getTitle()).isEqualTo("Titulo original");

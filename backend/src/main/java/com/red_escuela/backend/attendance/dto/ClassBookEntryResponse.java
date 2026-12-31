@@ -11,7 +11,7 @@ public record ClassBookEntryResponse(
         String status, String topic, String observations, boolean withoutTopic, boolean canceled) {
 
     public static ClassBookEntryResponse from(ClassSession session) {
-        var person = session.getCreatedBy().getPerson();
+        var person = session.author();
         return new ClassBookEntryResponse(
                 session.getId(), session.getClassDate(), session.getStartTime(), session.getEndTime(), session.getClassroom(),
                 person.getName() + " " + person.getLastname(), session.getStatus().name(),

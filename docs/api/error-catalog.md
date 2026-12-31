@@ -509,6 +509,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SECTION_ENROLLMENT_NOT_FOUND` | no | `SectionEnrollmentNotFoundException` | enrollment |
 | `SECTION_EVALUATION_CONFIG_NOT_FOUND` | no | `SectionEvaluationConfigNotFoundException` | evaluation |
 | `SECTION_INSTRUCTOR_NOT_FOUND` | no | `SectionInstructorNotFoundException` | academicstructure |
+| `SECTION_NOT_ASSIGNED` | no | `SectionNotAssignedException` | attendance |
 | `SECTION_NOT_FOUND` | no | `SectionNotFoundException` | academicstructure |
 | `SERVICE_API_KEY_NOT_FOUND` | no | `ServiceApiKeyNotFoundException` | website |
 | `SESSION_NOT_FOUND` | no | `SessionNotFoundException` | identity |
@@ -616,6 +617,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_WITHDRAWAL_ALREADY_REQUESTED` | no | `CourseWithdrawalAlreadyRequestedException` | enrollment |
 | `COURSE_WITHDRAWAL_NOT_REQUESTABLE` | no | `CourseWithdrawalNotRequestableException` | enrollment |
 | `COURSE_WITHDRAWAL_REQUEST_ALREADY_RESOLVED` | no | `CourseWithdrawalRequestAlreadyResolvedException` | enrollment |
+| `COVERING_ATTENDANCE_NOT_ALLOWED` | no | `CoveringAttendanceNotAllowedException` | attendance |
 | `CREDIT_NOTE_DIRECTOR_APPROVAL_REQUIRED` | no | `CreditNoteDirectorApprovalRequiredException` | billing |
 | `CREDIT_NOTE_DISTRIBUTION_MISMATCH` | no | `CreditNoteDistributionMismatchException` | billing |
 | `CREDIT_NOTE_EXCEEDS_CREDITABLE_AMOUNT` | no | `CreditNoteExceedsCreditableAmountException` | billing |
@@ -834,6 +836,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `MONTHLY_RUN_CANCELLATION_PREVIEW_EXPIRED` | no | `MonthlyRunCancellationPreviewExpiredException` | billing |
 | `MONTHLY_RUN_CANCELLATION_PREVIEW_STALE` | no | `MonthlyRunCancellationPreviewStaleException` | billing |
 | `NIGHTLY_BILLING_NOT_COMPLETED` | no | `NightlyBillingNotCompletedException` | billing |
+| `NOT_OWN_ANNOUNCEMENT` | no | `NotOwnAnnouncementException` | announcement |
 | `NOT_REGULAR` | no | `NotRegularException` | graduation |
 | `NO_ACTIVE_PAYMENT_PLAN` | no | `NoActivePaymentPlanException` | billing |
 | `NO_DEBT_TO_EXCEPT` | no | `NoDebtToExceptException` | graduation |
@@ -1309,6 +1312,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-sections/{id}/closure/approve` | `CommissionClosureController#approveCourseSectionClosure` |
 | POST | `/course-sections/{id}/closure/confirm` | `CommissionClosureController#confirmCourseSectionClosure` |
 | POST | `/course-sections/{id}/closure/reopen` | `CommissionClosureController#reopenCourseSectionClosure` |
+| POST | `/course-sections/{id}/covering-attendance` | `CoveringAttendanceController#loadCourseSectionCoveringAttendance` |
 | POST | `/course-sections/{id}/deactivate` | `CourseSectionController#deactivate` |
 | POST | `/course-sections/{id}/grade-items/authorize` | `GradePublicationAuthorizationController#authorizeCourseSectionGradeItem` |
 | POST | `/course-sections/{id}/grade-items/publish` | `GradePublicationController#publishCourseSectionGradeItem` |
@@ -1520,6 +1524,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/program-sections/{id}/closure/approve` | `CommissionClosureController#approveProgramSectionClosure` |
 | POST | `/program-sections/{id}/closure/confirm` | `CommissionClosureController#confirmProgramSectionClosure` |
 | POST | `/program-sections/{id}/closure/reopen` | `CommissionClosureController#reopenProgramSectionClosure` |
+| POST | `/program-sections/{id}/covering-attendance` | `CoveringAttendanceController#loadProgramSectionCoveringAttendance` |
 | POST | `/program-sections/{id}/deactivate` | `SubjectSectionController#deactivate` |
 | POST | `/program-sections/{id}/grade-items/authorize` | `GradePublicationAuthorizationController#authorizeProgramSectionGradeItem` |
 | POST | `/program-sections/{id}/grade-items/publish` | `GradePublicationController#publishProgramSectionGradeItem` |

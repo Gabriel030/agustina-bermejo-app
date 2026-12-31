@@ -43,7 +43,7 @@ public class CreateAnnouncementTransaction {
     public Announcement create(SectionType sectionType, Long sectionId, String title, String body,
                                AnnouncementCategory category, boolean urgent, LocalDate expiresAt,
                                LocalDateTime scheduledFor, AudienceSpec audienceSpec, LocalDateTime now) {
-        sectionMembership.requireCurrentInstructorOf(sectionType, sectionId);
+        sectionMembership.requireCanPublishIn(sectionType, sectionId);
 
         boolean scheduled = scheduledFor != null;
         if (scheduled && !scheduledFor.isAfter(now)) {

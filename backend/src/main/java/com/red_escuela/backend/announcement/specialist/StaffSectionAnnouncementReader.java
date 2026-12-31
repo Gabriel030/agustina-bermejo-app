@@ -1,5 +1,6 @@
 package com.red_escuela.backend.announcement.specialist;
 
+import java.util.stream.Collectors;
 import com.red_escuela.backend.academicstructure.api.SectionFinder;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.announcement.entity.Announcement;
@@ -54,6 +55,10 @@ public class StaffSectionAnnouncementReader {
 
     private StaffAnnouncementListing withReadCounts(List<Announcement> announcements) {
         return new StaffAnnouncementListing(announcements,
-                readCounter.countsOf(announcements.stream().map(Announcement::getId).toList()));
+                readCounter.countsOf(announcements.stream().map(Announcement::getId).toList()),
+                announcements.stream()
+                        .filter(sectionMembership::canModify)
+                        .map(Announcement::getId)
+                        .collect(Collectors.toUnmodifiableSet()));
     }
 }

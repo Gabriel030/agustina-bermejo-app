@@ -39,16 +39,16 @@ public interface ClassSessionRepository extends JpaRepository<ClassSession, Long
 
     List<ClassSession> findByCourseSubjectSectionId(Long courseSubjectSectionId);
 
-    @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
+    @EntityGraph(attributePaths = {"createdBy", "createdBy.person", "createdByPerson"})
     Page<ClassSession> findBySubjectSectionIdOrderByClassDateAsc(Long subjectSectionId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
+    @EntityGraph(attributePaths = {"createdBy", "createdBy.person", "createdByPerson"})
     Page<ClassSession> findByCourseSubjectSectionIdOrderByClassDateAsc(Long courseSubjectSectionId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
+    @EntityGraph(attributePaths = {"createdBy", "createdBy.person", "createdByPerson"})
     List<ClassSession> findAllBySubjectSectionIdOrderByClassDateAsc(Long subjectSectionId);
 
-    @EntityGraph(attributePaths = {"createdBy", "createdBy.person"})
+    @EntityGraph(attributePaths = {"createdBy", "createdBy.person", "createdByPerson"})
     List<ClassSession> findAllByCourseSubjectSectionIdOrderByClassDateAsc(Long courseSubjectSectionId);
 
     @Modifying
