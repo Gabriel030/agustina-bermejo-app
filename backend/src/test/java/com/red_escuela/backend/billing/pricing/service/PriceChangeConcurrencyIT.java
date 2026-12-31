@@ -138,7 +138,7 @@ class PriceChangeConcurrencyIT extends AbstractIntegrationTest {
         CountDownLatch releaseFirst = new CountDownLatch(1);
         try {
             Future<?> first = executor.submit(() -> transactionTemplate.executeWithoutResult(status -> {
-                offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofProgram(programId), OfferingFee.MONTHLY_INSTALLMENT, Money.of(new BigDecimal("120000"), Currency.ARS), actor.getId());
+                offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofProgram(programId), OfferingFee.MONTHLY_INSTALLMENT, Money.of(new BigDecimal("120000"), Currency.ARS), null, actor.getId());
                 firstHoldsTheRow.countDown();
                 try {
                     releaseFirst.await(30, TimeUnit.SECONDS);

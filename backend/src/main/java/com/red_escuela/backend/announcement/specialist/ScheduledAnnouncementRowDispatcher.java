@@ -25,6 +25,9 @@ public class ScheduledAnnouncementRowDispatcher {
     public int dispatchRow(Long announcementId, LocalDateTime when) {
         Announcement announcement = announcementRepository.findById(announcementId)
                 .orElseThrow(() -> new AnnouncementNotFoundException(announcementId));
+        if (!announcement.isScheduled()) {
+            return 0;
+        }
         return dispatcher.dispatchScheduled(announcement, when);
     }
 }

@@ -7,6 +7,7 @@ import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.identity.api.CohortResponsibleAssigner;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.StatusType;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import com.red_escuela.backend.shared.domain.Money;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -100,6 +102,7 @@ public class CourseService {
     public Course update(Long id, UpdateCourseRequest request) {
         Course course = findOrThrow(id);
         Integer previousCapacity = course.getCapacity();
+        TeachingMode previousTeachingMode = course.getTeachingMode();
         LocalDateTime previousRegistrationStart = course.getRegistrationStart();
         LocalDateTime previousRegistrationEnd = course.getRegistrationEnd();
         if (request.price() != null) {
@@ -108,7 +111,7 @@ public class CourseService {
         Optional.ofNullable(request.name()).ifPresent(course::setName);
         Optional.ofNullable(request.schedule()).ifPresent(course::setSchedule);
         Optional.ofNullable(request.capacity()).ifPresent(course::setCapacity);
-        adjustPriceIfChanged(course, request.price());
+        adjustPriceIfChanged(course, request.price(), request.priceEffectiveFrom());
         Optional.ofNullable(request.durationMonths()).ifPresent(course::setDurationMonths);
         Optional.ofNullable(request.durationHours()).ifPresent(course::setDurationHours);
         Optional.ofNullable(request.teachingMode()).ifPresent(course::setTeachingMode);
@@ -121,7 +124,7 @@ public class CourseService {
         course.requireValidRegistrationWindow();
         Course saved = courseRepository.save(course);
         if (request.teachingMode() != null || request.capacity() != null) {
-            refreshOpenEditions(id);
+            refreshOpenEditions(id, previousTeachingMode, previousCapacity);
         }
         if (request.registrationStart() != null || request.registrationEnd() != null) {
             propagateRegistrationWindow(id, previousRegistrationStart, previousRegistrationEnd);
@@ -130,8 +133,9 @@ public class CourseService {
         return withListPrice(saved);
     }
 
-    private void refreshOpenEditions(Long courseId) {
-        findUnclosedEditions(courseId).forEach(AcademicOfferingCycle::copyCourseSettings);
+    private void refreshOpenEditions(Long courseId, TeachingMode previousMode, Integer previousCapacity) {
+        findUnclosedEditions(courseId)
+                .forEach(cycle -> cycle.adoptCourseSettings(previousMode, previousCapacity));
     }
 
     private void propagateRegistrationWindow(Long courseId, LocalDateTime previousStart, LocalDateTime previousEnd) {
@@ -145,7 +149,7 @@ public class CourseService {
                 .toList();
     }
 
-    private void adjustPriceIfChanged(Course course, Money requested) {
+    private void adjustPriceIfChanged(Course course, Money requested, LocalDate requestedStart) {
         if (requested == null) {
             return;
         }
@@ -154,7 +158,7 @@ public class CourseService {
             return;
         }
         Person actor = currentPersonService.resolveCurrentPerson();
-        offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofCourse(course.getId()), OfferingFee.MONTHLY_INSTALLMENT, requested, actor.getId());
+        offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofCourse(course.getId()), OfferingFee.MONTHLY_INSTALLMENT, requested, requestedStart, actor.getId());
     }
 
     private static String textOrNull(String text) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
@@ -357,5 +357,51 @@ describe('DocenteComisionDetalle', () => {
     const dialogo = await screen.findByRole('dialog');
     expect(within(dialogo).getByText('Eliminar “Cambio de aula del jueves”')).toBeInTheDocument();
     expect(within(dialogo).getByRole('button', { name: 'Volver' })).toHaveFocus();
+  });
+
+  async function expandScheduled(user, extra = {}) {
+    mockearConfig();
+    mockearAvisos([unAviso({ status: 'SCHEDULED', sentAt: null, scheduledFor: '2099-01-01T08:00:00', ...extra })]);
+    montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
+    await user.click(await screen.findByText('Cambio de aula del jueves'));
+  }
+
+  it('sendNowAsksForConfirmationWithRecipientCount', async () => {
+    let published = false;
+    server.use(
+      http.get(`${API}/announcements/10/publish-preview`, () => HttpResponse.json({ recipientCount: 31 })),
+      http.post(`${API}/announcements/10/publish`, () => {
+        published = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    await expandScheduled(user);
+
+    await user.click(screen.getByRole('button', { name: 'Enviar ahora' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText(/Lo van a recibir 31 alumnos/)).toBeInTheDocument();
+    expect(published).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Enviar ahora' }));
+
+    await waitFor(() => expect(published).toBe(true));
+  });
+
+  it('sendNowIsHiddenForSentAnnouncement', async () => {
+    const user = userEvent.setup();
+    await expandScheduled(user, { status: 'SENT', sentAt: '2026-03-01T08:00:00', scheduledFor: null });
+
+    expect(screen.queryByRole('button', { name: 'Enviar ahora' })).not.toBeInTheDocument();
+  });
+
+  it('sendNowIsHiddenWhenSectionIsClosed', async () => {
+    const user = userEvent.setup();
+    mockearConfig(unaConfig({ termEndDate: '2020-12-13T00:00:00' }));
+    mockearAvisos([unAviso({ status: 'SCHEDULED', sentAt: null, scheduledFor: '2099-01-01T08:00:00' })]);
+    montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
+
+    await user.click(await screen.findByText('Cambio de aula del jueves'));
+
+    expect(screen.queryByRole('button', { name: 'Enviar ahora' })).not.toBeInTheDocument();
   });
 });

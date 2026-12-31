@@ -8,5 +8,5 @@ public interface OfferingPriceCatalog {
 
     void registerHistoricalOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, Long actorPersonId);
 
-    void adjustOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, Long actorPersonId);
+    void adjustOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, LocalDate requestedStart, Long actorPersonId);
 }

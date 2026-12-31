@@ -13,6 +13,7 @@ import { SectionPendingScheduleNotice } from '@/features/academic-structure/comp
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { useCicloSecciones, useCiclos } from '@/features/academic-structure/hooks/useCiclos';
+import { COURSE_OPENER_ROLES } from '@/features/academic-structure/lib/courseOpening';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
 import { useActiveRole } from '@/hooks/useActiveRole';
 
@@ -153,7 +154,7 @@ export function CourseCycleCard({ courseId, cycleId, locked }) {
               </div>
               <div className="mt-0.5 text-size-12 text-ink-faint">Creado por {cycle.createdByName}</div>
             </div>
-            {roleBase === 'preceptor' && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+            {COURSE_OPENER_ROLES.includes(roleBase) && <ResumeCycleButton cycle={cycle} {...lockProps} />}
           </div>
           <RejectionReasonNotice cycle={cycle} />
           <CycleSection cycle={cycle} locked={locked} />
