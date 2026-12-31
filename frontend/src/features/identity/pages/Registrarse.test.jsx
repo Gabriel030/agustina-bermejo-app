@@ -30,13 +30,19 @@ function yearsAgo(years) {
   return date.toISOString().slice(0, 10);
 }
 
+function enterBirthDate(isoDate) {
+  const field = screen.getByLabelText('Fecha de nacimiento');
+  fireEvent.change(field, { target: { value: isoDate.split('-').reverse().join('/') } });
+  fireEvent.blur(field);
+}
+
 async function fillBasicData(user, { birthDate = yearsAgo(30), passwords = 'Test1234' } = {}) {
   await user.type(screen.getByPlaceholderText('Nombre'), 'Sofía');
   await user.type(screen.getByPlaceholderText('Apellido'), 'Ramírez');
   await user.type(screen.getByPlaceholderText('tu@email.com'), 'sofia@example.com');
   await user.type(screen.getByPlaceholderText('Contraseña'), 'Test1234');
   await user.type(screen.getByPlaceholderText('Repetir contraseña'), passwords);
-  fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: birthDate } });
+  enterBirthDate(birthDate);
 }
 
 function captureRegisterBody() {
@@ -168,7 +174,7 @@ describe('Registrarse', () => {
     await fillBasicData(user, { birthDate: yearsAgo(10) });
     expect(screen.getByLabelText('Nombre del responsable')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: yearsAgo(25) } });
+    enterBirthDate(yearsAgo(25));
     expect(screen.queryByLabelText('Nombre del responsable')).not.toBeInTheDocument();
   });
 
@@ -209,7 +215,7 @@ function renderGoogleRegistration() {
 }
 
 async function completeGoogleRegistration(user, birthDate = yearsAgo(30)) {
-  fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: birthDate } });
+  enterBirthDate(birthDate);
   await user.click(screen.getByRole('checkbox'));
   const submit = screen.getByRole('button', { name: 'Crear cuenta' });
   await vi.waitFor(() => expect(submit).toBeEnabled());
@@ -259,7 +265,7 @@ describe('Registrarse with a Google account', () => {
     const user = userEvent.setup();
     const captured = answerGoogleRegistration(() => HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }, { status: 201 }));
     renderGoogleRegistration();
-    fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: yearsAgo(15) } });
+    enterBirthDate(yearsAgo(15));
     await user.type(screen.getByLabelText('Nombre del responsable'), 'Marta Pereyra');
     await user.type(screen.getByLabelText('Correo del responsable'), 'marta@example.com');
     await user.type(screen.getByLabelText('Vínculo con el responsable'), 'Madre');
@@ -291,5 +297,21 @@ describe('Registrarse with a Google account', () => {
     await completeGoogleRegistration(user);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ese email ya está registrado.');
+  });
+});
+
+describe('Registrarse without a birth date', () => {
+  it('asksForItBeforeSendingTheGoogleRegistration', async () => {
+    const user = userEvent.setup();
+    const captured = answerGoogleRegistration(() => HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }, { status: 201 }));
+    renderGoogleRegistration();
+    await user.click(screen.getByRole('checkbox'));
+    const submit = screen.getByRole('button', { name: 'Crear cuenta' });
+    await vi.waitFor(() => expect(submit).toBeEnabled());
+
+    await user.click(submit);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresá tu fecha de nacimiento.');
+    expect(captured.body).toBeUndefined();
   });
 });

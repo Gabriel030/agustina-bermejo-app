@@ -1,3 +1,4 @@
+import { DatePicker } from '@/components/DatePicker';
 import { Input } from '@/components/ui/input';
 import { isMinorOn } from '@/features/identity/lib/legalDocuments';
 
@@ -8,13 +9,11 @@ export function BirthDateAndGuardianFields({ values, onChange, disabled }) {
         <label htmlFor="birth-date" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
           Fecha de nacimiento
         </label>
-        <Input
+        <DatePicker
           id="birth-date"
-          type="date"
           value={values.birthDate}
-          onChange={(e) => onChange.birthDate(e.target.value)}
+          onChange={onChange.birthDate}
           max={new Date().toISOString().slice(0, 10)}
-          required
           disabled={disabled}
         />
       </div>

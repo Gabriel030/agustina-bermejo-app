@@ -17,7 +17,7 @@ import { isMinorOn, formatLegalDate } from '@/features/identity/lib/legalDocumen
 import { BirthDateAndGuardianFields } from '@/features/identity/registration/BirthDateAndGuardianFields';
 import { GoogleRegistrationForm } from '@/features/identity/registration/GoogleRegistrationForm';
 import { decodeGoogleProfile } from '@/features/identity/registration/decodeGoogleProfile';
-import { LEGAL_CODES } from '@/features/identity/registration/registrationErrors';
+import { BIRTH_DATE_MISSING, LEGAL_CODES } from '@/features/identity/registration/registrationErrors';
 import { useRegistrationInstitution } from '@/features/identity/registration/useRegistrationInstitution';
 
 const PASSWORD_MIN_LENGTH = 8;
@@ -66,6 +66,7 @@ function EmailRegistrationForm() {
   }, [usuario, navigate]);
 
   function validar() {
+    if (!birthDate) return BIRTH_DATE_MISSING;
     if (password !== repetirPassword) return 'Las contraseñas no coinciden.';
     if (password.length < PASSWORD_MIN_LENGTH) return `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`;
     if (!PASSWORD_TIENE_MAYUSCULA_Y_DIGITO.test(password)) return 'La contraseña debe tener al menos una mayúscula y un número.';

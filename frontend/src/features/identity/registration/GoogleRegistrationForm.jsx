@@ -13,7 +13,7 @@ import { useCurrentLegalDocuments } from '@/features/identity/hooks/useLegal';
 import { messageForAuthError } from '@/features/identity/lib/loginErrors';
 import { formatLegalDate, isMinorOn } from '@/features/identity/lib/legalDocuments';
 import { BirthDateAndGuardianFields } from '@/features/identity/registration/BirthDateAndGuardianFields';
-import { LEGAL_CODES } from '@/features/identity/registration/registrationErrors';
+import { BIRTH_DATE_MISSING, LEGAL_CODES } from '@/features/identity/registration/registrationErrors';
 import { useRegistrationInstitution } from '@/features/identity/registration/useRegistrationInstitution';
 
 const EMPTY_VALUES = { birthDate: '', guardianName: '', guardianEmail: '', guardianRelationship: '' };
@@ -42,6 +42,10 @@ export function GoogleRegistrationForm({ idToken, profile }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setError(null);
+    if (!values.birthDate) {
+      setError({ message: BIRTH_DATE_MISSING });
+      return;
+    }
     setSending(true);
     const { birthDate, ...guardian } = values;
     try {
