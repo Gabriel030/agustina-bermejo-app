@@ -36,6 +36,8 @@ class PermissionGateCoverageTest {
             ROOT + ".platform.controller.PlatformFeatureController",
             ROOT + ".platform.controller.PlatformInstituteController",
             ROOT + ".platform.controller.PlatformProvisioningController",
+            ROOT + ".website.controller.PlatformServiceApiKeyController",
+            ROOT + ".website.controller.WebCatalogController",
             ROOT + ".evaluation.controller.MeSectionEvaluationConfigController",
             ROOT + ".evaluation.controller.MeTeachingSectionProgressController");
 

@@ -508,6 +508,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SECTION_EVALUATION_CONFIG_NOT_FOUND` | no | `SectionEvaluationConfigNotFoundException` | evaluation |
 | `SECTION_INSTRUCTOR_NOT_FOUND` | no | `SectionInstructorNotFoundException` | academicstructure |
 | `SECTION_NOT_FOUND` | no | `SectionNotFoundException` | academicstructure |
+| `SERVICE_API_KEY_NOT_FOUND` | no | `ServiceApiKeyNotFoundException` | website |
 | `SESSION_NOT_FOUND` | no | `SessionNotFoundException` | identity |
 | `SIGNATORY_NOT_FOUND` | no | `SignatoryNotFoundException` | graduation |
 | `STUDENT_DISCOUNT_NOT_FOUND` | no | `StudentDiscountNotFoundException` | billing |
@@ -533,6 +534,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ABSENCE_TYPE_IN_USE` | no | `AbsenceTypeInUseException` | attendance |
 | `ABSENCE_TYPE_NAME_TAKEN` | no | `AbsenceTypeNameTakenException` | attendance |
 | `ACADEMIC_RESOLUTION_NUMBER_TAKEN` | no | `AcademicResolutionNumberTakenException` | academicstructure |
+| `ACTIVE_SERVICE_KEY_LIMIT_EXCEEDED` | no | `ActiveServiceKeyLimitExceededException` | website |
 | `ACTIVE_TERM_ALREADY_EXISTS` | no | `ActiveTermAlreadyExistsException` | academicstructure |
 | `ADMIN_COMMAND_ALREADY_PENDING` | no | `AdminCommandAlreadyPendingException` | platform |
 | `ADMISSION_FEE_AWAITING_PAYMENT` | no | `AdmissionFeeAwaitingPaymentException` | enrollment |
@@ -1485,6 +1487,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/plan-transition-batches/{id}/return` | `PlanTransitionBatchController#returnToReview` |
 | POST | `/plan-transition-batches/{id}/submit` | `PlanTransitionBatchController#submit` |
 | POST | `/platform/event-dead-letters/{publicationId}/replay` | `PlatformEventDeadLetterController#replayEventDeadLetter` |
+| POST | `/platform/website/service-keys` | `PlatformServiceApiKeyController#issueServiceApiKey` |
 | POST | `/preceptor-assignments` | `PreceptorAssignmentController#assign` |
 | POST | `/preceptor-coverage/reassign` | `PreceptorCoverageController#reassign` |
 | POST | `/preceptor-coverages` | `PreceptorReplacementController#create` |

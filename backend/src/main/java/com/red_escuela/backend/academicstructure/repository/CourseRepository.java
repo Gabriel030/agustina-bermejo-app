@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.repository;
 
+import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,4 +20,6 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
 
     List<Course> findByWaitlistDeadlineOffsetDaysIsNotNull();
     List<Course> findByWaitlistDeadlineOffsetDaysIsNull();
+
+    List<Course> findByVisibleInCatalogTrueAndIsActiveOrderByNameAscIdAsc(StatusType status);
 }
