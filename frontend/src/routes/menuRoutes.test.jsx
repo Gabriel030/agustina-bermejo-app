@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROLE_MENU } from '@/routes/roleMenu';
+import { menuItemsFor, pagesFor } from '@/routes/roleMenu';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { roleRoutesFor } from '@/routes/featureRoutes';
 
@@ -12,26 +12,25 @@ const PLACEHOLDER_PAGES = {
 describe('menu items and registered routes', () => {
   it('registersARouteForEveryMenuItemOfEveryRole', () => {
     const uncovered = [];
-    for (const role of Object.keys(ROLE_MENU)) {
+    for (const role of Object.keys(ROLE_CONFIG)) {
       const paths = new Set(roleRoutesFor(role).map((route) => route.path));
       const allowed = new Set(PLACEHOLDER_PAGES[role] ?? []);
-      for (const entry of ROLE_MENU[role]) {
-        if (entry.slug && entry.slug !== REDIRECTED_PAGE && !paths.has(entry.slug) && !allowed.has(entry.slug)) uncovered.push(`${role}:${entry.slug}`);
+      for (const slug of pagesFor(role)) {
+        if (slug !== REDIRECTED_PAGE && !paths.has(slug) && !allowed.has(slug)) uncovered.push(`${role}:${slug}`);
       }
     }
     expect(uncovered).toEqual([]);
   });
 
   it('keepsTheRouterRoleConfigInSyncWithTheMenu', () => {
-    for (const role of Object.keys(ROLE_MENU)) {
-      const slugs = ROLE_MENU[role].filter((entry) => entry.slug).map((entry) => entry.slug);
-      expect(ROLE_CONFIG[role].pages).toEqual(slugs);
+    for (const role of Object.keys(ROLE_CONFIG)) {
+      expect(ROLE_CONFIG[role].pages).toEqual(pagesFor(role));
     }
   });
 
   it('pointsEveryExternalMenuEntryToAnAbsolutePath', () => {
-    for (const role of Object.keys(ROLE_MENU)) {
-      for (const entry of ROLE_MENU[role].filter((item) => item.to)) {
+    for (const role of Object.keys(ROLE_CONFIG)) {
+      for (const entry of menuItemsFor(role)) {
         expect(entry.to.startsWith('/')).toBe(true);
       }
     }

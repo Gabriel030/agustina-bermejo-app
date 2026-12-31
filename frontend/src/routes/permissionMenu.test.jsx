@@ -27,7 +27,8 @@ function renderMenu(role) {
 
 const hrefsOf = (result) => result.current.map((item) => item.to);
 
-const grants = (permissionCodes) => http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes }));
+const menuPermissionCodes = () => FILTERED_ROLES.flatMap((role) => menuItemsFor(role).flatMap((item) => item.menuPermission ?? []));
+const grants = (permissionCodes) => http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...permissionCodes, ...menuPermissionCodes()] }));
 
 describe.each(FILTERED_ROLES)('menu of %s following the permission grid', (role) => {
   it('has at least one screen that follows a permission', () => {
