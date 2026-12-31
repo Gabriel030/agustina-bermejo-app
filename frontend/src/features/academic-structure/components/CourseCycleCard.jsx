@@ -29,16 +29,9 @@ const DAY_LABELS = {
 };
 const PRECEPTOR_MANAGER_ROLES = ['director', 'administrativo', 'subdirector'];
 const ENROLLED_ROLES = ['director', 'preceptor'];
-const TITLE = 'Comisión del ciclo vigente';
+const TITLE = 'Comisión';
 const formatTime = (time) => time?.slice(0, 5) ?? '—';
 const lockPropsFor = (locked) => (locked ? { disabled: true, 'aria-describedby': EDIT_LOCK_HINT_ID } : {});
-
-function currentCycle(cycles) {
-  return (
-    cycles.find((cycle) => ['DRAFT', 'PENDING_APPROVAL', 'APPROVED'].includes(cycle.status)) ??
-    cycles.find((cycle) => cycle.status === 'REJECTED')
-  );
-}
 
 function Fact({ label, children }) {
   return (
@@ -134,10 +127,10 @@ function CycleSection({ cycle, locked }) {
   );
 }
 
-export function CourseCycleCard({ courseId, locked }) {
+export function CourseCycleCard({ courseId, cycleId, locked }) {
   const { roleBase } = useActiveRole();
   const { data: cycles, isLoading, isError, error, refetch } = useCiclos({ courseId });
-  const cycle = currentCycle(cycles ?? []);
+  const cycle = cycles?.find((candidate) => String(candidate.id) === String(cycleId));
   const lockProps = lockPropsFor(locked);
 
   return (
@@ -147,7 +140,7 @@ export function CourseCycleCard({ courseId, locked }) {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="la comisión" />
       ) : !cycle ? (
-        <EmptyState title="No hay ningún ciclo activo para este curso." />
+        <EmptyState title="Esta comisión no existe en este curso." />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">

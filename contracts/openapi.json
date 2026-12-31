@@ -75,6 +75,12 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "preceptorNames" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "programId" : {
             "format" : "int64",
             "type" : [ "integer", "null" ]
@@ -92,6 +98,12 @@
           },
           "rejectionReason" : {
             "type" : [ "string", "null" ]
+          },
+          "sectionCodes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
           },
           "sectionCount" : {
             "format" : "int64",
