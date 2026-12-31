@@ -7057,6 +7057,38 @@
         "required" : [ "courseId", "courseName", "enrollmentDate", "id", "status", "studentId" ],
         "type" : "object"
       },
+      "CourseOpenEditionResponse" : {
+        "properties" : {
+          "endDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "full" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "registrationEnd" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "registrationStart" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "startDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "teachingMode" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "full", "id" ],
+        "type" : "object"
+      },
       "CoursePricingResponse" : {
         "properties" : {
           "courseId" : {
@@ -7182,6 +7214,12 @@
           "name" : {
             "type" : "string"
           },
+          "openEditions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CourseOpenEditionResponse"
+            },
+            "type" : "array"
+          },
           "price" : {
             "$ref" : "#/components/schemas/Money"
           },
@@ -7302,6 +7340,10 @@
       },
       "CourseSubjectSectionResponse" : {
         "properties" : {
+          "academicOfferingCycleId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "capacity" : {
             "format" : "int32",
             "type" : "integer"
@@ -7671,6 +7713,10 @@
       },
       "CreateCourseEnrollmentRequest" : {
         "properties" : {
+          "academicOfferingCycleId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "courseId" : {
             "format" : "int64",
             "type" : "integer"
@@ -118440,6 +118486,14 @@
           "in" : "query",
           "name" : "courseId",
           "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicOfferingCycleId",
+          "required" : false,
           "schema" : {
             "format" : "int64",
             "type" : "integer"

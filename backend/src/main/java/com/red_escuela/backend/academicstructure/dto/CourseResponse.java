@@ -1,7 +1,6 @@
 package com.red_escuela.backend.academicstructure.dto;
 
 import com.red_escuela.backend.shared.storage.OfferingImagePaths;
-import com.red_escuela.backend.shared.time.ApplicationTime;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.module.CatalogPriced;
@@ -9,6 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Builder(toBuilder = true)
@@ -34,22 +34,23 @@ public class CourseResponse implements CatalogPriced<CourseResponse> {
     private final LocalDateTime registrationEnd;
     private final boolean registrationOpen;
     private final Boolean full;
+    private final List<CourseOpenEditionResponse> openEditions;
 
     @Override
     public CourseResponse withoutPrices() {
         return toBuilder().price(null).build();
     }
 
-    public static CourseResponse from(Course course, long occupiedSeats) {
-        return from(course, course.priceAsMoney(), occupiedSeats);
+    public CourseResponse withOpenEditions(List<CourseOpenEditionResponse> editions) {
+        return toBuilder()
+                .openEditions(editions)
+                .registrationOpen(!editions.isEmpty())
+                .full(!editions.isEmpty() && editions.stream().allMatch(CourseOpenEditionResponse::full))
+                .build();
     }
 
     public static CourseResponse from(Course course) {
         return from(course, course.priceAsMoney());
-    }
-
-    public static CourseResponse from(Course course, Money price, long occupiedSeats) {
-        return baseBuilder(course, price).full(!course.hasCapacityFor(occupiedSeats)).build();
     }
 
     public static CourseResponse from(Course course, Money price) {
@@ -77,6 +78,6 @@ public class CourseResponse implements CatalogPriced<CourseResponse> {
                 .teachingMode(course.getTeachingMode() == null ? null : course.getTeachingMode().name())
                 .registrationStart(course.getRegistrationStart())
                 .registrationEnd(course.getRegistrationEnd())
-                .registrationOpen(course.isRegistrationOpenAt(ApplicationTime.now()));
+                .openEditions(List.of());
     }
 }

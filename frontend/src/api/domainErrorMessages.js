@@ -2,6 +2,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   ADMISSION_WINDOW_CLOSED: 'El período de admisión está cerrado.',
   ACTIVATION_TOKEN_EXPIRED: 'El enlace de activación venció. Pedí uno nuevo a la institución.',
   ACTIVATION_TOKEN_INVALID: 'El enlace de activación no es válido o ya fue usado.',
+  AMBIGUOUS_COURSE_EDITION: 'Este curso tiene más de una comisión con inscripción abierta y todavía no podés elegir una desde acá. Consultá en Secretaría.',
   AMBIGUOUS_SECTION: 'Hay más de una comisión posible. Elegí una de la lista.',
   APPLICATION_DECISION_IDEMPOTENCY_KEY_CONFLICT: 'Esta decisión ya se registró de otra forma. Recargá la solicitud para ver el estado actual.',
   APPLICATION_DECISION_IDEMPOTENCY_KEY_INVALID: 'No pudimos identificar el pedido. Recargá la página e intentá de nuevo.',
@@ -796,4 +797,5 @@ SYLLABUS_UNITS_WITHOUT_TITLE: 'Hay unidades sin título: completalo antes de pub
   CHAT_REVIEW_REASON_INVALID: 'Escribí un motivo de entre 10 y 500 caracteres para revisar la conversación.',
   RELEASE_NOTE_ROLE_NOT_HELD: 'No tenés ese rol, así que no podemos guardar qué novedades viste.',
   FEEDBACK_BACKLOG_FULL: 'Hay demasiado feedback pendiente de entrega; probá de nuevo en un rato.',
+  COURSE_EDITION_NOT_AVAILABLE: 'Esa comisión ya no está disponible. Volvé a cargar la página.',
 };

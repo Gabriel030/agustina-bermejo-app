@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.api.CourseEditionView;
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.billing.debtblock.exception.SubjectEnrollmentBlockedByDebtException;
@@ -66,6 +67,8 @@ class CourseEnrollmentApplicationDebtBlockTest {
         when(studentFinder.requireById(STUDENT_ID)).thenReturn(student);
         when(courseCatalogFinder.findCourseEntity(COURSE_ID)).thenReturn(course);
         when(receiptStatusPort.findByReceiptIds(any())).thenReturn(Map.of());
+        when(courseEnrollmentService.validateCanRequestAsStudent(any(), any(), any()))
+                .thenReturn(new CourseEditionView(1L, COURSE_ID, null, true));
     }
 
     private CourseTransferReceiptForm receiptCovering(List<Long> olderInvoiceIds) {

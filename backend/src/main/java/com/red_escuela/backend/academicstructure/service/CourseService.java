@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import com.red_escuela.backend.shared.domain.Money;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -99,6 +100,8 @@ public class CourseService {
     public Course update(Long id, UpdateCourseRequest request) {
         Course course = findOrThrow(id);
         Integer previousCapacity = course.getCapacity();
+        LocalDateTime previousRegistrationStart = course.getRegistrationStart();
+        LocalDateTime previousRegistrationEnd = course.getRegistrationEnd();
         if (request.price() != null) {
             requirePositive(request.price());
         }
@@ -120,14 +123,26 @@ public class CourseService {
         if (request.teachingMode() != null || request.capacity() != null) {
             refreshOpenEditions(id);
         }
+        if (request.registrationStart() != null || request.registrationEnd() != null) {
+            propagateRegistrationWindow(id, previousRegistrationStart, previousRegistrationEnd);
+        }
         capacityChangeEvents.courseChanged(saved.getId(), previousCapacity, saved.getCapacity());
         return withListPrice(saved);
     }
 
     private void refreshOpenEditions(Long courseId) {
-        cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId).stream()
+        findUnclosedEditions(courseId).forEach(AcademicOfferingCycle::copyCourseSettings);
+    }
+
+    private void propagateRegistrationWindow(Long courseId, LocalDateTime previousStart, LocalDateTime previousEnd) {
+        findUnclosedEditions(courseId)
+                .forEach(cycle -> cycle.adoptCourseRegistrationWindow(previousStart, previousEnd));
+    }
+
+    private List<AcademicOfferingCycle> findUnclosedEditions(Long courseId) {
+        return cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId).stream()
                 .filter(cycle -> cycle.getStatus() != AcademicOfferingCycleStatus.CLOSED)
-                .forEach(AcademicOfferingCycle::copyCourseSettings);
+                .toList();
     }
 
     private void adjustPriceIfChanged(Course course, Money requested) {

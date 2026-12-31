@@ -1,10 +1,17 @@
 package com.red_escuela.backend.config;
 
-import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
+import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.repository.AddressRepository;
+import com.red_escuela.backend.identity.repository.PersonRepository;
+import com.red_escuela.backend.shared.domain.Address;
+import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
+import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
 import com.red_escuela.backend.academicstructure.repository.CourseRepository;
 import com.red_escuela.backend.academicstructure.repository.TermRepository;
-import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.exception.ErrorCodeResponse;
 import com.red_escuela.backend.shared.exception.GlobalExceptionHandler;
 import com.red_escuela.backend.testsupport.TermFixtures;
@@ -43,6 +50,12 @@ class DatabaseLockPolicyIT extends AbstractIntegrationTest {
     @Autowired
     private CourseRepository courseRepository;
     @Autowired
+    private PersonRepository personRepository;
+    @Autowired
+    private AddressRepository addressRepository;
+    @Autowired
+    private AcademicOfferingCycleRepository cycleRepository;
+    @Autowired
     private TermRepository termRepository;
     @Autowired
     private CourseCatalogFinder courseCatalogFinder;
@@ -62,6 +75,21 @@ class DatabaseLockPolicyIT extends AbstractIntegrationTest {
         return courseRepository.save(course).getId();
     }
 
+    private Long persistEdition() {
+        Course course = courseRepository.findById(persistCourse()).orElseThrow();
+        Person creator = new Person();
+        creator.setName("Lock");
+        creator.setLastname("Policy");
+        creator.setDni("L" + System.nanoTime() % 1_000_000_000L);
+        creator.setUsername(creator.getDni());
+        creator.setEmail(creator.getDni() + "@example.com");
+        creator.setAddress(addressRepository.save(new Address()));
+        creator.setStatus(StatusType.ACTIVE);
+        creator = personRepository.save(creator);
+        return cycleRepository.save(CourseEditionFixtures.newEdition(course, course.getTerm(),
+                AcademicOfferingCycleStatus.APPROVED, creator)).getId();
+    }
+
     @Test
     void pooledConnectionsStartWithTheConfiguredLockAndStatementTimeouts() {
         assertThat(jdbcTemplate.queryForObject("show lock_timeout", String.class)).isEqualTo("10s");
@@ -75,13 +103,13 @@ class DatabaseLockPolicyIT extends AbstractIntegrationTest {
 
     @Test
     void lockWaitTimeoutSurfacesAsAnExceptionTheAdviceMapsToARetryableConflict() throws Exception {
-        Long courseId = persistCourse();
+        Long editionId = persistEdition();
         CountDownLatch holding = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         ExecutorService holder = Executors.newSingleThreadExecutor();
         try {
             Future<?> holderTransaction = holder.submit(() -> new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
-                courseCatalogFinder.lockCourse(courseId);
+                courseCatalogFinder.lockEdition(editionId);
                 holding.countDown();
                 awaitQuietly(release);
             }));
@@ -89,7 +117,7 @@ class DatabaseLockPolicyIT extends AbstractIntegrationTest {
 
             Throwable failure = catchThrowable(() -> new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
                 jdbcTemplate.execute("set local lock_timeout = '300ms'");
-                courseCatalogFinder.lockCourse(courseId);
+                courseCatalogFinder.lockEdition(editionId);
             }));
             release.countDown();
             holderTransaction.get(10, TimeUnit.SECONDS);

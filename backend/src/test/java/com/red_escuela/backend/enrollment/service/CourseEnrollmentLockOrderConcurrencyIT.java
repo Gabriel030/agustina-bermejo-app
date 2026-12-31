@@ -1,5 +1,8 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
@@ -44,6 +47,9 @@ class CourseEnrollmentLockOrderConcurrencyIT extends AbstractIntegrationTest {
 
     private static final int PAIRS = 4;
     private static final AtomicLong DNI_SEQUENCE = new AtomicLong(System.nanoTime() % 100_000_000L);
+
+    @Autowired
+    private AcademicOfferingCycleRepository cycleRepository;
 
     @Autowired
     private CourseEnrollmentService courseEnrollmentService;
@@ -109,6 +115,8 @@ class CourseEnrollmentLockOrderConcurrencyIT extends AbstractIntegrationTest {
         section.setCapacity(100);
         section.setStatus(StatusType.ACTIVE);
         courseHolder[0] = course;
+        section.setAcademicOfferingCycle(cycleRepository.save(CourseEditionFixtures.newEdition(course, course.getTerm(),
+                AcademicOfferingCycleStatus.APPROVED, persistStudent().getPerson())));
         return courseSubjectSectionRepository.save(section);
     }
 
@@ -149,7 +157,7 @@ class CourseEnrollmentLockOrderConcurrencyIT extends AbstractIntegrationTest {
         List<CourseEnrollment> withdrawn = enrolledIds.stream()
                 .map(id -> courseEnrollmentRepository.findById(id).orElseThrow()).toList();
         assertThat(withdrawn).extracting(CourseEnrollment::getStatus).containsOnly(EnrollmentStatus.WITHDRAWN);
-        assertThat(courseEnrollmentRepository.countByCourseIdAndStatusIn(courseId, List.of(EnrollmentStatus.ENROLLED)))
-                .isEqualTo(PAIRS);
+        assertThat(courseEnrollmentRepository.findByCourseIdAndStatus(courseId, EnrollmentStatus.ENROLLED))
+                .hasSize(PAIRS);
     }
 }

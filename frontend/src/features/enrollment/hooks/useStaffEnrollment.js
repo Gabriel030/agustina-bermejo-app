@@ -34,6 +34,7 @@ function sortModules(modules) {
 export function useStaffCourseModules(course) {
   const courseId = course?.id;
   const termId = course?.termId;
+  const editionId = course?.openEditions?.length === 1 ? course.openEditions[0].id : null;
 
   const subjectsQuery = useQuery({
     queryKey: [ROOT, 'courses', courseId, 'subjects'],
@@ -75,7 +76,9 @@ export function useStaffCourseModules(course) {
   const modules = sortModules(subjects ?? []).map((subject) => {
     const index = (subjects ?? []).findIndex((item) => item.id === subject.id);
     const sections = (sectionQueries[index]?.data ?? [])
-      .filter((section) => termId == null || section.termId === termId)
+      .filter((section) => (editionId == null
+        ? termId == null || section.termId === termId
+        : section.academicOfferingCycleId === editionId))
       .map((section) => {
         const occupancy = occupancyBySection.get(section.id);
         const capacity = (occupancy ? occupancy.capacity : section.capacity) ?? null;

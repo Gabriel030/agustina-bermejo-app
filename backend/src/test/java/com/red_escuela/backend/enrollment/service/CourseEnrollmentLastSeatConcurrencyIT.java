@@ -1,5 +1,10 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
+import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
+import com.red_escuela.backend.config.ConcurrentRace;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.Term;
@@ -40,6 +45,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 class CourseEnrollmentLastSeatConcurrencyIT extends AbstractIntegrationTest {
 
+    @Autowired
+    private AcademicOfferingCycleRepository cycleRepository;
+    @Autowired
+    private CourseEnrollmentRepository courseEnrollmentRepository;
     @Autowired
     private CourseEnrollmentService courseEnrollmentService;
     @Autowired
@@ -86,9 +95,45 @@ class CourseEnrollmentLastSeatConcurrencyIT extends AbstractIntegrationTest {
         return courseRepository.save(course);
     }
 
+    private Long persistEdition(Course course) {
+        Person creator = persistStudent("E" + System.nanoTime() % 1_000_000_000L).getPerson();
+        return cycleRepository.save(CourseEditionFixtures.newEdition(course, course.getTerm(),
+                AcademicOfferingCycleStatus.APPROVED, creator)).getId();
+    }
+
+    @Test
+    void concurrentEnrollmentsInTwoEditionsLeaveExactlyOneEnrolledInEach() throws Exception {
+        Course course = persistCourseWithSingleSeat();
+        List<Long> editionIds = List.of(persistEdition(course), persistEdition(course));
+        long suffix = System.nanoTime() % 1_000_000L;
+        List<CreateCourseEnrollmentRequest> requests = new ArrayList<>();
+        List<Long> studentIds = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            studentIds.add(persistStudent((83 + i) + String.format("%06d", suffix)).getId());
+            requests.add(new CreateCourseEnrollmentRequest(course.getId(), null, editionIds.get(i % 2)));
+        }
+
+        List<Callable<CourseEnrollment>> contenders = new ArrayList<>();
+        for (int i = 0; i < studentIds.size(); i++) {
+            Long studentId = studentIds.get(i);
+            CreateCourseEnrollmentRequest request = requests.get(i);
+            contenders.add(() -> courseEnrollmentService.enroll(studentId, request));
+        }
+        List<ConcurrentRace.Outcome<CourseEnrollment>> outcomes = ConcurrentRace.run(contenders);
+
+        assertThat(outcomes).allSatisfy(outcome -> assertThat(outcome.failure()).isNull());
+        for (Long editionId : editionIds) {
+            assertThat(courseEnrollmentRepository.countByAcademicOfferingCycleIdAndStatusIn(editionId,
+                    List.of(EnrollmentStatus.ENROLLED))).isEqualTo(1);
+            assertThat(courseEnrollmentRepository.countByAcademicOfferingCycleIdAndStatusIn(editionId,
+                    List.of(EnrollmentStatus.WAITLISTED))).isEqualTo(2);
+        }
+    }
+
     @Test
     void twoStudentsEnrollingConcurrentlyInTheLastSeatLeaveExactlyOneEnrolled() throws Exception {
         Course course = persistCourseWithSingleSeat();
+        persistEdition(course);
         long suffix = System.nanoTime() % 1_000_000L;
         List<Long> studentIds = List.of(
                 persistStudent("81" + String.format("%06d", suffix)).getId(),
