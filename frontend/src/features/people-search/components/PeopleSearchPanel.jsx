@@ -159,7 +159,7 @@ function LoadingRows() {
   );
 }
 
-export function PeopleSearchPanel({ roleBase, onClose, screen = false, closeButton = null }) {
+export function PeopleSearchPanel({ onClose, screen = false, closeButton = null }) {
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term, DEBOUNCE_MS);
@@ -175,11 +175,11 @@ export function PeopleSearchPanel({ roleBase, onClose, screen = false, closeButt
 
   const open = (section, id) => {
     onClose();
-    navigate(`/${roleBase}/${section}/${id}`);
+    navigate(`/${section}/${id}`);
   };
   const seeAll = () => {
     onClose();
-    navigate(`/${roleBase}/alumnos`, { state: { search: trimmed } });
+    navigate('/alumnos', { state: { search: trimmed } });
   };
 
   return (

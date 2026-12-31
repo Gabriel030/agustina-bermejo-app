@@ -38,7 +38,7 @@ export function stepsFor(role, { onlyMine }) {
 
 export function stepRoute(step, role) {
   const hasScreen = step.roles.includes(role) && pagesFor(role).includes(step.slug);
-  return hasScreen ? `/${role}/${step.slug}` : null;
+  return hasScreen ? `/${step.slug}` : null;
 }
 
 export function pendingPrerequisites(step, doneIds) {

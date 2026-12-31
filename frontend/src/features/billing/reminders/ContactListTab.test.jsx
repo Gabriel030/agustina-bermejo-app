@@ -62,7 +62,7 @@ describe('ContactListTab', () => {
     expect(within(row).getByText(/90\.000/)).toBeInTheDocument();
     expect(within(row).getByText(/150/)).toBeInTheDocument();
     expect(within(row).getByText('Nunca')).toBeInTheDocument();
-    expect(within(row).getByRole('link', { name: 'Cuenta corriente' })).toHaveAttribute('href', '/administrativo/facturacion?alumno=2');
+    expect(within(row).getByRole('link', { name: 'Cuenta corriente' })).toHaveAttribute('href', '/facturacion?alumno=2');
     expect(await screen.findByText(/30 días de atraso o 2 cuotas vencidas/)).toBeInTheDocument();
   });
 

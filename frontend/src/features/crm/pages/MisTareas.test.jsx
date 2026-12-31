@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,6 +6,9 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { MisTareas } from '@/features/crm/pages/MisTareas';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('PRECEPTOR'));
 
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: vi.fn(() => false) }));
 
@@ -57,7 +60,7 @@ function respondWith(items, seen = []) {
   );
 }
 
-function renderPage(route = '/preceptor/crm/mis-tareas') {
+function renderPage(route = '/crm/mis-tareas') {
   return renderWithProviders(<MisTareas />, { route });
 }
 
@@ -82,7 +85,7 @@ describe('MisTareas', () => {
     givePermissions();
     const seen = [];
     respondWith([task], seen);
-    renderPage('/preceptor/crm/mis-tareas?f_dueDate=OVERDUE');
+    renderPage('/crm/mis-tareas?f_dueDate=OVERDUE');
 
     expect(await screen.findByText('1 filtro activo · Vencimiento: vencidas')).toBeInTheDocument();
     expect(seen.at(-1).getAll('due')).toEqual(['OVERDUE']);
@@ -133,10 +136,10 @@ describe('MisTareas', () => {
     respondWith([task]);
     renderWithProviders(
       <Routes>
-        <Route path="/preceptor/crm/mis-tareas" element={<MisTareas />} />
-        <Route path="/preceptor/crm/interesados" element={<Where />} />
+        <Route path="/crm/mis-tareas" element={<MisTareas />} />
+        <Route path="/crm/interesados" element={<Where />} />
       </Routes>,
-      { route: '/preceptor/crm/mis-tareas' },
+      { route: '/crm/mis-tareas' },
     );
 
     await userEvent.click(await screen.findByText('Llamar para confirmar la reunión'));

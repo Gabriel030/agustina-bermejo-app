@@ -5,12 +5,10 @@ import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
-import { useActiveRole } from '@/hooks/useActiveRole';
 import { TemplateSignatoryField } from '@/features/graduation/certificates/components/TemplateSignatoryField';
 import { selectedSignatoriesOf } from '@/features/graduation/certificates/lib/certificateTemplate';
 
 export function TemplateSignatories({ documentName, form, readOnly, signatories, errors, showRequired, onChange }) {
-  const { roleBase } = useActiveRole();
   if (signatories.isPending) return (
       <div role="status" aria-label="Cargando firmantes">
         <Skeleton className="h-24" />
@@ -41,7 +39,7 @@ export function TemplateSignatories({ documentName, form, readOnly, signatories,
           action={
             readOnly ? null : (
               <Button asChild variant="outline" className="min-h-11 md:min-h-8">
-                <Link to={`/${roleBase}/firmantes`}>Ir a Firmantes</Link>
+                <Link to={'/firmantes'}>Ir a Firmantes</Link>
               </Button>
             )
           }

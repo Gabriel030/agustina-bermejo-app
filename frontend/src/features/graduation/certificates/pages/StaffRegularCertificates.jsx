@@ -445,7 +445,7 @@ export function StaffRegularCertificates() {
       titleHelp={<InfoTip label="Sobre los pedidos">{PENDING_INFO}</InfoTip>}
       action={
         <Button asChild variant="primary">
-          <Link to={`/${role}/constancias-por-excepcion`}>
+          <Link to={'/constancias-por-excepcion'}>
             <FilePlus2 aria-hidden="true" />
             Emitir por excepción
           </Link>

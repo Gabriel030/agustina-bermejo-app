@@ -22,7 +22,7 @@ import { NuevaCohortDialog } from './NuevaCohortDialog';
 import { CohortResponsibleDialog } from './CohortResponsibleDialog';
 import { cohortStatus, cohortTitle, readinessChecklist } from '@/features/academic-structure/lib/cohorts';
 
-const COMMISSIONS_PATH = '/director/oferta-academica';
+const COMMISSIONS_PATH = '/oferta-academica';
 
 function cohortDatesLine(cohort) {
   const admission =

@@ -1,4 +1,5 @@
 import { Navigate, matchPath } from 'react-router-dom';
+import { rolePrefix } from '@/lib/appPaths';
 
 function isRedirect(route) {
   return route.element?.type === Navigate;
@@ -15,7 +16,7 @@ function paramCountOf(pattern) {
 
 function toEntry(route, roleBase, labels) {
   const relativePath = route.path.replace(/^\/+/, '');
-  const pattern = `/${[roleBase, relativePath].filter(Boolean).join('/')}`;
+  const pattern = `${rolePrefix(roleBase)}/${relativePath}`;
   return {
     pattern,
     name: nameFor(route, labels, relativePath),

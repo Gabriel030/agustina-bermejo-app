@@ -8,6 +8,8 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { CarreraDetalle } from './CarreraDetalle';
 import { myModulesFixture } from '@/test/fixtures/myModules';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 vi.setConfig({ testTimeout: 20000 });
 
 const API = 'http://localhost:8080';

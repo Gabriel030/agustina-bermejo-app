@@ -70,7 +70,7 @@ describe('LegajoAlumno — load failure', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Pérez, Lucía' })).toBeInTheDocument();
     expect(screen.getByText('DNI 30111222')).toBeInTheDocument();
     expect(screen.getByText('Activo')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Inscribir' })).toHaveAttribute('href', '/preceptor/alumnos/9/inscribir');
+    expect(screen.getByRole('link', { name: 'Inscribir' })).toHaveAttribute('href', '/alumnos/9/inscribir');
     screen.getAllByRole('tab').forEach((tab) => expect(tab).not.toHaveClass('flex-1'));
   });
 

@@ -5,14 +5,14 @@ import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { useCan } from '@/hooks/useCan';
+import { useActiveRole } from '@/hooks/useActiveRole';
 import { formatearFecha } from '@/lib/comisiones';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { usePendingApplications } from '@/features/enrollment/hooks/useApplicationReview';
 import { usePendingCourseWithdrawalRequests } from '@/features/enrollment/hooks/useCourseWithdrawalRequests';
 import { useProgramWaitlistSummary, useWaitlistQueue } from '@/features/enrollment/hooks/useWaitlists';
 import { waitlistPath } from '@/features/enrollment/lib/waitlist';
 
-const APPLICATION_ROLE_PATHS = ['/administrativo', '/preceptor', '/subdirector'];
+const APPLICATION_ROLES = ['administrativo', 'preceptor', 'subdirector'];
 const ROW_LIMIT = 5;
 const LINK_CLASS = 'inline-flex min-h-11 items-center text-size-13 font-semibold text-primary underline';
 
@@ -111,10 +111,9 @@ function SectionCard({ queries, children }) {
 }
 
 function CourseSection({ courseId, showWithdrawals, showWaitlist }) {
-  const basePath = useReviewBasePath();
   const withdrawals = usePendingCourseWithdrawalRequests(courseId, showWithdrawals);
   const waitlist = useWaitlistQueue(showWaitlist ? 'COURSE' : null, courseId);
-  const inbox = `${basePath}/inscripciones/bajas-de-curso?courseId=${courseId}`;
+  const inbox = `/inscripciones/bajas-de-curso?courseId=${courseId}`;
   const requests = withdrawals.data ?? [];
 
   return (
@@ -127,7 +126,7 @@ function CourseSection({ courseId, showWithdrawals, showWaitlist }) {
           <Counter
             label="En lista de espera"
             value={waitlist.data?.waiting ?? 0}
-            to={`${basePath}/${waitlistPath('COURSE', courseId)}`}
+            to={`/${waitlistPath('COURSE', courseId)}`}
             linkLabel="Ver lista de espera"
           />
         )}
@@ -151,10 +150,10 @@ function CourseSection({ courseId, showWithdrawals, showWaitlist }) {
 }
 
 function ProgramSection({ programId, showApplications, showWaitlist }) {
-  const basePath = useReviewBasePath();
+  const { roleBase } = useActiveRole();
   const applications = usePendingApplications({ enabled: showApplications });
   const waitlist = useProgramWaitlistSummary(programId, { enabled: showWaitlist });
-  const linksApplications = APPLICATION_ROLE_PATHS.includes(basePath);
+  const linksApplications = APPLICATION_ROLES.includes(roleBase);
   const requests = (applications.data ?? []).filter((application) => String(application.programId) === String(programId));
 
   return (
@@ -164,7 +163,7 @@ function ProgramSection({ programId, showApplications, showWaitlist }) {
           <Counter
             label="Solicitudes de ingreso pendientes"
             value={requests.length}
-            to={linksApplications ? `${basePath}/solicitudes-de-ingreso?programId=${programId}` : null}
+            to={linksApplications ? `/solicitudes-de-ingreso?programId=${programId}` : null}
             linkLabel="Ver en Solicitudes de ingreso"
           />
         )}
@@ -172,7 +171,7 @@ function ProgramSection({ programId, showApplications, showWaitlist }) {
           <Counter
             label="En lista de espera"
             value={waitlist.data?.waiting ?? 0}
-            to={`${basePath}/inscripciones/listas-de-espera?programId=${programId}`}
+            to={`/inscripciones/listas-de-espera?programId=${programId}`}
             linkLabel="Ver lista de espera"
           />
         )}
@@ -187,7 +186,7 @@ function ProgramSection({ programId, showApplications, showWaitlist }) {
             id: application.id,
             person: application.studentFullName,
             requestedAt: application.requestedAt,
-            to: linksApplications ? `${basePath}/solicitudes-de-ingreso/${application.id}` : null,
+            to: linksApplications ? `/solicitudes-de-ingreso/${application.id}` : null,
           }))}
         />
       )}

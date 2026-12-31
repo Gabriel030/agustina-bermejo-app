@@ -9,7 +9,6 @@ import { AccountStatementsView } from '@/features/billing/account-statements/Acc
 import { ReceiptsTab } from '@/features/billing/account-statements/ReceiptsTab';
 import { StudentAccount } from '@/features/billing/account-statements/StudentAccount';
 import { useComprobantesAdmin } from '@/hooks/useBilling';
-import { useRoleBasePath } from '@/features/academic-structure';
 
 const TAB_ACCOUNT = 'estado-de-cuenta';
 const TAB_RECEIPTS = 'comprobantes';
@@ -24,7 +23,6 @@ export function AdministrativoFacturacion() {
   const { data: pendingReceipts } = useComprobantesAdmin();
   const pendingCount = pendingReceipts?.length ?? 0;
   const contactTotal = useContactList({ size: 1 }).data?.totalElements ?? 0;
-  const accountBase = useRoleBasePath();
 
   function handleTabChange(value) {
     const next = new URLSearchParams();
@@ -39,7 +37,7 @@ export function AdministrativoFacturacion() {
       title="Estados de cuenta"
       description="Estado de cuenta de cada alumno, comprobantes emitidos y a quién hay que contactar."
       action={
-        <Button variant="outline" onClick={() => navigate(`${accountBase}/corridas-de-facturacion`)}>
+        <Button variant="outline" onClick={() => navigate('/corridas-de-facturacion')}>
           Corridas
         </Button>
       }
@@ -66,7 +64,7 @@ export function AdministrativoFacturacion() {
         </TabsContent>
 
         <TabsContent value={TAB_CONTACT} className="mt-5">
-          <ContactListTab accountBase={accountBase} />
+          <ContactListTab />
         </TabsContent>
       </Tabs>
     </PageContainer>

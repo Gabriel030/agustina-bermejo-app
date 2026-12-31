@@ -328,7 +328,7 @@ export function ReminderSettingsPage() {
       </Tabs>
       {showSimulatedMails && (
         <p className="text-xs text-ink-faint">
-          <Link to={`/${roleBase}/recordatorios-de-pago/mails-simulados`} className="hover:underline">
+          <Link to={'/recordatorios-de-pago/mails-simulados'} className="hover:underline">
             Mails simulados
           </Link>
         </p>

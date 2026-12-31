@@ -186,7 +186,7 @@ describe('FeeSimulatorPage', () => {
     await user.click(screen.getByRole('button', { name: 'Simular' }));
 
     expect(await screen.findByText('Este cargo ya está emitido')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver las cuotas del alumno' })).toHaveAttribute('href', '/administrativo/facturacion?alumno=9');
+    expect(screen.getByRole('link', { name: 'Ver las cuotas del alumno' })).toHaveAttribute('href', '/facturacion?alumno=9');
   });
 
   it('showsARejectedChargeWithAGenericReason', async () => {

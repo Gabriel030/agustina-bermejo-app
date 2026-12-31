@@ -92,7 +92,7 @@ export function DirectorMateriasPorAprobar({ embedded = false }) {
         <DataTable
           columns={buildColumns(renderDecision)}
           data={rows}
-          onRowClick={(subject) => navigate(`/director/gestion-academica/${subject.id}/programa`)}
+          onRowClick={(subject) => navigate(`/gestion-academica/${subject.id}/programa`)}
           getRowId={(subject) => String(subject.id)}
           isLoading={pendingSubjects.isLoading}
           isError={pendingSubjects.isError}

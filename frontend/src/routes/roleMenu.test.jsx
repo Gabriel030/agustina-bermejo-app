@@ -43,7 +43,7 @@ describe('role menu manifest', () => {
 
   it('keeps the billing corridas screen reachable without a menu entry', () => {
     expect(pagesFor('administrativo')).toContain('corridas-de-facturacion');
-    expect(menuItemsFor('administrativo').map((item) => item.to)).not.toContain('/administrativo/corridas-de-facturacion');
+    expect(menuItemsFor('administrativo').map((item) => item.to)).not.toContain('/corridas-de-facturacion');
   });
 
   it('labels the academic management entry with the same name for administrative and director', () => {
@@ -195,7 +195,7 @@ describe('role menu manifest', () => {
 
   it('lists every visible director slug exactly once in the menu groups', () => {
     const visible = ROLE_MENU.director.filter((entry) => entry.slug && !entry.hidden).map((entry) => entry.slug);
-    const grouped = groupMenuItems('director', menuItemsFor('director')).flatMap((group) => group.items.map((item) => item.to.replace('/director/', '')));
+    const grouped = groupMenuItems('director', menuItemsFor('director')).flatMap((group) => group.items.map((item) => item.to.slice(1)));
     expect([...grouped].sort()).toEqual([...visible].sort());
     expect(new Set(grouped).size).toBe(grouped.length);
     expect(menuGroupSlugs('director').filter((slug) => !visible.includes(slug))).toEqual([]);
@@ -212,7 +212,7 @@ describe('role menu manifest', () => {
 
   it('lists the exam boards of the director under the coursework group', () => {
     const coursework = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'coursework');
-    expect(coursework.items.map((item) => item.to)).toContain('/director/mesas-de-examen');
+    expect(coursework.items.map((item) => item.to)).toContain('/mesas-de-examen');
   });
 
   it.each(['administrativo', 'director'])('exposes the commission closures list to %s with its route', (role) => {
@@ -226,25 +226,25 @@ describe('role menu manifest', () => {
 
   it('lists the commission closures of the director under the coursework group', () => {
     const coursework = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'coursework');
-    expect(coursework.items.map((item) => item.to)).toContain('/director/cierres-de-comision');
+    expect(coursework.items.map((item) => item.to)).toContain('/cierres-de-comision');
   });
 
   it('lists the attendance requests of the director under the coursework group', () => {
     const coursework = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'coursework');
-    expect(coursework.items.map((item) => item.to)).toContain('/director/solicitudes-de-asistencia');
+    expect(coursework.items.map((item) => item.to)).toContain('/solicitudes-de-asistencia');
   });
 
   it('groups the waitlists and the informative sessions under Ingreso for the director', () => {
     const enrollment = sectionsOf('director', 'intake').find((section) => section.id === 'requests');
     expect(enrollment.label).toBe('Solicitudes y espera');
-    expect(enrollment.items.map((item) => item.to)).toEqual(['/director/inscripciones/listas-de-espera', '/director/inscripciones/bajas-de-curso', '/director/reuniones-informativas']);
+    expect(enrollment.items.map((item) => item.to)).toEqual(['/inscripciones/listas-de-espera', '/inscripciones/bajas-de-curso', '/reuniones-informativas']);
     expect(roleRoutesFor('director').map((route) => route.path)).toContain('inscripciones/listas-de-espera');
     expect(pagesFor('director')).not.toContain('listas-de-espera');
   });
 
   it.each(['administrativo', 'subdirector'])('lists every visible %s slug exactly once in the menu groups', (role) => {
     const visible = ROLE_MENU[role].filter((entry) => entry.slug && !entry.hidden).map((entry) => entry.slug);
-    const grouped = groupMenuItems(role, menuItemsFor(role)).flatMap((group) => group.items.map((item) => item.to.replace(`/${role}/`, '')));
+    const grouped = groupMenuItems(role, menuItemsFor(role)).flatMap((group) => group.items.map((item) => item.to.slice(1)));
     expect([...grouped].sort()).toEqual([...visible].sort());
     expect(new Set(grouped).size).toBe(grouped.length);
     expect(menuGroupSlugs(role).filter((slug) => !visible.includes(slug))).toEqual([]);
@@ -294,9 +294,9 @@ describe('role menu manifest', () => {
     const groups = groupMenuItems('subdirector', menuItemsFor('subdirector'));
     const coursework = groups.find((group) => group.id === 'coursework');
     expect(coursework.items).toHaveLength(7);
-    expect(coursework.items.map((item) => item.to)).not.toContain('/subdirector/constancias-por-excepcion');
+    expect(coursework.items.map((item) => item.to)).not.toContain('/constancias-por-excepcion');
     expect(groups.at(-1).label).toBeNull();
-    expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/subdirector/permisos']);
+    expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/permisos']);
   });
 
   it('builds the subdirector offering in sections and the billing grid without the approvals entry', () => {

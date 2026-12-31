@@ -45,7 +45,7 @@ export function AvisoWizard() {
   const emailEnabled = useAnnouncementEmailSetting();
   const crearAviso = useCrearAviso(sectionId, tipo);
 
-  const volverA = `/docente/mis-comisiones/${sectionId}?tab=avisos${esCurso ? '&type=COURSE' : ''}`;
+  const volverA = `/mis-comisiones/${sectionId}?tab=avisos${esCurso ? '&type=COURSE' : ''}`;
   const alcanzados = preview?.count ?? 0;
   const programado = valores.cuando === 'programar';
   const sucio = useMemo(
@@ -91,7 +91,7 @@ export function AvisoWizard() {
             description="Solo los docentes asignados a la comisión pueden escribirles a sus alumnos."
             action={
               <Button variant="outline" asChild>
-                <Link to="/docente/mis-comisiones">Volver a Mis comisiones</Link>
+                <Link to="/mis-comisiones">Volver a Mis comisiones</Link>
               </Button>
             }
           />

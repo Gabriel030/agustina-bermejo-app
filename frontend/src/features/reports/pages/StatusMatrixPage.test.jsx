@@ -13,6 +13,8 @@ import { statusMatrix } from '@/test/fixtures/reports';
 import { PLAN_VERSIONS } from '@/test/fixtures/curriculumPlans';
 import { StatusMatrixPage } from '@/features/reports/pages/StatusMatrixPage';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 const ROUTE = '/administrativo/reportes/matriz-de-estados?programId=9&planId=12';
 const ALL_CODES = ['reports.read_status_matrix', 'reports.export', 'reports.read', 'reports.configure_signatories', 'identity.export_personal_data'];

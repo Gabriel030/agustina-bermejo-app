@@ -14,7 +14,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toast-store';
-import { useRoleBasePath } from '@/features/academic-structure';
 import { useCreateAdHocCharge, useOfferingSubjects } from '@/features/billing/ad-hoc-charge/useCreateAdHocCharge';
 import { AMOUNT_ERROR_MESSAGES, formatAmountEsAr, parseAmountInput } from '@/features/billing/components/cashAmount';
 import { useLegajoAlumno } from '@/features/identity';
@@ -181,11 +180,10 @@ export function AdHocChargePage() {
   const { studentId: studentParam } = useParams();
   const studentId = Number(studentParam);
   const navigate = useNavigate();
-  const basePath = useRoleBasePath();
   const { billingMode, isLoading: loadingModules } = useMyModules();
   const { data: student } = useLegajoAlumno(studentId);
   const overview = useAdminBillingOverview(studentId);
-  const backToAccount = () => navigate(`${basePath}/facturacion?alumno=${studentId}`);
+  const backToAccount = () => navigate(`/facturacion?alumno=${studentId}`);
 
   function renderBody() {
     if (loadingModules || overview.isLoading) return <Skeleton className="h-64 w-full max-w-xl" />;

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useActiveRole } from '@/hooks/useActiveRole';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
@@ -86,7 +85,6 @@ function FieldError({ id, message }) {
 
 export function ReversalDialog({ kind, payment, studentId, invoiceLabel, onClose }) {
   const definition = REVERSAL_KINDS[kind];
-  const { roleBase } = useActiveRole();
   const today = todayIsoDate();
   const [form, setForm] = useState({ date: today, reference: '', reason: '' });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -180,7 +178,7 @@ export function ReversalDialog({ kind, payment, studentId, invoiceLabel, onClose
     if (!open && !mutation.isPending) onClose();
   }
 
-  const refundsPath = `/${roleBase}/alumnos/${studentId}?view=financiero`;
+  const refundsPath = `/alumnos/${studentId}?view=financiero`;
   const blockedByRefunds = block?.code === PENDING_REFUND_CODE;
 
   return (

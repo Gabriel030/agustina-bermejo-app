@@ -1,10 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { useBreadcrumb } from '@/hooks/useBreadcrumb';
+import { writeTabRole } from '@/lib/activeRole';
 
-function labelsFor(url) {
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
+function labelsFor(url, role) {
+  if (role) writeTabRole(role);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }) => (
     <QueryClientProvider client={client}>
@@ -16,28 +20,29 @@ function labelsFor(url) {
 }
 
 describe('useBreadcrumb en Preceptores', () => {
-  it.each(['/director/preceptores', '/administrativo/preceptores'])('%s declara solo su pantalla', (url) => {
-    expect(labelsFor(url)).toEqual(['Preceptores']);
+  it.each(['DIRECTOR', 'ADMINISTRATIVO'])('%s ve solo la pantalla', (role) => {
+    expect(labelsFor('/preceptores', role)).toEqual(['Preceptores']);
   });
 });
 
 describe('useBreadcrumb en la bandeja de aprobaciones', () => {
   it.each([
-    ['/administrativo/aprobaciones/12', 'Pedido N.º 12'],
-    ['/subdirector/aprobaciones/12', 'Pedido N.º 12'],
-  ])('%s muestra el pedido dentro de Aprobaciones', (url, label) => {
-    expect(labelsFor(url)).toEqual(['Aprobaciones', label]);
+    ['ADMINISTRATIVO', 'Pedido N.º 12'],
+    ['SUBDIRECTOR', 'Pedido N.º 12'],
+  ])('%s muestra el pedido dentro de Aprobaciones', (role, label) => {
+    expect(labelsFor('/aprobaciones/12', role)).toEqual(['Aprobaciones', label]);
   });
 
   it('sends a subdirector back to its own Aprobaciones', () => {
+    writeTabRole('SUBDIRECTOR');
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const wrapper = ({ children }) => (
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={['/subdirector/aprobaciones/12']}>{children}</MemoryRouter>
+        <MemoryRouter initialEntries={['/aprobaciones/12']}>{children}</MemoryRouter>
       </QueryClientProvider>
     );
     const { result } = renderHook(() => useBreadcrumb(), { wrapper });
-    expect(result.current[0].to).toBe('/subdirector/aprobaciones');
+    expect(result.current[0].to).toBe('/aprobaciones');
   });
 });
 

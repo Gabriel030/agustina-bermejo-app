@@ -27,7 +27,7 @@ async function justifyAsStudent(browser, absence) {
 }
 
 async function reviewAsPreceptor(browser, absence, reviewAction) {
-  const { context, page } = await signedInPage(browser, 'preceptor', /\/preceptor\/inicio$/);
+  const { context, page } = await signedInPage(browser, 'preceptor', /\/inicio$/);
   const requestsPage = new AttendanceRequestsPage(page);
   await requestsPage.open('preceptor');
   await expect(requestsPage.justificationCard(absence.attendanceId)).toContainText(absence.classDate);

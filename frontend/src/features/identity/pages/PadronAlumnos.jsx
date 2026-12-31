@@ -367,7 +367,7 @@ export function PadronAlumnos() {
       description="Padrón de alumnos del instituto."
       action={
         canRegisterStudent ? (
-          <Button variant="primary" className="max-md:h-11 max-md:w-full" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>
+          <Button variant="primary" className="max-md:h-11 max-md:w-full" onClick={() => navigate('/alumnos/nuevo')}>
             <UserPlus className="size-4" aria-hidden="true" />
             Nuevo alumno
           </Button>
@@ -418,7 +418,7 @@ export function PadronAlumnos() {
             totalCount: query.data?.totalElements,
           }}
           onPageChange={(next) => setPage(next - 1)}
-          onRowClick={(row) => navigate(`/${rolBase}/alumnos/${row.id}?tab=${tabId}`)}
+          onRowClick={(row) => navigate(`/alumnos/${row.id}?tab=${tabId}`)}
           emptyState={emptyState}
           filteredEmptyState={emptyState}
         />

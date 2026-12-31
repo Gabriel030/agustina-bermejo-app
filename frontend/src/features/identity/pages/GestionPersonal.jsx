@@ -191,7 +191,7 @@ export function GestionPersonal() {
           errorMessage="No pudimos cargar el personal"
           minWidth={720}
           caption="Personal del instituto"
-          onRowClick={(persona) => navigate(`/${rolBase}/personal/${persona.id}?tab=${tabActivo}`)}
+          onRowClick={(persona) => navigate(`/personal/${persona.id}?tab=${tabActivo}`)}
           initialSorting={[{ id: 'person', desc: false }]}
           emptyState={
             <EmptyState

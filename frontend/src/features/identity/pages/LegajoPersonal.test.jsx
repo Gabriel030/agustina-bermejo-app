@@ -81,7 +81,7 @@ it('links the director to the permissions grid filtered by the person', async ()
   server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))));
   mount();
 
-  expect(await screen.findByRole('link', { name: 'Ver permisos' })).toHaveAttribute('href', '/director/permisos?persona=89');
+  expect(await screen.findByRole('link', { name: 'Ver permisos' })).toHaveAttribute('href', '/permisos?persona=89');
 });
 
 it('does not offer the permissions link to a subdirector', async () => {

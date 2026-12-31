@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useProgram, useUpdateProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
@@ -25,10 +24,11 @@ import { LEVEL_OPTIONS, toProgramPayload } from '@/features/academic-structure/l
 import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 export function CarreraEditarDatos() {
   const { id } = useParams();
-  const paths = offerPaths(useRoleBasePath());
+  const paths = offerPaths(useActiveRole().roleBase);
   const { data: program, isError, error, refetch } = useProgram(id);
 
   if (program) return <CarreraEditarDatosForm key={program.id} id={id} program={program} />;
@@ -55,7 +55,7 @@ export function CarreraEditarDatos() {
 }
 
 function CarreraEditarDatosForm({ id, program }) {
-  const paths = offerPaths(useRoleBasePath());
+  const paths = offerPaths(useActiveRole().roleBase);
   const navigate = useNavigate();
   const updateProgram = useUpdateProgram(id);
 

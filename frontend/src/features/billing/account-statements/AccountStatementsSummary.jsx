@@ -3,7 +3,6 @@ import { InfoTip } from '@/components/InfoTip';
 import { Skeleton } from '@/components/Skeleton';
 import { StatCard } from '@/components/StatCard';
 import { formatPeriod } from '@/lib/billing';
-import { useRoleBasePath } from '@/features/academic-structure';
 import { useAccountStatementsSummary } from '@/features/billing/hooks/useAccountStatements';
 import { formatMoneyList, monthLongName, pluralize } from './accountStatements';
 
@@ -16,7 +15,6 @@ function Value({ loading, failed, tone = 'text-ink', children }) {
 
 export function AccountStatementsSummary() {
   const { data, isLoading, isError } = useAccountStatementsSummary();
-  const accountBase = useRoleBasePath();
   const failed = isError && !data;
   const collectedPayments = (data?.collected ?? []).reduce((total, entry) => total + entry.payments, 0);
   const failedHint = 'No pudimos cargar este dato';
@@ -26,7 +24,7 @@ export function AccountStatementsSummary() {
       <StatCard
         label="Cobrado en el mes"
         icon={Wallet}
-        to={`${accountBase}/financiero`}
+        to={'/financiero'}
         hint={failed ? failedHint : data && `${pluralize(collectedPayments, 'pago', 'pagos')} · ${formatPeriod(data.month)}`}
       >
         <Value loading={isLoading} failed={failed}>
@@ -36,7 +34,7 @@ export function AccountStatementsSummary() {
       <StatCard
         label="Deuda vencida"
         icon={TriangleAlert}
-        to={`${accountBase}/facturacion?estado=con-cuota-vencida`}
+        to={'/facturacion?estado=con-cuota-vencida'}
         hint={failed ? failedHint : data && `${pluralize(data.studentsWithOverdue, 'alumno', 'alumnos')} con cuota vencida`}
       >
         <Value loading={isLoading} failed={failed} tone="text-danger">

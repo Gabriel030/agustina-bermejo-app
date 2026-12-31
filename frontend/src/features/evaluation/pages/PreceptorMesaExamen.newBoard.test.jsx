@@ -24,13 +24,13 @@ describe('PreceptorMesaExamen new board entry', () => {
   it.each(['preceptor', 'administrativo', 'director'])('showsTheNewBoardLinkToTheCreationScreenFor%s', async (role) => {
     renderList(role);
 
-    expect(await screen.findByRole('link', { name: 'Nuevo llamado' })).toHaveAttribute('href', '/preceptor/mesas-de-examen/nuevo');
+    expect(await screen.findByRole('link', { name: 'Nuevo llamado' })).toHaveAttribute('href', '/mesas-de-examen/nuevo');
   });
 
   it('keepsTheLinkInsideTheCurrentRoleArea', async () => {
     renderList('director', '/director/mesas-de-examen');
 
-    expect(await screen.findByRole('link', { name: 'Nuevo llamado' })).toHaveAttribute('href', '/director/mesas-de-examen/nuevo');
+    expect(await screen.findByRole('link', { name: 'Nuevo llamado' })).toHaveAttribute('href', '/mesas-de-examen/nuevo');
   });
 
   it('hidesTheNewBoardLinkFromTeachers', async () => {

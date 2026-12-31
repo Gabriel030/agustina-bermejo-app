@@ -4,5 +4,5 @@ const NewsManagement = lazyPage(() => import('@/features/news/pages/NewsManageme
 export const routes = {
   public: [],
   shared: [],
-  role: [{ roles: ['administrativo', 'director'], path: 'novedades', permission: 'news.manage', trail: [['Novedades']], element: <NewsManagement /> }],
+  role: [{ roles: ['administrativo', 'director'], path: 'gestion-de-novedades', permission: 'news.manage', trail: [['Novedades']], element: <NewsManagement /> }],
 };

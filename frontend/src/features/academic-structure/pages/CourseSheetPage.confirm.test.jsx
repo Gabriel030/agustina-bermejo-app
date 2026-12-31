@@ -6,7 +6,7 @@ import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { CursoDetalle } from './CursoDetalle';
+import { CourseSheetPage } from './CourseSheetPage';
 
 import { toast } from '@/components/ui/toast-store';
 
@@ -22,14 +22,17 @@ const COURSE = { id: 5, name: 'Primeros auxilios', status: 'ACTIVE', visibleInCa
 
 function mount({ onDeactivate, onCatalog } = {}) {
   server.use(
+    http.get(`${API}/me/permissions`, () =>
+      HttpResponse.json({ permissionCodes: ['academicstructure.change_course_status', 'academicstructure.change_catalog_visibility'] })),
     http.get(`${API}/courses/5`, () => HttpResponse.json(COURSE)),
     http.get(`${API}/courses/5/subjects`, () => HttpResponse.json([])),
+    http.get(`${API}/academic-offering-cycles`, () => HttpResponse.json([])),
     http.post(`${API}/courses/5/deactivate`, onDeactivate ?? (() => new HttpResponse(null, { status: 204 }))),
     http.put(`${API}/courses/5/catalog-visibility`, onCatalog ?? (() => HttpResponse.json(COURSE))),
   );
   renderWithProviders(
     <Routes>
-      <Route path="/administrativo/gestion-academica/cursos/:id" element={<CursoDetalle />} />
+      <Route path="/administrativo/gestion-academica/cursos/:id" element={<CourseSheetPage />} />
     </Routes>,
     { route: '/administrativo/gestion-academica/cursos/5' },
   );
@@ -37,7 +40,7 @@ function mount({ onDeactivate, onCatalog } = {}) {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe('CursoDetalle confirmations', () => {
+describe('CourseSheetPage confirmations', () => {
   it('asks before deactivating, cancel does not call the API and confirm does', async () => {
     const onDeactivate = vi.fn(() => new HttpResponse(null, { status: 204 }));
     mount({ onDeactivate });

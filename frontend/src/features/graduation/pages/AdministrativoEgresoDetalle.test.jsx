@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +9,9 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
 import { AdministrativoEgresoDetalle } from '@/features/graduation/pages/AdministrativoEgresoDetalle';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('ADMINISTRATIVO'));
 
 const API = 'http://localhost:8080';
 
@@ -54,12 +57,12 @@ function renderDetail() {
   return renderWithProviders(
     <>
       <Routes>
-        <Route path="/administrativo/egresos-por-verificar/:id" element={<AdministrativoEgresoDetalle />} />
-        <Route path="/administrativo/egresos-por-verificar" element={<div>Bandeja de egresos</div>} />
+        <Route path="/egresos-por-verificar/:id" element={<AdministrativoEgresoDetalle />} />
+        <Route path="/egresos-por-verificar" element={<div>Bandeja de egresos</div>} />
       </Routes>
       <Toaster />
     </>,
-    { route: '/administrativo/egresos-por-verificar/41' },
+    { route: '/egresos-por-verificar/41' },
   );
 }
 
@@ -85,7 +88,7 @@ describe('AdministrativoEgresoDetalle', () => {
     expect(screen.getByText('Por verificar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Verificar deuda' })).toBeEnabled();
     const links = screen.getAllByRole('link', { name: 'Ir al Financiero del alumno' });
-    expect(links[0]).toHaveAttribute('href', '/administrativo/alumnos/7?view=financiero');
+    expect(links[0]).toHaveAttribute('href', '/alumnos/7?view=financiero');
   });
 
   it('moves the request to the ADMIN when the student is up to date', async () => {

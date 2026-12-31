@@ -119,7 +119,7 @@ export function LegajoAlumno() {
       action={
         isReady && legajo.status !== 'DELETED' ? (
           <Button asChild variant="primary">
-            <Link to={`/${rolBase}/alumnos/${id}/inscribir`}>Inscribir</Link>
+            <Link to={`/alumnos/${id}/inscribir`}>Inscribir</Link>
           </Button>
         ) : undefined
       }

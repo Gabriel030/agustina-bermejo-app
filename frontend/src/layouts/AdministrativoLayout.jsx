@@ -4,7 +4,7 @@ import { menuItemsFor } from '@/routes/roleMenu';
 import { useVisibleMenuItems } from '@/routes/useVisibleMenuItems';
 
 const ITEMS = menuItemsFor('administrativo');
-const APPROVALS_TO = '/administrativo/aprobaciones';
+const APPROVALS_TO = '/aprobaciones';
 
 export function AdministrativoLayout() {
   const items = useVisibleMenuItems('administrativo', ITEMS);

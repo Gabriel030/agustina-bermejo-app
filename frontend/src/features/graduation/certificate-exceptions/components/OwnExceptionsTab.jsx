@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { ExceptionsTable } from '@/features/graduation/certificate-exceptions/components/ExceptionsTable';
 import { useCertificateExceptions, useDescribedExceptions } from '@/features/graduation/certificate-exceptions/hooks/useCertificateExceptions';
 
-const detailPath = (id) => `/administrativo/constancias/excepciones/${id}`;
+const detailPath = (id) => `/constancias/excepciones/${id}`;
 
 export function OwnExceptionsTab({ onGoToRequests }) {
   const { usuario } = useAuth();

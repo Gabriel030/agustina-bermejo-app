@@ -66,16 +66,16 @@ describe('DirectorHome', () => {
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
     const approvals = await readyCard('Aprobaciones');
     expect(within(approvals).getByText('3')).toBeInTheDocument();
-    expect(approvals).toHaveAttribute('href', '/director/aprobaciones');
+    expect(approvals).toHaveAttribute('href', '/aprobaciones');
     const debt = await readyCard('Alumnos con deuda vencida');
     expect(within(debt).getByText('5')).toBeInTheDocument();
-    expect(debt).toHaveAttribute('href', '/director/financiero');
+    expect(debt).toHaveAttribute('href', '/financiero');
     const free = await readyCard('Libres por inasistencias');
     expect(within(free).getByText('2')).toBeInTheDocument();
-    expect(free).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
+    expect(free).toHaveAttribute('href', '/asistencia/en-riesgo?status=FREE');
     const onTime = await readyCard('Pago a término');
     expect(within(onTime).getByText(/87/)).toBeInTheDocument();
-    expect(onTime).toHaveAttribute('href', '/director/financiero');
+    expect(onTime).toHaveAttribute('href', '/financiero');
   });
 
   it('says how many procedures wait for a decision under the greeting', async () => {
@@ -133,17 +133,17 @@ describe('DirectorHome', () => {
     serve({ runs: [{ period: '2026-11-01', status: 'COMPLETED', mode: 'REAL', startedAt: '2026-11-01T03:00:00Z' }] });
     renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
     const backup = await readyRow('Último backup');
-    expect(backup).toHaveAttribute('href', '/director/backups');
+    expect(backup).toHaveAttribute('href', '/backups');
     expect(within(backup).getByText('Al día')).toBeInTheDocument();
     const whatsApp = await readyRow('WhatsApp por API');
-    expect(whatsApp).toHaveAttribute('href', '/director/whatsapp');
+    expect(whatsApp).toHaveAttribute('href', '/whatsapp');
     expect(within(whatsApp).getByText('Activo')).toBeInTheDocument();
     const debtBlock = await readyRow('Bloqueo por deuda');
-    expect(debtBlock).toHaveAttribute('href', '/director/bloqueo-por-deuda');
+    expect(debtBlock).toHaveAttribute('href', '/bloqueo-por-deuda');
     expect(within(debtBlock).getByText('Activo')).toBeInTheDocument();
     expect(within(debtBlock).getByText('Bloquea: Anotarse a materias')).toBeInTheDocument();
     const monthlyRun = await readyRow('Emisión mensual');
-    expect(monthlyRun).toHaveAttribute('href', '/director/emision-mensual');
+    expect(monthlyRun).toHaveAttribute('href', '/emision-mensual');
     expect(within(monthlyRun).getByText('Completada')).toBeInTheDocument();
     expect(within(monthlyRun).getByText('Período Noviembre 2026')).toBeInTheDocument();
   });

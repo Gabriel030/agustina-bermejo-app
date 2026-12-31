@@ -9,6 +9,9 @@ import { AuthorizationInboxPage } from './AuthorizationInboxPage';
 import { API, isoDateInDays, listItem, page } from './authorizationFixtures';
 import { HISTORY_STATUSES } from './authorizationRequests';
 import { permissionsOf } from '@/test/mocks/rolePermissions';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const auth = vi.hoisted(() => ({ user: null }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: auth.user }) }));
@@ -46,14 +49,14 @@ function renderInbox(role, route) {
   return renderWithProviders(
     <>
       <Routes>
-        <Route path="/director/aprobaciones/facturacion" element={<AuthorizationInboxPage />} />
-        <Route path="/director/aprobaciones/facturacion/:id" element={<p>Detalle del pedido</p>} />
-        <Route path="/administrativo/aprobaciones" element={<AuthorizationInboxPage />} />
-        <Route path="/administrativo/aprobaciones/:id" element={<p>Detalle del pedido</p>} />
+        <Route path="/aprobaciones/facturacion" element={<AuthorizationInboxPage />} />
+        <Route path="/aprobaciones/facturacion/:id" element={<p>Detalle del pedido</p>} />
+        <Route path="/aprobaciones" element={<AuthorizationInboxPage />} />
+        <Route path="/aprobaciones/:id" element={<p>Detalle del pedido</p>} />
       </Routes>
       <LocationProbe />
     </>,
-    { route: route ?? (role === 'director' ? '/director/aprobaciones/facturacion' : '/administrativo/aprobaciones') },
+    { route: route ?? (role === 'director' ? '/aprobaciones/facturacion' : '/aprobaciones') },
   );
 }
 
@@ -70,7 +73,7 @@ describe('AuthorizationInboxPage as director', () => {
       if (searchParams.getAll('status').length === 1) params = searchParams;
       return HttpResponse.json(page([refund]));
     });
-    renderInbox('director', '/director/aprobaciones/facturacion?status=PENDING');
+    renderInbox('director', '/aprobaciones/facturacion?status=PENDING');
 
     expect(await screen.findByText('Ledesma, Florencia')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Pendientes/ })).toHaveAttribute('aria-pressed', 'true');
@@ -83,7 +86,7 @@ describe('AuthorizationInboxPage as director', () => {
       if (searchParams.getAll('status').length === 1) params = searchParams;
       return HttpResponse.json(page([refund]));
     });
-    renderInbox('director', '/director/aprobaciones/facturacion?status=DESCONOCIDO');
+    renderInbox('director', '/aprobaciones/facturacion?status=DESCONOCIDO');
 
     expect(await screen.findByText('Ledesma, Florencia')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Pendientes/ })).toHaveAttribute('aria-pressed', 'true');
@@ -96,7 +99,7 @@ describe('AuthorizationInboxPage as director', () => {
       requestedStatuses.push(searchParams.getAll('status'));
       return HttpResponse.json(page([refund]));
     });
-    renderInbox('director', '/director/aprobaciones/facturacion?tab=history&status=PENDING');
+    renderInbox('director', '/aprobaciones/facturacion?tab=history&status=PENDING');
 
     expect(await screen.findByText('Ledesma, Florencia')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Pendientes/ })).toHaveAttribute('aria-pressed', 'true');
@@ -111,7 +114,7 @@ describe('AuthorizationInboxPage as director', () => {
       requestedStatuses.push(searchParams.getAll('status'));
       return HttpResponse.json(page([refund]));
     });
-    renderInbox('director', '/director/aprobaciones/facturacion?tab=history');
+    renderInbox('director', '/aprobaciones/facturacion?tab=history');
 
     await waitFor(() => expect(requestedStatuses).toContainEqual(HISTORY_STATUSES));
     expect(screen.getByRole('button', { name: /^Historial/ })).toHaveAttribute('aria-pressed', 'true');
@@ -184,7 +187,7 @@ describe('AuthorizationInboxPage as director', () => {
     renderInbox('director');
 
     const link = await screen.findByRole('link', { name: 'Ledesma, Florencia' });
-    expect(link).toHaveAttribute('href', '/director/aprobaciones/facturacion/11');
+    expect(link).toHaveAttribute('href', '/aprobaciones/facturacion/11');
   });
 
   it('asks the server for the history and shows the status of each decision', async () => {
@@ -270,7 +273,7 @@ describe('AuthorizationInboxPage as administrative', () => {
     expect(screen.getByRole('button', { name: /^Abiertos\s*1/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Por decidir/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Pedido por')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ledesma, Florencia' })).toHaveAttribute('href', '/administrativo/aprobaciones/11');
+    expect(screen.getByRole('link', { name: 'Ledesma, Florencia' })).toHaveAttribute('href', '/aprobaciones/11');
   });
 
   it('withdraws an own pending request after confirming', async () => {

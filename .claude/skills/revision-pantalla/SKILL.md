@@ -27,5 +27,11 @@ Archivo: `.claude/skills/revision-pantalla/criterios-revision-por-pantalla.md` (
 - Si la pantalla se desvía del criterio, abrir o actualizar su issue `ui-alignment` con imágenes lienzo vs app. TODA tarea de alineación adjunta las imágenes comparativas «lienzo | app» (1280 y 390, claro y oscuro; en la rama `ui-evidence`) como registro, y un bloque «Contra qué comparar y cómo testear»: lienzo del rol y estado (#hash), criterios Pxx, comando `visual-diff.mjs` de esa pantalla, y aceptación (comparación posterior en las 4 vistas + PWA).
 - Mockups: siempre como Artifact (skill `mockup-direccion-b`) y pasan por `ux-advisor`.
 
+## 5. Cerrar la pantalla en el repo de diseño
+Con la pantalla aprobada, en `Gabriel030/agustina-bermejo-design` (skill `actualizar-diseno-tras-cambio-de-pantalla`):
+- Casos de uso y flujos de cada rol afectado (`generador-lienzos/roles/<rol>.usecases.mjs` y `<rol>.flows.mjs`): qué puede hacer cada rol y con qué botones.
+- Prototipo, especificación y relevamiento.
+- Enlazar ese PR en la descripción del PR de la app: `Diseño: Gabriel030/agustina-bermejo-design#N`.
+
 ## Checklist de salida (responder sí/no antes de cerrar)
-Pantallas hermanas vistas · componentes existentes usados · P1-P20 revisados · claro/oscuro/1280/390/PWA · decisiones en el archivo de criterios · issue actualizado.
+Pantallas hermanas vistas · componentes existentes usados · P1-P20 revisados · claro/oscuro/1280/390/PWA · decisiones en el archivo de criterios · issue actualizado · casos de uso por rol actualizados en el repo de diseño.

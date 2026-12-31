@@ -52,10 +52,10 @@ describe('authorizationRequests', () => {
   });
 
   it('builds the paths of each role', () => {
-    expect(inboxPath('director')).toBe('/director/aprobaciones/facturacion');
-    expect(inboxPath('administrativo')).toBe('/administrativo/aprobaciones');
-    expect(detailPath('director', 9)).toBe('/director/aprobaciones/facturacion/9');
-    expect(detailPath('administrativo', 9)).toBe('/administrativo/aprobaciones/9');
+    expect(inboxPath('director')).toBe('/aprobaciones/facturacion');
+    expect(inboxPath('administrativo')).toBe('/aprobaciones');
+    expect(detailPath('director', 9)).toBe('/aprobaciones/facturacion/9');
+    expect(detailPath('administrativo', 9)).toBe('/aprobaciones/9');
   });
 
   it('describes a status change with its actor', () => {

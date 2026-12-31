@@ -24959,7 +24959,6 @@
             "type" : "string"
           }
         },
-        "required" : [ "refreshToken" ],
         "type" : "object"
       },
       "RefundBlockResponse" : {

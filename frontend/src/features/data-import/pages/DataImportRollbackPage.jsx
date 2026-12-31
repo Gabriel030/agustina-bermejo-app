@@ -13,7 +13,7 @@ import { useDataImport, useRollbackDataImport, useRollbackPreview } from '../hoo
 import { ROLLBACK_STATUSES, entityTypeLabel } from '../importLabels';
 
 function detailPath(id) {
-  return `/director/importacion-inicial/${id}`;
+  return `/importacion-inicial/${id}`;
 }
 
 function CountList({ items, label }) {

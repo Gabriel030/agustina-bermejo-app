@@ -140,7 +140,7 @@ describe('NotificationBell', () => {
     await user.click(await screen.findByRole('button', { name: 'Notificaciones, 1 sin leer' }));
     await user.click(await screen.findByText('Nueva solicitud de ingreso'));
 
-    expect(await screen.findByText('/administrativo/solicitudes-de-ingreso/55')).toBeInTheDocument();
+    expect(await screen.findByText('/solicitudes-de-ingreso/55')).toBeInTheDocument();
   });
 
   it('shows an error state with retry instead of the empty message when loading fails', async () => {
@@ -189,7 +189,7 @@ describe('NotificationBell', () => {
     await user.click(await screen.findByRole('button', { name: 'Notificaciones' }));
     await user.click(await screen.findByText('Facturas por revisar'));
 
-    expect(await screen.findByText('/director/emision-mensual/7/borradores')).toBeInTheDocument();
+    expect(await screen.findByText('/emision-mensual/7/borradores')).toBeInTheDocument();
   });
 
   it.each([
@@ -246,7 +246,7 @@ describe('NotificationBell', () => {
       await user.click(await screen.findByRole('button', { name: 'Notificaciones' }));
       await user.click(await screen.findByText(TIPO_NOTIFICACION_LABEL[type]));
 
-      expect(await screen.findByText('/docente/tomar-asistencia?tab=pedidos')).toBeInTheDocument();
+      expect(await screen.findByText('/tomar-asistencia?tab=pedidos')).toBeInTheDocument();
     },
   );
 
@@ -291,10 +291,10 @@ describe('NotificationBell', () => {
   });
 
   it.each([
-    ['OFFER_CYCLE_SUBMITTED', 'CycleSubmitted', '/director/aprobaciones/oferta-academica/9'],
-    ['OFFER_CYCLE_APPROVED', 'AcademicOfferingCycle', '/director/oferta-academica'],
-    ['OFFER_CYCLE_REJECTED', 'AcademicOfferingCycle', '/director/oferta-academica'],
-    ['SECTION_MODIFICATION_REQUESTED', 'SubjectSection', '/director/aprobaciones'],
+    ['OFFER_CYCLE_SUBMITTED', 'CycleSubmitted', '/aprobaciones/oferta-academica/9'],
+    ['OFFER_CYCLE_APPROVED', 'AcademicOfferingCycle', '/oferta-academica'],
+    ['OFFER_CYCLE_REJECTED', 'AcademicOfferingCycle', '/oferta-academica'],
+    ['SECTION_MODIFICATION_REQUESTED', 'SubjectSection', '/aprobaciones'],
   ])('navigates to the offer screen when tapping %s', async (type, entityType, destination) => {
     const user = userEvent.setup();
     function Destino() {
@@ -324,8 +324,8 @@ describe('NotificationBell', () => {
   it.each([
     ['SUBJECT_WITHDRAWN', '/alumno/inicio', '/alumno/mis-carreras?tab=materias'],
     ['REGULAR_CERTIFICATE_READY', '/alumno/inicio', '/alumno/mis-carreras?tab=tramites'],
-    ['SUBJECT_WITHDRAWN_TEACHER', '/docente/inicio', '/docente/mis-comisiones'],
-    ['SECTION_MODIFICATION_REJECTED', '/preceptor/inicio', '/preceptor/oferta-academica'],
+    ['SUBJECT_WITHDRAWN_TEACHER', '/docente/inicio', '/mis-comisiones'],
+    ['SECTION_MODIFICATION_REJECTED', '/preceptor/inicio', '/oferta-academica'],
   ])('takes the active role to the matching screen when tapping %s', async (type, start, destination) => {
     const user = userEvent.setup();
     function Destino() {

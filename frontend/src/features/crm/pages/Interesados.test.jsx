@@ -100,7 +100,7 @@ describe('Interesados', () => {
     useHappyPath();
     renderPage();
 
-    expect(await screen.findByRole('link', { name: 'Nuevo interesado' })).toHaveAttribute('href', '/preceptor/alumnos/nuevo');
+    expect(await screen.findByRole('link', { name: 'Nuevo interesado' })).toHaveAttribute('href', '/alumnos/nuevo');
     expect(screen.getByPlaceholderText('Buscar por nombre o correo')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cómo buscar y filtrar' })).not.toBeInTheDocument();
   });

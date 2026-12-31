@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { appPath } from '@/lib/appPaths';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { roleRoutesFor } from '@/routes/featureRoutes';
 import { ROLE_MENU, groupMenuItems, menuItemsFor, pagesFor } from '@/routes/roleMenu';
@@ -17,7 +18,7 @@ describe('invitation waves screens access by role', () => {
   it.each(ROLES_WITH_ACCESS)('%s has the menu entry', (role) => {
     expect(pagesFor(role)).toContain(SCREEN);
     expect(ROLE_CONFIG[role].pages).toContain(SCREEN);
-    expect(menuItemsFor(role).map((item) => item.to)).toContain(`/${role}/${SCREEN}`);
+    expect(menuItemsFor(role).map((item) => item.to)).toContain(appPath(role, SCREEN));
     expect(menuItemsFor(role).map((item) => item.label)).toContain('Invitaciones para activar la cuenta');
   });
 

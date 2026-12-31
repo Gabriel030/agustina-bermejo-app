@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,6 +8,9 @@ import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ListasDeEspera } from '@/features/enrollment/pages/ListasDeEspera';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('PRECEPTOR'));
 
 vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: vi.fn(() => false) }));
@@ -19,11 +22,11 @@ const queues = [
   { kind: 'COURSE', id: 3, name: 'Cosmetología Facial', termName: 'Cohorte marzo 2027', capacity: 25, occupied: 24, free: 1, waiting: 3, nextExpiry: '2027-03-20' },
 ];
 
-function renderList(route = '/preceptor/inscripciones/listas-de-espera') {
+function renderList(route = '/inscripciones/listas-de-espera') {
   return renderWithProviders(
     <Routes>
-      <Route path="/preceptor/inscripciones/listas-de-espera" element={<ListasDeEspera />} />
-      <Route path="/preceptor/inscripciones/listas-de-espera/:kind/:id" element={<div>Detalle de la lista</div>} />
+      <Route path="/inscripciones/listas-de-espera" element={<ListasDeEspera />} />
+      <Route path="/inscripciones/listas-de-espera/:kind/:id" element={<div>Detalle de la lista</div>} />
     </Routes>,
     { route },
   );
@@ -36,7 +39,7 @@ describe('ListasDeEspera', () => {
       http.get(`${API}/waitlists/programs/5`, () => HttpResponse.json({ waiting: 2, sectionIds: [1] })),
     );
 
-    renderList('/preceptor/inscripciones/listas-de-espera?programId=5');
+    renderList('/inscripciones/listas-de-espera?programId=5');
 
     expect(await screen.findByText('Programación II, Comisión A')).toBeInTheDocument();
     expect(screen.queryByText('Cosmetología Facial')).not.toBeInTheDocument();
@@ -86,7 +89,7 @@ describe('ListasDeEspera', () => {
   it('starts filtered by free seats when the link carries the parameter', async () => {
     server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 100, totalElements: 2 })));
 
-    renderList('/preceptor/inscripciones/listas-de-espera?withFreeSeat=true');
+    renderList('/inscripciones/listas-de-espera?withFreeSeat=true');
 
     expect(await screen.findByText('Cosmetología Facial')).toBeInTheDocument();
     expect(screen.queryByText('Programación II, Comisión A')).not.toBeInTheDocument();

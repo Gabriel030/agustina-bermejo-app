@@ -48,7 +48,7 @@ describe('DirectorAcademicManagement', () => {
     renderWithProviders(<DirectorAcademicManagement />);
 
     const approvals = await screen.findByRole('link', { name: /Para aprobar/ });
-    expect(approvals).toHaveAttribute('href', '/director/aprobaciones');
+    expect(approvals).toHaveAttribute('href', '/aprobaciones');
     expect(within(approvals).getByText('Pendientes de decisión')).toBeInTheDocument();
     expect(screen.getByText('En la oferta')).toBeInTheDocument();
     expect(screen.getByText('En el banco')).toBeInTheDocument();
@@ -60,9 +60,9 @@ describe('DirectorAcademicManagement', () => {
     mockBank();
     renderWithProviders(<DirectorAcademicManagement />);
 
-    expect(await screen.findByRole('link', { name: /En el banco/ })).toHaveAttribute('href', '/director/gestion-academica?estado=activas');
-    expect(await screen.findByRole('link', { name: /Comisiones activas/ })).toHaveAttribute('href', '/director/oferta-academica');
-    expect(await screen.findByRole('link', { name: /En la oferta/ })).toHaveAttribute('href', '/director/oferta-academica?tab=carreras');
+    expect(await screen.findByRole('link', { name: /En el banco/ })).toHaveAttribute('href', '/gestion-academica?estado=activas');
+    expect(await screen.findByRole('link', { name: /Comisiones activas/ })).toHaveAttribute('href', '/oferta-academica');
+    expect(await screen.findByRole('link', { name: /En la oferta/ })).toHaveAttribute('href', '/oferta-academica?tab=carreras');
     expect(screen.queryByRole('link', { name: /Cohortes/ })).not.toBeInTheDocument();
   });
 
@@ -110,8 +110,8 @@ describe('DirectorAcademicManagement', () => {
     renderWithProviders(<DirectorAcademicManagement />);
 
     await screen.findByRole('table');
-    expect(within(rowOf('Anatomía')).getByRole('link', { name: 'Programa' })).toHaveAttribute('href', '/director/gestion-academica/1/programa');
-    expect(within(rowOf('Farmacología')).getByRole('link', { name: 'Programa' })).toHaveAttribute('href', '/director/gestion-academica/2/programa');
+    expect(within(rowOf('Anatomía')).getByRole('link', { name: 'Programa' })).toHaveAttribute('href', '/gestion-academica/1/programa');
+    expect(within(rowOf('Farmacología')).getByRole('link', { name: 'Programa' })).toHaveAttribute('href', '/gestion-academica/2/programa');
   });
 
   it('filters by name or code from the short search box', async () => {

@@ -256,9 +256,9 @@ function RegistrationWizard({ onRegisterAnother }) {
               fullName={`${values.nombre} ${values.apellido}`}
               email={values.email}
               missingDocuments={missingDocuments}
-              onOpenRecord={() => navigate(`/${rolBase}/alumnos/${studentId}`)}
+              onOpenRecord={() => navigate(`/alumnos/${studentId}`)}
               onRegisterAnother={onRegisterAnother}
-              onEnrollNow={hasRealScreen(rolBase, ENROLL_STUDENT_SLUG) ? () => navigate(`/${rolBase}/alumnos/${studentId}/inscribir`) : undefined}
+              onEnrollNow={hasRealScreen(rolBase, ENROLL_STUDENT_SLUG) ? () => navigate(`/alumnos/${studentId}/inscribir`) : undefined}
             />
           )}
         </form>

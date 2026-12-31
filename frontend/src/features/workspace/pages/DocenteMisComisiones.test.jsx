@@ -142,7 +142,7 @@ describe('DocenteMisComisiones', () => {
     const row = (await screen.findByRole('link', { name: 'Pedagogía · Comisión A' })).closest('tr');
     await user.click(within(row).getByText('Lun 18:00 · Aula 3'));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/docente/mis-comisiones/1');
+    expect(screen.getByTestId('location')).toHaveTextContent('/mis-comisiones/1');
   });
 
   it('listsSectionsNeedingAttentionFirstWithTheirAction', async () => {
@@ -165,7 +165,7 @@ describe('DocenteMisComisiones', () => {
     ]);
     const overdue = links[0].closest('tr');
     expect(overdue).toHaveTextContent('Venció el 01/09');
-    expect(within(overdue).getByRole('link', { name: 'Enviar evaluación' })).toHaveAttribute('href', '/docente/mis-comisiones/3');
+    expect(within(overdue).getByRole('link', { name: 'Enviar evaluación' })).toHaveAttribute('href', '/mis-comisiones/3');
   });
 
   it('showsAnErrorInsteadOfTheEmptyStateWhenTheApiFails', async () => {
@@ -232,7 +232,7 @@ describe('DocenteMisComisiones', () => {
     const row = screen.getByRole('link', { name: 'Con notas · Comisión A' }).closest('tr');
     expect(row).toHaveTextContent('Notas sin publicar');
     expect(row).toHaveTextContent('1er parcial · 22 notas');
-    expect(within(row).getByRole('link', { name: 'Publicar' })).toHaveAttribute('href', '/docente/mis-comisiones/1?tab=notas');
+    expect(within(row).getByRole('link', { name: 'Publicar' })).toHaveAttribute('href', '/mis-comisiones/1?tab=notas');
   });
 
   it('linksCourseGradesToTheCourseDetailNotesTab', async () => {
@@ -246,7 +246,7 @@ describe('DocenteMisComisiones', () => {
 
     const row = (await screen.findByRole('link', { name: 'Curso · Comisión A' })).closest('tr');
     expect(row).toHaveTextContent('TP 2 · 1 nota');
-    expect(within(row).getByRole('link', { name: 'Publicar' })).toHaveAttribute('href', '/docente/mis-comisiones/5?type=COURSE&tab=notas');
+    expect(within(row).getByRole('link', { name: 'Publicar' })).toHaveAttribute('href', '/mis-comisiones/5?type=COURSE&tab=notas');
   });
 
   it('showsUntakenAttendanceWithLinkToTakeIt', async () => {
@@ -261,7 +261,7 @@ describe('DocenteMisComisiones', () => {
     const row = (await screen.findByRole('link', { name: 'Sin asistencia · Comisión A' })).closest('tr');
     expect(row).toHaveTextContent('Asistencia sin tomar');
     expect(row).toHaveTextContent('Clase del 01/10');
-    expect(within(row).getByRole('link', { name: 'Tomar' })).toHaveAttribute('href', '/docente/tomar-asistencia?seccion=COURSE-3');
+    expect(within(row).getByRole('link', { name: 'Tomar' })).toHaveAttribute('href', '/tomar-asistencia?seccion=COURSE-3');
   });
 
   it('ordersPendingsByPriorityAndKeepsLateAndRejectedAboveProgress', async () => {

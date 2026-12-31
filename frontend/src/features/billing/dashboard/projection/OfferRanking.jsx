@@ -8,8 +8,9 @@ import { InfoTip } from '@/components/InfoTip';
 import { formatPercent } from '@/lib/formatNumber';
 import { cn, formatMoney, moneyValue } from '@/lib/utils';
 import { changeOf } from './forecastView';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useCan } from '@/hooks/useCan';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const TITLE = 'Qué más aporta';
 
@@ -102,17 +103,17 @@ function buildColumns(offerPath) {
   export function OfferRanking({ offers, loading, error, onRetry, onSelect }) {
     const [type, setType] = useState('PROGRAM');
     const [search, setSearch] = useState('');
-  const role = useLocation().pathname.split('/')[1];
-  const canOpenPrograms = useCan('academicstructure.manage_programs') && (role === 'director' || role === 'administrativo');
-  const canOpenCourses = useCan('academicstructure.manage_courses') && role === 'administrativo';
-  const columns = useMemo(
-    () =>
-      buildColumns((offer) => {
-        if (offer.offerType === 'PROGRAM') return canOpenPrograms ? `/${role}/gestion-academica/carreras/${offer.offerId}` : null;
-        return canOpenCourses ? `/${role}/gestion-academica/cursos/${offer.offerId}` : null;
-      }),
-    [canOpenPrograms, canOpenCourses, role],
-  );
+    const { roleBase: role } = useActiveRole();
+    const canOpenPrograms = useCan('academicstructure.manage_programs') && (role === 'director' || role === 'administrativo');
+    const canOpenCourses = useCan('academicstructure.manage_courses') && role === 'administrativo';
+    const columns = useMemo(
+      () =>
+        buildColumns((offer) => {
+          if (offer.offerType === 'PROGRAM') return canOpenPrograms ? `/gestion-academica/carreras/${offer.offerId}` : null;
+          return canOpenCourses ? `/gestion-academica/cursos/${offer.offerId}` : null;
+        }),
+      [canOpenPrograms, canOpenCourses],
+    );
     const activeType = OFFER_TYPES.find((candidate) => candidate.value === type);
     const term = search.trim().toLowerCase();
     const rows = useMemo(() => {

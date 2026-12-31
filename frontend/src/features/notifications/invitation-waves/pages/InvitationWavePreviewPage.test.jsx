@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,10 +8,13 @@ import { InvitationWavePreviewPage } from './InvitationWavePreviewPage';
 import { API, buildRecipient, buildWave, withoutPersonalData } from '../test/fixtures';
 import { invitationWaveHandlers } from '../test/handlers';
 import { renderInvitationScreen } from '../test/render';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 
-const PATH = '/director/invitaciones/:waveId/vista-previa';
-const ROUTE = '/director/invitaciones/1/vista-previa';
+const PATH = '/invitaciones/:waveId/vista-previa';
+const ROUTE = '/invitaciones/1/vista-previa';
 
 function pending(count) {
   return Array.from({ length: count }, (_, index) => buildRecipient(4000 + index));
@@ -106,7 +109,7 @@ describe('InvitationWavePreviewPage', () => {
     await screen.findByText(/Creamos el borrador/);
 
     await userEvent.click(screen.getAllByRole('button', { name: 'Ir a la oleada' })[0]);
-    expect(await screen.findByTestId('location-probe')).toHaveTextContent('/director/invitaciones/1');
+    expect(await screen.findByTestId('location-probe')).toHaveTextContent('/invitaciones/1');
   });
 
   it('showsItsOwnScreenWhenTheWaveDoesNotExist', async () => {
@@ -117,7 +120,7 @@ describe('InvitationWavePreviewPage', () => {
     renderInvitationScreen(<InvitationWavePreviewPage />, { path: PATH, route: ROUTE });
 
     expect(await screen.findByText('No encontramos esa oleada de invitaciones.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a Invitaciones' })).toHaveAttribute('href', '/director/invitaciones');
+    expect(screen.getByRole('link', { name: 'Volver a Invitaciones' })).toHaveAttribute('href', '/invitaciones');
     expect(screen.getByTestId('wave-not-found-icon')).toBeInTheDocument();
     expect(screen.getByRole('alert')).not.toHaveTextContent('⚠️');
   });

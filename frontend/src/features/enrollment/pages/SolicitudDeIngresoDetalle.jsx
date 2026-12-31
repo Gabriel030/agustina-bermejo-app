@@ -16,7 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { describeError } from '@/api/describeError';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import {
   fetchApplicationDocument,
   useApplicationForReview,
@@ -43,6 +42,7 @@ import {
 import { formatMoney } from '@/lib/billing';
 import { formatearFecha } from '@/lib/comisiones';
 import { ageLabel, MIN_REJECTION_REASON_LENGTH } from '@/lib/aprobaciones';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 function DetailTerm({ label, children }) {
   return (
@@ -149,7 +149,7 @@ function CheckRow({ ok, title, children }) {
   );
 }
 
-function BeforeApprovingCard({ check, application, basePath }) {
+function BeforeApprovingCard({ check, application, roleBase }) {
   if (check.isLoading) {
     return (
       <Card className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Verificando condiciones">
@@ -173,7 +173,7 @@ function BeforeApprovingCard({ check, application, basePath }) {
   const data = check.data;
   const documentationOk = data.documentation?.complete;
   const debtBlocks = data.debt?.blocksApproval;
-  const studentPath = `${basePath}/alumnos/${application.studentId}`;
+  const studentPath = `/alumnos/${application.studentId}`;
   return (
     <Card className="flex flex-col gap-1 p-4" aria-labelledby="before-approving-title">
       <CardTitle icon={ShieldCheck} id="before-approving-title">
@@ -209,7 +209,7 @@ function BeforeApprovingCard({ check, application, basePath }) {
               </p>
             ))}
             <p className="text-size-12-5 text-ink-faint">Tiene que regularizarla antes de que se apruebe el ingreso.</p>
-            {['/administrativo', '/subdirector'].includes(basePath) && (
+            {['administrativo', 'subdirector'].includes(roleBase) && (
               <Button asChild variant="link" size="inline" className="min-h-11">
                 <Link to={`${studentPath}?view=financiero`}>Ir al Financiero del alumno</Link>
               </Button>
@@ -260,11 +260,11 @@ function ResolutionCard({ application }) {
 }
 
 export function SolicitudDeIngresoDetalle() {
+  const { roleBase } = useActiveRole();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const basePath = useReviewBasePath();
-  const listPath = `${basePath}/${APPLICATION_REVIEW_PATH}`;
+  const listPath = `/${APPLICATION_REVIEW_PATH}`;
   const headingRef = useRef(null);
   const applicationQuery = useApplicationForReview(id);
   const application = applicationQuery.data;
@@ -408,7 +408,7 @@ export function SolicitudDeIngresoDetalle() {
                 Solicitante
               </CardTitle>
               <Button asChild variant="link" size="inline" className="min-h-11">
-                <Link to={`${basePath}/alumnos/${application.studentId}`}>Ver legajo del alumno</Link>
+                <Link to={`/alumnos/${application.studentId}`}>Ver legajo del alumno</Link>
               </Button>
             </div>
             <dl className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -426,7 +426,7 @@ export function SolicitudDeIngresoDetalle() {
         </div>
         <div className="min-w-0">
           {isPending ? (
-            <BeforeApprovingCard check={check} application={application} basePath={basePath} />
+            <BeforeApprovingCard check={check} application={application} roleBase={roleBase} />
           ) : (
             <ResolutionCard application={application} />
           )}

@@ -1,9 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { CarreraWizard } from './CarreraWizard';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const createProgram = vi.hoisted(() => ({ mutateAsync: vi.fn(), isPending: false }));
 
@@ -18,12 +23,12 @@ describe('CarreraWizard as director', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/carreras/nueva" element={<CarreraWizard />} />
-        <Route path="/director/oferta-academica/carreras/:id" element={<div>Detalle de la carrera</div>} />
+        <Route path="/gestion-academica/carreras/nueva" element={<CarreraWizard />} />
+        <Route path="/oferta-academica/carreras/:id" element={<div>Detalle de la carrera</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/carreras/nueva' },
+      { route: '/gestion-academica/carreras/nueva' },
     );
-    expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/director/oferta-academica');
+    expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/oferta-academica');
     await user.type(screen.getByPlaceholderText('Ej. Licenciatura en Enfermería'), 'Enfermería');
     await user.type(screen.getByPlaceholderText('Ej. 3'), '3');
     await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
@@ -39,10 +44,10 @@ describe('CarreraWizard as director', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/carreras/nueva" element={<CarreraWizard />} />
-        <Route path="/director/oferta-academica" element={<div>Listado de oferta</div>} />
+        <Route path="/gestion-academica/carreras/nueva" element={<CarreraWizard />} />
+        <Route path="/oferta-academica" element={<div>Listado de oferta</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/carreras/nueva' },
+      { route: '/gestion-academica/carreras/nueva' },
     );
 
     expect(screen.getByRole('navigation', { name: 'Ruta de navegación' })).toHaveTextContent('Oferta académica');

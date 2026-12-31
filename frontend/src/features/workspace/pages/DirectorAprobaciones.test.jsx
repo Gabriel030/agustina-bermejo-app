@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -11,6 +11,9 @@ import { contractList, contractObject } from '@/test/fixtures/fromContract';
 import { myModulesFixture } from '@/test/fixtures/myModules';
 import { ApprovalsTypeRedirect } from '@/features/workspace/components/ApprovalsTypeRedirect';
 import { DirectorAprobaciones } from '@/features/workspace/pages/DirectorAprobaciones';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['DIRECTOR'] } }),
@@ -37,11 +40,11 @@ function serve({ billing = 'FULL', counts = {}, gradesEnabled = true, graduation
   );
 }
 
-function renderTray(route = '/director/aprobaciones') {
+function renderTray(route = '/aprobaciones') {
   return renderWithAppCache(
     <Routes>
-      <Route path="/director/aprobaciones" element={<DirectorAprobaciones />} />
-      <Route path="/director/aprobaciones/egresos" element={<ApprovalsTypeRedirect type="egresos" />} />
+      <Route path="/aprobaciones" element={<DirectorAprobaciones />} />
+      <Route path="/aprobaciones/egresos" element={<ApprovalsTypeRedirect type="egresos" />} />
     </Routes>,
     { route },
   );
@@ -72,13 +75,13 @@ describe('DirectorAprobaciones', () => {
     serve({ counts: { exceptions: 1 }, exceptions: [EXCEPTION] });
     renderTray();
     expect(await screen.findByRole('tab', { name: /Excepciones1/, selected: true })).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: /Benjamín Coronel/ })).toHaveAttribute('href', '/director/aprobaciones/excepciones/9');
+    expect(await screen.findByRole('link', { name: /Benjamín Coronel/ })).toHaveAttribute('href', '/aprobaciones/excepciones/9');
   });
 
   it('opens the type named in the address and keeps the page heading single', async () => {
     serve({ counts: { graduations: 1 }, graduations: [GRADUATION] });
-    renderTray('/director/aprobaciones?tipo=egresos');
-    expect(await screen.findByRole('link', { name: /Martina Acosta/ })).toHaveAttribute('href', '/director/aprobaciones/egresos/5');
+    renderTray('/aprobaciones?tipo=egresos');
+    expect(await screen.findByRole('link', { name: /Martina Acosta/ })).toHaveAttribute('href', '/aprobaciones/egresos/5');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Aprobaciones');
   });
@@ -133,7 +136,7 @@ describe('DirectorAprobaciones', () => {
 
   it('redirects the old per type address into the tray keeping the other filters', async () => {
     serve({ counts: { graduations: 1 }, graduations: [GRADUATION] });
-    renderTray('/director/aprobaciones/egresos?tab=historial');
+    renderTray('/aprobaciones/egresos?tab=historial');
     expect(await screen.findByRole('tab', { name: /Egresos1/, selected: true })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: /Historial/ })).toHaveAttribute('aria-pressed', 'true');
   });
