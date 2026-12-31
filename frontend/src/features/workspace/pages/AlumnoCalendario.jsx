@@ -15,10 +15,10 @@ import { CalendarLegend } from '@/features/workspace/components/calendar/Calenda
 import { CalendarMonthAgenda } from '@/features/workspace/components/calendar/CalendarMonthAgenda';
 import { CalendarLoadError, CalendarNoEnrollmentsBanner, CalendarNoTeachingBanner, CalendarSkeleton } from '@/features/workspace/components/calendar/CalendarStates';
 import { CalendarToolbar } from '@/features/workspace/components/calendar/CalendarToolbar';
-import { useLocation } from 'react-router-dom';
 import { useReturnFocus } from '@/features/workspace/hooks/useReturnFocus';
 import { useStudentCalendarState } from '@/features/workspace/hooks/useStudentCalendarState';
 import { formatDayLong, formatMonthTitle, formatUpdatedAt, formatWeekTitle } from '@/features/workspace/lib/studentCalendar';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const STAFF_SEGMENTS = ['docente', 'preceptor', 'administrativo', 'subdirector', 'director'];
 
@@ -78,7 +78,7 @@ function FiltersBlock({ state, types }) {
 }
 
 export function AlumnoCalendario() {
-  const segment = useLocation().pathname.split('/')[1];
+  const { roleBase: segment } = useActiveRole();
   const isStudent = !STAFF_SEGMENTS.includes(segment);
   const isTeacher = segment === 'docente';
   const filterTypes = isTeacher ? TEACHER_FILTER_TYPES : STUDENT_FILTER_TYPES;
@@ -142,7 +142,7 @@ export function AlumnoCalendario() {
           setExportOpen(true);
         }} />}>
       <CalendarToolbar view={view} title={title} onChangeView={state.setView} onToday={state.goToToday} onShift={state.shift} selectedDate={state.selectedDate} todayYear={state.today.getFullYear()} onSelectMonth={state.selectMonth} weekStart={state.weekStart} onChangeWeekStart={state.setWeekStart} />
-      <MissingHolidaysNotice holidaysPath={`/${segment}/feriados`} />
+      <MissingHolidaysNotice holidaysPath="/feriados" />
       {!isDesktop && (
         <div className="flex flex-col gap-3">
           <Button

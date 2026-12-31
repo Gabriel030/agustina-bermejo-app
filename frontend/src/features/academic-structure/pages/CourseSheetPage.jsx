@@ -21,7 +21,6 @@ import {
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 import { useCourse, useUpdateCourse } from '@/features/academic-structure/hooks/useCourses';
 import { useFichaDraft } from '@/features/academic-structure/hooks/useFichaDraft';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
 import {
@@ -34,6 +33,7 @@ import {
 } from '@/features/academic-structure/lib/offeringDraft';
 import { describeSaveError } from '@/features/academic-structure/lib/offeringForm';
 import { CourseRequestsAndWaitlistCard } from '@/features/enrollment';
+import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { formatCourseDuration } from '@/lib/courseDuration';
 
@@ -48,11 +48,11 @@ const SECTIONS_AFTER_SYLLABUS = COURSE_SECTIONS.slice(-1);
 export function CourseSheetPage() {
   const { id, cursoId } = useParams();
   const courseId = id ?? cursoId;
-  const basePath = useRoleBasePath();
+  const { roleBase } = useActiveRole();
   const fromOffer = useLocation().pathname.includes('/oferta-academica/');
   const back = fromOffer
-    ? { to: `${basePath}/oferta-academica?tab=cursos`, label: 'Oferta académica' }
-    : { to: `${basePath}/gestion-academica?section=cursos`, label: 'Cursos' };
+    ? { to: '/oferta-academica?tab=cursos', label: 'Oferta académica' }
+    : { to: '/gestion-academica?section=cursos', label: 'Cursos' };
   const { data: course, isLoading, isError, error, refetch } = useCourse(courseId);
 
   if (!course && (isLoading || !isError)) {
@@ -77,10 +77,10 @@ export function CourseSheetPage() {
     );
   }
 
-  return <CourseSheet key={courseId} courseId={courseId} course={course} basePath={basePath} back={back} />;
+  return <CourseSheet key={courseId} courseId={courseId} course={course} roleBase={roleBase} back={back} />;
 }
 
-function CourseSheet({ courseId, course, basePath, back }) {
+function CourseSheet({ courseId, course, roleBase, back }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { permissionCodes } = useMyPermissions();
@@ -96,7 +96,7 @@ function CourseSheet({ courseId, course, basePath, back }) {
   const fields = changedFields(COURSE_SECTIONS, base, draft);
   const errors = fields.length > 0 ? validateCourseDraft(draft, course) : {};
   const { guardDialog } = useUnsavedChangesGuard(editing && fields.length > 0);
-  const startsCycle = basePath === '/preceptor';
+  const startsCycle = roleBase === 'preceptor';
 
   async function apply() {
     setFailure(null);
@@ -135,7 +135,7 @@ function CourseSheet({ courseId, course, basePath, back }) {
               variant="primary"
               disabled={editing}
               aria-describedby={editing ? EDIT_LOCK_HINT_ID : undefined}
-              onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}
+              onClick={() => navigate('/oferta-academica/nuevo-ciclo')}
             >
               Iniciar alta de ciclo
             </Button>

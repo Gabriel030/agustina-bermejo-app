@@ -9,6 +9,8 @@ import { studentRoster } from '@/test/fixtures/reports';
 import { PLAN_VERSIONS } from '@/test/fixtures/curriculumPlans';
 import { StudentRosterPage } from '@/features/reports/pages/StudentRosterPage';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 const ROUTE = '/administrativo/reportes/nomina-de-alumnos?programId=9&planId=12';
 const ALL_CODES = ['reports.read_student_roster', 'reports.export', 'identity.export_personal_data'];

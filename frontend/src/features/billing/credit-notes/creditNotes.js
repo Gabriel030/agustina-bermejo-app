@@ -329,11 +329,11 @@ export function billingPath(roleBase, { studentId, tab } = {}) {
   if (studentId) params.set('alumno', String(studentId));
   if (tab) params.set('tab', tab);
   const query = params.toString();
-  return `/${roleBase}/facturacion${query ? `?${query}` : ''}`;
+  return `/facturacion${query ? `?${query}` : ''}`;
 }
 
 export function creditNotePath(roleBase, invoiceId, studentId) {
-  return `/${roleBase}/facturacion/cuotas/${invoiceId}/nota-de-credito?alumno=${studentId}`;
+  return `/facturacion/cuotas/${invoiceId}/nota-de-credito?alumno=${studentId}`;
 }
 
 export function receiptsLocation(pathname, studentId) {

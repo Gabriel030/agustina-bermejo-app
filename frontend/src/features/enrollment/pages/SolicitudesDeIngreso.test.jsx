@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +9,9 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
 import { reviewApplication } from '@/test/fixtures/programApplications';
 import { SolicitudesDeIngreso } from '@/features/enrollment/pages/SolicitudesDeIngreso';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('PRECEPTOR'));
 
 const API = 'http://localhost:8080';
 
@@ -21,11 +24,11 @@ const pendingRows = [
   application({ id: 51 }),
 ];
 
-function renderList(route = '/preceptor/solicitudes-de-ingreso') {
+function renderList(route = '/solicitudes-de-ingreso') {
   return renderWithProviders(
     <Routes>
-      <Route path="/preceptor/solicitudes-de-ingreso" element={<SolicitudesDeIngreso />} />
-      <Route path="/preceptor/solicitudes-de-ingreso/:id" element={<div>Ficha de la solicitud</div>} />
+      <Route path="/solicitudes-de-ingreso" element={<SolicitudesDeIngreso />} />
+      <Route path="/solicitudes-de-ingreso/:id" element={<div>Ficha de la solicitud</div>} />
     </Routes>,
     { route },
   );
@@ -51,7 +54,7 @@ describe('SolicitudesDeIngreso', () => {
 
   it('keepsOnlyTheApplicationsOfTheProgramInTheUrl', async () => {
     mockPending([application({ id: 51, programId: 1 }), application({ id: 52, programId: 9, studentFullName: 'Joaquín Benítez' })]);
-    renderList('/preceptor/solicitudes-de-ingreso?programId=9');
+    renderList('/solicitudes-de-ingreso?programId=9');
 
     expect((await screen.findAllByText('Joaquín Benítez')).length).toBeGreaterThan(0);
     expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument();
@@ -64,7 +67,7 @@ describe('SolicitudesDeIngreso', () => {
     renderList();
 
     const link = await screen.findByRole('link', { name: 'Revisar la solicitud de Valentina Suárez' });
-    expect(link).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso/51');
+    expect(link).toHaveAttribute('href', '/solicitudes-de-ingreso/51');
     await userEvent.click(link);
     expect(await screen.findByText('Ficha de la solicitud')).toBeInTheDocument();
   });
@@ -133,7 +136,7 @@ describe('SolicitudesDeIngreso', () => {
         HttpResponse.json({ items: [application({ id: 40, status: 'REJECTED' })], totalElements: 1 }),
       ),
     );
-    renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
+    renderList('/solicitudes-de-ingreso?tab=historial');
 
     await screen.findByText('Rechazada');
     expect(screen.queryByRole('button', { name: /Presentada/ })).not.toBeInTheDocument();
@@ -179,7 +182,7 @@ describe('SolicitudesDeIngreso', () => {
         });
       }),
     );
-    renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
+    renderList('/solicitudes-de-ingreso?tab=historial');
 
     expect(await screen.findByText('Rechazada')).toBeInTheDocument();
     expect(screen.getByText('Marcela Díaz')).toBeInTheDocument();
@@ -198,7 +201,7 @@ describe('SolicitudesDeIngreso', () => {
         return HttpResponse.json({ items: [application({ id: 40, status: 'REJECTED' })], totalElements: 1 });
       }),
     );
-    renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
+    renderList('/solicitudes-de-ingreso?tab=historial');
     await screen.findByText('Rechazada');
 
     await userEvent.click(screen.getByRole('button', { name: 'Filtrar por estado' }));
@@ -211,7 +214,7 @@ describe('SolicitudesDeIngreso', () => {
   it('distinguishes an empty history from a search without matches', async () => {
     mockPending();
     server.use(http.get(`${API}/program-enrollment-applications/history`, () => HttpResponse.json({ items: [], totalElements: 0 })));
-    renderList('/preceptor/solicitudes-de-ingreso?tab=historial');
+    renderList('/solicitudes-de-ingreso?tab=historial');
 
     expect(await screen.findByText('Todavía no hay solicitudes resueltas')).toBeInTheDocument();
     await userEvent.type(screen.getByPlaceholderText('Buscar por nombre o DNI'), 'zzz');

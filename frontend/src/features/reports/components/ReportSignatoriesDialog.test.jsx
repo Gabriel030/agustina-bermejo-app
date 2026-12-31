@@ -152,7 +152,7 @@ describe('ReportSignatoriesDialog', () => {
     renderDialog();
 
     expect(await screen.findByText('Todavía no hay firmantes autorizados para reportes')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ir a Firmantes' })).toHaveAttribute('href', '/administrativo/firmantes');
+    expect(screen.getByRole('link', { name: 'Ir a Firmantes' })).toHaveAttribute('href', '/firmantes');
   });
 
   it('shows the current signatories read-only for roles that cannot configure them', async () => {

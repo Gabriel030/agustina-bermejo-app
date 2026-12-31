@@ -28,26 +28,26 @@ describe('composeMenuTrail', () => {
   });
 
   it('links the group to its first screen', () => {
-    const trail = composeMenuTrail(groupsOf('administrativo'), '/administrativo/crm/presupuesto', []);
-    expect(trail[0]).toEqual({ label: 'Ingreso', to: '/administrativo/solicitudes-de-ingreso' });
+    const trail = composeMenuTrail(groupsOf('administrativo'), '/crm/presupuesto', []);
+    expect(trail[0]).toEqual({ label: 'Ingreso', to: '/solicitudes-de-ingreso' });
   });
 
   it('adds one level for a detail screen and links the screen', () => {
-    const detail = [{ label: 'Padrón de alumnos', to: '/director/alumnos' }, { label: 'Pérez, Ana' }];
-    expect(composeMenuTrail(groupsOf('director'), '/director/alumnos/7', detail)).toEqual([
-      { label: 'Personas', to: '/director/alumnos' },
-      { label: 'Alumnos', to: '/director/alumnos' },
+    const detail = [{ label: 'Padrón de alumnos', to: '/alumnos' }, { label: 'Pérez, Ana' }];
+    expect(composeMenuTrail(groupsOf('director'), '/alumnos/7', detail)).toEqual([
+      { label: 'Personas', to: '/alumnos' },
+      { label: 'Alumnos', to: '/alumnos' },
       { label: 'Pérez, Ana' },
     ]);
   });
 
   it('keeps origin tabs between the screen and the detail', () => {
     const detail = [
-      { label: 'Gestión de personal', to: '/director/personal' },
-      { label: 'Bajas', to: '/director/personal?tab=bajas' },
+      { label: 'Gestión de personal', to: '/personal' },
+      { label: 'Bajas', to: '/personal?tab=bajas' },
       { label: 'Gómez, Luis' },
     ];
-    const labels = composeMenuTrail(groupsOf('director'), '/director/personal/9', detail).map((crumb) => crumb.label);
+    const labels = composeMenuTrail(groupsOf('director'), '/personal/9', detail).map((crumb) => crumb.label);
     expect(labels).toEqual(['Personas', 'Personal', 'Bajas', 'Gómez, Luis']);
   });
 
@@ -57,38 +57,38 @@ describe('composeMenuTrail', () => {
   });
 
   it('leaves screens that own their header untouched', () => {
-    expect(composeMenuTrail(groupsOf('director'), '/director/alumnos/7/inscribir', [])).toEqual([]);
+    expect(composeMenuTrail(groupsOf('director'), '/alumnos/7/inscribir', [])).toEqual([]);
   });
 
   it('returns the detail trail when the role has no menu groups', () => {
-    const detail = [{ label: 'Mis comisiones', to: '/docente/mis-comisiones' }, { label: 'Álgebra' }];
-    expect(composeMenuTrail(groupsOf('docente'), '/docente/mis-comisiones/3', detail)).toEqual(detail);
+    const detail = [{ label: 'Mis comisiones', to: '/mis-comisiones' }, { label: 'Álgebra' }];
+    expect(composeMenuTrail(groupsOf('docente'), '/mis-comisiones/3', detail)).toEqual(detail);
   });
 
   it.each([
-    ['/director/preceptores', ['Personas', 'Cobertura de preceptores']],
-    ['/director/inscripciones/listas-de-espera', ['Ingreso', 'Listas de espera']],
-    ['/director/comunicaciones', ['Personas', 'Comunicaciones']],
-    ['/director/crm/presupuesto', ['Ingreso', 'Presupuesto de descuentos']],
-    ['/director/asistencia/en-riesgo', ['Cursada', 'Alumnos en riesgo']],
-    ['/director/bloqueo-por-deuda', ['Cobranza', 'Bloqueo por deuda']],
-    ['/director/egresos', ['Títulos', 'Egresos']],
-    ['/director/constancias-por-excepcion', ['Títulos', 'Constancia por excepción de deuda']],
-    ['/director/backups', ['Instituto', 'Backups']],
-    ['/director/cierres-de-comision', ['Cursada', 'Cierres de comisión']],
+    ['/preceptores', ['Personas', 'Cobertura de preceptores']],
+    ['/inscripciones/listas-de-espera', ['Ingreso', 'Listas de espera']],
+    ['/comunicaciones', ['Personas', 'Comunicaciones']],
+    ['/crm/presupuesto', ['Ingreso', 'Presupuesto de descuentos']],
+    ['/asistencia/en-riesgo', ['Cursada', 'Alumnos en riesgo']],
+    ['/bloqueo-por-deuda', ['Cobranza', 'Bloqueo por deuda']],
+    ['/egresos', ['Títulos', 'Egresos']],
+    ['/constancias-por-excepcion', ['Títulos', 'Constancia por excepción de deuda']],
+    ['/backups', ['Instituto', 'Backups']],
+    ['/cierres-de-comision', ['Cursada', 'Cierres de comisión']],
   ])('puts the director screen %s under its new group', (path, labels) => {
     expect(composeMenuTrail(groupsOf('director'), path, []).map((crumb) => crumb.label)).toEqual(labels);
   });
 
   it('puts the administrative closures screen under Cursada', () => {
-    const crumbs = composeMenuTrail(groupsOf('administrativo'), '/administrativo/cierres-de-comision', []);
+    const crumbs = composeMenuTrail(groupsOf('administrativo'), '/cierres-de-comision', []);
     expect(crumbs.map((crumb) => crumb.label)).toEqual(['Cursada', 'Cierres de comisión']);
   });
 
   it('names the renamed screens', () => {
-    const billing = composeMenuTrail(groupsOf('administrativo'), '/administrativo/facturacion', []);
+    const billing = composeMenuTrail(groupsOf('administrativo'), '/facturacion', []);
     expect(billing.map((crumb) => crumb.label)).toEqual(['Cobranza', 'Estados de cuenta']);
-    const terms = composeMenuTrail(groupsOf('director'), '/director/periodos', []);
+    const terms = composeMenuTrail(groupsOf('director'), '/periodos', []);
     expect(terms.map((crumb) => crumb.label)).toEqual(['Oferta y calendario', 'Períodos']);
   });
 });

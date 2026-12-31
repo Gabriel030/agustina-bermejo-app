@@ -3,7 +3,15 @@ import { QueryClientContext } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { useAuth } from '@/context/AuthContext';
-import { readLastRole, roleLabel, selectableRoles, writeLastRole } from '@/lib/activeRole';
+import {
+  readLastRole,
+  readTabRole,
+  resolveActiveRole,
+  roleLabel,
+  selectableRoles,
+  writeLastRole,
+  writeTabRole,
+} from '@/lib/activeRole';
 
 export function RoleSync() {
   const { usuario } = useAuth();
@@ -14,7 +22,13 @@ export function RoleSync() {
   const segment = pathname.split('/')[1]?.toUpperCase();
 
   useEffect(() => {
-    if (userId == null || !roles || !segment || !roles.includes(segment)) return;
+    if (userId == null || !roles) return;
+    if (!segment || !roles.includes(segment)) {
+      const pinned = resolveActiveRole({ roles, tabRole: readTabRole(), lastRole: readLastRole(userId) });
+      if (pinned) writeTabRole(pinned);
+      return;
+    }
+    writeTabRole(segment);
     const lastRole = readLastRole(userId);
     if (lastRole === segment) return;
     writeLastRole(userId, segment);

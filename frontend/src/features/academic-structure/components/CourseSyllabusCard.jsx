@@ -8,16 +8,16 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { FichaCard } from '@/features/academic-structure/components/OfferingFicha';
 import { useCourseSubjects } from '@/features/academic-structure/hooks/useCourses';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
 import { PanelModulo } from '@/features/academic-structure/pages/PanelModulo';
+import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 
-const PROGRAM_BASE_PATHS = ['/director', '/administrativo', '/subdirector'];
-const RULES_BASE_PATHS = ['/director', '/subdirector'];
+const PROGRAM_ROLES = ['director', 'administrativo', 'subdirector'];
+const RULES_ROLES = ['director', 'subdirector'];
 
 export function CourseSyllabusCard({ courseId, locked }) {
-  const basePath = useRoleBasePath();
+  const { roleBase } = useActiveRole();
   const { permissionCodes } = useMyPermissions();
   const { data: modules, isLoading, isError, error, refetch } = useCourseSubjects(courseId);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -25,8 +25,8 @@ export function CourseSyllabusCard({ courseId, locked }) {
   const unavailable = isError && !modules;
   const sorted = [...(modules ?? [])].sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
   const canAdd = permissionCodes?.has('academicstructure.manage_courses') ?? false;
-  const canOpenProgram = PROGRAM_BASE_PATHS.includes(basePath) && (permissionCodes?.has('academicstructure.manage_subjects') ?? false);
-  const canOpenRules = RULES_BASE_PATHS.includes(basePath) && (permissionCodes?.has('evaluation.read_evaluation_settings') ?? false);
+  const canOpenProgram = PROGRAM_ROLES.includes(roleBase) && (permissionCodes?.has('academicstructure.manage_subjects') ?? false);
+  const canOpenRules = RULES_ROLES.includes(roleBase) && (permissionCodes?.has('evaluation.read_evaluation_settings') ?? false);
   const lockProps = locked ? { disabled: true, 'aria-describedby': EDIT_LOCK_HINT_ID } : {};
 
   const addButton = canAdd && (
@@ -68,7 +68,7 @@ export function CourseSyllabusCard({ courseId, locked }) {
                   <Button variant="outline" size="sm" {...lockProps}>Programa</Button>
                 ) : (
                   <Button variant="outline" size="sm" asChild>
-                    <Link to={`${basePath}/gestion-academica/cursos/${courseId}/modulos/${module.id}/programa`}>Programa</Link>
+                    <Link to={`/gestion-academica/cursos/${courseId}/modulos/${module.id}/programa`}>Programa</Link>
                   </Button>
                 ))}
               </li>
@@ -82,7 +82,7 @@ export function CourseSyllabusCard({ courseId, locked }) {
           <p className="text-size-12 text-ink-faint">No son por curso: se asignan al temario o a la comisión.</p>
         </div>
         {canOpenRules ? (
-          <Link to={`${basePath}/reglas-de-aprobacion`} className="inline-flex min-h-11 items-center text-size-13 font-semibold text-primary md:min-h-0">
+          <Link to={"/reglas-de-aprobacion"} className="inline-flex min-h-11 items-center text-size-13 font-semibold text-primary md:min-h-0">
             Abrir<span className="sr-only"> Reglas de aprobación</span>
           </Link>
         ) : (

@@ -8,6 +8,9 @@ import { Route, Routes } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { AvisoEditar } from './AvisoEditar';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DOCENTE'));
 
 const API = 'http://localhost:8080';
 const SECTION_ID = 49;
@@ -46,9 +49,9 @@ describe('AvisoEditar', () => {
 
     renderWithProviders(
       <Routes>
-        <Route path="/docente/mis-comisiones/:sectionId/avisos/:avisoId/editar" element={<AvisoEditar />} />
+        <Route path="/mis-comisiones/:sectionId/avisos/:avisoId/editar" element={<AvisoEditar />} />
       </Routes>,
-      { route: `/docente/mis-comisiones/${SECTION_ID}/avisos/10/editar` },
+      { route: `/mis-comisiones/${SECTION_ID}/avisos/10/editar` },
     );
 
     expect(await screen.findByText('Lo ve 1 de los 4 alumnos de la comisión.')).toBeInTheDocument();
@@ -88,11 +91,11 @@ describe('AvisoEditar', () => {
       <>
         <Toaster />
         <Routes>
-          <Route path="/docente/mis-comisiones/:sectionId/avisos/:avisoId/editar" element={<AvisoEditar />} />
-          <Route path="/docente/mis-comisiones/:sectionId" element={<div>Volvió a la comisión</div>} />
+          <Route path="/mis-comisiones/:sectionId/avisos/:avisoId/editar" element={<AvisoEditar />} />
+          <Route path="/mis-comisiones/:sectionId" element={<div>Volvió a la comisión</div>} />
         </Routes>
       </>,
-      { route: `/docente/mis-comisiones/${SECTION_ID}/avisos/${avisoId}/editar` },
+      { route: `/mis-comisiones/${SECTION_ID}/avisos/${avisoId}/editar` },
     );
   }
 
@@ -296,9 +299,9 @@ describe('AvisoEditar — load failure', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <Routes>
-        <Route path="/docente/mis-comisiones/:sectionId/avisos/:avisoId/editar" element={<AvisoEditar />} />
+        <Route path="/mis-comisiones/:sectionId/avisos/:avisoId/editar" element={<AvisoEditar />} />
       </Routes>,
-      { route: `/docente/mis-comisiones/${SECTION_ID}/avisos/10/editar` },
+      { route: `/mis-comisiones/${SECTION_ID}/avisos/10/editar` },
     );
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar el aviso');

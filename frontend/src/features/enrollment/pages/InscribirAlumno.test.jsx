@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,6 +8,9 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { installFixedClock } from '@/test/fixedClock';
 import { InscribirAlumno } from './InscribirAlumno';
 import { studentFixture } from '@/test/fixtures/students';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('PRECEPTOR'));
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { roles: ['PRECEPTOR'], nombre: 'Paula', apellido: 'Ríos' } }),
@@ -98,11 +101,11 @@ function renderPage() {
   );
   return renderWithProviders(
     <Routes>
-      <Route path="/:rol/alumnos/:id/inscribir" element={<InscribirAlumno />} />
-      <Route path="/:rol/alumnos/:id" element={<div>Legajo destino</div>} />
-      <Route path="/:rol/alumnos/nuevo" element={<div>Alta destino</div>} />
+      <Route path="/alumnos/:id/inscribir" element={<InscribirAlumno />} />
+      <Route path="/alumnos/:id" element={<div>Legajo destino</div>} />
+      <Route path="/alumnos/nuevo" element={<div>Alta destino</div>} />
     </Routes>,
-    { route: '/preceptor/alumnos/9/inscribir' },
+    { route: '/alumnos/9/inscribir' },
   );
 }
 

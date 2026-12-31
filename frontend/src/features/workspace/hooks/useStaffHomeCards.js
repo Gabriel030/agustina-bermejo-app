@@ -48,8 +48,8 @@ function delayedFoot(items, dateField) {
 }
 
 function attendanceCards(role, justifications, attendanceChanges, { compact = false } = {}) {
-  const justificationCard = pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: `/${role}/solicitudes-de-asistencia?tab=justificaciones`, unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate');
-  const changesCard = listCard({ id: 'attendanceChanges', title: 'Cambios de asistencia', icon: 'userCheck', to: `/${role}/solicitudes-de-asistencia?tab=correcciones`, unit: 'pendientes', tip: 'Cambios de asistencia pedidos por docentes que esperan aprobación.' }, attendanceChanges, 'createdAt');
+  const justificationCard = pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: '/solicitudes-de-asistencia?tab=justificaciones', unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate');
+  const changesCard = listCard({ id: 'attendanceChanges', title: 'Cambios de asistencia', icon: 'userCheck', to: '/solicitudes-de-asistencia?tab=correcciones', unit: 'pendientes', tip: 'Cambios de asistencia pedidos por docentes que esperan aprobación.' }, attendanceChanges, 'createdAt');
   if (!compact) return [justificationCard, changesCard];
   const justificationItems = justifications.data?.items ?? [];
   return [
@@ -69,11 +69,11 @@ export function useAdministrativeHomeCards(role) {
   const closures = useClosureList(CLOSURES_WAITING);
 
   return [
-    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: `/${role}/egresos-por-verificar`, unit: 'pendientes', tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
-    listCard({ id: 'certificates', title: 'Constancias solicitadas', icon: 'file', to: `/${role}/constancias`, unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
-    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: `/${role}/solicitudes-de-ingreso`, unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
+    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/egresos-por-verificar', unit: 'pendientes', tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
+    listCard({ id: 'certificates', title: 'Constancias solicitadas', icon: 'file', to: '/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
+    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
     ...attendanceCards(role, justifications, attendanceChanges),
-    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: `/${role}/cierres-de-comision?status=TEACHER_CONFIRMED`, unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
+    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: '/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
   ];
 }
 
@@ -86,10 +86,10 @@ export function usePreceptorHomeCards() {
 
   return [
     ...attendanceCards('preceptor', justifications, attendanceChanges, { compact: true }),
-    { ...listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/preceptor/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'), compact: true },
-    pagedCard({ id: 'documents', title: 'Documentación pendiente', icon: 'file', to: '/preceptor/alumnos?documentacion=pendiente', unit: 'alumnos', support: 'Les falta al menos un documento', linkLabel: 'Ver en el padrón', tip: 'Alumnos activos a los que les falta algún documento obligatorio.' }, documents, null),
+    { ...listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'), compact: true },
+    pagedCard({ id: 'documents', title: 'Documentación pendiente', icon: 'file', to: '/alumnos?documentacion=pendiente', unit: 'alumnos', support: 'Les falta al menos un documento', linkLabel: 'Ver en el padrón', tip: 'Alumnos activos a los que les falta algún documento obligatorio.' }, documents, null),
     toCard(
-      { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'seat', compact: true, to: '/preceptor/inscripciones/listas-de-espera?withFreeSeat=true', unit: 'listas', tip: 'Comisiones y cursos con lugar libre y personas esperando: hay que promover a alguien.' },
+      { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'seat', compact: true, to: '/inscripciones/listas-de-espera?withFreeSeat=true', unit: 'listas', tip: 'Comisiones y cursos con lugar libre y personas esperando: hay que promover a alguien.' },
       [waitlists],
       () => ({ count: waitlists.data?.totalElements ?? waitlists.data?.items?.length ?? 0, ageDays: null }),
     ),
@@ -98,7 +98,7 @@ export function usePreceptorHomeCards() {
 
 function attendanceRequestsCard(justifications, attendanceChanges) {
   return toCard(
-    { id: 'attendanceRequests', title: 'Solicitudes de asistencia', icon: 'clip', to: '/administrativo/solicitudes-de-asistencia', unit: 'pendientes', chevron: true, tip: 'Justificaciones de inasistencia y cambios de asistencia que pidieron los docentes y esperan revisión.' },
+    { id: 'attendanceRequests', title: 'Solicitudes de asistencia', icon: 'clip', to: '/solicitudes-de-asistencia', unit: 'pendientes', chevron: true, tip: 'Justificaciones de inasistencia y cambios de asistencia que pidieron los docentes y esperan revisión.' },
     [justifications, attendanceChanges],
     () => {
       const justificationItems = justifications.data?.items ?? [];
@@ -116,7 +116,7 @@ function attendanceRequestsCard(justifications, attendanceChanges) {
 
 function attendanceRiskCard(risk) {
   return toCard(
-    { id: 'attendanceRisk', title: 'Alumnos en riesgo', icon: 'alert', to: '/administrativo/asistencia/en-riesgo', unit: 'alumnos', chevron: true, tip: ATTENDANCE_RISK_TIP },
+    { id: 'attendanceRisk', title: 'Alumnos en riesgo', icon: 'alert', to: '/asistencia/en-riesgo', unit: 'alumnos', chevron: true, tip: ATTENDANCE_RISK_TIP },
     [risk],
     () => ({
       count: risk.data.total,
@@ -134,7 +134,7 @@ function blockedByDebtSupport(summary) {
 
 function studentsInDebtCard(dashboard, summary) {
   return toCard(
-    { id: 'studentsInDebt', title: 'Alumnos con cuota vencida', icon: 'wallet', to: '/administrativo/financiero', unit: 'alumnos', chevron: true, tip: STUDENTS_IN_DEBT_TIP },
+    { id: 'studentsInDebt', title: 'Alumnos con cuota vencida', icon: 'wallet', to: '/financiero', unit: 'alumnos', chevron: true, tip: STUDENTS_IN_DEBT_TIP },
     [dashboard],
     () => ({ count: dashboard.data.studentsInDebt, ageDays: null, support: blockedByDebtSupport(summary), tone: dashboard.data.studentsInDebt > 0 ? 'danger' : 'neutral' }),
   );
@@ -150,7 +150,7 @@ export function useAdministrativoSummaryCards({ billingEnabled }) {
 
   return [
     attendanceRequestsCard(justifications, attendanceChanges),
-    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/administrativo/egresos-por-verificar', unit: 'pendientes', chevron: true, tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
+    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/egresos-por-verificar', unit: 'pendientes', chevron: true, tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
     ...(billingEnabled ? [studentsInDebtCard(dashboard, accountStatementsSummary)] : []),
     attendanceRiskCard(risk),
   ];
@@ -162,9 +162,9 @@ export function useAdministrativoPendingCards() {
   const closures = useClosureList(CLOSURES_WAITING);
 
   return [
-    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/administrativo/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
-    listCard({ id: 'certificates', title: 'Constancias pedidas', icon: 'file', to: '/administrativo/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
-    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: '/administrativo/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
+    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
+    listCard({ id: 'certificates', title: 'Constancias pedidas', icon: 'file', to: '/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
+    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: '/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
   ];
 }
 

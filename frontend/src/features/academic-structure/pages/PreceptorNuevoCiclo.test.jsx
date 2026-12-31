@@ -294,7 +294,7 @@ describe('PreceptorNuevoCiclo', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ir a la carrera' })).toHaveAttribute(
       'href',
-      '/preceptor/oferta-academica/carreras/9',
+      '/oferta-academica/carreras/9',
     );
   });
 });

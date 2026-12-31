@@ -13,7 +13,6 @@ import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTable } from '@/components/table/DataTable';
-import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { WaitlistEntryMenu } from '@/features/enrollment/components/WaitlistEntryMenu';
 import { WaitlistVerdictPill } from '@/features/enrollment/components/WaitlistVerdictPill';
@@ -196,12 +195,11 @@ function IconNotice({ icon: Icon, tone, children }) {
 
 export function ListaDeEsperaDetalle() {
   const { kind, id } = useParams();
-  const { roleBase } = useActiveRole();
   const { permissionCodes } = useMyPermissions();
   const [tab, setTab] = useState('queue');
   const validKind = KINDS.includes(kind);
   const queue = useWaitlistQueue(validKind ? kind : null, id);
-  const listPath = `/${roleBase}/${WAITLIST_BASE_SLUG}`;
+  const listPath = `/${WAITLIST_BASE_SLUG}`;
 
   if (!validKind) {
     return <LoadErrorState error={{ status: 404 }} backTo={listPath} backLabel="las listas de espera" />;

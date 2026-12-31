@@ -12,7 +12,7 @@ export function certificateStatusOf(status) {
 
 export function studentSectionPath(role, studentId, view) {
   const suffix = view ? `?view=${view}` : '';
-  return `/${role}/alumnos/${studentId}${suffix}`;
+  return `/alumnos/${studentId}${suffix}`;
 }
 
 export function saveBlob(blob, filename) {

@@ -18,7 +18,7 @@ import {
   serializeSelectedSubjectIds,
 } from '@/features/academic-structure/lib/subjectEvaluationAssignment';
 
-const GESTION_ACADEMICA_PATH = '/administrativo/gestion-academica';
+const GESTION_ACADEMICA_PATH = '/gestion-academica';
 
 const STEP = {
   SCHEME: 'scheme',

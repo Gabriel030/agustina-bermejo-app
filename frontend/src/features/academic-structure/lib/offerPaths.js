@@ -1,19 +1,17 @@
-const DIRECTOR_BASE = '/director';
-
-export function offerPaths(basePath) {
-  const isDirector = basePath === DIRECTOR_BASE;
+export function offerPaths(roleBase) {
+  const isDirector = roleBase === 'director';
   return {
-    programsList: isDirector ? '/director/oferta-academica?tab=carreras' : '/administrativo/gestion-academica?section=carreras',
-    coursesList: isDirector ? '/director/oferta-academica?tab=cursos' : '/administrativo/gestion-academica?section=cursos',
-    programDetail: (id) => (isDirector ? `/director/oferta-academica/carreras/${id}` : `/administrativo/gestion-academica/carreras/${id}`),
-    courseDetail: (id) => (isDirector ? `/director/oferta-academica/cursos/${id}` : `/administrativo/gestion-academica/cursos/${id}`),
-    programEdit: (id) => `${isDirector ? DIRECTOR_BASE : '/administrativo'}/gestion-academica/carreras/${id}/editar`,
+    programsList: isDirector ? '/oferta-academica?tab=carreras' : '/gestion-academica?section=carreras',
+    coursesList: isDirector ? '/oferta-academica?tab=cursos' : '/gestion-academica?section=cursos',
+    programDetail: (id) => (isDirector ? `/oferta-academica/carreras/${id}` : `/gestion-academica/carreras/${id}`),
+    courseDetail: (id) => (isDirector ? `/oferta-academica/cursos/${id}` : `/gestion-academica/cursos/${id}`),
+    programEdit: (id) => `/gestion-academica/carreras/${id}/editar`,
   };
 }
 
-const EDITOR_BASES = ['/director', '/administrativo'];
+const EDITOR_ROLES = ['director', 'administrativo'];
 
-export function canEditOffer(permissionCodes, basePath, permissionCode) {
+export function canEditOffer(permissionCodes, roleBase, permissionCode) {
   const hasPermission = permissionCodes?.has(permissionCode) ?? false;
-  return hasPermission && EDITOR_BASES.includes(basePath);
+  return hasPermission && EDITOR_ROLES.includes(roleBase);
 }

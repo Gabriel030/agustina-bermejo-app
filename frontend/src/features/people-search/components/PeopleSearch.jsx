@@ -3,7 +3,6 @@ import { ArrowLeft, SearchIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { usePeopleSearchAccess } from '../hooks/usePeopleSearchAccess';
@@ -15,7 +14,7 @@ function isShortcut(event) {
   return (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
 }
 
-function ScreenSearch({ open, onOpenChange, roleBase, onClose }) {
+function ScreenSearch({ open, onOpenChange, onClose }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -26,7 +25,6 @@ function ScreenSearch({ open, onOpenChange, roleBase, onClose }) {
         <DialogDescription className="sr-only">Nombre, apellido, DNI o legajo</DialogDescription>
         <PeopleSearchPanel
           screen
-          roleBase={roleBase}
           onClose={onClose}
           closeButton={
             <DialogClose asChild>
@@ -43,7 +41,6 @@ function ScreenSearch({ open, onOpenChange, roleBase, onClose }) {
 
 export function PeopleSearch({ iconOnly = false, className }) {
   const { canSearch } = usePeopleSearchAccess();
-  const { roleBase } = useActiveRole();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
@@ -96,10 +93,10 @@ export function PeopleSearch({ iconOnly = false, className }) {
           </div>
         </PopoverAnchor>
         <PopoverContent align="end" sideOffset={-48} className="w-[440px] max-w-[calc(100vw-2rem)] gap-0 p-0">
-          <PeopleSearchPanel roleBase={roleBase} onClose={close} />
+          <PeopleSearchPanel onClose={close} />
         </PopoverContent>
       </Popover>
-      {!isDesktop && <ScreenSearch open={open} onOpenChange={setOpen} roleBase={roleBase} onClose={close} />}
+      {!isDesktop && <ScreenSearch open={open} onOpenChange={setOpen} onClose={close} />}
     </div>
   );
 }

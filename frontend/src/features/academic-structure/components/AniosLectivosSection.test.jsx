@@ -105,7 +105,7 @@ describe('AniosLectivosSection', () => {
 
     expect(await screen.findByText('Matrícula anticipada: abre el 01/11/2026')).toBeInTheDocument();
     expect(screen.getByText(/Falta el precio de la matrícula del año siguiente/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Cargar el precio' })).toHaveAttribute('href', '/preceptor/precios');
+    expect(screen.getByRole('link', { name: 'Cargar el precio' })).toHaveAttribute('href', '/precios');
     expect(screen.getByText(/posterior a la emisión regular/)).toBeInTheDocument();
   });
 

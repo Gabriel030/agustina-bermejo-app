@@ -18,13 +18,13 @@ export function useInstituteStatusRows() {
   const runs = useMonthlyRuns({ size: 5, enabled: modules.billingEnabled });
 
   const rows = [
-    toRow({ id: 'backup', label: 'Último backup', to: '/director/backups' }, backups, (data) => backupStatus(data, formatBackupMoment)),
-    toRow({ id: 'whatsApp', label: 'WhatsApp por API', to: '/director/whatsapp' }, whatsApp, whatsAppStatus),
+    toRow({ id: 'backup', label: 'Último backup', to: '/backups' }, backups, (data) => backupStatus(data, formatBackupMoment)),
+    toRow({ id: 'whatsApp', label: 'WhatsApp por API', to: '/whatsapp' }, whatsApp, whatsAppStatus),
   ];
   if (modules.billingEnabled) {
     rows.push(
-      toRow({ id: 'debtBlock', label: 'Bloqueo por deuda', to: '/director/bloqueo-por-deuda' }, rules, (data) => debtBlockStatus(data, DEBT_BLOCK_CONTEXT_LABELS)),
-      toRow({ id: 'monthlyRun', label: 'Emisión mensual', to: '/director/emision-mensual' }, runs, (data) => monthlyRunStatus(data.items ?? [], RUN_STATUS_LABELS, RUN_STATUS_TONES, formatPeriod)),
+      toRow({ id: 'debtBlock', label: 'Bloqueo por deuda', to: '/bloqueo-por-deuda' }, rules, (data) => debtBlockStatus(data, DEBT_BLOCK_CONTEXT_LABELS)),
+      toRow({ id: 'monthlyRun', label: 'Emisión mensual', to: '/emision-mensual' }, runs, (data) => monthlyRunStatus(data.items ?? [], RUN_STATUS_LABELS, RUN_STATUS_TONES, formatPeriod)),
     );
   }
   return rows;

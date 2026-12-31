@@ -13,8 +13,8 @@ import { SectionPendingScheduleNotice } from '@/features/academic-structure/comp
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { useCicloSecciones, useCiclos } from '@/features/academic-structure/hooks/useCiclos';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const CYCLE_STATUS = {
   DRAFT: { label: 'En construcción', tone: 'neutral' },
@@ -23,16 +23,13 @@ const CYCLE_STATUS = {
   REJECTED: { label: 'Rechazado', tone: 'danger' },
   CLOSED: { label: 'Cerrado', tone: 'neutral' },
 };
-
 const DAY_LABELS = {
   MONDAY: 'Lunes', TUESDAY: 'Martes', WEDNESDAY: 'Miércoles',
   THURSDAY: 'Jueves', FRIDAY: 'Viernes', SATURDAY: 'Sábado', SUNDAY: 'Domingo',
 };
-
-const PRECEPTOR_MANAGER_BASE_PATHS = ['/director', '/administrativo', '/subdirector'];
-const ENROLLED_BASE_PATHS = ['/director', '/preceptor'];
+const PRECEPTOR_MANAGER_ROLES = ['director', 'administrativo', 'subdirector'];
+const ENROLLED_ROLES = ['director', 'preceptor'];
 const TITLE = 'Comisión del ciclo vigente';
-
 const formatTime = (time) => time?.slice(0, 5) ?? '—';
 const lockPropsFor = (locked) => (locked ? { disabled: true, 'aria-describedby': EDIT_LOCK_HINT_ID } : {});
 
@@ -53,7 +50,7 @@ function Fact({ label, children }) {
 }
 
 function CycleSection({ cycle, locked }) {
-  const basePath = useRoleBasePath();
+  const { roleBase } = useActiveRole();
   const { data: sections, isLoading, isError, error, refetch } = useCicloSecciones(cycle.id);
   const [editingPreceptors, setEditingPreceptors] = useState(false);
   const editButton = useRef(null);
@@ -71,10 +68,10 @@ function CycleSection({ cycle, locked }) {
 
   const preceptors = section.preceptors ?? [];
   const slot = section.slots?.[0];
-  const canManagePreceptors = PRECEPTOR_MANAGER_BASE_PATHS.includes(basePath);
+  const canManagePreceptors = PRECEPTOR_MANAGER_ROLES.includes(roleBase);
   const showEditor = editingPreceptors && canManagePreceptors && !locked;
   const lockProps = lockPropsFor(locked);
-  const enrolledLink = `${basePath}/oferta-academica/ciclos/${cycle.id}/comisiones/${section.id}/inscriptos`;
+  const enrolledLink = `/oferta-academica/ciclos/${cycle.id}/comisiones/${section.id}/inscriptos`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -106,7 +103,7 @@ function CycleSection({ cycle, locked }) {
         <SectionPreceptorsEditor section={section} cycleId={cycle.id} sectionKind="course-sections" onClose={closePreceptorsEditor} />
       )}
       <div className="flex flex-wrap gap-2 empty:hidden">
-        {ENROLLED_BASE_PATHS.includes(basePath) && (locked ? (
+        {ENROLLED_ROLES.includes(roleBase) && (locked ? (
           <Button variant="outline" size="sm" {...lockProps}>
             <ClipboardList className="mr-1.5 h-3.5 w-3.5" />
             Inscriptos
@@ -125,7 +122,7 @@ function CycleSection({ cycle, locked }) {
             {preceptors.length === 0 ? 'Asignar preceptor' : 'Preceptores'}
           </Button>
         )}
-        {basePath !== '/director' && <SectionScheduleRequestAction section={section} cycle={cycle} sectionKind="COURSE" {...lockProps} />}
+        {roleBase !== 'director' && <SectionScheduleRequestAction section={section} cycle={cycle} sectionKind="COURSE" {...lockProps} />}
       </div>
       {section.pendingApproval && !section.pendingModification && (
         <StatusPill tone="accent" icon={null} className="w-fit">Modificación pendiente de aprobación</StatusPill>
@@ -138,7 +135,7 @@ function CycleSection({ cycle, locked }) {
 }
 
 export function CourseCycleCard({ courseId, locked }) {
-  const basePath = useRoleBasePath();
+  const { roleBase } = useActiveRole();
   const { data: cycles, isLoading, isError, error, refetch } = useCiclos({ courseId });
   const cycle = currentCycle(cycles ?? []);
   const lockProps = lockPropsFor(locked);
@@ -163,7 +160,7 @@ export function CourseCycleCard({ courseId, locked }) {
               </div>
               <div className="mt-0.5 text-size-12 text-ink-faint">Creado por {cycle.createdByName}</div>
             </div>
-            {basePath === '/preceptor' && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+            {roleBase === 'preceptor' && <ResumeCycleButton cycle={cycle} {...lockProps} />}
           </div>
           <RejectionReasonNotice cycle={cycle} />
           <CycleSection cycle={cycle} locked={locked} />

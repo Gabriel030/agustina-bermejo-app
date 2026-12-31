@@ -47,7 +47,7 @@ describe('AdministrativoEgresosPorVerificar', () => {
     ['Alumno', 'Carrera o curso', 'Tipo', 'Solicitado', 'Estado'].forEach((name) => expect(screen.getByRole('columnheader', { name: new RegExp(name, 'i') })).toBeInTheDocument());
     expect(screen.queryByRole('columnheader', { name: /Trámite|Detalle/i })).not.toBeInTheDocument();
     expect(screen.getAllByText('Carrera').length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: /Valentina Suárez/ })).toHaveAttribute('href', '/administrativo/egresos-por-verificar/41');
+    expect(screen.getByRole('link', { name: /Valentina Suárez/ })).toHaveAttribute('href', '/egresos-por-verificar/41');
     expect(screen.queryByText(/Con deuda/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Aprobaciones/)).not.toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();

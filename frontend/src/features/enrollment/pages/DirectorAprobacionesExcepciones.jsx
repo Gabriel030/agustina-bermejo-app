@@ -7,7 +7,7 @@ import {
 import { ESTADO_TRAMITE_LABEL, TIPO_EXCEPCION_LABEL } from '@/lib/aprobaciones';
 
 function getRowPath(exception) {
-  return `/director/aprobaciones/excepciones/${exception.id}`;
+  return `/aprobaciones/excepciones/${exception.id}`;
 }
 
 function getRowTitle(exception) {

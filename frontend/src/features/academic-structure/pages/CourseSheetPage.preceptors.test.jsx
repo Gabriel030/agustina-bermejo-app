@@ -10,6 +10,8 @@ import { CourseSheetPage } from './CourseSheetPage';
 
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 
 function mockCourseOffer(sectionExtra = {}) {

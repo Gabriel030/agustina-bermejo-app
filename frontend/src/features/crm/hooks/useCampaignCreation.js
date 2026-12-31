@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { describeError } from '@/api/describeError';
 import { toast } from '@/components/ui/toast-store';
 import { useProgramas } from '@/hooks/useCatalogo';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { useProgramCohorts } from '@/features/academic-structure';
 import { useActivateCampaign, useCreateCampaign, useDiscountCatalog } from '@/features/crm/hooks/useCampaigns';
 import { CAMPAIGN_ACTIVATION_SUCCESS, isCampaignDefinition, serverActivationMessage } from '@/features/crm/lib/campaign';
@@ -11,7 +10,6 @@ import { campaignRequestOf, emptyCampaignDraft, validateCampaignDraft } from '@/
 
 export function useCampaignCreation() {
   const navigate = useNavigate();
-  const basePath = useReviewBasePath();
   const [draft, setDraft] = useState(emptyCampaignDraft);
   const [showErrors, setShowErrors] = useState(false);
   const [createdCampaignId, setCreatedCampaignId] = useState(null);
@@ -45,7 +43,7 @@ export function useCampaignCreation() {
   }
 
   function goToDetail(campaignId) {
-    navigate(`${basePath}/crm/campanias/${campaignId}`);
+    navigate(`/crm/campanias/${campaignId}`);
   }
 
   async function ensureDraft() {
@@ -102,6 +100,6 @@ export function useCampaignCreation() {
     toggleChannel,
     saveDraft,
     saveAndActivate,
-    cancel: () => navigate(`${basePath}/crm/campanias`),
+    cancel: () => navigate('/crm/campanias'),
   };
 }

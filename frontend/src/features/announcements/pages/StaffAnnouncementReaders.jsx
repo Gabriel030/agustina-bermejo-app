@@ -19,7 +19,7 @@ import { canInspectReaders, dispatchDate, matchesRecipient, splitRecipients } fr
 
 const PAGE_SIZE = 10;
 
-function buildColumns(basePath, showReadAt) {
+function buildColumns(showReadAt) {
   const columns = [
     {
       id: 'name',
@@ -28,7 +28,7 @@ function buildColumns(basePath, showReadAt) {
       meta: { cardTitle: true },
       sortingFn: (a, b) => a.original.name.localeCompare(b.original.name, 'es'),
       cell: ({ row }) => (
-        <Link to={`${basePath}/alumnos/${row.original.studentId}`} className="text-size-13 font-semibold text-primary hover:underline">
+        <Link to={`/alumnos/${row.original.studentId}`} className="text-size-13 font-semibold text-primary hover:underline">
           {row.original.name}
         </Link>
       ),
@@ -64,14 +64,14 @@ export function StaffAnnouncementReaders() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [chosenTab, setChosenTab] = useState(null);
-  const { basePath, sectionType, sectionLabel, announcementsPath, breadcrumb } = useStaffSectionContext(cycleId, sectionId);
+  const { sectionType, sectionLabel, announcementsPath, breadcrumb } = useStaffSectionContext(cycleId, sectionId);
   const announcementsQuery = useReadReceiptsDeSeccion(sectionId, sectionType);
   const announcement = announcementsQuery.data?.find((candidate) => String(candidate.id) === String(announcementId));
   const recipientsQuery = useTodosLosDestinatariosDeAviso(announcement && canInspectReaders(announcement) ? announcementId : undefined);
   const { unread, read } = useMemo(() => splitRecipients(recipientsQuery.data ?? []), [recipientsQuery.data]);
   const tab = chosenTab ?? (unread.length ? 'unread' : 'read');
   const visible = (tab === 'unread' ? unread : read).filter((recipient) => matchesRecipient(recipient, search));
-  const columns = useMemo(() => buildColumns(basePath, tab === 'read'), [basePath, tab]);
+  const columns = useMemo(() => buildColumns(tab === 'read'), [tab]);
 
   const header = (
     <div className="flex flex-col gap-1.5">
@@ -137,7 +137,7 @@ export function StaffAnnouncementReaders() {
           columns={columns}
           data={visible}
           getRowId={(recipient) => String(recipient.studentId)}
-          onRowClick={(recipient) => navigate(`${basePath}/alumnos/${recipient.studentId}`)}
+          onRowClick={(recipient) => navigate(`/alumnos/${recipient.studentId}`)}
           initialSorting={[{ id: 'name', desc: false }]}
           minWidth={480}
           pageSize={PAGE_SIZE}

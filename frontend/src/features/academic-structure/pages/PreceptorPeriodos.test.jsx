@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,6 +8,9 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorPeriodos } from './PreceptorPeriodos';
 import { PreceptorPeriodoForm } from './PreceptorPeriodoForm';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('PRECEPTOR'));
 
 const API = 'http://localhost:8080';
 
@@ -36,9 +39,9 @@ function renderApp(route) {
   return renderWithProviders(
     <Routes>
       {['preceptor', 'administrativo', 'director'].map((role) => [
-        <Route key={`${role}-list`} path={`/${role}/periodos`} element={<PreceptorPeriodos />} />,
-        <Route key={`${role}-new`} path={`/${role}/periodos/nuevo`} element={<PreceptorPeriodoForm />} />,
-        <Route key={`${role}-edit`} path={`/${role}/periodos/:termId/editar`} element={<PreceptorPeriodoForm />} />,
+        <Route key={`${role}-list`} path={`/periodos`} element={<PreceptorPeriodos />} />,
+        <Route key={`${role}-new`} path={`/periodos/nuevo`} element={<PreceptorPeriodoForm />} />,
+        <Route key={`${role}-edit`} path={`/periodos/:termId/editar`} element={<PreceptorPeriodoForm />} />,
       ])}
     </Routes>,
     { route },
@@ -61,7 +64,7 @@ describe('PreceptorPeriodos', () => {
         ]),
       ),
     );
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     expect(await screen.findByText('Cerrado')).toBeInTheDocument();
     expect(screen.getByText('Próximo')).toBeInTheDocument();
@@ -71,7 +74,7 @@ describe('PreceptorPeriodos', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2027, 3, 1));
     server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     expect((await screen.findAllByText('Primer cuatrimestre')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Anual').length).toBeGreaterThan(0);
@@ -86,7 +89,7 @@ describe('PreceptorPeriodos', () => {
 
   it('has a filter on every filterable column and a short search outside the table', async () => {
     server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     await screen.findAllByText('Primer cuatrimestre');
     ['Período', 'Tipo', 'Fechas', 'Estado'].forEach((name) => {
@@ -98,7 +101,7 @@ describe('PreceptorPeriodos', () => {
 
   it('searches terms by description or year', async () => {
     server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
     await screen.findAllByText('Primer cuatrimestre');
 
     await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por período' }), 'anual');
@@ -110,7 +113,7 @@ describe('PreceptorPeriodos', () => {
 
   it('shows the enrollment window under the enrollment pill', async () => {
     server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     expect((await screen.findAllByText('Ventana 01/02/2027 → 28/02/2027')).length).toBe(2);
   });
@@ -118,14 +121,14 @@ describe('PreceptorPeriodos', () => {
   it('paginates ten terms per page', async () => {
     const many = Array.from({ length: 12 }, (_, index) => aTerm({ id: index + 1, description: `Período ${index + 1}`, year: 2000 + index }));
     server.use(http.get(`${API}/terms`, () => HttpResponse.json(many)));
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     expect(await screen.findByText(/Mostrando 1–10 de 12/)).toBeInTheDocument();
   });
 
   it('shows an empty state with a call to create the first term', async () => {
     server.use(http.get(`${API}/terms`, () => HttpResponse.json([])));
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     expect(await screen.findByText('Todavía no hay períodos lectivos')).toBeInTheDocument();
   });
@@ -140,7 +143,7 @@ describe('PreceptorPeriodos', () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     await user.click(await screen.findByRole('button', { name: 'Desactivar: Primer cuatrimestre 2027' }));
     const dialog = await screen.findByRole('dialog');
@@ -158,7 +161,7 @@ describe('PreceptorPeriodos', () => {
         HttpResponse.json(errorBody('ACTIVE_TERM_ALREADY_EXISTS'), { status: 409 }),
       ),
     );
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     await user.click(await screen.findByRole('button', { name: 'Activar: Anual 2026 2026' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirmar' }));
@@ -176,7 +179,7 @@ describe('PreceptorPeriodos', () => {
         ]),
       ),
     );
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     expect(await screen.findByText('Abierta (manual)')).toBeInTheDocument();
     expect(screen.getByText('Cerrada')).toBeInTheDocument();
@@ -193,7 +196,7 @@ describe('PreceptorPeriodos', () => {
         ]),
       ),
     );
-    renderApp('/preceptor/periodos');
+    renderApp('/periodos');
 
     expect(await screen.findByRole('button', { name: 'Quitar apertura manual: Manual abierta 2027' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Abrir inscripción: Por ventana 2026' })).toBeInTheDocument();
@@ -202,25 +205,27 @@ describe('PreceptorPeriodos', () => {
 });
 
 describe.each(['administrativo', 'director'])('PreceptorPeriodos as %s', (role) => {
+  beforeEach(() => writeTabRole(role.toUpperCase()));
+
   it('keeps the create and edit navigation under the role prefix', async () => {
     const user = userEvent.setup();
     server.use(
       http.get(`${API}/terms`, () => HttpResponse.json(TERMS)),
       http.get(`${API}/terms/1`, () => HttpResponse.json(TERMS[0])),
     );
-    renderApp(`/${role}/periodos`);
+    renderApp(`/periodos`);
 
     await user.click(await screen.findByRole('button', { name: 'Editar: Primer cuatrimestre 2027' }));
-    expect(await screen.findByRole('link', { name: /Volver a Períodos/ })).toHaveAttribute('href', `/${role}/periodos`);
+    expect(await screen.findByRole('link', { name: /Volver a Períodos/ })).toHaveAttribute('href', `/periodos`);
   });
 
   it('opens the creation form under the role prefix', async () => {
     const user = userEvent.setup();
     server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
-    renderApp(`/${role}/periodos`);
+    renderApp(`/periodos`);
 
     await user.click(await screen.findByRole('button', { name: 'Nuevo período' }));
-    expect(await screen.findByRole('link', { name: /Volver a Períodos/ })).toHaveAttribute('href', `/${role}/periodos`);
+    expect(await screen.findByRole('link', { name: /Volver a Períodos/ })).toHaveAttribute('href', `/periodos`);
   });
 });
 
@@ -235,7 +240,7 @@ describe('PreceptorPeriodoForm', () => {
         return HttpResponse.json(errorBody('ACTIVE_TERM_ALREADY_EXISTS'), { status: 409 });
       }),
     );
-    renderApp('/preceptor/periodos/nuevo');
+    renderApp('/periodos/nuevo');
 
     await user.click(await screen.findByRole('button', { name: 'Crear período' }));
     expect(await screen.findByText('Elegí un tipo de período.')).toBeInTheDocument();
@@ -263,7 +268,7 @@ describe('PreceptorPeriodoForm', () => {
         return HttpResponse.json({}, { status: 201 });
       }),
     );
-    renderApp('/preceptor/periodos/nuevo');
+    renderApp('/periodos/nuevo');
 
     expect(await screen.findByText(/Obligatorio: define desde cuándo/)).toBeInTheDocument();
     expect(screen.getByText(/Obligatorio: define hasta cuándo/)).toBeInTheDocument();
@@ -283,7 +288,7 @@ describe('PreceptorPeriodoForm', () => {
         HttpResponse.json(errorBody('TERM_ENROLLMENT_WINDOW_REQUIRED'), { status: 400 }),
       ),
     );
-    renderApp('/preceptor/periodos/nuevo');
+    renderApp('/periodos/nuevo');
 
     await user.click(await screen.findByRole('combobox'));
     await user.click(await screen.findByRole('option', { name: 'Intensivo de verano' }));
@@ -304,7 +309,7 @@ describe('PreceptorPeriodoForm', () => {
       http.get(`${API}/terms`, () => HttpResponse.json([])),
       http.post(`${API}/terms`, () => HttpResponse.json(errorBody('TERM_DATES_REQUIRED'), { status: 400 })),
     );
-    renderApp('/preceptor/periodos/nuevo');
+    renderApp('/periodos/nuevo');
 
     await user.click(await screen.findByRole('combobox'));
     await user.click(await screen.findByRole('option', { name: 'Intensivo de verano' }));
@@ -329,7 +334,7 @@ describe('PreceptorPeriodoForm', () => {
         return HttpResponse.json(aTerm({ endDate: '2027-07-09T23:59:59' }));
       }),
     );
-    renderApp('/preceptor/periodos/1/editar');
+    renderApp('/periodos/1/editar');
 
     expect(await screen.findByLabelText('Descripción')).toHaveValue('Primer cuatrimestre');
     expect(screen.getByDisplayValue('2027')).toHaveAttribute('readonly');
@@ -354,7 +359,7 @@ describe('PreceptorPeriodoForm', () => {
       http.get(`${API}/terms`, () => (failing ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(TERMS))),
     );
     const user = userEvent.setup();
-    renderApp('/preceptor/periodos/1/editar');
+    renderApp('/periodos/1/editar');
 
     expect(await screen.findByText('No pudimos cargar el período', {}, { timeout: 5000 })).toBeInTheDocument();
     failing = false;

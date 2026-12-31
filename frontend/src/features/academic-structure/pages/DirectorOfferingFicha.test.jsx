@@ -12,6 +12,8 @@ import { CourseSheetPage } from './CourseSheetPage';
 
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 const PROGRAM = { id: 6, name: 'Gestión Ambiental', totalYears: 3, totalHoursRequired: 1800, status: 'ACTIVE', visibleInCatalog: true };
 const COURSE = {

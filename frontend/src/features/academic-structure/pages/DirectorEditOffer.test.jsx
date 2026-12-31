@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { writeTabRole } from '@/lib/activeRole';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -10,6 +11,10 @@ import { CourseSheetPage } from './CourseSheetPage';
 import { CarreraEditarDatos } from './CarreraEditarDatos';
 
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const API = 'http://localhost:8080';
 
@@ -29,20 +34,22 @@ function mockOffer() {
 }
 
 function renderProgramDetail(role) {
+  writeTabRole(role.toUpperCase());
   return renderWithProviders(
     <Routes>
-      <Route path={`/${role}/oferta-academica/carreras/:programaId`} element={<PreceptorDetalleCarrera />} />
+      <Route path="/oferta-academica/carreras/:programaId" element={<PreceptorDetalleCarrera />} />
     </Routes>,
-    { route: `/${role}/oferta-academica/carreras/6` },
+    { route: `/oferta-academica/carreras/6` },
   );
 }
 
 function renderCourseDetail(role) {
+  writeTabRole(role.toUpperCase());
   return renderWithProviders(
     <Routes>
-      <Route path={`/${role}/oferta-academica/cursos/:cursoId`} element={<CourseSheetPage />} />
+      <Route path="/oferta-academica/cursos/:cursoId" element={<CourseSheetPage />} />
     </Routes>,
-    { route: `/${role}/oferta-academica/cursos/10` },
+    { route: `/oferta-academica/cursos/10` },
   );
 }
 
@@ -102,10 +109,10 @@ describe('director editing the academic offer', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/carreras/:id/editar" element={<CarreraEditarDatos />} />
-        <Route path="/director/oferta-academica/carreras/:id" element={<div>Detalle en oferta</div>} />
+        <Route path="/gestion-academica/carreras/:id/editar" element={<CarreraEditarDatos />} />
+        <Route path="/oferta-academica/carreras/:id" element={<div>Detalle en oferta</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/carreras/6/editar' },
+      { route: '/gestion-academica/carreras/6/editar' },
     );
 
     const name = await screen.findByDisplayValue('Gestión Ambiental');

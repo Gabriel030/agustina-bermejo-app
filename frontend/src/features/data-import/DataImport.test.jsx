@@ -98,7 +98,7 @@ describe('DataImportListPage', () => {
     expect(within(row).getByText('120')).toBeInTheDocument();
     expect(within(row).getByText('10')).toBeInTheDocument();
     expect(within(row).getByText('Con errores')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Nueva importación/ })).toHaveAttribute('href', '/director/importacion-inicial/nueva');
+    expect(screen.getByRole('link', { name: /Nueva importación/ })).toHaveAttribute('href', '/importacion-inicial/nueva');
   });
 
   it('shows a dash in errors while the batch has not been reviewed yet', async () => {
@@ -201,7 +201,7 @@ describe('DataImportListPage', () => {
 
     const row = (await screen.findByText('personas.csv')).closest('tr');
 
-    expect(within(row).getByRole('link', { name: 'Abrir importación Carga inicial 2026' })).toHaveAttribute('href', '/director/importacion-inicial/7');
+    expect(within(row).getByRole('link', { name: 'Abrir importación Carga inicial 2026' })).toHaveAttribute('href', '/importacion-inicial/7');
   });
 });
 

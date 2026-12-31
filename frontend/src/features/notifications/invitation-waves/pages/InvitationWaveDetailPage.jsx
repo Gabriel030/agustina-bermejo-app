@@ -22,7 +22,6 @@ import { WaveMobileBar } from '../components/WaveMobileBar';
 import { WaveNotFound } from '../components/WaveNotFound';
 import { WaveProgress } from '../components/WaveProgress';
 import { WaveStatusPill } from '../components/WaveStatusPill';
-import { useInvitationsBasePath } from '../hooks/useInvitationsBasePath';
 import { useInvitationWave, useInvitationWaveAccess, useInvitationWaveRecipients, useInvitationWaveSettings } from '../hooks/useInvitationWaves';
 import { useWaveActionController } from '../hooks/useWaveActionController';
 
@@ -132,12 +131,11 @@ function WaveContent({ wave, settings, access, status, page, onStatusChange, onP
 
 export function InvitationWaveDetailPage() {
   const { waveId } = useParams();
-  const basePath = useInvitationsBasePath();
   const access = useInvitationWaveAccess();
   const [params, setParams] = useSearchParams();
   const status = RECIPIENT_STATUS_ORDER.includes(params.get('status')) ? params.get('status') : null;
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const backLink = { to: basePath, label: 'Volver a Invitaciones' };
+  const backLink = { to: '/invitaciones', label: 'Volver a Invitaciones' };
   const waveQuery = useInvitationWave(waveId, { enabled: access.read });
   const settings = useInvitationWaveSettings({ enabled: access.read });
 
@@ -170,7 +168,7 @@ export function InvitationWaveDetailPage() {
       </PageContainer>
     );
   }
-  if (waveQuery.error?.code === 'INVITATION_WAVE_NOT_FOUND') return <WaveNotFound error={waveQuery.error} basePath={basePath} />;
+  if (waveQuery.error?.code === 'INVITATION_WAVE_NOT_FOUND') return <WaveNotFound error={waveQuery.error} />;
   if (waveQuery.isError) {
     return (
       <PageContainer back={backLink}>

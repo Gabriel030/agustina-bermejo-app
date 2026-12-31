@@ -13,7 +13,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { useCampaignCreation } from '@/features/crm/hooks/useCampaignCreation';
 import {
   CAMPAIGN_CHANNEL_DESCRIPTION,
@@ -61,7 +60,7 @@ function FormSection({ title, info, help, children }) {
   );
 }
 
-function DefinitionConditions({ definition, programNames, cohortLabel, basePath }) {
+function DefinitionConditions({ definition, programNames, cohortLabel }) {
   return (
     <Notice tone="neutral" title="Condiciones definidas en Facturación · solo lectura" icon={Lock} className="flex-col">
       <DescriptionList
@@ -75,7 +74,7 @@ function DefinitionConditions({ definition, programNames, cohortLabel, basePath 
           { label: 'Cohortes', value: definition.programCohortId == null ? 'Todas' : cohortLabel ?? '—' },
         ]}
       />
-      <Link to={`${basePath}/descuentos`} className="inline-flex w-fit items-center gap-1.5 text-size-13 font-semibold text-accent-ink underline">
+      <Link to={'/descuentos'} className="inline-flex w-fit items-center gap-1.5 text-size-13 font-semibold text-accent-ink underline">
         Ver la regla en Facturación
       </Link>
     </Notice>
@@ -84,7 +83,6 @@ function DefinitionConditions({ definition, programNames, cohortLabel, basePath 
 
 export function CampaignCreate() {
   const creation = useCampaignCreation();
-  const basePath = useReviewBasePath();
   const { draft, errors, selectedDefinition, serverNotice } = creation;
   const windowFrom = selectedDefinition?.enrollmentWindowFrom ?? undefined;
   const windowTo = selectedDefinition?.enrollmentWindowTo ?? undefined;
@@ -96,7 +94,7 @@ export function CampaignCreate() {
     <PageContainer
       title="Nueva campaña"
       description="Elegí una definición de Facturación y a quiénes se la mostrás."
-      breadcrumb={[{ label: 'CRM', to: `${basePath}/crm/resumen` }, { label: 'Campañas', to: `${basePath}/crm/campanias` }, { label: 'Nueva campaña' }]}
+      breadcrumb={[{ label: 'CRM', to: '/crm/resumen' }, { label: 'Campañas', to: '/crm/campanias' }, { label: 'Nueva campaña' }]}
     >
       {serverNotice && (
         <Notice tone="danger" role="alert" title={serverNotice.title} icon={TriangleAlert} className="mb-4">
@@ -148,7 +146,6 @@ export function CampaignCreate() {
                 definition={selectedDefinition}
                 programNames={programNames}
                 cohortLabel={cohortLabel}
-                basePath={basePath}
               />
             )}
           </FormSection>

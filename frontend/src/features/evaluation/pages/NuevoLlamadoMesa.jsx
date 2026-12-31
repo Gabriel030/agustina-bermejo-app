@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useCan } from '@/hooks/useCan';
 import { CircleCheck, Lock } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -62,8 +62,7 @@ function CreatedBoard({ boardsPath, createdId, onCreateAnother }) {
 
 export function NuevoLlamadoMesa() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const boardsPath = `/${pathname.split('/')[1]}/mesas-de-examen`;
+  const boardsPath = '/mesas-de-examen';
   const allowed = useCan('evaluation.manage_exam_boards');
 
   const [step, setStep] = useState('changes');

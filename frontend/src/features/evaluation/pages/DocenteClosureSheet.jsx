@@ -61,7 +61,7 @@ export function DocenteClosureSheet() {
   const [prerequisitesFor, setPrerequisitesFor] = useState(null);
   const [pendingPublication, setPendingPublication] = useState(null);
   const closePrerequisites = useCallback(() => setPrerequisitesFor(null), []);
-  const back = `/docente/mis-comisiones/${sectionId}${kind === 'COURSE' ? '?type=COURSE' : ''}`;
+  const back = `/mis-comisiones/${sectionId}${kind === 'COURSE' ? '?type=COURSE' : ''}`;
 
   async function confirmClosure() {
     try {

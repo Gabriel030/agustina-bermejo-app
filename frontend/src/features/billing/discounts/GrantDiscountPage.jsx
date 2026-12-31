@@ -63,7 +63,7 @@ export function GrantDiscountPage() {
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
   const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
-  const studentPath = `/${roleBase}/alumnos/${studentId}?view=financiero`;
+  const studentPath = `/alumnos/${studentId}?view=financiero`;
   const enrollment = useMemo(() => parseEnrollmentKey(searchParams.get('enrollment')), [searchParams]);
 
   const student = useStudentSummary(studentId);

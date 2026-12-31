@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { writeTabRole } from '@/lib/activeRole';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -12,6 +13,10 @@ import { CourseSheetPage } from './CourseSheetPage';
 
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['ADMINISTRATIVO'] } }) }));
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
+beforeEach(() => writeTabRole('ADMINISTRATIVO'));
+
 const API = 'http://localhost:8080';
 
 const COURSE = { id: 5, name: 'Primeros auxilios', status: 'ACTIVE', visibleInCatalog: false, capacity: 20 };
@@ -19,9 +24,9 @@ const COURSE = { id: 5, name: 'Primeros auxilios', status: 'ACTIVE', visibleInCa
 function renderPage() {
   return renderWithProviders(
     <Routes>
-      <Route path="/administrativo/gestion-academica/cursos/:id" element={<CourseSheetPage />} />
+      <Route path="/gestion-academica/cursos/:id" element={<CourseSheetPage />} />
     </Routes>,
-    { route: '/administrativo/gestion-academica/cursos/5' },
+    { route: '/gestion-academica/cursos/5' },
   );
 }
 
@@ -141,7 +146,7 @@ describe('CourseSheetPage permissions', () => {
     expect(screen.getByRole('button', { name: 'Publicar en catálogo' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Programa' })).toHaveAttribute(
       'href',
-      '/administrativo/gestion-academica/cursos/5/modulos/71/programa',
+      '/gestion-academica/cursos/5/modulos/71/programa',
     );
   });
 });
@@ -223,10 +228,10 @@ describe('CourseEditRedirect', () => {
   it('sends the old edit address to the course sheet', async () => {
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/cursos/:id/editar" element={<CourseEditRedirect />} />
-        <Route path="/director/gestion-academica/cursos/:id" element={<div>Ficha del curso</div>} />
+        <Route path="/gestion-academica/cursos/:id/editar" element={<CourseEditRedirect />} />
+        <Route path="/gestion-academica/cursos/:id" element={<div>Ficha del curso</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/cursos/5/editar' },
+      { route: '/gestion-academica/cursos/5/editar' },
     );
 
     expect(await screen.findByText('Ficha del curso')).toBeInTheDocument();

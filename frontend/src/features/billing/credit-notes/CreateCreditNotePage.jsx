@@ -127,7 +127,7 @@ export function CreateCreditNotePage() {
   if (!studentId) {
     return (
       <PageContainer title="Nota de crédito">
-        <EmptyState title="Falta elegir el alumno" description="Entrá desde la cuota, en Facturación." action={<Button asChild variant="outline"><Link to={`/${roleBase}/facturacion`}>Ir a Facturación</Link></Button>} />
+        <EmptyState title="Falta elegir el alumno" description="Entrá desde la cuota, en Facturación." action={<Button asChild variant="outline"><Link to={'/facturacion'}>Ir a Facturación</Link></Button>} />
       </PageContainer>
     );
   }
@@ -207,7 +207,7 @@ export function CreateCreditNotePage() {
         toast.success(`Nota de crédito ${result.creditNoteNumber} emitida.`, {
           description: detail,
           action: draft.paid
-            ? { label: 'Pedir reembolso', onClick: () => navigate(`/${roleBase}/alumnos/${studentId}/reembolsos/nuevo`) }
+            ? { label: 'Pedir reembolso', onClick: () => navigate(`/alumnos/${studentId}/reembolsos/nuevo`) }
             : undefined,
         });
       }
@@ -270,7 +270,7 @@ export function CreateCreditNotePage() {
               <CreditNoteLinesForm invoice={invoice} draft={draft} amounts={form.amounts} onChange={updateAmount} />
             </div>
 
-            <CreditNoteViolation error={serverError} receiptsTo={receiptsLocation(`/${roleBase}/facturacion`, studentId)} onReload={handleReload} onCancelInstead={handleCancelInstead} onRetry={handleSubmit} retrying={mutation.isPending} />
+            <CreditNoteViolation error={serverError} receiptsTo={receiptsLocation('/facturacion', studentId)} onReload={handleReload} onCancelInstead={handleCancelInstead} onRetry={handleSubmit} retrying={mutation.isPending} />
           </Card>
 
           <Card className="flex h-fit flex-col gap-4 p-5 lg:sticky lg:top-4">
@@ -337,7 +337,7 @@ export function CreateCreditNotePage() {
             </div>
           )}
 
-          <CreditNoteViolation error={serverError} receiptsTo={receiptsLocation(`/${roleBase}/facturacion`, studentId)} onReload={handleReload} onCancelInstead={handleCancelInstead} onRetry={handleSubmit} retrying={mutation.isPending} />
+          <CreditNoteViolation error={serverError} receiptsTo={receiptsLocation('/facturacion', studentId)} onReload={handleReload} onCancelInstead={handleCancelInstead} onRetry={handleSubmit} retrying={mutation.isPending} />
         </Card>
       )}
 
