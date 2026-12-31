@@ -1,4 +1,5 @@
 import screenPermissionCodes from '@/test/mocks/screenPermissionCodes.json';
+import { menuPermissionCodes } from '@/test/mocks/rolePermissions';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { examBoardTribunalHandlers } from '@/test/mocks/examBoardTribunalHandlers';
 import { gradeRoundingHandlers } from '@/test/mocks/gradeRoundingHandlers';
@@ -686,6 +687,7 @@ export const handlers = [
       { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
     ]),
   ),
+  http.get(`${API}/staff/:id/sections`, () => HttpResponse.json({ current: [], past: [] })),
   http.get(`${API}/staff/:id/withdraw-impact`, () =>
     HttpResponse.json({ teachingAssignmentCount: 0, teachingAssignments: [], preceptorAssignmentCount: 0 }),
   ),
@@ -872,7 +874,7 @@ export const handlers = [
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...screenPermissionCodes, 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...screenPermissionCodes, ...menuPermissionCodes, 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },

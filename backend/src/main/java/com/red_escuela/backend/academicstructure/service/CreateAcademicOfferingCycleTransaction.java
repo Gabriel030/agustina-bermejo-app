@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleSta
 import com.red_escuela.backend.academicstructure.exception.CourseEditionDatesNotAllowedException;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.CycleAlreadyInProgressException;
+import com.red_escuela.backend.academicstructure.exception.IdenticalCourseEditionDraftException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
 import com.red_escuela.backend.academicstructure.api.TermNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
@@ -74,13 +75,7 @@ public class CreateAcademicOfferingCycleTransaction {
         } else {
             var course = courseRepository.findById(courseId)
                     .orElseThrow(() -> new CourseNotFoundException(courseId));
-            var active = cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId)
-                    .stream()
-                    .filter(c -> c.getTerm().getId().equals(termId))
-                    .filter(c -> c.getStatus() != AcademicOfferingCycleStatus.REJECTED)
-                    .findFirst();
-            if (active.isPresent()) throw new CycleAlreadyInProgressException();
-            cycle.setCourse(course);
+            cycle.assignCourse(course);
             cycle.setCoursePeriod(CourseEditionPeriodResolver.resolve(request.startDate(), request.endDate(),
                     request.registrationStart(), request.registrationEnd(), course, term));
         }
@@ -88,6 +83,9 @@ public class CreateAcademicOfferingCycleTransaction {
         try {
             return AcademicOfferingCycleResponse.from(cycleRepository.saveAndFlush(cycle), 0L);
         } catch (DataIntegrityViolationException violation) {
+            if (courseId != null && programId == null) {
+                throw new IdenticalCourseEditionDraftException();
+            }
             throw new CycleAlreadyInProgressException();
         }
     }

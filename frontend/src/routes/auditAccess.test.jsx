@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { appPath } from '@/lib/appPaths';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
-import { ROLE_MENU, groupMenuItems, menuItemsFor, pagesFor } from '@/routes/roleMenu';
+import { groupMenuItems, menuItemsFor, pagesFor } from '@/routes/roleMenu';
 import { roleRoutesFor } from '@/routes/featureRoutes';
 
 const AUDIT_SCREEN = 'auditoria';
 const ALLOWED = ['director', 'platform_admin'];
-const DENIED = Object.keys(ROLE_MENU).filter((role) => !ALLOWED.includes(role));
+const DENIED = Object.keys(ROLE_CONFIG).filter((role) => !ALLOWED.includes(role));
 
 describe('audit screen access by role', () => {
   it('covers every role in the manifest', () => {

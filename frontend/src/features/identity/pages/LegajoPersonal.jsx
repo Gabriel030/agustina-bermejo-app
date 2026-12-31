@@ -20,6 +20,7 @@ import { ResetPasswordModal } from '@/features/identity/components/ResetPassword
 import { EditarPersonalModal } from '@/features/identity/components/EditarPersonalModal';
 import { confirmationDeadlineLabel } from '@/features/identity/emailChange';
 import { canManageStaffRoles } from '@/features/identity/staffRoles';
+import { StaffSections } from '@/features/identity/components/StaffSections';
 import { PersonPasskeysSection } from '@/features/identity/components/passkeys/PersonPasskeysSection';
 
 function staffActionErrorMessage(err, fallback) {
@@ -149,6 +150,8 @@ export function LegajoPersonal() {
                   </div>
                 )}
 
+                <StaffSections personId={id} />
+
                 {puedeAccionar && (
                   <div className="flex flex-col gap-4">
                     <h3 className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Acciones</h3>
@@ -197,10 +200,6 @@ export function LegajoPersonal() {
 
                 <PersonPasskeysSection ownerPath={`/staff/${id}`} personName={`${legajo.nombre} ${legajo.apellido}`} />
 
-                <div>
-                  <h3 className="mb-2 text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Comisiones</h3>
-                  <p className="text-size-13 text-ink-faint">Disponible en la Épica 10 — Gestión académica.</p>
-                </div>
               </div>
             </>
           )}

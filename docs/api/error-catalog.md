@@ -759,6 +759,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `HOLIDAY_ALREADY_EXISTS` | no | `HolidayAlreadyExistsException` | academicstructure |
 | `IDEMPOTENCY_KEY_CONFLICT` | no | `IdempotencyKeyConflictException` | billing |
 | `IDEMPOTENCY_KEY_REUSED` | no | `IdempotencyKeyReusedException` | platform |
+| `IDENTICAL_COURSE_EDITION_DRAFT` | no | `IdenticalCourseEditionDraftException` | academicstructure |
 | `ILLEGAL_ANNUAL_UPFRONT_REQUEST_TRANSITION` | no | `IllegalAnnualUpfrontRequestTransitionException` | billing |
 | `ILLEGAL_AUTHORIZATION_REQUEST_TRANSITION` | no | `IllegalAuthorizationRequestTransitionException` | billing |
 | `ILLEGAL_BILLING_RUN_TRANSITION` | no | `IllegalBillingRunTransitionException` | billing |

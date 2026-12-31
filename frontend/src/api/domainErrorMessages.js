@@ -472,6 +472,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   COURSE_ADMISSION_CHARGE_REJECTED: 'No se pudo generar el cobro de admisión al curso.',
   COURSE_NOT_AVAILABLE: 'El curso no está disponible.',
   CYCLE_ALREADY_IN_PROGRESS: 'El ciclo ya está en curso.',
+  IDENTICAL_COURSE_EDITION_DRAFT: 'Ya hay una comisión en borrador de este curso con las mismas fechas.',
   CYCLE_NOT_EDITABLE: 'El ciclo ya no se puede editar.',
   CYCLE_HAS_SECTIONS: 'El ciclo ya tiene comisiones cargadas: no se puede cambiar el período ni eliminar.',
   CYCLE_DECISION_IDEMPOTENCY_KEY_CONFLICT: 'Esa decisión ya se registró con otro contenido. Recargá la pantalla e intentá de nuevo.',

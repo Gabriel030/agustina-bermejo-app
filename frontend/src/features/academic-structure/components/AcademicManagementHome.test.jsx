@@ -202,7 +202,7 @@ describe('AcademicManagementHome', () => {
     await user.selectOptions(within(picker).getByLabelText('Carrera'), 'Tecnicatura');
     await user.click(within(picker).getByRole('button', { name: 'Continuar' }));
 
-    expect(await screen.findByText('Año lectivo')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Cobro')).toBeInTheDocument();
     await waitFor(() => expect(requestedTemplates).toEqual(['5']));
   });
 
