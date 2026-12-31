@@ -103,8 +103,8 @@ function estadoInicial() {
   };
 }
 
-function initialStateFor(cycle) {
-  if (!cycle) return estadoInicial();
+function initialStateFor({ resumedCycle: cycle, courseId }) {
+  if (!cycle) return courseId ? { ...estadoInicial(), tipo: 'curso', cursoId: courseId } : estadoInicial();
   return {
     paso: 'comisiones',
     pasosVisitados: ['periodo', 'comisiones'],
@@ -639,8 +639,8 @@ function Paso3Resumen({ state, dispatch }) {
   );
 }
 
-function CycleWizard({ resumedCycle, onCycleCreated }) {
-  const [state, dispatch] = useReducer(reducer, resumedCycle, initialStateFor);
+function CycleWizard({ resumedCycle, courseId, onCycleCreated }) {
+  const [state, dispatch] = useReducer(reducer, { resumedCycle, courseId }, initialStateFor);
 
   return (
     <>
@@ -695,6 +695,7 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
 export function PreceptorNuevoCiclo() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [initialCycleId] = useState(() => searchParams.get('cicloId'));
+  const [initialCourseId] = useState(() => searchParams.get('courseId'));
 
   function handleCycleCreated(cycleId) {
     setSearchParams({ cicloId: String(cycleId) }, { replace: true });
@@ -705,7 +706,7 @@ export function PreceptorNuevoCiclo() {
       <div className="flex flex-col gap-5">
         {initialCycleId
           ? <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />
-          : <CycleWizard resumedCycle={null} onCycleCreated={handleCycleCreated} />}
+          : <CycleWizard resumedCycle={null} courseId={initialCourseId} onCycleCreated={handleCycleCreated} />}
       </div>
     </PageContainer>
   );
