@@ -6,12 +6,14 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { ModuleGate } from '@/routes/ModuleGate';
-import { PreceptorLayout } from '@/layouts/PreceptorLayout';
-import { AdministrativoLayout } from '@/layouts/AdministrativoLayout';
+import { StaffLayout } from '@/layouts/StaffLayout';
 import { menuItemsFor } from '@/routes/roleMenu';
 import { menuNeedsModules, visibleMenuItems } from '@/routes/menuAccess';
 import { isCrmPath, moduleOfPath } from '@/routes/moduleGating';
 import { myModulesFixture } from '@/test/fixtures/myModules';
+
+const PreceptorLayout = () => <StaffLayout role="preceptor" />;
+const AdministrativoLayout = () => <StaffLayout role="administrativo" />;
 
 const API = 'http://localhost:8080';
 const roleState = { current: 'PRECEPTOR' };
@@ -96,7 +98,7 @@ describe('CRM module switch in the frontend', () => {
   it('shows the CRM menu of the preceptor when the module is on', async () => {
     roleState.current = 'PRECEPTOR';
     server.use(http.get(`${API}/me/modules`, () => HttpResponse.json(modulesWithCrm(true))));
-    renderWithProviders(<ThemeProvider><PreceptorLayout /></ThemeProvider>, { route: '/x' });
+    renderWithProviders(<ThemeProvider><StaffLayout role="preceptor" /></ThemeProvider>, { route: '/x' });
 
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Ingreso' }));

@@ -652,7 +652,7 @@ export function CarreraDetalle() {
 
           <TabsContent value="cohortes">
             <div className="pt-2">
-              <CohortesSection programId={id} />
+              <CohortesSection programId={id} programName={program.name} />
             </div>
           </TabsContent>
         </Tabs>

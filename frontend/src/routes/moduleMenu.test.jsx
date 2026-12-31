@@ -5,10 +5,12 @@ import userEvent from '@testing-library/user-event';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { AdministrativoLayout } from '@/layouts/AdministrativoLayout';
-import { DirectorLayout } from '@/layouts/DirectorLayout';
+import { StaffLayout } from '@/layouts/StaffLayout';
 import { AlumnoLayout } from '@/layouts/AlumnoLayout';
-import { DocenteLayout } from '@/layouts/DocenteLayout';
+
+const DirectorLayout = () => <StaffLayout role="director" />;
+const DocenteLayout = () => <StaffLayout role="docente" />;
+const AdministrativoLayout = () => <StaffLayout role="administrativo" />;
 
 const API = 'http://localhost:8080';
 const roleState = { current: 'ADMINISTRATIVO' };

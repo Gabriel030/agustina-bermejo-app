@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { rolePrefix } from '@/lib/appPaths';
 import { hasRealScreen, visibleMenuItems } from '@/routes/menuAccess';
 import { buildDrawerEntries, buildNavModel, isPathWithin } from '@/routes/navModel';
-import { ROLE_MENU, groupMenuItems, menuItemsFor } from '@/routes/roleMenu';
+import { effectiveMenuItems } from '@/test/effectiveMenuItems';
+import { groupMenuItems, menuItemsFor } from '@/routes/roleMenu';
+import { ROLE_CONFIG } from '@/routes/roleConfig';
 
 const EXPECTED_TOP_ENTRIES = {
   alumno: [
@@ -131,7 +133,7 @@ const EXPECTED_DRAWER_ENTRIES = {
 };
 
 function visibleItemsOf(role) {
-  return visibleMenuItems(role, menuItemsFor(role));
+  return role === 'preceptor' ? effectiveMenuItems(role) : visibleMenuItems(role, menuItemsFor(role));
 }
 
 function describeTopEntry(entry) {
@@ -148,7 +150,7 @@ function describeDrawerEntry(entry) {
   return `group|${entry.id}|${entry.label}${count}{${entry.children.map(describeDrawerEntry).join(';')}}`;
 }
 
-const roles = Object.keys(ROLE_MENU);
+const roles = Object.keys(ROLE_CONFIG);
 
 describe.each(roles)('buildNavModel for %s', (role) => {
   const items = visibleItemsOf(role);
