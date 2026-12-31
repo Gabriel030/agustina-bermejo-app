@@ -5,8 +5,8 @@ alter table course_enrollment add constraint fk_course_enrollment_cycle
     foreign key (academic_offering_cycle_id, course_id) references academic_offering_cycle (id, course_id);
 alter table course_enrollment_application add constraint fk_course_enrollment_application_cycle
     foreign key (academic_offering_cycle_id, course_id) references academic_offering_cycle (id, course_id);
-create index ix_course_enrollment_cycle_status on course_enrollment (academic_offering_cycle_id, status);
-create index ix_course_enrollment_application_cycle on course_enrollment_application (academic_offering_cycle_id);
+create index ix_course_enrollment_cycle_status on course_enrollment (academic_offering_cycle_id, course_id, status);
+create index ix_course_enrollment_application_cycle on course_enrollment_application (academic_offering_cycle_id, course_id);
 
 create temporary table missing_course_edition on commit drop as
 select cj.course_id, cs.term_id
