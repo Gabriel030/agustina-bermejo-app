@@ -19,7 +19,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { DataTable } from '@/components/table/DataTable';
 import { attendancePercentToPoints } from '@/lib/attendancePercent';
 import { ReinstateDialog, useReporteAusencias } from '@/features/attendance';
-import { useCycle, useCicloSecciones, useRoleBasePath, describeSection } from '@/features/academic-structure';
+import { useCycle, useCicloSecciones, describeSection } from '@/features/academic-structure';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const percentFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
 
@@ -145,10 +146,10 @@ function matchesSearch(entry, term) {
 }
 
 export function StaffSectionRoster() {
+  const { roleBase } = useActiveRole();
   const { cycleId, sectionId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const basePath = useRoleBasePath();
   const [search, setSearch] = useState('');
   const [reinstating, setReinstating] = useState(null);
   const { permissionCodes } = useMyPermissions();
@@ -157,13 +158,13 @@ export function StaffSectionRoster() {
   const sectionType = cycle?.courseId ? 'COURSE' : 'PROGRAM';
   const offeringName = cycle?.courseId ? cycle.courseName : cycle?.programName;
   const offeringPath = cycle?.courseId
-    ? `${basePath}/oferta-academica/cursos/${cycle.courseId}`
-    : `${basePath}/oferta-academica/carreras/${cycle?.programId}`;
+    ? `/oferta-academica/cursos/${cycle.courseId}`
+    : `/oferta-academica/carreras/${cycle?.programId}`;
   const { data: entries, isLoading, isError, refetch } = useReporteAusencias(cycle ? sectionType : undefined, cycle ? sectionId : undefined);
 
   const section = sections?.find((candidate) => String(candidate.id) === String(sectionId));
   const canReadClassBook = permissionCodes?.has('attendance.read_section') ?? false;
-  const classBookPath = `${basePath}/libro-de-temas/${sectionId}${sectionType === 'COURSE' ? '?type=COURSE' : ''}`;
+  const classBookPath = `/libro-de-temas/${sectionId}${sectionType === 'COURSE' ? '?type=COURSE' : ''}`;
   const canReinstate = sectionType === 'PROGRAM' && (permissionCodes?.has('attendance.reinstate') ?? false);
   const columns = useMemo(() => buildColumns({ canReinstate, onReinstate: setReinstating }), [canReinstate]);
   const rosterRows = useMemo(() => (entries ?? []).map(toRosterRow), [entries]);
@@ -178,7 +179,7 @@ export function StaffSectionRoster() {
   const loading = isLoading || !cycle;
 
   const breadcrumb = [
-    { label: 'Oferta académica', to: `${basePath}/oferta-academica` },
+    { label: 'Oferta académica', to: '/oferta-academica' },
     ...(cycle ? [{ label: offeringName, to: offeringPath }, { label: cycle.termName }] : []),
   ];
 
@@ -189,13 +190,13 @@ export function StaffSectionRoster() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <PageTitle>Inscriptos y asistencia</PageTitle>
           <div className="flex flex-wrap gap-2 max-md:w-full">
-            {basePath === '/director' && (
-              <Button variant="outline" className="max-md:flex-1" onClick={() => navigate(`${basePath}/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/notas`)}>
+            {roleBase === 'director' && (
+              <Button variant="outline" className="max-md:flex-1" onClick={() => navigate(`/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/notas`)}>
                 <ClipboardList className="mr-1.5 h-4 w-4" />
                 Notas
               </Button>
             )}
-            <Button variant="outline" className="max-md:flex-1" disabled={!cycle} onClick={() => navigate(`${basePath}/cierre-de-comision/${sectionId}?type=${sectionType}`, { state: { from: `${location.pathname}${location.search}` } })}>
+            <Button variant="outline" className="max-md:flex-1" disabled={!cycle} onClick={() => navigate(`/cierre-de-comision/${sectionId}?type=${sectionType}`, { state: { from: `${location.pathname}${location.search}` } })}>
               <FileCheck2 className="mr-1.5 h-4 w-4" />
               Cierre
             </Button>
@@ -205,7 +206,7 @@ export function StaffSectionRoster() {
                 Libro de temas
               </Button>
             )}
-            <Button variant="outline" className="max-md:flex-1" onClick={() => navigate(`${basePath}/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/avisos`)}>
+            <Button variant="outline" className="max-md:flex-1" onClick={() => navigate(`/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/avisos`)}>
               <Megaphone className="mr-1.5 h-4 w-4" />
               Avisos y lectura
             </Button>
@@ -273,7 +274,7 @@ export function StaffSectionRoster() {
               initialSorting={[{ id: 'studentName', desc: false }]}
               minWidth={520}
               initialColumnVisibility={{ exceedsAbsenceLimit: false }}
-              onRowClick={(entry) => navigate(`${basePath}/alumnos/${entry.studentId}`)}
+              onRowClick={(entry) => navigate(`/alumnos/${entry.studentId}`)}
               emptyState={<EmptyState icon={SearchX} title="Sin resultados" description="Probá con otro filtro o búsqueda." />}
             />
           </Card>

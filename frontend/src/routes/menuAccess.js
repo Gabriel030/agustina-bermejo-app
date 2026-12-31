@@ -2,6 +2,7 @@ import { roleRoutesFor } from '@/routes/featureRoutes';
 import { isBillingPath, isCrmPath } from '@/routes/moduleGating';
 import { isScreenGranted } from '@/routes/permissionGating';
 import { pageLabels } from '@/routes/roleMenu';
+import { rolePrefix } from '@/lib/appPaths';
 
 const PAGE_LABELS = pageLabels();
 
@@ -20,7 +21,7 @@ export function firstRealPage(role, pages) {
 }
 
 function slugOf(role, item) {
-  const prefix = `/${role}/`;
+  const prefix = `${rolePrefix(role)}/`;
   return item.to.startsWith(prefix) ? item.to.slice(prefix.length).split('?')[0] : null;
 }
 

@@ -1,6 +1,6 @@
 import { CheckCircle2, Clock, Hourglass, XCircle } from 'lucide-react';
 
-export const GRADUATION_VERIFICATION_TRAY = '/administrativo/egresos-por-verificar';
+export const GRADUATION_VERIFICATION_TRAY = '/egresos-por-verificar';
 
 export const VERIFICATION_STATUS_LABEL = {
   REQUESTED: { label: 'Por verificar', tone: 'warning', icon: Clock },

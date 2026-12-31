@@ -6,6 +6,8 @@ import { homePathFor } from '@/lib/activeRole';
 import { RoleSync } from '@/components/RoleSync';
 import { RolePicker } from '@/pages/RolePicker';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { LegacyStaffRedirect, StaffShell } from '@/routes/staffRoutes';
+import { STAFF_ROLE_BASES, appPath } from '@/lib/appPaths';
 import { AnyAuthenticatedRoute } from '@/routes/AnyAuthenticatedRoute';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { firstRealPage, pageLabel } from '@/routes/menuAccess';
@@ -40,7 +42,7 @@ function SharedRoutesLayout() {
 
 function placeholderElement(role, page, pages) {
   const target = page === 'inicio' ? firstRealPage(role, pages) : null;
-  if (target) return <Navigate to={`/${role}/${target}`} replace />;
+  if (target) return <Navigate to={appPath(role, target)} replace />;
   return <Placeholder titulo={pageLabel(page)} />;
 }
 
@@ -52,6 +54,17 @@ function renderRoleRoutes(role, pages) {
     ...pages
       .filter((page) => !covered.has(page))
       .map((page) => <Route key={page} path={page} element={placeholderElement(role, page, pages)} />),
+  ];
+}
+
+const STAFF_PATHS = [...new Set(STAFF_ROLE_BASES.flatMap((role) => [...roleRoutesFor(role).map((route) => route.path), ...ROLE_CONFIG[role].pages]))];
+
+function renderStaffRoutes(role) {
+  const own = STAFF_ROLE_BASES.includes(role) ? renderRoleRoutes(role, ROLE_CONFIG[role].pages) : [];
+  const covered = new Set(own.map((route) => route.key));
+  return [
+    ...own,
+    ...STAFF_PATHS.filter((path) => !covered.has(path)).map((path) => <Route key={path} path={path} element={<Navigate to="/no-autorizado" replace />} />),
   ];
 }
 
@@ -79,6 +92,7 @@ export function AppRouter() {
   const { cargando, usuario, sessionPending, retrySession, offlineProfile } = useAuth();
 
   useStartupPrefetch(sessionPending ? null : usuario);
+  const { roleBase } = useActiveRole();
 
   if (cargando) return <CargaInicial />;
 
@@ -130,7 +144,23 @@ export function AppRouter() {
         }
       />
 
-      {Object.entries(ROLE_CONFIG).map(([role, { Layout, pages }]) => (
+      {STAFF_ROLE_BASES.map((role) => (
+        <Route
+          key={role}
+          path={`/${role}/*`}
+          element={
+            <ProtectedRoute rol={role.toUpperCase()}>
+              <LegacyStaffRedirect roleBase={role} />
+            </ProtectedRoute>
+          }
+        />
+      ))}
+
+      <Route element={<StaffShell />}>
+        {renderStaffRoutes(roleBase)}
+      </Route>
+
+      {Object.entries(ROLE_CONFIG).filter(([role]) => !STAFF_ROLE_BASES.includes(role)).map(([role, { Layout, pages }]) => (
         <Route
           key={role}
           path={`/${role}`}

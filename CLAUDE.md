@@ -58,7 +58,7 @@ y `~/.claude/instructions/workflow-git.md`):
   para que develop y master no se alejen. Un push a `master` que no venga de `release/*`
   dispara un PR automático "Backport" (rama `backport/*`, cherry-pick) hacia `develop`, salvo que venga de una rama `release/*`. No existe un PR
   automático develop → master.
-- **Diseño versionado**: el diseño vive en el repo privado `Gabriel030/agustina-bermejo-design` (tokens, especificación por rol, prototipos, lienzos, relevamiento). Si tu PR cambia una pantalla, abrí también un PR allá con la skill `actualizar-diseno-tras-cambio-de-pantalla` de ese repo; los tokens se leen siempre de `origin/develop`.
+- **Diseño versionado**: el diseño vive en el repo privado `Gabriel030/agustina-bermejo-design` (tokens, especificación por rol, prototipos, lienzos, relevamiento). Si tu PR cambia una pantalla, abrí también un PR allá con la skill `actualizar-diseno-tras-cambio-de-pantalla` de ese repo; los tokens se leen siempre de `origin/develop`. Al cerrar la pantalla se actualizan los casos de uso de cada rol afectado, y la descripción del PR de la app lleva `Diseño: Gabriel030/agustina-bermejo-design#N`; el check `design-link` queda en rojo si falta, salvo con la etiqueta `sin-cambio-de-diseño` (solo cuando no cambian pantallas, botones ni casos de uso).
 - **Tablero**: todo PR lleva la etiqueta de épica en el título y quien lo abre mantiene su comentario `REPORTE-TABLERO` en el issue de la épica (un hook de este repo lo recuerda al hacer `gh pr create` o `gh pr merge`).
 - **Mockups: siempre como Artifact** (skill `mockup-direccion-b`), nunca un `.html` suelto.
 - **Evento de GitHub o PR mergeado** (wake `external-event`, reporte de un subagente): skill `cell-on-pr-event`.

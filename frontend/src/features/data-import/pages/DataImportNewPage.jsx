@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCreateDataImport } from '../hooks/useDataImports';
 
-const LIST_PATH = '/director/importacion-inicial';
+const LIST_PATH = '/importacion-inicial';
 const MAX_NAME_LENGTH = 120;
 
 export function DataImportNewPage() {

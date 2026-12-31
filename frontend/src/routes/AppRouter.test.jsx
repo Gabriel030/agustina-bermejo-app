@@ -195,7 +195,7 @@ describe('AppRouter', () => {
     await signIn(userEvent.setup());
 
     expect(await screen.findByText('Este módulo no está habilitado en tu instituto')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/administrativo/inicio');
+    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/inicio');
   });
 
   it('keeps a direct billing URL closed when the modules query fails', async () => {
@@ -274,7 +274,7 @@ describe('AppRouter', () => {
     await signIn(userEvent.setup());
 
     expect(await screen.findByText('Página no encontrada')).toBeInTheDocument();
-    expect((await screen.findAllByRole('link', { name: /Aprobaciones/ }))[0]).toHaveAttribute('href', '/director/aprobaciones');
+    expect((await screen.findAllByRole('link', { name: /Aprobaciones/ }))[0]).toHaveAttribute('href', '/aprobaciones');
   });
 
   it('sendsAnAnonymousVisitorOnAnUnknownPathToLoginInsteadOfTheNotFoundPage', async () => {

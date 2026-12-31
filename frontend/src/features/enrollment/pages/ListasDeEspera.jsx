@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ClipboardList } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/PageContainer';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusPill } from '@/components/StatusPill';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
-import { WAITLIST_FULL_LIST_SIZE, useWaitlists } from '@/features/enrollment/hooks/useWaitlists';
+import { WAITLIST_FULL_LIST_SIZE, useProgramWaitlistSummary, useWaitlists } from '@/features/enrollment/hooks/useWaitlists';
 import { WAITLIST_KIND_LABEL, expiryUrgency, waitlistPath } from '@/features/enrollment/lib/waitlist';
 import { formatearFecha } from '@/lib/comisiones';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -119,14 +119,18 @@ function initialColumnFilters(searchParams) {
 
 export function ListasDeEspera() {
   const navigate = useNavigate();
-  const basePath = useReviewBasePath();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const programId = searchParams.get('programId');
+  const programQueues = useProgramWaitlistSummary(programId);
   const [columnFilters, setColumnFilters] = useState(() => initialColumnFilters(searchParams));
   const [query, setQuery] = useState('');
   const needle = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
   const waitlists = useWaitlists({ q: needle, page: 0, size: WAITLIST_FULL_LIST_SIZE });
   const columns = useMemo(() => buildColumns(), []);
-  const rows = waitlists.data?.items ?? [];
+  const allRows = waitlists.data?.items ?? [];
+  const rows = programId
+    ? allRows.filter((queue) => queue.kind === 'PROGRAM_SECTION' && programQueues.data?.sectionIds.includes(queue.id))
+    : allRows;
   const activeFilters = countActiveFilters(columnFilters) + (needle ? 1 : 0);
 
   function clearFilters() {
@@ -148,20 +152,31 @@ export function ListasDeEspera() {
           activeFilters={activeFilters}
           onClearFilters={clearFilters}
         />
+        {programId && (
+          <p className="text-size-13 text-ink-faint">
+            Mostrás solo las comisiones con gente de una carrera esperando.{' '}
+            <Button type="button" variant="link" className="min-h-11" onClick={() => setSearchParams({}, { replace: true })}>
+              Ver todas
+            </Button>
+          </p>
+        )}
         <DataTable
           compact
           columns={columns}
           data={rows}
           getRowId={(queue) => `${queue.kind}-${queue.id}`}
           minWidth={760}
-          isLoading={waitlists.isLoading}
-          isError={waitlists.isError}
-          onRetry={waitlists.refetch}
+          isLoading={waitlists.isLoading || programQueues.isLoading}
+          isError={waitlists.isError || programQueues.isError}
+          onRetry={() => {
+            waitlists.refetch();
+            if (programId) programQueues.refetch();
+          }}
           errorMessage="No pudimos cargar las listas de espera"
           caption="Listas de espera"
           columnFilters={columnFilters}
           onColumnFiltersChange={setColumnFilters}
-          onRowClick={(queue) => navigate(`${basePath}/${waitlistPath(queue.kind, queue.id)}`)}
+          onRowClick={(queue) => navigate(`/${waitlistPath(queue.kind, queue.id)}`)}
           emptyState={
             activeFilters > 0 ? (
               <EmptyState variant="filtered" title="Ninguna lista coincide" description="Probá quitar algún filtro." onClearFilters={clearFilters} />

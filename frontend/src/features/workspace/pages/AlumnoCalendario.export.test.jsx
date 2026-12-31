@@ -10,6 +10,8 @@ import { calendarHandler } from '@/test/fixtures/studentCalendar';
 import { ISSUED_FEED_URL, activeFeed, calendarFeedHandler, inactiveFeed, issuedTokenResponse } from '@/test/fixtures/calendarFeed';
 import { AlumnoCalendario } from '@/features/workspace/pages/AlumnoCalendario';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 const originalMatchMedia = window.matchMedia;
 const originalClipboard = navigator.clipboard;

@@ -22,7 +22,6 @@ import { FEE_TYPE_LABELS, formatMoney } from '@/lib/billing';
 import { isUnknownOutcome } from '../idempotency';
 import { differenceLabel, draftErrorMessage, groupKey, pruneSelection, sharedInvoicesWarning, summarizeDraftSelection } from './draftSelection';
 import { ENROLLMENT_TYPE_LABELS, formatPeriod, periodOf } from './monthlyRunLabels';
-import { useStaffBasePath } from './useStaffBasePath';
 
 const UNKNOWN_APPROVAL_MESSAGE = 'No pudimos confirmar si se emitieron. Volvé a confirmar: no se emiten dos veces.';
 const UNKNOWN_DISCARD_MESSAGE = 'No pudimos confirmar el descarte. Actualizamos la lista para que lo verifiques.';
@@ -49,8 +48,7 @@ function countText(count) {
 
 export function DraftInvoicesPage() {
   const { runId } = useParams();
-  const base = useStaffBasePath();
-  const backPath = `${base}/emision-mensual`;
+  const backPath = '/emision-mensual';
   const groupsQuery = useDraftInvoiceGroups(runId);
   const runs = useMonthlyRuns();
   const modules = useMyModules();

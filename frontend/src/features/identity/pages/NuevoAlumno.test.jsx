@@ -257,7 +257,7 @@ describe('NuevoAlumno', () => {
 
     await user.click(screen.getByRole('button', { name: 'Inscribir ahora' }));
 
-    expect(await screen.findByTestId('location')).toHaveTextContent('/preceptor/alumnos/64/inscribir');
+    expect(await screen.findByTestId('location')).toHaveTextContent('/alumnos/64/inscribir');
   });
 
   it('shows the record button as outline when the enroll shortcut is visible', async () => {

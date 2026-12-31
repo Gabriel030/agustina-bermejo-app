@@ -43,7 +43,7 @@ const COPY = {
 };
 
 export function WithdrawEnrollmentDialog({ target, onClose, onConfirm, pending, serverError }) {
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState(target?.initialReason ?? '');
   const [reasonShown, setReasonShown] = useState(false);
   const [confirmation, setConfirmation] = useState('');
   const [effectiveDate, setEffectiveDate] = useState('');
@@ -75,6 +75,7 @@ export function WithdrawEnrollmentDialog({ target, onClose, onConfirm, pending, 
             <li key={effect}>{effect}</li>
           ))}
         </ul>
+        {target.notice && <p className="rounded-control bg-tone-warning-bg px-3 py-2 text-size-13 text-tone-warning-fg">{target.notice}</p>}
         {copy.dated && (
           <div className="flex flex-col gap-1">
             <Label htmlFor="withdraw-date">Fecha de la baja (opcional, por defecto hoy)</Label>

@@ -1,4 +1,4 @@
-export const OFFER_APPROVALS_PATH = '/director/aprobaciones/oferta-academica';
+export const OFFER_APPROVALS_PATH = '/aprobaciones/oferta-academica';
 
 const DAY_LABELS = {
   MONDAY: 'Lun',

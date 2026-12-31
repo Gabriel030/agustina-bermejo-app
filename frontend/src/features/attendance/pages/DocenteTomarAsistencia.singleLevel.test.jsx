@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -10,6 +10,9 @@ import { createDeferred } from '@/test/deferred';
 import { REQUESTS_FIXTURE, attendanceChangeRequest } from '@/test/fixtures/attendanceRequests';
 import { rosterEntryFixture } from '@/test/fixtures/rosterEntries';
 import { DocenteTomarAsistencia } from '@/features/attendance/pages/DocenteTomarAsistencia';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DOCENTE'));
 
 const API = 'http://localhost:8080';
 
@@ -62,7 +65,7 @@ function renderPage(route) {
   return renderWithProviders(
     <>
       <Routes>
-        <Route path="/docente/tomar-asistencia" element={<DocenteTomarAsistencia />} />
+        <Route path="/tomar-asistencia" element={<DocenteTomarAsistencia />} />
       </Routes>
       <LocationProbe />
     </>,
@@ -75,7 +78,7 @@ describe('DocenteTomarAsistencia single tab level', () => {
 
   it('shows one h1 and one tablist with three tabs named by view', async () => {
     mockApi();
-    renderPage('/docente/tomar-asistencia?seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?seccion=PROGRAM-5');
 
     expect(await screen.findByRole('tab', { name: 'Pasar lista' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getAllByRole('tablist')).toHaveLength(1);
@@ -87,16 +90,16 @@ describe('DocenteTomarAsistencia single tab level', () => {
   it('switches view clearing the fecha and pedido params but keeping the commission', async () => {
     const user = userEvent.setup();
     mockApi();
-    renderPage('/docente/tomar-asistencia?seccion=PROGRAM-5&fecha=2026-11-04&pedido=40');
+    renderPage('/tomar-asistencia?seccion=PROGRAM-5&fecha=2026-11-04&pedido=40');
 
     await user.click(await screen.findByRole('tab', { name: 'Historial' }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/docente/tomar-asistencia?seccion=PROGRAM-5&tab=historial');
+    expect(screen.getByTestId('location')).toHaveTextContent('/tomar-asistencia?seccion=PROGRAM-5&tab=historial');
   });
 
   it.each(['asistencia', 'exportar'])('rewrites the legacy tab=%s alias to pasar-lista keeping fecha and pedido', async (alias) => {
     mockApi();
-    renderPage(`/docente/tomar-asistencia?tab=${alias}&seccion=PROGRAM-5&fecha=2026-11-04&pedido=40`);
+    renderPage(`/tomar-asistencia?tab=${alias}&seccion=PROGRAM-5&fecha=2026-11-04&pedido=40`);
 
     expect(await screen.findByRole('tab', { name: 'Pasar lista' })).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(`tab=pasar-lista`));
@@ -108,7 +111,7 @@ describe('DocenteTomarAsistencia single tab level', () => {
   it('offers Exportar with the active view first and opens the dialog with that scope', async () => {
     const user = userEvent.setup();
     mockApi();
-    renderPage('/docente/tomar-asistencia?tab=historial&seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?tab=historial&seccion=PROGRAM-5');
 
     await screen.findByText('Valentina Suárez');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Exportar' })).not.toHaveAttribute('aria-disabled'));
@@ -133,7 +136,7 @@ describe('DocenteTomarAsistencia single tab level', () => {
       query = new URL(request.url).searchParams;
       return exportFile();
     });
-    renderPage('/docente/tomar-asistencia?seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?seccion=PROGRAM-5');
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Exportar' })).not.toHaveAttribute('aria-disabled'));
     await user.click(screen.getByRole('button', { name: 'Exportar' }));
@@ -159,7 +162,7 @@ describe('DocenteTomarAsistencia single tab level', () => {
       await gate.promise;
       return exportFile();
     });
-    renderPage('/docente/tomar-asistencia?tab=reporte&seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?tab=reporte&seccion=PROGRAM-5');
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Exportar' })).not.toHaveAttribute('aria-disabled'));
     await user.click(screen.getByRole('button', { name: 'Exportar' }));
@@ -187,7 +190,7 @@ describe('DocenteTomarAsistencia single tab level', () => {
       calls += 1;
       return calls === 1 ? HttpResponse.json({ code: 'INTERNAL_ERROR', retryable: false }, { status: 500 }) : exportFile();
     });
-    renderPage('/docente/tomar-asistencia?tab=historial&seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?tab=historial&seccion=PROGRAM-5');
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Exportar' })).not.toHaveAttribute('aria-disabled'));
     await user.click(screen.getByRole('button', { name: 'Exportar' }));
@@ -206,7 +209,7 @@ describe('DocenteTomarAsistencia single tab level', () => {
   it('keeps Exportar disabled with its reason in a tooltip and does not open the menu', async () => {
     const user = userEvent.setup();
     mockApi({ history: { classDates: [], rows: [] } });
-    renderPage('/docente/tomar-asistencia');
+    renderPage('/tomar-asistencia');
 
     const exportButton = await screen.findByRole('button', { name: 'Exportar' });
     expect(exportButton).toHaveAttribute('aria-disabled', 'true');
@@ -225,13 +228,13 @@ describe('DocenteTomarAsistencia single tab level', () => {
 
   it('explains why Exportar is disabled without classes and inside Mis pedidos', async () => {
     mockApi({ history: { classDates: [], rows: [] } });
-    const first = renderPage('/docente/tomar-asistencia?seccion=PROGRAM-5');
+    const first = renderPage('/tomar-asistencia?seccion=PROGRAM-5');
 
     expect(await screen.findByText('Todavía no diste ninguna clase')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Exportar' })).toHaveAttribute('aria-disabled', 'true');
     first.unmount();
 
-    renderPage('/docente/tomar-asistencia?tab=pedidos&seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?tab=pedidos&seccion=PROGRAM-5');
     expect(await screen.findByText('Elegí Pasar lista, Historial o Reporte para exportar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Exportar' })).toHaveAttribute('aria-disabled', 'true');
   });
@@ -245,7 +248,7 @@ describe('DocenteTomarAsistencia single tab level', () => {
         return HttpResponse.json(HISTORY);
       }),
     );
-    renderPage('/docente/tomar-asistencia?seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?seccion=PROGRAM-5');
 
     expect(await screen.findByText('Cargando clases…')).toBeInTheDocument();
     gate.resolve();
@@ -259,7 +262,7 @@ describe('DocenteTomarAsistencia Mis pedidos subview', () => {
   it('moves focus to the subview heading and back to the header button when leaving', async () => {
     const user = userEvent.setup();
     mockApi();
-    renderPage('/docente/tomar-asistencia?seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?seccion=PROGRAM-5');
 
     await user.click(await screen.findByRole('link', { name: /Mis pedidos/ }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Mis pedidos' })).toHaveFocus();
@@ -271,29 +274,29 @@ describe('DocenteTomarAsistencia Mis pedidos subview', () => {
 
   it('keeps the commission in the header link, the back link and the history links', async () => {
     mockApi();
-    renderPage('/docente/tomar-asistencia?seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?seccion=PROGRAM-5');
 
-    expect(await screen.findByRole('link', { name: /Mis pedidos/ })).toHaveAttribute('href', '/docente/tomar-asistencia?tab=pedidos&seccion=PROGRAM-5');
+    expect(await screen.findByRole('link', { name: /Mis pedidos/ })).toHaveAttribute('href', '/tomar-asistencia?tab=pedidos&seccion=PROGRAM-5');
   });
 
   it('goes back to the commission of the open request when the url has no seccion', async () => {
     mockApi();
-    renderPage('/docente/tomar-asistencia?tab=pedidos&pedido=40');
+    renderPage('/tomar-asistencia?tab=pedidos&pedido=40');
 
-    expect(await screen.findByRole('link', { name: 'Volver a Pasar lista' })).toHaveAttribute('href', '/docente/tomar-asistencia?seccion=PROGRAM-6');
+    expect(await screen.findByRole('link', { name: 'Volver a Pasar lista' })).toHaveAttribute('href', '/tomar-asistencia?seccion=PROGRAM-6');
   });
 
   it('keeps the commission in the return link of the history banner', async () => {
     mockApi({ requests: [attendanceChangeRequest({ id: 40, attendanceId: 901, status: 'REJECTED', rejectionReason: 'No.' })] });
-    renderPage('/docente/tomar-asistencia?tab=historial&seccion=PROGRAM-5&pedido=40');
+    renderPage('/tomar-asistencia?tab=historial&seccion=PROGRAM-5&pedido=40');
 
-    expect(await screen.findByRole('link', { name: 'Volver a Mis pedidos' })).toHaveAttribute('href', '/docente/tomar-asistencia?tab=pedidos&seccion=PROGRAM-5');
+    expect(await screen.findByRole('link', { name: 'Volver a Mis pedidos' })).toHaveAttribute('href', '/tomar-asistencia?tab=pedidos&seccion=PROGRAM-5');
   });
 
   it('asks before leaving to Mis pedidos with an unsaved draft', async () => {
     const user = userEvent.setup();
     mockApi();
-    renderPage('/docente/tomar-asistencia?seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?seccion=PROGRAM-5');
 
     await screen.findByText('Ana Gómez');
     await user.click(screen.getByRole('button', { name: 'Presente' }));
@@ -313,7 +316,7 @@ describe('DocenteTomarAsistencia page states', () => {
 
   it('shows the empty state when the teacher has no commissions', async () => {
     mockApi({ sections: [] });
-    renderPage('/docente/tomar-asistencia');
+    renderPage('/tomar-asistencia');
 
     expect(await screen.findByText('Todavía no tenés comisiones')).toBeInTheDocument();
   });
@@ -328,7 +331,7 @@ describe('DocenteTomarAsistencia page states', () => {
         return calls <= 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(SECTIONS);
       }),
     );
-    renderPage('/docente/tomar-asistencia');
+    renderPage('/tomar-asistencia');
 
     expect(await screen.findByText(/No pudimos cargar tus comisiones/)).toBeInTheDocument();
     expect(screen.queryByText('Todavía no tenés comisiones')).not.toBeInTheDocument();

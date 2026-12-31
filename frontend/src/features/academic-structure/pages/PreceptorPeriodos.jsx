@@ -10,7 +10,6 @@ import { countActiveFilters } from '@/components/table/filterState';
 import { Button } from '@/components/ui/button';
 import { TermActionDialog } from '@/features/academic-structure/components/TermActionDialog';
 import { TermRowActions } from '@/features/academic-structure/components/TermRowActions';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useAllTerms } from '@/features/academic-structure/hooks/useTerms';
 import {
   TERM_PHASE_LABELS,
@@ -117,7 +116,6 @@ function buildColumns(onEdit, onAction) {
 
 export function PreceptorPeriodos() {
   const navigate = useNavigate();
-  const basePath = useRoleBasePath();
   const canManageTerms = useCan('academicstructure.manage_terms');
   const { data: terms, isLoading, isError, refetch } = useAllTerms();
   const [pending, setPending] = useState(null);
@@ -138,10 +136,10 @@ export function PreceptorPeriodos() {
   const columns = useMemo(
     () =>
       buildColumns(
-        (term) => navigate(`${basePath}/periodos/${term.id}/editar`),
+        (term) => navigate(`/periodos/${term.id}/editar`),
         (term, action) => setPending({ term, action }),
       ),
-    [navigate, basePath],
+    [navigate],
   );
 
   function clearFilters() {
@@ -153,7 +151,7 @@ export function PreceptorPeriodos() {
     <PageContainer
       title="Períodos"
       description="Calendario de cursada e inscripción."
-      action={<CreateTermButton onClick={() => navigate(`${basePath}/periodos/nuevo`)} />}
+      action={<CreateTermButton onClick={() => navigate('/periodos/nuevo')} />}
     >
       <div className="flex flex-col gap-3">
         <TableToolbar
@@ -168,7 +166,7 @@ export function PreceptorPeriodos() {
           compact
           columns={columns}
           data={rows}
-          onRowClick={canManageTerms ? (term) => navigate(`${basePath}/periodos/${term.id}/editar`) : undefined}
+          onRowClick={canManageTerms ? (term) => navigate(`/periodos/${term.id}/editar`) : undefined}
           getRowId={(term) => String(term.id)}
           isLoading={isLoading}
           isError={isError}
@@ -185,7 +183,7 @@ export function PreceptorPeriodos() {
               <EmptyState
                 title="Todavía no hay períodos lectivos"
                 description="Creá el primero para poder abrir la inscripción y armar las comisiones."
-                action={<CreateTermButton variant="outline" onClick={() => navigate(`${basePath}/periodos/nuevo`)} />}
+                action={<CreateTermButton variant="outline" onClick={() => navigate('/periodos/nuevo')} />}
               />
             )
           }

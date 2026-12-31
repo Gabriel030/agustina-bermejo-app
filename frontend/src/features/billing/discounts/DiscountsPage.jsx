@@ -50,7 +50,7 @@ function CreateButton({ to, label }) {
 export function DiscountsPage() {
   const { roleBase } = useActiveRole();
   const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
-  const basePath = `/${roleBase}/descuentos`;
+  const basePath = '/descuentos';
   const navigate = useNavigate();
   const [closing, setClosing] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -135,11 +135,11 @@ export function DiscountsPage() {
             onCloseDialog={() => setClosing(null)}
             onSeeRequests={() => navigate(inboxPath(roleBase))}
           />
-          {promotionEntries.length > 0 && <LostBenefitsSection roleBase={roleBase} promotions={promotionEntries} />}
+          {promotionEntries.length > 0 && <LostBenefitsSection promotions={promotionEntries} />}
         </TabsContent>
 
         <TabsContent value="granted">
-          <GrantedDiscountsTab roleBase={roleBase} />
+          <GrantedDiscountsTab />
         </TabsContent>
       </Tabs>
     </PageContainer>

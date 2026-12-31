@@ -5,7 +5,7 @@ import { currentMonth, useFinancialDashboard, useMonthlyMetric, valueAt } from '
 import { toCard } from '@/features/workspace/lib/homeCards';
 import { usePendingApprovals } from '@/features/workspace/hooks/usePendingApprovalsCount';
 
-const FINANCIAL_PATH = '/director/financiero';
+const FINANCIAL_PATH = '/financiero';
 
 function plural(count, one, other) {
   return count === 1 ? one : other;
@@ -20,7 +20,7 @@ function approvalsCard(approvals) {
     id: 'approvals',
     title: 'Aprobaciones',
     icon: 'inbox',
-    to: '/director/aprobaciones',
+    to: '/aprobaciones',
     unit: 'pendientes',
     support: 'Trámites que esperan tu decisión.',
     linkLabel: 'Ver aprobaciones',
@@ -56,7 +56,7 @@ function freeByAbsencesCard(risk) {
     id: 'freeByAbsences',
     title: 'Libres por inasistencias',
     icon: 'alert',
-    to: '/director/asistencia/en-riesgo?status=FREE',
+    to: '/asistencia/en-riesgo?status=FREE',
     unit: 'alumnos',
     support: 'Superaron el máximo de inasistencias de su materia.',
     linkLabel: 'Ver listado',

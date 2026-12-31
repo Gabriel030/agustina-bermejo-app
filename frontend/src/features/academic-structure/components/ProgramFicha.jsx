@@ -86,7 +86,7 @@ function RegimeSection({ query, editing, draft, minutesError, onChange }) {
 function elsewhereRows({ program, programId, links, plans, cohorts }) {
   const plan = defaultPlanOf(plans.data ?? [], todayIsoDate());
   const describe = (query, value) => (query.isError ? 'No disponible' : query.isPending ? 'Cargando…' : value);
-  const management = `/director/gestion-academica/carreras/${programId}`;
+  const management = `/gestion-academica/carreras/${programId}`;
   const link = (to) => (links ? { to } : { note: 'Solo lectura' });
   const versions = plans.data?.length ?? 0;
   return [
@@ -113,13 +113,13 @@ function elsewhereRows({ program, programId, links, plans, cohorts }) {
     {
       label: 'Reglas de aprobación',
       value: 'No son por carrera: se asignan a cada materia o comisión',
-      ...(links ? { to: '/director/reglas-de-aprobacion' } : { note: 'Las define Dirección' }),
+      ...(links ? { to: '/reglas-de-aprobacion' } : { note: 'Las define Dirección' }),
     },
     { label: 'Preceptores', value: 'Por comisión', below: true },
   ];
 }
 
-export function ProgramFicha({ programId, program, basePath, canEdit, actions, back, children }) {
+export function ProgramFicha({ programId, program, roleBase, canEdit, actions, back, children }) {
   const queryClient = useQueryClient();
   const regime = useProgramAttendanceRegime(programId);
   const plans = useCurriculumPlans(programId);
@@ -227,7 +227,7 @@ export function ProgramFicha({ programId, program, basePath, canEdit, actions, b
             )}
             <ElsewhereCard
               editing={editing}
-              rows={elsewhereRows({ program, programId, links: canEdit && basePath === '/director', plans, cohorts })}
+              rows={elsewhereRows({ program, programId, links: canEdit && roleBase === 'director', plans, cohorts })}
             />
             {children}
             <FichaChangesBar ficha={ficha} changeCount={changeCount} errors={errors} />

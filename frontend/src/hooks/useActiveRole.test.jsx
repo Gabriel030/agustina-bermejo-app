@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useActiveRole } from '@/hooks/useActiveRole';
-import { writeLastRole } from '@/lib/activeRole';
+import { writeLastRole, writeTabRole } from '@/lib/activeRole';
 
 let currentUser;
 
@@ -31,6 +31,20 @@ describe('useActiveRole', () => {
   });
 
   it('uses the last used role on shared screens', () => {
+    writeLastRole(7, 'ALUMNO');
+
+    expect(activeRoleAt('/perfil').activeRole).toBe('ALUMNO');
+  });
+
+  it('keeps the role of the tab over the last used one on shared screens', () => {
+    writeTabRole('DOCENTE');
+    writeLastRole(7, 'ALUMNO');
+
+    expect(activeRoleAt('/perfil').activeRole).toBe('DOCENTE');
+  });
+
+  it('ignores a tab role the person no longer has', () => {
+    writeTabRole('DIRECTOR');
     writeLastRole(7, 'ALUMNO');
 
     expect(activeRoleAt('/perfil').activeRole).toBe('ALUMNO');

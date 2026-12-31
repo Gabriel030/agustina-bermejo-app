@@ -114,19 +114,19 @@ describe('PreceptorInicio', () => {
     const justifications = await readyCard('Justificaciones');
     expect(within(justifications).getByText('1')).toBeInTheDocument();
     expect(within(justifications).getByText('1 con más de 3 días')).toBeInTheDocument();
-    expect(within(justifications).getByRole('link', { name: 'Justificaciones' })).toHaveAttribute('href', '/preceptor/solicitudes-de-asistencia?tab=justificaciones');
+    expect(within(justifications).getByRole('link', { name: 'Justificaciones' })).toHaveAttribute('href', '/solicitudes-de-asistencia?tab=justificaciones');
     const applications = await screen.findByRole('link', { name: /Solicitudes de ingreso/ });
     expect(applications).toHaveTextContent('1');
-    expect(applications).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso');
+    expect(applications).toHaveAttribute('href', '/solicitudes-de-ingreso');
     expect(screen.getByRole('region', { name: 'Alumnos en riesgo' })).toBeInTheDocument();
     const documents = await readyCard('Documentación pendiente');
     expect(within(documents).getByText('4')).toBeInTheDocument();
     expect(within(documents).getByText('Les falta al menos un documento')).toBeInTheDocument();
     expect(within(documents).getByText('Ver en el padrón')).toBeInTheDocument();
-    expect(within(documents).getByRole('link', { name: 'Documentación pendiente' })).toHaveAttribute('href', '/preceptor/alumnos?documentacion=pendiente');
+    expect(within(documents).getByRole('link', { name: 'Documentación pendiente' })).toHaveAttribute('href', '/alumnos?documentacion=pendiente');
     const waitlists = await screen.findByRole('link', { name: /Listas de espera con cupo libre/ });
     expect(waitlists).toHaveTextContent('1');
-    expect(waitlists).toHaveAttribute('href', '/preceptor/inscripciones/listas-de-espera?withFreeSeat=true');
+    expect(waitlists).toHaveAttribute('href', '/inscripciones/listas-de-espera?withFreeSeat=true');
     expect(within(justifications).getByText('Ver solicitudes')).toBeInTheDocument();
     expect(justifications.className).not.toContain('border-highlight');
   });
@@ -136,14 +136,14 @@ describe('PreceptorInicio', () => {
     renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
     await readyCard('Justificaciones');
     await screen.findByRole('link', { name: /Solicitudes de ingreso/ });
-    expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/preceptor/solicitudes-de-ingreso');
+    expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/solicitudes-de-ingreso');
   });
 
   it('links upcoming exam boards to the preceptor exam boards screen', async () => {
     serve(PRECEPTOR_SOURCES);
     renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
     const links = await screen.findAllByRole('link', { name: /Didáctica/ });
-    links.forEach((link) => expect(link).toHaveAttribute('href', '/preceptor/mesas-de-examen'));
+    links.forEach((link) => expect(link).toHaveAttribute('href', '/mesas-de-examen'));
   });
 
   it('says everything is up to date when nothing is pending', async () => {
@@ -177,7 +177,7 @@ describe('DocenteInicio', () => {
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
     const card = await readyCard('Evaluaciones sin enviar');
     expect(within(card).getByText('2')).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: 'Evaluaciones sin enviar' })).toHaveAttribute('href', '/docente/mis-comisiones');
+    expect(within(card).getByRole('link', { name: 'Evaluaciones sin enviar' })).toHaveAttribute('href', '/mis-comisiones');
     expect(within(card).getByText(/Enviá la evaluación de cada comisión/)).toBeInTheDocument();
     expect(within(card).getByText('Ver comisiones')).toBeInTheDocument();
   });
@@ -195,11 +195,11 @@ describe('DocenteInicio', () => {
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
     const grades = await readyCard('Notas sin publicar');
     expect(within(grades).getByText('1')).toBeInTheDocument();
-    expect(within(grades).getByRole('link', { name: 'Notas sin publicar' })).toHaveAttribute('href', '/docente/mis-comisiones');
+    expect(within(grades).getByRole('link', { name: 'Notas sin publicar' })).toHaveAttribute('href', '/mis-comisiones');
     const attendance = await readyCard('Asistencia de hoy');
     expect(within(attendance).getByText('1')).toBeInTheDocument();
     expect(within(attendance).getByText('Pasar lista')).toBeInTheDocument();
-    expect(within(attendance).getByRole('link', { name: 'Asistencia de hoy' })).toHaveAttribute('href', '/docente/tomar-asistencia');
+    expect(within(attendance).getByRole('link', { name: 'Asistencia de hoy' })).toHaveAttribute('href', '/tomar-asistencia');
   });
 
   it('always shows the three cards in a fixed order', async () => {
@@ -216,21 +216,21 @@ describe('DocenteInicio', () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
     await readyCard('Evaluaciones sin enviar');
-    expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/docente/mis-comisiones');
+    expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/mis-comisiones');
     expect(screen.queryByRole('region', { name: 'Alumnos en riesgo' })).not.toBeInTheDocument();
   });
 
   it('links upcoming exam boards to the teacher exam boards screen', async () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
-    expect(await screen.findByRole('link', { name: /Didáctica/ })).toHaveAttribute('href', '/docente/mesas-de-examen');
+    expect(await screen.findByRole('link', { name: /Didáctica/ })).toHaveAttribute('href', '/mesas-de-examen');
   });
 
   it('lists the next classes of the teacher sections linked to taking attendance', async () => {
     serve(TEACHER_SOURCES);
     renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
     const link = await screen.findByRole('link', { name: /Gestión Cultural/ });
-    expect(link).toHaveAttribute('href', '/docente/tomar-asistencia');
+    expect(link).toHaveAttribute('href', '/tomar-asistencia');
     expect(link).toHaveTextContent('18:00 · DM01');
   });
 

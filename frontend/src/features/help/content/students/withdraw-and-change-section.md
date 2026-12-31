@@ -3,8 +3,8 @@ title: Dar de baja una inscripción o cambiar de comisión
 section: students
 roles: [alumno, preceptor, administrativo, subdirector, director]
 status: publicado
-screens: ["alumnos/:id"]
-last_review: 2026-12-02
+screens: ["alumnos/:id", "inscripciones/bajas-de-curso", "mis-cursos/:id"]
+last_review: 2026-12-30
 ---
 
 ## Para qué sirve
@@ -16,7 +16,8 @@ Dar de baja a un alumno de una materia, un módulo, un curso o una carrera, o pa
 ## Quién puede
 
 - **Preceptor, Administrativo, Subdirector y Director:** dan de baja desde el legajo.
-- **Alumno:** se da de baja de una materia desde su detalle y pide el cambio de comisión desde **Trámites**.
+- **Alumno:** se da de baja de una materia desde su detalle, pide la baja de un curso y pide el cambio de comisión desde **Trámites**.
+- **Preceptor:** ve los pedidos de baja de curso, pero no los confirma ni los rechaza si no tiene el permiso de dar de baja inscripciones.
 
 ## Pasos
 
@@ -29,6 +30,13 @@ Dar de baja (personal):
 5. Confirmá.
 
 Darse de baja de una materia (alumno): en el detalle de la materia, tocá **Darme de baja** y confirmá.
+
+Pedir la baja de un curso (alumno): en el detalle del curso, tocá **Pedir la baja**, escribí un motivo si querés y enviá. Hasta que el instituto confirme seguís inscripto, y podés cancelar el pedido.
+
+Resolver un pedido (personal):
+
+1. Entrá a **Bajas de curso**, en **Solicitudes y espera**.
+2. Elegí **Confirmar** (se da de baja el curso, con la fecha y el motivo que indiques) o **Rechazar** (con un motivo que ve el alumno).
 
 Cambiar de comisión (alumno):
 
@@ -50,3 +58,4 @@ Cambiar de comisión (alumno):
 
 - Dejar el motivo vacío o no escribir la palabra de confirmación.
 
+En el detalle de un curso, «Solicitudes y espera» muestra las bajas pedidas y la lista de espera; en el de una carrera, las solicitudes de ingreso pendientes y la lista de espera.

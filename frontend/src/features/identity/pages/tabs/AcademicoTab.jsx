@@ -71,7 +71,6 @@ function SubjectDetail({ row, onViewGrades, absences }) {
         subjectLabel={`${row.subjectName} · Com. ${row.sectionName}`}
         canJustify={absences.canJustify}
         authorName={absences.authorName}
-        roleBase={absences.roleBase}
       />
     </div>
   );

@@ -10,7 +10,6 @@ import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { useCampaignDetail } from '@/features/crm/hooks/useCampaignDetail';
 import {
   CAMPAIGN_KIND_LABEL,
@@ -94,9 +93,8 @@ function DetailLoading() {
 
 export function CampaignDetail() {
   const detail = useCampaignDetail();
-  const basePath = useReviewBasePath();
   const { campaign } = detail;
-  const breadcrumb = [{ label: 'CRM', to: `${basePath}/crm/resumen` }, { label: 'Campañas', to: `${basePath}/crm/campanias` }, { label: campaign.data?.name ?? 'Campaña' }];
+  const breadcrumb = [{ label: 'CRM', to: '/crm/resumen' }, { label: 'Campañas', to: '/crm/campanias' }, { label: campaign.data?.name ?? 'Campaña' }];
 
   if (detail.forbidden) {
     return (

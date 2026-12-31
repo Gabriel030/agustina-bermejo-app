@@ -98,7 +98,7 @@ describe('AdministrativoSubjectWizard', () => {
   it('a director returns to the director subject bank', async () => {
     mount('/director/gestion-academica/nueva');
 
-    expect(await screen.findByRole('link', { name: /Volver al banco de materias/ })).toHaveAttribute('href', '/director/gestion-academica');
+    expect(await screen.findByRole('link', { name: /Volver al banco de materias/ })).toHaveAttribute('href', '/gestion-academica');
   });
 
   it('shows the debt block options only with full billing', async () => {
@@ -311,7 +311,7 @@ describe('AdministrativoSubjectWizard', () => {
     expect(screen.queryByRole('button', { name: /Guardar/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver al banco de materias' })).toHaveAttribute(
       'href',
-      '/administrativo/gestion-academica',
+      '/gestion-academica',
     );
     expect(posts).toHaveLength(0);
   });

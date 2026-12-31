@@ -18,7 +18,6 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useRoleBasePath } from '@/features/academic-structure';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { saveBlob } from '@/lib/saveBlob';
 import { formatearFecha } from '@/lib/comisiones';
@@ -396,14 +395,13 @@ function DetalleMesa({ mesaId, role, onBack }) {
 
 export function PreceptorMesaExamen({ role = 'preceptor' }) {
   const puedeCrearMesas = useCan('evaluation.manage_exam_boards');
-  const basePath = useRoleBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
   const segment = examBoardSegment(searchParams.get('status'));
   const query = searchParams.get('q') ?? '';
   const mesaId = searchParams.get('mesa');
   const { data: boards, isLoading, isError, error, refetch } = useMesas();
   const columns = useMemo(() => buildExamBoardListColumns(), []);
-  const listPath = `${basePath}/mesas-de-examen`;
+  const listPath = '/mesas-de-examen';
 
   function updateParams(changes) {
     const next = new URLSearchParams(searchParams);

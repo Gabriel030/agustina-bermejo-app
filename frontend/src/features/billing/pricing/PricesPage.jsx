@@ -44,7 +44,7 @@ function nextChangeOf(price) {
 }
 
 function rowActionOf(price, roleBase, appliesDirectly) {
-  const listPath = `/${roleBase}/precios`;
+  const listPath = '/precios';
   if (price.openProposal) return { label: 'Revisar propuesta', to: inboxPath(roleBase) };
   if (!price.currentVersion) return { label: 'Cargar precio', to: `${listPath}/${price.priceId}/nueva-version` };
   return { label: appliesDirectly ? 'Programar cambio' : 'Proponer cambio', to: `${listPath}/${price.priceId}/nueva-version` };
@@ -240,7 +240,7 @@ export function PricesPage() {
               caption="Precios por concepto"
               minWidth={960}
               initialSorting={[{ id: 'offer', desc: false }]}
-              onRowClick={(row) => navigate(`/${roleBase}/precios/${row.price.priceId}`)}
+              onRowClick={(row) => navigate(`/precios/${row.price.priceId}`)}
               emptyState={
                 <EmptyState
                   variant={hasNarrowing ? 'filtered' : 'initial'}

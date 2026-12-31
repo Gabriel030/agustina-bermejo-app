@@ -71,12 +71,12 @@ function renderPage() {
     <>
       <Toaster />
       <Routes>
-        <Route path="/:role/facturacion/cuotas/:invoiceId/nota-de-credito" element={<CreateCreditNotePage />} />
-        <Route path="/:role/facturacion" element={<FichaStub />} />
-        <Route path="/:role/aprobaciones" element={<div>Bandeja</div>} />
+        <Route path="/facturacion/cuotas/:invoiceId/nota-de-credito" element={<CreateCreditNotePage />} />
+        <Route path="/facturacion" element={<FichaStub />} />
+        <Route path="/aprobaciones" element={<div>Bandeja</div>} />
       </Routes>
     </>,
-    { route: `/${auth.roles[0].toLowerCase()}/facturacion/cuotas/62/nota-de-credito?alumno=2` },
+    { route: `/facturacion/cuotas/62/nota-de-credito?alumno=2` },
   );
 }
 
@@ -394,7 +394,7 @@ describe('Nota de crédito — paso 2 (confirmar)', () => {
 
     const link = await screen.findByRole('link', { name: 'Revisar en Comprobantes' });
 
-    expect(link).toHaveAttribute('href', '/director/facturacion?alumno=2&tab=comprobantes');
+    expect(link).toHaveAttribute('href', '/facturacion?alumno=2&tab=comprobantes');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Emitir nota de crédito' })).toBeEnabled());
   });
 });

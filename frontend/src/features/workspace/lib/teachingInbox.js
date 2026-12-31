@@ -111,16 +111,16 @@ function periodOf(start, end) {
 function actionTargetOf(state, section, destination) {
   const isCourse = section.type === 'COURSE';
   if (state === PENDING_STATES.GRADES_UNPUBLISHED) {
-    return `/docente/mis-comisiones/${section.id}?${isCourse ? 'type=COURSE&' : ''}tab=notas`;
+    return `/mis-comisiones/${section.id}?${isCourse ? 'type=COURSE&' : ''}tab=notas`;
   }
-  if (state === PENDING_STATES.ATTENDANCE_PENDING) return `/docente/tomar-asistencia?seccion=${section.type}-${section.id}`;
+  if (state === PENDING_STATES.ATTENDANCE_PENDING) return `/tomar-asistencia?seccion=${section.type}-${section.id}`;
   return destination;
 }
 
 function toRow(section, config, progress, progressLoaded) {
   const state = pendingStateWithProgress(pendingStateOf(config), progress);
   const isCourse = section.type === 'COURSE';
-  const destination = `/docente/mis-comisiones/${section.id}${isCourse ? '?type=COURSE' : ''}`;
+  const destination = `/mis-comisiones/${section.id}${isCourse ? '?type=COURSE' : ''}`;
   const closed = section.closed === true;
   const termEnded = Boolean(section.termEndDate && new Date() > new Date(section.termEndDate));
   return {

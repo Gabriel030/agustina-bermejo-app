@@ -465,7 +465,7 @@ describe('Facturación — pedido pendiente de autorización', () => {
     mockServer();
     renderPage();
 
-    expect(await screen.findByRole('link', { name: 'Ver mis pedidos' })).toHaveAttribute('href', '/administrativo/aprobaciones');
+    expect(await screen.findByRole('link', { name: 'Ver mis pedidos' })).toHaveAttribute('href', '/aprobaciones');
   });
 });
 

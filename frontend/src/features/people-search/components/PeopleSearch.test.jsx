@@ -165,7 +165,7 @@ describe('PeopleSearch', () => {
     const user = setup();
     await openAndType(user, '38112045');
     await user.click(await screen.findByText('Ramírez, Lucía'));
-    expect(screen.getByTestId('where')).toHaveTextContent('/administrativo/alumnos/11|null');
+    expect(screen.getByTestId('where')).toHaveTextContent('/alumnos/11|null');
   });
 
   it('opensTheStaffFicha', async () => {
@@ -174,7 +174,7 @@ describe('PeopleSearch', () => {
     const user = setup();
     await openAndType(user, 'gomez');
     await user.click(await screen.findByText('Gómez, Marta'));
-    expect(screen.getByTestId('where')).toHaveTextContent('/administrativo/personal/50|null');
+    expect(screen.getByTestId('where')).toHaveTextContent('/personal/50|null');
   });
 
   it('seeAllHandsTheTextToTheRosterThroughNavigationStateNotTheUrl', async () => {
@@ -183,7 +183,7 @@ describe('PeopleSearch', () => {
     const user = setup();
     await openAndType(user, '38112045');
     await user.click(await screen.findByText('Ver los 23 alumnos'));
-    expect(screen.getByTestId('where')).toHaveTextContent('/administrativo/alumnos|{"search":"38112045"}');
+    expect(screen.getByTestId('where')).toHaveTextContent('/alumnos|{"search":"38112045"}');
   });
 
   it('opensWithTheKeyboardShortcut', async () => {

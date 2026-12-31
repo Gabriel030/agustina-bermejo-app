@@ -11,23 +11,23 @@ describe('closureSheetLinkLabel', () => {
 
 describe('closureBackTarget', () => {
   it('returnsToTheListWithItsFiltersWhenComingFromIt', () => {
-    expect(closureBackTarget('director', '/director/cierres-de-comision?status=CLOSED')).toEqual({
-      to: '/director/cierres-de-comision?status=CLOSED',
+    expect(closureBackTarget('director', '/cierres-de-comision?status=CLOSED')).toEqual({
+      to: '/cierres-de-comision?status=CLOSED',
       label: 'Volver a Cierres de comisión',
     });
   });
 
   it('returnsToTheSectionWhenComingFromTheRoster', () => {
-    const from = '/preceptor/oferta-academica/ciclos/3/comisiones/9/inscriptos';
+    const from = '/oferta-academica/ciclos/3/comisiones/9/inscriptos';
     expect(closureBackTarget('preceptor', from)).toEqual({ to: from, label: 'Volver a la comisión' });
   });
 
   it('fallsBackToTheClosuresListForStaffWithoutOrigin', () => {
-    expect(closureBackTarget('administrativo')).toEqual({ to: '/administrativo/cierres-de-comision', label: 'Volver a Cierres de comisión' });
+    expect(closureBackTarget('administrativo')).toEqual({ to: '/cierres-de-comision', label: 'Volver a Cierres de comisión' });
   });
 
   it('fallsBackToTheOfferForPreceptorWithoutOrigin', () => {
-    expect(closureBackTarget('preceptor')).toEqual({ to: '/preceptor/oferta-academica', label: 'Volver a Oferta académica' });
+    expect(closureBackTarget('preceptor')).toEqual({ to: '/oferta-academica', label: 'Volver a Oferta académica' });
   });
 });
 

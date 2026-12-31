@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, X } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
@@ -27,6 +27,7 @@ import { MetricPanel } from './MetricPanel';
 import { SnapshotDonutPanel } from './SnapshotDonutPanel';
 import { ProjectionTab } from './projection/ProjectionTab';
 import { useCan } from '@/hooks/useCan';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const ALL_TYPES = 'ALL';
 const INVOICE_TYPE_OPTIONS = [
@@ -120,7 +121,6 @@ const DEBTOR_COLUMNS = [
 
 function DebtorsSection() {
   const navigate = useNavigate();
-  const rolePrefix = useLocation().pathname.split('/')[1];
   const [sortBy, setSortBy] = useState('DEBT_AGE');
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
@@ -164,7 +164,7 @@ function DebtorsSection() {
         onSortingChange={changeSorting}
         pagination={{ page: page + 1, totalPages, totalCount: data?.totalElements }}
         onPageChange={(next) => setPage(next - 1)}
-        onRowClick={(row) => navigate(`/${rolePrefix}/alumnos/${row.studentId}?view=financiero`)}
+        onRowClick={(row) => navigate(`/alumnos/${row.studentId}?view=financiero`)}
       />
     </section>
   );
@@ -173,7 +173,7 @@ function DebtorsSection() {
 export function FinancialDashboardPage() {
   const dashboard = useFinancialDashboard();
   const readsDebtors = useCan('billing.read_debtors');
-  const inDirectorArea = useLocation().pathname.startsWith('/director');
+  const inDirectorArea = useActiveRole().roleBase === 'director';
   const [range, setRange] = useState(DEFAULT_RANGE);
   const [invoiceType, setInvoiceType] = useState(ALL_TYPES);
   const [scope, setScope] = useState(ALL_SCOPE);
@@ -304,7 +304,7 @@ export function FinancialDashboardPage() {
       {readsDebtors && <DebtorsSection />}
 
       {inDirectorArea && (
-        <Link to="/director/financiero/anios-lectivos" className="text-sm font-semibold text-primary hover:underline">
+        <Link to="/financiero/anios-lectivos" className="text-sm font-semibold text-primary hover:underline">
           Configurar el cobro de los años lectivos por carrera
         </Link>
       )}

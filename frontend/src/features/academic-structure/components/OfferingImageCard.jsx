@@ -16,7 +16,7 @@ const PROBLEMS = {
   TOO_SMALL: 'Esa imagen es muy chica. Necesitamos al menos 320 × 180 píxeles.',
 };
 
-export function OfferingImageCard({ resource, id, imageUrl, permission }) {
+export function OfferingImageCard({ resource, id, imageUrl, permission, embedded = false, disabled = false, describedBy }) {
   const { permissionCodes } = useMyPermissions();
   const canManage = permissionCodes?.has(permission) ?? false;
   const { upload, remove } = useOfferingImage(resource, id);
@@ -24,7 +24,10 @@ export function OfferingImageCard({ resource, id, imageUrl, permission }) {
   const [preparing, setPreparing] = useState(false);
   const [removing, setRemoving] = useState(false);
 
-  if (!canManage && !imageUrl) return null;
+  if (!embedded && !canManage && !imageUrl) return null;
+  const Container = embedded ? 'div' : Card;
+  const Heading = embedded ? 'h3' : 'h2';
+  const lockProps = disabled ? { disabled: true, 'aria-describedby': describedBy } : {};
 
   async function onFileChange(event) {
     const file = event.target.files?.[0];
@@ -56,7 +59,7 @@ export function OfferingImageCard({ resource, id, imageUrl, permission }) {
   }
 
   return (
-    <Card className="p-4">
+    <Container className={embedded ? undefined : 'p-4'}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="w-full shrink-0 sm:w-48">
           <OfferingImage
@@ -70,7 +73,7 @@ export function OfferingImageCard({ resource, id, imageUrl, permission }) {
           />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-size-12 font-bold uppercase tracking-widest text-ink-faint">Imagen</h2>
+          <Heading className={embedded ? 'text-size-13 font-bold text-ink' : 'text-size-12 font-bold uppercase tracking-widest text-ink-faint'}>Imagen</Heading>
           <p className="mt-1 text-size-12 text-ink-faint">
             Se ve en el catálogo y en el detalle. Se recorta al centro en 16:9; conviene una foto sin texto. Los cambios se guardan al instante.
           </p>
@@ -83,6 +86,7 @@ export function OfferingImageCard({ resource, id, imageUrl, permission }) {
               size="sm"
               loading={preparing || upload.isPending}
               onClick={() => inputRef.current?.click()}
+              {...lockProps}
             >
               <ImageUp className="mr-1.5 h-3.5 w-3.5" />
               {imageUrl ? 'Cambiar imagen' : 'Subir imagen'}
@@ -94,6 +98,7 @@ export function OfferingImageCard({ resource, id, imageUrl, permission }) {
                 size="sm"
                 className="text-danger hover:border-danger/50 hover:text-danger"
                 onClick={() => setRemoving(true)}
+                {...lockProps}
               >
                 <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                 Quitar
@@ -119,6 +124,6 @@ export function OfferingImageCard({ resource, id, imageUrl, permission }) {
         pending={remove.isPending}
         onConfirm={onRemove}
       />
-    </Card>
+    </Container>
   );
 }

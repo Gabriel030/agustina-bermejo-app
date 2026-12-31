@@ -6,7 +6,7 @@ import { Card } from '@/components/Card';
 import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 
-export function WaveNotFound({ error, basePath }) {
+export function WaveNotFound({ error }) {
   return (
     <PageContainer>
       <Card className="flex flex-1 flex-col p-8 sm:p-12" role="alert">
@@ -20,7 +20,7 @@ export function WaveNotFound({ error, basePath }) {
           description="Puede que el enlace sea viejo. Volvé a la lista y buscala de nuevo."
           action={
             <Button asChild variant="primary" className="min-h-11 md:min-h-8">
-              <Link to={basePath}>Volver a Invitaciones</Link>
+              <Link to="/invitaciones">Volver a Invitaciones</Link>
             </Button>
           }
         />

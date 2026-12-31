@@ -17,6 +17,8 @@ import {
 } from '@/test/fixtures/academicResolutions';
 import { ResolutionPlanPage } from './ResolutionPlanPage';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const PLAN_ROUTE = '/administrativo/gestion-academica/planes/21/resolucion';
 
 function mountPage() {
@@ -140,8 +142,8 @@ describe('ResolutionPlanPage subject shortcuts', () => {
     await user.click(await screen.findByRole('button', { name: 'Guardar y continuar' }));
 
     expect(await screen.findByText('Dibujo todavía no está activa.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Abrir la materia (otra pestaña)' })).toHaveAttribute('href', '/administrativo/gestion-academica/5');
-    expect(screen.getByRole('link', { name: 'Crear materia nueva (se abre en otra pestaña)' })).toHaveAttribute('href', '/administrativo/gestion-academica/nueva');
+    expect(screen.getByRole('link', { name: 'Abrir la materia (otra pestaña)' })).toHaveAttribute('href', '/gestion-academica/5');
+    expect(screen.getByRole('link', { name: 'Crear materia nueva (se abre en otra pestaña)' })).toHaveAttribute('href', '/gestion-academica/nueva');
   });
 });
 

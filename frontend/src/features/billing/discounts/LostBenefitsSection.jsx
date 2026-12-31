@@ -13,7 +13,7 @@ import { PROMOTION_APPLIES_TO, appliesToLabel, formatMonth } from './discountLab
 
 const ALL = 'ALL';
 
-function buildColumns(roleBase) {
+function buildColumns() {
   return [
     {
       id: 'student',
@@ -22,7 +22,7 @@ function buildColumns(roleBase) {
       accessorFn: (item) => item.studentName,
       cell: ({ row }) => (
         <Link
-          to={`/${roleBase}/alumnos/${row.original.studentId}?view=financiero`}
+          to={`/alumnos/${row.original.studentId}?view=financiero`}
           className="font-semibold text-ink hover:underline focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
         >
           {row.original.studentName}
@@ -51,7 +51,7 @@ function buildColumns(roleBase) {
   ];
 }
 
-export function LostBenefitsSection({ roleBase, promotions }) {
+export function LostBenefitsSection({ promotions }) {
   const [promotionId, setPromotionId] = useState(ALL);
   const [feeType, setFeeType] = useState(ALL);
   const [page, setPage] = useState(1);
@@ -62,7 +62,7 @@ export function LostBenefitsSection({ roleBase, promotions }) {
     size: LOST_BENEFITS_PAGE_SIZE,
   });
   const navigate = useNavigate();
-  const columns = useMemo(() => buildColumns(roleBase), [roleBase]);
+  const columns = useMemo(() => buildColumns(), []);
   const total = query.data?.total ?? 0;
   const filtering = promotionId !== ALL || feeType !== ALL;
 
@@ -102,7 +102,7 @@ export function LostBenefitsSection({ roleBase, promotions }) {
           columns={columns}
           data={query.data?.items}
           getRowId={(item) => String(item.promotionRedemptionId)}
-          onRowClick={(item) => navigate(`/${roleBase}/alumnos/${item.studentId}?view=financiero`)}
+          onRowClick={(item) => navigate(`/alumnos/${item.studentId}?view=financiero`)}
           isLoading={query.isLoading}
           isError={query.isError}
           onRetry={() => query.refetch()}

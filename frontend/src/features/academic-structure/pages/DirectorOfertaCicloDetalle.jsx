@@ -129,7 +129,7 @@ function ConflictsNotice({ conflicts }) {
   );
 }
 
-function NotReadyNotice({ pending, sections, courseId, basePath }) {
+function NotReadyNotice({ pending, sections, courseId }) {
   const noticeRef = useRef(null);
   useEffect(() => {
     noticeRef.current?.focus();
@@ -155,7 +155,7 @@ function NotReadyNotice({ pending, sections, courseId, basePath }) {
               {subjectBySectionId.get(section.id) && <span className="text-ink-soft"> · {subjectBySectionId.get(section.id)}</span>}
             </span>
             <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:w-full" asChild>
-              <Link to={`${basePath}/oferta-academica/cursos/${courseId}`} aria-label={`Asignar preceptor a la comisión ${section.name}`}>
+              <Link to={`/oferta-academica/cursos/${courseId}`} aria-label={`Asignar preceptor a la comisión ${section.name}`}>
                 Asignar preceptor
               </Link>
             </Button>
@@ -278,7 +278,7 @@ export function DirectorOfertaCicloDetalle() {
       {!pending && <DecidedNotice cycle={cycle} alreadyDecided={alreadyDecided} />}
 
       {pending && sectionsWithoutPreceptor.length > 0 && (
-        <NotReadyNotice pending={sectionsWithoutPreceptor} sections={sections} courseId={cycle.courseId} basePath="/director" />
+        <NotReadyNotice pending={sectionsWithoutPreceptor} sections={sections} courseId={cycle.courseId} />
       )}
       {pending && conflicts.length > 0 && <ConflictsNotice conflicts={conflicts} />}
       {pending && conflictsQuery.isError && (

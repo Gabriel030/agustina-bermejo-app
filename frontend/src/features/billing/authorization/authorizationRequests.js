@@ -47,7 +47,7 @@ export function requesterRoleLabel(roles) {
 }
 
 export function inboxPath(roleBase) {
-  return roleBase === 'director' ? '/director/aprobaciones/facturacion' : `/${roleBase}/aprobaciones`;
+  return roleBase === 'director' ? '/aprobaciones/facturacion' : '/aprobaciones';
 }
 
 export function detailPath(roleBase, id) {

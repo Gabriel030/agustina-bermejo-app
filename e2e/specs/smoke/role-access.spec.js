@@ -30,7 +30,7 @@ test.describe('@smoke role access', () => {
     const loginPage = new LoginPage(page);
     await loginPage.open();
     await loginPage.signInAs('director');
-    await expect(page).toHaveURL(/\/director\/inicio$/);
+    await expect(page).toHaveURL(/\/inicio$/);
 
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await expect(page).toHaveURL(/\/login$/);

@@ -9,6 +9,8 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { CarreraDetalle } from './CarreraDetalle';
 import { subjectFixture } from '@/test/fixtures/subjects';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 
 vi.setConfig({ testTimeout: 20000 });

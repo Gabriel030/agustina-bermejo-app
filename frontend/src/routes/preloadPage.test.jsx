@@ -10,7 +10,7 @@ describe('preloadPage', () => {
   it('preloadsTheChunkOfTheRoutePointedByThePath', async () => {
     const preload = vi.spyOn(attendanceRoute().element.type, 'preload').mockResolvedValue(null);
 
-    await preloadRolePage('docente', '/docente/tomar-asistencia');
+    await preloadRolePage('docente', '/tomar-asistencia');
 
     expect(preload).toHaveBeenCalledTimes(1);
   });
@@ -19,7 +19,7 @@ describe('preloadPage', () => {
     const preload = vi.spyOn(attendanceRoute().element.type, 'preload').mockResolvedValue(null);
     preload.mockClear();
 
-    expect(preloadRolePage('alumno', '/docente/tomar-asistencia')).toBeNull();
+    expect(preloadRolePage('alumno', '/tomar-asistencia')).toBeNull();
     expect(preload).not.toHaveBeenCalled();
   });
 
@@ -30,6 +30,6 @@ describe('preloadPage', () => {
   it('swallowsPreloadFailures', async () => {
     vi.spyOn(attendanceRoute().element.type, 'preload').mockRejectedValue(new Error('offline'));
 
-    await expect(preloadRolePage('docente', '/docente/tomar-asistencia')).resolves.toBeNull();
+    await expect(preloadRolePage('docente', '/tomar-asistencia')).resolves.toBeNull();
   });
 });

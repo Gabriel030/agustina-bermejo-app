@@ -79,6 +79,7 @@ GET /me/course-enrollment-preview,academic,enrollment,LINK
 GET /me/course-enrollments,academic,enrollment,LINK
 GET /me/course-enrollments/{id},academic,student+enrollment+section,LINK
 GET /me/course-enrollments/{id}/invoices,academic+billing,enrollment+payment,LINK
+GET /me/course-enrollments/{id}/withdrawal-requests,academic,enrollment,LINK
 GET /me/course-section-enrollments,academic,student+enrollment+section,LINK
 GET /me/course-section-enrollments/{id},academic,student+enrollment+section,LINK
 GET /me/course-section-enrollments/{id}/attendance,academic,student+enrollment+section,LINK
@@ -122,6 +123,7 @@ GET /me/section-enrollments/{id}/attendance/risk,academic,student+enrollment+sec
 GET /me/section-enrollments/{id}/change-section-candidates,academic,enrollment+section,LINK
 GET /me/section-enrollments/{id}/evaluation-dates,academic,student+enrollment+section,LINK
 GET /me/section-enrollments/{id}/grade-items,academic,student+enrollment+section,LINK
+GET /me/section-enrollments/{id}/grade-projection,academic,student+enrollment+section,LINK
 GET /me/section-evaluation-configs,academic+identity,person+section,LINK
 GET /me/section-evaluation-configs/{sectionId},academic+identity,person+section,LINK
 GET /me/student-discounts,academic+billing,student+payment,LINK
