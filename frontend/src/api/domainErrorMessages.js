@@ -208,6 +208,8 @@ export const DOMAIN_ERROR_MESSAGES = {
   INVALID_RESOLVED_APPLICATION_STATUS: 'El historial solo muestra solicitudes aprobadas, rechazadas o vencidas.',
   INVALID_PROGRAM_SUBJECT_CATEGORY: 'La categoría de la materia no es válida.',
   INVALID_REGISTRATION_WINDOW: 'El período de inscripción no es válido.',
+  INVALID_COURSE_EDITION_DATES: 'El curso no puede terminar antes de empezar.',
+  COURSE_EDITION_DATES_NOT_ALLOWED: 'Las fechas propias son solo para cursos.',
   WAITLIST_NO_FREE_SEAT: 'No hay lugar libre para promover a esta persona.',
   WAITLIST_ENTRY_NOT_WAITING: 'La persona ya no está en la lista de espera.',
   WAITLIST_CANDIDATE_NOT_ELIGIBLE: 'La persona no cumple los requisitos para ser promovida.',
