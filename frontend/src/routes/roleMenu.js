@@ -111,7 +111,6 @@ const STAFF_MENU = [
   combinedRisk,
   academicManagement,
   { slug: 'esquemas-evaluacion', label: 'Esquemas de evaluación', icon: ClipboardCheck, menuPermission: 'menu.show_evaluation_schemes' },
-  approvalRules,
   preceptorCoverage,
   { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal, menuPermission: 'menu.show_institute_settings' },
   { slug: 'configuracion-de-asistencia', label: 'Configuración de asistencia', icon: ListChecks },
@@ -125,6 +124,7 @@ const STAFF_MENU = [
   news,
   { slug: 'importacion-inicial', label: 'Importar alumnos', icon: Upload },
   audit,
+  approvalRules,
   permissions,
   backups,
 ];
