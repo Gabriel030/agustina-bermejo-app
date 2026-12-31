@@ -77,8 +77,12 @@ check_required_variables() {
     fallo "No existe el archivo de entorno $ENV_FILE"
     return
   fi
-  if [ "$(read_env_value TRANSACTIONAL_MAIL_PROVIDER)" = brevo ]; then
-    required="$required BREVO_SMTP_USERNAME BREVO_SMTP_KEY BREVO_API_KEY"
+  case "$(read_env_value TRANSACTIONAL_MAIL_PROVIDER)" in
+    ""|smtp|mock) ;;
+    *) fallo "TRANSACTIONAL_MAIL_PROVIDER no es válido (usar smtp o mock)" ;;
+  esac
+  if grep '^BROADCAST_[A-Z]*_\(DAILY_LIMIT\|RESERVED_FOR_TRANSACTIONAL\)=' "$ENV_FILE" | grep -qv '^BROADCAST_\(MAIL\|WHATSAPP\)_'; then
+    aviso "Hay topes de correo con un nombre viejo: renombrarlos a BROADCAST_MAIL_DAILY_LIMIT y BROADCAST_MAIL_RESERVED_FOR_TRANSACTIONAL"
   fi
   if [ "$(read_env_value TRANSACTIONAL_MAIL_PROVIDER)" = smtp ]; then
     required="$required MAIL_SMTP_HOST MAIL_SMTP_PORT MAIL_SMTP_ENCRYPTION MAIL_SMTP_USERNAME MAIL_SMTP_PASSWORD MAIL_HOURLY_LIMIT"
@@ -92,7 +96,7 @@ check_required_variables() {
     ok "Variables obligatorias presentes (solo se verifica que no estén vacías; no se imprimen valores)"
   fi
   if [ "$(read_env_value TRANSACTIONAL_MAIL_PROVIDER)" = mock ]; then
-    aviso "TRANSACTIONAL_MAIL_PROVIDER=mock: no se envían mails reales (pasar a smtp o brevo cuando estén cargadas las claves)"
+    aviso "TRANSACTIONAL_MAIL_PROVIDER=mock: no se envían mails reales (pasar a smtp cuando estén cargadas las claves)"
   fi
 }
 

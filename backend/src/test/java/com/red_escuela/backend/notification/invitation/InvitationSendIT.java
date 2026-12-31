@@ -353,7 +353,7 @@ class InvitationSendIT extends AbstractIntegrationTest {
         long recipientId = recipientOf(waveId, personId);
         TransactionalEmailGateway timesOutAfterCapture = email -> {
             sentEmails.add(email);
-            throw new TransactionalEmailDeliveryException("Brevo no respondio a tiempo", null);
+            throw new TransactionalEmailDeliveryException("El proveedor no respondio a tiempo", null);
         };
 
         assertThat(send(senderWith(timesOutAfterCapture, disabledBreaker()), recipientId)).isEqualTo(InvitationSendResult.FAILED);
@@ -535,8 +535,8 @@ class InvitationSendIT extends AbstractIntegrationTest {
         String leakyMessage = "rejected recipient leak@example.com";
 
         send(senderWith(failingGateway(new TransactionalEmailRejectedException(leakyMessage, 400, null)), disabledBreaker()), rejected);
-        send(senderWith(failingGateway(new TransactionalEmailDeliveryException("Brevo fallo con status 503", null)), disabledBreaker()), unavailable);
-        send(senderWith(failingGateway(new TransactionalEmailDeliveryException("Brevo no respondio a tiempo", null)), disabledBreaker()), timedOut);
+        send(senderWith(failingGateway(new TransactionalEmailDeliveryException("El proveedor fallo con status 503", null)), disabledBreaker()), unavailable);
+        send(senderWith(failingGateway(new TransactionalEmailDeliveryException("El proveedor no respondio a tiempo", null)), disabledBreaker()), timedOut);
 
         assertThat(recipientColumn(rejected, "status")).isEqualTo("FAILED");
         assertThat(recipientColumn(rejected, "last_error_code")).isEqualTo("PROVIDER_REJECTED");

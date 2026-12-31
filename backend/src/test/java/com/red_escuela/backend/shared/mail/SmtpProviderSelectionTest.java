@@ -1,6 +1,5 @@
 package com.red_escuela.backend.shared.mail;
 
-import com.red_escuela.backend.notification.delivery.infrastructure.BrevoEmailDeliveryEventFeed;
 import com.red_escuela.backend.notification.delivery.specialist.EmailDeliveryEventFeed;
 import com.red_escuela.backend.notification.delivery.specialist.EmailDeliveryStatusJob;
 import com.red_escuela.backend.notification.delivery.specialist.EmailDeliveryStatusScheduler;
@@ -8,8 +7,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.PropertiesLoaderUtils;
 import org.springframework.mail.javamail.JavaMailSender;
 
+import java.io.IOException;
 import java.time.Clock;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,8 +21,8 @@ class SmtpProviderSelectionTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner().withUserConfiguration(Beans.class);
 
-    @Import({SmtpTransactionalEmailGateway.class, MockTransactionalEmailGateway.class, BrevoTransactionalEmailGateway.class,
-            BrevoEmailDeliveryEventFeed.class, EmailDeliveryStatusJob.class, EmailDeliveryStatusScheduler.class, MailHourlyBudget.class})
+    @Import({SmtpTransactionalEmailGateway.class, MockTransactionalEmailGateway.class,
+            EmailDeliveryStatusJob.class, EmailDeliveryStatusScheduler.class, MailHourlyBudget.class})
     static class Beans {
         @Bean
         JavaMailSender javaMailSender() {
@@ -34,7 +36,7 @@ class SmtpProviderSelectionTest {
     }
 
     @Test
-    void smtpProviderSelectsOnlyTheSmtpGatewayAndNeedsNoBrevoApiKey() {
+    void smtpProviderSelectsOnlyTheSmtpGateway() {
         runner.withPropertyValues("app.mail.transactional.provider=smtp", "app.mail.from-address=no-responder@agustinabermejo.edu.ar")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
@@ -44,7 +46,7 @@ class SmtpProviderSelectionTest {
     }
 
     @Test
-    void smtpProviderStartsNoBrevoEventTrackingSoNoStatusIsInventedOrFetched() {
+    void smtpProviderStartsNoEventTrackingSoNoStatusIsInventedOrFetched() {
         runner.withPropertyValues("app.mail.transactional.provider=smtp", "app.mail.from-address=no-responder@agustinabermejo.edu.ar")
                 .run(context -> {
                     assertThat(context).doesNotHaveBean(EmailDeliveryEventFeed.class);
@@ -62,9 +64,8 @@ class SmtpProviderSelectionTest {
     }
 
     @Test
-    void brevoProviderStillFailsWithoutItsApiKey() {
-        runner.withPropertyValues("app.mail.transactional.provider=brevo", "app.mail.from-address=a@example.com",
-                        "app.mail.brevo.api-url=http://127.0.0.1:1", "app.mail.brevo.connect-timeout-ms=100", "app.mail.brevo.read-timeout-ms=100")
-                .run(context -> assertThat(context).hasFailed());
+    void productionProfileDefaultsToSmtp() throws IOException {
+        assertThat(PropertiesLoaderUtils.loadProperties(new ClassPathResource("application-prod.properties")))
+                .containsEntry("app.mail.transactional.provider", "${TRANSACTIONAL_MAIL_PROVIDER:smtp}");
     }
 }

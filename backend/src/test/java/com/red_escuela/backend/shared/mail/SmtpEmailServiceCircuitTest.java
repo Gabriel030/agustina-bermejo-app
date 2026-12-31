@@ -36,11 +36,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class BrevoEmailServiceCircuitTest {
+class SmtpEmailServiceCircuitTest {
 
     private Instant now;
     private JavaMailSender mailSender;
-    private BrevoEmailService service;
+    private SmtpEmailService service;
     private MailRecipient recipient;
 
     @BeforeEach
@@ -73,7 +73,7 @@ class BrevoEmailServiceCircuitTest {
         when(mailSender.createMimeMessage()).thenAnswer(call -> new MimeMessage(Session.getInstance(new Properties())));
         recipient = new MailRecipient(7L, "Ana", "student@example.com");
         CircuitBreakerFactory factory = new CircuitBreakerFactory(environment, clock, new SimpleMeterRegistry());
-        service = new BrevoEmailService(new CircuitBreakingMailSender(mailSender, factory.breakerNamed(MailCircuit.NAME),
+        service = new SmtpEmailService(new CircuitBreakingMailSender(mailSender, factory.breakerNamed(MailCircuit.NAME),
                 new BulkheadFactory(environment, new SimpleMeterRegistry()).bulkheadNamed(MailCircuit.NAME)),
                 "from@example.com");
     }
@@ -108,7 +108,7 @@ class BrevoEmailServiceCircuitTest {
                 .withProperty("resilience.default.wait-open", "30s");
         Bulkhead bulkhead = new BulkheadFactory(tight, new SimpleMeterRegistry()).bulkheadNamed(MailCircuit.NAME);
         CircuitBreaker breaker = new CircuitBreakerFactory(tight, Clock.systemUTC(), new SimpleMeterRegistry()).breakerNamed(MailCircuit.NAME);
-        BrevoEmailService guarded = new BrevoEmailService(new CircuitBreakingMailSender(mailSender, breaker, bulkhead), "from@example.com");
+        SmtpEmailService guarded = new SmtpEmailService(new CircuitBreakingMailSender(mailSender, breaker, bulkhead), "from@example.com");
 
         try (BulkheadSaturator saturated = BulkheadSaturator.occupying(bulkhead, 1)) {
             for (int i = 0; i < 3; i++) {
