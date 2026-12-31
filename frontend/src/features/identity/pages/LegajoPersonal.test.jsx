@@ -150,22 +150,24 @@ it('does not offer the permissions link to an administrative user', async () => 
         }),
       ),
     );
+    const user = userEvent.setup();
     mount();
 
-    const current = await screen.findByRole('list', { name: 'Comisiones vigentes' });
-    expect(within(current).getByText('Anatomía A')).toBeInTheDocument();
-    expect(within(current).getByText('ANA-1').parentElement).toHaveTextContent('Comisión · Anatomía · ANA-1');
-    expect(within(current).getByText('Docente')).toBeInTheDocument();
-    const past = screen.getByRole('list', { name: 'Comisiones anteriores' });
-    expect(within(past).getByText('Cohorte · Primer ingreso')).toBeInTheDocument();
+    const current = await screen.findByRole('table', { name: 'Comisiones en curso' });
+    expect(within(current).getByText('Anatomía · Anatomía A')).toBeInTheDocument();
+    expect(within(current).getByText('ANA-1 · Docente')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Historial/ }));
+    const past = await screen.findByRole('table', { name: 'Historial de comisiones' });
+    expect(within(past).getByText('Enfermería · Primer ingreso')).toBeInTheDocument();
     expect(within(past).getByText('Preceptor')).toBeInTheDocument();
+    expect(within(past).getByText('Cohorte')).toBeInTheDocument();
   });
 
   it('shows an empty state when the person has no sections', async () => {
     server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('ADMINISTRATIVO'))));
     mount();
 
-    expect(await screen.findByText('Sin comisiones')).toBeInTheDocument();
+    expect(await screen.findByText('No tiene comisiones en curso')).toBeInTheDocument();
   });
 
   it('offers a retry when the sections cannot be loaded', async () => {

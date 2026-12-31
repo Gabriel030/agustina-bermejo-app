@@ -70,7 +70,7 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 - El Nombre, el Apellido y el Documento se cargan al dar de alta. «Editar datos» permite cambiar contacto y domicilio.
 - Dar de baja pasa a la persona a «Inactivo». Se puede reactivar más adelante.
 - No se puede resetear la contraseña si hay un cambio de email pendiente o reciente. Hay que esperar 24 horas.
-- La sección «Comisiones» del legajo muestra las comisiones, cohortes y cursos a cargo de la persona como docente o preceptor, separadas en «Vigentes» y «Anteriores».
+- La sección «Comisiones» del legajo muestra las comisiones, cohortes y cursos a cargo de la persona como docente o preceptor, en las pestañas «En curso» e «Historial».
 - Al quitar una preceptoría deja de figurar en el legajo, también entre las anteriores.
 
 - El primer Director no se da de alta acá: lo crea el Admin de plataforma desde «Primer director».
