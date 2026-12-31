@@ -176,6 +176,7 @@ class VerifiedTransferApprovalIT extends AbstractPendingTransferBridgeIT {
 
     @Test
     @Tag("D-320")
+    @Tag("D-470")
     void aVerifiedTransferDateLaterThanTheUploadDateRejectsTheReceiptAndCreditsNothing() {
         BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
         Debtor debtor = debtor();
@@ -189,7 +190,7 @@ class VerifiedTransferApprovalIT extends AbstractPendingTransferBridgeIT {
 
         assertThat(receiptStatus(submitted.receiptId())).isEqualTo("REJECTED");
         assertThat(rejectionCodeOf(submitted.receiptId())).isEqualTo("TRANSFER_DATE_MISMATCH");
-        assertThat(receiptRejectionReason(submitted.receiptId())).contains("12/03/2027").contains("09/03/2027");
+        assertThat(receiptRejectionReason(submitted.receiptId())).contains("12/03/2027").contains("09/03/2027").contains("avisale a Secretaría");
         assertThat(paymentRow(submitted.paymentId())).containsEntry("status", "REJECTED");
         assertThat(creditEntriesOf(debtor)).isZero();
         assertThat(paymentStatusOfInvoice(march)).isEqualTo("OVERDUE");
