@@ -13,6 +13,8 @@ import com.red_escuela.backend.identity.usecase.staff.GetStaffWithdrawImpactUseC
 import com.red_escuela.backend.identity.dto.StaffWithdrawImpactResponse;
 import com.red_escuela.backend.identity.dto.StaffRecordResponse;
 import com.red_escuela.backend.identity.dto.StaffResponse;
+import com.red_escuela.backend.identity.dto.StaffSectionsResponse;
+import com.red_escuela.backend.identity.usecase.staff.GetStaffSectionsUseCase;
 import com.red_escuela.backend.identity.dto.UpdateStaffRequest;
 import com.red_escuela.backend.identity.usecase.staff.CreateStaffUseCase;
 import com.red_escuela.backend.identity.usecase.staff.GetStaffRecordUseCase;
@@ -60,6 +62,7 @@ public class StaffController {
     private final ChangeStaffRoleUseCase changeStaffRoleUseCase;
     private final GetStaffRoleChangeImpactUseCase getStaffRoleChangeImpactUseCase;
     private final GetStaffWithdrawImpactUseCase getStaffWithdrawImpactUseCase;
+    private final GetStaffSectionsUseCase getStaffSectionsUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
 
     public StaffController(CreateStaffUseCase createStaffUseCase,
@@ -74,7 +77,9 @@ public class StaffController {
                            ChangeStaffRoleUseCase changeStaffRoleUseCase,
                            GetStaffRoleChangeImpactUseCase getStaffRoleChangeImpactUseCase,
                            GetStaffWithdrawImpactUseCase getStaffWithdrawImpactUseCase,
+                           GetStaffSectionsUseCase getStaffSectionsUseCase,
                            SensitiveFieldVisibility sensitiveFieldVisibility) {
+        this.getStaffSectionsUseCase = getStaffSectionsUseCase;
         this.changeStaffRoleUseCase = changeStaffRoleUseCase;
         this.getStaffRoleChangeImpactUseCase = getStaffRoleChangeImpactUseCase;
         this.getStaffWithdrawImpactUseCase = getStaffWithdrawImpactUseCase;
@@ -122,6 +127,12 @@ public class StaffController {
     public StaffRecordResponse getRecord(@PathVariable Long id) {
         var result = getStaffRecordUseCase.getRecord(id);
         return StaffRecordResponse.from(result.person(), result.roles(), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
+    }
+
+    @GetMapping("/{id}/sections")
+    @RequiresPermission(code = "identity.read_staff")
+    public StaffSectionsResponse sections(@PathVariable Long id) {
+        return getStaffSectionsUseCase.getStaffSections(id);
     }
 
     @GetMapping("/{id}/withdraw-impact")

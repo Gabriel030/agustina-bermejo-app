@@ -82,6 +82,15 @@ export function useCreateCohort() {
   });
 }
 
+export function useCreateProgramTermCohort() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ programId, termId, ...body }) =>
+      apiFetch(`/programs/${programId}/terms/${termId}/cohorts`, { method: 'POST', body: JSON.stringify(body) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['program-cohorts'] }),
+  });
+}
+
 export function useReplaceCohortResponsibles(cohortId) {
   const queryClient = useQueryClient();
   return useMutation({

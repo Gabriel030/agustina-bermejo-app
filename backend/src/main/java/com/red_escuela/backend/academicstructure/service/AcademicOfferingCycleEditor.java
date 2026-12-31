@@ -5,6 +5,7 @@ import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleRespon
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.exception.CycleAlreadyInProgressException;
+import com.red_escuela.backend.academicstructure.exception.IdenticalCourseEditionDraftException;
 import com.red_escuela.backend.academicstructure.exception.CycleHasSectionsException;
 import com.red_escuela.backend.academicstructure.exception.CycleNotEditableException;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
@@ -51,6 +52,9 @@ public class AcademicOfferingCycleEditor {
         try {
             return AcademicOfferingCycleResponse.from(cycleRepository.saveAndFlush(cycle), 0L);
         } catch (DataIntegrityViolationException violation) {
+            if (cycle.getProgram() == null) {
+                throw new IdenticalCourseEditionDraftException();
+            }
             throw new CycleAlreadyInProgressException();
         }
     }
@@ -76,20 +80,15 @@ public class AcademicOfferingCycleEditor {
     }
 
     private void requireNoOtherCycleInTerm(AcademicOfferingCycle cycle, Long termId) {
-        List<AcademicOfferingCycle> siblings = siblingsOf(cycle);
-        boolean taken = siblings.stream()
+        if (cycle.getProgram() == null) {
+            return;
+        }
+        boolean taken = cycleRepository.findByProgramIdOrderByCreatedAtDesc(cycle.getProgram().getId()).stream()
                 .filter(sibling -> !sibling.getId().equals(cycle.getId()))
                 .filter(sibling -> sibling.getTerm().getId().equals(termId))
                 .anyMatch(sibling -> sibling.getStatus() != AcademicOfferingCycleStatus.REJECTED);
         if (taken) {
             throw new CycleAlreadyInProgressException();
         }
-    }
-
-    private List<AcademicOfferingCycle> siblingsOf(AcademicOfferingCycle cycle) {
-        if (cycle.getProgram() != null) {
-            return cycleRepository.findByProgramIdOrderByCreatedAtDesc(cycle.getProgram().getId());
-        }
-        return cycleRepository.findByCourseIdOrderByCreatedAtDesc(cycle.getCourse().getId());
     }
 }

@@ -27,6 +27,8 @@ const COURSE_CYCLE_PENDING_APPROVAL = {
   decidedAt: null,
   rejectionReason: null,
   sectionCount: 3,
+  teachingMode: 'IN_PERSON',
+  capacity: 30,
 };
 
 function courseCycleSection(id, name, shift, preceptors) {

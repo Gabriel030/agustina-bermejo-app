@@ -28,6 +28,7 @@ function slugOf(role, item) {
 export function visibleMenuItems(role, items, { billingEnabled = true, crmEnabled = true, permissionCodes = null } = {}) {
   return items.filter((item) => {
     const slug = slugOf(role, item);
+    if (permissionCodes != null && item.menuPermission && !permissionCodes.has(item.menuPermission)) return false;
     if (slug === null) return true;
     if (!hasRealScreen(role, slug)) return false;
     if (permissionCodes != null && !isScreenGranted(role, slug, permissionCodes)) return false;

@@ -35,6 +35,13 @@ public class AcademicOfferingCycle {
     private CourseEditionPeriod coursePeriod;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "teaching_mode", length = 30)
+    private TeachingMode teachingMode;
+
+    @Column(name = "capacity")
+    private Integer capacity;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private AcademicOfferingCycleStatus status = AcademicOfferingCycleStatus.DRAFT;
 
@@ -54,6 +61,16 @@ public class AcademicOfferingCycle {
 
     @Column(name = "rejection_reason")
     private String rejectionReason;
+
+    public void assignCourse(Course course) {
+        this.course = course;
+        copyCourseSettings();
+    }
+
+    public void copyCourseSettings() {
+        teachingMode = course.getTeachingMode();
+        capacity = course.getCapacity();
+    }
 
     public boolean isEditable() {
         return status == AcademicOfferingCycleStatus.DRAFT || status == AcademicOfferingCycleStatus.REJECTED;

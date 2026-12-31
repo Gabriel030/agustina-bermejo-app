@@ -9,7 +9,6 @@ const NATIVE_DATE_PATTERN = /type\s*=\s*(\{\s*)?(['"])date\2/;
 
 const LEGACY_FILES = [
   'features/academic-structure/components/HolidayPanelContent.jsx',
-  'features/academic-structure/components/NuevaCohortDialog.jsx',
   'features/academic-structure/components/PreceptorReplacementCreateDialog.jsx',
   'features/academic-structure/components/YearBillingConfigPage.jsx',
   'features/academic-structure/components/plan-versions/ActivatePlanVersionDialog.jsx',
