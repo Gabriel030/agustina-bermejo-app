@@ -3,7 +3,7 @@ name: Release note check
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
-    branches: [develop]
+    branches: [develop, master]
 
 permissions:
   contents: read
@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   release-note:
+    if: github.base_ref == 'develop'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,3 +34,14 @@ jobs:
         run: |
           gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | [(if .status == "added" then "A" else "M" end), .filename] | @tsv' > "$RUNNER_TEMP/changes.tsv"
           ruby scripts/release-notes.rb pr-check --title "$PR_TITLE" --labels "$PR_LABELS" --changes "$RUNNER_TEMP/changes.tsv"
+
+  release-compiled:
+    if: github.base_ref == 'master' && startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Require compiled release notes
+        run: ruby scripts/release-notes.rb compiled

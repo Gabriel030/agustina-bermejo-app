@@ -77,7 +77,7 @@ export function DiscountDefinitionFormPage({ mode }) {
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
   const appliesDirectly = useCan('billing.apply_adjustments_without_approval');
-  const listPath = `/${roleBase}/descuentos${promotionMode ? '?tab=promotions' : ''}`;
+  const listPath = `/descuentos${promotionMode ? '?tab=promotions' : ''}`;
 
   const [values, setValues] = useState(() => initialFormValues(mode));
   const [showErrors, setShowErrors] = useState(false);

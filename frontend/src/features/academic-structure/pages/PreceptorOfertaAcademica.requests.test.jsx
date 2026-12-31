@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorOfertaAcademica } from './PreceptorOfertaAcademica';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 

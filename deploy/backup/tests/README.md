@@ -9,6 +9,7 @@ deploy/backup/tests/status-test.sh
 deploy/backup/tests/restore-test-test.sh
 deploy/backup/tests/pre-release-test.sh
 deploy/backup/tests/verify-restore-test.sh
+deploy/backup/tests/schedule-test.sh
 ```
 
 Los últimos necesitan `jq` y `python3` con `jsonschema` (`python3 -m pip install jsonschema`).
@@ -16,6 +17,7 @@ Los últimos necesitan `jq` y `python3` con `jsonschema` (`python3 -m pip instal
 - `status-test.sh`: `status.json` contra `docs/deploy/backup-status.schema.json`, niveles, etiquetas, alertas con códigos cerrados, escritura atómica y lector concurrente.
 - `restore-test-test.sh`: la prueba falla con código cerrado (`CHECKSUM_MISMATCH`, `RESTORE_FAILED`) y deja el estado y la alerta; un backup cifrado sin clave verifica solo la integridad (checksum roto ⇒ `BACKUP_DAMAGED`) y no inventa un resultado; `--record` del simulacro manual.
 - `verify-restore-test.sh`: `verify-restore.sh --status-dir` con un `docker` falso: registra `PASSED` o `FAILED` con el código que corresponde.
+- `schedule-test.sh`: `entrypoint.sh` programa el backup cada hora por defecto y respeta `BACKUP_SCHEDULE`.
 - `pre-release-test.sh`: `pre-release.sh` con un `docker compose` falso: orden (parar backend, backup, comprobar, arrancar backend, estado), backend siempre reiniciado y un pre-release que la rotación nunca borra.
 
 `dump-stream-test.sh` fija que el verificador de `pg_restore --list` drena todo el stream (un verificador que sale

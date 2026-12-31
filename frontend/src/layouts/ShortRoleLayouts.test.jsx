@@ -83,7 +83,7 @@ describe('short role layouts', () => {
   });
 
   it('marks the active route as current', () => {
-    renderLayout(DocenteLayout, 'DOCENTE', '/docente/mis-comisiones');
+    renderLayout(DocenteLayout, 'DOCENTE', '/mis-comisiones');
 
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).getByRole('link', { name: 'Mis comisiones' })).toHaveAttribute('aria-current', 'page');

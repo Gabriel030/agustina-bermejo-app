@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -15,18 +15,21 @@ import {
   pendingClosureListItem,
 } from '@/test/fixtures/closureList';
 import { ClosureListPage } from './ClosureListPage';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('ADMINISTRATIVO'));
 
 function LocationProbe() {
   const location = useLocation();
   return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
 }
 
-function renderList(route = '/administrativo/cierres-de-comision', role = 'administrativo') {
+function renderList(route = '/cierres-de-comision', role = 'administrativo') {
   server.use(http.get('http://localhost:8080/terms', () => HttpResponse.json([termFixture({ id: 5, description: '1.er cuatrimestre 2026' }), termFixture({ id: 6, description: '2.º cuatrimestre 2026' })])));
   return renderWithProviders(
     <>
       <Routes>
-        <Route path="/:role/cierres-de-comision" element={<ClosureListPage role={role} />} />
+        <Route path="/cierres-de-comision" element={<ClosureListPage role={role} />} />
       </Routes>
       <LocationProbe />
     </>,
@@ -116,7 +119,7 @@ describe('ClosureListPage', () => {
 
   it('readsTheFiltersFromTheUrlAndSendsThemToTheBackend', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems()));
-    renderList('/administrativo/cierres-de-comision?status=REOPENED&termId=5&q=salud&page=2');
+    renderList('/cierres-de-comision?status=REOPENED&termId=5&q=salud&page=2');
 
     await screen.findByRole('button', { name: 'Reabiertas 0' });
 
@@ -127,7 +130,7 @@ describe('ClosureListPage', () => {
 
   it('filtersByTermFromTheTermColumnHeaderAndResetsThePage', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems(), { totalElements: 25 }));
-    renderList('/administrativo/cierres-de-comision?page=3');
+    renderList('/cierres-de-comision?page=3');
     await screen.findByRole('button', { name: 'Para cerrar 1' });
     expect(screen.queryByRole('combobox', { name: 'Término' })).not.toBeInTheDocument();
 
@@ -152,7 +155,7 @@ describe('ClosureListPage', () => {
 
   it('readsTheSortFromTheUrlAndMarksTheHeader', async () => {
     const requests = mockClosureList(server, () => closureListPage(threeItems()));
-    renderList('/administrativo/cierres-de-comision?sort=STUDENTS&descending=true');
+    renderList('/cierres-de-comision?sort=STUDENTS&descending=true');
 
     await screen.findByRole('button', { name: 'Para cerrar 1' });
 
@@ -200,22 +203,22 @@ describe('ClosureListPage', () => {
 
   it('offersCloseCommissionOnlyOnRowsReadyToClose', async () => {
     mockClosureList(server, () => closureListPage(threeItems()));
-    renderList('/director/cierres-de-comision', 'director');
+    renderList('/cierres-de-comision', 'director');
 
     const readyRow = (await screen.findByRole('rowheader', { name: /Teorías Socioculturales/ })).closest('tr');
     const close = within(readyRow).getByRole('link', { name: 'Cerrar comisión' });
-    expect(close).toHaveAttribute('href', '/director/cierre-de-comision/101?type=PROGRAM');
+    expect(close).toHaveAttribute('href', '/cierre-de-comision/101?type=PROGRAM');
     expect(screen.getAllByRole('link', { name: 'Cerrar comisión' })).toHaveLength(1);
   });
 
   it('linksTheSubjectToItsSheetAndLabelsClosedRowsAsReport', async () => {
     mockClosureList(server, () => closureListPage(threeItems()));
-    renderList('/director/cierres-de-comision', 'director');
+    renderList('/cierres-de-comision', 'director');
 
     const open = await screen.findByRole('link', { name: 'Abrir planilla de Teorías Socioculturales, Comisión A · Mañana' });
-    expect(open).toHaveAttribute('href', '/director/cierre-de-comision/101?type=PROGRAM');
+    expect(open).toHaveAttribute('href', '/cierre-de-comision/101?type=PROGRAM');
     const viewReport = screen.getByRole('link', { name: /Abrir acta de Ética Profesional/ });
-    expect(viewReport).toHaveAttribute('href', '/director/cierre-de-comision/109?type=PROGRAM');
+    expect(viewReport).toHaveAttribute('href', '/cierre-de-comision/109?type=PROGRAM');
   });
 
   it('rendersCardsOnMobileWithSortAndFilterAndTheCloseButton', async () => {
@@ -246,17 +249,17 @@ describe('ClosureListPage', () => {
     renderWithProviders(
       <>
         <Routes>
-          <Route path="/:role/cierres-de-comision" element={<ClosureListPage role="director" />} />
-          <Route path="/:role/cierre-de-comision/:id" element={<LocationProbe />} />
+          <Route path="/cierres-de-comision" element={<ClosureListPage role="director" />} />
+          <Route path="/cierre-de-comision/:id" element={<LocationProbe />} />
         </Routes>
       </>,
-      { route: '/director/cierres-de-comision' },
+      { route: '/cierres-de-comision' },
     );
     const row = (await screen.findByRole('rowheader', { name: /Psicología Social/ })).closest('tr');
 
     await userEvent.click(within(row).getByText('Pendiente del docente'));
 
-    expect(await screen.findByTestId('location')).toHaveTextContent('/director/cierre-de-comision/106?type=PROGRAM');
+    expect(await screen.findByTestId('location')).toHaveTextContent('/cierre-de-comision/106?type=PROGRAM');
   });
 
   it('showsTheForbiddenMessageWithoutRetryWhenTheServerAnswers403', async () => {
@@ -289,7 +292,7 @@ describe('ClosureListPage', () => {
 
   it('showsTheFilteredEmptyStateWhenNothingMatches', async () => {
     mockClosureList(server, () => closureListPage([], { counts: { all: 0, teacherConfirmed: 0, draftAvailable: 0, closed: 0, reopened: 0 } }));
-    renderList('/administrativo/cierres-de-comision?q=zzz');
+    renderList('/cierres-de-comision?q=zzz');
 
     expect(await screen.findByText('Ninguna comisión coincide')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Limpiar filtros' }).length).toBeGreaterThan(0);

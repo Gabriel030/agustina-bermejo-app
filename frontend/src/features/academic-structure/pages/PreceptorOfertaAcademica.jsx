@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
@@ -14,6 +13,7 @@ import { useProgramas, useCursos } from '@/hooks/useCatalogo';
 import { useCiclos } from '@/features/academic-structure/hooks/useCiclos';
 import { formatCourseDuration } from '@/lib/courseDuration';
 import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const TABS = [
   { id: 'carreras', label: 'Carreras' },
@@ -114,7 +114,7 @@ function courseRow(course, cycles, cyclesFailed) {
 }
 
 export function PreceptorOfertaAcademica() {
-  const basePath = useRoleBasePath();
+  const { roleBase } = useActiveRole();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabDesdeUrl = searchParams.get('tab');
@@ -144,11 +144,11 @@ export function PreceptorOfertaAcademica() {
   const counts = { carreras: programRows.length, cursos: courseRows.length };
   const detailPath = showingPrograms ? 'carreras' : 'cursos';
   const directorAction = showingPrograms
-    ? { label: 'Nueva carrera', to: '/director/gestion-academica/carreras/nueva' }
-    : { label: 'Nuevo curso', to: '/director/gestion-academica/cursos/nueva' };
-  const primaryAction = basePath === '/director'
+    ? { label: 'Nueva carrera', to: '/gestion-academica/carreras/nueva' }
+    : { label: 'Nuevo curso', to: '/gestion-academica/cursos/nueva' };
+  const primaryAction = roleBase === 'director'
     ? directorAction
-    : { label: 'Iniciar alta de ciclo', to: `${basePath}/oferta-academica/nuevo-ciclo` };
+    : { label: 'Iniciar alta de ciclo', to: '/oferta-academica/nuevo-ciclo' };
 
   return (
     <PageContainer
@@ -191,7 +191,7 @@ export function PreceptorOfertaAcademica() {
           errorMessage={showingPrograms ? 'No pudimos cargar las carreras' : 'No pudimos cargar los cursos'}
           caption={showingPrograms ? 'Carreras' : 'Cursos'}
           minWidth={640}
-          onRowClick={(row) => navigate(`${basePath}/oferta-academica/${detailPath}/${row.id}`)}
+          onRowClick={(row) => navigate(`/oferta-academica/${detailPath}/${row.id}`)}
           emptyState={
             <EmptyState
               title={showingPrograms ? 'No se encontraron carreras.' : 'No se encontraron cursos.'}

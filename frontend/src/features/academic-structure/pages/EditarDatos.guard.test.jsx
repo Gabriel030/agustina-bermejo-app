@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,6 +6,11 @@ import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { CarreraEditarDatos } from './CarreraEditarDatos';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('ADMINISTRATIVO'));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 vi.setConfig({ testTimeout: 20000 });
 
@@ -19,10 +24,10 @@ function mount() {
   );
   return renderWithProviders(
     <Routes>
-      <Route path="/administrativo/gestion-academica/carreras/:id/editar" element={<CarreraEditarDatos />} />
-      <Route path="/administrativo/gestion-academica/carreras/:id" element={<div>Detalle</div>} />
+      <Route path="/gestion-academica/carreras/:id/editar" element={<CarreraEditarDatos />} />
+      <Route path="/gestion-academica/carreras/:id" element={<div>Detalle</div>} />
     </Routes>,
-    { route: '/administrativo/gestion-academica/carreras/9/editar' },
+    { route: '/gestion-academica/carreras/9/editar' },
   );
 }
 

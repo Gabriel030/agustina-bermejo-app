@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,7 +8,11 @@ import { takeContractDeviations } from '@/test/contract/withContract';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorDetalleCarrera } from './PreceptorDetalleCarrera';
-import { PreceptorDetalleCurso } from './PreceptorDetalleCurso';
+import { CourseSheetPage } from './CourseSheetPage';
+
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 const PROGRAM = { id: 6, name: 'Gestión Ambiental', totalYears: 3, totalHoursRequired: 1800, status: 'ACTIVE', visibleInCatalog: true };
@@ -70,7 +74,7 @@ function renderProgram(role = 'director') {
 function renderCourse() {
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<PreceptorDetalleCurso />} />
+      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<CourseSheetPage />} />
     </Routes>,
     { route: '/director/oferta-academica/cursos/10' },
   );
@@ -178,7 +182,7 @@ describe('director offering record', () => {
     const user = userEvent.setup();
     renderCourse();
     await startEditing(user);
-    const capacity = screen.getByLabelText('Cupo');
+    const capacity = screen.getByLabelText('Cupo del curso');
     await user.clear(capacity);
     await user.type(capacity, '30');
     await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
@@ -188,5 +192,26 @@ describe('director offering record', () => {
     expect(courseBodies[0]).toMatchObject({ capacity: 30, price: { amount: '15000', currency: 'ARS' } });
     const violations = takeContractDeviations().flatMap((deviation) => deviation.violations);
     expect(violations.filter((violation) => !violation.includes('/registration'))).toEqual([]);
+  });
+
+  it('letsTheDirectorUploadTheImageFromBothRecords', async () => {
+    const program = renderProgram();
+    expect(await screen.findByRole('button', { name: 'Subir imagen' })).toBeInTheDocument();
+    program.unmount();
+
+    renderCourse();
+    expect(await screen.findByRole('button', { name: 'Subir imagen' })).toBeInTheDocument();
+  });
+
+  it('showsThePreceptorTheImageWithoutOfferingToChangeIt', async () => {
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [] })),
+      http.get(`${API}/programs/6`, () => HttpResponse.json({ ...PROGRAM, imageUrl: '/public/offering-images/program.jpg' })),
+    );
+    renderProgram('preceptor');
+
+    expect(await screen.findByTestId('offering-image')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cambiar imagen' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quitar' })).not.toBeInTheDocument();
   });
 });

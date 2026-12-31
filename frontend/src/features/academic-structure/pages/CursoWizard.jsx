@@ -1,13 +1,13 @@
 import { useReducer, useState } from 'react';
 import { FieldError } from '@/components/FieldError';
 import { useNavigate } from 'react-router-dom';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PreceptorMultiSelect } from '@/components/PreceptorMultiSelect';
 import { useCreateCourse } from '@/features/academic-structure/hooks/useCourses';
@@ -24,6 +24,7 @@ import {
 } from '@/features/academic-structure/lib/offeringForm';
 import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const PASOS = [
   { key: 'datos', label: 'Datos básicos' },
@@ -47,6 +48,9 @@ function estadoInicial() {
     durationHours: '',
     registrationStart: '',
     registrationEnd: '',
+    awardedTitle: '',
+    audienceAndOutcomes: '',
+    admissionRequirements: '',
   };
 }
 
@@ -181,7 +185,7 @@ function Paso2Detalle({ state, dispatch }) {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
-  const isDirector = useRoleBasePath() === '/director';
+  const isDirector = useActiveRole().roleBase === 'director';
 
   async function handleCrear() {
     const found = validateCourseDetail(state);
@@ -202,10 +206,13 @@ function Paso2Detalle({ state, dispatch }) {
         ...(state.durationHours.trim() && { durationHours: parseInt(state.durationHours) }),
         ...(state.registrationStart && { registrationStart: state.registrationStart }),
         ...(state.registrationEnd && { registrationEnd: state.registrationEnd }),
+        ...(state.awardedTitle.trim() && { awardedTitle: state.awardedTitle.trim() }),
+        ...(state.audienceAndOutcomes.trim() && { audienceAndOutcomes: state.audienceAndOutcomes.trim() }),
+        ...(state.admissionRequirements.trim() && { admissionRequirements: state.admissionRequirements.trim() }),
       };
       const result = await createCourse.mutateAsync(body);
       toast.success('Curso creado');
-      navigate(isDirector ? `/director/oferta-academica/cursos/${result.id}` : `/administrativo/gestion-academica/cursos/${result.id}`);
+      navigate(isDirector ? `/oferta-academica/cursos/${result.id}` : `/gestion-academica/cursos/${result.id}`);
     } catch (err) {
       const failure = describeSaveError(err, 'No se pudo crear el curso. Revisá los datos e intentá de nuevo.');
       if (failure.field === 'registrationEnd') setErrors({ registrationEnd: failure.message });
@@ -272,6 +279,35 @@ function Paso2Detalle({ state, dispatch }) {
         </FormField>
       </div>
 
+      <FormField id="course-awarded-title" label="Título que otorga" optional>
+        <Input
+          id="course-awarded-title"
+          maxLength={200}
+          value={state.awardedTitle}
+          onChange={(e) => dispatch({ type: 'SET', campo: 'awardedTitle', valor: e.target.value })}
+        />
+      </FormField>
+
+      <FormField id="course-audience" label="A quién va dirigido y qué se aprende" optional>
+        <Textarea
+          id="course-audience"
+          rows={4}
+          maxLength={5000}
+          value={state.audienceAndOutcomes}
+          onChange={(e) => dispatch({ type: 'SET', campo: 'audienceAndOutcomes', valor: e.target.value })}
+        />
+      </FormField>
+
+      <FormField id="course-admission" label="Requisitos de admisión" optional>
+        <Textarea
+          id="course-admission"
+          rows={3}
+          maxLength={5000}
+          value={state.admissionRequirements}
+          onChange={(e) => dispatch({ type: 'SET', campo: 'admissionRequirements', valor: e.target.value })}
+        />
+      </FormField>
+
       {countErrors(errors) > 0 && (
         <FieldError className="text-size-13">
           {invalidFieldsSummary(errors)}
@@ -307,6 +343,9 @@ const FIELD_KEYS = [
   'durationHours',
   'registrationStart',
   'registrationEnd',
+  'awardedTitle',
+  'audienceAndOutcomes',
+  'admissionRequirements',
 ];
 
 export function CursoWizard() {
@@ -314,10 +353,10 @@ export function CursoWizard() {
   const initial = estadoInicial();
   const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]) || state.responsiblePreceptorIds.length > 0;
   const { guardDialog } = useUnsavedChangesGuard(dirty);
-  const isDirector = useRoleBasePath() === '/director';
+  const isDirector = useActiveRole().roleBase === 'director';
   const back = isDirector
-    ? { to: '/director/oferta-academica?tab=cursos', label: 'Oferta académica' }
-    : { to: '/administrativo/gestion-academica?section=cursos', label: 'Cursos' };
+    ? { to: '/oferta-academica?tab=cursos', label: 'Oferta académica' }
+    : { to: '/gestion-academica?section=cursos', label: 'Cursos' };
 
   function handleStepClick(paso) {
     if (paso !== 'datos' && countErrors(validateCourseBasics(state)) > 0) {

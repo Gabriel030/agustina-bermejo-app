@@ -15,7 +15,6 @@ import { describeError } from '@/api/describeError';
 import { formatearFecha } from '@/lib/comisiones';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import {
   CRM_PAGE_SIZE,
   useCompleteProspectTask,
@@ -102,7 +101,6 @@ function buildColumns({ canManage, completing, onDone }) {
 
 export function MisTareas() {
   const navigate = useNavigate();
-  const basePath = useReviewBasePath();
   const { permissionCodes } = useMyPermissions();
   const canManage = permissionCodes?.has(MANAGE_PERMISSION) ?? false;
   const { grid: urlGrid, update } = useGridUrlState(TASK_GRID_COLUMNS, TASK_GRID_DEFAULTS);
@@ -127,8 +125,8 @@ export function MisTareas() {
   );
 
   const open = useCallback(
-    (task) => navigate(`${basePath}/crm/interesados?open=${task.studentId}&name=${encodeURIComponent(task.prospectName ?? '')}`),
-    [navigate, basePath],
+    (task) => navigate(`/crm/interesados?open=${task.studentId}&name=${encodeURIComponent(task.prospectName ?? '')}`),
+    [navigate],
   );
 
   const columns = useMemo(

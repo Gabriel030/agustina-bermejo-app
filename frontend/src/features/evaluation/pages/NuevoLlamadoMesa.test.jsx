@@ -60,7 +60,7 @@ describe('NuevoLlamadoMesa', () => {
       classroom: 'Aula 4',
       tribunalInstructorIds: [11, 12],
     });
-    expect(screen.getByRole('link', { name: 'Ver la mesa' })).toHaveAttribute('href', '/preceptor/mesas-de-examen?mesa=77');
+    expect(screen.getByRole('link', { name: 'Ver la mesa' })).toHaveAttribute('href', '/mesas-de-examen?mesa=77');
 
     await user.click(screen.getByRole('button', { name: 'Crear otro llamado' }));
     expect(await screen.findByRole('button', { name: 'Siguiente' })).toBeInTheDocument();

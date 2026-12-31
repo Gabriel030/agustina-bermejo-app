@@ -1,24 +1,22 @@
-import { useCycle, useCicloSecciones, useRoleBasePath, describeSection } from '@/features/academic-structure';
+import { useCycle, useCicloSecciones, describeSection } from '@/features/academic-structure';
 
 export function useStaffSectionContext(cycleId, sectionId) {
-  const basePath = useRoleBasePath();
   const { data: cycle } = useCycle(cycleId);
   const { data: sections } = useCicloSecciones(cycleId);
   const section = sections?.find((candidate) => String(candidate.id) === String(sectionId));
   const sectionType = cycle ? (cycle.courseId ? 'COURSE' : 'PROGRAM') : undefined;
   const offeringName = cycle?.courseId ? cycle.courseName : cycle?.programName;
   const offeringPath = cycle?.courseId
-    ? `${basePath}/oferta-academica/cursos/${cycle.courseId}`
-    : `${basePath}/oferta-academica/carreras/${cycle?.programId}`;
-  const rosterPath = `${basePath}/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/inscriptos`;
-  const announcementsPath = `${basePath}/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/avisos`;
+    ? `/oferta-academica/cursos/${cycle.courseId}`
+    : `/oferta-academica/carreras/${cycle?.programId}`;
+  const rosterPath = `/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/inscriptos`;
+  const announcementsPath = `/oferta-academica/ciclos/${cycleId}/comisiones/${sectionId}/avisos`;
   const breadcrumb = [
-    { label: 'Oferta académica', to: `${basePath}/oferta-academica` },
+    { label: 'Oferta académica', to: '/oferta-academica' },
     ...(cycle ? [{ label: offeringName, to: offeringPath }] : []),
     { label: 'Inscriptos y asistencia', to: rosterPath },
   ];
   return {
-    basePath,
     cycle,
     sectionType,
     sectionLabel: describeSection(section),

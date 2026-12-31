@@ -17,7 +17,7 @@ describe('SubdirectorLayout', () => {
   it('shows the staff entries with the permissions link at the end', async () => {
     renderLayout();
 
-    expect((await screen.findAllByRole('link', { name: 'Aprobaciones' })).every((link) => link.getAttribute('href') === '/subdirector/aprobaciones')).toBe(true);
+    expect((await screen.findAllByRole('link', { name: 'Aprobaciones' })).every((link) => link.getAttribute('href') === '/aprobaciones')).toBe(true);
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).getAllByRole('link').map((link) => link.textContent)).toEqual(['Inicio', 'Roles y permisos']);
     expect(within(bar).getAllByRole('button').map((button) => button.textContent)).toEqual(['Personas', 'Ingreso', 'Cursada', 'Cobranza', 'Oferta y calendario', 'Títulos']);
@@ -26,7 +26,7 @@ describe('SubdirectorLayout', () => {
   it('shows the same home entry as the administrative role', () => {
     renderLayout();
 
-    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/subdirector/inicio');
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/inicio');
   });
 
   it('lists the titles screens without the exception certificates', async () => {

@@ -148,7 +148,7 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `cierre-de-comision/:sectionId` | preceptor, administrativo, subdirector, director | — | monthly-and-yearly/close-section | G |  |
 | `cierres-de-comision` | administrativo, subdirector, director | administrativo, subdirector, director | monthly-and-yearly/close-section | G |  |
 | `comunicaciones` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/broadcasts | J |  |
-| `novedades` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/institute-news | J |  |
+| `gestion-de-novedades` | administrativo, subdirector, director | administrativo, subdirector, director | notices-and-invitations/institute-news | J |  |
 | `comunicaciones/:broadcastId` | administrativo, subdirector, director | — | notices-and-invitations/broadcasts | J |  |
 | `comunicaciones/nuevo` | administrativo, subdirector, director | — | notices-and-invitations/broadcasts | J |  |
 | `constancias` | administrativo, subdirector, director | administrativo, subdirector, director | exams-and-graduation/staff-certificates | I |  |
@@ -180,13 +180,13 @@ Una fila por ruta. «En menú de» indica roles donde la ruta aparece como entra
 | `gestion-academica` | administrativo, subdirector, director | administrativo, subdirector, director | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/:id/programa` | administrativo, subdirector | — | set-up-school-year/subject-syllabus | F |  |
-| `gestion-academica/cursos/:courseId/modulos/:courseSubjectId/programa` | administrativo, subdirector | — | set-up-school-year/subject-syllabus | F |  |
+| `gestion-academica/cursos/:courseId/modulos/:courseSubjectId/programa` | administrativo, subdirector, director | — | set-up-school-year/subject-syllabus | F |  |
 | `gestion-academica/carreras/:id` | administrativo, subdirector | — | set-up-school-year/study-plan, set-up-school-year/correct-study-plan, set-up-school-year/deactivate-career-and-cohort | F |  |
 | `gestion-academica/planes/:planId/resolucion` | administrativo, director | — | set-up-school-year/resolution-and-plan-mapping | F |  |
 | `gestion-academica/asignar-evaluacion` | administrativo, director | — | set-up-school-year/subject-evaluation | F |  |
 | `gestion-academica/carreras/:id/editar` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
 | `gestion-academica/carreras/nueva` | administrativo, subdirector | — | set-up-school-year/create-career | F |  |
-| `gestion-academica/cursos/:id` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
+| `gestion-academica/cursos/:id` | administrativo, subdirector, director | — | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/cursos/:id/editar` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/cursos/nueva` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
 | `gestion-academica/nueva` | administrativo, subdirector | — | set-up-school-year/create-subject-and-course | F |  |
@@ -334,7 +334,7 @@ Se llegan desde otra pantalla o desde una notificación. Si la entrada no está 
 | `gestion-academica/carreras/:id` | Administrativo, Subdirector | Dentro de «gestion-academica» (por la ruta) | No: inferido por la ruta | set-up-school-year/study-plan | F |
 | `gestion-academica/carreras/:id/editar` | Administrativo, Subdirector | Dentro de «gestion-academica» (por la ruta) | No: inferido por la ruta | set-up-school-year/create-career | F |
 | `gestion-academica/carreras/nueva` | Administrativo, Subdirector | Dentro de «gestion-academica» (por la ruta) | No: inferido por la ruta | set-up-school-year/create-career | F |
-| `gestion-academica/cursos/:id` | Administrativo, Subdirector | Dentro de «gestion-academica» (por la ruta) | No: inferido por la ruta | set-up-school-year/create-subject-and-course | F |
+| `gestion-academica/cursos/:id` | Administrativo, Subdirector, Director | Dentro de «gestion-academica» (por la ruta) | No: inferido por la ruta | set-up-school-year/create-subject-and-course | F |
 | `gestion-academica/cursos/:id/editar` | Administrativo, Subdirector | Dentro de «gestion-academica» (por la ruta) | No: inferido por la ruta | set-up-school-year/create-subject-and-course | F |
 | `gestion-academica/cursos/nueva` | Administrativo, Subdirector | Dentro de «gestion-academica» (por la ruta) | No: inferido por la ruta | set-up-school-year/create-subject-and-course | F |
 | `gestion-academica/nueva` | Administrativo, Subdirector | Dentro de «gestion-academica» (por la ruta) | No: inferido por la ruta | set-up-school-year/create-subject-and-course | F |

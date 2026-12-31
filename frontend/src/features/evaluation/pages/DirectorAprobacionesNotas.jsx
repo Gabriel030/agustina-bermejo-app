@@ -180,7 +180,7 @@ export function DirectorAprobacionesNotas({ embedded = false }) {
   const filtered = Object.values(filters).some(Boolean);
 
   return (
-    <EmbeddablePage embedded={embedded} title="Notas por publicar" titleHelp={pendingPill || undefined} description="Evaluaciones que los docentes enviaron a autorización" back={{ to: '/director/aprobaciones', label: 'Aprobaciones' }}>
+    <EmbeddablePage embedded={embedded} title="Notas por publicar" titleHelp={pendingPill || undefined} description="Evaluaciones que los docentes enviaron a autorización" back={{ to: '/aprobaciones', label: 'Aprobaciones' }}>
       {list.isLoading ? (
         <Card className="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Cargando la bandeja">
           <Skeleton className="h-10 w-full" />

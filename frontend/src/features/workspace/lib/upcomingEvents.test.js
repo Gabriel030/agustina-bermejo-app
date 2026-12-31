@@ -121,11 +121,11 @@ describe('upcomingEvents', () => {
       NOW,
     );
     expect(events.map((event) => [event.type, event.to])).toEqual([
-      ['exam', '/administrativo/mesas-de-examen'],
-      ['holiday', '/administrativo/feriados'],
-      ['start', '/administrativo/periodos'],
-      ['close', '/administrativo/cierres-de-comision'],
-      ['enrollment', '/administrativo/mesas-de-examen'],
+      ['exam', '/mesas-de-examen'],
+      ['holiday', '/feriados'],
+      ['start', '/periodos'],
+      ['close', '/cierres-de-comision'],
+      ['enrollment', '/mesas-de-examen'],
     ]);
   });
 
@@ -137,9 +137,9 @@ describe('upcomingEvents', () => {
   it('routes exam and closure events to the ADMIN screens', () => {
     const events = upcomingEvents({ boards: [board(1, '2026-11-10')], terms: [term(2, { endDate: '2026-11-12T00:00:00' })], role: 'director' }, NOW);
     expect(events.map((event) => [event.type, event.to])).toEqual([
-      ['exam', '/director/mesas-de-examen'],
-      ['close', '/director/cierres-de-comision'],
-      ['enrollment', '/director/mesas-de-examen'],
+      ['exam', '/mesas-de-examen'],
+      ['close', '/cierres-de-comision'],
+      ['enrollment', '/mesas-de-examen'],
     ]);
   });
 
@@ -168,7 +168,7 @@ describe('upcomingEvents classes for the teacher', () => {
       ['2026-11-05', '18:00 · DM01'],
       ['2026-11-09', '18:00 · DM01'],
     ]);
-    expect(events[0]).toMatchObject({ title: 'Gestión Cultural', to: '/docente/tomar-asistencia' });
+    expect(events[0]).toMatchObject({ title: 'Gestión Cultural', to: '/tomar-asistencia' });
   });
 
   it('skips holidays, closed sections and sections whose term already ended', () => {

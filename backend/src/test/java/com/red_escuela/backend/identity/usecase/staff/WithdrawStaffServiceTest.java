@@ -132,13 +132,13 @@ class WithdrawStaffServiceTest {
     }
 
     @Test
-    void directorCannotWithdrawATeacher() {
-        target(StatusType.ACTIVE, "DOCENTE");
+    void directorWithdrawsATeacher() {
+        Person teacher = target(StatusType.ACTIVE, "DOCENTE");
 
-        assertThatThrownBy(() -> serviceActingAs("DIRECTOR").withdraw(TARGET_ID))
-                .isInstanceOf(PersonNotFoundException.class);
-        verify(sessionRevoker, never()).revokeAllSessions(any());
-        verify(auditTrail, never()).record(any());
+        serviceActingAs("DIRECTOR").withdraw(TARGET_ID);
+
+        assertThat(teacher.getStatus()).isEqualTo(StatusType.INACTIVE);
+        verify(sessionRevoker).revokeAllSessions(teacher);
     }
 
     @Test

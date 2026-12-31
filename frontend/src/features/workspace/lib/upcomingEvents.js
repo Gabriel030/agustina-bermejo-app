@@ -1,3 +1,4 @@
+import { appPath } from '@/lib/appPaths';
 import { TERM_TYPE_LABELS } from '@/features/academic-structure';
 
 const WINDOW_DAYS = 30;
@@ -26,7 +27,7 @@ function dateOnly(value) {
 
 function destinationOf(role, type) {
   const slug = DESTINATIONS_BY_ROLE[role]?.[type];
-  return slug ? `/${role}/${slug}` : null;
+  return slug ? appPath(role, slug) : null;
 }
 
 function examEvents(boards) {

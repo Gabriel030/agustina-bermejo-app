@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useActiveRole } from '@/hooks/useActiveRole';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useAlumnos, useInscripcionesACarrera, useInscripcionesACurso } from '@/features/identity';
 import { currentMonth } from '@/features/billing/discounts/grantForm';
@@ -26,7 +25,6 @@ function enrollmentOptionsOf(programs, courses) {
 }
 
 export function useFeeSimulatorForm() {
-  const { roleBase } = useActiveRole();
   const [query, setQuery] = useState('');
   const [student, setStudent] = useState(null);
   const [enrollmentKeyValue, setEnrollmentKeyValue] = useState('');
@@ -94,7 +92,7 @@ export function useFeeSimulatorForm() {
           setStale(false);
           setResult({
             studentName: studentDisplayName(chosenStudent),
-            invoicesPath: `/${roleBase}/facturacion?alumno=${chosenStudent.id}`,
+            invoicesPath: `/facturacion?alumno=${chosenStudent.id}`,
           });
         },
       },

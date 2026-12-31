@@ -678,22 +678,25 @@ export const handlers = [
   ),
   http.get(`${API}/staff`, () =>
     HttpResponse.json([
-      { id: 31, nombre: 'Marcela', apellido: 'Quiroga', dni: '20111222', email: 'marcela.quiroga@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'mquiroga', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', email: 'julian.ferreyra@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'jferreyra', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 33, nombre: 'Sofía', apellido: 'Paredes', dni: '20111224', email: 'sofia.paredes@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'sparedes', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 34, nombre: 'Tomás', apellido: 'Aguirre', dni: '20111225', email: 'tomas.aguirre@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'taguirre', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 35, nombre: 'Lucía', apellido: 'Benítez', dni: '20111226', email: 'lucia.benitez@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'lbenitez', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
-      { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', role: 'PRECEPTOR', status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 31, nombre: 'Marcela', apellido: 'Quiroga', dni: '20111222', email: 'marcela.quiroga@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'mquiroga', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 32, nombre: 'Julián', apellido: 'Ferreyra', dni: '20111223', email: 'julian.ferreyra@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'jferreyra', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 33, nombre: 'Sofía', apellido: 'Paredes', dni: '20111224', email: 'sofia.paredes@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'sparedes', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 34, nombre: 'Tomás', apellido: 'Aguirre', dni: '20111225', email: 'tomas.aguirre@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'taguirre', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 35, nombre: 'Lucía', apellido: 'Benítez', dni: '20111226', email: 'lucia.benitez@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'lbenitez', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
+      { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
     ]),
+  ),
+  http.get(`${API}/staff/:id/withdraw-impact`, () =>
+    HttpResponse.json({ teachingAssignmentCount: 0, teachingAssignments: [], preceptorAssignmentCount: 0 }),
   ),
   http.get(`${API}/staff/role-change-impact`, ({ request }) => {
     const url = new URL(request.url);
-    const overrides = Object.fromEntries(['fromRole', 'toRole'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name)]));
+    const overrides = Object.fromEntries(['fromRoles', 'toRoles'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name).split(',')]));
     return HttpResponse.json(staffRoleChangeImpact(overrides));
   }),
-  http.put(`${API}/staff/:id/role`, async ({ params, request }) => {
+  http.put(`${API}/staff/:id/roles`, async ({ params, request }) => {
     const body = await request.json().catch(() => ({}));
-    return HttpResponse.json(staffMember({ id: Number(params.id), role: body.role ?? 'PRECEPTOR' }));
+    return HttpResponse.json(staffMember({ id: Number(params.id), roles: body.roles ?? ['PRECEPTOR'] }));
   }),
   http.put(`${API}/cohorts/:id/responsible-preceptors`, async ({ request }) => {
     const body = await request.json().catch(() => ({ responsiblePreceptorIds: [] }));
@@ -890,7 +893,20 @@ export const handlers = [
     HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: null })),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
+  http.get(`${API}/waitlists/programs/:programId`, () => HttpResponse.json({ waiting: 0, sectionIds: [] })),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/me/course-enrollments/:id/withdrawal-requests`, () => HttpResponse.json([])),
+  http.post(`${API}/me/course-enrollments/:id/withdrawal-requests`, ({ params }) =>
+    HttpResponse.json(
+      { id: 1, courseEnrollmentId: Number(params.id), status: 'PENDING', reason: null, requestedAt: '2026-12-30T10:00:00', resolvedAt: null, rejectionReason: null },
+      { status: 201 },
+    ),
+  ),
+  http.post(`${API}/me/course-withdrawal-requests/:id/cancel`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/course-withdrawal-requests`, () => HttpResponse.json([])),
+  http.get(`${API}/course-withdrawal-requests/history`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
+  http.post(`${API}/course-withdrawal-requests/:id/confirm`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/course-withdrawal-requests/:id/reject`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/course-enrollments/:id`, ({ params }) =>
     HttpResponse.json({
       id: Number(params.id),
@@ -970,6 +986,9 @@ export const handlers = [
   http.get(`${API}/me/course-section-evaluation-configs`, () => HttpResponse.json([])),
   http.get(`${API}/course-section-evaluation-configs`, () => HttpResponse.json([])),
   http.get(`${API}/me/section-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/me/section-enrollments/:id/grade-projection`, () =>
+    HttpResponse.json({ state: 'NO_DATA', hasFinal: false, courseworkCount: 0, goals: [] }),
+  ),
   http.post(`${API}/me/section-enrollments/:id/change-section`, async ({ params, request }) => {
     const { newSectionId } = await request.json().catch(() => ({}));
     return HttpResponse.json(sectionEnrollment({ id: Number(params.id), sectionId: newSectionId ?? 1 }));

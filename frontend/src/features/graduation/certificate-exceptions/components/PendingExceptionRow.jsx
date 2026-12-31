@@ -7,7 +7,7 @@ import {
   overdueLabel,
 } from '@/features/graduation/certificate-exceptions/lib/certificateExceptions';
 
-export const DIRECTOR_EXCEPTIONS_PATH = '/director/aprobaciones/excepciones-por-reclamo';
+export const DIRECTOR_EXCEPTIONS_PATH = '/aprobaciones/excepciones-por-reclamo';
 
 export function PendingExceptionRow({ exception, onApprove, onReject }) {
   return (

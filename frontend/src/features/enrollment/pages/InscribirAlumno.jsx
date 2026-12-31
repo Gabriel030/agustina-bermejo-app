@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { GraduationCap } from 'lucide-react';
-import { useActiveRole } from '@/hooks/useActiveRole';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -191,7 +190,7 @@ function CoursePicker({ query, courseId, modulesState, overrides, onCourseChange
   );
 }
 
-function SuccessScreen({ student, offerLabel, waitlisted, rolBase, studentId, auditName }) {
+function SuccessScreen({ student, offerLabel, waitlisted, studentId, auditName }) {
   const navigate = useNavigate();
   return (
     <Card className="flex flex-col items-center gap-3 p-6 text-center">
@@ -203,8 +202,8 @@ function SuccessScreen({ student, offerLabel, waitlisted, rolBase, studentId, au
       {waitlisted && <StatusPill tone="warning">En lista de espera</StatusPill>}
       {auditName && <p className="text-size-12 text-ink-faint">Inscripción registrada por {auditName}</p>}
       <div className="flex flex-wrap justify-center gap-2">
-        <Button variant="outline" onClick={() => navigate(`/${rolBase}/alumnos/nuevo`)}>Dar de alta a otro alumno</Button>
-        <Button variant="primary" onClick={() => navigate(`/${rolBase}/alumnos/${studentId}`)}>Ir al legajo</Button>
+        <Button variant="outline" onClick={() => navigate('/alumnos/nuevo')}>Dar de alta a otro alumno</Button>
+        <Button variant="primary" onClick={() => navigate(`/alumnos/${studentId}`)}>Ir al legajo</Button>
       </div>
     </Card>
   );
@@ -213,7 +212,6 @@ function SuccessScreen({ student, offerLabel, waitlisted, rolBase, studentId, au
 export function InscribirAlumno() {
   const { id } = useParams();
   const { usuario } = useAuth();
-  const { roleBase: rolBase } = useActiveRole();
   const auditName = usuario ? [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') : '';
   const legajo = useLegajoAlumno(id);
   const studentName = legajo.data ? `${legajo.data.nombre} ${legajo.data.apellido}` : '';
@@ -319,7 +317,7 @@ export function InscribirAlumno() {
   }
 
   const pageHeader = {
-    back: { to: `/${rolBase}/alumnos/${id}`, label: 'Volver al legajo' },
+    back: { to: `/alumnos/${id}`, label: 'Volver al legajo' },
     title: studentName ? `Inscribir a ${studentName}` : 'Inscribir alumno',
     description: legajo.data?.dni ? `DNI ${legajo.data.dni}` : undefined,
   };
@@ -327,7 +325,7 @@ export function InscribirAlumno() {
   if (legajo.isError) {
     return (
       <PageContainer>
-        <LoadErrorState error={legajo.error} onRetry={legajo.refetch} resource="el legajo" backTo={`/${rolBase}/alumnos`} backLabel="el padrón" />
+        <LoadErrorState error={legajo.error} onRetry={legajo.refetch} resource="el legajo" backTo={'/alumnos'} backLabel="el padrón" />
       </PageContainer>
     );
   }
@@ -340,7 +338,6 @@ export function InscribirAlumno() {
             student={studentName}
             offerLabel={result.offerLabel}
             waitlisted={result.waitlisted}
-            rolBase={rolBase}
             studentId={id}
             auditName={auditName}
           />

@@ -23,10 +23,10 @@ function renderDetail(id) {
   server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/descuentos/:id" element={<DiscountDefinitionDetailPage />} />
-      <Route path="/:role/descuentos" element={<p>Lista de descuentos</p>} />
+      <Route path="/descuentos/:id" element={<DiscountDefinitionDetailPage />} />
+      <Route path="/descuentos" element={<p>Lista de descuentos</p>} />
     </Routes>,
-    { route: `/${auth.roles[0].toLowerCase()}/descuentos/${id}` },
+    { route: `/descuentos/${id}` },
   );
 }
 

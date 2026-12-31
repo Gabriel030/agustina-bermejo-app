@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,6 +8,9 @@ import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DirectorEgresoDetalle } from '@/features/graduation/pages/DirectorEgresoDetalle';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const API = 'http://localhost:8080';
 
@@ -52,12 +55,12 @@ function renderDetail(id = '3') {
   return renderWithProviders(
     <>
       <Routes>
-        <Route path="/director/aprobaciones/egresos/:id" element={<DirectorEgresoDetalle />} />
-        <Route path="/director/aprobaciones/egresos" element={<div>Bandeja de egresos</div>} />
+        <Route path="/aprobaciones/egresos/:id" element={<DirectorEgresoDetalle />} />
+        <Route path="/aprobaciones/egresos" element={<div>Bandeja de egresos</div>} />
       </Routes>
       <Toaster />
     </>,
-    { route: `/director/aprobaciones/egresos/${id}` },
+    { route: `/aprobaciones/egresos/${id}` },
   );
 }
 

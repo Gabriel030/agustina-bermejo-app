@@ -20,7 +20,6 @@ import { PersonalDataNotice } from '../components/PersonalDataNotice';
 import { NoAccessState } from '../components/NoAccessState';
 import { RecipientsTable } from '../components/RecipientsTable';
 import { WaveNotFound } from '../components/WaveNotFound';
-import { useInvitationsBasePath } from '../hooks/useInvitationsBasePath';
 import { useInvitationWave, useInvitationWaveAccess, useInvitationWaveRecipients, useInvitationWaveSettings } from '../hooks/useInvitationWaves';
 
 const PAGE_SIZE = 10;
@@ -45,7 +44,6 @@ function ExcludedSummary({ byReason }) {
 export function InvitationWavePreviewPage() {
   const { waveId } = useParams();
   const navigate = useNavigate();
-  const basePath = useInvitationsBasePath();
   const access = useInvitationWaveAccess();
   const [tab, setTab] = useState('eligible');
   const [pages, setPages] = useState({ eligible: 1, excluded: 1 });
@@ -73,11 +71,11 @@ export function InvitationWavePreviewPage() {
       </PageContainer>
     );
   }
-  if (waveQuery.error?.code === 'INVITATION_WAVE_NOT_FOUND') return <WaveNotFound error={waveQuery.error} basePath={basePath} />;
+  if (waveQuery.error?.code === 'INVITATION_WAVE_NOT_FOUND') return <WaveNotFound error={waveQuery.error} />;
   if (waveQuery.isError) {
     return (
       <PageContainer>
-        <LoadErrorState error={waveQuery.error} onRetry={waveQuery.refetch} resource="la oleada" backTo={basePath} backLabel="Invitaciones" distinguishForbidden />
+        <LoadErrorState error={waveQuery.error} onRetry={waveQuery.refetch} resource="la oleada" backTo="/invitaciones" backLabel="Invitaciones" distinguishForbidden />
       </PageContainer>
     );
   }
@@ -93,12 +91,12 @@ export function InvitationWavePreviewPage() {
     dailyCap: wave.dailyCap,
     sendWindow: settings.data?.sendWindow,
   });
-  const goToWave = () => navigate(`${basePath}/${wave.id}`);
-  const goToList = () => navigate(basePath);
+  const goToWave = () => navigate(`/invitaciones/${wave.id}`);
+  const goToList = () => navigate('/invitaciones');
 
   return (
     <PageContainer
-        back={{ to: basePath, label: 'Volver a Invitaciones' }}
+        back={{ to: '/invitaciones', label: 'Volver a Invitaciones' }}
         title="Vista previa de la oleada"
         description="Revisá a quién se invita antes de iniciarla."
         action={

@@ -95,6 +95,12 @@ public interface InvoiceRepository extends Repository<Invoice, Long> {
             """, nativeQuery = true)
     List<Long> findInvoiceIdsWithPendingAuthorizationRequest(@Param("invoiceIds") Collection<Long> invoiceIds);
 
+    @Query(value = """
+            select count(*) > 0 from authorization_request_invoice ari join authorization_request ar on ar.id = ari.authorization_request_id
+            where ar.operation_type = 'CANCEL_INVOICES_AFTER_WITHDRAWAL' and ari.invoice_id = :invoiceId
+            """, nativeQuery = true)
+    boolean existsWithdrawalCancellationRequestOfInvoice(@Param("invoiceId") Long invoiceId);
+
     @Query("select i.studentCurrentAccountId from Invoice i where i.id = :invoiceId")
     Optional<Long> findStudentCurrentAccountIdByInvoiceId(@Param("invoiceId") Long invoiceId);
 

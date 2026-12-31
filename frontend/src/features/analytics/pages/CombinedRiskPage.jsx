@@ -9,7 +9,7 @@ import { InfoTip } from '@/components/charts/InfoTip';
 import { DataTable } from '@/components/table/DataTable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { usePrograms, useRoleBasePath } from '@/features/academic-structure';
+import { usePrograms } from '@/features/academic-structure';
 import { useCombinedRisk } from '@/features/analytics/hooks/useCombinedRisk';
 import {
   COMBINED_RISK_PAGE_SIZE,
@@ -28,7 +28,7 @@ const PAGE_HELP = (
   </InfoTip>
 );
 
-function buildColumns(basePath) {
+function buildColumns() {
   return [
     {
       id: 'student',
@@ -39,7 +39,7 @@ function buildColumns(basePath) {
         const item = row.original;
         return (
           <div className="flex min-w-0 flex-col whitespace-normal">
-            <Link to={`${basePath}/alumnos/${item.studentId}`} aria-label={`Ver detalle de ${combinedRiskStudentLabel(item)}`} className="font-bold text-ink hover:underline">
+            <Link to={`/alumnos/${item.studentId}`} aria-label={`Ver detalle de ${combinedRiskStudentLabel(item)}`} className="font-bold text-ink hover:underline">
               {combinedRiskStudentLabel(item)}
             </Link>
             <span className="text-size-12 tabular-nums text-ink-faint">DNI {item.documentNumber}</span>
@@ -99,13 +99,12 @@ function LoadError({ onRetry }) {
 }
 
 export function CombinedRiskPage() {
-  const basePath = useRoleBasePath();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = readCombinedRiskPage(searchParams);
   const risk = useCombinedRisk(filters);
   const { data: programs = [] } = usePrograms();
-  const columns = useMemo(() => buildColumns(basePath), [basePath]);
+  const columns = useMemo(() => buildColumns(), []);
   const facets = useMemo(() => ({ program: programs.map((program) => ({ value: String(program.id), label: program.name })) }), [programs]);
 
   const update = (changes) => setSearchParams(writeCombinedRiskPage({ ...filters, ...changes }), { replace: true });
@@ -149,7 +148,7 @@ export function CombinedRiskPage() {
         facets={facets}
         pagination={{ page: filters.page, totalPages, totalCount: total, pageSize: COMBINED_RISK_PAGE_SIZE }}
         onPageChange={(page) => update({ page })}
-        onRowClick={(item) => navigate(`${basePath}/alumnos/${item.studentId}`)}
+        onRowClick={(item) => navigate(`/alumnos/${item.studentId}`)}
         emptyState={
           filters.programId ? (
             <EmptyState variant="filtered" title="No hay alumnos con este filtro" description="Probá con otra carrera o quitá el filtro." onClearFilters={clearFilters} />

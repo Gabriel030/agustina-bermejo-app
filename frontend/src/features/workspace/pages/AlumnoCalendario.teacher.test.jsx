@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -6,6 +6,8 @@ import { installFixedClock } from '@/test/fixedClock';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { calendarHandler, calendarResponse, classEvent, dueDateEvent, examBoardEvent, holidayEvent } from '@/test/fixtures/studentCalendar';
 import { AlumnoCalendario } from '@/features/workspace/pages/AlumnoCalendario';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const originalMatchMedia = window.matchMedia;
 

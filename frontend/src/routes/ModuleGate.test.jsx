@@ -36,7 +36,7 @@ describe('ModuleGate', () => {
     renderGate();
 
     expect(await screen.findByText('Este módulo no está habilitado en tu instituto')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/administrativo/inicio');
+    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/inicio');
     expect(screen.queryByText('contenido de facturación')).not.toBeInTheDocument();
   });
 

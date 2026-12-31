@@ -10,6 +10,9 @@ import { API, CATALOG, mockOffers } from './discountFixtures';
 import { currentMonth, shiftMonth } from './grantForm';
 import { studentFixture } from '@/test/fixtures/students';
 import { permissionsOf } from '@/test/mocks/rolePermissions';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -48,11 +51,11 @@ function renderGrant(enrollment = 'program-4') {
   server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/alumnos/:id/descuentos/nuevo" element={<GrantDiscountPage />} />
-      <Route path="/:role/alumnos/:id" element={<p>Legajo del alumno</p>} />
-      <Route path="/:role/aprobaciones" element={<p>Bandeja de aprobaciones</p>} />
+      <Route path="/alumnos/:id/descuentos/nuevo" element={<GrantDiscountPage />} />
+      <Route path="/alumnos/:id" element={<p>Legajo del alumno</p>} />
+      <Route path="/aprobaciones" element={<p>Bandeja de aprobaciones</p>} />
     </Routes>,
-    { route: `/${auth.roles[0].toLowerCase()}/alumnos/9/descuentos/nuevo?enrollment=${enrollment}` },
+    { route: `/alumnos/9/descuentos/nuevo?enrollment=${enrollment}` },
   );
 }
 
@@ -247,9 +250,9 @@ describe('GrantDiscountPage', () => {
     server.use(permissionsOf(() => auth.roles));
     renderWithProviders(
       <Routes>
-        <Route path="/:role/alumnos/:id/descuentos/nuevo" element={<GrantDiscountPage />} />
+        <Route path="/alumnos/:id/descuentos/nuevo" element={<GrantDiscountPage />} />
       </Routes>,
-      { route: '/director/alumnos/9/descuentos/nuevo' },
+      { route: '/alumnos/9/descuentos/nuevo' },
     );
     server.use(http.get(`${API}/students/9`, () => HttpResponse.json(studentFixture({ id: 9, nombre: 'Valentina', apellido: 'Suárez' }))));
 

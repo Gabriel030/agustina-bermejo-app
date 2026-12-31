@@ -87,6 +87,12 @@ public interface NotificationDeliveryRepository extends JpaRepository<Notificati
     long lockDailyEmailSendingTurnUntilTransactionEnds(@Param("lockKey") long lockKey);
 
     @Query("""
+            select d from NotificationDelivery d
+            where d.channel = :channel and d.category = :category and d.status in :statuses and d.sentAt >= :from and d.sentAt < :until""")
+    List<NotificationDelivery> findSentBetween(@Param("channel") DeliveryChannel channel, @Param("category") DeliveryCategory category,
+                                               @Param("statuses") List<DeliveryStatus> statuses, @Param("from") Instant from, @Param("until") Instant until);
+
+    @Query("""
             select count(d) from NotificationDelivery d
             where d.channel = :channel and d.category = :category and d.status in :statuses and d.sentAt >= :from and d.sentAt < :until""")
     long countSentBetween(@Param("channel") DeliveryChannel channel, @Param("category") DeliveryCategory category,

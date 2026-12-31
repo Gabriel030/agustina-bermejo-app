@@ -28,7 +28,7 @@ export function PreceptorInicio() {
       upcoming={useUpcomingEvents('preceptor')}
       highlightUrgent={false}
       showNews
-      attention={<ExamBoardsAttentionCard boards={examBoards} to="/preceptor/mesas-de-examen" />}
+      attention={<ExamBoardsAttentionCard boards={examBoards} to="/mesas-de-examen" />}
     />
   );
 }

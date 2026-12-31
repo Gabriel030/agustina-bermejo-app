@@ -25,11 +25,11 @@ function renderForm(mode) {
   server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
-      <Route path={`/:role/descuentos/${path}`} element={<DiscountDefinitionFormPage mode={mode} />} />
-      <Route path="/:role/descuentos" element={<p>Lista de descuentos</p>} />
-      <Route path="/:role/aprobaciones" element={<p>Bandeja de aprobaciones</p>} />
+      <Route path={`/descuentos/${path}`} element={<DiscountDefinitionFormPage mode={mode} />} />
+      <Route path="/descuentos" element={<p>Lista de descuentos</p>} />
+      <Route path="/aprobaciones" element={<p>Bandeja de aprobaciones</p>} />
     </Routes>,
-    { route: `/${auth.roles[0].toLowerCase()}/descuentos/${path}` },
+    { route: `/descuentos/${path}` },
   );
 }
 

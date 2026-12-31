@@ -98,7 +98,7 @@ class StaffControllerTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + token)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("DOCENTE"))
+                .andExpect(jsonPath("$.roles[0]").value("DOCENTE"))
                 .andReturn().getResponse().getContentAsString();
 
         Long personId = objectMapper.readTree(body).get("id").asLong();

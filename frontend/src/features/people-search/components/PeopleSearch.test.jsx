@@ -147,7 +147,7 @@ describe('PeopleSearch', () => {
     mockAccess({ students: true, prospects: false, staff: true });
     mockSearch({
       students: { items: [{ ...JIMENA, firstName: 'Silvia', lastName: 'Doble' }], total: 1 },
-      staff: { items: [{ id: 50, firstName: 'Silvia', lastName: 'Doble', role: 'PRECEPTOR' }], total: 1 },
+      staff: { items: [{ id: 50, firstName: 'Silvia', lastName: 'Doble', roles: ['PRECEPTOR'] }], total: 1 },
     });
     const user = setup();
     await openAndType(user, 'doble');
@@ -160,21 +160,21 @@ describe('PeopleSearch', () => {
     mockAccess({ students: true, prospects: false, staff: true });
     mockSearch({
       students: { items: [LUCIA], total: 1 },
-      staff: { items: [{ id: 50, firstName: 'Marta', lastName: 'Gómez', role: 'DOCENTE' }], total: 1 },
+      staff: { items: [{ id: 50, firstName: 'Marta', lastName: 'Gómez', roles: ['DOCENTE'] }], total: 1 },
     });
     const user = setup();
     await openAndType(user, '38112045');
     await user.click(await screen.findByText('Ramírez, Lucía'));
-    expect(screen.getByTestId('where')).toHaveTextContent('/administrativo/alumnos/11|null');
+    expect(screen.getByTestId('where')).toHaveTextContent('/alumnos/11|null');
   });
 
   it('opensTheStaffFicha', async () => {
     mockAccess({ students: false, prospects: false, staff: true });
-    mockSearch({ staff: { items: [{ id: 50, firstName: 'Marta', lastName: 'Gómez', role: 'DOCENTE' }], total: 1 } });
+    mockSearch({ staff: { items: [{ id: 50, firstName: 'Marta', lastName: 'Gómez', roles: ['DOCENTE'] }], total: 1 } });
     const user = setup();
     await openAndType(user, 'gomez');
     await user.click(await screen.findByText('Gómez, Marta'));
-    expect(screen.getByTestId('where')).toHaveTextContent('/administrativo/personal/50|null');
+    expect(screen.getByTestId('where')).toHaveTextContent('/personal/50|null');
   });
 
   it('seeAllHandsTheTextToTheRosterThroughNavigationStateNotTheUrl', async () => {
@@ -183,7 +183,7 @@ describe('PeopleSearch', () => {
     const user = setup();
     await openAndType(user, '38112045');
     await user.click(await screen.findByText('Ver los 23 alumnos'));
-    expect(screen.getByTestId('where')).toHaveTextContent('/administrativo/alumnos|{"search":"38112045"}');
+    expect(screen.getByTestId('where')).toHaveTextContent('/alumnos|{"search":"38112045"}');
   });
 
   it('opensWithTheKeyboardShortcut', async () => {

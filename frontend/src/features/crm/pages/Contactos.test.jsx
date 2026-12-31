@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,6 +6,9 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { Contactos } from '@/features/crm/pages/Contactos';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('PRECEPTOR'));
 
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: vi.fn(() => false) }));
 
@@ -66,7 +69,7 @@ function respondWith(items, seen = [], seenFacets = []) {
   );
 }
 
-function renderPage(route = '/preceptor/crm/contactos') {
+function renderPage(route = '/crm/contactos') {
   return renderWithProviders(<Contactos />, { route });
 }
 
@@ -99,7 +102,7 @@ describe('Contactos', () => {
     const seen = [];
     const seenFacets = [];
     respondWith([callContact], seen, seenFacets);
-    renderPage('/preceptor/crm/contactos?f_type=CALL,VISIT&f_author=7,none&f_note=programa&f_createdAt_from=2026-12-01&f_createdAt_to=2026-12-31');
+    renderPage('/crm/contactos?f_type=CALL,VISIT&f_author=7,none&f_note=programa&f_createdAt_from=2026-12-01&f_createdAt_to=2026-12-31');
 
     await screen.findByText('Pidió el programa de la carrera');
 
@@ -128,7 +131,7 @@ describe('Contactos', () => {
   it('offers to clear the filters when nothing matches', async () => {
     const seen = [];
     respondWith([], seen);
-    renderPage('/preceptor/crm/contactos?f_type=VISIT');
+    renderPage('/crm/contactos?f_type=VISIT');
 
     expect(await screen.findByText('Ningún contacto coincide')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar todos los filtros' }));
@@ -138,7 +141,7 @@ describe('Contactos', () => {
 
   it('offers to clear the search when it matches nothing', async () => {
     respondWith([]);
-    renderPage('/preceptor/crm/contactos?q=zzz');
+    renderPage('/crm/contactos?q=zzz');
 
     expect(await screen.findByText('Ningún contacto coincide')).toBeInTheDocument();
   });
@@ -147,10 +150,10 @@ describe('Contactos', () => {
     respondWith([callContact]);
     renderWithProviders(
       <Routes>
-        <Route path="/preceptor/crm/contactos" element={<Contactos />} />
-        <Route path="/preceptor/crm/interesados" element={<Where />} />
+        <Route path="/crm/contactos" element={<Contactos />} />
+        <Route path="/crm/interesados" element={<Where />} />
       </Routes>,
-      { route: '/preceptor/crm/contactos' },
+      { route: '/crm/contactos' },
     );
 
     await userEvent.click((await screen.findByText('Pidió el programa de la carrera')).closest('tr'));

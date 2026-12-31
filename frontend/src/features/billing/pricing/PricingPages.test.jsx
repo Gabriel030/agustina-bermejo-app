@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,6 +8,9 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { NewPriceVersionPage } from './NewPriceVersionPage';
 import { PricesPage } from './PricesPage';
 import { permissionsOf } from '@/test/mocks/rolePermissions';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const API = 'http://localhost:8080';
 
@@ -121,7 +124,7 @@ describe('PricesPage', () => {
     server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     const link = await screen.findByRole('link', { name: 'Revisar propuesta' });
-    expect(link).toHaveAttribute('href', '/director/aprobaciones/facturacion');
+    expect(link).toHaveAttribute('href', '/aprobaciones/facturacion');
   });
 
   it('offers to schedule a change on rows without a proposal', async () => {
@@ -131,7 +134,7 @@ describe('PricesPage', () => {
     server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<PricesPage />);
     const link = await screen.findByRole('link', { name: 'Programar cambio' });
-    expect(link).toHaveAttribute('href', '/director/precios/2/nueva-version');
+    expect(link).toHaveAttribute('href', '/precios/2/nueva-version');
   });
 
   it('shows the empty state when there are no prices', async () => {
@@ -147,10 +150,10 @@ describe('NewPriceVersionPage', () => {
     server.use(permissionsOf(() => auth.roles));
     return renderWithProviders(
       <Routes>
-        <Route path="/director/precios/:priceId/nueva-version" element={<NewPriceVersionPage />} />
-        <Route path="/director/precios/:priceId" element={<p>Detalle</p>} />
+        <Route path="/precios/:priceId/nueva-version" element={<NewPriceVersionPage />} />
+        <Route path="/precios/:priceId" element={<p>Detalle</p>} />
       </Routes>,
-      { route: '/director/precios/1/nueva-version' },
+      { route: '/precios/1/nueva-version' },
     );
   }
 

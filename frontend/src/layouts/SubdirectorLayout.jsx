@@ -4,7 +4,7 @@ import { menuItemsFor } from '@/routes/roleMenu';
 import { useVisibleMenuItems } from '@/routes/useVisibleMenuItems';
 
 const ITEMS = menuItemsFor('subdirector');
-const APPROVALS_TO = '/subdirector/aprobaciones';
+const APPROVALS_TO = '/aprobaciones';
 
 export function SubdirectorLayout() {
   const items = useVisibleMenuItems('subdirector', ITEMS);

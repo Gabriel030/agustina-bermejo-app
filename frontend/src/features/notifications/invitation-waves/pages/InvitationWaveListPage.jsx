@@ -11,7 +11,6 @@ import { WAVE_STATUS } from '../lib/invitationWaveLabels';
 import { NoAccessState } from '../components/NoAccessState';
 import { TemporaryPasswordSettingsCard } from '../components/TemporaryPasswordSettingsCard';
 import { WaveStatusPill } from '../components/WaveStatusPill';
-import { useInvitationsBasePath } from '../hooks/useInvitationsBasePath';
 import { useInvitationWaveAccess, useInvitationWaves } from '../hooks/useInvitationWaves';
 
 const LIST_SIZE = 200;
@@ -24,14 +23,14 @@ function matchesSearch(wave, search) {
   return `${wave.name} ${wave.importBatchName ?? ''}`.toLowerCase().includes(term);
 }
 
-function buildColumns(basePath) {
+function buildColumns() {
   return [
     {
       id: 'name',
       header: 'Oleada',
       accessorFn: (wave) => wave.name,
       cell: ({ row }) => (
-        <Link to={`${basePath}/${row.original.id}`} className="font-semibold text-ink underline-offset-2 hover:underline">
+        <Link to={`/invitaciones/${row.original.id}`} className="font-semibold text-ink underline-offset-2 hover:underline">
           {row.original.name}
         </Link>
       ),
@@ -81,10 +80,10 @@ function buildColumns(basePath) {
   ];
 }
 
-function NewWaveButton({ basePath }) {
+function NewWaveButton() {
   return (
     <Button asChild variant="primary" className="h-11 w-full md:h-10 md:w-auto">
-      <Link to={`${basePath}/nueva`}>
+      <Link to={'/invitaciones/nueva'}>
         <Plus aria-hidden="true" />
         Nueva oleada
       </Link>
@@ -94,11 +93,10 @@ function NewWaveButton({ basePath }) {
 
 export function InvitationWaveListPage() {
   const navigate = useNavigate();
-  const basePath = useInvitationsBasePath();
   const access = useInvitationWaveAccess();
   const [search, setSearch] = useState('');
   const query = useInvitationWaves({ page: 1, size: LIST_SIZE, enabled: access.read });
-  const columns = useMemo(() => buildColumns(basePath), [basePath]);
+  const columns = useMemo(() => buildColumns(), []);
   const forbidden = !access.read || query.error?.status === 403;
   const { deny, read } = access;
 
@@ -130,7 +128,7 @@ export function InvitationWaveListPage() {
   );
 
   return (
-    <PageContainer title="Invitaciones" description={description} action={access.manage ? <NewWaveButton basePath={basePath} /> : null}>
+    <PageContainer title="Invitaciones" description={description} action={access.manage ? <NewWaveButton /> : null}>
       <TemporaryPasswordSettingsCard access={access} />
       <Buscador value={search} onChange={setSearch} placeholder="Buscar oleada o lote" ariaLabel="Buscar oleada o lote" />
       <DataTable
@@ -142,7 +140,7 @@ export function InvitationWaveListPage() {
         onRetry={query.refetch}
         errorMessage="No pudimos cargar las oleadas."
         initialSorting={[{ id: 'createdAt', desc: true }]}
-        onRowClick={(wave) => navigate(`${basePath}/${wave.id}`)}
+        onRowClick={(wave) => navigate(`/invitaciones/${wave.id}`)}
         minWidth={820}
         caption="Oleadas de invitación"
         emptyState={emptyState}

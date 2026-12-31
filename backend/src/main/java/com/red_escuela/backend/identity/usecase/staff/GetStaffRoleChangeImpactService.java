@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.usecase.staff;
 
+import java.util.List;
 import com.red_escuela.backend.identity.dto.StaffRoleChangeImpactResponse;
 import com.red_escuela.backend.identity.service.StaffRoleChangeImpactReader;
 import com.red_escuela.backend.shared.UseCase;
@@ -13,7 +14,7 @@ public class GetStaffRoleChangeImpactService implements GetStaffRoleChangeImpact
     }
 
     @Override
-    public StaffRoleChangeImpactResponse get(String fromRole, String toRole, Long personId) {
-        return staffRoleChangeImpactReader.read(fromRole, toRole, personId);
+    public StaffRoleChangeImpactResponse get(List<String> fromRoles, List<String> toRoles, Long personId) {
+        return staffRoleChangeImpactReader.read(fromRoles, toRoles, personId);
     }
 }

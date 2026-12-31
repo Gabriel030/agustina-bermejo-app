@@ -18,6 +18,9 @@ import {
   mockClosureSheetEndpoints,
 } from '@/test/fixtures/closureSheet';
 import { StaffClosureSheet } from './StaffClosureSheet';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('ADMINISTRATIVO'));
 
 const API = 'http://localhost:8080';
 
@@ -31,9 +34,9 @@ function renderSheet(role, sheet = closureSheet()) {
   mockClosureSheetEndpoints(server, sheet);
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/cierre-de-comision/:sectionId" element={<StaffClosureSheet role={role} />} />
+      <Route path="/cierre-de-comision/:sectionId" element={<StaffClosureSheet role={role} />} />
     </Routes>,
-    { route: `/${role}/cierre-de-comision/7` },
+    { route: `/cierre-de-comision/7` },
   );
 }
 
@@ -51,7 +54,7 @@ describe('StaffClosureSheet', () => {
   it('offersTheSharedBackLinkToTheClosuresList', async () => {
     renderSheet('director', confirmedSheet());
 
-    expect(await screen.findByRole('link', { name: 'Volver a Cierres de comisión' })).toHaveAttribute('href', '/director/cierres-de-comision');
+    expect(await screen.findByRole('link', { name: 'Volver a Cierres de comisión' })).toHaveAttribute('href', '/cierres-de-comision');
   });
 
   it('showsMissingDocumentsAndNoTeacherActionsForPreceptor', async () => {
@@ -286,10 +289,11 @@ it('marksClosingWithoutTeacherConfirmationWhenTheTeacherDidNotConfirm', async ()
     }
 
     it.each(['preceptor', 'administrativo', 'director'])('linksToTheClassBookOfTheSectionFor%s', async (role) => {
+    writeTabRole(role.toUpperCase());
       mockPermissions(['attendance.read_section']);
       renderSheet(role, confirmedSheet());
 
-      expect(await screen.findByRole('link', { name: 'Libro de temas' })).toHaveAttribute('href', `/${role}/libro-de-temas/7`);
+      expect(await screen.findByRole('link', { name: 'Libro de temas' })).toHaveAttribute('href', `/libro-de-temas/7`);
     });
 
     it('keepsTheCourseTypeInTheClassBookLink', async () => {
@@ -297,12 +301,12 @@ it('marksClosingWithoutTeacherConfirmationWhenTheTeacherDidNotConfirm', async ()
       mockClosureSheetEndpoints(server, confirmedSheet(), { kind: 'course' });
       renderWithProviders(
         <Routes>
-          <Route path="/:role/cierre-de-comision/:sectionId" element={<StaffClosureSheet role="administrativo" />} />
+          <Route path="/cierre-de-comision/:sectionId" element={<StaffClosureSheet role="administrativo" />} />
         </Routes>,
-        { route: '/administrativo/cierre-de-comision/7?type=COURSE' },
+        { route: '/cierre-de-comision/7?type=COURSE' },
       );
 
-      expect(await screen.findByRole('link', { name: 'Libro de temas' })).toHaveAttribute('href', '/administrativo/libro-de-temas/7?type=COURSE');
+      expect(await screen.findByRole('link', { name: 'Libro de temas' })).toHaveAttribute('href', '/libro-de-temas/7?type=COURSE');
     });
 
     it('hidesTheClassBookLinkWithoutPermissionToReadTheSection', async () => {

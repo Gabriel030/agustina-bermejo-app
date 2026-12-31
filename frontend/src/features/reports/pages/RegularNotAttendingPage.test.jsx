@@ -9,6 +9,8 @@ import { regularNotAttending } from '@/test/fixtures/reports';
 import { PLAN_VERSIONS } from '@/test/fixtures/curriculumPlans';
 import { RegularNotAttendingPage } from '@/features/reports/pages/RegularNotAttendingPage';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 const ROUTE = '/administrativo/reportes/regulares-sin-cursar?programId=9&planId=12';
 const ALL_CODES = ['reports.read_regular_not_attending', 'reports.export', 'identity.export_personal_data'];

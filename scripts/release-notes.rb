@@ -214,6 +214,7 @@ module ReleaseNotes
       case command
       when 'check' then check(argv)
       when 'compile' then compile(argv)
+      when 'compiled' then compiled
       when 'missing' then missing(argv)
       when 'pr-check' then pr_check(argv)
       else usage
@@ -226,7 +227,7 @@ module ReleaseNotes
     private
 
     def usage
-      warn "uso: scripts/release-notes.rb check [archivos] | compile <n> --date AAAA-MM-DD | missing --since <sha> [--until <ref>] | pr-check --title T --labels a,b --changes archivo"
+      warn "uso: scripts/release-notes.rb check [archivos] | compile <n> --date AAAA-MM-DD | compiled | missing --since <sha> [--until <ref>] | pr-check --title T --labels a,b --changes archivo"
       2
     end
 
@@ -245,6 +246,14 @@ module ReleaseNotes
       raise Failure, 'compile necesita <n> y --date AAAA-MM-DD' unless release.to_s.match?(/\A\d+\z/) && date.to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/)
       Compiler.new(@root).compile(release.to_i, date).messages.each { |line| puts line }
       0
+    end
+
+    def compiled
+      pending = Dir.glob(File.join(@root, FRAGMENTS, '*.md')).map { |path| File.basename(path) }.sort
+      return 0 if pending.empty?
+      warn "Quedan #{pending.size} novedades sin compilar: #{pending.join(', ')}. " \
+        "Corré scripts/release-notes.rb compile <n> --date AAAA-MM-DD en develop y actualizá el release."
+      1
     end
 
     def missing(argv)

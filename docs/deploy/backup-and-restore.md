@@ -8,8 +8,8 @@ Los comandos de este documento son los de `deploy/backup/scripts/`. Si cambian l
 
 | Concepto | Valor |
 |---|---|
-| Frecuencia | Cada 4 h (`BACKUP_SCHEDULE=0 */4 * * *`). Dentro del día en curso se conservan todos (tier INTRADAY) |
-| RPO | Hasta 4 h (`BACKUP_TARGET_RPO_HOURS=4`) |
+| Frecuencia | Cada 1 h (`BACKUP_SCHEDULE=0 * * * *`). Dentro del día en curso se conservan todos (tier INTRADAY) |
+| RPO | Hasta 1 h (`BACKUP_TARGET_RPO_HOURS=1`) |
 | Retención diaria | Último backup de cada día, últimos 7 días (`BACKUP_KEEP_DAILY=7`) |
 | Retención semanal | Último backup de cada semana, últimas 4 semanas (`BACKUP_KEEP_WEEKLY=4`) |
 | Retención trimestral | Último backup de cada trimestre, sin vencimiento (`BACKUP_KEEP_QUARTERLY=0`) |
@@ -36,6 +36,20 @@ Antes de rotar se elige cada tier con `select-expired.awk`:
 - **DAILY**, **WEEKLY** y **QUARTERLY**: el último backup de cada día, semana y trimestre, según la retención de la tabla.
 
 Lo que no entra en ningún tier se borra.
+
+## Dimensionado del disco
+
+Con un backup por hora, el nivel INTRADAY llega a 24 corridas por día, y cada corrida guarda el dump y una copia completa de `app_data`.
+
+Espacio a reservar en `BACKUP_DIR`, con `D` = tamaño de un dump y `A` = tamaño de un `abfiles_*` (medirlos sobre una copia real con `ls -lh "$BACKUP_DIR"`):
+
+`(24 + 6 + 3 + 4 × años) × (D + A)`
+
+Los 24 son el día en curso, los 6 los días anteriores, los 3 las semanas anteriores y el último término los trimestrales, que no vencen. A eso se suman las copias pre-release y margen para que el disco no baje del umbral de alerta. Con 50 MB de dump y 500 MB de archivos, solo el día en curso ocupa unos 13 GB.
+
+Si no alcanza, se puede espaciar `BACKUP_SCHEDULE` y subir en la misma medida `BACKUP_TARGET_RPO_HOURS` y `BACKUP_MAX_AGE_HOURS`. Con S3 activado, cada corrida también sube el par completo.
+
+Si una corrida sigue en curso cuando empieza la siguiente, la nueva se omite.
 
 ## Custodia de la clave `age`
 
@@ -87,7 +101,7 @@ Checklist previo a release (verificar antes de `dc up -d --build`):
 - [ ] `BROADCAST_UNSUBSCRIBE_SECRET` definido en `deploy/.env` y distinto de `JWT_SECRET`. Sin él el backend no arranca en prod ni en staging.
 - [ ] `POSTGRES_PASSWORD`, `JWT_SECRET` y `BACKUP_S3_*` (si aplica) no cambiaron sin querer.
 - [ ] El PR del release dice qué migraciones trae y si alguna es destructiva.
-- [ ] `GET /backups/status` muestra el último backup de menos de 4 h y `consecutiveFailures` en 0.
+- [ ] `GET /backups/status` muestra el último backup de menos de 1 h y `consecutiveFailures` en 0.
 - [ ] Último resultado de la prueba semanal `PASSED`.
 
 ## Restaurar paso a paso
@@ -193,7 +207,7 @@ Hacerlo en una fecha fija de cada trimestre, en un servidor de prueba o en stagi
 - `GET /backups/status`: pantalla de solo lectura para `DIRECTOR` y `PLATFORM_ADMIN`. Lee `status.json`.
 - `deploy/backup/scripts/status.sh` regenera `status.json` (lo corre `pre-release.sh`).
 - Alertas por webhook y/o Telegram (`ALERT_WEBHOOK_URL`, `ALERT_TELEGRAM_BOT_TOKEN` + `ALERT_TELEGRAM_CHAT_ID`) para fallas de backup, dump dañado, prueba de restauración fallida y disco bajo.
-- Revisión diaria de antigüedad (`BACKUP_FRESHNESS_SCHEDULE`, `30 9 * * *`): alerta si el último backup supera `BACKUP_MAX_AGE_HOURS` (5 h por defecto, mayor que el intervalo de 4 h).
+- Revisión diaria de antigüedad (`BACKUP_FRESHNESS_SCHEDULE`, `30 9 * * *`): alerta si el último backup supera `BACKUP_MAX_AGE_HOURS` (2 h por defecto, mayor que el intervalo de 1 h).
 - `BACKUP_HEARTBEAT_URL` (opcional, por ejemplo healthchecks.io): ping tras cada backup exitoso. Avisa si el servidor entero deja de responder.
 
 ## Variables
@@ -202,17 +216,17 @@ Las que usan los scripts. Están en `deploy/.env.example`.
 
 | Variable | Default | Descripción |
 |---|---|---|
-| `BACKUP_SCHEDULE` | `0 */4 * * *` | Cron del backup |
+| `BACKUP_SCHEDULE` | `0 * * * *` | Cron del backup |
 | `BACKUP_RESTORE_TEST_SCHEDULE` | `0 5 * * 0` | Cron de la prueba semanal |
 | `BACKUP_FRESHNESS_SCHEDULE` | `30 9 * * *` | Cron de la revisión de antigüedad |
 | `BACKUP_TZ` | `America/Argentina/Buenos_Aires` | Zona horaria de los crons |
 | `BACKUP_DIR` | `backup_data` (volumen) | Ruta absoluta del segundo disco del host |
 | `BACKUP_PGHOST` / `BACKUP_PGPORT` | `postgres` / `5432` | Dónde está Postgres |
 | `BACKUP_RUN_ON_START` | `false` | Hace un backup al arrancar el contenedor |
-| `BACKUP_TARGET_RPO_HOURS` | `4` | RPO objetivo que muestra el estado |
+| `BACKUP_TARGET_RPO_HOURS` | `1` | RPO objetivo que muestra el estado |
 | `BACKUP_ALLOW_EMPTY_DATA` | `false` | Permite backup con `app_data` vacío (solo en una instalación nueva) |
 | `BACKUP_ORPHAN_HOURS` | `6` | Antigüedad a partir de la que se borra un archivo de archivos (`abfiles_*`) sin su dump asociado |
-| `BACKUP_MAX_AGE_HOURS` | `5` | Antigüedad máxima aceptable del último backup |
+| `BACKUP_MAX_AGE_HOURS` | `2` | Antigüedad máxima aceptable del último backup |
 | `BACKUP_KEEP_DAILY` / `_WEEKLY` / `_QUARTERLY` | `7` / `4` / `0` | Retención (`0` en trimestral = sin vencimiento) |
 | `BACKUP_AGE_RECIPIENT` | vacío | Clave pública `age1...` para cifrar |
 | `BACKUP_HEARTBEAT_URL` | vacío | Ping tras cada backup exitoso |

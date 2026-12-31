@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,6 +8,11 @@ import { Route, Routes } from 'react-router-dom';
 import { CursoWizard } from './CursoWizard';
 import { termFixture } from '@/test/fixtures/terms';
 import { takeContractDeviations } from '@/test/contract/withContract';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 
@@ -129,10 +134,10 @@ describe('CursoWizard', () => {
     mockTerms();
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/cursos/nueva" element={<CursoWizard />} />
-        <Route path="/director/oferta-academica/cursos/:id" element={<div>Detalle del curso en oferta</div>} />
+        <Route path="/gestion-academica/cursos/nueva" element={<CursoWizard />} />
+        <Route path="/oferta-academica/cursos/:id" element={<div>Detalle del curso en oferta</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/cursos/nueva' },
+      { route: '/gestion-academica/cursos/nueva' },
     );
     await completeCourseFirstStep(user);
     await user.type(await screen.findByPlaceholderText('Ej. 3'), '3');
@@ -172,9 +177,9 @@ describe('CursoWizard', () => {
 
   it('offers the director a way back to the academic offer', async () => {
     mockTerms();
-    renderWithProviders(<CursoWizard />, { route: '/director/gestion-academica/cursos/nueva' });
+    renderWithProviders(<CursoWizard />, { route: '/gestion-academica/cursos/nueva' });
 
-    expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/director/oferta-academica?tab=cursos');
+    expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/oferta-academica?tab=cursos');
   });
 
   it('sends the chosen responsible preceptors when creating the course', async () => {
@@ -195,5 +200,51 @@ describe('CursoWizard', () => {
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].responsiblePreceptorIds).toEqual([31]);
     takeContractDeviations();
+  });
+
+  it('sends the sheet texts trimmed when they are filled in', async () => {
+    const user = userEvent.setup();
+    mockTerms();
+    const requests = [];
+    server.use(
+      http.post(`${API}/courses`, async ({ request }) => {
+        requests.push(await request.json());
+        return HttpResponse.json({ id: 9 }, { status: 201 });
+      }),
+    );
+    renderWithProviders(<CursoWizard />);
+    await completeCourseFirstStep(user);
+    await user.type(await screen.findByLabelText(/Duración \(meses\)/), '3');
+    await user.type(screen.getByLabelText(/^Título que otorga/), '  Operador Contable ');
+    await user.type(screen.getByLabelText(/^A quién va dirigido y qué se aprende/), 'Para quienes recién empiezan');
+    await user.type(screen.getByLabelText(/^Requisitos de admisión/), 'Secundario completo');
+    await user.click(screen.getByRole('button', { name: 'Crear curso' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0].awardedTitle).toBe('Operador Contable');
+    expect(requests[0].audienceAndOutcomes).toBe('Para quienes recién empiezan');
+    expect(requests[0].admissionRequirements).toBe('Secundario completo');
+    takeContractDeviations();
+  });
+
+  it('does not send the sheet texts when they are left empty', async () => {
+    const user = userEvent.setup();
+    mockTerms();
+    const requests = [];
+    server.use(
+      http.post(`${API}/courses`, async ({ request }) => {
+        requests.push(await request.json());
+        return HttpResponse.json({ id: 9 }, { status: 201 });
+      }),
+    );
+    renderWithProviders(<CursoWizard />);
+    await completeCourseFirstStep(user);
+    await user.type(await screen.findByLabelText(/Duración \(meses\)/), '3');
+    await user.click(screen.getByRole('button', { name: 'Crear curso' }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(requests[0]).not.toHaveProperty('awardedTitle');
+    expect(requests[0]).not.toHaveProperty('audienceAndOutcomes');
+    expect(requests[0]).not.toHaveProperty('admissionRequirements');
   });
 });

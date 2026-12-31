@@ -73,7 +73,8 @@ public class ProgramGraduationSource implements GraduationSource {
     @Override
     public CertificateSnapshot snapshotOf(Long enrollmentId) {
         ProgramEnrollment enrollment = programEnrollmentFinder.requireById(enrollmentId);
-        return snapshotFactory.create(enrollment.getStudent(), "la carrera", enrollment.getProgram().getName(),
+        return snapshotFactory.create(enrollment.getStudent(), "la carrera",
+                GraduationSnapshotFactory.titleNameOf(enrollment.getProgram().getAwardedTitle(), enrollment.getProgram().getName()),
                 null, enrollment.getPlan().getTotalHoursRequired(), enrollment.getCompletionDate().toLocalDate());
     }
 

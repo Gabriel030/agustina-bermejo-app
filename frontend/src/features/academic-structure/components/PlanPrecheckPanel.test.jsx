@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { render as baseRender, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { PlanPrecheckPanel } from '@/features/academic-structure/components/PlanPrecheckPanel';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
+const render = (element) => baseRender(element, { wrapper: MemoryRouter });
 
 const precheck = {
   planId: 3,

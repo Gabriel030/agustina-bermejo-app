@@ -15,7 +15,7 @@ import { SkipToContent } from '@/components/SkipToContent';
 import { SystemBar } from '@/pwa/SystemBar';
 import { LegalNoticeBanner, PasskeyOfferBanner } from '@/features/identity';
 import { useAuth } from '@/context/AuthContext';
-import { readLastRole } from '@/lib/activeRole';
+import { readLastRole, readTabRole, roleOfSegment } from '@/lib/activeRole';
 import { VersionLabel } from '@/components/VersionLabel';
 import { PrimerosPasosProvider } from '@/features/onboarding';
 import { FeedbackTab } from '@/features/feedback';
@@ -72,7 +72,7 @@ export function RoleShell({ titulo, items, groups, approvalsTo, topNav = false, 
   const { usuario } = useAuth();
   const isDirector = Boolean(usuario?.roles?.includes('DIRECTOR'));
   const [arrivedFromOtherRole] = useState(() => {
-    const segment = location.pathname.split('/')[1]?.toUpperCase();
+    const segment = (roleOfSegment(location.pathname.split('/')[1]) ?? readTabRole());
     const lastRole = usuario ? readLastRole(usuario.id) : null;
     return Boolean(lastRole) && lastRole !== segment;
   });

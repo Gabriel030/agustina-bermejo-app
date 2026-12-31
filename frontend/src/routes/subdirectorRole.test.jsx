@@ -109,7 +109,7 @@ describe('SUBDIRECTOR inherits ADMINISTRATIVO', () => {
 
 describe('who can be assigned in the staff form', () => {
   it('lets the Director create administrativo and subdirector', () => {
-    expect(manageableStaffRoles(['DIRECTOR'])).toEqual(['ADMINISTRATIVO', 'SUBDIRECTOR']);
+    expect(manageableStaffRoles(['DIRECTOR'])).toEqual(['DOCENTE', 'PRECEPTOR', 'ADMINISTRATIVO', 'SUBDIRECTOR']);
   });
 
   it('lets a subdirector create only docente and preceptor, never subdirector or director', () => {

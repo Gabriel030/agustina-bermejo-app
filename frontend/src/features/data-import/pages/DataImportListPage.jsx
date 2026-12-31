@@ -21,7 +21,7 @@ import {
   batchTemplateLabels,
 } from '../importLabels';
 
-const BASE_PATH = '/director/importacion-inicial';
+const BASE_PATH = '/importacion-inicial';
 const EMPTY = <span className="text-ink-faint">—</span>;
 
 function matchesSearch(batch, text) {

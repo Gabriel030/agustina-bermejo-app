@@ -65,3 +65,11 @@ export function useEvaluationDatesOfSubject(sectionEnrollmentId) {
     enabled: !!sectionEnrollmentId,
   });
 }
+
+export function useGradeProjection(sectionEnrollmentId) {
+  return useQuery({
+    queryKey: ['me', 'section-enrollments', sectionEnrollmentId, 'grade-projection'],
+    queryFn: () => apiFetch(`/me/section-enrollments/${sectionEnrollmentId}/grade-projection`),
+    enabled: !!sectionEnrollmentId,
+  });
+}

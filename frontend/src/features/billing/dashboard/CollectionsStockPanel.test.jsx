@@ -8,6 +8,8 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { FinancialDashboardPage } from './FinancialDashboardPage';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 vi.mock('recharts', async (importOriginal) => {
   const original = await importOriginal();
   return { ...original, ResponsiveContainer: ({ children }) => cloneElement(children, { width: 640, height: 260 }) };
@@ -185,7 +187,7 @@ describe('collections stock panel', () => {
     const open = within(card).getAllByRole('button', { name: /^Ver en Cobranza:/ });
     await userEvent.click(open.at(-1));
 
-    expect(await screen.findByTestId('place')).toHaveTextContent('/director/facturacion?tab=para-contactar');
+    expect(await screen.findByTestId('place')).toHaveTextContent('/facturacion?tab=para-contactar');
   });
 
   it('opens the collections page of the administrative role under its own prefix', async () => {
@@ -195,6 +197,6 @@ describe('collections stock panel', () => {
     const card = await openStockTable();
     await userEvent.click(within(card).getAllByRole('button', { name: /^Ver en Cobranza:/ }).at(-1));
 
-    expect(await screen.findByTestId('place')).toHaveTextContent('/administrativo/facturacion?tab=para-contactar');
+    expect(await screen.findByTestId('place')).toHaveTextContent('/facturacion?tab=para-contactar');
   });
 });

@@ -15,6 +15,8 @@ import com.red_escuela.backend.graduation.entity.GraduationRequest;
 import com.red_escuela.backend.graduation.entity.GraduationRequestStatus;
 import com.red_escuela.backend.graduation.exception.GraduationCertificateReviewRequiredException;
 import com.red_escuela.backend.graduation.repository.GraduationRequestRepository;
+import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.entity.Program;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -30,7 +32,10 @@ import java.time.ZoneOffset;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -194,5 +199,55 @@ class GraduationSourceTest {
     @Test
     void courseSourceHasNoImportedRegistryNumber() {
         assertThat(courseSource.importedRegistryNumberOf(5L)).isEmpty();
+    }
+
+    private void snapshotOfProgram(String name, String awardedTitle) {
+        ProgramEnrollment enrollment = program(ProgramEnrollmentStatus.COMPLETED);
+        Program program = new Program();
+        program.setName(name);
+        program.setAwardedTitle(awardedTitle);
+        enrollment.setProgram(program);
+        com.red_escuela.backend.academicstructure.entity.CurriculumPlan plan = new com.red_escuela.backend.academicstructure.entity.CurriculumPlan();
+        plan.setTotalHoursRequired(100);
+        enrollment.setPlan(plan);
+        programSource.snapshotOf(1L);
+    }
+
+    private void snapshotOfCourse(String name, String awardedTitle) {
+        course(EnrollmentStatus.IN_PROGRESS, new CourseSectionOutcomeView(3, 3, LocalDate.of(2026, 7, 1)));
+        CourseEnrollment enrollment = courseFinder.requireById(2L);
+        Course course = new Course();
+        course.setName(name);
+        course.setAwardedTitle(awardedTitle);
+        enrollment.setCourse(course);
+        courseSource.snapshotOf(2L);
+    }
+
+    @Test
+    void programCertificateUsesTheAwardedTitleWhenThereIsOne() {
+        snapshotOfProgram("Tecnicatura en Gestión", "  Técnico Superior en Gestión ");
+
+        verify(snapshotFactory).create(any(), eq("la carrera"), eq("Técnico Superior en Gestión"), any(), any(), any());
+    }
+
+    @Test
+    void programCertificateFallsBackToTheNameWithoutAwardedTitle() {
+        snapshotOfProgram("Tecnicatura en Gestión", "   ");
+
+        verify(snapshotFactory).create(any(), eq("la carrera"), eq("Tecnicatura en Gestión"), any(), any(), any());
+    }
+
+    @Test
+    void courseCertificateUsesTheAwardedTitleWhenThereIsOne() {
+        snapshotOfCourse("Contabilidad básica", "Operador Contable");
+
+        verify(snapshotFactory).create(any(), eq("el curso"), eq("Operador Contable"), any(), any(), any());
+    }
+
+    @Test
+    void courseCertificateFallsBackToTheNameWithoutAwardedTitle() {
+        snapshotOfCourse("Contabilidad básica", null);
+
+        verify(snapshotFactory).create(any(), eq("el curso"), eq("Contabilidad básica"), any(), any(), any());
     }
 }

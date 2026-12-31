@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { DonutChart } from '@/components/charts';
 import { StatusPill } from '@/components/StatusPill';
 import { useMonthlyMetric } from '@/features/billing/hooks/useMonthlyMetric';
@@ -15,7 +15,6 @@ export function SnapshotDonutPanel({ panel, filters, month }) {
   const unavailable = metric && !metric.available ? panel.unavailableText : undefined;
   const built = useMemo(() => (metric?.available ? panel.build(metric, month) : null), [panel, metric, month]);
   const navigate = useNavigate();
-  const rolePrefix = useLocation().pathname.split('/')[1];
   const drilldown = panel.drilldown;
 
   return (
@@ -45,7 +44,7 @@ export function SnapshotDonutPanel({ panel, filters, month }) {
       unavailableText={unavailable}
       emptyTitle={panel.emptyTitle}
       emptyDescription={panel.emptyDescription}
-      onRowOpen={drilldown ? () => navigate(`/${rolePrefix}/${drilldown.path}`) : undefined}
+      onRowOpen={drilldown ? () => navigate(`/${drilldown.path}`) : undefined}
       openLabel={drilldown?.label}
     />
   );

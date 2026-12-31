@@ -224,8 +224,8 @@ describe('StaffRegularCertificates', () => {
     await screen.findByText('Valentina Suárez');
     await userEvent.click(screen.getByRole('button', { name: /Ver resumen/ }));
 
-    expect(await screen.findByRole('link', { name: /Ver asistencia/ })).toHaveAttribute('href', '/director/alumnos/9?view=academico');
-    expect(screen.getByRole('link', { name: /Ver pagos/ })).toHaveAttribute('href', '/director/alumnos/9?view=financiero');
+    expect(await screen.findByRole('link', { name: /Ver asistencia/ })).toHaveAttribute('href', '/alumnos/9?view=academico');
+    expect(screen.getByRole('link', { name: /Ver pagos/ })).toHaveAttribute('href', '/alumnos/9?view=financiero');
   });
 
   it('splits issued certificates into Emitidas and Revocadas with counters', async () => {
@@ -252,7 +252,7 @@ describe('StaffRegularCertificates', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar por alumno, DNI o carrera' }), 'Tomás');
 
     await waitFor(() => expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument());
-    expect(screen.getByRole('link', { name: 'Emitir por excepción' })).toHaveAttribute('href', '/director/constancias-por-excepcion');
+    expect(screen.getByRole('link', { name: 'Emitir por excepción' })).toHaveAttribute('href', '/constancias-por-excepcion');
   });
 
   it('shows the student email under the name and finds the request by DNI', async () => {

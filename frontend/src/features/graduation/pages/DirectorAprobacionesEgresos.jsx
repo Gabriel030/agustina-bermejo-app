@@ -4,7 +4,7 @@ import { useEgresosEnBandejaDelDirector, useHistorialEgresos } from '@/features/
 import { ESTADO_TRAMITE_LABEL } from '@/lib/aprobaciones';
 
 function getRowPath(graduation) {
-  return `/director/aprobaciones/egresos/${graduation.id}`;
+  return `/aprobaciones/egresos/${graduation.id}`;
 }
 
 function getRowTitle(graduation) {

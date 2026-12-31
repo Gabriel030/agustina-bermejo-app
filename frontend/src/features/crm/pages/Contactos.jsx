@@ -11,7 +11,6 @@ import { TableToolbar } from '@/components/table/TableToolbar';
 import { countActiveFilters } from '@/components/table/filterState';
 import { formatearFecha } from '@/lib/comisiones';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { CRM_PAGE_SIZE, useCrmContactFacets, useCrmContacts } from '@/features/crm/hooks/useProspectCrm';
 import { useGridUrlState } from '@/features/crm/hooks/useGridUrlState';
 import {
@@ -82,14 +81,13 @@ function buildColumns() {
 
 export function Contactos() {
   const navigate = useNavigate();
-  const basePath = useReviewBasePath();
   const { grid, update } = useGridUrlState(CONTACT_GRID_COLUMNS, CONTACT_GRID_DEFAULTS);
   const contacts = useCrmContacts(buildContactListParams(grid, CRM_PAGE_SIZE));
   const facets = useCrmContactFacets(buildContactParams(grid));
 
   const open = useCallback(
-    (contact) => navigate(`${basePath}/crm/interesados?open=${contact.studentId}&name=${encodeURIComponent(contact.prospectName ?? '')}`),
-    [navigate, basePath],
+    (contact) => navigate(`/crm/interesados?open=${contact.studentId}&name=${encodeURIComponent(contact.prospectName ?? '')}`),
+    [navigate],
   );
 
   const columns = useMemo(() => buildColumns(), []);

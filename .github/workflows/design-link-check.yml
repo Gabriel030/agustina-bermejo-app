@@ -1,0 +1,36 @@
+name: Design link check
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+    branches: [develop]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: design-link-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  design-link:
+    if: ${{ !startsWith(github.head_ref, 'backport/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test the check
+        run: python3 .github/scripts/test_check_design_link.py
+      - name: Require a design PR or the sin-cambio-de-diseño label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changes.txt"
+          python3 .github/scripts/check-design-link.py "$RUNNER_TEMP/changes.txt"

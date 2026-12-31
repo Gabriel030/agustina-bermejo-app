@@ -56,6 +56,8 @@ ruby scripts/release-notes.rb compile <n> --date AAAA-MM-DD
 - `compile` mueve (`git mv`) los fragmentos a `releases/<n>/`, crea `index.md` con `release`, `date` y `items` (los slugs ordenados: «Nuevo» antes que «Arreglado», agrupados por épica) y avisa si hay más de 8 ítems. Con 0 fragmentos no crea la carpeta. No pisa un release existente.
 - El líder técnico cura el texto en el PR `(E73) docs: novedades del release <n>` (fusiona las novedades de una misma épica, borra las redundantes) y lo mergea a `develop` **antes** de elegir el SHA verde.
 
+Todo PR `release/*` contra `master` falla en el control `release-compiled` mientras queden fragmentos sin compilar.
+
 La novedad solo vive en el bundle del build que la trae: aparece cuando el instituto se actualiza.
 
 ## Costo de CI
