@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import { dismissLegalNotice, isLegalNoticeDismissed } from '@/lib/legalNoticeDismissal';
 import { describeError } from '@/api/describeError';
 import { Button } from '@/components/ui/button';
 import { useAcceptLegalDocuments, usePendingLegalAcceptances } from '@/features/identity/hooks/useLegal';
@@ -13,7 +14,7 @@ export function LegalNoticeBanner() {
   const accept = useAcceptLegalDocuments();
   const [dismissed, setDismissed] = useState(false);
 
-  if (!data || data.guardianConfirmationRequired || data.documents.length === 0 || dismissed) return null;
+  if (!data || data.guardianConfirmationRequired || data.documents.length === 0 || dismissed || isLegalNoticeDismissed(usuario?.id)) return null;
 
   const deadline = formatLegalDate(data.suggestedDeadline);
   const deadlineText = data.gracePeriodExpired
@@ -57,7 +58,10 @@ export function LegalNoticeBanner() {
         <Button size="lg" onClick={() => accept.mutate()} disabled={accept.isPending}>
           {accept.isPending ? 'Aceptando…' : 'Aceptar'}
         </Button>
-        <Button size="lg" variant="outline" onClick={() => setDismissed(true)}>
+        <Button size="lg" variant="outline" onClick={() => {
+          dismissLegalNotice(usuario?.id);
+          setDismissed(true);
+        }}>
           Más tarde
         </Button>
       </div>

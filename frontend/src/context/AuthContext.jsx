@@ -30,6 +30,7 @@ import { myModulesQuery } from '@/hooks/useMyModules';
 import { pendingLegalAcceptancesQuery } from '@/features/identity/hooks/useLegal';
 import { claimOfflineCache, purgeOfflineData, readOfflineProfile, storeOfflineProfile } from '@/api/offlinePersistence';
 import { recordPasswordLogin } from '@/lib/passkeyDevice';
+import { clearLegalNoticeDismissal } from '@/lib/legalNoticeDismissal';
 
 const AuthContext = createContext(null);
 
@@ -409,6 +410,7 @@ export function AuthProvider({ children }) {
     const legacyToken = readLegacyRefreshToken();
     const hadSession = hasSessionHint();
     setLoggedOut(true);
+    clearLegalNoticeDismissal();
     limpiarSesion();
     if (hadSession) {
       try {

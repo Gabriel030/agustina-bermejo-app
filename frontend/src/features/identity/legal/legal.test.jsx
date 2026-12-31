@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { errorBody } from '@/test/fixtures/errors';
 import { server } from '@/test/mocks/server';
-import { AuthProvider } from '@/context/AuthContext';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { LegalNoticeBanner } from '@/features/identity/legal/LegalNoticeBanner';
 import { GuardianGate } from '@/features/identity/legal/GuardianGate';
 import { LegalAcceptancesTab } from '@/features/identity/legal/LegalAcceptancesTab';
@@ -30,6 +30,8 @@ function pending(overrides = {}) {
     ...overrides,
   };
 }
+
+beforeEach(() => sessionStorage.removeItem('legalNotice.dismissedBy'));
 
 function usePending(body) {
   server.use(http.get(`${API}/me/legal-acceptances/pending`, () => HttpResponse.json(body)));
@@ -115,6 +117,47 @@ describe('LegalNoticeBanner', () => {
     await user.click(screen.getByRole('button', { name: 'Más tarde' }));
 
     expect(screen.queryByText('Aceptá los términos actualizados')).not.toBeInTheDocument();
+  });
+
+  it('staysDismissedAfterRemounting', async () => {
+    usePending(pending());
+    const user = userEvent.setup();
+    const first = renderWithSession(<LegalNoticeBanner />);
+    await user.click(await screen.findByRole('button', { name: 'Más tarde' }));
+    first.unmount();
+    let requested = false;
+    server.use(
+      http.get(`${API}/me/legal-acceptances/pending`, () => {
+        requested = true;
+        return HttpResponse.json(pending());
+      }),
+    );
+
+    renderWithSession(<LegalNoticeBanner />);
+
+    await waitFor(() => expect(requested).toBe(true));
+    expect(screen.queryByText('Aceptá los términos actualizados')).not.toBeInTheDocument();
+  });
+
+  it('forgetsTheDismissalOnLogout', async () => {
+    usePending(pending());
+    const user = userEvent.setup();
+    function LogoutButton() {
+      const { logout } = useAuth();
+      return <button onClick={logout}>Salir</button>;
+    }
+    renderWithSession(
+      <>
+        <LegalNoticeBanner />
+        <LogoutButton />
+      </>,
+    );
+    await user.click(await screen.findByRole('button', { name: 'Más tarde' }));
+    expect(sessionStorage.getItem('legalNotice.dismissedBy')).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Salir' }));
+
+    expect(sessionStorage.getItem('legalNotice.dismissedBy')).toBeNull();
   });
 
   it('showsTheBackendErrorWhenAcceptingFails', async () => {
