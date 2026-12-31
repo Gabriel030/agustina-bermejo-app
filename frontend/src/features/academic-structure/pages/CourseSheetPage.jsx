@@ -25,6 +25,7 @@ import { useCourse, useUpdateCourse } from '@/features/academic-structure/hooks/
 import { useFichaDraft } from '@/features/academic-structure/hooks/useFichaDraft';
 import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
+import { COURSE_OPENER_ROLES } from '@/features/academic-structure/lib/courseOpening';
 import {
   COURSE_SECTIONS,
   buildChangeRows,
@@ -98,7 +99,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
   const fields = changedFields(COURSE_SECTIONS, base, draft);
   const errors = fields.length > 0 ? validateCourseDraft(draft, course) : {};
   const { guardDialog } = useUnsavedChangesGuard(editing && fields.length > 0);
-  const startsCycle = roleBase === 'preceptor';
+  const startsCycle = COURSE_OPENER_ROLES.includes(roleBase) && !!permissionCodes?.has('academicstructure.manage_offering_cycle');
   const selectedCycleId = useSearchParams()[0].get('comision');
 
   async function apply() {

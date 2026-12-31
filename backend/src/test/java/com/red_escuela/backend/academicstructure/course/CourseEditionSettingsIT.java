@@ -90,6 +90,20 @@ class CourseEditionSettingsIT extends AbstractIntegrationTest {
         assertThat(closed.getCapacity()).isEqualTo(30);
     }
 
+    @Test
+    void changingTheCourseSettingsKeepsWhatAnEditionSetForItself() {
+        Course course = course(TeachingMode.IN_PERSON);
+        AcademicOfferingCycle ownSettings = edition(course, TeachingMode.HYBRID);
+        ownSettings.setCapacity(12);
+        entityManager.flush();
+
+        courseService.update(course.getId(), new UpdateCourseRequest(null, null, 40, null, null,
+                TeachingMode.ONLINE, null, null, null, null, null, null, null));
+
+        assertThat(ownSettings.getTeachingMode()).isEqualTo(TeachingMode.HYBRID);
+        assertThat(ownSettings.getCapacity()).isEqualTo(12);
+    }
+
     private Course course(TeachingMode mode) {
         Course course = new Course();
         course.setName("Curso " + System.nanoTime());
