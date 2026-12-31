@@ -4,6 +4,8 @@ import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 import com.red_escuela.backend.academicstructure.dto.CreateCourseRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCourseRequest;
 import com.red_escuela.backend.academicstructure.domain.CatalogArea;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.identity.api.CohortResponsibleAssigner;
 import com.red_escuela.backend.identity.entity.Person;
@@ -12,6 +14,7 @@ import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.OfferingListPriceNotPositiveException;
 import com.red_escuela.backend.academicstructure.api.TermNotFoundException;
+import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseRepository;
 import com.red_escuela.backend.academicstructure.repository.TermRepository;
 import org.springframework.data.domain.Sort;
@@ -41,12 +44,15 @@ public class CourseService {
     private final CapacityChangeEvents capacityChangeEvents;
     private final CohortResponsibleAssigner responsibleAssigner;
     private final PricedOfferingFinder pricedOfferingFinder;
+    private final AcademicOfferingCycleRepository cycleRepository;
 
     public CourseService(CourseRepository courseRepository, TermRepository termRepository,
                           OfferingPriceCatalog offeringPriceCatalog, OfferingListPriceReader listPriceReader, CurrentPersonService currentPersonService,
                           CapacityChangeEvents capacityChangeEvents, CohortResponsibleAssigner responsibleAssigner,
-                          PricedOfferingFinder pricedOfferingFinder) {
+                          PricedOfferingFinder pricedOfferingFinder,
+                          AcademicOfferingCycleRepository cycleRepository) {
         this.pricedOfferingFinder = pricedOfferingFinder;
+        this.cycleRepository = cycleRepository;
         this.capacityChangeEvents = capacityChangeEvents;
         this.responsibleAssigner = responsibleAssigner;
         this.courseRepository = courseRepository;
@@ -111,8 +117,17 @@ public class CourseService {
         Optional.ofNullable(request.admissionRequirements()).ifPresent(text -> course.setAdmissionRequirements(textOrNull(text)));
         course.requireValidRegistrationWindow();
         Course saved = courseRepository.save(course);
+        if (request.teachingMode() != null || request.capacity() != null) {
+            refreshOpenEditions(id);
+        }
         capacityChangeEvents.courseChanged(saved.getId(), previousCapacity, saved.getCapacity());
         return withListPrice(saved);
+    }
+
+    private void refreshOpenEditions(Long courseId) {
+        cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId).stream()
+                .filter(cycle -> cycle.getStatus() != AcademicOfferingCycleStatus.CLOSED)
+                .forEach(AcademicOfferingCycle::copyCourseSettings);
     }
 
     private void adjustPriceIfChanged(Course course, Money requested) {

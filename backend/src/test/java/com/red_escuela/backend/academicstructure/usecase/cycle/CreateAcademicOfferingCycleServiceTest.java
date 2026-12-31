@@ -9,6 +9,7 @@ import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.CycleAlreadyInProgressException;
+import com.red_escuela.backend.academicstructure.exception.IdenticalCourseEditionDraftException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
 import com.red_escuela.backend.academicstructure.api.TermNotFoundException;
 import com.red_escuela.backend.shared.exception.RequestFieldRequiredException;
@@ -21,6 +22,7 @@ import com.red_escuela.backend.academicstructure.exception.HolidaysNotLoadedForY
 import com.red_escuela.backend.academicstructure.service.AcademicOfferingCycleDrafter;
 import com.red_escuela.backend.academicstructure.service.CreateAcademicOfferingCycleTransaction;
 import com.red_escuela.backend.academicstructure.service.HolidayYearGuard;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -213,7 +215,6 @@ class CreateAcademicOfferingCycleServiceTest {
         course.setId(COURSE_ID);
         course.setName("English");
         when(courseRepository.findById(COURSE_ID)).thenReturn(Optional.of(course));
-        when(cycleRepository.findByCourseIdOrderByCreatedAtDesc(COURSE_ID)).thenReturn(List.of());
 
         var response = service.create(new CreateAcademicOfferingCycleRequest(null, COURSE_ID, TERM_ID));
 
@@ -240,43 +241,15 @@ class CreateAcademicOfferingCycleServiceTest {
     }
 
     @Test
-    void courseWithADraftCycleInTheSameTermCannotOpenAnotherOne() {
+    void courseEditionIdenticalToAnExistingDraftIsReportedAsADuplicateDraft() {
         when(termRepository.findById(TERM_ID)).thenReturn(Optional.of(term));
         stubDraft();
         when(courseRepository.findById(COURSE_ID)).thenReturn(Optional.of(new Course()));
-        when(cycleRepository.findByCourseIdOrderByCreatedAtDesc(COURSE_ID))
-                .thenReturn(List.of(existingCycle(TERM_ID, AcademicOfferingCycleStatus.DRAFT)));
+        when(cycleRepository.saveAndFlush(any(AcademicOfferingCycle.class)))
+                .thenThrow(new DataIntegrityViolationException("uk_cycle_course_identical_draft"));
 
         assertThatThrownBy(() -> service.create(new CreateAcademicOfferingCycleRequest(null, COURSE_ID, TERM_ID)))
-                .isInstanceOf(CycleAlreadyInProgressException.class);
-
-        verify(cycleRepository, never()).saveAndFlush(any());
-    }
-
-    @Test
-    void courseWithAPendingApprovalCycleInTheSameTermCannotOpenAnotherOne() {
-        when(termRepository.findById(TERM_ID)).thenReturn(Optional.of(term));
-        stubDraft();
-        when(courseRepository.findById(COURSE_ID)).thenReturn(Optional.of(new Course()));
-        when(cycleRepository.findByCourseIdOrderByCreatedAtDesc(COURSE_ID))
-                .thenReturn(List.of(existingCycle(TERM_ID, AcademicOfferingCycleStatus.PENDING_APPROVAL)));
-
-        assertThatThrownBy(() -> service.create(new CreateAcademicOfferingCycleRequest(null, COURSE_ID, TERM_ID)))
-                .isInstanceOf(CycleAlreadyInProgressException.class);
-    }
-
-    @Test
-    void courseCycleIgnoresLiveCyclesOfOtherTermsAndRejectedCyclesOfTheSameTerm() {
-        stubTermAndPersistence();
-        when(courseRepository.findById(COURSE_ID)).thenReturn(Optional.of(new Course()));
-        when(cycleRepository.findByCourseIdOrderByCreatedAtDesc(COURSE_ID)).thenReturn(List.of(
-                existingCycle(99L, AcademicOfferingCycleStatus.DRAFT),
-                existingCycle(99L, AcademicOfferingCycleStatus.PENDING_APPROVAL),
-                existingCycle(TERM_ID, AcademicOfferingCycleStatus.REJECTED)));
-
-        service.create(new CreateAcademicOfferingCycleRequest(null, COURSE_ID, TERM_ID));
-
-        verify(cycleRepository).saveAndFlush(any(AcademicOfferingCycle.class));
+                .isInstanceOf(IdenticalCourseEditionDraftException.class);
     }
 
     @Test
