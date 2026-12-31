@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.payment.controller;
 
+import com.red_escuela.backend.billing.courseupfront.usecase.CourseUpfrontTermsUseCase;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.billing.payment.dto.BankTransferReceiptSubmissionRequest;
 import com.red_escuela.backend.billing.payment.dto.BankTransferReceiptSubmissionResponse;
@@ -35,8 +36,11 @@ public class BankTransferReceiptSubmissionController {
 
     private final SubmitBankTransferReceiptUseCase submitBankTransferReceiptUseCase;
     private final CurrentActorFinder currentActorFinder;
+    private final CourseUpfrontTermsUseCase courseUpfrontTermsUseCase;
 
-    public BankTransferReceiptSubmissionController(SubmitBankTransferReceiptUseCase submitBankTransferReceiptUseCase, CurrentActorFinder currentActorFinder) {
+    public BankTransferReceiptSubmissionController(SubmitBankTransferReceiptUseCase submitBankTransferReceiptUseCase, CurrentActorFinder currentActorFinder,
+                                                   CourseUpfrontTermsUseCase courseUpfrontTermsUseCase) {
+        this.courseUpfrontTermsUseCase = courseUpfrontTermsUseCase;
         this.submitBankTransferReceiptUseCase = submitBankTransferReceiptUseCase;
         this.currentActorFinder = currentActorFinder;
     }
@@ -60,6 +64,7 @@ public class BankTransferReceiptSubmissionController {
                                                                   @RequestParam(name = "holderName", required = false) String holderName,
                                                                   @RequestParam(name = "bankName", required = false) String bankName) {
         Long studentId = currentActorFinder.currentStudentId();
+        courseUpfrontTermsUseCase.requireAcceptedToPay(studentId, invoiceIds);
         BankTransferReceiptSubmissionRequest request = BankTransferReceiptSubmissionRequest.fromForm(file, invoiceIds, declaredAmount, currency, transferDate,
                 operationNumber, originAccount, holderName, bankName);
         return BankTransferReceiptSubmissionResponse.from(submitBankTransferReceiptUseCase.submitReceiptOfOwnAccount(studentId, request, idempotencyKey));

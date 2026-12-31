@@ -135,7 +135,7 @@ class AcademicStructureFindingsReproductionIT extends AbstractIntegrationTest {
         Program program = fixtures.program("CarreraH11Inactiva");
         Term term = termWith(StatusType.INACTIVE, LocalDateTime.of(2026, 3, 1, 0, 0), LocalDateTime.of(2999, 7, 1, 0, 0));
 
-        assertThatThrownBy(() -> createCycleTransaction.create(program.getId(), null, term.getId()))
+        assertThatThrownBy(() -> createCycleTransaction.create(new com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest(program.getId(), null, term.getId())))
                 .isInstanceOf(TermNotOpenForOfferingException.class);
     }
 
@@ -144,7 +144,7 @@ class AcademicStructureFindingsReproductionIT extends AbstractIntegrationTest {
         Program program = fixtures.program("CarreraH11Vencida");
         Term term = termWith(StatusType.ACTIVE, LocalDateTime.of(2020, 3, 1, 0, 0), LocalDateTime.of(2020, 7, 1, 0, 0));
 
-        assertThatThrownBy(() -> createCycleTransaction.create(program.getId(), null, term.getId()))
+        assertThatThrownBy(() -> createCycleTransaction.create(new com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest(program.getId(), null, term.getId())))
                 .isInstanceOf(TermNotOpenForOfferingException.class);
     }
 
@@ -176,7 +176,7 @@ class AcademicStructureFindingsReproductionIT extends AbstractIntegrationTest {
         cycle(term, program, AcademicOfferingCycleStatus.APPROVED, creator);
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(creator.getId().toString(), null));
 
-        assertThatThrownBy(() -> createCycleTransaction.create(program.getId(), null, term.getId()))
+        assertThatThrownBy(() -> createCycleTransaction.create(new com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest(program.getId(), null, term.getId())))
                 .isInstanceOf(CycleAlreadyInProgressException.class);
     }
 
