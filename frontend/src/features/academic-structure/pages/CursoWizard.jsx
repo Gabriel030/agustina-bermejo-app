@@ -7,6 +7,7 @@ import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PreceptorMultiSelect } from '@/components/PreceptorMultiSelect';
 import { useCreateCourse } from '@/features/academic-structure/hooks/useCourses';
@@ -47,6 +48,9 @@ function estadoInicial() {
     durationHours: '',
     registrationStart: '',
     registrationEnd: '',
+    awardedTitle: '',
+    audienceAndOutcomes: '',
+    admissionRequirements: '',
   };
 }
 
@@ -202,6 +206,9 @@ function Paso2Detalle({ state, dispatch }) {
         ...(state.durationHours.trim() && { durationHours: parseInt(state.durationHours) }),
         ...(state.registrationStart && { registrationStart: state.registrationStart }),
         ...(state.registrationEnd && { registrationEnd: state.registrationEnd }),
+        ...(state.awardedTitle.trim() && { awardedTitle: state.awardedTitle.trim() }),
+        ...(state.audienceAndOutcomes.trim() && { audienceAndOutcomes: state.audienceAndOutcomes.trim() }),
+        ...(state.admissionRequirements.trim() && { admissionRequirements: state.admissionRequirements.trim() }),
       };
       const result = await createCourse.mutateAsync(body);
       toast.success('Curso creado');
@@ -272,6 +279,35 @@ function Paso2Detalle({ state, dispatch }) {
         </FormField>
       </div>
 
+      <FormField id="course-awarded-title" label="Título que otorga" optional>
+        <Input
+          id="course-awarded-title"
+          maxLength={200}
+          value={state.awardedTitle}
+          onChange={(e) => dispatch({ type: 'SET', campo: 'awardedTitle', valor: e.target.value })}
+        />
+      </FormField>
+
+      <FormField id="course-audience" label="A quién va dirigido y qué se aprende" optional>
+        <Textarea
+          id="course-audience"
+          rows={4}
+          maxLength={5000}
+          value={state.audienceAndOutcomes}
+          onChange={(e) => dispatch({ type: 'SET', campo: 'audienceAndOutcomes', valor: e.target.value })}
+        />
+      </FormField>
+
+      <FormField id="course-admission" label="Requisitos de admisión" optional>
+        <Textarea
+          id="course-admission"
+          rows={3}
+          maxLength={5000}
+          value={state.admissionRequirements}
+          onChange={(e) => dispatch({ type: 'SET', campo: 'admissionRequirements', valor: e.target.value })}
+        />
+      </FormField>
+
       {countErrors(errors) > 0 && (
         <FieldError className="text-size-13">
           {invalidFieldsSummary(errors)}
@@ -307,6 +343,9 @@ const FIELD_KEYS = [
   'durationHours',
   'registrationStart',
   'registrationEnd',
+  'awardedTitle',
+  'audienceAndOutcomes',
+  'admissionRequirements',
 ];
 
 export function CursoWizard() {

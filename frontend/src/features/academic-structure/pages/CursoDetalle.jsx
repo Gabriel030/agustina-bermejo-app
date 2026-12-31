@@ -150,6 +150,12 @@ export function CursoDetalle() {
     course.price != null ? formatMoney(course.price) : null,
   ].filter(Boolean);
 
+  const sheetBlocks = [
+    { label: 'Título que otorga', text: course.awardedTitle },
+    { label: 'A quién va dirigido y qué se aprende', text: course.audienceAndOutcomes },
+    { label: 'Requisitos de admisión', text: course.admissionRequirements },
+  ].filter((block) => block.text?.trim());
+
   const sortedModules = [...(modules ?? [])].sort(
     (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
   );
@@ -243,6 +249,17 @@ export function CursoDetalle() {
           <Card className="p-4">
             <h2 className="mb-1 text-size-11 font-bold uppercase tracking-widest text-ink-faint">Horario</h2>
             <p className="text-size-13-5 text-ink">{course.schedule}</p>
+          </Card>
+        )}
+
+        {sheetBlocks.length > 0 && (
+          <Card className="flex flex-col gap-4 p-4">
+            {sheetBlocks.map((block) => (
+              <div key={block.label}>
+                <h2 className="mb-1 text-size-11 font-bold uppercase tracking-widest text-ink-faint">{block.label}</h2>
+                <p className="whitespace-pre-line break-words text-size-13-5 text-ink">{block.text}</p>
+              </div>
+            ))}
           </Card>
         )}
 

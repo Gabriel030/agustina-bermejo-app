@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const RESUME_LABELS = {
   DRAFT: 'Continuar armado',
@@ -9,8 +10,9 @@ const RESUME_LABELS = {
 
 export function ResumeCycleButton({ cycle }) {
   const navigate = useNavigate();
+  const { roleBase } = useActiveRole();
   const label = RESUME_LABELS[cycle.status];
-  if (!label) return null;
+  if (!label || roleBase === 'director') return null;
 
   return (
     <Button

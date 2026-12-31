@@ -102,4 +102,55 @@ describe('CursoEditarDatos', () => {
     expect(field).toHaveAttribute('aria-invalid', 'true');
     expect(puts).toBe(0);
   });
+
+  it('preloads the sheet texts and saves the edited ones', async () => {
+    let body = null;
+    server.use(
+      http.get(`${API}/courses/5`, () => HttpResponse.json({
+        ...COURSE,
+        awardedTitle: 'Operador',
+        audienceAndOutcomes: 'Público actual',
+        admissionRequirements: 'Requisitos actuales',
+      })),
+      http.put(`${API}/courses/5`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(COURSE);
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    const title = await screen.findByLabelText(/^Título que otorga/);
+    expect(title).toHaveValue('Operador');
+    expect(screen.getByLabelText(/^A quién va dirigido y qué se aprende/)).toHaveValue('Público actual');
+    await user.clear(title);
+    await user.type(title, 'Analista');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await vi.waitFor(() => expect(body).not.toBeNull());
+    expect(body.awardedTitle).toBe('Analista');
+    expect(body.audienceAndOutcomes).toBe('Público actual');
+    expect(body.admissionRequirements).toBe('Requisitos actuales');
+    takeContractDeviations();
+  });
+
+  it('sends an empty text to clear a sheet field', async () => {
+    let body = null;
+    server.use(
+      http.get(`${API}/courses/5`, () => HttpResponse.json({ ...COURSE, admissionRequirements: 'Secundario completo' })),
+      http.put(`${API}/courses/5`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(COURSE);
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.clear(await screen.findByLabelText(/^Requisitos de admisión/));
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await vi.waitFor(() => expect(body).not.toBeNull());
+    expect(body.admissionRequirements).toBe('');
+    takeContractDeviations();
+  });
 });

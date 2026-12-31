@@ -9,6 +9,7 @@ import com.red_escuela.backend.evaluation.entity.ClosureAuditAction;
 import com.red_escuela.backend.evaluation.entity.ClosureStatus;
 import com.red_escuela.backend.evaluation.entity.CommissionClosure;
 import com.red_escuela.backend.evaluation.entity.CommissionClosureAudit;
+import com.red_escuela.backend.evaluation.events.ClosureTeacherConfirmedEvent;
 import com.red_escuela.backend.evaluation.exception.ClosureAlreadyClosedException;
 import com.red_escuela.backend.evaluation.exception.ClosureAlreadyConfirmedException;
 import com.red_escuela.backend.evaluation.exception.ClosureNotAvailableException;
@@ -16,6 +17,7 @@ import com.red_escuela.backend.evaluation.exception.PublishedGradesIncompleteExc
 import com.red_escuela.backend.evaluation.repository.CommissionClosureAuditRepository;
 import com.red_escuela.backend.evaluation.repository.CommissionClosureRepository;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,12 +35,14 @@ public class CommissionClosureTeacherConfirmer {
     private final ClosureColumnsFinder closureColumnsFinder;
     private final ClosurePendingPublicationChecker pendingPublicationChecker;
     private final CurrentActorFinder currentActorFinder;
+    private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     public CommissionClosureTeacherConfirmer(SectionFinder sectionFinder, SectionTeachingFinder sectionTeachingFinder,
             CommissionClosureRepository closureRepository, CommissionClosureAuditRepository auditRepository,
             CommissionClosureSnapshotRecorder snapshotRecorder, ClosureColumnsFinder closureColumnsFinder,
-            ClosurePendingPublicationChecker pendingPublicationChecker, CurrentActorFinder currentActorFinder, Clock clock) {
+            ClosurePendingPublicationChecker pendingPublicationChecker, CurrentActorFinder currentActorFinder,
+            ApplicationEventPublisher eventPublisher, Clock clock) {
         this.sectionFinder = sectionFinder;
         this.sectionTeachingFinder = sectionTeachingFinder;
         this.closureRepository = closureRepository;
@@ -47,6 +51,7 @@ public class CommissionClosureTeacherConfirmer {
         this.closureColumnsFinder = closureColumnsFinder;
         this.pendingPublicationChecker = pendingPublicationChecker;
         this.currentActorFinder = currentActorFinder;
+        this.eventPublisher = eventPublisher;
         this.clock = clock;
     }
 
@@ -78,6 +83,7 @@ public class CommissionClosureTeacherConfirmer {
                 .actorPersonId(actorPersonId)
                 .occurredAt(now)
                 .build());
+        eventPublisher.publishEvent(ClosureTeacherConfirmedEvent.of(closureId));
     }
 
     private void requireOpenForTeacher(CommissionClosure closure) {

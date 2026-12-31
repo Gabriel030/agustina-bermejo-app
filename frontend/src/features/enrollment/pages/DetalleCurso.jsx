@@ -7,6 +7,7 @@ import { courseSummary, formatWeeklyWorkload, isListedInCatalog } from '@/lib/ca
 import { useCourseViewerStatus } from '@/features/enrollment/hooks/useCatalogViewer';
 import { CatalogBlock } from '@/features/enrollment/components/CatalogBlock';
 import { CatalogItemList } from '@/features/enrollment/components/CatalogItemList';
+import { CatalogTextSection } from '@/features/enrollment/components/CatalogTextSection';
 import {
   CatalogDetailLayout,
   CatalogDetailLoadError,
@@ -102,6 +103,10 @@ export function DetalleCurso() {
           </Card>
         </CatalogBlock>
       )}
+
+      <CatalogTextSection heading="Título que otorga" text={curso.awardedTitle} />
+      <CatalogTextSection heading="A quién va dirigido y qué se aprende" text={curso.audienceAndOutcomes} />
+      <CatalogTextSection heading="Requisitos de ingreso" text={curso.admissionRequirements} />
 
       <h2 className="font-heading text-size-15 font-semibold text-ink-soft">Temario</h2>
       <CatalogBlock query={syllabusQuery} resource="el temario" skeletonClassName="h-40">

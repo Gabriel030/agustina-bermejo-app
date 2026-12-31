@@ -69,6 +69,7 @@ public class CourseEnrollmentService {
     private final CatalogAvailabilityGuard catalogAvailabilityGuard;
     private final SectionClosureGuard sectionClosureGuard;
     private final Clock clock;
+    private final CourseWithdrawalRequestResolver withdrawalRequestResolver;
 
     public CourseEnrollmentService(CourseEnrollmentRepository courseEnrollmentRepository,
             StudentFinder studentFinder,
@@ -83,7 +84,8 @@ public class CourseEnrollmentService {
             SectionClosureGuard sectionClosureGuard,
             Clock clock,
             WaitlistPromoter waitlistPromoter,
-            DebtBlockGuardPort debtBlockGuard) {
+            DebtBlockGuardPort debtBlockGuard,
+            CourseWithdrawalRequestResolver withdrawalRequestResolver) {
         this.courseEnrollmentRepository = courseEnrollmentRepository;
         this.waitlistPromoter = waitlistPromoter;
         this.studentFinder = studentFinder;
@@ -99,6 +101,7 @@ public class CourseEnrollmentService {
         this.sectionClosureGuard = sectionClosureGuard;
         this.clock = clock;
         this.debtBlockGuard = debtBlockGuard;
+        this.withdrawalRequestResolver = withdrawalRequestResolver;
     }
 
     @Transactional
@@ -277,6 +280,7 @@ public class CourseEnrollmentService {
                 withdrawal.registeredByPersonId());
         enrollment.setWithdrawalReason(withdrawal.reason());
         courseEnrollmentRepository.save(enrollment);
+        withdrawalRequestResolver.confirmPendingOf(id, withdrawal.registeredByPersonId());
         cancelModuleEnrollments(enrollment, promotesWaitlist);
         if (liberaCupoDelCurso && promotesWaitlist) {
             promoteNextFromCourseWaitlist(enrollment.courseId());

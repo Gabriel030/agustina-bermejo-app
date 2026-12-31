@@ -1,5 +1,6 @@
 package com.red_escuela.backend.notification.delivery.specialist;
 
+import java.util.Optional;
 import com.red_escuela.backend.academicstructure.api.BusinessDayCalendar;
 import com.red_escuela.backend.notification.delivery.domain.DeliveryCategory;
 import com.red_escuela.backend.notification.delivery.domain.DeliveryChannel;
@@ -48,7 +49,7 @@ public class EmailDeliveryDispatchJob {
         this.failureCounter = new ScheduledJobFailureCounter(meterRegistry);
     }
 
-    @Scheduled(cron = "0 */10 9-11 * * MON-FRI", zone = "${app.timezone}")
+    @Scheduled(cron = "0 */10 * * * MON-FRI", zone = "${app.timezone}")
     @SchedulerLock(name = "EmailDeliveryDispatchJob", lockAtMostFor = "PT20M", lockAtLeastFor = "PT1M")
     public void run() {
         dispatchDueEmails();
@@ -62,7 +63,8 @@ public class EmailDeliveryDispatchJob {
         }
         EmailDispatchSettings settings = settingsSource.settingsEffectiveOn(today);
         EmailDispatchWindow window = settings.window();
-        if (!window.isOpenAt(LocalTime.now(clock))) {
+        if (!window.isOpenAt(LocalTime.now(clock))
+                && settingsSource.policyWindowsEffectiveOn(today).stream().noneMatch(policyWindow -> policyWindow.isOpenAt(LocalTime.now(clock)))) {
             warnIfPendingAfterWindowClosed(today, window);
             return 0;
         }
@@ -73,7 +75,11 @@ public class EmailDeliveryDispatchJob {
         List<Long> toSend = planningService.planAndApplyFor(today, settings, nextBusinessDayAfter(today));
         int attempted = 0;
         for (Long id : toSend) {
-            if (!window.isOpenAt(LocalTime.now(clock))) {
+            Optional<EmailDispatchWindow> ownWindow = planningService.ownWindowOf(id, today);
+            if (ownWindow.isPresent() && !ownWindow.get().isOpenAt(LocalTime.now(clock))) {
+                continue;
+            }
+            if (ownWindow.isEmpty() && !window.isOpenAt(LocalTime.now(clock))) {
                 log.warn("La franja de envio de mails se cerro con {} mails planificados sin enviar fecha={}", toSend.size() - attempted, today);
                 return attempted;
             }
@@ -111,7 +117,7 @@ public class EmailDeliveryDispatchJob {
     }
 
     private void warnIfPendingAfterWindowClosed(LocalDate today, EmailDispatchWindow window) {
-        if (LocalTime.now(clock).isBefore(window.end())) {
+        if (LocalTime.now(clock).isBefore(window.end()) || LocalTime.now(clock).isAfter(window.end().plusHours(1))) {
             return;
         }
         boolean pending = !deliveryRepository.findDispatchableIds(DeliveryChannel.EMAIL, DeliveryCategory.COLLECTION_REMINDER, WAITING, today, clock.instant(), 0L, PageRequest.of(0, 1)).isEmpty();
