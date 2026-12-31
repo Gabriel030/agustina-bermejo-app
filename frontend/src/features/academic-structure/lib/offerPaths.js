@@ -6,7 +6,6 @@ export function offerPaths(roleBase) {
     programDetail: (id) => (isDirector ? `/oferta-academica/carreras/${id}` : `/gestion-academica/carreras/${id}`),
     courseDetail: (id) => (isDirector ? `/oferta-academica/cursos/${id}` : `/gestion-academica/cursos/${id}`),
     programEdit: (id) => `/gestion-academica/carreras/${id}/editar`,
-    courseEdit: (id) => `/gestion-academica/cursos/${id}/editar`,
   };
 }
 

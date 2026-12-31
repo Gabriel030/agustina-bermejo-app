@@ -6,7 +6,9 @@ import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { PreceptorDetalleCurso } from './PreceptorDetalleCurso';
+import { CourseSheetPage } from './CourseSheetPage';
+
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
 
 vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
@@ -41,7 +43,7 @@ function mockReplaceCourseSection(requests, status = 200) {
 function renderDetail(role) {
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<PreceptorDetalleCurso />} />
+      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<CourseSheetPage />} />
     </Routes>,
     { route: `/${role}/oferta-academica/cursos/10` },
   );

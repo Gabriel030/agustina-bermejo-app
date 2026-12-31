@@ -8,7 +8,9 @@ import { takeContractDeviations } from '@/test/contract/withContract';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorDetalleCarrera } from './PreceptorDetalleCarrera';
-import { PreceptorDetalleCurso } from './PreceptorDetalleCurso';
+import { CourseSheetPage } from './CourseSheetPage';
+
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
 
 vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
@@ -72,7 +74,7 @@ function renderProgram(role = 'director') {
 function renderCourse() {
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<PreceptorDetalleCurso />} />
+      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<CourseSheetPage />} />
     </Routes>,
     { route: '/director/oferta-academica/cursos/10' },
   );
@@ -180,7 +182,7 @@ describe('director offering record', () => {
     const user = userEvent.setup();
     renderCourse();
     await startEditing(user);
-    const capacity = screen.getByLabelText('Cupo');
+    const capacity = screen.getByLabelText('Cupo del curso');
     await user.clear(capacity);
     await user.type(capacity, '30');
     await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));

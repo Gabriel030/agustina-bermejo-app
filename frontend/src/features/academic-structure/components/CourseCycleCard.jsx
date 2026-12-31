@@ -1,0 +1,171 @@
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ClipboardList, Pencil, Plus } from 'lucide-react';
+import { EmptyState } from '@/components/EmptyState';
+import { LoadErrorState } from '@/components/LoadErrorState';
+import { Skeleton } from '@/components/Skeleton';
+import { StatusPill } from '@/components/StatusPill';
+import { Button } from '@/components/ui/button';
+import { FichaCard } from '@/features/academic-structure/components/OfferingFicha';
+import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
+import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
+import { SectionPendingScheduleNotice } from '@/features/academic-structure/components/SectionPendingScheduleNotice';
+import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
+import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
+import { useCicloSecciones, useCiclos } from '@/features/academic-structure/hooks/useCiclos';
+import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
+import { useActiveRole } from '@/hooks/useActiveRole';
+
+const CYCLE_STATUS = {
+  DRAFT: { label: 'En construcción', tone: 'neutral' },
+  PENDING_APPROVAL: { label: 'En revisión', tone: 'warning' },
+  APPROVED: { label: 'Aprobado', tone: 'success' },
+  REJECTED: { label: 'Rechazado', tone: 'danger' },
+  CLOSED: { label: 'Cerrado', tone: 'neutral' },
+};
+const DAY_LABELS = {
+  MONDAY: 'Lunes', TUESDAY: 'Martes', WEDNESDAY: 'Miércoles',
+  THURSDAY: 'Jueves', FRIDAY: 'Viernes', SATURDAY: 'Sábado', SUNDAY: 'Domingo',
+};
+const PRECEPTOR_MANAGER_ROLES = ['director', 'administrativo', 'subdirector'];
+const ENROLLED_ROLES = ['director', 'preceptor'];
+const TITLE = 'Comisión del ciclo vigente';
+const formatTime = (time) => time?.slice(0, 5) ?? '—';
+const lockPropsFor = (locked) => (locked ? { disabled: true, 'aria-describedby': EDIT_LOCK_HINT_ID } : {});
+
+function currentCycle(cycles) {
+  return (
+    cycles.find((cycle) => ['DRAFT', 'PENDING_APPROVAL', 'APPROVED'].includes(cycle.status)) ??
+    cycles.find((cycle) => cycle.status === 'REJECTED')
+  );
+}
+
+function Fact({ label, children }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-size-12 font-semibold text-ink-faint">{label}</dt>
+      <dd className="mt-0.5 text-size-13-5 text-ink">{children}</dd>
+    </div>
+  );
+}
+
+function CycleSection({ cycle, locked }) {
+  const { roleBase } = useActiveRole();
+  const { data: sections, isLoading, isError, error, refetch } = useCicloSecciones(cycle.id);
+  const [editingPreceptors, setEditingPreceptors] = useState(false);
+  const editButton = useRef(null);
+
+  function closePreceptorsEditor() {
+    setEditingPreceptors(false);
+    requestAnimationFrame(() => editButton.current?.focus());
+  }
+
+  if (isLoading) return <Skeleton className="h-[120px] w-full rounded-control" />;
+  if (isError) return <LoadErrorState error={error} onRetry={refetch} resource="la comisión" />;
+
+  const section = sections?.[0];
+  if (!section) return <EmptyState title="Este ciclo aún no tiene comisión cargada." className="py-4" />;
+
+  const preceptors = section.preceptors ?? [];
+  const slot = section.slots?.[0];
+  const canManagePreceptors = PRECEPTOR_MANAGER_ROLES.includes(roleBase);
+  const showEditor = editingPreceptors && canManagePreceptors && !locked;
+  const lockProps = lockPropsFor(locked);
+  const enrolledLink = `/oferta-academica/ciclos/${cycle.id}/comisiones/${section.id}/inscriptos`;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <dl className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-3">
+        <Fact label="Comisión">{[section.name, section.code].filter(Boolean).join(' · ')}</Fact>
+        <Fact label="Cupo de la comisión">{section.capacity} alumnos</Fact>
+        {slot && (
+          <>
+            <Fact label="Aula">{slot.classroomName}</Fact>
+            <Fact label="Horario">
+              {DAY_LABELS[slot.dayOfWeek]} {formatTime(slot.startTime)}–{formatTime(slot.endTime)}
+            </Fact>
+          </>
+        )}
+        {section.instructors?.length > 0 && (
+          <Fact label="Docente">{section.instructors.find((instructor) => instructor.role === 'LEAD')?.name ?? '—'}</Fact>
+        )}
+        {!showEditor && (
+          <Fact label="Preceptores">
+            {preceptors.length === 0 ? (
+              <StatusPill tone="warning">Sin preceptor</StatusPill>
+            ) : (
+              preceptors.map((preceptor) => preceptor.personName).join(', ')
+            )}
+          </Fact>
+        )}
+      </dl>
+      {showEditor && (
+        <SectionPreceptorsEditor section={section} cycleId={cycle.id} sectionKind="course-sections" onClose={closePreceptorsEditor} />
+      )}
+      <div className="flex flex-wrap gap-2 empty:hidden">
+        {ENROLLED_ROLES.includes(roleBase) && (locked ? (
+          <Button variant="outline" size="sm" {...lockProps}>
+            <ClipboardList className="mr-1.5 h-3.5 w-3.5" />
+            Inscriptos
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" asChild>
+            <Link to={enrolledLink}>
+              <ClipboardList className="mr-1.5 h-3.5 w-3.5" />
+              Inscriptos
+            </Link>
+          </Button>
+        ))}
+        {canManagePreceptors && !showEditor && (
+          <Button ref={editButton} variant="outline" size="sm" onClick={() => setEditingPreceptors(true)} {...lockProps}>
+            {preceptors.length === 0 ? <Plus className="mr-1.5 h-3.5 w-3.5" /> : <Pencil className="mr-1.5 h-3.5 w-3.5" />}
+            {preceptors.length === 0 ? 'Asignar preceptor' : 'Preceptores'}
+          </Button>
+        )}
+        {roleBase !== 'director' && <SectionScheduleRequestAction section={section} cycle={cycle} sectionKind="COURSE" {...lockProps} />}
+      </div>
+      {section.pendingApproval && !section.pendingModification && (
+        <StatusPill tone="accent" icon={null} className="w-fit">Modificación pendiente de aprobación</StatusPill>
+      )}
+      <div className="empty:hidden">
+        <SectionPendingScheduleNotice section={section} />
+      </div>
+    </div>
+  );
+}
+
+export function CourseCycleCard({ courseId, locked }) {
+  const { roleBase } = useActiveRole();
+  const { data: cycles, isLoading, isError, error, refetch } = useCiclos({ courseId });
+  const cycle = currentCycle(cycles ?? []);
+  const lockProps = lockPropsFor(locked);
+
+  return (
+    <FichaCard title={TITLE}>
+      {isLoading ? (
+        <Skeleton className="h-[120px] w-full rounded-control" />
+      ) : isError ? (
+        <LoadErrorState error={error} onRetry={refetch} resource="la comisión" />
+      ) : !cycle ? (
+        <EmptyState title="No hay ningún ciclo activo para este curso." />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-size-13-5 font-semibold text-ink">{cycle.termName}</span>
+                <StatusPill tone={CYCLE_STATUS[cycle.status]?.tone ?? 'neutral'}>
+                  {CYCLE_STATUS[cycle.status]?.label ?? cycle.status}
+                </StatusPill>
+              </div>
+              <div className="mt-0.5 text-size-12 text-ink-faint">Creado por {cycle.createdByName}</div>
+            </div>
+            {roleBase === 'preceptor' && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+          </div>
+          <RejectionReasonNotice cycle={cycle} />
+          <CycleSection cycle={cycle} locked={locked} />
+        </>
+      )}
+    </FichaCard>
+  );
+}
