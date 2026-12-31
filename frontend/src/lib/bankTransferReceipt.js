@@ -191,9 +191,10 @@ export function buildReceiptSubmission({ file, invoiceIds, amount, currency, ope
   return { path: `${base}?${params.toString()}`, body };
 }
 
-export function buildCourseEnrollmentBody({ courseId, file, amount, currency, operationNumber, originAccount, holderName, bankName, transferDate }) {
+export function buildCourseEnrollmentBody({ courseId, academicOfferingCycleId, file, amount, currency, operationNumber, originAccount, holderName, bankName, transferDate }) {
   const body = new FormData();
   body.append('courseId', String(courseId));
+  if (academicOfferingCycleId != null) body.append('academicOfferingCycleId', String(academicOfferingCycleId));
   body.append('file', file);
   body.append('declaredAmount', amount.toFixed(2));
   body.append('currency', currency);

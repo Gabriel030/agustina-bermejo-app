@@ -60,6 +60,7 @@ public class CourseEditionAvailabilityReader {
                 period == null ? null : period.getRegistrationStart(),
                 period == null ? null : period.getRegistrationEnd(),
                 cycle.getTeachingMode() == null ? null : cycle.getTeachingMode().name(),
-                cycle.getCapacity() != null && occupiedSeats >= cycle.getCapacity());
+                cycle.getCapacity() != null && occupiedSeats >= cycle.getCapacity(),
+                cycle.getCapacity() == null ? null : (int) Math.max(cycle.getCapacity() - occupiedSeats, 0));
     }
 }
