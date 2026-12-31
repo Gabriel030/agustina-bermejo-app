@@ -7,6 +7,7 @@ import com.red_escuela.backend.academicstructure.domain.CatalogArea;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.entity.TeachingMode;
 import com.red_escuela.backend.identity.api.CohortResponsibleAssigner;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.StatusType;
@@ -101,6 +102,7 @@ public class CourseService {
     public Course update(Long id, UpdateCourseRequest request) {
         Course course = findOrThrow(id);
         Integer previousCapacity = course.getCapacity();
+        TeachingMode previousTeachingMode = course.getTeachingMode();
         LocalDateTime previousRegistrationStart = course.getRegistrationStart();
         LocalDateTime previousRegistrationEnd = course.getRegistrationEnd();
         if (request.price() != null) {
@@ -122,7 +124,7 @@ public class CourseService {
         course.requireValidRegistrationWindow();
         Course saved = courseRepository.save(course);
         if (request.teachingMode() != null || request.capacity() != null) {
-            refreshOpenEditions(id);
+            refreshOpenEditions(id, previousTeachingMode, previousCapacity);
         }
         if (request.registrationStart() != null || request.registrationEnd() != null) {
             propagateRegistrationWindow(id, previousRegistrationStart, previousRegistrationEnd);
@@ -131,8 +133,9 @@ public class CourseService {
         return withListPrice(saved);
     }
 
-    private void refreshOpenEditions(Long courseId) {
-        findUnclosedEditions(courseId).forEach(AcademicOfferingCycle::copyCourseSettings);
+    private void refreshOpenEditions(Long courseId, TeachingMode previousMode, Integer previousCapacity) {
+        findUnclosedEditions(courseId)
+                .forEach(cycle -> cycle.adoptCourseSettings(previousMode, previousCapacity));
     }
 
     private void propagateRegistrationWindow(Long courseId, LocalDateTime previousStart, LocalDateTime previousEnd) {

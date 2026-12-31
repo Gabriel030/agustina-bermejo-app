@@ -157,4 +157,22 @@ public class AcademicOfferingCycle {
     public Person submitterOrCreator() {
         return submittedBy != null ? submittedBy : createdBy;
     }
+
+    public void overrideCourseSettings(TeachingMode requestedMode, Integer requestedCapacity) {
+        if (requestedMode != null) {
+            teachingMode = requestedMode;
+        }
+        if (requestedCapacity != null) {
+            capacity = requestedCapacity;
+        }
+    }
+
+    public void adoptCourseSettings(TeachingMode previousMode, Integer previousCapacity) {
+        if (teachingMode == previousMode) {
+            teachingMode = course.getTeachingMode();
+        }
+        if (java.util.Objects.equals(capacity, previousCapacity)) {
+            capacity = course.getCapacity();
+        }
+    }
 }
