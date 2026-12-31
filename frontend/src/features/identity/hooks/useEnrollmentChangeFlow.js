@@ -56,10 +56,10 @@ export function useEnrollmentChangeFlow(studentId) {
     setServerError(null);
   }
 
-  function confirmWithdraw({ reason, effectiveDate }) {
+  function confirmWithdraw({ reason }) {
     setServerError(null);
     withdraw.mutate(
-      { kind: withdrawTarget.kind, id: withdrawTarget.id, reason, effectiveDate },
+      { kind: withdrawTarget.kind, id: withdrawTarget.id, reason },
       {
         onSuccess: () => {
           const message = `${WITHDRAW_DONE[withdrawTarget.kind]}: ${withdrawTarget.name}`;

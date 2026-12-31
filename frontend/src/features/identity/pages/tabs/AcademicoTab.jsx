@@ -242,7 +242,7 @@ function ProgramRecord({ studentId, option, programEnrollmentId, onViewGrades, a
             actions={[{ kind: 'withdraw-program', label: 'Dar de baja de la carrera', destructive: true, disabledReason: null }]}
             label={`Acciones de la carrera ${option.name}`}
             onSelect={() =>
-              flow.startWithdraw({ kind: 'withdraw-program', id: programEnrollmentId, name: option.name, enrollmentDate: option.enrollmentDate })
+              flow.startWithdraw({ kind: 'withdraw-program', id: programEnrollmentId, name: option.name })
             }
           />
         </div>
@@ -361,7 +361,7 @@ function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
             actions={[{ kind: 'withdraw-course', label: 'Dar de baja del curso', destructive: true, disabledReason: null }]}
             label={`Acciones del curso ${option.name}`}
             onSelect={() =>
-              flow.startWithdraw({ kind: 'withdraw-course', id: courseEnrollmentId, name: option.name, enrollmentDate: option.enrollmentDate })
+              flow.startWithdraw({ kind: 'withdraw-course', id: courseEnrollmentId, name: option.name })
             }
           />
         </div>

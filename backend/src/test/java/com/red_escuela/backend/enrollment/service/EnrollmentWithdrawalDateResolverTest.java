@@ -14,7 +14,7 @@ import java.time.ZoneId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Tag("D-249")
+@Tag("D-310")
 class EnrollmentWithdrawalDateResolverTest {
 
     private static final ZoneId ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
@@ -32,18 +32,18 @@ class EnrollmentWithdrawalDateResolverTest {
     }
 
     @Test
-    void informedDateWithinTheRangeIsTheEffectiveDate() {
+    void informedTodayIsTheEffectiveDate() {
         EnrollmentWithdrawalDateResolver resolver = resolverAt(LocalDateTime.of(2027, 5, 3, 9, 0));
 
-        assertThat(resolver.resolveEffectiveDate(EnrollmentWithdrawal.voluntaryRegisteredBy(LocalDate.of(2027, 4, 28), 5L), ENROLLED_AT))
-                .isEqualTo(LocalDate.of(2027, 4, 28));
+        assertThat(resolver.resolveEffectiveDate(EnrollmentWithdrawal.voluntaryRegisteredBy(LocalDate.of(2027, 5, 3), 5L), ENROLLED_AT))
+                .isEqualTo(LocalDate.of(2027, 5, 3));
     }
 
     @Test
-    void informedDateOutOfTheRangeIsRejectedWithItsViolationCode() {
+    void anInformedDateBeforeTodayIsRejectedWithItsViolationCode() {
         EnrollmentWithdrawalDateResolver resolver = resolverAt(LocalDateTime.of(2027, 5, 3, 9, 0));
 
-        assertThatThrownBy(() -> resolver.resolveEffectiveDate(EnrollmentWithdrawal.voluntaryRegisteredBy(LocalDate.of(2027, 3, 31), 5L), ENROLLED_AT))
+        assertThatThrownBy(() -> resolver.resolveEffectiveDate(EnrollmentWithdrawal.voluntaryRegisteredBy(LocalDate.of(2027, 5, 2), 5L), ENROLLED_AT))
                 .isInstanceOfSatisfying(WithdrawalDateOutOfAllowedRangeException.class,
                         exception -> assertThat(exception.violations()).extracting("code").containsExactly("WITHDRAWAL_DATE_OUT_OF_ALLOWED_RANGE"));
     }

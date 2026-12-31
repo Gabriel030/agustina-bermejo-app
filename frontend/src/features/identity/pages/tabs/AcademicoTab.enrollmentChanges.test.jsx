@@ -136,6 +136,7 @@ describe('AcademicoTab enrollment changes', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Dar de baja de la carrera' });
     const confirm = within(dialog).getByRole('button', { name: 'Dar de baja de la carrera' });
     expect(confirm).toBeDisabled();
+    expect(within(dialog).queryByLabelText(/Fecha de la baja/)).not.toBeInTheDocument();
     await user.type(within(dialog).getByLabelText(/Escribí BAJA/), 'bája');
     expect(confirm).toBeEnabled();
   });

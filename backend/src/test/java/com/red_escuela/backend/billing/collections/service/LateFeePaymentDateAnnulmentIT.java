@@ -195,7 +195,7 @@ class LateFeePaymentDateAnnulmentIT extends AbstractLateFeeScenarioIT {
         Long debitNoteId = debitNoteIdOf(origin, 0);
         long numbersBefore = creditNoteNumbersConsumed();
         MutableClock.INSTANCE.setDate(d(2405, 4, 3));
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2405, 3, 25), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2405, 3, 25)));
         awaitEventsDrained();
         assertThat(correctionsOf(debitNoteId)).hasSize(1);
         assertThat(correctionsOf(debitNoteId).get(0)).containsEntry("cause", "BACKDATED_WITHDRAWAL").containsEntry("corrected_days", 6);
@@ -232,7 +232,7 @@ class LateFeePaymentDateAnnulmentIT extends AbstractLateFeeScenarioIT {
         long numbersBefore = creditNoteNumbersConsumed();
         MutableClock.INSTANCE.setDate(d(2410, 4, 4));
 
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2410, 3, 25), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2410, 3, 25)));
         awaitEventsDrained();
 
         assertThat(correctionsOf(debitNoteId)).hasSize(1);

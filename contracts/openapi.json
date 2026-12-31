@@ -32860,7 +32860,7 @@
       "WithdrawEnrollmentRequest" : {
         "properties" : {
           "effectiveDate" : {
-            "description" : "Fecha de la baja; si no viene, es hoy",
+            "description" : "La baja rige desde hoy: si viene una fecha, solo se acepta la de hoy",
             "format" : "date",
             "type" : "string"
           },

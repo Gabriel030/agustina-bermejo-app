@@ -35,7 +35,7 @@ class LateFeePaymentDateInvariantIT extends AbstractLateFeeScenarioIT {
         Invoice origin = overdueInstallmentDueOn(d(year, 3, 11));
         reconcile(origin, d(year, 4, 2));
         MutableClock.INSTANCE.setDate(d(year, 4, 3));
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(year, 3, 25), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(year, 3, 25)));
         awaitEventsDrained();
         MutableClock.INSTANCE.setDate(d(year, 4, 4));
         payInFull(origin, d(year, 3, 20), d(year, 4, 4));
