@@ -13199,6 +13199,35 @@
       },
       "GoogleRegisterRequest" : {
         "properties" : {
+          "acceptedInstitutionalNotices" : {
+            "type" : "boolean"
+          },
+          "acceptedPrivacy" : {
+            "type" : "boolean"
+          },
+          "acceptedTerms" : {
+            "type" : "boolean"
+          },
+          "birthDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "guardianEmail" : {
+            "format" : "email",
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "guardianName" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
+          "guardianRelationship" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          },
           "idToken" : {
             "minLength" : 1,
             "type" : "string"
@@ -13208,7 +13237,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "idToken", "institutionId" ],
+        "required" : [ "acceptedInstitutionalNotices", "acceptedPrivacy", "acceptedTerms", "birthDate", "idToken", "institutionId" ],
         "type" : "object"
       },
       "GradeGridCellResponse" : {

@@ -189,3 +189,107 @@ describe('Registrarse', () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
   });
 });
+
+function googleToken() {
+  const payload = btoa(JSON.stringify({ name: 'Ana Pereyra', email: 'ana@example.com' }));
+  return `header.${payload}.signature`;
+}
+
+function renderGoogleRegistration() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[{ pathname: '/registrarse', state: { googleIdToken: googleToken() } }]}>
+        <AuthProvider>
+          <Registrarse />
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+async function completeGoogleRegistration(user, birthDate = yearsAgo(30)) {
+  fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: birthDate } });
+  await user.click(screen.getByRole('checkbox'));
+  const submit = screen.getByRole('button', { name: 'Crear cuenta' });
+  await vi.waitFor(() => expect(submit).toBeEnabled());
+  await user.click(submit);
+}
+
+function answerGoogleRegistration(response) {
+  const captured = {};
+  server.use(
+    http.post(`${API}/auth/google/register`, async ({ request }) => {
+      captured.body = await request.json();
+      return response();
+    }),
+  );
+  return captured;
+}
+
+describe('Registrarse with a Google account', () => {
+  it('asksOnlyForTheDataGoogleDoesNotProvide', () => {
+    renderGoogleRegistration();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Completá tu cuenta' })).toBeInTheDocument();
+    expect(screen.getByText('ana@example.com · cuenta de Google')).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('Contraseña')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear cuenta' })).toBeDisabled();
+  });
+
+  it('sendsTheTokenWithTheBirthDateAndTheAcceptance', async () => {
+    const user = userEvent.setup();
+    const captured = answerGoogleRegistration(() => HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }, { status: 201 }));
+    renderGoogleRegistration();
+    const birthDate = yearsAgo(30);
+
+    await completeGoogleRegistration(user, birthDate);
+
+    await vi.waitFor(() => expect(captured.body).toMatchObject({
+      idToken: googleToken(),
+      birthDate,
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      acceptedInstitutionalNotices: true,
+    }));
+    expect(captured.body).not.toHaveProperty('guardianEmail');
+  });
+
+  it('sendsTheGuardianOfAMinor', async () => {
+    const user = userEvent.setup();
+    const captured = answerGoogleRegistration(() => HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }, { status: 201 }));
+    renderGoogleRegistration();
+    fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: yearsAgo(15) } });
+    await user.type(screen.getByLabelText('Nombre del responsable'), 'Marta Pereyra');
+    await user.type(screen.getByLabelText('Correo del responsable'), 'marta@example.com');
+    await user.type(screen.getByLabelText('Vínculo con el responsable'), 'Madre');
+
+    await completeGoogleRegistration(user, yearsAgo(15));
+
+    await vi.waitFor(() => expect(captured.body).toMatchObject({
+      guardianName: 'Marta Pereyra',
+      guardianEmail: 'marta@example.com',
+      guardianRelationship: 'Madre',
+    }));
+  });
+
+  it('offersToSignInAgainWhenTheGoogleTokenExpired', async () => {
+    const user = userEvent.setup();
+    answerGoogleRegistration(() => HttpResponse.json(errorBody('INVALID_GOOGLE_TOKEN'), { status: 401 }));
+    renderGoogleRegistration();
+
+    await completeGoogleRegistration(user);
+
+    expect(await screen.findByRole('link', { name: 'Volver al ingreso' })).toHaveAttribute('href', '/login');
+  });
+
+  it('offersToSignInWhenTheEmailIsAlreadyRegistered', async () => {
+    const user = userEvent.setup();
+    answerGoogleRegistration(() => HttpResponse.json(errorBody('USERNAME_ALREADY_EXISTS'), { status: 409 }));
+    renderGoogleRegistration();
+
+    await completeGoogleRegistration(user);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ese email ya está registrado.');
+  });
+});

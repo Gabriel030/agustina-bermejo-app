@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { postLoginPathFor } from '@/lib/activeRole';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { CircleAlert } from 'lucide-react';
 import { AuthCardTitle } from '@/components/AuthCardTitle';
 import { Card } from '@/components/Card';
@@ -10,13 +10,15 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { InstitutionalNoticesCheckbox } from '@/features/identity/consent/InstitutionalNoticesCheckbox';
 import { useAuth } from '@/context/AuthContext';
-import { apiFetch } from '@/api/client';
 import { describeError } from '@/api/describeError';
 import { messageForAuthError } from '@/features/identity/lib/loginErrors';
 import { useCurrentLegalDocuments } from '@/features/identity/hooks/useLegal';
 import { isMinorOn, formatLegalDate } from '@/features/identity/lib/legalDocuments';
-
-const LEGAL_CODES = ['LEGAL_ACCEPTANCE_REQUIRED', 'BIRTH_DATE_REQUIRED', 'MINOR_GUARDIAN_REQUIRED', 'GUARDIAN_EMAIL_SAME_AS_STUDENT'];
+import { BirthDateAndGuardianFields } from '@/features/identity/registration/BirthDateAndGuardianFields';
+import { GoogleRegistrationForm } from '@/features/identity/registration/GoogleRegistrationForm';
+import { decodeGoogleProfile } from '@/features/identity/registration/decodeGoogleProfile';
+import { LEGAL_CODES } from '@/features/identity/registration/registrationErrors';
+import { useRegistrationInstitution } from '@/features/identity/registration/useRegistrationInstitution';
 
 const PASSWORD_MIN_LENGTH = 8;
 // Mismo criterio que auth.password.require-letter-and-digit/require-uppercase del
@@ -29,6 +31,15 @@ const PASSWORD_TIENE_MAYUSCULA_Y_DIGITO = /(?=.*[A-Z])(?=.*\d)/;
 // usuario: se descartó por complejidad) y sin institutionId visible — el
 // sistema es de una sola institución por despliegue, se resuelve solo.
 export function Registrarse() {
+  const { state } = useLocation();
+  const googleProfile = state?.googleIdToken ? decodeGoogleProfile(state.googleIdToken) : null;
+
+  return googleProfile
+    ? <GoogleRegistrationForm idToken={state.googleIdToken} profile={googleProfile} />
+    : <EmailRegistrationForm />;
+}
+
+function EmailRegistrationForm() {
   const [nombre, setNombre] = useState('');
   const [apellido, setApellido] = useState('');
   const [email, setEmail] = useState('');
@@ -39,8 +50,7 @@ export function Registrarse() {
   const [guardianEmail, setGuardianEmail] = useState('');
   const [guardianRelationship, setGuardianRelationship] = useState('');
   const [acceptedInstitutionalNotices, setAcceptedInstitutionalNotices] = useState(false);
-  const [institutionId, setInstitutionId] = useState(null);
-  const [errorInstitucion, setErrorInstitucion] = useState(false);
+  const { institutionId, failed: errorInstitucion } = useRegistrationInstitution();
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const { usuario, register } = useAuth();
@@ -54,18 +64,6 @@ export function Registrarse() {
       navigate(postLoginPathFor(usuario), { replace: true });
     }
   }, [usuario, navigate]);
-
-  useEffect(() => {
-    apiFetch('/institutions')
-      .then((instituciones) => {
-        if (instituciones?.length) {
-          setInstitutionId(instituciones[0].id);
-        } else {
-          setErrorInstitucion(true);
-        }
-      })
-      .catch(() => setErrorInstitucion(true));
-  }, []);
 
   function validar() {
     if (password !== repetirPassword) return 'Las contraseñas no coinciden.';
@@ -185,70 +183,16 @@ export function Registrarse() {
           </div>
           <div className="-mt-1.5 text-size-12 text-ink-faint">Mínimo {PASSWORD_MIN_LENGTH} caracteres, con una mayúscula y un número.</div>
 
-          <div>
-            <label htmlFor="birth-date" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
-              Fecha de nacimiento
-            </label>
-            <Input
-              id="birth-date"
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              max={new Date().toISOString().slice(0, 10)}
-              required
-              disabled={enviando}
-            />
-          </div>
-
-          {isMinor && (
-            <fieldset className="flex flex-col gap-3.5 rounded-control border border-border p-3">
-              <legend className="px-1.5 text-size-13 font-bold text-ink">Responsable (obligatorio para menores de 18)</legend>
-              <div>
-                <label htmlFor="guardian-name" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
-                  Nombre del responsable
-                </label>
-                <Input
-                  id="guardian-name"
-                  value={guardianName}
-                  maxLength={255}
-                  onChange={(e) => setGuardianName(e.target.value)}
-                  required
-                  disabled={enviando}
-                />
-              </div>
-              <div>
-                <label htmlFor="guardian-email" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
-                  Correo del responsable
-                </label>
-                <Input
-                  id="guardian-email"
-                  type="email"
-                  value={guardianEmail}
-                  maxLength={255}
-                  onChange={(e) => setGuardianEmail(e.target.value)}
-                  required
-                  disabled={enviando}
-                />
-              </div>
-              <div>
-                <label htmlFor="guardian-relationship" className="mb-1.5 block text-size-12 font-semibold text-ink-soft">
-                  Vínculo con el responsable
-                </label>
-                <Input
-                  id="guardian-relationship"
-                  placeholder="Madre, padre, tutor…"
-                  value={guardianRelationship}
-                  maxLength={60}
-                  onChange={(e) => setGuardianRelationship(e.target.value)}
-                  required
-                  disabled={enviando}
-                />
-              </div>
-              <p className="text-size-12 text-ink-faint">
-                La aceptación de los documentos la confirma tu responsable desde el correo que le enviamos.
-              </p>
-            </fieldset>
-          )}
+          <BirthDateAndGuardianFields
+            values={{ birthDate, guardianName, guardianEmail, guardianRelationship }}
+            onChange={{
+              birthDate: setBirthDate,
+              guardianName: setGuardianName,
+              guardianEmail: setGuardianEmail,
+              guardianRelationship: setGuardianRelationship,
+            }}
+            disabled={enviando}
+          />
 
           <InstitutionalNoticesCheckbox
             id="accepted-institutional-notices"

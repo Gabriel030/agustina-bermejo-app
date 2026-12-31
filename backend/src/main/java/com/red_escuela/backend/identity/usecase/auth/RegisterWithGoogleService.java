@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.usecase.auth;
 
+import com.red_escuela.backend.identity.dto.GoogleRegisterRequest;
 import com.red_escuela.backend.identity.dto.AuthTokens;
 import com.red_escuela.backend.identity.service.GoogleStudentRegistrationTransaction;
 import com.red_escuela.backend.shared.UseCase;
@@ -13,7 +14,7 @@ public class RegisterWithGoogleService implements RegisterWithGoogleUseCase {
     }
 
     @Override
-    public AuthTokens register(RegisterWithGoogleCommand command) {
-        return googleStudentRegistrationTransaction.register(command.idToken(), command.institutionId());
+    public AuthTokens register(GoogleRegisterRequest request) {
+        return googleStudentRegistrationTransaction.register(request);
     }
 }
