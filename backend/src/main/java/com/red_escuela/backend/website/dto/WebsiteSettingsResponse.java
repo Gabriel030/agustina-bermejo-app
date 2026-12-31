@@ -1,14 +1,15 @@
 package com.red_escuela.backend.website.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.website.domain.WebsiteSettingsData;
 
 import java.util.List;
 
-public record WebsiteSettingsResponse(boolean configured, String siteName, String tagline, String platformUrl,
-                                      boolean showPrices, int fewPlacesThreshold, String contactEmail,
-                                      String contactPhone, String whatsappNumber, String address,
-                                      List<String> officeHours, String instagramUrl, String facebookUrl,
-                                      String tiktokUrl, String youtubeUrl, String xUrl) {
+public record WebsiteSettingsResponse(boolean configured, @Schema(nullable = true) String siteName, @Schema(nullable = true) String tagline, @Schema(nullable = true) String platformUrl,
+                                      boolean showPrices, int fewPlacesThreshold, @Schema(nullable = true) String contactEmail,
+                                      @Schema(nullable = true) String contactPhone, @Schema(nullable = true) String whatsappNumber, @Schema(nullable = true) String address,
+                                      List<String> officeHours, @Schema(nullable = true) String instagramUrl, @Schema(nullable = true) String facebookUrl,
+                                      @Schema(nullable = true) String tiktokUrl, @Schema(nullable = true) String youtubeUrl, @Schema(nullable = true) String xUrl) {
 
     private static final int DEFAULT_FEW_PLACES_THRESHOLD = 5;
 

@@ -1,9 +1,10 @@
 package com.red_escuela.backend.website.domain;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record CatalogSite(String name, String tagline, String platformUrl, CatalogContact contact) {
+public record CatalogSite(String name, @Schema(nullable = true) String tagline, String platformUrl, CatalogContact contact) {
 
     public static CatalogSite of(WebsiteSettingsData settings) {
         List<CatalogSocialNetwork> social = Stream.of(

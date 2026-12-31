@@ -4,10 +4,10 @@ import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.website.domain.PublicCatalog;
 import com.red_escuela.backend.website.dto.PublicCatalogResponse;
 import com.red_escuela.backend.website.usecase.BuildPublicCatalogUseCase;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.WebRequest;
 
 @RequiresModule(RequiresModule.WEBSITE)
 @RestController
@@ -21,10 +21,11 @@ public class WebCatalogController {
     }
 
     @GetMapping("/catalog")
-    public ResponseEntity<PublicCatalogResponse> findPublicCatalog() {
+    public PublicCatalogResponse findPublicCatalog(WebRequest request) {
         PublicCatalog catalog = buildPublicCatalogUseCase.buildPublicCatalog();
-        return ResponseEntity.ok()
-                .eTag(catalog.contentFingerprint())
-                .body(PublicCatalogResponse.of(catalog));
+        if (request.checkNotModified(catalog.contentFingerprint())) {
+            return null;
+        }
+        return PublicCatalogResponse.of(catalog);
     }
 }

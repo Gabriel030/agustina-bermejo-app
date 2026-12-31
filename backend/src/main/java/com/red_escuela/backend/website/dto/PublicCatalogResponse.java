@@ -1,5 +1,6 @@
 package com.red_escuela.backend.website.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.red_escuela.backend.website.domain.CatalogAvailability;
 import com.red_escuela.backend.website.domain.CatalogDuration;
 import com.red_escuela.backend.website.domain.CatalogOffering;
@@ -13,13 +14,13 @@ import com.red_escuela.backend.website.domain.PublicCatalog;
 import java.time.Instant;
 import java.util.List;
 
-public record PublicCatalogResponse(int schemaVersion, Instant generatedAt, CatalogSite site,
+public record PublicCatalogResponse(int schemaVersion, Instant generatedAt, @Schema(nullable = true) CatalogSite site,
                                     List<CatalogOfferingResponse> offerings) {
 
-    public record CatalogOfferingResponse(CatalogOfferingType type, Long id, String name, String area,
-                                          String teachingMode, String imageUrl, String awardedTitle,
-                                          String requirements, CatalogDuration duration, CatalogPrice price,
-                                          CatalogAvailability availability, List<CatalogStartDate> startDates,
+    public record CatalogOfferingResponse(CatalogOfferingType type, Long id, String name, @Schema(nullable = true) String area,
+                                          @Schema(nullable = true) String teachingMode, @Schema(nullable = true) String imageUrl, @Schema(nullable = true) String awardedTitle,
+                                          @Schema(nullable = true) String requirements, CatalogDuration duration, @Schema(nullable = true) CatalogPrice price,
+                                          @Schema(nullable = true) CatalogAvailability availability, List<CatalogStartDate> startDates,
                                           List<CatalogStudyPlanEntry> studyPlan) {
 
         static CatalogOfferingResponse of(CatalogOffering offering) {

@@ -4229,7 +4229,7 @@
         "properties" : {
           "remainingPlaces" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "status" : {
             "enum" : [ "OPEN", "FEW_PLACES", "FULL", "CLOSED" ],
@@ -4242,10 +4242,10 @@
       "CatalogContact" : {
         "properties" : {
           "address" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "email" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "officeHours" : {
             "items" : {
@@ -4254,7 +4254,7 @@
             "type" : "array"
           },
           "phone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "social" : {
             "items" : {
@@ -4263,7 +4263,7 @@
             "type" : "array"
           },
           "whatsappNumber" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "address", "email", "officeHours", "phone", "social", "whatsappNumber" ],
@@ -4273,11 +4273,11 @@
         "properties" : {
           "months" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "totalHours" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "months", "totalHours" ],
@@ -4286,13 +4286,17 @@
       "CatalogOfferingResponse" : {
         "properties" : {
           "area" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "availability" : {
-            "$ref" : "#/components/schemas/CatalogAvailability"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CatalogAvailability"
+            }, {
+              "type" : "null"
+            } ]
           },
           "awardedTitle" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "duration" : {
             "$ref" : "#/components/schemas/CatalogDuration"
@@ -4302,16 +4306,20 @@
             "type" : "integer"
           },
           "imageUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
           },
           "price" : {
-            "$ref" : "#/components/schemas/CatalogPrice"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CatalogPrice"
+            }, {
+              "type" : "null"
+            } ]
           },
           "requirements" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "startDates" : {
             "items" : {
@@ -4326,7 +4334,7 @@
             "type" : "array"
           },
           "teachingMode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "type" : {
             "enum" : [ "PROGRAM", "COURSE" ],
@@ -4339,10 +4347,18 @@
       "CatalogPrice" : {
         "properties" : {
           "enrollmentFee" : {
-            "$ref" : "#/components/schemas/Money"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           },
           "installment" : {
-            "$ref" : "#/components/schemas/Money"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "enrollmentFee", "installment" ],
@@ -4360,7 +4376,7 @@
             "type" : "string"
           },
           "tagline" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "contact", "name", "platformUrl", "tagline" ],
@@ -4386,10 +4402,10 @@
           },
           "endDate" : {
             "format" : "date",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "schedule" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "date", "endDate", "schedule" ],
@@ -4399,7 +4415,7 @@
         "properties" : {
           "hours" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "requires" : {
             "items" : {
@@ -4412,11 +4428,11 @@
           },
           "term" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "year" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           }
         },
         "required" : [ "hours", "requires", "subject", "term", "year" ],
@@ -24917,7 +24933,11 @@
             "type" : "integer"
           },
           "site" : {
-            "$ref" : "#/components/schemas/CatalogSite"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CatalogSite"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "generatedAt", "offerings", "schemaVersion", "site" ],
@@ -33002,26 +33022,26 @@
       "WebsiteSettingsResponse" : {
         "properties" : {
           "address" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "configured" : {
             "type" : "boolean"
           },
           "contactEmail" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "contactPhone" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "facebookUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "fewPlacesThreshold" : {
             "format" : "int32",
             "type" : "integer"
           },
           "instagramUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "officeHours" : {
             "items" : {
@@ -33030,28 +33050,28 @@
             "type" : "array"
           },
           "platformUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "showPrices" : {
             "type" : "boolean"
           },
           "siteName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "tagline" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "tiktokUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "whatsappNumber" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "xUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "youtubeUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "address", "configured", "contactEmail", "contactPhone", "facebookUrl", "fewPlacesThreshold", "instagramUrl", "officeHours", "platformUrl", "showPrices", "siteName", "tagline", "tiktokUrl", "whatsappNumber", "xUrl", "youtubeUrl" ],
