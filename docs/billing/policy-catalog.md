@@ -592,7 +592,7 @@ Generado por `PolicyCatalogTest`; no se edita a mano. Para regenerarlo: `./mvnw 
 | Orden | Policy | Códigos de violación | Decisiones |
 |---|---|---|---|
 | 1 | RefundCompletionPolicy | REFUND_COMPLETION_INVALID | D-159 |
-| 2 | RefundSameMethodAsOriginalPolicy | REFUND_METHOD_MISMATCH | D-159, D-209 |
+| 2 | RefundSameMethodAsOriginalPolicy | REFUND_METHOD_MISMATCH | D-159, D-209, D-257 |
 
 ## Momento REFUND_DESTINATION
 

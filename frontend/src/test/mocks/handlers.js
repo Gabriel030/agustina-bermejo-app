@@ -687,6 +687,7 @@ export const handlers = [
       { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
     ]),
   ),
+  http.get(`${API}/staff/:id/sections`, () => HttpResponse.json({ current: [], past: [] })),
   http.get(`${API}/staff/:id/withdraw-impact`, () =>
     HttpResponse.json({ teachingAssignmentCount: 0, teachingAssignments: [], preceptorAssignmentCount: 0 }),
   ),

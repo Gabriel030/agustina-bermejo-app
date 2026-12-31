@@ -45,7 +45,7 @@ class RefundPoliciesTest {
     }
 
     private static RefundCompletionCheck completion(PaymentMethodType original, PaymentMethodType declared, LocalDate completedOn, String reference) {
-        return new RefundCompletionCheck(original, declared, completedOn, REQUESTED_ON, TODAY, reference);
+        return new RefundCompletionCheck(original, declared, completedOn, REQUESTED_ON, TODAY, reference, false);
     }
 
     @Tag("D-159")
@@ -151,6 +151,20 @@ class RefundPoliciesTest {
         assertThat(policy.evaluateRule(completion(PaymentMethodType.BANK_TRANSFER, PaymentMethodType.BANK_TRANSFER, TODAY, "REF")).allowed()).isTrue();
         assertThat(policy.evaluateRule(completion(PaymentMethodType.BANK_TRANSFER, PaymentMethodType.CASH, TODAY, "REF")).code()).isEqualTo("REFUND_METHOD_MISMATCH");
         assertThat(policy.evaluateRule(completion(PaymentMethodType.CASH, null, TODAY, "REF")).allowed()).isFalse();
+    }
+
+    @Tag("D-257")
+    @Test
+    void anOnlinePaymentIsCompletedByTransferOnlyWhileItsGatewayIsUnavailable() {
+        RefundSameMethodAsOriginalPolicy policy = new RefundSameMethodAsOriginalPolicy();
+
+        assertThat(policy.evaluateRule(completionWithoutGateway(PaymentMethodType.CARD, PaymentMethodType.BANK_TRANSFER)).allowed()).isTrue();
+        assertThat(policy.evaluateRule(completionWithoutGateway(PaymentMethodType.CARD, PaymentMethodType.CASH)).allowed()).isFalse();
+        assertThat(policy.evaluateRule(completion(PaymentMethodType.CARD, PaymentMethodType.BANK_TRANSFER, TODAY, "REF")).allowed()).isFalse();
+    }
+
+    private static RefundCompletionCheck completionWithoutGateway(PaymentMethodType original, PaymentMethodType declared) {
+        return new RefundCompletionCheck(original, declared, TODAY, REQUESTED_ON, TODAY, "REF", true);
     }
 
     @Tag("D-159")
