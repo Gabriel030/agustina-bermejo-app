@@ -20,6 +20,14 @@ export function useWaitlists({ kind, expiringWithinDays, withFreeSeat = false, q
   });
 }
 
+export function useProgramWaitlistSummary(programId, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: [ROOT, 'program', String(programId)],
+    queryFn: () => apiFetch(`/waitlists/programs/${programId}`),
+    enabled: enabled && Boolean(programId),
+  });
+}
+
 export function useWaitlistQueue(kind, id) {
   return useQuery({
     queryKey: [ROOT, 'queue', kind, id],

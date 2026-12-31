@@ -52,6 +52,16 @@ describe('SolicitudesDeIngreso', () => {
     expect(screen.getByText('Completa')).toBeInTheDocument();
   });
 
+  it('keepsOnlyTheApplicationsOfTheProgramInTheUrl', async () => {
+    mockPending([application({ id: 51, programId: 1 }), application({ id: 52, programId: 9, studentFullName: 'Joaquín Benítez' })]);
+    renderList('/solicitudes-de-ingreso?programId=9');
+
+    expect((await screen.findAllByText('Joaquín Benítez')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Valentina Suárez')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ver todas' }));
+    expect(await screen.findByText('Valentina Suárez')).toBeInTheDocument();
+  });
+
   it('links each row to its review sheet', async () => {
     mockPending();
     renderList();

@@ -33,6 +33,20 @@ function renderList(route = '/inscripciones/listas-de-espera') {
 }
 
 describe('ListasDeEspera', () => {
+  it('keepsOnlyTheQueuesOfTheProgramInTheUrl', async () => {
+    server.use(
+      http.get(`${API}/waitlists`, () => HttpResponse.json({ items: queues, page: 0, size: 20, totalElements: 2 })),
+      http.get(`${API}/waitlists/programs/5`, () => HttpResponse.json({ waiting: 2, sectionIds: [1] })),
+    );
+
+    renderList('/inscripciones/listas-de-espera?programId=5');
+
+    expect(await screen.findByText('Programación II, Comisión A')).toBeInTheDocument();
+    expect(screen.queryByText('Cosmetología Facial')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ver todas' }));
+    expect(await screen.findByText('Cosmetología Facial')).toBeInTheDocument();
+  });
+
   it('leaves the breadcrumb to the role shell', () => {
     renderList();
 

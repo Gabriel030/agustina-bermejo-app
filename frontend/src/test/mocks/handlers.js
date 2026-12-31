@@ -893,6 +893,7 @@ export const handlers = [
     HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: null })),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
+  http.get(`${API}/waitlists/programs/:programId`, () => HttpResponse.json({ waiting: 0, sectionIds: [] })),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
   http.get(`${API}/me/course-enrollments/:id/withdrawal-requests`, () => HttpResponse.json([])),
   http.post(`${API}/me/course-enrollments/:id/withdrawal-requests`, ({ params }) =>
@@ -985,6 +986,9 @@ export const handlers = [
   http.get(`${API}/me/course-section-evaluation-configs`, () => HttpResponse.json([])),
   http.get(`${API}/course-section-evaluation-configs`, () => HttpResponse.json([])),
   http.get(`${API}/me/section-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/me/section-enrollments/:id/grade-projection`, () =>
+    HttpResponse.json({ state: 'NO_DATA', hasFinal: false, courseworkCount: 0, goals: [] }),
+  ),
   http.post(`${API}/me/section-enrollments/:id/change-section`, async ({ params, request }) => {
     const { newSectionId } = await request.json().catch(() => ({}));
     return HttpResponse.json(sectionEnrollment({ id: Number(params.id), sectionId: newSectionId ?? 1 }));

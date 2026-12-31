@@ -43,6 +43,9 @@ function renderDetail(status, gradeItems = [{ id: 1, enrollmentId: 7, type: 'EXA
     http.get(`${API}/me/section-enrollments/7/attendance/risk`, () =>
       HttpResponse.json({ absencePercent: 0, calculable: false, libre: false, maxAbsencePercent: 25 }),
     ),
+    http.get(`${API}/me/section-enrollments/7/grade-projection`, () =>
+      HttpResponse.json({ state: 'NO_DATA', hasFinal: false, courseworkCount: 0, goals: [] }),
+    ),
     http.get(`${API}/me/section-enrollments/7/evaluation-dates`, () => HttpResponse.json({ published: false, dates: [] })),
     http.get(`${API}/*`, () => HttpResponse.json([])),
   );
@@ -130,6 +133,17 @@ describe('AlumnoMateriaDetalle', () => {
     expect(screen.getByRole('button', { name: 'Volver a Mis carreras' })).toBeInTheDocument();
   });
 
+  it('showsHowIAmDoingWhileTheSubjectIsInProgress', async () => {
+    renderDetail('IN_PROGRESS');
+    expect(await screen.findByRole('region', { name: 'Cómo voy' })).toBeInTheDocument();
+  });
+
+  it('hidesHowIAmDoingOnceTheCourseworkIsOver', async () => {
+    renderDetail('REGULAR');
+    expect(await screen.findByText('Cursada regular')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Cómo voy' })).not.toBeInTheDocument();
+  });
+
   it('asks for confirmation before withdrawing from the subject', async () => {
     const user = userEvent.setup();
     renderDetail('IN_PROGRESS');
@@ -167,6 +181,9 @@ describe('AlumnoMateriaDetalle', () => {
         HttpResponse.json({ absencePercent: 0, calculable: false, libre: false, maxAbsencePercent: 25 }),
       ),
       http.post(`${API}/me/section-enrollments/7/withdraw`, () => new HttpResponse(null, { status: 204 })),
+      http.get(`${API}/me/section-enrollments/7/grade-projection`, () =>
+        HttpResponse.json({ state: 'NO_DATA', hasFinal: false, courseworkCount: 0, goals: [] }),
+      ),
       http.get(`${API}/me/section-enrollments/7/evaluation-dates`, () => HttpResponse.json({ published: false, dates: [] })),
       http.get(`${API}/*`, () => HttpResponse.json([])),
     );

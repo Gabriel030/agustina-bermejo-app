@@ -1,5 +1,7 @@
 package com.red_escuela.backend.enrollment.controller;
 
+import com.red_escuela.backend.enrollment.dto.ProgramWaitlistSummaryResponse;
+import com.red_escuela.backend.enrollment.usecase.waitlist.GetProgramWaitlistSummaryUseCase;
 import com.red_escuela.backend.enrollment.dto.WaitlistHistoryEntryResponse;
 import com.red_escuela.backend.enrollment.dto.WaitlistKind;
 import com.red_escuela.backend.enrollment.dto.WaitlistQueueResponse;
@@ -34,12 +36,16 @@ public class WaitlistController {
     private final PrioritizeWaitlistEntryUseCase prioritizeWaitlistEntryUseCase;
     private final RemoveWaitlistEntryUseCase removeWaitlistEntryUseCase;
 
+    private final GetProgramWaitlistSummaryUseCase getProgramWaitlistSummaryUseCase;
+
     public WaitlistController(ListWaitlistQueuesUseCase listWaitlistQueuesUseCase,
                               GetWaitlistQueueUseCase getWaitlistQueueUseCase,
                               GetWaitlistHistoryUseCase getWaitlistHistoryUseCase,
                               PromoteWaitlistEntryUseCase promoteWaitlistEntryUseCase,
                               PrioritizeWaitlistEntryUseCase prioritizeWaitlistEntryUseCase,
-                              RemoveWaitlistEntryUseCase removeWaitlistEntryUseCase) {
+                              RemoveWaitlistEntryUseCase removeWaitlistEntryUseCase,
+                              GetProgramWaitlistSummaryUseCase getProgramWaitlistSummaryUseCase) {
+        this.getProgramWaitlistSummaryUseCase = getProgramWaitlistSummaryUseCase;
         this.promoteWaitlistEntryUseCase = promoteWaitlistEntryUseCase;
         this.prioritizeWaitlistEntryUseCase = prioritizeWaitlistEntryUseCase;
         this.removeWaitlistEntryUseCase = removeWaitlistEntryUseCase;
@@ -58,6 +64,12 @@ public class WaitlistController {
                                                                  @RequestParam(defaultValue = "0") int page,
                                                                  @RequestParam(defaultValue = "20") int size) {
         return listWaitlistQueuesUseCase.list(new ListWaitlistQueuesCommand(kind, termId, expiringWithinDays, withFreeSeat, q, page, size));
+    }
+
+    @GetMapping("/programs/{programId}")
+    @RequiresPermission(code = "enrollment.read_waitlists")
+    public ProgramWaitlistSummaryResponse programSummary(@PathVariable Long programId) {
+        return getProgramWaitlistSummaryUseCase.get(programId);
     }
 
     @GetMapping("/{kind}/{id}")
