@@ -57,7 +57,7 @@ class InvitationWaveControllerIT extends AbstractIntegrationTest {
     private JdbcTemplate jdbc;
     @Autowired
     private PermissionSnapshotCache permissionCache;
-    @Value("${app.broadcast.providers.brevo.daily-limit:300}")
+    @Value("${app.broadcast.providers.mail.daily-limit:300}")
     private int globalDailyLimit;
     @Value("${app.broadcast.dispatch.max-per-run:100}")
     private int maxPerRun;

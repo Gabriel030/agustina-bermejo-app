@@ -19,7 +19,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class BrevoEmailServiceOwnerApprovalTest {
+class SmtpEmailServiceOwnerApprovalTest {
 
     @Test
     void ownerApprovalMailEscapesTheDataAndCarriesBothLinksWithTheSameToken() throws Exception {
@@ -33,7 +33,7 @@ class BrevoEmailServiceOwnerApprovalTest {
                 .withProperty("resilience.default.failure-threshold", "2")
                 .withProperty("resilience.default.wait-open", "30s");
         CircuitBreakerFactory factory = new CircuitBreakerFactory(environment, Clock.systemUTC(), new SimpleMeterRegistry());
-        BrevoEmailService service = new BrevoEmailService(new CircuitBreakingMailSender(mailSender, factory.breakerNamed(MailCircuit.NAME),
+        SmtpEmailService service = new SmtpEmailService(new CircuitBreakingMailSender(mailSender, factory.breakerNamed(MailCircuit.NAME),
                 new BulkheadFactory(environment, new SimpleMeterRegistry()).bulkheadNamed(MailCircuit.NAME)),
                 "from@example.com");
 

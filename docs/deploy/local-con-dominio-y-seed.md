@@ -32,7 +32,7 @@ Cargar en `deploy/.env.staging` (los secretos con `openssl`, nunca los de produc
 | `TRANSACTIONAL_MAIL_PROVIDER` | `mock` |
 | `STAGING_SPRING_PROFILES` | `prod,local,demo` |
 | `STAGING_DEMO_SEED` | `true` |
-| `BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY` | vacías (ver «Mails» más abajo) |
+| `MAIL_SMTP_USERNAME`, `MAIL_SMTP_PASSWORD` | vacías (ver «Mails» más abajo) |
 
 Estado: **ejecutado** (`docker compose ... config` resuelve sin error con este archivo).
 
@@ -106,7 +106,7 @@ Es idempotente: si ya hay datos no vuelve a sembrar. Para repetir desde cero: `s
 
 ### Mails
 
-Con `TRANSACTIONAL_MAIL_PROVIDER=mock` no sale ningún mail de masivos ni invitaciones, pero los mails de autenticación (recuperación de clave) van por SMTP (`BrevoEmailService`) aunque el proveedor sea `mock`. Durante el seed se emitieron 8 códigos de recuperación y los 8 envíos fallaron con `Authentication failed` porque `BREVO_SMTP_*` estaba vacío: ruido esperable y sin efecto en los datos. Con credenciales SMTP reales cargadas, esos mails sí saldrían: en una máquina de prueba dejarlas vacías.
+Con `TRANSACTIONAL_MAIL_PROVIDER=mock` no sale ningún mail de masivos ni invitaciones, pero los mails de autenticación (recuperación de clave) van por SMTP (`SmtpEmailService`) aunque el proveedor sea `mock`. Durante el seed se emitieron 8 códigos de recuperación y los 8 envíos fallaron con `Authentication failed` porque `MAIL_SMTP_*` estaba vacío: ruido esperable y sin efecto en los datos. Con credenciales SMTP reales cargadas, esos mails sí saldrían: en una máquina de prueba dejarlas vacías.
 
 ## Qué dejó este recorrido
 
@@ -122,4 +122,4 @@ Con `TRANSACTIONAL_MAIL_PROVIDER=mock` no sale ningún mail de masivos ni invita
 | Segundo disco del servidor | Destino de los backups (`BACKUP_DIR=/ruta/absoluta`, distinto del disco de Postgres): [backup-and-restore.md](backup-and-restore.md) |
 | `JWT_ACCEPT_MISSING_AUDIENCE=false` | El valor por defecto del código es `true` (`jwt.accept-missing-audience`). Pasarlo a `false` es una decisión de release: después de 15 minutos de desplegado el release 24.4 ya no quedan access tokens sin `aud` |
 | `JWT_SECRET` válido | Al menos 32 caracteres y al menos 10 distintos; si no, el backend no arranca (`jwt.secret debe tener al menos 10 caracteres distintos`). Verificarlo: `printf %s "$JWT_SECRET" \| fold -w1 \| sort -u \| wc -l` |
-| `BROADCAST_UNSUBSCRIBE_SECRET`, claves de Brevo, Google OAuth y Mercado Pago | Credenciales propias de la cuenta; ver tabla de [README.md](README.md) |
+| `BROADCAST_UNSUBSCRIBE_SECRET`, clave de la casilla SMTP, Google OAuth y Mercado Pago | Credenciales propias de la cuenta; ver tabla de [README.md](README.md) |

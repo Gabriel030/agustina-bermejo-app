@@ -5,7 +5,7 @@
 |Spring components
 |_Services_
 
-* `c.r.b.s.mail.EmailService` (via `c.r.b.s.mail.BrevoEmailService`)
+* `c.r.b.s.mail.EmailService` (via `c.r.b.s.mail.SmtpEmailService`)
 * `c.r.b.s.storage.FileStorageService`
 
 _Event listeners_

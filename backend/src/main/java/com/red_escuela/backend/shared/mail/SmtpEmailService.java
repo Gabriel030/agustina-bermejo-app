@@ -13,13 +13,13 @@ import org.springframework.web.util.HtmlUtils;
 
 @Service
 @Profile("!test")
-public class BrevoEmailService implements EmailService {
-    private static final Logger log = LoggerFactory.getLogger(BrevoEmailService.class);
+public class SmtpEmailService implements EmailService {
+    private static final Logger log = LoggerFactory.getLogger(SmtpEmailService.class);
 
     private final JavaMailSender mailSender;
     private final String fromAddress;
 
-    public BrevoEmailService(JavaMailSender mailSender,
+    public SmtpEmailService(JavaMailSender mailSender,
             @Value("${app.mail.from-address}") String fromAddress) {
         this.mailSender = mailSender;
         this.fromAddress = fromAddress;

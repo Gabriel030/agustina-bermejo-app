@@ -1120,7 +1120,7 @@
 2.16 com/red_escuela/backend/shared/exception/ExceptionHierarchyContractTest
 0.07 com/red_escuela/backend/shared/exception/GlobalExceptionHandlerTest
 0.00 com/red_escuela/backend/shared/logging/LogSanitizerTest
-0.21 com/red_escuela/backend/shared/mail/BrevoEmailServiceCircuitTest
+0.21 com/red_escuela/backend/shared/mail/SmtpEmailServiceCircuitTest
 0.01 com/red_escuela/backend/shared/mail/MailTimeoutsTest
 0.00 com/red_escuela/backend/shared/mail/MaskedEmailAddressTest
 0.00 com/red_escuela/backend/shared/mail/MockTransactionalEmailGatewayTest
