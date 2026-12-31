@@ -646,6 +646,12 @@ export const handlers = [
     return HttpResponse.json({ optedIn, updatedAt: '2026-11-13T12:00:00Z' });
   }),
   http.get(`${API}/institutions`, () => HttpResponse.json([{ id: 1, name: 'Instituto de prueba' }])),
+  http.get(`${API}/courses/price-approval`, () => HttpResponse.json({ required: false })),
+  http.get(`${API}/programs/price-approval`, () => HttpResponse.json({ required: false })),
+  http.get(`${API}/courses/:id/price-status`, () =>
+    HttpResponse.json({ approvalRequired: false, tuition: null, enrollmentFee: null })),
+  http.get(`${API}/programs/:id/price-status`, () =>
+    HttpResponse.json({ approvalRequired: false, tuition: null, enrollmentFee: null })),
   http.get(`${API}/programs`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0, usesCredits: true }),

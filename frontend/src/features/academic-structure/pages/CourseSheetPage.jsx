@@ -20,8 +20,11 @@ import {
   FichaReview,
   FichaSections,
 } from '@/features/academic-structure/components/OfferingFicha';
+import { PriceApprovalNotice, PriceStartField } from '@/features/academic-structure/components/PriceStartField';
+import { PriceStatusNotices, PriceStatusPill } from '@/features/academic-structure/components/PriceStatus';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 import { useCourse, useUpdateCourse } from '@/features/academic-structure/hooks/useCourses';
+import { usePriceStatus } from '@/features/academic-structure/hooks/useOfferingPrices';
 import { useFichaDraft } from '@/features/academic-structure/hooks/useFichaDraft';
 import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
@@ -33,10 +36,12 @@ import {
   toCoursePayload,
   validateCourseDraft,
 } from '@/features/academic-structure/lib/offeringDraft';
+import { isAwaitingPrice, priceStartError } from '@/features/academic-structure/lib/priceStart';
 import { describeSaveError } from '@/features/academic-structure/lib/offeringForm';
 import { CourseRequestsAndWaitlistCard } from '@/features/enrollment';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { formatDate, formatMoney } from '@/lib/billing';
 import { formatCourseDuration } from '@/lib/courseDuration';
 
 const EDIT_PERMISSIONS = [
@@ -96,7 +101,37 @@ function CourseSheet({ courseId, course, roleBase, back }) {
   const { draft } = ficha;
   const editing = ficha.editing && canEdit;
   const fields = changedFields(COURSE_SECTIONS, base, draft);
-  const errors = fields.length > 0 ? validateCourseDraft(draft, course) : {};
+  const priceStatus = usePriceStatus('courses', courseId, { enabled: canEdit }).data;
+  const tuition = priceStatus?.tuition;
+  const awaitingPrice = isAwaitingPrice(tuition);
+  const needsStartDate = !!priceStatus?.approvalRequired && !course.price && !awaitingPrice && draft.price !== '';
+  const startError = needsStartDate ? priceStartError(draft.priceEffectiveFrom) : null;
+  const errors = fields.length > 0
+    ? { ...validateCourseDraft(draft, course), ...(startError && { priceEffectiveFrom: startError }) }
+    : {};
+  const priceOverride = {
+    disabled: awaitingPrice,
+    hint: awaitingPrice
+      ? tuition.status === 'SCHEDULED'
+        ? `Ya hay un precio aprobado que rige desde el ${formatDate(tuition.effectiveFrom)}.`
+        : 'Hay un precio esperando aprobación. Vas a poder cambiarlo cuando el director decida.'
+      : undefined,
+    readValue: awaitingPrice && tuition.amount
+      ? `${formatMoney(tuition.amount)} · ${tuition.status === 'SCHEDULED' ? 'aprobado' : 'pendiente'}`
+      : undefined,
+    after: needsStartDate ? (
+      <div className="flex flex-col gap-3.5">
+        <PriceStartField
+          id="course-price-start"
+          value={draft.priceEffectiveFrom}
+          error={errors.priceEffectiveFrom}
+          onChange={(value) => ficha.change('priceEffectiveFrom', value)}
+        />
+        <PriceApprovalNotice />
+      </div>
+    ) : null,
+  };
+  const sendsForApproval = needsStartDate && fields.some((field) => field.key === 'price');
   const { guardDialog } = useUnsavedChangesGuard(editing && fields.length > 0);
   const startsCycle = roleBase === 'preceptor';
   const selectedCycleId = useSearchParams()[0].get('comision');
@@ -104,7 +139,9 @@ function CourseSheet({ courseId, course, roleBase, back }) {
   async function apply() {
     setFailure(null);
     try {
-      const updated = await updateCourse.mutateAsync(toCoursePayload(draft, course.price?.currency));
+      const updated = await updateCourse.mutateAsync(
+        toCoursePayload(draft, course.price?.currency, { needsStartDate }),
+      );
       if (updated?.id) queryClient.setQueryData(['admin-course', courseId], updated);
       ficha.stop();
       toast.success('Cambios aplicados');
@@ -113,7 +150,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
     }
   }
 
-  const sectionProps = { base, draft, editing, errors, onChange: ficha.change };
+  const sectionProps = { base, draft, editing, errors, onChange: ficha.change, overrides: { price: priceOverride } };
 
   return (
     <PageContainer
@@ -127,6 +164,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
           <StatusPill tone={course.visibleInCatalog ? 'success' : 'neutral'}>
             {course.visibleInCatalog ? 'En catálogo' : 'No publicado'}
           </StatusPill>
+          <PriceStatusPill status={priceStatus} />
           <EditingStatus editing={editing} />
         </span>
       }
@@ -151,8 +189,13 @@ function CourseSheet({ courseId, course, roleBase, back }) {
         {ficha.step ? (
           <FichaReview
             ficha={{ ...ficha, setStep: (step) => { setFailure(null); ficha.setStep(step); } }}
-            rows={buildChangeRows(fields, base, draft)}
-            consequence="Los datos nuevos quedan vigentes al aplicar."
+            rows={[
+              ...buildChangeRows(fields, base, draft),
+              ...(sendsForApproval ? [{ key: 'priceEffectiveFrom', label: 'Rige desde', today: '—', next: formatDate(draft.priceEffectiveFrom) }] : []),
+            ]}
+            consequence={sendsForApproval
+              ? 'La cuota se envía al director para aprobar. El resto de los cambios queda vigente al aplicar.'
+              : 'Los datos nuevos quedan vigentes al aplicar.'}
             failure={failure}
             applying={updateCourse.isPending}
             onApply={apply}
@@ -167,6 +210,11 @@ function CourseSheet({ courseId, course, roleBase, back }) {
                 Terminá o salí de la edición para usar las demás acciones.
               </p>
             )}
+            <PriceStatusNotices
+              status={priceStatus}
+              approvalsPath={roleBase === 'director' ? '/aprobaciones/facturacion' : null}
+              retry="Cargá uno nuevo desde «Editar»."
+            />
             {selectedCycleId ? (
               <div className="flex flex-col gap-2">
                 <BackLink to={{ search: '' }} label="Volver a las comisiones" />
