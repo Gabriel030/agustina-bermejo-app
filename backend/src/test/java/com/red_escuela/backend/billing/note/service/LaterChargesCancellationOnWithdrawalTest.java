@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.note.service;
 
 import com.red_escuela.backend.billing.account.service.StudentCurrentAccountService;
+import com.red_escuela.backend.billing.annualupfront.service.AnnualUpfrontRequestWithdrawalDiscarder;
 import com.red_escuela.backend.billing.discount.service.DiscountConsumptionService;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
@@ -48,8 +49,9 @@ class LaterChargesCancellationOnWithdrawalTest {
     private final CreditNoteActorResolver actorResolver = mock(CreditNoteActorResolver.class);
     private final StudentCurrentAccountService accountService = mock(StudentCurrentAccountService.class);
     private final DiscountConsumptionService discountConsumption = mock(DiscountConsumptionService.class);
+    private final AnnualUpfrontRequestWithdrawalDiscarder annualRequestDiscarder = mock(AnnualUpfrontRequestWithdrawalDiscarder.class);
     private final LaterChargesCancellationOnWithdrawal service = new LaterChargesCancellationOnWithdrawal(invoiceAccess, cancelInvoiceOperation, pipeline,
-            batchOperation, actorResolver, accountService, discountConsumption);
+            batchOperation, actorResolver, accountService, discountConsumption, annualRequestDiscarder);
 
     @BeforeEach
     void stubTheEnrollmentInvoices() {
@@ -102,11 +104,24 @@ class LaterChargesCancellationOnWithdrawalTest {
         order.verify(pipeline).runOperation(eq(cancelInvoiceOperation), any());
     }
 
+    private WithdrawnEnrollmentFacts factsWithCause(WithdrawalCause cause) {
+        return WithdrawnEnrollmentFacts.ofProgramEnrollment(1L, 123L, LocalDate.of(2027, 5, 15), LocalDate.of(2027, 5, 15), cause);
+    }
+
     @Test
-    void aWithdrawalForNonpaymentOrGraduationPlansNothing() {
-        service.cancelLaterChargesOf(WithdrawnEnrollmentFacts.ofProgramEnrollment(1L, 123L, LocalDate.of(2027, 5, 15), LocalDate.of(2027, 5, 15), WithdrawalCause.NONPAYMENT));
+    void aGraduationPlansNothing() {
+        service.cancelLaterChargesOf(factsWithCause(WithdrawalCause.GRADUATION));
 
         verify(invoiceAccess, never()).findInvoicesOfEnrollment(any(), any());
+        verify(pipeline, never()).runOperation(any(), any());
+    }
+
+    @Test
+    @Tag("D-399")
+    void aWithdrawalForNonpaymentOnlyDiscardsWhatWasNeverIssued() {
+        service.cancelLaterChargesOf(factsWithCause(WithdrawalCause.NONPAYMENT));
+
+        verify(annualRequestDiscarder).discardAwaitingPaymentOnWithdrawal(List.of());
         verify(pipeline, never()).runOperation(any(), any());
     }
 }

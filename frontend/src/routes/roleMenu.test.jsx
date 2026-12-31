@@ -154,7 +154,7 @@ describe('role menu manifest', () => {
 
   it('builds the director intake grid with the CRM tasks before the summary', () => {
     expect(sectionView(sectionsOf('director', 'intake'))).toEqual([
-      ['Solicitudes y espera', ['Listas de espera', 'Reuniones informativas']],
+      ['Solicitudes y espera', ['Listas de espera', 'Bajas de curso', 'Reuniones informativas']],
       ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Campañas', 'Presupuesto de descuentos', 'Cobranza']],
     ]);
   });
@@ -237,7 +237,7 @@ describe('role menu manifest', () => {
   it('groups the waitlists and the informative sessions under Ingreso for the director', () => {
     const enrollment = sectionsOf('director', 'intake').find((section) => section.id === 'requests');
     expect(enrollment.label).toBe('Solicitudes y espera');
-    expect(enrollment.items.map((item) => item.to)).toEqual(['/director/inscripciones/listas-de-espera', '/director/reuniones-informativas']);
+    expect(enrollment.items.map((item) => item.to)).toEqual(['/director/inscripciones/listas-de-espera', '/director/inscripciones/bajas-de-curso', '/director/reuniones-informativas']);
     expect(roleRoutesFor('director').map((route) => route.path)).toContain('inscripciones/listas-de-espera');
     expect(pagesFor('director')).not.toContain('listas-de-espera');
   });
@@ -260,7 +260,7 @@ describe('role menu manifest', () => {
 
   it('builds the administrative intake grid with requests and the CRM tasks', () => {
     expect(sectionView(sectionsOf('administrativo', 'intake'))).toEqual([
-      ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera']],
+      ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera', 'Bajas de curso']],
       ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Campañas', 'Presupuesto de descuentos', 'Cobranza']],
     ]);
   });
@@ -336,6 +336,7 @@ describe('role menu manifest', () => {
       'Alumnos',
       'Solicitudes de ingreso',
       'Listas de espera',
+      'Bajas de curso',
       'Resumen',
       'Tablero',
       'Interesados',
@@ -368,7 +369,7 @@ describe('role menu manifest', () => {
     expect(groups.find((group) => group.id === 'people').label).toBeNull();
     expect(labelsOf(groups.find((group) => group.id === 'people').items)).toEqual(['Alumnos']);
     expect(sectionView(sectionsOf('preceptor', 'intake'))).toEqual([
-      ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera', 'Reuniones informativas']],
+      ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera', 'Bajas de curso', 'Reuniones informativas']],
       ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Presupuesto de descuentos']],
     ]);
   });

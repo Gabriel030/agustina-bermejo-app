@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.note.service;
 
 import com.red_escuela.backend.billing.account.service.StudentCurrentAccountService;
+import com.red_escuela.backend.billing.annualupfront.service.AnnualUpfrontRequestWithdrawalDiscarder;
 import com.red_escuela.backend.billing.invoice.domain.Invoice;
 import com.red_escuela.backend.billing.note.domain.CancelInvoiceCommand;
 import com.red_escuela.backend.billing.note.domain.CancelInvoicesAfterWithdrawalCommand;
@@ -35,10 +36,12 @@ public class LaterChargesCancellationOnWithdrawal {
     private final CreditNoteActorResolver actorResolver;
     private final StudentCurrentAccountService accountService;
     private final DiscountConsumptionService discountConsumption;
+    private final AnnualUpfrontRequestWithdrawalDiscarder annualRequestDiscarder;
 
     public LaterChargesCancellationOnWithdrawal(WithdrawalInvoiceAccess invoiceAccess, CancelInvoiceOperation cancelInvoiceOperation,
                                                  BillingOperationPipeline pipeline, CancelInvoicesAfterWithdrawalOperation operation,
-                                                 CreditNoteActorResolver actorResolver, StudentCurrentAccountService accountService, DiscountConsumptionService discountConsumption) {
+                                                 CreditNoteActorResolver actorResolver, StudentCurrentAccountService accountService, DiscountConsumptionService discountConsumption,
+                                                 AnnualUpfrontRequestWithdrawalDiscarder annualRequestDiscarder) {
         this.invoiceAccess = invoiceAccess;
         this.cancelInvoiceOperation = cancelInvoiceOperation;
         this.pipeline = pipeline;
@@ -46,11 +49,12 @@ public class LaterChargesCancellationOnWithdrawal {
         this.actorResolver = actorResolver;
         this.accountService = accountService;
         this.discountConsumption = discountConsumption;
+        this.annualRequestDiscarder = annualRequestDiscarder;
     }
 
     @Transactional
     public void cancelLaterChargesOf(WithdrawnEnrollmentFacts facts) {
-        if (facts.cause() != WithdrawalCause.VOLUNTARY) {
+        if (facts.cause() == WithdrawalCause.GRADUATION) {
             return;
         }
         discountConsumption.lockEnrollmentsOfDiscountsAppliedOnInvoices(invoiceAccess.findInvoiceIdsOfEnrollment(facts.programEnrollmentId(), facts.courseEnrollmentId()));
@@ -59,7 +63,8 @@ public class LaterChargesCancellationOnWithdrawal {
         Set<Long> withPendingRequest = invoiceAccess.findInvoiceIdsWithPendingAuthorizationRequest(invoices.stream().map(Invoice::getId).toList());
         WithdrawalCancellationPlan plan = new WithdrawalCancellationPlanner(YearMonth.from(facts.effectiveDate()), facts.registeredOn(), invoiceAccess::findTermStartOfTemplate)
                 .planFor(invoices, withPendingRequest);
-        if (plan.isEmpty()) {
+        annualRequestDiscarder.discardAwaitingPaymentOnWithdrawal(plan.awaitingPaymentInvoiceIds());
+        if (facts.cause() != WithdrawalCause.VOLUNTARY || plan.isEmpty()) {
             return;
         }
         invoiceAccess.discardDraftInvoices(plan.draftInvoiceIds(), DRAFT_DISCARD_REASON, StatusChangeActor.ofProcess(DRAFT_DISCARD_PROCESS));
