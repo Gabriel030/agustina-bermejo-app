@@ -1,13 +1,17 @@
+import { createElement } from 'react';
 import { lazyPage } from '@/routes/lazyPage';
+import { pagesFor } from '@/routes/roleMenu';
+
 const AlumnoLayout = lazyPage(() => import('@/layouts/AlumnoLayout'), 'AlumnoLayout');
-const DocenteLayout = lazyPage(() => import('@/layouts/DocenteLayout'), 'DocenteLayout');
-const PreceptorLayout = lazyPage(() => import('@/layouts/PreceptorLayout'), 'PreceptorLayout');
-const AdministrativoLayout = lazyPage(() => import('@/layouts/AdministrativoLayout'), 'AdministrativoLayout');
-const DirectorLayout = lazyPage(() => import('@/layouts/DirectorLayout'), 'DirectorLayout');
-const SubdirectorLayout = lazyPage(() => import('@/layouts/SubdirectorLayout'), 'SubdirectorLayout');
+const StaffLayout = lazyPage(() => import('@/layouts/StaffLayout'), 'StaffLayout');
 const PlatformLayout = lazyPage(() => import('@/layouts/PlatformLayout'), 'PlatformLayout');
 
-import { pagesFor } from '@/routes/roleMenu';
+const staffLayout = (role) => Object.assign(
+  function RoleStaffLayout() {
+    return createElement(StaffLayout, { role });
+  },
+  { preload: StaffLayout.preload },
+);
 
 export const ROLE_CONFIG = {
   alumno: {
@@ -15,23 +19,23 @@ export const ROLE_CONFIG = {
     pages: pagesFor('alumno'),
   },
   docente: {
-    Layout: DocenteLayout,
+    Layout: staffLayout('docente'),
     pages: pagesFor('docente'),
   },
   preceptor: {
-    Layout: PreceptorLayout,
+    Layout: staffLayout('preceptor'),
     pages: pagesFor('preceptor'),
   },
   administrativo: {
-    Layout: AdministrativoLayout,
+    Layout: staffLayout('administrativo'),
     pages: pagesFor('administrativo'),
   },
   subdirector: {
-    Layout: SubdirectorLayout,
+    Layout: staffLayout('subdirector'),
     pages: pagesFor('subdirector'),
   },
   director: {
-    Layout: DirectorLayout,
+    Layout: staffLayout('director'),
     pages: pagesFor('director'),
   },
   platform_admin: {

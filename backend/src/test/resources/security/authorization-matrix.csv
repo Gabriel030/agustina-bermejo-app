@@ -655,6 +655,7 @@ GET,/staff/program-sections/{id}/grade-grid,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,
 GET,/staff/role-change-impact,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 GET,/staff/{id}/assignments,DENY,DENY,OWNER,DENY,ALLOW,ALLOW,ALLOW,DENY,staff-record,
 GET,/staff/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/staff/{id}/sections,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/staff/{id}/passkeys,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 DELETE,/staff/{id}/passkeys,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
 PUT,/staff/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

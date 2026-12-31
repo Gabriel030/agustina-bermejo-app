@@ -118,7 +118,7 @@ public class BankTransferReceiptReviewer implements BankTransferReceiptReviewPor
 
     private void rejectBecauseTransferDateDiffersFromUploadDate(BankTransferReceipt receipt, Long decidedByPersonId, PendingTransferApprovalAssessment assessment) {
         String reason = "La fecha de la transferencia (" + assessment.verifiedTransferDate().format(DATE_FORMAT)
-                + ") no coincide con la fecha en que se subió el comprobante (" + assessment.uploadDate().format(DATE_FORMAT) + ")";
+                + ") no coincide con la fecha en que se subió el comprobante (" + assessment.uploadDate().format(DATE_FORMAT) + "): avisale a Secretaría";
         receipt.rejectBecauseTransferDateDiffersFromUploadDate(decidedByPersonId, reason);
         flushReviewOf(receipt);
         List<Long> receiptItemInvoiceIds = paymentReceiptFinder.rejectPendingPayment(receipt, reason);

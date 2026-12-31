@@ -203,16 +203,14 @@ class RefundRequestIT extends AbstractRefundIT {
     @Test
     @Tag("D-159")
     @Tag("D-209")
-    void creditThatCameFromAnOnlinePaymentCannotBeSplitIntoARefundYetAndStaysInFavor() throws Exception {
+    void creditThatCameFromAnOnlinePaymentIsSplitIntoTheRefundStartingFromTheNewestPayment() throws Exception {
         Debtor debtor = debtor();
-        cashPayment(debtor, "100000.00", EARLY_MARCH);
-        onlinePayment(debtor, "200000.00", EARLY_MARCH);
+        long cash = cashPayment(debtor, "100000.00", EARLY_MARCH);
+        long online = onlinePayment(debtor, "200000.00", EARLY_MARCH);
 
-        MvcResult result = mockMvc.perform(requestOnBehalf(debtor, staffToken("DIRECTOR"), "150000.00")).andReturn();
+        MvcResult result = mockMvc.perform(requestOnBehalf(debtor, staffToken("DIRECTOR"), "250000.00")).andExpect(status().isCreated()).andReturn();
 
-        assertThat(result.getResponse().getStatus()).isEqualTo(409);
-        assertThat(codeOf(result)).isEqualTo("REFUND_EXCEEDS_AVAILABLE_AMOUNT");
-        assertThat(mockMvc.perform(requestOnBehalf(debtor, staffToken("DIRECTOR"), "100000.00")).andReturn().getResponse().getStatus()).isEqualTo(201);
+        assertThat(bodyOf(result).get("parts").valueStream().map(part -> part.get("paymentId").asLong()).toList()).containsExactly(online, cash);
         assertThat(unallocatedCredit(debtor.accountId())).isEqualByComparingTo("300000.00");
     }
 

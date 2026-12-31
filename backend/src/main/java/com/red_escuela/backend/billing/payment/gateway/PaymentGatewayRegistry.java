@@ -56,6 +56,10 @@ public class PaymentGatewayRegistry {
         return gateway;
     }
 
+    public boolean isOnlineButUnavailable(PaymentGatewayCode code) {
+        return code.isOnlineProvider() && !isEnabledByConfiguration(code);
+    }
+
     public boolean isEnabledByConfiguration(PaymentGatewayCode code) {
         return code == PaymentGatewayCode.MERCADO_PAGO && configRepository.findFirstByOrderByIdAsc().map(PaymentGatewayConfig::isMpEnabled).orElse(false);
     }

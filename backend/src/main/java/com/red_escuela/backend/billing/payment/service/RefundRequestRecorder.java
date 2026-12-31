@@ -37,6 +37,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @Component
 public class RefundRequestRecorder {
@@ -122,11 +123,17 @@ public class RefundRequestRecorder {
 
     List<RefundablePayment> refundablePaymentsOf(StudentCurrentAccount account, RefundDestination requestedDestination, Long excludedAuthorizationRequestId) {
         Map<Long, NonNegativeMoney> pendingByPayment = pendingAmountsByPayment(account.getId(), excludedAuthorizationRequestId);
-        return payments.findByStudentCurrentAccountIdAndGatewayAndStatus(account.getId(), PaymentGatewayCode.MANUAL, PaymentStatus.APPROVED).stream()
-                .filter(payment -> REFUNDABLE_MANUAL_METHODS.contains(payment.getMethodType()))
+        return refundableSourcePaymentsOf(account.getId()).stream()
                 .map(payment -> new RefundablePayment(payment.getId(), payment.getPaidOn(), payment.getMethodType(),
                         refundableOf(payment, pendingByPayment.get(payment.getId())), destinationFor(payment, requestedDestination)))
                 .toList();
+    }
+
+    List<Payment> refundableSourcePaymentsOf(Long accountId) {
+        Stream<Payment> manual = payments.findByStudentCurrentAccountIdAndGatewayAndStatus(accountId, PaymentGatewayCode.MANUAL, PaymentStatus.APPROVED).stream()
+                .filter(payment -> REFUNDABLE_MANUAL_METHODS.contains(payment.getMethodType()));
+        Stream<Payment> mercadoPago = payments.findByStudentCurrentAccountIdAndGatewayAndStatus(accountId, PaymentGatewayCode.MERCADO_PAGO, PaymentStatus.APPROVED).stream();
+        return Stream.concat(manual, mercadoPago).toList();
     }
 
     private NonNegativeMoney refundableOf(Payment payment, NonNegativeMoney pending) {
