@@ -251,3 +251,5 @@ GET /waitlists/{kind}/{id},academic,student,ROLE
 GET /exam-boards/{id}/grade-changes,academic,student,ROLE
 GET /course-sections/{id}/grading-rule-set,academic,section,NONE
 GET /program-sections/{id}/grading-rule-set,academic,section,NONE
+GET /course-sections/{id}/covering-attendance,academic+identity,person+student+section,LINK
+GET /program-sections/{id}/covering-attendance,academic+identity,person+student+section,LINK
