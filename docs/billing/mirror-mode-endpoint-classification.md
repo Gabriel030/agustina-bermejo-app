@@ -163,7 +163,6 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | PriceController | getPriceChangeImpact | POST | `/prices/{priceId}/versions/impact` | READ | Impacto de un cambio de precio: GetPriceChangeImpactService solo calcula, no persiste |
 | PriceController | validatePriceChange | POST | `/prices/{priceId}/versions/validation` | READ | Validación de un cambio de precio: ValidatePriceChangeService es de solo lectura |
 | ProgramYearBillingTemplateController | updateEntryFeeDiscount | PATCH | `/cohorts/{id}/entry-fee-discount` | WRITE | Configuración: crea o modifica plantillas y cohortes de facturación anual |
-| ProgramYearBillingTemplateController | listProgramCohorts | GET | `/programs/{id}/cohorts` | READ | Lectura |
 | ProgramYearBillingTemplateController | listBillingTemplates | GET | `/programs/{id}/year-billing-templates` | READ | Lectura |
 | ProgramYearBillingTemplateController | create | POST | `/programs/{id}/year-billing-templates` | WRITE | Configuración: crea o modifica plantillas y cohortes de facturación anual |
 | ProgramYearBillingTemplateController | listCohorts | GET | `/year-billing-templates/{id}/cohorts` | READ | Lectura |

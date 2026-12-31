@@ -25,6 +25,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,9 +38,11 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class ProgramCohortWithBillingOffIT extends AbstractIntegrationTest {
 
+    @Autowired private MockMvc mockMvc;
     @Autowired private CreateProgramTermCohortUseCase createProgramTermCohortUseCase;
     @Autowired private TransactionTemplate transactions;
     @Autowired private EntityManager entityManager;
@@ -61,6 +69,19 @@ class ProgramCohortWithBillingOffIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("select program_id from program_cohort where id = ?", Long.class, cohort.id())).isEqualTo(ids[0]);
         assertThat(jdbc.queryForObject("select term_id from program_cohort where id = ?", Long.class, cohort.id())).isEqualTo(ids[1]);
         assertThat(jdbc.queryForObject("select count(*) from program_year_billing_template where program_id = ?", Integer.class, ids[0])).isZero();
+    }
+
+    @Test
+    void cohortWithoutBillingTemplateIsListedWhenBillingIsOff() throws Exception {
+        switchBillingTo("OFF", false);
+        Long[] ids = persistProgramTermAndActor();
+        ProgramTermCohortResponse cohort = createProgramTermCohortUseCase.createProgramTermCohort(ids[0], ids[1], request(CohortIntake.FIRST));
+        SecurityContextHolder.clearContext();
+
+        mockMvc.perform(get("/programs/{id}/cohorts", ids[0]).with(user("lector")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(cohort.id()));
     }
 
     @Test
