@@ -7,11 +7,11 @@ test.describe('@smoke session', () => {
     const loginPage = new LoginPage(page);
     await loginPage.open();
     await loginPage.signInAs('administrativo');
-    await expect(page).toHaveURL(/\/administrativo\/inicio$/);
+    await expect(page).toHaveURL(/\/inicio$/);
 
     await page.goto('/administrativo/facturacion');
 
-    await expect(page).toHaveURL(/\/administrativo\/facturacion$/);
+    await expect(page).toHaveURL(/\/facturacion$/);
     await expect(page.getByRole('heading', { name: 'Facturación' })).toBeVisible();
   });
 
@@ -19,7 +19,7 @@ test.describe('@smoke session', () => {
     const loginPage = new LoginPage(page);
     await loginPage.open();
     await loginPage.signInAs('director');
-    await expect(page).toHaveURL(/\/director\/inicio$/);
+    await expect(page).toHaveURL(/\/inicio$/);
 
     await page.route(`${BACKEND_URL}/**`, async (route) => {
       const headers = route.request().headers();
@@ -35,6 +35,6 @@ test.describe('@smoke session', () => {
     await page.getByRole('link', { name: 'Financiero' }).click();
 
     await refreshResponse;
-    await expect(page).toHaveURL(/\/director\/financiero$/);
+    await expect(page).toHaveURL(/\/financiero$/);
   });
 });

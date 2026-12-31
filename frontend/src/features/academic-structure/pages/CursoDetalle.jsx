@@ -51,7 +51,7 @@ function ModuleRow({ mod, courseId }) {
       </div>
       {mod.status === 'INACTIVE' && <StatusPill tone={cfg.tone}>{cfg.label}</StatusPill>}
       <Button variant="outline" size="sm" asChild>
-        <Link to={`/administrativo/gestion-academica/cursos/${courseId}/modulos/${mod.id}/programa`}>Programa</Link>
+        <Link to={`/gestion-academica/cursos/${courseId}/modulos/${mod.id}/programa`}>Programa</Link>
       </Button>
     </div>
   );
@@ -131,7 +131,7 @@ export function CursoDetalle() {
           error={courseError}
           onRetry={refetchCourse}
           resource="el curso"
-          backTo="/administrativo/gestion-academica?section=cursos"
+          backTo="/gestion-academica?section=cursos"
           backLabel="cursos"
         />
       </PageContainer>
@@ -159,7 +159,7 @@ export function CursoDetalle() {
       <div className="flex flex-col gap-4">
         <div>
           <Link
-            to="/administrativo/gestion-academica?section=cursos"
+            to="/gestion-academica?section=cursos"
             className="mb-1 flex items-center gap-1 text-size-12 text-ink-faint hover:text-ink"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -179,7 +179,7 @@ export function CursoDetalle() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate(`/administrativo/gestion-academica/cursos/${id}/editar`)}
+                onClick={() => navigate(`/gestion-academica/cursos/${id}/editar`)}
               >
                 <Pencil className="mr-1.5 h-3.5 w-3.5" />
                 Editar

@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
@@ -130,7 +129,6 @@ export function Interesados() {
   const { assignees, canManage, currentPersonId } = useCrmPanelContext();
   const [searchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState(() => Number(searchParams.get('open')) || null);
-  const basePath = useReviewBasePath();
   const { grid, update } = useGridUrlState(PROSPECT_GRID_COLUMNS);
 
   const prospects = useCrmProspects(buildProspectListParams(grid, CRM_PAGE_SIZE));
@@ -169,7 +167,7 @@ export function Interesados() {
       action={
         canManage ? (
           <Button asChild variant="primary" className="max-md:h-11 max-md:w-full">
-            <Link to={`${basePath}/alumnos/nuevo`}>
+            <Link to={'/alumnos/nuevo'}>
               <Plus className="size-4" aria-hidden="true" />
               Nuevo interesado
             </Link>

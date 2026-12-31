@@ -42,7 +42,6 @@ import {
   totalDiscountRateOf,
 } from '@/features/crm/lib/budget';
 import { totalPagesOf } from '@/features/crm/lib/prospectCrm';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 
 const READ_PERMISSION = 'crm.read_budget';
 const MANAGE_PERMISSION = 'crm.manage_budget';
@@ -60,7 +59,7 @@ function numberColumn(id, header, accessor, extra = {}) {
   };
 }
 
-function buildColumns({ canManage, basePath, onEdit }) {
+function buildColumns({ canManage, onEdit }) {
   return [
     {
       id: 'line',
@@ -118,7 +117,7 @@ function buildColumns({ canManage, basePath, onEdit }) {
       cell: ({ row }) => (
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm" className="max-md:h-11">
-            <Link to={`${basePath}/crm/presupuesto/${row.original.id}`} aria-label={`Ver movimientos de ${BUDGET_LINE_LABEL[row.original.line]}`}>
+            <Link to={`/crm/presupuesto/${row.original.id}`} aria-label={`Ver movimientos de ${BUDGET_LINE_LABEL[row.original.line]}`}>
               Movimientos
             </Link>
           </Button>
@@ -201,7 +200,6 @@ function Kpis({ totals, ready, isFetching }) {
 }
 
 export function Presupuesto() {
-  const basePath = useReviewBasePath();
   const navigate = useNavigate();
   const { permissionCodes } = useMyPermissions();
   const canRead = permissionCodes?.has(READ_PERMISSION) ?? true;
@@ -229,7 +227,7 @@ export function Presupuesto() {
   const totalDiscountRate = totalDiscountRateOf(periodItems);
   const gridFacets = useMemo(() => toBudgetFacets(facets.data), [facets.data]);
   const openEdit = useCallback((budget, trigger) => setEditing({ budget, trigger }), []);
-  const columns = useMemo(() => buildColumns({ canManage, basePath, onEdit: openEdit }), [canManage, basePath, openEdit]);
+  const columns = useMemo(() => buildColumns({ canManage, onEdit: openEdit }), [canManage, openEdit]);
   const activeFilters = countActiveFilters(grid.columnFilters);
   const isFiltered = Boolean(activeFilters);
 
@@ -328,7 +326,7 @@ export function Presupuesto() {
                 columns={columns}
                 data={budgets.data?.items}
                 getRowId={(budget) => String(budget.id)}
-                onRowClick={(budget) => navigate(`${basePath}/crm/presupuesto/${budget.id}`)}
+                onRowClick={(budget) => navigate(`/crm/presupuesto/${budget.id}`)}
                 minWidth={980}
                 isLoading={budgets.isLoading}
                 isFetching={budgets.isFetching && !budgets.isLoading}

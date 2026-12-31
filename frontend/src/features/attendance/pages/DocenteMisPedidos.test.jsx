@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +9,9 @@ import { installFixedClock } from '@/test/fixedClock';
 import { createDeferred } from '@/test/deferred';
 import { REQUESTS_FIXTURE, attendanceChangeRequest } from '@/test/fixtures/attendanceRequests';
 import { DocenteTomarAsistencia } from '@/features/attendance/pages/DocenteTomarAsistencia';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DOCENTE'));
 
 const API = 'http://localhost:8080';
 
@@ -50,7 +53,7 @@ function renderPage(route) {
   return renderWithProviders(
     <>
       <Routes>
-        <Route path="/docente/tomar-asistencia" element={<DocenteTomarAsistencia />} />
+        <Route path="/tomar-asistencia" element={<DocenteTomarAsistencia />} />
       </Routes>
       <LocationProbe />
     </>,
@@ -63,7 +66,7 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
 
   it('names the pending count in the Mis pedidos header link', async () => {
     mockApi();
-    renderPage('/docente/tomar-asistencia');
+    renderPage('/tomar-asistencia');
 
     expect(await screen.findByRole('link', { name: 'Mis pedidos, 1 pendiente' })).toBeInTheDocument();
   });
@@ -75,14 +78,14 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
         attendanceChangeRequest({ id: 51, status: 'PENDING' }),
       ],
     });
-    renderPage('/docente/tomar-asistencia');
+    renderPage('/tomar-asistencia');
 
     expect(await screen.findByRole('link', { name: 'Mis pedidos, 2 pendientes' })).toBeInTheDocument();
   });
 
   it('lists the requests newest first inside a subview with the header kept', async () => {
     mockApi();
-    renderPage('/docente/tomar-asistencia?tab=pedidos');
+    renderPage('/tomar-asistencia?tab=pedidos');
 
     await screen.findByText('Joaquín Benítez');
     const rows = screen.getAllByRole('row').slice(1);
@@ -96,7 +99,7 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
   it('expands a rejected request showing the rejection reason and a re-request link to the history', async () => {
     const user = userEvent.setup();
     mockApi();
-    renderPage('/docente/tomar-asistencia?tab=pedidos');
+    renderPage('/tomar-asistencia?tab=pedidos');
 
     const row = (await screen.findByText('Joaquín Benítez')).closest('tr');
     await user.click(within(row).getByRole('button', { name: 'Ver detalle del pedido' }));
@@ -113,7 +116,7 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
   it('shows a fallback when a rejected request has no rejection reason', async () => {
     const user = userEvent.setup();
     mockApi();
-    renderPage('/docente/tomar-asistencia?tab=pedidos');
+    renderPage('/tomar-asistencia?tab=pedidos');
 
     const row = (await screen.findByText('Lucía Herrera')).closest('tr');
     await user.click(within(row).getByRole('button', { name: 'Ver detalle del pedido' }));
@@ -123,7 +126,7 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
 
   it('opens the request from the pedido param expanded and without a re-request link when pending', async () => {
     mockApi();
-    renderPage('/docente/tomar-asistencia?tab=pedidos&pedido=41');
+    renderPage('/tomar-asistencia?tab=pedidos&pedido=41');
 
     expect(await screen.findByText('Esperando la respuesta de preceptoría.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Volver a pedir/ })).not.toBeInTheDocument();
@@ -131,7 +134,7 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
 
   it('shows the empty state when the teacher has no requests', async () => {
     mockApi({ requests: [] });
-    renderPage('/docente/tomar-asistencia?tab=pedidos');
+    renderPage('/tomar-asistencia?tab=pedidos');
 
     expect(await screen.findByText('Todavía no pediste ningún cambio')).toBeInTheDocument();
   });
@@ -145,7 +148,7 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
         return HttpResponse.json(REQUESTS_FIXTURE);
       }),
     );
-    renderPage('/docente/tomar-asistencia?tab=pedidos');
+    renderPage('/tomar-asistencia?tab=pedidos');
 
     expect(await screen.findByLabelText('Cargando')).toBeInTheDocument();
     gate.resolve();
@@ -162,7 +165,7 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
         return calls <= 2 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(REQUESTS_FIXTURE);
       }),
     );
-    renderPage('/docente/tomar-asistencia?tab=pedidos');
+    renderPage('/tomar-asistencia?tab=pedidos');
 
     expect(await screen.findByText(/No pudimos cargar tus pedidos/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -172,12 +175,12 @@ describe('DocenteTomarAsistencia pedidos tab', () => {
   it('opens and leaves the subview updating the url', async () => {
     const user = userEvent.setup();
     mockApi();
-    renderPage('/docente/tomar-asistencia');
+    renderPage('/tomar-asistencia');
 
     await user.click(await screen.findByRole('link', { name: /Mis pedidos/ }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/docente/tomar-asistencia?tab=pedidos');
+    expect(screen.getByTestId('location')).toHaveTextContent('/tomar-asistencia?tab=pedidos');
     await user.click(screen.getByRole('link', { name: 'Volver a Pasar lista' }));
-    expect(screen.getByTestId('location')).toHaveTextContent(/^\/docente\/tomar-asistencia$/);
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/tomar-asistencia$/);
   });
 });
 
@@ -190,7 +193,7 @@ describe('DocenteTomarAsistencia deep link to the history', () => {
         attendanceChangeRequest({ id: 40, attendanceId: 901, status: 'REJECTED', rejectionReason: 'Ya se cerró el acta.' }),
       ],
     });
-    renderPage('/docente/tomar-asistencia?tab=historial&seccion=PROGRAM-5&fecha=2026-11-04&pedido=40');
+    renderPage('/tomar-asistencia?tab=historial&seccion=PROGRAM-5&fecha=2026-11-04&pedido=40');
 
     expect(await screen.findByText(/Pedido #40 rechazado/)).toBeInTheDocument();
     expect(screen.getByText(/Ya se cerró el acta\./)).toBeInTheDocument();
@@ -200,19 +203,19 @@ describe('DocenteTomarAsistencia deep link to the history', () => {
   it('replaces the request button with a pending tag and a link to the request', async () => {
     const user = userEvent.setup();
     mockApi({ requests: [attendanceChangeRequest({ id: 41, attendanceId: 901, status: 'PENDING' })] });
-    renderPage('/docente/tomar-asistencia?tab=historial&seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?tab=historial&seccion=PROGRAM-5');
 
     await user.click(await screen.findByTitle('Ausente'));
 
     expect(await screen.findByText('Pedido pendiente')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver pedido #41' })).toHaveAttribute('href', '/docente/tomar-asistencia?tab=pedidos&seccion=PROGRAM-5&pedido=41');
+    expect(screen.getByRole('link', { name: 'Ver pedido #41' })).toHaveAttribute('href', '/tomar-asistencia?tab=pedidos&seccion=PROGRAM-5&pedido=41');
     expect(screen.queryByRole('button', { name: 'Solicitar modificación' })).not.toBeInTheDocument();
   });
 
   it('keeps the request button when the only request for that attendance is already resolved', async () => {
     const user = userEvent.setup();
     mockApi({ requests: [attendanceChangeRequest({ id: 41, attendanceId: 901, status: 'REJECTED', rejectionReason: 'No.' })] });
-    renderPage('/docente/tomar-asistencia?tab=historial&seccion=PROGRAM-5');
+    renderPage('/tomar-asistencia?tab=historial&seccion=PROGRAM-5');
 
     await user.click(await screen.findByTitle('Ausente'));
 

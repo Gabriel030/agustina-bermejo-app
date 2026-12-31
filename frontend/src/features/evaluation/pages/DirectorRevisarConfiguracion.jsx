@@ -20,7 +20,7 @@ import { useHolidays } from '@/features/evaluation/hooks/useEvaluationConfig';
 import { ESTADO_CONFIG_LABEL, ROL_INSTRUCTOR_LABEL, formatearFecha } from '@/lib/comisiones';
 import { decisionErrorMessage, isAlreadyDecided, MIN_REJECTION_REASON_LENGTH } from '@/lib/aprobaciones';
 
-const CONFIG_TRAY = '/director/aprobaciones/configuracion-evaluacion';
+const CONFIG_TRAY = '/aprobaciones/configuracion-evaluacion';
 
 function ValorFecha({ label, valor }) {
   return (

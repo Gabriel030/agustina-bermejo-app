@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { writeTabRole } from '@/lib/activeRole';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,6 +9,8 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { StaffSectionRoster } from './StaffSectionRoster';
 import { rosterEntryFixture } from '@/test/fixtures/rosterEntries';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 
@@ -67,15 +70,16 @@ function CurrentLocation() {
 }
 
 function renderRoster(role = 'preceptor') {
+  writeTabRole(role.toUpperCase());
   return renderWithProviders(
     <>
       <Routes>
-        <Route path={`/${role}/oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos`} element={<StaffSectionRoster />} />
+        <Route path={`/oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos`} element={<StaffSectionRoster />} />
         <Route path="*" element={null} />
       </Routes>
       <CurrentLocation />
     </>,
-    { route: `/${role}/oferta-academica/ciclos/15/comisiones/31/inscriptos` },
+    { route: `/oferta-academica/ciclos/15/comisiones/31/inscriptos` },
   );
 }
 
@@ -142,7 +146,7 @@ describe('StaffSectionRoster', () => {
 
     await user.click(await screen.findByText('Benítez, Lucía'));
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/administrativo/alumnos/12'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/alumnos/12'));
   });
 
   it('shows the empty state when the section has no enrolled students', async () => {
@@ -165,8 +169,8 @@ describe('StaffSectionRoster', () => {
     renderRoster('administrativo');
 
     const link = await screen.findByRole('link', { name: 'Tecnicatura en Gestión Cultural' });
-    expect(link).toHaveAttribute('href', '/administrativo/oferta-academica/carreras/6');
-    expect(screen.getByRole('link', { name: 'Oferta académica' })).toHaveAttribute('href', '/administrativo/oferta-academica');
+    expect(link).toHaveAttribute('href', '/oferta-academica/carreras/6');
+    expect(screen.getByRole('link', { name: 'Oferta académica' })).toHaveAttribute('href', '/oferta-academica');
   });
 
   it('opens the announcements and read receipts of the section from the header button', async () => {
@@ -175,7 +179,7 @@ describe('StaffSectionRoster', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Avisos y lectura' }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/director/oferta-academica/ciclos/15/comisiones/31/avisos');
+    expect(screen.getByTestId('location')).toHaveTextContent('/oferta-academica/ciclos/15/comisiones/31/avisos');
   });
 
   describe('class book access', () => {
@@ -184,6 +188,7 @@ describe('StaffSectionRoster', () => {
     }
 
     it.each(['preceptor', 'director'])('opens the class book of the section for the %s', async (role) => {
+    writeTabRole(role.toUpperCase());
       mockBackend();
       mockPermissions(['attendance.read_section']);
       renderRoster(role);
@@ -192,7 +197,7 @@ describe('StaffSectionRoster', () => {
       await waitFor(() => expect(button).toBeEnabled());
       await userEvent.click(button);
 
-      expect(screen.getByTestId('location')).toHaveTextContent(`/${role}/libro-de-temas/31`);
+      expect(screen.getByTestId('location')).toHaveTextContent(`/libro-de-temas/31`);
       expect(screen.getByTestId('location')).not.toHaveTextContent('type=COURSE');
     });
 
@@ -209,7 +214,7 @@ describe('StaffSectionRoster', () => {
       await waitFor(() => expect(button).toBeEnabled());
       await userEvent.click(button);
 
-      expect(screen.getByTestId('location')).toHaveTextContent('/preceptor/libro-de-temas/31?type=COURSE');
+      expect(screen.getByTestId('location')).toHaveTextContent('/libro-de-temas/31?type=COURSE');
     });
 
     it('hides the class book without permission to read the section', async () => {

@@ -8,6 +8,8 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { CursoWizard } from './CursoWizard';
 import { termFixture } from '@/test/fixtures/terms';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 vi.setConfig({ testTimeout: 20000 });
 
 const API = 'http://localhost:8080';

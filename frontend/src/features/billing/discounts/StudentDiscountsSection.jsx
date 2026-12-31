@@ -19,7 +19,7 @@ export function StudentDiscountsSection({ studentId, enrollment, roleBase }) {
   const query = useEnrollmentStudentDiscounts(enrollment);
   const [revoking, setRevoking] = useState(null);
   const columns = useMemo(() => buildStudentDiscountColumns({ appliesDirectly, onRevoke: setRevoking }), [appliesDirectly]);
-  const grantPath = `/${roleBase}/alumnos/${studentId}/descuentos/nuevo?enrollment=${enrollmentKey(enrollment)}`;
+  const grantPath = `/alumnos/${studentId}/descuentos/nuevo?enrollment=${enrollmentKey(enrollment)}`;
   const grantLabel = appliesDirectly ? 'Otorgar descuento' : 'Proponer descuento';
 
   return (

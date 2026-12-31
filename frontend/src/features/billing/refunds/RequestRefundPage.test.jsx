@@ -10,6 +10,9 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { RequestRefundPage } from './RequestRefundPage';
 import { studentFixture } from '@/test/fixtures/students';
 import { permissionsOf } from '@/test/mocks/rolePermissions';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('ADMINISTRATIVO'));
 
 const auth = vi.hoisted(() => ({ roles: ['ADMINISTRATIVO'] }));
 vi.mock('@/context/AuthContext', () => ({
@@ -88,10 +91,10 @@ function renderPage() {
   server.use(permissionsOf(() => auth.roles));
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/alumnos/:id/reembolsos/nuevo" element={<RequestRefundPage />} />
-      <Route path="/:role/alumnos/:id" element={<p>Ficha del alumno</p>} />
+      <Route path="/alumnos/:id/reembolsos/nuevo" element={<RequestRefundPage />} />
+      <Route path="/alumnos/:id" element={<p>Ficha del alumno</p>} />
     </Routes>,
-    { route: '/administrativo/alumnos/7/reembolsos/nuevo' },
+    { route: '/alumnos/7/reembolsos/nuevo' },
   );
 }
 
@@ -135,7 +138,7 @@ describe('RequestRefundPage', () => {
     expect(await screen.findByText('Tiene deuda vencida')).toBeInTheDocument();
     expect(screen.getByText('No se puede devolver saldo a favor mientras haya deuda vencida.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Monto')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a la ficha' })).toHaveAttribute('href', '/administrativo/alumnos/7?view=financiero');
+    expect(screen.getByRole('link', { name: 'Volver a la ficha' })).toHaveAttribute('href', '/alumnos/7?view=financiero');
   });
 
   it('blocks the form when there is no credit available', async () => {

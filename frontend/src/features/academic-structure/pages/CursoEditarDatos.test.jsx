@@ -8,6 +8,8 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { CursoEditarDatos } from './CursoEditarDatos';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 
 const COURSE = {

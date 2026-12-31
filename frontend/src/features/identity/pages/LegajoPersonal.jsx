@@ -69,7 +69,7 @@ export function LegajoPersonal() {
   const editarMutation = useEditarPersonal(id);
 
   const invitation = awaitsInvitation(legajo);
-  const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/director/permisos' : null;
+  const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/permisos' : null;
   const badge = legajo ? ESTADO_BADGE[legajo.status] : null;
   const nombre = legajo ? `${legajo.apellido}, ${legajo.nombre}` : '';
   const isReady = !!legajo && !isLoading && !isError;

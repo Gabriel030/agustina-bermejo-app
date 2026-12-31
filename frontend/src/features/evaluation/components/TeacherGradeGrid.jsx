@@ -231,7 +231,7 @@ export function TeacherGradeGrid({ sectionId, kind, onDirtyChange }) {
         onRetry={retryCell}
         onOpenStudent={setOpenEnrollmentId}
         onPublish={setPublishing}
-        finalBoardHref="/docente/mesas-de-examen"
+        finalBoardHref="/mesas-de-examen"
         circuit={needsAuthorization ? SECRETARIAT_AUTHORIZATION : undefined}
       />
       <PublishDialog

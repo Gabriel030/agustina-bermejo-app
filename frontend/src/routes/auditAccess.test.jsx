@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { appPath } from '@/lib/appPaths';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { ROLE_MENU, groupMenuItems, menuItemsFor, pagesFor } from '@/routes/roleMenu';
 import { roleRoutesFor } from '@/routes/featureRoutes';
@@ -16,19 +17,19 @@ describe('audit screen access by role', () => {
     expect(roleRoutesFor(role).map((route) => route.path)).toContain(AUDIT_SCREEN);
     expect(pagesFor(role)).toContain(AUDIT_SCREEN);
     expect(ROLE_CONFIG[role].pages).toContain(AUDIT_SCREEN);
-    expect(menuItemsFor(role).map((item) => item.to)).toContain(`/${role}/${AUDIT_SCREEN}`);
+    expect(menuItemsFor(role).map((item) => item.to)).toContain(appPath(role, AUDIT_SCREEN));
   });
 
   it.each(DENIED)('%s has neither the route nor the menu item', (role) => {
     expect(roleRoutesFor(role).map((route) => route.path)).not.toContain(AUDIT_SCREEN);
     expect(pagesFor(role)).not.toContain(AUDIT_SCREEN);
-    expect(menuItemsFor(role).map((item) => item.to)).not.toContain(`/${role}/${AUDIT_SCREEN}`);
+    expect(menuItemsFor(role).map((item) => item.to)).not.toContain(appPath(role, AUDIT_SCREEN));
   });
 
   it('places the director item in the institute group', () => {
     const groups = groupMenuItems('director', menuItemsFor('director'));
     const institution = groups.find((group) => group.id === 'institute');
-    expect(institution.items.map((item) => item.to)).toContain(`/director/${AUDIT_SCREEN}`);
+    expect(institution.items.map((item) => item.to)).toContain(`/${AUDIT_SCREEN}`);
   });
 
   it('routes each role to its own endpoint', () => {

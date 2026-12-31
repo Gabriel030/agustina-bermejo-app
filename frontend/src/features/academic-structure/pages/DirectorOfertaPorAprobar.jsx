@@ -121,7 +121,7 @@ export function DirectorOfertaPorAprobar({ embedded = false }) {
     <EmbeddablePage embedded={embedded}
       title="Oferta por aprobar"
       description="Ciclos de oferta académica enviados por Preceptoría."
-      back={{ to: '/director/aprobaciones', label: 'Volver a Aprobaciones' }}
+      back={{ to: '/aprobaciones', label: 'Volver a Aprobaciones' }}
     >
       <Card className="p-2">
         <DataTable

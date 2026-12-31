@@ -28,7 +28,6 @@ import { useExpandedRows } from '@/features/billing/hooks/useExpandedRows';
 import { formatMoney, moneyValue } from '@/lib/utils';
 import { useLegajoAlumno } from '@/features/identity';
 import { useAdminBillingOverview } from '@/hooks/useBilling';
-import { useRoleBasePath } from '@/features/academic-structure';
 import { smoothScrollBehavior } from '@/lib/scrollBehavior';
 import { PAYMENT_STANDING_CONFIG } from '@/features/billing/paymentStanding';
 import { openReceiptFile } from './openReceiptFile';
@@ -245,7 +244,6 @@ export function StudentAccount({ studentId }) {
   const allInvoices = (overview ?? []).flatMap((enrollment) => enrollment.invoices ?? []);
   const debt = debtIsCurrent ? outstandingDebtOf(overview) : null;
   const hasPayableInvoices = payableInvoicesOf(overview).length > 0;
-  const accountBase = useRoleBasePath();
   const availableCredit = creditBalance?.availableCredit;
   const studentName = selectedStudent ? `${selectedStudent.apellido}, ${selectedStudent.nombre}` : undefined;
   const requestedCancelId = location.state?.cancelInvoiceId;
@@ -305,7 +303,7 @@ export function StudentAccount({ studentId }) {
                   <UploadReceiptButton
                     disabled={!debtIsCurrent || !hasPayableInvoices}
                     reason={debtIsCurrent && !hasPayableInvoices ? 'No tiene cuotas pendientes.' : null}
-                    onClick={() => navigate(`${accountBase}/facturacion/alumnos/${studentId}/cargar-comprobante`)}
+                    onClick={() => navigate(`/facturacion/alumnos/${studentId}/cargar-comprobante`)}
                   />
                 )}
                 <Button variant="outline" className="w-full sm:w-auto" onClick={backToList}>

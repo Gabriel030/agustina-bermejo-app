@@ -14,7 +14,6 @@ import {
 import { descripcionMatriculas } from '@/features/academic-structure/lib/aniosLectivos';
 import { formatIso } from '@/features/academic-structure/lib/billingConfigForm';
 import { useTerminos } from '@/features/academic-structure/hooks/useTerminos';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { YearBillingConfigPage } from './YearBillingConfigPage';
 import { useMyModules } from '@/hooks/useMyModules';
 
@@ -41,7 +40,6 @@ export function AniosLectivosSection({ programId, canEdit: roleAllowsEdit = fals
   const { data: templates, isLoading, isError, error, refetch } = useProgramBillingTemplates(programId);
   const { data: alertas } = useBillingConfigurationAlerts();
   const { data: terminos } = useTerminos();
-  const basePath = useRoleBasePath();
   const [editando, setEditando] = useState(null);
 
   const alertasDeLaCarrera = (alertas ?? []).filter((a) => String(a.programId) === String(programId));
@@ -112,7 +110,7 @@ export function AniosLectivosSection({ programId, canEdit: roleAllowsEdit = fals
                   <Alert tone="danger">
                     Falta el precio de la matrícula del año siguiente: hasta cargarlo, nadie puede generarla por adelantado.{' '}
                     {canEdit && (
-                      <Link to={`${basePath}/precios`} className="font-semibold text-primary hover:underline">
+                      <Link to={'/precios'} className="font-semibold text-primary hover:underline">
                         Cargar el precio
                       </Link>
                     )}

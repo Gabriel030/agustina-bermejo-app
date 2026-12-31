@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { offerPaths } from '@/features/academic-structure/lib/offerPaths';
 import { useCourse, useUpdateCourse } from '@/features/academic-structure/hooks/useCourses';
 import { FormField, SelectField } from '@/features/academic-structure/components/FormField';
@@ -25,6 +24,7 @@ import { toCoursePayload } from '@/features/academic-structure/lib/offeringDraft
 import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 function isoToDatetimeLocal(iso) {
   if (!iso) return '';
@@ -33,7 +33,7 @@ function isoToDatetimeLocal(iso) {
 
 export function CursoEditarDatos() {
   const { id } = useParams();
-  const paths = offerPaths(useRoleBasePath());
+  const paths = offerPaths(useActiveRole().roleBase);
   const { data: course, isError, error, refetch } = useCourse(id);
 
   if (course) return <CursoEditarDatosForm key={course.id} id={id} course={course} />;
@@ -60,7 +60,7 @@ export function CursoEditarDatos() {
 }
 
 function CursoEditarDatosForm({ id, course }) {
-  const paths = offerPaths(useRoleBasePath());
+  const paths = offerPaths(useActiveRole().roleBase);
   const navigate = useNavigate();
   const updateCourse = useUpdateCourse(id);
 

@@ -50,7 +50,7 @@ function ResultBanner({ outcome, summary, studentId }) {
           {summary?.totalDue ? ` por ${formatMoney(summary.totalDue)}` : ''}. La solicitud sigue por verificar.
         </span>
         <Button asChild size="sm" variant="outline">
-          <Link to={`/administrativo/alumnos/${studentId}?view=financiero`}>Ir al Financiero del alumno</Link>
+          <Link to={`/alumnos/${studentId}?view=financiero`}>Ir al Financiero del alumno</Link>
         </Button>
       </Notice>
     );
@@ -169,7 +169,7 @@ export function AdministrativoEgresoDetalle() {
           onRetry={summaryQuery.refetch}
           financeAction={
             <Button asChild size="sm" variant="outline" className="w-fit">
-              <Link to={`/administrativo/alumnos/${graduation.studentId}?view=financiero`}>Ir al Financiero del alumno</Link>
+              <Link to={`/alumnos/${graduation.studentId}?view=financiero`}>Ir al Financiero del alumno</Link>
             </Button>
           }
         />

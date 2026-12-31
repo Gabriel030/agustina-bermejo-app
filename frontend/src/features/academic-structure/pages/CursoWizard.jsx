@@ -1,7 +1,6 @@
 import { useReducer, useState } from 'react';
 import { FieldError } from '@/components/FieldError';
 import { useNavigate } from 'react-router-dom';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -24,6 +23,7 @@ import {
 } from '@/features/academic-structure/lib/offeringForm';
 import { CATEGORY_OPTIONS, REQUIRED_CATEGORY_OPTIONS } from '@/features/academic-structure/lib/categoryOptions';
 import { TEACHING_MODE_OPTIONS } from '@/lib/teachingMode';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const PASOS = [
   { key: 'datos', label: 'Datos básicos' },
@@ -181,7 +181,7 @@ function Paso2Detalle({ state, dispatch }) {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
-  const isDirector = useRoleBasePath() === '/director';
+  const isDirector = useActiveRole().roleBase === 'director';
 
   async function handleCrear() {
     const found = validateCourseDetail(state);
@@ -205,7 +205,7 @@ function Paso2Detalle({ state, dispatch }) {
       };
       const result = await createCourse.mutateAsync(body);
       toast.success('Curso creado');
-      navigate(isDirector ? `/director/oferta-academica/cursos/${result.id}` : `/administrativo/gestion-academica/cursos/${result.id}`);
+      navigate(isDirector ? `/oferta-academica/cursos/${result.id}` : `/gestion-academica/cursos/${result.id}`);
     } catch (err) {
       const failure = describeSaveError(err, 'No se pudo crear el curso. Revisá los datos e intentá de nuevo.');
       if (failure.field === 'registrationEnd') setErrors({ registrationEnd: failure.message });
@@ -314,10 +314,10 @@ export function CursoWizard() {
   const initial = estadoInicial();
   const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]) || state.responsiblePreceptorIds.length > 0;
   const { guardDialog } = useUnsavedChangesGuard(dirty);
-  const isDirector = useRoleBasePath() === '/director';
+  const isDirector = useActiveRole().roleBase === 'director';
   const back = isDirector
-    ? { to: '/director/oferta-academica?tab=cursos', label: 'Oferta académica' }
-    : { to: '/administrativo/gestion-academica?section=cursos', label: 'Cursos' };
+    ? { to: '/oferta-academica?tab=cursos', label: 'Oferta académica' }
+    : { to: '/gestion-academica?section=cursos', label: 'Cursos' };
 
   function handleStepClick(paso) {
     if (paso !== 'datos' && countErrors(validateCourseBasics(state)) > 0) {

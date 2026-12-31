@@ -23,7 +23,7 @@ const ESTADO_PAGO_LABEL = {
   SIN_INFORMACION: { label: 'Sin información', tone: 'neutral' },
 };
 
-const GRADUATIONS_TRAY = '/director/aprobaciones/egresos';
+const GRADUATIONS_TRAY = '/aprobaciones/egresos';
 
 export function DirectorEgresoDetalle() {
   const { id } = useParams();
@@ -97,7 +97,7 @@ export function DirectorEgresoDetalle() {
     }
   }
 
-  const studentPath = egreso.studentId ? `/director/alumnos/${egreso.studentId}` : undefined;
+  const studentPath = egreso.studentId ? `/alumnos/${egreso.studentId}` : undefined;
   const academicPath = studentPath && `${studentPath}?view=academico`;
   const billingPath = studentPath && `${studentPath}?view=financiero`;
 

@@ -71,6 +71,7 @@ describe('RoleShell', () => {
   });
 
   it('shows the breadcrumb on a route with two levels', () => {
+    session.roles = ['ALUMNO'];
     renderShell('/alumno/pagos/notas-de-credito');
 
     expect(screen.getByRole('navigation', { name: 'Ruta de navegación' })).toBeInTheDocument();
@@ -199,15 +200,16 @@ describe('RoleShell', () => {
     });
   });
   it('shows Grupo > Pantalla from the role menu', () => {
+    session.roles = ['ADMINISTRATIVO'];
     renderWithProviders(
       <ThemeProvider>
         <RoleShell titulo="Administrativo" items={menuItemsFor('administrativo')} groups={groupMenuItems('administrativo', menuItemsFor('administrativo'))} topNav="wide" />
       </ThemeProvider>,
-      { route: '/administrativo/crm/resumen' },
+      { route: '/crm/resumen' },
     );
 
     const trail = screen.getByRole('navigation', { name: 'Ruta de navegación' });
-    expect(within(trail).getByRole('link', { name: 'Ingreso' })).toHaveAttribute('href', '/administrativo/solicitudes-de-ingreso');
+    expect(within(trail).getByRole('link', { name: 'Ingreso' })).toHaveAttribute('href', '/solicitudes-de-ingreso');
     expect(within(trail).getByText('Resumen')).toBeInTheDocument();
   });
 
@@ -216,7 +218,7 @@ describe('RoleShell', () => {
       <ThemeProvider>
         <RoleShell titulo="Administrativo" items={menuItemsFor('administrativo')} groups={groupMenuItems('administrativo', menuItemsFor('administrativo'))} topNav="wide" />
       </ThemeProvider>,
-      { route: '/administrativo/inicio' },
+      { route: '/inicio' },
     );
 
     expect(screen.queryByRole('navigation', { name: 'Ruta de navegación' })).not.toBeInTheDocument();

@@ -28,7 +28,7 @@ import {
 const PAGE_SIZE = 100;
 const ALL_CURRENCIES = 'ALL';
 
-function buildContactColumns(accountBase) {
+function buildContactColumns() {
   return [
     {
       id: 'student',
@@ -101,7 +101,7 @@ function buildContactColumns(accountBase) {
       enableSorting: false,
       cell: ({ row }) => (
         <Link
-          to={`${accountBase}/facturacion?alumno=${row.original.studentId}`}
+          to={`/facturacion?alumno=${row.original.studentId}`}
           className="text-sm font-semibold text-primary hover:underline"
         >
           Cuenta corriente
@@ -126,7 +126,7 @@ function CriterionBar({ base }) {
   );
 }
 
-export function ContactListTab({ accountBase }) {
+export function ContactListTab() {
   const [page, setPage] = useState(1);
   const [currency, setCurrency] = useState(ALL_CURRENCIES);
   const [onlyNew, setOnlyNew] = useState(false);
@@ -138,7 +138,7 @@ export function ContactListTab({ accountBase }) {
     onlyNewlyListed: onlyNew,
   });
   const navigate = useNavigate();
-  const columns = useMemo(() => buildContactColumns(accountBase), [accountBase]);
+  const columns = useMemo(() => buildContactColumns(), []);
   const items = useMemo(() => list.data?.items ?? [], [list.data]);
   const visible = useMemo(() => items.filter((item) => matchesSearch(item, search)), [items, search]);
   const total = list.data?.totalElements ?? 0;
@@ -167,7 +167,7 @@ export function ContactListTab({ accountBase }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <CriterionBar base={accountBase} />
+      <CriterionBar />
       <div className="flex flex-wrap items-center gap-3">
         <Buscador value={search} onChange={setSearch} placeholder="Buscar por nombre o DNI" />
         <Select
@@ -205,7 +205,7 @@ export function ContactListTab({ accountBase }) {
           columns={columns}
           data={visible}
           getRowId={(item) => String(item.studentId)}
-          onRowClick={(item) => navigate(`${accountBase}/facturacion?alumno=${item.studentId}`)}
+          onRowClick={(item) => navigate(`/facturacion?alumno=${item.studentId}`)}
           isLoading={list.isLoading}
           isError={list.isError}
           onRetry={list.refetch}

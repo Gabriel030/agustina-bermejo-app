@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { canEditOffer } from '@/features/academic-structure/lib/offerPaths';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { Users, MapPin, Clock, ClipboardList, Pencil, Plus } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -20,6 +19,7 @@ import { RejectionReasonNotice } from '@/features/academic-structure/components/
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionPendingScheduleNotice } from '@/features/academic-structure/components/SectionPendingScheduleNotice';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const CICLO_STATUS_CONFIG = {
   DRAFT: { label: 'En construcción', tone: 'neutral' },
@@ -34,14 +34,14 @@ const DIA_LABELS = {
   THURSDAY: 'Jueves', FRIDAY: 'Viernes', SATURDAY: 'Sábado', SUNDAY: 'Domingo',
 };
 
-const PRECEPTOR_MANAGER_BASE_PATHS = ['/director', '/administrativo', '/subdirector'];
+const PRECEPTOR_MANAGER_ROLES = ['director', 'administrativo', 'subdirector'];
 
 function formatHora(t) {
   return t?.slice(0, 5) ?? '—';
 }
 
 function SeccionDetalle({ ciclo }) {
-  const basePath = useRoleBasePath();
+  const { roleBase } = useActiveRole();
   const { data: secciones, isLoading, isError, error, refetch } = useCicloSecciones(ciclo.id);
   const cfg = CICLO_STATUS_CONFIG[ciclo.status] ?? { label: ciclo.status, tone: 'neutral' };
   const [editingPreceptors, setEditingPreceptors] = useState(false);
@@ -57,7 +57,7 @@ function SeccionDetalle({ ciclo }) {
 
   const seccion = secciones?.[0];
   const preceptors = seccion?.preceptors ?? [];
-  const canManagePreceptors = PRECEPTOR_MANAGER_BASE_PATHS.includes(basePath);
+  const canManagePreceptors = PRECEPTOR_MANAGER_ROLES.includes(roleBase);
 
   return (
     <Card className="flex flex-col gap-4 p-5">
@@ -137,7 +137,7 @@ function SeccionDetalle({ ciclo }) {
           </div>
           <div className="col-span-2 flex flex-wrap gap-2">
             <Button variant="outline" size="sm" asChild>
-              <Link to={`${basePath}/oferta-academica/ciclos/${ciclo.id}/comisiones/${seccion.id}/inscriptos`}>
+              <Link to={`/oferta-academica/ciclos/${ciclo.id}/comisiones/${seccion.id}/inscriptos`}>
                 <ClipboardList className="mr-1.5 h-3.5 w-3.5" />
                 Inscriptos
               </Link>
@@ -152,7 +152,7 @@ function SeccionDetalle({ ciclo }) {
                 {preceptors.length === 0 ? 'Asignar preceptor' : 'Preceptores'}
               </Button>
             )}
-            {basePath !== '/director' && <SectionScheduleRequestAction section={seccion} cycle={ciclo} sectionKind="COURSE" />}
+            {roleBase !== 'director' && <SectionScheduleRequestAction section={seccion} cycle={ciclo} sectionKind="COURSE" />}
           </div>
           {seccion.pendingApproval && !seccion.pendingModification && (
             <div className="col-span-2">
@@ -180,11 +180,11 @@ function Campo({ label, valor }) {
 }
 
 export function PreceptorDetalleCurso() {
+  const { roleBase } = useActiveRole();
   const { cursoId } = useParams();
   const navigate = useNavigate();
-  const basePath = useRoleBasePath();
   const { permissionCodes } = useMyPermissions();
-  const canEdit = basePath === '/director' && canEditOffer(permissionCodes, basePath, 'academicstructure.manage_courses');
+  const canEdit = roleBase === 'director' && canEditOffer(permissionCodes, roleBase, 'academicstructure.manage_courses');
   const {
     data: curso,
     isLoading: loadingCurso,
@@ -219,7 +219,7 @@ export function PreceptorDetalleCurso() {
           error={cursoError}
           onRetry={refetchCurso}
           resource="el curso"
-          backTo={`${basePath}/oferta-academica?tab=cursos`}
+          backTo={'/oferta-academica?tab=cursos'}
           backLabel="la oferta académica"
         />
       </PageContainer>
@@ -231,14 +231,14 @@ export function PreceptorDetalleCurso() {
       key={cursoId}
       courseId={cursoId}
       course={curso}
-      basePath={basePath}
+      roleBase={roleBase}
       canEdit={canEdit}
-      actions={basePath !== '/director' && (
-        <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+      actions={roleBase !== 'director' && (
+        <Button variant="primary" onClick={() => navigate('/oferta-academica/nuevo-ciclo')}>
           Iniciar alta de ciclo
         </Button>
       )}
-      back={{ to: `${basePath}/oferta-academica?tab=cursos`, label: 'Oferta académica' }}
+      back={{ to: '/oferta-academica?tab=cursos', label: 'Oferta académica' }}
     >
       <OfferingImageCard
         resource="courses"

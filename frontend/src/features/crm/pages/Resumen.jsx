@@ -12,7 +12,6 @@ import { CrmNoAccess } from '@/features/crm/components/CrmNoAccess';
 import { BAR_ROW_HEIGHT, BarList } from '@/features/crm/components/BarList';
 import { useCrmSummary, useMyProspectTaskFacets } from '@/features/crm/hooks/useProspectCrm';
 import { LOSS_REASON_LABEL, SOURCE_LABEL, STAGE_LABEL } from '@/features/crm/lib/prospectCrm';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 
 const FUNNEL_STAGES = ['NEW', 'CONTACTED', 'MEETING', 'DOCUMENTATION', 'APPLICATION_SUBMITTED', 'ENROLLED'];
 const ACTIVE_STAGES = ['NEW', 'CONTACTED', 'MEETING', 'DOCUMENTATION', 'APPLICATION_SUBMITTED'];
@@ -72,8 +71,8 @@ function BarChartCard({ title, subtitle, info, rows, categoryLabel, valueLabel, 
   );
 }
 
-function SummaryBody({ summary, taskFacets, basePath }) {
-  const crm = `${basePath}/crm`;
+function SummaryBody({ summary, taskFacets }) {
+  const crm = '/crm';
   const stageRows = FUNNEL_STAGES.map((stage) => ({
     key: stage,
     label: STAGE_LABEL[stage],
@@ -208,7 +207,6 @@ function SummaryBody({ summary, taskFacets, basePath }) {
 }
 
 export function Resumen() {
-  const basePath = useReviewBasePath();
   const summary = useCrmSummary();
   const taskFacets = useMyProspectTaskFacets({});
   const forbidden = summary.isError && summary.error?.status === 403;
@@ -224,8 +222,8 @@ export function Resumen() {
     }
     if (forbidden) return <CrmNoAccess />;
     if (summary.isError) return <LoadErrorState error={summary.error} onRetry={summary.refetch} resource="el resumen" />;
-    return <SummaryBody summary={summary.data} taskFacets={taskFacets.data} basePath={basePath} />;
-  }, [summary.isLoading, summary.isError, summary.error, summary.data, summary.refetch, forbidden, taskFacets.data, basePath]);
+    return <SummaryBody summary={summary.data} taskFacets={taskFacets.data} />;
+  }, [summary.isLoading, summary.isError, summary.error, summary.data, summary.refetch, forbidden, taskFacets.data]);
 
   return (
     <PageContainer title="Resumen" description="Cómo viene el embudo de admisiones.">

@@ -15,7 +15,7 @@ function mockCount(body, status = 200) {
 }
 
 function renderCard() {
-  return renderWithProviders(<AttendanceRiskCard role="director" />);
+  return renderWithProviders(<AttendanceRiskCard />);
 }
 
 describe('AttendanceRiskCard', () => {
@@ -25,12 +25,12 @@ describe('AttendanceRiskCard', () => {
 
     const card = await screen.findByRole('region', { name: 'Alumnos en riesgo' });
     expect(await within(card).findByText('27')).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: '4 superaron el máximo' })).toHaveAttribute('href', '/director/asistencia/en-riesgo?status=FREE');
+    expect(within(card).getByRole('link', { name: '4 superaron el máximo' })).toHaveAttribute('href', '/asistencia/en-riesgo?status=FREE');
     expect(within(card).getByRole('link', { name: '23 cerca del límite' })).toHaveAttribute(
       'href',
-      '/director/asistencia/en-riesgo?status=NEAR_LIMIT',
+      '/asistencia/en-riesgo?status=NEAR_LIMIT',
     );
-    expect(within(card).getByRole('link', { name: 'Ver listado' })).toHaveAttribute('href', '/director/asistencia/en-riesgo');
+    expect(within(card).getByRole('link', { name: 'Ver listado' })).toHaveAttribute('href', '/asistencia/en-riesgo');
   });
 
   it('saysNobodyIsAtRiskWithoutChipsWhenTheCountIsZero', async () => {

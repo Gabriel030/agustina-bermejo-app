@@ -61,7 +61,7 @@ export function RequestRefundPage() {
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
   const appliesDirectly = useCan('billing.apply_refunds_and_debt_blocks_without_approval');
-  const studentPath = `/${roleBase}/alumnos/${studentId}?view=financiero`;
+  const studentPath = `/alumnos/${studentId}?view=financiero`;
 
   const eligibilityQuery = useRefundEligibility(studentId);
   const eligibility = eligibilityQuery.data;

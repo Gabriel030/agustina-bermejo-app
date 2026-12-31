@@ -7,6 +7,8 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorDetalleCurso } from './PreceptorDetalleCurso';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const { toastMock } = vi.hoisted(() => ({ toastMock: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
 

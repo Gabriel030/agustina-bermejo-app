@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +9,11 @@ import { PreceptorDetalleCarrera } from './PreceptorDetalleCarrera';
 import { PreceptorDetalleCurso } from './PreceptorDetalleCurso';
 import { CarreraEditarDatos } from './CarreraEditarDatos';
 import { CursoEditarDatos } from './CursoEditarDatos';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 
@@ -101,10 +106,10 @@ describe('director editing the academic offer', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/carreras/:id/editar" element={<CarreraEditarDatos />} />
-        <Route path="/director/oferta-academica/carreras/:id" element={<div>Detalle en oferta</div>} />
+        <Route path="/gestion-academica/carreras/:id/editar" element={<CarreraEditarDatos />} />
+        <Route path="/oferta-academica/carreras/:id" element={<div>Detalle en oferta</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/carreras/6/editar' },
+      { route: '/gestion-academica/carreras/6/editar' },
     );
 
     const name = await screen.findByDisplayValue('Gestión Ambiental');
@@ -121,10 +126,10 @@ describe('director editing the academic offer', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/cursos/:id/editar" element={<CursoEditarDatos />} />
-        <Route path="/director/oferta-academica/cursos/:id" element={<div>Detalle de curso en oferta</div>} />
+        <Route path="/gestion-academica/cursos/:id/editar" element={<CursoEditarDatos />} />
+        <Route path="/oferta-academica/cursos/:id" element={<div>Detalle de curso en oferta</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/cursos/10/editar' },
+      { route: '/gestion-academica/cursos/10/editar' },
     );
 
     await screen.findByDisplayValue('Community Manager');

@@ -4,7 +4,7 @@ import { toast } from '@/components/ui/toast-store';
 import { useAuth } from '@/context/AuthContext';
 import { clearLastRole, readLastRole, roleLabel, rolePath, selectableRoles, writeLastRole } from '@/lib/activeRole';
 
-function RoleRemovedRedirect({ userId, removedRole, roles }) {
+export function RoleRemovedRedirect({ userId, removedRole, roles }) {
   const choices = selectableRoles(roles);
   const singleRole = choices.length === 1 ? choices[0] : null;
 

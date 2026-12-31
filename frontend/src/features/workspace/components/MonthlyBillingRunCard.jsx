@@ -9,7 +9,7 @@ import { countProblemItems, currentPeriod, findRealRun, formatPeriod, RUN_STATUS
 
 const CARD = { id: 'monthlyBilling', title: 'Facturación del mes', icon: 'receipt' };
 const CARD_TIP = 'Corrida que emite las cuotas del mes en curso.';
-const RUNS_PATH = '/administrativo/corridas-de-facturacion';
+const RUNS_PATH = '/corridas-de-facturacion';
 
 function MonthlyRunSummary({ run }) {
   const problems = countProblemItems(run);

@@ -6,6 +6,7 @@ import { myModulesQuery } from '@/hooks/useMyModules';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { firstRealPage } from '@/routes/menuAccess';
 import { preloadRolePage } from '@/routes/preloadPage';
+import { appPath, rolePrefix } from '@/lib/appPaths';
 
 export function useStartupPrefetch(usuario) {
   const queryClient = useQueryClient();
@@ -26,12 +27,12 @@ export function useStartupPrefetch(usuario) {
   useEffect(() => {
     if (!userId || !role) return;
     ROLE_CONFIG[role]?.Layout?.preload?.();
-    if (pathname.startsWith(`/${role}/`)) {
+    if (pathname.startsWith(`${rolePrefix(role)}/`)) {
       preloadRolePage(role, pathname);
       return;
     }
     const pages = ROLE_CONFIG[role]?.pages;
     const landing = pages ? firstRealPage(role, pages) : null;
-    if (landing) preloadRolePage(role, `/${role}/${landing}`);
+    if (landing) preloadRolePage(role, appPath(role, landing));
   }, [userId, role, pathname]);
 }

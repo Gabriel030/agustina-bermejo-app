@@ -27,7 +27,7 @@ import { formatCourseDuration } from '@/lib/courseDuration';
 
 const OTHER_EDITORS = 'Lo cambia Administrativo o Subdirector';
 
-function elsewhereRows({ course, basePath, subjects }) {
+function elsewhereRows({ course, roleBase, subjects }) {
   const modules = subjects.data?.length ?? 0;
   return [
     {
@@ -43,13 +43,13 @@ function elsewhereRows({ course, basePath, subjects }) {
     {
       label: 'Reglas de aprobación',
       value: 'No son por curso: se asignan al temario o a la comisión',
-      ...(basePath === '/director' ? { to: '/director/reglas-de-aprobacion' } : { note: 'Las define Dirección' }),
+      ...(roleBase === 'director' ? { to: '/reglas-de-aprobacion' } : { note: 'Las define Dirección' }),
     },
     { label: 'Comisión y preceptores', value: 'Del ciclo vigente', below: true },
   ];
 }
 
-export function CourseFicha({ courseId, course, basePath, canEdit, actions, back, children }) {
+export function CourseFicha({ courseId, course, roleBase, canEdit, actions, back, children }) {
   const queryClient = useQueryClient();
   const subjects = useCourseSubjects(courseId);
   const updateCourse = useUpdateCourse(courseId);
@@ -104,7 +104,7 @@ export function CourseFicha({ courseId, course, basePath, canEdit, actions, back
         ) : (
           <>
             <FichaSections sections={COURSE_SECTIONS} base={base} draft={draft} editing={editing} errors={errors} onChange={ficha.change} />
-            <ElsewhereCard editing={editing} rows={elsewhereRows({ course, basePath, subjects })} />
+            <ElsewhereCard editing={editing} rows={elsewhereRows({ course, roleBase, subjects })} />
             {children}
             <FichaChangesBar ficha={ficha} changeCount={fields.length} errors={errors} />
           </>

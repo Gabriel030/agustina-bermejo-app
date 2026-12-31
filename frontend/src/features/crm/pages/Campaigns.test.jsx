@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
@@ -8,6 +8,9 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
 import { campaignFixture, campaignPageFixture, discountDefinitionFixture, programCohortFixture, programFixture } from '@/test/fixtures/campaigns';
 import { Campaigns } from '@/features/crm/pages/Campaigns';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: vi.fn(() => false) }));
 
@@ -54,11 +57,11 @@ function useCatalog({ campaigns = [promotion, draft], codes = MANAGER } = {}) {
   );
 }
 
-function renderPage(route = '/director/crm/campanias') {
+function renderPage(route = '/crm/campanias') {
   return renderWithProviders(
     <Routes>
-      <Route path="/director/crm/campanias" element={<Campaigns />} />
-      <Route path="/director/crm/campanias/:campaignId" element={<p>Detalle abierto</p>} />
+      <Route path="/crm/campanias" element={<Campaigns />} />
+      <Route path="/crm/campanias/:campaignId" element={<p>Detalle abierto</p>} />
     </Routes>,
     { route },
   );
@@ -96,7 +99,7 @@ it('shows that a whole-career campaign applies to every cohort', async () => {
         return HttpResponse.json(campaignPageFixture([promotion]));
       }),
     );
-    renderPage('/director/crm/campanias?estado=ACTIVE');
+    renderPage('/crm/campanias?estado=ACTIVE');
 
     await screen.findByText('Promo Diseño Gráfico Agosto 2027');
     await waitFor(() => expect(statusesSeen.at(-1)).toEqual(['ACTIVE']));

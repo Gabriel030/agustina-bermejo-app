@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,6 +8,11 @@ import { Route, Routes } from 'react-router-dom';
 import { CursoWizard } from './CursoWizard';
 import { termFixture } from '@/test/fixtures/terms';
 import { takeContractDeviations } from '@/test/contract/withContract';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 
@@ -129,10 +134,10 @@ describe('CursoWizard', () => {
     mockTerms();
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/cursos/nueva" element={<CursoWizard />} />
-        <Route path="/director/oferta-academica/cursos/:id" element={<div>Detalle del curso en oferta</div>} />
+        <Route path="/gestion-academica/cursos/nueva" element={<CursoWizard />} />
+        <Route path="/oferta-academica/cursos/:id" element={<div>Detalle del curso en oferta</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/cursos/nueva' },
+      { route: '/gestion-academica/cursos/nueva' },
     );
     await completeCourseFirstStep(user);
     await user.type(await screen.findByPlaceholderText('Ej. 3'), '3');
@@ -172,9 +177,9 @@ describe('CursoWizard', () => {
 
   it('offers the director a way back to the academic offer', async () => {
     mockTerms();
-    renderWithProviders(<CursoWizard />, { route: '/director/gestion-academica/cursos/nueva' });
+    renderWithProviders(<CursoWizard />, { route: '/gestion-academica/cursos/nueva' });
 
-    expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/director/oferta-academica?tab=cursos');
+    expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/oferta-academica?tab=cursos');
   });
 
   it('sends the chosen responsible preceptors when creating the course', async () => {

@@ -18,7 +18,7 @@ const CONFIG_DECISION_COPY = {
 };
 
 function getRowPath(config) {
-  return `/director/revisar-configuracion/${sectionConfigSectionId(config)}`;
+  return `/revisar-configuracion/${sectionConfigSectionId(config)}`;
 }
 
 function getRowTitle(config) {

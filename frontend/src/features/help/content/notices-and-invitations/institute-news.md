@@ -3,7 +3,7 @@ title: Publicar novedades en el Inicio
 section: notices-and-invitations
 roles: [administrativo, subdirector, director]
 status: publicado
-screens: ["novedades"]
+screens: ["gestion-de-novedades"]
 last_review: 2026-12-21
 ---
 

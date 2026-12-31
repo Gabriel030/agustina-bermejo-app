@@ -61,7 +61,7 @@ describe('StaffAnnouncementReaders', () => {
     await screen.findByText('Acosta, Joaquín');
     await userEvent.click(screen.getByRole('tab', { name: /Lo abrieron/ }));
 
-    expect(screen.getByRole('link', { name: 'Benítez, Lucía' })).toHaveAttribute('href', '/director/alumnos/2');
+    expect(screen.getByRole('link', { name: 'Benítez, Lucía' })).toHaveAttribute('href', '/alumnos/2');
     expect(screen.queryByText('Acosta, Joaquín')).not.toBeInTheDocument();
   });
 

@@ -31,7 +31,7 @@ describe('PermissionGate', () => {
     renderGate();
 
     expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/director/inicio');
+    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/inicio');
     expect(screen.queryByText('contenido de la pantalla')).not.toBeInTheDocument();
   });
 

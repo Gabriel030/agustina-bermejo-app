@@ -80,7 +80,7 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent
               ...(showAllCards ? cards : [...pending, ...unsettled, ...forbidden]).map((card) => (
                 <HomeTaskCard key={card.id} card={card} highlighted={highlightUrgent && card === urgent} />
               )),
-              ...(riskRole ? [<AttendanceRiskCard key="at-risk" role={riskRole} />] : []),
+              ...(riskRole ? [<AttendanceRiskCard key="at-risk" />] : []),
             ]}
           </Stagger>
         </div>
@@ -107,7 +107,7 @@ export function RoleHome({ roleLabel, riskRole, cards, upcoming, highlightUrgent
 
       {allClear && riskRole && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <AttendanceRiskCard role={riskRole} />
+          <AttendanceRiskCard />
         </div>
       )}
     </PageContainer>

@@ -50,7 +50,6 @@ function renderFaltas(props = {}) {
       subjectLabel="Historia del Arte · Com. A"
       canJustify
       authorName="Ana Ruiz"
-      roleBase="preceptor"
       {...props}
     />,
   );
@@ -97,7 +96,7 @@ describe('FaltasDeMateria', () => {
     expect(within(rowOf('05/11/2026')).getByRole('button', { name: 'Justificar la inasistencia del 05/11/2026 de Valentina Suárez' })).toBeInTheDocument();
     expect(within(rowOf('29/10/2026')).getByRole('button', { name: /Justificar la inasistencia del 29\/10\/2026/ })).toBeInTheDocument();
     const link = within(rowOf('22/10/2026')).getByRole('link', { name: 'Revisar solicitud' });
-    expect(link).toHaveAttribute('href', '/preceptor/solicitudes-de-asistencia?tab=justificaciones');
+    expect(link).toHaveAttribute('href', '/solicitudes-de-asistencia?tab=justificaciones');
     expect(within(rowOf('15/10/2026')).queryByRole('button')).not.toBeInTheDocument();
     expect(within(rowOf('15/10/2026')).getByText('Sin acción')).toBeInTheDocument();
   });

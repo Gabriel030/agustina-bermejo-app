@@ -41,7 +41,7 @@ export function DirectorHome() {
         {sentence && <p className="text-size-14 text-ink-soft sm:text-size-16">{sentence}</p>}
       </div>
 
-      <MissingHolidaysNotice holidaysPath="/director/feriados" />
+      <MissingHolidaysNotice holidaysPath="/feriados" />
 
       <h2 className="sr-only">Resumen del instituto</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
