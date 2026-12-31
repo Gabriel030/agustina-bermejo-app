@@ -1,10 +1,11 @@
+import { typeDate } from '@/test/typeDate';
 import { describe, expect, it } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { NuevaCohortDialog } from './NuevaCohortDialog';
+import { NuevaCohortSheet } from './NuevaCohortSheet';
 import { termFixture } from '@/test/fixtures/terms';
 
 const API = 'http://localhost:8080';
@@ -14,10 +15,9 @@ async function fillCohortForm(user) {
   const selects = document.querySelectorAll('select');
   await user.selectOptions(selects[0], '3');
   await user.selectOptions(selects[1], 'FIRST');
-  const dates = document.querySelectorAll('input[type="date"]');
-  await user.type(dates[0], '2026-11-01');
-  await user.type(dates[1], '2026-12-15');
-  await user.type(dates[2], '2027-03-01');
+  await typeDate(user, screen.getByLabelText('Inicio de admisión'), '2026-11-01');
+  await typeDate(user, screen.getByLabelText('Fin de admisión'), '2026-12-15');
+  await typeDate(user, screen.getByLabelText('Inicio de cursada'), '2027-03-01');
 }
 
 function mockCreation() {
@@ -48,11 +48,11 @@ function mockCreation() {
   return requests;
 }
 
-describe('NuevaCohortDialog — responsible preceptors', () => {
+describe('NuevaCohortSheet — responsible preceptors', () => {
   it('shows an error and does not send the request when no preceptor was chosen', async () => {
     const requests = mockCreation();
     const user = userEvent.setup();
-    renderWithProviders(<NuevaCohortDialog open onClose={() => {}} programId={12} />);
+    renderWithProviders(<NuevaCohortSheet open onClose={() => {}} programId={12} />);
 
     await fillCohortForm(user);
     await user.click(screen.getByRole('button', { name: 'Crear cohorte' }));
@@ -64,7 +64,7 @@ describe('NuevaCohortDialog — responsible preceptors', () => {
   it('sends the ids of the chosen preceptors when creating the cohort', async () => {
     const requests = mockCreation();
     const user = userEvent.setup();
-    renderWithProviders(<NuevaCohortDialog open onClose={() => {}} programId={12} />);
+    renderWithProviders(<NuevaCohortSheet open onClose={() => {}} programId={12} />);
 
     await fillCohortForm(user);
     await user.click(screen.getByRole('button', { name: 'Buscar preceptor' }));
