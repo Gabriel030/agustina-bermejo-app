@@ -25,7 +25,8 @@ public interface TeachingSectionProgressRepository extends Repository<Commission
                 left join commission_closure c on c.section_kind = 'PROGRAM' and c.section_id = s.id
                 where l.instructor_id = :instructorId and (cy.status is null or cy.status in ('APPROVED', 'CLOSED'))
                 union all
-                select distinct 'COURSE' as section_kind, s.id as section_id, t.start_date as term_start, t.end_date as term_end,
+                select distinct 'COURSE' as section_kind, s.id as section_id, coalesce(cast(cy.start_date as timestamp), t.start_date) as term_start,
+                       coalesce(cast(cy.end_date as timestamp), t.end_date) as term_end,
                        c.status as closure_status, c.id as closure_id,
                        (select count(*) from course_section_enrollment e
                         where e.course_section_id = s.id and e.status in (:countedStatuses)) as student_count
