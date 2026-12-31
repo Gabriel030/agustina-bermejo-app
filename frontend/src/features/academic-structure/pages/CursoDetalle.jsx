@@ -18,6 +18,7 @@ import {
   useSetCourseCatalogVisibility,
 } from '@/features/academic-structure/hooks/useCourses';
 import { useTerminos } from '@/features/academic-structure/hooks/useTerminos';
+import { CourseRequestsAndWaitlistCard } from '@/features/enrollment';
 import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 import { PanelModulo } from './PanelModulo';
 import ConfirmActionDialog from '@/components/ConfirmActionDialog';
@@ -212,6 +213,8 @@ export function CursoDetalle() {
             </div>
           </div>
         </div>
+
+        <CourseRequestsAndWaitlistCard courseId={id} />
 
         <OfferingImageCard resource="courses" id={id} imageUrl={course.imageUrl} permission="academicstructure.manage_courses" />
 
