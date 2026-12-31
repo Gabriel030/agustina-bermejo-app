@@ -22,7 +22,6 @@ const LEGACY_FILES = [
   'features/evaluation/components/GradeStudentSheet.jsx',
   'features/evaluation/pages/DocenteConfiguracionEvaluacion.jsx',
   'features/identity/components/EditStudentPersonalDataForm.jsx',
-  'features/identity/components/WithdrawEnrollmentDialog.jsx',
   'features/identity/steps/DatosConfirmacionStep.jsx',
   'features/informative-sessions/components/SessionFormDialog.jsx',
   'features/news/components/NewsItemSheet.jsx',
