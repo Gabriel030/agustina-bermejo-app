@@ -3,7 +3,6 @@ package com.red_escuela.backend.billing.controller;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
 import com.red_escuela.backend.billing.dto.CreateProgramCohortRequest;
 import com.red_escuela.backend.billing.dto.CreateProgramYearBillingTemplateRequest;
-import com.red_escuela.backend.billing.dto.ProgramCohortCatalogResponse;
 import com.red_escuela.backend.billing.dto.ProgramCohortResponse;
 import com.red_escuela.backend.billing.advanceenrollmentfee.usecase.FindAdvanceEnrollmentFeeAlertsUseCase;
 import com.red_escuela.backend.billing.dto.ProgramYearBillingTemplateResponse;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import com.red_escuela.backend.billing.usecase.cohort.CreateProgramCohortUseCase;
 import com.red_escuela.backend.billing.usecase.cohort.CreateProgramYearBillingTemplateUseCase;
 import com.red_escuela.backend.billing.usecase.cohort.ListProgramBillingTemplatesUseCase;
-import com.red_escuela.backend.billing.usecase.cohort.ListProgramCohortsForProgramUseCase;
 import com.red_escuela.backend.billing.usecase.cohort.ListProgramCohortsForTemplateUseCase;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
@@ -39,7 +37,6 @@ public class ProgramYearBillingTemplateController {
     private final CreateProgramYearBillingTemplateUseCase createTemplateUseCase;
     private final CreateProgramCohortUseCase createCohortUseCase;
     private final ListProgramCohortsForTemplateUseCase listCohortsForTemplateUseCase;
-    private final ListProgramCohortsForProgramUseCase listCohortsForProgramUseCase;
     private final ListProgramBillingTemplatesUseCase listBillingTemplatesUseCase;
     private final FindProgramBillingConfigurationUseCase findConfigurationUseCase;
     private final UpdateYearBillingConfigurationUseCase updateYearConfigurationUseCase;
@@ -49,7 +46,6 @@ public class ProgramYearBillingTemplateController {
     public ProgramYearBillingTemplateController(CreateProgramYearBillingTemplateUseCase createTemplateUseCase,
                                                   CreateProgramCohortUseCase createCohortUseCase,
                                                   ListProgramCohortsForTemplateUseCase listCohortsForTemplateUseCase, FindProgramBillingConfigurationUseCase findConfigurationUseCase,
-                                                  ListProgramCohortsForProgramUseCase listCohortsForProgramUseCase,
                                                   ListProgramBillingTemplatesUseCase listBillingTemplatesUseCase,
                                                   UpdateYearBillingConfigurationUseCase updateYearConfigurationUseCase,
                                                   UpdateCohortEntryFeeDiscountUseCase updateEntryFeeDiscountUseCase,
@@ -59,7 +55,6 @@ public class ProgramYearBillingTemplateController {
         this.createTemplateUseCase = createTemplateUseCase;
         this.createCohortUseCase = createCohortUseCase;
         this.listCohortsForTemplateUseCase = listCohortsForTemplateUseCase;
-        this.listCohortsForProgramUseCase = listCohortsForProgramUseCase;
         this.listBillingTemplatesUseCase = listBillingTemplatesUseCase;
         this.findAdvanceAlertsUseCase = findAdvanceAlertsUseCase;
         this.findConfigurationUseCase = findConfigurationUseCase;
@@ -114,11 +109,5 @@ public class ProgramYearBillingTemplateController {
     @RequiresPermission(code = "billing.manage_year_billing_cohorts")
     public ProgramCohortResponse updateEntryFeeDiscount(@PathVariable Long id, @Valid @RequestBody UpdateEntryFeeDiscountRequest request) {
         return cohortResponse(updateEntryFeeDiscountUseCase.update(id, request.discountPercent()));
-    }
-
-    @GetMapping("/programs/{id}/cohorts")
-    @PreAuthorize("isAuthenticated()")
-    public List<ProgramCohortCatalogResponse> listProgramCohorts(@PathVariable Long id) {
-        return listCohortsForProgramUseCase.list(id);
     }
 }

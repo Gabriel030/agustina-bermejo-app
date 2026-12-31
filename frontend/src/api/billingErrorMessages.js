@@ -116,6 +116,7 @@ export const BILLING_ERROR_MESSAGES = {
   COHORT_ADMISSION_WINDOW_CLOSED: 'El período de admisión de la cohorte está cerrado.',
   COHORT_PROMOTION_ALREADY_ACQUIRED: 'Ya adquiriste la promoción de esta cohorte.',
   COURSE_PAYMENT_PLAN_ALREADY_SET: 'El plan de pago del curso ya está definido.',
+  COURSE_UPFRONT_TERMS_NOT_ACCEPTED: 'Antes de pagar este curso tenés que aceptar la condición en la pantalla de medios de pago.',
   CREDIT_NOTE_DIRECTOR_APPROVAL_REQUIRED: 'La nota de crédito necesita la aprobación de la dirección.',
   CREDIT_NOTE_DISTRIBUTION_MISMATCH: 'La distribución de la nota de crédito no coincide con la factura.',
   CREDIT_NOTE_EXCEEDS_CREDITABLE_AMOUNT: 'La nota de crédito supera el monto que se puede acreditar.',

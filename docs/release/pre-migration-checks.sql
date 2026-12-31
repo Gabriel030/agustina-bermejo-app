@@ -273,7 +273,7 @@ begin
       ('exam_board_settings', 'default_president_mode', array['NONE', 'SUBJECT_LEAD_INSTRUCTOR']),
       ('exam_registration_certificate', 'recipient_type', array['EMPLOYER', 'HEALTH_INSURANCE', 'OTHER', 'STUDENT_TRANSPORT']),
       ('exam_registration_certificate', 'status', array['EXPIRED', 'REPLACED', 'REVOKED', 'VALID']),
-      ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WEBSITE']),
       ('gateway_checkout', 'currency', array['ARS', 'USD']),
       ('gateway_checkout', 'gateway', array['DLOCAL', 'MANUAL', 'MERCADO_PAGO']),
       ('grade_item', 'type', array['EXAM', 'FINAL', 'TP']),
@@ -306,6 +306,7 @@ begin
       ('institute_setting_change_log', 'code', array['BILLING_NOTIFICATIONS', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WHATSAPP_API']),
       ('institution_branding', 'kind', array['DARK', 'ICON', 'LIGHT']),
       ('broadcast_recipient', 'exclusion_reason', array['MISSING_TEMPLATE_VARIABLE', 'NO_CHANNEL_ADDRESS', 'NO_CONSENT', 'NO_VALID_PHONE', 'NO_VERIFIED_EMAIL', 'OPTED_OUT', 'SUPPRESSED_HARD_BOUNCE']),
+      ('service_api_key', 'scope', array['CATALOG_READ', 'INTAKE_WRITE']),
       ('suppressed_email_address', 'reason', array['BLOCKED', 'DELIVERED', 'HARD_BOUNCE', 'IGNORED', 'INVALID_ADDRESS', 'PROVIDER_ERROR', 'SPAM_COMPLAINT']),
       ('invitation_wave', 'status', array['CANCELLED', 'COMPLETED', 'DRAFT', 'PAUSED', 'RUNNING']),
       ('invitation_wave_recipient', 'exclusion_reason', array['ALREADY_ACTIVE', 'IN_OTHER_WAVE', 'NOT_ELIGIBLE', 'NO_EMAIL', 'SHARED_EMAIL', 'WAVE_CANCELLED']),
@@ -353,7 +354,7 @@ begin
       ('plan_transition_candidate', 'result', array['APPLIED', 'FAILED', 'SKIPPED_STALE']),
       ('plan_transition_candidate', 'verdict', array['BLOCKED', 'CANDIDATE', 'EXCLUDED', 'PROTECTED']),
       ('plan_transition_candidate_category', 'category', array['CON_APROBADAS_ELIMINADAS', 'CON_CURSADA_EN_CURSO', 'CON_FINAL_PENDIENTE_DE_MESA', 'CON_MATERIAS_NUEVAS', 'CON_REEMPLAZOS', 'CON_REGULAR_SIN_FINAL', 'DATOS_FALTANTES', 'EGRESO_EN_TRAMITE', 'FUERA_DE_PLAZO', 'PROTEGIDO_FALTA_FINAL', 'REINGRESO', 'SIN_CAMBIOS']),
-      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WEBSITE']),
       ('platform_institute_admin_command', 'status', array['APPLIED', 'PENDING', 'REJECTED']),
       ('platform_institute_admin_command', 'type', array['CREATE', 'DEACTIVATE', 'RESEND_ACCESS']),
       ('platform_institute_branding_command', 'action', array['REMOVE', 'SET']),
@@ -1335,6 +1336,9 @@ group by 1, period_year
 having count(distinct currency) > 1
 order by 1, period_year;
 \endif
+
+\echo [V778] academic_offering_cycle suma start_date, end_date, registration_start y registration_end (nulas), las copia del periodo y del curso en las filas de cursos y agrega sus CHECK como NOT VALID. Una ventana de inscripcion invertida en course no se copia. Informativo, cursos que quedan sin ventana:
+select id, name from course where registration_end < registration_start;
 
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (

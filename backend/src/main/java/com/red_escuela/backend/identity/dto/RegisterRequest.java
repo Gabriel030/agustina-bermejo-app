@@ -27,5 +27,5 @@ public record RegisterRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) @Size(max = 60) String guardianRelationship,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) Boolean acceptedNewsletter,
         Boolean acceptedInstitutionalNotices,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) @Valid List<@NotNull @Valid AccountCreationConsentChoice> contactConsents) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true) @Valid List<@NotNull @Valid AccountCreationConsentChoice> contactConsents) implements LegalRegistrationData {
 }
