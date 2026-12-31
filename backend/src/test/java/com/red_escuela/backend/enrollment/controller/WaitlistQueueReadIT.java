@@ -171,12 +171,13 @@ class WaitlistQueueReadIT extends AbstractIntegrationTest {
         CourseEnrollment waiting = new CourseEnrollment();
         waiting.setStudent(student(fixtures, institution));
         waiting.setCourse(course);
+        waiting.setAcademicOfferingCycleId(openEditionFor(course));
         waiting.setStatus(EnrollmentStatus.WAITLISTED);
         waiting.setEnrollmentDate(BASE_TIME);
         entityManager.persist(waiting);
         entityManager.flush();
 
-        mockMvc.perform(get("/waitlists/{kind}/{id}", "COURSE", course.getId())
+        mockMvc.perform(get("/waitlists/{kind}/{id}", "COURSE", openEditionFor(course))
                         .header("Authorization", "Bearer " + tokenWithRole("admin-wl", "ADMINISTRATIVO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Cosmetología Facial"))

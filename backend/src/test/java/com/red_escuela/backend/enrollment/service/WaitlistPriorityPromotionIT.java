@@ -60,7 +60,7 @@ class WaitlistPriorityPromotionIT extends AbstractIntegrationTest {
         courseEnrollment(course, EnrollmentStatus.ENROLLED, BASE_TIME, null);
         entityManager.flush();
 
-        waitlistPromoter.promoteNext(WaitlistKind.COURSE, course.getId());
+        waitlistPromoter.promoteNext(WaitlistKind.COURSE, openEditionFor(course));
 
         assertThat(prioritized.getStatus()).isEqualTo(EnrollmentStatus.ENROLLED);
         assertThat(older.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
@@ -80,7 +80,7 @@ class WaitlistPriorityPromotionIT extends AbstractIntegrationTest {
                     : WaitlistVerdict.passing();
         });
 
-        waitlistPromoter.promoteNext(WaitlistKind.COURSE, course.getId());
+        waitlistPromoter.promoteNext(WaitlistKind.COURSE, openEditionFor(course));
 
         assertThat(eligible.getStatus()).isEqualTo(EnrollmentStatus.ENROLLED);
         assertThat(skipped.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
@@ -167,6 +167,7 @@ class WaitlistPriorityPromotionIT extends AbstractIntegrationTest {
         CourseEnrollment enrollment = new CourseEnrollment();
         enrollment.setStudent(student());
         enrollment.setCourse(course);
+        enrollment.setAcademicOfferingCycleId(openEditionFor(course));
         enrollment.setStatus(status);
         enrollment.setEnrollmentDate(joinedAt);
         enrollment.setWaitlistPrioritizedAt(prioritizedAt);

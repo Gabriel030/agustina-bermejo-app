@@ -6,4 +6,6 @@ public interface CourseWaitlistQueueRow extends WaitlistQueueRow {
     LocalDateTime getTermStart();
 
     Integer getWaitlistDeadlineOffsetDays();
+
+    java.time.LocalDate getEditionStart();
 }

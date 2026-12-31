@@ -111,6 +111,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         entityManager.flush();
 
         course.setCapacity(3);
+        refreshEditionCapacity(course);
         capacityChangeEvents.courseChanged(course.getId(), 1, 3);
 
         assertThat(prioritized.getStatus()).isEqualTo(EnrollmentStatus.ENROLLED);
@@ -142,6 +143,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         });
 
         course.setCapacity(2);
+        refreshEditionCapacity(course);
         capacityChangeEvents.courseChanged(course.getId(), 1, 2);
 
         assertThat(eligible.getStatus()).isEqualTo(EnrollmentStatus.ENROLLED);
@@ -167,6 +169,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         CourseEnrollment waiting = courseEnrollment(course, EnrollmentStatus.WAITLISTED, NOW.plusDays(1), null);
         entityManager.flush();
         course.setCapacity(2);
+        refreshEditionCapacity(course);
 
         capacityChangeEvents.courseChanged(course.getId(), 1, 2);
 
@@ -303,6 +306,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         entityManager.flush();
 
         course.setCapacity(2);
+        refreshEditionCapacity(course);
         capacityChangeEvents.courseChanged(course.getId(), 1, 2);
 
         assertThat(first.getStatus()).isEqualTo(EnrollmentStatus.ENROLLED);
@@ -320,6 +324,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         entityManager.flush();
 
         course.setCapacity(2);
+        refreshEditionCapacity(course);
         capacityChangeEvents.courseChanged(course.getId(), 1, 2);
 
         assertThat(waiting.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
@@ -499,6 +504,10 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         return section;
     }
 
+    private void refreshEditionCapacity(Course course) {
+        entityManager.find(AcademicOfferingCycle.class, openEditionFor(course)).copyCourseSettings();
+    }
+
     private Student student() {
         Institution institution = new Institution();
         institution.setName("Instituto");
@@ -515,6 +524,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         CourseEnrollment enrollment = new CourseEnrollment();
         enrollment.setStudent(student());
         enrollment.setCourse(course);
+        enrollment.setAcademicOfferingCycleId(openEditionFor(course));
         enrollment.setStatus(status);
         enrollment.setEnrollmentDate(joinedAt);
         enrollment.setWaitlistPrioritizedAt(prioritizedAt);
@@ -541,6 +551,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
             courseEnrollment(course, EnrollmentStatus.WAITLISTED, NOW.plusMinutes(position), null);
         }
         course.setCapacity(2);
+        refreshEditionCapacity(course);
         entityManager.flush();
         entityManager.clear();
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();

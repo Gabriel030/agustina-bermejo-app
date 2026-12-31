@@ -1,6 +1,12 @@
 package com.red_escuela.backend.config;
 
 import org.springframework.context.annotation.Import;
+import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import com.red_escuela.backend.testsupport.FailingEventListenersConfiguration;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import com.red_escuela.backend.shared.time.MutableClock;
@@ -72,6 +78,17 @@ public abstract class AbstractIntegrationTest {
 
     @Autowired
     private Clock contextClock;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
+    protected Long openEditionFor(Course course) {
+        return new TransactionTemplate(transactionManager)
+                .execute(status -> CourseEditionFixtures.openEditionFor(entityManager, course.getId()));
+    }
 
     @BeforeEach
     void installApplicationClock() {

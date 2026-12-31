@@ -2,7 +2,7 @@ package com.red_escuela.backend.enrollment.service;
 import java.time.Clock;
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
 import com.red_escuela.backend.academicstructure.api.CourseModuleView;
-import com.red_escuela.backend.academicstructure.api.CourseRegistrationView;
+import com.red_escuela.backend.academicstructure.api.CourseEditionView;
 import com.red_escuela.backend.academicstructure.api.CourseSectionView;
 import com.red_escuela.backend.academicstructure.api.SectionClosureGuard;
 import com.red_escuela.backend.academicstructure.api.SectionFinder;
@@ -25,7 +25,8 @@ import com.red_escuela.backend.enrollment.exception.AmbiguousSectionException;
 import com.red_escuela.backend.enrollment.exception.CannotWithdrawException;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.exception.IncompleteSectionSetupException;
-import com.red_escuela.backend.enrollment.api.InvalidWindowConfigurationException;
+import com.red_escuela.backend.enrollment.exception.AmbiguousCourseEditionException;
+import com.red_escuela.backend.enrollment.exception.CourseEditionNotAvailableException;
 import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
 import com.red_escuela.backend.enrollment.repository.CourseSubjectSectionEnrollmentRepository;
 import org.springframework.stereotype.Service;
@@ -116,24 +117,23 @@ public class CourseEnrollmentService {
         Student student = studentFinder.requireByIdForUpdate(studentId);
         enrollmentDebtGuard.verifyNoOutstandingDebt(studentId);
         debtBlockGuard.verifyAllowed(studentId, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL);
-        CourseRegistrationView registration = validateCanEnroll(student, request.courseId());
+        CourseEditionView edition = validateCanEnroll(student, request.courseId(), request.academicOfferingCycleId());
         LocalDateTime now = LocalDateTime.now(clock);
 
         List<CourseSectionView> resueltas = new ArrayList<>();
-        for (CourseModuleView module : courseCatalogFinder.findActiveModules(registration.courseId())) {
-            CourseSectionView section = resolveSection(module.id(), registration.termId(), request);
+        for (CourseModuleView module : courseCatalogFinder.findActiveModules(edition.courseId())) {
+            CourseSectionView section = resolveSection(module.id(), edition.id(), request);
             sectionClosureGuard.requireNotClosed(SectionKind.COURSE, section.id());
             resueltas.add(section);
         }
-        lockCourseThenSectionsAscending(registration.courseId(), resueltas.stream().map(CourseSectionView::id).toList());
+        lockEditionThenSectionsAscending(edition.id(), resueltas.stream().map(CourseSectionView::id).toList());
 
         CourseEnrollment enrollment = new CourseEnrollment();
         enrollment.setStudent(student);
-        enrollment.setCourse(courseCatalogFinder.findCourseEntity(registration.courseId()));
-        enrollment.setStatus(calculateStatusByCourseCapacity(registration.courseId()));
+        enrollment.setCourse(courseCatalogFinder.findCourseEntity(edition.courseId()));
+        enrollment.setStatus(calculateStatusByEditionCapacity(edition));
         enrollment.setEnrollmentDate(now);
-        enrollment.setAcademicOfferingCycleId(
-                courseCatalogFinder.findSingleApprovedEditionId(registration.courseId()).orElse(null));
+        enrollment.setAcademicOfferingCycleId(edition.id());
         CourseEnrollment savedEnrollment;
         try {
             savedEnrollment = courseEnrollmentRepository.saveAndFlush(enrollment);
@@ -141,7 +141,7 @@ public class CourseEnrollmentService {
             if (!violatesActiveCourseEnrollmentIndex(violation)) {
                 throw violation;
             }
-            throw new AlreadyEnrolledInCourseException(student.getId(), registration.courseId());
+            throw new AlreadyEnrolledInCourseException(student.getId(), edition.courseId());
         }
 
         for (CourseSectionView elegida : resueltas) {
@@ -157,24 +157,15 @@ public class CourseEnrollmentService {
                 && ACTIVE_COURSE_ENROLLMENT_INDEX.equals(constraint.getConstraintName());
     }
 
-    CourseRegistrationView validateCanRequestAsStudent(Student student, Long courseId) {
+    CourseEditionView validateCanRequestAsStudent(Student student, Long courseId, Long editionId) {
         catalogAvailabilityGuard.requireCourseListed(courseCatalogFinder.findCourseEntity(courseId));
-        return validateCanEnroll(student, courseId);
+        return validateCanEnroll(student, courseId, editionId);
     }
 
-    CourseRegistrationView validateCanEnroll(Student student, Long courseId) {
+    CourseEditionView validateCanEnroll(Student student, Long courseId, Long editionId) {
         studentEnrollmentEligibility.requireConfirmedAndActive(student);
 
-        CourseRegistrationView registration = courseCatalogFinder.findRegistration(courseId, LocalDateTime.now(clock));
-        if (registration.windowInverted()) {
-            throw new InvalidWindowConfigurationException(
-                    "El curso " + courseId + " tiene la ventana de inscripción mal configurada "
-                            + "(registrationStart posterior a registrationEnd)");
-        }
-        if (!registration.open()) {
-            throw new AdmissionWindowClosedException(
-                    "Fuera de la ventana de inscripción del curso " + courseId);
-        }
+        CourseEditionView edition = selectEditionForEnrollment(courseId, editionId);
 
         List<CourseEnrollment> activas = courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(
                 student.getId(), courseId,
@@ -182,13 +173,39 @@ public class CourseEnrollmentService {
         if (!activas.isEmpty()) {
             throw new AlreadyEnrolledInCourseException(student.getId(), courseId);
         }
-        return registration;
+        return edition;
     }
 
-    private CourseSectionView resolveSection(Long courseSubjectId, Long termId, CreateCourseEnrollmentRequest request) {
+    private CourseEditionView selectEditionForEnrollment(Long courseId, Long editionId) {
+        List<CourseEditionView> approved = courseCatalogFinder.findApprovedEditions(courseId, LocalDateTime.now(clock));
+        if (editionId != null) {
+            CourseEditionView requested = approved.stream()
+                    .filter(edition -> edition.id().equals(editionId))
+                    .findFirst()
+                    .orElseThrow(() -> new CourseEditionNotAvailableException(courseId, editionId));
+            if (!requested.open()) {
+                throw admissionClosed(courseId);
+            }
+            return requested;
+        }
+        List<CourseEditionView> open = approved.stream().filter(CourseEditionView::open).toList();
+        if (open.isEmpty()) {
+            throw admissionClosed(courseId);
+        }
+        if (open.size() > 1) {
+            throw new AmbiguousCourseEditionException(courseId);
+        }
+        return open.get(0);
+    }
+
+    private static AdmissionWindowClosedException admissionClosed(Long courseId) {
+        return new AdmissionWindowClosedException("Fuera de la ventana de inscripción del curso " + courseId);
+    }
+
+    private CourseSectionView resolveSection(Long courseSubjectId, Long editionId, CreateCourseEnrollmentRequest request) {
         List<CourseSectionView> secciones = courseCatalogFinder.findSectionsOpenForEnrollmentOfModule(courseSubjectId)
                 .stream()
-                .filter(section -> section.termId().equals(termId))
+                .filter(section -> editionId.equals(section.academicOfferingCycleId()))
                 .toList();
 
         if (secciones.isEmpty()) {
@@ -231,8 +248,8 @@ public class CourseEnrollmentService {
         return nueva;
     }
 
-    private void lockCourseThenSectionsAscending(Long courseId, Collection<Long> sectionIds) {
-        courseCatalogFinder.lockCourse(courseId);
+    private void lockEditionThenSectionsAscending(Long editionId, Collection<Long> sectionIds) {
+        courseCatalogFinder.lockEdition(editionId);
         lockSectionsAscending(sectionIds);
     }
 
@@ -240,14 +257,10 @@ public class CourseEnrollmentService {
         sectionIds.stream().distinct().sorted().forEach(sectionFinder::lockCourseSection);
     }
 
-    private EnrollmentStatus calculateStatusByCourseCapacity(Long courseId) {
-        return courseCatalogFinder.hasCapacityFor(courseId, countOccupiedSeats(courseId))
-                ? EnrollmentStatus.ENROLLED : EnrollmentStatus.WAITLISTED;
-    }
-
-    public long countOccupiedSeats(Long courseId) {
-        return courseEnrollmentRepository.countByCourseIdAndStatusIn(
-                courseId, EnrollmentStatus.attending());
+    private EnrollmentStatus calculateStatusByEditionCapacity(CourseEditionView edition) {
+        long occupiedSeats = courseEnrollmentRepository.countByAcademicOfferingCycleIdAndStatusIn(
+                edition.id(), EnrollmentStatus.attending());
+        return edition.hasCapacityFor(occupiedSeats) ? EnrollmentStatus.ENROLLED : EnrollmentStatus.WAITLISTED;
     }
 
     private EnrollmentStatus calculateStatusByCapacity(CourseSectionView section) {
@@ -273,8 +286,10 @@ public class CourseEnrollmentService {
         }
         boolean liberaCupoDelCurso = enrollment.getStatus() == EnrollmentStatus.ENROLLED;
         boolean promotesWaitlist = withdrawal.cause() != WithdrawalCause.NONPAYMENT;
-        if (liberaCupoDelCurso && promotesWaitlist) {
-            courseCatalogFinder.lockCourse(enrollment.courseId());
+        Long editionId = enrollment.getAcademicOfferingCycleId();
+        boolean promotesCourseWaitlist = liberaCupoDelCurso && promotesWaitlist && editionId != null;
+        if (promotesCourseWaitlist) {
+            courseCatalogFinder.lockEdition(editionId);
         }
         LocalDate effectiveDate = effectiveWithdrawalDate(enrollment, withdrawal);
         LocalDate registeredOn = withdrawalDateResolver.registrationDate();
@@ -284,8 +299,8 @@ public class CourseEnrollmentService {
         courseEnrollmentRepository.save(enrollment);
         withdrawalRequestResolver.confirmPendingOf(id, withdrawal.registeredByPersonId());
         cancelModuleEnrollments(enrollment, promotesWaitlist);
-        if (liberaCupoDelCurso && promotesWaitlist) {
-            promoteNextFromCourseWaitlist(enrollment.courseId());
+        if (promotesCourseWaitlist) {
+            promoteNextFromCourseWaitlist(editionId);
         }
         withdrawalBillingPort.registerWithdrawalForBilling(WithdrawnEnrollmentFacts.ofCourseEnrollment(
                 enrollment.getStudent().getId(), id, effectiveDate, registeredOn, withdrawal.cause()));
@@ -327,8 +342,8 @@ public class CourseEnrollmentService {
         }
     }
 
-    private void promoteNextFromCourseWaitlist(Long courseId) {
-        waitlistPromoter.promoteNext(WaitlistKind.COURSE, courseId);
+    private void promoteNextFromCourseWaitlist(Long editionId) {
+        waitlistPromoter.promoteNext(WaitlistKind.COURSE, editionId);
     }
 
     private void promoteNextFromWaitlist(Long courseSubjectSectionId) {
