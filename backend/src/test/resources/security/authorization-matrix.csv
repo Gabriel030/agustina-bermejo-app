@@ -3,6 +3,7 @@ GET,/academic-offering-cycles,DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/academic-offering-cycles,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/academic-offering-cycles/{id},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/academic-offering-cycles/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""termId"":1}"
+PUT,/academic-offering-cycles/{id}/course-period,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,"{""startDate"":""2027-05-03""}"
 DELETE,/academic-offering-cycles/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/academic-offering-cycles/{id}/approve,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 POST,/academic-offering-cycles/{id}/reject,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,

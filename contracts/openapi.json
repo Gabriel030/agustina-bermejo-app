@@ -63,6 +63,10 @@
           "decidedByName" : {
             "type" : [ "string", "null" ]
           },
+          "endDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -74,12 +78,24 @@
           "programName" : {
             "type" : [ "string", "null" ]
           },
+          "registrationEnd" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "registrationStart" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "rejectionReason" : {
             "type" : [ "string", "null" ]
           },
           "sectionCount" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "startDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -99,7 +115,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "courseId", "courseName", "createdAt", "createdByName", "decidedAt", "decidedByName", "id", "programId", "programName", "rejectionReason", "sectionCount", "status", "submittedAt", "submittedByName", "termId", "termName" ],
+        "required" : [ "courseId", "courseName", "createdAt", "createdByName", "decidedAt", "decidedByName", "endDate", "id", "programId", "programName", "registrationEnd", "registrationStart", "rejectionReason", "sectionCount", "startDate", "status", "submittedAt", "submittedByName", "termId", "termName" ],
         "type" : "object"
       },
       "AcademicResolutionPlanSummary" : {
@@ -7310,9 +7326,25 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "endDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
           "programId" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "registrationEnd" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "registrationStart" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "startDate" : {
+            "format" : "date",
+            "type" : "string"
           },
           "termId" : {
             "format" : "int64",
@@ -31104,6 +31136,28 @@
         "required" : [ "category", "channel", "granted" ],
         "type" : "object"
       },
+      "UpdateCoursePeriodRequest" : {
+        "properties" : {
+          "endDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "registrationEnd" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "registrationStart" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "startDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "startDate" ],
+        "type" : "object"
+      },
       "UpdateCourseRequest" : {
         "properties" : {
           "admissionRequirements" : {
@@ -33363,6 +33417,163 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CycleConflictsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "academic-offering-cycle-controller" ]
+      }
+    },
+    "/academic-offering-cycles/{id}/course-period" : {
+      "put" : {
+        "operationId" : "AcademicOfferingCycle_changeCoursePeriod",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateCoursePeriodRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcademicOfferingCycleResponse"
                 }
               }
             },
