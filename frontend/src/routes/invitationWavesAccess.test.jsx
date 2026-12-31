@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { appPath } from '@/lib/appPaths';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { roleRoutesFor } from '@/routes/featureRoutes';
-import { ROLE_MENU, groupMenuItems, menuItemsFor, pagesFor } from '@/routes/roleMenu';
+import { groupMenuItems, menuItemsFor, pagesFor } from '@/routes/roleMenu';
 
 const SCREEN = 'invitaciones';
 const PATHS = [SCREEN, `${SCREEN}/nueva`, `${SCREEN}/:waveId`, `${SCREEN}/:waveId/vista-previa`];
 const ROLES_WITH_ACCESS = ['administrativo', 'subdirector', 'director'];
-const ROLES_WITHOUT_ACCESS = Object.keys(ROLE_MENU).filter((role) => !ROLES_WITH_ACCESS.includes(role));
+const ROLES_WITHOUT_ACCESS = Object.keys(ROLE_CONFIG).filter((role) => !ROLES_WITH_ACCESS.includes(role));
 
 describe('invitation waves screens access by role', () => {
   it.each(ROLES_WITH_ACCESS)('%s has the list, creation, preview and detail routes', (role) => {
