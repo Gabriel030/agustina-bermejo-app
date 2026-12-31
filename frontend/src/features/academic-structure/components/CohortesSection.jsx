@@ -18,11 +18,11 @@ import {
   useSetCohortActive,
 } from '@/features/academic-structure/hooks/useCohorts';
 import { useMyModules } from '@/hooks/useMyModules';
-import { NuevaCohortDialog } from './NuevaCohortDialog';
+import { NuevaCohortSheet } from './NuevaCohortSheet';
 import { CohortResponsibleDialog } from './CohortResponsibleDialog';
 import { cohortStatus, cohortTitle, readinessChecklist } from '@/features/academic-structure/lib/cohorts';
 
-const COMMISSIONS_PATH = '/director/oferta-academica';
+const COMMISSIONS_PATH = '/oferta-academica';
 
 function cohortDatesLine(cohort) {
   const admission =
@@ -208,12 +208,12 @@ function CohortCard({ cohort, canManage }) {
   );
 }
 
-export function CohortesSection({ programId, canManage = true }) {
+export function CohortesSection({ programId, programName, canManage = true }) {
   const { data: cohorts, isLoading, isError, error, refetch } = useProgramCohorts(programId);
   const [dialogOpen, setDialogOpen] = useState(false);
   const { billingMode } = useMyModules();
-  const canCreate = canManage && billingMode === 'FULL';
-  const creationBlocked = Boolean(billingMode) && billingMode !== 'FULL';
+  const canCreate = canManage && (billingMode === 'FULL' || billingMode === 'OFF');
+  const creationBlocked = billingMode === 'MIRROR';
 
   return (
     <div className="flex flex-col gap-4">
@@ -238,6 +238,12 @@ export function CohortesSection({ programId, canManage = true }) {
             description={creationBlocked
               ? 'No se pueden crear cohortes mientras tu instituto no facture desde la plataforma.'
               : 'Creá una cohorte de ingreso para empezar a recibir inscripciones.'}
+            action={canCreate && (
+              <Button variant="primary" onClick={() => setDialogOpen(true)}>
+                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                Nueva cohorte
+              </Button>
+            )}
           />
         </Card>
       ) : (
@@ -249,7 +255,7 @@ export function CohortesSection({ programId, canManage = true }) {
       )}
 
       {canCreate && (
-        <NuevaCohortDialog open={dialogOpen} onClose={() => setDialogOpen(false)} programId={programId} />
+        <NuevaCohortSheet open={dialogOpen} onClose={() => setDialogOpen(false)} programId={programId} programName={programName} />
       )}
     </div>
   );

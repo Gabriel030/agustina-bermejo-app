@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +9,8 @@ import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { CarreraEditarDatos } from './CarreraEditarDatos';
 import { CarreraWizard } from './CarreraWizard';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 

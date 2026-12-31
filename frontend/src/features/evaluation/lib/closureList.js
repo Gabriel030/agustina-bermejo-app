@@ -19,14 +19,14 @@ export const CLOSURE_KPIS = [
 export const CLOSURE_LIST_PAGE_SIZE = 10;
 
 export function closureSheetPath(role, item) {
-  return `/${role}/cierre-de-comision/${item.sectionId}?type=${item.sectionKind}`;
+  return `/cierre-de-comision/${item.sectionId}?type=${item.sectionKind}`;
 }
 
 export function closureBackTarget(role, from) {
   if (from?.includes('/inscriptos')) return { to: from, label: 'Volver a la comisión' };
   if (from) return { to: from, label: 'Volver a Cierres de comisión' };
-  if (role === 'preceptor') return { to: '/preceptor/oferta-academica', label: 'Volver a Oferta académica' };
-  return { to: `/${role}/cierres-de-comision`, label: 'Volver a Cierres de comisión' };
+  if (role === 'preceptor') return { to: '/oferta-academica', label: 'Volver a Oferta académica' };
+  return { to: '/cierres-de-comision', label: 'Volver a Cierres de comisión' };
 }
 
 export function firstInstructorLabel(names) {

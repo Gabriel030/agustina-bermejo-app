@@ -7,7 +7,7 @@ test.describe('@flow release notes notice', () => {
   });
 
   test('without notes for the role the director enters without any notice', async ({ browser }) => {
-    const { context, page } = await signedInPage(browser, 'director', /\/director\/inicio$/);
+    const { context, page } = await signedInPage(browser, 'director', /\/inicio$/);
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('dialog', { name: /versión nueva|novedades desde tu última visita/ })).toHaveCount(0);

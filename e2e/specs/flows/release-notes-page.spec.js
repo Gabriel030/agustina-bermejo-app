@@ -7,7 +7,7 @@ test.describe('@flow release notes page', () => {
   });
 
   test('the director opens Novedades from the user menu and sees the history screen', async ({ browser }) => {
-    const { context, page } = await signedInPage(browser, 'director', /\/director\/inicio$/);
+    const { context, page } = await signedInPage(browser, 'director', /\/inicio$/);
 
     await page.getByRole('button', { name: /Mi cuenta/ }).click();
     await page.getByRole('link', { name: /^Novedades/ }).click();

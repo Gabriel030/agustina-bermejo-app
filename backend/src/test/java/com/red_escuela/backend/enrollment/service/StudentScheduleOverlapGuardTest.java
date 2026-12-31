@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.api.CourseSectionTermEndResolver;
 import com.red_escuela.backend.academicstructure.api.SectionScheduleFinder;
 import com.red_escuela.backend.academicstructure.api.SectionSlotView;
 import com.red_escuela.backend.academicstructure.api.TermPeriodFinder;
@@ -38,7 +39,8 @@ class StudentScheduleOverlapGuardTest {
     private final CourseSubjectSectionEnrollmentRepository courseRepository = mock(CourseSubjectSectionEnrollmentRepository.class);
     private final SectionScheduleFinder scheduleFinder = mock(SectionScheduleFinder.class);
     private final TermPeriodFinder periodFinder = mock(TermPeriodFinder.class);
-    private final StudentScheduleOverlapGuard guard = new StudentScheduleOverlapGuard(subjectRepository, courseRepository, scheduleFinder, periodFinder);
+    private final StudentScheduleOverlapGuard guard = new StudentScheduleOverlapGuard(subjectRepository, courseRepository, scheduleFinder, periodFinder,
+            new CourseSectionTermEndResolver());
 
     private static SectionSlotView slot(DayOfWeek day, int fromHour, int toHour) {
         return new SectionSlotView(day, LocalTime.of(fromHour, 0), LocalTime.of(toHour, 0), "Aula");
@@ -128,6 +130,8 @@ class StudentScheduleOverlapGuardTest {
         CourseSubjectSection courseSection = mock(CourseSubjectSection.class);
         when(courseSection.getId()).thenReturn(300L);
         when(courseSection.getTerm()).thenReturn(term);
+        when(courseSection.periodStart()).thenReturn(LocalDateTime.of(2026, 3, 1, 0, 0));
+        when(courseSection.periodEnd()).thenReturn(LocalDateTime.of(2026, 7, 31, 0, 0));
         when(courseSection.getModuleName()).thenReturn("Excel avanzado");
         CourseSubjectSectionEnrollment courseEnrollment = new CourseSubjectSectionEnrollment();
         courseEnrollment.setCourseSubjectSection(courseSection);

@@ -38,6 +38,9 @@ public class CourseEnrollment implements BillableEnrollment {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @Column(name = "academic_offering_cycle_id")
+    private Long academicOfferingCycleId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private EnrollmentStatus status;

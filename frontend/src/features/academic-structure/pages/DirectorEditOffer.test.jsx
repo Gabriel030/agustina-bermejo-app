@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { writeTabRole } from '@/lib/activeRole';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,9 +7,14 @@ import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorDetalleCarrera } from './PreceptorDetalleCarrera';
-import { PreceptorDetalleCurso } from './PreceptorDetalleCurso';
+import { CourseSheetPage } from './CourseSheetPage';
 import { CarreraEditarDatos } from './CarreraEditarDatos';
-import { CursoEditarDatos } from './CursoEditarDatos';
+
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const API = 'http://localhost:8080';
 
@@ -28,20 +34,22 @@ function mockOffer() {
 }
 
 function renderProgramDetail(role) {
+  writeTabRole(role.toUpperCase());
   return renderWithProviders(
     <Routes>
-      <Route path={`/${role}/oferta-academica/carreras/:programaId`} element={<PreceptorDetalleCarrera />} />
+      <Route path="/oferta-academica/carreras/:programaId" element={<PreceptorDetalleCarrera />} />
     </Routes>,
-    { route: `/${role}/oferta-academica/carreras/6` },
+    { route: `/oferta-academica/carreras/6` },
   );
 }
 
 function renderCourseDetail(role) {
+  writeTabRole(role.toUpperCase());
   return renderWithProviders(
     <Routes>
-      <Route path={`/${role}/oferta-academica/cursos/:cursoId`} element={<PreceptorDetalleCurso />} />
+      <Route path="/oferta-academica/cursos/:cursoId" element={<CourseSheetPage />} />
     </Routes>,
-    { route: `/${role}/oferta-academica/cursos/10` },
+    { route: `/oferta-academica/cursos/10` },
   );
 }
 
@@ -101,10 +109,10 @@ describe('director editing the academic offer', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <Routes>
-        <Route path="/director/gestion-academica/carreras/:id/editar" element={<CarreraEditarDatos />} />
-        <Route path="/director/oferta-academica/carreras/:id" element={<div>Detalle en oferta</div>} />
+        <Route path="/gestion-academica/carreras/:id/editar" element={<CarreraEditarDatos />} />
+        <Route path="/oferta-academica/carreras/:id" element={<div>Detalle en oferta</div>} />
       </Routes>,
-      { route: '/director/gestion-academica/carreras/6/editar' },
+      { route: '/gestion-academica/carreras/6/editar' },
     );
 
     const name = await screen.findByDisplayValue('Gestión Ambiental');
@@ -116,20 +124,4 @@ describe('director editing the academic offer', () => {
     expect(await screen.findByText('Detalle en oferta')).toBeInTheDocument();
   });
 
-  it('cancels the course edition back to the course detail in the academic offer', async () => {
-    server.use(http.get(`${API}/courses/10`, () => HttpResponse.json(COURSE)));
-    const user = userEvent.setup();
-    renderWithProviders(
-      <Routes>
-        <Route path="/director/gestion-academica/cursos/:id/editar" element={<CursoEditarDatos />} />
-        <Route path="/director/oferta-academica/cursos/:id" element={<div>Detalle de curso en oferta</div>} />
-      </Routes>,
-      { route: '/director/gestion-academica/cursos/10/editar' },
-    );
-
-    await screen.findByDisplayValue('Community Manager');
-    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
-
-    expect(await screen.findByText('Detalle de curso en oferta')).toBeInTheDocument();
-  });
 });

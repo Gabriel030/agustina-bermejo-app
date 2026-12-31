@@ -1,5 +1,7 @@
 package com.red_escuela.backend.academicstructure.entity;
 
+import java.util.Optional;
+import java.time.LocalDate;
 import org.springframework.modulith.NamedInterface;
 
 import jakarta.persistence.*;
@@ -99,6 +101,34 @@ public class CourseSubjectSection {
 
     public boolean isOpenForEnrollment() {
         return getStatus() == StatusType.ACTIVE && (academicOfferingCycle == null || academicOfferingCycle.isOpenForEnrollment());
+    }
+
+    public LocalDateTime periodStart() {
+        return editionPeriod().map(CourseEditionPeriod::getStartDate).map(LocalDate::atStartOfDay)
+                .orElseGet(term::getStartDate);
+    }
+
+    public LocalDateTime periodEnd() {
+        return editionPeriod().map(CourseEditionPeriod::getEndDate).map(date -> date.atTime(23, 59, 59))
+                .orElseGet(term::getEndDate);
+    }
+
+    public LocalDateTime registrationClosesAt() {
+        return editionPeriod().map(CourseEditionPeriod::getRegistrationEnd).orElseGet(term::getEnrollmentEnd);
+    }
+
+    public boolean hasRegistrationEndedAt(LocalDateTime moment) {
+        return editionPeriod().map(CourseEditionPeriod::getRegistrationEnd)
+                .map(closesAt -> closesAt.isBefore(moment))
+                .orElseGet(() -> term.hasEnrollmentEndedAt(moment));
+    }
+
+    public boolean hasOwnPeriod() {
+        return editionPeriod().map(period -> period.getStartDate() != null || period.getEndDate() != null).orElse(false);
+    }
+
+    private Optional<CourseEditionPeriod> editionPeriod() {
+        return Optional.ofNullable(academicOfferingCycle).map(AcademicOfferingCycle::getCoursePeriod);
     }
 
     public boolean isOfferingApproved() {

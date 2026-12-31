@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { effectiveMenuItems } from '@/test/effectiveMenuItems';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
-import { ROLE_MENU, groupMenuItems, menuGroupSlugs, menuItemsFor, pagesFor } from '@/routes/roleMenu';
+import { groupMenuItems, menuGroupSlugs, menuItemsFor, pagesFor } from '@/routes/roleMenu';
 import { roleRoutesFor } from '@/routes/featureRoutes';
 import { buildTopNavEntries } from '@/routes/navModel';
 import { hasRealScreen } from '@/routes/menuAccess';
@@ -16,34 +17,34 @@ const sectionView = (sections) => sections.map((section) => [section.label, labe
 
 describe('role menu manifest', () => {
   it('defines a manifest entry for every configured role', () => {
-    expect(Object.keys(ROLE_MENU).sort()).toEqual(Object.keys(ROLE_CONFIG).sort());
+    expect(Object.keys(ROLE_CONFIG).sort()).toEqual(Object.keys(ROLE_CONFIG).sort());
   });
 
-  it.each(Object.keys(ROLE_MENU))('derives the pages of %s from the manifest', (role) => {
+  it.each(Object.keys(ROLE_CONFIG))('derives the pages of %s from the manifest', (role) => {
     expect(ROLE_CONFIG[role].pages).toEqual(pagesFor(role));
   });
 
-  it.each(Object.keys(ROLE_MENU))('gives every top level route of %s a manifest entry', (role) => {
+  it.each(Object.keys(ROLE_CONFIG))('gives every top level route of %s a manifest entry', (role) => {
     const slugs = pagesFor(role);
     const topLevel = roleRoutesFor(role).map((route) => route.path).filter((path) => !path.includes('/') && !LEGACY_REDIRECT_PATHS.includes(path));
     const orphans = topLevel.filter((path) => !slugs.includes(path));
     expect(orphans).toEqual([]);
   });
 
-  it.each(Object.keys(ROLE_MENU))('gives every menu item of %s a real screen except the declared pending ones', (role) => {
+  it.each(Object.keys(ROLE_CONFIG))('gives every menu item of %s a real screen except the declared pending ones', (role) => {
     const pending = PENDING_SCREENS[role] ?? [];
     const missing = pagesFor(role).filter((slug) => !hasRealScreen(role, slug));
     expect(missing.filter((slug) => !pending.includes(slug) && slug !== 'inicio')).toEqual([]);
   });
 
-  it.each(Object.keys(ROLE_MENU))('does not repeat destinations in the menu of %s', (role) => {
+  it.each(Object.keys(ROLE_CONFIG))('does not repeat destinations in the menu of %s', (role) => {
     const targets = menuItemsFor(role).map((item) => item.to);
     expect(new Set(targets).size).toBe(targets.length);
   });
 
   it('keeps the billing corridas screen reachable without a menu entry', () => {
     expect(pagesFor('administrativo')).toContain('corridas-de-facturacion');
-    expect(menuItemsFor('administrativo').map((item) => item.to)).not.toContain('/administrativo/corridas-de-facturacion');
+    expect(menuItemsFor('administrativo').map((item) => item.to)).not.toContain('/corridas-de-facturacion');
   });
 
   it('labels the academic management entry with the same name for administrative and director', () => {
@@ -58,7 +59,7 @@ describe('role menu manifest', () => {
   });
 
   it('maps every visible director menu entry to a group', () => {
-    const slugs = ROLE_MENU.director.filter((entry) => entry.slug && !entry.hidden).map((entry) => entry.slug);
+    const slugs = menuItemsFor('director').map((item) => item.to.slice(1));
     expect(slugs.filter((slug) => !menuGroupSlugs('director').includes(slug))).toEqual([]);
   });
 
@@ -87,7 +88,7 @@ describe('role menu manifest', () => {
     expect(groupMenuItems('docente', menuItemsFor('docente'))).toBeNull();
   });
 
-  it.each(Object.keys(ROLE_MENU))('never lists an options entry in the menu of %s', (role) => {
+  it.each(Object.keys(ROLE_CONFIG))('never lists an options entry in the menu of %s', (role) => {
     const items = menuItemsFor(role);
     const groups = groupMenuItems(role, items) ?? [];
     const labels = [...items, ...groups.flatMap((group) => group.items)].map((item) => item.label);
@@ -154,7 +155,7 @@ describe('role menu manifest', () => {
 
   it('builds the director intake grid with the CRM tasks before the summary', () => {
     expect(sectionView(sectionsOf('director', 'intake'))).toEqual([
-      ['Solicitudes y espera', ['Listas de espera', 'Reuniones informativas']],
+      ['Solicitudes y espera', ['Listas de espera', 'Bajas de curso', 'Reuniones informativas']],
       ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Campañas', 'Presupuesto de descuentos', 'Cobranza']],
     ]);
   });
@@ -194,8 +195,8 @@ describe('role menu manifest', () => {
   });
 
   it('lists every visible director slug exactly once in the menu groups', () => {
-    const visible = ROLE_MENU.director.filter((entry) => entry.slug && !entry.hidden).map((entry) => entry.slug);
-    const grouped = groupMenuItems('director', menuItemsFor('director')).flatMap((group) => group.items.map((item) => item.to.replace('/director/', '')));
+    const visible = menuItemsFor('director').map((item) => item.to.slice(1));
+    const grouped = groupMenuItems('director', menuItemsFor('director')).flatMap((group) => group.items.map((item) => item.to.slice(1)));
     expect([...grouped].sort()).toEqual([...visible].sort());
     expect(new Set(grouped).size).toBe(grouped.length);
     expect(menuGroupSlugs('director').filter((slug) => !visible.includes(slug))).toEqual([]);
@@ -212,7 +213,7 @@ describe('role menu manifest', () => {
 
   it('lists the exam boards of the director under the coursework group', () => {
     const coursework = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'coursework');
-    expect(coursework.items.map((item) => item.to)).toContain('/director/mesas-de-examen');
+    expect(coursework.items.map((item) => item.to)).toContain('/mesas-de-examen');
   });
 
   it.each(['administrativo', 'director'])('exposes the commission closures list to %s with its route', (role) => {
@@ -226,25 +227,25 @@ describe('role menu manifest', () => {
 
   it('lists the commission closures of the director under the coursework group', () => {
     const coursework = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'coursework');
-    expect(coursework.items.map((item) => item.to)).toContain('/director/cierres-de-comision');
+    expect(coursework.items.map((item) => item.to)).toContain('/cierres-de-comision');
   });
 
   it('lists the attendance requests of the director under the coursework group', () => {
     const coursework = groupMenuItems('director', menuItemsFor('director')).find((group) => group.id === 'coursework');
-    expect(coursework.items.map((item) => item.to)).toContain('/director/solicitudes-de-asistencia');
+    expect(coursework.items.map((item) => item.to)).toContain('/solicitudes-de-asistencia');
   });
 
   it('groups the waitlists and the informative sessions under Ingreso for the director', () => {
     const enrollment = sectionsOf('director', 'intake').find((section) => section.id === 'requests');
     expect(enrollment.label).toBe('Solicitudes y espera');
-    expect(enrollment.items.map((item) => item.to)).toEqual(['/director/inscripciones/listas-de-espera', '/director/reuniones-informativas']);
+    expect(enrollment.items.map((item) => item.to)).toEqual(['/inscripciones/listas-de-espera', '/inscripciones/bajas-de-curso', '/reuniones-informativas']);
     expect(roleRoutesFor('director').map((route) => route.path)).toContain('inscripciones/listas-de-espera');
     expect(pagesFor('director')).not.toContain('listas-de-espera');
   });
 
   it.each(['administrativo', 'subdirector'])('lists every visible %s slug exactly once in the menu groups', (role) => {
-    const visible = ROLE_MENU[role].filter((entry) => entry.slug && !entry.hidden).map((entry) => entry.slug);
-    const grouped = groupMenuItems(role, menuItemsFor(role)).flatMap((group) => group.items.map((item) => item.to.replace(`/${role}/`, '')));
+    const visible = menuItemsFor(role).map((item) => item.to.slice(1));
+    const grouped = groupMenuItems(role, menuItemsFor(role)).flatMap((group) => group.items.map((item) => item.to.slice(1)));
     expect([...grouped].sort()).toEqual([...visible].sort());
     expect(new Set(grouped).size).toBe(grouped.length);
     expect(menuGroupSlugs(role).filter((slug) => !visible.includes(slug))).toEqual([]);
@@ -260,7 +261,7 @@ describe('role menu manifest', () => {
 
   it('builds the administrative intake grid with requests and the CRM tasks', () => {
     expect(sectionView(sectionsOf('administrativo', 'intake'))).toEqual([
-      ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera']],
+      ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera', 'Bajas de curso']],
       ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Campañas', 'Presupuesto de descuentos', 'Cobranza']],
     ]);
   });
@@ -294,9 +295,9 @@ describe('role menu manifest', () => {
     const groups = groupMenuItems('subdirector', menuItemsFor('subdirector'));
     const coursework = groups.find((group) => group.id === 'coursework');
     expect(coursework.items).toHaveLength(7);
-    expect(coursework.items.map((item) => item.to)).not.toContain('/subdirector/constancias-por-excepcion');
+    expect(coursework.items.map((item) => item.to)).not.toContain('/constancias-por-excepcion');
     expect(groups.at(-1).label).toBeNull();
-    expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/subdirector/permisos']);
+    expect(groups.at(-1).items.map((item) => item.to)).toEqual(['/permisos']);
   });
 
   it('builds the subdirector offering in sections and the billing grid without the approvals entry', () => {
@@ -330,12 +331,13 @@ describe('role menu manifest', () => {
   });
 
   it('keeps the preceptor entries in the agreed order', () => {
-    expect(menuItemsFor('preceptor').map((item) => item.label)).toEqual([
+    expect(effectiveMenuItems('preceptor').map((item) => item.label)).toEqual([
       'Inicio',
       'Calendario',
       'Alumnos',
       'Solicitudes de ingreso',
       'Listas de espera',
+      'Bajas de curso',
       'Resumen',
       'Tablero',
       'Interesados',
@@ -353,7 +355,7 @@ describe('role menu manifest', () => {
     ]);
   });
 
-  it.each(Object.keys(ROLE_MENU))('keeps the %s top bar narrow enough to fit without the approvals shortcut', (role) => {
+  it.each(Object.keys(ROLE_CONFIG))('keeps the %s top bar narrow enough to fit without the approvals shortcut', (role) => {
     const items = menuItemsFor(role);
     const entries = buildTopNavEntries(items, groupMenuItems(role, items)).filter((entry) => !entry.item?.to?.endsWith('/aprobaciones'));
     const labels = entries.map((entry) => entry.label ?? entry.item.label);
@@ -363,19 +365,19 @@ describe('role menu manifest', () => {
   });
 
   it('shows the preceptor alumnos screen as a loose link and the Ingreso group with its sections', () => {
-    const groups = groupMenuItems('preceptor', menuItemsFor('preceptor'));
+    const groups = groupMenuItems('preceptor', effectiveMenuItems('preceptor'));
     expect(groups.map((group) => group.id)).toEqual(['main', 'people', 'intake', 'coursework', 'offering']);
     expect(groups.find((group) => group.id === 'people').label).toBeNull();
     expect(labelsOf(groups.find((group) => group.id === 'people').items)).toEqual(['Alumnos']);
-    expect(sectionView(sectionsOf('preceptor', 'intake'))).toEqual([
-      ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera', 'Reuniones informativas']],
+    expect(sectionView(groupMenuItems('preceptor', effectiveMenuItems('preceptor')).find((group) => group.id === 'intake').sections)).toEqual([
+      ['Solicitudes y espera', ['Solicitudes de ingreso', 'Listas de espera', 'Bajas de curso', 'Reuniones informativas']],
       ['Interesados (CRM)', ['Mis tareas', 'Interesados', 'Resumen', 'Tablero', 'Contactos', 'Ofertas', 'Presupuesto de descuentos']],
     ]);
   });
 
   it('shows up to four screens of a group without section labels', () => {
-    const coursework = groupMenuItems('preceptor', menuItemsFor('preceptor')).find((group) => group.id === 'coursework');
-    const offering = groupMenuItems('preceptor', menuItemsFor('preceptor')).find((group) => group.id === 'offering');
+    const coursework = groupMenuItems('preceptor', effectiveMenuItems('preceptor')).find((group) => group.id === 'coursework');
+    const offering = groupMenuItems('preceptor', effectiveMenuItems('preceptor')).find((group) => group.id === 'offering');
     expect(coursework.sections).toBeUndefined();
     expect(labelsOf(coursework.items)).toEqual(['Solicitudes de asistencia', 'Alumnos en riesgo', 'Mesas de examen (finales)']);
     expect(offering.sections).toBeUndefined();

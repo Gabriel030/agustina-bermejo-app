@@ -3,8 +3,6 @@ package com.red_escuela.backend.billing.payment.service;
 import com.red_escuela.backend.billing.account.domain.StudentCurrentAccount;
 import com.red_escuela.backend.billing.account.service.StudentCurrentAccountService;
 import com.red_escuela.backend.billing.payment.domain.Payment;
-import com.red_escuela.backend.billing.payment.domain.PaymentGatewayCode;
-import com.red_escuela.backend.billing.payment.domain.PaymentStatus;
 import com.red_escuela.backend.billing.payment.domain.RefundDestination;
 import com.red_escuela.backend.billing.payment.domain.RefundEligibility;
 import com.red_escuela.backend.billing.payment.domain.RefundPlanOutcome;
@@ -13,7 +11,6 @@ import com.red_escuela.backend.billing.payment.domain.RefundablePaymentView;
 import com.red_escuela.backend.billing.payment.domain.StudentCreditBalance;
 import com.red_escuela.backend.billing.payment.policy.RefundAvailabilityCheck;
 import com.red_escuela.backend.billing.payment.policy.RefundRequestCheck;
-import com.red_escuela.backend.billing.payment.repository.PaymentRepository;
 import com.red_escuela.backend.identity.api.StudentExistenceChecker;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
@@ -43,18 +40,16 @@ public class RefundPreviewService {
     private final StudentExistenceChecker students;
     private final StudentCurrentAccountService accountService;
     private final RefundRequestRecorder recorder;
-    private final PaymentRepository payments;
     private final PolicySet<RefundRequestCheck> requestFormatPolicies;
     private final PolicySet<RefundAvailabilityCheck> availabilityPolicies;
     private final Clock clock;
 
-    public RefundPreviewService(StudentExistenceChecker students, StudentCurrentAccountService accountService, RefundRequestRecorder recorder, PaymentRepository payments,
+    public RefundPreviewService(StudentExistenceChecker students, StudentCurrentAccountService accountService, RefundRequestRecorder recorder,
                                 PolicySet<RefundRequestCheck> refundRequestFormatPolicySet,
                                 PolicySet<RefundAvailabilityCheck> refundAvailabilityPolicySet, Clock clock) {
         this.students = students;
         this.accountService = accountService;
         this.recorder = recorder;
-        this.payments = payments;
         this.requestFormatPolicies = refundRequestFormatPolicySet;
         this.availabilityPolicies = refundAvailabilityPolicySet;
         this.clock = clock;
@@ -112,7 +107,7 @@ public class RefundPreviewService {
     private List<RefundablePaymentView> refundablePaymentViewsOf(StudentCurrentAccount account) {
         Map<Long, RefundablePayment> refundableById = recorder.refundablePaymentsOf(account, RefundDestination.none(), null).stream()
                 .collect(Collectors.toMap(RefundablePayment::paymentId, Function.identity()));
-        return payments.findByStudentCurrentAccountIdAndGatewayAndStatus(account.getId(), PaymentGatewayCode.MANUAL, PaymentStatus.APPROVED).stream()
+        return recorder.refundableSourcePaymentsOf(account.getId()).stream()
                 .filter(payment -> refundableById.containsKey(payment.getId()))
                 .sorted(Comparator.comparing(Payment::getPaidOn).thenComparing(Payment::getId).reversed())
                 .map(payment -> viewOf(payment, refundableById.get(payment.getId())))

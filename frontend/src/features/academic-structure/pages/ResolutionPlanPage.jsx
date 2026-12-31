@@ -13,7 +13,6 @@ import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { PlanMappingSection } from '@/features/academic-structure/components/PlanMappingSection';
 import { PlanPrecheckPanel } from '@/features/academic-structure/components/PlanPrecheckPanel';
 import { PlanResolutionForm } from '@/features/academic-structure/components/PlanResolutionForm';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import {
   useAcademicResolutions,
   useCurriculumPlanDetail,
@@ -25,6 +24,7 @@ import {
   RESOLUTION_STEPS,
   resolutionIdOf,
 } from '@/features/academic-structure/lib/resolutionPlan';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 function PlanResolutionPageSkeleton() {
   return (
@@ -36,10 +36,10 @@ function PlanResolutionPageSkeleton() {
 }
 
 export function ResolutionPlanPage() {
+  const { roleBase } = useActiveRole();
   const { planId: planIdParam } = useParams();
   const planId = Number(planIdParam);
   const isCompact = useMediaQuery('(max-width: 767px)');
-  const basePath = useRoleBasePath();
   const { permissionCodes, isLoading: loadingPermissions } = useMyPermissions();
   const planQuery = useCurriculumPlanDetail(planId);
   const resolutionsQuery = useAcademicResolutions();
@@ -117,7 +117,7 @@ export function ResolutionPlanPage() {
             {precheckQuery.isError && !precheck ? (
               <LoadErrorState error={precheckQuery.error} onRetry={precheckQuery.refetch} resource="el chequeo previo" bare />
             ) : precheck ? (
-              <PlanPrecheckPanel precheck={precheck} subjectsBasePath={basePath} canOpenSubjects={basePath === '/administrativo'} />
+              <PlanPrecheckPanel precheck={precheck} canOpenSubjects={roleBase === 'administrativo'} />
             ) : (
               <Skeleton className="h-24 w-full" />
             )}

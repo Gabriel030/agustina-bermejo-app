@@ -36,6 +36,8 @@ class PermissionGateCoverageTest {
             ROOT + ".platform.controller.PlatformFeatureController",
             ROOT + ".platform.controller.PlatformInstituteController",
             ROOT + ".platform.controller.PlatformProvisioningController",
+            ROOT + ".website.controller.PlatformServiceApiKeyController",
+            ROOT + ".website.controller.WebCatalogController",
             ROOT + ".evaluation.controller.MeSectionEvaluationConfigController",
             ROOT + ".evaluation.controller.MeTeachingSectionProgressController");
 
@@ -73,9 +75,11 @@ class PermissionGateCoverageTest {
             ROOT + ".evaluation.controller.MeExamBoardRegistrationController",
             ROOT + ".evaluation.controller.MeExamBoardRegistrationEligibilityController",
             ROOT + ".evaluation.controller.MeExamFeeController",
+            ROOT + ".evaluation.controller.MeGradeProjectionController",
             ROOT + ".graduation.certificate.verification.controller.PublicDocumentController",
             ROOT + ".enrollment.controller.MeCourseAdmissionPreviewController",
             ROOT + ".enrollment.controller.MeCourseEnrollmentController",
+            ROOT + ".enrollment.controller.MeCourseWithdrawalRequestController",
             ROOT + ".enrollment.controller.MeEnrollmentChangeController",
             ROOT + ".enrollment.controller.MeEnrollmentController",
             ROOT + ".enrollment.controller.MeInformativeSessionController",
@@ -102,6 +106,7 @@ class PermissionGateCoverageTest {
 
 
     private static final Set<String> ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE = Set.of(
+            "ProgramCohortController#listProgramCohorts",
             "PublicOfferingImageController#image",
             "MeTeachingSectionController#mine");
 
@@ -272,6 +277,8 @@ class PermissionGateCoverageTest {
             "MeDebtBlockExceptionRequestController#requestException",
             "MeDebtBlockExceptionRequestController#requestState",
             "MeInvoiceController#priceBreakdown",
+            "MeCourseUpfrontTermsController#courseUpfrontTerms",
+            "MeCourseUpfrontTermsController#acceptCourseUpfrontTerms",
             "MeInvoiceController#createMpPreference",
             "MeInvoiceController#uploadReceipt",
             "MeInvoiceController#myReceipts",
@@ -293,8 +300,7 @@ class PermissionGateCoverageTest {
             "AnnualUpfrontTermsController#viewCurrentTerms",
             "AnnualUpfrontTermsController#viewTermsOfVersion",
             "PaymentGatewayConfigController#getConfig",
-            "PaymentGatewayConfigController#getQrImage",
-            "ProgramYearBillingTemplateController#listProgramCohorts");
+            "PaymentGatewayConfigController#getQrImage");
 
     private static final Set<String> ENDPOINTS_FIXED_BY_CONDITIONAL_ROLE_RULE = Set.of(
             "CertificateTemplateController#preview", "DocumentCertificateTemplateController#preview",

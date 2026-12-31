@@ -88,7 +88,7 @@ public class CreateCycleSectionTransaction {
         var cycle = cycleRepository.findById(cycleId)
                 .orElseThrow(() -> new CycleNotFoundException(cycleId));
         cycle.ensureEditable();
-        termOfferingGuard.requireTermOpenForOffering(cycle.getTerm());
+        termOfferingGuard.requireCycleOpenForOffering(cycle);
         identityAssigner.requireShift(shift);
         lockRequestedClassrooms(slots);
         if (cycle.getProgram() != null) {

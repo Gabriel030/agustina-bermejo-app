@@ -348,6 +348,7 @@ class ProspectFunnelIT extends AbstractIntegrationTest {
         program.setTotalYears(3);
         program.setTotalCreditsRequired(0);
         entityManager.persist(program);
+        com.red_escuela.backend.billing.support.PriceFixtures.persistProgramCatalogPrices(program.getId());
         Person director = persistPerson("PRECEPTOR");
         Term term = TermFixtures.newTerm();
         term.setYear(2026);

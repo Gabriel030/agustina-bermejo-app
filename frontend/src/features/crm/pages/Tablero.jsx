@@ -11,7 +11,6 @@ import { useCrmPanelContext } from '@/features/crm/hooks/useCrmPanelContext';
 import { useCrmProspects, useCrmSummary } from '@/features/crm/hooks/useProspectCrm';
 import { SOURCE_LABEL, STAGE_LABEL, fullName } from '@/features/crm/lib/prospectCrm';
 import { formatearFechaCorta } from '@/lib/avisos';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 
 const BOARD_STAGES = ['NEW', 'CONTACTED', 'MEETING', 'DOCUMENTATION', 'APPLICATION_SUBMITTED', 'ENROLLED'];
 const COLUMN_SIZE = 5;
@@ -45,7 +44,7 @@ function ProspectCard({ prospect, onOpen }) {
   );
 }
 
-function BoardColumn({ stage, onOpen, basePath }) {
+function BoardColumn({ stage, onOpen }) {
   const list = useCrmProspects({ stages: [stage], sort: 'registeredAt,desc', page: 0, size: COLUMN_SIZE });
   const total = list.data?.totalElements ?? 0;
   const items = list.data?.items ?? [];
@@ -73,7 +72,7 @@ function BoardColumn({ stage, onOpen, basePath }) {
       )}
       {total > items.length && (
         <Button asChild variant="outline" className="max-md:h-11">
-          <Link to={`${basePath}/crm/interesados?f_stage=${stage}`}>Ver más ({total - items.length})</Link>
+          <Link to={`/crm/interesados?f_stage=${stage}`}>Ver más ({total - items.length})</Link>
         </Button>
       )}
     </Card>
@@ -81,7 +80,6 @@ function BoardColumn({ stage, onOpen, basePath }) {
 }
 
 export function Tablero() {
-  const basePath = useReviewBasePath();
   const { assignees, canManage, currentPersonId } = useCrmPanelContext();
   const summary = useCrmSummary();
   const [selected, setSelected] = useState(null);
@@ -95,7 +93,7 @@ export function Tablero() {
       description="Un vistazo a cada etapa. Tocá una tarjeta para abrir el detalle y cambiar la etapa; «Inscripto» se completa solo cuando se aprueba la solicitud."
       action={
         <Button asChild variant="outline" className="max-md:h-11 max-md:w-full">
-          <Link to={`${basePath}/crm/interesados?f_stage=LOST`}>
+          <Link to={'/crm/interesados?f_stage=LOST'}>
             Perdidos
             <CountBadge>{lost}</CountBadge>
           </Link>
@@ -108,7 +106,7 @@ export function Tablero() {
         <>
           <div className="grid items-start gap-3 md:grid-cols-3 lg:grid-cols-6">
             {BOARD_STAGES.map((stage) => (
-              <BoardColumn key={stage} stage={stage} onOpen={setSelected} basePath={basePath} />
+              <BoardColumn key={stage} stage={stage} onOpen={setSelected} />
             ))}
           </div>
         </>

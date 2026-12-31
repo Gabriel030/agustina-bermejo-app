@@ -9,8 +9,12 @@ import com.red_escuela.backend.identity.dto.StaffRoleChangeImpactResponse;
 import com.red_escuela.backend.identity.usecase.staff.ChangeStaffRoleCommand;
 import com.red_escuela.backend.identity.usecase.staff.ChangeStaffRoleUseCase;
 import com.red_escuela.backend.identity.usecase.staff.GetStaffRoleChangeImpactUseCase;
+import com.red_escuela.backend.identity.usecase.staff.GetStaffWithdrawImpactUseCase;
+import com.red_escuela.backend.identity.dto.StaffWithdrawImpactResponse;
 import com.red_escuela.backend.identity.dto.StaffRecordResponse;
 import com.red_escuela.backend.identity.dto.StaffResponse;
+import com.red_escuela.backend.identity.dto.StaffSectionsResponse;
+import com.red_escuela.backend.identity.usecase.staff.GetStaffSectionsUseCase;
 import com.red_escuela.backend.identity.dto.UpdateStaffRequest;
 import com.red_escuela.backend.identity.usecase.staff.CreateStaffUseCase;
 import com.red_escuela.backend.identity.usecase.staff.GetStaffRecordUseCase;
@@ -57,6 +61,8 @@ public class StaffController {
     private final RevokeStaffPasskeysUseCase revokeStaffPasskeysUseCase;
     private final ChangeStaffRoleUseCase changeStaffRoleUseCase;
     private final GetStaffRoleChangeImpactUseCase getStaffRoleChangeImpactUseCase;
+    private final GetStaffWithdrawImpactUseCase getStaffWithdrawImpactUseCase;
+    private final GetStaffSectionsUseCase getStaffSectionsUseCase;
     private final SensitiveFieldVisibility sensitiveFieldVisibility;
 
     public StaffController(CreateStaffUseCase createStaffUseCase,
@@ -70,9 +76,13 @@ public class StaffController {
                            RevokeStaffPasskeysUseCase revokeStaffPasskeysUseCase,
                            ChangeStaffRoleUseCase changeStaffRoleUseCase,
                            GetStaffRoleChangeImpactUseCase getStaffRoleChangeImpactUseCase,
+                           GetStaffWithdrawImpactUseCase getStaffWithdrawImpactUseCase,
+                           GetStaffSectionsUseCase getStaffSectionsUseCase,
                            SensitiveFieldVisibility sensitiveFieldVisibility) {
+        this.getStaffSectionsUseCase = getStaffSectionsUseCase;
         this.changeStaffRoleUseCase = changeStaffRoleUseCase;
         this.getStaffRoleChangeImpactUseCase = getStaffRoleChangeImpactUseCase;
+        this.getStaffWithdrawImpactUseCase = getStaffWithdrawImpactUseCase;
         this.createStaffUseCase = createStaffUseCase;
         this.updateStaffUseCase = updateStaffUseCase;
         this.listStaffUseCase = listStaffUseCase;
@@ -117,6 +127,18 @@ public class StaffController {
     public StaffRecordResponse getRecord(@PathVariable Long id) {
         var result = getStaffRecordUseCase.getRecord(id);
         return StaffRecordResponse.from(result.person(), result.roles(), sensitiveFieldVisibility.currentActorSeesStaffFailedLoginAttempts());
+    }
+
+    @GetMapping("/{id}/sections")
+    @RequiresPermission(code = "identity.read_staff")
+    public StaffSectionsResponse sections(@PathVariable Long id) {
+        return getStaffSectionsUseCase.getStaffSections(id);
+    }
+
+    @GetMapping("/{id}/withdraw-impact")
+    @RequiresPermission(code = "identity.withdraw_staff")
+    public StaffWithdrawImpactResponse withdrawImpact(@PathVariable Long id) {
+        return getStaffWithdrawImpactUseCase.get(id);
     }
 
     @PostMapping("/{id}/withdraw")

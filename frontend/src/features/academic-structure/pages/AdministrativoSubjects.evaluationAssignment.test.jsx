@@ -57,7 +57,7 @@ describe('AdministrativoSubjects · asignación de evaluación', () => {
     await user.click(screen.getByRole('button', { name: 'Asignar evaluación…' }));
 
     expect(screen.getByTestId('location')).toHaveTextContent(
-      '/administrativo/gestion-academica/asignar-evaluacion?seleccion=2,1,3',
+      '/gestion-academica/asignar-evaluacion?seleccion=2,1,3',
     );
   });
 

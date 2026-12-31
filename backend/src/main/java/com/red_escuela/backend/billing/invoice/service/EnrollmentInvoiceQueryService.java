@@ -38,6 +38,11 @@ public class EnrollmentInvoiceQueryService {
     }
 
     @Transactional(readOnly = true)
+    public boolean wasInWithdrawalCancellationRequest(Long invoiceId) {
+        return invoiceRepository.existsWithdrawalCancellationRequestOfInvoice(invoiceId);
+    }
+
+    @Transactional(readOnly = true)
     public Set<Long> findInvoiceIdsWithPendingAuthorizationRequest(Collection<Long> invoiceIds) {
         if (invoiceIds.isEmpty()) {
             return Set.of();

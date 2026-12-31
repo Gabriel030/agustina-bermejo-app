@@ -10,6 +10,8 @@ import { CarreraDetalle } from './CarreraDetalle';
 
 import { toast } from '@/components/ui/toast-store';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 vi.mock('@/components/ui/toast-store', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const API = 'http://localhost:8080';

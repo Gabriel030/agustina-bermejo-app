@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { rolePrefix } from '@/lib/appPaths';
 import { Navigate } from 'react-router-dom';
 import { PUBLIC_ROUTES, SHARED_ROUTES, ROLE_ROUTES } from '@/routes/featureRoutes';
 import { pageLabels } from '@/routes/roleMenu';
@@ -18,7 +19,7 @@ describe('buildScreenRegistry', () => {
       labels: {},
     });
 
-    expect(registry.map((entry) => entry.pattern)).toEqual(['/login', '/ayuda', '/alumno/perfil', '/director/perfil']);
+    expect(registry.map((entry) => entry.pattern)).toEqual(['/login', '/ayuda', '/alumno/perfil', '/perfil']);
   });
 
   it('namesEachScreenFromItsTrailOrMenuLabel', () => {
@@ -48,19 +49,19 @@ describe('detectScreen', () => {
   });
 
   it('prefersTheMatchWithFewerParams', () => {
-    expect(detectScreen('/director/alumnos/nuevo', registry).pattern).toBe('/director/alumnos/nuevo');
+    expect(detectScreen('/alumnos/nuevo', registry).pattern).toBe('/alumnos/nuevo');
   });
 
   it('neverIncludesQueryOrIdsInPattern', () => {
-    const entry = detectScreen('/director/alumnos/42', registry);
+    const entry = detectScreen('/alumnos/42', registry);
 
-    expect(entry.pattern).toBe('/director/alumnos/:id');
+    expect(entry.pattern).toBe('/alumnos/:id');
     expect(entry.paramCount).toBe(1);
     expect(registry.every((candidate) => !/[?#]|\d/.test(candidate.pattern))).toBe(true);
   });
 
   it('returnsNullForUnknownPath', () => {
-    expect(detectScreen('/director/inexistente', registry)).toBeNull();
+    expect(detectScreen('/inexistente', registry)).toBeNull();
   });
 });
 
@@ -157,7 +158,7 @@ describe('screen registry over the real route tables', () => {
     labels: pageLabels(),
   });
 
-  const routeKeyOf = (entry) => (entry.roleBase ? entry.pattern.slice(`/${entry.roleBase}`.length) || '/' : entry.pattern);
+  const routeKeyOf = (entry) => (entry.roleBase ? entry.pattern.slice(rolePrefix(entry.roleBase).length) || '/' : entry.pattern);
 
   it('everyScreenRouteHasAName', () => {
     const nameless = new Set(realRegistry.filter((entry) => entry.name === null).map(routeKeyOf));

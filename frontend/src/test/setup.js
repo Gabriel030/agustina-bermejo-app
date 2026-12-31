@@ -79,6 +79,7 @@ beforeAll(() => {
   setCircuitOptions({ threshold: Number.POSITIVE_INFINITY });
 });
 beforeEach(() => {
+  sessionStorage.removeItem('activeRole.tab');
   sessionStorage.setItem('primeros-pasos.shown', '1');
 });
 afterEach(() => {

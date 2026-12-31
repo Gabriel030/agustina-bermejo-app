@@ -285,7 +285,7 @@ export function DirectorInstitutionSettings() {
     <PageContainer title="Ajustes del instituto" description="Plazos y avisos que valen para todo el instituto.">
       {query.isPending && <LoadingSettings />}
       {query.isError && (
-        <LoadErrorState error={query.error} onRetry={() => query.refetch()} resource="los ajustes" distinguishForbidden backTo="/director/inicio" backLabel="el inicio" />
+        <LoadErrorState error={query.error} onRetry={() => query.refetch()} resource="los ajustes" distinguishForbidden backTo="/inicio" backLabel="el inicio" />
       )}
       {query.data && <SettingsEditor settings={query.data} />}
       {query.data && <ExamBoardSettingsCard />}

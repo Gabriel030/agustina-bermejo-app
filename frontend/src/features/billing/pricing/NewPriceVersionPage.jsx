@@ -79,7 +79,7 @@ export function NewPriceVersionPage() {
   const navigate = useNavigate();
   const { roleBase } = useActiveRole();
   const appliesDirectly = useCan('billing.apply_pricing_and_configuration_without_approval');
-  const listPath = `/${roleBase}/precios`;
+  const listPath = '/precios';
   const prices = usePrices();
   const names = useOfferNames();
   const terms = useTerminos();

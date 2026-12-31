@@ -69,6 +69,7 @@ public class CourseEnrollmentService {
     private final CatalogAvailabilityGuard catalogAvailabilityGuard;
     private final SectionClosureGuard sectionClosureGuard;
     private final Clock clock;
+    private final CourseWithdrawalRequestResolver withdrawalRequestResolver;
 
     public CourseEnrollmentService(CourseEnrollmentRepository courseEnrollmentRepository,
             StudentFinder studentFinder,
@@ -83,7 +84,8 @@ public class CourseEnrollmentService {
             SectionClosureGuard sectionClosureGuard,
             Clock clock,
             WaitlistPromoter waitlistPromoter,
-            DebtBlockGuardPort debtBlockGuard) {
+            DebtBlockGuardPort debtBlockGuard,
+            CourseWithdrawalRequestResolver withdrawalRequestResolver) {
         this.courseEnrollmentRepository = courseEnrollmentRepository;
         this.waitlistPromoter = waitlistPromoter;
         this.studentFinder = studentFinder;
@@ -99,6 +101,7 @@ public class CourseEnrollmentService {
         this.sectionClosureGuard = sectionClosureGuard;
         this.clock = clock;
         this.debtBlockGuard = debtBlockGuard;
+        this.withdrawalRequestResolver = withdrawalRequestResolver;
     }
 
     @Transactional
@@ -129,6 +132,8 @@ public class CourseEnrollmentService {
         enrollment.setCourse(courseCatalogFinder.findCourseEntity(registration.courseId()));
         enrollment.setStatus(calculateStatusByCourseCapacity(registration.courseId()));
         enrollment.setEnrollmentDate(now);
+        enrollment.setAcademicOfferingCycleId(
+                courseCatalogFinder.findSingleApprovedEditionId(registration.courseId()).orElse(null));
         CourseEnrollment savedEnrollment;
         try {
             savedEnrollment = courseEnrollmentRepository.saveAndFlush(enrollment);
@@ -271,18 +276,27 @@ public class CourseEnrollmentService {
         if (liberaCupoDelCurso && promotesWaitlist) {
             courseCatalogFinder.lockCourse(enrollment.courseId());
         }
-        LocalDate effectiveDate = withdrawalDateResolver.resolveEffectiveDate(withdrawal, enrollment.getEnrollmentDate());
+        LocalDate effectiveDate = effectiveWithdrawalDate(enrollment, withdrawal);
         LocalDate registeredOn = withdrawalDateResolver.registrationDate();
         enrollment.markWithdrawn(effectiveDate, withdrawalDateResolver.completionMomentOf(effectiveDate), registeredOn,
                 withdrawal.registeredByPersonId());
         enrollment.setWithdrawalReason(withdrawal.reason());
         courseEnrollmentRepository.save(enrollment);
+        withdrawalRequestResolver.confirmPendingOf(id, withdrawal.registeredByPersonId());
         cancelModuleEnrollments(enrollment, promotesWaitlist);
         if (liberaCupoDelCurso && promotesWaitlist) {
             promoteNextFromCourseWaitlist(enrollment.courseId());
         }
         withdrawalBillingPort.registerWithdrawalForBilling(WithdrawnEnrollmentFacts.ofCourseEnrollment(
                 enrollment.getStudent().getId(), id, effectiveDate, registeredOn, withdrawal.cause()));
+    }
+
+    private LocalDate effectiveWithdrawalDate(CourseEnrollment enrollment, EnrollmentWithdrawal withdrawal) {
+        LocalDate resolved = withdrawalDateResolver.resolveEffectiveDate(withdrawal, enrollment.getEnrollmentDate());
+        if (withdrawal.cause() != WithdrawalCause.VOLUNTARY) {
+            return resolved;
+        }
+        return withdrawalRequestResolver.requestDateOfPending(enrollment.getId()).orElse(resolved);
     }
 
     void cancelModuleEnrollments(CourseEnrollment enrollment) {

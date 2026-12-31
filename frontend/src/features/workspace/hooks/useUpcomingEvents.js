@@ -6,10 +6,10 @@ import { upcomingEvents, upcomingWindow } from '@/features/workspace/lib/upcomin
 const UPCOMING_CARD = { id: 'upcomingEvents', title: 'Próximos eventos', icon: 'calendar' };
 
 const CALENDAR_DESTINATION_BY_ROLE = {
-  docente: '/docente/calendario',
-  director: '/director/oferta-academica/calendario',
-  preceptor: '/preceptor/oferta-academica/calendario',
-  administrativo: '/administrativo/calendario',
+  docente: '/calendario',
+  director: '/oferta-academica/calendario',
+  preceptor: '/oferta-academica/calendario',
+  administrativo: '/calendario',
 };
 
 function withoutDuplicateHolidays(holidays) {

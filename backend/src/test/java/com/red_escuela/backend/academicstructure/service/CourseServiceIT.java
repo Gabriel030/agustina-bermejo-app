@@ -63,7 +63,7 @@ class CourseServiceIT extends AbstractIntegrationTest {
         Person staff = fixtures.person();
         term = fixtures.term(2040 + (int) (System.nanoTime() % 50));
         entityManager.flush();
-        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staff.getId().toString(), null));
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staff.getId().toString(), null, "ROLE_DIRECTOR"));
     }
 
     @AfterEach

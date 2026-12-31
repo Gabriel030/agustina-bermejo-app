@@ -12,8 +12,8 @@ import {
 } from '../../fixtures/crm.js';
 import { signedInPage } from '../../fixtures/session.js';
 
-const ADMINISTRATIVE_HOME = /\/administrativo\/inicio$/;
-const DIRECTOR_HOME = /\/director\/inicio$/;
+const ADMINISTRATIVE_HOME = /\/inicio$/;
+const DIRECTOR_HOME = /\/inicio$/;
 const BUDGET_PERIOD = 'year=2026&quarter=4';
 const STAGE_COLUMNS = ['Nuevo', 'Contactado', 'Reunión', 'Documentación', 'Solicitud enviada', 'Inscripto'];
 
@@ -116,7 +116,7 @@ test.describe('@flow crm', () => {
     const { context, page } = await openAs(browser, 'administrativo', ADMINISTRATIVE_HOME, '/administrativo/crm/interesados');
 
     await page.getByRole('link', { name: 'Nuevo interesado' }).click();
-    await expect(page).toHaveURL(/\/administrativo\/alumnos\/nuevo$/);
+    await expect(page).toHaveURL(/\/alumnos\/nuevo$/);
     await page.getByLabel('Nombre', { exact: true }).fill(created.firstName);
     await page.getByLabel('Apellido', { exact: true }).fill(created.lastName);
     await page.getByLabel('Email', { exact: true }).fill(`${created.lastName.toLowerCase()}@interesados.e2e.local`);
@@ -248,7 +248,7 @@ test.describe('@flow crm', () => {
     await expect(row).toContainText(created.contactNote);
     await expect(row).toContainText('Llamada');
     await row.click();
-    await expect(page).toHaveURL(/\/administrativo\/crm\/interesados\?open=\d+/);
+    await expect(page).toHaveURL(/\/crm\/interesados\?open=\d+/);
     await expect(page.getByRole('dialog').filter({ hasText: created.lastName })).toBeVisible();
     await context.close();
   });
@@ -272,7 +272,7 @@ test.describe('@flow crm', () => {
 
     await expect(page.getByRole('heading', { name: 'Presupuesto', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Ver movimientos de Matrícula' }).click();
-    await expect(page).toHaveURL(/\/director\/crm\/presupuesto\/\d+/);
+    await expect(page).toHaveURL(/\/crm\/presupuesto\/\d+/);
     for (const type of ['Reserva', 'Consumo', 'Liberación']) {
       await expect(page.getByRole('row', { name: new RegExp(type) }).first()).toBeVisible();
     }

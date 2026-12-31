@@ -57,7 +57,7 @@ test.describe('@flow bank transfer receipt', () => {
     const loginPage = new LoginPage(page);
     await loginPage.open();
     await loginPage.signInAs('administrativo');
-    await expect(page).toHaveURL(/\/administrativo\/inicio$/);
+    await expect(page).toHaveURL(/\/inicio$/);
     const billingPage = new AdministrativeBillingPage(page);
     await billingPage.openReceipts();
     await expect(page.getByText('Alumno Demo')).toBeVisible();

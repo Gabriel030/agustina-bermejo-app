@@ -43,6 +43,7 @@ const MODULE_LABELS = {
   crm: 'Comercial',
   reports: 'Reportes',
   onboarding: 'Primeros pasos',
+  menu: 'Menú',
   organization: 'Organigrama',
 };
 

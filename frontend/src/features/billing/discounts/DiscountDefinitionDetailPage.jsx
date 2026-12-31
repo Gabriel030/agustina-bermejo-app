@@ -66,7 +66,7 @@ export function DiscountDefinitionDetailPage() {
   const [closing, setClosing] = useState(false);
   const definition = query.data;
   const promotion = definition?.discountType === 'COHORT_PROMOTION';
-  const listPath = `/${roleBase}/descuentos${promotion ? '?tab=promotions' : ''}`;
+  const listPath = `/descuentos${promotion ? '?tab=promotions' : ''}`;
   const cohorts = useProgramCohorts(promotion && definition?.programCohortId ? definition.programId : null);
 
   if (query.isLoading) {
@@ -78,7 +78,7 @@ export function DiscountDefinitionDetailPage() {
   }
 
   if (query.isError) {
-    return <DetailError listPath={`/${roleBase}/descuentos`} notFound={query.error?.status === 404} onRetry={() => query.refetch()} />;
+    return <DetailError listPath={'/descuentos'} notFound={query.error?.status === 404} onRetry={() => query.refetch()} />;
   }
 
   const closed = definition.status === 'CLOSED';

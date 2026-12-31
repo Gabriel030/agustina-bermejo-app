@@ -30,13 +30,19 @@ function yearsAgo(years) {
   return date.toISOString().slice(0, 10);
 }
 
+function enterBirthDate(isoDate) {
+  const field = screen.getByLabelText('Fecha de nacimiento');
+  fireEvent.change(field, { target: { value: isoDate.split('-').reverse().join('/') } });
+  fireEvent.blur(field);
+}
+
 async function fillBasicData(user, { birthDate = yearsAgo(30), passwords = 'Test1234' } = {}) {
   await user.type(screen.getByPlaceholderText('Nombre'), 'Sofía');
   await user.type(screen.getByPlaceholderText('Apellido'), 'Ramírez');
   await user.type(screen.getByPlaceholderText('tu@email.com'), 'sofia@example.com');
   await user.type(screen.getByPlaceholderText('Contraseña'), 'Test1234');
   await user.type(screen.getByPlaceholderText('Repetir contraseña'), passwords);
-  fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: birthDate } });
+  enterBirthDate(birthDate);
 }
 
 function captureRegisterBody() {
@@ -168,12 +174,13 @@ describe('Registrarse', () => {
     await fillBasicData(user, { birthDate: yearsAgo(10) });
     expect(screen.getByLabelText('Nombre del responsable')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), { target: { value: yearsAgo(25) } });
+    enterBirthDate(yearsAgo(25));
     expect(screen.queryByLabelText('Nombre del responsable')).not.toBeInTheDocument();
   });
 
   it.each([
     ['MINOR_GUARDIAN_REQUIRED', 'Si sos menor de 18 años tenés que cargar nombre, correo y vínculo de un responsable.'],
+    ['GUARDIAN_EMAIL_SAME_AS_STUDENT', 'El correo del responsable tiene que ser distinto del tuyo.'],
     ['BIRTH_DATE_REQUIRED', 'Falta la fecha de nacimiento.'],
     ['LEGAL_ACCEPTANCE_REQUIRED', 'Para registrarte tenés que aceptar los términos y condiciones y la política de privacidad.'],
   ])('showsTheBackendMessageFor%s', async (code, message) => {
@@ -186,5 +193,125 @@ describe('Registrarse', () => {
     await user.click(screen.getByRole('button', { name: /crear cuenta/i }));
 
     expect(await screen.findByText(message)).toBeInTheDocument();
+  });
+});
+
+function googleToken() {
+  const payload = btoa(JSON.stringify({ name: 'Ana Pereyra', email: 'ana@example.com' }));
+  return `header.${payload}.signature`;
+}
+
+function renderGoogleRegistration() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[{ pathname: '/registrarse', state: { googleIdToken: googleToken() } }]}>
+        <AuthProvider>
+          <Registrarse />
+        </AuthProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+async function completeGoogleRegistration(user, birthDate = yearsAgo(30)) {
+  enterBirthDate(birthDate);
+  await user.click(screen.getByRole('checkbox'));
+  const submit = screen.getByRole('button', { name: 'Crear cuenta' });
+  await vi.waitFor(() => expect(submit).toBeEnabled());
+  await user.click(submit);
+}
+
+function answerGoogleRegistration(response) {
+  const captured = {};
+  server.use(
+    http.post(`${API}/auth/google/register`, async ({ request }) => {
+      captured.body = await request.json();
+      return response();
+    }),
+  );
+  return captured;
+}
+
+describe('Registrarse with a Google account', () => {
+  it('asksOnlyForTheDataGoogleDoesNotProvide', () => {
+    renderGoogleRegistration();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Completá tu cuenta' })).toBeInTheDocument();
+    expect(screen.getByText('ana@example.com · cuenta de Google')).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('Contraseña')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear cuenta' })).toBeDisabled();
+  });
+
+  it('sendsTheTokenWithTheBirthDateAndTheAcceptance', async () => {
+    const user = userEvent.setup();
+    const captured = answerGoogleRegistration(() => HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }, { status: 201 }));
+    renderGoogleRegistration();
+    const birthDate = yearsAgo(30);
+
+    await completeGoogleRegistration(user, birthDate);
+
+    await vi.waitFor(() => expect(captured.body).toMatchObject({
+      idToken: googleToken(),
+      birthDate,
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      acceptedInstitutionalNotices: true,
+    }));
+    expect(captured.body).not.toHaveProperty('guardianEmail');
+  });
+
+  it('sendsTheGuardianOfAMinor', async () => {
+    const user = userEvent.setup();
+    const captured = answerGoogleRegistration(() => HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }, { status: 201 }));
+    renderGoogleRegistration();
+    enterBirthDate(yearsAgo(15));
+    await user.type(screen.getByLabelText('Nombre del responsable'), 'Marta Pereyra');
+    await user.type(screen.getByLabelText('Correo del responsable'), 'marta@example.com');
+    await user.type(screen.getByLabelText('Vínculo con el responsable'), 'Madre');
+
+    await completeGoogleRegistration(user, yearsAgo(15));
+
+    await vi.waitFor(() => expect(captured.body).toMatchObject({
+      guardianName: 'Marta Pereyra',
+      guardianEmail: 'marta@example.com',
+      guardianRelationship: 'Madre',
+    }));
+  });
+
+  it('offersToSignInAgainWhenTheGoogleTokenExpired', async () => {
+    const user = userEvent.setup();
+    answerGoogleRegistration(() => HttpResponse.json(errorBody('INVALID_GOOGLE_TOKEN'), { status: 401 }));
+    renderGoogleRegistration();
+
+    await completeGoogleRegistration(user);
+
+    expect(await screen.findByRole('link', { name: 'Volver al ingreso' })).toHaveAttribute('href', '/login');
+  });
+
+  it('offersToSignInWhenTheEmailIsAlreadyRegistered', async () => {
+    const user = userEvent.setup();
+    answerGoogleRegistration(() => HttpResponse.json(errorBody('USERNAME_ALREADY_EXISTS'), { status: 409 }));
+    renderGoogleRegistration();
+
+    await completeGoogleRegistration(user);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ese email ya está registrado.');
+  });
+});
+
+describe('Registrarse without a birth date', () => {
+  it('asksForItBeforeSendingTheGoogleRegistration', async () => {
+    const user = userEvent.setup();
+    const captured = answerGoogleRegistration(() => HttpResponse.json({ accessToken: 'access-1', expiresIn: 900 }, { status: 201 }));
+    renderGoogleRegistration();
+    await user.click(screen.getByRole('checkbox'));
+    const submit = screen.getByRole('button', { name: 'Crear cuenta' });
+    await vi.waitFor(() => expect(submit).toBeEnabled());
+
+    await user.click(submit);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresá tu fecha de nacimiento.');
+    expect(captured.body).toBeUndefined();
   });
 });

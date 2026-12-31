@@ -5,11 +5,13 @@ import { server } from '@/test/mocks/server';
 import { platformFeedbackCounts, platformFeedbackPage } from '@/test/fixtures/platformFeedback';
 import { platformFeedbackListHandler } from '@/test/mocks/platformFeedbackHandlers';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { DocenteLayout } from '@/layouts/DocenteLayout';
-import { PreceptorLayout } from '@/layouts/PreceptorLayout';
+import { StaffLayout } from '@/layouts/StaffLayout';
 import { PlatformLayout } from '@/layouts/PlatformLayout';
-import { DirectorLayout } from '@/layouts/DirectorLayout';
-import { AdministrativoLayout } from '@/layouts/AdministrativoLayout';
+
+const DirectorLayout = () => <StaffLayout role="director" />;
+const DocenteLayout = () => <StaffLayout role="docente" />;
+const PreceptorLayout = () => <StaffLayout role="preceptor" />;
+const AdministrativoLayout = () => <StaffLayout role="administrativo" />;
 
 const authState = { roles: ['DOCENTE'] };
 
@@ -83,7 +85,7 @@ describe('short role layouts', () => {
   });
 
   it('marks the active route as current', () => {
-    renderLayout(DocenteLayout, 'DOCENTE', '/docente/mis-comisiones');
+    renderLayout(DocenteLayout, 'DOCENTE', '/mis-comisiones');
 
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).getByRole('link', { name: 'Mis comisiones' })).toHaveAttribute('aria-current', 'page');

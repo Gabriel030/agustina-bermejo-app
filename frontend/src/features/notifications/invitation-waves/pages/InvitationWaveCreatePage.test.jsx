@@ -136,7 +136,7 @@ describe('InvitationWaveCreatePage', () => {
     await fillValidForm();
     await userEvent.click(submitButton());
 
-    expect(await screen.findByTestId('location-probe')).toHaveTextContent('/director/invitaciones/9/vista-previa');
+    expect(await screen.findByTestId('location-probe')).toHaveTextContent('/invitaciones/9/vista-previa');
     expect(body).toEqual({ name: 'Ingresantes 2027', importBatchId: 12, batchSize: 30, intervalMinutes: 60, dailyCap: 120 });
   });
 

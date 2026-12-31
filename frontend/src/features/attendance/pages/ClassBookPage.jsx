@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { BookOpen, Download } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
@@ -18,6 +18,7 @@ import { downloadClassBook, useClassBook } from '@/features/attendance/hooks/use
 import { countByView, filterByTopic, filterByView } from '@/features/attendance/lib/classBook';
 import { canReadTeacherAttendance, canRecordTeacherAttendance } from '@/features/attendance/lib/teacherAttendance';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const VIEWS = [
   ['all', 'Todas'],
@@ -39,9 +40,8 @@ function LoadingState() {
 export function ClassBookPage() {
   const { sectionId } = useParams();
   const [searchParams] = useSearchParams();
-  const { pathname } = useLocation();
-  const type = searchParams.get('type') === 'COURSE' ? 'COURSE' : 'PROGRAM';
-  const roleBase = pathname.split('/')[1];
+    const type = searchParams.get('type') === 'COURSE' ? 'COURSE' : 'PROGRAM';
+  const { roleBase } = useActiveRole();
   const isTeacher = roleBase === 'docente';
   const { permissionCodes } = useMyPermissions();
   const showTeacherAttendance = canReadTeacherAttendance(permissionCodes);

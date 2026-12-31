@@ -17,6 +17,9 @@ import com.red_escuela.backend.billing.entity.BankTransferReceiptStatus;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.shared.domain.StatusType;
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.academicstructure.entity.Term;
@@ -160,6 +163,26 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
     }
 
 
+    @Test
+    void aRequestWaitingForPaymentRecordsTheApprovedEditionOfTheCourse() {
+        Student student = persistStudent("82000002");
+        Course course = persistCourse(20);
+        Person director = persistPersonBase("DIR" + System.nanoTime());
+        persistPriceRevision(course, BigDecimal.valueOf(15000), director);
+        AcademicOfferingCycle edition = CourseEditionFixtures.newEdition(
+                course, course.getTerm(), AcademicOfferingCycleStatus.APPROVED, director);
+        entityManager.persist(edition);
+        entityManager.flush();
+
+        CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(entityManager.find(CourseEnrollmentApplication.class, application.getId()).getAcademicOfferingCycleId())
+                .isEqualTo(edition.getId());
+    }
+
+
     private Person persistAdministrativeReviewer() {
         Person administrativo = persistPersonBase("ADMIN" + System.nanoTime());
         administrativo.getRoles().add(roleRepository.findByName("ADMINISTRATIVO").orElseThrow());
@@ -287,13 +310,14 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void requestingWithPaymentWithoutConfiguredPriceRevisionFails() {
+    @org.junit.jupiter.api.Tag("D-275")
+    void requestingWithPaymentWithoutAnEffectivePriceIsRejected() {
         Student student = persistStudent("82000003");
         Course course = persistCourse(20);
         entityManager.flush();
 
         assertThatThrownBy(() -> courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey()))
-                .isInstanceOf(com.red_escuela.backend.billing.pricing.exception.NoEffectivePriceException.class);
+                .isInstanceOf(CourseNotAvailableException.class);
     }
 
     private void persistCourseEnrollment(Student student, Course course, EnrollmentStatus status) {

@@ -11,3 +11,5 @@ export function permissionsOf(readRoles) {
     return HttpResponse.json({ permissionCodes });
   });
 }
+
+export const menuPermissionCodes = [...new Set(Object.values(effectivePermissions).flat().filter((code) => code.startsWith('menu.')))];

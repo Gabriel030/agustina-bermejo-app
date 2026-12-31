@@ -81,7 +81,7 @@ it('links the director to the permissions grid filtered by the person', async ()
   server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))));
   mount();
 
-  expect(await screen.findByRole('link', { name: 'Ver permisos' })).toHaveAttribute('href', '/director/permisos?persona=89');
+  expect(await screen.findByRole('link', { name: 'Ver permisos' })).toHaveAttribute('href', '/permisos?persona=89');
 });
 
 it('does not offer the permissions link to a subdirector', async () => {
@@ -115,6 +115,70 @@ it('does not offer the permissions link to an administrative user', async () => 
     await user.click(await screen.findByRole('button', { name: /Guardar/ }));
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('Revisá los datos: el email no es válido.'));
+  });
+
+  it('warns about current assignments without blocking the withdrawal', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    server.use(
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('PRECEPTOR'))),
+      http.get(`${API}/staff/89/withdraw-impact`, () =>
+        HttpResponse.json({
+          teachingAssignmentCount: 2,
+          teachingAssignments: [{ kind: 'COMMISSION', referenceId: 1, label: 'Anatomía A' }],
+          preceptorAssignmentCount: 1,
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+    mount();
+
+    await user.click(await screen.findByRole('button', { name: 'Dar de baja' }));
+
+    expect(await screen.findByText('Tiene 2 asignaciones docentes vigentes.')).toBeInTheDocument();
+    expect(screen.getByText('y 1 más')).toBeInTheDocument();
+    expect(screen.getByText('Tiene 1 preceptoría asignada.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar baja' })).toBeEnabled();
+  });
+
+  it('lists current and past sections with the role held in each', async () => {
+    server.use(
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))),
+      http.get(`${API}/staff/89/sections`, () =>
+        HttpResponse.json({
+          current: [{ role: 'TEACHER', kind: 'SUBJECT_SECTION', targetId: 1, name: 'Anatomía A', context: 'Anatomía', code: 'ANA-1' }],
+          past: [{ role: 'PRECEPTOR', kind: 'PROGRAM_COHORT', targetId: 2, name: 'Enfermería', context: 'Primer ingreso', code: null }],
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+    mount();
+
+    const current = await screen.findByRole('table', { name: 'Comisiones en curso' });
+    expect(within(current).getByText('Anatomía · Anatomía A')).toBeInTheDocument();
+    expect(within(current).getByText('ANA-1 · Docente')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Historial/ }));
+    const past = await screen.findByRole('table', { name: 'Historial de comisiones' });
+    expect(within(past).getByText('Enfermería · Primer ingreso')).toBeInTheDocument();
+    expect(within(past).getByText('Preceptor')).toBeInTheDocument();
+    expect(within(past).getByText('Cohorte')).toBeInTheDocument();
+  });
+
+  it('shows an empty state when the person has no sections', async () => {
+    server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('ADMINISTRATIVO'))));
+    mount();
+
+    expect(await screen.findByText('No tiene comisiones en curso')).toBeInTheDocument();
+  });
+
+  it('offers a retry when the sections cannot be loaded', async () => {
+    server.use(
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))),
+      http.get(`${API}/staff/89/sections`, () => new HttpResponse(null, { status: 500 })),
+    );
+    mount();
+
+    expect(await screen.findByText('No pudimos cargar las comisiones', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
 
   it('confirms when the contact data was saved', async () => {

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useNavigate, useSearchParams, useLocation, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { ChevronLeft, Lock, Pencil as PencilLine, Plus, GitBranch, Globe, GlobeOff, Pencil, Power, PowerOff, Trash2, RotateCcw } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
+import { ProgramRequestsAndWaitlistCard } from '@/features/enrollment';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
@@ -270,8 +271,7 @@ export function CarreraDetalle() {
   const [subjectToEdit, setSubjectToEdit] = useState(null);
   const [planDetailsOpen, setPlanDetailsOpen] = useState(false);
   const [groupToEdit, setGroupToEdit] = useState(null);
-  const { pathname } = useLocation();
-  const managementPath = `/${pathname.split('/')[1]}/gestion-academica`;
+  const managementPath = '/gestion-academica';
   const { data: electiveGroups } = useElectiveGroups();
   const { data: programElectiveGroups } = useProgramElectiveGroups(id);
 
@@ -499,6 +499,8 @@ export function CarreraDetalle() {
           </Card>
         )}
 
+        <ProgramRequestsAndWaitlistCard programId={id} />
+
         <ProgramAttendanceRegimeCard programId={id} />
 
         <Tabs value={activeTab} onValueChange={(tab) => setSearchParams({ tab }, { replace: true })}>
@@ -650,7 +652,7 @@ export function CarreraDetalle() {
 
           <TabsContent value="cohortes">
             <div className="pt-2">
-              <CohortesSection programId={id} />
+              <CohortesSection programId={id} programName={program.name} />
             </div>
           </TabsContent>
         </Tabs>

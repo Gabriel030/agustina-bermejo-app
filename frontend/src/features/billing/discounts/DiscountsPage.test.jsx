@@ -57,7 +57,7 @@ describe('DiscountsPage', () => {
     renderWithProviders(<DiscountsPage />);
 
     const link = await screen.findByRole('link', { name: 'Pago anual anticipado 2027' });
-    expect(link).toHaveAttribute('href', '/director/descuentos/2');
+    expect(link).toHaveAttribute('href', '/descuentos/2');
     const row = link.closest('tr');
     expect(within(row).getByText('15 %')).toBeInTheDocument();
     expect(within(row).getByText('Próxima')).toBeInTheDocument();
@@ -70,13 +70,13 @@ describe('DiscountsPage', () => {
     server.use(permissionsOf(() => auth.roles));
     const view = renderWithProviders(<DiscountsPage />);
 
-    expect(await screen.findByRole('link', { name: 'Nuevo descuento' })).toHaveAttribute('href', '/director/descuentos/nuevo');
+    expect(await screen.findByRole('link', { name: 'Nuevo descuento' })).toHaveAttribute('href', '/descuentos/nuevo');
     view.unmount();
 
     auth.roles = ['ADMINISTRATIVO'];
     server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
-    expect(await screen.findByRole('link', { name: 'Proponer descuento' })).toHaveAttribute('href', '/administrativo/descuentos/nuevo');
+    expect(await screen.findByRole('link', { name: 'Proponer descuento' })).toHaveAttribute('href', '/descuentos/nuevo');
   });
 
   it('filters the catalog by status with the Excel style column filter', async () => {
@@ -237,7 +237,7 @@ describe('DiscountsPage', () => {
     renderWithProviders(<DiscountsPage />, { route: '/director/descuentos?tab=promotions' });
 
     const student = await screen.findByRole('link', { name: 'Medina, Sofía' });
-    expect(student).toHaveAttribute('href', '/director/alumnos/77?view=financiero');
+    expect(student).toHaveAttribute('href', '/alumnos/77?view=financiero');
     expect(screen.getByText('1 de 3')).toBeInTheDocument();
     expect(screen.getByText('octubre 2026')).toBeInTheDocument();
     expect(screen.getByText('Página 1 de 3')).toBeInTheDocument();
@@ -271,14 +271,14 @@ describe('DiscountsPage', () => {
     const view = renderWithProviders(<DiscountsPage />);
 
     expect(await screen.findByText('2 pedidos esperan tu decisión')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver en Aprobaciones' })).toHaveAttribute('href', '/director/aprobaciones/facturacion');
+    expect(screen.getByRole('link', { name: 'Ver en Aprobaciones' })).toHaveAttribute('href', '/aprobaciones/facturacion');
     view.unmount();
 
     auth.roles = ['ADMINISTRATIVO'];
     server.use(permissionsOf(() => auth.roles));
     renderWithProviders(<DiscountsPage />);
     expect(await screen.findByText('Tenés 2 pedidos esperando al ADMIN')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver mis pedidos' })).toHaveAttribute('href', '/administrativo/aprobaciones');
+    expect(screen.getByRole('link', { name: 'Ver mis pedidos' })).toHaveAttribute('href', '/aprobaciones');
   });
 
   it('audits the discounts granted to every student with server side filters and pages', async () => {
@@ -303,7 +303,7 @@ describe('DiscountsPage', () => {
     renderWithProviders(<DiscountsPage />, { route: '/director/descuentos?tab=granted' });
 
     const student = await screen.findByRole('link', { name: 'Medina, Sofía' });
-    expect(student).toHaveAttribute('href', '/director/alumnos/77?view=financiero');
+    expect(student).toHaveAttribute('href', '/alumnos/77?view=financiero');
     expect(screen.getByText('marzo 2026 – diciembre 2026')).toBeInTheDocument();
     expect(screen.getByText('Página 1 de 3')).toBeInTheDocument();
     expect(requests.at(-1)).toEqual({ page: '0', size: '20' });

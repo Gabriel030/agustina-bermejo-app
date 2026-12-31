@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronUp, CreditCard, ReceiptText } from 'lucide-react';
+import { ChevronDown, ChevronUp, CreditCard, FilePlus2, ReceiptText } from 'lucide-react';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
@@ -28,11 +28,11 @@ import { useExpandedRows } from '@/features/billing/hooks/useExpandedRows';
 import { formatMoney, moneyValue } from '@/lib/utils';
 import { useLegajoAlumno } from '@/features/identity';
 import { useAdminBillingOverview } from '@/hooks/useBilling';
-import { useRoleBasePath } from '@/features/academic-structure';
 import { smoothScrollBehavior } from '@/lib/scrollBehavior';
 import { PAYMENT_STANDING_CONFIG } from '@/features/billing/paymentStanding';
 import { openReceiptFile } from './openReceiptFile';
 import { useCan } from '@/hooks/useCan';
+import { useMyModules } from '@/hooks/useMyModules';
 
 function formatMonto(money) {
   return formatMoney(money) || '-';
@@ -231,6 +231,8 @@ export function StudentAccount({ studentId }) {
   const canRegisterCash = useCan('billing.register_cash_payment');
   const canSubmitReceipt = useCan('billing.submit_bank_transfer_receipt');
 
+  const canCreateCharge = useCan('enrollment.create_ad_hoc_invoice');
+  const { billingMode } = useMyModules();
   const { data: selectedStudent, isError: studentFailed } = useLegajoAlumno(studentId);
   const {
     data: overview,
@@ -245,7 +247,6 @@ export function StudentAccount({ studentId }) {
   const allInvoices = (overview ?? []).flatMap((enrollment) => enrollment.invoices ?? []);
   const debt = debtIsCurrent ? outstandingDebtOf(overview) : null;
   const hasPayableInvoices = payableInvoicesOf(overview).length > 0;
-  const accountBase = useRoleBasePath();
   const availableCredit = creditBalance?.availableCredit;
   const studentName = selectedStudent ? `${selectedStudent.apellido}, ${selectedStudent.nombre}` : undefined;
   const requestedCancelId = location.state?.cancelInvoiceId;
@@ -305,8 +306,14 @@ export function StudentAccount({ studentId }) {
                   <UploadReceiptButton
                     disabled={!debtIsCurrent || !hasPayableInvoices}
                     reason={debtIsCurrent && !hasPayableInvoices ? 'No tiene cuotas pendientes.' : null}
-                    onClick={() => navigate(`${accountBase}/facturacion/alumnos/${studentId}/cargar-comprobante`)}
+                    onClick={() => navigate(`/facturacion/alumnos/${studentId}/cargar-comprobante`)}
                   />
+                )}
+                {canCreateCharge && billingMode === 'FULL' && (
+                  <Button variant="outline" className="w-full sm:w-auto" onClick={() => navigate(`/facturacion/alumnos/${studentId}/nuevo-cargo`)}>
+                    <FilePlus2 />
+                    Nuevo cargo
+                  </Button>
                 )}
                 <Button variant="outline" className="w-full sm:w-auto" onClick={backToList}>
                   Volver a la lista

@@ -9,7 +9,6 @@ const NATIVE_DATE_PATTERN = /type\s*=\s*(\{\s*)?(['"])date\2/;
 
 const LEGACY_FILES = [
   'features/academic-structure/components/HolidayPanelContent.jsx',
-  'features/academic-structure/components/NuevaCohortDialog.jsx',
   'features/academic-structure/components/PreceptorReplacementCreateDialog.jsx',
   'features/academic-structure/components/YearBillingConfigPage.jsx',
   'features/academic-structure/components/plan-versions/ActivatePlanVersionDialog.jsx',
@@ -23,8 +22,6 @@ const LEGACY_FILES = [
   'features/evaluation/components/GradeStudentSheet.jsx',
   'features/evaluation/pages/DocenteConfiguracionEvaluacion.jsx',
   'features/identity/components/EditStudentPersonalDataForm.jsx',
-  'features/identity/components/WithdrawEnrollmentDialog.jsx',
-  'features/identity/pages/Registrarse.jsx',
   'features/identity/steps/DatosConfirmacionStep.jsx',
   'features/informative-sessions/components/SessionFormDialog.jsx',
   'features/news/components/NewsItemSheet.jsx',

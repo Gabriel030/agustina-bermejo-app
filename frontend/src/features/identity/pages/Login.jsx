@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useAuth } from '@/context/AuthContext';
-import { apiFetch } from '@/api/client';
 import {
   GOOGLE_REJECTED_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
@@ -39,15 +38,13 @@ export function Login() {
   const passwordChanged = useLocation().state?.passwordChanged === true;
   const [enviando, setEnviando] = useState(false);
   const [googleIdTokenPendiente, setGoogleIdTokenPendiente] = useState(null);
-  const [institutionId, setInstitutionId] = useState(null);
   const [mfaChallenge, setMfaChallenge] = useState(null);
-  const [registrandoConGoogle, setRegistrandoConGoogle] = useState(false);
   const [passkeyNotice, setPasskeyNotice] = useState(null);
   const [passwordChosen, setPasswordChosen] = useState(false);
   const [offerDone, setOfferDone] = useState(false);
   const [offerSecret, setOfferSecret] = useState(null);
   const cooldown = useCooldown();
-  const { usuario, login, loginWithGoogle, registerWithGoogle } = useAuth();
+  const { usuario, login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -64,14 +61,6 @@ export function Login() {
   const offeringPasskey =
     Boolean(usuario) && !usuario.mustChangePassword && !offerDone && offerSecret !== null &&
     passkeyLogin.available && canOfferPasskeyAtLogin();
-
-  useEffect(() => {
-    apiFetch('/institutions')
-      .then((instituciones) => {
-        if (instituciones?.length) setInstitutionId(instituciones[0].id);
-      })
-      .catch(() => {});
-  }, []);
 
   // Única fuente de verdad para la navegación post-login: cubre tanto "recién
   // logueado" como "ya logueado y entró a /login a mano". AppRouter no
@@ -128,18 +117,6 @@ export function Login() {
         setError(messageForAuthError(err, { fallback: GOOGLE_REJECTED_MESSAGE, google: true }));
         cooldown.start(cooldownSecondsFor(err));
       }
-    }
-  }
-
-  async function handleRegistrarseConGoogle() {
-    setError(null);
-    setRegistrandoConGoogle(true);
-    try {
-      await registerWithGoogle(googleIdTokenPendiente, institutionId);
-    } catch {
-      setError('No pudimos crear tu cuenta. Probá de nuevo.');
-    } finally {
-      setRegistrandoConGoogle(false);
     }
   }
 
@@ -315,7 +292,6 @@ export function Login() {
                   type="button"
                   variant="outline"
                   className="flex-1"
-                  disabled={registrandoConGoogle}
                   onClick={() => setGoogleIdTokenPendiente(null)}
                 >
                   Cancelar
@@ -324,10 +300,9 @@ export function Login() {
                   type="button"
                   variant="primary"
                   className="flex-1"
-                  disabled={registrandoConGoogle || !institutionId}
-                  onClick={handleRegistrarseConGoogle}
+                  onClick={() => navigate('/registrarse', { state: { googleIdToken: googleIdTokenPendiente } })}
                 >
-                  {registrandoConGoogle ? 'Creando…' : 'Sí, registrarme'}
+                  Continuar
                 </Button>
               </div>
             </div>

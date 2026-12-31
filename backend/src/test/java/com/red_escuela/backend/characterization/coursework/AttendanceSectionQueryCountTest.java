@@ -76,6 +76,8 @@ class AttendanceSectionQueryCountTest extends CourseworkCharacterizationSupport 
     private long statementsOf(Classroom classroom, String path, String rowsPath, int expectedRows) throws Exception {
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         boolean wasEnabled = statistics.isStatisticsEnabled();
+        getAs(classroom.teacher(), path).andExpect(status().isOk());
+        entityManager.clear();
         statistics.setStatisticsEnabled(true);
         statistics.clear();
         try {

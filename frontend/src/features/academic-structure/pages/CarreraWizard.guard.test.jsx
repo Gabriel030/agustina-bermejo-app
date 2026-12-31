@@ -1,20 +1,25 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Routes, Route } from 'react-router-dom';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { axe } from '@/test/axe';
 import { CarreraWizard } from './CarreraWizard';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('ADMINISTRATIVO'));
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 vi.setConfig({ testTimeout: 20000 });
 
 function mount() {
   return renderWithProviders(
     <Routes>
-      <Route path="/administrativo/gestion-academica/carreras/nueva" element={<CarreraWizard />} />
-      <Route path="/administrativo/gestion-academica" element={<div>Banco</div>} />
+      <Route path="/gestion-academica/carreras/nueva" element={<CarreraWizard />} />
+      <Route path="/gestion-academica" element={<div>Banco</div>} />
     </Routes>,
-    { route: '/administrativo/gestion-academica/carreras/nueva' },
+    { route: '/gestion-academica/carreras/nueva' },
   );
 }
 

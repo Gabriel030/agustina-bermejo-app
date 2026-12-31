@@ -58,6 +58,7 @@ class ProgramEnrollmentCohortProgramMismatchIT extends AbstractIntegrationTest {
         program.setTotalCreditsRequired(100);
         program.setVisibleInCatalog(true);
         entityManager.persist(program);
+        com.red_escuela.backend.billing.support.PriceFixtures.persistProgramCatalogPrices(program.getId());
         Subject subject = new Subject();
         subject.setStatus(SubjectStatus.ACTIVE);
         subject.setCode(TestSubjectCodes.next());

@@ -1,4 +1,5 @@
 import screenPermissionCodes from '@/test/mocks/screenPermissionCodes.json';
+import { menuPermissionCodes } from '@/test/mocks/rolePermissions';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { examBoardTribunalHandlers } from '@/test/mocks/examBoardTribunalHandlers';
 import { gradeRoundingHandlers } from '@/test/mocks/gradeRoundingHandlers';
@@ -686,6 +687,10 @@ export const handlers = [
       { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
     ]),
   ),
+  http.get(`${API}/staff/:id/sections`, () => HttpResponse.json({ current: [], past: [] })),
+  http.get(`${API}/staff/:id/withdraw-impact`, () =>
+    HttpResponse.json({ teachingAssignmentCount: 0, teachingAssignments: [], preceptorAssignmentCount: 0 }),
+  ),
   http.get(`${API}/staff/role-change-impact`, ({ request }) => {
     const url = new URL(request.url);
     const overrides = Object.fromEntries(['fromRoles', 'toRoles'].filter((name) => url.searchParams.get(name)).map((name) => [name, url.searchParams.get(name).split(',')]));
@@ -863,10 +868,13 @@ export const handlers = [
   http.get(`${API}/me/documents`, () => HttpResponse.json([])),
   http.get(`${API}/me/bank-transfer-receipts`, () => HttpResponse.json([])),
   http.get(`${API}/me/enrollment-payment-status`, () => HttpResponse.json([])),
+  http.get(`${API}/me/invoices/:id/course-upfront-terms`, () =>
+    HttpResponse.json({ required: false, version: 'v1', text: 'Si te das de baja, no se te devuelve ni se acredita nada de lo que ya pagaste de este curso.', acceptedAt: null }),
+  ),
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...screenPermissionCodes, 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...screenPermissionCodes, ...menuPermissionCodes, 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },
@@ -890,7 +898,20 @@ export const handlers = [
     HttpResponse.json({ enrollmentId: Number(params.id), status: 'UP_TO_DATE', studentId: 9, suspendedSince: null })),
   http.get(`${API}/me/teaching-sections`, () => HttpResponse.json([])),
   http.get(`${API}/me/teaching-sections/progress`, () => HttpResponse.json([])),
+  http.get(`${API}/waitlists/programs/:programId`, () => HttpResponse.json({ waiting: 0, sectionIds: [] })),
   http.get(`${API}/me/course-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/me/course-enrollments/:id/withdrawal-requests`, () => HttpResponse.json([])),
+  http.post(`${API}/me/course-enrollments/:id/withdrawal-requests`, ({ params }) =>
+    HttpResponse.json(
+      { id: 1, courseEnrollmentId: Number(params.id), status: 'PENDING', reason: null, requestedAt: '2026-12-30T10:00:00', resolvedAt: null, rejectionReason: null },
+      { status: 201 },
+    ),
+  ),
+  http.post(`${API}/me/course-withdrawal-requests/:id/cancel`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/course-withdrawal-requests`, () => HttpResponse.json([])),
+  http.get(`${API}/course-withdrawal-requests/history`, () => HttpResponse.json({ items: [], page: 0, size: 10, totalElements: 0 })),
+  http.post(`${API}/course-withdrawal-requests/:id/confirm`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/course-withdrawal-requests/:id/reject`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/me/course-enrollments/:id`, ({ params }) =>
     HttpResponse.json({
       id: Number(params.id),
@@ -970,6 +991,9 @@ export const handlers = [
   http.get(`${API}/me/course-section-evaluation-configs`, () => HttpResponse.json([])),
   http.get(`${API}/course-section-evaluation-configs`, () => HttpResponse.json([])),
   http.get(`${API}/me/section-enrollments`, () => HttpResponse.json([])),
+  http.get(`${API}/me/section-enrollments/:id/grade-projection`, () =>
+    HttpResponse.json({ state: 'NO_DATA', hasFinal: false, courseworkCount: 0, goals: [] }),
+  ),
   http.post(`${API}/me/section-enrollments/:id/change-section`, async ({ params, request }) => {
     const { newSectionId } = await request.json().catch(() => ({}));
     return HttpResponse.json(sectionEnrollment({ id: Number(params.id), sectionId: newSectionId ?? 1 }));

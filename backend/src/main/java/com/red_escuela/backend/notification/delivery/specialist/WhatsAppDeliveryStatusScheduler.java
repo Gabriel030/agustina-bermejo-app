@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnProperty(prefix = "app.broadcast.providers.whatsapp", name = "provider", havingValue = "brevo")
+@ConditionalOnProperty(prefix = "app.broadcast.providers.whatsapp", name = "delivery-status-tracking", havingValue = "true")
 public class WhatsAppDeliveryStatusScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(WhatsAppDeliveryStatusScheduler.class);

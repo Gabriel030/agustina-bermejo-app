@@ -331,7 +331,7 @@ describe('StudentPaymentsCard', () => {
       expect(within(dialog).getByText('Todavía no se puede hacer')).toBeInTheDocument();
       expect(within(dialog).getByText('Reembolso #71')).toBeInTheDocument();
       expect(within(dialog).getByText('Pendiente de aprobación')).toBeInTheDocument();
-      expect(within(dialog).getByRole('link', { name: /Ir a reembolsos/ })).toHaveAttribute('href', '/administrativo/alumnos/7?view=financiero');
+      expect(within(dialog).getByRole('link', { name: /Ir a reembolsos/ })).toHaveAttribute('href', '/alumnos/7?view=financiero');
       expect(within(dialog).queryByRole('button', { name: 'Registrar contracargo' })).not.toBeInTheDocument();
     });
 

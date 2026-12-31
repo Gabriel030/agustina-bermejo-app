@@ -63,12 +63,12 @@ function ActionCell({ entry, canJustify, solicitudesPath, onJustify, studentName
   );
 }
 
-export function FaltasDeMateria({ sectionEnrollmentId, studentName, subjectLabel, canJustify, authorName, roleBase }) {
+export function FaltasDeMateria({ sectionEnrollmentId, studentName, subjectLabel, canJustify, authorName }) {
   const attendance = useEnrollmentAttendance(sectionEnrollmentId);
   const { permissionCodes } = useMyPermissions();
   const canAssignType = permissionCodes?.has('attendance.assign_absence_type') ?? false;
   const [selected, setSelected] = useState(null);
-  const solicitudesPath = `/${roleBase}/solicitudes-de-asistencia?tab=justificaciones`;
+  const solicitudesPath = '/solicitudes-de-asistencia?tab=justificaciones';
 
   if (attendance.isLoading) {
     return (

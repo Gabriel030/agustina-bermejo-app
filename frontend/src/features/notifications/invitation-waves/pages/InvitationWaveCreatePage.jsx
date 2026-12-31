@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { NoAccessState } from '../components/NoAccessState';
 import { WaveForm } from '../components/WaveForm';
 import { notifyInvitationError } from '../hooks/useWaveActionController';
-import { useInvitationsBasePath } from '../hooks/useInvitationsBasePath';
 import { useCreateInvitationWave, useImportBatches, useInvitationWaveAccess, useInvitationWaveSettings } from '../hooks/useInvitationWaves';
 
 const MANAGE_PERMISSION = 'notification.manage_invitation_waves';
@@ -15,7 +14,6 @@ const DESCRIPTION = 'Elegí a quiénes invitar y a qué ritmo. Al crearla queda 
 
 export function InvitationWaveCreatePage() {
   const navigate = useNavigate();
-  const basePath = useInvitationsBasePath();
   const access = useInvitationWaveAccess();
   const canCreate = access.read && access.manage;
   const settings = useInvitationWaveSettings({ enabled: canCreate });
@@ -24,7 +22,7 @@ export function InvitationWaveCreatePage() {
 
   if (!canCreate) {
     return (
-      <PageContainer back={{ to: basePath, label: 'Volver a Invitaciones' }} title={TITLE}>
+      <PageContainer back={{ to: '/invitaciones', label: 'Volver a Invitaciones' }} title={TITLE}>
           <NoAccessState permission={MANAGE_PERMISSION} />
       </PageContainer>
     );
@@ -33,7 +31,7 @@ export function InvitationWaveCreatePage() {
   async function submit(payload) {
     try {
       const wave = await create.mutateAsync(payload);
-      navigate(`${basePath}/${wave.id}/vista-previa`, { replace: true });
+      navigate(`/invitaciones/${wave.id}/vista-previa`, { replace: true });
     } catch (err) {
       notifyInvitationError(err, access, 'manage');
       throw err;
@@ -69,13 +67,13 @@ export function InvitationWaveCreatePage() {
         batches={batches.data}
         pending={create.isPending}
         onSubmit={submit}
-        onCancel={() => navigate(basePath)}
+        onCancel={() => navigate('/invitaciones')}
       />
     );
   }
 
   return (
-    <PageContainer back={{ to: basePath, label: 'Volver a Invitaciones' }} title={TITLE} description={DESCRIPTION}>
+    <PageContainer back={{ to: '/invitaciones', label: 'Volver a Invitaciones' }} title={TITLE} description={DESCRIPTION}>
         {content}
     </PageContainer>
   );

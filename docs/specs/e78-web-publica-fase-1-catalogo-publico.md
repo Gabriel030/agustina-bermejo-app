@@ -1,5 +1,7 @@
 # E78 fase 1 — Imagen de la oferta y sitio público de solo lectura
 
+> **30-dic-2026:** el dueño decidió que la web tiene código y despliegue propios. El sitio estático generado por la plataforma (fase 1B) se reemplaza por [E79](e79-web-datos-plan.md); los cambios por fase están en su §8.
+
 Plan y convenciones: [plan](e78-web-publica-plan.md). Dos rebanadas: **1A** se entrega sola y no tiene preguntas pendientes; **1B** está bloqueada por P14 (dirección de prueba).
 
 ## Depende de

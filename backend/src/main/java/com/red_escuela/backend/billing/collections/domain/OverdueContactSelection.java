@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.collections.domain;
 
+import java.util.function.Function;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
 
@@ -22,6 +23,10 @@ public final class OverdueContactSelection {
     }
 
     public static List<OverdueContact> membersOf(OverdueContactCriteria criteria, Collection<OverdueAccountBalance> balances) {
+        return membersOf(studentId -> criteria, balances);
+    }
+
+    public static List<OverdueContact> membersOf(Function<Long, OverdueContactCriteria> criteriaOf, Collection<OverdueAccountBalance> balances) {
         Map<Long, List<OverdueAccountBalance>> balancesByStudent = new LinkedHashMap<>();
         for (OverdueAccountBalance balance : balances) {
             balancesByStudent.computeIfAbsent(balance.studentId(), id -> new ArrayList<>()).add(balance);
@@ -29,7 +34,7 @@ public final class OverdueContactSelection {
         List<OverdueContact> members = new ArrayList<>();
         for (Map.Entry<Long, List<OverdueAccountBalance>> entry : balancesByStudent.entrySet()) {
             OverdueContact contact = contactOf(entry.getKey(), entry.getValue());
-            if (criteria.isMetBy(contact.oldestDaysOverdue(), contact.overdueInstallments())) {
+            if (criteriaOf.apply(entry.getKey()).isMetBy(contact.oldestDaysOverdue(), contact.overdueInstallments())) {
                 members.add(contact);
             }
         }

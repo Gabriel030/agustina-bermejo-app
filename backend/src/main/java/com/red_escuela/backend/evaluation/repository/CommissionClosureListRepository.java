@@ -21,7 +21,7 @@ public interface CommissionClosureListRepository extends Repository<CommissionCl
                 left join academic_offering_cycle cy on cy.id = s.academic_offering_cycle_id
                 join term t on t.id = coalesce(cy.term_id, s.term_id)
                 union all
-                select 'COURSE', s.id, cs.name, s.name, s.code, t.id, t.description, t.end_date
+                select 'COURSE', s.id, cs.name, s.name, s.code, t.id, t.description, coalesce(cast(cy.end_date as timestamp), t.end_date)
                 from course_section s
                 join course_subject cs on cs.id = s.course_subject_id
                 left join academic_offering_cycle cy on cy.id = s.academic_offering_cycle_id

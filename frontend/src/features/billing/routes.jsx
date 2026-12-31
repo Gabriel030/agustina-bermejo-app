@@ -11,6 +11,7 @@ const AlumnoPagarOnline = lazyPage(() => import('@/features/billing/pages/Alumno
 const AlumnoPagoEstado = lazyPage(() => import('@/features/billing/pages/AlumnoPagoEstado'), 'AlumnoPagoEstado');
 const AdministrativoFacturacion = lazyPage(() => import('@/features/billing/pages/AdministrativoFacturacion'), 'AdministrativoFacturacion');
 const AdministrativoCargarComprobante = lazyPage(() => import('@/features/billing/pages/AdministrativoCargarComprobante'), 'AdministrativoCargarComprobante');
+const AdHocChargePage = lazyPage(() => import('@/features/billing/ad-hoc-charge/AdHocChargePage'), 'AdHocChargePage');
 const RequestRefundPage = lazyPage(() => import('@/features/billing/refunds/RequestRefundPage'), 'RequestRefundPage');
 const AuthorizationInboxPage = lazyPage(() => import('@/features/billing/authorization/AuthorizationInboxPage'), 'AuthorizationInboxPage');
 const AuthorizationRequestDetailPage = lazyPage(() => import('@/features/billing/authorization/AuthorizationRequestDetailPage'), 'AuthorizationRequestDetailPage');
@@ -57,6 +58,7 @@ export const routes = {
     { roles: ['administrativo', 'director'], path: 'facturacion', anyOf: ['billing.read_student_billing_overview', 'billing.read_bank_transfer_receipts', 'billing.read_overdue_contacts'], trail: [['Estados de cuenta']], element: <AdministrativoFacturacion /> },
     { roles: ['administrativo', 'director'], path: 'simulador-de-cuota', permission: 'billing.read_student_billing', trail: [['Estados de cuenta', 'facturacion'], ['Simulador de cuota']], element: <FeeSimulatorPage /> },
     { roles: ['administrativo', 'director'], path: 'facturacion/alumnos/:studentId/cargar-comprobante', permission: 'billing.read_bank_transfer_receipts', trail: PAGE_TRAIL, element: <AdministrativoCargarComprobante /> },
+    { roles: ['administrativo', 'director'], path: 'facturacion/alumnos/:studentId/nuevo-cargo', permission: 'enrollment.create_ad_hoc_invoice', trail: [['Estados de cuenta', 'facturacion'], ['Nuevo cargo']], element: <AdHocChargePage /> },
     { roles: ['administrativo', 'director'], path: 'facturacion/cuotas/:invoiceId/nota-de-credito', permission: 'billing.issue_credit_note', trail: HOOK_TRAIL, element: <CreateCreditNotePage /> },
     { roles: ['administrativo', 'director'], path: 'alumnos/:id/reembolsos/nuevo', permission: 'billing.read_student_billing', trail: HOOK_TRAIL, element: <RequestRefundPage /> },
     { roles: ['administrativo', 'director'], path: 'alumnos/:id/descuentos/nuevo', permission: 'billing.read_discounts', trail: PAGE_TRAIL, element: <GrantDiscountPage /> },

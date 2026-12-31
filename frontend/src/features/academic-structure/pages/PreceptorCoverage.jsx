@@ -17,7 +17,6 @@ import { PreceptorReplacementCreateDialog } from '@/features/academic-structure/
 import { PreceptorReplacementsPanel } from '@/features/academic-structure/components/PreceptorReplacementsPanel';
 import { ReassignPreceptorCoverageDialog } from '@/features/academic-structure/components/ReassignPreceptorCoverageDialog';
 import { usePreceptorCoverageTargets } from '@/features/academic-structure/hooks/usePreceptorCoverage';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import {
   COVERAGE_DEFAULT_STATUS,
   COVERAGE_PAGE_SIZE,
@@ -53,7 +52,6 @@ function resolveFilters(updater, current) {
 }
 
 export function PreceptorCoverage() {
-  const basePath = useRoleBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Math.max(1, Number(searchParams.get(PAGE_PARAM)) || 1);
   const [status, setStatus] = useState(COVERAGE_DEFAULT_STATUS);
@@ -136,7 +134,7 @@ export function PreceptorCoverage() {
   if (listQuery.error?.status === 403) {
     return (
       <PageContainer title="Preceptores" description={PAGE_DESCRIPTION}>
-        <CoverageAccessDenied homePath={`${basePath}/inicio`} />
+        <CoverageAccessDenied homePath={'/inicio'} />
       </PageContainer>
     );
   }

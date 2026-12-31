@@ -95,8 +95,8 @@ function CardBody({ listPath, query }) {
   return <CardCounts listPath={listPath} counts={query.data} />;
 }
 
-export function AttendanceRiskCard({ role }) {
-  const listPath = `/${role}/asistencia/en-riesgo`;
+export function AttendanceRiskCard() {
+  const listPath = '/asistencia/en-riesgo';
   const query = useAttendanceRiskCount();
   const showsListLink = !query.isPending && !query.isError;
   return (

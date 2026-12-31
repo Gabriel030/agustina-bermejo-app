@@ -15,6 +15,7 @@ public interface AcademicOfferingCycleRepository extends JpaRepository<AcademicO
     List<AcademicOfferingCycle> findByProgramIdOrderByCreatedAtDesc(Long programId);
     List<AcademicOfferingCycle> findByCourseIdOrderByCreatedAtDesc(Long courseId);
     List<AcademicOfferingCycle> findByStatus(AcademicOfferingCycleStatus status);
+    List<AcademicOfferingCycle> findByCourseIdAndTermIdAndStatus(Long courseId, Long termId, AcademicOfferingCycleStatus status);
 
     long countByStatus(AcademicOfferingCycleStatus status);
 

@@ -9,11 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { useCrearPreferenciaMp, usePaymentConfig } from '@/hooks/useBilling';
+import { isAcceptancePending, useCourseUpfrontTerms } from '@/features/billing/course-upfront/useCourseUpfrontTerms';
 
 export function AlumnoPagarOnline() {
   const { invoiceId } = useParams();
   const { data: config, isLoading, isError, error, refetch } = usePaymentConfig();
   const notified = useRef(false);
+  const terms = useCourseUpfrontTerms(invoiceId);
   const gatewayDisabled = !isLoading && !isError && config?.mpEnabled !== true;
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export function AlumnoPagarOnline() {
     }
   }, [gatewayDisabled]);
 
-  if (isLoading) {
+  if (isLoading || terms.isPending) {
     return (
       <PageContainer className="max-w-lg">
         <Skeleton className="h-40" />
@@ -43,7 +45,7 @@ export function AlumnoPagarOnline() {
       </PageContainer>
     );
   }
-  if (gatewayDisabled) {
+  if (gatewayDisabled || isAcceptancePending(terms.data)) {
     return <Navigate to={`/alumno/pagos/${invoiceId}/seleccion`} replace />;
   }
   return <OnlinePaymentRedirect invoiceId={invoiceId} />;

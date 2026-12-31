@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,6 +6,8 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorDetalleCarrera } from './PreceptorDetalleCarrera';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 
@@ -61,7 +63,7 @@ describe('PreceptorDetalleCarrera', () => {
     expect(await screen.findByText('Faltan docentes asignados en tres comisiones de primer año')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Corregir y reenviar' }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/preceptor/oferta-academica/nuevo-ciclo?cicloId=15');
+    expect(screen.getByTestId('location')).toHaveTextContent('/oferta-academica/nuevo-ciclo?cicloId=15');
   });
 
   it('lets the preceptor continue building a draft cycle', async () => {
@@ -71,7 +73,7 @@ describe('PreceptorDetalleCarrera', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Continuar armado' }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/preceptor/oferta-academica/nuevo-ciclo?cicloId=15');
+    expect(screen.getByTestId('location')).toHaveTextContent('/oferta-academica/nuevo-ciclo?cicloId=15');
   });
 
   it('does not offer edition for a cycle already sent for approval', async () => {
@@ -90,6 +92,6 @@ describe('PreceptorDetalleCarrera', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Calendario' }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/preceptor/oferta-academica/calendario?termId=7');
+    expect(screen.getByTestId('location')).toHaveTextContent('/oferta-academica/calendario?termId=7');
   });
 });

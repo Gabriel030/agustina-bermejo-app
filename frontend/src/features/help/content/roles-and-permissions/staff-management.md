@@ -4,7 +4,7 @@ section: roles-and-permissions
 roles: [administrativo, subdirector, director]
 status: publicado
 screens: ["personal", "personal/:id"]
-last_review: 2026-12-29
+last_review: 2026-12-31
 ---
 
 ## Para qué sirve
@@ -52,7 +52,8 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 **Dar de baja**
 
 1. En el legajo de una persona activa, tocá «Dar de baja».
-2. Confirmá con «Confirmar baja».
+2. La ventana muestra las asignaciones docentes y preceptorías que tiene la persona. Es un aviso: no impide la baja.
+3. Confirmá con «Confirmar baja».
 
 **Reactivar**
 
@@ -69,11 +70,12 @@ Administrativo, Subdirector y Director. Cada uno gestiona roles distintos:
 - El Nombre, el Apellido y el Documento se cargan al dar de alta. «Editar datos» permite cambiar contacto y domicilio.
 - Dar de baja pasa a la persona a «Inactivo». Se puede reactivar más adelante.
 - No se puede resetear la contraseña si hay un cambio de email pendiente o reciente. Hay que esperar 24 horas.
-- La sección «Comisiones» del legajo todavía no está disponible.
+- La sección «Comisiones» del legajo muestra las comisiones, cohortes y cursos a cargo de la persona como docente o preceptor, en las pestañas «En curso» e «Historial».
+- Al quitar una preceptoría deja de figurar en el legajo, también entre las anteriores.
 
 - El primer Director no se da de alta acá: lo crea el Admin de plataforma desde «Primer director».
 
-> Pendiente de verificar: qué pasa con las comisiones y los pendientes de una persona al darla de baja.
+- La baja no reasigna las comisiones, actas ni mesas de la persona. Revisalas antes de confirmar.
 
 ## Qué pasa después
 

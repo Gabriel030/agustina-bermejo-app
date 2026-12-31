@@ -9,10 +9,10 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useAcademicManagementSummary } from '@/features/academic-structure/hooks/useAcademicManagementSummary';
 import { useMyModules } from '@/hooks/useMyModules';
-import { NuevaCohortDialog } from './NuevaCohortDialog';
+import { NuevaCohortSheet } from './NuevaCohortSheet';
 import { CohortProgramPickerDialog } from './CohortProgramPickerDialog';
 
-const BASE_PATH = '/administrativo/gestion-academica';
+const BASE_PATH = '/gestion-academica';
 const MAX_VISIBLE_ALERTS = 3;
 
 function SectionHeading({ id, className = '', children }) {
@@ -244,7 +244,7 @@ export function AcademicManagementHome({ onViewAllPublishedPrograms }) {
         }}
       />
       {canCreateCohort && (
-        <NuevaCohortDialog
+        <NuevaCohortSheet
           open={cohortProgramId !== null}
           onClose={() => setCohortProgramId(null)}
           programId={cohortProgramId}

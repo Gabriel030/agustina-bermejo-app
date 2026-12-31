@@ -1,12 +1,17 @@
 package com.red_escuela.backend.billing.pricing.service;
 
+import com.red_escuela.backend.billing.configuration.service.BillingActorResolver;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
+import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
 import com.red_escuela.backend.billing.pricing.domain.Price;
 import com.red_escuela.backend.billing.pricing.exception.PriceChangedConcurrentlyException;
+import com.red_escuela.backend.billing.pricing.policy.ChangePriceCommand;
 import com.red_escuela.backend.billing.pricing.policy.PriceVersionDraft;
 import com.red_escuela.backend.billing.pricing.repository.PriceRepository;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.domain.NonNegativeMoney;
+import com.red_escuela.backend.shared.module.BillingMode;
+import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import com.red_escuela.backend.shared.pricing.OfferingFee;
 import com.red_escuela.backend.shared.pricing.OfferingPriceCatalog;
 import com.red_escuela.backend.shared.pricing.OfferingReference;
@@ -18,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Service
 public class OfferingPriceCatalogService implements OfferingPriceCatalog {
@@ -25,28 +31,61 @@ public class OfferingPriceCatalogService implements OfferingPriceCatalog {
 
     private final PriceRepository priceRepository;
     private final PriceVersionPolicyEvaluator policyEvaluator;
+    private final BillingOperationPipeline pipeline;
+    private final ChangePriceOperation changePriceOperation;
+    private final BillingActorResolver actorResolver;
+    private final CurrentBillingModePort billingMode;
     private final Clock clock;
 
-    public OfferingPriceCatalogService(PriceRepository priceRepository, PriceVersionPolicyEvaluator policyEvaluator, Clock clock) {
+    public OfferingPriceCatalogService(PriceRepository priceRepository, PriceVersionPolicyEvaluator policyEvaluator, BillingOperationPipeline pipeline,
+                                       ChangePriceOperation changePriceOperation, BillingActorResolver actorResolver,
+                                       CurrentBillingModePort billingMode, Clock clock) {
         this.priceRepository = priceRepository;
         this.policyEvaluator = policyEvaluator;
+        this.pipeline = pipeline;
+        this.changePriceOperation = changePriceOperation;
+        this.actorResolver = actorResolver;
+        this.billingMode = billingMode;
         this.clock = clock;
     }
 
     @Override
     @Transactional
-    public void registerInitialOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, Long actorPersonId) {
-        FeeType feeType = FeeType.valueOf(fee.name());
-        Price price = findOrCreatePrice(offering, feeType, amount);
+    public void registerInitialOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, LocalDate requestedStart, Long actorPersonId) {
+        Price price = findOrCreatePrice(offering, FeeType.valueOf(fee.name()), amount);
+        if (publishesWithoutApproval()) {
+            publishPriceVersion(price, amount, actorPersonId, initialReason(fee), true);
+            return;
+        }
+        requestApproval(price, amount, Optional.ofNullable(requestedStart).orElseGet(() -> LocalDate.now(clock)), actorPersonId, initialReason(fee));
+    }
+
+    @Override
+    @Transactional
+    public void registerHistoricalOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, Long actorPersonId) {
+        Price price = findOrCreatePrice(offering, FeeType.valueOf(fee.name()), amount);
         publishPriceVersion(price, amount, actorPersonId, initialReason(fee), true);
     }
 
     @Override
     @Transactional
     public void adjustOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, Long actorPersonId) {
-        FeeType feeType = FeeType.valueOf(fee.name());
-        Price price = findOrCreatePrice(offering, feeType, amount);
+        Price price = findOrCreatePrice(offering, FeeType.valueOf(fee.name()), amount);
+        if (!publishesWithoutApproval() && price.findVersionEffectiveOn(LocalDate.now(clock)).isEmpty()) {
+            requestApproval(price, amount, LocalDate.now(clock), actorPersonId, adjustmentReason(fee));
+            return;
+        }
         publishPriceVersion(price, amount, actorPersonId, adjustmentReason(fee), false);
+    }
+
+    private boolean publishesWithoutApproval() {
+        return billingMode.currentMode() != BillingMode.FULL || actorResolver.currentActorAppliesPricingAndConfigurationWithoutApproval();
+    }
+
+    private void requestApproval(Price price, Money amount, LocalDate effectiveFrom, Long actorPersonId, String changeReason) {
+        Price saved = priceRepository.saveAndFlush(price);
+        pipeline.runOperation(changePriceOperation, new ChangePriceCommand(saved.getId(), NonNegativeMoney.of(amount), null, effectiveFrom,
+                changeReason, actorPersonId, false));
     }
 
     private void publishPriceVersion(Price price, Money amount, Long actorPersonId, String changeReason, boolean initialVersion) {

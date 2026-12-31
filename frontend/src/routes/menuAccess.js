@@ -2,6 +2,7 @@ import { roleRoutesFor } from '@/routes/featureRoutes';
 import { isBillingPath, isCrmPath } from '@/routes/moduleGating';
 import { isScreenGranted } from '@/routes/permissionGating';
 import { pageLabels } from '@/routes/roleMenu';
+import { rolePrefix } from '@/lib/appPaths';
 
 const PAGE_LABELS = pageLabels();
 
@@ -20,13 +21,14 @@ export function firstRealPage(role, pages) {
 }
 
 function slugOf(role, item) {
-  const prefix = `/${role}/`;
+  const prefix = `${rolePrefix(role)}/`;
   return item.to.startsWith(prefix) ? item.to.slice(prefix.length).split('?')[0] : null;
 }
 
 export function visibleMenuItems(role, items, { billingEnabled = true, crmEnabled = true, permissionCodes = null } = {}) {
   return items.filter((item) => {
     const slug = slugOf(role, item);
+    if (permissionCodes != null && item.menuPermission && !permissionCodes.has(item.menuPermission)) return false;
     if (slug === null) return true;
     if (!hasRealScreen(role, slug)) return false;
     if (permissionCodes != null && !isScreenGranted(role, slug, permissionCodes)) return false;
