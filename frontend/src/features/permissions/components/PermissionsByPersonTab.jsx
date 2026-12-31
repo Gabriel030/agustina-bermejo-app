@@ -9,14 +9,14 @@ import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useStaffDirectory } from '@/features/permissions/hooks/useStaffDirectory';
-import { DIRECTOR_ROLE, roleLabel } from '@/features/permissions/lib/permissionGrid';
-import { staffFullName } from '@/features/permissions/lib/roleChange';
+import { DIRECTOR_ROLE } from '@/features/permissions/lib/permissionGrid';
+import { staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
 
 const ROW_BUTTON = 'min-h-11 md:min-h-8';
 const DIRECTOR_LOCK_TOOLTIP = 'El rol del ADMIN no se puede cambiar.';
 
 function PersonRowActions({ person, editable, onChangeRole, onViewPermissions }) {
-  const locked = person.role === DIRECTOR_ROLE;
+  const locked = person.roles.includes(DIRECTOR_ROLE);
   return (
     <div className="flex flex-wrap items-center gap-2">
       {editable &&
@@ -77,7 +77,7 @@ export function PermissionsByPersonTab({ editable, onChangeRole, onViewPermissio
               <span className="text-size-12 text-ink-faint">DNI {person.dni}</span>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <StatusPill tone="neutral">{roleLabel(person.role)}</StatusPill>
+              <StatusPill tone="neutral">{staffRolesLabel(person.roles)}</StatusPill>
               <PersonRowActions person={person} editable={editable} onChangeRole={onChangeRole} onViewPermissions={onViewPermissions} />
             </div>
           </li>

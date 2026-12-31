@@ -38,38 +38,39 @@ public class StaffRoleChangeImpactReader {
     }
 
     @Transactional(readOnly = true)
-    public StaffRoleChangeImpactResponse read(String fromRole, String toRole, Long personId) {
-        requireStaffRole(fromRole);
-        requireStaffRole(toRole);
-        Set<Long> fromIds = grantedPermissionIds(fromRole);
-        Set<Long> toIds = grantedPermissionIds(toRole);
+    public StaffRoleChangeImpactResponse read(List<String> fromRoles, List<String> toRoles, Long personId) {
+        List<Role> from = fromRoles.stream().distinct().map(this::requireStaffRole).toList();
+        List<Role> to = toRoles.stream().distinct().map(this::requireStaffRole).toList();
+        Set<Long> fromIds = grantedPermissionIds(from);
+        Set<Long> toIds = grantedPermissionIds(to);
         List<PermissionResponse> gained = permissionsOf(toIds, fromIds);
         List<PermissionResponse> lost = permissionsOf(fromIds, toIds);
-        List<TeachingAssignmentView> assignments = teachingAssignmentsOf(fromRole, personId);
+        List<TeachingAssignmentView> assignments = teachingAssignmentsOf(from, to, personId);
         List<StaffTeachingAssignmentResponse> shortList = assignments.stream()
                 .limit(SHORT_LIST_SIZE)
                 .map(assignment -> new StaffTeachingAssignmentResponse(assignment.kind(), assignment.referenceId(),
                         assignment.label()))
                 .toList();
-        return new StaffRoleChangeImpactResponse(fromRole, toRole, gained, lost, assignments.size(), shortList);
+        return new StaffRoleChangeImpactResponse(from.stream().map(Role::getName).toList(),
+                to.stream().map(Role::getName).toList(), gained, lost, assignments.size(), shortList);
     }
 
-    private List<TeachingAssignmentView> teachingAssignmentsOf(String fromRole, Long personId) {
-        if (personId == null || !roleRepository.findByName(fromRole).map(Role::isTeaches).orElse(false)) {
+    private List<TeachingAssignmentView> teachingAssignmentsOf(List<Role> from, List<Role> to, Long personId) {
+        if (personId == null || from.stream().noneMatch(Role::isTeaches) || to.stream().anyMatch(Role::isTeaches)) {
             return List.of();
         }
         return staffTeachingAssignmentsReader.readActiveAssignments(personId);
     }
 
-    private void requireStaffRole(String role) {
-        boolean assignableStaff = roleRepository.findByName(role).map(Role::isAssignableStaff).orElse(false);
-        if (!assignableStaff) {
-            throw new InvalidStaffRoleException(role);
-        }
+    private Role requireStaffRole(String name) {
+        return roleRepository.findByName(name)
+                .filter(Role::isAssignableStaff)
+                .orElseThrow(() -> new InvalidStaffRoleException(name));
     }
 
-    private Set<Long> grantedPermissionIds(String role) {
-        return rolePermissionRepository.findByRole(role).stream()
+    private Set<Long> grantedPermissionIds(List<Role> roles) {
+        return roles.stream()
+                .flatMap(role -> rolePermissionRepository.findByRole(role.getName()).stream())
                 .map(RolePermission::getPermissionId)
                 .collect(Collectors.toSet());
     }

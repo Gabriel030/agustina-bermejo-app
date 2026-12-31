@@ -1,5 +1,8 @@
 package com.red_escuela.backend.notification.specialist;
 
+import com.red_escuela.backend.billing.api.ReminderPolicyEmailSettingsQuery;
+import com.red_escuela.backend.notification.delivery.domain.EmailDispatchWindow;
+import com.red_escuela.backend.notification.delivery.domain.ScopedDispatchSettings;
 import com.red_escuela.backend.billing.api.CollectionReminderApplicabilityQuery;
 import com.red_escuela.backend.billing.api.CollectionReminderEmailsQuery;
 import com.red_escuela.backend.billing.api.StoredReminderEmails;
@@ -30,9 +33,12 @@ public class CollectionReminderEmailDispatchSource implements EmailDispatchSourc
     private final CollectionReminderEmailsQuery emailsQuery;
     private final NotificationPreferenceFinder preferenceQuery;
     private final CollectionReminderMessageComposer composer;
+    private final ReminderPolicyEmailSettingsQuery policySettingsQuery;
 
     public CollectionReminderEmailDispatchSource(CollectionReminderApplicabilityQuery applicabilityQuery, CollectionReminderEmailsQuery emailsQuery,
-                                                 NotificationPreferenceFinder preferenceQuery, CollectionReminderMessageComposer composer) {
+                                                 NotificationPreferenceFinder preferenceQuery, CollectionReminderMessageComposer composer,
+                                                 ReminderPolicyEmailSettingsQuery policySettingsQuery) {
+        this.policySettingsQuery = policySettingsQuery;
         this.applicabilityQuery = applicabilityQuery;
         this.emailsQuery = emailsQuery;
         this.preferenceQuery = preferenceQuery;
@@ -47,6 +53,14 @@ public class CollectionReminderEmailDispatchSource implements EmailDispatchSourc
         return storedMessageOf(delivery)
                 .map(stored -> applicabilityQuery.isStillApplicable(delivery.getRelatedEntityId(), date, highlightedInvoiceIdsOf(stored.message())))
                 .orElseGet(() -> applicabilityQuery.isStillApplicable(delivery.getRelatedEntityId(), date));
+    }
+
+    @Override
+    public Optional<ScopedDispatchSettings> scopedSettingsOf(NotificationDelivery delivery, LocalDate date) {
+        return storedMessageOf(delivery)
+                .flatMap(stored -> policySettingsQuery.settingsForInvoices(stored.message().lines().stream().map(PlannedReminderLine::invoiceId).toList(), date))
+                .map(settings -> new ScopedDispatchSettings(new EmailDispatchWindow(settings.windowStart(), settings.windowEnd()),
+                        settings.dailyCapScope(), settings.dailyCap()));
     }
 
     @Override

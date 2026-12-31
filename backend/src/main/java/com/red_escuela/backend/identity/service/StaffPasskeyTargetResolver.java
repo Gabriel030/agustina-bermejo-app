@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.service;
 
+import java.util.List;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
@@ -25,11 +26,11 @@ public class StaffPasskeyTargetResolver {
     public Long resolveManageablePersonId(Long staffId) {
         passkeySettings.requireEnabled();
         Person person = personRepository.findById(staffId).orElseThrow(() -> new PersonNotFoundException(staffId));
-        String staffRole = staffRoleAssignmentPolicy.resolveStaffRole(person);
-        if (staffRole == null) {
+        List<String> staffRoles = staffRoleAssignmentPolicy.resolveStaffRoles(person);
+        if (staffRoles.isEmpty()) {
             throw new PersonNotFoundException(staffId);
         }
-        staffRoleAssignmentPolicy.requireCanAssign(staffRole);
+        staffRoleAssignmentPolicy.requireCanAssignAll(staffRoles);
         return person.getId();
     }
 }

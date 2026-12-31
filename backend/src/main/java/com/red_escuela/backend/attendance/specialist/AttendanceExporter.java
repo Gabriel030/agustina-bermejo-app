@@ -4,6 +4,7 @@ import com.red_escuela.backend.attendance.dto.AttendanceHistoryResponse;
 import com.red_escuela.backend.attendance.dto.ExportedAttendanceFile;
 import com.red_escuela.backend.attendance.dto.RosterEntryResponse;
 import com.red_escuela.backend.attendance.api.AttendancePercentFormat;
+import com.red_escuela.backend.shared.export.ExportPersonalDataVisibility;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -33,13 +34,16 @@ public class AttendanceExporter {
     private final AttendanceSectionAccessChecker sectionAccess;
     private final AttendanceHistoryBuilder historyBuilder;
     private final SectionRosterBuilder rosterBuilder;
+    private final ExportPersonalDataVisibility exportPersonalDataVisibility;
 
     public AttendanceExporter(AttendanceSectionAccessChecker sectionAccess,
-                                    AttendanceHistoryBuilder historyBuilder,
-                                    SectionRosterBuilder rosterBuilder) {
+                              AttendanceHistoryBuilder historyBuilder,
+                              SectionRosterBuilder rosterBuilder,
+                              ExportPersonalDataVisibility exportPersonalDataVisibility) {
         this.sectionAccess = sectionAccess;
         this.historyBuilder = historyBuilder;
         this.rosterBuilder = rosterBuilder;
+        this.exportPersonalDataVisibility = exportPersonalDataVisibility;
     }
 
     public ExportedAttendanceFile exportProgramSection(
@@ -143,17 +147,30 @@ public class AttendanceExporter {
     }
 
     private Table reportTable(List<RosterEntryResponse> report) {
-        List<String> headers = List.of("Alumno", "DNI", "Intento", "Cohorte", "Inasistencias", "Por justificar", "% Inasistencia", "% Asistencia");
+        boolean includePersonalData = exportPersonalDataVisibility.currentActorSeesPersonalData();
+        List<String> headers = new ArrayList<>(List.of("Alumno"));
+        if (includePersonalData) {
+            headers.add("DNI");
+        }
+        headers.addAll(List.of("Intento", "Cohorte", "Inasistencias", "Por justificar", "% Inasistencia", "% Asistencia"));
         List<List<String>> rows = report.stream()
-                .map(entry -> List.of(
-                        entry.studentName(), entry.dni() == null ? "-" : entry.dni(),
-                        attemptOf(entry), cohortOf(entry),
-                        String.valueOf(entry.absenceCount()),
-                        String.valueOf(entry.pendingJustificationAbsences()),
-                        AttendancePercentFormat.absence(entry.absencePercent(), entry.maxAbsenceRate(), entry.atRisk()),
-                        AttendancePercentFormat.plain(entry.attendancePercent())))
+                .map(entry -> reportRow(entry, includePersonalData))
                 .toList();
         return new Table("Reporte de inasistencias", headers, rows);
+    }
+
+    private List<String> reportRow(RosterEntryResponse entry, boolean includePersonalData) {
+        List<String> values = new ArrayList<>(List.of(entry.studentName()));
+        if (includePersonalData) {
+            values.add(entry.dni() == null ? "-" : entry.dni());
+        }
+        values.addAll(List.of(
+                attemptOf(entry), cohortOf(entry),
+                String.valueOf(entry.absenceCount()),
+                String.valueOf(entry.pendingJustificationAbsences()),
+                AttendancePercentFormat.absence(entry.absencePercent(), entry.maxAbsenceRate(), entry.atRisk()),
+                AttendancePercentFormat.plain(entry.attendancePercent())));
+        return values;
     }
 
     private ExportedAttendanceFile generate(Table table, String scope, String format) {

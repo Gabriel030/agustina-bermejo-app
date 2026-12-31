@@ -16,7 +16,7 @@ import { messageForAuthError } from '@/features/identity/lib/loginErrors';
 import { useCurrentLegalDocuments } from '@/features/identity/hooks/useLegal';
 import { isMinorOn, formatLegalDate } from '@/features/identity/lib/legalDocuments';
 
-const LEGAL_CODES = ['LEGAL_ACCEPTANCE_REQUIRED', 'BIRTH_DATE_REQUIRED', 'MINOR_GUARDIAN_REQUIRED'];
+const LEGAL_CODES = ['LEGAL_ACCEPTANCE_REQUIRED', 'BIRTH_DATE_REQUIRED', 'MINOR_GUARDIAN_REQUIRED', 'GUARDIAN_EMAIL_SAME_AS_STUDENT'];
 
 const PASSWORD_MIN_LENGTH = 8;
 // Mismo criterio que auth.password.require-letter-and-digit/require-uppercase del

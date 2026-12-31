@@ -18,6 +18,7 @@ import java.util.TreeSet;
 public class InvoiceAllocationQueryService {
 
     private final InvoiceRepository invoiceRepository;
+    private final InvoicesAwaitingWithdrawalAnnulment awaitingWithdrawalAnnulment;
 
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Invoice> listOpenInvoicesOfAccount(Long studentCurrentAccountId) {
@@ -26,10 +27,12 @@ public class InvoiceAllocationQueryService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Invoice> listInvoicesAllocatableToAccountCredit(Long studentCurrentAccountId, Set<Long> underReviewInvoiceIdsThatMayBePaid) {
-        return invoiceRepository.findOpenIssuedInvoicesByAccountOrderedForAllocation(studentCurrentAccountId).stream()
+        List<Invoice> open = invoiceRepository.findOpenIssuedInvoicesByAccountOrderedForAllocation(studentCurrentAccountId).stream()
                 .filter(invoice -> invoice.getPaymentStatus() != InvoicePaymentStatus.PAYMENT_UNDER_REVIEW
                         || underReviewInvoiceIdsThatMayBePaid.contains(invoice.getId()))
                 .toList();
+        Set<Long> awaitingAnnulment = awaitingWithdrawalAnnulment.findInvoiceIdsAwaitingWithdrawalAnnulment(open);
+        return open.stream().filter(invoice -> !awaitingAnnulment.contains(invoice.getId())).toList();
     }
 
     @Transactional(readOnly = true)

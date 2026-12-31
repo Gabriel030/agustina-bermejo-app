@@ -15,6 +15,6 @@ public class UpdateStaffService implements UpdateStaffUseCase {
     @Override
     public StaffUseCaseResult update(UpdateStaffCommand command) {
         UpdatedStaff updated = updateStaffTransaction.update(command.personId(), command.request());
-        return new StaffUseCaseResult(updated.person(), updated.role());
+        return new StaffUseCaseResult(updated.person(), updated.roles());
     }
 }
