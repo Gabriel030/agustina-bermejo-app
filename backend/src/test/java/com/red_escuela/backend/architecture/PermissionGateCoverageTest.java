@@ -274,6 +274,8 @@ class PermissionGateCoverageTest {
             "MeDebtBlockExceptionRequestController#requestException",
             "MeDebtBlockExceptionRequestController#requestState",
             "MeInvoiceController#priceBreakdown",
+            "MeCourseUpfrontTermsController#courseUpfrontTerms",
+            "MeCourseUpfrontTermsController#acceptCourseUpfrontTerms",
             "MeInvoiceController#createMpPreference",
             "MeInvoiceController#uploadReceipt",
             "MeInvoiceController#myReceipts",

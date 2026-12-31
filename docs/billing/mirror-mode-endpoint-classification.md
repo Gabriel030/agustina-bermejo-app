@@ -121,6 +121,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | MeInvoiceController | uploadReceipt | POST | `/me/invoices/{id}/bank-transfer-receipts` | WRITE | Genera la preferencia de pago de Mercado Pago o carga un comprobante: inicia un cobro |
 | MeInvoiceController | createMpPreference | POST | `/me/invoices/{id}/mp-preference` | WRITE | Genera la preferencia de pago de Mercado Pago o carga un comprobante: inicia un cobro |
 | MeInvoiceController | priceBreakdown | GET | `/me/invoices/{id}/price-breakdown` | READ | Lectura |
+| MeCourseUpfrontTermsController | courseUpfrontTerms | GET | `/me/invoices/{id}/course-upfront-terms` | READ | Lectura |
+| MeCourseUpfrontTermsController | acceptCourseUpfrontTerms | POST | `/me/invoices/{id}/course-upfront-terms` | WRITE | Escritura |
 | MeInvoiceController | myProgramInstallments | GET | `/me/program-enrollments/{id}/invoices` | READ | Lectura |
 | MonthlyInvoiceRunController | list | GET | `/monthly-invoice-runs` | READ | Lectura |
 | MonthlyInvoiceRunController | find | GET | `/monthly-invoice-runs/{monthlyRunId}` | READ | Lectura |

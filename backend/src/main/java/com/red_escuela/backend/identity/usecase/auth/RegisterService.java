@@ -23,7 +23,7 @@ public class RegisterService implements RegisterUseCase {
 
     @Override
     public AuthTokens register(RegisterRequest request) {
-        legalRegistrationCompleter.requireValid(request);
+        legalRegistrationCompleter.requireValid(request, request.email());
         passwordPolicyValidator.validate(request.password());
         return studentRegistrationTransaction.register(request);
     }
