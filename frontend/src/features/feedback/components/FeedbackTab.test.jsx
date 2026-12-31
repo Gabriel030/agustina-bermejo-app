@@ -7,7 +7,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { server } from '@/test/mocks/server';
 import { feedbackConfigDisabledHandler } from '@/test/mocks/feedbackHandlers';
 import { Toaster } from '@/components/ui/toaster';
-import { DirectorLayout } from '@/layouts/DirectorLayout';
+import { StaffLayout } from '@/layouts/StaffLayout';
 import { PlatformLayout } from '@/layouts/PlatformLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -48,7 +48,7 @@ describe('FeedbackTab', () => {
   it('rendersInsideRoleShellAndNotInPublicLayout', async () => {
     renderWithProviders(
       <ThemeProvider>
-        <DirectorLayout />
+        <StaffLayout role="director" />
       </ThemeProvider>,
       { route: '/director/inicio' },
     );
@@ -115,7 +115,7 @@ describe('FeedbackTab', () => {
   it('reservesRailWidthSoItNeverCoversContent', async () => {
     renderWithProviders(
       <ThemeProvider>
-        <DirectorLayout />
+        <StaffLayout role="director" />
       </ThemeProvider>,
       { route: '/director/inicio' },
     );

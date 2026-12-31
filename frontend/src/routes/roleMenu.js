@@ -1,5 +1,6 @@
 import { Inbox, Target, DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, LogOut, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign, Percent } from 'lucide-react';
 import { appPath, rolePrefix } from '@/lib/appPaths';
+import { roleRoutesFor } from '@/routes/featureRoutes';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -12,7 +13,7 @@ const calendar = { slug: 'calendario', label: 'Calendario', icon: CalendarDays }
 const aulas = { slug: 'aulas', label: 'Aulas', icon: DoorOpen };
 const periodos = { slug: 'periodos', label: 'Períodos', icon: CalendarRange };
 const holidays = { slug: 'feriados', label: 'Feriados', icon: CalendarDays };
-const academicManagement = { slug: 'gestion-academica', label: 'Carreras y materias', icon: BookOpen };
+const academicManagement = { slug: 'gestion-academica', label: 'Carreras y materias', icon: BookOpen, menuPermission: 'menu.show_academic_management' };
 const billingItems = [
   { slug: 'facturacion', label: 'Estados de cuenta', icon: Receipt },
   { slug: 'descuentos', label: 'Descuentos', icon: Tag },
@@ -29,8 +30,8 @@ const paymentMethods = { slug: 'medios-de-pago', label: 'Medios de pago', icon: 
 const annualTerms = { slug: 'terminos-del-pago-anual', label: 'Términos del pago anual', icon: ScrollText };
 const financial = { slug: 'financiero', label: 'Balance financiero', icon: BarChart2 };
 const certificates = { slug: 'constancias', label: 'Constancias', icon: FileText };
-const debtExceptionCertificates = { slug: 'constancias-por-excepcion', label: 'Constancia por excepción de deuda', icon: FileKey };
-const enrollmentApplications = { slug: 'solicitudes-de-ingreso', label: 'Solicitudes de ingreso', icon: UserPlus };
+const debtExceptionCertificates = { slug: 'constancias-por-excepcion', label: 'Constancia por excepción de deuda', icon: FileKey, menuPermission: 'menu.show_debt_exception_certificates' };
+const enrollmentApplications = { slug: 'solicitudes-de-ingreso', label: 'Solicitudes de ingreso', icon: UserPlus, menuPermission: 'menu.show_enrollment_applications' };
 const shifts = { slug: 'turnos', label: 'Turnos de cursada', icon: Clock };
 const informativeSessionsManagement = { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: CalendarClock };
 const crmSummary = { slug: 'crm/resumen', label: 'Resumen', icon: BarChart2 };
@@ -44,16 +45,16 @@ const crmBudget = { slug: 'crm/presupuesto', label: 'Presupuesto de descuentos',
 const crmCollection = { slug: 'crm/cobranza', label: 'Cobranza', icon: CircleDollarSign };
 const waitlists = { slug: 'inscripciones/listas-de-espera', label: 'Listas de espera', icon: ListOrdered };
 const courseWithdrawals = { slug: 'inscripciones/bajas-de-curso', label: 'Bajas de curso', icon: LogOut };
-const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos por verificar', icon: ShieldCheck };
+const graduationVerification = { slug: 'egresos-por-verificar', label: 'Egresos por verificar', icon: ShieldCheck, menuPermission: 'menu.show_graduation_verification' };
 const graduationCertificates = { slug: 'egresos', label: 'Egresos', icon: GraduationCap };
 const certificateTemplate = { slug: 'plantilla-de-certificados', label: 'Plantilla de certificados', icon: FileSignature };
 const graduationSignatories = { slug: 'firmantes', label: 'Firmantes', icon: PenLine };
 const reports = { slug: 'reportes', label: 'Reportes', icon: FileChartColumn };
-const academicOffering = { slug: 'oferta-academica', label: 'Ciclos y comisiones', icon: BookMarked };
+const academicOffering = { slug: 'oferta-academica', label: 'Ciclos y comisiones', icon: BookMarked, menuPermission: 'menu.show_course_offering' };
 const closures = { slug: 'cierres-de-comision', label: 'Cierres de comisión', icon: FileSignature };
 const examBoards = { slug: 'mesas-de-examen', label: 'Mesas de examen (finales)', icon: FileCheck2 };
-const approvalRules = { slug: 'reglas-de-aprobacion', label: 'Reglas de aprobación', icon: ListChecks };
-const preceptorCoverage = { slug: 'preceptores', label: 'Cobertura de preceptores', icon: UserRoundCheck };
+const approvalRules = { slug: 'reglas-de-aprobacion', label: 'Reglas de aprobación', icon: ListChecks, menuPermission: 'menu.show_approval_rules' };
+const preceptorCoverage = { slug: 'preceptores', label: 'Cobertura de preceptores', icon: UserRoundCheck, menuPermission: 'menu.show_preceptor_coverage' };
 const broadcasts = { slug: 'comunicaciones', label: 'Comunicaciones', icon: Megaphone };
 const invitations = { slug: 'invitaciones', label: 'Invitaciones para activar la cuenta', icon: MailPlus };
 const audit = { slug: 'auditoria', label: 'Auditoría', icon: History };
@@ -62,9 +63,11 @@ const backups = { slug: 'backups', label: 'Backups', icon: DatabaseBackup };
 const news = { slug: 'gestion-de-novedades', label: 'Novedades para alumnos', icon: Newspaper };
 const approvals = { slug: 'aprobaciones', label: 'Aprobaciones', icon: CheckCircle2 };
 
-const administrativeMenu = [
+const STAFF_MENU = [
   inicio,
   calendar,
+  { slug: 'mis-comisiones', label: 'Mis comisiones', icon: ClipboardList, menuPermission: 'menu.show_my_sections' },
+  { slug: 'tomar-asistencia', label: 'Tomar asistencia', icon: CalendarCheck, menuPermission: 'menu.show_take_attendance' },
   alumnos,
   personal,
   enrollmentApplications,
@@ -79,6 +82,8 @@ const administrativeMenu = [
   crmCampaigns,
   crmBudget,
   crmCollection,
+  informativeSessionsManagement,
+  academicOffering,
   examBoards,
   closures,
   invoicing,
@@ -87,6 +92,8 @@ const administrativeMenu = [
   prices,
   reminders,
   paymentMethods,
+  debtBlock,
+  annualTerms,
   runs,
   monthlyRun,
   approvals,
@@ -101,137 +108,57 @@ const administrativeMenu = [
   solicitudes,
   atRiskAttendance,
   cohortRetention,
+  combinedRisk,
   academicManagement,
+  { slug: 'esquemas-evaluacion', label: 'Esquemas de evaluación', icon: ClipboardCheck, menuPermission: 'menu.show_evaluation_schemes' },
+  approvalRules,
   preceptorCoverage,
+  { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal, menuPermission: 'menu.show_institute_settings' },
+  { slug: 'configuracion-de-asistencia', label: 'Configuración de asistencia', icon: ListChecks },
+  { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
   aulas,
   periodos,
   holidays,
+  shifts,
   broadcasts,
   invitations,
   news,
+  { slug: 'importacion-inicial', label: 'Importar alumnos', icon: Upload },
+  audit,
+  permissions,
+  backups,
 ];
 
-export const ROLE_MENU = {
-  alumno: [
-    inicio,
-    calendar,
-    { slug: 'mis-cursos', label: 'Mis comisiones y notas', icon: BookOpen },
-    { slug: 'mis-carreras', label: 'Mis carreras y notas', icon: GraduationCap },
-    { to: '/alumno/mis-carreras?tab=mesas-de-examen', label: 'Mesas de examen (finales)', icon: FileCheck2 },
-    { slug: 'mis-certificados', label: 'Mis certificados', icon: Award },
-    { slug: 'pagos', label: 'Pagos', icon: CreditCard },
-    { to: '/catalogo', label: 'Carreras y cursos disponibles', icon: LayoutGrid },
-    { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: Megaphone },
-  ],
-  docente: [
-    inicio,
-    calendar,
-    { slug: 'mis-comisiones', label: 'Mis comisiones', icon: ClipboardList },
-    { slug: 'tomar-asistencia', label: 'Tomar asistencia', icon: CalendarCheck },
-    examBoards,
-  ],
-  preceptor: [
-    inicio,
-    calendar,
-    alumnos,
-    enrollmentApplications,
-    waitlists,
-  courseWithdrawals,
-    crmSummary,
-    crmBoard,
-    crmProspects,
-    crmMyTasks,
-    crmContacts,
-    crmOffers,
-    crmBudget,
-    informativeSessionsManagement,
-    academicOffering,
-    examBoards,
-    solicitudes,
-    atRiskAttendance,
-    aulas,
-    periodos,
-  ],
-  administrativo: administrativeMenu,
-  subdirector: [
-    ...administrativeMenu
-      .filter((entry) => entry !== debtExceptionCertificates && entry !== preceptorCoverage)
-      .flatMap((entry) => (entry === cohortRetention ? [entry, combinedRisk] : [entry])),
-    approvalRules,
-    permissions,
-  ],
-  director: [
-    inicio,
-    calendar,
-    alumnos,
-    waitlists,
-  courseWithdrawals,
-    crmSummary,
-    crmBoard,
-    crmProspects,
-    crmMyTasks,
-    crmContacts,
-    crmOffers,
-    crmCampaigns,
-    crmBudget,
-    crmCollection,
-    informativeSessionsManagement,
-    broadcasts,
-    invitations,
-    academicOffering,
-    personal,
-    approvals,
-    graduationCertificates,
-    certificateTemplate,
-    graduationSignatories,
-    academicManagement,
-    { slug: 'esquemas-evaluacion', label: 'Esquemas de evaluación', icon: ClipboardCheck },
-    approvalRules,
-    examBoards,
-    closures,
-    solicitudes,
-    atRiskAttendance,
-    cohortRetention,
-    combinedRisk,
-    preceptorCoverage,
-    { slug: 'ajustes-del-instituto', label: 'Ajustes del instituto', icon: SlidersHorizontal },
-    { slug: 'configuracion-de-asistencia', label: 'Configuración de asistencia', icon: ListChecks },
-    { slug: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
-    news,
-    { slug: 'importacion-inicial', label: 'Importar alumnos', icon: Upload },
-    audit,
-    permissions,
-    backups,
-    invoicing,
-    feeSimulator,
-    discounts,
-    prices,
-    reminders,
-    paymentMethods,
-    debtBlock,
-    annualTerms,
-    runs,
-    monthlyRun,
-    financial,
-    certificates,
-    debtExceptionCertificates,
-    reports,
-    aulas,
-    periodos,
-    holidays,
-    shifts,
-  ],
-  platform_admin: [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, feedbackInbox, { slug: 'primer-director', label: 'Primer director', icon: UserPlus, hidden: true }, audit, backups],
-};
+const STUDENT_MENU = [
+  inicio,
+  calendar,
+  { slug: 'mis-cursos', label: 'Mis comisiones y notas', icon: BookOpen },
+  { slug: 'mis-carreras', label: 'Mis carreras y notas', icon: GraduationCap },
+  { to: '/alumno/mis-carreras?tab=mesas-de-examen', label: 'Mesas de examen (finales)', icon: FileCheck2 },
+  { slug: 'mis-certificados', label: 'Mis certificados', icon: Award },
+  { slug: 'pagos', label: 'Pagos', icon: CreditCard },
+  { to: '/catalogo', label: 'Carreras y cursos disponibles', icon: LayoutGrid },
+  { slug: 'reuniones-informativas', label: 'Reuniones informativas', icon: Megaphone },
+];
+
+const PLATFORM_MENU = [{ ...inicio, hidden: true }, { slug: 'institutos', label: 'Institutos', icon: Building2 }, { slug: 'modulos', label: 'Módulos', icon: Puzzle }, feedbackInbox, { slug: 'primer-director', label: 'Primer director', icon: UserPlus, hidden: true }, audit, backups];
+
+const OWN_MENUS = { alumno: STUDENT_MENU, platform_admin: PLATFORM_MENU };
+
+function entriesFor(role) {
+  if (OWN_MENUS[role]) return OWN_MENUS[role];
+  const mounted = new Set(roleRoutesFor(role).map((route) => route.path));
+  return STAFF_MENU.filter((entry) => mounted.has(entry.slug));
+}
 
 export function pagesFor(role) {
-  return ROLE_MENU[role].filter((entry) => entry.slug).map((entry) => entry.slug);
+  return entriesFor(role).filter((entry) => entry.slug).map((entry) => entry.slug);
 }
 
 export function menuItemsFor(role) {
-  return ROLE_MENU[role]
+  return entriesFor(role)
     .filter((entry) => !entry.hidden)
-    .map(({ slug, to, label, icon }) => ({ to: to ?? appPath(role, slug), label, icon }));
+    .map(({ slug, to, label, icon, menuPermission }) => ({ to: to ?? appPath(role, slug), label, icon, ...(menuPermission && { menuPermission }) }));
 }
 
 const SECTION_LABELS_MIN_ITEMS = 5;
@@ -277,7 +204,7 @@ const MENU_GROUPS = {
       label: 'Ingreso',
       sections: [
         { id: 'requests', label: 'Solicitudes y espera', slugs: ['solicitudes-de-ingreso', 'inscripciones/listas-de-espera', 'inscripciones/bajas-de-curso', 'reuniones-informativas'] },
-        { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/ofertas', 'crm/presupuesto'] },
+        { id: 'crm', label: 'Interesados (CRM)', slugs: ['crm/mis-tareas', 'crm/interesados', 'crm/resumen', 'crm/tablero', 'crm/contactos', 'crm/ofertas', 'crm/campanias', 'crm/presupuesto', 'crm/cobranza'] },
       ],
     },
     {
@@ -456,6 +383,6 @@ export function groupMenuItems(role, items) {
 
 export function pageLabels() {
   return Object.fromEntries(
-    Object.values(ROLE_MENU).flat().filter((entry) => entry.slug).map((entry) => [entry.slug, entry.label]),
+    [...STAFF_MENU, ...STUDENT_MENU, ...PLATFORM_MENU].filter((entry) => entry.slug).map((entry) => [entry.slug, entry.label]),
   );
 }
