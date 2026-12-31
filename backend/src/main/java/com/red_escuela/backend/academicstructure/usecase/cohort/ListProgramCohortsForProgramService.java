@@ -1,7 +1,7 @@
-package com.red_escuela.backend.billing.usecase.cohort;
+package com.red_escuela.backend.academicstructure.usecase.cohort;
 
-import com.red_escuela.backend.billing.cohort.service.ProgramCohortCatalog;
-import com.red_escuela.backend.billing.dto.ProgramCohortCatalogResponse;
+import com.red_escuela.backend.academicstructure.service.ProgramCohortCatalog;
+import com.red_escuela.backend.academicstructure.dto.ProgramCohortCatalogResponse;
 import com.red_escuela.backend.shared.UseCase;
 
 import java.util.List;

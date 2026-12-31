@@ -9,6 +9,8 @@ import com.red_escuela.backend.academicstructure.dto.CycleSectionResponse;
 import com.red_escuela.backend.academicstructure.dto.ModifySectionRequest;
 import com.red_escuela.backend.academicstructure.dto.RejectCycleRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateAcademicOfferingCycleRequest;
+import com.red_escuela.backend.academicstructure.dto.UpdateCoursePeriodRequest;
+import com.red_escuela.backend.academicstructure.usecase.cycle.ChangeCoursePeriodUseCase;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.usecase.cycle.ApproveCycleUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cycle.ApproveSectionModificationUseCase;
@@ -58,6 +60,8 @@ public class AcademicOfferingCycleController {
     private final ChangeAcademicOfferingCycleTermUseCase changeCycleTerm;
     private final DeleteAcademicOfferingCycleUseCase deleteCycle;
 
+    private final ChangeCoursePeriodUseCase changeCoursePeriod;
+
     public AcademicOfferingCycleController(
             CreateAcademicOfferingCycleUseCase createCycle,
             ListAcademicOfferingCyclesUseCase listCycles,
@@ -72,7 +76,8 @@ public class AcademicOfferingCycleController {
             GetAcademicOfferingCycleUseCase getCycle,
             GetCycleConflictsUseCase getCycleConflicts,
             ChangeAcademicOfferingCycleTermUseCase changeCycleTerm,
-            DeleteAcademicOfferingCycleUseCase deleteCycle
+            DeleteAcademicOfferingCycleUseCase deleteCycle,
+            ChangeCoursePeriodUseCase changeCoursePeriod
     ) {
         this.createCycle = createCycle;
         this.listCycles = listCycles;
@@ -88,6 +93,7 @@ public class AcademicOfferingCycleController {
         this.getCycleConflicts = getCycleConflicts;
         this.changeCycleTerm = changeCycleTerm;
         this.deleteCycle = deleteCycle;
+        this.changeCoursePeriod = changeCoursePeriod;
     }
 
     @PostMapping("/academic-offering-cycles")
@@ -101,6 +107,12 @@ public class AcademicOfferingCycleController {
     @RequiresPermission(code = "academicstructure.manage_offering_cycle")
     public AcademicOfferingCycleResponse changeTerm(@PathVariable Long id, @Valid @RequestBody UpdateAcademicOfferingCycleRequest request) {
         return changeCycleTerm.change(id, request);
+    }
+
+    @PutMapping("/academic-offering-cycles/{id}/course-period")
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
+    public AcademicOfferingCycleResponse changeCoursePeriod(@PathVariable Long id, @Valid @RequestBody UpdateCoursePeriodRequest request) {
+        return changeCoursePeriod.changeCoursePeriod(id, request);
     }
 
     @DeleteMapping("/academic-offering-cycles/{id}")

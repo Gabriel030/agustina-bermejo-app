@@ -32,6 +32,9 @@ public class ModuleGuard {
         if (RequiresModule.CHAT.equals(requirement.value())) {
             return featureQuery.isEnabled(FeatureCode.CHAT);
         }
+        if (RequiresModule.WEBSITE.equals(requirement.value())) {
+            return featureQuery.isEnabled(FeatureCode.WEBSITE);
+        }
         if (RequiresModule.CRM_COLLECTION.equals(requirement.value())) {
             return featureQuery.isEnabled(FeatureCode.CRM) && billingModeGate.allows(requirement.minMode());
         }

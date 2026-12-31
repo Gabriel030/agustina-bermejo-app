@@ -89,6 +89,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e53-datos-de-facturacion-de-un-tercero.md](specs/e53-datos-de-facturacion-de-un-tercero.md) | E53: datos de facturación de un tercero (CUIT y condición de IVA): perfil del alumno, corrección del personal con historial y copia por cobro (spec, sin código) | borrador |
 | [e46-tope-de-deuda-mesas.md](specs/e46-tope-de-deuda-mesas.md) | E46: tope de deuda para mesas de examen (spec, remanente) | borrador |
 | [e57-campanias.md](specs/e57-campanias.md) | E57: Campañas del CRM, definición del catálogo de facturación con vigencia y carrera, difusión y conversión (spec, sin código) | borrador |
+| [p3162-inicio-de-cursada-por-curso.md](specs/p3162-inicio-de-cursada-por-curso.md) | E7: cursos con inicio propio, comisiones y facturación separadas del ciclo lectivo (spec, fase 1 en curso) | borrador |
 | [p2394-horario-real-al-inscribirse.md](specs/p2394-horario-real-al-inscribirse.md) | Pedido #2394: horario real de la comisión al inscribirse, en lugar del ejemplo del front (spec corta, sin código) | borrador |
 | [e43-titulos-intermedios.md](specs/e43-titulos-intermedios.md) | E43: títulos intermedios y analítico (spec, remanente: falta el frontend) | borrador |
 | [e65-passkeys.md](specs/e65-passkeys.md) | E65: ingreso con huella (passkeys / WebAuthn): requisito de HTTPS, librería, registro, ingreso, convivencia con el doble factor, esquema V620–V624, endpoints, tests y rebanadas | vigente |
@@ -107,6 +108,12 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e78-web-publica-fase-4-checkout.md](specs/e78-web-publica-fase-4-checkout.md) | E78: sitio público, fase 4, checkout con Mercado Pago (spec, sin código) | borrador |
 | [e78-web-publica-fase-5-migracion.md](specs/e78-web-publica-fase-5-migracion.md) | E78: sitio público, fase 5, migración desde WordPress y corte (spec, sin código) | borrador |
 | [e78-web-publica-fase-6-checkout-plataforma.md](specs/e78-web-publica-fase-6-checkout-plataforma.md) | E78: sitio público, fase 6, checkout dentro de la plataforma (spec, sin código) | borrador |
+| [e79-web-datos-plan.md](specs/e79-web-datos-plan.md) | E79: datos para la web propia, plan de implementación (spec, sin código) | borrador |
+| [e79-web-datos-fase-1-credencial-y-catalogo.md](specs/e79-web-datos-fase-1-credencial-y-catalogo.md) | E79: web propia, fase 1, clave de servicio y catálogo de solo lectura (spec, sin código) | borrador |
+| [e79-web-datos-fase-2-contenido-de-ficha.md](specs/e79-web-datos-fase-2-contenido-de-ficha.md) | E79: web propia, fase 2, contenido de la ficha web (spec, sin código) | borrador |
+| [e79-web-datos-fase-3-web-con-copia.md](specs/e79-web-datos-fase-3-web-con-copia.md) | E79: web propia, fase 3, la web consume el catálogo y guarda copia (spec, sin código) | borrador |
+| [e79-web-datos-fase-4-consultas.md](specs/e79-web-datos-fase-4-consultas.md) | E79: web propia, fase 4, consultas y «Avisame» (spec, sin código) | borrador |
+| [e79-web-datos-fase-5-paginas-y-menu.md](specs/e79-web-datos-fase-5-paginas-y-menu.md) | E79: web propia, fase 5, páginas, menú y novedades (spec, sin código) | borrador |
 
 ## Release (`docs/release/`)
 

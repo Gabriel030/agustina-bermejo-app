@@ -1,5 +1,7 @@
 package com.red_escuela.backend.academicstructure.repository;
 
+import com.red_escuela.backend.shared.domain.StatusType;
+import java.util.List;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,4 +23,6 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
 
     @Query("select new com.red_escuela.backend.academicstructure.repository.NamedId(p.name, p.id) from Program p where p.name in :names order by p.id")
     java.util.List<NamedId> findNamedIdsByNameIn(@Param("names") java.util.Collection<String> names);
+
+    List<Program> findByVisibleInCatalogTrueAndStatusOrderByNameAscIdAsc(StatusType status);
 }
