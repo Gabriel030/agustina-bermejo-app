@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import com.red_escuela.backend.shared.domain.Money;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -105,7 +106,7 @@ public class CourseService {
         Optional.ofNullable(request.name()).ifPresent(course::setName);
         Optional.ofNullable(request.schedule()).ifPresent(course::setSchedule);
         Optional.ofNullable(request.capacity()).ifPresent(course::setCapacity);
-        adjustPriceIfChanged(course, request.price());
+        adjustPriceIfChanged(course, request.price(), request.priceEffectiveFrom());
         Optional.ofNullable(request.durationMonths()).ifPresent(course::setDurationMonths);
         Optional.ofNullable(request.durationHours()).ifPresent(course::setDurationHours);
         Optional.ofNullable(request.teachingMode()).ifPresent(course::setTeachingMode);
@@ -130,7 +131,7 @@ public class CourseService {
                 .forEach(AcademicOfferingCycle::copyCourseSettings);
     }
 
-    private void adjustPriceIfChanged(Course course, Money requested) {
+    private void adjustPriceIfChanged(Course course, Money requested, LocalDate requestedStart) {
         if (requested == null) {
             return;
         }
@@ -139,7 +140,7 @@ public class CourseService {
             return;
         }
         Person actor = currentPersonService.resolveCurrentPerson();
-        offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofCourse(course.getId()), OfferingFee.MONTHLY_INSTALLMENT, requested, actor.getId());
+        offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofCourse(course.getId()), OfferingFee.MONTHLY_INSTALLMENT, requested, requestedStart, actor.getId());
     }
 
     private static String textOrNull(String text) {

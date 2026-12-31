@@ -221,6 +221,12 @@ public class Price {
         return versions.stream().filter(PriceVersion::isOpenProposal).filter(version -> Objects.equals(version.getAuthorizationRequestId(), authorizationRequestId)).findFirst();
     }
 
+    public Optional<PriceVersion> findLatestProposalOutcome() {
+        return versions.stream()
+                .filter(version -> version.getAuthorizationRequestId() != null && version.getStatus() != PriceVersionStatus.PROPOSED)
+                .max(Comparator.comparing(PriceVersion::getProposedAt).thenComparing(PriceVersion::getId));
+    }
+
     public List<PriceVersion> versionsNewestFirst() {
         return versions.stream().sorted(RESOLUTION_ORDER.reversed()).toList();
     }

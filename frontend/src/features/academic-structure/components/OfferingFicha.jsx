@@ -36,11 +36,12 @@ export function ReadField({ label, value, wide, hint }) {
   );
 }
 
-function EditField({ field, value, error, changed, onChange }) {
+function EditField({ field, value, error, changed, disabled, onChange }) {
   const id = useId();
   const props = {
     id,
     value,
+    disabled,
     className: cn(changed && 'border-primary bg-accent-soft'),
     'aria-invalid': error ? 'true' : undefined,
     'aria-describedby': [field.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined,
@@ -66,26 +67,30 @@ function EditField({ field, value, error, changed, onChange }) {
   );
 }
 
-export function FichaSections({ sections, base, draft, editing, errors, onChange }) {
+export function FichaSections({ sections, base, draft, editing, errors, onChange, overrides = {} }) {
   return sections.map((section) => (
     <FichaCard key={section.title} title={section.title}>
       {editing ? (
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-          {section.fields.filter((field) => field.visible?.(draft) ?? true).map((field) => (
-            <EditField
-              key={field.key}
-              field={field}
-              value={draft[field.key]}
-              error={errors[field.key]}
-              changed={draft[field.key] !== base[field.key]}
-              onChange={onChange}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+            {section.fields.filter((field) => field.visible?.(draft) ?? true).map((field) => (
+              <EditField
+                key={field.key}
+                field={overrides[field.key]?.hint ? { ...field, hint: overrides[field.key].hint } : field}
+                value={draft[field.key]}
+                error={errors[field.key]}
+                changed={draft[field.key] !== base[field.key]}
+                disabled={overrides[field.key]?.disabled}
+                onChange={onChange}
+              />
+            ))}
+          </div>
+          {section.fields.map((field) => overrides[field.key]?.after && <div key={field.key}>{overrides[field.key].after}</div>)}
+        </>
       ) : (
         <dl className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
           {section.fields.filter((field) => field.visible?.(base) ?? true).map((field) => (
-            <ReadField key={field.key} label={field.label} value={displayValue(field, base[field.key])} wide={field.wide} hint={field.hint} />
+            <ReadField key={field.key} label={field.label} value={overrides[field.key]?.readValue ?? displayValue(field, base[field.key])} wide={field.wide} hint={field.hint} />
           ))}
         </dl>
       )}

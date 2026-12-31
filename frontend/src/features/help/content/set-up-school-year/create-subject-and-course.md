@@ -45,7 +45,7 @@ Dar de baja o reactivar una materia: en su ficha, «Dar de baja» y «Reactivar�
 Crear un curso (Administrativo o Subdirector):
 
 1. En «Carreras y materias» elegí la solapa «Cursos» y tocá «Nuevo curso».
-2. Paso «Datos básicos»: completá «Nombre del curso», «Período académico», «Cupo», «Cuota mensual» y «Responsable». Elegí la «Categoría» (obligatoria) y, si querés, la «Modalidad». Ver «Asignar la categoría a una carrera o un curso».
+2. Paso «Datos básicos»: completá «Nombre del curso», «Período académico», «Cupo», «Cuota mensual» y «Responsable». Si tu precio necesita aprobación, completá también «Rige desde» (una fecha posterior a hoy). Elegí la «Categoría» (obligatoria) y, si querés, la «Modalidad». Ver «Asignar la categoría a una carrera o un curso».
 3. En «Responsable» elegí al menos un preceptor. Es el preceptor de todo el curso.
 4. Tocá «Continuar».
 5. Paso «Detalle»: completá «Duración (meses)». Si querés, agregá «Horario», «Carga horaria (horas)», «Inicio de inscripción» y «Cierre de inscripción». Al final están «Título que otorga» (hasta 200 caracteres), «A quién va dirigido y qué se aprende» y «Requisitos de admisión»: son opcionales y el alumno los ve en el catálogo.
@@ -64,6 +64,7 @@ Para cambiar el título, a quién va dirigido o los requisitos de un curso ya cr
 - Una materia aprobada con comisiones previas no puede cambiar la modalidad de calificación, los intentos ni las horas.
 - No se pueden abrir comisiones de una materia en borrador. Tiene que estar aprobada y activa.
 - El curso necesita al menos un preceptor responsable. Sin eso, el paso «Datos básicos» no deja continuar y aparece «Elegí al menos un preceptor.».
+- Si no sos director ni subdirector, el precio espera la aprobación del director. Hasta entonces el curso no aparece en el catálogo ni acepta inscripciones, y la ficha muestra «Precio pendiente». Si la fecha de «Rige desde» llega sin decisión, el precio vence; si el director lo rechaza o vence, cargá uno nuevo desde «Editar».
 - El cupo del curso es un número entero de al menos 1. La cuota tiene que ser mayor que cero.
 - El cierre de inscripción del curso no puede ser anterior a la apertura.
 

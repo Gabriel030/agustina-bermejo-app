@@ -39,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -191,6 +192,54 @@ class InitialOfferingPriceApprovalIT extends AbstractIntegrationTest {
         assertThat(publishedCourseIds()).contains(courseId);
         assertThat(catalogIds("/programs")).contains(programId);
         assertThat(catalogIds("/courses")).contains(courseId);
+    }
+
+    @Test
+    @Tag("D-218")
+    void priceStatusFollowsTheProposalAndARejectedPriceIsProposedAgainFromTheChosenDate() throws Exception {
+        long courseId = createCourse(administrativeToken, DECEMBER_FIRST);
+
+        priceStatus(courseId, administrativeToken)
+                .andExpect(jsonPath("$.approvalRequired").value(true))
+                .andExpect(jsonPath("$.tuition.status").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.tuition.effectiveFrom").value("2027-12-01"));
+
+        decide(requestIdsOfCourse(courseId).get(0), "reject", "{\"decisionReason\":\"revisar\"}").andExpect(status().isOk());
+        priceStatus(courseId, administrativeToken)
+                .andExpect(jsonPath("$.tuition.status").value("REJECTED"))
+                .andExpect(jsonPath("$.tuition.rejectionReason").value("revisar"));
+
+        mockMvc.perform(put("/courses/{id}", courseId).header("Authorization", "Bearer " + administrativeToken).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"price\":{\"amount\":190000,\"currency\":\"ARS\"},\"priceEffectiveFrom\":\"2027-12-10\"}"))
+                .andExpect(status().isOk());
+
+        priceStatus(courseId, administrativeToken)
+                .andExpect(jsonPath("$.tuition.status").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.tuition.effectiveFrom").value("2027-12-10"));
+    }
+
+    @Test
+    @Tag("D-218")
+    void expiredAndApprovedButNotYetStartedPricesAreReportedUntilAPriceRules() throws Exception {
+        long expiredCourseId = createCourse(administrativeToken, DECEMBER_FIRST);
+        long approvedCourseId = createCourse(administrativeToken, LocalDate.of(2027, 12, 15));
+        decide(requestIdsOfCourse(approvedCourseId).get(0), "approve", "{}").andExpect(status().isOk());
+
+        MutableClock.INSTANCE.setDate(DECEMBER_FIRST);
+        expirer.expireDueRequests();
+
+        priceStatus(expiredCourseId, administrativeToken).andExpect(jsonPath("$.tuition.status").value("EXPIRED"));
+        priceStatus(approvedCourseId, administrativeToken).andExpect(jsonPath("$.tuition.status").value("SCHEDULED"));
+
+        long publishedCourseId = createCourse(directorToken, null);
+        priceStatus(publishedCourseId, directorToken)
+                .andExpect(jsonPath("$.approvalRequired").value(false))
+                .andExpect(jsonPath("$.tuition").doesNotExist());
+    }
+
+    private ResultActions priceStatus(long courseId, String token) throws Exception {
+        return mockMvc.perform(get("/courses/{id}/price-status", courseId).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
     }
 
     private List<Long> publishedProgramIds() {
