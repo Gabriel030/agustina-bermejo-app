@@ -8,6 +8,7 @@ import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { OwnWaitlistPosition } from '@/features/enrollment/components/WaitlistPositionCard';
+import { CourseWithdrawalRequestPanel } from '@/features/enrollment/components/CourseWithdrawalRequestPanel';
 import { CourseSubjectPanel } from '@/features/enrollment/components/CourseSubjectPanel';
 import { useMyCourseEnrollment } from '@/features/enrollment/hooks/useStudentEnrollment';
 import { describeCourseEnrollmentStatus } from '@/features/enrollment/lib/courseEnrollmentStatus';
@@ -91,6 +92,7 @@ export function StudentCourseDetail() {
 
   return (
     <PageContainer title={enrollment.courseName} description={buildSubtitle(enrollment)} action={<StatusPill tone={tone}>{label}</StatusPill>}>
+      {enrollment.status === 'ENROLLED' && <CourseWithdrawalRequestPanel key={`withdrawal-${enrollment.id}`} enrollment={enrollment} />}
       <CourseBody key={enrollment.id} enrollment={enrollment} />
     </PageContainer>
   );
