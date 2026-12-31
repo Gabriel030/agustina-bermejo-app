@@ -26,6 +26,20 @@ const CONTRACT = {
 };
 
 describe('pruneContract', () => {
+  it('keeps only the fixture paths and the schemas they reach', () => {
+    const ok = (name) => ({ get: { responses: { 200: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } } } } } });
+    const contract = {
+      openapi: '3.1.0',
+      paths: { '/used': ok('Page'), '/unused': ok('Other') },
+      components: { schemas: { Page: { type: 'array', items: { $ref: '#/components/schemas/Item' } }, Item: { type: 'string' }, Other: { type: 'string' } } },
+    };
+
+    const pruned = pruneContract(contract, new Set(['/used']));
+
+    expect(Object.keys(pruned.paths)).toEqual(['/used']);
+    expect(Object.keys(pruned.components.schemas)).toEqual(['Page', 'Item']);
+  });
+
   it('keeps the request and response schemas that the browser mocks read', () => {
     const pruned = pruneContract(CONTRACT);
     const item = pruned.paths['/things/{id}'];
