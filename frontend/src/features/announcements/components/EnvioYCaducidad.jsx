@@ -11,16 +11,15 @@ const OPCIONES_CADUCIDAD = [
   { valor: 'otra', label: 'Otra fecha…' },
 ];
 
-function Chip({ activo, onClick, disabled = false, children }) {
+function Chip({ activo, onClick, children }) {
   return (
     <Button
       type="button"
       variant="ghost"
       role="radio"
       aria-checked={activo}
-      disabled={disabled}
       onClick={onClick}
-      className={`h-auto rounded-card border px-3.5 py-1.5 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard disabled:cursor-not-allowed disabled:bg-(--disabled-bg) disabled:text-(--disabled-fg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
+      className={`h-auto rounded-card border px-3.5 py-1.5 text-size-12-5 font-bold transition-[color,background-color,border-color,opacity] duration-(--dur-fast) ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) ${
         activo
           ? 'border-transparent bg-primary text-on-accent hover:bg-primary hover:text-on-accent'
           : 'border-border text-ink-soft hover:border-primary hover:text-ink'
@@ -31,7 +30,7 @@ function Chip({ activo, onClick, disabled = false, children }) {
   );
 }
 
-export function EnvioYCaducidad({ abierto, onAbrir, valores, onChange, yaEnviadoEl, soloReprogramar = false }) {
+export function EnvioYCaducidad({ abierto, onAbrir, valores, onChange, yaEnviadoEl }) {
   const { cuando, scheduledFor, caducidad, expiresAt } = valores;
 
   if (!abierto) {
@@ -70,7 +69,6 @@ export function EnvioYCaducidad({ abierto, onAbrir, valores, onChange, yaEnviado
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="et-cuando">
           <Chip
             activo={cuando === 'ahora'}
-            disabled={soloReprogramar}
             onClick={() => onChange({ ...valores, cuando: 'ahora', scheduledFor: null })}
           >
             Ahora
@@ -79,11 +77,6 @@ export function EnvioYCaducidad({ abierto, onAbrir, valores, onChange, yaEnviado
             Programar…
           </Chip>
         </div>
-        {soloReprogramar && (
-          <span className="text-size-12 text-ink-faint">
-            Para enviarlo ahora, creá un aviso nuevo. Acá solo podés cambiar la fecha de envío.
-          </span>
-        )}
         {cuando === 'programar' && (
           <div className="mt-2 flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
