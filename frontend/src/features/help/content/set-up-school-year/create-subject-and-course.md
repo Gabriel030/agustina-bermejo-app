@@ -52,9 +52,9 @@ Crear un curso (Administrativo o Subdirector):
 6. Tocá «Crear curso». Aparece «Curso creado» y se abre la ficha.
 7. En la ficha, en «Temario», tocá «Agregar módulo» para cargar los módulos: «Nombre» (obligatorio), «Hs. semanales», «Orden», «Recurrencia» y «Tipo de calificación». Tocá «Agregar».
 
-Otras acciones de la ficha del curso: «Editar», «Desactivar» o «Activar», y «Publicar en catálogo» o «Retirar del catálogo».
+La ficha del curso es la misma para todos los roles. Con «Editar» se cambian los datos, se revisan y se aplican. En «Publicación» están la imagen, «Desactivar» o «Activar», y «Publicar en catálogo» o «Retirar del catálogo». Cada persona ve las acciones que sus permisos habilitan; el Director y el Preceptor la abren desde «Ciclos y comisiones».
 
-Para cambiar el título, a quién va dirigido o los requisitos de un curso ya creado, tocá «Editar»: están al final de «Editar datos». Si dejás un campo vacío, deja de mostrarse en el catálogo.
+Para cambiar el título, a quién va dirigido o los requisitos de un curso ya creado, tocá «Editar»: están en el bloque «Título y perfil». Si dejás un campo vacío, deja de mostrarse en el catálogo.
 
 ## Reglas
 

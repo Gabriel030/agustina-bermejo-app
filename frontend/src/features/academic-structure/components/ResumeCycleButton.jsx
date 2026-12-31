@@ -8,7 +8,7 @@ const RESUME_LABELS = {
   REJECTED: 'Corregir y reenviar',
 };
 
-export function ResumeCycleButton({ cycle }) {
+export function ResumeCycleButton({ cycle, ...buttonProps }) {
   const navigate = useNavigate();
   const basePath = useRoleBasePath();
   const label = RESUME_LABELS[cycle.status];
@@ -16,6 +16,7 @@ export function ResumeCycleButton({ cycle }) {
 
   return (
     <Button
+      {...buttonProps}
       variant="outline"
       size="sm"
       onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo?cicloId=${cycle.id}`)}

@@ -24,13 +24,14 @@ const STEPS = [
 ];
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
 
-export function ReadField({ label, value, wide }) {
+export function ReadField({ label, value, wide, hint }) {
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', wide && 'md:col-span-3')}>
       <dt className="text-size-12 font-semibold text-ink-faint">{label}</dt>
       <dd className={cn('min-h-10 whitespace-pre-line break-words rounded-control bg-muted px-3 py-2 text-size-13-5', value ? 'text-ink' : 'italic text-ink-faint')}>
         {value || 'Sin cargar'}
       </dd>
+      {hint && <dd className="text-size-12 text-ink-faint">{hint}</dd>}
     </div>
   );
 }
@@ -42,7 +43,7 @@ function EditField({ field, value, error, changed, onChange }) {
     value,
     className: cn(changed && 'border-primary bg-accent-soft'),
     'aria-invalid': error ? 'true' : undefined,
-    'aria-describedby': error ? `${id}-error` : undefined,
+    'aria-describedby': [field.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined,
     onChange: (event) => onChange(field.key, event.target.value),
   };
   return (
@@ -55,10 +56,11 @@ function EditField({ field, value, error, changed, onChange }) {
           ))}
         </NativeSelect>
       ) : field.type === 'area' ? (
-        <Textarea {...props} rows={3} />
+        <Textarea {...props} rows={3} maxLength={field.maxLength} />
       ) : (
         <Input {...props} type={field.type ?? 'text'} maxLength={field.maxLength} />
       )}
+      {field.hint && <span id={`${id}-hint`} className="text-size-12 text-ink-faint">{field.hint}</span>}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   );
@@ -83,7 +85,7 @@ export function FichaSections({ sections, base, draft, editing, errors, onChange
       ) : (
         <dl className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
           {section.fields.filter((field) => field.visible?.(base) ?? true).map((field) => (
-            <ReadField key={field.key} label={field.label} value={displayValue(field, base[field.key])} wide={field.wide} />
+            <ReadField key={field.key} label={field.label} value={displayValue(field, base[field.key])} wide={field.wide} hint={field.hint} />
           ))}
         </dl>
       )}
