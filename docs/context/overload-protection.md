@@ -46,8 +46,7 @@ Memoria: cada limitador guarda como máximo `app.rate-limit.max-tracked-keys` (5
 | `spring.jpa.properties.jakarta.persistence.query.timeout` (`DB_QUERY_TIMEOUT_MS`) | 60000 | Consultas JPA (no cubre SQL nativo ni JDBC directo) |
 | `data-source-properties.connectTimeout` / `socketTimeout` (`DB_CONNECT_TIMEOUT_SECONDS`, `DB_SOCKET_TIMEOUT_SECONDS`) | 10 / 300 | Conexión TCP y lectura del driver (red de seguridad) |
 | `mercadopago.connection-timeout-ms` / `connection-request-timeout-ms` / `socket-timeout-ms` | 3000 / 3000 / 10000 | SDK de Mercado Pago; un timeout termina en `502 MERCADO_PAGO_GATEWAY` con `retryable=true` |
-| `spring.mail.properties.mail.smtp.*timeout` | 5000 | Brevo (SMTP); ya existía |
-| `app.mail.brevo.connect-timeout-ms` / `read-timeout-ms` | 3000 / 5000 | API HTTP de Brevo (`BrevoTransactionalEmailGateway`); un timeout cuenta como fallo del circuito `mail` |
+| `spring.mail.properties.mail.smtp.*timeout` | 5000 | Correo SMTP; ya existía |
 | `resilience.<nombre>.max-wait` (`RESILIENCE_MAX_WAIT`) | 200ms | Espera de un permiso del bulkhead (ver más abajo) |
 
 ## Límites de entrada
@@ -75,7 +74,7 @@ Propiedades por nombre: `resilience.<nombre>.window`, `failure-threshold`, `wait
 |---|---|---|---|
 | `mercadopago` | `RESILIENCE_MERCADOPAGO_WINDOW` (10), `_FAILURE_THRESHOLD` (5), `_WAIT_OPEN` (30s) | `MPException` (red/timeout) y `MPApiException` 5xx o 429; los 4xx no cuentan | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After` |
 | `google` | `RESILIENCE_GOOGLE_WINDOW` (10), `_FAILURE_THRESHOLD` (5), `_WAIT_OPEN` (30s) | `IOException` al verificar el token (`502 GOOGLE_SERVICE_UNAVAILABLE`); un token inválido no cuenta | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After` |
-| `mail` | Sin propiedades propias (hereda `resilience.default.*`) | Fallo de envío por SMTP o por la API HTTP de Brevo (red/timeout/5xx) | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After`; en jobs de notificación el envío queda para reintento |
+| `mail` | Sin propiedades propias (hereda `resilience.default.*`) | Fallo de envío por SMTP (red/timeout/5xx) | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After`; en jobs de notificación el envío queda para reintento |
 | `whatsapp-provider` | `RESILIENCE_WHATSAPP_WINDOW` (10), `_FAILURE_THRESHOLD` (5), `_WAIT_OPEN` (30s) | Red/timeout y 5xx o 429 de la API del proveedor de WhatsApp; los 4xx no cuentan | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After`; los envíos quedan para reintento |
 
 ## Bulkhead
@@ -100,8 +99,8 @@ Dónde está aplicado (S3-d):
 
 | Punto | Comportamiento con el bulkhead lleno |
 |---|---|
-| `EmailDeliveryChannel.dispatchDelivery` (API HTTP de Brevo, nombre `mail`) | La entrega queda `QUEUED`/diferida sin consumir intento, igual que con el circuito abierto |
-| `CircuitBreakingMailSender` (SMTP, `BrevoEmailService`, nombre `mail`) | `CircuitOpenException` => `503` + `Retry-After`; no toca SMTP ni cuenta como fallo |
+| `EmailDeliveryChannel.dispatchDelivery` (gateway transaccional, nombre `mail`) | La entrega queda `QUEUED`/diferida sin consumir intento, igual que con el circuito abierto |
+| `CircuitBreakingMailSender` (SMTP, `SmtpEmailService`, nombre `mail`) | `CircuitOpenException` => `503` + `Retry-After`; no toca SMTP ni cuenta como fallo |
 | `WhatsAppDeliverySender.sendQueued` (`whatsapp-provider`) | La entrega queda sin consumir intento |
 | `GoogleIdTokenService.verify` (`google`, `POST /auth/google`) | `503 EXTERNAL_SERVICE_UNAVAILABLE` + `Retry-After` (el mapeo de `CircuitOpenException` lo cubre `GlobalExceptionHandlerTest`; no hay MockMvc propio de `/auth/google` para no sumar un contexto de Spring); un token inválido sigue sin contar como fallo del circuito (`countsAsFailure`) |
 | `SdkMercadoPagoPaymentFetcher.fetchApproved` (`mercadopago`) | `CircuitOpenException`; solo el fetcher de pagos, `createPreference` queda fuera (B4, D-226). El webhook (`MercadoPagoWebhookRegistration.register`, llamado desde `MpWebhookController`) no captura la excepción: sale como `503` + `Retry-After` y no se registra ningún pago, igual que con el circuito abierto; Mercado Pago reintenta las notificaciones que no reciben `2xx`, y el registro es idempotente por `mpPaymentId` |

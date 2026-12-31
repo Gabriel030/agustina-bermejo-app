@@ -1,6 +1,7 @@
 package com.red_escuela.backend.billing.support;
 
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
+import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.time.MutableClock;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,6 +30,24 @@ public final class PriceFixtures {
                 + "values (?, ?, ?, ?, ?, 'Fixture', ?, now(), ?, now(), true, ?, ?, ?, ?) returning id",
                 Long.class, priceId, amount.amount(), amount.currency().name(), effectiveFrom, status, createdById, createdById, marketingDiscountType,
                 percentage ? marketingDiscountValue.movePointLeft(2) : null, fixed ? marketingDiscountValue : null, fixed ? amount.currency().name() : null);
+    }
+
+    public static void persistProgramCatalogPrices(Long programId) {
+        persistHistoricalPrice(programId, null, FeeType.MONTHLY_INSTALLMENT);
+        persistHistoricalPrice(programId, null, FeeType.ENROLLMENT_FEE);
+    }
+
+    public static void persistCourseCatalogPrice(Long courseId) {
+        persistHistoricalPrice(null, courseId, FeeType.MONTHLY_INSTALLMENT);
+    }
+
+    private static void persistHistoricalPrice(Long programId, Long courseId, FeeType feeType) {
+        JdbcTemplate jdbc = BillingTestApplicationContext.bean(JdbcTemplate.class);
+        Money amount = Money.of(java.math.BigDecimal.valueOf(1000), Currency.ARS);
+        Long priceId = findOrInsertPrice(jdbc, programId, courseId, feeType, "Precio de catálogo", amount);
+        jdbc.update("insert into price_version (price_id, amount, amount_currency, effective_from, status, change_reason, proposed_by_id, proposed_at, "
+                + "decided_by_id, decided_at, direct_publication) select ?, ?, ?, ?, 'SUPERSEDED', 'Fixture', id, now(), id, now(), true from person order by id limit 1",
+                priceId, amount.amount(), amount.currency().name(), LocalDate.of(2000, 1, 1));
     }
 
     private static Long findOrInsertPrice(JdbcTemplate jdbc, Long programId, Long courseId, FeeType feeType, String description, Money amount) {

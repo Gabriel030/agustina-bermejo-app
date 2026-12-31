@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicrecord.specialist;
 
+import com.red_escuela.backend.academicstructure.api.SectionTermEndFinder;
 import com.red_escuela.backend.academicrecord.dto.CalendarEvent;
 import com.red_escuela.backend.academicrecord.dto.CalendarEventStatus;
 import com.red_escuela.backend.academicrecord.dto.CalendarEventType;
@@ -37,12 +38,14 @@ public class ClassEventSource implements CalendarEventSource {
 
     private final SectionScheduleFinder scheduleFinder;
     private final TermPeriodFinder termPeriodFinder;
+    private final SectionTermEndFinder sectionTermEndFinder;
     private final CanceledClassSessionFinder canceledClassFinder;
 
-    public ClassEventSource(SectionScheduleFinder scheduleFinder, TermPeriodFinder termPeriodFinder,
+    public ClassEventSource(SectionScheduleFinder scheduleFinder, TermPeriodFinder termPeriodFinder, SectionTermEndFinder sectionTermEndFinder,
                             CanceledClassSessionFinder canceledClassFinder) {
         this.scheduleFinder = scheduleFinder;
         this.termPeriodFinder = termPeriodFinder;
+        this.sectionTermEndFinder = sectionTermEndFinder;
         this.canceledClassFinder = canceledClassFinder;
     }
 
@@ -72,9 +75,13 @@ public class ClassEventSource implements CalendarEventSource {
                 ? scheduleFinder.findProgramSectionSlots(sectionIds)
                 : scheduleFinder.findCourseSectionSlots(sectionIds);
         Set<CanceledClassView> canceled = Set.copyOf(canceledClassFinder.findCanceled(kind, sectionIds, query.from(), query.to()));
+        Map<Long, TermPeriodView> coursePeriods = kind == SectionKind.COURSE
+                ? sectionTermEndFinder.findCourseSectionPeriods(sectionIds)
+                : Map.of();
         List<CalendarEvent> events = new ArrayList<>();
         for (ActiveSectionView section : sections) {
-            TermPeriodView period = section.termId() == null ? null : periods.get(section.termId());
+            TermPeriodView period = kind == SectionKind.COURSE ? coursePeriods.get(section.sectionId())
+                    : section.termId() == null ? null : periods.get(section.termId());
             if (period == null) {
                 continue;
             }

@@ -28,7 +28,7 @@ class NotificationDeliveryBoundaryTest {
     void notificationNeverOpensASmtpConnectionOrUsesTheVerificationMailer() {
         noClasses().that().resideInAPackage(ROOT + ".notification..")
                 .should().dependOnClassesThat().resideInAnyPackage("org.springframework.mail..", "jakarta.mail..")
-                .orShould().dependOnClassesThat().haveFullyQualifiedName(ROOT + ".shared.mail.BrevoEmailService")
+                .orShould().dependOnClassesThat().haveFullyQualifiedName(ROOT + ".shared.mail.SmtpEmailService")
                 .orShould().dependOnClassesThat().haveFullyQualifiedName(ROOT + ".shared.mail.EmailService")
                 .check(MAIN_CLASSES);
     }
@@ -38,7 +38,7 @@ class NotificationDeliveryBoundaryTest {
         noClasses().that().haveSimpleNameContaining("TransactionalEmail").and().doNotHaveSimpleName("SmtpTransactionalEmailGateway")
                 .or().haveSimpleName("MaskedEmailAddress")
                 .should().dependOnClassesThat().resideInAnyPackage("org.springframework.mail..", "jakarta.mail..")
-                .orShould().dependOnClassesThat().haveFullyQualifiedName(ROOT + ".shared.mail.BrevoEmailService")
+                .orShould().dependOnClassesThat().haveFullyQualifiedName(ROOT + ".shared.mail.SmtpEmailService")
                 .check(MAIN_CLASSES);
     }
 

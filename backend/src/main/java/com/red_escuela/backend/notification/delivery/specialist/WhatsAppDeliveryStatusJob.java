@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Component
-@ConditionalOnProperty(prefix = "app.broadcast.providers.whatsapp", name = "provider", havingValue = "brevo")
+@ConditionalOnProperty(prefix = "app.broadcast.providers.whatsapp", name = "delivery-status-tracking", havingValue = "true")
 public class WhatsAppDeliveryStatusJob {
 
     static final int PAGE_SIZE = 2500;

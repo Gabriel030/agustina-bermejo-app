@@ -75,7 +75,7 @@ public class WaitlistExpiryReminder {
         courseSectionRepository.save(enrollment);
         eventPublisher.publishEvent(WaitlistExpiryReminderEvent.of(enrollment.getId(), enrollment.getStudent().getPerson().getId(),
                 enrollment.getCourseSubjectSection().getName(),
-                enrollment.getCourseSubjectSection().getTerm().getEnrollmentEnd().toLocalDate()));
+                enrollment.getCourseSubjectSection().registrationClosesAt().toLocalDate()));
     }
 
     @Transactional

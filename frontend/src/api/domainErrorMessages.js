@@ -286,7 +286,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   UNSUPPORTED_CURRENCY: 'Esa moneda no está habilitada.',
   UNSUPPORTED_FILE_TYPE: 'Ese tipo de archivo no está permitido.',
   INVALID_IMAGE: 'No pudimos leer la imagen. Probá con otra foto en JPG o PNG.',
-  WITHDRAWAL_DATE_OUT_OF_ALLOWED_RANGE: 'La fecha de baja está fuera del rango permitido.',
+  WITHDRAWAL_DATE_OUT_OF_ALLOWED_RANGE: 'La baja se registra con la fecha de hoy.',
   INVALID_CREDENTIALS: 'Usuario o contraseña incorrectos.',
   INVALID_GOOGLE_TOKEN: 'No pudimos validar tu cuenta de Google. Probá de nuevo.',
   PERSON_ALREADY_ACTIVATED: 'Esta persona ya activó su cuenta.',

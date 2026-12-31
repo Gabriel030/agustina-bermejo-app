@@ -110,7 +110,7 @@ public class SectionEvaluationConfig {
     }
 
     private boolean isSubmissionWindowOpen(LocalDateTime now) {
-        LocalDateTime termStart = term().getStartDate();
+        LocalDateTime termStart = periodStart();
         return termStart == null || !now.toLocalDate().isAfter(termStart.toLocalDate().plusDays(evaluationConfigDueDays));
     }
 
@@ -120,6 +120,14 @@ public class SectionEvaluationConfig {
 
     public Long ownerSectionId() {
         return courseSection != null ? courseSection.getId() : subjectSection.getId();
+    }
+
+    public LocalDateTime periodStart() {
+        return courseSection != null ? courseSection.periodStart() : subjectSection.getTerm().getStartDate();
+    }
+
+    public LocalDateTime periodEnd() {
+        return courseSection != null ? courseSection.periodEnd() : subjectSection.getTerm().getEndDate();
     }
 
     public Term term() {

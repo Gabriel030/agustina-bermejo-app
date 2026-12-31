@@ -41,7 +41,7 @@ Objects `Money`, `Percentage`, `Grade`, etc., más `StatusType` y `Address`),
 `exception/` (bases `BadRequestException`, etc., más `ErrorCodeResponse` y
 `GlobalExceptionHandler`), `storage/` (`FileStorageService`,
 `TransactionBoundFileCleanup`, `UnsupportedFileTypeException`) y `mail/`
-(`EmailService`, `BrevoEmailService`).
+(`EmailService`, `SmtpEmailService`).
 
 - **`@UseCase`** (`shared/UseCase.java`) es una anotación real (meta-anotada
   `@Component`), no una convención de carpeta — patrón de Tom Hombergs
@@ -457,7 +457,7 @@ corrida. Se movieron a `billing/entity`/`billing/repository`, no a
 ni controller, parece legacy sin uso real. Pendiente una decisión explícita
 sobre si se elimina.
 
-`EmailService`/`BrevoEmailService`/`FileStorageService` **no** entraron a
+`EmailService`/`SmtpEmailService`/`FileStorageService` **no** entraron a
 esta feature — son infraestructura genérica usada cross-feature
 (`EmailService` solo lo llama `identity.usecase.auth.RequestPasswordResetService`,
 nada que ver con el sistema de eventos; `FileStorageService` lo usan
@@ -481,15 +481,12 @@ intentos ni abrir el circuito). Un 5xx del servidor es `TransactionalEmailReject
 `SmtpEncryptionBeanPostProcessor` traduce `app.mail.smtp.encryption` (`starttls`/`ssl`/`none`) a las propiedades de Jakarta Mail.
 Con `smtp` no hay seguimiento de entrega: los envíos quedan en `SENT`.
 
-**Seguimiento de entrega de correo (E41-C):** con `app.mail.transactional.provider=brevo`,
-`EmailDeliveryStatusScheduler` (cada 5 min, `@SchedulerLock`) corre `EmailDeliveryStatusJob`, que consulta
-`GET /v3/smtp/statistics/events` de Brevo (consulta periódica, no webhook: la instalación objetivo es un servidor
-local sin entrada desde internet). No guarda cursor: arranca en el día del envío `SENT`/`DELIVERED` más viejo de las
-últimas 72 h y sin entregas en seguimiento no llama al proveedor. `EmailDeliveryEventRecorder` aplica los eventos con
-la máquina de estados existente (`delivered` → `DELIVERED`; rebote duro, bloqueo, dirección inválida o error →
-`FAILED` con `PROVIDER_REPORTED_FAILURE` y el tipo en `provider_error_code`), así que repetir o desordenar eventos no
-retrocede el estado. Un rebote o una queja de spam posterior a la entrega no cambia el estado: queda en
-`provider_error_code`. No se guarda el texto libre del proveedor (puede traer la dirección) ni se mide la apertura.
+**Seguimiento de entrega de correo (E41-C):** hoy no hay proveedor de eventos, así que los envíos quedan en `SENT`.
+El puerto `EmailDeliveryEventFeed` se conserva: con `app.mail.transactional.delivery-status-tracking=true` y una
+implementación registrada, `EmailDeliveryStatusScheduler` (cada 5 min, `@SchedulerLock`) corre `EmailDeliveryStatusJob`
+y `EmailDeliveryEventRecorder` aplica los eventos con la máquina de estados existente, sin retroceder estados.
+Lo mismo vale para WhatsApp (`WhatsAppProvider`, `WhatsAppDeliveryEventFeed` y
+`app.broadcast.providers.whatsapp.delivery-status-tracking`): sin implementación, el canal figura como no configurado.
 
 `GET /broadcasts/{id}/recipients` suma `deliveryStatus` y `deliveryIssue` (estado y código de la entrega; nulos si el destinatario no tiene entrega). Los lee `BroadcastRecipientDeliveryReader` y los ve quien ya tiene `notification.read_broadcasts`. El motivo en castellano lo arma el frontend a partir del código.
 

@@ -48,7 +48,7 @@
       "total": 8,
       "done_at_baseline": 6,
       "done_at_seed": 7,
-      "next_step": "Pantalla de WhatsApp por API del Director mergeada (#1849, Issue #995). Falta verificación real contra Brevo y la estimación de costo. Las rebanadas se van a redefinir; total sin tocar hasta entonces"
+      "next_step": "Pantalla de WhatsApp por API del Director mergeada (#1849, Issue #995). Falta elegir un proveedor (hoy sin ninguno) y la estimación de costo. Las rebanadas se van a redefinir; total sin tocar hasta entonces"
     },
     {
       "id": "E6",

@@ -291,7 +291,7 @@ public class CourseEnrollmentService {
         if (promotesCourseWaitlist) {
             courseCatalogFinder.lockEdition(editionId);
         }
-        LocalDate effectiveDate = withdrawalDateResolver.resolveEffectiveDate(withdrawal, enrollment.getEnrollmentDate());
+        LocalDate effectiveDate = effectiveWithdrawalDate(enrollment, withdrawal);
         LocalDate registeredOn = withdrawalDateResolver.registrationDate();
         enrollment.markWithdrawn(effectiveDate, withdrawalDateResolver.completionMomentOf(effectiveDate), registeredOn,
                 withdrawal.registeredByPersonId());
@@ -304,6 +304,14 @@ public class CourseEnrollmentService {
         }
         withdrawalBillingPort.registerWithdrawalForBilling(WithdrawnEnrollmentFacts.ofCourseEnrollment(
                 enrollment.getStudent().getId(), id, effectiveDate, registeredOn, withdrawal.cause()));
+    }
+
+    private LocalDate effectiveWithdrawalDate(CourseEnrollment enrollment, EnrollmentWithdrawal withdrawal) {
+        LocalDate resolved = withdrawalDateResolver.resolveEffectiveDate(withdrawal, enrollment.getEnrollmentDate());
+        if (withdrawal.cause() != WithdrawalCause.VOLUNTARY) {
+            return resolved;
+        }
+        return withdrawalRequestResolver.requestDateOfPending(enrollment.getId()).orElse(resolved);
     }
 
     void cancelModuleEnrollments(CourseEnrollment enrollment) {

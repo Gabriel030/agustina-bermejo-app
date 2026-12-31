@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Tag("D-249")
+@Tag("D-310")
 @Tag("migration")
 class EnrollmentWithdrawalAuditMigrationTest {
 

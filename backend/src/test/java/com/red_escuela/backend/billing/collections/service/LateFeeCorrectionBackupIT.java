@@ -93,7 +93,7 @@ class LateFeeCorrectionBackupIT extends AbstractLateFeeCorrectionIT {
         transactionTemplate.executeWithoutResult(status -> invoiceRepository.findByIdForUpdate(debitNoteId).orElseThrow()
                 .markPaymentUnderReview(d(2170, 5, 2), ACTOR, "Comprobante"));
         MutableClock.INSTANCE.setDate(d(2170, 5, 3));
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2170, 4, 28), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2170, 4, 28)));
         awaitEventsDrained();
         correctionStep.correctLateFeesChargedAfterTheEnrollmentEnd(d(2170, 5, 4));
         awaitEventsDrained();
@@ -122,7 +122,7 @@ class LateFeeCorrectionBackupIT extends AbstractLateFeeCorrectionIT {
         transactionTemplate.executeWithoutResult(status -> invoiceRepository.findByIdForUpdate(debitNoteId).orElseThrow()
                 .markPaymentUnderReview(d(2171, 5, 2), ACTOR, "Comprobante"));
         MutableClock.INSTANCE.setDate(d(2171, 5, 3));
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2171, 4, 28), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2171, 4, 28)));
         awaitEventsDrained();
         assertThat(creditNotesOf(debitNoteId)).isEmpty();
 

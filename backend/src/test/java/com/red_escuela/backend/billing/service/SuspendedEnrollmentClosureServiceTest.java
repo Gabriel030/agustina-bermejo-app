@@ -58,7 +58,7 @@ import static org.mockito.Mockito.when;
 @Tag("D-142")
 @Tag("D-147")
 @Tag("D-296")
-@Tag("D-249")
+@Tag("D-310")
 class SuspendedEnrollmentClosureServiceTest {
 
     private static final ZoneId ZONE = ZoneId.of("America/Argentina/Buenos_Aires");

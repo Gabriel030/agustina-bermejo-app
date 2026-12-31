@@ -145,7 +145,9 @@ class AdmissionP1ProgramCharacterizationTest extends AdmissionP1Characterization
     @Test
     void anApprovalWhoseInvoiceCannotBeIssuedRollsBackTheDecisionAndLeavesTheApplicationPending() {
         Student student = persistConfirmedStudent();
-        ProgramEnrollmentApplication application = requestApplication(student, persistOpenCohort(false));
+        OpenCohort cohort = persistOpenCohort(false);
+        ProgramEnrollmentApplication application = requestApplication(student, cohort);
+        removeAdmissionPrice(cohort);
         Person preceptor = persistStaff("PRECEPTOR");
 
         assertThatThrownBy(() -> transactionTemplate.execute(status ->

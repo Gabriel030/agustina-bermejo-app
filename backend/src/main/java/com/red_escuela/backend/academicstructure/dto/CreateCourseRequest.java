@@ -13,6 +13,7 @@ import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.shared.validation.NonNegativeMoney;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -26,14 +27,24 @@ public record CreateCourseRequest(
         @Nullable CatalogArea area,
         @Nullable @Size(max = 200) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String awardedTitle,
         @Nullable @Size(max = 5000) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String audienceAndOutcomes,
-        @Nullable @Size(max = 5000) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String admissionRequirements) {
+        @Nullable @Size(max = 5000) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String admissionRequirements,
+        @Nullable @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDate priceEffectiveFrom) {
+
+    public CreateCourseRequest(String name, Long termId, String schedule, Integer capacity, Money price,
+                               Integer durationMonths, TeachingMode teachingMode,
+                               LocalDateTime registrationStart, LocalDateTime registrationEnd, Currency currency,
+                               Integer durationHours, List<Long> responsiblePreceptorIds, CatalogArea area,
+                               String awardedTitle, String audienceAndOutcomes, String admissionRequirements) {
+        this(name, termId, schedule, capacity, price, durationMonths, teachingMode, registrationStart, registrationEnd,
+                currency, durationHours, responsiblePreceptorIds, area, awardedTitle, audienceAndOutcomes, admissionRequirements, null);
+    }
 
     public CreateCourseRequest(String name, Long termId, String schedule, Integer capacity, Money price,
                                Integer durationMonths, TeachingMode teachingMode,
                                LocalDateTime registrationStart, LocalDateTime registrationEnd, Currency currency,
                                Integer durationHours, List<Long> responsiblePreceptorIds, CatalogArea area) {
         this(name, termId, schedule, capacity, price, durationMonths, teachingMode, registrationStart, registrationEnd,
-                currency, durationHours, responsiblePreceptorIds, area, null, null, null);
+                currency, durationHours, responsiblePreceptorIds, area, null, null, null, null);
     }
 
     public CreateCourseRequest(String name, Long termId, String schedule, Integer capacity, Money price,

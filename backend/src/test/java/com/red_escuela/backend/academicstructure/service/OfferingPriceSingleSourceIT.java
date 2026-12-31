@@ -80,7 +80,7 @@ class OfferingPriceSingleSourceIT extends AbstractIntegrationTest {
             entityManager.flush();
             return staff.getId();
         });
-        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staffId.toString(), null));
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staffId.toString(), null, "ROLE_DIRECTOR"));
     }
 
     @AfterEach

@@ -34,6 +34,8 @@ public class EndedSectionFinder {
                 .forEach(section -> refs.add(toRef(SectionKind.PROGRAM, section)));
         courseSectionRepository.findEndedByStatus(StatusType.ACTIVE, from, until)
                 .forEach(section -> refs.add(toRef(SectionKind.COURSE, section)));
+        courseSectionRepository.findEndedEditionsByStatus(StatusType.ACTIVE, fromInclusive, untilInclusive)
+                .forEach(section -> refs.add(toRef(SectionKind.COURSE, section)));
         refs.sort(Comparator.comparing(EndedSectionRef::termEnd).thenComparing(EndedSectionRef::kind).thenComparing(EndedSectionRef::sectionId));
         return refs;
     }
