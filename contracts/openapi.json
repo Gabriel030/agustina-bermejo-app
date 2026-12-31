@@ -166596,7 +166596,7 @@
     },
     "/programs/{id}/cohorts" : {
       "get" : {
-        "operationId" : "ProgramYearBillingTemplate_listProgramCohorts",
+        "operationId" : "ProgramCohort_listProgramCohorts",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -166741,7 +166741,7 @@
             "description" : "Service Unavailable"
           }
         },
-        "tags" : [ "program-year-billing-template-controller" ]
+        "tags" : [ "program-cohort-controller" ]
       }
     },
     "/programs/{id}/curriculum-plans" : {
