@@ -1,6 +1,6 @@
 # (E29) Avisos: borrador, duplicar, plantillas, «enviar ahora» y cancelar el envío
 
-Issue: #2799 · Estado: decisiones aprobadas (DC-234), pendiente de aprobación del boceto · Sin código.
+Issue: #2799 · Estado: decisiones (DC-234) y boceto aprobados (31-dic-2026), pendiente de implementación · Sin código.
 Boceto (Artifact privado): https://claude.ai/artifact/DfcinGZxd4MLMCkRGCTLfr
 
 ## 1. Hoy
