@@ -17,7 +17,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("D-148")
 @Tag("D-293")
-@Tag("D-249")
 @SlowTest(reason = "Shares the heavy Spring context of the late fee scenario hierarchy: when it is the first class of its shard it absorbs the whole context start-up")
 class EnrollmentWithdrawalLateFeeFreezeIT extends AbstractLateFeeScenarioIT {
 
@@ -26,7 +25,7 @@ class EnrollmentWithdrawalLateFeeFreezeIT extends AbstractLateFeeScenarioIT {
 
     @Test
     @Tag("D-375")
-    void aWithdrawalInformedForAprilTwentyEighthCreditsTheLateFeeOfTheTwentyNinthAndThirtieth() {
+    void aWithdrawalEffectiveOnAprilTwentyEighthCreditsTheLateFeeOfTheTwentyNinthAndThirtieth() {
         arrange(2107);
         publishDefaults(2107);
         Invoice origin = overdueInstallmentDueOn(d(2107, 4, 11));
@@ -36,7 +35,7 @@ class EnrollmentWithdrawalLateFeeFreezeIT extends AbstractLateFeeScenarioIT {
         Long debitNoteId = (Long) chargesOf(origin).get(0).get("debit_note_id");
         MutableClock.INSTANCE.setDate(d(2107, 5, 3));
 
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2107, 4, 28), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2107, 4, 28)));
         awaitEventsDrained();
         reconcile(origin, d(2107, 5, 4));
         reconcile(origin, d(2107, 6, 1));
@@ -61,7 +60,8 @@ class EnrollmentWithdrawalLateFeeFreezeIT extends AbstractLateFeeScenarioIT {
     }
 
     @Test
-    void aWithdrawalRegisteredWithoutInformedDateFreezesTheLateFeeFromTheRegistrationDay() {
+    @Tag("D-310")
+    void aVoluntaryWithdrawalFreezesTheLateFeeFromTheRegistrationDay() {
         arrange(2108);
         publishDefaults(2108);
         Invoice origin = overdueInstallmentDueOn(d(2108, 4, 11));

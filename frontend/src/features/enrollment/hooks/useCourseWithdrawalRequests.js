@@ -53,10 +53,10 @@ export function useCancelCourseWithdrawalRequest() {
 
 export function useConfirmCourseWithdrawalRequest() {
   return useWithdrawalMutation(
-    ({ requestId, reason, effectiveDate }) =>
+    ({ requestId, reason }) =>
       apiFetch(`/course-withdrawal-requests/${requestId}/confirm`, {
         method: 'POST',
-        body: JSON.stringify(effectiveDate ? { reason, effectiveDate } : { reason }),
+        body: JSON.stringify({ reason }),
       }),
     [['course-enrollment'], ['alumno']],
   );

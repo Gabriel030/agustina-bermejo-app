@@ -57,7 +57,7 @@ class LateFeeCorrectionConcurrencyIT extends AbstractLateFeeCorrectionIT {
 
             runTogether(List.of(() -> {
                 start.await();
-                courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(year, 4, 28), person.getId()));
+                courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(year, 4, 28)));
                 return null;
             }, () -> {
                 start.await();
