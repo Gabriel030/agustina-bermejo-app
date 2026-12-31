@@ -140,6 +140,45 @@ it('does not offer the permissions link to an administrative user', async () => 
     expect(screen.getByRole('button', { name: 'Confirmar baja' })).toBeEnabled();
   });
 
+  it('lists current and past sections with the role held in each', async () => {
+    server.use(
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))),
+      http.get(`${API}/staff/89/sections`, () =>
+        HttpResponse.json({
+          current: [{ role: 'TEACHER', kind: 'SUBJECT_SECTION', targetId: 1, name: 'Anatomía A', context: 'Anatomía', code: 'ANA-1' }],
+          past: [{ role: 'PRECEPTOR', kind: 'PROGRAM_COHORT', targetId: 2, name: 'Enfermería', context: 'Primer ingreso', code: null }],
+        }),
+      ),
+    );
+    mount();
+
+    const current = await screen.findByRole('list', { name: 'Comisiones vigentes' });
+    expect(within(current).getByText('Anatomía A')).toBeInTheDocument();
+    expect(within(current).getByText('Comisión · Anatomía · ANA-1')).toBeInTheDocument();
+    expect(within(current).getByText('Docente')).toBeInTheDocument();
+    const past = screen.getByRole('list', { name: 'Comisiones anteriores' });
+    expect(within(past).getByText('Cohorte · Primer ingreso')).toBeInTheDocument();
+    expect(within(past).getByText('Preceptor')).toBeInTheDocument();
+  });
+
+  it('shows an empty state when the person has no sections', async () => {
+    server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('ADMINISTRATIVO'))));
+    mount();
+
+    expect(await screen.findByText('Sin comisiones')).toBeInTheDocument();
+  });
+
+  it('offers a retry when the sections cannot be loaded', async () => {
+    server.use(
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))),
+      http.get(`${API}/staff/89/sections`, () => new HttpResponse(null, { status: 500 })),
+    );
+    mount();
+
+    expect(await screen.findByText('No pudimos cargar las comisiones', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+  });
+
   it('confirms when the contact data was saved', async () => {
     auth.roles = ['ADMINISTRATIVO'];
     server.use(
