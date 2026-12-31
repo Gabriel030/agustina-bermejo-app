@@ -32,6 +32,13 @@ Transiciones: `DRAFT → SCHEDULED | SENT`, `SCHEDULED → SENT | DRAFT`. Un env
 - Comisión cerrada: no se ofrecen ni se aceptan estas acciones.
 - Duplicar no guarda nada hasta que el docente publica, programa o guarda el borrador.
 
+### Pantalla: información a demanda
+
+- La fila muestra solo título, estado y fecha de envío; el filtro no lleva contadores.
+- Al abrirla: mensaje, una línea de contexto, la acción principal, «Editar» y «Más opciones». Categoría, creado y vencimiento quedan en «Ver detalles».
+- En el formulario, categoría, fechas y vencimiento van plegados en «Más opciones», con un resumen a la vista. Se abre solo al editar un programado o si el vencimiento ya pasó.
+- Reemplaza las columnas actuales de la tabla de avisos del docente (orden y filtro por columna, P3, quedan en Estado y Envío).
+
 ## 3. Contrato
 
 | Cambio | Detalle |
