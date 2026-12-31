@@ -45,6 +45,7 @@ const MODULE_LABELS = {
   onboarding: 'Primeros pasos',
   menu: 'Menú',
   organization: 'Organigrama',
+  website: 'Web propia',
 };
 
 export function moduleLabel(module) {

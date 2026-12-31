@@ -4,7 +4,10 @@ import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.infrastructure.JwtService;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import jakarta.persistence.EntityManager;
+import com.red_escuela.backend.platform.infrastructure.FeatureSnapshotHolder;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -55,12 +58,29 @@ abstract class AuthorizationMatrixSupport extends AbstractIntegrationTest {
 
     protected final MatrixRequestFactory requestFactory = new MatrixRequestFactory(new MinimalRequestBodies());
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private FeatureSnapshotHolder featureSnapshotHolder;
+
+    @AfterAll
+    void restoreOptionalModules() {
+        switchWebsite(false);
+    }
+
     @BeforeAll
     void createRoleFixtures() {
+        switchWebsite(true);
         fixtures = new AuthorizationMatrixFixtures(
                 new TransactionTemplate(transactionManager), entityManager, roleRepository, jwtService);
         ownership = new OwnershipFixtures(
                 new TransactionTemplate(transactionManager), entityManager, roleRepository, jwtService);
+    }
+
+    private void switchWebsite(boolean enabled) {
+        jdbc.update("update platform_feature set enabled = ? where code = 'WEBSITE'", enabled);
+        featureSnapshotHolder.refresh();
     }
 
     protected List<MappedEndpoint> mappedEndpoints() {

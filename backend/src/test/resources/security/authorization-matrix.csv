@@ -1061,3 +1061,5 @@ POST,/exam-boards/{id}/grade-changes/{changeId}/reject,DENY,DENY,DENY,DENY,DENY,
 GET,/curriculum-plans/{id}/corrections,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/curriculum-plans/{id}/corrections/preview,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""type"":""DEACTIVATE_SUBJECT"",""targetId"":1}"
 POST,/curriculum-plans/{id}/corrections,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""type"":""DEACTIVATE_SUBJECT"",""targetId"":1,""reason"":""Error de carga del plan"",""fingerprint"":""x""}"
+GET,/website/settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
+PUT,/website/settings,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""siteName"":""x"",""platformUrl"":""https://x.example.com"",""showPrices"":false,""fewPlacesThreshold"":5}"
