@@ -9,6 +9,7 @@ export { useClosureList } from './hooks/useClosureList';
 export { useMesas } from './hooks/useMesasDeExamen';
 export { sectionConfigKey, sectionConfigKind, sectionConfigSectionId } from './lib/sectionConfigKey';
 export { EvaluationDatesSection } from './components/EvaluationDatesSection';
+export { GradeProjectionCard } from './components/GradeProjectionCard';
 export { EvaluationFields } from './components/EvaluationFields';
 export { useEvaluationSchemes, useCrearEsquema } from './hooks/useEvaluationConfig';
 export {

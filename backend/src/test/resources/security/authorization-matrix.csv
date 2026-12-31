@@ -439,6 +439,7 @@ GET,/me/section-enrollments/{id}/attendance,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,A
 GET,/me/section-enrollments/{id}/attendance/risk,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
 POST,/me/section-enrollments/{id}/change-section,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,"{""newSectionId"":${sectionId}}"
 GET,/me/section-enrollments/{id}/grade-items,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
+GET,/me/section-enrollments/{id}/grade-projection,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
 GET,/me/section-enrollments/{id}/evaluation-dates,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
 POST,/me/section-enrollments/{id}/withdraw,DENY,OWNER,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,section-enrollment,
 GET,/me/section-evaluation-configs,DENY,DENY,ALLOW,DENY,DENY,DENY,DENY,DENY,,
@@ -870,6 +871,7 @@ GET,/platform/audit-log,DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,
 GET,/platform/event-dead-letters,DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,
 POST,/platform/event-dead-letters/{publicationId}/replay,DENY,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,,"{""reason"":""Motivo de prueba""}"
 GET,/waitlists,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/waitlists/programs/{programId},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/waitlists/{kind}/{id},DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/waitlists/{kind}/{id}/history,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/waitlists/{kind}/entries/{enrollmentId}/promote,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,

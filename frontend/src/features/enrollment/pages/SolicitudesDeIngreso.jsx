@@ -187,7 +187,12 @@ function PendingList({ basePath }) {
   const pending = usePendingApplications();
   const [search, setSearch] = useState('');
   const columns = useMemo(() => buildColumns({ basePath, history: false }), [basePath]);
-  const all = useMemo(() => pending.data ?? [], [pending.data]);
+  const [params, setParams] = useSearchParams();
+  const programId = params.get('programId');
+  const all = useMemo(
+    () => (pending.data ?? []).filter((application) => !programId || String(application.programId) === programId),
+    [pending.data, programId],
+  );
   const visible = useMemo(() => all.filter((application) => matchesSearch(application, search)), [all, search]);
 
   if (pending.isError && pending.error?.status === 403) {
@@ -202,6 +207,14 @@ function PendingList({ basePath }) {
         searchLabel="Buscar solicitudes"
         searchPlaceholder="Buscar por nombre o DNI"
       />
+      {programId && (
+        <p className="text-size-13 text-ink-faint">
+          Mostrás solo las solicitudes de una carrera.{' '}
+          <Button type="button" variant="link" className="min-h-11" onClick={() => setParams({}, { replace: true })}>
+            Ver todas
+          </Button>
+        </p>
+      )}
       <DataTable
         columns={columns}
         data={pending.isLoading || pending.isError ? pending.data : visible}

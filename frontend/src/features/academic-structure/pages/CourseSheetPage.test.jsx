@@ -232,3 +232,22 @@ describe('CourseEditRedirect', () => {
     expect(await screen.findByText('Ficha del curso')).toBeInTheDocument();
   });
 });
+
+describe('CourseSheetPage requests and waitlist', () => {
+  it('shows the pending withdrawals and waitlist card in the course sheet', async () => {
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['enrollment.read_waitlists'] })),
+      http.get(`${API}/courses/5`, () => HttpResponse.json(SHEET)),
+      http.get(`${API}/courses/5/subjects`, () => HttpResponse.json(MODULES)),
+      http.get(`${API}/waitlists/COURSE/5`, () => HttpResponse.json({
+        kind: 'COURSE', id: 5, name: 'Primeros auxilios', termName: '2027',
+        capacity: 20, occupied: 20, free: 0, waiting: 3, nextExpiry: null, entries: [],
+      })),
+    );
+
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'Ver lista de espera' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Solicitudes y espera' })).toBeInTheDocument();
+  });
+});

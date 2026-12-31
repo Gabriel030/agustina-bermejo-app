@@ -33,6 +33,7 @@ import {
   validateCourseDraft,
 } from '@/features/academic-structure/lib/offeringDraft';
 import { describeSaveError } from '@/features/academic-structure/lib/offeringForm';
+import { CourseRequestsAndWaitlistCard } from '@/features/enrollment';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { formatCourseDuration } from '@/lib/courseDuration';
 
@@ -164,6 +165,7 @@ function CourseSheet({ courseId, course, basePath, back }) {
               </p>
             )}
             <CourseCycleCard courseId={courseId} locked={editing} />
+            <CourseRequestsAndWaitlistCard courseId={courseId} />
             <FichaSections sections={SECTIONS_BEFORE_SYLLABUS} {...sectionProps} />
             <CourseSyllabusCard courseId={courseId} locked={editing} />
             <FichaSections sections={SECTIONS_AFTER_SYLLABUS} {...sectionProps} />
