@@ -133,8 +133,14 @@ abstract class AdmissionP1CharacterizationSupport extends AbstractIntegrationTes
                         ars(ADMISSION_FEE), LocalDate.now().minusDays(1), director.getId());
             }
             entityManager.flush();
+            PriceFixtures.persistProgramCatalogPrices(program.getId());
             return new OpenCohort(program.getId(), cohort.getId());
         });
+    }
+
+    protected void removeAdmissionPrice(OpenCohort cohort) {
+        jdbc.update("delete from price_version where price_id in (select id from price where program_id = ? and fee_type = ?)",
+                cohort.programId(), FeeType.ENROLLMENT_FEE.name());
     }
 
     protected ProgramEnrollmentApplication requestApplication(Student student, OpenCohort cohort) {
