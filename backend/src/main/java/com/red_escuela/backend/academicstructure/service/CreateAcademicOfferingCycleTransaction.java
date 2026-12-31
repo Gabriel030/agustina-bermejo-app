@@ -3,7 +3,6 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
-import com.red_escuela.backend.academicstructure.entity.CourseEditionPeriod;
 import com.red_escuela.backend.academicstructure.exception.CourseEditionDatesNotAllowedException;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.CycleAlreadyInProgressException;
@@ -82,7 +81,7 @@ public class CreateAcademicOfferingCycleTransaction {
                     .findFirst();
             if (active.isPresent()) throw new CycleAlreadyInProgressException();
             cycle.setCourse(course);
-            cycle.setCoursePeriod(CourseEditionPeriod.resolve(request.startDate(), request.endDate(),
+            cycle.setCoursePeriod(CourseEditionPeriodResolver.resolve(request.startDate(), request.endDate(),
                     request.registrationStart(), request.registrationEnd(), course, term));
         }
 

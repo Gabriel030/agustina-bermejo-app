@@ -2,7 +2,6 @@ package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleResponse;
 import com.red_escuela.backend.academicstructure.dto.UpdateCoursePeriodRequest;
-import com.red_escuela.backend.academicstructure.entity.CourseEditionPeriod;
 import com.red_escuela.backend.academicstructure.exception.CourseEditionDatesNotAllowedException;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
@@ -30,7 +29,7 @@ public class ChangeCoursePeriodTransaction {
             throw new CourseEditionDatesNotAllowedException();
         }
         cycle.ensureEditable();
-        cycle.setCoursePeriod(CourseEditionPeriod.resolve(request.startDate(), request.endDate(),
+        cycle.setCoursePeriod(CourseEditionPeriodResolver.resolve(request.startDate(), request.endDate(),
                 request.registrationStart(), request.registrationEnd(), cycle.getCourse(), cycle.getTerm()));
         return AcademicOfferingCycleResponse.from(cycle,
                 courseSectionRepository.findByAcademicOfferingCycleId(cycleId).size());
