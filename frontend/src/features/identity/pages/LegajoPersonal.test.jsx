@@ -154,7 +154,7 @@ it('does not offer the permissions link to an administrative user', async () => 
 
     const current = await screen.findByRole('list', { name: 'Comisiones vigentes' });
     expect(within(current).getByText('Anatomía A')).toBeInTheDocument();
-    expect(within(current).getByText('Comisión · Anatomía · ANA-1')).toBeInTheDocument();
+    expect(within(current).getByText('ANA-1').parentElement).toHaveTextContent('Comisión · Anatomía · ANA-1');
     expect(within(current).getByText('Docente')).toBeInTheDocument();
     const past = screen.getByRole('list', { name: 'Comisiones anteriores' });
     expect(within(past).getByText('Cohorte · Primer ingreso')).toBeInTheDocument();

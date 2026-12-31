@@ -16,7 +16,7 @@ const KIND_LABEL = {
 function SectionList({ title, sections, emptyText }) {
   return (
     <div className="flex flex-col gap-2">
-      <h4 className="text-size-13 font-semibold text-ink">{title}</h4>
+      <h4 className="text-size-13 font-semibold text-ink-soft">{title}</h4>
       {sections.length === 0 ? (
         <p className="text-size-13 text-ink-faint">{emptyText}</p>
       ) : (
@@ -26,7 +26,8 @@ function SectionList({ title, sections, emptyText }) {
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-size-14 font-medium text-ink">{section.name}</span>
                 <span className="text-size-12 text-ink-faint">
-                  {[KIND_LABEL[section.kind], section.context, section.code].filter(Boolean).join(' · ')}
+                  {[KIND_LABEL[section.kind], section.context].filter(Boolean).join(' · ')}
+                  {section.code && <> · <span className="whitespace-nowrap">{section.code}</span></>}
                 </span>
               </div>
               <StatusPill tone="neutral">{ROLE_LABEL[section.role] ?? section.role}</StatusPill>

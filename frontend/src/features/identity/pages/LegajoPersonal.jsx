@@ -150,6 +150,8 @@ export function LegajoPersonal() {
                   </div>
                 )}
 
+                <StaffSections personId={id} />
+
                 {puedeAccionar && (
                   <div className="flex flex-col gap-4">
                     <h3 className="text-size-12 font-semibold uppercase tracking-wider text-ink-faint">Acciones</h3>
@@ -198,7 +200,6 @@ export function LegajoPersonal() {
 
                 <PersonPasskeysSection ownerPath={`/staff/${id}`} personName={`${legajo.nombre} ${legajo.apellido}`} />
 
-                <StaffSections personId={id} />
               </div>
             </>
           )}
