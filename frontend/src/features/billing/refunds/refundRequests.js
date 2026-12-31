@@ -66,14 +66,14 @@ export function groupRefundsByRequest(refunds) {
 export const REFUND_ERROR_MESSAGES = {
   REFUND_COMPLETION_INVALID:
     'La fecha no puede ser futura ni anterior al pedido, y la referencia es obligatoria (hasta 120 caracteres).',
-  REFUND_METHOD_MISMATCH: 'El método no coincide con el del pago original. Actualizamos la lista, revisá la parte y probá de nuevo.',
+  REFUND_METHOD_MISMATCH: 'Cambió la disponibilidad de la pasarela. Revisá el método antes de registrar.',
   INSUFFICIENT_ACCOUNT_CREDIT: 'El alumno no tiene saldo a favor suficiente para descontar este reembolso.',
   REFUND_FAILURE_REASON_INVALID: 'El motivo es obligatorio y tiene hasta 500 caracteres.',
   ILLEGAL_REFUND_STATUS_TRANSITION: 'Este reembolso ya no está listo para transferir. Actualizamos la lista.',
   REFUND_NOT_FOUND: 'El reembolso ya no existe. Actualizamos la lista.',
 };
 
-export const STALE_REFUND_CODES = ['ILLEGAL_REFUND_STATUS_TRANSITION', 'REFUND_NOT_FOUND', 'REFUND_METHOD_MISMATCH'];
+export const STALE_REFUND_CODES = ['ILLEGAL_REFUND_STATUS_TRANSITION', 'REFUND_NOT_FOUND'];
 
 export function refundErrorMessage(error) {
   return REFUND_ERROR_MESSAGES[error?.code] ?? error?.message ?? 'No pudimos completar la operación. Probá de nuevo.';
