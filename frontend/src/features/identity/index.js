@@ -7,3 +7,4 @@ export { describeRegularity } from './lib/regularity';
 export { usePerfilPropio, useAvatar } from './hooks/useMiPerfil';
 export { LegalNoticeBanner } from './legal/LegalNoticeBanner';
 export { PasskeyOfferBanner } from './components/passkeys/PasskeyOfferBanner';
+export { WithdrawEnrollmentDialog } from './components/WithdrawEnrollmentDialog';
