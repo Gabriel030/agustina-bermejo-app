@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { API_BASE_URL } from '@/api/client';
 import { usePaymentReturn } from '@/hooks/usePaymentReturn';
 import { ChevronLeft, Copy, Check, Clock, CheckCircle, XCircle } from 'lucide-react';
@@ -15,6 +15,7 @@ import { BankTransferReceiptForm } from '@/features/billing/components/BankTrans
 import { useAuth } from '@/context/AuthContext';
 import { useMisSolicitudesCarrera } from '@/features/enrollment';
 import { usePaymentConfig, useMisComprobantes, usePriceBreakdown, useMyOpenInvoices } from '@/hooks/useBilling';
+import { isAcceptancePending, useCourseUpfrontTerms } from '@/features/billing/course-upfront/useCourseUpfrontTerms';
 import { formatDate, formatMoney, invoiceConcept } from '@/lib/billing';
 import {
   isPartialReceipt,
@@ -320,6 +321,7 @@ export function AlumnoPagarTransferencia() {
   const { goTo } = usePaymentReturn();
   const { data: config, isLoading, isError: configFailed, error: configError, refetch: refetchConfig } = usePaymentConfig();
   const breakdownQuery = usePriceBreakdown(invoiceId);
+  const { data: upfrontTerms } = useCourseUpfrontTerms(invoiceId);
   const breakdown = breakdownQuery.data;
   const { data: receipts } = useMisComprobantes();
   const latestReceipt = latestReceiptCovering(receipts, Number(invoiceId));
@@ -342,6 +344,10 @@ export function AlumnoPagarTransferencia() {
     if (!pasosVisitados.includes(paso)) {
       setPasosVisitados((prev) => [...prev, paso]);
     }
+  }
+
+  if (isAcceptancePending(upfrontTerms)) {
+    return <Navigate to={`/alumno/pagos/${invoiceId}/seleccion`} replace />;
   }
 
   return (
