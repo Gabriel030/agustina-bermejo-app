@@ -23,15 +23,34 @@ function pruneOperation(operation, registry) {
   return pruned;
 }
 
-export function pruneContract(contract) {
+function reachableSchemas(schemas, root) {
+  const reached = {};
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (typeof node.$ref === 'string') {
+      const name = node.$ref.split('/').pop();
+      if (!reached[name] && schemas[name]) {
+        reached[name] = schemas[name];
+        visit(schemas[name]);
+      }
+    }
+    Object.values(node).forEach(visit);
+  };
+  visit(root);
+  return reached;
+}
+
+export function pruneContract(contract, fixturePaths) {
   const registry = new Map();
+  const kept = Object.entries(contract.paths).filter(([template]) => !fixturePaths || fixturePaths.has(template));
   const paths = Object.fromEntries(
-    Object.entries(contract.paths).map(([template, pathItem]) => [
+    kept.map(([template, pathItem]) => [
       template,
       Object.fromEntries(HTTP_METHODS.filter((method) => pathItem[method]).map((method) => [method, pruneOperation(pathItem[method], registry)])),
     ]),
   );
-  return { openapi: contract.openapi, paths, components: { schemas: contract.components.schemas } };
+  const schemas = fixturePaths ? reachableSchemas(contract.components.schemas, paths) : contract.components.schemas;
+  return { openapi: contract.openapi, paths, components: { schemas } };
 }
 
 export function serializePrunedContract(pruned) {

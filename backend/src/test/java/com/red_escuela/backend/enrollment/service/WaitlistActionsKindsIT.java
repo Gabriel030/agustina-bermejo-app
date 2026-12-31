@@ -97,7 +97,7 @@ class WaitlistActionsKindsIT extends AbstractIntegrationTest {
 
         actions.prioritize(WaitlistKind.COURSE, older.getId(), REASON);
         actions.prioritize(WaitlistKind.COURSE, newer.getId(), REASON);
-        assertThat(waitingOrder(WaitlistKind.COURSE, course.getId())).containsExactly(newer.getId(), older.getId());
+        assertThat(waitingOrder(WaitlistKind.COURSE, openEditionFor(course))).containsExactly(newer.getId(), older.getId());
 
         LocalDateTime stamp = newer.getWaitlistPrioritizedAt();
         actions.prioritize(WaitlistKind.COURSE, newer.getId(), REASON);
@@ -105,7 +105,7 @@ class WaitlistActionsKindsIT extends AbstractIntegrationTest {
         assertThat(auditCount("WAITLIST_PRIORITIZED_BY_STAFF", newer.getId())).isEqualTo(1);
 
         actions.prioritize(WaitlistKind.COURSE, older.getId(), REASON);
-        assertThat(waitingOrder(WaitlistKind.COURSE, course.getId())).containsExactly(older.getId(), newer.getId());
+        assertThat(waitingOrder(WaitlistKind.COURSE, openEditionFor(course))).containsExactly(older.getId(), newer.getId());
     }
 
     @Test
@@ -210,6 +210,7 @@ class WaitlistActionsKindsIT extends AbstractIntegrationTest {
         CourseEnrollment enrollment = new CourseEnrollment();
         enrollment.setStudent(student());
         enrollment.setCourse(course);
+        enrollment.setAcademicOfferingCycleId(openEditionFor(course));
         enrollment.setStatus(status);
         enrollment.setEnrollmentDate(joinedAt);
         entityManager.persist(enrollment);

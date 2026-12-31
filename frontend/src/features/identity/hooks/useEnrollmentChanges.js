@@ -15,8 +15,7 @@ const WITHDRAW_PATHS = {
 export function useWithdrawEnrollment(studentId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ kind, id, reason, effectiveDate }) =>
-      post(WITHDRAW_PATHS[kind](id), effectiveDate ? { reason, effectiveDate } : { reason }),
+    mutationFn: ({ kind, id, reason }) => post(WITHDRAW_PATHS[kind](id), { reason }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['program-enrollment'] });
       queryClient.invalidateQueries({ queryKey: ['course-enrollment'] });

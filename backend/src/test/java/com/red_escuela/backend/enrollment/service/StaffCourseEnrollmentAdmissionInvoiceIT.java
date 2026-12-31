@@ -26,9 +26,6 @@ import com.red_escuela.backend.identity.entity.StudentOnboardingStatus;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.testsupport.TermFixtures;
-import com.red_escuela.backend.testsupport.CourseEditionFixtures;
-import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
-import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -122,6 +119,7 @@ class StaffCourseEnrollmentAdmissionInvoiceIT extends AbstractIntegrationTest {
             entityManager.persist(course);
             com.red_escuela.backend.billing.support.PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba",
                     ars(BigDecimal.valueOf(15000)), LocalDate.now().minusDays(1), persistPerson("DIR" + System.nanoTime()).getId());
+            openEditionFor(course);
             return course;
         });
     }
@@ -168,7 +166,7 @@ class StaffCourseEnrollmentAdmissionInvoiceIT extends AbstractIntegrationTest {
     @Test
     void waitlistedStaffEnrollmentAndItsApplicationRecordTheSameApprovedEdition() {
         Course course = persistPricedCourse(1);
-        Long editionId = persistApprovedEdition(course);
+        Long editionId = openEditionFor(course);
         enrollByStaff(persistStudent(), course);
         Student waiting = persistStudent();
 
@@ -179,16 +177,6 @@ class StaffCourseEnrollmentAdmissionInvoiceIT extends AbstractIntegrationTest {
         assertThat(applicationRepository.findByStudentIdOrderByIdDesc(waiting.getId()))
                 .extracting(CourseEnrollmentApplication::getAcademicOfferingCycleId)
                 .containsExactly(editionId);
-    }
-
-    private Long persistApprovedEdition(Course course) {
-        return transactionTemplate.execute(status -> {
-            Course managed = entityManager.find(Course.class, course.getId());
-            AcademicOfferingCycle edition = CourseEditionFixtures.newEdition(managed, managed.getTerm(),
-                    AcademicOfferingCycleStatus.APPROVED, persistPerson("CRE" + System.nanoTime()));
-            entityManager.persist(edition);
-            return edition.getId();
-        });
     }
 
     @Test

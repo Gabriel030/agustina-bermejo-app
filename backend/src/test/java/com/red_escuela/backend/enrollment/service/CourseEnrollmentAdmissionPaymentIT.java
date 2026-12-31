@@ -128,6 +128,7 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
             course.setIsActive(StatusType.ACTIVE);
             entityManager.persist(course);
             com.red_escuela.backend.billing.support.PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba", ars(BigDecimal.valueOf(15000)), LocalDate.now().minusDays(1), persistPerson("DIR" + System.nanoTime()).getId());
+            openEditionFor(course);
             return course;
         });
     }
@@ -330,13 +331,16 @@ class CourseEnrollmentAdmissionPaymentIT extends AbstractIntegrationTest {
         Course course = persistPricedCourse();
         transactionTemplate.executeWithoutResult(status -> {
             course.setCapacity(1);
-            entityManager.merge(course);
+            Course managed = entityManager.merge(course);
+            entityManager.find(com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle.class,
+                    openEditionFor(managed)).copyCourseSettings();
         });
         Student occupant = persistStudent();
         transactionTemplate.executeWithoutResult(status -> {
             com.red_escuela.backend.enrollment.entity.CourseEnrollment enrollment = new com.red_escuela.backend.enrollment.entity.CourseEnrollment();
             enrollment.setStudent(entityManager.find(Student.class, occupant.getId()));
             enrollment.setCourse(entityManager.find(Course.class, course.getId()));
+            enrollment.setAcademicOfferingCycleId(openEditionFor(course));
             enrollment.setStatus(com.red_escuela.backend.enrollment.entity.EnrollmentStatus.IN_PROGRESS);
             enrollment.setEnrollmentDate(java.time.LocalDateTime.now().minusDays(1));
             entityManager.persist(enrollment);

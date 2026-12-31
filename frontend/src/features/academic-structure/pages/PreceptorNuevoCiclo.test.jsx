@@ -79,6 +79,14 @@ async function openSectionForm(user) {
 }
 
 describe('PreceptorNuevoCiclo', () => {
+  it('preselects the course coming from its sheet', async () => {
+    mockCatalog();
+    server.use(http.get(`${API}/courses`, () => HttpResponse.json([{ id: 10, name: 'Primeros auxilios' }])));
+    renderWizard('/preceptor/oferta-academica/nuevo-ciclo?courseId=10');
+
+    expect(await screen.findByLabelText('Curso')).toHaveValue('10');
+  });
+
   it('resumes a draft cycle from the URL showing the sections already created', async () => {
     mockCatalog();
     mockExistingCycle();

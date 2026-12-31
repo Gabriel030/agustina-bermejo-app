@@ -2,6 +2,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   ADMISSION_WINDOW_CLOSED: 'El período de admisión está cerrado.',
   ACTIVATION_TOKEN_EXPIRED: 'El enlace de activación venció. Pedí uno nuevo a la institución.',
   ACTIVATION_TOKEN_INVALID: 'El enlace de activación no es válido o ya fue usado.',
+  AMBIGUOUS_COURSE_EDITION: 'Este curso tiene más de una comisión con inscripción abierta. Elegí una.',
   AMBIGUOUS_SECTION: 'Hay más de una comisión posible. Elegí una de la lista.',
   APPLICATION_DECISION_IDEMPOTENCY_KEY_CONFLICT: 'Esta decisión ya se registró de otra forma. Recargá la solicitud para ver el estado actual.',
   APPLICATION_DECISION_IDEMPOTENCY_KEY_INVALID: 'No pudimos identificar el pedido. Recargá la página e intentá de nuevo.',
@@ -285,7 +286,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   UNSUPPORTED_CURRENCY: 'Esa moneda no está habilitada.',
   UNSUPPORTED_FILE_TYPE: 'Ese tipo de archivo no está permitido.',
   INVALID_IMAGE: 'No pudimos leer la imagen. Probá con otra foto en JPG o PNG.',
-  WITHDRAWAL_DATE_OUT_OF_ALLOWED_RANGE: 'La fecha de baja está fuera del rango permitido.',
+  WITHDRAWAL_DATE_OUT_OF_ALLOWED_RANGE: 'La baja se registra con la fecha de hoy.',
   INVALID_CREDENTIALS: 'Usuario o contraseña incorrectos.',
   INVALID_GOOGLE_TOKEN: 'No pudimos validar tu cuenta de Google. Probá de nuevo.',
   PERSON_ALREADY_ACTIVATED: 'Esta persona ya activó su cuenta.',
@@ -799,4 +800,5 @@ SYLLABUS_UNITS_WITHOUT_TITLE: 'Hay unidades sin título: completalo antes de pub
   CHAT_REVIEW_REASON_INVALID: 'Escribí un motivo de entre 10 y 500 caracteres para revisar la conversación.',
   RELEASE_NOTE_ROLE_NOT_HELD: 'No tenés ese rol, así que no podemos guardar qué novedades viste.',
   FEEDBACK_BACKLOG_FULL: 'Hay demasiado feedback pendiente de entrega; probá de nuevo en un rato.',
+  COURSE_EDITION_NOT_AVAILABLE: 'Esa comisión ya no está disponible. Volvé a cargar la página.',
 };

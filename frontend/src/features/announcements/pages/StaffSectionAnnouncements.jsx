@@ -149,6 +149,8 @@ export function StaffSectionAnnouncements() {
           onEliminar={removeAnnouncement}
           eliminando={remove.isPending}
           onVerQuienLoAbrio={(announcement) => navigate(`${announcementsPath}/${announcement.id}`)}
+          sectionId={sectionId}
+          type={sectionType}
         />
       ) : isError ? (
         <LoadErrorState error={error} onRetry={() => refetch()} resource="los avisos" />

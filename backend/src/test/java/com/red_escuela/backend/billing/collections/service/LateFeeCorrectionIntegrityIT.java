@@ -62,7 +62,7 @@ class LateFeeCorrectionIntegrityIT extends AbstractLateFeeScenarioIT {
         reconcile(origin, d(year, 5, 1));
         Long debitNoteId = (Long) chargesOf(origin).get(0).get("debit_note_id");
         MutableClock.INSTANCE.setDate(d(year, 5, 3));
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(year, 4, 28), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(year, 4, 28)));
         awaitEventsDrained();
         return debitNoteId;
     }
@@ -102,7 +102,7 @@ class LateFeeCorrectionIntegrityIT extends AbstractLateFeeScenarioIT {
         double cappedBefore = meterRegistry.counter("billing_late_fee_corrections_capped_total", "currency", "ARS").count();
         MutableClock.INSTANCE.setDate(d(2135, 5, 3));
 
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2135, 4, 28), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2135, 4, 28)));
         awaitEventsDrained();
 
         assertThat(jdbc.queryForObject("select total_amount from credit_note where invoice_id = ? and reason = 'LATE_FEE_CORRECTION'", BigDecimal.class, debitNoteId)).isEqualByComparingTo("100.00");
@@ -117,7 +117,7 @@ class LateFeeCorrectionIntegrityIT extends AbstractLateFeeScenarioIT {
         publish(0, "0.002", 10, false, true, d(2136, 1, 1));
         Invoice origin = overdueInstallmentDueOn(d(2136, 4, 11));
         MutableClock.INSTANCE.setDate(d(2136, 5, 3));
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2136, 4, 28), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2136, 4, 28)));
         awaitEventsDrained();
         reconcile(origin, d(2136, 5, 4));
         publish(0, "0.002", 10, true, true, d(2136, 4, 28));
@@ -232,7 +232,7 @@ class LateFeeCorrectionIntegrityIT extends AbstractLateFeeScenarioIT {
                 .markPaymentUnderReview(d(2133, 5, 2), ACTOR, "Comprobante"));
 
         MutableClock.INSTANCE.setDate(d(2133, 5, 3));
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2133, 4, 28), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2133, 4, 28)));
         awaitEventsDrained();
 
         assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, reviewedNote)).isZero();

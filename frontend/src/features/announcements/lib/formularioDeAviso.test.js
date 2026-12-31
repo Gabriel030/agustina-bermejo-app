@@ -5,7 +5,7 @@ describe('mensajeDeErrorDeAviso', () => {
   it.each([
     ['EMPTY_AUDIENCE', 'Ese grupo no tiene ningún alumno hoy. Elegí otro grupo de destinatarios.'],
     ['SCHEDULED_DATE_IN_THE_PAST', 'La fecha de envío ya pasó. Elegí una fecha y hora futuras.'],
-    ['ANNOUNCEMENT_ALREADY_SENT', 'Este aviso ya se envió, así que no se puede reprogramar.'],
+    ['ANNOUNCEMENT_ALREADY_SENT', 'Este aviso ya se envió.'],
   ])('traduce %s por su causa', (code, mensaje) => {
     expect(mensajeDeErrorDeAviso({ code }, 'genérico')).toBe(mensaje);
   });

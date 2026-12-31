@@ -5,6 +5,7 @@ import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record AcademicOfferingCycleResponse(
         Long id,
@@ -28,7 +29,9 @@ public record AcademicOfferingCycleResponse(
         @Schema(nullable = true) LocalDateTime registrationStart,
         @Schema(nullable = true) LocalDateTime registrationEnd,
         @Schema(nullable = true) String teachingMode,
-        @Schema(nullable = true) Integer capacity
+        @Schema(nullable = true) Integer capacity,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> sectionCodes,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<String> preceptorNames
 ) {
     public static AcademicOfferingCycleResponse from(AcademicOfferingCycle c, long sectionCount) {
         var period = c.getCoursePeriod();
@@ -54,7 +57,16 @@ public record AcademicOfferingCycleResponse(
                 period != null ? period.getRegistrationStart() : null,
                 period != null ? period.getRegistrationEnd() : null,
                 c.getTeachingMode() != null ? c.getTeachingMode().name() : null,
-                c.getCapacity()
+                c.getCapacity(),
+                List.of(),
+                List.of()
         );
+    }
+
+    public AcademicOfferingCycleResponse withSections(List<String> codes, List<String> preceptors) {
+        return new AcademicOfferingCycleResponse(id, status, termId, termName, programId, programName, courseId,
+                courseName, createdByName, createdAt, decidedByName, decidedAt, rejectionReason, submittedByName,
+                submittedAt, sectionCount, startDate, endDate, registrationStart, registrationEnd, teachingMode,
+                capacity, codes, preceptors);
     }
 }

@@ -1,6 +1,7 @@
 package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
+import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleResponse;
 import com.red_escuela.backend.academicstructure.dto.CycleSectionResponse;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
@@ -92,6 +93,36 @@ class CycleSectionPreceptorsIT extends AbstractIntegrationTest {
         assertThat(with - without).isLessThanOrEqualTo(3);
         assertThat(listById(seed.cycleId()).values())
                 .allSatisfy(section -> assertThat(section.preceptors()).hasSize(1));
+    }
+
+    @Test
+    void courseListingExposesEachEditionsOwnSectionCodesAndPreceptors() {
+        Person preceptor = newPerson();
+        long[] ids = new TransactionTemplate(transactionManager).execute(status -> {
+            CycleTestFixtures fixtures = new CycleTestFixtures(entityManager);
+            Term term = fixtures.term(2100 + (int) (System.nanoTime() % 800));
+            var course = fixtures.course(term);
+            var staffed = fixtures.courseCycle(course, term, AcademicOfferingCycleStatus.APPROVED);
+            var bare = fixtures.courseCycle(course, term, AcademicOfferingCycleStatus.CLOSED);
+            var section = fixtures.courseSection(course, term, staffed);
+            fixtures.flushAndClear();
+            return new long[]{course.getId(), staffed.getId(), bare.getId(), section.getId()};
+        });
+        new TransactionTemplate(transactionManager).executeWithoutResult(tx -> {
+            entityManager.createNativeQuery("update course_section set code = ?1 where id = ?2")
+                    .setParameter(1, "ED-" + ids[3]).setParameter(2, ids[3]).executeUpdate();
+            entityManager.createNativeQuery("insert into preceptor_assignment (person_id, course_section_id, created_by) values (?1, ?2, ?1)")
+                    .setParameter(1, preceptor.getId()).setParameter(2, ids[3]).executeUpdate();
+        });
+
+        var byId = cycleReader.listCycles(null, ids[0], null).stream()
+                .collect(Collectors.toMap(AcademicOfferingCycleResponse::id, Function.identity()));
+
+        assertThat(byId.get(ids[1]).sectionCodes()).containsExactly("ED-" + ids[3]);
+        assertThat(byId.get(ids[1]).preceptorNames())
+                .containsExactly(preceptor.getName() + " " + preceptor.getLastname());
+        assertThat(byId.get(ids[2]).sectionCodes()).isEmpty();
+        assertThat(byId.get(ids[2]).preceptorNames()).isEmpty();
     }
 
     private long countStatements(Long cycleId) {

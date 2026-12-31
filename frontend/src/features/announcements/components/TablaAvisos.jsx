@@ -17,6 +17,7 @@ import { columnasDeAvisos } from './columnasDeAvisos';
 import { DetalleDeAviso } from './DetalleDeAviso';
 import { RosterSegmento } from './RosterSegmento';
 import { useRosterDeAviso } from '../hooks/useAvisos';
+import { SendNowDialog } from './SendNowDialog';
 
 function SiluetaDeTabla() {
   return (
@@ -29,8 +30,9 @@ function SiluetaDeTabla() {
   );
 }
 
-export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLectura, onNuevoAviso, onEditar, onEliminar, eliminando, onVerQuienLoAbrio }) {
+export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLectura, onNuevoAviso, onEditar, onEliminar, eliminando, onVerQuienLoAbrio, sectionId, type }) {
   const [aEliminar, setAEliminar] = useState(null);
+  const [toSend, setToSend] = useState(null);
   const [verDestinatariosDe, setVerDestinatariosDe] = useState(null);
   const columnas = useMemo(() => columnasDeAvisos({ onVerDestinatarios: setVerDestinatariosDe }), []);
 
@@ -98,6 +100,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
               soloLectura={soloLectura || row.original.modifiable === false}
               onEditar={onEditar}
               onEliminar={setAEliminar}
+              onSendNow={setToSend}
               onVerDestinatarios={setVerDestinatariosDe}
               onVerQuienLoAbrio={onVerQuienLoAbrio}
             />
@@ -106,6 +109,8 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
       </Card>
 
       <RosterDeAvisoEnviado aviso={verDestinatariosDe} onClose={() => setVerDestinatariosDe(null)} />
+
+      {toSend && <SendNowDialog announcement={toSend} sectionId={sectionId} type={type} onClose={() => setToSend(null)} />}
 
       <Dialog open={!!aEliminar} onOpenChange={(abierto) => !abierto && setAEliminar(null)}>
         <DialogContent>

@@ -123,7 +123,6 @@ function confirmTarget(request) {
     kind: 'withdraw-course',
     id: request.id,
     name: `${request.studentName} · ${request.courseName}. Pedido el ${formatearFecha(request.requestedAt)}.`,
-    enrollmentDate: request.enrollmentDate,
     initialReason: request.reason ?? '',
     notice:
       waiting > 0
@@ -273,8 +272,8 @@ function PendingList({ courseId, onShowAll }) {
         key={confirming ? confirming.id : 'confirm-none'}
         target={confirmTarget(confirming)}
         onClose={close}
-        onConfirm={({ reason, effectiveDate }) =>
-          confirmation.mutate({ requestId: confirming?.id, reason, effectiveDate }, handlers('Curso dado de baja'))
+        onConfirm={({ reason }) =>
+          confirmation.mutate({ requestId: confirming?.id, reason }, handlers('Curso dado de baja'))
         }
         pending={confirmation.isPending}
         serverError={serverError}

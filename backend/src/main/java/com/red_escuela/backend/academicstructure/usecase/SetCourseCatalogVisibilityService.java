@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.usecase;
 
+import com.red_escuela.backend.academicstructure.service.CourseEditionAvailabilityReader;
 import com.red_escuela.backend.academicstructure.dto.CourseResponse;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.CourseRepository;
@@ -17,7 +18,10 @@ public class SetCourseCatalogVisibilityService implements SetCourseCatalogVisibi
 
     private final Clock clock;
 
-    public SetCourseCatalogVisibilityService(CourseRepository courseRepository, OfferingListPriceReader listPriceReader, Clock clock) {
+    private final CourseEditionAvailabilityReader availabilityReader;
+    public SetCourseCatalogVisibilityService(CourseRepository courseRepository, OfferingListPriceReader listPriceReader, Clock clock,
+            CourseEditionAvailabilityReader availabilityReader) {
+        this.availabilityReader = availabilityReader;
         this.courseRepository = courseRepository;
         this.listPriceReader = listPriceReader;
         this.clock = clock;
@@ -30,6 +34,7 @@ public class SetCourseCatalogVisibilityService implements SetCourseCatalogVisibi
                 .orElseThrow(() -> new CourseNotFoundException(courseId));
         course.changeCatalogVisibility(command.visible(), command.area(), LocalDateTime.now(clock));
         var saved = courseRepository.save(course);
-        return CourseResponse.from(saved, listPriceReader.findCourseTuition(courseId).orElse(null));
+        return availabilityReader.addAvailability(
+                CourseResponse.from(saved, listPriceReader.findCourseTuition(courseId).orElse(null)));
     }
 }

@@ -8,8 +8,6 @@ import {
   reasonError,
   sectionActionsOf,
   splitCandidates,
-  withdrawalDateError,
-  withdrawalDateRange,
 } from './enrollmentChanges';
 import { permissionCodesOf } from '@/test/mocks/rolePermissions';
 
@@ -39,16 +37,6 @@ describe('enrollmentChanges', () => {
     expect(reasonError('')).toMatch(/obligatorio/);
     expect(reasonError('corto')).toMatch(/10/);
     expect(reasonError('  motivo largo  ')).toBeNull();
-  });
-
-  it('limits the withdrawal date from the previous month start (or enrollment) to today', () => {
-    const today = new Date(2026, 10, 14);
-    expect(withdrawalDateRange('2026-03-01', today)).toEqual({ min: '2026-10-01', max: '2026-11-14' });
-    expect(withdrawalDateRange('2026-11-05', today)).toEqual({ min: '2026-11-05', max: '2026-11-14' });
-    const range = withdrawalDateRange(null, today);
-    expect(withdrawalDateError('2026-09-30', range)).toMatch(/fuera del rango/);
-    expect(withdrawalDateError('2026-11-15', range)).toMatch(/fuera del rango/);
-    expect(withdrawalDateError('2026-11-01', range)).toBeNull();
   });
 
   it('splits candidates and describes slots and the overlap error', () => {

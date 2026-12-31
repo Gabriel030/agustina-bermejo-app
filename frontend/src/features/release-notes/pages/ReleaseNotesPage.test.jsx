@@ -44,6 +44,10 @@ beforeEach(() => {
   state.notes = loaded();
 });
 
+const toggleOf = (release) => screen.getByRole('button', { name: new RegExp(`^Versión ${release}`) });
+const search = () => screen.getByRole('searchbox', { name: 'Buscar en las novedades' });
+const summary = () => screen.getAllByRole('status')[0];
+
 describe('ReleaseNotesPage', () => {
   it('givenAStudent_whenOpeningTheUrl_thenShowsThePersonnelOnlyMessageAndNoNotes', () => {
     state.roleBase = 'alumno';
@@ -129,7 +133,7 @@ describe('ReleaseNotesPage', () => {
     renderWithProviders(<ReleaseNotesPage />);
 
     expect(screen.getAllByRole('region')).toHaveLength(10);
-    expect(screen.getByRole('status')).toHaveTextContent('Mostrando versiones 1–10 de 12');
+    expect(screen.getByText('Mostrando versiones 1–10 de 12')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
     expect(screen.getAllByRole('region')).toHaveLength(2);
   });
@@ -179,5 +183,100 @@ describe('ReleaseNotesPage', () => {
     expect(screen.getByText('No pudimos cargar las novedades')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('givenAnUnseenRelease_whenOpened_thenOnlyThatReleaseStartsExpanded', () => {
+    renderWithProviders(<ReleaseNotesPage />);
+
+    expect(toggleOf(55)).toHaveAttribute('aria-expanded', 'true');
+    expect(toggleOf(54)).toHaveAttribute('aria-expanded', 'false');
+    expect(toggleOf(55)).toHaveTextContent('· 2 cambios');
+    expect(screen.queryByText('Foto de perfil')).not.toBeInTheDocument();
+  });
+
+  it('givenSeveralUnseenReleases_whenOpened_thenAllOfThemStartExpanded', () => {
+    state.notes = loaded({ unseen: VISIBLE, lastSeenRelease: 53 });
+    renderWithProviders(<ReleaseNotesPage />);
+
+    expect(toggleOf(55)).toHaveAttribute('aria-expanded', 'true');
+    expect(toggleOf(54)).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('givenEverythingSeen_whenOpened_thenOnlyTheLatestStartsExpanded', async () => {
+    state.notes = loaded({ unseen: [], hasUnseen: false, lastSeenRelease: 55 });
+    renderWithProviders(<ReleaseNotesPage />);
+
+    expect(toggleOf(55)).toHaveAttribute('aria-expanded', 'true');
+    expect(toggleOf(54)).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggleOf(54));
+    expect(screen.getByText('Foto de perfil')).toBeInTheDocument();
+  });
+
+  it('givenAQueryWithoutAccents_whenSearching_thenShowsExpandedHighlightedMatchesAndASummary', async () => {
+    renderWithProviders(<ReleaseNotesPage />);
+
+    await userEvent.type(search(), 'PROYECCION');
+
+    expect(screen.getAllByRole('region')).toHaveLength(1);
+    expect(screen.getByText('Proyección', { selector: 'h3 mark' })).toBeInTheDocument();
+    expect(toggleOf(55)).toHaveTextContent('· 1 coincidencia');
+    expect(summary()).toHaveTextContent('1 coincidencia en 1 versión');
+  });
+
+  it('givenATextOnlyInTheBodyOfACollapsedRelease_whenSearching_thenExpandsIt', async () => {
+    renderWithProviders(<ReleaseNotesPage />);
+
+    await userEvent.type(search(), 'perfil: detalle');
+
+    expect(toggleOf(54)).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('perfil: detalle', { selector: 'p mark' })).toBeInTheDocument();
+  });
+
+  it('givenToggledReleases_whenClearingTheSearch_thenRestoresThePreviousState', async () => {
+    renderWithProviders(<ReleaseNotesPage />);
+    await userEvent.click(toggleOf(55));
+
+    await userEvent.type(search(), 'detalle');
+    expect(toggleOf(55)).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(toggleOf(54));
+    await userEvent.clear(search());
+
+    expect(toggleOf(55)).toHaveAttribute('aria-expanded', 'false');
+    expect(toggleOf(54)).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('givenManyReleases_whenSearching_thenShowsAllMatchesWithoutPagination', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({ release: 100 - index, date: '2026-12-01', notes: [note(`n${index}`, 'new', `Novedad ${index}`)] }));
+    state.notes = loaded({ visible: many, unseen: [], hasUnseen: false, lastSeenRelease: 100 });
+    renderWithProviders(<ReleaseNotesPage />);
+
+    await userEvent.type(search(), 'novedad');
+
+    expect(screen.getAllByRole('region')).toHaveLength(12);
+    expect(screen.queryByText(/Mostrando versiones/)).not.toBeInTheDocument();
+    expect(summary()).toHaveTextContent('12 coincidencias en 12 versiones');
+  });
+
+  it('givenASearchAndAFilterWithoutMatches_whenClearing_thenResetsBoth', async () => {
+    renderWithProviders(<ReleaseNotesPage />);
+
+    await userEvent.click(screen.getByRole('button', { name: /Arreglado/ }));
+    await userEvent.type(search(), 'foto');
+
+    expect(screen.getByText('No encontramos novedades con «foto»')).toBeInTheDocument();
+    expect(summary()).toHaveTextContent('Sin resultados');
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(search()).toHaveValue('');
+    expect(screen.getByRole('button', { name: /Todas/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByRole('region')).toHaveLength(2);
+  });
+
+  it('givenASearchWithoutMatches_whenClearingIt_thenShowsTheReleasesAgain', async () => {
+    renderWithProviders(<ReleaseNotesPage />);
+
+    await userEvent.type(search(), 'helicóptero');
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar búsqueda' }));
+
+    expect(screen.getAllByRole('region')).toHaveLength(2);
   });
 });

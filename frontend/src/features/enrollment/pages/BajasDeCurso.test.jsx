@@ -71,6 +71,7 @@ describe('BajasDeCurso', () => {
     await user.click((await screen.findAllByRole('button', { name: 'Confirmar la baja de Alumna Uno' }))[0]);
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Se libera un lugar: hay 5 personas en lista de espera.')).toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/Fecha de la baja/)).not.toBeInTheDocument();
     await user.type(within(dialog).getByLabelText('Escribí BAJA para confirmar'), 'BAJA');
     await user.click(within(dialog).getByRole('button', { name: 'Dar de baja del curso' }));
 

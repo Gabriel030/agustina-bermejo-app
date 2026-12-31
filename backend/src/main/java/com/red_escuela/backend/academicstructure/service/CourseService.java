@@ -24,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.CurrencyMismatchException;
 import com.red_escuela.backend.shared.domain.Money;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -99,13 +101,15 @@ public class CourseService {
     public Course update(Long id, UpdateCourseRequest request) {
         Course course = findOrThrow(id);
         Integer previousCapacity = course.getCapacity();
+        LocalDateTime previousRegistrationStart = course.getRegistrationStart();
+        LocalDateTime previousRegistrationEnd = course.getRegistrationEnd();
         if (request.price() != null) {
             requirePositive(request.price());
         }
         Optional.ofNullable(request.name()).ifPresent(course::setName);
         Optional.ofNullable(request.schedule()).ifPresent(course::setSchedule);
         Optional.ofNullable(request.capacity()).ifPresent(course::setCapacity);
-        adjustPriceIfChanged(course, request.price());
+        adjustPriceIfChanged(course, request.price(), request.priceEffectiveFrom());
         Optional.ofNullable(request.durationMonths()).ifPresent(course::setDurationMonths);
         Optional.ofNullable(request.durationHours()).ifPresent(course::setDurationHours);
         Optional.ofNullable(request.teachingMode()).ifPresent(course::setTeachingMode);
@@ -120,17 +124,29 @@ public class CourseService {
         if (request.teachingMode() != null || request.capacity() != null) {
             refreshOpenEditions(id);
         }
+        if (request.registrationStart() != null || request.registrationEnd() != null) {
+            propagateRegistrationWindow(id, previousRegistrationStart, previousRegistrationEnd);
+        }
         capacityChangeEvents.courseChanged(saved.getId(), previousCapacity, saved.getCapacity());
         return withListPrice(saved);
     }
 
     private void refreshOpenEditions(Long courseId) {
-        cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId).stream()
-                .filter(cycle -> cycle.getStatus() != AcademicOfferingCycleStatus.CLOSED)
-                .forEach(AcademicOfferingCycle::copyCourseSettings);
+        findUnclosedEditions(courseId).forEach(AcademicOfferingCycle::copyCourseSettings);
     }
 
-    private void adjustPriceIfChanged(Course course, Money requested) {
+    private void propagateRegistrationWindow(Long courseId, LocalDateTime previousStart, LocalDateTime previousEnd) {
+        findUnclosedEditions(courseId)
+                .forEach(cycle -> cycle.adoptCourseRegistrationWindow(previousStart, previousEnd));
+    }
+
+    private List<AcademicOfferingCycle> findUnclosedEditions(Long courseId) {
+        return cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId).stream()
+                .filter(cycle -> cycle.getStatus() != AcademicOfferingCycleStatus.CLOSED)
+                .toList();
+    }
+
+    private void adjustPriceIfChanged(Course course, Money requested, LocalDate requestedStart) {
         if (requested == null) {
             return;
         }
@@ -139,7 +155,7 @@ public class CourseService {
             return;
         }
         Person actor = currentPersonService.resolveCurrentPerson();
-        offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofCourse(course.getId()), OfferingFee.MONTHLY_INSTALLMENT, requested, actor.getId());
+        offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofCourse(course.getId()), OfferingFee.MONTHLY_INSTALLMENT, requested, requestedStart, actor.getId());
     }
 
     private static String textOrNull(String text) {

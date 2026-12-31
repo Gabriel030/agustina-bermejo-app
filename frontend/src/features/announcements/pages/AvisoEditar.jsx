@@ -1,4 +1,5 @@
 import { SearchX } from 'lucide-react';
+import { SendNowDialog } from '../components/SendNowDialog';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
@@ -41,6 +42,7 @@ export function AvisoEditar() {
   const [spec, setSpec] = useState(SPEC_INICIAL);
   const [envioAbierto, setEnvioAbierto] = useState(false);
   const [rosterAbierto, setRosterAbierto] = useState(false);
+  const [sendingNow, setSendingNow] = useState(false);
   const [confirmarRenotificar, setConfirmarRenotificar] = useState(false);
   const [notificarManual, setNotificarManual] = useState(null);
 
@@ -104,6 +106,8 @@ export function AvisoEditar() {
     );
   }
 
+  const sendsNow = programado && valores.cuando === 'ahora';
+
   async function guardar() {
     setConfirmarRenotificar(false);
     try {
@@ -113,6 +117,10 @@ export function AvisoEditar() {
         audience: programado ? payload.audience : null,
         ...(programado ? {} : { notify: notificar }),
       });
+      if (sendsNow) {
+        setSendingNow(true);
+        return;
+      }
       toast.success(notificar && !programado ? 'Aviso actualizado: les llegó la notificación del cambio' : 'Cambios guardados');
       navigate(volverA);
     } catch (error) {
@@ -172,7 +180,6 @@ export function AvisoEditar() {
           valores={valores}
           onChange={setValores}
           yaEnviadoEl={programado ? null : aviso.sentAt}
-          soloReprogramar={programado}
         />
         {!programado && (
           <div className="flex items-start gap-2">
@@ -216,7 +223,7 @@ export function AvisoEditar() {
           disabled={!valores.title.trim() || !valores.body.trim()}
           onClick={programado || !notificar ? guardar : () => setConfirmarRenotificar(true)}
         >
-          {notificar && !programado ? 'Guardar y avisar' : 'Guardar cambios'}
+          {sendsNow ? 'Guardar y enviar ahora' : notificar && !programado ? 'Guardar y avisar' : 'Guardar cambios'}
         </Button>
       </div>
 
@@ -254,6 +261,15 @@ export function AvisoEditar() {
         isError={!programado && destinatarios.isError}
         onClose={() => setRosterAbierto(false)}
       />
+      {sendingNow && (
+        <SendNowDialog
+          announcement={aviso}
+          sectionId={sectionId}
+          type={tipo}
+          onClose={() => setSendingNow(false)}
+          onSent={() => navigate(volverA)}
+        />
+      )}
     </PageContainer>
   );
 }

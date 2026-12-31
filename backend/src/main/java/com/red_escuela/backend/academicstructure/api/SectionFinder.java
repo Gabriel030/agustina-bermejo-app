@@ -95,7 +95,8 @@ public class SectionFinder {
                 .orElseThrow(() -> new SectionNotFoundException(id));
         var courseSubject = section.getCourseSubject();
         return new CourseSectionView(section.getId(), courseSubject.getId(), courseSubject.getCourse().getId(),
-                section.getTerm().getId(), section.getCapacity(), section.getName());
+                section.getTerm().getId(), section.getCapacity(), section.getName(),
+                section.getAcademicOfferingCycle() == null ? null : section.getAcademicOfferingCycle().getId());
     }
 
     public SubjectSection findProgramSectionEntity(Long id) {

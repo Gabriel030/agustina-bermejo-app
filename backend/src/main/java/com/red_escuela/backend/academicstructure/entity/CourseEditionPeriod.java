@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Getter
 @Embeddable
@@ -27,4 +28,17 @@ public class CourseEditionPeriod {
 
     @Column(name = "registration_end")
     private LocalDateTime registrationEnd;
+
+    boolean isRegistrationOpenAt(LocalDateTime moment) {
+        return (registrationStart == null || !moment.isBefore(registrationStart))
+                && (registrationEnd == null || !moment.isAfter(registrationEnd));
+    }
+
+    boolean hasRegistrationWindow(LocalDateTime start, LocalDateTime end) {
+        return Objects.equals(registrationStart, start) && Objects.equals(registrationEnd, end);
+    }
+
+    CourseEditionPeriod withRegistrationWindow(LocalDateTime start, LocalDateTime end) {
+        return new CourseEditionPeriod(startDate, endDate, start, end);
+    }
 }
