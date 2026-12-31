@@ -97,7 +97,7 @@ public class InstructorActiveSectionsFinder {
 
     private boolean isCourseAssignmentActive(CourseSubjectSectionInstructor assignment, LocalDateTime now) {
         CourseSubjectSection section = assignment.getSection();
-        return isActive(section.getStatus(), section.getTerm().getEndDate(), assignment.getEndAt(), now);
+        return isActive(section.getStatus(), section.periodEnd(), assignment.getEndAt(), now);
     }
 
     private boolean isActive(StatusType sectionStatus, LocalDateTime termEnd, LocalDateTime assignmentEnd,

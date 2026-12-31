@@ -56,7 +56,7 @@ function auditPage(content, totalElements = content.length) {
 const AUDIT = [
   { id: 9, code: 'PAYMENT_METHOD_CASH', before: false, after: true, reason: 'Reapertura de caja', changedAt: '2026-12-03T10:00:00', actor },
   { id: 8, code: 'WHATSAPP_API', before: true, after: false, reason: 'Faltaban plantillas aprobadas', changedAt: '2026-12-03T16:40:00', actor },
-  { id: 7, code: 'WHATSAPP_API', before: false, after: true, reason: 'Prueba con el plan de Brevo', changedAt: '2026-12-02T10:15:00', actor },
+  { id: 7, code: 'WHATSAPP_API', before: false, after: true, reason: 'Prueba con el plan del proveedor', changedAt: '2026-12-02T10:15:00', actor },
 ];
 
 const LIMIT_AUDIT = [
@@ -161,7 +161,7 @@ describe('WhatsAppApiPage', () => {
     await user.click(await screen.findByRole('tab', { name: /Historial/ }));
 
     expect(await screen.findByText(/Faltaban plantillas aprobadas/)).toBeInTheDocument();
-    expect(screen.getByText(/Prueba con el plan de Brevo/)).toBeInTheDocument();
+    expect(screen.getByText(/Prueba con el plan del proveedor/)).toBeInTheDocument();
     expect(screen.queryByText(/Reapertura de caja/)).not.toBeInTheDocument();
     expect(screen.queryByText(/cambios más recientes/)).not.toBeInTheDocument();
   });
@@ -178,7 +178,7 @@ describe('WhatsAppApiPage', () => {
     const entries = screen.getAllByRole('listitem').map((item) => item.textContent);
     const limitIndex = entries.findIndex((text) => text.includes('Tope diario: 250 → 400'));
     const switchedOffIndex = entries.findIndex((text) => text.includes('Faltaban plantillas aprobadas'));
-    const switchedOnIndex = entries.findIndex((text) => text.includes('Prueba con el plan de Brevo'));
+    const switchedOnIndex = entries.findIndex((text) => text.includes('Prueba con el plan del proveedor'));
     expect(switchedOffIndex).toBeLessThan(limitIndex);
     expect(limitIndex).toBeLessThan(switchedOnIndex);
   });

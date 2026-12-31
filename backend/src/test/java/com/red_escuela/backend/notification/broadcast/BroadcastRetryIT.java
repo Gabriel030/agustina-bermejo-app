@@ -75,7 +75,7 @@ class BroadcastRetryIT extends AbstractBroadcastDispatchIT {
         AtomicInteger calls = new AtomicInteger();
         TransactionalEmailGateway rejecting = (TransactionalEmail email) -> {
             calls.incrementAndGet();
-            throw new TransactionalEmailRejectedException("Brevo rechazo el mail con status 400", 400, null);
+            throw new TransactionalEmailRejectedException("El proveedor rechazo el mail con status 400", 400, null);
         };
         BroadcastEmailDispatchJob job = jobWith(300, 100, 100, recordingChannel(rejecting));
 

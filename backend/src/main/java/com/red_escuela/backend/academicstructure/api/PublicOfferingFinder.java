@@ -8,6 +8,7 @@ import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Set;
 
 @Component
 @Transactional(readOnly = true)
@@ -16,19 +17,29 @@ public class PublicOfferingFinder {
     private final ProgramRepository programRepository;
     private final CourseRepository courseRepository;
 
-    public PublicOfferingFinder(ProgramRepository programRepository, CourseRepository courseRepository) {
+    private final PricedOfferingFinder pricedOfferingFinder;
+
+    public PublicOfferingFinder(ProgramRepository programRepository, CourseRepository courseRepository,
+                                PricedOfferingFinder pricedOfferingFinder) {
+        this.pricedOfferingFinder = pricedOfferingFinder;
         this.programRepository = programRepository;
         this.courseRepository = courseRepository;
     }
 
     public List<PublicOffering> findPublishedPrograms() {
-        return programRepository.findByVisibleInCatalogTrueAndStatusOrderByNameAscIdAsc(StatusType.ACTIVE).stream()
+        List<Program> programs = programRepository.findByVisibleInCatalogTrueAndStatusOrderByNameAscIdAsc(StatusType.ACTIVE);
+        Set<Long> priced = pricedOfferingFinder.findPricedProgramIds(programs.stream().map(Program::getId).toList());
+        return programs.stream()
+                .filter(program -> priced.contains(program.getId()))
                 .map(this::offeringOf)
                 .toList();
     }
 
     public List<PublicOffering> findPublishedCourses() {
-        return courseRepository.findByVisibleInCatalogTrueAndIsActiveOrderByNameAscIdAsc(StatusType.ACTIVE).stream()
+        List<Course> courses = courseRepository.findByVisibleInCatalogTrueAndIsActiveOrderByNameAscIdAsc(StatusType.ACTIVE);
+        Set<Long> priced = pricedOfferingFinder.findPricedCourseIds(courses.stream().map(Course::getId).toList());
+        return courses.stream()
+                .filter(course -> priced.contains(course.getId()))
                 .map(this::offeringOf)
                 .toList();
     }

@@ -84,6 +84,8 @@ class WebsiteServiceKeyIT extends AbstractIntegrationTest {
     @AfterEach
     void restoreSeedState() {
         jdbc.update("delete from service_api_key");
+        jdbc.update("delete from price_version where price_id in (select p.id from price p join program g on g.id = p.program_id where g.name like 'Web %')");
+        jdbc.update("delete from price where program_id in (select id from program where name like 'Web %')");
         jdbc.update("delete from program where name like 'Web %'");
         switchWebsite(false);
     }
@@ -253,6 +255,7 @@ class WebsiteServiceKeyIT extends AbstractIntegrationTest {
                     .teachingMode(TeachingMode.values()[0]).build();
             program.changeCatalogVisibility(visible, CatalogArea.values()[0], LocalDateTime.now());
             entityManager.persist(program);
+            com.red_escuela.backend.billing.support.PriceFixtures.persistProgramCatalogPrices(program.getId());
         });
     }
 

@@ -10,7 +10,7 @@ public class InvitationWaveSettings {
     private final int maxRecipients;
     private final int maxAttempts;
 
-    public InvitationWaveSettings(@Value("${app.broadcast.providers.brevo.daily-limit:300}") int globalDailyLimit,
+    public InvitationWaveSettings(@Value("${app.broadcast.providers.mail.daily-limit:300}") int globalDailyLimit,
                                   @Value("${app.invitation-wave.max-recipients:5000}") int maxRecipients,
                                   @Value("${app.invitation-wave.max-attempts:3}") int maxAttempts) {
         if (globalDailyLimit < 1) {

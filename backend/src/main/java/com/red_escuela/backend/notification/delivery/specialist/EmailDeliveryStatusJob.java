@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Component
-@ConditionalOnProperty(prefix = "app.mail.transactional", name = "provider", havingValue = "brevo")
+@ConditionalOnProperty(prefix = "app.mail.transactional", name = "delivery-status-tracking", havingValue = "true")
 public class EmailDeliveryStatusJob {
 
     static final int PAGE_SIZE = 500;

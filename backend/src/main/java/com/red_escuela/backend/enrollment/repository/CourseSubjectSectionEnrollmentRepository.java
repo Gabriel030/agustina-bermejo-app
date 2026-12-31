@@ -88,11 +88,11 @@ public interface CourseSubjectSectionEnrollmentRepository extends JpaRepository<
                    s.capacity as capacity,
                    count(case when e.status in :occupying then 1 end) as occupied,
                    count(case when e.status = :waiting then 1 end) as waiting,
-                   case when t.enrollmentOverride = com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride.OPEN then null else t.enrollmentEnd end as nextExpiry
-            from CourseSubjectSection s join s.courseSubject cs join s.term t
+                   coalesce(cy.coursePeriod.registrationEnd, case when t.enrollmentOverride = com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride.OPEN then null else t.enrollmentEnd end) as nextExpiry
+            from CourseSubjectSection s join s.courseSubject cs join s.term t left join s.academicOfferingCycle cy
             left join CourseSubjectSectionEnrollment e on e.courseSubjectSection = s
             where (:sectionId is null or s.id = :sectionId) and (:termId is null or t.id = :termId)
-            group by s.id, cs.name, s.name, t.description, t.year, s.capacity, t.enrollmentEnd, t.enrollmentOverride
+            group by s.id, cs.name, s.name, t.description, t.year, s.capacity, t.enrollmentEnd, t.enrollmentOverride, cy.coursePeriod.registrationEnd
             having (:sectionId is not null or count(case when e.status = :waiting then 1 end) > 0)
             """)
     List<WaitlistQueueRow> findWaitlistQueueRows(@Param("sectionId") Long sectionId, @Param("termId") Long termId,
@@ -121,10 +121,10 @@ public interface CourseSubjectSectionEnrollmentRepository extends JpaRepository<
     @Query("select e.id as enrollmentId, e.student.id as studentId from CourseSubjectSectionEnrollment e where e.courseSubjectSection.id = :sectionId")
     List<WaitlistEnrollmentStudentRow> findWaitlistEnrollmentStudentRows(@Param("sectionId") Long sectionId);
 
-    @Query("select distinct e.courseSubjectSection.id from CourseSubjectSectionEnrollment e where e.status = :waiting and e.courseSubjectSection.term.enrollmentEnd < :now and (e.courseSubjectSection.term.enrollmentOverride is null or e.courseSubjectSection.term.enrollmentOverride <> com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride.OPEN)")
+    @Query("select distinct s.id from CourseSubjectSectionEnrollment e join e.courseSubjectSection s join s.term t left join s.academicOfferingCycle cy where e.status = :waiting and (cy.coursePeriod.registrationEnd < :now or (cy.coursePeriod.registrationEnd is null and t.enrollmentEnd < :now and (t.enrollmentOverride is null or t.enrollmentOverride <> com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride.OPEN)))")
     List<Long> findWaitlistedQueueIdsPastEnrollmentEnd(@Param("now") LocalDateTime now, @Param("waiting") EnrollmentStatus waiting);
 
-    @Query("select e.id from CourseSubjectSectionEnrollment e where e.status = :waiting and e.waitlistExpiryRemindedAt is null and e.courseSubjectSection.term.enrollmentEnd > :now and e.courseSubjectSection.term.enrollmentEnd <= :until and (e.courseSubjectSection.term.enrollmentOverride is null or e.courseSubjectSection.term.enrollmentOverride <> com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride.CLOSED) order by e.id")
+    @Query("select e.id from CourseSubjectSectionEnrollment e join e.courseSubjectSection s join s.term t left join s.academicOfferingCycle cy where e.status = :waiting and e.waitlistExpiryRemindedAt is null and ((cy.coursePeriod.registrationEnd > :now and cy.coursePeriod.registrationEnd <= :until) or (cy.coursePeriod.registrationEnd is null and t.enrollmentEnd > :now and t.enrollmentEnd <= :until and (t.enrollmentOverride is null or t.enrollmentOverride <> com.red_escuela.backend.academicstructure.entity.TermEnrollmentOverride.CLOSED))) order by e.id")
     List<Long> findWaitlistedIdsToRemind(@Param("now") LocalDateTime now, @Param("until") LocalDateTime until, @Param("waiting") EnrollmentStatus waiting);
 
     @Query("select new com.red_escuela.backend.enrollment.repository.ActiveEnrollmentLimitRow(e.id, e.student.id, e.courseSubjectSection.maxAbsenceRate) from CourseSubjectSectionEnrollment e where e.student.id in :studentIds and e.status in :statuses")

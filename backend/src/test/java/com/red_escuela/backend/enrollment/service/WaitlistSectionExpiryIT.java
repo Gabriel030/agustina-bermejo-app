@@ -1,5 +1,10 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.enrollment.repository.CourseSubjectSectionEnrollmentRepository;
+import com.red_escuela.backend.academicstructure.domain.SectionKind;
+import com.red_escuela.backend.academicstructure.entity.CourseEditionPeriod;
+import com.red_escuela.backend.academicstructure.api.EndedSectionRef;
+import com.red_escuela.backend.academicstructure.api.EndedSectionFinder;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
@@ -62,6 +67,10 @@ class WaitlistSectionExpiryIT extends AbstractIntegrationTest {
     private EntityManager entityManager;
     @Autowired
     private WaitlistQueues waitlistQueues;
+    @Autowired
+    private CourseSubjectSectionEnrollmentRepository courseSectionRepository;
+    @Autowired
+    private EndedSectionFinder endedSectionFinder;
 
     @BeforeEach
     void everyoneIsEligibleByDefault() {
@@ -125,6 +134,42 @@ class WaitlistSectionExpiryIT extends AbstractIntegrationTest {
                 .contains(programSoon.getSubjectSection().getId()).doesNotContain(programLater.getSubjectSection().getId());
         assertThat(idsExpiringWithin(WaitlistKind.COURSE_SECTION, 7))
                 .contains(moduleSoon.getId()).doesNotContain(moduleLater.getId());
+    }
+
+    @Test
+    void courseCommissionRegistrationCloseGovernsItsWaitlist() {
+        CourseSubjectSection module = courseSectionQueue(2077, NOW.plusDays(20));
+        attachEdition(module, new CourseEditionPeriod(null, null, null, NOW.plusDays(3)));
+        entityManager.flush();
+
+        assertThat(nextExpiryOf(WaitlistKind.COURSE_SECTION, module.getId(), null)).isEqualTo(NOW.plusDays(3).toLocalDate());
+        assertThat(courseSectionRepository.findWaitlistedIdsToRemind(NOW, NOW.plusDays(7), EnrollmentStatus.WAITLISTED)).hasSize(1);
+        assertThat(courseSectionRepository.findWaitlistedQueueIdsPastEnrollmentEnd(NOW.plusDays(2), EnrollmentStatus.WAITLISTED))
+                .doesNotContain(module.getId());
+        assertThat(courseSectionRepository.findWaitlistedQueueIdsPastEnrollmentEnd(NOW.plusDays(4), EnrollmentStatus.WAITLISTED))
+                .contains(module.getId());
+    }
+
+    @Test
+    void courseCommissionEndDateDecidesWhenItIsOver() {
+        CourseSubjectSection module = courseSectionQueue(2078, NOW.plusDays(5));
+        module.getTerm().setStartDate(NOW.minusMonths(3));
+        module.getTerm().setEndDate(NOW.plusDays(60));
+        attachEdition(module, new CourseEditionPeriod(null, NOW.toLocalDate().minusDays(2), null, null));
+        entityManager.flush();
+
+        assertThat(endedSectionFinder.findActiveSectionsEndedBetween(NOW.toLocalDate().minusDays(10), NOW.toLocalDate()))
+                .filteredOn(ref -> ref.kind() == SectionKind.COURSE && ref.sectionId().equals(module.getId()))
+                .extracting(EndedSectionRef::termEnd).containsExactly(NOW.toLocalDate().minusDays(2));
+        assertThat(endedSectionFinder.findActiveSectionsEndedBetween(NOW.toLocalDate().plusDays(50), NOW.toLocalDate().plusDays(70)))
+                .noneMatch(ref -> ref.kind() == SectionKind.COURSE && ref.sectionId().equals(module.getId()));
+    }
+
+    private void attachEdition(CourseSubjectSection module, CourseEditionPeriod period) {
+        AcademicOfferingCycle cycle = new CycleTestFixtures(entityManager).courseCycle(
+                module.getCourseSubject().getCourse(), module.getTerm(), AcademicOfferingCycleStatus.APPROVED);
+        cycle.setCoursePeriod(period);
+        module.setAcademicOfferingCycle(cycle);
     }
 
     private LocalDate nextExpiryOf(WaitlistKind kind, Long queueId, Integer expiringWithinDays) {

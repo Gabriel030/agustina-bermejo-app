@@ -127,17 +127,16 @@ Editar `deploy/.env`. Qué poner en cada variable obligatoria:
 | `JWT_SECRET` | `openssl rand -base64 48 \| tr -d '\n'` (mínimo 32 caracteres y 10 distintos) |
 | `BROADCAST_UNSUBSCRIBE_SECRET` | `openssl rand -base64 48 \| tr -d '\n'`, distinta de `JWT_SECRET`. Vacía, el backend no arranca en prod |
 | `MFA_ENCRYPTION_KEY` | `openssl rand -base64 32 \| tr -d '\n'` (exactamente 32 bytes en base64). Vacía, el backend no arranca en prod |
-| `BREVO_SMTP_USERNAME` | El «login SMTP» que muestra Brevo en *SMTP y API → SMTP* (no el mail de la cuenta). Servidor `smtp-relay.brevo.com`, puerto 587 con STARTTLS: ya fijados en `application.properties` |
-| `BREVO_SMTP_KEY` | La «clave SMTP» generada en esa misma pantalla de Brevo (no es la clave de la API v3). **El primer Director depende de este mail** (paso 8) |
-| `MAIL_FROM_ADDRESS` | El remitente verificado en Brevo. Con un dominio propio, además SPF y DKIM (README, «Autenticación del dominio») |
-| `BREVO_API_KEY` | No hace falta mientras `TRANSACTIONAL_MAIL_PROVIDER=mock` |
+| `MAIL_SMTP_HOST`, `MAIL_SMTP_PORT`, `MAIL_SMTP_ENCRYPTION` | Los del panel de la casilla (README, «Correo por SMTP propio (DonWeb)») |
+| `MAIL_SMTP_USERNAME`, `MAIL_SMTP_PASSWORD` | La casilla y su contraseña. **El primer Director depende de este mail** (paso 8) |
+| `MAIL_FROM_ADDRESS` | La dirección de la casilla. Con un dominio propio, además SPF y DKIM (README, «Autenticación del dominio») |
 
 Estado por defecto del resto, **leído en el código y en `deploy/.env.example`** (no hace falta tocarlo):
 
 | Qué | Valor | Efecto |
 |---|---|---|
-| `TRANSACTIONAL_MAIL_PROVIDER` | `mock` | Los mails transaccionales y de invitación no salen, solo se registran en el log del backend. `BREVO_API_KEY` no hace falta |
-| `BROADCAST_WHATSAPP_PROVIDER` | `none` | WhatsApp apagado: el canal no se puede prender |
+| `TRANSACTIONAL_MAIL_PROVIDER` | `mock` | Los mails transaccionales y de invitación no salen, solo se registran en el log del backend |
+| WhatsApp | sin proveedor | El canal no se puede prender |
 | Facturación | `platform.provisioning.initial-billing-mode=OFF` | Nace apagada; la prende el administrador de plataforma desde la app. No es una variable |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | vacías | Sin cobro online; los webhooks de Mercado Pago se rechazan |
 | `ACTUATOR_USER`, `ACTUATOR_PASSWORD` | vacías | `/actuator/prometheus` inaccesible. Cargarlas solo si se activa el monitoreo (monitoring.md) |
@@ -293,25 +292,19 @@ Sale con código 0 si todo pasa. Si falla algo, no se sigue: ver el rollback.
    `GET /platform/provisioning/first-director/status`. Queda registrado en el log de aprovisionamiento.
 4. **El Director recibe una contraseña temporal por mail**: el alta emite una contraseña temporal (`TemporaryCredentialsIssuer`) y manda un solo mail
    con el enlace de ingreso (`FRONTEND_BASE_URL` + `/login`) y esa contraseña. Vence a las 24 horas; al ingresar el sistema le obliga a elegir una propia.
-   Si vence sin usarla, se vuelve a emitir desde Personal con «Resetear contraseña». El mail sale por **SMTP de Brevo** (`BREVO_SMTP_*`), no por el
-   proveedor transaccional; por eso sigue funcionando con `TRANSACTIONAL_MAIL_PROVIDER=mock`, pero **solo si `BREVO_SMTP_USERNAME`/`BREVO_SMTP_KEY` son reales**.
+   Si vence sin usarla, se vuelve a emitir desde Personal con «Resetear contraseña». El mail sale por **SMTP** (`MAIL_SMTP_*`), no por el
+   proveedor transaccional; por eso sigue funcionando con `TRANSACTIONAL_MAIL_PROVIDER=mock`, pero **solo si `MAIL_SMTP_USERNAME`/`MAIL_SMTP_PASSWORD` son reales**.
 5. Terminado el alta, **borrar las tres variables `APP_PLATFORM_ADMIN_*` de `deploy/.env`** y reiniciar el backend.
 
 Lo que **no** se pudo averiguar leyendo el código ni verificar: qué hace el alta si el SMTP no está configurado (no se corrió).
 
-### Decisión del dueño (19-dic): correo de DonWeb por SMTP, en lugar de Brevo
+### Decisión del dueño (19-dic): correo de DonWeb por SMTP
 
 El dueño resolvió usar la casilla `no-responder` del hosting DonWeb (dominio `agustinabermejo.edu.ar`). Se carga
 `TRANSACTIONAL_MAIL_PROVIDER=smtp` y las `MAIL_SMTP_*` (host, puerto, cifrado, usuario, contraseña) más `MAIL_FROM_ADDRESS` y
-`MAIL_HOURLY_LIMIT=100`; no hace falta ninguna variable de Brevo. Tabla completa, límites y lo no verificado en
-[README.md](README.md), sección «Correo por SMTP propio (DonWeb), sin Brevo». El alta del primer Director depende de que esas
-variables sean reales, igual que con Brevo.
-
-### Decisión anterior (18-dic): Brevo
-
-El dueño crea hoy la cuenta de Brevo. Para que el alta del primer Director funcione hacen falta, ya cargadas en `deploy/.env` **antes** del paso 3 del primer Director:
-`BREVO_SMTP_USERNAME`, `BREVO_SMTP_KEY` y `MAIL_FROM_ADDRESS` con un remitente **verificado** en Brevo (ver la tabla del paso 3).
-**Sin esos tres, el primer Director no recibe su clave y no puede entrar.** Si Brevo no está listo ese día, el alta del Director queda pendiente; se instala igual hasta el paso 7.
+`MAIL_HOURLY_LIMIT=100`. Tabla completa, límites y lo no verificado en
+[README.md](README.md), sección «Correo por SMTP propio (DonWeb)». El alta del primer Director depende de que esas
+variables sean reales.
 Alternativa solo de emergencia (**no verificado**): leer el código en el log del backend y pasárselo en persona; no se confirmó que el código aparezca en el log.
 
 ## 9. Smoke manual por rol
@@ -464,8 +457,8 @@ Se cargan en `deploy/.env` (copiado de `deploy/.env.example`). **Nunca con valor
 
 - [ ] `MFA_ENCRYPTION_KEY`: clave propia generada para esta instalación (ver la nota del `.env.example`). Guardarla en un gestor de contraseñas: perderla deja sin segundo factor a quien lo tenga.
 - [ ] `PASSKEY_ENABLED`, `PASSKEY_RP_ID`, `PASSKEY_RP_NAME`, `PASSKEY_ALLOWED_ORIGINS`, `PASSKEY_MAX_PER_PERSON`, `PASSKEY_CHALLENGE_SECONDS`, `PASSKEY_SATISFIES_MFA`, `PASSKEY_MAX_DAYS_WITHOUT_PASSWORD`: ingreso con huella, apagado por defecto. Para prenderlo: `PASSKEY_ENABLED=true`, `PASSKEY_RP_ID` con el dominio sin esquema (por ejemplo `plataforma.agustinabermejo.edu.ar`) y `PASSKEY_ALLOWED_ORIGINS` con `https://` + el mismo dominio. **Cambiar el dominio después deja huérfanas las passkeys registradas** (la contraseña sigue sirviendo). La coordinación informó que la entrada HTTPS por dominio las soporta y que la LAN por IP con `http` no (dato **no verificado** desde el repositorio): confirmarlo antes de prender la variable.
-- [ ] `BREVO_SMTP_USERNAME` / `BREVO_SMTP_KEY`: los de la cuenta Brevo del instituto (mails de recuperación y alta del primer Director).
-- [ ] `TRANSACTIONAL_MAIL_PROVIDER`: el `.env.example` quedó en `mock` desde el release 50 (no envía mails de verdad). **Pasar a `brevo` recién cuando** estén cargados `BREVO_SMTP_*` y la clave de API de Brevo y el dominio remitente esté autenticado (SPF/DKIM). Mientras sea `mock` nadie recibe mails de recuperación de clave.
+- [ ] `MAIL_SMTP_HOST`, `MAIL_SMTP_USERNAME`, `MAIL_SMTP_PASSWORD`: los de la casilla del instituto (mails de recuperación y alta del primer Director).
+- [ ] `TRANSACTIONAL_MAIL_PROVIDER`: `smtp` (valor por defecto) cuando las `MAIL_SMTP_*` estén cargadas y el dominio remitente tenga SPF y DKIM. Con `mock` no salen masivos ni invitaciones.
 - [ ] `APP_PLATFORM_ADMIN_*`: **solo la primera vez y fuera del archivo** (exportar las variables en la terminal para el primer arranque y no dejarlas en `deploy/.env`; ver el `.env.example`).
 - [ ] `REFRESH_COOKIE_SECURE=false`: **obligatorio en red local sin HTTPS** (con `true` el navegador no guarda la sesión por HTTP). Volver a `true` cuando haya dominio con HTTPS.
 - [ ] Facturación **apagada** (`OFF`; ver sección 5). No activar sin decisión del dueño.
