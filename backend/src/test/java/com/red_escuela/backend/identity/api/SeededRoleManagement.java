@@ -21,7 +21,7 @@ public final class SeededRoleManagement {
     private static final Map<String, Set<String>> ASSIGNABLE = Map.of(
             "ADMINISTRATIVO", Set.of("DOCENTE", "PRECEPTOR"),
             "SUBDIRECTOR", Set.of("DOCENTE", "PRECEPTOR"),
-            "DIRECTOR", Set.of("ADMINISTRATIVO", "SUBDIRECTOR"));
+            "DIRECTOR", Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR"));
 
     private SeededRoleManagement() {
     }

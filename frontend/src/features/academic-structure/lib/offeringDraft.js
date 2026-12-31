@@ -49,13 +49,26 @@ export const COURSE_SECTIONS = [
     title: 'Datos del curso',
     fields: [
       { key: 'name', label: 'Nombre', wide: true },
-      { key: 'capacity', label: 'Cupo', type: 'number' },
+      { key: 'capacity', label: 'Cupo del curso', type: 'number', hint: 'Al llenarse, las inscripciones nuevas pasan a lista de espera.' },
       { key: 'price', label: 'Cuota mensual', type: 'number', format: (value) => formatMoney({ amount: value, currency: 'ARS' }) },
       { key: 'teachingMode', label: 'Modalidad', options: TEACHING_MODE_OPTIONS },
       { key: 'area', label: 'Categoría', options: CATEGORY_OPTIONS },
-      { key: 'schedule', label: 'Horario' },
       { key: 'durationMonths', label: 'Duración (meses)', type: 'number' },
       { key: 'durationHours', label: 'Carga horaria (horas)', type: 'number' },
+    ],
+  },
+  {
+    title: 'Título y perfil',
+    fields: [
+      { key: 'awardedTitle', label: 'Título que otorga', wide: true, maxLength: 200 },
+      { key: 'audienceAndOutcomes', label: 'A quién va dirigido y qué se aprende', type: 'area', wide: true, maxLength: 5000 },
+      { key: 'admissionRequirements', label: 'Requisitos de admisión', type: 'area', wide: true, maxLength: 5000 },
+    ],
+  },
+  {
+    title: 'Inscripción y catálogo',
+    fields: [
+      { key: 'schedule', label: 'Horario que muestra el catálogo', wide: true, hint: 'Texto que ve el alumno; no reemplaza el horario de la comisión.' },
       { key: 'registrationStart', label: 'Inicio de inscripción', type: 'datetime-local', format: formatDateTime },
       { key: 'registrationEnd', label: 'Cierre de inscripción', type: 'datetime-local', format: formatDateTime },
     ],
@@ -114,6 +127,9 @@ export function toCourseDraft(course) {
     durationHours: text(course.durationHours),
     registrationStart: dateTimeLocal(course.registrationStart),
     registrationEnd: dateTimeLocal(course.registrationEnd),
+    awardedTitle: text(course.awardedTitle),
+    audienceAndOutcomes: text(course.audienceAndOutcomes),
+    admissionRequirements: text(course.admissionRequirements),
   };
 }
 
@@ -129,6 +145,9 @@ export function toCoursePayload(draft, currency = 'ARS') {
     durationHours: draft.durationHours.trim() ? parseInt(draft.durationHours) : null,
     registrationStart: draft.registrationStart || null,
     registrationEnd: draft.registrationEnd || null,
+    awardedTitle: draft.awardedTitle.trim(),
+    audienceAndOutcomes: draft.audienceAndOutcomes.trim(),
+    admissionRequirements: draft.admissionRequirements.trim(),
   };
 }
 

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
 import { ComposedTrendChart } from '@/components/charts';
 import { StatusPill } from '@/components/StatusPill';
@@ -45,7 +45,6 @@ export function MetricPanel({ panel, filters, month, className }) {
   const unavailable = metric && !metric.available ? panel.unavailableText : undefined;
   const built = useMemo(() => (metric?.available ? withData(panel.build(metric, month)) : null), [panel, metric, month]);
   const navigate = useNavigate();
-  const rolePrefix = useLocation().pathname.split('/')[1];
   const drilldown = panel.drilldown;
   const months = metric?.months ?? [];
   const period = months.length ? `${formatShortMonth(months[0])} a ${formatShortMonth(months[months.length - 1])}` : '';
@@ -62,7 +61,7 @@ export function MetricPanel({ panel, filters, month, className }) {
           {metric?.partial && <PartialBadge />}
         </>
       }
-      onCategoryClick={drilldown ? () => navigate(`/${rolePrefix}/${drilldown.path}`) : undefined}
+      onCategoryClick={drilldown ? () => navigate(`/${drilldown.path}`) : undefined}
       openLabel={drilldown?.label}
       data={built?.rows ?? EMPTY}
       summary={built?.summary && <IndicatorTiles tiles={built.summary} />}

@@ -13,7 +13,6 @@ import { TableToolbar } from '@/components/table/TableToolbar';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import { useCampaignListing } from '@/features/crm/hooks/useCampaignListing';
 import {
   CAMPAIGN_KIND_LABEL,
@@ -112,7 +111,6 @@ export function Campaigns() {
   const { permissionCodes } = useMyPermissions();
   const canRead = permissionCodes?.has(READ_PERMISSION) ?? true;
   const canManage = permissionCodes?.has(MANAGE_PERMISSION) ?? false;
-  const basePath = useReviewBasePath();
   const navigate = useNavigate();
   const listing = useCampaignListing();
   const { segment, campaigns, counts, visibleItems, search, setSearch, page, setPage, changeSegment } = listing;
@@ -124,7 +122,7 @@ export function Campaigns() {
 
   const forbidden = !canRead || (campaigns.isError && !campaigns.data && campaigns.error?.status === 403);
   const failed = campaigns.isError && !campaigns.data && !forbidden;
-  const newCampaignAction = <NewCampaignAction canManage={canManage} onCreate={() => navigate(`${basePath}/crm/campanias/nueva`)} />;
+  const newCampaignAction = <NewCampaignAction canManage={canManage} onCreate={() => navigate('/crm/campanias/nueva')} />;
   const isFiltered = Boolean(search.trim());
   const clearSearch = () => setSearch('');
 
@@ -137,7 +135,7 @@ export function Campaigns() {
           ? 'Una campaña difunde a los interesados una promoción de facturación y mide cuántos se inscriben. Creá la primera.'
           : 'Cuando Dirección cree campañas van a aparecer acá.'
       }
-      action={canManage ? <Button type="button" variant="primary" onClick={() => navigate(`${basePath}/crm/campanias/nueva`)}><Plus aria-hidden="true" />Nueva campaña</Button> : undefined}
+      action={canManage ? <Button type="button" variant="primary" onClick={() => navigate('/crm/campanias/nueva')}><Plus aria-hidden="true" />Nueva campaña</Button> : undefined}
     />
   );
   if (isFiltered) {
@@ -157,7 +155,7 @@ export function Campaigns() {
       description="Difundí una promoción de facturación a los interesados y medí cuántos se inscriben."
       titleHelp={<InfoTip label="Cómo funcionan las campañas">{LIST_INFO}</InfoTip>}
       action={!forbidden && newCampaignAction}
-      breadcrumb={[{ label: 'CRM', to: `${basePath}/crm/resumen` }, { label: 'Campañas' }]}
+      breadcrumb={[{ label: 'CRM', to: '/crm/resumen' }, { label: 'Campañas' }]}
     >
       {forbidden ? (
         <EmptyState
@@ -206,7 +204,7 @@ export function Campaigns() {
               errorMessage="No pudimos cargar las campañas. Probá de nuevo en unos segundos."
               pagination={{ page, totalPages: totalPagesOf(campaigns.data), totalCount: campaigns.data?.totalElements }}
               onPageChange={setPage}
-              onRowClick={(campaign) => navigate(`${basePath}/crm/campanias/${campaign.id}`)}
+              onRowClick={(campaign) => navigate(`/crm/campanias/${campaign.id}`)}
               emptyState={emptyState}
               filteredEmptyState={emptyState}
             />

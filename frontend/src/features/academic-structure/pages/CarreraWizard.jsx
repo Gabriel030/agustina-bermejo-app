@@ -1,7 +1,6 @@
 import { useReducer, useState } from 'react';
 import { FieldError } from '@/components/FieldError';
 import { useNavigate } from 'react-router-dom';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -22,6 +21,7 @@ import {
   invalidFieldsSummary,
   validateProgramFields,
 } from '@/features/academic-structure/lib/offeringForm';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const PASOS = [
   { key: 'datos', label: 'Datos básicos' },
@@ -166,11 +166,11 @@ function Paso1Datos({ state, dispatch, onCancel }) {
 }
 
 function Paso2Contenido({ state, dispatch }) {
+  const { roleBase } = useActiveRole();
   const createProgram = useCreateProgram();
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
-  const basePath = useRoleBasePath();
 
   async function handleCrear() {
     const found = validateProgramFields(state, { requireCredits: true, usesCredits: state.usesCredits, requirePrices: true });
@@ -195,7 +195,7 @@ function Paso2Contenido({ state, dispatch }) {
       };
       const result = await createProgram.mutateAsync(body);
       toast.success('Carrera creada');
-      navigate(basePath === '/director' ? `/director/oferta-academica/carreras/${result.id}` : `/administrativo/gestion-academica/carreras/${result.id}`);
+      navigate(roleBase === 'director' ? `/oferta-academica/carreras/${result.id}` : `/gestion-academica/carreras/${result.id}`);
     } catch (err) {
       setSubmitError(describeSaveError(err, 'No se pudo crear la carrera. Intentá de nuevo.').message);
     }
@@ -324,8 +324,8 @@ export function CarreraWizard() {
   const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]);
   const { guardDialog } = useUnsavedChangesGuard(dirty);
   const navigate = useNavigate();
-  const isDirector = useRoleBasePath() === '/director';
-  const exitTo = isDirector ? '/director/oferta-academica' : '/administrativo/gestion-academica?section=carreras';
+  const isDirector = useActiveRole().roleBase === 'director';
+  const exitTo = isDirector ? '/oferta-academica' : '/gestion-academica?section=carreras';
   const breadcrumb = [{ label: isDirector ? 'Oferta académica' : 'Gestión académica', to: exitTo }, { label: 'Nueva carrera' }];
 
   function handleStepClick(paso) {

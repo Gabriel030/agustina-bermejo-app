@@ -1,5 +1,7 @@
 package com.red_escuela.backend.notification.specialist;
 
+import com.red_escuela.backend.billing.api.ReminderPolicyEmailSettingsQuery;
+import java.util.List;
 import com.red_escuela.backend.billing.api.CollectionReminderEmailSettings;
 import com.red_escuela.backend.billing.api.CollectionReminderEmailSettingsQuery;
 import com.red_escuela.backend.notification.delivery.domain.EmailDispatchSettings;
@@ -13,8 +15,10 @@ import java.time.LocalDate;
 public class BillingEmailDispatchSettingsSource implements EmailDispatchSettingsSource {
 
     private final CollectionReminderEmailSettingsQuery settingsQuery;
+    private final ReminderPolicyEmailSettingsQuery policySettingsQuery;
 
-    public BillingEmailDispatchSettingsSource(CollectionReminderEmailSettingsQuery settingsQuery) {
+    public BillingEmailDispatchSettingsSource(CollectionReminderEmailSettingsQuery settingsQuery, ReminderPolicyEmailSettingsQuery policySettingsQuery) {
+        this.policySettingsQuery = policySettingsQuery;
         this.settingsQuery = settingsQuery;
     }
 
@@ -22,5 +26,10 @@ public class BillingEmailDispatchSettingsSource implements EmailDispatchSettings
     public EmailDispatchSettings settingsEffectiveOn(LocalDate date) {
         CollectionReminderEmailSettings settings = settingsQuery.settingsEffectiveOn(date);
         return new EmailDispatchSettings(new EmailDispatchWindow(settings.windowStart(), settings.windowEnd()), settings.dailyCap());
+    }
+
+    @Override
+    public List<EmailDispatchWindow> policyWindowsEffectiveOn(LocalDate date) {
+        return policySettingsQuery.policyWindowsEffectiveOn(date).stream().map(window -> new EmailDispatchWindow(window.start(), window.end())).toList();
     }
 }

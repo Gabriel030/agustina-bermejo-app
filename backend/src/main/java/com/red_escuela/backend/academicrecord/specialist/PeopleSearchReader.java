@@ -72,7 +72,7 @@ public class PeopleSearchReader {
     private PeopleSearchGroupResponse<StaffSearchItemResponse> staff(String query) {
         StaffSearchPage page = staffSearchReader.search(query, GROUP_LIMIT);
         return new PeopleSearchGroupResponse<>(page.items().stream()
-                .map(hit -> new StaffSearchItemResponse(hit.id(), hit.firstName(), hit.lastName(), hit.role()))
+                .map(hit -> new StaffSearchItemResponse(hit.id(), hit.firstName(), hit.lastName(), hit.roles()))
                 .toList(), page.total());
     }
 }

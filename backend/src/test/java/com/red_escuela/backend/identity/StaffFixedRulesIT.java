@@ -83,8 +83,8 @@ class StaffFixedRulesIT extends AbstractIntegrationTest {
         assertThat(createStaffAs(administrative, "SUBDIRECTOR")).isEqualTo(403);
         assertThat(createStaffAs(director, "ADMINISTRATIVO")).isEqualTo(201);
         assertThat(createStaffAs(director, "SUBDIRECTOR")).isEqualTo(201);
-        assertThat(createStaffAs(director, "DOCENTE")).isEqualTo(403);
-        assertThat(createStaffAs(director, "PRECEPTOR")).isEqualTo(403);
+        assertThat(createStaffAs(director, "DOCENTE")).isEqualTo(201);
+        assertThat(createStaffAs(director, "PRECEPTOR")).isEqualTo(201);
     }
 
     @Test
@@ -110,6 +110,25 @@ class StaffFixedRulesIT extends AbstractIntegrationTest {
             ids.add(item.get("id").asLong());
         }
         return ids;
+    }
+
+    @Test
+    void staffCreationWithATakenEmailIsRejectedNamingTheEmail() throws Exception {
+        Person director = person("DIRECTOR");
+        Person existing = person("DOCENTE");
+        String key = "fr" + System.nanoTime() + SEQUENCE.incrementAndGet();
+        CreateStaffRequest request = new CreateStaffRequest("Nombre", "Apellido", existing.getEmail().value(),
+                String.valueOf(60000000 + SEQUENCE.incrementAndGet()), null, "Calle", "1", null, key, null, null, null,
+                "PRECEPTOR");
+
+        var response = mockMvc.perform(post("/staff").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", bearer(director))
+                        .content(objectMapper.writeValueAsString(request)))
+                .andReturn().getResponse();
+
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(objectMapper.readTree(response.getContentAsString()).get("code").asString())
+                .isEqualTo("EMAIL_ALREADY_EXISTS");
     }
 
     private int createStaffAs(Person actor, String role) throws Exception {

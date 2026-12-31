@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -10,6 +10,8 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
 import { approvalCheck, reviewApplication } from '@/test/fixtures/programApplications';
 import { SolicitudDeIngresoDetalle } from '@/features/enrollment/pages/SolicitudDeIngresoDetalle';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 const BASE = `${API}/program-enrollment-applications`;
@@ -26,7 +28,7 @@ function mockReview({ application = reviewApplication(), check = approvalCheck()
   );
 }
 
-function renderDetail(id = '51', basePath = '/preceptor') {
+function renderDetail(id = '51', basePath = '') {
   return renderWithProviders(
     <>
       <Routes>
@@ -86,7 +88,7 @@ describe('SolicitudDeIngresoDetalle', () => {
     expect(await screen.findByText('Tiene cuotas vencidas sin pagar.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ir al Financiero del alumno' })).toHaveAttribute(
       'href',
-      '/administrativo/alumnos/7?view=financiero',
+      '/alumnos/7?view=financiero',
     );
     expect(screen.getByRole('button', { name: 'Aprobar solicitud' })).toHaveAttribute('aria-disabled', 'true');
   });
@@ -99,7 +101,7 @@ describe('SolicitudDeIngresoDetalle', () => {
 
     expect(await screen.findByRole('link', { name: 'Ir al Financiero del alumno' })).toHaveAttribute(
       'href',
-      '/subdirector/alumnos/7?view=financiero',
+      '/alumnos/7?view=financiero',
     );
   });
 

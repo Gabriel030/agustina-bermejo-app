@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -7,6 +7,9 @@ import { errorBody } from '@/test/fixtures/errors';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DirectorOfertaCicloDetalle } from '@/features/academic-structure/pages/DirectorOfertaCicloDetalle';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const API = 'http://localhost:8080';
 
@@ -75,10 +78,10 @@ function useBackend({ cycleBody = cycle, conflicts = { hasConflicts: false, conf
 function renderDetail() {
   return renderWithProviders(
     <Routes>
-      <Route path="/director/aprobaciones/oferta-academica/:id" element={<DirectorOfertaCicloDetalle />} />
-      <Route path="/director/aprobaciones/oferta-academica" element={<div>Bandeja de oferta</div>} />
+      <Route path="/aprobaciones/oferta-academica/:id" element={<DirectorOfertaCicloDetalle />} />
+      <Route path="/aprobaciones/oferta-academica" element={<div>Bandeja de oferta</div>} />
     </Routes>,
-    { route: '/director/aprobaciones/oferta-academica/7' },
+    { route: '/aprobaciones/oferta-academica/7' },
   );
 }
 
@@ -245,8 +248,8 @@ describe('DirectorOfertaCicloDetalle', () => {
       expect(alert).toHaveTextContent('No se puede aprobar: 2 comisiones sin preceptor');
       const links = screen.getAllByRole('link', { name: /Asignar preceptor/ });
       expect(links.map((link) => link.getAttribute('href'))).toEqual([
-        '/director/oferta-academica/cursos/5',
-        '/director/oferta-academica/cursos/5',
+        '/oferta-academica/cursos/5',
+        '/oferta-academica/cursos/5',
       ]);
       expect(links[0]).toHaveAccessibleName('Asignar preceptor a la comisión A');
       expect(screen.getByRole('button', { name: 'Aprobar ciclo' })).toBeEnabled();

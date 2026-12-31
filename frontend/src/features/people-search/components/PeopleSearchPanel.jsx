@@ -104,7 +104,7 @@ function Results({ data, dualPeople, onOpen, onSeeAll }) {
         }
         return (
           <CommandItem key={`staff-${person.id}`} value={`staff-${person.id}`} className={ITEM_CLASS} onSelect={() => onOpen('personal', person.id)}>
-            <PersonRow person={person} secondary={STAFF_ROLE_LABEL[person.role] ?? person.role} dualType={dualPeople.has(`staff-${person.id}`) ? 'Personal' : null} />
+            <PersonRow person={person} secondary={person.roles.map((role) => STAFF_ROLE_LABEL[role] ?? role).join(', ')} dualType={dualPeople.has(`staff-${person.id}`) ? 'Personal' : null} />
           </CommandItem>
         );
       })}
@@ -159,7 +159,7 @@ function LoadingRows() {
   );
 }
 
-export function PeopleSearchPanel({ roleBase, onClose, screen = false, closeButton = null }) {
+export function PeopleSearchPanel({ onClose, screen = false, closeButton = null }) {
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term, DEBOUNCE_MS);
@@ -175,11 +175,11 @@ export function PeopleSearchPanel({ roleBase, onClose, screen = false, closeButt
 
   const open = (section, id) => {
     onClose();
-    navigate(`/${roleBase}/${section}/${id}`);
+    navigate(`/${section}/${id}`);
   };
   const seeAll = () => {
     onClose();
-    navigate(`/${roleBase}/alumnos`, { state: { search: trimmed } });
+    navigate('/alumnos', { state: { search: trimmed } });
   };
 
   return (

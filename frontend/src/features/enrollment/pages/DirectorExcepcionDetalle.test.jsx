@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,6 +8,9 @@ import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DirectorExcepcionDetalle } from '@/features/enrollment/pages/DirectorExcepcionDetalle';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const API = 'http://localhost:8080';
 
@@ -33,12 +36,12 @@ function renderDetail(id = '9') {
   return renderWithProviders(
     <>
       <Routes>
-        <Route path="/director/aprobaciones/excepciones/:id" element={<DirectorExcepcionDetalle />} />
-        <Route path="/director/aprobaciones/excepciones" element={<div>Bandeja de excepciones</div>} />
+        <Route path="/aprobaciones/excepciones/:id" element={<DirectorExcepcionDetalle />} />
+        <Route path="/aprobaciones/excepciones" element={<div>Bandeja de excepciones</div>} />
       </Routes>
       <Toaster />
     </>,
-    { route: `/director/aprobaciones/excepciones/${id}` },
+    { route: `/aprobaciones/excepciones/${id}` },
   );
 }
 

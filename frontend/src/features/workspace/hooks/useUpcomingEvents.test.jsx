@@ -93,7 +93,7 @@ describe('useUpcomingEvents', () => {
       'Feriado de prueba',
       'Abre inscripción · Primer cuatrimestre',
     ]);
-    expect(card.events.map((event) => event.to)).toEqual(['/director/mesas-de-examen', null, '/director/mesas-de-examen']);
+    expect(card.events.map((event) => event.to)).toEqual(['/mesas-de-examen', null, '/mesas-de-examen']);
   });
 
   it('points the calendar link at the role calendar', async () => {
@@ -102,10 +102,10 @@ describe('useUpcomingEvents', () => {
     const preceptor = await settledCard(renderUpcomingEvents('preceptor'));
     const administrativo = await settledCard(renderUpcomingEvents('administrativo'));
     const teacher = await settledCard(renderUpcomingEvents('docente'));
-    expect(director.calendarTo).toBe('/director/oferta-academica/calendario');
-    expect(preceptor.calendarTo).toBe('/preceptor/oferta-academica/calendario');
-    expect(administrativo.calendarTo).toBe('/administrativo/calendario');
-    expect(teacher.calendarTo).toBe('/docente/calendario');
+    expect(director.calendarTo).toBe('/oferta-academica/calendario');
+    expect(preceptor.calendarTo).toBe('/oferta-academica/calendario');
+    expect(administrativo.calendarTo).toBe('/calendario');
+    expect(teacher.calendarTo).toBe('/calendario');
   });
 
   it('keeps an event on day 30 of the window and drops one on day 31', async () => {

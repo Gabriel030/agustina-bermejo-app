@@ -1,4 +1,4 @@
-Constructor <com.red_escuela.backend.identity.usecase.staff.StaffUseCaseResult.<init>(com.red_escuela.backend.identity.entity.Person, java.lang.String)> has parameter of type <com.red_escuela.backend.identity.entity.Person> in (StaffUseCaseResult.java:0)
+Constructor <com.red_escuela.backend.identity.usecase.staff.StaffUseCaseResult.<init>(com.red_escuela.backend.identity.entity.Person, java.util.List)> has parameter of type <com.red_escuela.backend.identity.entity.Person> in (StaffUseCaseResult.java:0)
 Field <com.red_escuela.backend.identity.usecase.staff.StaffUseCaseResult.person> has type <com.red_escuela.backend.identity.entity.Person> in (StaffUseCaseResult.java:0)
 Method <com.red_escuela.backend.identity.usecase.auth.LogoutService.logout(java.lang.String)> calls method <com.red_escuela.backend.identity.util.TokenHashUtil.sha256Hex(java.lang.String)> in (LogoutService.java:18)
 Method <com.red_escuela.backend.identity.usecase.emailverification.VerifyEmailService.verify(java.lang.String)> calls method <com.red_escuela.backend.identity.util.TokenHashUtil.sha256Hex(java.lang.String)> in (VerifyEmailService.java:18)

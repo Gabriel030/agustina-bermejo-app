@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
@@ -7,6 +7,9 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { campaignFixture, discountDefinitionFixture, programCohortFixture, programFixture } from '@/test/fixtures/campaigns';
 import { CampaignCreate } from '@/features/crm/pages/CampaignCreate';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: vi.fn(() => false) }));
 const toastMock = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
@@ -41,10 +44,10 @@ function useCatalog({ creations = [], activations = [] } = {}) {
 function renderCreate() {
   return renderWithProviders(
     <Routes>
-      <Route path="/director/crm/campanias/nueva" element={<CampaignCreate />} />
-      <Route path="/director/crm/campanias/:campaignId" element={<p>Detalle de la campaña</p>} />
+      <Route path="/crm/campanias/nueva" element={<CampaignCreate />} />
+      <Route path="/crm/campanias/:campaignId" element={<p>Detalle de la campaña</p>} />
     </Routes>,
-    { route: '/director/crm/campanias/nueva' },
+    { route: '/crm/campanias/nueva' },
   );
 }
 

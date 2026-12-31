@@ -13,7 +13,6 @@ import { CoverageLoadError } from '@/features/academic-structure/components/Cove
 import { PreceptorReplacementActionDialog } from '@/features/academic-structure/components/PreceptorReplacementActionDialog';
 import { PreceptorReplacementCards } from '@/features/academic-structure/components/PreceptorReplacementCards';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { usePreceptorReplacements } from '@/features/academic-structure/hooks/usePreceptorReplacements';
 import { pluralize } from '@/features/academic-structure/lib/preceptorCoverage';
 import {
@@ -71,7 +70,6 @@ function AssignmentsCell({ coverage }) {
 }
 
 export function PreceptorReplacementsPanel() {
-  const basePath = useRoleBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
   const group = groupFromParam(searchParams.get(GROUP_PARAM));
   const [pendingAction, setPendingAction] = useState(null);
@@ -79,7 +77,7 @@ export function PreceptorReplacementsPanel() {
   const cardLayout = useMediaQuery('(max-width: 1023px)');
 
   if (replacementsQuery.error?.status === 403) {
-    return <CoverageAccessDenied homePath={`${basePath}/inicio`} description={ACCESS_DENIED_DESCRIPTION} />;
+    return <CoverageAccessDenied homePath={'/inicio'} description={ACCESS_DENIED_DESCRIPTION} />;
   }
 
   const coverages = replacementsQuery.data ?? [];

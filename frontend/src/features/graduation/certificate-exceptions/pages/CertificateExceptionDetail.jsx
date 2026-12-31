@@ -85,7 +85,7 @@ export function CertificateExceptionDetail() {
   const { id } = useParams();
   const { usuario } = useAuth();
   const isDirector = (usuario?.roles ?? []).includes('DIRECTOR');
-  const backTo = isDirector ? DIRECTOR_EXCEPTIONS_PATH : '/administrativo/constancias';
+  const backTo = isDirector ? DIRECTOR_EXCEPTIONS_PATH : '/constancias';
   const query = useCertificateException(id);
   const { rows } = useDescribedExceptions(query.data ? [query.data] : undefined);
   const withdraw = useWithdrawCertificateException();

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,6 +6,11 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { AdministrativoSubjectWizard } from './AdministrativoSubjectWizard';
+import { writeTabRole } from '@/lib/activeRole';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
+beforeEach(() => writeTabRole('ADMINISTRATIVO'));
 
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
 
@@ -20,9 +25,9 @@ function Bank() {
 function mount(route) {
   return renderWithProviders(
     <Routes>
-      <Route path="/administrativo/gestion-academica/nueva" element={<AdministrativoSubjectWizard />} />
-      <Route path="/administrativo/gestion-academica/:id" element={<AdministrativoSubjectWizard />} />
-      <Route path="/administrativo/gestion-academica" element={<Bank />} />
+      <Route path="/gestion-academica/nueva" element={<AdministrativoSubjectWizard />} />
+      <Route path="/gestion-academica/:id" element={<AdministrativoSubjectWizard />} />
+      <Route path="/gestion-academica" element={<Bank />} />
     </Routes>,
     { route },
   );
@@ -31,7 +36,7 @@ function mount(route) {
 describe('AdministrativoSubjectWizard — exit protection', () => {
   it('leaves a new untouched subject without asking', async () => {
     const user = userEvent.setup();
-    mount('/administrativo/gestion-academica/nueva');
+    mount('/gestion-academica/nueva');
 
     await user.click(screen.getByRole('link', { name: /Volver al banco/ }));
 
@@ -66,7 +71,7 @@ describe('AdministrativoSubjectWizard — exit protection', () => {
       ),
     );
     const user = userEvent.setup();
-    mount('/administrativo/gestion-academica/5');
+    mount('/gestion-academica/5');
 
     await user.type(await screen.findByDisplayValue('Anatomía'), ' I');
     await user.click(screen.getByRole('link', { name: /Volver al banco/ }));

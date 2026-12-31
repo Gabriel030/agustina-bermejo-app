@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { appPath } from '@/lib/appPaths';
 import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { roleRoutesFor } from '@/routes/featureRoutes';
 import { ROLE_MENU, menuItemsFor, pagesFor } from '@/routes/roleMenu';
@@ -19,7 +20,7 @@ describe('broadcasts screens access by role', () => {
   it.each(ROLES_WITH_ACCESS)('%s has the menu entry', (role) => {
     expect(pagesFor(role)).toContain(BROADCASTS_SCREEN);
     expect(ROLE_CONFIG[role].pages).toContain(BROADCASTS_SCREEN);
-    expect(menuItemsFor(role).map((item) => item.to)).toContain(`/${role}/${BROADCASTS_SCREEN}`);
+    expect(menuItemsFor(role).map((item) => item.to)).toContain(appPath(role, BROADCASTS_SCREEN));
     expect(menuItemsFor(role).map((item) => item.label)).toContain('Comunicaciones');
   });
 

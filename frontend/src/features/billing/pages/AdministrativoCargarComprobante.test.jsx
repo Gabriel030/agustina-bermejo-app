@@ -91,8 +91,8 @@ describe('AdministrativoCargarComprobante', () => {
     expect(screen.getByText('DNI 41256903')).toBeInTheDocument();
     expect(screen.getByText('Carga por secretaría')).toBeInTheDocument();
     const crumbs = screen.getByRole('navigation', { name: 'Ruta de navegación' });
-    expect(within(crumbs).getByRole('link', { name: 'Estados de cuenta' })).toHaveAttribute('href', '/administrativo/facturacion');
-    expect(within(crumbs).getByRole('link', { name: 'Suárez, Valentina' })).toHaveAttribute('href', '/administrativo/facturacion?alumno=2');
+    expect(within(crumbs).getByRole('link', { name: 'Estados de cuenta' })).toHaveAttribute('href', '/facturacion');
+    expect(within(crumbs).getByRole('link', { name: 'Suárez, Valentina' })).toHaveAttribute('href', '/facturacion?alumno=2');
     expect(screen.getByRole('button', { name: /Datos del comprobante/ })).toHaveAttribute('aria-current', 'step');
     expect(screen.getAllByRole('button', { name: /Revisar y confirmar/ })).toHaveLength(2);
   });
@@ -119,7 +119,7 @@ describe('AdministrativoCargarComprobante', () => {
     expect(await screen.findByText('No tiene cuotas pendientes')).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Volver al estado de cuenta' }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/administrativo/facturacion?alumno=2');
+    expect(screen.getByTestId('location')).toHaveTextContent('/facturacion?alumno=2');
   });
 
   it('keeps the transfer date fixed on today and prefills the holder with the student name', async () => {
@@ -176,10 +176,10 @@ describe('AdministrativoCargarComprobante', () => {
     expect(await screen.findByText('Comprobante cargado para Valentina Suárez')).toBeInTheDocument();
     expect(screen.getAllByText('Sigue vencida, el recargo corre hasta la aprobación')).toHaveLength(2);
     expect(screen.getByText('Protegida: sin recargo mientras se revisa')).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent('/administrativo/facturacion/alumnos/2/cargar-comprobante');
+    expect(screen.getByTestId('location')).toHaveTextContent('/facturacion/alumnos/2/cargar-comprobante');
 
     await user.click(screen.getByRole('button', { name: 'Ir a Comprobantes' }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/administrativo/facturacion?tab=comprobantes');
+    expect(screen.getByTestId('location')).toHaveTextContent('/facturacion?tab=comprobantes');
   });
 
   it('warns that the excess stays as credit of the student on the result', async () => {
@@ -234,7 +234,7 @@ describe('AdministrativoCargarComprobante', () => {
     expect(await screen.findByText('Esa transferencia ya está registrada')).toBeInTheDocument();
     expect(screen.getByLabelText('Número de operación')).toHaveValue('4821937');
     await user.click(screen.getByRole('button', { name: 'Ver en Comprobantes' }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/administrativo/facturacion?tab=comprobantes');
+    expect(screen.getByTestId('location')).toHaveTextContent('/facturacion?tab=comprobantes');
   });
 
   it('shows the server message on the review step when the upload is rejected for another reason', async () => {

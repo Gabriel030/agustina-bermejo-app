@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.collections.domain;
 
+import java.util.function.ToIntFunction;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -19,9 +20,14 @@ public record PostWithdrawalSummaryCandidate(Long studentId, Long personId, List
 
     public static List<PostWithdrawalSummaryCandidate> groupDueOn(List<WithdrawnEnrollmentDebtLine> debtLines, LocalDate businessDate, int summaryMonths,
                                                                   NonBusinessDays nonBusinessDays) {
+        return groupDueOn(debtLines, businessDate, line -> summaryMonths, nonBusinessDays);
+    }
+
+    public static List<PostWithdrawalSummaryCandidate> groupDueOn(List<WithdrawnEnrollmentDebtLine> debtLines, LocalDate businessDate,
+                                                                  ToIntFunction<WithdrawnEnrollmentDebtLine> summaryMonthsOf, NonBusinessDays nonBusinessDays) {
         Map<Long, List<WithdrawnEnrollmentDebtLine>> dueByStudent = new LinkedHashMap<>();
         for (WithdrawnEnrollmentDebtLine line : debtLines) {
-            if (PostWithdrawalSummarySchedule.isSummaryDueOn(line.withdrawalEffectiveDate(), businessDate, summaryMonths, nonBusinessDays)) {
+            if (PostWithdrawalSummarySchedule.isSummaryDueOn(line.withdrawalEffectiveDate(), businessDate, summaryMonthsOf.applyAsInt(line), nonBusinessDays)) {
                 dueByStudent.computeIfAbsent(line.studentId(), id -> new ArrayList<>()).add(line);
             }
         }

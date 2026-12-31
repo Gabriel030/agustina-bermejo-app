@@ -174,6 +174,7 @@ describe('Registrarse', () => {
 
   it.each([
     ['MINOR_GUARDIAN_REQUIRED', 'Si sos menor de 18 años tenés que cargar nombre, correo y vínculo de un responsable.'],
+    ['GUARDIAN_EMAIL_SAME_AS_STUDENT', 'El correo del responsable tiene que ser distinto del tuyo.'],
     ['BIRTH_DATE_REQUIRED', 'Falta la fecha de nacimiento.'],
     ['LEGAL_ACCEPTANCE_REQUIRED', 'Para registrarte tenés que aceptar los términos y condiciones y la política de privacidad.'],
   ])('showsTheBackendMessageFor%s', async (code, message) => {

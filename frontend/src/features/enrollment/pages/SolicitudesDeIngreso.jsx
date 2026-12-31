@@ -11,7 +11,6 @@ import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useReviewBasePath } from '@/features/enrollment/hooks/useReviewBasePath';
 import {
   HISTORY_PAGE_SIZE,
   useApplicationHistory,
@@ -57,11 +56,11 @@ function RequestedCell({ application }) {
   );
 }
 
-function ReviewCell({ application, basePath }) {
+function ReviewCell({ application }) {
   return (
     <Button asChild variant="outline" className="min-h-11 px-4 font-bold max-md:w-full">
       <Link
-        to={`${basePath}/${APPLICATION_REVIEW_PATH}/${application.id}`}
+        to={`/${APPLICATION_REVIEW_PATH}/${application.id}`}
         aria-label={`Revisar la solicitud de ${application.studentFullName ?? 'la persona'}`}
       >
         Revisar
@@ -70,7 +69,7 @@ function ReviewCell({ application, basePath }) {
   );
 }
 
-function buildColumns({ basePath, history }) {
+function buildColumns({ history }) {
   const sortable = !history;
   const student = {
     id: 'student',
@@ -108,7 +107,7 @@ function buildColumns({ basePath, history }) {
     header: '',
     enableSorting: false,
     meta: { cardAction: true },
-    cell: ({ row }) => <ReviewCell application={row.original} basePath={basePath} />,
+    cell: ({ row }) => <ReviewCell application={row.original} />,
   };
   if (history) {
     return [
@@ -182,12 +181,17 @@ function matchesSearch(application, term) {
     .some((value) => String(value).toLowerCase().includes(needle));
 }
 
-function PendingList({ basePath }) {
+function PendingList() {
   const navigate = useNavigate();
   const pending = usePendingApplications();
   const [search, setSearch] = useState('');
-  const columns = useMemo(() => buildColumns({ basePath, history: false }), [basePath]);
-  const all = useMemo(() => pending.data ?? [], [pending.data]);
+  const columns = useMemo(() => buildColumns({ history: false }), []);
+  const [params, setParams] = useSearchParams();
+  const programId = params.get('programId');
+  const all = useMemo(
+    () => (pending.data ?? []).filter((application) => !programId || String(application.programId) === programId),
+    [pending.data, programId],
+  );
   const visible = useMemo(() => all.filter((application) => matchesSearch(application, search)), [all, search]);
 
   if (pending.isError && pending.error?.status === 403) {
@@ -202,6 +206,14 @@ function PendingList({ basePath }) {
         searchLabel="Buscar solicitudes"
         searchPlaceholder="Buscar por nombre o DNI"
       />
+      {programId && (
+        <p className="text-size-13 text-ink-faint">
+          Mostrás solo las solicitudes de una carrera.{' '}
+          <Button type="button" variant="link" className="min-h-11" onClick={() => setParams({}, { replace: true })}>
+            Ver todas
+          </Button>
+        </p>
+      )}
       <DataTable
         columns={columns}
         data={pending.isLoading || pending.isError ? pending.data : visible}
@@ -213,7 +225,7 @@ function PendingList({ basePath }) {
         isError={pending.isError}
         onRetry={pending.refetch}
         errorMessage="No pudimos cargar las solicitudes"
-        onRowClick={(application) => navigate(`${basePath}/${APPLICATION_REVIEW_PATH}/${application.id}`)}
+        onRowClick={(application) => navigate(`/${APPLICATION_REVIEW_PATH}/${application.id}`)}
         emptyState={
           search.trim() ? (
             <EmptyState
@@ -238,13 +250,13 @@ function PendingList({ basePath }) {
   );
 }
 
-function HistoryList({ basePath }) {
+function HistoryList() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('ALL');
   const [page, setPage] = useState(1);
   const history = useApplicationHistory({ status, search: search.trim(), page: page - 1 });
-  const columns = useMemo(() => buildColumns({ basePath, history: true }), [basePath]);
+  const columns = useMemo(() => buildColumns({ history: true }), []);
 
   function clearHistoryFilters() {
     setSearch('');
@@ -304,7 +316,7 @@ function HistoryList({ basePath }) {
         facets={HISTORY_STATUS_FACETS}
         pagination={{ page, totalPages, totalCount: history.data?.totalElements ?? 0 }}
         onPageChange={setPage}
-        onRowClick={(application) => navigate(`${basePath}/${APPLICATION_REVIEW_PATH}/${application.id}`)}
+        onRowClick={(application) => navigate(`/${APPLICATION_REVIEW_PATH}/${application.id}`)}
         emptyState={emptyState}
         filteredEmptyState={emptyState}
       />
@@ -333,7 +345,6 @@ function ReviewSubtitle() {
 }
 
 export function SolicitudesDeIngreso() {
-  const basePath = useReviewBasePath();
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'historial' ? 'historial' : 'pendientes';
   const pending = usePendingApplications();
@@ -354,7 +365,7 @@ export function SolicitudesDeIngreso() {
           />
         ))}
       </KpiSegmentedGroup>
-      {tab === 'pendientes' ? <PendingList basePath={basePath} /> : <HistoryList basePath={basePath} />}
+      {tab === 'pendientes' ? <PendingList /> : <HistoryList />}
     </PageContainer>
   );
 }

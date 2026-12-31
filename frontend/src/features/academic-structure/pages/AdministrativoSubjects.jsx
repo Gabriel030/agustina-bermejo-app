@@ -38,7 +38,7 @@ import { useCourses, useSetCourseCatalogVisibility } from '@/features/academic-s
 
 const SUBJECTS_PAGE_SIZE = 10;
 const SUBJECTS_COMPACT_PAGE_SIZE = 5;
-const ASSIGN_EVALUATION_PATH = '/administrativo/gestion-academica/asignar-evaluacion';
+const ASSIGN_EVALUATION_PATH = '/gestion-academica/asignar-evaluacion';
 
 const SUBJECT_TABS = [
   { id: 'ACTIVE', label: 'Activas' },
@@ -104,7 +104,7 @@ function buildSubjectDataColumns(schemeById) {
       cell: ({ row }) => (
         <div className="min-w-0">
           <Link
-            to={`/administrativo/gestion-academica/${row.original.id}`}
+            to={`/gestion-academica/${row.original.id}`}
             className="block truncate text-size-14 font-medium text-ink hover:underline"
           >
             {row.original.name}
@@ -224,7 +224,7 @@ function SubjectList({ status, search, evaluationFilter, onShowAllEvaluations, n
         data={filtered}
         getRowId={(subject) => String(subject.id)}
         isLoading={isLoading}
-        onRowClick={(subject) => navigate(`/administrativo/gestion-academica/${subject.id}`)}
+        onRowClick={(subject) => navigate(`/gestion-academica/${subject.id}`)}
         initialSorting={[{ id: 'name', desc: false }]}
         pageSize={isCompactViewport ? SUBJECTS_COMPACT_PAGE_SIZE : SUBJECTS_PAGE_SIZE}
         emptyState={
@@ -334,7 +334,7 @@ function ProgramRow({ program, navigate }) {
       variant="row"
       size="row"
       type="button"
-      onClick={() => navigate(`/administrativo/gestion-academica/carreras/${program.id}`)}
+      onClick={() => navigate(`/gestion-academica/carreras/${program.id}`)}
       >
       <div className="min-w-0">
         <span className="block truncate text-size-14 font-medium text-ink">{program.name}</span>
@@ -363,7 +363,7 @@ function CourseRow({ course, navigate }) {
       variant="row"
       size="row"
       type="button"
-      onClick={() => navigate(`/administrativo/gestion-academica/cursos/${course.id}`)}
+      onClick={() => navigate(`/gestion-academica/cursos/${course.id}`)}
       >
       <div className="min-w-0">
         <span className="block truncate text-size-14 font-medium text-ink">{course.name}</span>
@@ -558,7 +558,7 @@ function CourseList({ search, navigate }) {
         description={search ? 'Ningún curso coincide con la búsqueda.' : 'Todavía no hay cursos registrados.'}
         action={
           !search && (
-            <Button variant="outline" size="sm" onClick={() => navigate('/administrativo/gestion-academica/cursos/nueva')}>
+            <Button variant="outline" size="sm" onClick={() => navigate('/gestion-academica/cursos/nueva')}>
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Nuevo curso
             </Button>
@@ -593,7 +593,7 @@ function ProgramList({ search, navigate }) {
         description={search ? 'Ninguna carrera coincide con la búsqueda.' : 'Todavía no hay carreras registradas.'}
         action={
           !search && (
-            <Button variant="outline" size="sm" onClick={() => navigate('/administrativo/gestion-academica/carreras/nueva')}>
+            <Button variant="outline" size="sm" onClick={() => navigate('/gestion-academica/carreras/nueva')}>
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Nueva carrera
             </Button>

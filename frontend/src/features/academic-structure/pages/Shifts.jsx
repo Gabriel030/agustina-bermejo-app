@@ -237,7 +237,7 @@ export function Shifts() {
   return (
     <PageContainer title="Turnos" description="Franja horaria de cada turno. Define la grilla de módulos de las comisiones.">
       {query.isPending && <LoadingShifts />}
-      {query.isError && <LoadErrorState error={query.error} onRetry={() => query.refetch()} resource="los turnos" distinguishForbidden backTo="/director/inicio" backLabel="el inicio" />}
+      {query.isError && <LoadErrorState error={query.error} onRetry={() => query.refetch()} resource="los turnos" distinguishForbidden backTo="/inicio" backLabel="el inicio" />}
       {query.data && <ShiftsEditor ranges={query.data} />}
     </PageContainer>
   );

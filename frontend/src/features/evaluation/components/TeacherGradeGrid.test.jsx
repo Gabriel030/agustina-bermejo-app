@@ -120,7 +120,7 @@ describe('TeacherGradeGrid', () => {
 
     await screen.findByLabelText('Parcial 1 de Benítez, Lucía');
 
-    expect(screen.getByRole('link', { name: 'Ver mesa' })).toHaveAttribute('href', '/docente/mesas-de-examen');
+    expect(screen.getByRole('link', { name: 'Ver mesa' })).toHaveAttribute('href', '/mesas-de-examen');
   });
 
   it('shows the previous to new correction and posts every modified cell once', async () => {

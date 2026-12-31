@@ -43,7 +43,7 @@ function renderTopNav({ role = 'director', route = '/director/inicio', filter = 
 }
 
 function renderPreceptorTopNav() {
-  return renderTopNav({ role: 'preceptor', route: '/preceptor/inicio' });
+  return renderTopNav({ role: 'preceptor', route: '/inicio' });
 }
 
 const trigger = (name) => screen.getByRole('button', { name });
@@ -62,17 +62,17 @@ describe('TopNav', () => {
   it('keepsSingleItemsAsPlainLinksOutsideAnyMenu', () => {
     renderTopNav();
 
-    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/director/inicio');
-    expect(screen.getByRole('link', { name: 'Aprobaciones' })).toHaveAttribute('href', '/director/aprobaciones');
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/inicio');
+    expect(screen.getByRole('link', { name: 'Aprobaciones' })).toHaveAttribute('href', '/aprobaciones');
     expect(screen.queryByRole('button', { name: 'Inicio' })).not.toBeInTheDocument();
   });
 
   it('showsApprovalsAsAnInboxShortcutOutsideTheMenuWhenRequested', async () => {
-    renderTopNav({ approvalsTo: '/director/aprobaciones' });
+    renderTopNav({ approvalsTo: '/aprobaciones' });
 
     const bar = screen.getByRole('navigation', { name: 'Principal' });
     expect(within(bar).queryByRole('link', { name: /Aprobaciones/ })).not.toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: /^Aprobaciones/ })).toHaveAttribute('href', '/director/aprobaciones');
+    expect(await screen.findByRole('link', { name: /^Aprobaciones/ })).toHaveAttribute('href', '/aprobaciones');
   });
 
   it('givesTheDirectorBarAnIconOnlySearchWithATooltipWhenCompact', () => {
@@ -107,7 +107,7 @@ describe('TopNav', () => {
   });
 
   it('keepsTheBarControlsInTheCanvasOrder', async () => {
-    renderTopNav({ approvalsTo: '/director/aprobaciones' });
+    renderTopNav({ approvalsTo: '/aprobaciones' });
 
     const approvals = await screen.findByRole('link', { name: /^Aprobaciones/ });
     const [search] = await screen.findAllByRole('button', { name: 'Buscar persona', hidden: true });
@@ -126,7 +126,7 @@ describe('TopNav', () => {
 
     await user.click(trigger('Cursada'));
     await waitFor(() => expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'true'));
-    expect(screen.getByRole('link', { name: 'Solicitudes de asistencia' })).toHaveAttribute('href', '/preceptor/solicitudes-de-asistencia');
+    expect(screen.getByRole('link', { name: 'Solicitudes de asistencia' })).toHaveAttribute('href', '/solicitudes-de-asistencia');
 
     await user.click(trigger('Cursada'));
     await waitFor(() => expect(trigger('Cursada')).toHaveAttribute('aria-expanded', 'false'));
@@ -222,7 +222,7 @@ describe('TopNav', () => {
 
   it('marksTheGroupHoldingTheCurrentRouteAndItsItemInsideTheMenu', async () => {
     const user = userEvent.setup();
-    renderTopNav({ route: '/director/gestion-academica' });
+    renderTopNav({ route: '/gestion-academica' });
 
     expect(trigger('Oferta y calendario')).toHaveClass('border-b-(--accent)');
     expect(trigger('Personas')).not.toHaveClass('border-b-(--accent)');
@@ -235,7 +235,7 @@ describe('TopNav', () => {
   });
 
   it('marksASingleLinkAsCurrentWithoutOpeningAnything', () => {
-    renderTopNav({ route: '/director/aprobaciones' });
+    renderTopNav({ route: '/aprobaciones' });
 
     expect(screen.getByRole('link', { name: 'Aprobaciones' })).toHaveAttribute('aria-current', 'page');
     expect(trigger('Oferta y calendario')).not.toHaveClass('border-b-(--accent)');
@@ -268,7 +268,7 @@ describe('TopNav', () => {
     await user.click(trigger('Ingreso'));
     const panel = document.getElementById(trigger('Ingreso').getAttribute('aria-controls'));
     const rows = within(panel).getAllByRole('button', { pressed: false });
-    expect(rows.map((row) => row.textContent)).toEqual(['Solicitudes y espera(2)', 'Interesados (CRM)(9)']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Solicitudes y espera(3)', 'Interesados (CRM)(9)']);
   });
 
   it('opensTheDirectorBillingGridWithCollectionPricingAndBalance', async () => {
@@ -433,7 +433,7 @@ it('marksTheAvatarWithAHiddenDotAndAnAnnouncedLabelWhenThereAreUnseenNotes', () 
 
   it('hasNoAxeViolationsWithAMenuOpen', async () => {
     const user = userEvent.setup();
-    const { container } = renderTopNav({ route: '/director/gestion-academica' });
+    const { container } = renderTopNav({ route: '/gestion-academica' });
 
     await user.click(trigger('Oferta y calendario'));
 

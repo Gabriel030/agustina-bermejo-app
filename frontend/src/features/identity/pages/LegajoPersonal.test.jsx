@@ -27,7 +27,7 @@ function record(role) {
     username: '90300012',
     email: 'pedro@demo.test',
     telefono: null,
-    role,
+    roles: [role],
     status: 'ACTIVE',
     domicilio: null,
     authProvider: 'LOCAL',
@@ -40,7 +40,7 @@ function record(role) {
 
 function updated(role) {
   const { id, nombre, apellido, dni, username, email, telefono, status } = record(role);
-  return { id, nombre, apellido, dni, username, email, telefono, role, status, createdAt: null, lastAccessAt: null };
+  return { id, nombre, apellido, dni, username, email, telefono, roles: [role], status, createdAt: null, lastAccessAt: null };
 }
 
 function mount() {
@@ -58,15 +58,13 @@ describe('LegajoPersonal', () => {
     toastMock.error.mockClear();
   });
 
-  it('does not offer the director actions on teachers that the backend forbids', async () => {
+  it('lets the director manage teaching staff', async () => {
     auth.roles = ['DIRECTOR'];
     server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))));
     mount();
 
-    expect(await screen.findByRole('heading', { name: 'Paz, Pedro' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Resetear contraseña' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dar de baja' })).toBeInTheDocument();
   });
 
   it('lets the director manage administrative staff', async () => {
@@ -83,7 +81,7 @@ it('links the director to the permissions grid filtered by the person', async ()
   server.use(http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))));
   mount();
 
-  expect(await screen.findByRole('link', { name: 'Ver permisos' })).toHaveAttribute('href', '/director/permisos?persona=89');
+  expect(await screen.findByRole('link', { name: 'Ver permisos' })).toHaveAttribute('href', '/permisos?persona=89');
 });
 
 it('does not offer the permissions link to a subdirector', async () => {
@@ -117,6 +115,29 @@ it('does not offer the permissions link to an administrative user', async () => 
     await user.click(await screen.findByRole('button', { name: /Guardar/ }));
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('Revisá los datos: el email no es válido.'));
+  });
+
+  it('warns about current assignments without blocking the withdrawal', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    server.use(
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('PRECEPTOR'))),
+      http.get(`${API}/staff/89/withdraw-impact`, () =>
+        HttpResponse.json({
+          teachingAssignmentCount: 2,
+          teachingAssignments: [{ kind: 'COMMISSION', referenceId: 1, label: 'Anatomía A' }],
+          preceptorAssignmentCount: 1,
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+    mount();
+
+    await user.click(await screen.findByRole('button', { name: 'Dar de baja' }));
+
+    expect(await screen.findByText('Tiene 2 asignaciones docentes vigentes.')).toBeInTheDocument();
+    expect(screen.getByText('y 1 más')).toBeInTheDocument();
+    expect(screen.getByText('Tiene 1 preceptoría asignada.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar baja' })).toBeEnabled();
   });
 
   it('confirms when the contact data was saved', async () => {

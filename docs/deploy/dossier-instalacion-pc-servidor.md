@@ -343,7 +343,7 @@ Detalle en el README, sección «Rollback». Resumen:
 
 - A partir del segundo despliegue: `BACKUP_DIR=<carpeta> deploy/deploy.sh <tag>` (copia, diagnóstico de migraciones, build, arranque y smoke, con vuelta
   automática si falla antes de las migraciones). Antes: `APP_VERSION=<tag>` en `deploy/.env`.
-- Copias automáticas cada 4 horas y prueba de restauración semanal (backup-and-restore.md); monitoreo opcional (monitoring.md).
+- Copias automáticas cada hora y prueba de restauración semanal (backup-and-restore.md); monitoreo opcional (monitoring.md).
 - Cualquier diferencia entre este dossier y lo que pasó en la PC se corrige en este archivo, y las marcas «no verificado» pasan a «verificado» con la fecha.
 
 ## 12. Acceso remoto para desplegar y administrar (sin abrir SSH ni Postgres a internet)

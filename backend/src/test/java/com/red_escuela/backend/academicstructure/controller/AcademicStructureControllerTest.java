@@ -509,6 +509,20 @@ void aDirectorRenamesAnExistingProgramAndAPreceptorCannot() throws Exception {
     }
 
     @Test
+    void creatingCourseWithAnAwardedTitleOverTheLimitReturns400() throws Exception {
+        String token = tokenWithRole("admin-curso-titulo", "ADMINISTRATIVO");
+        CreateCourseRequest request = new CreateCourseRequest(
+                "Curso con titulo largo", 1L, null, 10, com.red_escuela.backend.shared.domain.TestMoney.ars("1000"), 3, null, null, null, null, null,
+                java.util.List.of(preceptors.createPreceptorId()), null, "x".repeat(201), null, null);
+
+        mockMvc.perform(post("/courses")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void creatingCourseWithoutAdministrativeRoleReturns403() throws Exception {
         String token = tokenWithRole("preceptor-curso1", "PRECEPTOR");
         CreateCourseRequest request = new CreateCourseRequest(

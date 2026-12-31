@@ -55,7 +55,7 @@ describe('TopNavGridPanel', () => {
     expect(screen.queryByRole('link', { name: 'Mesas de examen (finales)' })).not.toBeInTheDocument();
     act(() => vi.advanceTimersByTime(100));
 
-    expect(screen.getByRole('link', { name: 'Mesas de examen (finales)' })).toHaveAttribute('href', '/administrativo/mesas-de-examen');
+    expect(screen.getByRole('link', { name: 'Mesas de examen (finales)' })).toHaveAttribute('href', '/mesas-de-examen');
     expect(screen.queryByRole('link', { name: 'Reportes' })).not.toBeInTheDocument();
   });
 
@@ -150,7 +150,7 @@ describe('TopNavGridPanel', () => {
 
   it('marksTheCurrentScreenInsideItsSectionAndTheTrigger', async () => {
     const user = userEvent.setup();
-    renderBar({ route: '/administrativo/mesas-de-examen' });
+    renderBar({ route: '/mesas-de-examen' });
 
     expect(trigger()).toHaveClass('border-b-(--accent)');
     await openPanel(user);

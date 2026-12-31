@@ -133,7 +133,7 @@ export function ImportReportStep({ batch }) {
           <p className="text-size-14 text-ink-soft">
             Podés deshacer lo que importó. Las carreras, materias, plan y correlativas se conservan. Si alguien ya trabajó sobre los datos importados, no se puede deshacer y te mostramos qué lo impide.
           </p>
-          <Link to={`/director/importacion-inicial/${batch.id}/deshacer`} className="w-fit text-size-14 font-semibold text-primary hover:underline">
+          <Link to={`/importacion-inicial/${batch.id}/deshacer`} className="w-fit text-size-14 font-semibold text-primary hover:underline">
             Deshacer esta importación…
           </Link>
         </Card>

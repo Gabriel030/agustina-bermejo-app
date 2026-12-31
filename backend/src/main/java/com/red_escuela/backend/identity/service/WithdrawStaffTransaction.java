@@ -3,7 +3,6 @@ package com.red_escuela.backend.identity.service;
 import com.red_escuela.backend.identity.events.OrphanedPreceptorAssignment;
 import com.red_escuela.backend.identity.api.PreceptorCoverageFinder;
 import com.red_escuela.backend.identity.entity.Person;
-import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.events.PreceptorWithdrawnEvent;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
@@ -52,8 +51,11 @@ public class WithdrawStaffTransaction {
     public void withdraw(Long personId) {
         Person person = personRepository.findById(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
-        String staffRole = staffRole(person);
-        staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, staffRole);
+        List<String> staffRoles = staffRoleAssignmentPolicy.resolveStaffRoles(person);
+        if (staffRoles.isEmpty()) {
+            throw new PersonNotFoundException(personId);
+        }
+        staffRoleAssignmentPolicy.requireManageableOrNotFound(personId, staffRoles);
         boolean wasActive = person.getStatus() == StatusType.ACTIVE;
         person.setStatus(StatusType.INACTIVE);
         personRepository.save(person);
@@ -63,7 +65,7 @@ public class WithdrawStaffTransaction {
         if (wasActive) {
             publishPreceptorWithdrawnWhenAssignmentsRemain(person);
         }
-        log.info("Personal dado de baja: personId={}, role={}", personId, staffRole);
+        log.info("Personal dado de baja: personId={}, roles={}", personId, staffRoles);
     }
 
     private void publishPreceptorWithdrawnWhenAssignmentsRemain(Person person) {
@@ -72,13 +74,5 @@ public class WithdrawStaffTransaction {
             eventPublisher.publishEvent(PreceptorWithdrawnEvent.of(person.getId(),
                     person.getName() + " " + person.getLastname(), orphaned));
         }
-    }
-
-    private String staffRole(Person person) {
-        return person.getRoles().stream()
-                .filter(Role::isAssignableStaff)
-                .map(Role::getName)
-                .findFirst()
-                .orElseThrow(() -> new PersonNotFoundException(person.getId()));
     }
 }

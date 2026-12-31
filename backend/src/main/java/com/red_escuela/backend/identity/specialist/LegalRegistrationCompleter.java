@@ -4,6 +4,7 @@ import com.red_escuela.backend.identity.api.AccountCreationConsentPort;
 import com.red_escuela.backend.identity.dto.RegisterRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.exception.BirthDateRequiredException;
+import com.red_escuela.backend.identity.exception.GuardianEmailSameAsStudentException;
 import com.red_escuela.backend.identity.exception.LegalAcceptanceRequiredException;
 import com.red_escuela.backend.identity.exception.MinorGuardianRequiredException;
 import com.red_escuela.backend.identity.repository.NewsletterPreferenceRepository;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Service
 public class LegalRegistrationCompleter {
@@ -50,6 +52,10 @@ public class LegalRegistrationCompleter {
                 || isBlank(request.guardianEmail()) || isBlank(request.guardianRelationship()))) {
             throw new MinorGuardianRequiredException();
         }
+        if (legalMinorChecker.isMinor(request.birthDate())
+                && mailboxOf(request.guardianEmail()).equals(mailboxOf(request.email()))) {
+            throw new GuardianEmailSameAsStudentException();
+        }
     }
 
     @Transactional
@@ -64,6 +70,10 @@ public class LegalRegistrationCompleter {
         } else {
             legalAcceptanceRecorder.acceptCurrentDocuments(person.getId(), evidenceReader.readCurrent());
         }
+    }
+
+    private static String mailboxOf(String email) {
+        return email.trim().toLowerCase(Locale.ROOT).replaceFirst("\\+[^@]*@", "@");
     }
 
     private static boolean isBlank(String value) {

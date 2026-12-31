@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -7,13 +7,16 @@ import { server } from '@/test/mocks/server';
 import { submitFeedbackRateLimitedHandler } from '@/test/mocks/feedbackHandlers';
 import { Toaster } from '@/components/ui/toaster';
 import { FeedbackTab } from './FeedbackTab';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { id: 7, nombre: 'Ana', apellido: 'Pérez', roles: ['DIRECTOR'] }, roles: ['DIRECTOR'], logout: vi.fn() }),
 }));
 
-const DETECTED_ROUTE = '/director/inicio';
-const UNDETECTED_ROUTE = '/director/ruta-que-no-existe';
+const DETECTED_ROUTE = '/inicio';
+const UNDETECTED_ROUTE = '/ruta-que-no-existe';
 
 afterEach(() => {
   setNavigatorOnline(true);

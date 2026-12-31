@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -11,15 +11,18 @@ import { UNCOVERED_TARGETS, uncoveredPage, uncoveredTarget } from '@/test/fixtur
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorCoverage } from './PreceptorCoverage';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const API = 'http://localhost:8080';
 const LIST_PATH = `${API}/preceptor-coverage/uncovered`;
 const REASSIGN_PATH = `${API}/preceptor-coverage/reassign`;
 
-function renderScreen(route = '/director/preceptores') {
+function renderScreen(route = '/preceptores') {
   return renderWithProviders(
     <Routes>
-      <Route path="/:role/preceptores" element={<PreceptorCoverage />} />
+      <Route path="/preceptores" element={<PreceptorCoverage />} />
     </Routes>,
     { route },
   );
@@ -121,22 +124,23 @@ describe('PreceptorCoverage', () => {
   });
 
   it('shows the same screen to Administrativo', async () => {
-    renderScreen('/administrativo/preceptores');
+    renderScreen('/preceptores');
 
     expect(await screen.findByText('Inglés Técnico · Curso A')).toBeInTheDocument();
   });
 
   it.each(['subdirector', 'preceptor'])('shows the access denied state with a way home when the role is %s', async (role) => {
+    writeTabRole(role.toUpperCase());
     server.use(http.get(LIST_PATH, () => HttpResponse.json(errorBody('FORBIDDEN'), { status: 403 })));
-    renderScreen(`/${role}/preceptores`);
+    renderScreen(`/preceptores`);
 
     expect(await screen.findByRole('heading', { name: 'No tenés permiso para esta pantalla' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', `/${role}/inicio`);
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', `/inicio`);
     expect(screen.queryByRole('checkbox', { name: 'Seleccionar todas las comisiones de esta página' })).not.toBeInTheDocument();
   });
 
   it('opens the Licencias y reemplazos tab when the URL asks for it', async () => {
-    renderScreen('/director/preceptores?tab=licencias');
+    renderScreen('/preceptores?tab=licencias');
 
     expect(await screen.findByRole('tab', { name: 'Licencias y reemplazos' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tab', { name: /Cobertura/ })).toHaveAttribute('aria-selected', 'false');

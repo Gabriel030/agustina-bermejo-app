@@ -34,6 +34,10 @@ public class GraduationSnapshotFactory {
         this.secondSignerTitle = secondSignerTitle;
     }
 
+    static String titleNameOf(String awardedTitle, String name) {
+        return awardedTitle == null || awardedTitle.isBlank() ? name : awardedTitle.strip();
+    }
+
     public CertificateSnapshot create(Student student, String titleKind, String titleName, String programLevel,
                                       Integer hours, LocalDate graduationDate) {
         Person person = student.getPerson();

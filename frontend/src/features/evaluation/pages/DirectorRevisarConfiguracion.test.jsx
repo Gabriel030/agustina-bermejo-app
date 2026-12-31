@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -6,6 +6,9 @@ import { Route, Routes } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { DirectorRevisarConfiguracion } from './DirectorRevisarConfiguracion';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 globalThis.process.env.TZ ='America/Argentina/Buenos_Aires';
 
@@ -14,9 +17,9 @@ const API = 'http://localhost:8080';
 function montar(sectionId) {
   return renderWithProviders(
     <Routes>
-      <Route path="/director/revisar-configuracion/:sectionId" element={<DirectorRevisarConfiguracion />} />
+      <Route path="/revisar-configuracion/:sectionId" element={<DirectorRevisarConfiguracion />} />
     </Routes>,
-    { route: `/director/revisar-configuracion/${sectionId}` },
+    { route: `/revisar-configuracion/${sectionId}` },
   );
 }
 
@@ -109,10 +112,10 @@ describe('DirectorRevisarConfiguracion', () => {
   function mountWithTray() {
     return renderWithProviders(
       <Routes>
-        <Route path="/director/revisar-configuracion/:sectionId" element={<DirectorRevisarConfiguracion />} />
-        <Route path="/director/aprobaciones/configuracion-evaluacion" element={<div>Bandeja de configuración</div>} />
+        <Route path="/revisar-configuracion/:sectionId" element={<DirectorRevisarConfiguracion />} />
+        <Route path="/aprobaciones/configuracion-evaluacion" element={<div>Bandeja de configuración</div>} />
       </Routes>,
-      { route: '/director/revisar-configuracion/42' },
+      { route: '/revisar-configuracion/42' },
     );
   }
 

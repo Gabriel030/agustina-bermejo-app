@@ -64,6 +64,6 @@ describe('DirectorAprobacionesEgresos', () => {
     renderTray();
 
     const link = await screen.findByRole('link', { name: /Benjamín Coronel/ });
-    expect(link).toHaveAttribute('href', '/director/aprobaciones/egresos/2');
+    expect(link).toHaveAttribute('href', '/aprobaciones/egresos/2');
   });
 });

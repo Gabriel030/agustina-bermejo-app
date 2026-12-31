@@ -26,6 +26,7 @@ import com.red_escuela.backend.billing.entity.PaymentPlanOption;
 import com.red_escuela.backend.config.TestSubjectCodes;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
+import com.red_escuela.backend.enrollment.entity.CourseWithdrawalRequest;
 import com.red_escuela.backend.enrollment.entity.CourseSubjectSectionEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
@@ -95,6 +96,7 @@ final class OwnershipFixtures {
     private Long sectionEnrollmentId;
     private Long courseEnrollmentId;
     private Long courseSectionEnrollmentId;
+    private Long courseWithdrawalRequestId;
     private Long sectionId;
     private Long evaluationSchemeId;
     private Long attendanceId;
@@ -141,6 +143,7 @@ final class OwnershipFixtures {
             case SECTION_ENROLLMENT -> sectionEnrollmentId;
             case COURSE_ENROLLMENT -> courseEnrollmentId;
             case COURSE_SECTION_ENROLLMENT -> courseSectionEnrollmentId;
+            case COURSE_WITHDRAWAL_REQUEST -> courseWithdrawalRequestId;
             case SECTION_INSTRUCTOR -> sectionId;
             case ATTENDANCE_SECTION_INSTRUCTOR -> attendanceId;
             case ANNUAL_UPFRONT_REQUEST -> annualUpfrontRequestId;
@@ -547,6 +550,9 @@ final class OwnershipFixtures {
         courseEnrollment.setEnrollmentDate(LocalDateTime.now());
         entityManager.persist(courseEnrollment);
         courseEnrollmentId = courseEnrollment.getId();
+        CourseWithdrawalRequest withdrawalRequest = CourseWithdrawalRequest.pending(courseEnrollment, null, LocalDateTime.now());
+        entityManager.persist(withdrawalRequest);
+        courseWithdrawalRequestId = withdrawalRequest.getId();
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(student);
         application.setCourse(course);

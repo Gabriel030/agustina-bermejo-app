@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -47,7 +46,6 @@ function PeriodSelect({ termId, onChange }) {
 }
 
 export function PreceptorCalendario() {
-  const basePath = useRoleBasePath();
   const [searchParams, setSearchParams] = useSearchParams();
   const termId = searchParams.get('termId');
   const [dayOfWeek, setDayOfWeek] = useState('MONDAY');
@@ -73,7 +71,7 @@ export function PreceptorCalendario() {
   }
 
   return (
-    <PageContainer title="Disponibilidad de aula y horario" back={{ to: `${basePath}/oferta-academica`, label: 'Oferta académica' }}>
+    <PageContainer title="Disponibilidad de aula y horario" back={{ to: '/oferta-academica', label: 'Oferta académica' }}>
       <div className="flex flex-col gap-4">
         <Card className="flex flex-col gap-4 p-4">
           <PeriodSelect

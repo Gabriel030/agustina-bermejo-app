@@ -27,7 +27,7 @@ export function sectionLabelOf(request) {
   return [request.subjectName, request.sectionName, request.code].filter(Boolean).join(' · ');
 }
 
-const ATTENDANCE_PATH = '/docente/tomar-asistencia';
+const ATTENDANCE_PATH = '/tomar-asistencia';
 
 export function attendanceHref(params = {}) {
   const query = new URLSearchParams();

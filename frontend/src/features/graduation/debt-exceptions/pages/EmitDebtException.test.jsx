@@ -11,6 +11,8 @@ import { axe } from '@/test/axe';
 import { EmitDebtException } from '@/features/graduation/debt-exceptions/pages/EmitDebtException';
 import { saveBlob } from '@/features/graduation/certificates/lib/saveBlob';
 
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
+
 const API = 'http://localhost:8080';
 
 vi.mock('@/components/ui/toast-store', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));

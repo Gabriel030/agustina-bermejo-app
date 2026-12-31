@@ -12,7 +12,7 @@ import { ImportReviewStep } from '../components/ImportReviewStep';
 import { useDataImport } from '../hooks/useDataImports';
 import { BATCH_STATUS_LABELS, BATCH_STATUS_TONES, phaseOf } from '../importLabels';
 
-const LIST_PATH = '/director/importacion-inicial';
+const LIST_PATH = '/importacion-inicial';
 const STEPS = [
   { key: 'files', label: 'Archivos' },
   { key: 'review', label: 'Revisión' },

@@ -5,14 +5,12 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
-import { useRoleBasePath } from '@/features/academic-structure';
 import { ReportSignatoriesForm } from '@/features/reports/components/ReportSignatoriesForm';
 import { ReportSignatoriesReadOnly } from '@/features/reports/components/ReportSignatoriesReadOnly';
 import { useReportSignatoriesEditor } from '@/features/reports/hooks/useReportSignatoriesEditor';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 function ReportSignatoriesBody({ canConfigure, editor }) {
-  const basePath = useRoleBasePath();
   if (editor.signatories.isPending) {
     return (
       <div role="status" aria-label="Cargando firmantes" className="flex flex-col gap-3">
@@ -32,7 +30,7 @@ function ReportSignatoriesBody({ canConfigure, editor }) {
         description="Autorizá «Reportes» en la pantalla de Firmantes."
         action={
           <Button asChild variant="outline">
-            <Link to={`${basePath}/firmantes`}>Ir a Firmantes</Link>
+            <Link to={'/firmantes'}>Ir a Firmantes</Link>
           </Button>
         }
       />

@@ -134,6 +134,7 @@ jobs:
           bash deploy/backup/tests/restore-test-test.sh
           bash deploy/backup/tests/pre-release-test.sh
           bash deploy/backup/tests/verify-restore-test.sh
+          bash deploy/backup/tests/schedule-test.sh
 
       - name: Validate the compose files
         env:

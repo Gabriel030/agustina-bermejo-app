@@ -38,7 +38,7 @@ describe('InvitationWaveListPage', () => {
     mockList();
     renderList();
 
-    expect(await screen.findByRole('link', { name: 'Primer año 2026' })).toHaveAttribute('href', '/director/invitaciones/1');
+    expect(await screen.findByRole('link', { name: 'Primer año 2026' })).toHaveAttribute('href', '/invitaciones/1');
     expect(screen.getByText('En curso')).toBeInTheDocument();
     expect(screen.getByText('Pausada')).toBeInTheDocument();
     expect(screen.getByText('Completada')).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe('InvitationWaveListPage', () => {
   it('offersNewWaveOnlyWithManagePermission', async () => {
     mockList();
     const { unmount } = renderList();
-    expect(await screen.findByRole('link', { name: 'Nueva oleada' })).toHaveAttribute('href', '/director/invitaciones/nueva');
+    expect(await screen.findByRole('link', { name: 'Nueva oleada' })).toHaveAttribute('href', '/invitaciones/nueva');
     unmount();
 
     renderList({ read: true, manage: false, send: false });

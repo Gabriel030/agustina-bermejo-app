@@ -32,11 +32,16 @@ public final class WithdrawalCancellationPlanner {
         List<WithdrawalCancellationItem> requestItems = new ArrayList<>();
         List<Long> automatic = new ArrayList<>();
         List<Long> drafts = new ArrayList<>();
+        List<Long> awaitingPayment = new ArrayList<>();
         for (Invoice invoice : enrollmentInvoices) {
             if (invoice.getDocumentStatus() == InvoiceDocumentStatus.DRAFT) {
                 if (!invoice.getLines().isEmpty() && invoice.getLines().stream().allMatch(this::startsAfterWithdrawal)) {
                     drafts.add(invoice.getId());
                 }
+                continue;
+            }
+            if (invoice.getDocumentStatus() == InvoiceDocumentStatus.AWAITING_PAYMENT) {
+                awaitingPayment.add(invoice.getId());
                 continue;
             }
             boolean cancellable = invoice.getDocumentStatus() == InvoiceDocumentStatus.ISSUED && UNPAID_AND_NOT_UNDER_REVIEW.contains(invoice.getPaymentStatus())
@@ -45,7 +50,7 @@ public final class WithdrawalCancellationPlanner {
                 planIssuedInvoice(invoice, requestItems, automatic);
             }
         }
-        return new WithdrawalCancellationPlan(requestItems, automatic, drafts);
+        return new WithdrawalCancellationPlan(requestItems, automatic, drafts, awaitingPayment);
     }
 
     private void planIssuedInvoice(Invoice invoice, List<WithdrawalCancellationItem> requestItems, List<Long> automatic) {

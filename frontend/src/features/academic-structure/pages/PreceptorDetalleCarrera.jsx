@@ -13,13 +13,14 @@ import { useProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { useCiclos, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { canEditOffer } from '@/features/academic-structure/lib/offerPaths';
-import { useRoleBasePath } from '@/features/academic-structure/hooks/useRoleBasePath';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionPendingScheduleNotice } from '@/features/academic-structure/components/SectionPendingScheduleNotice';
 import { ProgramFicha } from '@/features/academic-structure/components/ProgramFicha';
+import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
+import { useActiveRole } from '@/hooks/useActiveRole';
 
 const CICLO_STATUS_CONFIG = {
   DRAFT: { label: 'En construcción', tone: 'neutral' },
@@ -43,15 +44,15 @@ function formatHora(t) {
   return t?.slice(0, 5) ?? '—';
 }
 
-const PRECEPTOR_MANAGER_BASE_PATHS = ['/director', '/administrativo', '/subdirector'];
+const PRECEPTOR_MANAGER_ROLES = ['director', 'administrativo', 'subdirector'];
 
 function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
+  const { roleBase } = useActiveRole();
   const cicloId = ciclo.id;
-  const basePath = useRoleBasePath();
   const cfg = SECCION_STATUS_CONFIG[seccion.status] ?? { label: seccion.status, tone: 'neutral' };
   const titular = seccion.instructors?.find((i) => i.role === 'LEAD');
   const slotsPrimero = seccion.slots?.[0];
-  const canManagePreceptors = PRECEPTOR_MANAGER_BASE_PATHS.includes(basePath);
+  const canManagePreceptors = PRECEPTOR_MANAGER_ROLES.includes(roleBase);
   const editing = canManagePreceptors && editingId === seccion.id;
   const locked = editingId !== null && !editing;
   const preceptors = seccion.preceptors ?? [];
@@ -104,7 +105,7 @@ function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
       )}
       <div className="mt-2 flex flex-wrap gap-2">
         <Button variant="outline" size="sm" asChild>
-          <Link to={`${basePath}/oferta-academica/ciclos/${cicloId}/comisiones/${seccion.id}/inscriptos`}>
+          <Link to={`/oferta-academica/ciclos/${cicloId}/comisiones/${seccion.id}/inscriptos`}>
             <ClipboardList className="mr-1.5 h-3.5 w-3.5" />
             Inscriptos
           </Link>
@@ -126,7 +127,7 @@ function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
             {preceptors.length === 0 ? 'Asignar preceptor' : 'Preceptores'}
           </Button>
         )}
-        {basePath !== '/director' && <SectionScheduleRequestAction section={seccion} cycle={ciclo} />}
+        {roleBase !== 'director' && <SectionScheduleRequestAction section={seccion} cycle={ciclo} />}
       </div>
       <SectionPendingScheduleNotice section={seccion} />
     </div>
@@ -134,7 +135,6 @@ function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
 }
 
 function PanelCiclo({ ciclo }) {
-  const basePath = useRoleBasePath();
   const navigate = useNavigate();
   const cfg = CICLO_STATUS_CONFIG[ciclo.status] ?? { label: ciclo.status, tone: 'neutral' };
   const { data: secciones, isLoading, isError, error, refetch } = useCicloSecciones(ciclo.id);
@@ -155,7 +155,7 @@ function PanelCiclo({ ciclo }) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => navigate(`${basePath}/oferta-academica/calendario?termId=${ciclo.termId}`)}
+            onClick={() => navigate(`/oferta-academica/calendario?termId=${ciclo.termId}`)}
           >
             <Calendar className="mr-1.5 h-3.5 w-3.5" />
             Calendario
@@ -192,9 +192,9 @@ function PanelCiclo({ ciclo }) {
 }
 
 export function PreceptorDetalleCarrera() {
-  const basePath = useRoleBasePath();
+  const { roleBase } = useActiveRole();
   const { permissionCodes } = useMyPermissions();
-  const canEdit = basePath === '/director' && canEditOffer(permissionCodes, basePath, 'academicstructure.manage_programs');
+  const canEdit = roleBase === 'director' && canEditOffer(permissionCodes, roleBase, 'academicstructure.manage_programs');
   const { programaId } = useParams();
   const navigate = useNavigate();
   const {
@@ -236,7 +236,7 @@ export function PreceptorDetalleCarrera() {
           error={programaError}
           onRetry={refetchPrograma}
           resource="la carrera"
-          backTo={`${basePath}/oferta-academica?tab=carreras`}
+          backTo={'/oferta-academica?tab=carreras'}
           backLabel="la oferta académica"
         />
       </PageContainer>
@@ -248,15 +248,22 @@ export function PreceptorDetalleCarrera() {
       key={programaId}
       programId={programaId}
       program={programa}
-      basePath={basePath}
+      roleBase={roleBase}
       canEdit={canEdit}
-      actions={basePath !== '/director' && (
-        <Button variant="primary" onClick={() => navigate(`${basePath}/oferta-academica/nuevo-ciclo`)}>
+      actions={roleBase !== 'director' && (
+        <Button variant="primary" onClick={() => navigate('/oferta-academica/nuevo-ciclo')}>
           Iniciar alta de ciclo
         </Button>
       )}
-      back={{ to: `${basePath}/oferta-academica?tab=carreras`, label: 'Oferta académica' }}
+      back={{ to: '/oferta-academica?tab=carreras', label: 'Oferta académica' }}
     >
+      <OfferingImageCard
+        resource="programs"
+        id={programaId}
+        imageUrl={programa.imageUrl}
+        permission="academicstructure.manage_programs"
+      />
+
       <div id="ciclos" className="flex flex-col gap-4">
         <div className="flex gap-2 border-b border-surface-border pb-2">
           <ChoiceChip tone="text" selected={!verAnteriores} onClick={() => setVerAnteriores(false)}>

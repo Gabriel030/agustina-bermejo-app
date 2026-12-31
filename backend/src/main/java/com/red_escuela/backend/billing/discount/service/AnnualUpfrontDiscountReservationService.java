@@ -32,6 +32,8 @@ public class AnnualUpfrontDiscountReservationService {
 
     private static final String DEADLINE_EXPIRY_REASON = "Liberación de la reserva por vencimiento automático del pedido de pago anual";
 
+    private static final String WITHDRAWAL_REASON = "Liberación de la reserva por la baja de la inscripción";
+
     private final DiscountDefinitionRepository definitionRepository;
     private final StudentDiscountRepository studentDiscountRepository;
     private final AppliedStudentDiscountRepository appliedRepository;
@@ -52,6 +54,15 @@ public class AnnualUpfrontDiscountReservationService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void releaseReservationsOfDiscardedInvoice(Long invoiceId, StatusChangeActor actor) {
+        release(invoiceId, actor, actor.processName() != null ? DEADLINE_EXPIRY_REASON : DISCARD_REASON);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void releaseReservationsOfInvoiceDiscardedByWithdrawal(Long invoiceId, StatusChangeActor actor) {
+        release(invoiceId, actor, WITHDRAWAL_REASON);
+    }
+
+    private void release(Long invoiceId, StatusChangeActor actor, String revocationReason) {
         List<LiveInvoiceDiscount> live = appliedRepository.findLiveDiscountsOfInvoice(invoiceId);
         if (live.isEmpty()) {
             return;
@@ -61,7 +72,6 @@ public class AnnualUpfrontDiscountReservationService {
         List<StudentDiscount> discounts = studentDiscountIds.stream().map(id -> studentDiscountRepository.findByIdForUpdate(id).orElseThrow()).toList();
         appliedRepository.markConsumptionReleased(live.stream().map(LiveInvoiceDiscount::invoiceDiscountId).toList(), LocalDateTime.now(clock));
         Instant now = Instant.now(clock);
-        String revocationReason = actor.processName() != null ? DEADLINE_EXPIRY_REASON : DISCARD_REASON;
         discounts.stream().filter(discount -> discount.getOrigin() == StudentDiscountOrigin.ANNUAL_UPFRONT_REQUEST && discount.getStatus() == StudentDiscountStatus.ACTIVE).forEach(discount -> {
             discount.revokeStudentDiscount(revocationReason, discount.getFromPeriod(), actor, now);
             studentDiscountRepository.save(discount);

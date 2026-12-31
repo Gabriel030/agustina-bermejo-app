@@ -10,6 +10,9 @@ import { InvitationWaveDetailPage } from './InvitationWaveDetailPage';
 import { API, SETTINGS, buildWave, springPage } from '../test/fixtures';
 import { invitationWaveHandlers, lifecycleHandlers, sampleRecipients } from '../test/handlers';
 import { failOnContractDeviations, renderInvitationScreen } from '../test/render';
+import { writeTabRole } from '@/lib/activeRole';
+
+beforeEach(() => writeTabRole('DIRECTOR'));
 
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/toast-store', () => ({ toast: toastMock }));
@@ -26,9 +29,9 @@ beforeEach(() => {
 });
 
 
-const PATH = '/director/invitaciones/:waveId';
+const PATH = '/invitaciones/:waveId';
 
-function renderDetail({ wave, recipients = sampleRecipients(), access, route = '/director/invitaciones/1', setup, extraHandlers = [] } = {}) {
+function renderDetail({ wave, recipients = sampleRecipients(), access, route = '/invitaciones/1', setup, extraHandlers = [] } = {}) {
   const initial = wave ?? buildWave('RUNNING');
   const lifecycle = lifecycleHandlers(initial, { recipients, overrides: setup?.overrides });
   server.use(...extraHandlers, ...lifecycle.handlers);
@@ -118,7 +121,7 @@ describe('InvitationWaveDetailPage recipients', () => {
   });
 
   it('startsFilteredWhenTheUrlCarriesAStatus', async () => {
-    renderDetail({ wave: buildWave('RUNNING'), route: '/director/invitaciones/1?status=SENT' });
+    renderDetail({ wave: buildWave('RUNNING'), route: '/invitaciones/1?status=SENT' });
 
     expect(await screen.findByText('Apellido4003, Nombre4003')).toBeInTheDocument();
     expect(screen.queryByText('Apellido4001, Nombre4001')).not.toBeInTheDocument();
@@ -480,7 +483,7 @@ describe('InvitationWaveDetailPage CSV report', () => {
 describe('InvitationWaveDetailPage load states', () => {
   it('showsALoadingSkeletonWhileTheWaveArrives', () => {
     server.use(http.get(`${API}/invitation-waves/1`, () => new Promise(() => {})), http.get(`${API}/invitation-waves/settings`, () => HttpResponse.json(SETTINGS)));
-    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/director/invitaciones/1' });
+    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/invitaciones/1' });
 
     expect(screen.getByLabelText('Cargando')).toBeInTheDocument();
   });
@@ -490,15 +493,15 @@ describe('InvitationWaveDetailPage load states', () => {
       http.get(`${API}/invitation-waves/1`, () => HttpResponse.json(errorBody('INVITATION_WAVE_NOT_FOUND'), { status: 404 })),
       ...invitationWaveHandlers(),
     );
-    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/director/invitaciones/1' });
+    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/invitaciones/1' });
 
     expect(await screen.findByText('No encontramos esa oleada de invitaciones.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Volver a Invitaciones' })).toHaveAttribute('href', '/director/invitaciones');
+    expect(screen.getByRole('link', { name: 'Volver a Invitaciones' })).toHaveAttribute('href', '/invitaciones');
   });
 
   it('showsAnErrorStateWithRetry', async () => {
     server.use(http.get(`${API}/invitation-waves/1`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })), http.get(`${API}/invitation-waves/settings`, () => HttpResponse.json(SETTINGS)));
-    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/director/invitaciones/1' });
+    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/invitaciones/1' });
 
     expect(await screen.findByText('No pudimos cargar la oleada')).toBeInTheDocument();
     server.use(...invitationWaveHandlers({ wave: buildWave('RUNNING'), recipients: sampleRecipients() }));
@@ -508,7 +511,7 @@ describe('InvitationWaveDetailPage load states', () => {
 
   it('showsTheNoAccessScreenWhenTheServerForbidsReading', async () => {
     server.use(http.get(`${API}/invitation-waves/1`, () => HttpResponse.json(errorBody('FORBIDDEN'), { status: 403 })), http.get(`${API}/invitation-waves/settings`, () => HttpResponse.json(SETTINGS)));
-    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/director/invitaciones/1' });
+    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/invitaciones/1' });
 
     expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
   });
@@ -518,7 +521,7 @@ describe('InvitationWaveDetailPage load states', () => {
       http.get(`${API}/invitation-waves/1/recipients`, () => HttpResponse.json(errorBody('INTERNAL_ERROR'), { status: 500 })),
       ...invitationWaveHandlers({ wave: buildWave('RUNNING') }),
     );
-    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/director/invitaciones/1' });
+    renderInvitationScreen(<InvitationWaveDetailPage />, { path: PATH, route: '/invitaciones/1' });
 
     expect(await screen.findByText('No pudimos cargar los destinatarios.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Primer año 2026' })).toBeInTheDocument();

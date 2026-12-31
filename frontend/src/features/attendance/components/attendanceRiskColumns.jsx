@@ -11,7 +11,7 @@ import {
   roundedAbsencePercent,
 } from '../lib/attendanceRiskList';
 
-export function buildAttendanceRiskColumns(basePath) {
+export function buildAttendanceRiskColumns() {
   return [
     {
       id: 'student',
@@ -23,7 +23,7 @@ export function buildAttendanceRiskColumns(basePath) {
         return (
           <div className="flex min-w-0 flex-col whitespace-normal">
             <Link
-              to={`${basePath}/alumnos/${item.studentId}`}
+              to={`/alumnos/${item.studentId}`}
               aria-label={`Ver detalle de ${attendanceRiskStudentLabel(item)}, ${item.subjectName}`}
               className="font-bold text-ink hover:underline"
             >

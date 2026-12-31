@@ -101,7 +101,7 @@ describe('FinancieroTab', () => {
 
     expect(await screen.findByText('Inscripción:')).toBeInTheDocument();
     expect(await screen.findByText('Sin descuentos')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Otorgar descuento' })).toHaveAttribute('href', '/director/alumnos/9/descuentos/nuevo?enrollment=program-4');
+    expect(screen.getByRole('link', { name: 'Otorgar descuento' })).toHaveAttribute('href', '/alumnos/9/descuentos/nuevo?enrollment=program-4');
   });
 
   it('switches between the career and the course and keeps the enrollment fee only for the career', async () => {
@@ -125,14 +125,14 @@ describe('FinancieroTab', () => {
     renderWithProviders(<FinancieroTab studentId={9} puedeHabilitar roleBase="administrativo" />);
 
     expect(await screen.findByText('Matrícula 1 del año')).toBeInTheDocument();
-    expect((await screen.findByRole('link', { name: 'Proponer descuento' }))).toHaveAttribute('href', '/administrativo/alumnos/9/descuentos/nuevo?enrollment=program-4');
+    expect((await screen.findByRole('link', { name: 'Proponer descuento' }))).toHaveAttribute('href', '/alumnos/9/descuentos/nuevo?enrollment=program-4');
     await user.click(screen.getByRole('combobox', { name: 'Inscripción' }));
     await user.click(await screen.findByRole('option', { name: 'Primeros Auxilios · curso' }));
 
     expect(await screen.findByText('Ingreso Primeros Auxilios')).toBeInTheDocument();
     expect(screen.getByText('1 de 2')).toBeInTheDocument();
     expect(screen.queryByText('Matrícula 1 del año')).not.toBeInTheDocument();
-    expect((await screen.findByRole('link', { name: 'Proponer descuento' }))).toHaveAttribute('href', '/administrativo/alumnos/9/descuentos/nuevo?enrollment=course-11');
+    expect((await screen.findByRole('link', { name: 'Proponer descuento' }))).toHaveAttribute('href', '/alumnos/9/descuentos/nuevo?enrollment=course-11');
   });
 });
 
