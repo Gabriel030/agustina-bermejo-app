@@ -26,6 +26,7 @@ const CYCLE_STATUS = {
   APPROVED: { label: 'Aprobado', tone: 'success' },
   REJECTED: { label: 'Rechazado', tone: 'danger' },
   CLOSED: { label: 'Cerrado', tone: 'neutral' },
+  SUSPENDED: { label: 'Suspendido', tone: 'danger' },
 };
 const DAY_LABELS = {
   MONDAY: 'Lunes', TUESDAY: 'Martes', WEDNESDAY: 'Miércoles',
@@ -138,7 +139,7 @@ export function CourseCycleCard({ courseId, cycleId, locked }) {
   const lockProps = lockPropsFor(locked);
   const { permissionCodes } = useMyPermissions();
   const [editing, setEditing] = useState(false);
-  const canEdit = !!cycle && cycle.status !== 'CLOSED' && COURSE_OPENER_ROLES.includes(roleBase)
+  const canEdit = !!cycle && !['CLOSED', 'SUSPENDED'].includes(cycle.status) && COURSE_OPENER_ROLES.includes(roleBase)
     && !!permissionCodes?.has('academicstructure.manage_offering_cycle');
 
   if (editing && cycle && !locked) {

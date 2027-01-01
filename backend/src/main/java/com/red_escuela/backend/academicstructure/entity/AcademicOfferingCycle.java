@@ -88,7 +88,7 @@ public class AcademicOfferingCycle {
     }
 
     public boolean wasApproved() {
-        return status == AcademicOfferingCycleStatus.APPROVED || status == AcademicOfferingCycleStatus.CLOSED;
+        return status == AcademicOfferingCycleStatus.APPROVED || status == AcademicOfferingCycleStatus.CLOSED || status == AcademicOfferingCycleStatus.SUSPENDED;
     }
 
     public boolean isOpenForEnrollment() {
@@ -185,5 +185,18 @@ public class AcademicOfferingCycle {
         LocalDateTime closesAt = moment.minusSeconds(1);
         LocalDateTime opensAt = current.getRegistrationStart();
         coursePeriod = current.withRegistrationWindow(opensAt != null && opensAt.isAfter(closesAt) ? closesAt : opensAt, closesAt);
+    }
+
+    public boolean isSuspended() {
+        return status == AcademicOfferingCycleStatus.SUSPENDED;
+    }
+
+    public void suspend() {
+        status = AcademicOfferingCycleStatus.SUSPENDED;
+    }
+
+    public java.time.YearMonth lastDictatedMonthOn(java.time.LocalDate date) {
+        java.time.LocalDate start = coursePeriod == null ? null : coursePeriod.getStartDate();
+        return start != null && date.isBefore(start) ? java.time.YearMonth.from(start).minusMonths(1) : java.time.YearMonth.from(date);
     }
 }

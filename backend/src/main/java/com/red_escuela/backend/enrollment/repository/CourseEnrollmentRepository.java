@@ -202,4 +202,6 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
             order by e.id
             """)
     List<EnrollmentHeaderRow> findHeaderRowsByStudentId(@Param("studentId") Long studentId);
+
+    List<CourseEnrollment> findByAcademicOfferingCycleIdAndStatusInOrderById(Long academicOfferingCycleId, List<EnrollmentStatus> statuses);
 }
