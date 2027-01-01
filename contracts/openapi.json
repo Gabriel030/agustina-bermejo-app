@@ -17593,6 +17593,10 @@
           "linesTotalAmount" : {
             "$ref" : "#/components/schemas/Money"
           },
+          "originInvoiceId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
           "outstandingAmount" : {
             "$ref" : "#/components/schemas/Money"
           },
@@ -17639,7 +17643,7 @@
             "$ref" : "#/components/schemas/Money"
           }
         },
-        "required" : [ "creditNotes", "creditedAmount", "currency", "description", "discardedReason", "discountsTotalAmount", "documentStatus", "documentType", "dueDate", "examBoardRegistrationId", "id", "invoiceNumber", "invoiceType", "issueDate", "issuingReason", "lines", "linesTotalAmount", "outstandingAmount", "paidAmount", "paymentDate", "paymentMethod", "paymentStatus", "payments", "productRef", "receipts", "studentDni", "studentId", "subjectId", "totalAmount" ],
+        "required" : [ "creditNotes", "creditedAmount", "currency", "description", "discardedReason", "discountsTotalAmount", "documentStatus", "documentType", "dueDate", "examBoardRegistrationId", "id", "invoiceNumber", "invoiceType", "issueDate", "issuingReason", "lines", "linesTotalAmount", "originInvoiceId", "outstandingAmount", "paidAmount", "paymentDate", "paymentMethod", "paymentStatus", "payments", "productRef", "receipts", "studentDni", "studentId", "subjectId", "totalAmount" ],
         "type" : "object"
       },
       "MessageTemplateRequest" : {
