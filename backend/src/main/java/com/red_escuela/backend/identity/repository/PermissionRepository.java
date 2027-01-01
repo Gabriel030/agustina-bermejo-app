@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.repository;
 
+import java.util.Optional;
 import com.red_escuela.backend.identity.entity.Permission;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -17,4 +18,6 @@ public interface PermissionRepository extends JpaRepository<Permission, Long> {
     List<String> findDistinctModules();
 
     List<Permission> findAllByCodeIn(Collection<String> codes);
+
+    Optional<Permission> findByCode(String code);
 }

@@ -3,6 +3,7 @@ package com.red_escuela.backend.identity.service;
 import java.util.List;
 import java.util.Comparator;
 import com.red_escuela.backend.identity.dto.ChangeStaffRoleRequest;
+import com.red_escuela.backend.identity.specialist.PersonPermissionArchiver;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.DirectorRoleNotChangeableException;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ChangeStaffRoleTransaction {
     private static final String DIRECTOR_ROLE = "DIRECTOR";
 
+    private final PersonPermissionArchiver personPermissionArchiver;
     private final PersonRepository personRepository;
     private final RoleRepository roleRepository;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
@@ -35,7 +37,9 @@ public class ChangeStaffRoleTransaction {
                                       StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
                                       SessionRevoker sessionRevoker, IdentityAuditRecorder identityAuditRecorder,
                                       StaffInstructorProfileCreator staffInstructorProfileCreator,
-                                      StaffTeachingAssignmentsReader staffTeachingAssignmentsReader) {
+                                      StaffTeachingAssignmentsReader staffTeachingAssignmentsReader,
+            PersonPermissionArchiver personPermissionArchiver) {
+        this.personPermissionArchiver = personPermissionArchiver;
         this.staffTeachingAssignmentsReader = staffTeachingAssignmentsReader;
         this.staffInstructorProfileCreator = staffInstructorProfileCreator;
         this.personRepository = personRepository;
@@ -73,6 +77,8 @@ public class ChangeStaffRoleTransaction {
         person.getRoles().removeIf(current -> removedNames.contains(current.getName()));
         person.getRoles().addAll(added);
         personRepository.save(person);
+        personPermissionArchiver.archiveForRoles(personId, removed.stream().map(Role::getId).toList(),
+                "Se quitó el rol a la persona");
         if (added.stream().anyMatch(Role::isTeaches)) {
             staffInstructorProfileCreator.createInstructorProfileFor(person);
         }
