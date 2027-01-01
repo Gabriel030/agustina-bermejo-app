@@ -262,7 +262,6 @@ public class DemoAcademicOfferSeedStep implements DemoSeedStep {
         course.put("durationMonths", spec.durationMonths());
         course.put("teachingMode", spec.teachingMode());
         long preceptorId = findCoursePreceptorId();
-        course.put("responsiblePreceptorIds", List.of(preceptorId));
         long courseId = session.api().post(DemoPersona.ADMIN, "/courses", course).get("id").asLong();
         session.courseIdsByName().put(spec.name(), courseId);
         long cycleId = createCycle("courseId", courseId, termId);
