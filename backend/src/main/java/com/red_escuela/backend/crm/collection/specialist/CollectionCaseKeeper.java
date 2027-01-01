@@ -5,6 +5,7 @@ import com.red_escuela.backend.crm.collection.exception.CollectionAssigneeNotEli
 import com.red_escuela.backend.crm.collection.exception.CollectionCaseAlreadyAssignedException;
 import com.red_escuela.backend.crm.collection.exception.CollectionCaseStaleException;
 import com.red_escuela.backend.crm.collection.repository.CollectionCaseRepository;
+import com.red_escuela.backend.identity.api.AssignableOwnerRoleFinder;
 import com.red_escuela.backend.identity.api.PersonRoleNamesFinder;
 import com.red_escuela.backend.identity.api.StudentFinder;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
@@ -19,27 +20,26 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 
 @Component
 public class CollectionCaseKeeper {
-
-    private static final Set<String> ELIGIBLE_ROLES = Set.of("PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR");
 
     private final CollectionCaseRepository caseRepository;
     private final StudentFinder studentFinder;
     private final CurrentPersonService currentPersonService;
     private final PersonRoleNamesFinder personRoleNamesFinder;
+    private final AssignableOwnerRoleFinder assignableOwnerRoleFinder;
     private final AuditTrail auditTrail;
     private final Clock clock;
 
     public CollectionCaseKeeper(CollectionCaseRepository caseRepository, StudentFinder studentFinder,
                                 CurrentPersonService currentPersonService, PersonRoleNamesFinder personRoleNamesFinder,
-                                AuditTrail auditTrail, Clock clock) {
+                                AssignableOwnerRoleFinder assignableOwnerRoleFinder, AuditTrail auditTrail, Clock clock) {
         this.caseRepository = caseRepository;
         this.studentFinder = studentFinder;
         this.currentPersonService = currentPersonService;
         this.personRoleNamesFinder = personRoleNamesFinder;
+        this.assignableOwnerRoleFinder = assignableOwnerRoleFinder;
         this.auditTrail = auditTrail;
         this.clock = clock;
     }
@@ -81,7 +81,7 @@ public class CollectionCaseKeeper {
 
     public void requireEligible(Long personId) {
         List<String> roleNames = personRoleNamesFinder.findRoleNamesByPersonId(List.of(personId)).getOrDefault(personId, List.of());
-        if (roleNames.stream().noneMatch(ELIGIBLE_ROLES::contains)) {
+        if (!assignableOwnerRoleFinder.canOwnWithAnyRole(roleNames)) {
             throw new CollectionAssigneeNotEligibleException();
         }
     }

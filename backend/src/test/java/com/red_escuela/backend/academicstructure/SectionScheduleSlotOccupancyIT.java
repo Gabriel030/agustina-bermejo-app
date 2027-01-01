@@ -164,7 +164,8 @@ class SectionScheduleSlotOccupancyIT extends AbstractIntegrationTest {
 
     private Set<Long> occupyingIdsByRepository(Term term, DayOfWeek day, LocalTime start, LocalTime end) {
         var ids = new TreeSet<Long>();
-        slotRepository.findOccupyingSlots(term.getId(), term.getStartDate(), term.getEndDate(), day, start, end)
+        slotRepository.findOccupyingSlots(term.getId(), term.getStartDate(), term.getEndDate(),
+                        term.getStartDate().toLocalDate(), term.getEndDate().toLocalDate(), day, start, end)
                 .forEach(slot -> ids.add(slot.getId()));
         return ids;
     }

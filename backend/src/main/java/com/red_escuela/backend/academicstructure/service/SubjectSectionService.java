@@ -175,7 +175,7 @@ public class SubjectSectionService {
         Instructor instructor = instructorRepository.findById(request.instructorId())
                 .orElseThrow(() -> new InstructorNotFoundException(request.instructorId()));
         List<SectionScheduleSlot> sectionSlots = slotRepository.findBySubjectSectionId(sectionId);
-        conflictChecker.checkInstructorAvailability(section.getTerm(), instructor.getId(), sectionSlots);
+        conflictChecker.checkInstructorAvailability(SchedulePeriods.of(section), instructor.getId(), sectionSlots);
 
         SubjectSectionInstructor assignment = new SubjectSectionInstructor();
         assignment.setSection(section);
