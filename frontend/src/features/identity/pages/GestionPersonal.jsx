@@ -1,3 +1,5 @@
+import { isCustomRole } from '@/lib/activeRole';
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { useCallback, useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -30,12 +32,12 @@ const ETIQUETA_ROL = {
   SUBDIRECTOR: 'Subdirector',
 };
 
-const rolesLabel = (roles) => roles.map((role) => ETIQUETA_ROL[role] ?? role).join(' · ');
+const rolesLabel = (roles, labelOf) => roles.map((role) => ETIQUETA_ROL[role] ?? labelOf(role)).join(' · ');
 
-function roleOptionsOf(people) {
+function roleOptionsOf(people, labelOf) {
   const counts = new Map();
   people.forEach((person) => person.roles.forEach((role) => counts.set(role, (counts.get(role) ?? 0) + 1)));
-  return [...counts].map(([value, count]) => ({ value, count, label: rolesLabel([value]) }));
+  return [...counts].map(([value, count]) => ({ value, count, label: rolesLabel([value], labelOf) }));
 }
 
 function filterByAnyRole(row, _columnId, selectedRoles) {
@@ -77,7 +79,7 @@ function dateColumn({ id, header, filterTitle, accessorKey }) {
   };
 }
 
-function buildColumns({ withDni, roleOptions }) {
+function buildColumns({ withDni, roleOptions, labelOf }) {
   return [
     {
       id: 'person',
@@ -108,10 +110,10 @@ function buildColumns({ withDni, roleOptions }) {
     {
       id: 'role',
       header: 'Rol',
-      accessorFn: (person) => rolesLabel(person.roles),
+      accessorFn: (person) => rolesLabel(person.roles, labelOf),
       filterFn: filterByAnyRole,
       meta: { filterable: true, filterTitle: 'rol', filterOptions: roleOptions },
-      cell: ({ row }) => <StatusPill tone="neutral">{rolesLabel(row.original.roles)}</StatusPill>,
+      cell: ({ row }) => <StatusPill tone="neutral">{rolesLabel(row.original.roles, labelOf)}</StatusPill>,
     },
     ...(withDni
       ? []
@@ -153,7 +155,8 @@ export function GestionPersonal() {
   const inactiveCount = usePersonal({ status: 'INACTIVE' });
   const counts = { activos: activeCount.data?.length, bajas: inactiveCount.data?.length };
   const crearMutation = useCrearPersonal();
-  const columns = useMemo(() => buildColumns({ withDni: !isDirector, roleOptions: roleOptionsOf(personal ?? []) }), [isDirector, personal]);
+  const { labelOf } = useRoleCatalog({ enabled: Boolean(personal?.some((person) => person.roles.some(isCustomRole))) });
+  const columns = useMemo(() => buildColumns({ withDni: !isDirector, roleOptions: roleOptionsOf(personal ?? [], labelOf), labelOf }), [isDirector, personal, labelOf]);
 
   return (
     <PageContainer

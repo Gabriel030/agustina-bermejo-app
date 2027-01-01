@@ -8,6 +8,7 @@ import {
   readTabRole,
   resolveActiveRole,
   roleLabel,
+  roleOfSegment,
   selectableRoles,
   writeLastRole,
   writeTabRole,
@@ -19,7 +20,8 @@ export function RoleSync() {
   const queryClient = useContext(QueryClientContext);
   const userId = usuario?.id;
   const roles = usuario?.roles;
-  const segment = pathname.split('/')[1]?.toUpperCase();
+  const [, first, second] = pathname.split('/');
+  const segment = second === 'inicio' ? first?.toUpperCase() : roleOfSegment(first);
 
   useEffect(() => {
     if (userId == null || !roles) return;

@@ -1,6 +1,6 @@
 import { Inbox, Target, DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, LogOut, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign, Percent } from 'lucide-react';
-import { STAFF_ROLE_BASES, appPath, rolePrefix } from '@/lib/appPaths';
-import { roleRoutesFor } from '@/routes/featureRoutes';
+import { appPath, isCustomStaffRoleBase, isStaffRoleBase, rolePrefix } from '@/lib/appPaths';
+import { STAFF_ROUTE_PATHS, roleRoutesFor } from '@/routes/featureRoutes';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
 const alumnos = { slug: 'alumnos', label: 'Alumnos', icon: Users };
@@ -147,7 +147,7 @@ const OWN_MENUS = { alumno: STUDENT_MENU, platform_admin: PLATFORM_MENU };
 
 function entriesFor(role) {
   if (OWN_MENUS[role]) return OWN_MENUS[role];
-  const mounted = new Set(roleRoutesFor(role).map((route) => route.path));
+  const mounted = new Set(isCustomStaffRoleBase(role) ? STAFF_ROUTE_PATHS : roleRoutesFor(role).map((route) => route.path));
   return STAFF_MENU.filter((entry) => mounted.has(entry.slug));
 }
 
@@ -160,7 +160,7 @@ export function menuItemsFor(role) {
 }
 
 export function grantableMenuItemsFor(role) {
-  return toMenuItems(role, STAFF_ROLE_BASES.includes(role) ? STAFF_MENU : entriesFor(role));
+  return toMenuItems(role, isStaffRoleBase(role) ? STAFF_MENU : entriesFor(role));
 }
 
 function toMenuItems(role, entries) {
@@ -355,8 +355,12 @@ const MENU_GROUPS = {
   ],
 };
 
+function groupDefinitionsFor(role) {
+  return MENU_GROUPS[isCustomStaffRoleBase(role) ? 'director' : role];
+}
+
 export function menuGroupSlugs(role) {
-  return (MENU_GROUPS[role] ?? []).flatMap((group) => group.sections?.flatMap((section) => section.slugs) ?? group.slugs);
+  return (groupDefinitionsFor(role) ?? []).flatMap((group) => group.sections?.flatMap((section) => section.slugs) ?? group.slugs);
 }
 
 const slugsOfGroup = (group) => group.sections?.flatMap((section) => section.slugs) ?? group.slugs;
@@ -400,7 +404,7 @@ function groupWithSections(group, pick) {
 }
 
 export function groupMenuItems(role, items) {
-  const definitions = MENU_GROUPS[role];
+  const definitions = groupDefinitionsFor(role);
   if (!definitions) return null;
   const prefix = `${rolePrefix(role)}/`;
   const slugOf = (item) => (item.to.startsWith(prefix) ? item.to.slice(prefix.length) : item.to.replace(/^\//, ''));
