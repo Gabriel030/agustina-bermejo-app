@@ -44,14 +44,13 @@ class HolidaysMissingNotificationListenerTest {
     }
 
     @Test
-    void theTopicResolvesToThePeopleWithTheAdministrativeAndSubdirectorRoles() {
+    void theTopicResolvesToTheHoldersOfItsNoticePermission() {
         PersonRecipientFinder finder = mock(PersonRecipientFinder.class);
         Person administrative = new Person();
         administrative.setId(1L);
         Person subdirector = new Person();
         subdirector.setId(2L);
-        when(finder.findByRoleName("ADMINISTRATIVO")).thenReturn(List.of(administrative));
-        when(finder.findByRoleName("SUBDIRECTOR")).thenReturn(List.of(subdirector));
+        when(finder.findByPermission("notice.holiday_calendar_administration")).thenReturn(List.of(administrative, subdirector));
 
         assertThat(NotificationTopic.HOLIDAY_CALENDAR_ADMINISTRATION.resolve(finder)).containsExactlyInAnyOrder(administrative, subdirector);
     }

@@ -6,34 +6,31 @@ import com.red_escuela.backend.identity.api.PersonRecipientFinder;
 import java.util.List;
 
 public enum NotificationTopic implements NotificationRecipient {
-    DIRECTOR_APPROVALS(new RoleRecipient("DIRECTOR")),
-    EVALUATION_CONFIG_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    BILLING_CONFIGURATION_SUPERVISION(new PermissionRecipient("billing.read_prices")),
-    DISCOUNT_SUPERVISION(new RoleRecipient("DIRECTOR")),
-    PAYMENT_PROOF_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO")),
-    GRADUATION_SUPERVISION(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR"), new RoleRecipient("DIRECTOR")),
-    ENROLLMENT_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR"), new RoleRecipient("PRECEPTOR")),
-    COLLECTION_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    PAYMENT_REVERSAL_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    BILLING_RUN_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    HOLIDAY_CALENDAR_ADMINISTRATION(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    CLOSURE_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    TERM_CLOSURE_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    CERTIFICATE_EXCEPTION_SECRETARIAT(new RoleRecipient("ADMINISTRATIVO"), new RoleRecipient("SUBDIRECTOR")),
-    GRADE_PUBLICATION_AUTHORIZATION(new RoleRecipient("DIRECTOR"), new RoleRecipient("SUBDIRECTOR")),
-    PLAN_TRANSITION_SUPERVISION(new RoleRecipient("DIRECTOR"), new RoleRecipient("ADMINISTRATIVO"));
+    DIRECTOR_APPROVALS("notice.director_approvals"),
+    EVALUATION_CONFIG_SUPERVISION("notice.evaluation_config_supervision"),
+    BILLING_CONFIGURATION_SUPERVISION("billing.read_prices"),
+    DISCOUNT_SUPERVISION("notice.discount_supervision"),
+    PAYMENT_PROOF_SECRETARIAT("notice.payment_proof_secretariat"),
+    GRADUATION_SUPERVISION("notice.graduation_supervision"),
+    ENROLLMENT_SECRETARIAT("notice.enrollment_secretariat"),
+    COLLECTION_SUPERVISION("notice.collection_supervision"),
+    PAYMENT_REVERSAL_SUPERVISION("notice.payment_reversal_supervision"),
+    BILLING_RUN_SUPERVISION("notice.billing_run_supervision"),
+    HOLIDAY_CALENDAR_ADMINISTRATION("notice.holiday_calendar_administration"),
+    CLOSURE_SECRETARIAT("notice.closure_secretariat"),
+    TERM_CLOSURE_SUPERVISION("notice.term_closure_supervision"),
+    CERTIFICATE_EXCEPTION_SECRETARIAT("notice.certificate_exception_secretariat"),
+    GRADE_PUBLICATION_AUTHORIZATION("notice.grade_publication_authorization"),
+    PLAN_TRANSITION_SUPERVISION("notice.plan_transition_supervision");
 
-    private final List<NotificationRecipient> members;
+    private final String permission;
 
-    NotificationTopic(NotificationRecipient... members) {
-        this.members = List.of(members);
+    NotificationTopic(String permission) {
+        this.permission = permission;
     }
 
     @Override
     public List<Person> resolve(PersonRecipientFinder personRecipientFinder) {
-        return members.stream()
-                .flatMap(member -> member.resolve(personRecipientFinder).stream())
-                .distinct()
-                .toList();
+        return personRecipientFinder.findByPermission(permission);
     }
 }
