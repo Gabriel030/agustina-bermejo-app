@@ -87,6 +87,24 @@ public interface ProgramEnrollmentApplicationRepository extends JpaRepository<Pr
     Optional<Long> findAdmissionInvoiceIdOfApprovedWithAdmissionClosedBefore(@Param("id") Long id, @Param("today") java.time.LocalDate today);
 
     @Query("""
+            select a from ProgramEnrollmentApplication a
+            where a.student.id = :studentId and a.admissionInvoiceId is not null
+              and a.status = com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.EXPIRED
+              and a.programCohort.admissionEnd >= :paidOn
+              and not exists (select other.id from ProgramEnrollmentApplication other
+                  where other.student = a.student and other.program = a.program
+                    and other.status in (com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.PENDING,
+                                         com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.APPROVED))
+              and not exists (select enrollment.id from ProgramEnrollment enrollment
+                  where enrollment.student = a.student and enrollment.program = a.program
+                    and enrollment.status in (com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus.ENROLLED,
+                                              com.red_escuela.backend.enrollment.entity.ProgramEnrollmentStatus.PAUSED))
+            order by a.id
+            """)
+    List<ProgramEnrollmentApplication> findExpiredAdmissionsPayableOn(
+            @Param("studentId") Long studentId, @Param("paidOn") java.time.LocalDate paidOn);
+
+    @Query("""
             select a.admissionInvoiceId from ProgramEnrollmentApplication a
             where a.student.id = :studentId and a.program.id = :programId
               and a.status = com.red_escuela.backend.enrollment.entity.ProgramEnrollmentApplicationStatus.APPROVED
