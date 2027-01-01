@@ -10,8 +10,8 @@ import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { DataTable } from '@/components/table/DataTable';
 import { useProgramas, useCursos } from '@/hooks/useCatalogo';
+import { CoursesOverview } from '@/features/academic-structure/components/CoursesOverview';
 import { useCiclos } from '@/features/academic-structure/hooks/useCiclos';
-import { formatCourseDuration } from '@/lib/courseDuration';
 import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { useActiveRole } from '@/hooks/useActiveRole';
 
@@ -99,20 +99,6 @@ function programRow(program, cycles, cyclesFailed) {
   };
 }
 
-function courseRow(course, cycles, cyclesFailed) {
-  const cycle = findActiveCycle(cycles, 'courseId', course.id);
-  return {
-    id: course.id,
-    name: course.name,
-    categoryLabel: categoryLabel(course.area),
-    durationSort: course.durationMonths ?? 0,
-    durationLabel: formatCourseDuration(course.durationMonths),
-    cycle,
-    cycleFailed: cyclesFailed,
-    statusLabel: statusLabel(cycle, cyclesFailed),
-  };
-}
-
 export function PreceptorOfertaAcademica() {
   const { roleBase } = useActiveRole();
   const navigate = useNavigate();
@@ -133,16 +119,13 @@ export function PreceptorOfertaAcademica() {
   const { data: ciclos, isError: ciclosFailed } = useCiclos({});
 
   const programRows = useMemo(() => (programas.data ?? []).map((p) => programRow(p, ciclos, ciclosFailed)), [programas.data, ciclos, ciclosFailed]);
-  const courseRows = useMemo(() => (cursos.data ?? []).map((c) => courseRow(c, ciclos, ciclosFailed)), [cursos.data, ciclos, ciclosFailed]);
-  const columns = useMemo(() => buildColumns(tabActivo === 'carreras' ? 'Carrera' : 'Curso'), [tabActivo]);
+  const columns = useMemo(() => buildColumns('Carrera'), []);
 
   const showingPrograms = tabActivo === 'carreras';
-  const query = showingPrograms ? programas : cursos;
-  const rows = (showingPrograms ? programRows : courseRows).filter((row) =>
+  const rows = programRows.filter((row) =>
     row.name.toLowerCase().includes(busqueda.trim().toLowerCase()),
   );
-  const counts = { carreras: programRows.length, cursos: courseRows.length };
-  const detailPath = showingPrograms ? 'carreras' : 'cursos';
+  const counts = { carreras: programRows.length, cursos: cursos.data?.length ?? 0 };
   const directorAction = showingPrograms
     ? { label: 'Nueva carrera', to: '/gestion-academica/carreras/nueva' }
     : { label: 'Nuevo curso', to: '/gestion-academica/cursos/nueva' };
@@ -174,31 +157,26 @@ export function PreceptorOfertaAcademica() {
             />
           ))}
         </KpiSegmentedGroup>
-        <Buscador
-          ariaLabel={showingPrograms ? 'Buscar carrera' : 'Buscar curso'}
-          placeholder={showingPrograms ? 'Buscar carrera…' : 'Buscar curso…'}
-          value={busqueda}
-          onChange={setBusqueda}
-        />
-        <DataTable
-          key={tabActivo}
-          columns={columns}
-          data={rows}
-          getRowId={(row) => String(row.id)}
-          isLoading={query.isLoading}
-          isError={query.isError}
-          onRetry={query.refetch}
-          errorMessage={showingPrograms ? 'No pudimos cargar las carreras' : 'No pudimos cargar los cursos'}
-          caption={showingPrograms ? 'Carreras' : 'Cursos'}
-          minWidth={640}
-          onRowClick={(row) => navigate(`/oferta-academica/${detailPath}/${row.id}`)}
-          emptyState={
-            <EmptyState
-              title={showingPrograms ? 'No se encontraron carreras.' : 'No se encontraron cursos.'}
-              className="py-8"
+        {showingPrograms ? (
+          <>
+            <Buscador ariaLabel="Buscar carrera" placeholder="Buscar carrera…" value={busqueda} onChange={setBusqueda} />
+            <DataTable
+              columns={columns}
+              data={rows}
+              getRowId={(row) => String(row.id)}
+              isLoading={programas.isLoading}
+              isError={programas.isError}
+              onRetry={programas.refetch}
+              errorMessage="No pudimos cargar las carreras"
+              caption="Carreras"
+              minWidth={640}
+              onRowClick={(row) => navigate(`/oferta-academica/carreras/${row.id}`)}
+              emptyState={<EmptyState title="No se encontraron carreras." className="py-8" />}
             />
-          }
-        />
+          </>
+        ) : (
+          <CoursesOverview detailPath={(id) => `/oferta-academica/cursos/${id}`} />
+        )}
       </div>
     </PageContainer>
   );

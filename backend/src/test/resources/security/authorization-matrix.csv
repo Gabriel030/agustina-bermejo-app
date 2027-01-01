@@ -99,6 +99,8 @@ DELETE,/course-subjects/{id}/syllabus/draft,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLO
 POST,/course-subjects/{id}/syllabus/draft-from-current,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-subjects/{id}/syllabus/publish,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-subjects/{id}/syllabus/versions/{number},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/courses/{courseId}/edition-prices/changes,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""editionIds"":[1],""amount"":{""amount"":1,""currency"":""ARS""},""changeReason"":""x""}"
+POST,/courses/{courseId}/edition-prices/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""amount"":{""amount"":1,""currency"":""ARS""}}"
 POST,/debt-block-exceptions/{id}/revoke,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
 GET,/debt-block-rules,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 PUT,/debt-block-rules/{context},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""blocks"":true,""maxOverdueDocuments"":0,""reason"":""Motivo de prueba""}"
@@ -639,6 +641,10 @@ POST,/refunds/{refundId}/completion,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/refunds/{refundId}/failure,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/reports/billing/promotions/lost-benefits,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/roles,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/roles,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""label"":""x"",""reason"":""x""}"
+DELETE,/roles/{code},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""x""}"
+PATCH,/roles/{code},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""version"":0,""reason"":""x""}"
+POST,/roles/{code}/restore-base,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""x""}"
 GET,/section-enrollments/{id}/attendance,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/section-enrollments/{id}/attendance/risk,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/section-enrollments/{id}/change-section-candidates,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
@@ -1070,3 +1076,7 @@ POST,/exam-boards/{id}/grade-changes/{changeId}/reject,DENY,DENY,DENY,DENY,DENY,
 GET,/curriculum-plans/{id}/corrections,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/curriculum-plans/{id}/corrections/preview,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""type"":""DEACTIVATE_SUBJECT"",""targetId"":1}"
 POST,/curriculum-plans/{id}/corrections,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""type"":""DEACTIVATE_SUBJECT"",""targetId"":1,""reason"":""Error de carga del plan"",""fingerprint"":""x""}"
+GET,/staff/{id}/permissions,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/staff/{id}/permissions,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""role"":""PRECEPTOR"",""permission"":""announcement.create"",""effect"":""ADDED"",""reason"":""Motivo de prueba""}"
+DELETE,/staff/{id}/permissions/{extensionId},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
+POST,/staff/{id}/permissions/restore,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""role"":""PRECEPTOR"",""reason"":""Motivo de prueba""}"

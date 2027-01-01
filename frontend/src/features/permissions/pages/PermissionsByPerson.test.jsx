@@ -316,3 +316,34 @@ describe('PermissionsPage filtered by person', () => {
     expect(notice).toHaveTextContent('Este cambio afecta a las 0 personas con rol Administrativo');
   });
 });
+
+describe('PermissionsByPersonTab customized permissions', () => {
+  it('countsTheExtensionsOfEachPersonAndLinksToTheirRecord', async () => {
+    auth.roles = ['DIRECTOR'];
+    serveStaff();
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['identity.read_person_permissions'] })),
+      http.get(`${API}/staff/:id/permissions`, ({ params }) =>
+        HttpResponse.json({
+          role: 'PRECEPTOR',
+          permissions: params.id === '32'
+            ? [{
+                code: 'announcement.delete',
+                module: 'announcement',
+                description: 'Eliminar avisos',
+                sensitive: false,
+                source: 'ADDED',
+                extension: { id: 7, role: 'PRECEPTOR', permission: 'announcement.delete', effect: 'ADDED', reason: 'x', grantedBy: 10, grantedAt: '2027-01-01T10:00:00', expiresAt: '2027-12-31T23:59:59' },
+              }]
+            : [],
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />);
+    await openPersonTab(user);
+
+    expect(await screen.findByRole('link', { name: '1 personalizado: ver en la ficha de Ferreyra, Julián' })).toHaveAttribute('href', '/personal/32?tab=permisos');
+    expect(screen.getAllByRole('link', { name: /personalizado/ })).toHaveLength(1);
+  });
+});

@@ -12,6 +12,12 @@ import { PermissionsPage } from './PermissionsPage';
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
+const chunking = vi.hoisted(() => ({ size: undefined }));
+vi.mock('@/features/permissions/lib/permissionGrid', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, chunkChanges: (changes) => actual.chunkChanges(changes, chunking.size) };
+});
+
 const API = 'http://localhost:8080';
 const VALID_REASON = 'Necesitan revisar comprobantes';
 
@@ -22,7 +28,7 @@ function bigCatalog(count) {
       module: `announcement${moduleIndex}`,
       permissions: Array.from({ length: Math.min(10, count - moduleIndex * 10) }, (_, index) => {
         const number = moduleIndex * 10 + index;
-        return { code: `announcement${moduleIndex}.perm${number}`, description: `Permiso ${number}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false };
+        return { code: `announcement${moduleIndex}.perm${number}`, description: `Permiso ${number}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' };
       }),
     })),
   };
@@ -121,7 +127,7 @@ describe('PermissionsPage', () => {
           modules: [
             {
               module: 'announcement',
-              permissions: Array.from({ length: 25 }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false })),
+              permissions: Array.from({ length: 25 }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' })),
             },
           ],
         }),
@@ -150,8 +156,8 @@ describe('PermissionsPage', () => {
       http.get(`${API}/permissions/catalog`, () =>
         HttpResponse.json({
           modules: [
-            { module: 'attendance', permissions: [{ code: 'attendance.register', description: 'Registrar asistencia', fixedToDirector: false, directorIrrevocable: false, sensitive: false }] },
-            { module: 'audit', permissions: [{ code: 'audit.read', description: 'Ver auditoría', fixedToDirector: false, directorIrrevocable: false, sensitive: false }] },
+            { module: 'attendance', permissions: [{ code: 'attendance.register', description: 'Registrar asistencia', fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' }] },
+            { module: 'audit', permissions: [{ code: 'audit.read', description: 'Ver auditoría', fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' }] },
           ],
         }),
       ),
@@ -305,7 +311,7 @@ describe('PermissionsPage', () => {
     unmount();
 
     const grid = permissionGrid();
-    grid.roles.splice(1, 0, { role: 'SUBDIRECTOR', permissionCodes: ['announcement.create'] });
+    grid.roles.splice(1, 0, { role: 'SUBDIRECTOR', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [] });
     server.use(http.get(`${API}/permissions/grid`, () => HttpResponse.json(grid)));
     renderWithProviders(<PermissionsPage />);
     await openModule(user);
@@ -357,30 +363,29 @@ describe('PermissionsPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('splits more than 200 changes into ordered calls', async () => {
+  it('splits the changes that exceed one call into ordered calls', async () => {
+    chunking.size = 2;
     const user = userEvent.setup();
     server.use(
-      http.get(`${API}/permissions/catalog`, () => HttpResponse.json(bigCatalog(201))),
+      http.get(`${API}/permissions/catalog`, () => HttpResponse.json(bigCatalog(3))),
       http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
     );
     const bodies = recordPuts();
     renderWithProviders(<PermissionsPage />);
     await user.click(await screen.findByRole('button', { name: 'Expandir todo' }));
     const boxes = await screen.findAllByRole('checkbox', { name: /— Preceptor$/ });
-    expect(boxes).toHaveLength(201);
+    expect(boxes).toHaveLength(3);
     for (const box of boxes) await user.click(box);
 
     const dialog = await openReview(user);
     await user.type(within(dialog).getByLabelText('Motivo del cambio'), VALID_REASON);
-    await user.click(within(dialog).getByRole('button', { name: 'Guardar 201 cambios' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar 3 cambios' }));
 
     await waitFor(() => expect(bodies).toHaveLength(2));
-    expect(bodies[0].changes).toHaveLength(200);
-    expect(bodies[1].changes).toHaveLength(1);
-    expect(bodies[0].changes[0].permissionCode).toBe('announcement0.perm0');
-    expect(bodies[1].changes[0].permissionCode).toBe('announcement20.perm200');
-    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Guardamos 201 cambios. Quedaron en la auditoría.'));
-  }, 30000);
+    expect(bodies[0].changes.map((change) => change.permissionCode)).toEqual(['announcement0.perm0', 'announcement0.perm1']);
+    expect(bodies[1].changes.map((change) => change.permissionCode)).toEqual(['announcement0.perm2']);
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Guardamos 3 cambios. Quedaron en la auditoría.'));
+  });
 
   it.each([
     [403, 'PERMISSION_GRID_FORBIDDEN', 'No se guardó nada. No tenés permiso para cambiar la grilla. Solo el ADMIN puede editarla; si creés que es un error, pedíselo a él.'],
@@ -403,9 +408,10 @@ describe('PermissionsPage', () => {
   });
 
   it('keeps the unsaved chunk when a later call fails', async () => {
+    chunking.size = 2;
     const user = userEvent.setup();
     server.use(
-      http.get(`${API}/permissions/catalog`, () => HttpResponse.json(bigCatalog(201))),
+      http.get(`${API}/permissions/catalog`, () => HttpResponse.json(bigCatalog(3))),
       http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
     );
     recordPuts([HttpResponse.json(permissionGrid()), HttpResponse.json(errorBody('UNKNOWN_PERMISSION_CODE'), { status: 422 })]);
@@ -415,12 +421,12 @@ describe('PermissionsPage', () => {
 
     const dialog = await openReview(user);
     await user.type(within(dialog).getByLabelText('Motivo del cambio'), VALID_REASON);
-    await user.click(within(dialog).getByRole('button', { name: 'Guardar 201 cambios' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar 3 cambios' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('El permiso indicado no existe en el catálogo.');
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Se guardaron 200 cambios; quedan 1.');
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Se guardaron 2 cambios; quedan 1.');
     expect(screen.getByRole('region', { name: 'Cambios por aplicar' })).toHaveTextContent('1 cambio por aplicar');
-  }, 30000);
+  });
 
   it('shows the loading skeleton', () => {
     renderWithProviders(<PermissionsPage />);

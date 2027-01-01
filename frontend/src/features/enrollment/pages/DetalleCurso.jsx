@@ -19,7 +19,7 @@ import {
 const CATALOG_PATH = '/catalogo?tab=cursos';
 
 function enrollmentReason(course) {
-  if (!course.registrationOpen) return { text: 'La inscripción a este curso está cerrada.', tone: 'muted' };
+  if (!course.registrationOpen) return { text: 'La inscripción a este curso está cerrada. Consultá en Secretaría cuándo se abre.', tone: 'muted' };
   if (course.full) {
     return { text: 'El cupo está completo: si te inscribís, quedás en lista de espera.', tone: 'warning' };
   }
