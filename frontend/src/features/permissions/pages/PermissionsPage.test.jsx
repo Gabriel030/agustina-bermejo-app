@@ -311,7 +311,7 @@ describe('PermissionsPage', () => {
     unmount();
 
     const grid = permissionGrid();
-    grid.roles.splice(1, 0, { role: 'SUBDIRECTOR', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [] });
+    grid.roles.splice(1, 0, { role: 'SUBDIRECTOR', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] });
     server.use(http.get(`${API}/permissions/grid`, () => HttpResponse.json(grid)));
     renderWithProviders(<PermissionsPage />);
     await openModule(user);

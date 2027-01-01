@@ -275,6 +275,93 @@ class PersonPermissionManagementIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.code").value("PERSON_PERMISSION_TARGET_INACTIVE"));
     }
 
+    @Test
+    void givenAnAddedExtension_whenTheRoleStartsGrantingIt_thenOnlyThatExtensionIsArchivedBySystem() throws Exception {
+        String other = heldOnlyByDirector("module <> 'billing'");
+        insertExtension(targetId, "PRECEPTOR", PERMISSION, "ADDED", null);
+        insertExtension(targetId, "PRECEPTOR", other, "ADDED", null);
+        jsonRole("PRECEPTOR", "extendedPersonCount", 1);
+        readGrid().andExpect(jsonPath(affectedPath("PRECEPTOR", PERMISSION)).value(1));
+
+        try {
+            changeGrid("PRECEPTOR", PERMISSION, true);
+
+            assertThat(inForceCodes()).containsExactly(other);
+            assertThat(jdbc.queryForMap("""
+                    select actor_person_id, reason from audit_log
+                    where action = 'PERSON_PERMISSION_REVOKED' and entity_id = ?""", targetId))
+                    .containsEntry("actor_person_id", null)
+                    .containsEntry("reason", "Lo otorga el rol");
+        } finally {
+            changeGrid("PRECEPTOR", PERMISSION, false);
+        }
+        assertThat(inForceCodes()).containsExactly(other);
+    }
+
+    @Test
+    void givenAReducedExtension_whenTheRoleStopsGrantingIt_thenItIsArchived() throws Exception {
+        String held = jdbc.queryForObject("""
+                select p.code from permission p join role_permission rp on rp.permission_id = p.id
+                where rp.role = 'PRECEPTOR' and p.module = 'attendance' and not p.sensitive order by p.code limit 1""",
+                String.class);
+        insertExtension(targetId, "PRECEPTOR", held, "REDUCED", null);
+        readGrid().andExpect(jsonPath(affectedPath("PRECEPTOR", held)).value(1));
+
+        try {
+            changeGrid("PRECEPTOR", held, false);
+
+            assertThat(inForceCodes()).isEmpty();
+            assertThat(jdbc.queryForObject("""
+                    select reason from audit_log where action = 'PERSON_PERMISSION_REVOKED' and entity_id = ?""",
+                    String.class, targetId)).isEqualTo("El rol ya no lo otorga");
+        } finally {
+            changeGrid("PRECEPTOR", held, true);
+        }
+    }
+
+    @Test
+    void givenAModifiedRole_whenRestoringItsBase_thenOnlyTheExtensionsThatBecameRedundantAreArchived() throws Exception {
+        String other = heldOnlyByDirector("module <> 'billing'");
+        changeGrid("PRECEPTOR", PERMISSION, true);
+        insertExtension(targetId, "PRECEPTOR", PERMISSION, "REDUCED", null);
+        insertExtension(targetId, "PRECEPTOR", other, "ADDED", null);
+
+        mockMvc.perform(post("/roles/{code}/restore-base", "PRECEPTOR").with(director())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"" + REASON + "\",\"sensitiveConfirmed\":true}"))
+                .andExpect(status().isOk());
+
+        assertThat(inForceCodes()).containsExactly(other);
+    }
+
+    private void changeGrid(String role, String permission, boolean granted) throws Exception {
+        mockMvc.perform(put("/permissions/grid").with(director()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"changes\":[{\"role\":\"" + role + "\",\"permissionCode\":\"" + permission
+                                + "\",\"granted\":" + granted + "}],\"reason\":\"" + REASON
+                                + "\",\"sensitiveConfirmed\":true}"))
+                .andExpect(status().isOk());
+    }
+
+    private void jsonRole(String role, String field, int expected) throws Exception {
+        mockMvc.perform(get("/permissions/grid").with(director()))
+                .andExpect(jsonPath("$.roles[?(@.role=='" + role + "')]." + field).value(expected));
+    }
+
+    private ResultActions readGrid() throws Exception {
+        return mockMvc.perform(get("/permissions/grid").with(director())).andExpect(status().isOk());
+    }
+
+    private String affectedPath(String role, String permission) {
+        return "$.roles[?(@.role=='" + role + "')].extensionCounts[?(@.permissionCode=='" + permission
+                + "')].personCount";
+    }
+
+    private java.util.List<String> inForceCodes() {
+        return jdbc.queryForList("""
+                select p.code from person_permission_extension e join permission p on p.id = e.permission_id
+                where e.person_id = ? and e.revoked_at is null order by p.code""", String.class, targetId);
+    }
+
     private ResultActions callStaffEndpoint() throws Exception {
         return mockMvc.perform(get("/staff").with(user(targetId.toString()).roles("PRECEPTOR")));
     }

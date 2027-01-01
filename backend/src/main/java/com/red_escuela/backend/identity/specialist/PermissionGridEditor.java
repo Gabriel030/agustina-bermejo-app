@@ -33,15 +33,18 @@ public class PermissionGridEditor {
     private final RolePermissionRepository rolePermissionRepository;
     private final IdentityAuditRecorder auditRecorder;
     private final PermissionSnapshotInvalidator snapshotInvalidator;
+    private final PersonPermissionExtensionReconciler extensionReconciler;
 
     public PermissionGridEditor(PermissionGridRoles gridRoles, PermissionRepository permissionRepository,
                                 RolePermissionRepository rolePermissionRepository,
-                                IdentityAuditRecorder auditRecorder, PermissionSnapshotInvalidator snapshotInvalidator) {
+                                IdentityAuditRecorder auditRecorder, PermissionSnapshotInvalidator snapshotInvalidator,
+                                PersonPermissionExtensionReconciler extensionReconciler) {
         this.gridRoles = gridRoles;
         this.permissionRepository = permissionRepository;
         this.rolePermissionRepository = rolePermissionRepository;
         this.auditRecorder = auditRecorder;
         this.snapshotInvalidator = snapshotInvalidator;
+        this.extensionReconciler = extensionReconciler;
     }
 
     @Transactional
@@ -51,11 +54,30 @@ public class PermissionGridEditor {
         }
         Map<String, Permission> permissionByCode = permissionRepository.findAll().stream()
                 .collect(Collectors.toMap(Permission::getCode, Function.identity()));
-        validate(request.changes(), gridRoles.byName(), permissionByCode, Boolean.TRUE.equals(request.sensitiveConfirmed()));
+        Map<String, Role> rolesByName = gridRoles.byName();
+        validate(request.changes(), rolesByName, permissionByCode, Boolean.TRUE.equals(request.sensitiveConfirmed()));
         for (PermissionGridChange change : request.changes()) {
             applyChange(change, permissionByCode.get(change.permissionCode()), request.reason());
         }
+        reconcileExtensions(request.changes(), rolesByName, permissionByCode);
         snapshotInvalidator.invalidateAfterCommit();
+    }
+
+    private void reconcileExtensions(List<PermissionGridChange> changes, Map<String, Role> rolesByName,
+                                     Map<String, Permission> permissionByCode) {
+        changes.stream().collect(Collectors.groupingBy(PermissionGridChange::role))
+                .forEach((roleName, roleChanges) -> extensionReconciler.archiveRedundantExtensions(
+                        rolesByName.get(roleName),
+                        permissionIdsWhereGranted(roleChanges, true, permissionByCode),
+                        permissionIdsWhereGranted(roleChanges, false, permissionByCode)));
+    }
+
+    private List<Long> permissionIdsWhereGranted(List<PermissionGridChange> changes, boolean granted,
+                                                 Map<String, Permission> permissionByCode) {
+        return changes.stream()
+                .filter(change -> change.granted() == granted)
+                .map(change -> permissionByCode.get(change.permissionCode()).getId())
+                .toList();
     }
 
     private void validate(List<PermissionGridChange> changes, Map<String, Role> rolesByName,

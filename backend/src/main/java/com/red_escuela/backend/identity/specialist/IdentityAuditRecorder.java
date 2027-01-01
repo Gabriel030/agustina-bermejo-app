@@ -184,6 +184,13 @@ public class IdentityAuditRecorder {
                 effect.name(), "NONE", reason);
     }
 
+    public void recordPersonPermissionMadeRedundant(Long personId, String permissionCode, String role,
+                                                    PersonPermissionEffect effect, String reason) {
+        String subject = permissionCode + ":" + role + ":";
+        auditTrail.recordAsSystem(new AuditRecord(AuditAction.PERSON_PERMISSION_REVOKED, AuditEntityType.PERSON,
+                personId, bounded(subject + effect.name()), bounded(subject + "NONE"), reason));
+    }
+
     public void recordPersonPermissionExpired(Long personId, String permissionCode, String role,
                                               PersonPermissionEffect effect, String reason) {
         recordPersonPermissionChange(AuditAction.PERSON_PERMISSION_EXPIRED, personId, permissionCode, role,

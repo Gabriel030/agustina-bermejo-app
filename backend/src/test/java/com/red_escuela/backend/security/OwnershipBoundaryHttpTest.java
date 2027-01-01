@@ -46,7 +46,30 @@ class OwnershipBoundaryHttpTest extends AuthorizationMatrixSupport {
         SESSION_REVOKE(HttpMethod.DELETE, "/me/sessions/%d", OwnershipKind.SESSION),
         ANNOUNCEMENT_READ(HttpMethod.POST, "/me/announcements/%d/read", OwnershipKind.ANNOUNCEMENT_RECIPIENT),
         COURSE_ENROLLMENT_INVOICES(HttpMethod.GET, "/me/course-enrollments/%d/invoices", OwnershipKind.COURSE_ENROLLMENT),
-        PROGRAM_ENROLLMENT_INVOICES(HttpMethod.GET, "/me/program-enrollments/%d/invoices", OwnershipKind.PROGRAM_ENROLLMENT);
+        PROGRAM_ENROLLMENT_INVOICES(HttpMethod.GET, "/me/program-enrollments/%d/invoices", OwnershipKind.PROGRAM_ENROLLMENT),
+        SECTION_ENROLLMENT_ATTENDANCE(HttpMethod.GET, "/me/section-enrollments/%d/attendance", OwnershipKind.SECTION_ENROLLMENT),
+        SECTION_ENROLLMENT_ATTENDANCE_RISK(HttpMethod.GET, "/me/section-enrollments/%d/attendance/risk", OwnershipKind.SECTION_ENROLLMENT),
+        SECTION_ENROLLMENT_GRADE_ITEMS(HttpMethod.GET, "/me/section-enrollments/%d/grade-items", OwnershipKind.SECTION_ENROLLMENT),
+        SECTION_ENROLLMENT_EVALUATION_DATES(HttpMethod.GET, "/me/section-enrollments/%d/evaluation-dates", OwnershipKind.SECTION_ENROLLMENT),
+        SECTION_ENROLLMENT_GRADE_PROJECTION(HttpMethod.GET, "/me/section-enrollments/%d/grade-projection", OwnershipKind.SECTION_ENROLLMENT),
+        COURSE_SECTION_ENROLLMENT_DETAIL(HttpMethod.GET, "/me/course-section-enrollments/%d", OwnershipKind.COURSE_SECTION_ENROLLMENT),
+        COURSE_SECTION_ENROLLMENT_ATTENDANCE(HttpMethod.GET, "/me/course-section-enrollments/%d/attendance", OwnershipKind.COURSE_SECTION_ENROLLMENT),
+        COURSE_SECTION_ENROLLMENT_ATTENDANCE_RISK(HttpMethod.GET, "/me/course-section-enrollments/%d/attendance/risk", OwnershipKind.COURSE_SECTION_ENROLLMENT),
+        COURSE_SECTION_ENROLLMENT_GRADE_ITEMS(HttpMethod.GET, "/me/course-section-enrollments/%d/grade-items", OwnershipKind.COURSE_SECTION_ENROLLMENT),
+        COURSE_SECTION_ENROLLMENT_EVALUATION_DATES(HttpMethod.GET, "/me/course-section-enrollments/%d/evaluation-dates", OwnershipKind.COURSE_SECTION_ENROLLMENT),
+        COURSE_ENROLLMENT_DETAIL(HttpMethod.GET, "/me/course-enrollments/%d", OwnershipKind.COURSE_ENROLLMENT),
+        COURSE_ENROLLMENT_WITHDRAWAL_REQUESTS(HttpMethod.GET, "/me/course-enrollments/%d/withdrawal-requests", OwnershipKind.COURSE_ENROLLMENT),
+        INVOICE_COURSE_UPFRONT_TERMS(HttpMethod.GET, "/me/invoices/%d/course-upfront-terms", OwnershipKind.INVOICE),
+        PROGRAM_ENROLLMENT_PROGRESS(HttpMethod.GET, "/me/program-enrollments/%d/progress", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_CURRICULUM_PROGRESS(HttpMethod.GET, "/me/program-enrollments/%d/progress/subjects", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_GRADUATION_PROJECTION(HttpMethod.GET, "/me/program-enrollments/%d/progress/projection", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_EQUIVALENCES(HttpMethod.GET, "/me/program-enrollments/%d/equivalences", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_INTERMEDIATE_TITLES(HttpMethod.GET, "/me/program-enrollments/%d/intermediate-titles", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_GRADUATION_REQUEST(HttpMethod.GET, "/me/program-enrollments/%d/graduation-request", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_ENROLLMENT_FEE_STATUS(HttpMethod.GET, "/me/program-enrollments/%d/enrollment-fee-status", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_ANNUAL_UPFRONT_QUOTE(HttpMethod.GET, "/me/program-enrollments/%d/annual-upfront/quote", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_ANNUAL_UPFRONT_REQUESTS(HttpMethod.GET, "/me/program-enrollments/%d/annual-upfront-requests", OwnershipKind.PROGRAM_ENROLLMENT),
+        PROGRAM_ENROLLMENT_ADVANCE_FEE(HttpMethod.POST, "/me/program-enrollments/%d/advance-enrollment-fee", OwnershipKind.PROGRAM_ENROLLMENT);
 
         private final HttpMethod method;
         private final String template;
@@ -61,6 +84,10 @@ class OwnershipBoundaryHttpTest extends AuthorizationMatrixSupport {
 
     static Stream<StudentResource> studentResources() {
         return Stream.of(StudentResource.values());
+    }
+
+    static Stream<StudentResource> studentReadResources() {
+        return studentResources().filter(resource -> resource.method == HttpMethod.GET);
     }
 
     static Stream<Resource> resources() {
@@ -101,8 +128,24 @@ class OwnershipBoundaryHttpTest extends AuthorizationMatrixSupport {
 
         assertThat(foreign.getStatus()).isEqualTo(404);
         assertThat(missing.getStatus()).isEqualTo(404);
-        assertThat(foreign.getContentAsString()).isEqualTo(missing.getContentAsString());
+        assertThat(comparableBody(foreign, existingId)).isEqualTo(comparableBody(missing, MISSING_ID));
         assertThat(foreign.getContentType()).isEqualTo(missing.getContentType());
+    }
+
+    @ParameterizedTest
+    @MethodSource("studentReadResources")
+    void owningStudentIsNotTurnedAwayFromOwnResource(StudentResource resource) throws Exception {
+        MockHttpServletResponse own = mockMvc.perform(request(resource.method,
+                        resource.template.formatted(ownership.resourceIdFor(resource.kind)))
+                .header("Authorization", "Bearer " + ownership.ownerTokenFor(resource.kind))).andReturn().getResponse();
+
+        assertThat(own.getStatus()).isNotIn(401, 403, 404);
+    }
+
+    private String comparableBody(MockHttpServletResponse response, long requestedId) throws Exception {
+        return response.getContentAsString()
+                .replaceAll("\"requestId\":\"[^\"]*\"", "")
+                .replaceAll("\\b" + requestedId + "\\b", "ID");
     }
 
     @ParameterizedTest
