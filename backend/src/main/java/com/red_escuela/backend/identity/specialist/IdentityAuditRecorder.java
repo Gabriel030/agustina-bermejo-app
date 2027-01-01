@@ -1,5 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
+import com.red_escuela.backend.identity.dto.RolePermissionDifference;
+import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.dto.WithdrawStudentRequest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.PersonPasskey;
@@ -138,6 +140,27 @@ public class IdentityAuditRecorder {
             subject = permissionCode;
         }
         recordPermissionChange(AuditAction.PERMISSION_SENSITIVE_CHANGED, permissionId, subject, granted, reason);
+    }
+
+    public void recordRoleCreated(Role role, String copiedFrom, int permissionCount, String reason) {
+        recordRoleChange(AuditAction.ROLE_CREATED, role, copiedFrom, role.getName() + ":" + permissionCount, reason);
+    }
+
+    public void recordRoleUpdated(Role role, String previousLabel, String label, String reason) {
+        recordRoleChange(AuditAction.ROLE_UPDATED, role, previousLabel, label, reason);
+    }
+
+    public void recordRoleBaseRestored(Role role, RolePermissionDifference difference, String reason) {
+        recordRoleChange(AuditAction.ROLE_UPDATED, role, role.getName() + ":ADDED:" + difference.added().size(),
+                role.getName() + ":REMOVED:" + difference.removed().size(), reason);
+    }
+
+    public void recordRoleDeleted(Role role, String reason) {
+        recordRoleChange(AuditAction.ROLE_DELETED, role, role.getName(), null, reason);
+    }
+
+    private void recordRoleChange(AuditAction action, Role role, String previous, String current, String reason) {
+        auditTrail.record(new AuditRecord(action, AuditEntityType.ROLE, role.getId(), previous, current, reason));
     }
 
     private void recordPermissionChange(AuditAction action, Long permissionId, String subject, boolean granted,

@@ -118,12 +118,14 @@ class CourseEnrollmentRulesTest {
         return finder;
     }
 
+    private final CourseAgreedPriceRecorder agreedPriceRecorder = mock(CourseAgreedPriceRecorder.class);
+
     @BeforeEach
     void setUp() {
         service = new CourseEnrollmentService(courseEnrollmentRepository, studentFinder, studentEnrollmentEligibility, courseCatalogFinder,
                 sectionFinder, subEnrollmentRepository, studentRoleGranter, enrollmentDebtGuard, withdrawalDateResolver,
                 withdrawalBillingPort, new CatalogAvailabilityGuard(pricedOfferingFinder()), sectionClosureGuard, CLOCK, waitlistPromoter, debtBlockGuard,
-                mock(CourseWithdrawalRequestResolver.class), mock(CourseSeatHolds.class));
+                mock(CourseWithdrawalRequestResolver.class), agreedPriceRecorder, mock(CourseSeatHolds.class));
         Person person = new Person();
         person.setId(70L);
         student = new Student();
@@ -333,7 +335,23 @@ class CourseEnrollmentRulesTest {
 
         assertThat(saved.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
         assertThat(saved.getEnrollmentDate()).isEqualTo(NOW);
+        assertThat(saved.getAgreedPriceVersionId()).isNull();
         verify(courseCatalogFinder).lockEdition(EDITION_ID);
+    }
+
+    @Test
+    @Tag("D-584")
+    void anEnrollmentThatTakesASeatAgreesThePriceInForce() {
+        givenStudentWithOpenWindow();
+        when(courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(any(), any(), any())).thenReturn(List.of());
+        when(courseCatalogFinder.findActiveModules(COURSE_ID)).thenReturn(List.of());
+        when(courseCatalogFinder.findCourseEntity(COURSE_ID)).thenReturn(course);
+        when(courseEnrollmentRepository.saveAndFlush(any(CourseEnrollment.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(agreedPriceRecorder.findPriceVersionIdAgreedNow(COURSE_ID, EDITION_ID)).thenReturn(44L);
+
+        CourseEnrollment saved = service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null));
+
+        assertThat(saved.getAgreedPriceVersionId()).isEqualTo(44L);
     }
 
     private void givenEnrollableCourseWhoseInsertViolates(String constraintName) {

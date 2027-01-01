@@ -47,6 +47,7 @@ public class CourseEnrollmentApplicationService {
     private final EntityManager entityManager;
     private final ObjectMapper objectMapper;
     private final DebtBlockGuardPort debtBlockGuard;
+    private final CourseAgreedPriceRecorder agreedPriceRecorder;
 
     private final CourseSeatHolds seatHolds;
 
@@ -55,7 +56,8 @@ public class CourseEnrollmentApplicationService {
             CourseEnrollmentApplicationRepository courseEnrollmentApplicationRepository,
             CourseAdmissionInvoicePort courseAdmissionInvoicePort, CourseAdmissionReceiptSubmissionPort courseAdmissionReceiptSubmissionPort,
             CourseReceiptStatusPort courseReceiptStatusPort, EntityManager entityManager,
-            ObjectMapper objectMapper, DebtBlockGuardPort debtBlockGuard, CourseSeatHolds seatHolds) {
+            ObjectMapper objectMapper, DebtBlockGuardPort debtBlockGuard, CourseAgreedPriceRecorder agreedPriceRecorder,
+            CourseSeatHolds seatHolds) {
         this.seatHolds = seatHolds;
         this.studentFinder = studentFinder;
         this.courseCatalogFinder = courseCatalogFinder;
@@ -67,6 +69,7 @@ public class CourseEnrollmentApplicationService {
         this.entityManager = entityManager;
         this.objectMapper = objectMapper;
         this.debtBlockGuard = debtBlockGuard;
+        this.agreedPriceRecorder = agreedPriceRecorder;
     }
 
     @Transactional
@@ -94,6 +97,7 @@ public class CourseEnrollmentApplicationService {
         application.setStudent(student);
         application.setCourse(course);
         application.setAcademicOfferingCycleId(edition.id());
+        application.setAgreedPriceVersionId(agreedPriceRecorder.findPriceVersionIdAgreedNow(course.getId(), edition.id()));
         application.setSectionOverrides(serializeOverrides(request.sectionOverrides()));
         application.getAdmissionInvoiceIds().addAll(invoiceIds);
         application.setInvoiceId(invoiceIds.isEmpty() ? null : invoiceIds.getLast());

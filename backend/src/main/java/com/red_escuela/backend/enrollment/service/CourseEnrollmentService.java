@@ -71,6 +71,7 @@ public class CourseEnrollmentService {
     private final SectionClosureGuard sectionClosureGuard;
     private final Clock clock;
     private final CourseWithdrawalRequestResolver withdrawalRequestResolver;
+    private final CourseAgreedPriceRecorder agreedPriceRecorder;
 
     private final CourseSeatHolds seatHolds;
 
@@ -89,6 +90,7 @@ public class CourseEnrollmentService {
             WaitlistPromoter waitlistPromoter,
             DebtBlockGuardPort debtBlockGuard,
             CourseWithdrawalRequestResolver withdrawalRequestResolver,
+            CourseAgreedPriceRecorder agreedPriceRecorder,
             CourseSeatHolds seatHolds) {
         this.seatHolds = seatHolds;
         this.courseEnrollmentRepository = courseEnrollmentRepository;
@@ -107,6 +109,7 @@ public class CourseEnrollmentService {
         this.clock = clock;
         this.debtBlockGuard = debtBlockGuard;
         this.withdrawalRequestResolver = withdrawalRequestResolver;
+        this.agreedPriceRecorder = agreedPriceRecorder;
     }
 
     @Transactional
@@ -138,6 +141,9 @@ public class CourseEnrollmentService {
         enrollment.setStatus(calculateStatusByEditionCapacity(edition));
         enrollment.setEnrollmentDate(now);
         enrollment.setAcademicOfferingCycleId(edition.id());
+        if (enrollment.getStatus() == EnrollmentStatus.ENROLLED) {
+            enrollment.agreePriceVersion(agreedPriceRecorder.findPriceVersionIdAgreedNow(edition.courseId(), edition.id()));
+        }
         CourseEnrollment savedEnrollment;
         try {
             savedEnrollment = courseEnrollmentRepository.saveAndFlush(enrollment);

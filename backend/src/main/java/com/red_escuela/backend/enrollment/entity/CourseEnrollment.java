@@ -41,6 +41,9 @@ public class CourseEnrollment implements BillableEnrollment {
     @Column(name = "academic_offering_cycle_id")
     private Long academicOfferingCycleId;
 
+    @Column(name = "agreed_price_version_id")
+    private Long agreedPriceVersionId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private EnrollmentStatus status;
@@ -81,6 +84,10 @@ public class CourseEnrollment implements BillableEnrollment {
         this.withdrawalRegisteredOn = registeredOn;
         this.completionDate = completionMoment;
         this.withdrawnByPersonId = registeredByPersonId;
+    }
+
+    public void agreePriceVersion(Long priceVersionId) {
+        this.agreedPriceVersionId = priceVersionId;
     }
 
     public void holdSeatUntil(LocalDateTime dueAt) {

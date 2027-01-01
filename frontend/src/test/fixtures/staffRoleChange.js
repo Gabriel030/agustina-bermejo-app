@@ -1,8 +1,8 @@
 export const staffRoleChangeImpact = (overrides = {}) => ({
   fromRoles: ['PRECEPTOR'],
   toRoles: ['ADMINISTRATIVO'],
-  gainedPermissions: [{ code: 'announcement.create', description: 'Crear avisos', fixedToDirector: false, directorIrrevocable: false, sensitive: false }],
-  lostPermissions: [{ code: 'announcement.delete', description: 'Eliminar avisos', fixedToDirector: false, directorIrrevocable: false, sensitive: false }],
+  gainedPermissions: [{ code: 'announcement.create', description: 'Crear avisos', fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' }],
+  lostPermissions: [{ code: 'announcement.delete', description: 'Eliminar avisos', fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' }],
   teachingAssignmentCount: 0,
   teachingAssignments: [],
   ...overrides,
