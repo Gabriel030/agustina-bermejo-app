@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Notice } from '@/components/Notice';
@@ -75,6 +75,9 @@ export function LegajoPersonal() {
   const invitation = awaitsInvitation(legajo);
   const { permissionCodes } = useMyPermissions();
   const canReadPermissions = Boolean(permissionCodes?.has('identity.read_person_permissions'));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = canReadPermissions && searchParams.get('tab') === 'permisos' ? 'permisos' : 'datos';
+  const selectTab = (tab) => setSearchParams(tab === 'permisos' ? { tab } : {}, { replace: true });
   const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/permisos' : null;
   const badge = legajo ? ESTADO_BADGE[legajo.status] : null;
   const nombre = legajo ? `${legajo.apellido}, ${legajo.nombre}` : '';
@@ -114,7 +117,7 @@ export function LegajoPersonal() {
         ) : undefined
       }
     >
-      <Tabs defaultValue="datos" className="flex flex-col gap-4">
+      <Tabs value={activeTab} onValueChange={selectTab} className="flex flex-col gap-4">
         {canReadPermissions && isReady && (
           <TabsList variant="line" aria-label="Secciones del legajo">
             <TabsTrigger value="datos">Datos</TabsTrigger>
@@ -219,7 +222,7 @@ export function LegajoPersonal() {
         </TabsContent>
         {canReadPermissions && isReady && (
           <TabsContent value="permisos">
-            <PersonPermissionsTab personId={id} roles={legajo.roles} status={legajo.status} />
+            <PersonPermissionsTab person={legajo} onShowData={() => selectTab('datos')} />
           </TabsContent>
         )}
       </Tabs>
