@@ -19,8 +19,6 @@ import com.red_escuela.backend.academicstructure.service.CycleApproval;
 import com.red_escuela.backend.config.AbstractIntegrationTest;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.PreceptorAssignment;
-import com.red_escuela.backend.identity.exception.CourseResponsibleRequiredException;
-import com.red_escuela.backend.identity.exception.PreceptorRoleRequiredException;
 import com.red_escuela.backend.identity.repository.PreceptorAssignmentRepository;
 import com.red_escuela.backend.shared.domain.Currency;
 import com.red_escuela.backend.shared.domain.Money;
@@ -75,45 +73,29 @@ class CoursePreceptorReadinessIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void courseCreationRequiresAtLeastOneResponsiblePreceptor() {
-        assertThatThrownBy(() -> courseService.create(request(List.of())))
-                .isInstanceOf(CourseResponsibleRequiredException.class);
+    void courseCreationDoesNotAskForPreceptors() {
+        Course course = courseService.create(request(null));
+
+        assertThat(courseAssignments(course)).isEmpty();
     }
 
     @Test
-    void courseCreationWithoutTheResponsibleListIsRejected() {
-        assertThatThrownBy(() -> courseService.create(request(null)))
-                .isInstanceOf(CourseResponsibleRequiredException.class);
+    void courseCreationIgnoresResponsiblePreceptorsSentByOldClients() {
+        Course course = courseService.create(request(List.of(preceptors.createPreceptorId())));
+
+        assertThat(courseAssignments(course)).isEmpty();
     }
 
     @Test
-    void courseCreationRejectsAResponsibleWithoutThePreceptorRole() {
-        Long teacher = preceptors.createPersonWithRole("DOCENTE");
-
-        assertThatThrownBy(() -> courseService.create(request(List.of(teacher))))
-                .isInstanceOf(PreceptorRoleRequiredException.class);
-    }
-
-    @Test
-    void courseCreationStoresTheDistinctResponsiblePreceptors() {
-        Long first = preceptors.createPreceptorId();
-        Long second = preceptors.createPreceptorId();
-
-        Course course = courseService.create(request(List.of(first, second, first)));
-
-        assertThat(jdbc.queryForList("select person_id from preceptor_assignment where course_id = ?", Long.class, course.getId()))
-                .containsExactlyInAnyOrder(first, second);
-    }
-
-    @Test
-    void aLegacyCourseWithoutResponsibleOrSectionsIsReportedIncompleteButNotBlocked() {
+    void aCourseWithoutSectionsIsReportedIncompleteButNotBlocked() {
         Course course = persistCourse();
 
         var readiness = readinessChecker.check(course.getId());
 
         assertThat(readiness.ready()).isTrue();
         assertThat(readiness.complete()).isFalse();
-        assertThat(item(readiness.items(), CourseReadinessItemCode.COURSE_RESPONSIBLE).fulfilled()).isFalse();
+        assertThat(readiness.items()).extracting(item -> item.code())
+                .containsExactly(CourseReadinessItemCode.COURSE_SECTIONS, CourseReadinessItemCode.SECTION_PRECEPTORS);
         assertThat(item(readiness.items(), CourseReadinessItemCode.COURSE_SECTIONS).reasons()).containsExactly("El curso no tiene comisiones");
     }
 
@@ -168,7 +150,7 @@ class CoursePreceptorReadinessIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void approvingACourseCycleSucceedsOnceEveryCommissionHasAPreceptorEvenWithoutCourseResponsible() {
+    void approvingACourseCycleSucceedsOnceEveryCommissionHasAPreceptor() {
         Course course = persistCourse();
         AcademicOfferingCycle cycle = pendingCycle(course);
         CourseSubjectSection section = persistSection(course, cycle);
@@ -231,18 +213,7 @@ class CoursePreceptorReadinessIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void theCourseResponsibleItemIsNotFulfilledWhenEveryResponsibleWasWithdrawn() {
-        Long responsibleId = preceptors.createPreceptorId();
-        Course course = courseService.create(request(List.of(responsibleId)));
-        withdraw(responsibleId);
-
-        var readiness = readinessChecker.check(course.getId());
-
-        assertThat(item(readiness.items(), CourseReadinessItemCode.COURSE_RESPONSIBLE).fulfilled()).isFalse();
-    }
-
-    @Test
-    void incompleteOfferListsAnActiveCourseWithoutResponsibleOrSectionsAndSkipsACompleteOne() {
+    void incompleteOfferListsAnActiveCourseOnlyForItsMissingSections() {
         Course incomplete = persistCourse();
         Course complete = courseService.create(request(List.of(preceptors.createPreceptorId())));
         entityManager.flush();
@@ -250,12 +221,16 @@ class CoursePreceptorReadinessIT extends AbstractIntegrationTest {
         var offer = incompleteOffer.getIncompleteAcademicOffer();
 
         assertThat(offer.courses()).filteredOn(item -> item.id().equals(incomplete.getId())).singleElement().satisfies(item -> {
-            assertThat(item.missingCodes()).containsExactly("COURSE_RESPONSIBLE", "COURSE_SECTIONS");
-            assertThat(item.reasons()).containsExactly("El curso no tiene preceptor responsable", "El curso no tiene comisiones");
+            assertThat(item.missingCodes()).containsExactly("COURSE_SECTIONS");
+            assertThat(item.reasons()).containsExactly("El curso no tiene comisiones");
         });
         assertThat(offer.courses()).filteredOn(item -> item.id().equals(complete.getId())).singleElement()
                 .satisfies(item -> assertThat(item.missingCodes()).containsExactly("COURSE_SECTIONS"));
         assertThat(offer.incompleteCourseCount()).isEqualTo(offer.courses().size());
+    }
+
+    private List<Long> courseAssignments(Course course) {
+        return jdbc.queryForList("select person_id from preceptor_assignment where course_id = ?", Long.class, course.getId());
     }
 
     private void withdraw(Long personId) {

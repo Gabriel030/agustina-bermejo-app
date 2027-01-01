@@ -7818,6 +7818,7 @@
             "type" : "string"
           },
           "responsiblePreceptorIds" : {
+            "deprecated" : true,
             "items" : {
               "format" : "int64",
               "type" : "integer"

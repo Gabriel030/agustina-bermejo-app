@@ -49,7 +49,6 @@ public class CourseReadinessChecker {
         }
         List<CourseSubjectSection> sections = sectionRepository.findByCourseSubjectCourseId(courseId);
         List<CourseReadinessItemResponse> items = List.of(
-                courseResponsibleItem(courseId),
                 sectionsItem(sections),
                 item(CourseReadinessItemCode.SECTION_PRECEPTORS, sectionsWithoutPreceptor(sections)));
         boolean ready = items.stream().noneMatch(item -> item.blocking() && !item.fulfilled());
@@ -76,12 +75,6 @@ public class CourseReadinessChecker {
                 .filter(section -> withoutActivePreceptor.contains(section.getId()))
                 .sorted(Comparator.comparing(CourseSubjectSection::getId))
                 .toList();
-    }
-
-    private CourseReadinessItemResponse courseResponsibleItem(Long courseId) {
-        boolean fulfilled = preceptorCoverageFinder.courseIdsWithoutActivePreceptor(List.of(courseId)).isEmpty();
-        return new CourseReadinessItemResponse(CourseReadinessItemCode.COURSE_RESPONSIBLE, CourseReadinessItemCode.COURSE_RESPONSIBLE.blocking(),
-                fulfilled, fulfilled ? List.of() : List.of("El curso no tiene preceptor responsable"));
     }
 
     private CourseReadinessItemResponse sectionsItem(List<CourseSubjectSection> sections) {
