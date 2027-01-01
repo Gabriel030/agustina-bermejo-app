@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { toast } from '@/components/ui/toast-store';
 import { Card } from '@/components/Card';
-import { ChangesBar } from '@/components/ChangesBar';
+import { StickyActionBar } from '@/components/StickyActionBar';
 import { DisabledReason } from '@/components/DisabledReason';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoTip } from '@/components/InfoTip';
@@ -16,10 +16,9 @@ import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
-import { usePermissionCatalog } from '@/features/permissions/hooks/usePermissionGrid';
-import { moduleLabel } from '@/features/permissions/lib/permissionGrid';
+import { DIRECTOR_ROLE, moduleLabel, roleLabel, usePermissionCatalog } from '@/features/permissions';
 import { usePersonPermissions, useSavePersonPermissions } from '@/features/identity/hooks/usePersonPermissions';
-import { STAFF_ROLE_LABELS } from '@/features/identity/staffRoles';
+import { withMenuPermissions } from '@/features/identity/lib/menuPermissionSync';
 import { PersonPermissionsReviewDialog } from '@/features/identity/components/PersonPermissionsReviewDialog';
 
 const FIXED_CODES = new Set([
@@ -33,7 +32,6 @@ const FILTERS = [
   { value: 'granted', label: 'Con acceso' },
   { value: 'custom', label: 'Personalizados' },
 ];
-const roleName = (role) => STAFF_ROLE_LABELS[role] ?? (role === 'DIRECTOR' ? 'ADMIN' : role);
 const formatDate = (value) => value.slice(0, 10).split('-').reverse().join('/');
 
 function buildModules(catalog, items) {
@@ -183,6 +181,9 @@ function RolePermissions({ personId, role, context, canManage }) {
     needsConfirmation: permission.sensitive,
   }));
 
+  const pending = withMenuPermissions({ role, permissions: all, draft, actorCodes: context.myCodes });
+  const pendingChanges = all.filter((permission) => pending.has(permission.code)).map(toChange);
+
   const toggle = (code) => {
     const next = new Set(draft);
     if (!next.delete(code)) next.add(code);
@@ -196,7 +197,7 @@ function RolePermissions({ personId, role, context, canManage }) {
         restore,
         reason: values.reason,
         sensitiveConfirmed: Boolean(values.sensitiveConfirmed),
-        operations: restore ? [] : all.filter((permission) => draft.has(permission.code)).map((permission) => toOperation(toChange(permission), values)),
+        operations: restore ? [] : pendingChanges.map((change) => toOperation(change, values)),
       },
       {
         onSuccess: () => toast.success('Permisos actualizados'),
@@ -251,16 +252,18 @@ function RolePermissions({ personId, role, context, canManage }) {
         )}
       </Card>
       {canManage && draft.size > 0 && (
-        <ChangesBar
-          className="sticky bottom-2"
-          changeCount={draft.size}
-          onDiscard={() => setDraft(new Set())}
-          onReview={() => setReview('draft')}
-        />
+        <StickyActionBar summary={`${draft.size} ${draft.size === 1 ? 'cambio' : 'cambios'} por aplicar`} aria-label="Cambios por aplicar">
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDraft(new Set())}>
+            Descartar
+          </Button>
+          <Button type="button" variant="primary" className="min-h-11" onClick={() => setReview('draft')}>
+            Revisar cambios
+          </Button>
+        </StickyActionBar>
       )}
       {review && (
         <PersonPermissionsReviewDialog
-          changes={review === 'restore' ? restoreChanges : all.filter((permission) => draft.has(permission.code)).map(toChange)}
+          changes={review === 'restore' ? restoreChanges : pendingChanges}
           isPending={save.isPending}
           onCancel={() => setReview(null)}
           onConfirm={confirm}
@@ -272,7 +275,7 @@ function RolePermissions({ personId, role, context, canManage }) {
 
 export function PersonPermissionsTab({ personId, roles, status }) {
   const { usuario } = useAuth();
-  const { permissionCodes } = useMyPermissions();
+  const { permissionCodes, isLoading } = useMyPermissions();
   const [selected, setSelected] = useState(roles[0]);
   const role = roles.includes(selected) ? selected : roles[0];
   const canManage = Boolean(permissionCodes?.has('identity.manage_person_permissions'));
@@ -280,7 +283,9 @@ export function PersonPermissionsTab({ personId, roles, status }) {
   let tabReason = null;
   if (!canManage) tabReason = 'Solo el ADMIN puede cambiar los permisos de una persona.';
   else if (String(usuario?.id) === String(personId)) tabReason = 'No podés cambiar tus propios permisos. Pedíselo a otro ADMIN.';
-  else if (role === 'DIRECTOR') tabReason = 'El rol ADMIN no admite cambios por persona.';
+  else if (role === DIRECTOR_ROLE) tabReason = 'El rol ADMIN no admite cambios por persona.';
+
+  if (isLoading) return <Skeleton className="h-40 w-full" />;
 
   const context = { tabReason, inactive: status !== 'ACTIVE', myCodes: permissionCodes };
 
@@ -291,7 +296,7 @@ export function PersonPermissionsTab({ personId, roles, status }) {
           <b className="text-size-14 text-ink">Permisos como</b>
           <ToggleGroup type="single" variant="outline" value={role} onValueChange={(value) => value && setSelected(value)} aria-label="Permisos como">
             {roles.map((option) => (
-              <ToggleGroupItem key={option} value={option}>{roleName(option)}</ToggleGroupItem>
+              <ToggleGroupItem key={option} value={option}>{roleLabel(option)}</ToggleGroupItem>
             ))}
           </ToggleGroup>
           <InfoTip label="Varios roles">Usa un rol por vez. Los permisos de cada uno no se suman.</InfoTip>

@@ -120,6 +120,32 @@ describe('PersonPermissionsTab', () => {
     expect(calls).toContainEqual({ method: 'DELETE', extensionId: '7' });
   });
 
+  it('grantsAndRemovesTheMenuPermissionTogetherWithItsScreen', async () => {
+    const screenCode = 'document.debt-exception.issue';
+    const menuCode = 'menu.show_debt_exception_certificates';
+    const calls = useScenario([...MANAGER, screenCode, menuCode]);
+    server.use(
+      http.get(`${API}/permissions/catalog`, () =>
+        HttpResponse.json({
+          modules: [
+            { module: 'certificate', permissions: [{ code: screenCode, description: 'Emitir constancias por excepción', sensitive: false }] },
+            { module: 'menu', permissions: [{ code: menuCode, description: 'Ver constancias por excepción en el menú', sensitive: false }] },
+          ],
+        }),
+      ),
+    );
+    const user = userEvent.setup();
+    mount();
+
+    await user.click(await screen.findByRole('button', { name: /Menú/ }));
+    await user.click(screen.getByRole('button', { name: /Certificados de egreso/ }));
+    await user.click(screen.getByRole('switch', { name: 'Emitir constancias por excepción' }));
+    await user.click(screen.getByRole('button', { name: 'Revisar cambios' }));
+    await confirm(user);
+
+    await waitFor(() => expect(calls.map((call) => call.body.permission)).toEqual([screenCode, menuCode]));
+  });
+
   it('restoresTheRolePermissions', async () => {
     const calls = useScenario(MANAGER);
     const user = userEvent.setup();
