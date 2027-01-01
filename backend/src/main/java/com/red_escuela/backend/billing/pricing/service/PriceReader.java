@@ -44,6 +44,15 @@ public class PriceReader {
     }
 
     @Transactional(readOnly = true)
+    public Optional<PriceVersionResolution> findCoursePriceVersionFrozenAtStart(Long courseId, FeeType feeType, LocalDate courseStartDate, LocalDate pricingDate) {
+        LocalDate frozenOn = pricingDate.isBefore(courseStartDate) ? pricingDate : courseStartDate;
+        return findVersionEffectiveOn(OfferingReference.ofCourse(courseId), feeType, frozenOn)
+                .or(() -> priceVersionRepository.findFirstByPriceCourseIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromAscDecidedAtDescIdDesc(
+                        courseId, feeType, RESOLVABLE, pricingDate))
+                .map(PriceVersion::resolution);
+    }
+
+    @Transactional(readOnly = true)
     public Map<Long, PriceVersionResolution> findPriceVersionsEffectiveOn(Collection<Long> offeringIds, boolean programs, FeeType feeType, LocalDate date) {
         if (offeringIds.isEmpty()) {
             return Map.of();
