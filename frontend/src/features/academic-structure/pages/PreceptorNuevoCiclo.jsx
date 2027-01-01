@@ -30,6 +30,7 @@ import {
   isAttendanceRegimeValid,
 } from '@/features/academic-structure/attendanceRegime';
 import { CourseEditionFields } from '@/features/academic-structure/components/CourseEditionFields';
+import { CourseOpeningForm } from '@/features/academic-structure/components/CourseOpeningForm';
 import {
   EMPTY_COURSE_EDITION,
   courseEditionBody,
@@ -120,8 +121,8 @@ function estadoInicial() {
   };
 }
 
-function initialStateFor({ resumedCycle: cycle, courseId }) {
-  if (!cycle) return courseId ? { ...estadoInicial(), tipo: 'curso', cursoId: courseId } : estadoInicial();
+function initialStateFor(cycle) {
+  if (!cycle) return estadoInicial();
   return {
     ...EMPTY_COURSE_EDITION,
     editionCapacity: cycle.capacity ?? null,
@@ -705,8 +706,8 @@ function Paso3Resumen({ state, dispatch }) {
   );
 }
 
-function CycleWizard({ resumedCycle, courseId, onCycleCreated }) {
-  const [state, dispatch] = useReducer(reducer, { resumedCycle, courseId }, initialStateFor);
+function CycleWizard({ resumedCycle, onCycleCreated }) {
+  const [state, dispatch] = useReducer(reducer, resumedCycle, initialStateFor);
 
   return (
     <>
@@ -776,9 +777,9 @@ export function PreceptorNuevoCiclo() {
   return (
     <PageContainer title={initialCourseId ? 'Abrir comisión' : 'Alta de ciclo académico'} back={back}>
       <div className="flex flex-col gap-5">
-        {initialCycleId
-          ? <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />
-          : <CycleWizard resumedCycle={null} courseId={initialCourseId} onCycleCreated={handleCycleCreated} />}
+        {initialCycleId && <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />}
+        {!initialCycleId && initialCourseId && <CourseOpeningForm courseId={initialCourseId} coursePath={back.to} />}
+        {!initialCycleId && !initialCourseId && <CycleWizard resumedCycle={null} onCycleCreated={handleCycleCreated} />}
       </div>
     </PageContainer>
   );
