@@ -32,6 +32,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -53,6 +54,13 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
     private CourseEnrollmentRepository courseEnrollmentRepository;
 
     private record Edition(Course course, Long cycleId) {
+    }
+
+    private final Map<Long, Long> priceVersions = new HashMap<>();
+
+    private Long newMonthlyPriceVersion(Long courseId) {
+        return PriceFixtures.persistPriceVersion(null, courseId, FeeType.MONTHLY_INSTALLMENT, "Curso", ars("80000.00").value(),
+                LocalDate.of(2000, 1, 1), newPersonId());
     }
 
     private Edition approvedEdition() {
@@ -82,8 +90,7 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
 
     private Long installmentsInvoice(CourseEnrollment enrollment, Long accountId, YearMonth from, int months) {
         Long studentId = enrollment.getStudent().getId();
-        Long priceVersionId = PriceFixtures.persistPriceVersion(null, enrollment.courseId(), FeeType.MONTHLY_INSTALLMENT, "Curso " + from,
-                ars("80000.00").value(), LocalDate.of(2000, 1, 1), enrollment.getStudent().getPerson().getId());
+        Long priceVersionId = priceVersions.computeIfAbsent(enrollment.courseId(), this::newMonthlyPriceVersion);
         return inTransaction(() -> {
             Person person = studentRepository.findById(studentId).orElseThrow().getPerson();
             StudentSnapshot snapshot = new StudentSnapshot(person.getName() + " " + person.getLastname(), person.getDni(), "Calle 1");

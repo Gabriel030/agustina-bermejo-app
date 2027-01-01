@@ -234,4 +234,55 @@ describe('CourseSheetPage edition actions', () => {
     expect(item).toHaveAttribute('aria-disabled', 'true');
     expect(item).toHaveTextContent('La cierra Dirección o Subdirección.');
   });
+
+  it('suspends the course only after showing the changes for the given reason', async () => {
+    const requests = await openMoreActions(anEdition());
+    server.use(
+      http.get(`${API}/academic-offering-cycles/3/suspension-preview`, () => HttpResponse.json({
+        enrolledStudents: 2,
+        waitlistedStudents: 1,
+        billingEnabled: true,
+        installmentsToCancel: 4,
+        amountToCancel: { amount: 320000, currency: 'ARS' },
+        studentsWithCredit: 1,
+        amountToCredit: { amount: 240000, currency: 'ARS' },
+        blockedInvoices: 0,
+      })),
+      http.post(`${API}/academic-offering-cycles/3/suspend`, async ({ request }) => {
+        requests.push({ body: await request.json() });
+        return HttpResponse.json(anEdition({ status: 'SUSPENDED' }));
+      }),
+    );
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Suspender comisión' }));
+    await userEvent.type(screen.getByLabelText('Motivo'), 'Sin docente');
+    await userEvent.click(screen.getByRole('button', { name: 'Revisar' }));
+
+    const credit = await screen.findByRole('group', { name: 'Saldo a favor (1 alumno)' });
+    expect(credit).toHaveTextContent('240.000');
+    expect(requests).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Suspender comisión' }));
+
+    await waitFor(() => expect(requests).toEqual([{ body: { reason: 'Sin docente' } }]));
+  });
+
+  it('keeps the confirmation disabled while an untaught installment needs to be resolved', async () => {
+    await openMoreActions(anEdition());
+    server.use(http.get(`${API}/academic-offering-cycles/3/suspension-preview`, () => HttpResponse.json({
+      enrolledStudents: 1,
+      waitlistedStudents: 0,
+      billingEnabled: true,
+      installmentsToCancel: 0,
+      amountToCancel: { amount: 0, currency: 'ARS' },
+      studentsWithCredit: 0,
+      amountToCredit: { amount: 0, currency: 'ARS' },
+      blockedInvoices: 1,
+    })));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Suspender comisión' }));
+    await userEvent.type(screen.getByLabelText('Motivo'), 'Sin docente');
+    await userEvent.click(screen.getByRole('button', { name: 'Revisar' }));
+
+    expect(await screen.findByRole('link', { name: 'Resolvelas en Aprobaciones' })).toHaveAttribute('href', '/aprobaciones/facturacion');
+    expect(screen.getByRole('button', { name: 'Suspender comisión' })).toBeDisabled();
+  });
 });

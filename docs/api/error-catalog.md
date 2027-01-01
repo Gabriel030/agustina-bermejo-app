@@ -362,6 +362,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
 | `BILLING_RECIPIENT_MINOR_NOT_ALLOWED` | no | `BillingRecipientMinorNotAllowedException` | billing |
 | `COURSE_EDITION_DATES_REQUIRE_DIRECTION` | no | `CourseEditionDatesRequireDirectionException` | academicstructure |
+| `COURSE_SUSPENSION_REQUIRES_DIRECTION` | no | `CourseSuspensionRequiresDirectionException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
 | `DISCOUNT_OFFER_ABOVE_APPROVAL_THRESHOLD` | no | `DiscountOfferAboveApprovalThresholdException` | crm |
 | `DISCOUNT_OFFER_SELF_APPROVAL` | no | `DiscountOfferSelfApprovalException` | crm |
@@ -629,6 +630,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
 | `COURSE_REGISTRATION_ALREADY_CLOSED` | no | `CourseRegistrationAlreadyClosedException` | academicstructure |
+| `COURSE_SUSPENSION_BLOCKED` | no | `CourseSuspensionBlockedException` | academicstructure |
+| `COURSE_SUSPENSION_NOT_AVAILABLE` | no | `CourseSuspensionNotAvailableException` | academicstructure |
 | `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |
 | `COURSE_WITHDRAWAL_ALREADY_REQUESTED` | no | `CourseWithdrawalAlreadyRequestedException` | enrollment |
 | `COURSE_WITHDRAWAL_NOT_REQUESTABLE` | no | `CourseWithdrawalNotRequestableException` | enrollment |
@@ -1230,6 +1233,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/academic-offering-cycles/{id}/close-registration` | `AcademicOfferingCycleController#closeCourseRegistration` |
 | POST | `/academic-offering-cycles/{id}/sections` | `AcademicOfferingCycleController#createSection` |
 | POST | `/academic-offering-cycles/{id}/submit` | `AcademicOfferingCycleController#submit` |
+| POST | `/academic-offering-cycles/{id}/suspend` | `CourseSuspensionController#suspendCourseEdition` |
 | POST | `/academic-resolutions` | `AcademicResolutionController#create` |
 | POST | `/announcements/{id}/publish` | `AnnouncementController#publish` |
 | POST | `/annual-upfront-terms/versions` | `AnnualUpfrontTermsController#publishNewTermsVersion` |
