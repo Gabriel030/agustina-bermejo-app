@@ -16,8 +16,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class PersonPermissionTargetResolver {
 
-    private static final String TOP_ROLE = "DIRECTOR";
-
     private final PersonRepository personRepository;
     private final RoleRepository roleRepository;
     private final StaffRecordAccessChecker staffRecordAccessChecker;
@@ -55,7 +53,7 @@ public class PersonPermissionTargetResolver {
 
     public Role findEditableRole(Person person, String roleName) {
         Role role = roleRepository.findByName(roleName).orElseThrow(() -> new UnknownPermissionRoleException(roleName));
-        if (TOP_ROLE.equals(role.getName()) || !role.isAssignableStaff()) {
+        if (PermissionGridRoles.DIRECTOR.equals(role.getName()) || !role.isAssignableStaff()) {
             throw new PersonPermissionRoleNotExtendableException(roleName);
         }
         staffRoleAssignmentPolicy.requireManagedRole(role.getName());

@@ -14,7 +14,7 @@ public class PersonPermissionExpiryScheduler {
     }
 
     @Scheduled(cron = "0 */15 * * * *", zone = "${app.timezone}")
-    @SchedulerLock(name = "PersonPermissionExpiryJob", lockAtMostFor = "PT10M", lockAtLeastFor = "PT1M")
+    @SchedulerLock(name = "PersonPermissionExpiryJob", lockAtMostFor = "PT20M", lockAtLeastFor = "PT1M")
     public void run() {
         expiryJob.archiveExpiredExtensions();
     }

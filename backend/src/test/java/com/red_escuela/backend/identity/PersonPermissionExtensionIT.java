@@ -75,9 +75,9 @@ class PersonPermissionExtensionIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void givenARevokedExtensionWithoutWhoRevokedIt_whenSaving_thenItFails() {
+    void givenARevokerWithoutARevocationDate_whenSaving_thenItFails() {
         PersonPermissionExtension inconsistent = extension(PersonPermissionEffect.ADDED, null);
-        inconsistent.setRevokedAt(LocalDateTime.now());
+        inconsistent.setRevokedBy(grantorId);
 
         assertThatThrownBy(() -> repository.saveAndFlush(inconsistent)).isInstanceOf(DataIntegrityViolationException.class);
     }
