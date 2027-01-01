@@ -12,6 +12,7 @@ import { Paginador } from '@/components/Paginador';
 import { Button } from '@/components/ui/button';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useHelpTasks } from '@/features/help/hooks/useHelpTasks';
+import { RoleName } from '@/components/RoleName';
 import { HELP_ROLE_LABELS } from '@/features/help/lib/helpTasks';
 import { canSeeReleaseNotes } from '@/features/release-notes/lib/releaseNotesAccess';
 import { ReleaseNotesLoading } from '@/features/release-notes/components/ReleaseNotesLoading';
@@ -179,7 +180,7 @@ export function ReleaseNotesPage() {
 
   return (
     <PageContainer title="Novedades" description="Lo que cambió en el sistema, versión por versión.">
-      <Notice icon={Info}>Ves solo las novedades que aplican a tu rol ({HELP_ROLE_LABELS[roleBase] ?? roleBase}).</Notice>
+      <Notice icon={Info}>Ves solo las novedades que aplican a tu rol ({HELP_ROLE_LABELS[roleBase] ?? <RoleName code={roleBase.toUpperCase()} />}).</Notice>
       {notes.isError ? (
         <LoadErrorState resource="las novedades" onRetry={notes.retry} />
       ) : !notes.isLoaded ? (

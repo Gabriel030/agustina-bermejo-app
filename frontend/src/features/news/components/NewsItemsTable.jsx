@@ -5,9 +5,15 @@ import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
 import { STANDARD_PAGE_SIZE } from '@/lib/pagination';
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { NewsItemActionsMenu } from '@/features/news/components/NewsItemActionsMenu';
 import { NewsItemStatusButton } from '@/features/news/components/NewsItemStatusButton';
 import { audienceLabelOf, formatEditedAt, linkLabelOf, statusPillOf, validityLabelOf } from '@/features/news/lib/newsItems';
+
+function AudienceLabel({ item }) {
+  const { customRoles } = useRoleCatalog();
+  return <span className="text-size-13 text-ink-soft">{audienceLabelOf(item, customRoles)}</span>;
+}
 
 function buildColumns({ onOpen, onMove, canReorder }) {
   return [
@@ -66,7 +72,7 @@ function buildColumns({ onOpen, onMove, canReorder }) {
       header: 'Público',
       accessorFn: (item) => audienceLabelOf(item),
       enableColumnFilter: false,
-      cell: ({ row }) => <span className="text-size-13 text-ink-soft">{audienceLabelOf(row.original)}</span>,
+      cell: ({ row }) => <AudienceLabel item={row.original} />,
     },
     {
       id: 'link',
