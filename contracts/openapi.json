@@ -7001,6 +7001,94 @@
         "required" : [ "amount", "courseId", "installmentPeriods", "requiresPayment" ],
         "type" : "object"
       },
+      "CourseEditionPriceChangeRequest" : {
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "changeReason" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "editionIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "increase" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "changeReason", "editionIds" ],
+        "type" : "object"
+      },
+      "CourseEditionPriceChangeResponse" : {
+        "properties" : {
+          "authorizationRequestId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "versions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PriceVersionResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "versions" ],
+        "type" : "object"
+      },
+      "CourseEditionPricePreviewRequest" : {
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "increase" : {
+            "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "CourseEditionPriceQuoteResponse" : {
+        "properties" : {
+          "blockedBy" : {
+            "enum" : [ "STARTED", "PENDING_APPROVAL", "NO_CURRENT_PRICE", null ],
+            "type" : [ "string", "null" ]
+          },
+          "currentAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "difference" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "editionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "newAmount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "priceId" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "startDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "editionId" ],
+        "type" : "object"
+      },
       "CourseEnrollmentApplicationResponse" : {
         "properties" : {
           "academicOfferingCycleId" : {
@@ -45683,7 +45771,7 @@
           "required" : false,
           "schema" : {
             "items" : {
-              "enum" : [ "CREATE_LATE_PAYMENT_SETTINGS", "ISSUE_INVOICE", "APPROVE_DRAFT_INVOICES", "CHANGE_BILLING_CONFIGURATION", "CANCEL_CONFIGURATION_VERSION", "ALLOCATE_ACCOUNT_CREDIT", "ISSUE_CREDIT_NOTE", "ISSUE_LATE_FEE_DEBIT_NOTE", "ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE", "CANCEL_INVOICE", "CANCEL_INVOICES_AFTER_WITHDRAWAL", "REGISTER_PAYMENT", "CREATE_DISCOUNT_DEFINITION", "CLOSE_DISCOUNT_DEFINITION", "GRANT_STUDENT_DISCOUNT", "REVOKE_STUDENT_DISCOUNT", "ACQUIRE_COHORT_PROMOTION", "REGISTER_GATEWAY_PAYMENT", "APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT", "SUBMIT_BANK_TRANSFER_RECEIPT", "APPROVE_PENDING_BANK_TRANSFER_PAYMENT", "REJECT_PENDING_BANK_TRANSFER_PAYMENT", "REVOKE_BANK_TRANSFER_APPROVAL", "REGISTER_CHARGEBACK", "REVERSE_CHARGEBACK", "ISSUE_REFUND", "COMPLETE_REFUND", "FAIL_REFUND", "CHANGE_PRICE", "CANCEL_PRICE_VERSION", "REQUEST_ANNUAL_UPFRONT", "DISCARD_ANNUAL_UPFRONT_REQUEST", "REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT", "CHANGE_ENROLLMENT_BILLING_TEMPLATE", "GRANT_ENROLLMENT_FEE_EXEMPTION", "REVOKE_ENROLLMENT_FEE_EXEMPTION", "GRANT_DEBT_BLOCK_EXCEPTION", "CANCEL_MONTHLY_RUN_INVOICES", "UNDO_ACCOUNT_CREDIT_ALLOCATION" ],
+              "enum" : [ "CREATE_LATE_PAYMENT_SETTINGS", "ISSUE_INVOICE", "APPROVE_DRAFT_INVOICES", "CHANGE_BILLING_CONFIGURATION", "CANCEL_CONFIGURATION_VERSION", "ALLOCATE_ACCOUNT_CREDIT", "ISSUE_CREDIT_NOTE", "ISSUE_LATE_FEE_DEBIT_NOTE", "ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE", "CANCEL_INVOICE", "CANCEL_INVOICES_AFTER_WITHDRAWAL", "REGISTER_PAYMENT", "CREATE_DISCOUNT_DEFINITION", "CLOSE_DISCOUNT_DEFINITION", "GRANT_STUDENT_DISCOUNT", "REVOKE_STUDENT_DISCOUNT", "ACQUIRE_COHORT_PROMOTION", "REGISTER_GATEWAY_PAYMENT", "APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT", "SUBMIT_BANK_TRANSFER_RECEIPT", "APPROVE_PENDING_BANK_TRANSFER_PAYMENT", "REJECT_PENDING_BANK_TRANSFER_PAYMENT", "REVOKE_BANK_TRANSFER_APPROVAL", "REGISTER_CHARGEBACK", "REVERSE_CHARGEBACK", "ISSUE_REFUND", "COMPLETE_REFUND", "FAIL_REFUND", "CHANGE_PRICE", "CANCEL_PRICE_VERSION", "REQUEST_ANNUAL_UPFRONT", "DISCARD_ANNUAL_UPFRONT_REQUEST", "REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT", "CHANGE_ENROLLMENT_BILLING_TEMPLATE", "GRANT_ENROLLMENT_FEE_EXEMPTION", "REVOKE_ENROLLMENT_FEE_EXEMPTION", "GRANT_DEBT_BLOCK_EXCEPTION", "CANCEL_MONTHLY_RUN_INVOICES", "UNDO_ACCOUNT_CREDIT_ALLOCATION", "CHANGE_COURSE_EDITION_PRICES" ],
               "type" : "string"
             },
             "type" : "array",
@@ -80398,6 +80486,333 @@
           }
         },
         "tags" : [ "offering-price-status-controller" ]
+      }
+    },
+    "/courses/{courseId}/edition-prices/changes" : {
+      "post" : {
+        "operationId" : "CourseEditionPrice_changeCourseEditionPrices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "courseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CourseEditionPriceChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CourseEditionPriceChangeResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CourseEditionPriceChangeResponse"
+                }
+              }
+            },
+            "description" : "Accepted"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "course-edition-price-controller" ]
+      }
+    },
+    "/courses/{courseId}/edition-prices/preview" : {
+      "post" : {
+        "operationId" : "CourseEditionPrice_previewCourseEditionPrices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "courseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CourseEditionPricePreviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CourseEditionPriceQuoteResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "course-edition-price-controller" ]
       }
     },
     "/courses/{id}" : {

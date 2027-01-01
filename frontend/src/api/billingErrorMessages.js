@@ -202,6 +202,8 @@ export const BILLING_ERROR_MESSAGES = {
   PROPOSAL_ALREADY_OPEN: 'Ya hay una propuesta abierta.',
   PROPOSAL_EXPIRED: 'La propuesta venció.',
   PROPOSAL_NO_LONGER_OPEN: 'La propuesta ya no está abierta.',
+  COURSE_EDITION_PRICE_NOT_CHANGEABLE: 'Alguna de las comisiones elegidas no se puede cambiar. Revisá la vista previa.',
+  COURSE_EDITION_WITH_OWN_PRICE: 'La comisión tiene precio propio con historial y no se puede borrar.',
   RECEIPT_INVOICE_NOT_PAYABLE: 'Una de las facturas del comprobante ya no se puede pagar.',
   RECEIPT_MUST_COVER_OLDEST_INVOICES_FIRST: 'El comprobante tiene que cubrir primero las facturas más antiguas.',
   RECEIPT_TRANSFER_DATE_MISMATCH: 'La fecha de la transferencia no coincide con la del comprobante.',

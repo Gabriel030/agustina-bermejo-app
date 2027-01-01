@@ -12,6 +12,11 @@ import java.util.List;
 public class PriceOperationHandlersConfiguration {
 
     @Bean
+    public OperationPreHandlers changeCourseEditionPricesPreHandlers(DirectorAuthorizationHandler directorAuthorizationHandler) {
+        return new OperationPreHandlers(BillingOperationType.CHANGE_COURSE_EDITION_PRICES, List.of(directorAuthorizationHandler));
+    }
+
+    @Bean
     public OperationPreHandlers changePricePreHandlers(DirectorAuthorizationHandler directorAuthorizationHandler) {
         return new OperationPreHandlers(BillingOperationType.CHANGE_PRICE, List.of(directorAuthorizationHandler));
     }

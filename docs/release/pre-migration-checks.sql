@@ -1483,6 +1483,11 @@ where a.course_enrollment_id is null and a.cancelled_at is null
 order by a.id;
 \endif
 
+select :current_version < 801 as run_block \gset
+\if :run_block
+\echo [V801] Solo amplia el CHECK de authorization_request.operation_type con CHANGE_COURSE_EDITION_PRICES: no hay filas previas que puedan hacer fallar la migracion.
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
@@ -1568,7 +1573,9 @@ order by a.instructor_id, a.slot_id;
 
 \echo [V721/V722/V723] feedback_submission.outbox_message_id y feedback_attachment.uploaded_at son columnas nuevas nullables, y platform_feedback y platform_feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de platform_feedback.status esta en la lista de enums de arriba.
 \echo [V757] plan_transition_batch gana columnas de devolucion nulas, se amplia ck_audit_log_action con cinco acciones del pase de plan y se actualiza la descripcion de academicstructure.resolution_apply: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
-\echo [V758] enrollment_plan_transition y enrollment_plan_transition_item son tablas nuevas, el backfill IMPORT_BACKFILL solo inserta filas y se amplian los CHECK de audit_log.action y notification.type: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo.select :current_version < 799 as run_block \gset
+\echo [V758] enrollment_plan_transition y enrollment_plan_transition_item son tablas nuevas, el backfill IMPORT_BACKFILL solo inserta filas y se amplian los CHECK de audit_log.action y notification.type: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo.
+
+select :current_version < 799 as run_block \gset
 \if :run_block
 \echo
 \echo [V799] Inscripciones a curso sin precio de cuota para fijar (no aborta: quedan sin precio pactado y se cobra el vigente):
