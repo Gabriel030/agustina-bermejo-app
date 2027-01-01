@@ -7,7 +7,7 @@ import com.red_escuela.backend.academicstructure.domain.SectionShift;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
-import com.red_escuela.backend.academicstructure.entity.Term;
+import com.red_escuela.backend.academicstructure.api.TermPeriodView;
 import com.red_escuela.backend.academicstructure.exception.ClassroomNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.InstructorScheduleConflictException;
 import com.red_escuela.backend.academicstructure.exception.SectionCapacityExceedsClassroomException;
@@ -48,9 +48,9 @@ public class SectionModificationConflictDetector {
     }
 
     public List<SectionModificationConflict> detectForSlot(SubjectSection section, List<ScheduleSlotRequest> slots, int index, Set<Long> currentSlotIds) {
-        return detect(new Target(section.getShift(), section.getCapacity(), section.getTerm(),
+        return detect(new Target(section.getShift(), section.getCapacity(), SchedulePeriods.of(section),
                 (slot, ignored) -> conflictChecker.findSectionInstructorsOccupations(
-                        section.getTerm(), section.getId(), slot.dayOfWeek(), slot.startTime(), slot.endTime(), ignored)),
+                        SchedulePeriods.of(section), section.getId(), slot.dayOfWeek(), slot.startTime(), slot.endTime(), ignored)),
                 slots, index, currentSlotIds);
     }
 
@@ -63,13 +63,13 @@ public class SectionModificationConflictDetector {
     }
 
     public List<SectionModificationConflict> detectForSlot(CourseSubjectSection section, List<ScheduleSlotRequest> slots, int index, Set<Long> currentSlotIds) {
-        return detect(new Target(section.getShift(), section.getCapacity(), section.getTerm(),
+        return detect(new Target(section.getShift(), section.getCapacity(), SchedulePeriods.of(section),
                 (slot, ignored) -> conflictChecker.findCourseSectionInstructorsOccupations(
-                        section.getTerm(), section.getId(), slot.dayOfWeek(), slot.startTime(), slot.endTime(), ignored)),
+                        SchedulePeriods.of(section), section.getId(), slot.dayOfWeek(), slot.startTime(), slot.endTime(), ignored)),
                 slots, index, currentSlotIds);
     }
 
-    private record Target(SectionShift shift, Integer capacity, Term term,
+    private record Target(SectionShift shift, Integer capacity, TermPeriodView period,
                           BiFunction<ScheduleSlotRequest, Set<Long>, List<InstructorOccupation>> instructorOccupations) {}
 
     private List<SectionModificationConflict> detect(Target section, List<ScheduleSlotRequest> slots, int index, Set<Long> currentSlotIds) {
@@ -89,7 +89,7 @@ public class SectionModificationConflictDetector {
                     () -> new SectionCapacityExceedsClassroomException(classroom.getId(), classroom.getCapacity(), section.capacity())));
         }
         conflictChecker.findClassroomOccupyingSlotsIgnoring(
-                        section.term(), slot.classroomId(), slot.dayOfWeek(), slot.startTime(), slot.endTime(), currentSlotIds)
+                        section.period(), slot.classroomId(), slot.dayOfWeek(), slot.startTime(), slot.endTime(), currentSlotIds)
                 .stream().findFirst()
                 .ifPresent(occupying -> conflicts.add(conflict(index, SectionModificationConflictType.CLASSROOM_OCCUPIED, label(occupying),
                         () -> new SectionScheduleConflictException(slot.classroomId(), slot.dayOfWeek(), slot.startTime(), slot.endTime()))));

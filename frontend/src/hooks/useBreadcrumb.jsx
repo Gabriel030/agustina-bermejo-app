@@ -5,7 +5,7 @@ import { useConfiguracionComision, useConfiguracionComisionStaff } from '@/featu
 import { useLegajoAlumno } from '@/features/identity/hooks/useLegajoAlumno';
 import { useLegajoPersonal } from '@/features/identity/hooks/useLegajoPersonal';
 import { Skeleton } from '@/components/Skeleton';
-import { ROLE_ROUTES, SHARED_ROUTES } from '@/routes/featureRoutes';
+import { ROLE_ROUTES, SHARED_ROUTES, foreignStaffRoutesFor } from '@/routes/featureRoutes';
 import { procedureOf } from '@/features/graduation/procedures/lib/procedures';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { STAFF_ROLE_BASES, appPath, rolePrefix } from '@/lib/appPaths';
@@ -39,6 +39,8 @@ function declaredTrail(pathname, activeRoleBase) {
         .filter((role) => (STAFF_ROLE_BASES.includes(role) ? role === activeRoleBase : true))
         .map((role) => ({ path: appPath(role, route.path), trail: route.trail, base: `${rolePrefix(role)}/` })),
     ),
+    ...ROLE_ROUTES.filter((route) => foreignStaffRoutesFor(activeRoleBase, route.path).includes(route))
+      .map((route) => ({ path: appPath(activeRoleBase, route.path), trail: route.trail, base: '/' })),
     ...SHARED_ROUTES.map((route) => ({ path: route.path, trail: route.trail, base: '/' })),
   ];
   const match = matchRoutes(routes, pathname)?.at(-1);

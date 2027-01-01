@@ -83,7 +83,7 @@ function PermissionsGrid({ catalog, grid }) {
     setTab('grid');
   };
   const clearPersonFilter = () => setSearchParams({});
-  const personRoleChanged = person ? draft.changes.some((change) => person.roles.includes(change.role)) : false;
+  const changedPersonRoles = person ? person.roles.filter((role) => draft.changes.some((change) => change.role === role)) : [];
 
   const visibleModules = catalog.modules
     .filter((module) => !moduleFilter || module.module === moduleFilter)
@@ -154,7 +154,9 @@ function PermissionsGrid({ catalog, grid }) {
         </Notice>
       )}
       {person && <PersonFilterBanner person={person} editable={editable} onChangeRole={setRoleChangeTarget} onClearFilter={clearPersonFilter} />}
-      {person && personRoleChanged && <AffectedPeopleNotice roleId={person.roles[0]} people={staffByRole.get(person.roles[0]) ?? []} />}
+      {changedPersonRoles.map((role) => (
+        <AffectedPeopleNotice key={role} roleId={role} people={staffByRole.get(role) ?? []} />
+      ))}
       <PermissionToolbar
         modules={catalog.modules}
         query={query}
@@ -193,7 +195,7 @@ function PermissionsGrid({ catalog, grid }) {
               editable={editable}
               onToggleOpen={() => toggleOpen(module.module)}
               draft={draft}
-              personRole={person?.roles[0]}
+              personRoles={person?.roles}
             />
           ))
         ) : (

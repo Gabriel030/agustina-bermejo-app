@@ -10,7 +10,7 @@ import com.red_escuela.backend.academicstructure.entity.Classroom;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
-import com.red_escuela.backend.academicstructure.entity.Term;
+import com.red_escuela.backend.academicstructure.api.TermPeriodView;
 import com.red_escuela.backend.academicstructure.exception.ClassroomNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.CourseSubjectNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
@@ -148,11 +148,11 @@ public class CreateCycleSectionTransaction {
         return saved.getId();
     }
 
-    private Classroom availableClassroom(Term term, ScheduleSlotRequest slotReq, Integer capacity) {
+    private Classroom availableClassroom(TermPeriodView period, ScheduleSlotRequest slotReq, Integer capacity) {
         var classroom = classroomRepository.findById(slotReq.classroomId())
                 .orElseThrow(() -> new ClassroomNotFoundException(slotReq.classroomId()));
         classroom.ensureCanHost(capacity);
-        conflictChecker.checkClassroomAvailability(term, slotReq.classroomId(), slotReq.dayOfWeek(), slotReq.startTime(), slotReq.endTime());
+        conflictChecker.checkClassroomAvailability(period, slotReq.classroomId(), slotReq.dayOfWeek(), slotReq.startTime(), slotReq.endTime());
         return classroom;
     }
 
@@ -160,7 +160,7 @@ public class CreateCycleSectionTransaction {
         if (slots == null) return;
         for (var slotReq : slots) {
             shiftSlotGuard.ensureInsideShift(shift, slotReq.startTime(), slotReq.endTime());
-            var classroom = availableClassroom(section.getTerm(), slotReq, capacity);
+            var classroom = availableClassroom(SchedulePeriods.of(section), slotReq, capacity);
             var slot = new SectionScheduleSlot();
             slot.setSubjectSection(section);
             slot.setClassroom(classroom);
@@ -175,7 +175,7 @@ public class CreateCycleSectionTransaction {
         if (slots == null) return;
         for (var slotReq : slots) {
             shiftSlotGuard.ensureInsideShift(shift, slotReq.startTime(), slotReq.endTime());
-            var classroom = availableClassroom(section.getTerm(), slotReq, capacity);
+            var classroom = availableClassroom(SchedulePeriods.of(section), slotReq, capacity);
             var slot = new SectionScheduleSlot();
             slot.setCourseSection(section);
             slot.setClassroom(classroom);

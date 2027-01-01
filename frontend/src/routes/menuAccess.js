@@ -30,7 +30,7 @@ export function visibleMenuItems(role, items, { billingEnabled = true, crmEnable
     const slug = slugOf(role, item);
     if (permissionCodes != null && item.menuPermission && !permissionCodes.has(item.menuPermission)) return false;
     if (slug === null) return true;
-    if (!hasRealScreen(role, slug)) return false;
+    if (!hasRealScreen(role, slug) && !isScreenGranted(role, slug, permissionCodes)) return false;
     if (permissionCodes != null && !isScreenGranted(role, slug, permissionCodes)) return false;
     if (!billingEnabled && isBillingPath(role, slug)) return false;
     return crmEnabled || !isCrmPath(role, slug);

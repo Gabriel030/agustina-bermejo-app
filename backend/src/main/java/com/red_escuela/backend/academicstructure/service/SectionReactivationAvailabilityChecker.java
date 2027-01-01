@@ -3,11 +3,14 @@ package com.red_escuela.backend.academicstructure.service;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
-import com.red_escuela.backend.academicstructure.entity.Term;
+import com.red_escuela.backend.academicstructure.api.TermPeriodView;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.repository.ClassroomRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionInstructorRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionInstructorRepository;
+import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -37,23 +40,36 @@ public class SectionReactivationAvailabilityChecker {
 
     public void checkSubjectSectionCanBeReactivated(SubjectSection section) {
         List<SectionScheduleSlot> slots = slotRepository.findBySubjectSectionId(section.getId());
-        checkClassroomsAvailability(section.getTerm(), slots);
+        checkClassroomsAvailability(SchedulePeriods.of(section), slots);
         List<Long> instructorIds = subjectInstructorRepository.findBySectionId(section.getId()).stream()
                 .map(link -> link.getInstructor().getId())
                 .toList();
-        checkInstructorsAvailability(section.getTerm(), instructorIds, slots);
+        checkInstructorsAvailability(SchedulePeriods.of(section), instructorIds, slots);
     }
 
     public void checkCourseSectionCanBeReactivated(CourseSubjectSection section) {
+        checkCourseSectionFitsPeriod(section, SchedulePeriods.of(section));
+    }
+
+    public void checkOccupyingCourseSectionsFitPeriod(AcademicOfferingCycle cycle, List<CourseSubjectSection> sections,
+                                                      TermPeriodView period) {
+        boolean cycleReservesSlots = cycle.getStatus() == AcademicOfferingCycleStatus.DRAFT
+                || cycle.getStatus() == AcademicOfferingCycleStatus.PENDING_APPROVAL;
+        sections.stream()
+                .filter(section -> cycleReservesSlots || section.getStatus() == StatusType.ACTIVE)
+                .forEach(section -> checkCourseSectionFitsPeriod(section, period));
+    }
+
+    private void checkCourseSectionFitsPeriod(CourseSubjectSection section, TermPeriodView period) {
         List<SectionScheduleSlot> slots = slotRepository.findByCourseSectionId(section.getId());
-        checkClassroomsAvailability(section.getTerm(), slots);
+        checkClassroomsAvailability(period, slots);
         List<Long> instructorIds = courseInstructorRepository.findBySectionId(section.getId()).stream()
                 .map(link -> link.getInstructor().getId())
                 .toList();
-        checkInstructorsAvailability(section.getTerm(), instructorIds, slots);
+        checkInstructorsAvailability(period, instructorIds, slots);
     }
 
-    private void checkClassroomsAvailability(Term term, List<SectionScheduleSlot> slots) {
+    private void checkClassroomsAvailability(TermPeriodView period, List<SectionScheduleSlot> slots) {
         if (slots.isEmpty()) {
             return;
         }
@@ -63,13 +79,13 @@ public class SectionReactivationAvailabilityChecker {
         Set<Long> ownSlotIds = slots.stream().map(SectionScheduleSlot::getId).collect(Collectors.toSet());
         for (SectionScheduleSlot slot : slots) {
             conflictChecker.checkClassroomAvailabilityIgnoringSlots(
-                    term, slot.getClassroom().getId(), slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime(), ownSlotIds);
+                    period, slot.getClassroom().getId(), slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime(), ownSlotIds);
         }
     }
 
-    private void checkInstructorsAvailability(Term term, List<Long> instructorIds, List<SectionScheduleSlot> slots) {
+    private void checkInstructorsAvailability(TermPeriodView period, List<Long> instructorIds, List<SectionScheduleSlot> slots) {
         for (Long instructorId : instructorIds) {
-            conflictChecker.checkInstructorAvailability(term, instructorId, slots);
+            conflictChecker.checkInstructorAvailability(period, instructorId, slots);
         }
     }
 }

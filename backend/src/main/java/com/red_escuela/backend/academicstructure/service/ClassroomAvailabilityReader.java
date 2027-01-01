@@ -50,7 +50,7 @@ public class ClassroomAvailabilityReader {
     @Transactional(readOnly = true)
     public List<ClassroomAvailabilityResponse> readAvailability(Long termId, DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime, Integer seats) {
         Term term = termFinder.findOrThrow(termId);
-        Set<Long> occupiedIds = conflictChecker.occupiedClassroomIds(term, dayOfWeek, startTime, endTime);
+        Set<Long> occupiedIds = conflictChecker.occupiedClassroomIds(SchedulePeriods.of(term), dayOfWeek, startTime, endTime);
         Map<Long, ClassroomSlotOccupancyResponse> occupants = mostRelevantOccupants(term, dayOfWeek, startTime, endTime);
         return classroomRepository.findByStatus(StatusType.ACTIVE)
                 .stream()
@@ -59,8 +59,10 @@ public class ClassroomAvailabilityReader {
     }
 
     private Map<Long, ClassroomSlotOccupancyResponse> mostRelevantOccupants(Term term, DayOfWeek dayOfWeek, LocalTime startTime, LocalTime endTime) {
+        var windowStart = term.getStartDate().minusDays(INFORMATIVE_WINDOW_DAYS);
+        var windowEnd = term.getEndDate().plusDays(INFORMATIVE_WINDOW_DAYS);
         List<SectionScheduleSlot> slots = slotRepository.findOccupantSlotsInWindow(
-                term.getStartDate().minusDays(INFORMATIVE_WINDOW_DAYS), term.getEndDate().plusDays(INFORMATIVE_WINDOW_DAYS),
+                windowStart, windowEnd, windowStart.toLocalDate(), windowEnd.toLocalDate(),
                 dayOfWeek, startTime, endTime);
         Map<Long, ClassroomSlotOccupancyResponse> byClassroom = new HashMap<>();
         for (SectionScheduleSlot slot : slots) {

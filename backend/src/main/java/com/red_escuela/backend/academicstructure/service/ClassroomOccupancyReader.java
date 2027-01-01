@@ -46,7 +46,8 @@ public class ClassroomOccupancyReader {
         if (rangeEnd.isBefore(rangeStart) || ChronoUnit.DAYS.between(rangeStart, rangeEnd) > MAX_RANGE_DAYS) {
             throw new InvalidDateRangeException(rangeStart, rangeEnd);
         }
-        var slots = slotRepository.findClassroomSlotsInWindow(classroomId, rangeStart.atStartOfDay(), rangeEnd.plusDays(1).atStartOfDay().minusNanos(1))
+        var slots = slotRepository.findClassroomSlotsInWindow(classroomId, rangeStart.atStartOfDay(), rangeEnd.plusDays(1).atStartOfDay().minusNanos(1),
+                        rangeStart, rangeEnd)
                 .stream()
                 .map(slot -> occupancyAssembler.assemble(slot, term))
                 .sorted(Comparator.comparing(ClassroomSlotOccupancyResponse::dayOfWeek).thenComparing(ClassroomSlotOccupancyResponse::startTime))

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.api.TermPeriodView;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.academicstructure.dto.ModifySectionRequest;
 import com.red_escuela.backend.academicstructure.dto.ScheduleSlotRequest;
@@ -190,7 +191,7 @@ class SectionModificationSpecialistsTest {
         requester().requestModification(SECTION_ID, new ModifySectionRequest(List.of(slotRequest(LocalTime.of(18, 0), LocalTime.of(22, 0)))));
 
         verify(conflictChecker).findClassroomOccupyingSlotsIgnoring(
-                term, CLASSROOM_ID, DayOfWeek.MONDAY, LocalTime.of(18, 0), LocalTime.of(22, 0), Set.of(99L));
+                period(), CLASSROOM_ID, DayOfWeek.MONDAY, LocalTime.of(18, 0), LocalTime.of(22, 0), Set.of(99L));
     }
 
     @Test
@@ -337,7 +338,7 @@ class SectionModificationSpecialistsTest {
 
         approver().approveModification(SECTION_ID);
 
-        verify(conflictChecker).checkClassroomAvailabilityIgnoringSlots(term, CLASSROOM_ID, DayOfWeek.TUESDAY, LocalTime.of(10, 0), LocalTime.of(12, 0), Set.of(5L));
+        verify(conflictChecker).checkClassroomAvailabilityIgnoringSlots(period(), CLASSROOM_ID, DayOfWeek.TUESDAY, LocalTime.of(10, 0), LocalTime.of(12, 0), Set.of(5L));
         verify(slotRepository).deleteAll(List.of(oldSlot));
         var saved = ArgumentCaptor.forClass(SectionScheduleSlot.class);
         verify(slotRepository).saveAndFlush(saved.capture());
@@ -404,5 +405,9 @@ class SectionModificationSpecialistsTest {
 
         assertThatThrownBy(() -> proposal.reject("late", NOW)).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> proposal.approve(NOW)).isInstanceOf(IllegalStateException.class);
+    }
+
+    private TermPeriodView period() {
+        return new TermPeriodView(term.getId(), term.getStartDate(), term.getEndDate());
     }
 }
