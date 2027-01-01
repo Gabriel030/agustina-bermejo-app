@@ -6,6 +6,12 @@ import { PageTitle } from '@/components/PageTitle';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast-store';
+import { describeError } from '@/api/describeError';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { TablaAvisos } from '../components/TablaAvisos';
+import { useEliminarAviso } from '../hooks/useEliminarAviso';
 import { EmptyState } from '@/components/EmptyState';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -102,6 +108,22 @@ export function StaffSectionAnnouncements() {
   const { sectionType, sectionLabel, announcementsPath, breadcrumb } = useStaffSectionContext(cycleId, sectionId);
   const { data: announcements, isLoading, isError, error, refetch } = useReadReceiptsDeSeccion(sectionId, sectionType);
   const columns = useMemo(() => buildColumns(announcementsPath), [announcementsPath]);
+  const { permissionCodes } = useMyPermissions();
+  const publishesInAssignedSections =
+    (permissionCodes?.has('announcement.create') ?? false) && !permissionCodes?.has('announcement.publish_all_sections');
+  const remove = useEliminarAviso(sectionId, sectionType);
+  const typeQuery = sectionType === 'COURSE' ? '?type=COURSE' : '';
+  const openWizard = () => navigate(`${announcementsPath}/nuevo${typeQuery}`);
+
+  async function removeAnnouncement(announcement) {
+    try {
+      await remove.mutateAsync(announcement.id);
+      await refetch();
+      toast.success('Aviso eliminado');
+    } catch (failure) {
+      toast.error(describeError(failure, { fallback: 'No pudimos eliminar el aviso. Probá de nuevo.' }).message);
+    }
+  }
   const loading = isLoading || !sectionType;
 
   return (
@@ -112,7 +134,25 @@ export function StaffSectionAnnouncements() {
         {sectionLabel && <p className="text-size-12-5 text-ink-faint">{sectionLabel}</p>}
       </div>
 
-      {isError ? (
+      {publishesInAssignedSections && !loading && !isError && announcements?.length > 0 && (
+        <Button type="button" className="min-h-11 self-start" onClick={openWizard}>Nuevo aviso</Button>
+      )}
+
+      {publishesInAssignedSections ? (
+        <TablaAvisos
+          avisos={announcements}
+          isLoading={loading}
+          isError={isError}
+          onReintentar={() => refetch()}
+          onNuevoAviso={openWizard}
+          onEditar={(announcement) => navigate(`${announcementsPath}/${announcement.id}/editar${typeQuery}`)}
+          onEliminar={removeAnnouncement}
+          eliminando={remove.isPending}
+          onVerQuienLoAbrio={(announcement) => navigate(`${announcementsPath}/${announcement.id}`)}
+          sectionId={sectionId}
+          type={sectionType}
+        />
+      ) : isError ? (
         <LoadErrorState error={error} onRetry={() => refetch()} resource="los avisos" />
       ) : loading ? (
         <Card className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Cargando">

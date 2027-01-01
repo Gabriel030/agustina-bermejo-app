@@ -57,9 +57,9 @@ class PublishAnnouncementTransactionTest {
 
     @Test
     void instructorOfAnotherSectionCannotPublish() {
-        announcementWithStatus(AnnouncementStatus.SCHEDULED);
+        Announcement announcement = announcementWithStatus(AnnouncementStatus.SCHEDULED);
         doThrow(new NotSectionInstructorException(7L))
-                .when(sectionMembership).requireCurrentInstructorOf(SectionType.PROGRAM, 7L);
+                .when(sectionMembership).requireCanModify(announcement);
 
         assertThatThrownBy(() -> transaction.publish(1L, NOW))
                 .isInstanceOf(NotSectionInstructorException.class);
@@ -68,8 +68,6 @@ class PublishAnnouncementTransactionTest {
 
     private Announcement announcementWithStatus(AnnouncementStatus status) {
         Announcement announcement = mock(Announcement.class);
-        when(announcement.getSectionType()).thenReturn(SectionType.PROGRAM);
-        when(announcement.getSectionId()).thenReturn(7L);
         org.mockito.Mockito.lenient().when(announcement.isScheduled()).thenReturn(status == AnnouncementStatus.SCHEDULED);
         when(announcementRepository.findById(1L)).thenReturn(Optional.of(announcement));
         return announcement;

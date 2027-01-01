@@ -30,15 +30,17 @@ public record AnnouncementResponse(
         @Schema(nullable = true) LocalDateTime updatedAt,
         long recipientCount,
         long readCount,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean readTracked) {
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) boolean readTracked,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Boolean modifiable) {
 
     public static List<AnnouncementResponse> fromListing(StaffAnnouncementListing listing) {
         return listing.announcements().stream()
                 .map(announcement -> {
                     AnnouncementReadCounter.ReadCount count = listing.counts().get(announcement.getId());
-                    return count == null
+                    AnnouncementResponse response = count == null
                             ? from(announcement, 0, 0)
                             : from(announcement, count.recipientCount(), count.readCount());
+                    return response.withModifiable(listing.modifiableIds().contains(announcement.getId()));
                 })
                 .toList();
     }
@@ -62,6 +64,13 @@ public record AnnouncementResponse(
                 announcement.getUpdatedAt(),
                 recipientCount,
                 readCount,
-                announcement.isReadTracked());
+                announcement.isReadTracked(),
+                null);
+    }
+
+    private AnnouncementResponse withModifiable(boolean value) {
+        return new AnnouncementResponse(id, sectionType, sectionId, title, body, category, urgent, expiresAt,
+                audienceLabel, status, scheduledFor, sentAt, createdBy, createdAt, updatedAt, recipientCount,
+                readCount, readTracked, value);
     }
 }

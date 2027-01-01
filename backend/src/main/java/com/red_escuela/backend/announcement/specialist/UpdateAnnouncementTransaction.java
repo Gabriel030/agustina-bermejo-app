@@ -42,7 +42,7 @@ public class UpdateAnnouncementTransaction {
         Announcement announcement = announcementRepository.findById(announcementId)
                 .orElseThrow(() -> new AnnouncementNotFoundException(announcementId));
 
-        sectionMembership.requireCurrentInstructorOf(announcement.getSectionType(), announcement.getSectionId());
+        sectionMembership.requireCanModify(announcement);
 
         boolean scheduled = announcement.isScheduled();
         if (!scheduled && audienceSpec != null) {

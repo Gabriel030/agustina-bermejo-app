@@ -43,7 +43,7 @@ public class PublishAnnouncementTransaction {
     private Announcement findPublishable(Long announcementId) {
         Announcement announcement = announcementRepository.findById(announcementId)
                 .orElseThrow(() -> new AnnouncementNotFoundException(announcementId));
-        sectionMembership.requireCurrentInstructorOf(announcement.getSectionType(), announcement.getSectionId());
+        sectionMembership.requireCanModify(announcement);
         if (!announcement.isScheduled()) {
             throw new AnnouncementAlreadySentException(announcement.getId());
         }

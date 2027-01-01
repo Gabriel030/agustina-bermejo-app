@@ -2,7 +2,7 @@ import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { esAudienciaCompleta, formatearFechaHora } from '@/lib/avisos';
 
-export function DetalleDeAviso({ aviso, soloLectura, onEditar, onEliminar, onVerDestinatarios, onSendNow }) {
+export function DetalleDeAviso({ aviso, soloLectura, onEditar, onEliminar, onVerDestinatarios, onVerQuienLoAbrio, onSendNow }) {
   const audienciaCompleta = esAudienciaCompleta(aviso);
 
   return (
@@ -33,6 +33,14 @@ export function DetalleDeAviso({ aviso, soloLectura, onEditar, onEliminar, onVer
           Ver quiénes son los destinatarios
         </Button>
       )}
+
+      {onVerQuienLoAbrio && aviso.status !== 'SCHEDULED' && aviso.readTracked && (
+        <Button variant="outline" size="sm" className="self-start" onClick={() => onVerQuienLoAbrio(aviso)}>
+          Quién lo abrió
+        </Button>
+      )}
+
+      {aviso.modifiable === false && <div className="text-size-12 text-ink-faint">Publicó: {aviso.createdBy}</div>}
 
       {aviso.updatedAt && <div className="text-size-12 text-ink-faint">Editado el {formatearFechaHora(aviso.updatedAt)}</div>}
 

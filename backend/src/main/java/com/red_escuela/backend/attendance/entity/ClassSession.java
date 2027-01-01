@@ -1,5 +1,6 @@
 package com.red_escuela.backend.attendance.entity;
 
+import com.red_escuela.backend.identity.entity.Person;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -58,12 +59,20 @@ public class ClassSession {
     @Column(name = "end_time")
     private LocalTime endTime;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by_id")
     private Instructor createdBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by_person_id")
+    private Person createdByPerson;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    public Person author() {
+        return createdBy != null ? createdBy.getPerson() : createdByPerson;
+    }
 
     @PrePersist
     private void onCreate() {

@@ -6,6 +6,7 @@ function isRedirect(route) {
 }
 
 function nameFor(route, labels, relativePath) {
+  if (route.screenName) return route.screenName;
   if (Array.isArray(route.trail)) return route.trail.map(([label]) => label).join(' › ');
   return labels[relativePath] ?? null;
 }

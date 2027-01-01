@@ -13,6 +13,9 @@ const API = 'http://localhost:8080';
 
 function mockBackend({ announcements = ANNOUNCEMENTS, status = 200 } = {}) {
   server.use(
+    http.get(`${API}/me/permissions`, () =>
+      HttpResponse.json({ permissionCodes: ['announcement.access_all_sections', 'announcement.publish_all_sections'] }),
+    ),
     http.get(`${API}/academic-offering-cycles/15`, () => HttpResponse.json(PROGRAM_CYCLE)),
     http.get(`${API}/academic-offering-cycles/15/sections`, () => HttpResponse.json(SECTIONS)),
     http.get(`${API}/subject-sections/31/announcements/read-receipts`, () =>
@@ -92,5 +95,18 @@ describe('StaffSectionAnnouncements', () => {
     mockBackend();
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('Material de la unidad 3')).toBeInTheDocument();
+  });
+
+  it('lets a staff member publish in an assigned section and edit only their own announcements', async () => {
+    mockBackend({ announcements: [{ ...ANNOUNCEMENTS[0], modifiable: false, createdBy: 'Marcela Ríos' }] });
+    server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['announcement.create'] })));
+    renderList();
+    const user = userEvent.setup();
+
+    expect(await screen.findByRole('button', { name: 'Nuevo aviso' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: `Ver detalle: ${ANNOUNCEMENTS[0].title}` }));
+
+    expect(await screen.findByText('Publicó: Marcela Ríos')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
   });
 });

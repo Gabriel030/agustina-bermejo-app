@@ -135,19 +135,18 @@ function TeacherDraftCard({ teacher, draft, onChange }) {
   );
 }
 
-function SaveButton({ canSave, isSaving, onSave }) {
+function SaveButton({ label, canSave, isSaving, onSave }) {
   return (
     <Button type="button" className="self-end max-md:h-11" disabled={!canSave || isSaving} onClick={onSave}>
-      {isSaving ? 'Guardando…' : 'Guardar asistencia'}
+      {isSaving ? 'Guardando…' : label}
     </Button>
   );
 }
 
-function RecorderForm({ entry, teachers }) {
+export function TeacherAttendanceForm({ teachers, record, isSaving, saveLabel = 'Guardar asistencia' }) {
   const [drafts, setDrafts] = useState(() =>
     Object.fromEntries(teachers.map((teacher) => [teacher.instructorId, teacherAttendanceDraft(teacher.record)])),
   );
-  const mutation = useRecordTeacherAttendance(entry.classSessionId);
   const changedTeachers = teachers.filter((teacher) => isTeacherAttendanceChanged(drafts[teacher.instructorId], teacher.record));
   const canSave = changedTeachers.length > 0 && changedTeachers.every((teacher) => isTeacherAttendanceReady(drafts[teacher.instructorId]));
 
@@ -157,7 +156,7 @@ function RecorderForm({ entry, teachers }) {
 
   async function save() {
     const requests = changedTeachers.map((teacher) =>
-      mutation.mutateAsync({ instructorId: teacher.instructorId, body: teacherAttendanceRequest(drafts[teacher.instructorId]) }),
+      record({ instructorId: teacher.instructorId, body: teacherAttendanceRequest(drafts[teacher.instructorId]) }),
     );
     try {
       await Promise.all(requests);
@@ -168,21 +167,24 @@ function RecorderForm({ entry, teachers }) {
   }
 
   return (
-    <>
-      <BlockSection title="Asistencia del docente">
-        {teachers.map((teacher) => (
-          <TeacherDraftCard
-            key={teacher.instructorId}
-            teacher={teacher}
-            draft={drafts[teacher.instructorId]}
-            onChange={(draft) => updateDraft(teacher.instructorId, draft)}
-          />
-        ))}
-        <BlockNote>Carga de Preceptoría. Se guarda con «Guardar asistencia».</BlockNote>
-        <SaveButton canSave={canSave} isSaving={mutation.isPending} onSave={save} />
-      </BlockSection>
-    </>
+    <BlockSection title="Asistencia del docente">
+      {teachers.map((teacher) => (
+        <TeacherDraftCard
+          key={teacher.instructorId}
+          teacher={teacher}
+          draft={drafts[teacher.instructorId]}
+          onChange={(draft) => updateDraft(teacher.instructorId, draft)}
+        />
+      ))}
+      <BlockNote>{`Carga de Preceptoría. Se guarda con «${saveLabel}».`}</BlockNote>
+      <SaveButton label={saveLabel} canSave={canSave} isSaving={isSaving} onSave={save} />
+    </BlockSection>
   );
+}
+
+function RecorderForm({ entry, teachers }) {
+  const mutation = useRecordTeacherAttendance(entry.classSessionId);
+  return <TeacherAttendanceForm teachers={teachers} record={mutation.mutateAsync} isSaving={mutation.isPending} />;
 }
 
 function RecorderPlaceholder({ children }) {

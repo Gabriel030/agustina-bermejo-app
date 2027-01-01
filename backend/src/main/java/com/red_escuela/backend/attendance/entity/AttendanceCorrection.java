@@ -1,5 +1,6 @@
 package com.red_escuela.backend.attendance.entity;
 
+import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,9 +36,13 @@ public class AttendanceCorrection {
     @JoinColumn(name = "attendance_id", nullable = false)
     private Attendance attendance;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "corrected_by_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "corrected_by_id")
     private Instructor correctedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "corrected_by_person_id")
+    private Person correctedByPerson;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "previous_status", nullable = false)
