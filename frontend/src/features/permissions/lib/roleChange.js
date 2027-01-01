@@ -17,21 +17,26 @@ export const staffFullName = (person) => `${person.apellido}, ${person.nombre}`;
 
 export const staffRolesLabel = (roles) => roles.map(roleLabel).join(', ');
 
+export const sameRoleSet = (left, right) => left.length === right.length && left.every((role) => right.includes(role));
+
 export function peopleByRole(people) {
   const byRole = new Map();
   (people ?? []).forEach((person) => person.roles.forEach((role) => byRole.set(role, [...(byRole.get(role) ?? []), person])));
   return byRole;
 }
 
-export function buildRoleChangeRows({ fromRoles, toRole, impact, grid }) {
+export function buildRoleChangeRows({ fromRoles, toRoles, impact, grid }) {
+  if (fromRoles.length > 1 || toRoles.length > 1) {
+    return [{ key: 'role', label: 'Roles', today: staffRolesLabel(fromRoles), next: staffRolesLabel(toRoles), difference: 'Cambia' }];
+  }
   const granted = grantedByRole(grid);
   const gained = impact.gainedPermissions.length;
   const lost = impact.lostPermissions.length;
-  const currentCount = fromRoles.length === 1 ? granted.get(fromRoles[0])?.size : undefined;
+  const currentCount = granted.get(fromRoles[0])?.size;
   const hasCurrentCount = currentCount !== undefined;
   const unchanged = gained === 0 && lost === 0;
   return [
-    { key: 'role', label: 'Rol', today: staffRolesLabel(fromRoles), next: roleLabel(toRole), difference: 'Cambia' },
+    { key: 'role', label: 'Rol', today: staffRolesLabel(fromRoles), next: roleLabel(toRoles[0]), difference: 'Cambia' },
     {
       key: 'permissions',
       label: 'Permisos',

@@ -1,3 +1,4 @@
+import { STAFF_ROLE_BASES } from '@/lib/appPaths';
 import { routes as identity } from '@/features/identity/routes';
 import { routes as academicStructure } from '@/features/academic-structure/routes';
 import { routes as enrollment } from '@/features/enrollment/routes';
@@ -66,4 +67,11 @@ export const ROLE_ROUTES = withSubdirectorInheritance(collect('role'));
 
 export function roleRoutesFor(role) {
   return ROLE_ROUTES.filter((route) => route.roles.includes(role));
+}
+
+export function foreignStaffRoutesFor(role, path) {
+  if (!STAFF_ROLE_BASES.includes(role)) return [];
+  const samePath = ROLE_ROUTES.filter((route) => route.path === path);
+  if (samePath.some((route) => route.roles.includes(role))) return [];
+  return samePath.filter((route) => route.roles.some((candidate) => STAFF_ROLE_BASES.includes(candidate)));
 }
