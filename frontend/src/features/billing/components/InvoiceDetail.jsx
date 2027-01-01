@@ -170,7 +170,7 @@ export function InvoiceDetail({ invoice, onViewReceipt, onViewPayments, reviewLi
     <div className="flex flex-col gap-3 py-2">
       {invoice.invoiceNumber && (
         <p className="text-xs text-ink-faint">
-          Factura {invoice.invoiceNumber}
+          {invoice.documentType === 'DEBIT_NOTE' ? 'Nota de débito' : 'Factura'} {invoice.invoiceNumber}
           {showDocumentStatus ? ` · ${INVOICE_DOCUMENT_STATUS_LABELS[invoice.documentStatus] ?? invoice.documentStatus}` : ''}
           {invoice.issueDate ? ` · emitida el ${formatDate(invoice.issueDate)}` : ''}
         </p>

@@ -73,6 +73,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
     @MockitoBean
     private WaitlistCandidateEligibility eligibility;
 
+    @Autowired private CourseSeatHolds seatHolds;
     @Autowired
     private EntityManager entityManager;
     @Autowired
@@ -218,7 +219,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         CourseSubjectSectionEnrollment moduleEnrolled = moduleEnrollment(moduleSection(moduleCourse), parent, EnrollmentStatus.ENROLLED);
         entityManager.flush();
 
-        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireWaitlists();
+        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry()), seatHolds).expireWaitlists();
         new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireSectionWaitlists();
         entityManager.flush();
         entityManager.clear();

@@ -49,12 +49,16 @@ public class CourseEnrollmentApplicationService {
     private final DebtBlockGuardPort debtBlockGuard;
     private final CourseAgreedPriceRecorder agreedPriceRecorder;
 
+    private final CourseSeatHolds seatHolds;
+
     public CourseEnrollmentApplicationService(StudentFinder studentFinder, CourseCatalogFinder courseCatalogFinder,
             CourseEnrollmentService courseEnrollmentService,
             CourseEnrollmentApplicationRepository courseEnrollmentApplicationRepository,
             CourseAdmissionInvoicePort courseAdmissionInvoicePort, CourseAdmissionReceiptSubmissionPort courseAdmissionReceiptSubmissionPort,
             CourseReceiptStatusPort courseReceiptStatusPort, EntityManager entityManager,
-            ObjectMapper objectMapper, DebtBlockGuardPort debtBlockGuard, CourseAgreedPriceRecorder agreedPriceRecorder) {
+            ObjectMapper objectMapper, DebtBlockGuardPort debtBlockGuard, CourseAgreedPriceRecorder agreedPriceRecorder,
+            CourseSeatHolds seatHolds) {
+        this.seatHolds = seatHolds;
         this.studentFinder = studentFinder;
         this.courseCatalogFinder = courseCatalogFinder;
         this.courseEnrollmentService = courseEnrollmentService;
@@ -122,6 +126,7 @@ public class CourseEnrollmentApplicationService {
     public CourseEnrollment enrollByStaff(Long studentId, CreateCourseEnrollmentRequest request) {
         CourseEnrollment enrollment = courseEnrollmentService.enroll(studentId, request);
         if (enrollment.getStatus() != EnrollmentStatus.WAITLISTED) {
+            seatHolds.holdSeatUntilElapsedMonthsArePaid(enrollment, serializeOverrides(request.sectionOverrides()));
             return enrollment;
         }
         Course course = enrollment.getCourse();

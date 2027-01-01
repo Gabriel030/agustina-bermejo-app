@@ -125,7 +125,7 @@ class CourseEnrollmentRulesTest {
         service = new CourseEnrollmentService(courseEnrollmentRepository, studentFinder, studentEnrollmentEligibility, courseCatalogFinder,
                 sectionFinder, subEnrollmentRepository, studentRoleGranter, enrollmentDebtGuard, withdrawalDateResolver,
                 withdrawalBillingPort, new CatalogAvailabilityGuard(pricedOfferingFinder()), sectionClosureGuard, CLOCK, waitlistPromoter, debtBlockGuard,
-                mock(CourseWithdrawalRequestResolver.class), agreedPriceRecorder);
+                mock(CourseWithdrawalRequestResolver.class), agreedPriceRecorder, mock(CourseSeatHolds.class));
         Person person = new Person();
         person.setId(70L);
         student = new Student();
@@ -326,7 +326,7 @@ class CourseEnrollmentRulesTest {
         when(courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(any(), any(), any())).thenReturn(List.of());
         when(courseCatalogFinder.findActiveModules(COURSE_ID)).thenReturn(List.of());
         when(courseCatalogFinder.findCourseEntity(COURSE_ID)).thenReturn(course);
-        when(courseEnrollmentRepository.countByAcademicOfferingCycleIdAndStatusIn(EDITION_ID, List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS)))
+        when(courseEnrollmentRepository.countTakenSeats(EDITION_ID, List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS)))
                 .thenReturn(30L);
         givenApprovedEditions(openEdition(30));
         when(courseEnrollmentRepository.saveAndFlush(any(CourseEnrollment.class))).thenAnswer(inv -> inv.getArgument(0));

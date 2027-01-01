@@ -59,7 +59,7 @@ class CourseEnrollmentApplicationDebtBlockTest {
     private final CourseAgreedPriceRecorder agreedPriceRecorder = mock(CourseAgreedPriceRecorder.class);
     private final CourseEnrollmentApplicationService service = new CourseEnrollmentApplicationService(studentFinder, courseCatalogFinder,
             courseEnrollmentService, applicationRepository, invoicePort, receiptSubmissionPort, receiptStatusPort, mock(EntityManager.class),
-            new ObjectMapper(), debtBlockGuard, agreedPriceRecorder);
+            new ObjectMapper(), debtBlockGuard, agreedPriceRecorder, mock(CourseSeatHolds.class));
 
     @BeforeEach
     void setUp() {

@@ -27,9 +27,9 @@ function Row({ icon: Icon, blocked = false, title, children, action }) {
   );
 }
 
-export function NextYearBlock({ enrollmentId }) {
+export function NextYearBlock({ enrollmentId, productName }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { data } = useEstadoMatricula(enrollmentId);
   const advance = advanceOf(data);
   const kind = advanceKindOf(advance);
@@ -37,10 +37,12 @@ export function NextYearBlock({ enrollmentId }) {
 
   if (kind === 'hidden' || kind === 'issued') return null;
 
-  const title = year ? `Matrícula ${year}` : 'Matrícula del año siguiente';
+  const title = [year ? `Matrícula ${year}` : 'Matrícula del año siguiente', productName].filter(Boolean).join(' · ');
 
   function goToConfirmation() {
-    navigate(`${pathname}/matricula-anticipada`, { state: paymentOriginState(pathname, 'Volver a las cuotas') });
+    navigate(`/alumno/pagos/carrera/${enrollmentId}/matricula-anticipada`, {
+      state: paymentOriginState(`${pathname}${search}`, 'Volver a las cuotas'),
+    });
   }
 
   function goToOverdueInstallments() {

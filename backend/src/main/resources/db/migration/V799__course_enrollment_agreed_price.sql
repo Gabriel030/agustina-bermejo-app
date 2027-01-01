@@ -35,7 +35,7 @@ update course_enrollment enrollment
 set agreed_price_version_id = charged.price_version_id
 from course_edition_charged_price charged
 where charged.academic_offering_cycle_id = enrollment.academic_offering_cycle_id
-  and enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED');
+  and (enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED') or enrollment.seat_held_until is not null);
 
 update course_enrollment_application application
 set agreed_price_version_id = charged.price_version_id

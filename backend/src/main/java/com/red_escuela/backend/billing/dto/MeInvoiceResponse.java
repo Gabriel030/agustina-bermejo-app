@@ -7,6 +7,7 @@ import com.red_escuela.backend.billing.invoice.service.InvoiceView;
 import com.red_escuela.backend.billing.entity.BankTransferReceipt;
 import com.red_escuela.backend.shared.domain.Money;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,7 +24,8 @@ public record MeInvoiceResponse(
         String description, Long subjectId, Long examBoardRegistrationId,
         LocalDateTime paymentDate, String paymentMethod,
         List<MeInvoicePaymentResponse> payments, List<MeInvoiceReceiptResponse> receipts,
-        List<PriceBreakdownCreditNoteResponse> creditNotes) {
+        List<PriceBreakdownCreditNoteResponse> creditNotes,
+        @Schema(nullable = true) Long originInvoiceId) {
 
     public static MeInvoiceResponse of(InvoiceView view, List<BankTransferReceipt> receipts) {
         InvoiceResponse base = InvoiceResponse.from(view);
@@ -45,6 +47,6 @@ public record MeInvoiceResponse(
                 base.description(), base.subjectId(), base.examBoardRegistrationId(),
                 base.paymentDate(), base.paymentMethod(),
                 payments, receipts.stream().map(MeInvoiceReceiptResponse::from).toList(),
-                base.creditNotes());
+                base.creditNotes(), view.invoice().getOriginInvoiceId());
     }
 }

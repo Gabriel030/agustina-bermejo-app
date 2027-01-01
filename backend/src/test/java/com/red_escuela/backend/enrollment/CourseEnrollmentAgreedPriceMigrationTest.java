@@ -18,7 +18,7 @@ class CourseEnrollmentAgreedPriceMigrationTest {
 
     @Test
     void existingEnrollmentsAndApplicationsKeepThePriceChargedToday() {
-        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("795")) {
+        try (MigrationTestDatabase dataSource = MigrationTestDatabase.migratedTo("797")) {
             JdbcTemplate jdbc = new JdbcTemplate(dataSource);
             seed(jdbc);
 
@@ -28,6 +28,7 @@ class CourseEnrollmentAgreedPriceMigrationTest {
             assertThat(enrollmentPrice(jdbc, 2)).isEqualTo(12L);
             assertThat(enrollmentPrice(jdbc, 3)).isNull();
             assertThat(enrollmentPrice(jdbc, 4)).isEqualTo(21L);
+            assertThat(enrollmentPrice(jdbc, 5)).isEqualTo(12L);
             assertThat(applicationPrice(jdbc, 1)).isEqualTo(11L);
             assertThat(applicationPrice(jdbc, 2)).isEqualTo(12L);
             assertThat(applicationPrice(jdbc, 3)).isNull();
@@ -63,6 +64,8 @@ class CourseEnrollmentAgreedPriceMigrationTest {
         enrollment(jdbc, 2, 2, "ENROLLED");
         enrollment(jdbc, 3, 2, "WAITLISTED");
         enrollment(jdbc, 4, 4, "ENROLLED");
+        enrollment(jdbc, 5, 2, "WAITLISTED");
+        jdbc.update("update course_enrollment set seat_held_until = now() where id = 5");
         application(jdbc, 1, 1, null, false);
         application(jdbc, 2, 2, null, false);
         application(jdbc, 3, 2, 3L, false);

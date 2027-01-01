@@ -1464,6 +1464,13 @@ join periods b on a.slot_id < b.slot_id and a.instructor_id = b.instructor_id an
 order by a.instructor_id, a.slot_id;
 \endif
 
+select :current_version < 797 as run_block \gset
+\if :run_block
+\echo
+\echo [V797] Matriculaciones a cursos en lista de espera (V797 solo agrega la columna seat_held_until vacia; no aborta, informativo):
+select count(*) as waitlisted_course_enrollments from course_enrollment where status = 'WAITLISTED';
+\endif
+
 select :current_version < 792 as run_block \gset
 \if :run_block
 \echo

@@ -45,6 +45,7 @@ public class CourseEnrollmentAdmissionPaymentListener {
     public void confirmCourseEnrollmentOfPaidAdmission(AdmissionInvoicePaidEvent event) {
         List<CourseEnrollmentApplication> pending = applicationRepository.findLockedPendingByInvoiceId(event.invoiceId());
         if (pending.isEmpty()) {
+            confirmHeldSeatOfPaidAdmission(event.invoiceId());
             return;
         }
         CourseEnrollmentApplication application = pending.get(0);
@@ -64,6 +65,23 @@ public class CourseEnrollmentAdmissionPaymentListener {
                 CourseEnrollmentConfirmedByAdmissionPaymentEvent.confirmedFor(invoiceId, enrollment.getId())));
         log.info("Inscripción a curso confirmada por el pago de la factura de admisión: solicitud={}, inscripcion={}, factura={}",
                 application.getId(), enrollment.getId(), event.invoiceId());
+    }
+
+    private void confirmHeldSeatOfPaidAdmission(Long invoiceId) {
+        List<CourseEnrollmentApplication> held = applicationRepository.findHeldByInvoiceId(invoiceId);
+        if (held.isEmpty()) {
+            return;
+        }
+        CourseEnrollmentApplication application = held.getFirst();
+        List<Long> invoiceIds = application.coveredInvoiceIds();
+        if (!courseAdmissionInvoicePort.areCourseAdmissionInvoicesSettled(invoiceIds)) {
+            return;
+        }
+        Long enrollmentId = application.getCourseEnrollment().getId();
+        if (courseEnrollmentService.confirmHeldSeat(enrollmentId)) {
+            invoiceIds.forEach(coveredId -> eventPublisher.publishEvent(
+                    CourseEnrollmentConfirmedByAdmissionPaymentEvent.confirmedFor(coveredId, enrollmentId)));
+        }
     }
 
     private Map<Long, Long> deserializeOverrides(String sectionOverridesJson) {

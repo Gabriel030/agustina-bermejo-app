@@ -57,6 +57,9 @@ public class CourseEnrollment implements BillableEnrollment {
     @Column(name = "waitlist_expiry_reminded_at")
     private LocalDateTime waitlistExpiryRemindedAt;
 
+    @Column(name = "seat_held_until")
+    private LocalDateTime seatHeldUntil;
+
     @Column(name = "completion_date")
     private LocalDateTime completionDate;
 
@@ -85,6 +88,20 @@ public class CourseEnrollment implements BillableEnrollment {
 
     public void agreePriceVersion(Long priceVersionId) {
         this.agreedPriceVersionId = priceVersionId;
+    }
+
+    public void holdSeatUntil(LocalDateTime dueAt) {
+        this.status = EnrollmentStatus.WAITLISTED;
+        this.seatHeldUntil = dueAt;
+    }
+
+    public void confirmHeldSeat() {
+        this.status = EnrollmentStatus.ENROLLED;
+        this.seatHeldUntil = null;
+    }
+
+    public boolean isSeatHeld() {
+        return status == EnrollmentStatus.WAITLISTED && seatHeldUntil != null;
     }
 
     public Long courseId() {
