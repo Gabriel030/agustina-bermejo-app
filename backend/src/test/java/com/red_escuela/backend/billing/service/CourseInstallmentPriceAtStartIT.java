@@ -208,7 +208,7 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
             entityManager.persist(student);
             return student.getId();
         });
-        return admissionPreview.previewCourseAdmissionCharge(newStudentId, enrolled.courseId(), enrolled.editionId(), courseStart).amount()
+        return admissionPreview.previewCourseAdmissionCharge(newStudentId, enrolled.courseId(), enrolled.editionId(), courseStart, null).amount()
                 .amount().stripTrailingZeros().toPlainString();
     }
 
@@ -245,7 +245,7 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
         Enrolled enrolled = enroll(START, PRICE_FROM, PaymentPlanCadence.MONTHLY);
         raisePriceTo1500(enrolled, INCREASE);
 
-        assertThat(admissionAmount(enrolled, LocalDate.of(2031, 6, 10), START)).isEqualTo("1000");
+        assertThat(admissionAmount(enrolled, LocalDate.of(2031, 6, 10), START)).isEqualTo("3000");
         MutableClock.INSTANCE.setDate(LocalDate.of(2031, 6, 10));
         var elapsed = rowProcessor.reportCourseEnrollmentIssuance(enrolled.enrollmentId(), APRIL, LocalDate.of(2031, 6, 10));
         assertThat(elapsed.issuedInvoiceIds()).singleElement().satisfies(id -> transactionTemplate.executeWithoutResult(tx ->

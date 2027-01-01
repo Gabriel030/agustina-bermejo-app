@@ -1,8 +1,10 @@
 package com.red_escuela.backend.enrollment.api;
 
+import java.util.List;
+
 public interface CourseEnrollmentApplicationCancellationPort {
 
-    boolean hasPendingApplicationOfInvoice(Long invoiceId);
+    List<Long> findInvoiceIdsOfPendingApplicationOfInvoice(Long invoiceId);
 
     boolean cancelPendingApplicationOfInvoice(Long invoiceId);
 }

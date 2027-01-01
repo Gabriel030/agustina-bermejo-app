@@ -1,6 +1,8 @@
 package com.red_escuela.backend.enrollment.entity;
 import com.red_escuela.backend.identity.entity.Student;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,6 +10,9 @@ import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -40,6 +45,11 @@ public class CourseEnrollmentApplication {
     @Column(name = "invoice_id")
     private Long invoiceId;
 
+    @ElementCollection
+    @CollectionTable(name = "course_enrollment_application_invoice", joinColumns = @JoinColumn(name = "application_id"))
+    @Column(name = "invoice_id", nullable = false)
+    private Set<Long> admissionInvoiceIds = new LinkedHashSet<>();
+
     @Column(name = "payment_receipt_id")
     private Long paymentReceiptId;
 
@@ -55,6 +65,14 @@ public class CourseEnrollmentApplication {
 
     @Column(name = "cancelled_at")
     private LocalDateTime cancelledAt;
+
+    public List<Long> coveredInvoiceIds() {
+        Set<Long> covered = new LinkedHashSet<>(admissionInvoiceIds);
+        if (invoiceId != null) {
+            covered.add(invoiceId);
+        }
+        return covered.stream().sorted().toList();
+    }
 
     public boolean cancelIfPending() {
         if (courseEnrollment != null || cancelledAt != null) {

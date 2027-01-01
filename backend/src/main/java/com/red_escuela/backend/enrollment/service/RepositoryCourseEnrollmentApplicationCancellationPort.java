@@ -3,6 +3,8 @@ package com.red_escuela.backend.enrollment.service;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentApplicationCancellationPort;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
 import com.red_escuela.backend.enrollment.repository.CourseEnrollmentApplicationRepository;
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,9 +18,12 @@ public class RepositoryCourseEnrollmentApplicationCancellationPort implements Co
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public boolean hasPendingApplicationOfInvoice(Long invoiceId) {
-        return applicationRepository.existsPendingByInvoiceId(invoiceId);
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Long> findInvoiceIdsOfPendingApplicationOfInvoice(Long invoiceId) {
+        return applicationRepository.findLockedPendingByInvoiceId(invoiceId).stream()
+                .flatMap(application -> application.coveredInvoiceIds().stream())
+                .distinct()
+                .toList();
     }
 
     @Override
