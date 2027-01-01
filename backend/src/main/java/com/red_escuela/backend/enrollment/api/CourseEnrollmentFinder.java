@@ -98,6 +98,10 @@ public class CourseEnrollmentFinder {
                 .toList();
     }
 
+    public List<Long> findIdsByEditionId(Long editionId) {
+        return courseEnrollmentRepository.findIdsByEditionId(editionId);
+    }
+
     public List<Long> findIdsByStudentId(Long studentId) {
         return courseEnrollmentRepository.findByStudentId(studentId).stream().map(CourseEnrollment::getId).toList();
     }
