@@ -41,13 +41,16 @@ public class CourseEnrollmentFinder {
         CourseEnrollment enrollment = requireById(id);
         Course course = enrollment.getCourse();
         Term term = course.getTerm();
-        Optional<YearMonth> editionStart = editionStartMonth(enrollment);
+        Optional<LocalDate> courseStartDate = courseCatalogFinder.findEditionDates(enrollment.getAcademicOfferingCycleId())
+                .map(CourseEditionDatesView::startDate);
+        Optional<YearMonth> editionStart = Optional.ofNullable(course.getDurationMonths()).flatMap(months -> courseStartDate.map(YearMonth::from));
         YearMonth firstMonth = editionStart.orElseGet(() -> monthOf(term.getStartDate()));
         YearMonth lastMonth = editionStart.map(start -> lastBillingMonth(start, course.getDurationMonths()))
                 .orElseGet(() -> monthOf(term.getEndDate()));
         return new CourseEnrollmentBilling(enrollment.getId(), enrollment.getStudent().getId(), course.getId(), course.getCurrency(),
                 enrollment.getStatus(), course.getDurationMonths(), firstMonth, lastMonth,
-                enrollment.getEnrollmentDate() == null ? null : enrollment.getEnrollmentDate().toLocalDate());
+                enrollment.getEnrollmentDate() == null ? null : enrollment.getEnrollmentDate().toLocalDate(),
+                courseStartDate.orElse(null));
     }
 
     private Optional<YearMonth> editionStartMonth(CourseEnrollment enrollment) {
