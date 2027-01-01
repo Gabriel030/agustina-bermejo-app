@@ -225,6 +225,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_PROGRAM_SUBJECT_CATEGORY` | no | `InvalidProgramSubjectCategoryException` | academicstructure |
 | `INVALID_REGISTRATION_WINDOW` | no | `InvalidRegistrationWindowException` | academicstructure |
 | `INVALID_RESOLVED_APPLICATION_STATUS` | no | `InvalidResolvedApplicationStatusException` | enrollment |
+| `INVALID_ROLE_CODE` | no | `InvalidRoleCodeException` | identity |
 | `INVALID_ROUTE_QUERY` | no | `InvalidRouteQueryException` | platform |
 | `INVALID_SCHOLARSHIP_PERIOD` | no | `InvalidScholarshipPeriodException` | billing |
 | `INVALID_SECTION_CHANGE` | no | `InvalidSectionChangeException` | enrollment |
@@ -948,6 +949,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `REGULAR_CERTIFICATE_REQUEST_NOT_PENDING` | no | `RegularCertificateRequestNotPendingException` | graduation |
 | `REINSTATEMENT_LIMIT_REACHED` | no | `ReinstatementLimitReachedException` | attendance |
 | `REINSTATEMENT_NOT_CONFIGURED` | no | `ReinstatementNotConfiguredException` | attendance |
+| `ROLE_ALREADY_EXISTS` | no | `RoleAlreadyExistsException` | identity |
+| `ROLE_CHANGED_SINCE_READ` | no | `RoleChangedSinceReadException` | identity |
+| `ROLE_HAS_PEOPLE` | no | `RoleHasPeopleException` | identity |
 | `RUN_ITEM_NOT_RETRYABLE` | no | `RunItemNotRetryableException` | billing |
 | `SCHOLARSHIP_NOT_AVAILABLE_WITH_ANNUAL_UPFRONT` | no | `ScholarshipNotAvailableWithAnnualUpfrontException` | billing |
 | `SCHOLARSHIP_START_BEFORE_NEXT_INSTALLMENT` | no | `ScholarshipStartBeforeNextInstallmentException` | billing |
@@ -1012,6 +1016,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SYLLABUS_UNITS_WITHOUT_TITLE` | no | `SyllabusUnitsWithoutTitleException` | academicstructure |
 | `SYLLABUS_VERSION_PUBLISHED` | no | `SyllabusVersionPublishedException` | academicstructure |
 | `SYLLABUS_WITHOUT_PUBLISHED_VERSION` | no | `SyllabusWithoutPublishedVersionException` | academicstructure |
+| `SYSTEM_ROLE_NOT_EDITABLE` | no | `SystemRoleNotEditableException` | identity |
 | `TEMPLATE_NOTHING_TO_DISCARD` | no | `TemplateNothingToDiscardException` | graduation |
 | `TEMPLATE_NOTHING_TO_PUBLISH` | no | `TemplateNothingToPublishException` | graduation |
 | `TERM_ENROLLMENT_OVERRIDE_CLOSED` | no | `TermEnrollmentOverrideClosedException` | enrollment |
@@ -1578,6 +1583,9 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/regular-certificate-requests/{id}/reject` | `RegularCertificateRequestController#reject` |
 | POST | `/regular-certificates` | `RegularCertificateController#issue` |
 | POST | `/regular-certificates/{id}/revoke` | `RegularCertificateController#revoke` |
+| POST | `/roles` | `RoleController#create` |
+| PATCH | `/roles/{code}` | `RoleController#update` |
+| POST | `/roles/{code}/restore-base` | `RoleController#restoreBase` |
 | POST | `/section-enrollments/{id}/change-section` | `StaffEnrollmentChangeController#changeSubjectSection` |
 | POST | `/section-enrollments/{id}/grade-items` | `GradeItemController#loadProgramEnrollmentGrade` |
 | POST | `/section-enrollments/{id}/withdraw` | `StaffEnrollmentChangeController#withdrawSubject` |

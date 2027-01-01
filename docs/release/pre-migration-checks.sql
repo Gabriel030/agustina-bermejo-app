@@ -1483,6 +1483,23 @@ where a.course_enrollment_id is null and a.cancelled_at is null
 order by a.id;
 \endif
 
+select :current_version < 799 as run_block \gset
+\if :run_block
+\echo
+\echo [V799] Inscripciones a curso sin precio de cuota para fijar (no aborta: quedan sin precio pactado y se cobra el vigente):
+select enrollment.id as course_enrollment_id
+from course_enrollment enrollment
+where enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED')
+  and not exists (select 1
+                  from price
+                           join price_version version on version.price_id = price.id
+                  where price.course_id = enrollment.course_id
+                    and price.fee_type = 'MONTHLY_INSTALLMENT'
+                    and version.status in ('SCHEDULED', 'EFFECTIVE', 'SUPERSEDED')
+                    and version.effective_from <= current_date)
+order by enrollment.id;
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,

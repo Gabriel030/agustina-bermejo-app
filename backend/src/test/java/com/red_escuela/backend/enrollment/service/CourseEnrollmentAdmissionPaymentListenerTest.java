@@ -1,5 +1,12 @@
 package com.red_escuela.backend.enrollment.service;
 
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.any;
+import static org.assertj.core.api.Assertions.assertThat;
+import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.identity.entity.Student;
+import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.api.CourseAdmissionInvoicePort;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
 import com.red_escuela.backend.enrollment.events.AdmissionInvoicePaidEvent;
@@ -39,5 +46,33 @@ class CourseEnrollmentAdmissionPaymentListenerTest {
 
         verifyNoInteractions(courseEnrollmentService, eventPublisher);
         verify(applicationRepository, never()).save(application);
+    }
+
+    @Test
+    @Tag("D-584")
+    void thePaidEnrollmentKeepsThePriceAgreedAtTheRequestAndAWaitlistedOneFixesNone() {
+        assertThat(confirmAfterPayment(EnrollmentStatus.ENROLLED).getAgreedPriceVersionId()).isEqualTo(44L);
+        assertThat(confirmAfterPayment(EnrollmentStatus.WAITLISTED).getAgreedPriceVersionId()).isNull();
+    }
+
+    private CourseEnrollment confirmAfterPayment(EnrollmentStatus status) {
+        Student student = new Student();
+        student.setId(7L);
+        Course course = new Course();
+        course.setId(5L);
+        CourseEnrollmentApplication application = new CourseEnrollmentApplication();
+        application.setStudent(student);
+        application.setCourse(course);
+        application.setInvoiceId(1L);
+        application.setAgreedPriceVersionId(44L);
+        CourseEnrollment enrollment = new CourseEnrollment();
+        enrollment.setStatus(status);
+        when(applicationRepository.findLockedPendingByInvoiceId(1L)).thenReturn(List.of(application));
+        when(invoicePort.areCourseAdmissionInvoicesSettled(List.of(1L))).thenReturn(true);
+        when(courseEnrollmentService.enrollSelfService(eq(7L), any())).thenReturn(enrollment);
+
+        listener.confirmCourseEnrollmentOfPaidAdmission(AdmissionInvoicePaidEvent.paidFor(1L));
+
+        return enrollment;
     }
 }

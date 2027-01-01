@@ -61,4 +61,6 @@ public interface PersonPermissionExtensionRepository extends JpaRepository<Perso
     List<InForceHolderRow> findInForceHoldersByPermission(@Param("permissionCode") String permissionCode,
                                                           @Param("effect") PersonPermissionEffect effect,
                                                           @Param("now") LocalDateTime now);
+
+    void deleteByRoleId(Long roleId);
 }
