@@ -5,14 +5,19 @@ import { useHelpTasks } from '@/features/help/hooks/useHelpTasks';
 import {
   browsableTasks,
   groupBySection,
+  isTaskForRole,
   searchTasks,
   tasksForRole,
 } from '@/features/help/lib/helpTasks';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { canReadHelp } from '@/lib/helpAccess';
+import { needsPermissions, screensGrantedBy } from '@/routes/permissionGating';
 
 export function useHelpBrowser() {
   const { roleBase } = useActiveRole();
   const tasksQuery = useHelpTasks();
+  const { permissionCodes } = useMyPermissions({ enabled: canReadHelp(roleBase) && !needsPermissions(roleBase) });
+  const grantedScreens = useMemo(() => screensGrantedBy(permissionCodes), [permissionCodes]);
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [showAllRolesChoice, setShowAllRoles] = useState(false);
@@ -25,10 +30,10 @@ export function useHelpBrowser() {
     () => (taskId ? (tasksQuery.data ?? []).find((task) => task.id === taskId) ?? null : null),
     [tasksQuery.data, taskId],
   );
-  const showAllRoles = showAllRolesChoice || (selectedTask !== null && !selectedTask.roles.includes(roleBase));
+  const showAllRoles = showAllRolesChoice || (selectedTask !== null && !isTaskForRole(selectedTask, roleBase, grantedScreens));
   const visibleTasks = useMemo(
-    () => browsableTasks(tasksForRole(tasksQuery.data ?? [], roleBase, showAllRoles)),
-    [tasksQuery.data, roleBase, showAllRoles],
+    () => browsableTasks(tasksForRole(tasksQuery.data ?? [], roleBase, showAllRoles, grantedScreens)),
+    [tasksQuery.data, roleBase, showAllRoles, grantedScreens],
   );
   const sections = useMemo(() => groupBySection(visibleTasks), [visibleTasks]);
   const results = useMemo(() => searchTasks(visibleTasks, query), [visibleTasks, query]);

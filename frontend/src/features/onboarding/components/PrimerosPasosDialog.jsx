@@ -11,7 +11,8 @@ import { StatusPill } from '@/components/StatusPill';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useSetupStatus } from '@/features/onboarding/hooks/useSetupStatus';
 import { usePrimerosPasosState, useSavePrimerosPasosState } from '@/features/onboarding/hooks/usePrimerosPasosState';
-import { ROLE_LABELS, pendingPrerequisites, progressOf, stepRoute, stepsFor } from '@/features/onboarding/lib/setupSteps';
+import { pendingPrerequisites, progressOf, stepRoute, stepsFor } from '@/features/onboarding/lib/setupSteps';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 
 function StepRow({ step, index, done, current, onSelect }) {
   return (
@@ -36,10 +37,9 @@ function StepRow({ step, index, done, current, onSelect }) {
   );
 }
 
-function StepCard({ step, position, total, done, role, doneIds, onGo }) {
-  const route = stepRoute(step, role);
+function StepCard({ step, position, total, done, role, permissionCodes, doneIds, onGo }) {
+  const route = stepRoute(step, role, permissionCodes);
   const missing = done ? [] : pendingPrerequisites(step, doneIds);
-  const owners = step.roles.map((owner) => ROLE_LABELS[owner]).join(', ');
   return (
     <section aria-labelledby="primeros-pasos-step-title" className="flex flex-col gap-3">
       <p className="text-size-12 text-ink-faint">
@@ -63,7 +63,7 @@ function StepCard({ step, position, total, done, role, doneIds, onGo }) {
             <Button type="button" disabled>
               {step.goLabel}
             </Button>
-            <span className="text-size-13 text-ink-soft">Lo hace {owners}. Pedíselo a esa persona.</span>
+            <span className="text-size-13 text-ink-soft">Lo hace {step.owners}. Pedíselo a esa persona.</span>
           </>
         )}
         {route && missing.length > 0 && <span className="text-size-13 text-ink-soft">Antes conviene terminar: {missing.join(', ')}</span>}
@@ -80,6 +80,7 @@ function firstPendingIndex(steps, doneIds) {
 function DialogBody({ role, onClose }) {
   const navigate = useNavigate();
   const status = useSetupStatus();
+  const { permissionCodes } = useMyPermissions();
   const saved = usePrimerosPasosState();
   const save = useSavePrimerosPasosState();
   const [onlyMine, setOnlyMine] = useState(true);
@@ -89,7 +90,7 @@ function DialogBody({ role, onClose }) {
   if (status.isPending) return <p className="text-size-14 text-ink-soft">Cargando los primeros pasos…</p>;
 
   const doneIds = new Set(status.data.steps.filter((step) => step.done).map((step) => step.id));
-  const steps = stepsFor(role, { onlyMine });
+  const steps = stepsFor(permissionCodes, { onlyMine });
   const index = Math.min(picked ?? firstPendingIndex(steps, doneIds), steps.length - 1);
   const step = steps[index];
   const progress = progressOf(status.data.steps);
@@ -125,7 +126,7 @@ function DialogBody({ role, onClose }) {
             ))}
           </ol>
         </div>
-        <StepCard step={step} position={index + 1} total={steps.length} done={doneIds.has(step.id)} role={role} doneIds={doneIds} onGo={go} />
+        <StepCard step={step} position={index + 1} total={steps.length} done={doneIds.has(step.id)} role={role} permissionCodes={permissionCodes} doneIds={doneIds} onGo={go} />
       </div>
       <div aria-hidden="true" className="flex justify-center gap-1 md:hidden">
         {steps.map((item, itemIndex) => (
