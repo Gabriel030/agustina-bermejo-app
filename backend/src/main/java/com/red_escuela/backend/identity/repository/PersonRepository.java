@@ -94,5 +94,7 @@ public interface PersonRepository extends JpaRepository<Person, Long>, JpaSpecif
 
     List<Person> findByRolesName(String roleName);
 
+    long countByRoles_Name(String roleName);
+
     List<Person> findByRolesNameIn(Collection<String> roleNames);
 }

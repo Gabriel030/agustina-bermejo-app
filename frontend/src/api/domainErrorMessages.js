@@ -1,4 +1,9 @@
 export const DOMAIN_ERROR_MESSAGES = {
+  INVALID_ROLE_CODE: 'El código del rol debe tener entre 3 y 30 letras mayúsculas, números o guiones bajos, y empezar con una letra.',
+  ROLE_ALREADY_EXISTS: 'Ya existe un rol con ese nombre.',
+  ROLE_CHANGED_SINCE_READ: 'El rol cambió desde que lo abriste. Recargá la pantalla y volvé a intentar.',
+  ROLE_HAS_PEOPLE: 'El rol tiene personas asignadas. Cambiales el rol antes de seguir.',
+  SYSTEM_ROLE_NOT_EDITABLE: 'Los roles del sistema no se pueden modificar ni borrar.',
   ADMISSION_WINDOW_CLOSED: 'El período de admisión está cerrado.',
   ACTIVATION_TOKEN_EXPIRED: 'El enlace de activación venció. Pedí uno nuevo a la institución.',
   ACTIVATION_TOKEN_INVALID: 'El enlace de activación no es válido o ya fue usado.',
