@@ -238,6 +238,34 @@ class ProspectFollowUpIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void assigneeEligibilityAndAssignableStaffFollowTheAssignableAsOwnerTraitOfTheRole() throws Exception {
+        Long studentId = createByStaff();
+        Person teacher = newPerson("DOCENTE");
+        Person subdirector = newPerson("SUBDIRECTOR");
+        setAssignableAsOwner("DOCENTE", true);
+        setAssignableAsOwner("SUBDIRECTOR", false);
+        try {
+            change(studentId, preceptorToken, changeBody("NEW", null, subdirector.getId(), 0))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("PROSPECT_ASSIGNEE_NOT_ELIGIBLE"));
+            mockMvc.perform(get("/prospects/assignable-staff").header("Authorization", "Bearer " + preceptorToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[?(@.id == " + teacher.getId() + ")]").isNotEmpty())
+                    .andExpect(jsonPath("$[?(@.id == " + subdirector.getId() + ")]").isEmpty());
+            change(studentId, preceptorToken, changeBody("NEW", null, teacher.getId(), 0))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.assignedPersonId").value(teacher.getId()));
+        } finally {
+            setAssignableAsOwner("DOCENTE", false);
+            setAssignableAsOwner("SUBDIRECTOR", true);
+        }
+    }
+
+    private void setAssignableAsOwner(String roleName, boolean assignable) {
+        jdbc.update("update role set assignable_as_owner = ? where name = ?", assignable, roleName);
+    }
+
+    @Test
     void changeIsAuditedWithBeforeAndAfterAndAnUnchangedSaveIsNot() throws Exception {
         Long studentId = createByStaff();
 

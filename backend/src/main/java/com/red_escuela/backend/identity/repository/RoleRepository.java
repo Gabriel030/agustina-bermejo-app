@@ -17,4 +17,6 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
     List<RolePersonCount> countActivePeopleByRole();
 
     List<Role> findAllByOrderByDisplayOrderAscNameAsc();
+
+    List<Role> findByAssignableAsOwnerTrue();
 }

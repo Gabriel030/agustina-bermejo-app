@@ -1,6 +1,5 @@
 package com.red_escuela.backend.identity;
 
-import com.red_escuela.backend.enrollment.policy.ProspectAssigneePolicy;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
 import com.red_escuela.backend.testsupport.MigrationTestDatabase;
 import org.junit.jupiter.api.AfterAll;
@@ -15,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -70,19 +68,9 @@ class RoleTraitsParityMigrationTest {
     }
 
     @Test
-    void givenSeededRoles_whenReadingAssignableAsOwner_thenItMatchesTheProspectAssigneePolicyForEveryRole() {
-        Set<String> assignableByPolicy = ROLE_NAMES.stream()
-                .filter(roleName -> ProspectAssigneePolicy.canBeAssigned(List.of(roleName)))
-                .collect(Collectors.toSet());
-
-        assertThat(namesWhere("assignable_as_owner")).isEqualTo(assignableByPolicy);
-    }
-
-    @Test
-    void givenSeededRoles_whenReadingAssignableAsOwner_thenItMatchesTheEligibleRolesOfTheCollectionCaseKeeper() {
-        Set<String> collectionRoles = staticSet("com.red_escuela.backend.crm.collection.specialist.CollectionCaseKeeper", "ELIGIBLE_ROLES");
-
-        assertThat(namesWhere("assignable_as_owner")).isEqualTo(collectionRoles);
+    void givenSeededRoles_whenReadingAssignableAsOwner_thenOnlyTheFourOwnerRolesAreAssignable() {
+        assertThat(namesWhere("assignable_as_owner"))
+                .containsExactlyInAnyOrder("PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR");
     }
 
     @Test

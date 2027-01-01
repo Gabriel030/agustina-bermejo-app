@@ -11,9 +11,9 @@ import com.red_escuela.backend.enrollment.exception.ProspectLossReasonRequiredEx
 import com.red_escuela.backend.enrollment.exception.ProspectAssigneeNotEligibleException;
 import com.red_escuela.backend.enrollment.exception.ProspectFollowUpStaleException;
 import com.red_escuela.backend.enrollment.exception.ProspectStageNotSelectableException;
-import com.red_escuela.backend.enrollment.policy.ProspectAssigneePolicy;
 import com.red_escuela.backend.enrollment.repository.ProspectFollowUpRepository;
 import com.red_escuela.backend.identity.api.PersonNameFinder;
+import com.red_escuela.backend.identity.api.AssignableOwnerRoleFinder;
 import com.red_escuela.backend.identity.api.PersonRoleNamesFinder;
 import com.red_escuela.backend.shared.audit.AuditAction;
 import com.red_escuela.backend.shared.audit.AuditEntityType;
@@ -36,6 +36,7 @@ public class ChangeProspectFollowUpTransaction {
     private final ProspectAccess prospectAccess;
     private final ProspectFollowUpRepository followUpRepository;
     private final PersonRoleNamesFinder personRoleNamesFinder;
+    private final AssignableOwnerRoleFinder assignableOwnerRoleFinder;
     private final PersonNameFinder personNameFinder;
     private final AuditTrail auditTrail;
     private final Clock clock;
@@ -43,13 +44,14 @@ public class ChangeProspectFollowUpTransaction {
     private final ApplicationEventPublisher eventPublisher;
 
     public ChangeProspectFollowUpTransaction(ProspectAccess prospectAccess, ProspectFollowUpRepository followUpRepository,
-                                             PersonRoleNamesFinder personRoleNamesFinder, PersonNameFinder personNameFinder,
+                                             PersonRoleNamesFinder personRoleNamesFinder, AssignableOwnerRoleFinder assignableOwnerRoleFinder, PersonNameFinder personNameFinder,
                                              AuditTrail auditTrail, Clock clock,
                                              ApplicationEventPublisher eventPublisher, ProspectInterestFinder interestFinder) {
         this.interestFinder = interestFinder;
         this.prospectAccess = prospectAccess;
         this.followUpRepository = followUpRepository;
         this.personRoleNamesFinder = personRoleNamesFinder;
+        this.assignableOwnerRoleFinder = assignableOwnerRoleFinder;
         this.personNameFinder = personNameFinder;
         this.auditTrail = auditTrail;
         this.clock = clock;
@@ -114,7 +116,7 @@ public class ChangeProspectFollowUpTransaction {
         }
         List<String> roleNames = personRoleNamesFinder.findRoleNamesByPersonId(List.of(assigneeId))
                 .getOrDefault(assigneeId, List.of());
-        if (!ProspectAssigneePolicy.canBeAssigned(roleNames)) {
+        if (!assignableOwnerRoleFinder.canOwnWithAnyRole(roleNames)) {
             throw new ProspectAssigneeNotEligibleException(assigneeId);
         }
     }
