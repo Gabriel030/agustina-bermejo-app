@@ -71,7 +71,7 @@ public class NewsItem {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "news_item_audience", joinColumns = @JoinColumn(name = "news_item_id"))
-    @Column(name = "role", nullable = false, length = 20)
+    @Column(name = "role", nullable = false, length = 50)
     @Builder.Default
     private Set<String> audience = new HashSet<>();
 

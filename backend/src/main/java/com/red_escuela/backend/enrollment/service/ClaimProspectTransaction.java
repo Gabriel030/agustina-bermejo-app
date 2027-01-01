@@ -5,9 +5,9 @@ import com.red_escuela.backend.enrollment.entity.ProspectFollowUp;
 import com.red_escuela.backend.enrollment.exception.ProspectAlreadyAssignedException;
 import com.red_escuela.backend.enrollment.exception.ProspectAssigneeNotEligibleException;
 import com.red_escuela.backend.enrollment.exception.ProspectFollowUpStaleException;
-import com.red_escuela.backend.enrollment.policy.ProspectAssigneePolicy;
 import com.red_escuela.backend.enrollment.repository.ProspectFollowUpRepository;
 import com.red_escuela.backend.identity.api.PersonNameFinder;
+import com.red_escuela.backend.identity.api.AssignableOwnerRoleFinder;
 import com.red_escuela.backend.identity.api.PersonRoleNamesFinder;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
@@ -29,19 +29,21 @@ public class ClaimProspectTransaction {
     private final ProspectFollowUpRepository followUpRepository;
     private final CurrentPersonService currentPersonService;
     private final PersonRoleNamesFinder personRoleNamesFinder;
+    private final AssignableOwnerRoleFinder assignableOwnerRoleFinder;
     private final PersonNameFinder personNameFinder;
     private final AuditTrail auditTrail;
     private final Clock clock;
     private final ProspectInterestFinder interestFinder;
 
     public ClaimProspectTransaction(ProspectAccess prospectAccess, ProspectFollowUpRepository followUpRepository,
-                                    CurrentPersonService currentPersonService, PersonRoleNamesFinder personRoleNamesFinder,
+                                    CurrentPersonService currentPersonService, PersonRoleNamesFinder personRoleNamesFinder, AssignableOwnerRoleFinder assignableOwnerRoleFinder,
                                     PersonNameFinder personNameFinder, AuditTrail auditTrail, Clock clock, ProspectInterestFinder interestFinder) {
         this.interestFinder = interestFinder;
         this.prospectAccess = prospectAccess;
         this.followUpRepository = followUpRepository;
         this.currentPersonService = currentPersonService;
         this.personRoleNamesFinder = personRoleNamesFinder;
+        this.assignableOwnerRoleFinder = assignableOwnerRoleFinder;
         this.personNameFinder = personNameFinder;
         this.auditTrail = auditTrail;
         this.clock = clock;
@@ -76,7 +78,7 @@ public class ClaimProspectTransaction {
     private void requireEligible(Long personId) {
         List<String> roleNames = personRoleNamesFinder.findRoleNamesByPersonId(List.of(personId))
                 .getOrDefault(personId, List.of());
-        if (!ProspectAssigneePolicy.canBeAssigned(roleNames)) {
+        if (!assignableOwnerRoleFinder.canOwnWithAnyRole(roleNames)) {
             throw new ProspectAssigneeNotEligibleException(personId);
         }
     }

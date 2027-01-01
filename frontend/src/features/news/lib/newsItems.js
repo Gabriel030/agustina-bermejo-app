@@ -46,8 +46,10 @@ export function statusPillOf(item, today = todayIso()) {
 export function audienceLabelOf(item) {
   const audience = item.audience ?? [];
   if (audience.length === 0) return 'Sin elegir';
-  if (audience.length === AUDIENCE_OPTIONS.length) return 'Todos los roles';
-  return AUDIENCE_OPTIONS.filter((option) => audience.includes(option.value)).map((option) => option.label).join(', ');
+  const labels = AUDIENCE_OPTIONS.filter((option) => audience.includes(option.value)).map((option) => option.label);
+  const hasOtherRoles = audience.length > labels.length;
+  if (labels.length === AUDIENCE_OPTIONS.length && !hasOtherRoles) return 'Todos los roles';
+  return [...labels, ...(hasOtherRoles ? ['Otros roles'] : [])].join(', ');
 }
 
 export function validityLabelOf(item) {

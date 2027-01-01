@@ -190,6 +190,32 @@ class CollectionCaseCrmIT extends AbstractOverdueContactIT {
     }
 
     @Test
+    void theCaseResponsibleFollowsTheAssignableAsOwnerTraitOfTheRole() throws Exception {
+        Student student = overdueStudent();
+        Person director = newPerson("director", "DIRECTOR");
+        Person teacher = newPerson("docente", "DOCENTE");
+        Person subdirector = newPerson("subdirector", "SUBDIRECTOR");
+        JsonNode taken = json(send(post(CASES + "/" + student.getId() + "/take"), tokenOf(director), null));
+        String assignee = CASES + "/" + student.getId() + "/assignee";
+        String body = "{\"assigneePersonId\":%d,\"version\":" + taken.get("version").asLong() + "}";
+        setAssignableAsOwner("DOCENTE", true);
+        setAssignableAsOwner("SUBDIRECTOR", false);
+        try {
+            send(put(assignee), tokenOf(director), body.formatted(subdirector.getId())).andExpect(status().isUnprocessableEntity());
+            JsonNode reassigned = json(send(put(assignee), tokenOf(director), body.formatted(teacher.getId())));
+
+            assertThat(reassigned.get("assigneePersonId").asLong()).isEqualTo(teacher.getId());
+        } finally {
+            setAssignableAsOwner("DOCENTE", false);
+            setAssignableAsOwner("SUBDIRECTOR", true);
+        }
+    }
+
+    private void setAssignableAsOwner(String roleName, boolean assignable) {
+        jdbc.update("update role set assignable_as_owner = ? where name = ?", assignable, roleName);
+    }
+
+    @Test
     void aStudentCannotBeTheResponsibleOfACase() throws Exception {
         Student student = overdueStudent();
         Student other = newStudent();

@@ -10,8 +10,12 @@ import com.red_escuela.backend.enrollment.api.CourseAdmissionInvoiceView;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.red_escuela.backend.billing.invoice.domain.InvoicePaymentStatus;
+import com.red_escuela.backend.billing.invoice.domain.issuing.InvoiceIssuingRequest;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 
 @Service
 public class CourseAdmissionInvoiceIssuer implements CourseAdmissionInvoicePort {
@@ -29,8 +33,28 @@ public class CourseAdmissionInvoiceIssuer implements CourseAdmissionInvoicePort 
     @Override
     @Transactional
     public CourseAdmissionInvoiceView issueCourseAdmissionInvoice(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart) {
-        Invoice invoice = switch (invoiceIssuingService.issueInvoiceInCallerTransaction(
-                InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, courseId, academicOfferingCycleId, courseStart, LocalDate.now(clock)))) {
+        return issue(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, courseId, academicOfferingCycleId, courseStart, LocalDate.now(clock)));
+    }
+
+    @Override
+    @Transactional
+    public List<CourseAdmissionInvoiceView> issueCourseAdmissionInvoices(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart,
+                                                                         Integer durationMonths) {
+        LocalDate today = LocalDate.now(clock);
+        return InvoiceIssuingRequestFactory.courseAdmissionPeriods(courseStart, today, durationMonths).stream()
+                .map(period -> issue(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, courseId, academicOfferingCycleId, courseStart, today, period)))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean areCourseAdmissionInvoicesSettled(Collection<Long> invoiceIds) {
+        return invoiceIds.stream().map(invoiceId -> invoiceRepository.findById(invoiceId).orElseThrow())
+                .noneMatch(invoice -> invoice.isPayable() || invoice.getPaymentStatus() == InvoicePaymentStatus.CANCELLED);
+    }
+
+    private CourseAdmissionInvoiceView issue(InvoiceIssuingRequest request) {
+        Invoice invoice = switch (invoiceIssuingService.issueInvoiceInCallerTransaction(request)) {
             case InvoiceIssuingResult.InvoiceIssued issued -> issued.invoice();
             case InvoiceIssuingResult.InvoiceIssuingRejected rejected -> throw new ChargeRejectedException(rejected.evaluationResult());
             case InvoiceIssuingResult.InvoiceAlreadyIssued duplicated -> throw new DuplicateChargeException("course admission");
