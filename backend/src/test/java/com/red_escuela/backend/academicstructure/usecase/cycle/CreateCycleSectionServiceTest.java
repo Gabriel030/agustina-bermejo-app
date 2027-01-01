@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.usecase.cycle;
 
+import com.red_escuela.backend.academicstructure.api.TermPeriodView;
 import com.red_escuela.backend.shared.domain.Percentage;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.academicstructure.api.SectionEvaluationSetupPort;
@@ -265,8 +266,8 @@ class CreateCycleSectionServiceTest {
         service.createSection(CYCLE_ID, request("A", 1L, null, 25,
                 List.of(slot(DayOfWeek.MONDAY), slot(DayOfWeek.TUESDAY))));
 
-        verify(conflictChecker).checkClassroomAvailability(term, CLASSROOM_ID, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0));
-        verify(conflictChecker).checkClassroomAvailability(term, CLASSROOM_ID, DayOfWeek.TUESDAY, LocalTime.of(8, 0), LocalTime.of(12, 0));
+        verify(conflictChecker).checkClassroomAvailability(period(), CLASSROOM_ID, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0));
+        verify(conflictChecker).checkClassroomAvailability(period(), CLASSROOM_ID, DayOfWeek.TUESDAY, LocalTime.of(8, 0), LocalTime.of(12, 0));
         var captor = ArgumentCaptor.forClass(SectionScheduleSlot.class);
         verify(slotRepository, times(2)).saveAndFlush(captor.capture());
         assertThat(captor.getAllValues()).extracting(SectionScheduleSlot::getDayOfWeek)
@@ -337,7 +338,7 @@ class CreateCycleSectionServiceTest {
         when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom(10)));
         persistSubjectSections();
         doThrow(new IllegalStateException("occupied")).when(conflictChecker)
-                .checkClassroomAvailability(term, CLASSROOM_ID, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0));
+                .checkClassroomAvailability(period(), CLASSROOM_ID, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(12, 0));
 
         assertThatThrownBy(() -> service.createSection(CYCLE_ID,
                 request("A", 1L, null, 10, List.of(slot(DayOfWeek.MONDAY)))))
@@ -404,7 +405,7 @@ class CreateCycleSectionServiceTest {
 
         service.createSection(CYCLE_ID, request("B", null, 3L, 18, List.of(slot(DayOfWeek.FRIDAY))));
 
-        verify(conflictChecker).checkClassroomAvailability(term, CLASSROOM_ID, DayOfWeek.FRIDAY, LocalTime.of(8, 0), LocalTime.of(12, 0));
+        verify(conflictChecker).checkClassroomAvailability(period(), CLASSROOM_ID, DayOfWeek.FRIDAY, LocalTime.of(8, 0), LocalTime.of(12, 0));
         var captor = ArgumentCaptor.forClass(SectionScheduleSlot.class);
         verify(slotRepository).saveAndFlush(captor.capture());
         var saved = captor.getValue();
@@ -519,5 +520,9 @@ class CreateCycleSectionServiceTest {
                                                      List<ScheduleSlotRequest> slots, Percentage... maxAbsence) {
         return new CreateCycleSectionRequest(name, subjectId, courseSubjectId, capacity, slots,
                 maxAbsence.length == 0 ? null : maxAbsence[0], SectionShift.MORNING, null);
+    }
+
+    private TermPeriodView period() {
+        return new TermPeriodView(term.getId(), term.getStartDate(), term.getEndDate());
     }
 }

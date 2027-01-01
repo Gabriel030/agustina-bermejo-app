@@ -44,6 +44,7 @@ public class CourseEditionSettingsTransaction {
     private final CapacityChangeEvents capacityChangeEvents;
     private final PermissionGate permissionGate;
     private final Clock clock;
+    private final SectionReactivationAvailabilityChecker availabilityChecker;
 
     public CourseEditionSettingsTransaction(AcademicOfferingCycleRepository cycleRepository,
                                             CourseSubjectSectionRepository courseSectionRepository,
@@ -52,7 +53,8 @@ public class CourseEditionSettingsTransaction {
                                             CourseEditionInstallmentsPort installmentsPort,
                                             CapacityChangeEvents capacityChangeEvents,
                                             PermissionGate permissionGate,
-                                            Clock clock) {
+                                            Clock clock,
+                                            SectionReactivationAvailabilityChecker availabilityChecker) {
         this.cycleRepository = cycleRepository;
         this.courseSectionRepository = courseSectionRepository;
         this.slotRepository = slotRepository;
@@ -61,6 +63,7 @@ public class CourseEditionSettingsTransaction {
         this.capacityChangeEvents = capacityChangeEvents;
         this.permissionGate = permissionGate;
         this.clock = clock;
+        this.availabilityChecker = availabilityChecker;
     }
 
     @Transactional
@@ -119,7 +122,13 @@ public class CourseEditionSettingsTransaction {
         if ((openingChanges || closingChanges) && opens != null && closes != null && closes.isBefore(opens)) {
             throw new InvalidRegistrationWindowException(opens, closes);
         }
-        cycle.setCoursePeriod(new CourseEditionPeriod(start, end, opens, closes));
+        var editionPeriod = new CourseEditionPeriod(start, end, opens, closes);
+        if (startChanges || endChanges) {
+            availabilityChecker.checkOccupyingCourseSectionsFitPeriod(cycle,
+                    courseSectionRepository.findByAcademicOfferingCycleId(cycle.getId()),
+                    SchedulePeriods.of(cycle.getTerm(), editionPeriod));
+        }
+        cycle.setCoursePeriod(editionPeriod);
     }
 
     private boolean hasStarted(AcademicOfferingCycle cycle, CourseEditionPeriod period) {

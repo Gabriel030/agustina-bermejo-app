@@ -4,7 +4,7 @@ import com.red_escuela.backend.academicstructure.dto.TeachingSectionResponse;
 import com.red_escuela.backend.academicstructure.entity.Instructor;
 import com.red_escuela.backend.academicstructure.service.CurrentInstructorService;
 import com.red_escuela.backend.academicstructure.usecase.ListTeachingSectionsByInstructorUseCase;
-import org.springframework.security.access.prepost.PreAuthorize;
+import com.red_escuela.backend.identity.api.RequiresTeachingRole;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,7 +22,7 @@ public class MeTeachingSectionController {
     }
 
     @GetMapping("/me/teaching-sections")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresTeachingRole
     public List<TeachingSectionResponse> mine() {
         Instructor instructor = currentInstructorService.resolveCurrentInstructor();
         return listTeachingSections.list(instructor.getId());

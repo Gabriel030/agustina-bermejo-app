@@ -446,7 +446,7 @@ class PermissionGateCoverageTest {
                     violations.add(endpoint + " must not use the grid");
                 }
                 PreAuthorize preAuthorize = AnnotatedElementUtils.findMergedAnnotation(method, PreAuthorize.class);
-                if (preAuthorize != null && !Set.of("isAuthenticated()", "hasRole('DOCENTE')").contains(preAuthorize.value())) {
+                if (preAuthorize != null && !Set.of("isAuthenticated()", "@teachingRoleGate.allows(authentication)").contains(preAuthorize.value())) {
                     violations.add(endpoint + " carries an unexpected rule: " + preAuthorize.value());
                 }
             }

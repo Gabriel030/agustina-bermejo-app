@@ -7,6 +7,7 @@ import com.red_escuela.backend.academicstructure.dto.ClassroomSlotOccupancyRespo
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
+import com.red_escuela.backend.academicstructure.api.TermPeriodView;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import org.springframework.stereotype.Component;
 
@@ -17,16 +18,12 @@ public class ClassroomSlotOccupancyAssembler {
         SubjectSection subjectSection = slot.getSubjectSection();
         CourseSubjectSection courseSection = slot.getCourseSection();
         Term slotTerm = subjectSection != null ? subjectSection.getTerm() : courseSection.getTerm();
+        TermPeriodView slotPeriod = subjectSection != null ? SchedulePeriods.of(subjectSection) : SchedulePeriods.of(courseSection);
         OccupyingSection section = subjectSection != null
                 ? new OccupyingSection(subjectSection.getId(), subjectSection.getCode(), subjectSection.getSubject().getName(), subjectSection.getName(), SectionKind.PROGRAM)
                 : new OccupyingSection(courseSection.getId(), courseSection.getCode(), courseSection.getCourseSubject().getCourse().getName(), courseSection.getName(), SectionKind.COURSE);
-        OccupyingTerm term = new OccupyingTerm(slotTerm.getId(), slotTerm.getDescription(), slotTerm.getStartDate(), slotTerm.getEndDate());
+        OccupyingTerm term = new OccupyingTerm(slotTerm.getId(), slotTerm.getDescription(), slotPeriod.startDate(), slotPeriod.endDate());
         return new ClassroomSlotOccupancyResponse(
-                slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime(), section, term, overlapsInDates(slotTerm, referenceTerm));
-    }
-
-    private boolean overlapsInDates(Term slotTerm, Term referenceTerm) {
-        return slotTerm.getId().equals(referenceTerm.getId())
-                || (!slotTerm.getStartDate().isAfter(referenceTerm.getEndDate()) && !slotTerm.getEndDate().isBefore(referenceTerm.getStartDate()));
+                slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime(), section, term, slotPeriod.overlaps(SchedulePeriods.of(referenceTerm)));
     }
 }
