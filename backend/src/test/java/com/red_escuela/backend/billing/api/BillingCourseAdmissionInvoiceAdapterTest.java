@@ -39,6 +39,16 @@ class BillingCourseAdmissionInvoiceAdapterTest {
     }
 
     @ParameterizedTest
+    @EnumSource(value = BillingMode.class, names = {"OFF", "MIRROR"})
+    @Tag("D-583")
+    void aLateEntryIsNotChargedTheElapsedMonthsOutsideFullBilling(BillingMode mode) {
+        when(billingMode.currentMode()).thenReturn(mode);
+
+        assertThat(adapter.issueCourseAdmissionInvoices(1L, 2L, 3L, COURSE_START, 6)).isEmpty();
+        verifyNoInteractions(issuer);
+    }
+
+    @ParameterizedTest
     @EnumSource(value = BillingMode.class, names = {"MIRROR", "FULL"})
     void delegatesToTheIssuerWhenBillingIsFullAndLinksExistingInvoicesInMirror(BillingMode mode) {
         when(billingMode.currentMode()).thenReturn(BillingMode.FULL);
