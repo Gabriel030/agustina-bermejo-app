@@ -44,7 +44,7 @@ class RoleAdministrationIT extends AbstractIntegrationTest {
     @AfterEach
     void removeCustomRoles() {
         jdbc.update("delete from person_role where role_id in (select id from role where name like 'ITEST_%')");
-        jdbc.update("delete from person where email = 'role-admin@test.local'");
+        removeAssignedStaff();
         jdbc.update("delete from role_permission where role like 'ITEST_%'");
         jdbc.update("delete from role where name like 'ITEST_%'");
         jdbc.update("delete from audit_log where action in ('ROLE_CREATED', 'ROLE_UPDATED', 'ROLE_DELETED', 'PERMISSION_GRID_CHANGED', 'PERMISSION_SENSITIVE_CHANGED')");
@@ -96,6 +96,76 @@ class RoleAdministrationIT extends AbstractIntegrationTest {
         assertThat(effective("ITEST_COPIA")).isEqualTo(effective("PRECEPTOR"));
         assertThat(count("select count(*) from role_manages m join role a on a.id = m.actor_role_id join role t on t.id = m.target_role_id where a.name = 'DIRECTOR' and t.name = 'ITEST_COPIA' and m.can_assign")).isEqualTo(1);
         assertThat(count("select count(*) from audit_log where action = 'ROLE_CREATED'")).isEqualTo(1);
+    }
+
+    @Test
+    void actorCannotAssignARoleExtendedBeyondTheActorPermissions() throws Exception {
+        grant("DOCENTE", "menu.show_course_offering", true);
+        try {
+            createStaffAs("ADMINISTRATIVO", "DOCENTE").andExpect(status().isCreated());
+            removeAssignedStaff();
+            grant("DOCENTE", "attendance.configure_risk_threshold", true);
+
+            createStaffAs("ADMINISTRATIVO", "DOCENTE")
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("ROLE_EXCEEDS_ACTOR_PERMISSIONS"));
+            createStaffAs("SUBDIRECTOR", "DOCENTE").andExpect(status().isCreated());
+        } finally {
+            removeAssignedStaff();
+            grant("DOCENTE", "attendance.configure_risk_threshold", false);
+            grant("DOCENTE", "menu.show_course_offering", false);
+        }
+    }
+
+    @Test
+    void changingToARoleExtendedBeyondTheActorPermissionsIsRejected() throws Exception {
+        createStaffAs("DIRECTOR", "PRECEPTOR").andExpect(status().isCreated());
+        Long personId = count("select id from person where email = 'role-admin@test.local'");
+        grant("DOCENTE", "attendance.configure_risk_threshold", true);
+        grant("DIRECTOR", "attendance.configure_risk_threshold", false);
+        try {
+            changeRolesAs("DIRECTOR", personId, "DOCENTE")
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("ROLE_EXCEEDS_ACTOR_PERMISSIONS"));
+        } finally {
+            grant("DIRECTOR", "attendance.configure_risk_threshold", true);
+            grant("DOCENTE", "attendance.configure_risk_threshold", false);
+            removeAssignedStaff();
+        }
+    }
+
+    @Test
+    void changingStaffRolesRequiresTheAssignRolesPermission() throws Exception {
+        createStaffAs("DIRECTOR", "DOCENTE").andExpect(status().isCreated());
+        Long personId = count("select id from person where email = 'role-admin@test.local'");
+        jdbc.update("insert into role_permission (role, permission_id) select 'ADMINISTRATIVO', id from permission where code = 'identity.change_staff_role'");
+        cache.invalidate();
+        try {
+            changeRolesAs("ADMINISTRATIVO", personId, "PRECEPTOR")
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("ROLE_NOT_ASSIGNABLE_BY_ACTOR"));
+        } finally {
+            jdbc.update("delete from role_permission where role = 'ADMINISTRATIVO' and permission_id = (select id from permission where code = 'identity.change_staff_role')");
+            removeAssignedStaff();
+        }
+    }
+
+    private ResultActions createStaffAs(String actorRole, String targetRole) throws Exception {
+        return mockMvc.perform(post("/staff").with(user("actor-it").roles(actorRole)).contentType(APPLICATION_JSON)
+                .content("{\"nombre\":\"Rol\",\"apellido\":\"Prueba\",\"dni\":\"30999888\",\"email\":\"role-admin@test.local\",\"role\":\""
+                        + targetRole + "\"}"));
+    }
+
+    private ResultActions changeRolesAs(String actorRole, Long personId, String targetRole) throws Exception {
+        return mockMvc.perform(put("/staff/" + personId + "/roles").with(user("actor-it").roles(actorRole))
+                .contentType(APPLICATION_JSON)
+                .content("{\"roles\":[\"" + targetRole + "\"],\"reason\":\"" + REASON + "\"}"));
+    }
+
+    private void removeAssignedStaff() {
+        jdbc.update("delete from person_role where person_id in (select id from person where email = 'role-admin@test.local')");
+        jdbc.update("delete from instructor where person_id in (select id from person where email = 'role-admin@test.local')");
+        jdbc.update("delete from person where email = 'role-admin@test.local'");
     }
 
     @Test
