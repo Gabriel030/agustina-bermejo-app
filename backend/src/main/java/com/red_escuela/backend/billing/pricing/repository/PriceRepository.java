@@ -17,17 +17,17 @@ import java.util.Optional;
 public interface PriceRepository extends JpaRepository<Price, Long> {
 
     @EntityGraph(attributePaths = "versions")
-    List<Price> findAllByOrderByIdAsc();
+    List<Price> findByAcademicOfferingCycleIdIsNullOrderByIdAsc();
 
     @EntityGraph(attributePaths = "versions")
     List<Price> findByProgramIdOrderByIdAsc(Long programId);
 
     @EntityGraph(attributePaths = "versions")
-    List<Price> findByCourseIdOrderByIdAsc(Long courseId);
+    List<Price> findByCourseIdAndAcademicOfferingCycleIdIsNullOrderByIdAsc(Long courseId);
 
     Optional<Price> findByProgramIdAndFeeType(Long programId, FeeType feeType);
 
-    Optional<Price> findByCourseIdAndFeeType(Long courseId, FeeType feeType);
+    Optional<Price> findByCourseIdAndFeeTypeAndAcademicOfferingCycleIdIsNull(Long courseId, FeeType feeType);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Price p where p.id = :id")

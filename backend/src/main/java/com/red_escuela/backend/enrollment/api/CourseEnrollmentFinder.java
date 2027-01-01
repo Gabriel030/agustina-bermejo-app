@@ -50,7 +50,7 @@ public class CourseEnrollmentFinder {
         return new CourseEnrollmentBilling(enrollment.getId(), enrollment.getStudent().getId(), course.getId(), course.getCurrency(),
                 enrollment.getStatus(), course.getDurationMonths(), firstMonth, lastMonth,
                 enrollment.getEnrollmentDate() == null ? null : enrollment.getEnrollmentDate().toLocalDate(),
-                courseStartDate.orElse(null));
+                courseStartDate.orElse(null), enrollment.getAcademicOfferingCycleId());
     }
 
     private Optional<YearMonth> editionStartMonth(CourseEnrollment enrollment) {
