@@ -122,14 +122,16 @@ class GradeCorrectionCharacterizationTest extends CourseworkCharacterizationSupp
     void staffGridMarksOnlyTheCorrectedPublishedCellAndExposesTheTermEndAsDeadline() throws Exception {
         Classroom classroom = publishedExam("cor6", "7800006", "5");
         Person director = persistPerson("cor6.director", "78000067", "DIRECTOR");
-        classroom.section().getTerm().setEndDate(LocalDateTime.of(2026, 12, 31, 23, 59));
+        int year = LocalDate.now().getYear();
+        LocalDate termEnd = LocalDate.of(year, 12, 31);
+        classroom.section().getTerm().setEndDate(termEnd.atTime(23, 59));
         entityManager.flush();
         long gradeItemId = gradeItemIdOf(classroom, director);
         String staffGrid = "/staff/program-sections/" + classroom.section().getId() + "/grade-grid";
 
         getAs(director, staffGrid)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.correctionDeadline").value("2026-12-31"))
+                .andExpect(jsonPath("$.correctionDeadline").value(termEnd.toString()))
                 .andExpect(jsonPath("$.students[0].grades[0].corrected").value(false));
 
         postJson(director, "/grade-items/" + gradeItemId + "/corrections", correction(8, "Error de carga")).andExpect(status().isCreated());
@@ -139,15 +141,15 @@ class GradeCorrectionCharacterizationTest extends CourseworkCharacterizationSupp
                 .andExpect(jsonPath("$.students[0].grades[0].score").value(8.0));
         getAs(classroom.teacher(), "/program-sections/" + classroom.section().getId() + "/grade-grid")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.correctionDeadline").value("2026-12-31"))
+                .andExpect(jsonPath("$.correctionDeadline").value(termEnd.toString()))
                 .andExpect(jsonPath("$.students[0].grades[0].corrected").value(true));
 
-        MutableClock.INSTANCE.setDate(LocalDate.of(2027, 1, 1));
+        MutableClock.INSTANCE.setDate(termEnd.plusDays(1));
         postJson(director, "/grade-items/" + gradeItemId + "/corrections", correction(9, "Fuera de plazo"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("GRADE_CORRECTION_PERIOD_ENDED"));
         getAs(director, staffGrid)
-                .andExpect(jsonPath("$.correctionDeadline").value("2026-12-31"))
+                .andExpect(jsonPath("$.correctionDeadline").value(termEnd.toString()))
                 .andExpect(jsonPath("$.students[0].grades[0].corrected").value(true));
     }
 
