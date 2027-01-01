@@ -1,10 +1,13 @@
 import { Check, Lock, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { DIRECTOR_ROLE, roleLabel } from '@/features/permissions/lib/permissionGrid';
+import { DIFFERENCE_LABELS, DIRECTOR_ROLE } from '@/features/permissions/lib/roleCatalog';
+import { roleLabel } from '@/lib/activeRole';
 
-export function PermissionCell({ permission, role, granted, changed, editable, onToggle }) {
-  const label = `${permission.description} — ${roleLabel(role)}`;
+export function PermissionCell({ permission, role, granted, changed, editable, onToggle, roleName = roleLabel(role), difference }) {
+  const differenceLabel = DIFFERENCE_LABELS[difference];
+  const baseLabel = `${permission.description} — ${roleName}`;
+  const label = differenceLabel ? `${baseLabel} (${differenceLabel.toLowerCase()} sobre la base)` : baseLabel;
   let control;
   if (role === DIRECTOR_ROLE && (permission.fixedToDirector || permission.directorIrrevocable)) {
     control = (
@@ -49,8 +52,15 @@ export function PermissionCell({ permission, role, granted, changed, editable, o
 
   return (
     <div className={cn('flex items-center justify-between rounded-control border border-border pl-3 pr-1 md:justify-center md:rounded-none md:border-0 md:px-0 md:self-stretch', changed && 'border-primary bg-accent-soft md:border-0')}>
-      <span className="text-size-13 font-semibold text-ink-soft md:hidden">{roleLabel(role)}</span>
-      {control}
+      <span className="text-size-13 font-semibold text-ink-soft md:hidden">{roleName}</span>
+      <span className="flex flex-col items-center">
+        {control}
+        {differenceLabel && (
+          <span aria-hidden="true" className={cn('text-size-11 font-bold', difference === 'ADDED' ? 'text-success' : 'text-danger-ink')}>
+            {differenceLabel}
+          </span>
+        )}
+      </span>
     </div>
   );
 }
