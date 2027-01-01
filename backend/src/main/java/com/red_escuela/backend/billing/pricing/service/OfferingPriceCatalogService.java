@@ -75,7 +75,7 @@ public class OfferingPriceCatalogService implements OfferingPriceCatalog, Offeri
     @Transactional
     public void adjustOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, LocalDate requestedStart, Long actorPersonId) {
         Price price = findOrCreatePrice(offering, FeeType.valueOf(fee.name()), amount);
-        if (!publishesWithoutApproval() && price.findVersionEffectiveOn(LocalDate.now(clock)).isEmpty()) {
+        if (!publishesWithoutApproval()) {
             requestApproval(price, amount, Optional.ofNullable(requestedStart).orElseGet(() -> LocalDate.now(clock)), actorPersonId, adjustmentReason(fee));
             return;
         }

@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 @Getter
@@ -36,4 +37,5 @@ public class UpdateProgramRequest {
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<String> admissionRequirements;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private CatalogArea area;
     @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private Optional<@Size(max = 200) String> awardedTitle;
+    @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) private LocalDate priceEffectiveFrom;
 }
