@@ -102,15 +102,21 @@ class CourseCatalogFinderTest {
     }
 
     @Test
-    void onlyCoursesWithAPassedWaitlistDeadlineAreListed() {
-        Course expired = course(1L, null, null, null);
-        expired.setWaitlistDeadlineOffsetDays(1);
-        Course pending = course(2L, null, null, null);
-        pending.setWaitlistDeadlineOffsetDays(90);
-        when(courseRepository.findByWaitlistDeadlineOffsetDaysIsNotNull()).thenReturn(List.of(expired, pending));
+    void editionWaitlistDeadlineUsesTheEditionDatesAndFallsBackToItsTerm() {
+        Course course = course(1L, null, null, null);
+        course.setWaitlistDeadlineOffsetDays(1);
+        AcademicOfferingCycle dated = datedEdition(8L, LocalDate.of(2026, 8, 1), null);
+        dated.setCourse(course);
+        dated.setTerm(course.getTerm());
+        AcademicOfferingCycle undated = datedEdition(9L, null, null);
+        undated.setCourse(course);
+        undated.setTerm(course.getTerm());
+        when(cycleRepository.findById(8L)).thenReturn(Optional.of(dated));
+        when(cycleRepository.findById(9L)).thenReturn(Optional.of(undated));
 
-        assertThat(finder.findCourseIdsWithWaitlistDeadlinePassed(NOW.toLocalDate().plusDays(40))).containsExactly(1L);
-        assertThat(finder.findCourseIdsWithWaitlistDeadlinePassed(LocalDate.of(2026, 5, 10))).isEmpty();
+        assertThat(finder.hasEditionWaitlistDeadlinePassed(8L, LocalDate.of(2026, 8, 2))).isFalse();
+        assertThat(finder.hasEditionWaitlistDeadlinePassed(8L, LocalDate.of(2026, 8, 3))).isTrue();
+        assertThat(finder.findEditionWaitlistDeadline(9L)).contains(NOW.plusDays(31).toLocalDate());
     }
 
     @Test

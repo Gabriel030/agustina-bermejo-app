@@ -76,10 +76,19 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
 
     @Query("""
             select distinct e.academicOfferingCycleId from CourseEnrollment e
+            where e.status = :waiting and e.academicOfferingCycleId is not null
+            order by e.academicOfferingCycleId
+            """)
+    List<Long> findEditionIdsWithWaitlist(@Param("waiting") EnrollmentStatus waiting);
+
+    @Query("""
+            select distinct e.academicOfferingCycleId from CourseEnrollment e
             where e.course.id = :courseId and e.status = :waiting and e.academicOfferingCycleId is not null
             order by e.academicOfferingCycleId
             """)
     List<Long> findWaitlistedEditionIds(@Param("courseId") Long courseId, @Param("waiting") EnrollmentStatus waiting);
+
+    List<CourseEnrollment> findByAcademicOfferingCycleIdAndStatus(Long academicOfferingCycleId, EnrollmentStatus status);
 
     @Query("""
             select e.course.id as targetId, count(distinct e.student.id) as total
@@ -98,9 +107,6 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
 
     @Query("select distinct e.student.id from CourseEnrollment e where e.status in :statuses")
     List<Long> findDistinctStudentIdsByStatusIn(@Param("statuses") Collection<EnrollmentStatus> statuses);
-
-    @Query("select c.term.endDate from CourseEnrollment e join e.course c where e.id = :id")
-    java.util.Optional<java.time.LocalDateTime> findCourseTermEndDateByEnrollmentId(@Param("id") Long id);
 
     @Query("""
             select e.id from CourseEnrollment e join e.course c
@@ -141,13 +147,13 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
     @Query("""
             select cy.id as id, c.name as name, t.description as termDescription, t.year as termYear, cy.capacity as capacity,
                    cy.coursePeriod.startDate as editionStart,
-                   ct.startDate as termStart, c.waitlistDeadlineOffsetDays as waitlistDeadlineOffsetDays,
+                   t.startDate as termStart, c.waitlistDeadlineOffsetDays as waitlistDeadlineOffsetDays,
                    count(case when e.status in :occupying or (e.status = :waiting and e.seatHeldUntil is not null) then 1 end) as occupied,
                    count(case when e.status = :waiting and e.seatHeldUntil is null then 1 end) as waiting
-            from AcademicOfferingCycle cy join cy.course c join c.term ct join cy.term t
+            from AcademicOfferingCycle cy join cy.course c join cy.term t
             left join CourseEnrollment e on e.academicOfferingCycleId = cy.id
             where (:editionId is null or cy.id = :editionId) and (:termId is null or t.id = :termId)
-            group by cy.id, c.name, t.description, t.year, cy.capacity, cy.coursePeriod.startDate, ct.startDate, c.waitlistDeadlineOffsetDays
+            group by cy.id, c.name, t.description, t.year, cy.capacity, cy.coursePeriod.startDate, t.startDate, c.waitlistDeadlineOffsetDays
             having (:editionId is not null or count(case when e.status = :waiting and e.seatHeldUntil is null then 1 end) > 0)
             """)
     List<CourseWaitlistQueueRow> findWaitlistQueueRows(@Param("editionId") Long editionId, @Param("termId") Long termId,
@@ -176,8 +182,8 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
     @Query("select e.id as enrollmentId, e.student.id as studentId from CourseEnrollment e where e.academicOfferingCycleId = :editionId")
     List<WaitlistEnrollmentStudentRow> findWaitlistEnrollmentStudentRows(@Param("editionId") Long editionId);
 
-    @Query("select e.id from CourseEnrollment e where e.status = :waiting and e.seatHeldUntil is null and e.waitlistExpiryRemindedAt is null and e.course.id in :courseIds order by e.id")
-    List<Long> findWaitlistedIdsToRemind(@Param("courseIds") java.util.Collection<Long> courseIds, @Param("waiting") EnrollmentStatus waiting);
+    @Query("select e.id from CourseEnrollment e where e.status = :waiting and e.seatHeldUntil is null and e.waitlistExpiryRemindedAt is null and e.academicOfferingCycleId in :editionIds order by e.id")
+    List<Long> findWaitlistedIdsToRemind(@Param("editionIds") java.util.Collection<Long> editionIds, @Param("waiting") EnrollmentStatus waiting);
 
     @Query("select e.id from CourseEnrollment e where e.student.id = :studentId")
     List<Long> findIdsByStudentId(@Param("studentId") Long studentId);
