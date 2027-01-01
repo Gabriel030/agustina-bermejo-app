@@ -102,7 +102,7 @@ class EnrollmentWithBillingOffIT extends AbstractIntegrationTest {
         CourseEnrollment waiting = applicationService.enrollByStaff(waitlisted.getId(), new CreateCourseEnrollmentRequest(course.getId(), null));
         assertThat(waiting.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
 
-        courseWaitlistExpiration.expire(course.getId());
+        courseWaitlistExpiration.expire(waiting.getAcademicOfferingCycleId());
 
         assertThat(courseEnrollmentRepository.findById(waiting.getId()).orElseThrow().getStatus()).isEqualTo(EnrollmentStatus.WAITLIST_EXPIRED);
         assertThat(billingRowsOf(waitlisted)).isZero();
