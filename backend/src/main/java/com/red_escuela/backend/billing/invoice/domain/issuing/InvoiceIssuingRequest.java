@@ -35,7 +35,8 @@ public record InvoiceIssuingRequest(
         Long examBoardRegistrationId,
         String idempotencyKey,
         StatusChangeActor actor,
-        LocalDate courseStartDate) {
+        LocalDate courseStartDate,
+        Long academicOfferingCycleId) {
 
     public InvoiceIssuingRequest(Long studentId, Long programEnrollmentId, Long courseEnrollmentId, Long programId, Long courseId, Long cohortId,
                                  FeeType feeType, YearMonth period, LocalDate dueDate, LocalDate pricingDate, InvoiceIssuingReason issuingReason,
@@ -44,7 +45,7 @@ public record InvoiceIssuingRequest(
                                  String idempotencyKey, StatusChangeActor actor) {
         this(studentId, programEnrollmentId, courseEnrollmentId, programId, courseId, cohortId, feeType, period, dueDate, pricingDate, issuingReason,
                 paymentPlanSelectionId, templateId, enrollmentFeeSlot, entryEnrollmentFee, explicitAmount, description, subjectId,
-                examBoardRegistrationId, idempotencyKey, actor, null);
+                examBoardRegistrationId, idempotencyKey, actor, null, null);
     }
 
     public InvoiceIssuingRequest {
@@ -63,6 +64,9 @@ public record InvoiceIssuingRequest(
         }
         if (programEnrollmentId != null && programId == null || courseEnrollmentId != null && courseId == null) {
             throw new IllegalArgumentException("The enrollment must match the offering of the charge");
+        }
+        if (academicOfferingCycleId != null && courseId == null) {
+            throw new IllegalArgumentException("Only a course charge belongs to a course edition");
         }
         if (issuingReason == InvoiceIssuingReason.AD_HOC_CHARGE && (explicitAmount == null || idempotencyKey == null || idempotencyKey.isBlank())) {
             throw new IllegalArgumentException("An ad hoc charge needs an explicit amount and an idempotency key");

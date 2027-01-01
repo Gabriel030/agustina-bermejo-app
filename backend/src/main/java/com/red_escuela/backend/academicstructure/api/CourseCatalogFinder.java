@@ -20,7 +20,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -63,12 +62,12 @@ public class CourseCatalogFinder {
                 .map(period -> new CourseEditionDatesView(period.getStartDate(), period.getEndDate()));
     }
 
-    public Optional<LocalDate> findEarliestOpenEditionStart(Long courseId, LocalDateTime moment) {
+    public Optional<CourseEditionStartView> findEarliestOpenEdition(Long courseId, LocalDateTime moment) {
         return findApprovedEditions(courseId, moment).stream()
                 .filter(CourseEditionView::open)
-                .map(edition -> findEditionDates(edition.id()).map(CourseEditionDatesView::startDate).orElse(null))
-                .filter(Objects::nonNull)
-                .min(Comparator.naturalOrder());
+                .flatMap(edition -> findEditionDates(edition.id()).map(CourseEditionDatesView::startDate).stream()
+                        .map(startDate -> new CourseEditionStartView(edition.id(), startDate)))
+                .min(Comparator.comparing(CourseEditionStartView::startDate));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
