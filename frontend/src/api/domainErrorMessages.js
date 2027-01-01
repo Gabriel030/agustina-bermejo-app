@@ -490,6 +490,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   CYCLE_ALREADY_IN_PROGRESS: 'El ciclo ya está en curso.',
   IDENTICAL_COURSE_EDITION_DRAFT: 'Ya hay una comisión en borrador de este curso con las mismas fechas.',
   COURSE_REGISTRATION_ALREADY_CLOSED: 'La inscripción ya está cerrada. Para reabrirla, Dirección puede cambiar la fecha de cierre desde «Editar comisión».',
+  COURSE_WEB_SLUG_TAKEN: 'Otro curso ya usa esa dirección de página. Probá con otra.',
   COURSE_EDITION_ALREADY_STARTED: 'La comisión ya empezó: el inicio no se puede cambiar.',
   COURSE_EDITION_DATES_REQUIRE_DIRECTION: 'Solo Dirección puede cambiar las fechas de una comisión aprobada.',
   COURSE_EDITION_START_LOCKED_BY_INSTALLMENTS: 'Ya hay cuotas emitidas para esta comisión: el inicio no se puede cambiar.',

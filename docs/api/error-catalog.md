@@ -630,6 +630,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
 | `COURSE_REGISTRATION_ALREADY_CLOSED` | no | `CourseRegistrationAlreadyClosedException` | academicstructure |
 | `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |
+| `COURSE_WEB_SLUG_TAKEN` | no | `CourseWebSlugTakenException` | academicstructure |
 | `COURSE_WITHDRAWAL_ALREADY_REQUESTED` | no | `CourseWithdrawalAlreadyRequestedException` | enrollment |
 | `COURSE_WITHDRAWAL_NOT_REQUESTABLE` | no | `CourseWithdrawalNotRequestableException` | enrollment |
 | `COURSE_WITHDRAWAL_REQUEST_ALREADY_RESOLVED` | no | `CourseWithdrawalRequestAlreadyResolvedException` | enrollment |
