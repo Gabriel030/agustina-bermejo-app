@@ -103,7 +103,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CONSENT_SOURCE_NOT_ACCEPTED` | no | `ConsentSourceNotAcceptedException` | notification |
 | `COURSE_EDITION_DATES_NOT_ALLOWED` | no | `CourseEditionDatesNotAllowedException` | academicstructure |
 | `COURSE_EDITION_NOT_AVAILABLE` | no | `CourseEditionNotAvailableException` | enrollment |
-| `COURSE_RESPONSIBLE_REQUIRED` | no | `CourseResponsibleRequiredException` | identity |
 | `CREDITS_NOT_ALLOWED` | no | `CreditsNotAllowedException` | academicstructure |
 | `CREDIT_NOTE_JUSTIFICATION_REQUIRED` | no | `CreditNoteJustificationRequiredException` | billing |
 | `CREDIT_NOTE_LINES_INVALID` | no | `CreditNoteLinesInvalidException` | billing |

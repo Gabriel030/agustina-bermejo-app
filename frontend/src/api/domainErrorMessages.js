@@ -388,7 +388,6 @@ export const DOMAIN_ERROR_MESSAGES = {
   PROGRAM_COHORT_NOT_READY: 'La cohorte todavía tiene pendientes y no se puede abrir. Revisá el checklist.',
   PROGRAM_COHORT_ALREADY_OPEN: 'La cohorte ya está abierta.',
   COHORT_RESPONSIBLE_REQUIRED: 'Indicá al menos un preceptor responsable de la cohorte.',
-  COURSE_RESPONSIBLE_REQUIRED: 'Indicá al menos un preceptor responsable del curso.',
   COURSE_CYCLE_NOT_READY: 'Hay comisiones del curso sin preceptor asignado. Asignales un preceptor antes de aprobar el ciclo.',
   PRECEPTOR_ASSIGNMENT_ALREADY_EXISTS: 'Esa persona ya es preceptora de la comisión.',
   PRECEPTOR_ASSIGNMENT_NOT_FOUND: 'No encontramos la asignación de preceptor. Puede que ya se haya quitado.',
