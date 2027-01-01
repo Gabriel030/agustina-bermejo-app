@@ -1,4 +1,3 @@
-import { useMyModules } from '@/hooks/useMyModules';
 import { formatChartValue } from '@/components/charts';
 import { useAttendanceRiskCount } from '@/features/attendance';
 import { currentMonth, useFinancialDashboard, useMonthlyMetric, valueAt } from '@/features/billing';
@@ -86,18 +85,25 @@ function onTimePaymentCard(dashboard, onTime, month) {
   });
 }
 
-export function useDirectorSummaryCards() {
-  const modules = useMyModules();
+export function useApprovalsSummaryCards() {
   const approvals = usePendingApprovals();
+  return [approvalsCard(approvals)];
+}
+
+export function useOverdueDebtSummaryCards() {
+  const dashboard = useFinancialDashboard({ enabled: true });
+  return [overdueDebtCard(dashboard)];
+}
+
+export function useFreeByAbsencesSummaryCards() {
   const risk = useAttendanceRiskCount();
-  const dashboard = useFinancialDashboard({ enabled: modules.billingEnabled });
+  return [freeByAbsencesCard(risk)];
+}
+
+export function useOnTimePaymentSummaryCards() {
+  const dashboard = useFinancialDashboard({ enabled: true });
   const month = currentMonth();
   const currency = dashboard.data?.totalsByCurrency?.[0]?.totalDebt?.currency;
-  const onTime = useMonthlyMetric('on-time-payment', { from: month, to: month, currency, currencyPending: dashboard.isPending, enabled: modules.billingEnabled });
-
-  const cards = [approvalsCard(approvals)];
-  if (modules.billingEnabled) cards.push(overdueDebtCard(dashboard));
-  cards.push(freeByAbsencesCard(risk));
-  if (modules.billingEnabled) cards.push(onTimePaymentCard(dashboard, onTime, month));
-  return cards;
+  const onTime = useMonthlyMetric('on-time-payment', { from: month, to: month, currency, currencyPending: dashboard.isPending, enabled: true });
+  return [onTimePaymentCard(dashboard, onTime, month)];
 }

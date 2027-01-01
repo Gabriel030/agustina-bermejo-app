@@ -1,8 +1,5 @@
 {
   "noHandMadeNoticeBox": [
     "/src/features/workspace/components/UpcomingEventsCard.jsx"
-  ],
-  "noHandWrittenPageHeading": [
-    "/src/features/workspace/pages/RoleHome.jsx"
   ]
 }
