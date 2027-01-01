@@ -8531,6 +8531,9 @@
       },
       "CreateLatePaymentSettingsRequest" : {
         "properties" : {
+          "blockNewEnrollmentsWhenOverdue" : {
+            "type" : "boolean"
+          },
           "dailyLateFeeRatePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
             "maximum" : 100,
@@ -17324,6 +17327,9 @@
       },
       "LatePaymentSettingsResponse" : {
         "properties" : {
+          "blockNewEnrollmentsWhenOverdue" : {
+            "type" : "boolean"
+          },
           "dailyLateFeeRatePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
             "maximum" : 100,
@@ -17354,7 +17360,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "lateFeeChargingEnabled", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
+        "required" : [ "blockNewEnrollmentsWhenOverdue", "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "lateFeeChargingEnabled", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
         "type" : "object"
       },
       "Layers" : {
