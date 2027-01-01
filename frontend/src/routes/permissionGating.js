@@ -1,10 +1,11 @@
 import { foreignStaffRoutesFor, roleRoutesFor, ROLE_ROUTES } from '@/routes/featureRoutes';
+import { isCustomStaffRoleBase } from '@/lib/appPaths';
 import { HELD_STAFF_SCREENS } from '@/routes/staffScreenHolds';
 
 const codesOf = (route) => route.anyOf ?? (route.permission ? [route.permission] : []);
 
 export function needsPermissions(role) {
-  return roleRoutesFor(role).some((route) => !route.public);
+  return isCustomStaffRoleBase(role) || roleRoutesFor(role).some((route) => !route.public);
 }
 
 export function grantingCodesOf(role, route) {

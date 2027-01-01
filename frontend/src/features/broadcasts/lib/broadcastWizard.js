@@ -20,12 +20,17 @@ export const ENROLLMENT_STATUS_LABELS = {
   WITHDRAWN: 'De baja',
 };
 
-export const STAFF_ROLE_LABELS = {
+const STAFF_AUDIENCE_LABELS = {
   DIRECTOR: 'ADMIN',
   ADMINISTRATIVO: 'Administración',
   PRECEPTOR: 'Preceptoría',
   DOCENTE: 'Docencia',
 };
+
+export function staffAudienceOptions(customRoles = []) {
+  const custom = customRoles.filter((role) => role.staff).map((role) => [role.code, role.label]);
+  return [...Object.entries(STAFF_AUDIENCE_LABELS), ...custom];
+}
 
 export const CAMPAIGN_STATUS_LABELS = { ACTIVE: 'Activa', DRAFT: 'Borrador' };
 

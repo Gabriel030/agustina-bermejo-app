@@ -5,6 +5,7 @@ import com.red_escuela.backend.enrollment.dto.ListInformativeSessionsQuery;
 import com.red_escuela.backend.enrollment.entity.InformativeSessionStatus;
 import com.red_escuela.backend.enrollment.usecase.informativesession.ListInformativeSessionsUseCase;
 import com.red_escuela.backend.enrollment.usecase.informativesession.RegisterForInformativeSessionUseCase;
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +30,7 @@ public class MeInformativeSessionController {
         this.registerForInformativeSessionUseCase = registerForInformativeSessionUseCase;
     }
 
+    @OpenToAuthenticated
     @GetMapping
     public List<InformativeSessionResponse> list(
             @RequestParam(required = false) InformativeSessionStatus status,

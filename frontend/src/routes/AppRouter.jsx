@@ -7,9 +7,9 @@ import { RoleSync } from '@/components/RoleSync';
 import { RolePicker } from '@/pages/RolePicker';
 import { ProtectedRoute } from '@/routes/ProtectedRoute';
 import { LegacyStaffRedirect, StaffShell } from '@/routes/staffRoutes';
-import { STAFF_ROLE_BASES, appPath } from '@/lib/appPaths';
+import { STAFF_ROLE_BASES, appPath, isCustomStaffRoleBase, isStaffRoleBase } from '@/lib/appPaths';
 import { AnyAuthenticatedRoute } from '@/routes/AnyAuthenticatedRoute';
-import { ROLE_CONFIG } from '@/routes/roleConfig';
+import { ROLE_CONFIG, roleConfigFor } from '@/routes/roleConfig';
 import { firstRealPage, pageLabel } from '@/routes/menuAccess';
 import { ModuleGate, SharedModuleGate } from '@/routes/ModuleGate';
 import { PermissionGate } from '@/routes/PermissionGate';
@@ -33,7 +33,7 @@ const showCatalog = import.meta.env.DEV || import.meta.env.VITE_ENABLE_CATALOG =
 const AutoservicioLayout = lazyPage(() => import('@/layouts/AutoservicioLayout'), 'AutoservicioLayout');
 
 function layoutFor(role) {
-  return (role && ROLE_CONFIG[role]?.Layout) || AutoservicioLayout;
+  return (role && roleConfigFor(role)?.Layout) || AutoservicioLayout;
 }
 
 function SharedRoutesLayout() {
@@ -66,7 +66,7 @@ function foreignElement(role, path) {
 }
 
 function renderStaffRoutes(role) {
-  const own = STAFF_ROLE_BASES.includes(role) ? renderRoleRoutes(role, ROLE_CONFIG[role].pages) : [];
+  const own = isStaffRoleBase(role) ? renderRoleRoutes(role, roleConfigFor(role).pages) : [];
   const covered = new Set(own.map((route) => route.key));
   return [
     ...own,
@@ -99,6 +99,7 @@ export function AppRouter() {
 
   useStartupPrefetch(sessionPending ? null : usuario);
   const { roleBase } = useActiveRole();
+  const customRoleBases = (usuario?.roles ?? []).map((role) => role.toLowerCase()).filter(isCustomStaffRoleBase);
 
   if (cargando) return <CargaInicial />;
 
@@ -150,7 +151,7 @@ export function AppRouter() {
         }
       />
 
-      {STAFF_ROLE_BASES.map((role) => (
+      {[...STAFF_ROLE_BASES, ...customRoleBases].map((role) => (
         <Route
           key={role}
           path={`/${role}/*`}

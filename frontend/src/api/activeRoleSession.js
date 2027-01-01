@@ -22,5 +22,5 @@ export function roleToRequest(token, knownRoles) {
   const claims = claimsOf(token);
   const role = currentRole();
   if (claims?.activeRole) return claims.roles?.includes(role) ? role : claims.activeRole;
-  return knownRoles.includes(role) ? role : null;
+  return knownRoles.includes(role) || claims?.roles?.includes(role) ? role : null;
 }
