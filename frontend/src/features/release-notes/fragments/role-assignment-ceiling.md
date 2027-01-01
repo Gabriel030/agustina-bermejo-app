@@ -1,5 +1,5 @@
 ---
-type: improvement
+type: new
 title: Nadie asigna más permisos de los que tiene
 roles: [director]
 permission: identity.assign_roles
