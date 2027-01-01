@@ -53,7 +53,7 @@ describe('DetalleCurso accessibility and block errors', () => {
 
     const button = await screen.findByRole('button', { name: 'Inscribirme' });
     expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription('La inscripción a este curso está cerrada.');
+    expect(button).toHaveAccessibleDescription('La inscripción a este curso está cerrada. Consultá en Secretaría cuándo se abre.');
     expect(await axe(container)).toHaveNoViolations();
   });
 

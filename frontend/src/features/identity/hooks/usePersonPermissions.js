@@ -5,13 +5,15 @@ export const personPermissionsKey = (personId, role) => ['staff', String(personI
 
 const retryUnlessForbidden = (count, error) => error?.status !== 403 && count < 2;
 
+export const personPermissionsQuery = (personId, role) => ({
+  queryKey: personPermissionsKey(personId, role),
+  queryFn: () => apiFetch(`/staff/${personId}/permissions?role=${encodeURIComponent(role)}`),
+  retry: retryUnlessForbidden,
+  enabled: Boolean(role),
+});
+
 export function usePersonPermissions(personId, role) {
-  return useQuery({
-    queryKey: personPermissionsKey(personId, role),
-    queryFn: () => apiFetch(`/staff/${personId}/permissions?role=${encodeURIComponent(role)}`),
-    retry: retryUnlessForbidden,
-    enabled: Boolean(role),
-  });
+  return useQuery(personPermissionsQuery(personId, role));
 }
 
 function sendOperation(personId, role, reason, operation) {

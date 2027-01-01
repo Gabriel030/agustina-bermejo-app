@@ -16,7 +16,9 @@ import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
-import { DIRECTOR_ROLE, moduleLabel, roleLabel, usePermissionCatalog } from '@/features/permissions';
+import { ChangeStaffRoleDialog, DIRECTOR_ROLE, moduleLabel, roleLabel, usePermissionCatalog, usePermissionGridData } from '@/features/permissions';
+import { useLegajoPersonal } from '@/features/identity/hooks/useLegajoPersonal';
+import { canManageStaffRoles } from '@/features/identity/staffRoles';
 import { usePersonPermissions, useSavePersonPermissions } from '@/features/identity/hooks/usePersonPermissions';
 import { withMenuPermissions } from '@/features/identity/lib/menuPermissionSync';
 import { PersonPermissionsReviewDialog } from '@/features/identity/components/PersonPermissionsReviewDialog';
@@ -86,6 +88,57 @@ function blockedReasonFor(permission, { tabReason, inactive, myCodes }) {
   return null;
 }
 
+function GrantedBy({ personId }) {
+  const { data } = useLegajoPersonal(personId);
+  const name = data ? `${data.nombre} ${data.apellido}` : 'un ADMIN';
+  return <span className="text-size-12 text-ink-faint">Otorgado por {name}</span>;
+}
+
+function EditRolesDialog({ person, onClose }) {
+  const grid = usePermissionGridData();
+  if (grid.isLoading) return null;
+  return <ChangeStaffRoleDialog person={person} grid={grid.data ?? { roles: [] }} onClose={onClose} />;
+}
+
+function EditRoles({ person }) {
+  const { usuario } = useAuth();
+  const { permissionCodes } = useMyPermissions();
+  const [open, setOpen] = useState(false);
+
+  let reason = null;
+  if (person.roles.includes(DIRECTOR_ROLE)) reason = 'El rol del ADMIN no se puede cambiar.';
+  else if (!permissionCodes?.has('identity.change_staff_role') || !canManageStaffRoles(usuario?.roles, person.roles)) {
+    reason = 'No podés cambiar estos roles. Pedíselo al ADMIN.';
+  } else if (person.status !== 'ACTIVE') reason = 'La persona está dada de baja. Reactivala primero.';
+
+  return (
+    <>
+      <DisabledReason reason={reason}>
+        <Button type="button" variant="outline" className="min-h-11 md:min-h-8" disabled={Boolean(reason)} onClick={() => setOpen(true)}>
+          Editar roles
+        </Button>
+      </DisabledReason>
+      {open && <EditRolesDialog person={person} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function InactiveNotice({ person, onShowData }) {
+  const { usuario } = useAuth();
+  const { permissionCodes } = useMyPermissions();
+  const canReactivate = permissionCodes?.has('identity.reactivate_staff') && canManageStaffRoles(usuario?.roles, person.roles);
+  return (
+    <Notice tone="warning" className="flex flex-wrap items-center justify-between gap-3">
+      <span>La persona está dada de baja: no se le pueden sumar ni quitar permisos.{canReactivate ? '' : ' La puede reactivar el ADMIN.'}</span>
+      {canReactivate && (
+        <Button type="button" variant="outline" className="min-h-11 md:min-h-8" onClick={onShowData}>
+          Ir a reactivar
+        </Button>
+      )}
+    </Notice>
+  );
+}
+
 function PermissionRow({ permission, checked, changed, reason, onToggle }) {
   const added = checked && !permission.inRole;
   const removed = !checked && permission.inRole;
@@ -99,6 +152,7 @@ function PermissionRow({ permission, checked, changed, reason, onToggle }) {
         {permission.extension?.expiresAt && (
           <span className="text-size-12 text-ink-faint">Vence {formatDate(permission.extension.expiresAt)}</span>
         )}
+        {permission.extension?.grantedBy && <GrantedBy personId={String(permission.extension.grantedBy)} />}
         {permission.extension && <InfoTip label={`Motivo de ${permission.description}`}>{permission.extension.reason}</InfoTip>}
       </div>
       <DisabledReason reason={reason}>
@@ -273,7 +327,9 @@ function RolePermissions({ personId, role, context, canManage }) {
   );
 }
 
-export function PersonPermissionsTab({ personId, roles, status }) {
+export function PersonPermissionsTab({ person, onShowData }) {
+  const { roles, status } = person;
+  const personId = String(person.id);
   const { usuario } = useAuth();
   const { permissionCodes, isLoading } = useMyPermissions();
   const [selected, setSelected] = useState(roles[0]);
@@ -291,7 +347,8 @@ export function PersonPermissionsTab({ personId, roles, status }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {roles.length > 1 && (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+      {roles.length > 1 ? (
         <div className="flex flex-wrap items-center gap-2">
           <b className="text-size-14 text-ink">Permisos como</b>
           <ToggleGroup type="single" variant="outline" value={role} onValueChange={(value) => value && setSelected(value)} aria-label="Permisos como">
@@ -301,8 +358,13 @@ export function PersonPermissionsTab({ personId, roles, status }) {
           </ToggleGroup>
           <InfoTip label="Varios roles">Usa un rol por vez. Los permisos de cada uno no se suman.</InfoTip>
         </div>
+      ) : (
+        <b className="text-size-14 text-ink">{roleLabel(role)}</b>
       )}
+      <EditRoles person={person} />
+      </div>
       {tabReason && <Notice>{tabReason}</Notice>}
+      {status !== 'ACTIVE' && !tabReason && <InactiveNotice person={person} onShowData={onShowData} />}
       <RolePermissions key={role} personId={personId} role={role} context={context} canManage={canManage} />
     </div>
   );
