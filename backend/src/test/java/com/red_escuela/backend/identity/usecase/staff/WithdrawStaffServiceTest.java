@@ -44,12 +44,13 @@ class WithdrawStaffServiceTest {
 
     private WithdrawStaffService serviceActingAs(String actorRole) {
         return new WithdrawStaffService(new com.red_escuela.backend.identity.service.WithdrawStaffTransaction(personRepository,
-                policyActingAs(actorRole), sessionRevoker, auditTrail, preceptorCoverageFinder, eventPublisher));
+                policyActingAs(actorRole), sessionRevoker, auditTrail, preceptorCoverageFinder, eventPublisher,
+                mock(com.red_escuela.backend.identity.specialist.PersonPermissionArchiver.class)));
     }
 
     private Person target(StatusType status, String... roles) {
         Person person = personWithRoles(TARGET_ID, status, roles);
-        when(personRepository.findById(TARGET_ID)).thenReturn(Optional.of(person));
+        when(personRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(person));
         return person;
     }
 
@@ -99,7 +100,7 @@ class WithdrawStaffServiceTest {
 
     @Test
     void withdrawingAnUnknownPersonFailsWithNotFound() {
-        when(personRepository.findById(TARGET_ID)).thenReturn(Optional.empty());
+        when(personRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> serviceActingAs("DIRECTOR").withdraw(TARGET_ID))
                 .isInstanceOf(PersonNotFoundException.class);

@@ -8,12 +8,23 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PersonPermissionExtensionRepository extends JpaRepository<PersonPermissionExtension, Long> {
 
     List<PersonPermissionExtension> findByPersonIdAndRevokedAtIsNull(Long personId);
+
+    List<PersonPermissionExtension> findByPersonIdAndRoleIdAndRevokedAtIsNull(Long personId, Long roleId);
+
+    List<PersonPermissionExtension> findByPersonIdAndRoleIdInAndRevokedAtIsNull(Long personId, Collection<Long> roleIds);
+
+    Optional<PersonPermissionExtension> findByPersonIdAndRoleIdAndPermissionIdAndRevokedAtIsNull(Long personId, Long roleId,
+                                                                                               Long permissionId);
+
+    List<PersonPermissionExtension> findByRevokedAtIsNullAndExpiresAtLessThanEqual(LocalDateTime moment);
 
     record InForceExtensionRow(String permissionCode, PersonPermissionEffect effect, LocalDateTime expiresAt) {
     }

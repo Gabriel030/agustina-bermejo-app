@@ -1070,3 +1070,7 @@ POST,/exam-boards/{id}/grade-changes/{changeId}/reject,DENY,DENY,DENY,DENY,DENY,
 GET,/curriculum-plans/{id}/corrections,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/curriculum-plans/{id}/corrections/preview,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""type"":""DEACTIVATE_SUBJECT"",""targetId"":1}"
 POST,/curriculum-plans/{id}/corrections,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""type"":""DEACTIVATE_SUBJECT"",""targetId"":1,""reason"":""Error de carga del plan"",""fingerprint"":""x""}"
+GET,/staff/{id}/permissions,DENY,DENY,DENY,DENY,DENY,ALLOW,ALLOW,DENY,,
+POST,/staff/{id}/permissions,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""role"":""PRECEPTOR"",""permission"":""announcement.create"",""effect"":""ADDED"",""reason"":""Motivo de prueba""}"
+DELETE,/staff/{id}/permissions/{extensionId},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
+POST,/staff/{id}/permissions/restore,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""role"":""PRECEPTOR"",""reason"":""Motivo de prueba""}"

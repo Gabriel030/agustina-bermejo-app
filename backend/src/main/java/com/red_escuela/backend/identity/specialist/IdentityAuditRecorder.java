@@ -2,6 +2,7 @@ package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.dto.WithdrawStudentRequest;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.entity.PersonPermissionEffect;
 import com.red_escuela.backend.identity.entity.PersonPasskey;
 import com.red_escuela.backend.identity.entity.PreceptorAssignment;
 import com.red_escuela.backend.identity.entity.PreceptorCoverage;
@@ -145,6 +146,41 @@ public class IdentityAuditRecorder {
         auditTrail.record(new AuditRecord(action, AuditEntityType.PERMISSION, permissionId,
                 subject + ":" + (granted ? "DENIED" : "GRANTED"), subject + ":" + (granted ? "GRANTED" : "DENIED"),
                 reason));
+    }
+
+    public void recordPersonPermissionGranted(Long personId, String permissionCode, String role,
+                                              PersonPermissionEffect effect, String reason) {
+        AuditAction action = effect == PersonPermissionEffect.ADDED
+                ? AuditAction.PERSON_PERMISSION_EXTENDED : AuditAction.PERSON_PERMISSION_REDUCED;
+        recordPersonPermissionChange(action, personId, permissionCode, role, "NONE", effect.name(), reason);
+    }
+
+    public void recordPersonPermissionRevoked(Long personId, String permissionCode, String role,
+                                              PersonPermissionEffect effect, String reason) {
+        recordPersonPermissionChange(AuditAction.PERSON_PERMISSION_REVOKED, personId, permissionCode, role,
+                effect.name(), "NONE", reason);
+    }
+
+    public void recordPersonPermissionExpired(Long personId, String permissionCode, String role,
+                                              PersonPermissionEffect effect, String reason) {
+        recordPersonPermissionChange(AuditAction.PERSON_PERMISSION_EXPIRED, personId, permissionCode, role,
+                effect.name(), "NONE", reason);
+    }
+
+    public void recordPersonPermissionsRestored(Long personId, String role, int restoredCount, String reason) {
+        auditTrail.record(new AuditRecord(AuditAction.PERSON_PERMISSIONS_RESTORED, AuditEntityType.PERSON, personId,
+                null, bounded("role=" + role + ";count=" + restoredCount), reason));
+    }
+
+    private void recordPersonPermissionChange(AuditAction action, Long personId, String permissionCode, String role,
+                                              String previous, String current, String reason) {
+        String subject = permissionCode + ":" + role + ":";
+        auditTrail.record(new AuditRecord(action, AuditEntityType.PERSON, personId,
+                bounded(subject + previous), bounded(subject + current), reason));
+    }
+
+    private static String bounded(String value) {
+        return value.length() > AUDIT_VALUE_MAX_LENGTH ? value.substring(0, AUDIT_VALUE_MAX_LENGTH) : value;
     }
 
     public void recordPasswordChanged(Person person) {
