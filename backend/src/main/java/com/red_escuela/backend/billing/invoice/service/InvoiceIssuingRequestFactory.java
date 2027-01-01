@@ -31,8 +31,8 @@ public final class InvoiceIssuingRequestFactory {
                 InvoiceIssuingReason.PROGRAM_ADMISSION, null, template.getId(), slot, true, null, null, null, null, null, actor());
     }
 
-    public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, LocalDate today) {
-        return new InvoiceIssuingRequest(studentId, null, null, null, courseId, null, FeeType.MONTHLY_INSTALLMENT, YearMonth.from(today), today, today,
+    public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, LocalDate courseStart, LocalDate today) {
+        return new InvoiceIssuingRequest(studentId, null, null, null, courseId, null, FeeType.MONTHLY_INSTALLMENT, firstCourseInstallmentPeriod(courseStart, today), today, today,
                 InvoiceIssuingReason.COURSE_ADMISSION, null, null, null, false, null, null, null, null, null, actor());
     }
 
@@ -71,6 +71,11 @@ public final class InvoiceIssuingRequestFactory {
         return new InvoiceIssuingRequest(enrollment.studentId(), null, enrollment.id(), null, enrollment.courseId(), null, feeType,
                 YearMonth.from(dueDate), dueDate, dueDate, InvoiceIssuingReason.AD_HOC_CHARGE, null, null, null, false, amount, description, subjectId,
                 examBoardRegistrationId, idempotencyKey, actor());
+    }
+
+    private static YearMonth firstCourseInstallmentPeriod(LocalDate courseStart, LocalDate today) {
+        LocalDate latest = courseStart != null && courseStart.isAfter(today) ? courseStart : today;
+        return YearMonth.from(latest);
     }
 
     private static StatusChangeActor actor() {

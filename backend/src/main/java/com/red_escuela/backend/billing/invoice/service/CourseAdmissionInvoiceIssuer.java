@@ -28,9 +28,9 @@ public class CourseAdmissionInvoiceIssuer implements CourseAdmissionInvoicePort 
 
     @Override
     @Transactional
-    public CourseAdmissionInvoiceView issueCourseAdmissionInvoice(Long studentId, Long courseId) {
+    public CourseAdmissionInvoiceView issueCourseAdmissionInvoice(Long studentId, Long courseId, LocalDate courseStart) {
         Invoice invoice = switch (invoiceIssuingService.issueInvoiceInCallerTransaction(
-                InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, courseId, LocalDate.now(clock)))) {
+                InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, courseId, courseStart, LocalDate.now(clock)))) {
             case InvoiceIssuingResult.InvoiceIssued issued -> issued.invoice();
             case InvoiceIssuingResult.InvoiceIssuingRejected rejected -> throw new ChargeRejectedException(rejected.evaluationResult());
             case InvoiceIssuingResult.InvoiceAlreadyIssued duplicated -> throw new DuplicateChargeException("course admission");

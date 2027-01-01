@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.api;
 
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
@@ -17,7 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 @Component
@@ -50,6 +54,21 @@ public class CourseCatalogFinder {
                 .map(cycle -> new CourseEditionView(cycle.getId(), courseId, cycle.getCapacity(),
                         cycle.isRegistrationOpenAt(moment)))
                 .toList();
+    }
+
+    public Optional<CourseEditionDatesView> findEditionDates(Long editionId) {
+        return Optional.ofNullable(editionId)
+                .flatMap(cycleRepository::findById)
+                .map(AcademicOfferingCycle::getCoursePeriod)
+                .map(period -> new CourseEditionDatesView(period.getStartDate(), period.getEndDate()));
+    }
+
+    public Optional<LocalDate> findEarliestOpenEditionStart(Long courseId, LocalDateTime moment) {
+        return findApprovedEditions(courseId, moment).stream()
+                .filter(CourseEditionView::open)
+                .map(edition -> findEditionDates(edition.id()).map(CourseEditionDatesView::startDate).orElse(null))
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder());
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

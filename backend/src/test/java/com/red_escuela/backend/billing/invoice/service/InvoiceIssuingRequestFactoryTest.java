@@ -32,6 +32,20 @@ class InvoiceIssuingRequestFactoryTest {
     }
 
     @Test
+    @Tag("D-581")
+    void givenACourseThatHasNotStarted_whenBuildingTheAdmissionRequest_thenThePeriodIsTheStartMonth() {
+        assertThat(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(1L, 3L, LocalDate.of(2031, 8, 15), LocalDate.of(2031, 5, 10)).period())
+                .isEqualTo(YearMonth.of(2031, 8));
+    }
+
+    @Test
+    @Tag("D-581")
+    void givenACourseThatAlreadyStarted_whenBuildingTheAdmissionRequest_thenThePeriodIsTheCurrentMonth() {
+        assertThat(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(1L, 3L, LocalDate.of(2031, 3, 1), LocalDate.of(2031, 5, 10)).period())
+                .isEqualTo(YearMonth.of(2031, 5));
+    }
+
+    @Test
     void givenAnUpfrontCourseInstallment_whenBuildingTheRequest_thenTheReasonIsTheUpfrontRun() {
         assertThat(InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(ENROLLMENT, null, installment(true)).issuingReason())
                 .isEqualTo(InvoiceIssuingReason.COURSE_UPFRONT_RUN);
