@@ -6,6 +6,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { setupStatusCompleteHandler, setupStatusHalfwayHandler, uiStateSavedHandler } from '@/test/mocks/onboardingHandlers';
 import { PrimerosPasosProvider } from '@/features/onboarding/PrimerosPasosProvider';
 import { usePrimerosPasos } from '@/features/onboarding/primerosPasosContext';
+import { seededPermissionsHandler } from '@/test/mocks/seededPermissionsHandler';
 
 let currentUser;
 
@@ -19,6 +20,7 @@ function OpenProbe() {
 
 function renderProvider(role) {
   currentUser = { id: 7, nombre: 'Ana', apellido: 'Pérez', roles: [role] };
+  server.use(seededPermissionsHandler(role));
   renderWithProviders(
     <PrimerosPasosProvider>
       <p>Inicio</p>

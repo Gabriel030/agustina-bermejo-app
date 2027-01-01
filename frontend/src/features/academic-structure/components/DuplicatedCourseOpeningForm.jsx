@@ -3,7 +3,7 @@ import { Notice } from '@/components/Notice';
 import { Skeleton } from '@/components/Skeleton';
 import { CourseOpeningForm } from '@/features/academic-structure/components/CourseOpeningForm';
 import { useCicloSecciones, useCiclos } from '@/features/academic-structure/hooks/useCiclos';
-import { useCursoTemario } from '@/features/academic-structure/hooks/useCourses';
+import { useCursoTemario } from '@/hooks/useCatalogo';
 import { useSectionInstructorAssignments } from '@/features/academic-structure/hooks/useEditionEditing';
 import { duplicatedEdition } from '@/features/academic-structure/lib/duplicatedEdition';
 

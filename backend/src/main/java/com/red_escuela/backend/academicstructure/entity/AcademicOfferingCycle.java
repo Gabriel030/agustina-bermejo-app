@@ -176,6 +176,16 @@ public class AcademicOfferingCycle {
         }
     }
 
+    public java.time.LocalDate effectiveStartDate() {
+        return java.util.Optional.ofNullable(coursePeriod).map(CourseEditionPeriod::getStartDate)
+                .orElseGet(() -> java.util.Optional.ofNullable(term.getStartDate()).map(LocalDateTime::toLocalDate).orElse(null));
+    }
+
+    public java.time.LocalDate effectiveEndDate() {
+        return java.util.Optional.ofNullable(coursePeriod).map(CourseEditionPeriod::getEndDate)
+                .orElseGet(() -> java.util.Optional.ofNullable(term.getEndDate()).map(LocalDateTime::toLocalDate).orElse(null));
+    }
+
     public boolean hasRegistrationClosedAt(LocalDateTime moment) {
         return coursePeriod != null && coursePeriod.getRegistrationEnd() != null && coursePeriod.getRegistrationEnd().isBefore(moment);
     }
