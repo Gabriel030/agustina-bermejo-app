@@ -5,8 +5,8 @@ import com.red_escuela.backend.enrollment.dto.ProspectTaskResponse;
 import com.red_escuela.backend.enrollment.entity.FollowUpContext;
 import com.red_escuela.backend.enrollment.entity.PersonFollowUpTask;
 import com.red_escuela.backend.enrollment.exception.ProspectAssigneeNotEligibleException;
-import com.red_escuela.backend.enrollment.policy.ProspectAssigneePolicy;
 import com.red_escuela.backend.enrollment.repository.PersonFollowUpTaskRepository;
+import com.red_escuela.backend.identity.api.AssignableOwnerRoleFinder;
 import com.red_escuela.backend.identity.api.PersonRoleNamesFinder;
 import com.red_escuela.backend.identity.specialist.CurrentPersonService;
 import com.red_escuela.backend.shared.audit.AuditAction;
@@ -28,17 +28,19 @@ public class CreateProspectTaskTransaction {
     private final PersonFollowUpTaskRepository taskRepository;
     private final CurrentPersonService currentPersonService;
     private final PersonRoleNamesFinder personRoleNamesFinder;
+    private final AssignableOwnerRoleFinder assignableOwnerRoleFinder;
     private final ProspectCrmReader crmReader;
     private final AuditTrail auditTrail;
     private final Clock clock;
 
     public CreateProspectTaskTransaction(ProspectAccess prospectAccess, PersonFollowUpTaskRepository taskRepository,
-                                         CurrentPersonService currentPersonService, PersonRoleNamesFinder personRoleNamesFinder,
+                                         CurrentPersonService currentPersonService, PersonRoleNamesFinder personRoleNamesFinder, AssignableOwnerRoleFinder assignableOwnerRoleFinder,
                                          ProspectCrmReader crmReader, AuditTrail auditTrail, Clock clock) {
         this.prospectAccess = prospectAccess;
         this.taskRepository = taskRepository;
         this.currentPersonService = currentPersonService;
         this.personRoleNamesFinder = personRoleNamesFinder;
+        this.assignableOwnerRoleFinder = assignableOwnerRoleFinder;
         this.crmReader = crmReader;
         this.auditTrail = auditTrail;
         this.clock = clock;
@@ -60,7 +62,7 @@ public class CreateProspectTaskTransaction {
     private void requireEligibleAssignee(Long assigneeId) {
         List<String> roleNames = personRoleNamesFinder.findRoleNamesByPersonId(List.of(assigneeId))
                 .getOrDefault(assigneeId, List.of());
-        if (!ProspectAssigneePolicy.canBeAssigned(roleNames)) {
+        if (!assignableOwnerRoleFinder.canOwnWithAnyRole(roleNames)) {
             throw new ProspectAssigneeNotEligibleException(assigneeId);
         }
     }
