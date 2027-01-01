@@ -27,11 +27,13 @@ public class RoleBaseRestorer {
     private final SessionRevoker sessionRevoker;
     private final IdentityAuditRecorder auditRecorder;
     private final PermissionSnapshotInvalidator snapshotInvalidator;
+    private final PersonPermissionExtensionReconciler extensionReconciler;
 
     public RoleBaseRestorer(PermissionRepository permissionRepository, RolePermissionRepository rolePermissionRepository,
                             PersonRepository personRepository, RoleFinder roleFinder, RolePermissionDiffReader diffReader,
                             RolePermissionValidator validator, SessionRevoker sessionRevoker,
-                            IdentityAuditRecorder auditRecorder, PermissionSnapshotInvalidator snapshotInvalidator) {
+                            IdentityAuditRecorder auditRecorder, PermissionSnapshotInvalidator snapshotInvalidator,
+                            PersonPermissionExtensionReconciler extensionReconciler) {
         this.permissionRepository = permissionRepository;
         this.rolePermissionRepository = rolePermissionRepository;
         this.personRepository = personRepository;
@@ -41,6 +43,7 @@ public class RoleBaseRestorer {
         this.sessionRevoker = sessionRevoker;
         this.auditRecorder = auditRecorder;
         this.snapshotInvalidator = snapshotInvalidator;
+        this.extensionReconciler = extensionReconciler;
     }
 
     @Transactional
@@ -62,6 +65,9 @@ public class RoleBaseRestorer {
                 .map(permission -> RolePermission.builder()
                         .role(code).roleId(role.getId()).permissionId(permission.getId()).build())
                 .toList());
+        extensionReconciler.archiveRedundantExtensions(role,
+                regranted.stream().map(Permission::getId).toList(),
+                difference.added().stream().map(permissionCode -> permissionByCode.get(permissionCode).getId()).toList());
         auditRecorder.recordRoleBaseRestored(role, difference, request.reason());
         snapshotInvalidator.invalidateAfterCommit();
         personRepository.findByRolesName(code).forEach(sessionRevoker::revokeAllSessions);

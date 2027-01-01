@@ -1,4 +1,4 @@
-import { STAFF_ROLE_BASES } from '@/lib/appPaths';
+import { STAFF_ROLE_BASES, isCustomStaffRoleBase, isStaffRoleBase } from '@/lib/appPaths';
 import { routes as identity } from '@/features/identity/routes';
 import { routes as academicStructure } from '@/features/academic-structure/routes';
 import { routes as enrollment } from '@/features/enrollment/routes';
@@ -65,13 +65,20 @@ export const PUBLIC_ROUTES = collect('public');
 export const SHARED_ROUTES = collect('shared');
 export const ROLE_ROUTES = withSubdirectorInheritance(collect('role'));
 
+const servesStaff = (route) => route.roles.some((candidate) => STAFF_ROLE_BASES.includes(candidate));
+
+const COMMON_STAFF_ROUTES = [...new Map(ROLE_ROUTES.filter((route) => route.public && servesStaff(route)).reverse().map((route) => [route.path, route])).values()];
+
+export const STAFF_ROUTE_PATHS = [...new Set(ROLE_ROUTES.filter(servesStaff).map((route) => route.path))];
+
 export function roleRoutesFor(role) {
+  if (isCustomStaffRoleBase(role)) return COMMON_STAFF_ROUTES;
   return ROLE_ROUTES.filter((route) => route.roles.includes(role));
 }
 
 export function foreignStaffRoutesFor(role, path) {
-  if (!STAFF_ROLE_BASES.includes(role)) return [];
+  if (!isStaffRoleBase(role)) return [];
   const samePath = ROLE_ROUTES.filter((route) => route.path === path);
   if (samePath.some((route) => route.roles.includes(role))) return [];
-  return samePath.filter((route) => route.roles.some((candidate) => STAFF_ROLE_BASES.includes(candidate)));
+  return samePath.filter(servesStaff);
 }

@@ -1,6 +1,6 @@
 import { matchPath } from 'react-router-dom';
 import { roleRoutesFor } from '@/routes/featureRoutes';
-import { ROLE_CONFIG } from '@/routes/roleConfig';
+import { roleConfigFor } from '@/routes/roleConfig';
 import { readTabRole, roleOfSegment } from '@/lib/activeRole';
 import { rolePrefix } from '@/lib/appPaths';
 
@@ -21,6 +21,6 @@ export function preloadRolePage(role, pathname) {
 
 export function preloadPageForPath(pathname) {
   const role = (roleOfSegment(pathname?.split('/')[1]) ?? readTabRole())?.toLowerCase();
-  ROLE_CONFIG[role]?.Layout?.preload?.();
+  roleConfigFor(role)?.Layout?.preload?.();
   return preloadRolePage(role, pathname);
 }
