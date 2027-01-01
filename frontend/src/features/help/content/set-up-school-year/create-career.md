@@ -23,7 +23,7 @@ Administrativo y Subdirector. Entran por «Carreras y materias», en el menú «
 2. Tocá «Nueva carrera».
 3. En el paso «Datos básicos» completá el «Nombre de la carrera» y la «Duración (años)». Elegí la «Categoría» (obligatoria; ver «Asignar la categoría a una carrera o un curso»). Si querés, elegí el «Nivel» (Pregrado, De grado, Posgrado, Extensión o Diplomatura) y la «Modalidad» (Presencial, Virtual o Híbrido). Después elegí en «Créditos» si la carrera usa créditos («Con créditos») o no («Sin créditos»).
 4. Tocá «Continuar».
-5. En el paso «Contenido académico» completá «Créditos requeridos» (solo si la carrera usa créditos), «Cuota mensual» y «Matrícula». Podés sumar «Horas requeridas», «Perfil del egresado» y «Requisitos de admisión».
+5. En el paso «Contenido académico» completá «Créditos requeridos» (solo si la carrera usa créditos), «Cuota mensual» y «Matrícula», y «Rige desde» si tu precio necesita aprobación (una fecha posterior a hoy). Podés sumar «Horas requeridas», «Perfil del egresado» y «Requisitos de admisión».
 6. Tocá «Crear carrera». Aparece «Carrera creada» y se abre la ficha de la carrera.
 
 Para corregir datos más adelante: abrí la carrera y tocá «Editar».
@@ -41,6 +41,7 @@ Otras acciones de la ficha:
 - La cuota y la matrícula tienen que ser mayores que cero. Para ofrecer algo gratis se usa un descuento, no un valor en cero.
 - Las horas, si se cargan, son un número entero de 0 en adelante.
 - Los precios se cargan en pesos.
+- Sin aprobación del director la carrera no aparece en el catálogo ni acepta solicitudes. La cuota y la matrícula se aprueban por separado. Si una se rechaza o vence, se carga de nuevo desde «Precios».
 - Una carrera nueva todavía no tiene materias: hay que armar el plan antes de abrir una cohorte.
 
 ## Qué pasa después

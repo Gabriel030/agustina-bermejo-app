@@ -23,11 +23,14 @@ import {
   useStaffOpenCohorts,
   useStaffPrograms,
 } from '@/features/enrollment/hooks/useStaffEnrollment';
+import { CourseEditionSelect } from '@/features/enrollment/components/CourseEditionSelect';
+import { courseEditionOptions } from '@/features/enrollment/lib/courseEdition';
 import { ModuleSectionPicker, OfferRadioGroup, OptionCard } from '@/features/enrollment/components/StaffEnrollmentOptions';
 
 const OTHER_TAB = { career: 'course', course: 'career' };
 
 const FULL_SECTION_MESSAGE = 'La comisión se llenó mientras elegías. Elegí otra comisión para continuar.';
+const EDITION_UNAVAILABLE_MESSAGE = 'Las comisiones de este curso cambiaron. Elegí una de la lista.';
 const GENERIC_ERROR_MESSAGE = 'No pudimos registrar la inscripción. Probá de nuevo.';
 const PROGRAM_CONFLICT_MESSAGE =
   'No pudimos registrar la inscripción. Revisá que el alumno no esté ya inscripto y que la cohorte siga abierta.';
@@ -42,7 +45,7 @@ function isModuleResolved(module, overrides) {
   return module.sections.some((section) => section.id === chosen && !section.full);
 }
 
-function buildCourseRows({ course, modules, overrides }) {
+function buildCourseRows({ course, edition, modules, overrides }) {
   const rows = [
     {
       key: 'enrollment',
@@ -52,6 +55,15 @@ function buildCourseRows({ course, modules, overrides }) {
       difference: '+1 inscripción',
     },
   ];
+  if (edition) {
+    rows.push({
+      key: 'edition',
+      label: 'Comisión',
+      today: '—',
+      next: courseEditionOptions(course.openEditions).find((option) => option.id === edition.id)?.label,
+      difference: edition.full ? 'Lista de espera' : 'Se asigna',
+    });
+  }
   modules.forEach((module) => {
     const section = module.sections.length === 1 ? module.sections[0] : module.sections.find((s) => s.id === overrides[module.id]);
     if (!section) return;
@@ -141,7 +153,7 @@ function ProgramPicker({ query, programId, cohortId, onProgramChange, onCohortCh
   );
 }
 
-function CoursePicker({ query, courseId, modulesState, overrides, onCourseChange, onOverrideChange, onSwitchTab, courses }) {
+function CoursePicker({ query, courseId, editionId, onEditionChange, modulesState, overrides, onCourseChange, onOverrideChange, onSwitchTab, courses }) {
   if (courses.isLoading) return <Skeleton className="h-32 w-full" />;
   if (courses.isError) return <LoadErrorState error={courses.error} onRetry={courses.refetch} resource="los cursos" bare />;
   if ((courses.data ?? []).length === 0) {
@@ -155,6 +167,9 @@ function CoursePicker({ query, courseId, modulesState, overrides, onCourseChange
     );
   }
   const visible = courses.data.filter((course) => matches(course.name, query));
+  const editions = courses.data.find((course) => course.id === courseId)?.openEditions ?? [];
+  const choosesEdition = editions.length > 1;
+  const editionPending = choosesEdition && !editions.some((edition) => edition.id === editionId);
 
   return (
     <>
@@ -167,9 +182,17 @@ function CoursePicker({ query, courseId, modulesState, overrides, onCourseChange
           </OptionCard>
         ))}
       </OfferRadioGroup>
-      {courseId && (
+      {courseId && choosesEdition && (
         <>
-          <div className="mt-2 font-heading text-size-14 font-semibold text-ink">2 · Elegí la comisión de cada módulo</div>
+          <div className="mt-2 font-heading text-size-14 font-semibold text-ink">2 · Elegí la comisión del curso</div>
+          <CourseEditionSelect editions={editions} value={editionId} onChange={onEditionChange} />
+        </>
+      )}
+      {courseId && !editionPending && (
+        <>
+          <div className="mt-2 font-heading text-size-14 font-semibold text-ink">
+            {choosesEdition ? '3' : '2'} · Elegí la comisión de cada módulo
+          </div>
           {modulesState.isLoading && <Skeleton className="h-24 w-full" />}
           {modulesState.isError && (
             <LoadErrorState error={modulesState.error} onRetry={modulesState.refetch} resource="las comisiones" bare />
@@ -221,6 +244,7 @@ export function InscribirAlumno() {
   const [programId, setProgramId] = useState(null);
   const [cohortId, setCohortId] = useState(null);
   const [courseId, setCourseId] = useState(null);
+  const [editionId, setEditionId] = useState(null);
   const [overrides, setOverrides] = useState({});
   const [reviewing, setReviewing] = useState(false);
   const [banner, setBanner] = useState(null);
@@ -230,7 +254,9 @@ export function InscribirAlumno() {
   const courses = useStaffCourses();
   const cohorts = useStaffOpenCohorts(programId);
   const course = courses.data?.find((item) => item.id === courseId);
-  const modulesState = useStaffCourseModules(course);
+  const choosesEdition = (course?.openEditions?.length ?? 0) > 1;
+  const edition = choosesEdition ? course.openEditions.find((item) => item.id === editionId) : null;
+  const modulesState = useStaffCourseModules(course, edition?.id);
   const refreshOccupancy = useRefreshCourseOccupancy();
   const enrollInProgram = useEnrollStudentInProgram(id);
   const enrollInCourse = useEnrollStudentInCourse(id);
@@ -243,6 +269,7 @@ export function InscribirAlumno() {
   const courseReady =
     tab === 'course' &&
     !!course &&
+    (!choosesEdition || !!edition) &&
     !modulesState.isLoading &&
     !modulesState.isError &&
     modulesState.modules.length > 0 &&
@@ -255,6 +282,7 @@ export function InscribirAlumno() {
     setProgramId(null);
     setCohortId(null);
     setCourseId(null);
+    setEditionId(null);
     setOverrides({});
     setBanner(null);
   }
@@ -267,6 +295,13 @@ export function InscribirAlumno() {
 
   function changeCourse(next) {
     setCourseId(next);
+    setEditionId(null);
+    setOverrides({});
+    setBanner(null);
+  }
+
+  function changeEdition(next) {
+    setEditionId(next);
     setOverrides({});
     setBanner(null);
   }
@@ -278,6 +313,13 @@ export function InscribirAlumno() {
 
   function handleFailure(error) {
     setReviewing(false);
+    if (error?.code === 'AMBIGUOUS_COURSE_EDITION' || error?.code === 'COURSE_EDITION_NOT_AVAILABLE') {
+      setEditionId(null);
+      setOverrides({});
+      refreshOccupancy();
+      setBanner(EDITION_UNAVAILABLE_MESSAGE);
+      return;
+    }
     if (tab === 'course' && error?.status === 409) {
       setOverrides({});
       refreshOccupancy();
@@ -304,7 +346,7 @@ export function InscribirAlumno() {
       if (module.sections.length > 1) sectionOverrides[module.id] = overrides[module.id];
     });
     enrollInCourse.mutate(
-      { courseId, sectionOverrides },
+      { courseId, academicOfferingCycleId: edition?.id, sectionOverrides },
       {
         onSuccess: (response) =>
           setResult({
@@ -359,7 +401,7 @@ export function InscribirAlumno() {
           },
         ]
       : courseReady
-        ? buildCourseRows({ course, modules: modulesState.modules, overrides })
+        ? buildCourseRows({ course, edition, modules: modulesState.modules, overrides })
         : [];
 
   return (
@@ -411,6 +453,8 @@ export function InscribirAlumno() {
                 <CoursePicker
                   query={query}
                   courseId={courseId}
+                  editionId={editionId}
+                  onEditionChange={changeEdition}
                   courses={courses}
                   modulesState={modulesState}
                   overrides={overrides}

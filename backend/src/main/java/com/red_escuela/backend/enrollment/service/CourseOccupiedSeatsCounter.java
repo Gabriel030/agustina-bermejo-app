@@ -1,5 +1,9 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.enrollment.repository.TargetStudentCount;
+import java.util.Collection;
+import java.util.Map;
+import java.util.stream.Collectors;
 import com.red_escuela.backend.academicstructure.api.CourseOccupiedSeatsPort;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
@@ -22,7 +26,11 @@ public class CourseOccupiedSeatsCounter implements CourseOccupiedSeatsPort {
     }
 
     @Override
-    public long countOccupiedSeats(Long courseId) {
-        return courseEnrollmentRepository.countByCourseIdAndStatusIn(courseId, OCCUPYING_STATUSES);
+    public Map<Long, Long> countOccupiedSeatsByEdition(Collection<Long> editionIds) {
+        if (editionIds.isEmpty()) {
+            return Map.of();
+        }
+        return courseEnrollmentRepository.countTakenSeatsByEditionIds(editionIds, OCCUPYING_STATUSES).stream()
+                .collect(Collectors.toMap(TargetStudentCount::getTargetId, TargetStudentCount::getTotal));
     }
 }

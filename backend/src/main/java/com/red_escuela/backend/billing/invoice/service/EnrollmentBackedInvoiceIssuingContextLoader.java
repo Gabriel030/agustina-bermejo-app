@@ -10,6 +10,7 @@ import com.red_escuela.backend.billing.configuration.service.BillingConfiguratio
 import com.red_escuela.backend.billing.pricing.domain.PriceVersionResolution;
 import com.red_escuela.backend.billing.pricing.exception.NoEffectivePriceException;
 import com.red_escuela.backend.billing.pricing.service.PriceReader;
+import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.invoice.domain.InvoiceIssuingReason;
 import com.red_escuela.backend.billing.repository.ProgramYearBillingTemplateRepository;
 import com.red_escuela.backend.shared.pricing.OfferingReference;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -98,8 +100,25 @@ public class EnrollmentBackedInvoiceIssuingContextLoader implements InvoiceIssui
         if (request.issuingReason() == InvoiceIssuingReason.ENROLLMENT_FEE_ADVANCE) {
             return findAdvancePriceVersion(request);
         }
-        OfferingReference offering = request.belongsToProgram() ? OfferingReference.ofProgram(request.programId()) : OfferingReference.ofCourse(request.courseId());
-        return priceReader.findPriceVersionEffectiveOn(offering, request.feeType(), request.pricingDate());
+        if (request.belongsToProgram()) {
+            return priceReader.findPriceVersionEffectiveOn(OfferingReference.ofProgram(request.programId()), request.feeType(), request.pricingDate());
+        }
+        Optional<PriceVersionResolution> agreed = findAgreedCoursePriceVersion(request);
+        if (agreed.isPresent()) {
+            return agreed;
+        }
+        return priceReader.findCoursePriceVersionFrozenAtStart(request.courseId(), request.academicOfferingCycleId(), request.feeType(),
+                request.courseStartDate(), request.pricingDate());
+    }
+
+    private Optional<PriceVersionResolution> findAgreedCoursePriceVersion(InvoiceIssuingRequest request) {
+        if (request.courseEnrollmentId() == null || request.feeType() != FeeType.MONTHLY_INSTALLMENT) {
+            return Optional.empty();
+        }
+        return jdbcTemplate.query("select agreed_price_version_id from course_enrollment where id = ?",
+                        (row, index) -> row.getObject(1, Long.class), request.courseEnrollmentId())
+                .stream().filter(Objects::nonNull).findFirst()
+                .map(priceReader::requirePriceVersionById);
     }
 
     private Optional<PriceVersionResolution> findAdvancePriceVersion(InvoiceIssuingRequest request) {

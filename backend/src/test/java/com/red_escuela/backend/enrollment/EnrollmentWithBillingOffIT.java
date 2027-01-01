@@ -261,6 +261,7 @@ class EnrollmentWithBillingOffIT extends AbstractIntegrationTest {
             entityManager.persist(course);
             PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba",
                     ars(BigDecimal.valueOf(15000)), LocalDate.now().minusDays(1), persistPerson("DIR" + System.nanoTime()).getId());
+            openEditionFor(course);
             return course;
         });
     }

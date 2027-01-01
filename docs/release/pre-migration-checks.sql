@@ -425,7 +425,6 @@ begin
       ('intermediate_title_certificate_request', 'channel', array['STAFF', 'STUDENT']),
       ('intermediate_title_certificate_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('news_item', 'status', array['DRAFT', 'PUBLISHED']),
-      ('news_item_audience', 'role', array['ALUMNO', 'DOCENTE', 'PRECEPTOR']),
       ('passkey_challenge', 'purpose', array['LOGIN', 'REGISTER']),
       ('person_contact_note', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
       ('person_contact_note', 'type', array['CALL', 'MESSAGE', 'NOTE', 'VISIT']),
@@ -1382,6 +1381,124 @@ where cs.academic_offering_cycle_id is null and cs.status <> 'ACTIVE' and cj.cou
   and not exists (select 1 from academic_offering_cycle c
                   where c.course_id = cj.course_id and c.term_id = cs.term_id and c.status = 'APPROVED')
 order by cs.id;
+
+\echo
+\echo [E7-3170] Comisiones de curso con las fechas del periodo lectivo aunque el curso dura menos (informativo; no aborta). La facturacion cuenta las cuotas desde el mes de inicio de la comision: corregir la fecha antes de publicar si no es la real:
+select cy.id as edition_id, cy.course_id, to_jsonb(cy) ->> 'start_date' as start_date, to_jsonb(cy) ->> 'end_date' as end_date, c.duration_months
+from academic_offering_cycle cy
+join course c on c.id = cy.course_id
+join term t on t.id = cy.term_id
+where (to_jsonb(cy) ->> 'start_date')::date = t.start_date::date and (to_jsonb(cy) ->> 'end_date')::date = t.end_date::date
+  and c.duration_months < (extract(year from age(date_trunc('month', t.end_date), date_trunc('month', t.start_date))) * 12
+                           + extract(month from age(date_trunc('month', t.end_date), date_trunc('month', t.start_date))) + 1)
+order by cy.id;
+
+select :current_version < 788 as run_block \gset
+\if :run_block
+\echo [V788] Copia las asignaciones de preceptor de nivel curso a las comisiones del curso (no puede fallar: no hay restricciones que las filas existentes incumplan). Las de cursos sin comisiones quedan como estan en course_id; la consulta las lista (solo identificadores).
+select assignment.course_id, count(*) as assignments_kept_at_course_level
+from preceptor_assignment assignment
+where assignment.course_id is not null
+  and not exists (select 1 from course_subject subject
+                  join course_section section on section.course_subject_id = subject.id
+                  where subject.course_id = assignment.course_id)
+group by assignment.course_id
+order by assignment.course_id;
+
+\endif
+
+select :current_version < 790 as run_block \gset
+\if :run_block
+\echo [V790] Franjas de aula solapadas con las fechas de cada comision de curso (misma aula, dia y hora, fechas que se pisan, ambas ACTIVE); V790 ABORTA al recrear el EXCLUDE si hay filas (corregir antes las fechas de la comision, o mover una franja; no se borran datos):
+with slots as (
+    select s.id as slot_id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
+           coalesce((to_jsonb(c)->>'start_date')::timestamp, t.start_date) as starts,
+           coalesce((to_jsonb(c)->>'end_date')::date + time '23:59:59', t.end_date) as ends
+    from section_schedule_slot s
+    left join subject_section ss on ss.id = s.subject_section_id
+    left join course_section cs on cs.id = s.course_section_id
+    join term t on t.id = coalesce(ss.term_id, cs.term_id)
+    left join academic_offering_cycle c on c.id = coalesce(ss.academic_offering_cycle_id, cs.academic_offering_cycle_id)
+    where coalesce(ss.status, cs.status) = 'ACTIVE'
+), periods as (
+    select *, case when starts is not null and ends is not null and ends >= starts
+                   then tsrange(starts, ends, '[]') end as period
+    from slots
+)
+select a.classroom_id, a.slot_id, b.slot_id as overlapping_slot_id, a.day_of_week, a.start_time, a.end_time
+from periods a
+join periods b on a.slot_id < b.slot_id and a.classroom_id = b.classroom_id and a.day_of_week = b.day_of_week
+    and floor(extract(epoch from a.start_time)) < floor(extract(epoch from b.end_time))
+    and floor(extract(epoch from b.start_time)) < floor(extract(epoch from a.end_time))
+    and a.period && b.period
+order by a.classroom_id, a.slot_id;
+
+\echo [V790] Franjas de docente solapadas con las fechas de cada comision de curso; V790 ABORTA al recrear el EXCLUDE si hay filas:
+with slots as (
+    select s.id as slot_id, l.instructor_id, s.day_of_week, s.start_time, s.end_time,
+           coalesce((to_jsonb(c)->>'start_date')::timestamp, t.start_date) as starts,
+           coalesce((to_jsonb(c)->>'end_date')::date + time '23:59:59', t.end_date) as ends
+    from section_schedule_slot s
+    left join subject_section ss on ss.id = s.subject_section_id
+    left join course_section cs on cs.id = s.course_section_id
+    join term t on t.id = coalesce(ss.term_id, cs.term_id)
+    left join academic_offering_cycle c on c.id = coalesce(ss.academic_offering_cycle_id, cs.academic_offering_cycle_id)
+    join (select program_section_id as subject_section_id, null::bigint as course_section_id, instructor_id from subject_section_instructor
+          union all
+          select null::bigint, course_section_id, instructor_id from course_section_instructor) l
+        on (l.subject_section_id is not null and l.subject_section_id = s.subject_section_id)
+        or (l.course_section_id is not null and l.course_section_id = s.course_section_id)
+    where coalesce(ss.status, cs.status) = 'ACTIVE'
+), periods as (
+    select distinct slot_id, instructor_id, day_of_week, start_time, end_time,
+           case when starts is not null and ends is not null and ends >= starts
+                then tsrange(starts, ends, '[]') end as period
+    from slots
+)
+select a.instructor_id, a.slot_id, b.slot_id as overlapping_slot_id, a.day_of_week, a.start_time, a.end_time
+from periods a
+join periods b on a.slot_id < b.slot_id and a.instructor_id = b.instructor_id and a.day_of_week = b.day_of_week
+    and floor(extract(epoch from a.start_time)) < floor(extract(epoch from b.end_time))
+    and floor(extract(epoch from b.start_time)) < floor(extract(epoch from a.end_time))
+    and a.period && b.period
+order by a.instructor_id, a.slot_id;
+\endif
+
+select :current_version < 797 as run_block \gset
+\if :run_block
+\echo
+\echo [V797] Matriculaciones a cursos en lista de espera (V797 solo agrega la columna seat_held_until vacia; no aborta, informativo):
+select count(*) as waitlisted_course_enrollments from course_enrollment where status = 'WAITLISTED';
+\endif
+
+select :current_version < 792 as run_block \gset
+\if :run_block
+\echo
+\echo [E7-3170-b] Solicitudes de curso pendientes en comisiones ya empezadas (informativo; no aborta). Se emitieron con una sola cuota; los meses anteriores no se cobran solos:
+select a.id as application_id, a.course_id, a.academic_offering_cycle_id
+from course_enrollment_application a
+join academic_offering_cycle cy on cy.id = a.academic_offering_cycle_id
+where a.course_enrollment_id is null and a.cancelled_at is null
+  and (to_jsonb(cy) ->> 'start_date')::date < date_trunc('month', current_date)
+order by a.id;
+\endif
+
+select :current_version < 799 as run_block \gset
+\if :run_block
+\echo
+\echo [V799] Inscripciones a curso sin precio de cuota para fijar (no aborta: quedan sin precio pactado y se cobra el vigente):
+select enrollment.id as course_enrollment_id
+from course_enrollment enrollment
+where enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED')
+  and not exists (select 1
+                  from price
+                           join price_version version on version.price_id = price.id
+                  where price.course_id = enrollment.course_id
+                    and price.fee_type = 'MONTHLY_INSTALLMENT'
+                    and version.status in ('SCHEDULED', 'EFFECTIVE', 'SUPERSEDED')
+                    and version.effective_from <= current_date)
+order by enrollment.id;
+\endif
 
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (

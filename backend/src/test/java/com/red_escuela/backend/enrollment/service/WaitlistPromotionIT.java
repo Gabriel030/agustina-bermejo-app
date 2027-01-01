@@ -129,7 +129,7 @@ class WaitlistPromotionIT extends AbstractIntegrationTest {
         CourseQueue queue = inTransaction(() -> courseQueue(2052));
         Long prioritizedId = inTransaction(() -> {
             CourseEnrollment late = courseEnrollment(new CycleTestFixtures(entityManager), institution(),
-                    entityManager.find(Course.class, queue.courseId()), EnrollmentStatus.WAITLISTED);
+                    entityManager.find(CourseEnrollment.class, queue.waitingId()).getCourse(), EnrollmentStatus.WAITLISTED);
             late.setEnrollmentDate(BASE_TIME.plusDays(2));
             late.setWaitlistPrioritizedAt(BASE_TIME.plusDays(3));
             entityManager.flush();
@@ -202,7 +202,7 @@ class WaitlistPromotionIT extends AbstractIntegrationTest {
         CourseEnrollment seated = courseEnrollment(fixtures, institution, course, EnrollmentStatus.ENROLLED);
         CourseEnrollment waiting = courseEnrollment(fixtures, institution, course, EnrollmentStatus.WAITLISTED);
         entityManager.flush();
-        return new CourseQueue(course.getId(), seated.getId(), waiting.getId());
+        return new CourseQueue(openEditionFor(course), seated.getId(), waiting.getId());
     }
 
     private Institution institution() {
@@ -225,6 +225,7 @@ class WaitlistPromotionIT extends AbstractIntegrationTest {
         CourseEnrollment enrollment = new CourseEnrollment();
         enrollment.setStudent(student(fixtures, institution));
         enrollment.setCourse(course);
+        enrollment.setAcademicOfferingCycleId(openEditionFor(course));
         enrollment.setStatus(status);
         enrollment.setEnrollmentDate(course.getTerm().getStartDate().plusDays(5));
         entityManager.persist(enrollment);

@@ -6,6 +6,7 @@ import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
+import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectRepository;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -45,27 +47,33 @@ public class CourseCatalogFinder {
         return courseRepository.findById(courseId).orElseThrow(() -> new CourseNotFoundException(courseId));
     }
 
-    public CourseRegistrationView findRegistration(Long courseId, LocalDateTime moment) {
-        Course course = findCourseEntity(courseId);
-        boolean windowInverted = course.getRegistrationStart() != null && course.getRegistrationEnd() != null
-                && course.getRegistrationStart().isAfter(course.getRegistrationEnd());
-        return new CourseRegistrationView(courseId, course.getTerm().getId(), windowInverted,
-                course.isRegistrationOpenAt(moment));
+    public List<CourseEditionView> findApprovedEditions(Long courseId, LocalDateTime moment) {
+        findCourseEntity(courseId);
+        return cycleRepository.findByCourseIdAndStatusOrderById(courseId, AcademicOfferingCycleStatus.APPROVED).stream()
+                .map(cycle -> new CourseEditionView(cycle.getId(), courseId, cycle.getCapacity(),
+                        cycle.isRegistrationOpenAt(moment)))
+                .toList();
     }
 
-    public Optional<Long> findSingleApprovedEditionId(Long courseId) {
-        List<AcademicOfferingCycle> editions = cycleRepository.findByCourseIdAndTermIdAndStatus(
-                courseId, findCourseEntity(courseId).getTerm().getId(), AcademicOfferingCycleStatus.APPROVED);
-        return editions.size() == 1 ? Optional.of(editions.get(0).getId()) : Optional.empty();
+    public Optional<CourseEditionDatesView> findEditionDates(Long editionId) {
+        return Optional.ofNullable(editionId)
+                .flatMap(cycleRepository::findById)
+                .map(AcademicOfferingCycle::getCoursePeriod)
+                .map(period -> new CourseEditionDatesView(period.getStartDate(), period.getEndDate()));
     }
 
-    public boolean hasCapacityFor(Long courseId, long occupiedSeats) {
-        return findCourseEntity(courseId).hasCapacityFor(occupiedSeats);
+    public Optional<CourseEditionStartView> findEarliestOpenEdition(Long courseId, LocalDateTime moment) {
+        return findApprovedEditions(courseId, moment).stream()
+                .filter(CourseEditionView::open)
+                .flatMap(edition -> findEditionDates(edition.id()).map(CourseEditionDatesView::startDate).stream()
+                        .map(startDate -> new CourseEditionStartView(edition.id(), startDate)))
+                .min(Comparator.comparing(CourseEditionStartView::startDate));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void lockCourse(Long courseId) {
-        courseRepository.findByIdForUpdate(courseId).orElseThrow(() -> new CourseNotFoundException(courseId));
+    public void lockEdition(Long editionId) {
+        cycleRepository.findByIdForUpdate(editionId)
+                .orElseThrow(() -> new CycleNotFoundException(editionId));
     }
 
     public List<CourseModuleView> findActiveModules(Long courseId) {
@@ -103,6 +111,7 @@ public class CourseCatalogFinder {
     private CourseSectionView toSectionView(CourseSubjectSection section) {
         return new CourseSectionView(section.getId(), section.getCourseSubject().getId(),
                 section.getCourseSubject().getCourse().getId(), section.getTerm().getId(), section.getCapacity(),
-                section.getName());
+                section.getName(),
+                section.getAcademicOfferingCycle() == null ? null : section.getAcademicOfferingCycle().getId());
     }
 }

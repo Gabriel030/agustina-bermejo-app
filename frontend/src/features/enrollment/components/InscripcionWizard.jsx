@@ -19,9 +19,11 @@ import { useMyModules } from '@/hooks/useMyModules';
 import {
   useSolicitarCarrera,
   useInscribirmeCurso,
+  useCourseAdmissionPreview,
   useActualizarPerfilPropio,
 } from '@/features/enrollment/hooks/useCatalogo';
 import { BankAccountDetails } from './BankAccountDetails';
+import { CourseEditionSelect } from './CourseEditionSelect';
 import { BankTransferReceiptFields } from '@/components/billing/BankTransferReceiptFields';
 import { useReceiptFields } from '@/components/billing/useReceiptFields';
 import { Notice } from '@/components/Notice';
@@ -106,6 +108,8 @@ const MENSAJES_ERROR_INSCRIPCION = {
   PENDING_DEBT: 'Tenés deuda pendiente. Regularizala antes de inscribirte.',
   ADMISSION_FEE_AWAITING_PAYMENT: 'Tu solicitud ya fue aprobada y tiene una matrícula de ingreso por pagar. Revisá Mis facturas.',
   CHARGE_REJECTED: 'El cobro fue rechazado. Revisá los datos del pago o probá con otro medio.',
+  AMBIGUOUS_COURSE_EDITION: 'Este curso tiene más de una comisión con inscripción abierta. Volvé a «Tus datos» y elegí una.',
+  COURSE_EDITION_NOT_AVAILABLE: 'Esa comisión ya no está disponible. Volvé a «Tus datos» y elegí otra.',
   AMBIGUOUS_SECTION: 'Este curso tiene más de una comisión por módulo y todavía no podés elegir una desde acá. Consultá en Secretaría.',
   ENROLLMENT_FEE_NOT_PAID: 'Primero tenés que pagar la matrícula para poder inscribirte.',
   ENROLLMENT_WINDOW_CLOSED: 'El período de inscripción está cerrado.',
@@ -149,6 +153,7 @@ function estadoInicial({ tipo }) {
   return {
     paso: pasosDe(tipo)[0].key,
     cohortId: null,
+    editionId: null,
     documentos: {},
     visitados: [pasosDe(tipo)[0].key],
     enviando: false,
@@ -170,6 +175,8 @@ function reducer(state, action) {
   switch (action.type) {
     case 'ELEGIR_COHORTE':
       return { ...state, cohortId: action.cohortId, paso: 'documentacion', visitados: marcarVisitado(state, 'documentacion') };
+    case 'ELEGIR_COMISION':
+      return { ...state, editionId: action.editionId, error: null };
     case 'SET_DOCUMENTO':
       return { ...state, documentos: { ...state.documentos, [action.tipo]: action.file } };
     case 'IR_A_PASO':
@@ -188,7 +195,7 @@ function reducer(state, action) {
 }
 
 // tipo: 'carrera' | 'curso'. target: { id, name }. cohorts/pricing según tipo.
-export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cursoLleno = false }) {
+export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cursoLleno = false, editions = [], onEditionUnavailable }) {
   const navigate = useNavigate();
   const { usuario, refrescarPerfil } = useAuth();
   const { billingEnabled } = useMyModules();
@@ -206,8 +213,16 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
   const [modalConfirmarAbierto, setModalConfirmarAbierto] = useState(false);
   const [erroresDeComprobante, setErroresDeComprobante] = useState({});
   const claveIdempotencia = useRef(null);
+  const eligeComision = editions.length > 1;
+  const comisionElegida = eligeComision ? editions.find((edition) => edition.id === state.editionId) : null;
+  const sinLugar = eligeComision ? comisionElegida?.full === true : cursoLleno;
   const pasos = pasosDe(tipo);
-  const cuotaDelCurso = tipo === 'curso' ? pricing?.cuotaMensual : null;
+  const admissionPreview = useCourseAdmissionPreview(target.id, comisionElegida?.id, {
+    enabled: tipo === 'curso' && billingEnabled && (!eligeComision || !!comisionElegida),
+  });
+  const chargedMonths = admissionPreview.data?.installmentPeriods?.length ?? 0;
+  const lateEntryTotal = chargedMonths > 1 ? admissionPreview.data.amount : null;
+  const cuotaDelCurso = tipo === 'curso' ? (lateEntryTotal ?? pricing?.cuotaMensual) : null;
   const titularInicial = usuario ? `${usuario.nombre ?? ''} ${usuario.apellido ?? ''}`.trim() : '';
   const comprobante = useReceiptFields({
     initialAmount: moneyValue(cuotaDelCurso),
@@ -217,6 +232,12 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       setErroresDeComprobante({});
     },
   });
+  const suggestedTotal = moneyValue(cuotaDelCurso);
+  const [lastSuggestedTotal, setLastSuggestedTotal] = useState(suggestedTotal);
+  if (suggestedTotal !== lastSuggestedTotal) {
+    setLastSuggestedTotal(suggestedTotal);
+    comprobante.suggestAmount(suggestedTotal);
+  }
   const hoy = todayIsoDate();
 
   const solicitarCarrera = useSolicitarCarrera();
@@ -229,7 +250,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       ? cohorteElegida?.ordenEnAnio === 2
         ? pricing?.matriculaCohorte2
         : pricing?.matriculaCohorte1
-      : pricing?.cuotaMensual;
+      : cuotaDelCurso;
 
   function camposDatosFaltantes() {
     const resultado = datosSchema.safeParse(datos);
@@ -244,7 +265,8 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
   }
 
   function faltantesDeDocumentacion() {
-    return [...camposDatosFaltantes(), ...documentosFaltantes()];
+    const comisionFaltante = eligeComision && !comisionElegida ? ['la comisión'] : [];
+    return [...comisionFaltante, ...camposDatosFaltantes(), ...documentosFaltantes()];
   }
 
   function erroresLocalesDeComprobante() {
@@ -309,6 +331,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
           : await inscribirmeCurso.mutateAsync({
               body: buildCourseEnrollmentBody({
                 courseId: target.id,
+                academicOfferingCycleId: comisionElegida?.id,
                 file: comprobante.file,
                 amount: comprobante.amount,
                 currency: cuotaDelCurso.currency,
@@ -329,6 +352,10 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       }
       const fallo = tipo === 'curso' && !MENSAJES_ERROR_INSCRIPCION[err.code] ? receiptSubmissionFailure(err) : null;
       if (fallo) setErroresDeComprobante(fallo.fieldErrors);
+      if (err.code === 'AMBIGUOUS_COURSE_EDITION' || err.code === 'COURSE_EDITION_NOT_AVAILABLE') {
+        claveIdempotencia.current = null;
+        onEditionUnavailable?.();
+      }
       dispatch({
         type: 'ERROR',
         message:
@@ -354,7 +381,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
             ? `Tu solicitud para ${target.name} quedó en revisión${billingEnabled ? ` y no se te cobró nada. Si la aprueban, te vamos a emitir la factura de la matrícula de ingreso${formatMoney(montoAPagar) ? ` (${formatMoney(montoAPagar)})` : ''} y vas a tener un plazo para pagarla: recién con ese pago queda confirmada tu inscripción.` : '.'} Te avisamos cuando haya novedades.`
             : state.estadoInscripcion === 'WAITLISTED'
               ? 'Tu comprobante queda en revisión. El curso no tiene cupos disponibles, así que quedaste en lista de espera: te avisamos si se libera un lugar.'
-              : cursoLleno
+              : sinLugar
                 ? 'Tu comprobante queda en revisión. Como el curso estaba completo, si te falta lugar vas a quedar en lista de espera. Te avisamos cuando haya novedades.'
                 : 'Tu comprobante queda en revisión. Cuando lo aprueben, vas a quedar inscripto en el curso.'}
         </div>
@@ -428,6 +455,18 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
 
       {state.paso === 'documentacion' && (
         <Card className="flex flex-col gap-5 p-5">
+          {eligeComision && (
+            <CourseEditionSelect
+              editions={editions}
+              value={comisionElegida?.id}
+              onChange={(editionId) => {
+                setTocado(true);
+                claveIdempotencia.current = null;
+                dispatch({ type: 'ELEGIR_COMISION', editionId });
+              }}
+            />
+          )}
+
           <div>
             <div className="font-heading text-size-15 font-semibold text-ink">Datos personales</div>
             <div className="mt-1 text-size-12 text-ink-faint">Confirmá o completá los datos que no pediste en el registro.</div>
@@ -594,12 +633,12 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
             <div className="rounded-card bg-muted px-4 py-3">
               <div className="text-size-12 text-ink-faint">Monto a pagar</div>
               <div className="font-heading text-size-20 font-bold text-ink">{formatMoney(montoAPagar) || 'A definir'}</div>
-              <div className="mt-1 text-size-12 text-ink-faint">{tipo === 'carrera' ? 'Matrícula' : 'Primera cuota'}</div>
+              <div className="mt-1 text-size-12 text-ink-faint">{tipo === 'carrera' ? 'Matrícula' : chargedMonths > 1 ? `${chargedMonths} cuotas: los meses ya cursados y el mes en curso` : 'Primera cuota'}</div>
             </div>
           )}
-          {tipo === 'curso' && cursoLleno && (
+          {tipo === 'curso' && sinLugar && (
             <Notice tone="warning">
-              Este curso no tiene cupos disponibles. Si enviás el comprobante, quedás en lista de espera.
+              {eligeComision ? 'Esta comisión' : 'Este curso'} no tiene cupos disponibles. Si enviás el comprobante, quedás en lista de espera.
             </Notice>
           )}
 

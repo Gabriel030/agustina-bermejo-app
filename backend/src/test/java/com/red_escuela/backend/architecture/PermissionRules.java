@@ -13,12 +13,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
-import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
@@ -32,12 +30,6 @@ public final class PermissionRules {
             "\"[^\"\\n]*ROLE_(?:DIRECTOR|SUBDIRECTOR|ADMINISTRATIVO|PRECEPTOR|DOCENTE|ALUMNO|PLATFORM_ADMIN)?(?![A-Z_])[^\"\\n]*\"");
 
     private static final Pattern FIXED_ROLE_OUTSIDE_THE_GRID = Pattern.compile("\\bhasRole\\('(ALUMNO|PLATFORM_ADMIN)'\\)");
-
-    private static final Pattern FIXED_SELF_SERVICE_ROLE = Pattern.compile("\\bhasRole\\('DOCENTE'\\)");
-
-    private static final String SELF_SERVICE_PATH_PREFIX = "/me";
-
-    private static final String MAPPING_PACKAGE = "org.springframework.web.bind.annotation.";
 
     private static final String[] AUTHENTICATION_PACKAGES = {"..shared.permission..", "..config.."};
 
@@ -61,63 +53,29 @@ public final class PermissionRules {
         return new ArchCondition<>("not decide by role in @PreAuthorize") {
             @Override
             public void check(JavaClass javaClass, ConditionEvents events) {
-                List<String> classPaths = mappedPathsOf(javaClass.getAnnotations());
-                reportIfDecidesByRole(javaClass.getAnnotations(), javaClass.getName(), javaClass, allUnderSelfService(classPaths), events);
-                javaClass.getMethods().forEach(method -> reportIfDecidesByRole(method.getAnnotations(), method.getFullName(), method,
-                        allUnderSelfService(effectivePaths(classPaths, mappedPathsOf(method.getAnnotations()))), events));
+                reportIfDecidesByRole(javaClass.getAnnotations(), javaClass.getName(), javaClass, events);
+                javaClass.getMethods().forEach(method -> reportIfDecidesByRole(method.getAnnotations(), method.getFullName(), method, events));
             }
         };
     }
 
-    private static void reportIfDecidesByRole(Set<? extends JavaAnnotation<?>> annotations, String owner, Object location, boolean selfService, ConditionEvents events) {
-        if (annotations.stream().anyMatch(annotation -> decidesByRole(annotation, selfService, new HashSet<>()))) {
+    private static void reportIfDecidesByRole(Set<? extends JavaAnnotation<?>> annotations, String owner, Object location, ConditionEvents events) {
+        if (annotations.stream().anyMatch(annotation -> decidesByRole(annotation, new HashSet<>()))) {
             events.add(SimpleConditionEvent.violated(location, owner + " decides by role in @PreAuthorize"));
         }
     }
 
-    private static boolean decidesByRole(JavaAnnotation<?> annotation, boolean selfService, Set<String> visited) {
+    private static boolean decidesByRole(JavaAnnotation<?> annotation, Set<String> visited) {
         String typeName = annotation.getRawType().getName();
         if (typeName.equals(PreAuthorize.class.getName())) {
             Object value = annotation.get("value").orElse("");
             String expression = FIXED_ROLE_OUTSIDE_THE_GRID.matcher(String.valueOf(value)).replaceAll("");
-            if (selfService) {
-                expression = FIXED_SELF_SERVICE_ROLE.matcher(expression).replaceAll("");
-            }
             return ROLE_DECISION.matcher(expression).find();
         }
         if (typeName.startsWith("java.lang.annotation") || !visited.add(typeName)) {
             return false;
         }
-        return annotation.getRawType().getAnnotations().stream().anyMatch(meta -> decidesByRole(meta, selfService, visited));
-    }
-
-    private static List<String> mappedPathsOf(Set<? extends JavaAnnotation<?>> annotations) {
-        return annotations.stream()
-                .filter(annotation -> annotation.getRawType().getName().startsWith(MAPPING_PACKAGE) && annotation.getRawType().getSimpleName().endsWith("Mapping"))
-                .flatMap(annotation -> {
-                    List<String> paths = Stream.of("value", "path").flatMap(property -> pathsOf(annotation, property)).toList();
-                    return paths.isEmpty() ? Stream.of("") : paths.stream();
-                })
-                .toList();
-    }
-
-    private static List<String> effectivePaths(List<String> classPaths, List<String> methodPaths) {
-        if (methodPaths.isEmpty()) {
-            return List.of();
-        }
-        List<String> prefixes = classPaths.isEmpty() ? List.of("") : classPaths;
-        return prefixes.stream().flatMap(prefix -> methodPaths.stream().map(path -> prefix + path)).toList();
-    }
-
-    private static boolean allUnderSelfService(List<String> paths) {
-        return !paths.isEmpty() && paths.stream()
-                .allMatch(path -> path.equals(SELF_SERVICE_PATH_PREFIX) || path.startsWith(SELF_SERVICE_PATH_PREFIX + "/"));
-    }
-
-    private static Stream<String> pathsOf(JavaAnnotation<?> annotation, String property) {
-        return annotation.get(property).stream().flatMap(value -> value instanceof Object[] values
-                ? Stream.of(values).map(String::valueOf)
-                : Stream.of(String.valueOf(value)));
+        return annotation.getRawType().getAnnotations().stream().anyMatch(meta -> decidesByRole(meta, visited));
     }
 
     private static ArchCondition<JavaClass> notContainRoleLiteral(Path sourceRoot) {

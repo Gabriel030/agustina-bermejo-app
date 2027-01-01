@@ -44,6 +44,31 @@ public class PriceReader {
     }
 
     @Transactional(readOnly = true)
+    public Optional<PriceVersionResolution> findCoursePriceVersionFrozenAtStart(Long courseId, Long academicOfferingCycleId, FeeType feeType,
+                                                                                LocalDate courseStartDate, LocalDate pricingDate) {
+        LocalDate frozenOn = courseStartDate == null || pricingDate.isBefore(courseStartDate) ? pricingDate : courseStartDate;
+        return findEditionVersionFrozenOn(academicOfferingCycleId, feeType, frozenOn, pricingDate)
+                .or(() -> findCourseVersionFrozenOn(courseId, feeType, frozenOn, pricingDate))
+                .map(PriceVersion::resolution);
+    }
+
+    private Optional<PriceVersion> findEditionVersionFrozenOn(Long academicOfferingCycleId, FeeType feeType, LocalDate frozenOn, LocalDate pricingDate) {
+        if (academicOfferingCycleId == null) {
+            return Optional.empty();
+        }
+        return priceVersionRepository.findFirstByPriceAcademicOfferingCycleIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
+                        academicOfferingCycleId, feeType, RESOLVABLE, frozenOn)
+                .or(() -> priceVersionRepository.findFirstByPriceAcademicOfferingCycleIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromAscDecidedAtDescIdDesc(
+                        academicOfferingCycleId, feeType, RESOLVABLE, pricingDate));
+    }
+
+    private Optional<PriceVersion> findCourseVersionFrozenOn(Long courseId, FeeType feeType, LocalDate frozenOn, LocalDate pricingDate) {
+        return findVersionEffectiveOn(OfferingReference.ofCourse(courseId), feeType, frozenOn)
+                .or(() -> priceVersionRepository.findFirstByPriceCourseIdAndPriceAcademicOfferingCycleIdIsNullAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromAscDecidedAtDescIdDesc(
+                        courseId, feeType, RESOLVABLE, pricingDate));
+    }
+
+    @Transactional(readOnly = true)
     public Map<Long, PriceVersionResolution> findPriceVersionsEffectiveOn(Collection<Long> offeringIds, boolean programs, FeeType feeType, LocalDate date) {
         if (offeringIds.isEmpty()) {
             return Map.of();
@@ -68,6 +93,11 @@ public class PriceReader {
     }
 
     @Transactional(readOnly = true)
+    public PriceVersionResolution requirePriceVersionById(Long priceVersionId) {
+        return priceVersionRepository.findById(priceVersionId).orElseThrow(() -> new PriceVersionNotFoundException(priceVersionId)).resolution();
+    }
+
+    @Transactional(readOnly = true)
     public String findPriceDescriptionOfVersion(Long priceVersionId) {
         return priceVersionRepository.findById(priceVersionId).orElseThrow(() -> new PriceVersionNotFoundException(priceVersionId)).getPrice().getDescription();
     }
@@ -76,7 +106,7 @@ public class PriceReader {
         return offering.belongsToProgram()
                 ? priceVersionRepository.findFirstByPriceProgramIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
                         offering.programId(), feeType, RESOLVABLE, date)
-                : priceVersionRepository.findFirstByPriceCourseIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
+                : priceVersionRepository.findFirstByPriceCourseIdAndPriceAcademicOfferingCycleIdIsNullAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
                         offering.courseId(), feeType, RESOLVABLE, date);
     }
 }

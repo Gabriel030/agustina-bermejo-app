@@ -17,11 +17,13 @@ import {
   FichaSections,
   ReadField,
 } from '@/features/academic-structure/components/OfferingFicha';
+import { PriceStatusNotices, PriceStatusPill } from '@/features/academic-structure/components/PriceStatus';
 import { RegimeOptions } from '@/features/academic-structure/components/ProgramAttendanceRegimeCard';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
 import { useProgramCohorts } from '@/features/academic-structure/hooks/useCohorts';
 import { useCurriculumPlans } from '@/features/academic-structure/hooks/useCurriculumPlans';
 import { useFichaDraft } from '@/features/academic-structure/hooks/useFichaDraft';
+import { usePriceStatus } from '@/features/academic-structure/hooks/useOfferingPrices';
 import {
   useProgramAttendanceRegime,
   useSaveProgramAttendanceRegime,
@@ -126,6 +128,7 @@ export function ProgramFicha({ programId, program, roleBase, canEdit, actions, b
   const cohorts = useProgramCohorts(programId);
   const updateProgram = useUpdateProgram(programId);
   const saveRegime = useSaveProgramAttendanceRegime(programId);
+  const priceStatus = usePriceStatus('programs', programId, { enabled: canEdit }).data;
   const [failure, setFailure] = useState(null);
   const [applying, setApplying] = useState(false);
 
@@ -191,6 +194,7 @@ export function ProgramFicha({ programId, program, roleBase, canEdit, actions, b
       description={
         <span className="flex flex-wrap items-center gap-2">
           {`${years} · ${categoryLabel(program.area)}`}
+          <PriceStatusPill status={priceStatus} />
           <EditingStatus editing={editing} readOnly={!canEdit} />
         </span>
       }
@@ -218,6 +222,11 @@ export function ProgramFicha({ programId, program, roleBase, canEdit, actions, b
           />
         ) : (
           <>
+            <PriceStatusNotices
+              status={priceStatus}
+              approvalsPath={roleBase === 'director' ? '/aprobaciones/facturacion' : null}
+              retry="Cargá uno nuevo desde Precios."
+            />
             <FichaSections sections={PROGRAM_SECTIONS} base={base} draft={draft} editing={editing} errors={errors} onChange={ficha.change} />
             <RegimeSection query={regime} editing={editing} draft={draft} minutesError={minutesError} onChange={(patch) => Object.entries(patch).forEach(([key, value]) => ficha.change(key, value))} />
             {editing && regimeCount > 0 && draft.regime !== regime.data.regime && draft.regime !== PER_HOUR && (

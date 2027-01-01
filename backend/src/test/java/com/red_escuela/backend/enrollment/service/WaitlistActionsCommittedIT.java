@@ -268,6 +268,7 @@ class WaitlistActionsCommittedIT extends AbstractIntegrationTest {
             CourseEnrollment enrollment = new CourseEnrollment();
             enrollment.setStudent(student);
             enrollment.setCourse(course);
+            enrollment.setAcademicOfferingCycleId(openEditionFor(course));
             enrollment.setStatus(EnrollmentStatus.WAITLISTED);
             enrollment.setEnrollmentDate(LocalDateTime.now());
             entityManager.persist(enrollment);
@@ -317,6 +318,7 @@ class WaitlistActionsCommittedIT extends AbstractIntegrationTest {
             course.setCapacity(capacity);
             course.setIsActive(StatusType.ACTIVE);
             entityManager.persist(course);
+            openEditionFor(course);
             return course;
         });
     }

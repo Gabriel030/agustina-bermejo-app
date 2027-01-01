@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { errorBody } from '@/test/fixtures/errors';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,6 +8,8 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorNuevoCiclo } from './PreceptorNuevoCiclo';
 import { termFixture } from '@/test/fixtures/terms';
+
+vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
 const API = 'http://localhost:8080';
 
@@ -76,6 +78,51 @@ async function openSectionForm(user) {
   await user.click(await screen.findByRole('button', { name: /Agregar comisión para Anatomía/ }));
   await user.type(screen.getByLabelText('Nombre / turno'), 'B');
   await user.selectOptions(screen.getByLabelText('Docente titular'), '5');
+}
+
+function mockCourseOpening(calls) {
+  const record = (kind) => async ({ request }) => {
+    calls.push([kind, await request.json()]);
+  };
+  server.use(
+    http.get(`${API}/courses`, () =>
+      HttpResponse.json([{ id: 10, name: 'Primeros auxilios', teachingMode: 'IN_PERSON', capacity: 18 }]),
+    ),
+    http.get(`${API}/courses/10/subjects`, () => HttpResponse.json([{ id: 4, courseId: 10, name: 'Vendajes', weeklyWorkload: 4, sortOrder: 1, periodType: null, evaluationSchemeId: null, gradePublicationCircuit: 'DIRECT', gradingRuleSetId: null, status: 'ACTIVE' }])),
+    http.post(`${API}/academic-offering-cycles`, async (info) => {
+      await record('cycle')(info);
+      return HttpResponse.json(
+        aCycle({
+          programId: null, courseId: 10, courseName: 'Primeros auxilios', capacity: 18, teachingMode: 'IN_PERSON',
+          createdAt: '2027-01-01T10:00:00', decidedAt: null, decidedByName: null, submittedAt: null, submittedByName: null,
+          startDate: null, endDate: null, registrationStart: null, registrationEnd: null, sectionCount: 0,
+        }),
+        { status: 201 },
+      );
+    }),
+    http.post(`${API}/academic-offering-cycles/16/sections`, async (info) => {
+      await record('section')(info);
+      return HttpResponse.json(206, { status: 201 });
+    }),
+    http.post(`${API}/course-sections/206/instructors`, async (info) => {
+      await record('instructor')(info);
+      return HttpResponse.json({ id: 1, instructorId: 5, instructorNombre: 'Mariana Gómez', role: 'LEAD', hoursPerWeek: 4, startAt: '2027-03-01T00:00:00Z', endAt: '2027-07-01T00:00:00Z' }, { status: 201 });
+    }),
+    http.post(`${API}/academic-offering-cycles/16/submit`, () => {
+      calls.push(['submit']);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+}
+
+async function fillCourseOpening(user) {
+  await screen.findByRole('option', { name: 'Ciclo lectivo 2027' });
+  await user.selectOptions(screen.getByLabelText('Período académico'), '7');
+  await user.type(screen.getByLabelText('Nombre de la comisión'), 'Turno mañana');
+  await user.selectOptions(screen.getByLabelText('Docente titular'), '5');
+  await user.click(screen.getByRole('button', { name: 'Agregar horario' }));
+  await user.selectOptions(screen.getByLabelText('Día'), 'SATURDAY');
+  await user.selectOptions(screen.getByLabelText('Aula'), '3');
 }
 
 describe('PreceptorNuevoCiclo', () => {
@@ -296,5 +343,87 @@ describe('PreceptorNuevoCiclo', () => {
       'href',
       '/oferta-academica/carreras/9',
     );
+  });
+
+  it('opens a course edition from a single form and sends it to approval after reviewing it', async () => {
+    mockCatalog();
+    const calls = [];
+    mockCourseOpening(calls);
+    const user = userEvent.setup();
+    renderWizard('/preceptor/oferta-academica/nuevo-ciclo?courseId=10');
+
+    await fillCourseOpening(user);
+    await user.click(screen.getByRole('button', { name: 'Revisar' }));
+    expect(screen.getByText('Mariana Gómez · Sáb 08:00–12:00 · Laboratorio 2')).toBeInTheDocument();
+    expect(calls).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Abrir comisión' }));
+
+    await waitFor(() => expect(calls).toEqual([
+      ['cycle', { termId: 7, courseId: 10, teachingMode: 'IN_PERSON', capacity: 18 }],
+      ['section', { courseSubjectId: 4, name: 'Turno mañana', capacity: 18, slots: [{ classroomId: 3, dayOfWeek: 'SATURDAY', startTime: '08:00:00', endTime: '12:00:00' }] }],
+      ['instructor', { instructorId: 5, role: 'LEAD' }],
+      ['submit'],
+    ]));
+  });
+
+  it('keeps the review blocked until at least one subject has instructor and schedule', async () => {
+    mockCatalog();
+    mockCourseOpening([]);
+    const user = userEvent.setup();
+    renderWizard('/preceptor/oferta-academica/nuevo-ciclo?courseId=10');
+
+    await screen.findByRole('option', { name: 'Ciclo lectivo 2027' });
+    await user.selectOptions(screen.getByLabelText('Período académico'), '7');
+    await user.type(screen.getByLabelText('Nombre de la comisión'), 'Turno mañana');
+
+    expect(screen.getByText('Cargá docente y horario en al menos una materia.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar' })).toBeDisabled();
+    expect(screen.getByLabelText('Cuota mensual')).toBeDisabled();
+  });
+
+  it('links to the incomplete draft when a section cannot be created', async () => {
+    mockCatalog();
+    mockCourseOpening([]);
+    server.use(http.post(`${API}/academic-offering-cycles/16/sections`, () => HttpResponse.json({ code: 'SECTION_SCHEDULE_CONFLICT' }, { status: 409 })));
+    const user = userEvent.setup();
+    renderWizard('/preceptor/oferta-academica/nuevo-ciclo?courseId=10');
+
+    await fillCourseOpening(user);
+    await user.click(screen.getByRole('button', { name: 'Revisar' }));
+    await user.click(screen.getByRole('button', { name: 'Abrir comisión' }));
+
+    expect(await screen.findByRole('link', { name: 'Ver el borrador para retomarlo' })).toHaveAttribute('href', '/oferta-academica/cursos/10?comision=16');
+    expect(screen.getByRole('button', { name: 'Abrir comisión' })).toBeDisabled();
+  });
+
+  it('assigns the chosen preceptors to every course section before sending it to approval', async () => {
+    mockCatalog();
+    const calls = [];
+    mockExistingCycle(aCycle({ programId: null, courseId: 10, courseName: 'Primeros auxilios' }), [EXISTING_SECTION]);
+    server.use(
+      http.get(`${API}/courses/10/subjects`, () => HttpResponse.json([{ id: 4, courseId: 10, name: 'Anatomía', weeklyWorkload: 4, sortOrder: 1, periodType: null, evaluationSchemeId: null, gradePublicationCircuit: 'DIRECT', gradingRuleSetId: null, status: 'ACTIVE' }])),
+      http.get(`${API}/me/permissions`, () =>
+        HttpResponse.json({ permissionCodes: ['academicstructure.manage_offering_cycle', 'academicstructure.manage_preceptor_assignments'] }),
+      ),
+      http.get(`${API}/staff`, () => HttpResponse.json([{ id: 31, nombre: 'Marcela', apellido: 'Prueba', createdAt: '2027-01-01T10:00:00', dni: '30000000', email: 'marcela@ejemplo.test', lastAccessAt: null, roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'marcela' }])),
+      http.put(`${API}/preceptor-assignments/course-sections/206`, async ({ request }) => {
+        calls.push(await request.json());
+        return HttpResponse.json([]);
+      }),
+      http.post(`${API}/academic-offering-cycles/16/submit`, () => {
+        calls.push('submit');
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWizard('/preceptor/oferta-academica/nuevo-ciclo?cicloId=16');
+
+    await user.click(await screen.findByRole('button', { name: 'Ver resumen (1 comisión)' }));
+    await user.click(await screen.findByRole('button', { name: 'Buscar preceptor' }));
+    await user.click(await screen.findByRole('option', { name: /Marcela Prueba/ }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Enviar a aprobación' }));
+
+    await waitFor(() => expect(calls).toEqual([{ personIds: [31] }, 'submit']));
   });
 });

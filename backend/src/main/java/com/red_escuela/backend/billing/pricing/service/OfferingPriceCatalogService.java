@@ -1,5 +1,9 @@
 package com.red_escuela.backend.billing.pricing.service;
 
+import com.red_escuela.backend.billing.pricing.domain.PriceVersion;
+import com.red_escuela.backend.shared.pricing.OfferingPriceApprovalReader;
+import com.red_escuela.backend.shared.pricing.UnsettledOfferingPrice;
+import com.red_escuela.backend.shared.pricing.UnsettledPriceStatus;
 import com.red_escuela.backend.billing.configuration.service.BillingActorResolver;
 import com.red_escuela.backend.billing.invoice.domain.FeeType;
 import com.red_escuela.backend.billing.operation.BillingOperationPipeline;
@@ -26,7 +30,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 @Service
-public class OfferingPriceCatalogService implements OfferingPriceCatalog {
+public class OfferingPriceCatalogService implements OfferingPriceCatalog, OfferingPriceApprovalReader {
     private static final String PRICE_UNIQUE_INDEX_PREFIX = "uk_price_";
 
     private final PriceRepository priceRepository;
@@ -69,13 +73,48 @@ public class OfferingPriceCatalogService implements OfferingPriceCatalog {
 
     @Override
     @Transactional
-    public void adjustOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, Long actorPersonId) {
+    public void adjustOfferingPrice(OfferingReference offering, OfferingFee fee, Money amount, LocalDate requestedStart, Long actorPersonId) {
         Price price = findOrCreatePrice(offering, FeeType.valueOf(fee.name()), amount);
         if (!publishesWithoutApproval() && price.findVersionEffectiveOn(LocalDate.now(clock)).isEmpty()) {
-            requestApproval(price, amount, LocalDate.now(clock), actorPersonId, adjustmentReason(fee));
+            requestApproval(price, amount, Optional.ofNullable(requestedStart).orElseGet(() -> LocalDate.now(clock)), actorPersonId, adjustmentReason(fee));
             return;
         }
         publishPriceVersion(price, amount, actorPersonId, adjustmentReason(fee), false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean requiresApproval() {
+        return !publishesWithoutApproval();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UnsettledOfferingPrice> findUnsettledPrice(OfferingReference offering, OfferingFee fee) {
+        LocalDate today = LocalDate.now(clock);
+        return findPrice(offering, FeeType.valueOf(fee.name()))
+                .filter(price -> price.findVersionEffectiveOn(today).isEmpty())
+                .flatMap(price -> price.findOpenProposal()
+                        .or(() -> price.findNextScheduledVersionAfter(today))
+                        .or(price::findLatestProposalOutcome))
+                .flatMap(OfferingPriceCatalogService::unsettled);
+    }
+
+    private static Optional<UnsettledOfferingPrice> unsettled(PriceVersion version) {
+        return Optional.ofNullable(switch (version.getStatus()) {
+            case PROPOSED -> UnsettledPriceStatus.PENDING_APPROVAL;
+            case SCHEDULED -> UnsettledPriceStatus.SCHEDULED;
+            case REJECTED -> UnsettledPriceStatus.REJECTED;
+            case EXPIRED -> UnsettledPriceStatus.EXPIRED;
+            default -> null;
+        }).map(status -> new UnsettledOfferingPrice(status, version.getBaseAmount().value(), version.getEffectiveFrom(),
+                status == UnsettledPriceStatus.REJECTED ? version.getDecisionReason() : null));
+    }
+
+    private Optional<Price> findPrice(OfferingReference offering, FeeType feeType) {
+        return offering.belongsToProgram()
+                ? priceRepository.findByProgramIdAndFeeType(offering.programId(), feeType)
+                : priceRepository.findByCourseIdAndFeeTypeAndAcademicOfferingCycleIdIsNull(offering.courseId(), feeType);
     }
 
     private boolean publishesWithoutApproval() {
@@ -119,9 +158,7 @@ public class OfferingPriceCatalogService implements OfferingPriceCatalog {
     }
 
     private Price findOrCreatePrice(OfferingReference offering, FeeType feeType, Money amount) {
-        return (offering.belongsToProgram()
-                ? priceRepository.findByProgramIdAndFeeType(offering.programId(), feeType)
-                : priceRepository.findByCourseIdAndFeeType(offering.courseId(), feeType))
+        return findPrice(offering, feeType)
                 .orElseGet(() -> offering.belongsToProgram()
                         ? Price.forProgram(offering.programId(), feeType, amount.currency(), descriptionOf(feeType))
                         : Price.forCourse(offering.courseId(), feeType, amount.currency(), descriptionOf(feeType)));

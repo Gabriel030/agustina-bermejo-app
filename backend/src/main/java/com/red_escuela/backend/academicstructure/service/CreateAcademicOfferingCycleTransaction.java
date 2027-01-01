@@ -51,7 +51,7 @@ public class CreateAcademicOfferingCycleTransaction {
         var programId = request.programId();
         var courseId = request.courseId();
         var termId = request.termId();
-        if (programId != null && request.hasCoursePeriod()) {
+        if (programId != null && (request.hasCoursePeriod() || request.hasCourseSettings())) {
             throw new CourseEditionDatesNotAllowedException();
         }
         var term = termRepository.findById(termId)
@@ -76,6 +76,7 @@ public class CreateAcademicOfferingCycleTransaction {
             var course = courseRepository.findById(courseId)
                     .orElseThrow(() -> new CourseNotFoundException(courseId));
             cycle.assignCourse(course);
+            cycle.overrideCourseSettings(request.teachingMode(), request.capacity());
             cycle.setCoursePeriod(CourseEditionPeriodResolver.resolve(request.startDate(), request.endDate(),
                     request.registrationStart(), request.registrationEnd(), course, term));
         }

@@ -29,6 +29,18 @@ import {
   attendanceRegimeToPercent,
   isAttendanceRegimeValid,
 } from '@/features/academic-structure/attendanceRegime';
+import { CourseEditionFields } from '@/features/academic-structure/components/CourseEditionFields';
+import { CourseOpeningForm } from '@/features/academic-structure/components/CourseOpeningForm';
+import {
+  EMPTY_COURSE_EDITION,
+  courseEditionBody,
+  validateCourseEdition,
+} from '@/features/academic-structure/lib/courseOpening';
+import { PreceptorMultiSelect } from '@/components/PreceptorMultiSelect';
+import { useReplaceSectionPreceptors } from '@/features/academic-structure/hooks/useReplaceSectionPreceptors';
+import { sameIds } from '@/features/academic-structure/lib/sectionPreceptors';
+import { useActiveRole } from '@/hooks/useActiveRole';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { NativeSelect } from '@/components/ui/native-select';
 
@@ -83,10 +95,14 @@ function leadInstructorName(section) {
   return section.instructors?.find((i) => i.role === 'LEAD')?.name ?? 'Sin titular';
 }
 
-function cycleDetailPath(tipo, programaId, cursoId) {
-  return tipo === 'programa'
-    ? `/oferta-academica/carreras/${programaId}`
+function courseSheetPath(cursoId, roleBase) {
+  return roleBase && roleBase !== 'preceptor' && roleBase !== 'director'
+    ? `/gestion-academica/cursos/${cursoId}`
     : `/oferta-academica/cursos/${cursoId}`;
+}
+
+function cycleDetailPath(tipo, programaId, cursoId, roleBase) {
+  return tipo === 'programa' ? `/oferta-academica/carreras/${programaId}` : courseSheetPath(cursoId, roleBase);
 }
 
 function estadoInicial() {
@@ -100,12 +116,16 @@ function estadoInicial() {
     cicloId: null,
     termName: '',
     entityName: '',
+    editionCapacity: null,
+    ...EMPTY_COURSE_EDITION,
   };
 }
 
 function initialStateFor(cycle) {
   if (!cycle) return estadoInicial();
   return {
+    ...EMPTY_COURSE_EDITION,
+    editionCapacity: cycle.capacity ?? null,
     paso: 'comisiones',
     pasosVisitados: ['periodo', 'comisiones'],
     termId: String(cycle.termId),
@@ -134,6 +154,7 @@ function reducer(state, action) {
         cicloId: action.cycle.id,
         termName: action.cycle.termName,
         entityName: action.cycle.programName ?? action.cycle.courseName ?? '',
+        editionCapacity: action.cycle.capacity ?? null,
         paso: 'comisiones',
         pasosVisitados: visitado(state, 'comisiones'),
       };
@@ -198,6 +219,8 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
   const loadingLista = state.tipo === 'programa' ? loadingProgramas : loadingCursos;
   const listaFailed = state.tipo === 'programa' ? programasFailed : cursosFailed;
   const refetchLista = state.tipo === 'programa' ? refetchProgramas : refetchCursos;
+  const { roleBase } = useActiveRole();
+  const course = state.tipo === 'curso' ? (cursos ?? []).find((c) => String(c.id) === String(state.cursoId)) : null;
 
   async function handleContinuar() {
     setError(null);
@@ -205,7 +228,12 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
       setError({ message: 'Completá todos los campos antes de continuar.' });
       return;
     }
-    const body = { termId: Number(state.termId) };
+    const invalid = course && validateCourseEdition(state, course);
+    if (invalid) {
+      setError({ message: invalid });
+      return;
+    }
+    const body = { termId: Number(state.termId), ...(course && courseEditionBody(state, course)) };
     if (state.tipo === 'programa') body.programId = Number(state.programaId);
     else body.courseId = Number(state.cursoId);
 
@@ -276,6 +304,13 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
             {(lista ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </CampoSelect>
         )}
+        {course && (
+          <CourseEditionFields
+            values={state}
+            course={course}
+            onChange={(campo, valor) => dispatch({ type: 'SET', campo, valor })}
+          />
+        )}
       </div>
 
       {error && (
@@ -284,7 +319,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
           {error.alreadyInProgress && (
             <>
               {' '}
-              <Link to={cycleDetailPath(state.tipo, state.programaId, state.cursoId)} className="font-medium underline">
+              <Link to={cycleDetailPath(state.tipo, state.programaId, state.cursoId, roleBase)} className="font-medium underline">
                 {state.tipo === 'programa' ? 'Ir a la carrera' : 'Ir al curso'}
               </Link>
             </>
@@ -299,10 +334,11 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
   );
 }
 
-function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectName, cicloId, tipoCiclo }) {
+function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectName, cicloId, tipoCiclo, editionCapacity }) {
   const fieldId = useId();
   const [nombre, setNombre] = useState('');
-  const [cupo, setCupo] = useState('');
+  const [cupoPropio, setCupo] = useState('');
+  const cupo = editionCapacity ? String(editionCapacity) : cupoPropio;
   const [instructorId, setInstructorId] = useState('');
   const [dia, setDia] = useState('MONDAY');
   const [horaInicio, setHoraInicio] = useState('08:00');
@@ -321,7 +357,7 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
   async function handleAgregar() {
     setError(null);
     if (!nombre.trim() || !cupo || !instructorId || !aulaId) {
-      setError('Completá nombre, cupo, docente y aula.');
+      setError(editionCapacity ? 'Completá nombre, docente y aula.' : 'Completá nombre, cupo, docente y aula.');
       return;
     }
     if (horaFin <= horaInicio) {
@@ -385,10 +421,10 @@ function SeccionFormInline({ subjectId, subjectStatus, courseSubjectId, subjectN
           <label htmlFor={`${fieldId}-name`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Nombre / turno</label>
           <Input id={`${fieldId}-name`} placeholder="Ej: A, Turno mañana…" value={nombre} onChange={(e) => setNombre(e.target.value)} />
         </div>
-        <div className="flex flex-col gap-1">
+        {!editionCapacity && <div className="flex flex-col gap-1">
           <label htmlFor={`${fieldId}-capacity`} className="text-size-12 font-medium uppercase tracking-wide text-ink-faint">Cupo</label>
           <Input id={`${fieldId}-capacity`} type="number" min="1" placeholder="Ej: 30" value={cupo} onChange={(e) => setCupo(e.target.value)} />
-        </div>
+        </div>}
       </div>
 
       <div className="mt-3 flex flex-col gap-1">
@@ -550,6 +586,7 @@ function Paso2Comisiones({ state, dispatch }) {
                   subjectName={subjectName}
                   cicloId={state.cicloId}
                   tipoCiclo={state.tipo}
+                  editionCapacity={state.tipo === 'curso' ? state.editionCapacity : null}
                 />
               </div>
             );
@@ -579,11 +616,30 @@ function Paso3Resumen({ state, dispatch }) {
   const [error, setError] = useState(null);
   const { data: cycleSections } = useCicloSecciones(state.cicloId);
   const sections = cycleSections ?? [];
+  const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
+  const replacePreceptors = useReplaceSectionPreceptors(state.cicloId, 'course-sections');
+  const canAssignPreceptors = state.tipo === 'curso' && !!permissionCodes?.has('academicstructure.manage_preceptor_assignments');
+  const assignedIds = [...new Set(sections.flatMap((s) => (s.preceptors ?? []).map((p) => p.personId)))];
+  const preceptorIds = state.preceptorIds ?? assignedIds;
+  const busy = submitCiclo.isPending || replacePreceptors.isPending;
 
-  function handleSubmit() {
+  async function handleSubmit() {
     setError(null);
+    if (canAssignPreceptors && state.preceptorIds) {
+      try {
+        for (const section of sections) {
+          if (!sameIds((section.preceptors ?? []).map((p) => p.personId), preceptorIds)) {
+            await replacePreceptors.mutateAsync({ sectionId: section.id, personIds: preceptorIds });
+          }
+        }
+      } catch {
+        setError('No pudimos guardar los preceptores. La comisión no se envió. Probá de nuevo.');
+        return;
+      }
+    }
     submitCiclo.mutate(state.cicloId, {
-      onSuccess: () => navigate(cycleDetailPath(state.tipo, state.programaId, state.cursoId)),
+      onSuccess: () => navigate(cycleDetailPath(state.tipo, state.programaId, state.cursoId, roleBase)),
       onError: (err) => setError(SUBMIT_ERROR_MESSAGES[err.code] ?? 'No se pudo enviar a aprobación. Probá de nuevo.'),
     });
   }
@@ -625,14 +681,25 @@ function Paso3Resumen({ state, dispatch }) {
         </div>
       </Card>
 
+      {canAssignPreceptors && (
+        <Card className="p-5">
+          <PreceptorMultiSelect
+            label="Preceptores"
+            value={preceptorIds}
+            onChange={(valor) => dispatch({ type: 'SET', campo: 'preceptorIds', valor })}
+            disabled={busy}
+          />
+        </Card>
+      )}
+
       {error && <p className="text-size-13 text-danger">{error}</p>}
 
       <div className="flex justify-between">
         <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'comisiones' })}>
           Volver a comisiones
         </Button>
-        <Button variant="primary" onClick={handleSubmit} disabled={submitCiclo.isPending}>
-          {submitCiclo.isPending ? 'Enviando…' : 'Enviar a aprobación'}
+        <Button variant="primary" onClick={handleSubmit} disabled={busy}>
+          {busy ? 'Enviando…' : 'Enviar a aprobación'}
         </Button>
       </div>
     </div>
@@ -664,6 +731,7 @@ function CycleWizard({ resumedCycle, onCycleCreated }) {
 
 function ResumedCycleGate({ cycleId, onCycleCreated }) {
   const { data: cycle, isLoading, isError } = useCycle(cycleId);
+  const { roleBase } = useActiveRole();
 
   if (isLoading) return <Skeleton className="h-[200px] w-full rounded-control" />;
   if (isError || !cycle) {
@@ -680,7 +748,7 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
           title={NOT_EDITABLE_MESSAGE}
           action={
             <Button variant="outline" asChild>
-              <Link to={cycleDetailPath(cycle.programId ? 'programa' : 'curso', cycle.programId, cycle.courseId)}>
+              <Link to={cycleDetailPath(cycle.programId ? 'programa' : 'curso', cycle.programId, cycle.courseId, roleBase)}>
                 Ver el ciclo
               </Link>
             </Button>
@@ -695,17 +763,23 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
 export function PreceptorNuevoCiclo() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [initialCycleId] = useState(() => searchParams.get('cicloId'));
+  const [initialCourseId] = useState(() => searchParams.get('courseId'));
+
+  const { roleBase } = useActiveRole();
+  const back = initialCourseId
+    ? { to: courseSheetPath(initialCourseId, roleBase), label: 'Curso' }
+    : { to: '/oferta-academica', label: 'Oferta académica' };
 
   function handleCycleCreated(cycleId) {
     setSearchParams({ cicloId: String(cycleId) }, { replace: true });
   }
 
   return (
-    <PageContainer title="Alta de ciclo académico" back={{ to: '/oferta-academica', label: 'Oferta académica' }}>
+    <PageContainer title={initialCourseId ? 'Abrir comisión' : 'Alta de ciclo académico'} back={back}>
       <div className="flex flex-col gap-5">
-        {initialCycleId
-          ? <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />
-          : <CycleWizard resumedCycle={null} onCycleCreated={handleCycleCreated} />}
+        {initialCycleId && <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />}
+        {!initialCycleId && initialCourseId && <CourseOpeningForm courseId={initialCourseId} coursePath={back.to} />}
+        {!initialCycleId && !initialCourseId && <CycleWizard resumedCycle={null} onCycleCreated={handleCycleCreated} />}
       </div>
     </PageContainer>
   );

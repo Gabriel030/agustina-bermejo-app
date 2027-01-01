@@ -1,5 +1,6 @@
 package com.red_escuela.backend.identity.service;
 
+import com.red_escuela.backend.identity.specialist.PersonPermissionArchiver;
 import com.red_escuela.backend.identity.dto.WithdrawStudentRequest;
 import com.red_escuela.backend.identity.entity.Student;
 import com.red_escuela.backend.identity.exception.StudentNotFoundException;
@@ -11,10 +12,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class WithdrawStudentTransaction {
+    private final PersonPermissionArchiver personPermissionArchiver;
     private final StudentRepository studentRepository;
     private final SessionRevoker sessionRevoker;
 
-    public WithdrawStudentTransaction(StudentRepository studentRepository, SessionRevoker sessionRevoker) {
+    public WithdrawStudentTransaction(StudentRepository studentRepository, SessionRevoker sessionRevoker,
+            PersonPermissionArchiver personPermissionArchiver) {
+        this.personPermissionArchiver = personPermissionArchiver;
         this.studentRepository = studentRepository;
         this.sessionRevoker = sessionRevoker;
     }
@@ -27,6 +31,7 @@ public class WithdrawStudentTransaction {
         student.setWithdrawalReason(request.reason());
         student.setWithdrawalDetail(request.detail());
         studentRepository.save(student);
+        personPermissionArchiver.archiveAll(student.getPerson().getId(), "Baja de la persona");
         sessionRevoker.revokeAllSessions(student.getPerson());
     }
 }

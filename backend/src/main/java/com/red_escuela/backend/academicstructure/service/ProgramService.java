@@ -111,8 +111,8 @@ public class ProgramService {
             currentPlan = editPolicy.lockEditableStructureOf(currentPlan.getId());
         }
         Optional.ofNullable(request.getTotalYears()).ifPresent(program::setTotalYears);
-        adjustIfChanged(program, OfferingFee.MONTHLY_INSTALLMENT, request.getPrice(), actor, listPriceReader.findProgramTuition(program.getId()));
-        adjustIfChanged(program, OfferingFee.ENROLLMENT_FEE, request.getEnrollmentFeeAmount(), actor, listPriceReader.findProgramEnrollmentFee(program.getId()));
+        adjustIfChanged(program, OfferingFee.MONTHLY_INSTALLMENT, request.getPrice(), null, actor, listPriceReader.findProgramTuition(program.getId()));
+        adjustIfChanged(program, OfferingFee.ENROLLMENT_FEE, request.getEnrollmentFeeAmount(), null, actor, listPriceReader.findProgramEnrollmentFee(program.getId()));
         changeCreditsUsage(program, request);
         applyClearable(request.getTotalHoursRequired(), program::setTotalHoursRequired);
         if (currentPlan != null) {
@@ -226,7 +226,7 @@ public class ProgramService {
         programRepository.save(program);
     }
 
-    private void adjustIfChanged(Program program, OfferingFee fee, Money requested, Person actor, Optional<Money> current) {
+    private void adjustIfChanged(Program program, OfferingFee fee, Money requested, LocalDate requestedStart, Person actor, Optional<Money> current) {
         if (requested == null) {
             return;
         }
@@ -234,7 +234,7 @@ public class ProgramService {
         if (current.filter(price -> price.amount().compareTo(requested.amount()) == 0).isPresent()) {
             return;
         }
-        offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofProgram(program.getId()), fee, requested, actor.getId());
+        offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofProgram(program.getId()), fee, requested, requestedStart, actor.getId());
     }
 
     private void registerInitialOfferingPrices(Program program, Money tuitionRequested, Money enrollmentFeeRequested, LocalDate requestedStart) {

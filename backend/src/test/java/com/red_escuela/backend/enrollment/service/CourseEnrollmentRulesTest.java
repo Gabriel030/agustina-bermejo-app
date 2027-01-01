@@ -9,7 +9,7 @@ import com.red_escuela.backend.academicstructure.api.SectionClosureGuard;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.academicstructure.exception.SectionClosureClosedException;
 import com.red_escuela.backend.academicstructure.api.CourseModuleView;
-import com.red_escuela.backend.academicstructure.api.CourseRegistrationView;
+import com.red_escuela.backend.academicstructure.api.CourseEditionView;
 import com.red_escuela.backend.academicstructure.api.CourseSectionView;
 import com.red_escuela.backend.academicstructure.api.SectionFinder;
 import com.red_escuela.backend.academicstructure.entity.Course;
@@ -31,7 +31,8 @@ import com.red_escuela.backend.enrollment.exception.AmbiguousSectionException;
 import com.red_escuela.backend.enrollment.exception.CannotWithdrawException;
 import com.red_escuela.backend.enrollment.api.CourseEnrollmentNotFoundException;
 import com.red_escuela.backend.enrollment.exception.IncompleteSectionSetupException;
-import com.red_escuela.backend.enrollment.api.InvalidWindowConfigurationException;
+import com.red_escuela.backend.enrollment.exception.AmbiguousCourseEditionException;
+import com.red_escuela.backend.enrollment.exception.CourseEditionNotAvailableException;
 import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
 import com.red_escuela.backend.enrollment.repository.CourseSubjectSectionEnrollmentRepository;
 import com.red_escuela.backend.identity.api.StudentEnrollmentEligibility;
@@ -78,6 +79,7 @@ class CourseEnrollmentRulesTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 3, 2, 13, 0);
     private static final Long COURSE_ID = 11L;
     private static final Long TERM_ID = 3L;
+    private static final Long EDITION_ID = 41L;
 
     @Mock
     private CourseEnrollmentRepository courseEnrollmentRepository;
@@ -116,12 +118,14 @@ class CourseEnrollmentRulesTest {
         return finder;
     }
 
+    private final CourseAgreedPriceRecorder agreedPriceRecorder = mock(CourseAgreedPriceRecorder.class);
+
     @BeforeEach
     void setUp() {
         service = new CourseEnrollmentService(courseEnrollmentRepository, studentFinder, studentEnrollmentEligibility, courseCatalogFinder,
                 sectionFinder, subEnrollmentRepository, studentRoleGranter, enrollmentDebtGuard, withdrawalDateResolver,
                 withdrawalBillingPort, new CatalogAvailabilityGuard(pricedOfferingFinder()), sectionClosureGuard, CLOCK, waitlistPromoter, debtBlockGuard,
-                mock(CourseWithdrawalRequestResolver.class));
+                mock(CourseWithdrawalRequestResolver.class), agreedPriceRecorder, mock(CourseSeatHolds.class));
         Person person = new Person();
         person.setId(70L);
         student = new Student();
@@ -133,12 +137,19 @@ class CourseEnrollmentRulesTest {
 
     private void givenStudentWithOpenWindow() {
         when(studentFinder.requireByIdForUpdate(7L)).thenReturn(student);
-        when(courseCatalogFinder.findRegistration(COURSE_ID, NOW))
-                .thenReturn(new CourseRegistrationView(COURSE_ID, TERM_ID, false, true));
+        givenApprovedEditions(openEdition(null));
+    }
+
+    private void givenApprovedEditions(CourseEditionView... editions) {
+        when(courseCatalogFinder.findApprovedEditions(COURSE_ID, NOW)).thenReturn(List.of(editions));
+    }
+
+    private static CourseEditionView openEdition(Integer capacity) {
+        return new CourseEditionView(EDITION_ID, COURSE_ID, capacity, true);
     }
 
     private static CourseSectionView sectionView(long id, long moduleId) {
-        return new CourseSectionView(id, moduleId, COURSE_ID, TERM_ID, 30, "Comision " + id);
+        return new CourseSectionView(id, moduleId, COURSE_ID, TERM_ID, 30, "Comision " + id, EDITION_ID);
     }
 
     private CourseEnrollment courseEnrollment(Long id, EnrollmentStatus status) {
@@ -147,6 +158,7 @@ class CourseEnrollmentRulesTest {
         enrollment.setStudent(student);
         enrollment.setCourse(course);
         enrollment.setStatus(status);
+        enrollment.setAcademicOfferingCycleId(EDITION_ID);
         enrollment.setEnrollmentDate(NOW.minusDays(10));
         return enrollment;
     }
@@ -196,25 +208,53 @@ class CourseEnrollmentRulesTest {
     }
 
     @Test
-    void enrollFailsWhenRegistrationWindowIsConfiguredBackwards() {
+    void enrollFailsWhenNoApprovedEditionHasItsRegistrationOpen() {
         when(studentFinder.requireByIdForUpdate(7L)).thenReturn(student);
-        when(courseCatalogFinder.findRegistration(COURSE_ID, NOW))
-                .thenReturn(new CourseRegistrationView(COURSE_ID, TERM_ID, true, false));
-
-        assertThatThrownBy(() -> service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null)))
-                .isInstanceOf(InvalidWindowConfigurationException.class);
-        verify(courseEnrollmentRepository, never()).save(any());
-    }
-
-    @Test
-    void enrollFailsOutsideTheRegistrationWindow() {
-        when(studentFinder.requireByIdForUpdate(7L)).thenReturn(student);
-        when(courseCatalogFinder.findRegistration(COURSE_ID, NOW))
-                .thenReturn(new CourseRegistrationView(COURSE_ID, TERM_ID, false, false));
+        givenApprovedEditions(new CourseEditionView(EDITION_ID, COURSE_ID, null, false));
 
         assertThatThrownBy(() -> service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null)))
                 .isInstanceOf(AdmissionWindowClosedException.class);
         verify(courseEnrollmentRepository, never()).save(any());
+    }
+
+    @Test
+    void enrollFailsWhenTheCourseHasNoApprovedEdition() {
+        when(studentFinder.requireByIdForUpdate(7L)).thenReturn(student);
+        givenApprovedEditions();
+
+        assertThatThrownBy(() -> service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null)))
+                .isInstanceOf(AdmissionWindowClosedException.class);
+        verify(courseEnrollmentRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void enrollFailsWhenSeveralEditionsAreOpenAndNoneWasChosen() {
+        when(studentFinder.requireByIdForUpdate(7L)).thenReturn(student);
+        givenApprovedEditions(openEdition(null), new CourseEditionView(42L, COURSE_ID, null, true));
+
+        assertThatThrownBy(() -> service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null)))
+                .isInstanceOf(AmbiguousCourseEditionException.class);
+        verify(courseEnrollmentRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void enrollFailsWhenTheRequestedEditionIsNotApprovedForTheCourse() {
+        when(studentFinder.requireByIdForUpdate(7L)).thenReturn(student);
+        givenApprovedEditions(openEdition(null));
+
+        assertThatThrownBy(() -> service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null, 42L)))
+                .isInstanceOf(CourseEditionNotAvailableException.class);
+        verify(courseEnrollmentRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void enrollFailsWhenTheRequestedEditionHasItsRegistrationClosed() {
+        when(studentFinder.requireByIdForUpdate(7L)).thenReturn(student);
+        givenApprovedEditions(openEdition(null), new CourseEditionView(42L, COURSE_ID, null, false));
+
+        assertThatThrownBy(() -> service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null, 42L)))
+                .isInstanceOf(AdmissionWindowClosedException.class);
+        verify(courseEnrollmentRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -235,7 +275,7 @@ class CourseEnrollmentRulesTest {
         when(courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(any(), any(), any())).thenReturn(List.of());
         when(courseCatalogFinder.findActiveModules(COURSE_ID)).thenReturn(List.of(new CourseModuleView(21L, "Modulo 1")));
         when(courseCatalogFinder.findSectionsOpenForEnrollmentOfModule(21L)).thenReturn(List.of(
-                new CourseSectionView(31L, 21L, COURSE_ID, 99L, 30, "Otro ciclo")));
+                new CourseSectionView(31L, 21L, COURSE_ID, TERM_ID, 30, "Otra comision", 99L)));
 
         assertThatThrownBy(() -> service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null)))
                 .isInstanceOf(IncompleteSectionSetupException.class);
@@ -286,16 +326,32 @@ class CourseEnrollmentRulesTest {
         when(courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(any(), any(), any())).thenReturn(List.of());
         when(courseCatalogFinder.findActiveModules(COURSE_ID)).thenReturn(List.of());
         when(courseCatalogFinder.findCourseEntity(COURSE_ID)).thenReturn(course);
-        when(courseEnrollmentRepository.countByCourseIdAndStatusIn(COURSE_ID, List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS)))
+        when(courseEnrollmentRepository.countTakenSeats(EDITION_ID, List.of(EnrollmentStatus.ENROLLED, EnrollmentStatus.IN_PROGRESS)))
                 .thenReturn(30L);
-        when(courseCatalogFinder.hasCapacityFor(COURSE_ID, 30L)).thenReturn(false);
+        givenApprovedEditions(openEdition(30));
         when(courseEnrollmentRepository.saveAndFlush(any(CourseEnrollment.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CourseEnrollment saved = service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null));
 
         assertThat(saved.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
         assertThat(saved.getEnrollmentDate()).isEqualTo(NOW);
-        verify(courseCatalogFinder).lockCourse(COURSE_ID);
+        assertThat(saved.getAgreedPriceVersionId()).isNull();
+        verify(courseCatalogFinder).lockEdition(EDITION_ID);
+    }
+
+    @Test
+    @Tag("D-584")
+    void anEnrollmentThatTakesASeatAgreesThePriceInForce() {
+        givenStudentWithOpenWindow();
+        when(courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(any(), any(), any())).thenReturn(List.of());
+        when(courseCatalogFinder.findActiveModules(COURSE_ID)).thenReturn(List.of());
+        when(courseCatalogFinder.findCourseEntity(COURSE_ID)).thenReturn(course);
+        when(courseEnrollmentRepository.saveAndFlush(any(CourseEnrollment.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(agreedPriceRecorder.findPriceVersionIdAgreedNow(COURSE_ID, EDITION_ID)).thenReturn(44L);
+
+        CourseEnrollment saved = service.enroll(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null));
+
+        assertThat(saved.getAgreedPriceVersionId()).isEqualTo(44L);
     }
 
     private void givenEnrollableCourseWhoseInsertViolates(String constraintName) {
@@ -303,7 +359,6 @@ class CourseEnrollmentRulesTest {
         when(courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(any(), any(), any())).thenReturn(List.of());
         when(courseCatalogFinder.findActiveModules(COURSE_ID)).thenReturn(List.of());
         when(courseCatalogFinder.findCourseEntity(COURSE_ID)).thenReturn(course);
-        when(courseCatalogFinder.hasCapacityFor(any(), org.mockito.ArgumentMatchers.anyLong())).thenReturn(true);
         when(courseEnrollmentRepository.saveAndFlush(any(CourseEnrollment.class))).thenThrow(new org.springframework.dao.DataIntegrityViolationException(
                 "duplicate", new org.hibernate.exception.ConstraintViolationException("duplicate", new java.sql.SQLException("duplicate"),
                         "insert", constraintName)));
@@ -331,7 +386,6 @@ class CourseEnrollmentRulesTest {
         when(courseEnrollmentRepository.findByStudentIdAndCourseIdAndStatusIn(any(), any(), any())).thenReturn(List.of());
         when(courseCatalogFinder.findActiveModules(COURSE_ID)).thenReturn(List.of());
         when(courseCatalogFinder.findCourseEntity(COURSE_ID)).thenReturn(course);
-        when(courseCatalogFinder.hasCapacityFor(COURSE_ID, 0L)).thenReturn(true);
         when(courseEnrollmentRepository.saveAndFlush(any(CourseEnrollment.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CourseEnrollment saved = service.enrollSelfService(7L, new CreateCourseEnrollmentRequest(COURSE_ID, null));
@@ -371,7 +425,7 @@ class CourseEnrollmentRulesTest {
         assertThat(approvedModule.getStatus()).isEqualTo(EnrollmentStatus.APPROVED);
         assertThat(approvedModule.getDroppedAt()).isNull();
         verify(waitlistPromoter).promoteNext(WaitlistKind.COURSE_SECTION, 31L);
-        verify(waitlistPromoter).promoteNext(WaitlistKind.COURSE, COURSE_ID);
+        verify(waitlistPromoter).promoteNext(WaitlistKind.COURSE, EDITION_ID);
         ArgumentCaptor<WithdrawnEnrollmentFacts> facts = ArgumentCaptor.forClass(WithdrawnEnrollmentFacts.class);
         verify(withdrawalBillingPort).registerWithdrawalForBilling(facts.capture());
         assertThat(facts.getValue().courseEnrollmentId()).isEqualTo(1L);
@@ -379,7 +433,7 @@ class CourseEnrollmentRulesTest {
         assertThat(facts.getValue().cause()).isEqualTo(WithdrawalCause.VOLUNTARY);
         verify(sectionFinder).lockCourseSection(31L);
         verify(sectionFinder, never()).lockCourseSection(32L);
-        verify(courseCatalogFinder).lockCourse(COURSE_ID);
+        verify(courseCatalogFinder).lockEdition(EDITION_ID);
     }
 
     @Test
@@ -395,10 +449,10 @@ class CourseEnrollmentRulesTest {
 
         InOrder order = inOrder(courseEnrollmentRepository, courseCatalogFinder, sectionFinder, subEnrollmentRepository, waitlistPromoter, withdrawalBillingPort);
         order.verify(courseEnrollmentRepository).findByIdForUpdate(1L);
-        order.verify(courseCatalogFinder).lockCourse(COURSE_ID);
+        order.verify(courseCatalogFinder).lockEdition(EDITION_ID);
         order.verify(sectionFinder).lockCourseSection(31L);
         order.verify(subEnrollmentRepository).save(activeModule);
-        order.verify(waitlistPromoter).promoteNext(WaitlistKind.COURSE, COURSE_ID);
+        order.verify(waitlistPromoter).promoteNext(WaitlistKind.COURSE, EDITION_ID);
         order.verify(withdrawalBillingPort).registerWithdrawalForBilling(any());
     }
 
@@ -412,7 +466,7 @@ class CourseEnrollmentRulesTest {
 
         InOrder order = inOrder(courseEnrollmentRepository, courseCatalogFinder, withdrawalBillingPort);
         order.verify(courseEnrollmentRepository).findByIdForUpdate(1L);
-        order.verify(courseCatalogFinder).lockCourse(COURSE_ID);
+        order.verify(courseCatalogFinder).lockEdition(EDITION_ID);
         order.verify(withdrawalBillingPort).registerWithdrawalForBilling(any());
     }
 
@@ -429,11 +483,11 @@ class CourseEnrollmentRulesTest {
         service.withdraw(1L, voluntaryWithdrawal());
 
         InOrder order = inOrder(courseCatalogFinder, sectionFinder);
-        order.verify(courseCatalogFinder).lockCourse(COURSE_ID);
+        order.verify(courseCatalogFinder).lockEdition(EDITION_ID);
         order.verify(sectionFinder).lockCourseSection(31L);
         order.verify(sectionFinder).lockCourseSection(32L);
         order.verify(sectionFinder).lockCourseSection(33L);
-        verify(courseCatalogFinder, org.mockito.Mockito.times(1)).lockCourse(any());
+        verify(courseCatalogFinder, org.mockito.Mockito.times(1)).lockEdition(any());
         verify(sectionFinder, org.mockito.Mockito.times(3)).lockCourseSection(any());
     }
 
@@ -447,7 +501,7 @@ class CourseEnrollmentRulesTest {
         service.withdraw(1L, voluntaryWithdrawal());
 
         assertThat(enrollment.getStatus()).isEqualTo(EnrollmentStatus.WITHDRAWN);
-        verify(courseCatalogFinder, never()).lockCourse(any());
+        verify(courseCatalogFinder, never()).lockEdition(any());
         verify(courseEnrollmentRepository, never()).findFirstByCourseIdAndStatusOrderByEnrollmentDateAsc(any(), any());
     }
 
@@ -458,7 +512,6 @@ class CourseEnrollmentRulesTest {
         when(courseCatalogFinder.findActiveModules(COURSE_ID)).thenReturn(List.of(new CourseModuleView(21L, "Modulo 1")));
         when(courseCatalogFinder.findSectionsOpenForEnrollmentOfModule(21L)).thenReturn(List.of(sectionView(31L, 21L)));
         when(courseCatalogFinder.findCourseEntity(COURSE_ID)).thenReturn(course);
-        when(courseCatalogFinder.hasCapacityFor(COURSE_ID, 0L)).thenReturn(true);
         when(courseEnrollmentRepository.saveAndFlush(any(CourseEnrollment.class))).thenAnswer(inv -> inv.getArgument(0));
         CourseSubjectSectionEnrollment previous = subEnrollment(100L, 31L, 21L, EnrollmentStatus.WITHDRAWN);
         previous.setEnrolledAt(NOW.minusYears(1));

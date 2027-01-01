@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,16 +28,25 @@ public class CourseWaitlistQueue implements WaitlistQueue {
 
     private static final List<EnrollmentStatus> OCCUPYING = EnrollmentStatus.attending();
 
+    private static final DateTimeFormatter EDITION_START_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     private final CourseEnrollmentRepository repository;
     private final CourseCatalogFinder courseCatalogFinder;
     private final CourseSubjectSectionEnrollmentRepository sectionEnrollmentRepository;
     private final CourseEnrollmentApplicationRepository applicationRepository;
     private final AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder;
+    private final CourseAgreedPriceRecorder agreedPriceRecorder;
+
+    private final CourseSeatHolds seatHolds;
 
     public CourseWaitlistQueue(CourseEnrollmentRepository repository, CourseCatalogFinder courseCatalogFinder,
                                CourseSubjectSectionEnrollmentRepository sectionEnrollmentRepository,
                                CourseEnrollmentApplicationRepository applicationRepository,
-                               AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder) {
+                               AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder,
+                               CourseAgreedPriceRecorder agreedPriceRecorder,
+                               CourseSeatHolds seatHolds) {
+        this.agreedPriceRecorder = agreedPriceRecorder;
+        this.seatHolds = seatHolds;
         this.sectionEnrollmentRepository = sectionEnrollmentRepository;
         this.applicationRepository = applicationRepository;
         this.admissionInvoiceReceiptFinder = admissionInvoiceReceiptFinder;
@@ -57,7 +67,7 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     @Override
     public List<WaitlistQueueSnapshot> findQueues(Long queueId, Long termId) {
         return repository.findWaitlistQueueRows(queueId, termId, OCCUPYING, EnrollmentStatus.WAITLISTED).stream()
-                .map(row -> new WaitlistQueueSnapshot(row.getId(), row.getName(),
+                .map(row -> new WaitlistQueueSnapshot(row.getId(), editionNameOf(row),
                         WaitlistQueueTermName.of(row.getTermDescription(), row.getTermYear()),
                         row.getCapacity(), row.getOccupied(), row.getWaiting(), deadlineOf(row)))
                 .toList();
@@ -82,6 +92,11 @@ public class CourseWaitlistQueue implements WaitlistQueue {
                 .collect(Collectors.toMap(WaitlistEnrollmentStudentRow::getEnrollmentId, WaitlistEnrollmentStudentRow::getStudentId));
     }
 
+    private static String editionNameOf(CourseWaitlistQueueRow row) {
+        return row.getEditionStart() == null ? row.getName()
+                : row.getName() + " - inicio " + EDITION_START_FORMAT.format(row.getEditionStart());
+    }
+
     private LocalDate deadlineOf(CourseWaitlistQueueRow row) {
         if (row.getWaitlistDeadlineOffsetDays() == null || row.getTermStart() == null) {
             return null;
@@ -91,7 +106,7 @@ public class CourseWaitlistQueue implements WaitlistQueue {
 
     @Override
     public void lock(Long queueId) {
-        courseCatalogFinder.lockCourse(queueId);
+        courseCatalogFinder.lockEdition(queueId);
     }
 
     @Override
@@ -100,16 +115,21 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     }
 
     @Override
-    public void promote(Long enrollmentId) {
+    public boolean promote(Long enrollmentId) {
         CourseEnrollment next = repository.findById(enrollmentId).orElseThrow();
+        next.agreePriceVersion(agreedPriceRecorder.findPriceVersionIdAgreedNow(next.courseId(), next.getAcademicOfferingCycleId()));
+        if (seatHolds.holdSeatUntilElapsedMonthsArePaid(next, null)) {
+            return false;
+        }
         next.setStatus(EnrollmentStatus.ENROLLED);
         repository.save(next);
+        return true;
     }
 
     @Override
     public Optional<WaitlistEntryOwner> findOwner(Long enrollmentId) {
         return repository.findById(enrollmentId)
-                .map(e -> new WaitlistEntryOwner(e.getCourse().getId(), e.getStudent().getPerson().getId()));
+                .map(e -> new WaitlistEntryOwner(e.getAcademicOfferingCycleId(), e.getStudent().getPerson().getId()));
     }
 
     @Override

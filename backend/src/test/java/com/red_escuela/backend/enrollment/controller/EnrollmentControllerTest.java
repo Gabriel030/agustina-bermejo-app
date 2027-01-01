@@ -305,6 +305,7 @@ class EnrollmentControllerTest extends AbstractIntegrationTest {
         course.setRegistrationStart(registrationStart);
         course.setRegistrationEnd(registrationEnd);
         entityManager.persist(course);
+        openEditionFor(course);
         return course;
     }
 
@@ -326,6 +327,7 @@ class EnrollmentControllerTest extends AbstractIntegrationTest {
         section.setCapacity(capacity);
         section.setStatus(StatusType.ACTIVE);
         entityManager.persist(section);
+        openEditionFor(courseSubject.getCourse());
         return section;
     }
 

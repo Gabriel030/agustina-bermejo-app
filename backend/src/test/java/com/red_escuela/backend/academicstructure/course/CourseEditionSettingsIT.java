@@ -59,15 +59,14 @@ class CourseEditionSettingsIT extends AbstractIntegrationTest {
 
         CourseEnrollment onlineEditionOfInPersonCourse = enrolledIn(inPerson, edition(inPerson, TeachingMode.ONLINE));
         CourseEnrollment hybridEditionOfOnlineCourse = enrolledIn(online, edition(online, TeachingMode.HYBRID));
-        CourseEnrollment mixedEditions = enrolledIn(online, edition(online, TeachingMode.ONLINE),
-                edition(online, TeachingMode.IN_PERSON));
+        CourseEnrollment inPersonEditionOfOnlineCourse = enrolledIn(online, edition(online, TeachingMode.IN_PERSON));
         CourseEnrollment legacySectionWithoutEdition = enrolledIn(online, (AcademicOfferingCycle) null);
         CourseEnrollment onlineWithoutModules = enrolledIn(online);
         CourseEnrollment inPersonWithoutModules = enrolledIn(inPerson);
         entityManager.flush();
 
         List<Long> all = List.of(onlineEditionOfInPersonCourse.getId(), hybridEditionOfOnlineCourse.getId(),
-                mixedEditions.getId(), legacySectionWithoutEdition.getId(), onlineWithoutModules.getId(),
+                inPersonEditionOfOnlineCourse.getId(), legacySectionWithoutEdition.getId(), onlineWithoutModules.getId(),
                 inPersonWithoutModules.getId());
 
         assertThat(onlineOnlyEnrollments.findOnlineOnlyCourseEnrollmentIds(all)).containsExactlyInAnyOrder(
@@ -89,6 +88,20 @@ class CourseEditionSettingsIT extends AbstractIntegrationTest {
         assertThat(open.getCapacity()).isEqualTo(40);
         assertThat(closed.getTeachingMode()).isEqualTo(TeachingMode.IN_PERSON);
         assertThat(closed.getCapacity()).isEqualTo(30);
+    }
+
+    @Test
+    void changingTheCourseSettingsKeepsWhatAnEditionSetForItself() {
+        Course course = course(TeachingMode.IN_PERSON);
+        AcademicOfferingCycle ownSettings = edition(course, TeachingMode.HYBRID);
+        ownSettings.setCapacity(12);
+        entityManager.flush();
+
+        courseService.update(course.getId(), new UpdateCourseRequest(null, null, 40, null, null,
+                TeachingMode.ONLINE, null, null, null, null, null, null, null));
+
+        assertThat(ownSettings.getTeachingMode()).isEqualTo(TeachingMode.HYBRID);
+        assertThat(ownSettings.getCapacity()).isEqualTo(12);
     }
 
     private Course course(TeachingMode mode) {
@@ -128,6 +141,9 @@ class CourseEditionSettingsIT extends AbstractIntegrationTest {
         enrollment.setCourse(course);
         enrollment.setStatus(EnrollmentStatus.ENROLLED);
         enrollment.setEnrollmentDate(LocalDateTime.of(2062, 2, 1, 9, 0));
+        if (editions.length > 0 && editions[0] != null) {
+            enrollment.setAcademicOfferingCycleId(editions[0].getId());
+        }
         entityManager.persist(enrollment);
         for (AcademicOfferingCycle edition : editions) {
             CourseSubject module = new CourseSubject();

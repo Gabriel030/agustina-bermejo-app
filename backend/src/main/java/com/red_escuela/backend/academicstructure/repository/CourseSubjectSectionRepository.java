@@ -34,6 +34,8 @@ public interface CourseSubjectSectionRepository extends JpaRepository<CourseSubj
 
     List<CourseSubjectSection> findByAcademicOfferingCycleId(Long cycleId);
 
+    List<CourseSubjectSection> findByAcademicOfferingCycleIdInOrderById(Collection<Long> cycleIds);
+
     @Query("select new com.red_escuela.backend.academicstructure.repository.CycleSectionCount(s.academicOfferingCycle.id, count(s)) from CourseSubjectSection s where s.academicOfferingCycle.id in :cycleIds group by s.academicOfferingCycle.id")
     List<CycleSectionCount> countByCycleIds(@Param("cycleIds") Collection<Long> cycleIds);
 

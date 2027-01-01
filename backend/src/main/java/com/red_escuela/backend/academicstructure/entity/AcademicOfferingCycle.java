@@ -72,6 +72,17 @@ public class AcademicOfferingCycle {
         capacity = course.getCapacity();
     }
 
+    public boolean isRegistrationOpenAt(LocalDateTime moment) {
+        return coursePeriod == null || coursePeriod.isRegistrationOpenAt(moment);
+    }
+
+    public void adoptCourseRegistrationWindow(LocalDateTime previousStart, LocalDateTime previousEnd) {
+        CourseEditionPeriod current = coursePeriod == null ? new CourseEditionPeriod(null, null, null, null) : coursePeriod;
+        if (current.hasRegistrationWindow(previousStart, previousEnd)) {
+            coursePeriod = current.withRegistrationWindow(course.getRegistrationStart(), course.getRegistrationEnd());
+        }
+    }
+
     public boolean isEditable() {
         return status == AcademicOfferingCycleStatus.DRAFT || status == AcademicOfferingCycleStatus.REJECTED;
     }
@@ -145,5 +156,23 @@ public class AcademicOfferingCycle {
 
     public Person submitterOrCreator() {
         return submittedBy != null ? submittedBy : createdBy;
+    }
+
+    public void overrideCourseSettings(TeachingMode requestedMode, Integer requestedCapacity) {
+        if (requestedMode != null) {
+            teachingMode = requestedMode;
+        }
+        if (requestedCapacity != null) {
+            capacity = requestedCapacity;
+        }
+    }
+
+    public void adoptCourseSettings(TeachingMode previousMode, Integer previousCapacity) {
+        if (teachingMode == previousMode) {
+            teachingMode = course.getTeachingMode();
+        }
+        if (java.util.Objects.equals(capacity, previousCapacity)) {
+            capacity = course.getCapacity();
+        }
     }
 }

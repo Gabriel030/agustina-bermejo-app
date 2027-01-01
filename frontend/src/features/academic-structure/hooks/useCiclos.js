@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
 export function useCiclos({ programId, courseId, status } = {}) {
@@ -74,5 +74,23 @@ export function useSubmitCiclo() {
       queryClient.invalidateQueries({ queryKey: ['ciclos'] });
       queryClient.invalidateQueries({ queryKey: ['ciclo'] });
     },
+  });
+}
+
+export function cycleOccupancyQueryOptions(cycleId) {
+  return {
+    queryKey: ['ciclo-ocupacion', cycleId],
+    queryFn: () => apiFetch(`/academic-offering-cycles/${cycleId}/occupancy`),
+  };
+}
+
+export function useCycleOccupancy(cycleId) {
+  return useQuery(cycleOccupancyQueryOptions(cycleId));
+}
+
+export function useCycleOccupancies(cycleIds) {
+  return useQueries({
+    queries: cycleIds.map(cycleOccupancyQueryOptions),
+    combine: (results) => new Map(results.flatMap((result, index) => (result.data ? [[cycleIds[index], result.data]] : []))),
   });
 }

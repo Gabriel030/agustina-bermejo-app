@@ -33,6 +33,7 @@ import com.red_escuela.backend.academicstructure.entity.SubjectStatus;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.infrastructure.JwtService;
+import com.red_escuela.backend.testsupport.HolidayFixtures;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -851,8 +852,9 @@ void aDirectorRenamesAnExistingProgramAndAPreceptorCannot() throws Exception {
     @Test
     void deactivatingAndReactivatingTermWorksAndTheListingFiltersByStatus() throws Exception {
         String token = tokenWithRole("preceptor-term1", "PRECEPTOR");
+        HolidayFixtures.ensureHolidaysLoadedFromCurrentYear(entityManager);
         CreateTermRequest request = new CreateTermRequest(
-                2026, "Term Baja", TermType.FIRST_SEMESTER, LocalDateTime.now(), LocalDateTime.now().plusMonths(4), LocalDateTime.now().minusDays(1), LocalDateTime.now().plusMonths(1));
+                LocalDateTime.now().getYear(), "Term Baja", TermType.FIRST_SEMESTER, LocalDateTime.now(), LocalDateTime.now().plusMonths(4), LocalDateTime.now().minusDays(1), LocalDateTime.now().plusMonths(1));
         String body = mockMvc.perform(post("/terms")
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer " + token)
@@ -875,7 +877,7 @@ void aDirectorRenamesAnExistingProgramAndAPreceptorCannot() throws Exception {
     void creatingTermWithoutPreceptorOrAdministrativeRoleReturns403() throws Exception {
         String token = tokenWithRole("alumno-term1", "ALUMNO");
         CreateTermRequest request = new CreateTermRequest(
-                2026, "Term sin permiso", TermType.FIRST_SEMESTER, LocalDateTime.now(), LocalDateTime.now().plusMonths(4), LocalDateTime.now().minusDays(1), LocalDateTime.now().plusMonths(1));
+                LocalDateTime.now().getYear(), "Term sin permiso", TermType.FIRST_SEMESTER, LocalDateTime.now(), LocalDateTime.now().plusMonths(4), LocalDateTime.now().minusDays(1), LocalDateTime.now().plusMonths(1));
 
         mockMvc.perform(post("/terms")
                         .contentType(MediaType.APPLICATION_JSON)

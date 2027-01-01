@@ -31,9 +31,10 @@ function sortModules(modules) {
   return [...modules].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 }
 
-export function useStaffCourseModules(course) {
+export function useStaffCourseModules(course, selectedEditionId) {
   const courseId = course?.id;
   const termId = course?.termId;
+  const editionId = course?.openEditions?.length === 1 ? course.openEditions[0].id : (selectedEditionId ?? null);
 
   const subjectsQuery = useQuery({
     queryKey: [ROOT, 'courses', courseId, 'subjects'],
@@ -75,7 +76,9 @@ export function useStaffCourseModules(course) {
   const modules = sortModules(subjects ?? []).map((subject) => {
     const index = (subjects ?? []).findIndex((item) => item.id === subject.id);
     const sections = (sectionQueries[index]?.data ?? [])
-      .filter((section) => termId == null || section.termId === termId)
+      .filter((section) => (editionId == null
+        ? termId == null || section.termId === termId
+        : section.academicOfferingCycleId === editionId))
       .map((section) => {
         const occupancy = occupancyBySection.get(section.id);
         const capacity = (occupancy ? occupancy.capacity : section.capacity) ?? null;
@@ -95,7 +98,10 @@ export function useStaffCourseModules(course) {
 
 export function useRefreshCourseOccupancy() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: [ROOT, 'cycles'] });
+  return () => {
+    queryClient.invalidateQueries({ queryKey: [ROOT, 'cycles'] });
+    queryClient.invalidateQueries({ queryKey: [ROOT, 'courses'], exact: true });
+  };
 }
 
 function recordEnrollment(queryClient, studentId, listKey, enrollment) {
@@ -127,10 +133,10 @@ export function useEnrollStudentInProgram(studentId) {
 export function useEnrollStudentInCourse(studentId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ courseId, sectionOverrides }) =>
+    mutationFn: ({ courseId, academicOfferingCycleId, sectionOverrides }) =>
       apiFetch(`/students/${studentId}/course-enrollments`, {
         method: 'POST',
-        body: JSON.stringify({ courseId, sectionOverrides }),
+        body: JSON.stringify({ courseId, academicOfferingCycleId, sectionOverrides }),
       }),
     onSuccess: (enrollment) => {
       recordEnrollment(queryClient, studentId, 'course-enrollments', enrollment);

@@ -99,6 +99,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [p2391-datos-bancarios-y-qr.md](specs/p2391-datos-bancarios-y-qr.md) | Pedido #2391: datos bancarios y QR para pagos; el backend y la vista del alumno ya existen, faltan pantalla de carga, validación e historial (spec corta, sin código) | borrador |
 | [e44-reglas-comerciales-de-cobro.md](specs/e44-reglas-comerciales-de-cobro.md) | E44: reglas comerciales de cobro (spec, el simulador ya existe) | borrador |
 | [e70-roles-dinamicos.md](specs/e70-roles-dinamicos.md) | E70: roles dinámicos: roles, rasgos y permisos en base de datos (dinero incluido), reemplazo de los usos de nombres de rol en backend y front, migración de los roles fijos a filas, varios roles por persona y plan de rebanadas mergeables (spec, sin código, sin mockup) | borrador |
+| [e70b-permisos-por-persona.md](specs/e70b-permisos-por-persona.md) | E70-B: estado, enmienda de permisos por persona y lo que falta de E70 | aprobada |
 | [p2392-reportes-financieros-exportables.md](specs/p2392-reportes-financieros-exportables.md) | Pedido #2392: reportes financieros exportables (paneles del tablero, proyección, libro de cobranzas y facturación emitida) sobre el exportador común (spec corta, sin código) | borrador |
 | [e48-centro-de-configuracion.md](specs/e48-centro-de-configuracion.md) | E48: centro de configuración del instituto por áreas (spec) | borrador |
 | [e78-web-publica-plan.md](specs/e78-web-publica-plan.md) | E78: sitio público, plan de implementación (spec, sin código) | borrador |
@@ -111,6 +112,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e79-web-datos-plan.md](specs/e79-web-datos-plan.md) | E79: datos para la web propia, plan de implementación (spec, sin código) | borrador |
 | [e79-web-datos-fase-1-credencial-y-catalogo.md](specs/e79-web-datos-fase-1-credencial-y-catalogo.md) | E79: web propia, fase 1, clave de servicio y catálogo de solo lectura (spec, sin código) | borrador |
 | [e79-web-datos-fase-2-contenido-de-ficha.md](specs/e79-web-datos-fase-2-contenido-de-ficha.md) | E79: web propia, fase 2, contenido de la ficha web (spec, sin código) | borrador |
+| [e29-avisos-borrador-duplicar-plantillas.md](specs/e29-avisos-borrador-duplicar-plantillas.md) | E29: avisos: borrador, duplicar, plantillas, enviar ahora y cancelar el envío sin borrar, en cinco rebanadas (spec, sin código) | borrador |
 | [e79-web-datos-fase-3-web-con-copia.md](specs/e79-web-datos-fase-3-web-con-copia.md) | E79: web propia, fase 3, la web consume el catálogo y guarda copia (spec, sin código) | borrador |
 | [e79-web-datos-fase-4-consultas.md](specs/e79-web-datos-fase-4-consultas.md) | E79: web propia, fase 4, consultas y «Avisame» (spec, sin código) | borrador |
 | [e79-web-datos-fase-5-paginas-y-menu.md](specs/e79-web-datos-fase-5-paginas-y-menu.md) | E79: web propia, fase 5, páginas, menú y novedades (spec, sin código) | borrador |

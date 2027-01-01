@@ -35,6 +35,7 @@ class CourseEnrollmentWithTransferReceiptIT extends AbstractBankTransferReceiptH
             entityManager.persist(course);
             PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba", ars("15000.00"), TODAY.minusDays(30),
                     newStaffPerson().getId());
+            openEditionFor(course);
             return course;
         });
     }

@@ -646,6 +646,12 @@ export const handlers = [
     return HttpResponse.json({ optedIn, updatedAt: '2026-11-13T12:00:00Z' });
   }),
   http.get(`${API}/institutions`, () => HttpResponse.json([{ id: 1, name: 'Instituto de prueba' }])),
+  http.get(`${API}/courses/price-approval`, () => HttpResponse.json({ required: false })),
+  http.get(`${API}/programs/price-approval`, () => HttpResponse.json({ required: false })),
+  http.get(`${API}/courses/:id/price-status`, () =>
+    HttpResponse.json({ approvalRequired: false, tuition: null, enrollmentFee: null })),
+  http.get(`${API}/programs/:id/price-status`, () =>
+    HttpResponse.json({ approvalRequired: false, tuition: null, enrollmentFee: null })),
   http.get(`${API}/programs`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0, usesCredits: true }),
@@ -827,6 +833,14 @@ export const handlers = [
     ),
   ),
   http.post(`${API}/me/program-enrollment-applications/:id/documents`, () => new HttpResponse(null, { status: 201 })),
+  http.get(`${API}/me/course-enrollment-preview`, ({ request }) =>
+    HttpResponse.json({
+      courseId: Number(new URL(request.url).searchParams.get('courseId')),
+      requiresPayment: false,
+      amount: { amount: '0', currency: 'ARS' },
+      installmentPeriods: [],
+    }),
+  ),
   http.get(`${API}/me/course-enrollment-applications`, () => HttpResponse.json([])),
   http.post(`${API}/me/course-enrollments`, () =>
     HttpResponse.json({ id: 1, paymentStatus: 'PENDING_REVIEW' }, { status: 201 }),

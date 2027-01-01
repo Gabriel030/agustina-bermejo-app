@@ -72,7 +72,7 @@ public class CycleApproval {
         var subjectSections = subjectSectionRepository.findByAcademicOfferingCycleId(cycleId);
         for (var section : subjectSections) {
             for (var slot : slotRepository.findBySubjectSectionId(section.getId())) {
-                conflictChecker.checkClassroomAvailability(cycle.getTerm(),
+                conflictChecker.checkClassroomAvailability(SchedulePeriods.of(cycle),
                         slot.getClassroom().getId(), slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime(), slot.getId());
                 conflictChecker.checkSubjectSlotInstructorsAvailability(cycle, section, slot);
             }
@@ -86,7 +86,7 @@ public class CycleApproval {
         }
         for (var section : courseSections) {
             for (var slot : slotRepository.findByCourseSectionId(section.getId())) {
-                conflictChecker.checkClassroomAvailability(cycle.getTerm(),
+                conflictChecker.checkClassroomAvailability(SchedulePeriods.of(cycle),
                         slot.getClassroom().getId(), slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime(), slot.getId());
                 conflictChecker.checkCourseSlotInstructorsAvailability(cycle, section, slot);
             }

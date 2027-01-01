@@ -51,6 +51,9 @@ public class Price {
     @Column(name = "course_id", updatable = false)
     private Long courseId;
 
+    @Column(name = "academic_offering_cycle_id", updatable = false)
+    private Long academicOfferingCycleId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_type", nullable = false, updatable = false)
     private FeeType feeType;
@@ -79,6 +82,12 @@ public class Price {
     public static Price forCourse(Long courseId, FeeType feeType, Currency currency, String description) {
         Price price = create(feeType, currency, description);
         price.courseId = Objects.requireNonNull(courseId, "courseId");
+        return price;
+    }
+
+    public static Price forCourseEdition(Long courseId, Long academicOfferingCycleId, FeeType feeType, Currency currency, String description) {
+        Price price = forCourse(courseId, feeType, currency, description);
+        price.academicOfferingCycleId = Objects.requireNonNull(academicOfferingCycleId, "academicOfferingCycleId");
         return price;
     }
 
@@ -219,6 +228,12 @@ public class Price {
 
     public Optional<PriceVersion> findOpenProposalOfRequest(Long authorizationRequestId) {
         return versions.stream().filter(PriceVersion::isOpenProposal).filter(version -> Objects.equals(version.getAuthorizationRequestId(), authorizationRequestId)).findFirst();
+    }
+
+    public Optional<PriceVersion> findLatestProposalOutcome() {
+        return versions.stream()
+                .filter(version -> version.getAuthorizationRequestId() != null && version.getStatus() != PriceVersionStatus.PROPOSED)
+                .max(Comparator.comparing(PriceVersion::getProposedAt).thenComparing(PriceVersion::getId));
     }
 
     public List<PriceVersion> versionsNewestFirst() {

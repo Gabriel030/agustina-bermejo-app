@@ -6,7 +6,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
-import { AlumnoPagarTransferencia } from './AlumnoPagarTransferencia';
+import { AlumnoPagar } from './AlumnoPagar';
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Valentina', apellido: 'Suárez' } }),
@@ -18,7 +18,7 @@ const BANK = { accountHolder: 'ISAB', bankCbu: '0000003100012345678901', bankAli
 function renderTransfer() {
   return renderWithProviders(
     <Routes>
-      <Route path="/alumno/pagos/:invoiceId/transferencia" element={<AlumnoPagarTransferencia />} />
+      <Route path="/alumno/pagos/:invoiceId/:paymentStep" element={<AlumnoPagar />} />
     </Routes>,
     { route: '/alumno/pagos/61/transferencia' },
   );

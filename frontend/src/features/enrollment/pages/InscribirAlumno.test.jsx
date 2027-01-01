@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
@@ -201,6 +201,68 @@ describe('InscribirAlumno', () => {
 
     expect(await screen.findByText('Valentina Paz quedó inscripto/a')).toBeInTheDocument();
     expect(body).toEqual({ courseId: 5, sectionOverrides: { 11: 23 } });
+  });
+
+  it('offers only the sections of the single open edition, even in another term', async () => {
+    useCourseOffer({
+      sections: [
+        section(21, 'A', { termId: 8, academicOfferingCycleId: 40 }),
+        section(22, 'B', { academicOfferingCycleId: 39 }),
+        section(23, 'C', { termId: 8, academicOfferingCycleId: 40 }),
+      ],
+      occupancies: [occupancy(21, 1, 15), occupancy(22, 1, 15), occupancy(23, 1, 15)],
+    });
+    server.use(http.get(`${API}/courses`, () => HttpResponse.json([{ ...COURSE, openEditions: [{ id: 40, full: false }] }])));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'Curso' }));
+    await user.click(await screen.findByRole('radio', { name: /Inglés B1/ }));
+
+    expect(await screen.findByRole('radio', { name: /Comisión A/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Comisión C/ })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Comisión B/ })).not.toBeInTheDocument();
+  });
+
+  it('asks for the course edition when there are several and enrolls into the chosen one', async () => {
+    useCourseOffer({
+      sections: [
+        section(21, 'A', { academicOfferingCycleId: 40 }),
+        section(22, 'B', { academicOfferingCycleId: 41 }),
+        section(23, 'C', { academicOfferingCycleId: 41 }),
+      ],
+      occupancies: [],
+    });
+    const openEditions = [
+      { id: 40, startDate: '2027-07-05', teachingMode: 'IN_PERSON', full: false, availableSeats: 3 },
+      { id: 41, startDate: '2027-08-16', teachingMode: 'ONLINE', full: false, availableSeats: 9 },
+    ];
+    let body;
+    server.use(
+      http.get(`${API}/courses`, () => HttpResponse.json([{ ...COURSE, openEditions }])),
+      http.post(`${API}/students/:id/course-enrollments`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(
+          { id: 1, status: 'ENROLLED', courseId: 5, courseName: 'Inglés B1', studentId: 7, enrollmentDate: '2027-07-20T10:00:00' },
+          { status: 201 },
+        );
+      }),
+    );
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('tab', { name: 'Curso' }));
+    await user.click(await screen.findByRole('radio', { name: /Inglés B1/ }));
+    expect(screen.queryByRole('radio', { name: /Comisión B/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar inscripción' })).toBeDisabled();
+
+    await user.selectOptions(screen.getByLabelText('Comisión'), '41');
+    await user.click(await screen.findByRole('radio', { name: /Comisión C/ }));
+    expect(screen.queryByRole('radio', { name: /Comisión A/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Revisar inscripción' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar inscripción' }));
+
+    await waitFor(() => expect(body).toEqual({ courseId: 5, academicOfferingCycleId: 41, sectionOverrides: { 11: 23 } }));
   });
 
   it('treats a null capacity as no seat limit and sends empty overrides for a single section', async () => {

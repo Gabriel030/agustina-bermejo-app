@@ -1,5 +1,7 @@
 package com.red_escuela.backend.announcement.controller;
 
+import com.red_escuela.backend.announcement.dto.PublishPreviewResponse;
+import com.red_escuela.backend.announcement.usecase.broadcast.PublishAnnouncementUseCase;
 import com.red_escuela.backend.announcement.dto.AnnouncementRecipientPage;
 import com.red_escuela.backend.announcement.dto.AnnouncementResponse;
 import com.red_escuela.backend.announcement.dto.AudiencePreviewResponse;
@@ -63,6 +65,7 @@ public class AnnouncementController {
     private final ListAnnouncementReadReceiptsUseCase listAnnouncementReadReceipts;
     private final CountAnnouncementReadsUseCase countAnnouncementReads;
     private final PermissionGate permissionGate;
+    private final PublishAnnouncementUseCase publishAnnouncement;
 
     public AnnouncementController(CreateAnnouncementUseCase createAnnouncement,
                                   UpdateAnnouncementUseCase updateAnnouncement,
@@ -74,7 +77,8 @@ public class AnnouncementController {
                                   ListAnnouncementRecipientsUseCase listAnnouncementRecipients,
                                   ListAnnouncementReadReceiptsUseCase listAnnouncementReadReceipts,
                                   CountAnnouncementReadsUseCase countAnnouncementReads,
-                                  PermissionGate permissionGate) {
+                                  PermissionGate permissionGate,
+                                  PublishAnnouncementUseCase publishAnnouncement) {
         this.createAnnouncement = createAnnouncement;
         this.updateAnnouncement = updateAnnouncement;
         this.deleteAnnouncement = deleteAnnouncement;
@@ -86,6 +90,7 @@ public class AnnouncementController {
         this.listAnnouncementReadReceipts = listAnnouncementReadReceipts;
         this.countAnnouncementReads = countAnnouncementReads;
         this.permissionGate = permissionGate;
+        this.publishAnnouncement = publishAnnouncement;
     }
 
     @PostMapping("/subject-sections/{sectionId}/announcements")
@@ -165,6 +170,19 @@ public class AnnouncementController {
                 id, request.title(), request.body(), request.category(), request.urgent(), request.expiresAt(),
                 request.scheduledFor(), request.audience() == null ? null : request.audience().toSpec(),
                 Boolean.TRUE.equals(request.notifyRecipients()))));
+    }
+
+    @GetMapping("/announcements/{id}/publish-preview")
+    @RequiresPermission(code = "announcement.create")
+    public PublishPreviewResponse publishPreview(@PathVariable Long id) {
+        return new PublishPreviewResponse(publishAnnouncement.countRecipients(id));
+    }
+
+    @PostMapping("/announcements/{id}/publish")
+    @RequiresPermission(code = "announcement.create")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void publish(@PathVariable Long id) {
+        publishAnnouncement.publish(id);
     }
 
     @GetMapping("/announcements/{id}/recipients")

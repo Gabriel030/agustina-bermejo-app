@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -36,17 +36,19 @@ describe('PreceptorOfertaAcademica requests', () => {
     expect(screen.queryByText('Aprobado')).not.toBeInTheDocument();
   });
 
-  it('e31 shows the most recently created active cycle of a course', async () => {
+  it('e31 counts the live cycles of a course with a single cycles request', async () => {
+    server.use(http.get(`${API}/academic-offering-cycles/:id/occupancy`, ({ params }) => HttpResponse.json({ cycleId: Number(params.id), sections: [] })));
     const cycleRequests = useOffers({
-      courses: [{ id: 5, name: 'Curso X', durationMonths: 6 }],
+      courses: [{ id: 5, name: 'Curso X', status: 'ACTIVE', durationMonths: 6 }],
       cycles: [
-        { id: 20, programId: null, courseId: 5, status: 'DRAFT', createdAt: '2026-06-10T10:00:00Z' },
-        { id: 21, programId: null, courseId: 5, status: 'APPROVED', createdAt: '2026-01-10T10:00:00Z' },
-        { id: 22, programId: null, courseId: 5, status: 'PENDING_APPROVAL', createdAt: '2026-08-10T10:00:00Z' },
+        { id: 20, programId: null, courseId: 5, status: 'DRAFT' },
+        { id: 21, programId: null, courseId: 5, status: 'CLOSED' },
+        { id: 22, programId: null, courseId: 5, status: 'PENDING_APPROVAL' },
       ],
     });
     renderWithProviders(<PreceptorOfertaAcademica />, { route: '/director/oferta-academica?tab=cursos' });
-    expect(await screen.findByText('En revisión')).toBeInTheDocument();
+    const row = (await screen.findByText('Curso X')).closest('tr');
+    await waitFor(() => expect(row).toHaveTextContent('Curso X2'));
     expect(cycleRequests).toEqual(['']);
   });
 

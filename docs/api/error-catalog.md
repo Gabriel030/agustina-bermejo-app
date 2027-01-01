@@ -57,6 +57,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ACTIVATION_TOKEN_EXPIRED` | no | `ActivationTokenExpiredException` | identity |
 | `ACTIVATION_TOKEN_INVALID` | no | `ActivationTokenInvalidException` | identity |
 | `ADMISSION_WINDOW_CLOSED` | no | `AdmissionWindowClosedException` | enrollment |
+| `AMBIGUOUS_COURSE_EDITION` | no | `AmbiguousCourseEditionException` | enrollment |
 | `AMBIGUOUS_SECTION` | no | `AmbiguousSectionException` | enrollment |
 | `ANNUAL_UPFRONT_IDEMPOTENCY_KEY_INVALID` | no | `AnnualUpfrontIdempotencyKeyInvalidException` | billing |
 | `ANNUAL_UPFRONT_RECEIPT_AMOUNT_MUST_BE_TOTAL` | no | `AnnualUpfrontReceiptAmountMustBeTotalException` | billing |
@@ -101,7 +102,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CONSENT_CATEGORY_REPEATED` | no | `ConsentCategoryRepeatedException` | notification |
 | `CONSENT_SOURCE_NOT_ACCEPTED` | no | `ConsentSourceNotAcceptedException` | notification |
 | `COURSE_EDITION_DATES_NOT_ALLOWED` | no | `CourseEditionDatesNotAllowedException` | academicstructure |
-| `COURSE_RESPONSIBLE_REQUIRED` | no | `CourseResponsibleRequiredException` | identity |
+| `COURSE_EDITION_NOT_AVAILABLE` | no | `CourseEditionNotAvailableException` | enrollment |
 | `CREDITS_NOT_ALLOWED` | no | `CreditsNotAllowedException` | academicstructure |
 | `CREDIT_NOTE_JUSTIFICATION_REQUIRED` | no | `CreditNoteJustificationRequiredException` | billing |
 | `CREDIT_NOTE_LINES_INVALID` | no | `CreditNoteLinesInvalidException` | billing |
@@ -224,6 +225,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_PROGRAM_SUBJECT_CATEGORY` | no | `InvalidProgramSubjectCategoryException` | academicstructure |
 | `INVALID_REGISTRATION_WINDOW` | no | `InvalidRegistrationWindowException` | academicstructure |
 | `INVALID_RESOLVED_APPLICATION_STATUS` | no | `InvalidResolvedApplicationStatusException` | enrollment |
+| `INVALID_ROLE_CODE` | no | `InvalidRoleCodeException` | identity |
 | `INVALID_ROUTE_QUERY` | no | `InvalidRouteQueryException` | platform |
 | `INVALID_SCHOLARSHIP_PERIOD` | no | `InvalidScholarshipPeriodException` | billing |
 | `INVALID_SECTION_CHANGE` | no | `InvalidSectionChangeException` | enrollment |
@@ -250,6 +252,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NEGATIVE_ADJUSTMENT_AMOUNT` | no | `NegativeAdjustmentAmountException` | shared |
 | `NEGATIVE_MONEY_AMOUNT` | no | `NegativeMoneyAmountException` | shared |
 | `NEWS_ITEM_AUDIENCE_REQUIRED` | no | `NewsItemAudienceRequiredException` | announcement |
+| `NEWS_ITEM_AUDIENCE_ROLE_UNKNOWN` | no | `NewsItemAudienceRoleUnknownException` | announcement |
 | `NEWS_ITEM_VISIBILITY_RANGE_INVALID` | no | `NewsItemVisibilityRangeInvalidException` | announcement |
 | `NEW_PASSWORD_SAME_AS_CURRENT` | no | `NewPasswordSameAsCurrentException` | identity |
 | `NOT_ELIGIBLE_FOR_GRADUATION` | no | `NotEligibleForGraduationException` | graduation |
@@ -263,6 +266,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_REQUIRED` | no | `PaymentRejectionReasonRequiredException` | billing |
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
+| `PERSON_PERMISSION_CONFIRMATION_REQUIRED` | no | `PersonPermissionConfirmationRequiredException` | identity |
+| `PERSON_PERMISSION_EXPIRY_NOT_FUTURE` | no | `PersonPermissionExpiryNotFutureException` | identity |
+| `PERSON_PERMISSION_EXPIRY_REQUIRED` | no | `PersonPermissionExpiryRequiredException` | identity |
 | `PLAN_CORRECTION_INVALID` | no | `PlanCorrectionInvalidException` | academicstructure |
 | `PLAN_TRANSITION_DECISION_REASON_REQUIRED` | no | `PlanTransitionDecisionReasonRequiredException` | enrollment |
 | `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
@@ -355,6 +361,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
 | `BILLING_RECIPIENT_MINOR_NOT_ALLOWED` | no | `BillingRecipientMinorNotAllowedException` | billing |
+| `COURSE_EDITION_DATES_REQUIRE_DIRECTION` | no | `CourseEditionDatesRequireDirectionException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
 | `DISCOUNT_OFFER_ABOVE_APPROVAL_THRESHOLD` | no | `DiscountOfferAboveApprovalThresholdException` | crm |
 | `DISCOUNT_OFFER_SELF_APPROVAL` | no | `DiscountOfferSelfApprovalException` | crm |
@@ -363,6 +370,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NOT_SECTION_LEAD_INSTRUCTOR` | no | `NotSectionLeadInstructorException` | evaluation |
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
 | `PERMISSION_GRID_FORBIDDEN` | no | `PermissionGridForbiddenException` | identity |
+| `PERSON_PERMISSION_NOT_HELD_BY_ACTOR` | no | `PersonPermissionNotHeldByActorException` | identity |
+| `PERSON_PERMISSION_SELF_CHANGE` | no | `PersonPermissionSelfChangeException` | identity |
 | `PLAN_MAPPING_NOT_SEGREGATED` | no | `PlanMappingNotSegregatedException` | academicstructure |
 | `PLAN_TRANSITION_NOT_SEGREGATED` | no | `PlanTransitionNotSegregatedException` | enrollment |
 | `REFRESH_CSRF_REJECTED` | no | `RefreshCsrfRejectedException` | identity |
@@ -477,6 +486,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_RECEIPT_FILE_NOT_FOUND` | no | `PaymentReceiptFileNotFoundException` | billing |
 | `PAYMENT_RECEIPT_NOT_FOUND` | no | `PaymentReceiptNotFoundException` | billing |
 | `PERSON_NOT_FOUND` | no | `PersonNotFoundException` | identity |
+| `PERSON_PERMISSION_EXTENSION_NOT_FOUND` | no | `PersonPermissionExtensionNotFoundException` | identity |
 | `PLAN_TRANSITION_BATCH_NOT_FOUND` | no | `PlanTransitionBatchNotFoundException` | enrollment |
 | `PLAN_TRANSITION_CANDIDATE_NOT_FOUND` | no | `PlanTransitionCandidateNotFoundException` | enrollment |
 | `PLATFORM_FEEDBACK_ATTACHMENT_NOT_FOUND` | no | `PlatformFeedbackAttachmentNotFoundException` | feedback |
@@ -610,6 +620,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_ADMISSION_ALREADY_CHARGED` | no | `CourseAdmissionAlreadyChargedException` | enrollment |
 | `COURSE_ADMISSION_CHARGE_REJECTED` | no | `CourseAdmissionChargeRejectedException` | enrollment |
 | `COURSE_CYCLE_NOT_READY` | no | `CourseCycleNotReadyException` | academicstructure |
+| `COURSE_EDITION_ALREADY_STARTED` | no | `CourseEditionAlreadyStartedException` | academicstructure |
+| `COURSE_EDITION_CAPACITY_BELOW_ENROLLED` | no | `CourseEditionCapacityBelowEnrolledException` | academicstructure |
+| `COURSE_EDITION_START_LOCKED_BY_INSTALLMENTS` | no | `CourseEditionStartLockedByInstallmentsException` | academicstructure |
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
 | `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |
@@ -865,6 +878,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PENDING_DEBT` | no | `PendingDebtException` | graduation |
 | `PERSON_ALREADY_ACTIVATED` | no | `PersonAlreadyActivatedException` | identity |
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
+| `PERSON_PERMISSION_EXTENSION_ALREADY_EXISTS` | no | `PersonPermissionExtensionAlreadyExistsException` | identity |
 | `PLAN_CORRECTION_STALE_PREVIEW` | no | `PlanCorrectionStalePreviewException` | academicstructure |
 | `PLAN_HAS_OPEN_TRANSFER_BATCH` | no | `PlanHasOpenTransferBatchException` | academicstructure |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
@@ -935,6 +949,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `REGULAR_CERTIFICATE_REQUEST_NOT_PENDING` | no | `RegularCertificateRequestNotPendingException` | graduation |
 | `REINSTATEMENT_LIMIT_REACHED` | no | `ReinstatementLimitReachedException` | attendance |
 | `REINSTATEMENT_NOT_CONFIGURED` | no | `ReinstatementNotConfiguredException` | attendance |
+| `ROLE_ALREADY_EXISTS` | no | `RoleAlreadyExistsException` | identity |
+| `ROLE_CHANGED_SINCE_READ` | no | `RoleChangedSinceReadException` | identity |
+| `ROLE_HAS_PEOPLE` | no | `RoleHasPeopleException` | identity |
 | `RUN_ITEM_NOT_RETRYABLE` | no | `RunItemNotRetryableException` | billing |
 | `SCHOLARSHIP_NOT_AVAILABLE_WITH_ANNUAL_UPFRONT` | no | `ScholarshipNotAvailableWithAnnualUpfrontException` | billing |
 | `SCHOLARSHIP_START_BEFORE_NEXT_INSTALLMENT` | no | `ScholarshipStartBeforeNextInstallmentException` | billing |
@@ -999,6 +1016,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SYLLABUS_UNITS_WITHOUT_TITLE` | no | `SyllabusUnitsWithoutTitleException` | academicstructure |
 | `SYLLABUS_VERSION_PUBLISHED` | no | `SyllabusVersionPublishedException` | academicstructure |
 | `SYLLABUS_WITHOUT_PUBLISHED_VERSION` | no | `SyllabusWithoutPublishedVersionException` | academicstructure |
+| `SYSTEM_ROLE_NOT_EDITABLE` | no | `SystemRoleNotEditableException` | identity |
 | `TEMPLATE_NOTHING_TO_DISCARD` | no | `TemplateNothingToDiscardException` | graduation |
 | `TEMPLATE_NOTHING_TO_PUBLISH` | no | `TemplateNothingToPublishException` | graduation |
 | `TERM_ENROLLMENT_OVERRIDE_CLOSED` | no | `TermEnrollmentOverrideClosedException` | enrollment |
@@ -1083,6 +1101,11 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NOTHING_TO_EXPORT` | no | `NothingToExportException` | shared |
 | `NOT_AN_ANNUAL_UPFRONT_DEFINITION` | no | `NotAnAnnualUpfrontDefinitionException` | billing |
 | `PERMISSION_ROLE_NOT_ELIGIBLE` | no | `PermissionRoleNotEligibleException` | identity |
+| `PERSON_PERMISSION_NOT_EXTENDABLE` | no | `PersonPermissionNotExtendableException` | identity |
+| `PERSON_PERMISSION_REDUNDANT` | no | `PersonPermissionRedundantException` | identity |
+| `PERSON_PERMISSION_ROLE_NOT_ASSIGNED` | no | `PersonPermissionRoleNotAssignedException` | identity |
+| `PERSON_PERMISSION_ROLE_NOT_EXTENDABLE` | no | `PersonPermissionRoleNotExtendableException` | identity |
+| `PERSON_PERMISSION_TARGET_INACTIVE` | no | `PersonPermissionTargetInactiveException` | identity |
 | `PROCEDURE_NOT_ELIGIBLE` | no | `ProcedureNotEligibleException` | graduation |
 | `REGISTRANT_WITHOUT_STUDENT_RECORD` | no | `RegistrantWithoutStudentRecordException` | enrollment |
 | `REINSTATEMENT_REASON_REQUIRED` | no | `ReinstatementReasonRequiredException` | attendance |
@@ -1203,6 +1226,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/academic-offering-cycles/{id}/sections` | `AcademicOfferingCycleController#createSection` |
 | POST | `/academic-offering-cycles/{id}/submit` | `AcademicOfferingCycleController#submit` |
 | POST | `/academic-resolutions` | `AcademicResolutionController#create` |
+| POST | `/announcements/{id}/publish` | `AnnouncementController#publish` |
 | POST | `/annual-upfront-terms/versions` | `AnnualUpfrontTermsController#publishNewTermsVersion` |
 | POST | `/approve-email-change` | `OwnerEmailChangeApprovalController#approveEmailChange` |
 | POST | `/approved-subjects-certificates/{id}/revoke` | `ApprovedSubjectsCertificateController#revoke` |
@@ -1559,12 +1583,17 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/regular-certificate-requests/{id}/reject` | `RegularCertificateRequestController#reject` |
 | POST | `/regular-certificates` | `RegularCertificateController#issue` |
 | POST | `/regular-certificates/{id}/revoke` | `RegularCertificateController#revoke` |
+| POST | `/roles` | `RoleController#create` |
+| PATCH | `/roles/{code}` | `RoleController#update` |
+| POST | `/roles/{code}/restore-base` | `RoleController#restoreBase` |
 | POST | `/section-enrollments/{id}/change-section` | `StaffEnrollmentChangeController#changeSubjectSection` |
 | POST | `/section-enrollments/{id}/grade-items` | `GradeItemController#loadProgramEnrollmentGrade` |
 | POST | `/section-enrollments/{id}/withdraw` | `StaffEnrollmentChangeController#withdrawSubject` |
 | POST | `/section-evaluation-configs/{sectionId}/approve` | `SectionEvaluationConfigController#approve` |
 | POST | `/section-evaluation-configs/{sectionId}/reject` | `SectionEvaluationConfigController#reject` |
 | POST | `/staff` | `StaffController#createStaff` |
+| POST | `/staff/{id}/permissions` | `PersonPermissionController#grantPermission` |
+| POST | `/staff/{id}/permissions/restore` | `PersonPermissionController#restorePermissions` |
 | POST | `/staff/{id}/reactivate` | `StaffController#reactivate` |
 | POST | `/staff/{id}/reset-password` | `StaffController#resetPassword` |
 | POST | `/staff/{id}/withdraw` | `StaffController#withdraw` |

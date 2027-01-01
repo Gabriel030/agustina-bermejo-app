@@ -219,6 +219,50 @@ class NewsItemControllerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void anyExistingRoleCanBeTargetedAndSeesTheItem() throws Exception {
+        String director = tokenWithRole("DIRECTOR");
+        jdbc.update("insert into role (name, label, staff) values ('NEWS_READER', 'Lector', true)");
+        try {
+            long id = createRaw(director, "{\"title\":\"x\",\"body\":\"x\",\"audience\":[\"NEWS_READER\"]}");
+            publish(director, id);
+            assertThat(visibleCount(tokenWithRole("NEWS_READER"))).isEqualTo(1);
+            assertThat(visibleCount(tokenWithRole("ALUMNO"))).isZero();
+        } finally {
+            jdbc.update("delete from news_item");
+            jdbc.update("delete from person_role where role_id in (select id from role where name = 'NEWS_READER')");
+            jdbc.update("delete from role where name = 'NEWS_READER'");
+        }
+    }
+
+    @Test
+    void unknownOrPlatformAudienceRoleIsRejected() throws Exception {
+        String director = tokenWithRole("DIRECTOR");
+        for (String role : new String[] {"NOBODY", "PLATFORM_ADMIN"}) {
+            mockMvc.perform(post("/news-items").header("Authorization", bearer(director))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"title\":\"x\",\"body\":\"x\",\"audience\":[\"" + role + "\"]}"))
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(jdbc.queryForObject("select count(*) from news_item", Integer.class)).isZero();
+    }
+
+    @Test
+    void teachingSelfServiceFollowsTheRoleTraitAndNotTheRoleName() throws Exception {
+        jdbc.update("insert into role (name, label, staff) values ('WORKSHOP_GUIDE', 'Guía', true)");
+        try {
+            String guide = tokenWithRole("WORKSHOP_GUIDE");
+            mockMvc.perform(get("/me/teaching-sections").header("Authorization", bearer(guide)))
+                    .andExpect(status().isForbidden());
+            jdbc.update("update role set teaches = true where name = 'WORKSHOP_GUIDE'");
+            mockMvc.perform(get("/me/teaching-sections").header("Authorization", bearer(guide)))
+                    .andExpect(status().isNotFound());
+        } finally {
+            jdbc.update("delete from person_role where role_id in (select id from role where name = 'WORKSHOP_GUIDE')");
+            jdbc.update("delete from role where name = 'WORKSHOP_GUIDE'");
+        }
+    }
+
+    @Test
     void publishingWithoutAudienceIsRejected() throws Exception {
         String director = tokenWithRole("DIRECTOR");
         long id = createRaw(director, "{\"title\":\"x\",\"body\":\"x\",\"audience\":[]}");

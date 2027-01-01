@@ -1,7 +1,7 @@
 package com.red_escuela.backend.notification.specialist;
 
 import com.red_escuela.backend.identity.events.PreceptorCoverageExpiredEvent;
-import com.red_escuela.backend.notification.domain.ActiveStaffRolesRecipient;
+import com.red_escuela.backend.notification.domain.ActivePermissionRecipient;
 import com.red_escuela.backend.notification.domain.ClosureNotification;
 import com.red_escuela.backend.notification.entity.NotificationType;
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
@@ -44,7 +44,7 @@ class PreceptorCoverageExpiredNotificationListenerTest {
         ClosureNotification notification = published.getValue();
         assertThat(notification.type()).isEqualTo(NotificationType.PRECEPTOR_COVERAGE_EXPIRED);
         assertThat(notification.message()).contains("Marta Gomez").contains("Lucia Perez").contains("3 comisiones o cohortes").contains("2027-05-20");
-        assertThat(notification.recipients()).containsExactly(new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO"));
+        assertThat(notification.recipients()).containsExactly(new ActivePermissionRecipient("notice.preceptor_coverage_expired"));
         assertThat(notification.relatedEntityId()).isEqualTo(9L);
     }
 

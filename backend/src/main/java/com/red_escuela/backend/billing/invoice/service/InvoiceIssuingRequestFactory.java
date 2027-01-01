@@ -16,6 +16,8 @@ import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
+import java.util.stream.Stream;
 
 public final class InvoiceIssuingRequestFactory {
 
@@ -31,9 +33,26 @@ public final class InvoiceIssuingRequestFactory {
                 InvoiceIssuingReason.PROGRAM_ADMISSION, null, template.getId(), slot, true, null, null, null, null, null, actor());
     }
 
-    public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, LocalDate today) {
-        return new InvoiceIssuingRequest(studentId, null, null, null, courseId, null, FeeType.MONTHLY_INSTALLMENT, YearMonth.from(today), today, today,
-                InvoiceIssuingReason.COURSE_ADMISSION, null, null, null, false, null, null, null, null, null, actor());
+    public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, Long academicOfferingCycleId,
+                                                                    LocalDate courseStart, LocalDate today) {
+        return createCourseAdmissionRequest(studentId, courseId, academicOfferingCycleId, courseStart, today, firstCourseInstallmentPeriod(courseStart, today));
+    }
+
+    public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, Long academicOfferingCycleId,
+                                                                    LocalDate courseStart, LocalDate today, YearMonth period) {
+        return new InvoiceIssuingRequest(studentId, null, null, null, courseId, null, FeeType.MONTHLY_INSTALLMENT, period, today, today,
+                InvoiceIssuingReason.COURSE_ADMISSION, null, null, null, false, null, null, null, null, null, actor(), courseStart, academicOfferingCycleId);
+    }
+
+    public static List<YearMonth> courseAdmissionPeriods(LocalDate courseStart, LocalDate today, Integer durationMonths) {
+        YearMonth current = YearMonth.from(today);
+        YearMonth first = courseStart == null ? current : YearMonth.from(courseStart);
+        if (!first.isBefore(current)) {
+            return List.of(first);
+        }
+        YearMonth last = durationMonths != null && first.plusMonths(durationMonths - 1L).isBefore(current)
+                ? first.plusMonths(durationMonths - 1L) : current;
+        return Stream.iterate(first, period -> !period.isAfter(last), period -> period.plusMonths(1)).toList();
     }
 
     public static InvoiceIssuingRequest createProgramEnrollmentRequest(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
@@ -56,7 +75,7 @@ public final class InvoiceIssuingRequestFactory {
         InvoiceIssuingReason reason = planned.upfront() ? InvoiceIssuingReason.COURSE_UPFRONT_RUN : InvoiceIssuingReason.COURSE_MONTHLY_RUN;
         return new InvoiceIssuingRequest(enrollment.studentId(), null, enrollment.id(), null, enrollment.courseId(), null,
                 FeeType.MONTHLY_INSTALLMENT, planned.period(), planned.dueDate(), planned.priceDate(), reason, selection == null ? null : selection.getId(),
-                null, null, false, null, null, null, null, null, actor());
+                null, null, false, null, null, null, null, null, actor(), enrollment.courseStartDate(), enrollment.academicOfferingCycleId());
     }
 
     public static InvoiceIssuingRequest createProgramAdHocRequest(ProgramEnrollmentBilling enrollment, FeeType feeType, LocalDate dueDate, NonNegativeMoney amount,
@@ -71,6 +90,11 @@ public final class InvoiceIssuingRequestFactory {
         return new InvoiceIssuingRequest(enrollment.studentId(), null, enrollment.id(), null, enrollment.courseId(), null, feeType,
                 YearMonth.from(dueDate), dueDate, dueDate, InvoiceIssuingReason.AD_HOC_CHARGE, null, null, null, false, amount, description, subjectId,
                 examBoardRegistrationId, idempotencyKey, actor());
+    }
+
+    private static YearMonth firstCourseInstallmentPeriod(LocalDate courseStart, LocalDate today) {
+        LocalDate latest = courseStart != null && courseStart.isAfter(today) ? courseStart : today;
+        return YearMonth.from(latest);
     }
 
     private static StatusChangeActor actor() {

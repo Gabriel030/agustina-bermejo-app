@@ -95,6 +95,7 @@ class CourseAdmissionPreviewIT extends AbstractIntegrationTest {
             entityManager.persist(course);
             PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba", ars(BigDecimal.valueOf(15000)),
                     LocalDate.now().minusDays(1), persistPerson("DIR" + System.nanoTime()).getId(), discountType, discountValue);
+            openEditionFor(course);
             return course;
         });
     }
@@ -118,7 +119,7 @@ class CourseAdmissionPreviewIT extends AbstractIntegrationTest {
         Course course = persistCourseWithMarketingDiscount("PERCENTAGE", BigDecimal.valueOf(20));
         Map<String, Long> before = rowCounts();
 
-        CourseAdmissionPreviewResponse preview = previewService.previewAdmissionCharge(student.getId(), course.getId());
+        CourseAdmissionPreviewResponse preview = previewService.previewAdmissionCharge(student.getId(), course.getId(), null);
 
         assertThat(rowCounts()).isEqualTo(before);
         assertThat(preview.requiresPayment()).isTrue();
@@ -134,8 +135,8 @@ class CourseAdmissionPreviewIT extends AbstractIntegrationTest {
         Student student = persistStudent();
         Course course = persistCourseWithMarketingDiscount(null, null);
 
-        previewService.previewAdmissionCharge(student.getId(), course.getId());
-        previewService.previewAdmissionCharge(student.getId(), course.getId());
+        previewService.previewAdmissionCharge(student.getId(), course.getId(), null);
+        previewService.previewAdmissionCharge(student.getId(), course.getId(), null);
         CourseEnrollmentApplication application = applicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null),
                 transferReceiptOf(15000), newIdempotencyKey());
 
@@ -149,7 +150,7 @@ class CourseAdmissionPreviewIT extends AbstractIntegrationTest {
         Course course = persistCourseWithMarketingDiscount(null, null);
         applicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> previewService.previewAdmissionCharge(student.getId(), course.getId()))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> previewService.previewAdmissionCharge(student.getId(), course.getId(), null))
                 .isInstanceOf(com.red_escuela.backend.enrollment.exception.CourseAdmissionAlreadyChargedException.class);
     }
 }

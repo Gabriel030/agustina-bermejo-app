@@ -166,6 +166,8 @@ export function DocenteComisionDetalle() {
             onEditar={irAEditar}
             onEliminar={(aviso) => eliminarAviso.mutateAsync(aviso.id)}
             eliminando={eliminarAviso.isPending}
+            sectionId={sectionId}
+            type={tipo}
           />
         </>
       )}
