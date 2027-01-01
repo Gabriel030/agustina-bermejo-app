@@ -10,6 +10,7 @@ import com.red_escuela.backend.identity.exception.InvalidStaffRoleException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
+import com.red_escuela.backend.identity.specialist.RoleGrantCeilingPolicy;
 import com.red_escuela.backend.identity.specialist.PersonFactory;
 import com.red_escuela.backend.identity.specialist.StaffInstructorProfileCreator;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
@@ -27,12 +28,15 @@ public class CreateStaffTransaction {
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
     private final TemporaryCredentialsIssuer temporaryCredentialsIssuer;
     private final IdentityAuditRecorder identityAuditRecorder;
+    private final RoleGrantCeilingPolicy roleGrantCeilingPolicy;
 
     public CreateStaffTransaction(PersonRepository personRepository, StaffInstructorProfileCreator staffInstructorProfileCreator,
                                   RoleRepository roleRepository, PersonFactory personFactory,
                                   StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
                                   TemporaryCredentialsIssuer temporaryCredentialsIssuer,
-                                  IdentityAuditRecorder identityAuditRecorder) {
+                                  IdentityAuditRecorder identityAuditRecorder,
+                                  RoleGrantCeilingPolicy roleGrantCeilingPolicy) {
+        this.roleGrantCeilingPolicy = roleGrantCeilingPolicy;
         this.personRepository = personRepository;
         this.staffInstructorProfileCreator = staffInstructorProfileCreator;
         this.roleRepository = roleRepository;
@@ -49,6 +53,7 @@ public class CreateStaffTransaction {
                 .filter(Role::isAssignableStaff)
                 .orElseThrow(() -> new InvalidStaffRoleException(requestedRole));
         staffRoleAssignmentPolicy.requireCanAssign(requestedRole);
+        roleGrantCeilingPolicy.requireWithinActorPermissions(role);
         if (personRepository.findByEmail(EmailAddress.of(request.email())).isPresent()) {
             throw new EmailAlreadyExistsException(request.email());
         }

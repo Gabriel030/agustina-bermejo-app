@@ -53,7 +53,7 @@ class CreateStaffServiceAuditTest {
         }
         return new CreateStaffService(new CreateStaffTransaction(personRepository, mock(StaffInstructorProfileCreator.class),
                 roleRepository, personFactory, policyActingAs(actorRole), mock(TemporaryCredentialsIssuer.class),
-                new IdentityAuditRecorder(auditTrail)));
+                new IdentityAuditRecorder(auditTrail), mock(com.red_escuela.backend.identity.specialist.RoleGrantCeilingPolicy.class)));
     }
 
     private static CreateStaffRequest request(String role) {

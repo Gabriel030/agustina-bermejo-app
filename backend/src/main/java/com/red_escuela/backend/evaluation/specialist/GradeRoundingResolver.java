@@ -46,7 +46,7 @@ public class GradeRoundingResolver {
 
     @Transactional(readOnly = true)
     public GradeRoundingRule ofCourseSection(CourseSubjectSection section) {
-        return inForce(null, cycleYearOf(section.getTerm().getYear())).rule();
+        return inForce(null, section.periodStart().getYear()).rule();
     }
 
     @Transactional(readOnly = true)

@@ -79,15 +79,11 @@ class PlanAndCycleRulesReproductionIT extends ReproductionFixture {
     }
 
     @Test
-    void courseWaitlistWithoutDeadlineOffsetStillExpiresAfterTheTermEnds() {
-        Term term = new Term();
-        term.setStartDate(LocalDateTime.of(2027, 3, 1, 0, 0));
-        term.setEndDate(LocalDateTime.of(2027, 7, 1, 0, 0));
+    void courseWaitlistWithoutDeadlineOffsetStillExpiresAfterTheEditionEnds() {
         Course course = new Course();
-        course.setTerm(term);
         course.setWaitlistDeadlineOffsetDays(null);
 
-        assertThat(course.waitlistDeadlineHasPassed(LocalDate.of(2027, 7, 2))).isTrue();
+        assertThat(course.waitlistDeadlineHasPassed(LocalDate.of(2027, 3, 1), LocalDate.of(2027, 7, 1), LocalDate.of(2027, 7, 2))).isTrue();
     }
 
     @Test

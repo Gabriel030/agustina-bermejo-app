@@ -1,5 +1,7 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
+import com.red_escuela.backend.academicstructure.api.CourseEditionDatesView;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
 import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.ProgramEnrollment;
@@ -26,7 +28,11 @@ public class EnrollmentLifecycleFinder {
     private final ProgramEnrollmentRepository programEnrollmentRepository;
     private final CourseEnrollmentRepository courseEnrollmentRepository;
 
-    public EnrollmentLifecycleFinder(ProgramEnrollmentRepository programEnrollmentRepository, CourseEnrollmentRepository courseEnrollmentRepository) {
+    private final CourseCatalogFinder courseCatalogFinder;
+
+    public EnrollmentLifecycleFinder(ProgramEnrollmentRepository programEnrollmentRepository, CourseEnrollmentRepository courseEnrollmentRepository,
+                                     CourseCatalogFinder courseCatalogFinder) {
+        this.courseCatalogFinder = courseCatalogFinder;
         this.programEnrollmentRepository = programEnrollmentRepository;
         this.courseEnrollmentRepository = courseEnrollmentRepository;
     }
@@ -45,7 +51,8 @@ public class EnrollmentLifecycleFinder {
     private Optional<LocalDate> courseEndDateOf(CourseEnrollment enrollment) {
         Optional<LocalDate> enrollmentEnd = Optional.of(enrollment).filter(ended -> ENDED_COURSE_STATUSES.contains(ended.getStatus()))
                 .map(CourseEnrollment::getCompletionDate).map(LocalDateTime::toLocalDate);
-        Optional<LocalDate> courseEnd = courseEnrollmentRepository.findCourseTermEndDateByEnrollmentId(enrollment.getId()).map(LocalDateTime::toLocalDate);
+        Optional<LocalDate> courseEnd = courseCatalogFinder.findEffectiveEditionDates(enrollment.getAcademicOfferingCycleId())
+                .map(CourseEditionDatesView::endDate);
         return Stream.concat(enrollmentEnd.stream(), courseEnd.stream()).min(LocalDate::compareTo);
     }
 }

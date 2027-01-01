@@ -98,10 +98,12 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     }
 
     private LocalDate deadlineOf(CourseWaitlistQueueRow row) {
-        if (row.getWaitlistDeadlineOffsetDays() == null || row.getTermStart() == null) {
+        LocalDate editionStart = Optional.ofNullable(row.getEditionStart())
+                .orElseGet(() -> Optional.ofNullable(row.getTermStart()).map(LocalDateTime::toLocalDate).orElse(null));
+        if (row.getWaitlistDeadlineOffsetDays() == null || editionStart == null) {
             return null;
         }
-        return row.getTermStart().toLocalDate().plusDays(row.getWaitlistDeadlineOffsetDays());
+        return editionStart.plusDays(row.getWaitlistDeadlineOffsetDays());
     }
 
     @Override
