@@ -19,10 +19,12 @@ import { manageableStaffRoles } from '@/features/identity';
 import { useChangeStaffRole } from '@/features/permissions/hooks/useChangeStaffRole';
 import { useRoleChangeImpact } from '@/features/permissions/hooks/useRoleChangeImpact';
 import { MAX_REASON_LENGTH, MIN_REASON_LENGTH } from '@/features/permissions/lib/permissionGrid';
-import { ASSIGNABLE_ROLES, ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, sameRoleSet, staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
+import { ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, sameRoleSet, staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { Notice } from '@/components/Notice';
+import { useRoles } from '@/features/permissions/hooks/useRoles';
+import { DIRECTOR_ROLE, assignableRoles, useRoleLabel } from '@/features/permissions/lib/roleCatalog';
 
 const ACTION_BUTTON = 'min-h-11 md:min-h-8';
 const REASON_ID = 'staff-role-change-reason';
@@ -51,6 +53,7 @@ function PermissionDiffList({ title, permissions, tone }) {
 }
 
 function ConfirmStep({ person, toRoles, grid, impactQuery, reason, onReasonChange, reasonTouched, onReasonBlur, serverError }) {
+  const labelOf = useRoleLabel();
   const impact = impactQuery.data;
   const reasonTooShort = reason.trim().length < MIN_REASON_LENGTH;
   const showReasonError = reasonTouched && reasonTooShort;
@@ -80,7 +83,7 @@ function ConfirmStep({ person, toRoles, grid, impactQuery, reason, onReasonChang
 
   return (
     <div className="flex flex-col gap-4">
-      <ChangesTable rows={buildRoleChangeRows({ fromRoles: person.roles, toRoles, impact, grid })} />
+      <ChangesTable rows={buildRoleChangeRows({ fromRoles: person.roles, toRoles, impact, grid, labelOf })} />
       <div className="flex flex-col">
         <PermissionDiffList tone="gain" title={`Gana ${impact.gainedPermissions.length} ${impact.gainedPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={impact.gainedPermissions} />
         <PermissionDiffList tone="loss" title={`Pierde ${impact.lostPermissions.length} ${impact.lostPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={impact.lostPermissions} />
@@ -141,14 +144,17 @@ function ConfirmStep({ person, toRoles, grid, impactQuery, reason, onReasonChang
 export function ChangeStaffRoleDialog({ person, grid, onClose }) {
   const compact = useMediaQuery('(max-width: 767px)');
   const [step, setStep] = useState('choose');
-  const [toRoles, setToRoles] = useState(() => ASSIGNABLE_ROLES.map((role) => role.id).filter((id) => person.roles.includes(id)));
+  const [toRoles, setToRoles] = useState(() => person.roles.filter((role) => role !== DIRECTOR_ROLE));
+  const rolesQuery = useRoles();
+  const labelOf = useRoleLabel();
   const [reason, setReason] = useState('');
   const [reasonTouched, setReasonTouched] = useState(false);
   const [serverError, setServerError] = useState(null);
   const changeRole = useChangeStaffRole();
   const { usuario } = useAuth();
   const manageable = manageableStaffRoles(usuario?.roles);
-  const roleOptions = ASSIGNABLE_ROLES.map((role) => (manageable.includes(role.id) ? role : { ...role, lockedReason: 'Solo Dirección asigna o quita este rol.' }));
+  const managesAll = usuario?.roles?.includes(DIRECTOR_ROLE);
+  const roleOptions = assignableRoles(rolesQuery.data).map((role) => (managesAll || manageable.includes(role.id) ? role : { ...role, lockedReason: 'Solo Dirección asigna o quita este rol.' }));
   const impactQuery = useRoleChangeImpact({ fromRoles: person.roles, toRoles, personId: person.id, enabled: step === 'confirm' });
   const hasAssignments = (impactQuery.data?.teachingAssignmentCount ?? 0) > 0;
   const reasonTooShort = reason.trim().length < MIN_REASON_LENGTH;
@@ -162,7 +168,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
     setServerError(null);
     try {
       await changeRole.mutateAsync({ personId: person.id, roles: toRoles, reason: reason.trim() });
-      toast.success(`${staffFullName(person)} ahora es ${staffRolesLabel(toRoles)}.`);
+      toast.success(`${staffFullName(person)} ahora es ${staffRolesLabel(toRoles, labelOf)}.`);
       onClose();
     } catch (failure) {
       setServerError(describeMutationFailure(failure));
@@ -224,7 +230,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
         <SheetContent side="bottom" className={cn('max-h-[88vh] overflow-y-auto rounded-t-control p-4')}>
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
-            <SheetDescription>Hoy es {staffRolesLabel(person.roles)}.</SheetDescription>
+            <SheetDescription>Hoy es {staffRolesLabel(person.roles, labelOf)}.</SheetDescription>
           </SheetHeader>
           {body}
           <SheetFooter className="flex-row justify-end gap-2">{actions}</SheetFooter>
@@ -238,7 +244,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-170">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Hoy es {staffRolesLabel(person.roles)}.</DialogDescription>
+          <DialogDescription>Hoy es {staffRolesLabel(person.roles, labelOf)}.</DialogDescription>
         </DialogHeader>
         {body}
         <DialogFooter>{actions}</DialogFooter>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Lock, SearchX, FolderOpen } from 'lucide-react';
+import { Lock, Plus, SearchX, FolderOpen } from 'lucide-react';
 import { toast } from '@/components/ui/toast-store';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { EmptyState } from '@/components/EmptyState';
@@ -28,7 +28,15 @@ import { usePermissionDraft } from '@/features/permissions/hooks/usePermissionDr
 import { useStaffDirectory, useStaffPerson } from '@/features/permissions/hooks/useStaffDirectory';
 import { useSavePermissionChanges } from '@/features/permissions/hooks/useSavePermissionChanges';
 import { peopleByRole } from '@/features/permissions/lib/roleChange';
-import { GRID_FORBIDDEN_CODE, describeChangeCount, grantedByRole, matchesRoleFilters, permissionMatches, rolesPresentIn } from '@/features/permissions/lib/permissionGrid';
+import { GRID_FORBIDDEN_CODE, describeChangeCount, grantedByRole, matchesRoleFilters, permissionMatches } from '@/features/permissions/lib/permissionGrid';
+import { RemoveRoleDialog } from '@/features/permissions/components/RemoveRoleDialog';
+import { RestoreRoleBaseDialog } from '@/features/permissions/components/RestoreRoleBaseDialog';
+import { RoleDifferenceCount, RoleMenu } from '@/features/permissions/components/RoleColumnControls';
+import { RoleFormDialog } from '@/features/permissions/components/RoleFormDialog';
+import { useRoles } from '@/features/permissions/hooks/useRoles';
+import { MANAGE_ROLES_PERMISSION, RoleLabelContext, differencesByRole, gridColumns, labelResolver } from '@/features/permissions/lib/roleCatalog';
+import { useCan } from '@/hooks/useCan';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 const PAGE_TITLE = 'Roles y permisos';
 const PAGE_DESCRIPTION = 'Definí qué puede hacer cada rol en cada módulo. Cada cambio pide un motivo y queda en el registro de auditoría.';
@@ -52,7 +60,7 @@ function PermissionsSkeleton() {
   );
 }
 
-function PermissionsGrid({ catalog, grid }) {
+function PermissionsGrid({ catalog, grid, catalogRoles }) {
   const [query, setQuery] = useState('');
   const [moduleFilter, setModuleFilter] = useState('');
   const [roleFilters, setRoleFilters] = useState({});
@@ -64,6 +72,9 @@ function PermissionsGrid({ catalog, grid }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const personId = searchParams.get('persona');
   const editable = grid.editable !== false;
+  const canManageRoles = useCan(MANAGE_ROLES_PERMISSION) && editable;
+  const compact = useMediaQuery('(max-width: 767px)');
+  const [roleDialog, setRoleDialog] = useState(null);
   const personQuery = useStaffPerson(editable ? personId : null);
   const person = editable && personId ? personQuery.data : null;
   const staffQuery = useStaffDirectory({ enabled: editable });
@@ -74,7 +85,15 @@ function PermissionsGrid({ catalog, grid }) {
   const catalogIndex = useMemo(() => new Map(catalog.modules.flatMap((module) => module.permissions.map((permission) => [permission.code, { ...permission, module: module.module }]))), [catalog]);
   const total = catalogIndex.size;
   const searching = query.trim() !== '';
-  const roles = useMemo(() => rolesPresentIn(grid), [grid]);
+  const roles = useMemo(() => gridColumns(grid, catalogRoles), [grid, catalogRoles]);
+  const differences = useMemo(() => differencesByRole(grid), [grid]);
+  const labelOf = useMemo(() => labelResolver(catalogRoles), [catalogRoles]);
+  const closeRoleDialog = () => setRoleDialog(null);
+  const roleActions = canManageRoles && {
+    onEdit: (role) => setRoleDialog({ type: 'edit', role }),
+    onRestore: (role) => setRoleDialog({ type: 'restore', role }),
+    onRemove: (role) => setRoleDialog({ type: 'remove', role }),
+  };
   const savedGrants = useMemo(() => grantedByRole(grid), [grid]);
   const changeRoleFilter = (roleId, selected) => setRoleFilters((current) => ({ ...current, [roleId]: selected }));
 
@@ -157,6 +176,25 @@ function PermissionsGrid({ catalog, grid }) {
       {changedPersonRoles.map((role) => (
         <AffectedPeopleNotice key={role} roleId={role} people={staffByRole.get(role) ?? []} />
       ))}
+      {canManageRoles && (
+        <div className="flex justify-end">
+          <Button type="button" variant="primary" className="min-h-11 md:min-h-8" onClick={() => setRoleDialog({ type: 'create' })}>
+            <Plus className="size-4" aria-hidden="true" />
+            Nuevo rol
+          </Button>
+        </div>
+      )}
+      {compact && (
+        <ul className="flex flex-col divide-y divide-border rounded-card border border-border px-3" aria-label="Roles">
+          {roles.map((role) => (
+            <li key={role.id} className="flex min-h-11 items-center gap-2 text-size-13 font-semibold text-ink">
+              <span className="flex-1">{role.label}</span>
+              <RoleDifferenceCount role={role} />
+              {roleActions && <RoleMenu role={role} {...roleActions} />}
+            </li>
+          ))}
+        </ul>
+      )}
       <PermissionToolbar
         modules={catalog.modules}
         query={query}
@@ -171,7 +209,7 @@ function PermissionsGrid({ catalog, grid }) {
         roleFilters={roleFilters}
         onRoleFilterChange={changeRoleFilter}
       />
-      <Card className="overflow-clip p-0" style={{ '--role-count': roles.length }} role="region" aria-label="Permisos por módulo y rol">
+      <Card className={cn('overflow-clip p-0', roles.length > 6 && 'overflow-x-auto')} style={{ '--role-count': roles.length }} role="region" aria-label="Permisos por módulo y rol">
         <div className={`hidden border-b border-border bg-table-head text-size-12 font-bold text-ink-soft ${GRID_COLUMNS}`}>
           <div className="px-4 py-2.5">Módulo y permiso</div>
           {roles.map((role) => (
@@ -179,6 +217,8 @@ function PermissionsGrid({ catalog, grid }) {
               <span className="flex flex-col items-center gap-0.5">
                 {role.label}
                 <RolePermissionFilter role={role} selected={roleFilters[role.id]} onChange={(value) => changeRoleFilter(role.id, value)} />
+                {!compact && <RoleDifferenceCount role={role} />}
+                {!compact && roleActions && <RoleMenu role={role} {...roleActions} />}
               </span>
               {person?.roles.includes(role.id) && <StatusPill tone="accent" className="mt-1 block">Su rol</StatusPill>}
             </div>
@@ -196,6 +236,7 @@ function PermissionsGrid({ catalog, grid }) {
               onToggleOpen={() => toggleOpen(module.module)}
               draft={draft}
               personRoles={person?.roles}
+              differences={differences}
             />
           ))
         ) : (
@@ -216,7 +257,7 @@ function PermissionsGrid({ catalog, grid }) {
   );
 
   return (
-    <>
+    <RoleLabelContext.Provider value={labelOf}>
       <TooltipProvider>
       {editable ? (
         <Tabs value={tab} onValueChange={setTab} className="gap-4">
@@ -251,15 +292,32 @@ function PermissionsGrid({ catalog, grid }) {
         />
       )}
       {editable && roleChangeTarget && <ChangeStaffRoleDialog person={roleChangeTarget} grid={grid} onClose={() => setRoleChangeTarget(null)} />}
-    </>
+      {canManageRoles && (roleDialog?.type === 'create' || roleDialog?.type === 'edit') && (
+        <RoleFormDialog role={roleDialog.role} roles={roles} catalog={catalog} grid={grid} onClose={closeRoleDialog} />
+      )}
+      {canManageRoles && roleDialog?.type === 'remove' && (
+        <RemoveRoleDialog
+          role={roleDialog.role}
+          onClose={closeRoleDialog}
+          onViewPeople={() => {
+            closeRoleDialog();
+            setTab('person');
+          }}
+        />
+      )}
+      {canManageRoles && roleDialog?.type === 'restore' && (
+        <RestoreRoleBaseDialog role={roleDialog.role} differences={differences.get(roleDialog.role.id)} catalogIndex={catalogIndex} onClose={closeRoleDialog} />
+      )}
+    </RoleLabelContext.Provider>
   );
 }
 
 export function PermissionsPage() {
   const catalogQuery = usePermissionCatalog();
   const gridQuery = usePermissionGridData();
-  const error = catalogQuery.error ?? gridQuery.error;
-  const loading = catalogQuery.isLoading || gridQuery.isLoading;
+  const rolesQuery = useRoles();
+  const error = catalogQuery.error ?? gridQuery.error ?? rolesQuery.error;
+  const loading = catalogQuery.isLoading || gridQuery.isLoading || rolesQuery.isLoading;
 
   let body;
   if (error?.status === 403) {
@@ -287,6 +345,7 @@ export function PermissionsPage() {
         onRetry={() => {
           catalogQuery.refetch();
           gridQuery.refetch();
+          rolesQuery.refetch();
         }}
       />
     );
@@ -297,7 +356,7 @@ export function PermissionsPage() {
       </Card>
     );
   } else {
-    body = <PermissionsGrid catalog={catalogQuery.data} grid={gridQuery.data} />;
+    body = <PermissionsGrid catalog={catalogQuery.data} grid={gridQuery.data} catalogRoles={rolesQuery.data} />;
   }
 
   return (
