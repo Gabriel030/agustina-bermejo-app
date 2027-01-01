@@ -1,1 +1,0 @@
-H2-notification-topics | notification/domain/NotificationTopic.java | new RoleRecipient("ADMINISTRATIVO") | un rol nuevo no recibe avisos: los destinatarios son nombres de rol fijos

@@ -45,11 +45,6 @@ public class PersonRecipientFinder {
     }
 
     @Transactional(readOnly = true)
-    public List<Person> findByExactRoleName(String roleName) {
-        return findByRoleName(roleName);
-    }
-
-    @Transactional(readOnly = true)
     public List<Person> findByPermission(String permission) {
         PermissionSnapshot snapshot = permissionSnapshotCache.current();
         List<String> grantedRoleNames = snapshot.permissionsByRole().keySet().stream()

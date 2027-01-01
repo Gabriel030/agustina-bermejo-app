@@ -1,7 +1,7 @@
 package com.red_escuela.backend.notification.specialist;
 
 import com.red_escuela.backend.identity.events.PreceptorWithdrawnEvent;
-import com.red_escuela.backend.notification.domain.ActiveStaffRolesRecipient;
+import com.red_escuela.backend.notification.domain.ActivePermissionRecipient;
 import com.red_escuela.backend.notification.domain.ClosureNotification;
 import com.red_escuela.backend.notification.entity.NotificationType;
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
@@ -29,7 +29,7 @@ public class PreceptorWithdrawnNotificationListener {
         effectGuard.runEffectOnce(event, NOTIFY_PRECEPTOR_WITHDRAWN_HANDLER,
                 () -> eventPublisher.publishEvent(new ClosureNotification(NotificationType.PRECEPTOR_WITHDRAWN,
                         messageOf(event),
-                        List.of(new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO", "SUBDIRECTOR")),
+                        List.of(new ActivePermissionRecipient("notice.preceptor_withdrawn")),
                         PERSON_ENTITY_TYPE, event.personId())));
     }
 
