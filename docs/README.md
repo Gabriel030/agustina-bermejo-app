@@ -99,6 +99,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [p2391-datos-bancarios-y-qr.md](specs/p2391-datos-bancarios-y-qr.md) | Pedido #2391: datos bancarios y QR para pagos; el backend y la vista del alumno ya existen, faltan pantalla de carga, validación e historial (spec corta, sin código) | borrador |
 | [e44-reglas-comerciales-de-cobro.md](specs/e44-reglas-comerciales-de-cobro.md) | E44: reglas comerciales de cobro (spec, el simulador ya existe) | borrador |
 | [e70-roles-dinamicos.md](specs/e70-roles-dinamicos.md) | E70: roles dinámicos: roles, rasgos y permisos en base de datos (dinero incluido), reemplazo de los usos de nombres de rol en backend y front, migración de los roles fijos a filas, varios roles por persona y plan de rebanadas mergeables (spec, sin código, sin mockup) | borrador |
+| [E70-B permisos por persona](specs/e70b-permisos-por-persona.md) | E70-B: estado, enmienda de permisos por persona y lo que falta de E70 | borrador |
 | [p2392-reportes-financieros-exportables.md](specs/p2392-reportes-financieros-exportables.md) | Pedido #2392: reportes financieros exportables (paneles del tablero, proyección, libro de cobranzas y facturación emitida) sobre el exportador común (spec corta, sin código) | borrador |
 | [e48-centro-de-configuracion.md](specs/e48-centro-de-configuracion.md) | E48: centro de configuración del instituto por áreas (spec) | borrador |
 | [e78-web-publica-plan.md](specs/e78-web-publica-plan.md) | E78: sitio público, plan de implementación (spec, sin código) | borrador |
