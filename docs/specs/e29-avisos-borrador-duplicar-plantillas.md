@@ -54,7 +54,7 @@ Sumar un valor al enum de respuesta puede hacer que `scripts/contract-diff.sh` l
 
 Sin permisos nuevos: publicar y plantillas usan `announcement.create`; cancelar el envío usa `announcement.update`. Siempre se exige ser docente actual de la comisión.
 
-Base de datos: `status` es `varchar(16)`, pero el check `announcement_status_enum` solo admite `SCHEDULED` y `SENT`, así que R2 lleva una migración para sumar `DRAFT` (V794). Las plantillas suman tabla (número con `scripts/next-migration.sh`).
+Base de datos: `status` es `varchar(16)`, pero el check `announcement_status_enum` solo admite `SCHEDULED` y `SENT`, así que R2 lleva una migración para sumar `DRAFT` (V809). Las plantillas suman tabla (número con `scripts/next-migration.sh`).
 
 ## 4. Rebanadas
 
