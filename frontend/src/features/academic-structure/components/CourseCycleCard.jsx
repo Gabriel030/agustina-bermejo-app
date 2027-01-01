@@ -16,9 +16,10 @@ import { SectionPendingScheduleNotice } from '@/features/academic-structure/comp
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { useCicloSecciones, useCiclos } from '@/features/academic-structure/hooks/useCiclos';
-import { COURSE_OPENER_ROLES } from '@/features/academic-structure/lib/courseOpening';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useCanDoAction } from '@/hooks/useCanDoAction';
+import { isScreenGranted } from '@/routes/permissionGating';
 
 const CYCLE_STATUS = {
   DRAFT: { label: 'En construcción', tone: 'neutral' },
@@ -31,8 +32,6 @@ const DAY_LABELS = {
   MONDAY: 'Lunes', TUESDAY: 'Martes', WEDNESDAY: 'Miércoles',
   THURSDAY: 'Jueves', FRIDAY: 'Viernes', SATURDAY: 'Sábado', SUNDAY: 'Domingo',
 };
-const PRECEPTOR_MANAGER_ROLES = ['director', 'administrativo', 'subdirector'];
-const ENROLLED_ROLES = ['director', 'preceptor'];
 const TITLE = 'Comisión';
 const formatTime = (time) => time?.slice(0, 5) ?? '—';
 const lockPropsFor = (locked) => (locked ? { disabled: true, 'aria-describedby': EDIT_LOCK_HINT_ID } : {});
@@ -46,8 +45,12 @@ function Fact({ label, children }) {
   );
 }
 
+const ENROLLED_SCREEN = 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/inscriptos';
+
 function CycleSection({ cycle, locked }) {
   const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
+  const canManagePreceptors = useCanDoAction('managePreceptors');
   const { data: sections, isLoading, isError, error, refetch } = useCicloSecciones(cycle.id);
   const [editingPreceptors, setEditingPreceptors] = useState(false);
   const editButton = useRef(null);
@@ -65,7 +68,6 @@ function CycleSection({ cycle, locked }) {
 
   const preceptors = section.preceptors ?? [];
   const slot = section.slots?.[0];
-  const canManagePreceptors = PRECEPTOR_MANAGER_ROLES.includes(roleBase);
   const showEditor = editingPreceptors && canManagePreceptors && !locked;
   const lockProps = lockPropsFor(locked);
   const enrolledLink = `/oferta-academica/ciclos/${cycle.id}/comisiones/${section.id}/inscriptos`;
@@ -100,7 +102,7 @@ function CycleSection({ cycle, locked }) {
         <SectionPreceptorsEditor section={section} cycleId={cycle.id} sectionKind="course-sections" onClose={closePreceptorsEditor} />
       )}
       <div className="flex flex-wrap gap-2 empty:hidden">
-        {ENROLLED_ROLES.includes(roleBase) && (locked ? (
+        {isScreenGranted(roleBase, ENROLLED_SCREEN, permissionCodes) && (locked ? (
           <Button variant="outline" size="sm" {...lockProps}>
             <ClipboardList className="mr-1.5 h-3.5 w-3.5" />
             Inscriptos
@@ -132,14 +134,12 @@ function CycleSection({ cycle, locked }) {
 }
 
 export function CourseCycleCard({ courseId, cycleId, locked }) {
-  const { roleBase } = useActiveRole();
   const { data: cycles, isLoading, isError, error, refetch } = useCiclos({ courseId });
   const cycle = cycles?.find((candidate) => String(candidate.id) === String(cycleId));
   const lockProps = lockPropsFor(locked);
-  const { permissionCodes } = useMyPermissions();
   const [editing, setEditing] = useState(false);
-  const canEdit = !!cycle && cycle.status !== 'CLOSED' && COURSE_OPENER_ROLES.includes(roleBase)
-    && !!permissionCodes?.has('academicstructure.manage_offering_cycle');
+  const canOpenCourse = useCanDoAction('openCourse');
+  const canEdit = !!cycle && cycle.status !== 'CLOSED' && canOpenCourse;
 
   if (editing && cycle && !locked) {
     return <CourseEditionEditor cycle={cycle} onClose={() => setEditing(false)} />;
@@ -166,8 +166,8 @@ export function CourseCycleCard({ courseId, cycleId, locked }) {
               <div className="mt-0.5 text-size-12 text-ink-faint">Creado por {cycle.createdByName}</div>
             </div>
             <div className="flex flex-wrap gap-2">
-              {COURSE_OPENER_ROLES.includes(roleBase) && <ResumeCycleButton cycle={cycle} {...lockProps} />}
-              {COURSE_OPENER_ROLES.includes(roleBase) && !!permissionCodes?.has('academicstructure.manage_offering_cycle') && !locked && (
+              {canOpenCourse && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+              {canOpenCourse && !locked && (
                 <CourseEditionMoreActions courseId={courseId} cycle={cycle} />
               )}
               {canEdit && (

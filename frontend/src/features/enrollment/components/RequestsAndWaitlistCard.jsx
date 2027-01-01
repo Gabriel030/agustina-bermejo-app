@@ -12,8 +12,9 @@ import { usePendingCourseWithdrawalRequests } from '@/features/enrollment/hooks/
 import { useCiclos } from '@/features/academic-structure/hooks/useCiclos';
 import { useProgramWaitlistSummary, useWaitlists, WAITLIST_FULL_LIST_SIZE } from '@/features/enrollment/hooks/useWaitlists';
 import { WAITLIST_BASE_SLUG, waitlistPath } from '@/features/enrollment/lib/waitlist';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { isScreenGranted } from '@/routes/permissionGating';
 
-const APPLICATION_ROLES = ['administrativo', 'preceptor', 'subdirector'];
 const ROW_LIMIT = 5;
 const LINK_CLASS = 'inline-flex min-h-11 items-center text-size-13 font-semibold text-primary underline';
 
@@ -159,7 +160,8 @@ function ProgramSection({ programId, showApplications, showWaitlist }) {
   const { roleBase } = useActiveRole();
   const applications = usePendingApplications({ enabled: showApplications });
   const waitlist = useProgramWaitlistSummary(programId, { enabled: showWaitlist });
-  const linksApplications = APPLICATION_ROLES.includes(roleBase);
+  const { permissionCodes } = useMyPermissions();
+  const linksApplications = isScreenGranted(roleBase, 'solicitudes-de-ingreso', permissionCodes);
   const requests = (applications.data ?? []).filter((application) => String(application.programId) === String(programId));
 
   return (
