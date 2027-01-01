@@ -72,7 +72,8 @@ public class CourseEnrollmentFinder {
                 .map(start -> lastBillingMonth(start, enrollment.getCourse().getDurationMonths()).atEndOfMonth());
         return Stream.concat(edition.map(CourseEditionDatesView::endDate).stream(), lastBillingDay.stream())
                 .max(Comparator.naturalOrder())
-                .orElseGet(() -> Optional.ofNullable(enrollment.getCourse().getTerm().getEndDate()).map(LocalDateTime::toLocalDate).orElse(null));
+                .orElseGet(() -> courseCatalogFinder.findEffectiveEditionDates(enrollment.getAcademicOfferingCycleId())
+                        .map(CourseEditionDatesView::endDate).orElse(null));
     }
 
     private static YearMonth monthOf(LocalDateTime date) {

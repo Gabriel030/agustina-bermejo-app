@@ -84,7 +84,7 @@ class WaitlistExpiryRefundReviewIT extends AbstractIntegrationTest {
     void expiringTheWaitlistOnlyAsksTheDirectorForACreditNote() {
         Invoice admission = paidAdmissionInvoice(BANK_TRANSFER_DETAILS);
 
-        waitlistExpiration.expire(enrollment.getCourse().getId());
+        waitlistExpiration.expire(enrollment.getAcademicOfferingCycleId());
 
         assertThat(enrollmentStatus()).isEqualTo("WAITLIST_EXPIRED");
         assertThat(requestsOn(admission)).containsExactly("ISSUE_CREDIT_NOTE:PENDING");
@@ -99,7 +99,7 @@ class WaitlistExpiryRefundReviewIT extends AbstractIntegrationTest {
     @Tag("D-533")
     void approvingTheCreditNoteLeavesAPendingRefundOrderAndMovesNoMoney() {
         Invoice admission = paidAdmissionInvoice(BANK_TRANSFER_DETAILS);
-        waitlistExpiration.expire(enrollment.getCourse().getId());
+        waitlistExpiration.expire(enrollment.getAcademicOfferingCycleId());
 
         approveThePendingRequestOn(admission);
 
@@ -125,7 +125,7 @@ class WaitlistExpiryRefundReviewIT extends AbstractIntegrationTest {
     @Tag("D-264")
     void aCashPaymentHasNoRefundDestinationSoTheCreditStaysAsBalanceUntilSomeoneRequestsTheRefund() {
         Invoice admission = paidAdmissionInvoice(null);
-        waitlistExpiration.expire(enrollment.getCourse().getId());
+        waitlistExpiration.expire(enrollment.getAcademicOfferingCycleId());
 
         approveThePendingRequestOn(admission);
 
@@ -152,7 +152,7 @@ class WaitlistExpiryRefundReviewIT extends AbstractIntegrationTest {
                 .pending().build();
         jdbc.update("update invoice set issuing_reason = 'COURSE_ADMISSION' where id = ?", unpaid.getId());
 
-        waitlistExpiration.expire(enrollment.getCourse().getId());
+        waitlistExpiration.expire(enrollment.getAcademicOfferingCycleId());
 
         assertThat(enrollmentStatus()).isEqualTo("WAITLIST_EXPIRED");
         assertThat(requestsOn(unpaid)).isEmpty();
@@ -164,7 +164,7 @@ class WaitlistExpiryRefundReviewIT extends AbstractIntegrationTest {
         Invoice admission = paidAdmissionInvoice(BANK_TRANSFER_DETAILS);
         switchBillingTo("MIRROR");
 
-        waitlistExpiration.expire(enrollment.getCourse().getId());
+        waitlistExpiration.expire(enrollment.getAcademicOfferingCycleId());
 
         assertThat(enrollmentStatus()).isEqualTo("WAITLIST_EXPIRED");
         assertThat(requestsOn(admission)).isEmpty();

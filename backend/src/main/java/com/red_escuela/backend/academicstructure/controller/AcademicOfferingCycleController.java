@@ -1,5 +1,7 @@
 package com.red_escuela.backend.academicstructure.controller;
 
+import com.red_escuela.backend.academicstructure.dto.CloseCourseRegistrationRequest;
+import com.red_escuela.backend.academicstructure.usecase.cycle.CloseCourseRegistrationUseCase;
 import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest;
@@ -67,6 +69,7 @@ public class AcademicOfferingCycleController {
     private final ChangeCoursePeriodUseCase changeCoursePeriod;
     private final ChangeCourseEditionSettingsUseCase changeCourseEditionSettings;
     private final ReplaceDraftSectionScheduleUseCase replaceDraftSectionSchedule;
+    private final CloseCourseRegistrationUseCase closeRegistration;
 
     public AcademicOfferingCycleController(
             CreateAcademicOfferingCycleUseCase createCycle,
@@ -85,7 +88,8 @@ public class AcademicOfferingCycleController {
             DeleteAcademicOfferingCycleUseCase deleteCycle,
             ChangeCoursePeriodUseCase changeCoursePeriod,
             ChangeCourseEditionSettingsUseCase changeCourseEditionSettings,
-            ReplaceDraftSectionScheduleUseCase replaceDraftSectionSchedule
+            ReplaceDraftSectionScheduleUseCase replaceDraftSectionSchedule,
+            CloseCourseRegistrationUseCase closeRegistration
     ) {
         this.createCycle = createCycle;
         this.listCycles = listCycles;
@@ -104,6 +108,7 @@ public class AcademicOfferingCycleController {
         this.changeCoursePeriod = changeCoursePeriod;
         this.changeCourseEditionSettings = changeCourseEditionSettings;
         this.replaceDraftSectionSchedule = replaceDraftSectionSchedule;
+        this.closeRegistration = closeRegistration;
     }
 
     @PostMapping("/academic-offering-cycles")
@@ -129,6 +134,12 @@ public class AcademicOfferingCycleController {
     @RequiresPermission(code = "academicstructure.manage_offering_cycle")
     public AcademicOfferingCycleResponse changeCourseSettings(@PathVariable Long id, @Valid @RequestBody UpdateCourseEditionRequest request) {
         return changeCourseEditionSettings.changeCourseEditionSettings(id, request);
+    }
+
+    @PostMapping("/academic-offering-cycles/{id}/close-registration")
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
+    public AcademicOfferingCycleResponse closeCourseRegistration(@PathVariable Long id, @Valid @RequestBody CloseCourseRegistrationRequest request) {
+        return closeRegistration.closeCourseRegistration(id, request.reason());
     }
 
     @PutMapping("/course-sections/{id}/schedule")

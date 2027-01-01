@@ -506,6 +506,7 @@
     "graduation.reject_request",
     "graduation.review_imported_certificate",
     "graduation.verify_debt",
+    "identity.assign_roles",
     "identity.change_staff_role",
     "identity.create_staff",
     "identity.export_personal_data",

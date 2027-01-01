@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { needsPermissions } from '@/routes/permissionGating';
 import { PrimerosPasosContext } from '@/features/onboarding/primerosPasosContext';
 import { PrimerosPasosDialog } from '@/features/onboarding/components/PrimerosPasosDialog';
 import { usePrimerosPasosState } from '@/features/onboarding/hooks/usePrimerosPasosState';
 import { useSetupStatus } from '@/features/onboarding/hooks/useSetupStatus';
-import { AUTO_OPEN_ROLES, canSeePrimerosPasos, progressOf } from '@/features/onboarding/lib/setupSteps';
+import { autoOpensPrimerosPasos, canSeePrimerosPasos, progressOf } from '@/features/onboarding/lib/setupSteps';
 
 const SESSION_FLAG = 'primeros-pasos.shown';
 
@@ -12,8 +14,8 @@ function wasShownThisSession() {
   return sessionStorage.getItem(SESSION_FLAG) === '1';
 }
 
-function useAutoOpen(role, openDialog) {
-  const autoOpens = AUTO_OPEN_ROLES.includes(role) && !wasShownThisSession();
+function useAutoOpen(permissionCodes, openDialog) {
+  const autoOpens = autoOpensPrimerosPasos(permissionCodes) && !wasShownThisSession();
   const status = useSetupStatus({ enabled: autoOpens });
   const saved = usePrimerosPasosState({ enabled: autoOpens });
   const hasPendingSteps = status.data ? progressOf(status.data.steps).percent < 100 : false;
@@ -31,8 +33,9 @@ export function PrimerosPasosProvider({ children }) {
   const { roleBase } = useActiveRole();
   const [isOpen, setIsOpen] = useState(false);
   const openDialog = useCallback(() => setIsOpen(true), []);
-  const canOpen = canSeePrimerosPasos(roleBase);
-  useAutoOpen(roleBase, openDialog);
+  const { permissionCodes } = useMyPermissions({ enabled: needsPermissions(roleBase) });
+  const canOpen = canSeePrimerosPasos(permissionCodes);
+  useAutoOpen(permissionCodes, openDialog);
   const value = useMemo(() => ({ canOpen, isOpen, open: openDialog }), [canOpen, isOpen, openDialog]);
 
   return (

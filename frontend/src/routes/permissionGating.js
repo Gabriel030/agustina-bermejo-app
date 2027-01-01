@@ -30,3 +30,7 @@ export function isScreenGranted(role, slug, permissionCodes) {
 export function allScreenPermissionCodes() {
   return [...new Set(ROLE_ROUTES.flatMap(codesOf))].sort();
 }
+
+export function screensGrantedBy(permissionCodes) {
+  return [...new Set(ROLE_ROUTES.filter((route) => codesOf(route).some((code) => permissionCodes?.has(code))).map((route) => route.path))];
+}

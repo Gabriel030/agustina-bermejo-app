@@ -65,5 +65,6 @@ public enum AuditEntityType {
     COURSE_SUBJECT,
     PROGRAM_SECTION,
     COURSE_SECTION,
-    PROGRAM
+    PROGRAM,
+    ACADEMIC_OFFERING_CYCLE
 }

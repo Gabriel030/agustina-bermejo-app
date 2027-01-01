@@ -4,6 +4,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { setupStatusCompleteHandler, setupStatusHalfwayHandler } from '@/test/mocks/onboardingHandlers';
 import { PrimerosPasosPrompt } from '@/features/onboarding/components/PrimerosPasosPrompt';
+import { seededPermissionsHandler } from '@/test/mocks/seededPermissionsHandler';
 
 let currentUser;
 
@@ -13,6 +14,7 @@ vi.mock('@/context/AuthContext', () => ({
 
 function renderPrompt(role) {
   currentUser = { id: 7, nombre: 'Ana', apellido: 'Pérez', roles: [role] };
+  server.use(seededPermissionsHandler(role));
   renderWithProviders(<PrimerosPasosPrompt fallback={<p>Todo al día</p>} />, { route: `/${role.toLowerCase()}/inicio` });
 }
 

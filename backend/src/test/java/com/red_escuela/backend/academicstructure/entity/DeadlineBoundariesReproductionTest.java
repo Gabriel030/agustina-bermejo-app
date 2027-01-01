@@ -15,16 +15,14 @@ class DeadlineBoundariesReproductionTest {
 
     @Test
     void courseWaitlistIsStillValidOnTheAnnouncedDeadlineDay() {
-        Term term = new Term();
-        term.setStartDate(LocalDateTime.of(2027, 3, 1, 0, 0));
+        LocalDate editionStart = LocalDate.of(2027, 3, 1);
         Course course = new Course();
-        course.setTerm(term);
         course.setWaitlistDeadlineOffsetDays(3);
-        LocalDate announcedDeadline = course.waitlistDeadline();
+        LocalDate announcedDeadline = course.waitlistDeadlineFor(editionStart).orElseThrow();
 
         assertThat(announcedDeadline).isEqualTo(LocalDate.of(2027, 3, 4));
-        assertThat(course.waitlistDeadlineHasPassed(announcedDeadline)).isFalse();
-        assertThat(course.waitlistDeadlineHasPassed(announcedDeadline.plusDays(1))).isTrue();
+        assertThat(course.waitlistDeadlineHasPassed(editionStart, null, announcedDeadline)).isFalse();
+        assertThat(course.waitlistDeadlineHasPassed(editionStart, null, announcedDeadline.plusDays(1))).isTrue();
     }
 
     @Test

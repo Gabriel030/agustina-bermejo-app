@@ -1,10 +1,3 @@
-export const STAFF_ROLE_LABELS = {
-  DOCENTE: 'Docente',
-  PRECEPTOR: 'Preceptor',
-  ADMINISTRATIVO: 'Administrativo',
-  SUBDIRECTOR: 'Subdirector',
-};
-
 const TEACHING_SIDE_ROLES = ['DOCENTE', 'PRECEPTOR'];
 
 const MANAGEABLE_STAFF_ROLES_BY_ACTOR = {

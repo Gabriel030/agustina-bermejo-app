@@ -48,8 +48,12 @@ public class WaitlistExpiryReminder {
     }
 
     public List<Long> findCourseEnrollmentIdsToRemind(LocalDate today) {
-        List<Long> courseIds = courseCatalogFinder.findCourseIdsWithWaitlistDeadlineBetween(today, today.plusDays(DAYS_BEFORE_EXPIRY));
-        return courseIds.isEmpty() ? List.of() : courseRepository.findWaitlistedIdsToRemind(courseIds, EnrollmentStatus.WAITLISTED);
+        List<Long> editionIds = courseRepository.findEditionIdsWithWaitlist(EnrollmentStatus.WAITLISTED).stream()
+                .filter(editionId -> courseCatalogFinder.findEditionWaitlistDeadline(editionId)
+                        .filter(deadline -> deadline.isAfter(today) && !deadline.isAfter(today.plusDays(DAYS_BEFORE_EXPIRY)))
+                        .isPresent())
+                .toList();
+        return editionIds.isEmpty() ? List.of() : courseRepository.findWaitlistedIdsToRemind(editionIds, EnrollmentStatus.WAITLISTED);
     }
 
     @Transactional
@@ -87,6 +91,7 @@ public class WaitlistExpiryReminder {
         enrollment.setWaitlistExpiryRemindedAt(now);
         courseRepository.save(enrollment);
         eventPublisher.publishEvent(WaitlistExpiryReminderEvent.of(enrollment.getId(), enrollment.getStudent().getPerson().getId(),
-                enrollment.getCourse().getName(), enrollment.getCourse().waitlistDeadline()));
+                enrollment.getCourse().getName(),
+                courseCatalogFinder.findEditionWaitlistDeadline(enrollment.getAcademicOfferingCycleId()).orElse(null)));
     }
 }

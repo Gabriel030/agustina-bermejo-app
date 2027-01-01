@@ -49,7 +49,7 @@ function Field({ label, children }) {
   );
 }
 
-export function CourseOpeningForm({ courseId, coursePath }) {
+export function CourseOpeningForm({ courseId, coursePath, initial }) {
   const navigate = useNavigate();
   const location = useLocation();
   const screenLink = useScreenLink();
@@ -61,8 +61,8 @@ export function CourseOpeningForm({ courseId, coursePath }) {
   const classrooms = useClassrooms();
   const instructors = useInstructores();
   const preceptors = usePreceptors();
-  const [values, setValues] = useState({ termId: '', name: '', ...EMPTY_COURSE_EDITION });
-  const [drafts, setDrafts] = useState({});
+  const [values, setValues] = useState({ termId: '', name: '', ...EMPTY_COURSE_EDITION, ...initial?.values });
+  const [drafts, setDrafts] = useState(() => initial?.drafts ?? {});
   const [regime, setRegime] = useState(EMPTY_ATTENDANCE_REGIME);
   const [reviewing, setReviewing] = useState(false);
   const [createdCycleId, setCreatedCycleId] = useState(null);

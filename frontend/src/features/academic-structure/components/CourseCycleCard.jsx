@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { CourseEditionEditor } from '@/features/academic-structure/components/CourseEditionEditor';
+import { CourseEditionMoreActions } from '@/features/academic-structure/components/CourseEditionMoreActions';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { FichaCard } from '@/features/academic-structure/components/OfferingFicha';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
@@ -188,6 +189,9 @@ export function CourseCycleCard({ courseId, cycleId, locked }) {
             </div>
             <div className="flex flex-wrap gap-2">
               {COURSE_OPENER_ROLES.includes(roleBase) && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+              {COURSE_OPENER_ROLES.includes(roleBase) && !!permissionCodes?.has('academicstructure.manage_offering_cycle') && !locked && (
+                <CourseEditionMoreActions courseId={courseId} cycle={cycle} />
+              )}
               {canEdit && (
                 <Button variant="primary" size="sm" className="min-h-11" onClick={() => setEditing(true)} {...lockProps}>
                   <Pencil className="mr-1.5 h-3.5 w-3.5" />
