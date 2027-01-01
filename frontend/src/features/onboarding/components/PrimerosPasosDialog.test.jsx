@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { setupStatusHalfwayHandler, setupStatusCompleteHandler, uiState } from '@/test/mocks/onboardingHandlers';
+import { seededPermissionsHandler } from '@/test/mocks/seededPermissionsHandler';
 import { PrimerosPasosDialog } from '@/features/onboarding/components/PrimerosPasosDialog';
 
 let currentUser;
@@ -16,6 +17,7 @@ vi.mock('@/context/AuthContext', () => ({
 function renderDialog(role = 'ADMINISTRATIVO') {
   currentUser = { id: 7, nombre: 'Ana', apellido: 'Pérez', roles: [role] };
   const onOpenChange = vi.fn();
+  server.use(seededPermissionsHandler(role));
   renderWithProviders(<PrimerosPasosDialog open onOpenChange={onOpenChange} />, { route: `/${role.toLowerCase()}/inicio` });
   return { user: userEvent.setup(), onOpenChange };
 }

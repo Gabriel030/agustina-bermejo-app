@@ -1,15 +1,15 @@
 import { Card } from '@/components/Card';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/ProgressBar';
-import { useActiveRole } from '@/hooks/useActiveRole';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { usePrimerosPasos } from '@/features/onboarding/primerosPasosContext';
 import { useSetupStatus } from '@/features/onboarding/hooks/useSetupStatus';
-import { AUTO_OPEN_ROLES, progressOf } from '@/features/onboarding/lib/setupSteps';
+import { autoOpensPrimerosPasos, progressOf } from '@/features/onboarding/lib/setupSteps';
 
 export function PrimerosPasosPrompt({ fallback }) {
-  const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
   const { open } = usePrimerosPasos();
-  const guided = AUTO_OPEN_ROLES.includes(roleBase);
+  const guided = autoOpensPrimerosPasos(permissionCodes);
   const status = useSetupStatus({ enabled: guided });
   const progress = status.data ? progressOf(status.data.steps) : null;
   if (!guided || !progress || progress.percent === 100) return fallback;

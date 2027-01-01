@@ -49,9 +49,14 @@ export function isVisibleStatus(task, includeDrafts) {
   return includeDrafts || task.status === 'publicado';
 }
 
-export function tasksForRole(tasks, roleBase, showAllRoles) {
+export function isTaskForRole(task, roleBase, grantedScreens = []) {
+  if (Object.hasOwn(HELP_ROLE_LABELS, roleBase)) return task.roles.includes(roleBase);
+  return task.screens.some((screen) => grantedScreens.includes(screen));
+}
+
+export function tasksForRole(tasks, roleBase, showAllRoles, grantedScreens = []) {
   if (showAllRoles) return tasks;
-  return tasks.filter((task) => task.roles.includes(roleBase));
+  return tasks.filter((task) => isTaskForRole(task, roleBase, grantedScreens));
 }
 
 export function browsableTasks(tasks) {
