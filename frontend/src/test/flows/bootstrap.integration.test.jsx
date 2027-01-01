@@ -16,12 +16,14 @@ const API = 'http://localhost:8080';
 
 function trackRequests() {
   const calls = [];
-  const listener = ({ request }) => {
-    const url = new URL(request.url);
-    calls.push({ method: request.method, path: url.pathname, at: calls.length });
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input, API);
+    const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    calls.push({ method, path: url.pathname, at: calls.length });
+    return originalFetch(input, init);
   };
-  server.events.on('request:start', listener);
-  return { calls, stop: () => server.events.removeListener('request:start', listener) };
+  return { calls, stop: () => { globalThis.fetch = originalFetch; } };
 }
 
 const countOf = (calls, method, path) => calls.filter((call) => call.method === method && call.path === path).length;
