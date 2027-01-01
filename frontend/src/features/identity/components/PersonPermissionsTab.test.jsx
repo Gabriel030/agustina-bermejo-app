@@ -14,6 +14,7 @@ const API = 'http://localhost:8080';
 function useScenario(myCodes) {
   const calls = [];
   server.use(
+    http.get(`${API}/staff/1`, () => HttpResponse.json({ id: 1, nombre: 'Marta', apellido: 'Ruiz', roles: ['DIRECTOR'], status: 'ACTIVE' })),
     http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: myCodes })),
     http.get(`${API}/staff/:id/permissions`, () =>
       HttpResponse.json({
@@ -61,7 +62,7 @@ function useScenario(myCodes) {
 const MANAGER = ['identity.manage_person_permissions', 'announcement.create', 'announcement.delete', 'billing.payment.revoke'];
 
 function mount() {
-  return renderWithProviders(<PersonPermissionsTab personId="89" roles={['PRECEPTOR']} status="ACTIVE" />);
+  return renderWithProviders(<PersonPermissionsTab person={{ id: 89, nombre: 'Ana', apellido: 'Pérez', roles: ['PRECEPTOR'], status: 'ACTIVE' }} />);
 }
 
 async function openAnnouncements(user) {
@@ -165,5 +166,51 @@ describe('PersonPermissionsTab', () => {
 
     expect(screen.getByRole('switch', { name: 'Crear avisos' })).toBeDisabled();
     expect(screen.getAllByText('Solo el ADMIN puede cambiar los permisos de una persona.').length).toBeGreaterThan(0);
+  });
+
+  it('saysWhoGrantedAnExtension', async () => {
+    useScenario(MANAGER);
+    server.use(http.get(`${API}/staff/1`, () => HttpResponse.json({ id: 1, nombre: 'Carla', apellido: 'Gómez', roles: ['DIRECTOR'], status: 'ACTIVE' })));
+    const user = userEvent.setup();
+    mount();
+    await openAnnouncements(user);
+
+    expect(await screen.findByText('Otorgado por Carla Gómez')).toBeInTheDocument();
+  });
+
+  it('opensTheRoleEditorFromTheTab', async () => {
+    useScenario([...MANAGER, 'identity.change_staff_role']);
+    const user = userEvent.setup();
+    mount();
+
+    await user.click(await screen.findByRole('button', { name: 'Editar roles' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Roles de Pérez, Ana' })).toBeInTheDocument();
+  });
+
+  it('explainsWhoCanChangeTheRolesWhenTheActorCannot', async () => {
+    useScenario(['announcement.create']);
+    mount();
+
+    expect(await screen.findByRole('button', { name: 'Editar roles' })).toBeDisabled();
+    expect(screen.getByText('No podés cambiar estos roles. Pedíselo al ADMIN.')).toBeInTheDocument();
+  });
+
+  it('offersToReactivateAnInactivePerson', async () => {
+    useScenario([...MANAGER, 'identity.reactivate_staff']);
+    const onShowData = vi.fn();
+    const user = userEvent.setup();
+    renderWithProviders(<PersonPermissionsTab person={{ id: 89, nombre: 'Ana', apellido: 'Pérez', roles: ['PRECEPTOR'], status: 'INACTIVE' }} onShowData={onShowData} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Ir a reactivar' }));
+
+    expect(onShowData).toHaveBeenCalled();
+  });
+
+  it('letsChooseWhichRoleToReviewWhenThereAreSeveral', async () => {
+    useScenario(MANAGER);
+    renderWithProviders(<PersonPermissionsTab person={{ id: 89, nombre: 'Ana', apellido: 'Pérez', roles: ['PRECEPTOR', 'DOCENTE'], status: 'ACTIVE' }} />);
+
+    expect(await screen.findByRole('radio', { name: 'Docente' })).toBeInTheDocument();
   });
 });
