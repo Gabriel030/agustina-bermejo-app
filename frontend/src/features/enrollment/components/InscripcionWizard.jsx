@@ -97,7 +97,7 @@ const MENSAJES_ERROR_INSCRIPCION = {
   ALREADY_ENROLLED_IN_COURSE: 'Ya tenés una inscripción activa en este curso.',
   ALREADY_ENROLLED_IN_PROGRAM: 'Ya tenés una inscripción activa en esta carrera.',
   COHORT_ADMISSION_WINDOW_CLOSED: 'La inscripción a esta cohorte está cerrada.',
-  ADMISSION_WINDOW_CLOSED: 'La inscripción a este curso está cerrada.',
+  ADMISSION_WINDOW_CLOSED: 'La inscripción a este curso está cerrada. Consultá en Secretaría cuándo se abre.',
   STUDENT_NOT_CONFIRMED: 'Tu cuenta todavía no está habilitada para inscribirte. Consultá en Secretaría.',
   DNI_REQUIRED: 'Cargá tu documento para poder enviar la solicitud.',
   DNI_ALREADY_EXISTS: 'Ese documento ya está registrado en otra cuenta. Revisalo en tus datos personales.',
@@ -291,7 +291,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
     };
     const faltantes = Object.keys(etiquetas).filter((campo) => errores[campo]).map((campo) => etiquetas[campo]);
     if (comprobante.fileError && !errores.file) faltantes.push('un comprobante válido');
-    if (!cuotaDelCurso?.currency) faltantes.push('el precio del curso');
+    if (!cuotaDelCurso?.currency) faltantes.push('el precio del curso (lo carga la Dirección: consultá en Secretaría)');
     return faltantes;
   }
 

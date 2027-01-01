@@ -102,7 +102,7 @@ export function ModuleSectionPicker({ module, value, onChange }) {
           <SectionOption key={section.id} section={section} />
         ))}
       </OfferRadioGroup>
-      {allFull && <span className="text-size-12 text-danger">Todas las comisiones de este módulo están llenas.</span>}
+      {allFull && <span className="text-size-12 text-danger">Todas las comisiones de este módulo están llenas. La Administración o la Dirección puede ampliar el cupo o abrir otra en la ficha del curso.</span>}
     </div>
   );
 }

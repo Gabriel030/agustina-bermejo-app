@@ -157,7 +157,7 @@ describe('DetalleCurso', () => {
     await fillReceiptData(user);
     await user.click(await screen.findByRole('button', { name: 'Enviar comprobante' }));
 
-    expect(await screen.findByText('La inscripción a este curso está cerrada.')).toBeInTheDocument();
+    expect(await screen.findByText('La inscripción a este curso está cerrada. Consultá en Secretaría cuándo se abre.')).toBeInTheDocument();
   });
 
   it('disables Inscribirme and explains why when the registration window is closed', async () => {
@@ -169,7 +169,7 @@ describe('DetalleCurso', () => {
     renderDetalle();
 
     expect(await screen.findByRole('button', { name: 'Inscribirme' })).toBeDisabled();
-    expect(screen.getByText('La inscripción a este curso está cerrada.')).toBeInTheDocument();
+    expect(screen.getByText('La inscripción a este curso está cerrada. Consultá en Secretaría cuándo se abre.')).toBeInTheDocument();
   });
 
   it('warns that you will be waitlisted when the course is full', async () => {

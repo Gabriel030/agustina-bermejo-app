@@ -380,6 +380,16 @@ describe('InscripcionWizard validation with zod', () => {
     expect(screen.getByText(/Transferencia de hoy/)).toBeInTheDocument();
   });
 
+  it('says who loads the price when the course has none', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWizard('curso', { pricing: null });
+    await goToPaymentStep(user);
+    await fillReceipt(user, container);
+
+    expect(screen.getByText(/el precio del curso \(lo carga la Dirección: consultá en Secretaría\)/)).toBeInTheDocument();
+    expect(sendButton()).toBeDisabled();
+  });
+
   it('sends the optional bank name when the student adds it', async () => {
     server.use(
       http.put(`${API}/me`, () => HttpResponse.json({})),
