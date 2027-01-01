@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -33,6 +33,7 @@ import {
 import { useCursos, useCursoTemario } from '@/hooks/useCatalogo';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { usePreceptors } from '@/hooks/usePreceptors';
+import { useScreenLink } from '@/hooks/useScreenLink';
 
 const NEW_SECTION = { slots: [] };
 const NEW_EDITION = { status: 'DRAFT' };
@@ -50,6 +51,8 @@ function Field({ label, children }) {
 
 export function CourseOpeningForm({ courseId, coursePath }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const screenLink = useScreenLink();
   const { permissionCodes } = useMyPermissions();
   const canAssignPreceptors = !!permissionCodes?.has('academicstructure.manage_preceptor_assignments');
   const terms = useTerminos();
@@ -74,7 +77,43 @@ export function CourseOpeningForm({ courseId, coursePath }) {
   const course = courses.data.find((candidate) => String(candidate.id) === String(courseId));
   const subjects = subjectsQuery.data;
   if (!course) return <Card className="p-6"><EmptyState title="No encontramos el curso." /></Card>;
-  if (!subjects.length) return <Card className="p-6"><EmptyState title="Este curso no tiene materias cargadas." /></Card>;
+  const returnState = { from: { to: `${location.pathname}${location.search}`, label: 'Volver a abrir la comisión' } };
+  if (!subjects.length) {
+    const sheetPath = screenLink('gestion-academica/cursos/:id', `gestion-academica/cursos/${courseId}?agregar=modulo`);
+    return (
+      <Card className="p-6">
+        <EmptyState
+          title="Este curso no tiene materias cargadas."
+          description={sheetPath
+            ? 'Para abrir una comisión hace falta cargar al menos un módulo.'
+            : 'Para abrir una comisión hace falta al menos un módulo. Lo carga quien administra los cursos: pedíselo a Dirección o Administración.'}
+          action={sheetPath && (
+            <Button asChild variant="outline">
+              <Link to={sheetPath} state={returnState}>Cargar módulos</Link>
+            </Button>
+          )}
+        />
+      </Card>
+    );
+  }
+  if (!terms.data.length) {
+    const termPath = screenLink('periodos/nuevo');
+    return (
+      <Card className="p-6">
+        <EmptyState
+          title="No hay períodos académicos cargados"
+          description={termPath
+            ? 'Para abrir una comisión hace falta un período académico.'
+            : 'Para abrir una comisión hace falta un período académico. Lo carga Preceptoría, Administración o Dirección.'}
+          action={termPath && (
+            <Button asChild variant="outline">
+              <Link to={termPath} state={returnState}>Cargar período</Link>
+            </Button>
+          )}
+        />
+      </Card>
+    );
+  }
 
   const change = (field, value) => setValues((current) => ({ ...current, [field]: value }));
   const priceText = coursePriceText(course);

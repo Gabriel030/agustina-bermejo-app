@@ -313,7 +313,7 @@ describe('InscribirAlumno', () => {
     await user.click(await screen.findByRole('button', { name: 'Confirmar inscripción' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('La comisión se llenó mientras elegías');
-    expect(screen.getByRole('button', { name: 'Revisar inscripción' })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Revisar inscripción' })).toBeDisabled());
   });
 
   it('tells the staff member the student is on the waitlist when the server answers WAITLISTED', async () => {

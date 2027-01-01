@@ -1,6 +1,6 @@
 import { Notice } from '@/components/Notice';
 import { useId, useReducer, useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -766,9 +766,11 @@ export function PreceptorNuevoCiclo() {
   const [initialCourseId] = useState(() => searchParams.get('courseId'));
 
   const { roleBase } = useActiveRole();
-  const back = initialCourseId
-    ? { to: courseSheetPath(initialCourseId, roleBase), label: 'Curso' }
-    : { to: '/oferta-academica', label: 'Oferta académica' };
+  const returnTo = useLocation().state?.from;
+  const coursePath = initialCourseId ? courseSheetPath(initialCourseId, roleBase) : null;
+  const back = returnTo ?? (coursePath
+    ? { to: coursePath, label: 'Curso' }
+    : { to: '/oferta-academica', label: 'Oferta académica' });
 
   function handleCycleCreated(cycleId) {
     setSearchParams({ cicloId: String(cycleId) }, { replace: true });
@@ -778,7 +780,7 @@ export function PreceptorNuevoCiclo() {
     <PageContainer title={initialCourseId ? 'Abrir comisión' : 'Alta de ciclo académico'} back={back}>
       <div className="flex flex-col gap-5">
         {initialCycleId && <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />}
-        {!initialCycleId && initialCourseId && <CourseOpeningForm courseId={initialCourseId} coursePath={back.to} />}
+        {!initialCycleId && initialCourseId && <CourseOpeningForm courseId={initialCourseId} coursePath={coursePath} />}
         {!initialCycleId && !initialCourseId && <CycleWizard resumedCycle={null} onCycleCreated={handleCycleCreated} />}
       </div>
     </PageContainer>

@@ -10,6 +10,7 @@ import { StickyActionBar } from '@/components/StickyActionBar';
 import { ModalMotivo } from '@/components/ModalMotivo';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
+import { useScreenLink } from '@/hooks/useScreenLink';
 import { DataTable } from '@/components/table/DataTable';
 import { UnavailableRequestState } from '@/components/director/UnavailableRequestState';
 import { formatearFecha } from '@/lib/comisiones';
@@ -129,7 +130,11 @@ function ConflictsNotice({ conflicts }) {
   );
 }
 
-function NotReadyNotice({ pending, sections, courseId }) {
+function NotReadyNotice({ pending, sections, courseId, cycleId }) {
+  const screenLink = useScreenLink();
+  const coursePath = courseId
+    ? screenLink('oferta-academica/cursos/:cursoId', `oferta-academica/cursos/${courseId}?comision=${cycleId}`)
+    : `/oferta-academica/cursos/${courseId}`;
   const noticeRef = useRef(null);
   useEffect(() => {
     noticeRef.current?.focus();
@@ -154,11 +159,15 @@ function NotReadyNotice({ pending, sections, courseId }) {
               {section.code && <span className="text-xs text-ink-faint">{section.code}</span>}
               {subjectBySectionId.get(section.id) && <span className="text-ink-soft"> · {subjectBySectionId.get(section.id)}</span>}
             </span>
-            <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:w-full" asChild>
-              <Link to={`/oferta-academica/cursos/${courseId}`} aria-label={`Asignar preceptor a la comisión ${section.name}`}>
-                Asignar preceptor
-              </Link>
-            </Button>
+            {coursePath ? (
+              <Button variant="outline" size="sm" className="max-sm:h-11 max-sm:w-full" asChild>
+                <Link to={coursePath} aria-label={`Asignar preceptor a la comisión ${section.name}`}>
+                  Asignar preceptor
+                </Link>
+              </Button>
+            ) : (
+              <span className="text-size-12 text-ink-soft">Lo asigna Dirección</span>
+            )}
           </li>
         ))}
       </ul>
@@ -278,7 +287,7 @@ export function DirectorOfertaCicloDetalle() {
       {!pending && <DecidedNotice cycle={cycle} alreadyDecided={alreadyDecided} />}
 
       {pending && sectionsWithoutPreceptor.length > 0 && (
-        <NotReadyNotice pending={sectionsWithoutPreceptor} sections={sections} courseId={cycle.courseId} />
+        <NotReadyNotice pending={sectionsWithoutPreceptor} sections={sections} courseId={cycle.courseId} cycleId={cycle.id} />
       )}
       {pending && conflicts.length > 0 && <ConflictsNotice conflicts={conflicts} />}
       {pending && conflictsQuery.isError && (

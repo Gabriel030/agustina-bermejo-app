@@ -11,6 +11,8 @@ import { writeTabRole } from '@/lib/activeRole';
 
 beforeEach(() => writeTabRole('DIRECTOR'));
 
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
+
 const API = 'http://localhost:8080';
 
 const cycle = {
@@ -248,8 +250,8 @@ describe('DirectorOfertaCicloDetalle', () => {
       expect(alert).toHaveTextContent('No se puede aprobar: 2 comisiones sin preceptor');
       const links = screen.getAllByRole('link', { name: /Asignar preceptor/ });
       expect(links.map((link) => link.getAttribute('href'))).toEqual([
-        '/oferta-academica/cursos/5',
-        '/oferta-academica/cursos/5',
+        '/oferta-academica/cursos/5?comision=7',
+        '/oferta-academica/cursos/5?comision=7',
       ]);
       expect(links[0]).toHaveAccessibleName('Asignar preceptor a la comisión A');
       expect(screen.getByRole('button', { name: 'Aprobar ciclo' })).toBeEnabled();
