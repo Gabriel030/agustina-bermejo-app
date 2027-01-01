@@ -24,7 +24,7 @@ class CourseEnrollmentWaitlistExpiryJobTest {
         when(courseCatalogFinder.findCourseIdsWithWaitlistDeadlinePassed(any(LocalDate.class))).thenReturn(List.of(1L, 2L));
         doThrow(new IllegalStateException("fila inconsistente")).when(courseWaitlistExpiration).expire(eq(1L));
 
-        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, java.time.Clock.systemDefaultZone(), new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireWaitlists();
+        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, java.time.Clock.systemDefaultZone(), new ScheduledJobItemCounter(new SimpleMeterRegistry()), org.mockito.Mockito.mock(CourseSeatHolds.class)).expireWaitlists();
 
         verify(courseWaitlistExpiration).expire(1L);
         verify(courseWaitlistExpiration).expire(2L);

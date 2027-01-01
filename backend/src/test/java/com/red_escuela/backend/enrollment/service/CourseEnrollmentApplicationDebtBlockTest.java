@@ -56,7 +56,7 @@ class CourseEnrollmentApplicationDebtBlockTest {
     private final DebtBlockGuardPort debtBlockGuard = mock(DebtBlockGuardPort.class);
     private final CourseEnrollmentApplicationService service = new CourseEnrollmentApplicationService(studentFinder, courseCatalogFinder,
             courseEnrollmentService, applicationRepository, invoicePort, receiptSubmissionPort, receiptStatusPort, mock(EntityManager.class),
-            new ObjectMapper(), debtBlockGuard);
+            new ObjectMapper(), debtBlockGuard, mock(CourseSeatHolds.class));
 
     @BeforeEach
     void setUp() {

@@ -82,10 +82,11 @@ public class CourseSectionWaitlistQueue implements WaitlistQueue {
     }
 
     @Override
-    public void promote(Long enrollmentId) {
+    public boolean promote(Long enrollmentId) {
         CourseSubjectSectionEnrollment next = repository.findById(enrollmentId).orElseThrow();
         next.setStatus(EnrollmentStatus.ENROLLED);
         repository.save(next);
+        return true;
     }
 
     @Override

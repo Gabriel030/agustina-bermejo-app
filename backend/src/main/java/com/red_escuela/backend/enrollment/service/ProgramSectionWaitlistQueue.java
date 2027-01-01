@@ -88,12 +88,13 @@ public class ProgramSectionWaitlistQueue implements WaitlistQueue {
     }
 
     @Override
-    public void promote(Long enrollmentId) {
+    public boolean promote(Long enrollmentId) {
         SubjectSectionEnrollment next = repository.findById(enrollmentId).orElseThrow();
         next.setStatus(EnrollmentStatus.ENROLLED);
         repository.save(next);
         eventPublisher.publishEvent(SubjectWaitlistPromotedEvent.of(next.getId(), next.getStudent().getPerson().getId(),
                 next.getSubjectSection().getSubject().getName(), next.getSubjectSection().getName()));
+        return true;
     }
 
     @Override

@@ -7064,6 +7064,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "paymentDueAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "status" : {
             "type" : "string"
           },
