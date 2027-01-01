@@ -5,19 +5,21 @@ import { describeError } from '@/api/describeError';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
 import { ChangesTable } from '@/components/ChangesTable';
 import { EmptyState } from '@/components/EmptyState';
+import { RoleToggleList } from '@/components/RoleToggleList';
 import { Skeleton } from '@/components/Skeleton';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
+import { useAuth } from '@/context/AuthContext';
+import { manageableStaffRoles } from '@/features/identity';
 import { useChangeStaffRole } from '@/features/permissions/hooks/useChangeStaffRole';
 import { useRoleChangeImpact } from '@/features/permissions/hooks/useRoleChangeImpact';
-import { MAX_REASON_LENGTH, MIN_REASON_LENGTH, roleLabel } from '@/features/permissions/lib/permissionGrid';
-import { ASSIGNABLE_ROLES, ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
+import { MAX_REASON_LENGTH, MIN_REASON_LENGTH } from '@/features/permissions/lib/permissionGrid';
+import { ASSIGNABLE_ROLES, ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, sameRoleSet, staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { Notice } from '@/components/Notice';
@@ -48,24 +50,7 @@ function PermissionDiffList({ title, permissions, tone }) {
   );
 }
 
-function ChooseRoleStep({ person, selectedRole, onSelect }) {
-  const options = ASSIGNABLE_ROLES.filter((role) => person.roles.length !== 1 || role.id !== person.roles[0]);
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-size-13 font-bold text-ink">Nuevo rol</legend>
-      <RadioGroup value={selectedRole} onValueChange={onSelect} aria-label="Nuevo rol">
-        {options.map((role) => (
-          <Label key={role.id} htmlFor={`staff-role-${role.id}`} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border px-3 text-size-14 font-semibold text-ink has-data-[state=checked]:border-primary has-data-[state=checked]:bg-accent-soft">
-            <RadioGroupItem id={`staff-role-${role.id}`} value={role.id} />
-            {role.label}
-          </Label>
-        ))}
-      </RadioGroup>
-    </fieldset>
-  );
-}
-
-function ConfirmStep({ person, toRole, grid, impactQuery, reason, onReasonChange, reasonTouched, onReasonBlur, serverError }) {
+function ConfirmStep({ person, toRoles, grid, impactQuery, reason, onReasonChange, reasonTouched, onReasonBlur, serverError }) {
   const impact = impactQuery.data;
   const reasonTooShort = reason.trim().length < MIN_REASON_LENGTH;
   const showReasonError = reasonTouched && reasonTooShort;
@@ -95,7 +80,7 @@ function ConfirmStep({ person, toRole, grid, impactQuery, reason, onReasonChange
 
   return (
     <div className="flex flex-col gap-4">
-      <ChangesTable rows={buildRoleChangeRows({ fromRoles: person.roles, toRole, impact, grid })} />
+      <ChangesTable rows={buildRoleChangeRows({ fromRoles: person.roles, toRoles, impact, grid })} />
       <div className="flex flex-col">
         <PermissionDiffList tone="gain" title={`Gana ${impact.gainedPermissions.length} ${impact.gainedPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={impact.gainedPermissions} />
         <PermissionDiffList tone="loss" title={`Pierde ${impact.lostPermissions.length} ${impact.lostPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={impact.lostPermissions} />
@@ -115,7 +100,7 @@ function ConfirmStep({ person, toRole, grid, impactQuery, reason, onReasonChange
       <Notice tone="warning" className="flex items-start gap-2">
         <LogOut className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>
-          <b>{staffFullName(person)}</b> pierde la sesión abierta y tiene que volver a ingresar con su nuevo rol.
+          <b>{staffFullName(person)}</b> pierde la sesión abierta y tiene que volver a ingresar{toRoles.length > 1 ? ' y elegir con qué rol entrar' : ' con su nuevo rol'}.
         </span>
       </Notice>
       <div className="flex flex-col gap-1.5">
@@ -156,24 +141,28 @@ function ConfirmStep({ person, toRole, grid, impactQuery, reason, onReasonChange
 export function ChangeStaffRoleDialog({ person, grid, onClose }) {
   const compact = useMediaQuery('(max-width: 767px)');
   const [step, setStep] = useState('choose');
-  const [toRole, setToRole] = useState('');
+  const [toRoles, setToRoles] = useState(() => ASSIGNABLE_ROLES.map((role) => role.id).filter((id) => person.roles.includes(id)));
   const [reason, setReason] = useState('');
   const [reasonTouched, setReasonTouched] = useState(false);
   const [serverError, setServerError] = useState(null);
   const changeRole = useChangeStaffRole();
-  const impactQuery = useRoleChangeImpact({ fromRoles: person.roles, toRole, personId: person.id, enabled: step === 'confirm' });
+  const { usuario } = useAuth();
+  const manageable = manageableStaffRoles(usuario?.roles);
+  const roleOptions = ASSIGNABLE_ROLES.map((role) => (manageable.includes(role.id) ? role : { ...role, lockedReason: 'Solo Dirección asigna o quita este rol.' }));
+  const impactQuery = useRoleChangeImpact({ fromRoles: person.roles, toRoles, personId: person.id, enabled: step === 'confirm' });
   const hasAssignments = (impactQuery.data?.teachingAssignmentCount ?? 0) > 0;
   const reasonTooShort = reason.trim().length < MIN_REASON_LENGTH;
   const stepNumber = step === 'choose' ? 1 : 2;
-  const title = `Cambiar rol de ${staffFullName(person)}`;
+  const title = `Roles de ${staffFullName(person)}`;
+  const unchangedSelection = toRoles.length === 0 || sameRoleSet(person.roles, toRoles);
 
   const confirm = async () => {
     setReasonTouched(true);
     if (reasonTooShort || hasAssignments) return;
     setServerError(null);
     try {
-      await changeRole.mutateAsync({ personId: person.id, roles: [toRole], reason: reason.trim() });
-      toast.success(`${staffFullName(person)} ahora es ${roleLabel(toRole)}.`);
+      await changeRole.mutateAsync({ personId: person.id, roles: toRoles, reason: reason.trim() });
+      toast.success(`${staffFullName(person)} ahora es ${staffRolesLabel(toRoles)}.`);
       onClose();
     } catch (failure) {
       setServerError(describeMutationFailure(failure));
@@ -187,11 +176,11 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
         <Stepper pasos={ROLE_CHANGE_STEPS} pasoActual={step} />
       </div>
       {step === 'choose' ? (
-        <ChooseRoleStep person={person} selectedRole={toRole} onSelect={setToRole} />
+        <RoleToggleList legend="Roles" idPrefix="staff-role-change" roles={roleOptions} selected={toRoles} onChange={setToRoles} />
       ) : (
         <ConfirmStep
           person={person}
-          toRole={toRole}
+          toRoles={toRoles}
           grid={grid}
           impactQuery={impactQuery}
           reason={reason}
@@ -210,7 +199,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
         <Button type="button" variant="outline" className={ACTION_BUTTON} onClick={onClose}>
           Cancelar
         </Button>
-        <Button type="button" variant="primary" className={ACTION_BUTTON} disabled={!toRole} onClick={() => setStep('confirm')}>
+        <Button type="button" variant="primary" className={ACTION_BUTTON} disabled={unchangedSelection} onClick={() => setStep('confirm')}>
           Continuar
         </Button>
       </>

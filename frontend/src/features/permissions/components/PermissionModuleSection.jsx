@@ -11,7 +11,7 @@ import { SENSITIVE_TOOLTIP, moduleLabel, pluralize } from '@/features/permission
 
 export const GRID_COLUMNS = 'md:grid md:grid-cols-[minmax(260px,1fr)_repeat(var(--role-count),108px)] md:items-center';
 
-export function PermissionModuleSection({ module, roles, permissions, open, editable, onToggleOpen, draft, personRole }) {
+export function PermissionModuleSection({ module, roles, permissions, open, editable, onToggleOpen, draft, personRoles }) {
   const total = module.permissions.length;
   const sensitiveCount = module.permissions.filter((permission) => permission.sensitive).length;
   const [page, setPage] = useState(1);
@@ -46,7 +46,7 @@ export function PermissionModuleSection({ module, roles, permissions, open, edit
             const granted = module.permissions.filter((permission) => draft.isGranted(role.id, permission.code)).length;
             const changed = module.permissions.some((permission) => draft.hasChanged(role.id, permission.code));
             return (
-              <div key={role.id} className={cn('flex items-center gap-1.5 md:flex-col md:gap-1 md:py-1.5', role.id === personRole && 'rounded-control bg-accent-soft')}>
+              <div key={role.id} className={cn('flex items-center gap-1.5 md:flex-col md:gap-1 md:py-1.5', personRoles?.includes(role.id) && 'rounded-control bg-accent-soft')}>
                 <span className="text-size-12 text-ink-soft md:hidden">{role.label}</span>
                 <span className={cn('text-size-13 font-bold tabular-nums', changed && 'text-primary')}>
                   {granted}
