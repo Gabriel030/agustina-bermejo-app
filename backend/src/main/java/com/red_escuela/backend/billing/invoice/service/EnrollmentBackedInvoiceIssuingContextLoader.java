@@ -98,6 +98,9 @@ public class EnrollmentBackedInvoiceIssuingContextLoader implements InvoiceIssui
         if (request.issuingReason() == InvoiceIssuingReason.ENROLLMENT_FEE_ADVANCE) {
             return findAdvancePriceVersion(request);
         }
+        if (request.courseStartDate() != null) {
+            return priceReader.findCoursePriceVersionFrozenAtStart(request.courseId(), request.feeType(), request.courseStartDate(), request.pricingDate());
+        }
         OfferingReference offering = request.belongsToProgram() ? OfferingReference.ofProgram(request.programId()) : OfferingReference.ofCourse(request.courseId());
         return priceReader.findPriceVersionEffectiveOn(offering, request.feeType(), request.pricingDate());
     }

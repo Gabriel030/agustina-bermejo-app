@@ -33,7 +33,7 @@ public final class InvoiceIssuingRequestFactory {
 
     public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, LocalDate courseStart, LocalDate today) {
         return new InvoiceIssuingRequest(studentId, null, null, null, courseId, null, FeeType.MONTHLY_INSTALLMENT, firstCourseInstallmentPeriod(courseStart, today), today, today,
-                InvoiceIssuingReason.COURSE_ADMISSION, null, null, null, false, null, null, null, null, null, actor());
+                InvoiceIssuingReason.COURSE_ADMISSION, null, null, null, false, null, null, null, null, null, actor(), courseStart);
     }
 
     public static InvoiceIssuingRequest createProgramEnrollmentRequest(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
@@ -56,7 +56,7 @@ public final class InvoiceIssuingRequestFactory {
         InvoiceIssuingReason reason = planned.upfront() ? InvoiceIssuingReason.COURSE_UPFRONT_RUN : InvoiceIssuingReason.COURSE_MONTHLY_RUN;
         return new InvoiceIssuingRequest(enrollment.studentId(), null, enrollment.id(), null, enrollment.courseId(), null,
                 FeeType.MONTHLY_INSTALLMENT, planned.period(), planned.dueDate(), planned.priceDate(), reason, selection == null ? null : selection.getId(),
-                null, null, false, null, null, null, null, null, actor());
+                null, null, false, null, null, null, null, null, actor(), enrollment.courseStartDate());
     }
 
     public static InvoiceIssuingRequest createProgramAdHocRequest(ProgramEnrollmentBilling enrollment, FeeType feeType, LocalDate dueDate, NonNegativeMoney amount,
