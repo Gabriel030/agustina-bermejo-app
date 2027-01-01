@@ -405,7 +405,8 @@ export function groupMenuItems(role, items) {
   const prefix = `${rolePrefix(role)}/`;
   const slugOf = (item) => (item.to.startsWith(prefix) ? item.to.slice(prefix.length) : item.to.replace(/^\//, ''));
   const known = new Set(menuGroupSlugs(role));
-  const extended = items.map(slugOf).filter((slug) => !known.has(slug)).reduce(withForeignSlug, definitions);
+  const staffSlugs = new Set(STAFF_MENU.map((entry) => entry.slug));
+  const extended = items.map(slugOf).filter((slug) => !known.has(slug) && staffSlugs.has(slug)).reduce(withForeignSlug, definitions);
   extended.flatMap(slugsOfGroup).forEach((slug) => known.add(slug));
   return extended
     .map((group, index) => {
