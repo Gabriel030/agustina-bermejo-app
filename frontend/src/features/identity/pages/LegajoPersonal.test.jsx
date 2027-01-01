@@ -278,4 +278,27 @@ describe('LegajoPersonal — load failure', () => {
     expect(await screen.findByText('Paz, Pedro')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it('hides the roles and permissions tab without the read permission', async () => {
+    auth.roles = ['DIRECTOR'];
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['identity.read_staff'] })),
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))),
+    );
+    mount();
+
+    expect(await screen.findByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Roles y permisos' })).not.toBeInTheDocument();
+  });
+
+  it('shows the roles and permissions tab with the read permission', async () => {
+    auth.roles = ['DIRECTOR'];
+    server.use(
+      http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['identity.read_person_permissions'] })),
+      http.get(`${API}/staff/89`, () => HttpResponse.json(record('DOCENTE'))),
+    );
+    mount();
+
+    expect(await screen.findByRole('tab', { name: 'Roles y permisos' })).toBeInTheDocument();
+  });
 });

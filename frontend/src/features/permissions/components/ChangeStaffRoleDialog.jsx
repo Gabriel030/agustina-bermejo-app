@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, ChevronRight, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
 import { describeMutationFailure } from '@/api/mutationErrorPolicy';
@@ -20,6 +21,7 @@ import { useChangeStaffRole } from '@/features/permissions/hooks/useChangeStaffR
 import { useRoleChangeImpact } from '@/features/permissions/hooks/useRoleChangeImpact';
 import { MAX_REASON_LENGTH, MIN_REASON_LENGTH } from '@/features/permissions/lib/permissionGrid';
 import { ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, sameRoleSet, staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { Notice } from '@/components/Notice';
@@ -30,6 +32,28 @@ const ACTION_BUTTON = 'min-h-11 md:min-h-8';
 const REASON_ID = 'staff-role-change-reason';
 const REASON_HINT_ID = `${REASON_ID}-hint`;
 const REASON_ERROR_ID = `${REASON_ID}-error`;
+
+const ASSIGNMENT_RESOLUTIONS = {
+  COMMISSION: { path: '/oferta-academica', permission: 'academicstructure.manage_offering_cycle', action: 'Ir a Oferta académica' },
+  OPEN_CLOSURE_REPORT: { path: '/cierres-de-comision', permission: 'evaluation.read_commission_closures', action: 'Ir a Cierres de comisión' },
+  EXAM_BOARD: { path: '/mesas-de-examen', permission: 'evaluation.read_exam_boards', action: 'Ir a Mesas de examen' },
+};
+
+function AssignmentResolutions({ assignments }) {
+  const { permissionCodes } = useMyPermissions();
+  const resolutions = [...new Set(assignments.map((assignment) => assignment.kind))].map((kind) => ASSIGNMENT_RESOLUTIONS[kind]).filter(Boolean);
+  const allowed = resolutions.filter((resolution) => permissionCodes?.has(resolution.permission));
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-3">
+      {allowed.map((resolution) => (
+        <Link key={resolution.path} to={resolution.path} className="inline-flex min-h-11 items-center font-semibold underline md:min-h-8">
+          {resolution.action}
+        </Link>
+      ))}
+      {allowed.length < resolutions.length && <span>Lo demás lo puede reasignar el ADMIN.</span>}
+    </div>
+  );
+}
 
 function PermissionDiffList({ title, permissions, tone }) {
   if (permissions.length === 0) return null;
@@ -98,6 +122,7 @@ function ConfirmStep({ person, toRoles, grid, impactQuery, reason, onReasonChang
               </li>
             ))}
           </ul>
+          <AssignmentResolutions assignments={impact.teachingAssignments} />
         </Notice>
       )}
       <Notice tone="warning" className="flex items-start gap-2">
