@@ -2,6 +2,7 @@ package com.red_escuela.backend.identity.service;
 
 import com.red_escuela.backend.identity.events.OrphanedPreceptorAssignment;
 import com.red_escuela.backend.identity.api.PreceptorCoverageFinder;
+import com.red_escuela.backend.identity.specialist.PersonPermissionArchiver;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.events.PreceptorWithdrawnEvent;
 import com.red_escuela.backend.identity.exception.PersonNotFoundException;
@@ -26,6 +27,7 @@ public class WithdrawStaffTransaction {
 
     private static final Logger log = LoggerFactory.getLogger(WithdrawStaffTransaction.class);
 
+    private final PersonPermissionArchiver personPermissionArchiver;
     private final PersonRepository personRepository;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
     private final SessionRevoker sessionRevoker;
@@ -38,7 +40,9 @@ public class WithdrawStaffTransaction {
                                     SessionRevoker sessionRevoker,
                                     AuditTrail auditTrail,
                                     PreceptorCoverageFinder preceptorCoverageFinder,
-                                    ApplicationEventPublisher eventPublisher) {
+                                    ApplicationEventPublisher eventPublisher,
+            PersonPermissionArchiver personPermissionArchiver) {
+        this.personPermissionArchiver = personPermissionArchiver;
         this.personRepository = personRepository;
         this.staffRoleAssignmentPolicy = staffRoleAssignmentPolicy;
         this.sessionRevoker = sessionRevoker;
@@ -49,7 +53,7 @@ public class WithdrawStaffTransaction {
 
     @Transactional
     public void withdraw(Long personId) {
-        Person person = personRepository.findById(personId)
+        Person person = personRepository.findByIdForUpdate(personId)
                 .orElseThrow(() -> new PersonNotFoundException(personId));
         List<String> staffRoles = staffRoleAssignmentPolicy.resolveStaffRoles(person);
         if (staffRoles.isEmpty()) {
@@ -59,6 +63,7 @@ public class WithdrawStaffTransaction {
         boolean wasActive = person.getStatus() == StatusType.ACTIVE;
         person.setStatus(StatusType.INACTIVE);
         personRepository.save(person);
+        personPermissionArchiver.archiveAll(personId, "Baja de la persona");
         sessionRevoker.revokeAllSessions(person);
         auditTrail.record(new AuditRecord(AuditAction.STAFF_WITHDRAWN, AuditEntityType.PERSON, personId,
                 null, StatusType.INACTIVE.name(), null));

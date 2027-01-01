@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/billing';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 import { formatCourseDuration } from '@/lib/courseDuration';
 import { matchesSearch } from '@/lib/catalog';
@@ -69,7 +70,17 @@ function programItem(program) {
   };
 }
 
-function courseItem(course) {
+function courseStarts(course, today) {
+  return (course.openEditions ?? [])
+    .filter((edition) => edition.startDate && edition.startDate >= today)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .map((edition) => ({
+      id: edition.id,
+      text: [formatDate(edition.startDate), TEACHING_MODE_LABELS[edition.teachingMode]].filter(Boolean).join(' · '),
+    }));
+}
+
+function courseItem(course, today) {
   return {
     key: `course-${course.id}`,
     kind: 'course',
@@ -82,11 +93,13 @@ function courseItem(course) {
     duration: formatCourseDuration(course.durationMonths),
     modality: TEACHING_MODE_LABELS[course.teachingMode] ?? null,
     to: `${CATALOG_PATH}/cursos/${course.id}`,
+    starts: courseStarts(course, today),
+    price: course.price ?? null,
   };
 }
 
-export function buildOfferingItems(programs, courses) {
-  return [...(programs ?? []).map(programItem), ...(courses ?? []).map(courseItem)];
+export function buildOfferingItems(programs, courses, today = todayIsoDate()) {
+  return [...(programs ?? []).map(programItem), ...(courses ?? []).map((course) => courseItem(course, today))];
 }
 
 export function filterOfferingByQuery(items, q) {

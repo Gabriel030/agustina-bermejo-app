@@ -21,6 +21,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { matchesSearch } from '@/lib/catalog';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
+import { CoursesOverview } from '@/features/academic-structure/components/CoursesOverview';
 import { AcademicManagementHome } from '@/features/academic-structure/components/AcademicManagementHome';
 import { useSubjects, useSubjectStatusCounts } from '@/features/academic-structure/hooks/useSubjects';
 import { periodTypeLabel, useEvaluationSchemes } from '@/features/evaluation';
@@ -348,35 +349,6 @@ function ProgramRow({ program, navigate }) {
   );
 }
 
-function CourseRow({ course, navigate }) {
-  const cfg = COURSE_STATUS_CONFIG[course.status] ?? { label: course.status, tone: 'neutral' };
-  const meta = [
-    course.teachingMode ? TEACHING_MODE_LABELS[course.teachingMode] : null,
-    course.durationMonths ? `${course.durationMonths} meses` : null,
-    course.capacity ? `${course.capacity} cupos` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-
-  return (
-    <Button
-      variant="row"
-      size="row"
-      type="button"
-      onClick={() => navigate(`/gestion-academica/cursos/${course.id}`)}
-      >
-      <div className="min-w-0">
-        <span className="block truncate text-size-14 font-medium text-ink">{course.name}</span>
-        {meta && <span className="text-size-12 text-ink-faint">{meta}</span>}
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        <StatusPill tone={cfg.tone}>{cfg.label}</StatusPill>
-        <ChevronRight className="h-4 w-4 text-ink-faint" />
-      </div>
-    </Button>
-  );
-}
-
 function PublishedProgramRow({ program, onRetire, isRetiring }) {
   const cfg = PROGRAM_STATUS_CONFIG[program.status] ?? { label: program.status, tone: 'neutral' };
   return (
@@ -541,41 +513,6 @@ function PublishedCourseList({ navigate }) {
   );
 }
 
-function CourseList({ search, navigate }) {
-  const { data, isLoading, isError, refetch } = useCourses();
-
-  const filtered = (data ?? []).filter((c) => {
-    if (!search) return true;
-    return matchesSearch(c.name, search);
-  });
-
-  if (isLoading) return <Skeleton rows={4} />;
-  if (isError) return <LoadErrorState onRetry={refetch} resource="los cursos" bare />;
-  if (!filtered.length)
-    return (
-      <EmptyState
-        title="Sin cursos"
-        description={search ? 'Ningún curso coincide con la búsqueda.' : 'Todavía no hay cursos registrados.'}
-        action={
-          !search && (
-            <Button variant="outline" size="sm" onClick={() => navigate('/gestion-academica/cursos/nueva')}>
-              <Plus className="mr-1.5 h-3.5 w-3.5" />
-              Nuevo curso
-            </Button>
-          )
-        }
-      />
-    );
-
-  return (
-    <div className="divide-y divide-neutral-bg">
-      {filtered.map((c) => (
-        <CourseRow key={c.id} course={c} navigate={navigate} />
-      ))}
-    </div>
-  );
-}
-
 function ProgramList({ search, navigate }) {
   const { data, isLoading, isError, refetch } = usePrograms();
 
@@ -701,7 +638,7 @@ export function AdministrativoSubjects() {
             <TabsTrigger value="oferta">Oferta académica</TabsTrigger>
           </TabsList>
         </Tabs>
-        {section !== 'oferta' && (
+        {section !== 'oferta' && section !== 'cursos' && (
           <Buscador value={search} onChange={setSearch} placeholder={searchPlaceholder} ariaLabel="Buscar" />
         )}
         {section === 'materias' ? (
@@ -713,12 +650,20 @@ export function AdministrativoSubjects() {
             selection={evaluationSelection}
             isReadOnly={isReadOnlyEvaluation}
           />
+        ) : section === 'cursos' ? (
+          <CoursesOverview
+            detailPath={(id) => `/gestion-academica/cursos/${id}`}
+            emptyAction={
+              <Button variant="outline" size="sm" onClick={() => navigate('/gestion-academica/cursos/nueva')}>
+                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                Nuevo curso
+              </Button>
+            }
+          />
         ) : (
           <Card className="p-4">
             {section === 'oferta' ? (
               <OfertaAcademica navigate={navigate} />
-            ) : section === 'cursos' ? (
-              <CourseList search={search} navigate={navigate} />
             ) : (
               <ProgramList search={search} navigate={navigate} />
             )}
