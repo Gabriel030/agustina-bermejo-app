@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQueries } from '@tanstack/react-query';
 import { Lock, SearchX } from 'lucide-react';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
@@ -8,10 +10,12 @@ import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { personPermissionsQuery } from '@/features/identity';
 import { useStaffDirectory } from '@/features/permissions/hooks/useStaffDirectory';
 import { DIRECTOR_ROLE } from '@/features/permissions/lib/permissionGrid';
 import { staffFullName } from '@/features/permissions/lib/roleChange';
 import { useRoleLabel } from '@/features/permissions/lib/roleCatalog';
+import { useCan } from '@/hooks/useCan';
 
 const ROW_BUTTON = 'min-h-11 md:min-h-8';
 const DIRECTOR_LOCK_TOOLTIP = 'El rol del ADMIN no se puede cambiar.';
@@ -40,6 +44,21 @@ function PersonRowActions({ person, editable, onChangeRole, onViewPermissions })
         Ver permisos
       </Button>
     </div>
+  );
+}
+
+function CustomizedPermissionsPill({ person }) {
+  const canRead = useCan('identity.read_person_permissions');
+  const results = useQueries({
+    queries: (canRead ? person.roles.filter((role) => role !== DIRECTOR_ROLE) : []).map((role) => personPermissionsQuery(person.id, role)),
+  });
+  const count = results.reduce((total, result) => total + (result.data?.permissions.filter((permission) => permission.extension).length ?? 0), 0);
+  if (count === 0) return null;
+  const label = count === 1 ? '1 personalizado' : `${count} personalizados`;
+  return (
+    <Link to={`/personal/${person.id}?tab=permisos`} aria-label={`${label}: ver en la ficha de ${staffFullName(person)}`} className="inline-flex min-h-11 items-center md:min-h-8">
+      <StatusPill tone="accent">{label}</StatusPill>
+    </Link>
   );
 }
 
@@ -80,6 +99,7 @@ export function PermissionsByPersonTab({ editable, onChangeRole, onViewPermissio
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <StatusPill tone="neutral">{person.roles.map((role) => roleLabel(role)).join(' · ')}</StatusPill>
+              <CustomizedPermissionsPill person={person} />
               <PersonRowActions person={person} editable={editable} onChangeRole={onChangeRole} onViewPermissions={onViewPermissions} />
             </div>
           </li>
