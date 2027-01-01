@@ -8,7 +8,7 @@ import { Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/toaster';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { AlumnoPagarTransferencia } from '@/features/billing/pages/AlumnoPagarTransferencia';
+import { AlumnoPagar } from '@/features/billing/pages/AlumnoPagar';
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Valentina', apellido: 'Suárez' } }),
@@ -96,7 +96,7 @@ function renderTransfer({ receipts = [], invoices = INSTALLMENTS, invoiceId = 61
     <>
       <Toaster />
       <Routes>
-        <Route path="/alumno/pagos/:invoiceId/transferencia" element={<AlumnoPagarTransferencia />} />
+        <Route path="/alumno/pagos/:invoiceId/:paymentStep" element={<AlumnoPagar />} />
       </Routes>
     </>,
     { route: `/alumno/pagos/${invoiceId}/transferencia` },
@@ -706,7 +706,7 @@ describe('AlumnoPagarTransferencia', () => {
       renderTransfer({ receipts: [receiptOf()] });
 
       await screen.findByText('Comprobante en revisión');
-      expect(screen.getByRole('button', { name: /Datos bancarios/ })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /Transferir/ })).toBeDisabled();
     });
   });
 
@@ -726,7 +726,7 @@ describe('AlumnoPagarTransferencia', () => {
       const user = userEvent.setup();
       renderWithProviders(
         <Routes>
-          <Route path="/alumno/pagos/:invoiceId/transferencia" element={<AlumnoPagarTransferencia />} />
+          <Route path="/alumno/pagos/:invoiceId/:paymentStep" element={<AlumnoPagar />} />
         </Routes>,
         { route: '/alumno/pagos/61/transferencia' },
       );

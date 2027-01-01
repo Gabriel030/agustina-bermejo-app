@@ -1,10 +1,10 @@
+import { TRANSFER_STEPS, methodSelectionPath, visitedUpTo } from '@/features/billing/paymentSteps';
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { API_BASE_URL } from '@/api/client';
 import { usePaymentReturn } from '@/hooks/usePaymentReturn';
-import { ChevronLeft, Copy, Check, Clock, CheckCircle, XCircle } from 'lucide-react';
+import { Copy, Check, Clock, CheckCircle, XCircle } from 'lucide-react';
 import { Card } from '@/components/Card';
-import { PageContainer } from '@/components/PageContainer';
 import { Stepper } from '@/components/Stepper';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -25,12 +25,6 @@ import {
 } from '@/lib/bankTransferReceipt';
 import { smoothScrollBehavior } from '@/lib/scrollBehavior';
 
-
-const PASOS = [
-  { key: 'datos', label: 'Datos bancarios' },
-  { key: 'comprobante', label: 'Subir comprobante' },
-  { key: 'estado', label: 'Seguimiento' },
-];
 
 function useCopied() {
   const [copiado, setCopiado] = useState(false);
@@ -66,7 +60,7 @@ function DatoField({ label, value }) {
   );
 }
 
-function PasoDatos({ config, amount, onNext }) {
+function PasoDatos({ config, amount, onNext, onChangeMethod }) {
   return (
     <div className="flex flex-col gap-6">
       <Card className="divide-y divide-border p-5">
@@ -94,6 +88,9 @@ function PasoDatos({ config, amount, onNext }) {
 
       <Button className="min-h-11" variant="primary" onClick={onNext}>
         Ya transferí — subir comprobante
+      </Button>
+      <Button className="min-h-11" variant="outline" onClick={onChangeMethod}>
+        Cambiar medio de pago
       </Button>
     </div>
   );
@@ -190,6 +187,14 @@ function textoDePagoAprobado(solicitud) {
   }
   if (solicitud.programEnrollmentId) return `Tu pago fue confirmado. Ya estás inscripto en ${solicitud.programName}.`;
   return `Tu pago fue confirmado. Estamos confirmando tu inscripción en ${solicitud.programName}.`;
+}
+
+const UNDER_REVIEW = ['PENDING_REVIEW', 'PARTIAL'];
+
+function summaryLabels(status) {
+  if (UNDER_REVIEW.includes(status)) return { eyebrow: 'Tu pago', totalLabel: 'Importe en revisión' };
+  if (status === 'APPLIED_TO_DEBT') return { eyebrow: 'Tu pago', totalLabel: 'Importe pendiente' };
+  return {};
 }
 
 function ReceiptDetails({ receipt }) {
@@ -319,6 +324,8 @@ function PasoEstado({ invoiceId, onResend }) {
 export function AlumnoPagarTransferencia() {
   const { invoiceId } = useParams();
   const { goTo } = usePaymentReturn();
+  const { state } = useLocation();
+  const [params, setParams] = useSearchParams();
   const { data: config, isLoading, isError: configFailed, error: configError, refetch: refetchConfig } = usePaymentConfig();
   const breakdownQuery = usePriceBreakdown(invoiceId);
   const { data: upfrontTerms } = useCourseUpfrontTerms(invoiceId);
@@ -326,10 +333,8 @@ export function AlumnoPagarTransferencia() {
   const { data: receipts } = useMisComprobantes();
   const latestReceipt = latestReceiptCovering(receipts, Number(invoiceId));
   const hasReceiptToFollow = ['PENDING_REVIEW', 'REJECTED'].includes(latestReceipt?.status);
-  const [chosenStep, setChosenStep] = useState(null);
-  const [pasosVisitados, setPasosVisitados] = useState(['datos']);
-  const pasoActual = chosenStep ?? (hasReceiptToFollow ? 'estado' : 'datos');
-  const visitedSteps = hasReceiptToFollow ? PASOS.map((step) => step.key) : pasosVisitados;
+  const requestedStep = ['datos', 'comprobante', 'estado'].includes(params.get('paso')) ? params.get('paso') : null;
+  const pasoActual = requestedStep ?? (hasReceiptToFollow ? 'estado' : 'datos');
   const stepperRef = useRef(null);
   const previousStep = useRef(pasoActual);
 
@@ -340,39 +345,32 @@ export function AlumnoPagarTransferencia() {
   }, [pasoActual]);
 
   function irAPaso(paso) {
-    setChosenStep(paso);
-    if (!pasosVisitados.includes(paso)) {
-      setPasosVisitados((prev) => [...prev, paso]);
+    if (paso === 'medio') {
+      goTo(methodSelectionPath(invoiceId));
+      return;
     }
+    setParams({ paso }, { state });
   }
 
   if (isAcceptancePending(upfrontTerms)) {
-    return <Navigate to={`/alumno/pagos/${invoiceId}/seleccion`} replace />;
+    return <Navigate to={methodSelectionPath(invoiceId)} state={state} replace />;
   }
 
+  const trackingStatus = pasoActual === 'estado' && latestReceipt ? trackingKey(latestReceipt) : null;
+
   return (
-    <PageContainer className="max-w-lg">
-      <Button
-        variant="subtle"
-        size="inline"
-        type="button"
-        onClick={() => goTo(`/alumno/pagos/${invoiceId}/seleccion`)}
-        className="min-h-11 flex items-center gap-1.5 text-sm"
-        >
-        <ChevronLeft size={16} />
-        Volver
-      </Button>
-
-      <h1 className="text-xl font-bold">Pago por transferencia</h1>
-
-      {breakdown && <InvoiceSummary breakdown={breakdown} />}
+    <>
+      {breakdown && trackingStatus !== 'APPROVED' && (
+        <InvoiceSummary breakdown={breakdown} {...summaryLabels(trackingStatus)} />
+      )}
 
       <div ref={stepperRef} className="scroll-mt-4">
         <Stepper
-          pasos={PASOS}
+          pasos={TRANSFER_STEPS}
           pasoActual={pasoActual}
-          pasosVisitados={visitedSteps}
+          pasosVisitados={visitedUpTo(TRANSFER_STEPS, pasoActual)}
           onStepClick={pasoActual === 'estado' ? undefined : irAPaso}
+          completed={trackingStatus === 'APPROVED'}
         />
       </div>
 
@@ -383,7 +381,12 @@ export function AlumnoPagarTransferencia() {
       )}
 
       {!isLoading && !configFailed && pasoActual === 'datos' && (
-        <PasoDatos config={config} amount={breakdown?.remainingBalance} onNext={() => irAPaso('comprobante')} />
+        <PasoDatos
+          config={config}
+          amount={breakdown?.remainingBalance}
+          onNext={() => irAPaso('comprobante')}
+          onChangeMethod={() => irAPaso('medio')}
+        />
       )}
       {pasoActual === 'comprobante' && (
         <PasoComprobante
@@ -395,6 +398,6 @@ export function AlumnoPagarTransferencia() {
         />
       )}
       {pasoActual === 'estado' && <PasoEstado invoiceId={invoiceId} onResend={() => irAPaso('comprobante')} />}
-    </PageContainer>
+    </>
   );
 }

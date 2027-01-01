@@ -1,10 +1,13 @@
+import { Stepper } from '@/components/Stepper';
+import { InvoiceSummary } from '@/features/billing/components/InvoiceSummary';
+import { usePriceBreakdown } from '@/hooks/useBilling';
+import { CARD_STEPS, methodSelectionPath } from '@/features/billing/paymentSteps';
 import { useEffect, useRef } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { usePaymentReturn } from '@/hooks/usePaymentReturn';
 import { toast } from '@/components/ui/toast-store';
-import { ChevronLeft, CreditCard, Loader2 } from 'lucide-react';
+import { CreditCard, Loader2 } from 'lucide-react';
 import { Card } from '@/components/Card';
-import { PageContainer } from '@/components/PageContainer';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -13,6 +16,7 @@ import { isAcceptancePending, useCourseUpfrontTerms } from '@/features/billing/c
 
 export function AlumnoPagarOnline() {
   const { invoiceId } = useParams();
+  const { state } = useLocation();
   const { data: config, isLoading, isError, error, refetch } = usePaymentConfig();
   const notified = useRef(false);
   const terms = useCourseUpfrontTerms(invoiceId);
@@ -27,32 +31,29 @@ export function AlumnoPagarOnline() {
 
   if (isLoading || terms.isPending) {
     return (
-      <PageContainer className="max-w-lg">
-        <Skeleton className="h-40" />
-      </PageContainer>
+      <Skeleton className="h-40" />
     );
   }
   if (isError) {
     return (
-      <PageContainer className="max-w-lg">
-        <LoadErrorState
-          error={error}
-          resource="los medios de pago"
-          onRetry={refetch}
-          backTo={`/alumno/pagos/${invoiceId}/seleccion`}
-          backLabel="la selección de pago"
-        />
-      </PageContainer>
+      <LoadErrorState
+        error={error}
+        resource="los medios de pago"
+        onRetry={refetch}
+        backTo={methodSelectionPath(invoiceId)}
+        backLabel="la selección de pago"
+      />
     );
   }
   if (gatewayDisabled || isAcceptancePending(terms.data)) {
-    return <Navigate to={`/alumno/pagos/${invoiceId}/seleccion`} replace />;
+    return <Navigate to={methodSelectionPath(invoiceId)} state={state} replace />;
   }
   return <OnlinePaymentRedirect invoiceId={invoiceId} />;
 }
 
 function OnlinePaymentRedirect({ invoiceId }) {
   const { goTo } = usePaymentReturn();
+  const { data: breakdown } = usePriceBreakdown(invoiceId);
   const { mutate, isPending, error, data } = useCrearPreferenciaMp();
   const initiatedRef = useRef(false);
 
@@ -70,19 +71,9 @@ function OnlinePaymentRedirect({ invoiceId }) {
   }, [data]);
 
   return (
-    <PageContainer className="max-w-lg">
-      <Button
-        variant="subtle"
-        size="inline"
-        type="button"
-        onClick={() => goTo(`/alumno/pagos/${invoiceId}/seleccion`)}
-        className="min-h-11 flex items-center gap-1.5 text-sm"
-        >
-        <ChevronLeft size={16} />
-        Volver
-      </Button>
-
-      <h1 className="text-xl font-bold">Pagar con tarjeta</h1>
+    <>
+      {breakdown && <InvoiceSummary breakdown={breakdown} />}
+      <Stepper pasos={CARD_STEPS} pasoActual="pago" pasosVisitados={['medio', 'pago']} onStepClick={() => goTo(methodSelectionPath(invoiceId))} />
 
       <Card className="flex flex-col items-center gap-6 p-10 text-center">
         {isPending && (
@@ -118,6 +109,10 @@ function OnlinePaymentRedirect({ invoiceId }) {
           </>
         )}
       </Card>
-    </PageContainer>
+
+      <Button className="min-h-11" variant="outline" onClick={() => goTo(methodSelectionPath(invoiceId))}>
+        Cambiar medio de pago
+      </Button>
+    </>
   );
 }
