@@ -243,9 +243,9 @@ describe('CourseSheetPage edition actions', () => {
         waitlistedStudents: 1,
         billingEnabled: true,
         installmentsToCancel: 4,
-        amountToCancel: { amount: 320000, currency: 'ARS' },
+        amountToCancel: { amount: '320000', currency: 'ARS' },
         studentsWithCredit: 1,
-        amountToCredit: { amount: 240000, currency: 'ARS' },
+        amountToCredit: { amount: '240000', currency: 'ARS' },
         blockedInvoices: 0,
       })),
       http.post(`${API}/academic-offering-cycles/3/suspend`, async ({ request }) => {
@@ -273,9 +273,9 @@ describe('CourseSheetPage edition actions', () => {
       waitlistedStudents: 0,
       billingEnabled: true,
       installmentsToCancel: 0,
-      amountToCancel: { amount: 0, currency: 'ARS' },
+      amountToCancel: { amount: '0', currency: 'ARS' },
       studentsWithCredit: 0,
-      amountToCredit: { amount: 0, currency: 'ARS' },
+      amountToCredit: { amount: '0', currency: 'ARS' },
       blockedInvoices: 1,
     })));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Suspender comisión' }));
