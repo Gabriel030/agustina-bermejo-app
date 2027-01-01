@@ -114,8 +114,23 @@ public interface PaymentPlanSelectionRepository extends JpaRepository<PaymentPla
               and s.paymentPlanOption.cadence = com.red_escuela.backend.billing.entity.PaymentPlanCadence.MONTHLY
               and s.courseEnrollment.status = com.red_escuela.backend.enrollment.entity.EnrollmentStatus.ENROLLED
               and not exists (select 1 from EnrollmentPaymentStanding st where st.courseEnrollmentId = s.courseEnrollment.id and st.status in (com.red_escuela.backend.billing.entity.EnrollmentPaymentStatus.SUSPENDED, com.red_escuela.backend.billing.entity.EnrollmentPaymentStatus.WITHDRAWN_FOR_NONPAYMENT))
+              and (s.courseEnrollment.academicOfferingCycleId is null or not exists (select 1 from PriceVersion v
+                  where v.price.academicOfferingCycleId = s.courseEnrollment.academicOfferingCycleId
+                    and v.status in (com.red_escuela.backend.billing.pricing.domain.PriceVersionStatus.SCHEDULED, com.red_escuela.backend.billing.pricing.domain.PriceVersionStatus.EFFECTIVE, com.red_escuela.backend.billing.pricing.domain.PriceVersionStatus.SUPERSEDED)))
               and s.effectiveFrom <= :month
               and (s.effectiveTo is null or s.effectiveTo >= :month)
             """)
     List<Long> findCourseEnrollmentIdsPayingMonthlyInstallments(@Param("courseId") Long courseId, @Param("month") YearMonth month);
+
+    @Query("""
+            select distinct s.courseEnrollment.id from PaymentPlanSelection s
+            where s.courseEnrollment is not null
+              and s.courseEnrollment.academicOfferingCycleId = :editionId
+              and s.paymentPlanOption.cadence = com.red_escuela.backend.billing.entity.PaymentPlanCadence.MONTHLY
+              and s.courseEnrollment.status = com.red_escuela.backend.enrollment.entity.EnrollmentStatus.ENROLLED
+              and not exists (select 1 from EnrollmentPaymentStanding st where st.courseEnrollmentId = s.courseEnrollment.id and st.status in (com.red_escuela.backend.billing.entity.EnrollmentPaymentStatus.SUSPENDED, com.red_escuela.backend.billing.entity.EnrollmentPaymentStatus.WITHDRAWN_FOR_NONPAYMENT))
+              and s.effectiveFrom <= :month
+              and (s.effectiveTo is null or s.effectiveTo >= :month)
+            """)
+    List<Long> findCourseEditionEnrollmentIdsPayingMonthlyInstallments(@Param("editionId") Long editionId, @Param("month") YearMonth month);
 }

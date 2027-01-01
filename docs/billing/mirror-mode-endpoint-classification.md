@@ -86,6 +86,8 @@ Billing tiene tres modos (`BillingMode`): `OFF`, `MIRROR` y `FULL`. Con `OFF` to
 | ExamRightRuleController | proposeOrPublishChange | POST | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/changes` | WRITE | Configuración: propone o publica la regla del derecho de examen |
 | ExamRightRuleController | validateChange | POST | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/validation` | READ | Validación de un cambio de configuración: ValidateBillingConfigurationChangeService no persiste |
 | ExamRightRuleController | listVersions | GET | `/billing-configuration/EXAM_RIGHT/topics/EXAM_RIGHT/versions` | READ | Lectura |
+| CourseEditionPriceController | changeCourseEditionPrices | POST | `/courses/{courseId}/edition-prices/changes` | WRITE | Configuración: publica o cancela una versión de precio |
+| CourseEditionPriceController | previewCourseEditionPrices | POST | `/courses/{courseId}/edition-prices/preview` | READ | Vista previa de un cambio de precio: solo calcula, no persiste |
 | CreditNoteController | issueOrRequestCreditNote | POST | `/invoices/{invoiceId}/credit-notes` | WRITE | Emite o solicita una nota de crédito |
 | CreditNoteController | listMyCreditNotes | GET | `/me/credit-notes` | READ | Lectura |
 | CreditNoteController | listCreditNotesOfStudent | GET | `/students/{studentId}/credit-notes` | READ | Lectura |
