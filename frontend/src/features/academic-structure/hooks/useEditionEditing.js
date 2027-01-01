@@ -42,3 +42,12 @@ export function useApplyEditionChanges() {
     ),
   });
 }
+
+export function useCloseCourseRegistration() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ cycleId, reason }) =>
+      apiFetch(`/academic-offering-cycles/${cycleId}/close-registration`, { method: 'POST', body: JSON.stringify({ reason }) }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['ciclos'] }),
+  });
+}

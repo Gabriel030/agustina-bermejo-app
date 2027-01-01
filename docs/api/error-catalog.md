@@ -627,6 +627,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_EDITION_WITH_OWN_PRICE` | no | `CourseEditionWithOwnPriceException` | billing |
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
+| `COURSE_REGISTRATION_ALREADY_CLOSED` | no | `CourseRegistrationAlreadyClosedException` | academicstructure |
 | `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |
 | `COURSE_WITHDRAWAL_ALREADY_REQUESTED` | no | `CourseWithdrawalAlreadyRequestedException` | enrollment |
 | `COURSE_WITHDRAWAL_NOT_REQUESTABLE` | no | `CourseWithdrawalNotRequestableException` | enrollment |
@@ -1225,6 +1226,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | Método | Ruta | Handler |
 |---|---|---|
 | POST | `/academic-offering-cycles` | `AcademicOfferingCycleController#create` |
+| POST | `/academic-offering-cycles/{id}/close-registration` | `AcademicOfferingCycleController#closeCourseRegistration` |
 | POST | `/academic-offering-cycles/{id}/sections` | `AcademicOfferingCycleController#createSection` |
 | POST | `/academic-offering-cycles/{id}/submit` | `AcademicOfferingCycleController#submit` |
 | POST | `/academic-resolutions` | `AcademicResolutionController#create` |

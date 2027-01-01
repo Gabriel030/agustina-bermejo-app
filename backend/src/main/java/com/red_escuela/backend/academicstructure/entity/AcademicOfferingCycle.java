@@ -83,6 +83,17 @@ public class AcademicOfferingCycle {
         }
     }
 
+    public boolean hasRegistrationClosedAt(LocalDateTime moment) {
+        return coursePeriod != null && coursePeriod.getRegistrationEnd() != null && coursePeriod.getRegistrationEnd().isBefore(moment);
+    }
+
+    public void closeRegistrationAt(LocalDateTime moment) {
+        CourseEditionPeriod current = coursePeriod == null ? new CourseEditionPeriod(null, null, null, null) : coursePeriod;
+        LocalDateTime closesAt = moment.minusSeconds(1);
+        LocalDateTime opensAt = current.getRegistrationStart();
+        coursePeriod = current.withRegistrationWindow(opensAt != null && opensAt.isAfter(closesAt) ? closesAt : opensAt, closesAt);
+    }
+
     public boolean isEditable() {
         return status == AcademicOfferingCycleStatus.DRAFT || status == AcademicOfferingCycleStatus.REJECTED;
     }
