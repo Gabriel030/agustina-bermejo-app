@@ -6988,11 +6988,17 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "installmentPeriods" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "requiresPayment" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "amount", "courseId", "requiresPayment" ],
+        "required" : [ "amount", "courseId", "installmentPeriods", "requiresPayment" ],
         "type" : "object"
       },
       "CourseEnrollmentApplicationResponse" : {
@@ -118872,6 +118878,14 @@
             "format" : "int64",
             "type" : "integer"
           }
+        }, {
+          "in" : "query",
+          "name" : "academicOfferingCycleId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -118892,7 +118906,7 @@
                 }
               }
             },
-            "description" : "Bad Request"
+            "description" : "COURSE_EDITION_NOT_AVAILABLE"
           },
           "401" : {
             "content" : {

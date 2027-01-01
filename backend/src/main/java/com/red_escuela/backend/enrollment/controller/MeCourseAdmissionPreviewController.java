@@ -26,10 +26,12 @@ public class MeCourseAdmissionPreviewController {
 
     @GetMapping("/course-enrollment-preview")
     @ApiResponses({
+            @ApiResponse(responseCode = "400", description = "COURSE_EDITION_NOT_AVAILABLE"),
             @ApiResponse(responseCode = "404", description = "COURSE_NOT_FOUND"),
             @ApiResponse(responseCode = "409", description = "COURSE_ADMISSION_CHARGE_REJECTED, COURSE_ADMISSION_ALREADY_CHARGED")})
-    public CourseAdmissionPreviewResponse previewCourseEnrollment(@RequestParam Long courseId) {
+    public CourseAdmissionPreviewResponse previewCourseEnrollment(@RequestParam Long courseId,
+            @RequestParam(required = false) Long academicOfferingCycleId) {
         Student student = currentStudentService.resolveCurrentStudent();
-        return previewCourseAdmissionUseCase.preview(student.getId(), courseId);
+        return previewCourseAdmissionUseCase.preview(student.getId(), courseId, academicOfferingCycleId);
     }
 }

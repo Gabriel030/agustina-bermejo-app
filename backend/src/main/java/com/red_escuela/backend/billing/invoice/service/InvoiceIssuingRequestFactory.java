@@ -16,6 +16,8 @@ import com.red_escuela.backend.shared.domain.statemachine.StatusChangeActor;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
+import java.util.stream.Stream;
 
 public final class InvoiceIssuingRequestFactory {
 
@@ -33,8 +35,24 @@ public final class InvoiceIssuingRequestFactory {
 
     public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, Long academicOfferingCycleId,
                                                                     LocalDate courseStart, LocalDate today) {
-        return new InvoiceIssuingRequest(studentId, null, null, null, courseId, null, FeeType.MONTHLY_INSTALLMENT, firstCourseInstallmentPeriod(courseStart, today), today, today,
+        return createCourseAdmissionRequest(studentId, courseId, academicOfferingCycleId, courseStart, today, firstCourseInstallmentPeriod(courseStart, today));
+    }
+
+    public static InvoiceIssuingRequest createCourseAdmissionRequest(Long studentId, Long courseId, Long academicOfferingCycleId,
+                                                                    LocalDate courseStart, LocalDate today, YearMonth period) {
+        return new InvoiceIssuingRequest(studentId, null, null, null, courseId, null, FeeType.MONTHLY_INSTALLMENT, period, today, today,
                 InvoiceIssuingReason.COURSE_ADMISSION, null, null, null, false, null, null, null, null, null, actor(), courseStart, academicOfferingCycleId);
+    }
+
+    public static List<YearMonth> courseAdmissionPeriods(LocalDate courseStart, LocalDate today, Integer durationMonths) {
+        YearMonth current = YearMonth.from(today);
+        YearMonth first = courseStart == null ? current : YearMonth.from(courseStart);
+        if (!first.isBefore(current)) {
+            return List.of(first);
+        }
+        YearMonth last = durationMonths != null && first.plusMonths(durationMonths - 1L).isBefore(current)
+                ? first.plusMonths(durationMonths - 1L) : current;
+        return Stream.iterate(first, period -> !period.isAfter(last), period -> period.plusMonths(1)).toList();
     }
 
     public static InvoiceIssuingRequest createProgramEnrollmentRequest(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned,

@@ -1394,6 +1394,18 @@ where (to_jsonb(cy) ->> 'start_date')::date = t.start_date::date and (to_jsonb(c
                            + extract(month from age(date_trunc('month', t.end_date), date_trunc('month', t.start_date))) + 1)
 order by cy.id;
 
+select :current_version < 792 as run_block \gset
+\if :run_block
+\echo
+\echo [E7-3170-b] Solicitudes de curso pendientes en comisiones ya empezadas (informativo; no aborta). Se emitieron con una sola cuota; los meses anteriores no se cobran solos:
+select a.id as application_id, a.course_id, a.academic_offering_cycle_id
+from course_enrollment_application a
+join academic_offering_cycle cy on cy.id = a.academic_offering_cycle_id
+where a.course_enrollment_id is null and a.cancelled_at is null
+  and (to_jsonb(cy) ->> 'start_date')::date < date_trunc('month', current_date)
+order by a.id;
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,

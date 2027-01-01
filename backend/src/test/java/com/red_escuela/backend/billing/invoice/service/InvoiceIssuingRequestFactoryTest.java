@@ -46,6 +46,30 @@ class InvoiceIssuingRequestFactoryTest {
     }
 
     @Test
+    @Tag("D-583")
+    void aLateEntryIsChargedEveryMonthSinceTheStartIncludingTheCurrentOneAcrossTheYearEnd() {
+        assertThat(InvoiceIssuingRequestFactory.courseAdmissionPeriods(LocalDate.of(2030, 11, 30), LocalDate.of(2031, 2, 1), 6))
+                .containsExactly(YearMonth.of(2030, 11), YearMonth.of(2030, 12), YearMonth.of(2031, 1), YearMonth.of(2031, 2));
+    }
+
+    @Test
+    @Tag("D-583")
+    void aLateEntryIsNeverChargedBeyondTheLengthOfTheCourse() {
+        assertThat(InvoiceIssuingRequestFactory.courseAdmissionPeriods(LocalDate.of(2031, 3, 1), LocalDate.of(2031, 9, 10), 3))
+                .containsExactly(YearMonth.of(2031, 3), YearMonth.of(2031, 4), YearMonth.of(2031, 5));
+    }
+
+    @Test
+    void anEntryBeforeOrDuringTheStartMonthIsChargedOnlyOneMonth() {
+        assertThat(InvoiceIssuingRequestFactory.courseAdmissionPeriods(LocalDate.of(2031, 8, 15), LocalDate.of(2031, 5, 10), 6))
+                .containsExactly(YearMonth.of(2031, 8));
+        assertThat(InvoiceIssuingRequestFactory.courseAdmissionPeriods(LocalDate.of(2031, 5, 5), LocalDate.of(2031, 5, 25), 6))
+                .containsExactly(YearMonth.of(2031, 5));
+        assertThat(InvoiceIssuingRequestFactory.courseAdmissionPeriods(null, LocalDate.of(2031, 5, 25), null))
+                .containsExactly(YearMonth.of(2031, 5));
+    }
+
+    @Test
     void givenAnUpfrontCourseInstallment_whenBuildingTheRequest_thenTheReasonIsTheUpfrontRun() {
         assertThat(InvoiceIssuingRequestFactory.createCourseEnrollmentRequest(ENROLLMENT, null, installment(true)).issuingReason())
                 .isEqualTo(InvoiceIssuingReason.COURSE_UPFRONT_RUN);

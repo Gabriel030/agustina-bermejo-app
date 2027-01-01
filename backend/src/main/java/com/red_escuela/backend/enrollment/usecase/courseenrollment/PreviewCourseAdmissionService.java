@@ -14,7 +14,7 @@ public class PreviewCourseAdmissionService implements PreviewCourseAdmissionUseC
     }
 
     @Override
-    public CourseAdmissionPreviewResponse preview(Long studentId, Long courseId) {
-        return previewService.previewAdmissionCharge(studentId, courseId);
+    public CourseAdmissionPreviewResponse preview(Long studentId, Long courseId, Long academicOfferingCycleId) {
+        return previewService.previewAdmissionCharge(studentId, courseId, academicOfferingCycleId);
     }
 }

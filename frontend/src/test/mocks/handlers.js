@@ -833,6 +833,14 @@ export const handlers = [
     ),
   ),
   http.post(`${API}/me/program-enrollment-applications/:id/documents`, () => new HttpResponse(null, { status: 201 })),
+  http.get(`${API}/me/course-enrollment-preview`, ({ request }) =>
+    HttpResponse.json({
+      courseId: Number(new URL(request.url).searchParams.get('courseId')),
+      requiresPayment: false,
+      amount: null,
+      installmentPeriods: [],
+    }),
+  ),
   http.get(`${API}/me/course-enrollment-applications`, () => HttpResponse.json([])),
   http.post(`${API}/me/course-enrollments`, () =>
     HttpResponse.json({ id: 1, paymentStatus: 'PENDING_REVIEW' }, { status: 201 }),
