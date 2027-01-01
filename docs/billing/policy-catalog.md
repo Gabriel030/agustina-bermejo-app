@@ -954,7 +954,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Validaciones (momentos): —
 - Pre-procesamiento (en orden): —
 - Eventos que publica: PaymentApprovedEvent, AccountCreditAllocatedEvent, InvoicePaidDomainEvent
-- Post-procesamiento de PaymentApprovedEvent: —
+- Post-procesamiento de PaymentApprovedEvent: LateAdmissionReinstatementListener#reinstateAdmissionsPaidOnTime
 - Post-procesamiento de AccountCreditAllocatedEvent: —
 - Post-procesamiento de InvoicePaidDomainEvent: EarlyPaymentOnInvoiceSettledListener#grantEarlyPaymentCreditOfSettledInvoice, EnrollmentPaymentStandingOnInvoicePaidListener#reevaluateStandingOfPaidInvoice, ExamRightSettlementListener#refundExamRightPaidAfterTheBoardWasCancelled, LateFeeCorrectionOnPaymentReviewDecidedListener#retryCorrectionOfDebitNoteWhoseReceiptWasApproved, LateFeeOnInvoiceSettledListener#reconcileLateFeesOfSettledInvoice
 
@@ -971,7 +971,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Validaciones (momentos): PAYMENT_REVIEW, ANNUAL_UPFRONT_APPROVAL
 - Pre-procesamiento (en orden): —
 - Eventos que publica: PaymentApprovedEvent, AccountCreditAllocatedEvent, InvoicePaidDomainEvent
-- Post-procesamiento de PaymentApprovedEvent: —
+- Post-procesamiento de PaymentApprovedEvent: LateAdmissionReinstatementListener#reinstateAdmissionsPaidOnTime
 - Post-procesamiento de AccountCreditAllocatedEvent: —
 - Post-procesamiento de InvoicePaidDomainEvent: EarlyPaymentOnInvoiceSettledListener#grantEarlyPaymentCreditOfSettledInvoice, EnrollmentPaymentStandingOnInvoicePaidListener#reevaluateStandingOfPaidInvoice, ExamRightSettlementListener#refundExamRightPaidAfterTheBoardWasCancelled, LateFeeCorrectionOnPaymentReviewDecidedListener#retryCorrectionOfDebitNoteWhoseReceiptWasApproved, LateFeeOnInvoiceSettledListener#reconcileLateFeesOfSettledInvoice
 
@@ -1137,7 +1137,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Validaciones (momentos): BANK_TRANSFER_RECEIPT_IDEMPOTENCY_KEY, ANNUAL_UPFRONT_RECEIPT
 - Pre-procesamiento (en orden): IdempotencyKeyHandler
 - Eventos que publica: PaymentApprovedEvent, AccountCreditAllocatedEvent, InvoicePaidDomainEvent
-- Post-procesamiento de PaymentApprovedEvent: —
+- Post-procesamiento de PaymentApprovedEvent: LateAdmissionReinstatementListener#reinstateAdmissionsPaidOnTime
 - Post-procesamiento de AccountCreditAllocatedEvent: —
 - Post-procesamiento de InvoicePaidDomainEvent: EarlyPaymentOnInvoiceSettledListener#grantEarlyPaymentCreditOfSettledInvoice, EnrollmentPaymentStandingOnInvoicePaidListener#reevaluateStandingOfPaidInvoice, ExamRightSettlementListener#refundExamRightPaidAfterTheBoardWasCancelled, LateFeeCorrectionOnPaymentReviewDecidedListener#retryCorrectionOfDebitNoteWhoseReceiptWasApproved, LateFeeOnInvoiceSettledListener#reconcileLateFeesOfSettledInvoice
 
@@ -1156,7 +1156,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Validaciones (momentos): —
 - Pre-procesamiento (en orden): —
 - Eventos que publica: PaymentApprovedEvent, GatewayPaymentArrivedWithGatewayDisabledEvent, PaymentLeftAsAccountCreditEvent, AccountCreditAllocatedEvent, InvoicePaidDomainEvent
-- Post-procesamiento de PaymentApprovedEvent: —
+- Post-procesamiento de PaymentApprovedEvent: LateAdmissionReinstatementListener#reinstateAdmissionsPaidOnTime
 - Post-procesamiento de GatewayPaymentArrivedWithGatewayDisabledEvent: GatewayPaymentArrivedWithGatewayDisabledNotificationListener#notifySecretariat
 - Post-procesamiento de PaymentLeftAsAccountCreditEvent: PaymentLeftAsAccountCreditNotificationListener#notifySecretariat, PaymentLeftAsAccountCreditNotificationListener#notifyStudent
 - Post-procesamiento de AccountCreditAllocatedEvent: —
@@ -1167,7 +1167,7 @@ Transiciones válidas: 7 de 30. Pares inválidos: (sin estado) × START; (sin es
 - Validaciones (momentos): PAYMENT_REGISTRATION, CASH_PAYMENT_DATING, CASH_PAYMENT_PREVIEW
 - Pre-procesamiento (en orden): IdempotencyKeyHandler
 - Eventos que publica: PaymentApprovedEvent, AccountCreditAllocatedEvent, InvoicePaidDomainEvent
-- Post-procesamiento de PaymentApprovedEvent: —
+- Post-procesamiento de PaymentApprovedEvent: LateAdmissionReinstatementListener#reinstateAdmissionsPaidOnTime
 - Post-procesamiento de AccountCreditAllocatedEvent: —
 - Post-procesamiento de InvoicePaidDomainEvent: EarlyPaymentOnInvoiceSettledListener#grantEarlyPaymentCreditOfSettledInvoice, EnrollmentPaymentStandingOnInvoicePaidListener#reevaluateStandingOfPaidInvoice, ExamRightSettlementListener#refundExamRightPaidAfterTheBoardWasCancelled, LateFeeCorrectionOnPaymentReviewDecidedListener#retryCorrectionOfDebitNoteWhoseReceiptWasApproved, LateFeeOnInvoiceSettledListener#reconcileLateFeesOfSettledInvoice
 
