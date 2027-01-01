@@ -375,6 +375,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PLAN_MAPPING_NOT_SEGREGATED` | no | `PlanMappingNotSegregatedException` | academicstructure |
 | `PLAN_TRANSITION_NOT_SEGREGATED` | no | `PlanTransitionNotSegregatedException` | enrollment |
 | `REFRESH_CSRF_REJECTED` | no | `RefreshCsrfRejectedException` | identity |
+| `ROLE_EXCEEDS_ACTOR_PERMISSIONS` | no | `RoleExceedsActorPermissionsException` | identity |
 | `ROLE_NOT_ASSIGNABLE_BY_ACTOR` | no | `RoleNotAssignableByActorException` | identity |
 | `SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN` | no | `SubjectDebtBlockChangeForbiddenException` | academicstructure |
 

@@ -14,6 +14,7 @@ import com.red_escuela.backend.identity.exception.StaffRoleUnchangedException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
+import com.red_escuela.backend.identity.specialist.RoleGrantCeilingPolicy;
 import com.red_escuela.backend.identity.specialist.SessionRevoker;
 import com.red_escuela.backend.identity.specialist.StaffInstructorProfileCreator;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
@@ -26,6 +27,7 @@ public class ChangeStaffRoleTransaction {
 
     private final PersonPermissionArchiver personPermissionArchiver;
     private final PersonRepository personRepository;
+    private final RoleGrantCeilingPolicy roleGrantCeilingPolicy;
     private final RoleRepository roleRepository;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
     private final SessionRevoker sessionRevoker;
@@ -38,7 +40,9 @@ public class ChangeStaffRoleTransaction {
                                       SessionRevoker sessionRevoker, IdentityAuditRecorder identityAuditRecorder,
                                       StaffInstructorProfileCreator staffInstructorProfileCreator,
                                       StaffTeachingAssignmentsReader staffTeachingAssignmentsReader,
-            PersonPermissionArchiver personPermissionArchiver) {
+            PersonPermissionArchiver personPermissionArchiver,
+            RoleGrantCeilingPolicy roleGrantCeilingPolicy) {
+        this.roleGrantCeilingPolicy = roleGrantCeilingPolicy;
         this.personPermissionArchiver = personPermissionArchiver;
         this.staffTeachingAssignmentsReader = staffTeachingAssignmentsReader;
         this.staffInstructorProfileCreator = staffInstructorProfileCreator;
@@ -70,7 +74,9 @@ public class ChangeStaffRoleTransaction {
         if (added.isEmpty() && removed.isEmpty()) {
             throw new StaffRoleUnchangedException(String.join(", ", requestedNames));
         }
+        roleGrantCeilingPolicy.requireRoleAssignmentPermission(String.join(", ", requestedNames));
         added.forEach(role -> staffRoleAssignmentPolicy.requireManagedRole(role.getName()));
+        added.forEach(roleGrantCeilingPolicy::requireWithinActorPermissions);
         removed.forEach(role -> staffRoleAssignmentPolicy.requireManagedRole(role.getName()));
         requireNoActiveTeachingAssignments(person, previous, requested);
         List<String> removedNames = removed.stream().map(Role::getName).toList();
