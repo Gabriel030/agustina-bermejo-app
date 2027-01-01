@@ -1394,6 +1394,19 @@ where (to_jsonb(cy) ->> 'start_date')::date = t.start_date::date and (to_jsonb(c
                            + extract(month from age(date_trunc('month', t.end_date), date_trunc('month', t.start_date))) + 1)
 order by cy.id;
 
+select :current_version < 788 as run_block \gset
+\if :run_block
+\echo [V788] Copia las asignaciones de preceptor de nivel curso a las comisiones del curso (no puede fallar: no hay restricciones que las filas existentes incumplan). Las de cursos sin comisiones quedan como estan en course_id; la consulta las lista (solo identificadores).
+select assignment.course_id, count(*) as assignments_kept_at_course_level
+from preceptor_assignment assignment
+where assignment.course_id is not null
+  and not exists (select 1 from course_subject subject
+                  join course_section section on section.course_subject_id = subject.id
+                  where subject.course_id = assignment.course_id)
+group by assignment.course_id
+order by assignment.course_id;
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
@@ -1480,13 +1493,3 @@ order by a.instructor_id, a.slot_id;
 \echo [V721/V722/V723] feedback_submission.outbox_message_id y feedback_attachment.uploaded_at son columnas nuevas nullables, y platform_feedback y platform_feedback_attachment son tablas nuevas: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo. El CHECK de platform_feedback.status esta en la lista de enums de arriba.
 \echo [V757] plan_transition_batch gana columnas de devolucion nulas, se amplia ck_audit_log_action con cinco acciones del pase de plan y se actualiza la descripcion de academicstructure.resolution_apply: no hay filas que puedan hacer fallar la migracion, no requiere chequeo previo.
 \echo [V758] enrollment_plan_transition y enrollment_plan_transition_item son tablas nuevas, el backfill IMPORT_BACKFILL solo inserta filas y se amplian los CHECK de audit_log.action y notification.type: no hay filas previas que puedan hacer fallar la migracion, no requiere chequeo previo.
-
-\echo [V788] Copia las asignaciones de preceptor de nivel curso a las comisiones del curso (no puede fallar: no hay restricciones que las filas existentes incumplan). Las de cursos sin comisiones quedan como estan en course_id; la consulta las lista (solo identificadores).
-select assignment.course_id, count(*) as assignments_kept_at_course_level
-from preceptor_assignment assignment
-where assignment.course_id is not null
-  and not exists (select 1 from course_subject subject
-                  join course_section section on section.course_subject_id = subject.id
-                  where subject.course_id = assignment.course_id)
-group by assignment.course_id
-order by assignment.course_id;
