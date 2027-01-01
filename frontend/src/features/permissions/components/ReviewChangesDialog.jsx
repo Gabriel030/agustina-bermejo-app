@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { AffectedPeopleNotice } from '@/features/permissions/components/AffectedPeopleNotice';
-import { MAX_REASON_LENGTH, MIN_REASON_LENGTH, describeChangeCount, roleLabel } from '@/features/permissions/lib/permissionGrid';
+import { MAX_REASON_LENGTH, MIN_REASON_LENGTH, describeChangeCount } from '@/features/permissions/lib/permissionGrid';
 import { Notice } from '@/components/Notice';
+import { useRoleLabel } from '@/features/permissions/lib/roleCatalog';
 
 function ChangeEffect({ change }) {
   return (
@@ -23,6 +24,7 @@ function ChangeEffect({ change }) {
 
 function ChangesTable({ changes, catalogIndex }) {
   const isCompactViewport = useMediaQuery('(max-width: 767px)');
+  const roleLabel = useRoleLabel();
   if (isCompactViewport) {
     return (
       <ul className="flex flex-col gap-2.5 text-size-13">

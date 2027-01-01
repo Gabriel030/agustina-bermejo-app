@@ -36,3 +36,35 @@ export const permissionGridReadOnly = () =>
       { role: 'DOCENTE', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [] },
     ],
   });
+
+const role = (code, label, displayOrder, overrides = {}) => ({
+  code,
+  label,
+  displayOrder,
+  system: true,
+  staff: code !== 'ALUMNO',
+  teaches: code === 'DOCENTE',
+  admitsPreceptorAssignment: code === 'PRECEPTOR',
+  assignableAsOwner: false,
+  moneyAccess: 'NONE',
+  personCount: 0,
+  description: '',
+  version: 0,
+  addedCount: 0,
+  removedCount: 0,
+  ...overrides,
+});
+
+export const customRole = (overrides = {}) => role('TESORERIA', 'Tesorería', 8, { system: false, ...overrides });
+
+export const roleCatalog = (extra = []) => ({
+  roles: [
+    role('DIRECTOR', 'Director', 1),
+    role('SUBDIRECTOR', 'Subdirector', 2),
+    role('ADMINISTRATIVO', 'Administrativo', 3),
+    role('PRECEPTOR', 'Preceptor', 4),
+    role('DOCENTE', 'Docente', 5),
+    role('ALUMNO', 'Alumno', 6),
+    ...extra,
+  ],
+});

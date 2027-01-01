@@ -11,7 +11,7 @@ import { SENSITIVE_TOOLTIP, moduleLabel, pluralize } from '@/features/permission
 
 export const GRID_COLUMNS = 'md:grid md:grid-cols-[minmax(260px,1fr)_repeat(var(--role-count),108px)] md:items-center';
 
-export function PermissionModuleSection({ module, roles, permissions, open, editable, onToggleOpen, draft, personRoles }) {
+export function PermissionModuleSection({ module, roles, permissions, open, editable, onToggleOpen, draft, personRoles, differences }) {
   const total = module.permissions.length;
   const sensitiveCount = module.permissions.filter((permission) => permission.sensitive).length;
   const [page, setPage] = useState(1);
@@ -91,6 +91,8 @@ export function PermissionModuleSection({ module, roles, permissions, open, edit
                     key={role.id}
                     permission={permission}
                     role={role.id}
+                    roleName={role.label}
+                    difference={differences?.get(role.id)?.get(permission.code)}
                     granted={draft.isGranted(role.id, permission.code)}
                     changed={draft.hasChanged(role.id, permission.code)}
                     editable={editable}

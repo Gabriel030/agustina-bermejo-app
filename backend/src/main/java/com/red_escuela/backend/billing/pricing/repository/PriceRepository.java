@@ -25,6 +25,10 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
     @EntityGraph(attributePaths = "versions")
     List<Price> findByCourseIdAndAcademicOfferingCycleIdIsNullOrderByIdAsc(Long courseId);
 
+    boolean existsByAcademicOfferingCycleId(Long academicOfferingCycleId);
+
+    Optional<Price> findByAcademicOfferingCycleIdAndFeeType(Long academicOfferingCycleId, FeeType feeType);
+
     Optional<Price> findByProgramIdAndFeeType(Long programId, FeeType feeType);
 
     Optional<Price> findByCourseIdAndFeeTypeAndAcademicOfferingCycleIdIsNull(Long courseId, FeeType feeType);

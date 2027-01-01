@@ -22,7 +22,7 @@ const FROZEN_BASELINE = {
   'src/features/identity/pages/LegajoPersonal.jsx': 1,
   'src/features/identity/staffRoles.js': 4,
   'src/features/news/lib/newsItems.js': 4,
-  'src/features/permissions/lib/permissionGrid.js': 6,
+  'src/features/permissions/lib/permissionGrid.js': 1,
   'src/layouts/RoleShell.jsx': 1,
   'src/lib/activeRole.js': 7,
   'src/mocks/mockRoles.js': 7,

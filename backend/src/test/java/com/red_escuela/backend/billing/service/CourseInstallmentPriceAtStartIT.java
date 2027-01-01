@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.service;
 
+import com.red_escuela.backend.billing.pricing.service.MonthlyInstallmentPayerCounter;
 import com.red_escuela.backend.enrollment.api.CourseAgreedPricePort;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
@@ -74,8 +75,21 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
     @Autowired private OfferingListPriceReader listPriceReader;
     @Autowired private OfferingPriceCatalog priceCatalog;
     @Autowired private CourseAgreedPricePort agreedPrices;
+    @Autowired private MonthlyInstallmentPayerCounter payerCounter;
 
     private record Enrolled(Long enrollmentId, Long studentId, Long courseId, Long directorId, Long editionId) {
+    }
+
+    @Test
+    void coursePriceImpactLeavesOutEnrollmentsOfEditionsWithTheirOwnPrice() {
+        Enrolled enrolled = enroll(START, PRICE_FROM, PaymentPlanCadence.MONTHLY);
+        assertThat(payerCounter.countCourseEnrollmentsPayingMonthlyInstallments(enrolled.courseId(), APRIL)).isEqualTo(1);
+
+        transactionTemplate.executeWithoutResult(tx -> PriceFixtures.persistEditionPriceVersion(enrolled.courseId(), enrolled.editionId(), ars(1200),
+                PRICE_FROM, enrolled.directorId()));
+
+        assertThat(payerCounter.countCourseEnrollmentsPayingMonthlyInstallments(enrolled.courseId(), APRIL)).isZero();
+        assertThat(payerCounter.countCourseEditionEnrollmentsPayingMonthlyInstallments(enrolled.editionId(), APRIL)).isEqualTo(1);
     }
 
     private Person persistPerson(String dni) {
