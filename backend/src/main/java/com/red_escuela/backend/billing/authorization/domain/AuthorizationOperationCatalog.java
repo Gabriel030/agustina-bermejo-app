@@ -21,7 +21,7 @@ public final class AuthorizationOperationCatalog {
                  APPROVE_PENDING_BANK_TRANSFER_PAYMENT, REJECT_PENDING_BANK_TRANSFER_PAYMENT, REVOKE_BANK_TRANSFER_APPROVAL, REGISTER_CHARGEBACK, REVERSE_CHARGEBACK, UNDO_ACCOUNT_CREDIT_ALLOCATION ->
                     AuthorizationOperationFamily.PAYMENTS_AND_CHARGEBACKS;
             case CREATE_DISCOUNT_DEFINITION, CLOSE_DISCOUNT_DEFINITION, GRANT_STUDENT_DISCOUNT, REVOKE_STUDENT_DISCOUNT, GRANT_ENROLLMENT_FEE_EXEMPTION, REVOKE_ENROLLMENT_FEE_EXEMPTION, ACQUIRE_COHORT_PROMOTION, CHANGE_PRICE,
-                 CANCEL_PRICE_VERSION, CHANGE_ENROLLMENT_BILLING_TEMPLATE, GRANT_DEBT_BLOCK_EXCEPTION -> AuthorizationOperationFamily.DISCOUNTS_AND_PRICES;
+                 CHANGE_COURSE_EDITION_PRICES, CANCEL_PRICE_VERSION, CHANGE_ENROLLMENT_BILLING_TEMPLATE, GRANT_DEBT_BLOCK_EXCEPTION -> AuthorizationOperationFamily.DISCOUNTS_AND_PRICES;
             case CREATE_LATE_PAYMENT_SETTINGS, CHANGE_BILLING_CONFIGURATION, CANCEL_CONFIGURATION_VERSION -> AuthorizationOperationFamily.CONFIGURATION;
         };
     }
@@ -61,6 +61,7 @@ public final class AuthorizationOperationCatalog {
             case COMPLETE_REFUND -> "Reembolso realizado";
             case FAIL_REFUND -> "Reembolso fallido";
             case CHANGE_PRICE -> "Cambio de precio";
+            case CHANGE_COURSE_EDITION_PRICES -> "Cambio de precio en comisiones";
             case CANCEL_PRICE_VERSION -> "Cancelación de una versión de precio";
             case REQUEST_ANNUAL_UPFRONT -> "Pedido de pago anual";
             case DISCARD_ANNUAL_UPFRONT_REQUEST -> "Descarte de pedido de pago anual";
