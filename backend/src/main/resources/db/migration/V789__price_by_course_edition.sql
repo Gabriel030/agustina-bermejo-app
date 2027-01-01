@@ -12,3 +12,6 @@ create unique index uk_price_course_fee on price (course_id, fee_type)
     where course_id is not null and academic_offering_cycle_id is null;
 create unique index uk_price_edition_fee on price (academic_offering_cycle_id, fee_type)
     where academic_offering_cycle_id is not null;
+
+create index idx_price_course on price (course_id);
+create index idx_price_academic_offering_cycle on price (academic_offering_cycle_id, course_id);
