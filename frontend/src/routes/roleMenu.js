@@ -1,5 +1,5 @@
 import { Inbox, Target, DoorOpen, Siren, UsersRound, Calculator, UserRoundCheck, PenLine, Megaphone, History, BadgeDollarSign, BellRing, BookMarked, BookOpen, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, ClipboardCheck, ClipboardList, CreditCard, FileCheck2, FileChartColumn, FileSignature, FileText, GraduationCap, Home, LayoutGrid, Receipt, ShieldAlert, ShieldCheck, Tag, UserCog, UserPlus, Users, BarChart2, Puzzle, SlidersHorizontal, Wallet, ScrollText, Upload, ListOrdered, LogOut, DatabaseBackup, KeyRound, Award, FileKey, MailPlus, MessageCircle, TriangleAlert, Contact, ListChecks, HandCoins, MessageSquareText, Building2, Newspaper, Clock, CircleDollarSign, Percent } from 'lucide-react';
-import { appPath, rolePrefix } from '@/lib/appPaths';
+import { STAFF_ROLE_BASES, appPath, rolePrefix } from '@/lib/appPaths';
 import { roleRoutesFor } from '@/routes/featureRoutes';
 
 const inicio = { slug: 'inicio', label: 'Inicio', icon: Home };
@@ -156,7 +156,15 @@ export function pagesFor(role) {
 }
 
 export function menuItemsFor(role) {
-  return entriesFor(role)
+  return toMenuItems(role, entriesFor(role));
+}
+
+export function grantableMenuItemsFor(role) {
+  return toMenuItems(role, STAFF_ROLE_BASES.includes(role) ? STAFF_MENU : entriesFor(role));
+}
+
+function toMenuItems(role, entries) {
+  return entries
     .filter((entry) => !entry.hidden)
     .map(({ slug, to, label, icon, menuPermission }) => ({ to: to ?? appPath(role, slug), label, icon, ...(menuPermission && { menuPermission }) }));
 }
@@ -351,6 +359,33 @@ export function menuGroupSlugs(role) {
   return (MENU_GROUPS[role] ?? []).flatMap((group) => group.sections?.flatMap((section) => section.slugs) ?? group.slugs);
 }
 
+const slugsOfGroup = (group) => group.sections?.flatMap((section) => section.slugs) ?? group.slugs;
+
+const TEACHING_PLACEMENT = { group: { id: 'coursework', label: 'Cursada' }, section: { id: 'teaching', label: 'Dictado' } };
+
+function placementOf(slug) {
+  const group = [...MENU_GROUPS.director, ...MENU_GROUPS.administrativo].find((candidate) => slugsOfGroup(candidate).includes(slug));
+  return group ? { group, section: group.sections?.find((candidate) => candidate.slugs.includes(slug)) } : TEACHING_PLACEMENT;
+}
+
+function withSlugInSection(sections, section, slug) {
+  if (!sections.some((candidate) => candidate.id === section.id)) return [...sections, { ...section, slugs: [slug] }];
+  return sections.map((candidate) => (candidate.id === section.id ? { ...candidate, slugs: [...candidate.slugs, slug] } : candidate));
+}
+
+function withForeignSlug(definitions, slug) {
+  const { group, section } = placementOf(slug);
+  const existing = definitions.find((candidate) => candidate.id === group.id);
+  if (!existing) {
+    const added = section ? { ...group, sections: [{ ...section, slugs: [slug] }] } : { ...group, slugs: [slug] };
+    return [...definitions, added];
+  }
+  const extended = existing.sections
+    ? { ...existing, sections: withSlugInSection(existing.sections, section ?? { id: group.id, label: group.label }, slug) }
+    : { ...existing, slugs: [...existing.slugs, slug] };
+  return definitions.map((candidate) => (candidate === existing ? extended : candidate));
+}
+
 function labelOfGroup(group, itemCount) {
   return itemCount === 1 ? null : group.label;
 }
@@ -370,7 +405,9 @@ export function groupMenuItems(role, items) {
   const prefix = `${rolePrefix(role)}/`;
   const slugOf = (item) => (item.to.startsWith(prefix) ? item.to.slice(prefix.length) : item.to.replace(/^\//, ''));
   const known = new Set(menuGroupSlugs(role));
-  return definitions
+  const extended = items.map(slugOf).filter((slug) => !known.has(slug)).reduce(withForeignSlug, definitions);
+  extended.flatMap(slugsOfGroup).forEach((slug) => known.add(slug));
+  return extended
     .map((group, index) => {
       const pick = (slugs) => slugs.flatMap((slug) => items.filter((item) => slugOf(item) === slug));
       if (group.sections) return groupWithSections(group, pick);
