@@ -15,7 +15,8 @@ import { AlumnoInicio } from '@/features/workspace/pages/AlumnoInicio';
 import { AlumnoMisCarreras } from '@/features/workspace/pages/AlumnoMisCarreras';
 import { AlumnoMateriaDetalle } from '@/features/workspace/pages/AlumnoMateriaDetalle';
 import { AlumnoCalendario } from '@/features/workspace/pages/AlumnoCalendario';
-import { DirectorInicio } from '@/features/workspace/pages/StaffHome';
+import { StaffHome } from '@/features/workspace/pages/StaffHome';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { AuditLogPage } from '@/features/audit';
 
 vi.mock('@/context/AuthContext', () => ({
@@ -52,6 +53,7 @@ describe('pilot screens accessibility (jsdom does not measure color contrast, co
 
   it('staffHomeHasNoAxeViolations', async () => {
     server.use(
+      permissionsOf(() => ['director']),
       http.get(`${API}/me/modules`, () => HttpResponse.json(contractObject('/me/modules', { billing: { mode: 'OFF' } }))),
       http.get(`${API}/approvals/pending-count`, () => HttpResponse.json(contractObject('/approvals/pending-count', { total: 2 }))),
       http.get(`${API}/analytics/attendance-risk/count`, () => HttpResponse.json({ total: 2, free: 1, nearLimit: 1 })),
@@ -59,7 +61,7 @@ describe('pilot screens accessibility (jsdom does not measure color contrast, co
       http.get(`${API}/institute-settings/notifications/whatsapp`, () => HttpResponse.json(contractObject('/institute-settings/notifications/whatsapp', { enabled: true, providerConfigured: true, pendingRequirements: [] }))),
       ...DIRECTOR_SOURCES.map((path) => http.get(`${API}${path}`, () => HttpResponse.json(contractList(path, [])))),
     );
-    const { container } = renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    const { container } = renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     await waitFor(() => expect(container.querySelector('[aria-busy="true"]')).toBeNull());
     expect(await axe(container)).toHaveNoViolations();
   });
