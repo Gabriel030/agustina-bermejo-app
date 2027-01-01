@@ -65,16 +65,16 @@ public class CycleConflictFinder {
     }
 
     private void collect(Map<String, Conflict> found, AcademicOfferingCycle cycle, SectionScheduleSlot slot, Side own, List<Instructor> instructors) {
-        var term = cycle.getTerm();
-        for (var other : slotRepository.findOccupyingSlots(term.getId(), term.getStartDate(), term.getEndDate(),
+        var period = SchedulePeriods.of(cycle);
+        for (var other : SchedulePeriods.findOccupyingSlots(slotRepository, period,
                 slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime())) {
             if (!other.getId().equals(slot.getId()) && other.getClassroom().getId().equals(slot.getClassroom().getId())) {
                 found.putIfAbsent(key("CLASSROOM", slot, other, null), conflict("CLASSROOM", slot, own, other, null));
             }
         }
         for (var instructor : instructors) {
-            for (var other : slotRepository.findInstructorOccupyingSlots(instructor.getId(), term.getId(), term.getStartDate(),
-                    term.getEndDate(), slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime())) {
+            for (var other : SchedulePeriods.findInstructorOccupyingSlots(slotRepository, instructor.getId(), period,
+                    slot.getDayOfWeek(), slot.getStartTime(), slot.getEndTime())) {
                 if (!other.getId().equals(slot.getId())) {
                     found.putIfAbsent(key("INSTRUCTOR", slot, other, instructor), conflict("INSTRUCTOR", slot, own, other, instructor));
                 }

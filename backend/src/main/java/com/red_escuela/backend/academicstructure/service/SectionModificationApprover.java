@@ -84,10 +84,10 @@ public class SectionModificationApprover {
         for (var proposed : proposal.getSlots()) {
             proposed.getClassroom().ensureCanHost(section.getCapacity());
             conflictChecker.checkClassroomAvailabilityIgnoringSlots(
-                    section.getTerm(), proposed.getClassroom().getId(), proposed.getDayOfWeek(),
+                    SchedulePeriods.of(section), proposed.getClassroom().getId(), proposed.getDayOfWeek(),
                     proposed.getStartTime(), proposed.getEndTime(), currentIds);
             conflictChecker.checkSectionInstructorsAvailability(
-                    section.getTerm(), section.getId(), proposed.getDayOfWeek(),
+                    SchedulePeriods.of(section), section.getId(), proposed.getDayOfWeek(),
                     proposed.getStartTime(), proposed.getEndTime(), currentIds);
         }
         slotRepository.deleteAll(current);
