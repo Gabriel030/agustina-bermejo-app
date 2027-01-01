@@ -1,5 +1,6 @@
 package com.red_escuela.backend.announcement.controller;
 
+import com.red_escuela.backend.announcement.dto.PublishAnnouncementRequest;
 import com.red_escuela.backend.announcement.dto.PublishPreviewResponse;
 import com.red_escuela.backend.announcement.usecase.broadcast.PublishAnnouncementUseCase;
 import com.red_escuela.backend.announcement.dto.AnnouncementRecipientPage;
@@ -181,8 +182,16 @@ public class AnnouncementController {
     @PostMapping("/announcements/{id}/publish")
     @RequiresPermission(code = "announcement.create")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void publish(@PathVariable Long id) {
-        publishAnnouncement.publish(id);
+    public void publish(@PathVariable Long id,
+                        @Valid @RequestBody(required = false) PublishAnnouncementRequest request) {
+        publishAnnouncement.publish(id, request == null ? null : request.scheduledFor());
+    }
+
+    @PostMapping("/announcements/{id}/unschedule")
+    @RequiresPermission(code = "announcement.update")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unschedule(@PathVariable Long id) {
+        publishAnnouncement.unschedule(id);
     }
 
     @GetMapping("/announcements/{id}/recipients")

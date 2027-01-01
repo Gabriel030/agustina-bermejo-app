@@ -31,6 +31,11 @@ export function aPayload({ valores, spec, esCurso }) {
   };
 }
 
+export function specFromAnnouncement(audience) {
+  if (!audience) return SPEC_INICIAL;
+  return { ...audience, quantifier: audience.quantifier ?? SPEC_INICIAL.quantifier };
+}
+
 export function desdeAviso(aviso) {
   return {
     category: aviso.category,
@@ -64,6 +69,7 @@ const MENSAJES_DE_ERROR = {
   EMPTY_AUDIENCE: 'Ese grupo no tiene ningún alumno hoy. Elegí otro grupo de destinatarios.',
   SCHEDULED_DATE_IN_THE_PAST: 'La fecha de envío ya pasó. Elegí una fecha y hora futuras.',
   ANNOUNCEMENT_ALREADY_SENT: 'Este aviso ya se envió.',
+  ANNOUNCEMENT_EXPIRY_IN_THE_PAST: 'El aviso ya venció. Elegí otra fecha de vencimiento.',
 };
 
 export function mensajeDeErrorDeAviso(error, fallback) {

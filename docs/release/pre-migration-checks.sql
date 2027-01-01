@@ -177,7 +177,7 @@ begin
       ('announcement', 'audience_key', array['ABSENCES', 'ALL', 'EXAM_FAILED', 'EXAM_MISSING', 'EXAM_PASSED', 'FAILED_COURSE', 'FINAL_FAILED', 'FINAL_PASSED', 'MUST_TAKE_FINAL', 'PASSED', 'PROMOTED', 'TP_FAILED', 'TP_MISSING', 'TP_PASSED']),
       ('announcement', 'audience_quantifier', array['ALL', 'ANY']),
       ('announcement', 'category', array['ADMIN', 'EVALUATION', 'MATERIAL', 'REMINDER', 'SCHEDULING']),
-      ('announcement', 'status', array['SCHEDULED', 'SENT']),
+      ('announcement', 'status', array['DRAFT', 'SCHEDULED', 'SENT']),
       ('approved_subjects_certificate', 'recipient_type', array['EMPLOYER', 'HEALTH_INSURANCE', 'OTHER', 'STUDENT_TRANSPORT']),
       ('approved_subjects_certificate', 'status', array['EXPIRED', 'REVOKED', 'VALID']),
       ('attendance', 'status', array['ABSENT', 'JUSTIFICATION_PENDING', 'JUSTIFIED', 'LATE', 'PRESENT']),

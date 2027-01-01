@@ -23,6 +23,7 @@ describe('AvisoEditar accessibility', () => {
             urgent: false,
             expiresAt: null,
             audienceLabel: 'Toda la comisión',
+            audience: { key: 'ALL', instances: [], quantifier: null, threshold: null },
             recipientCount: 25,
             readCount: 0,
             readTracked: true,

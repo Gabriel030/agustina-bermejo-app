@@ -23,8 +23,9 @@ public class ListSectionAnnouncementsService implements ListSectionAnnouncements
     @Override
     public List<Announcement> list(SectionType sectionType, Long sectionId) {
         sectionMembership.requireCurrentInstructorOf(sectionType, sectionId);
-        return sectionType == SectionType.PROGRAM
+        List<Announcement> announcements = sectionType == SectionType.PROGRAM
                 ? announcementRepository.findBySubjectSectionIdOrderByCreatedAtDesc(sectionId)
                 : announcementRepository.findByCourseSubjectSectionIdOrderByCreatedAtDesc(sectionId);
+        return sectionMembership.visibleTo(sectionType, sectionId, announcements);
     }
 }

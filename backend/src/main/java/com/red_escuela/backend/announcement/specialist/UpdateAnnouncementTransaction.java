@@ -3,6 +3,7 @@ package com.red_escuela.backend.announcement.specialist;
 import com.red_escuela.backend.announcement.entity.Announcement;
 import com.red_escuela.backend.announcement.entity.AnnouncementCategory;
 import com.red_escuela.backend.announcement.entity.AudienceSpec;
+import com.red_escuela.backend.announcement.exception.DraftCannotBeScheduledByUpdateException;
 import com.red_escuela.backend.announcement.exception.AnnouncementAlreadySentException;
 import com.red_escuela.backend.announcement.exception.AnnouncementNotFoundException;
 import com.red_escuela.backend.announcement.exception.CannotChangeAudienceOfSentAnnouncementException;
@@ -44,11 +45,16 @@ public class UpdateAnnouncementTransaction {
 
         sectionMembership.requireCurrentInstructorOf(announcement.getSectionType(), announcement.getSectionId());
 
+        sectionMembership.requireDraftAccess(announcement);
         boolean scheduled = announcement.isScheduled();
-        if (!scheduled && audienceSpec != null) {
+        boolean pending = !announcement.isSent();
+        if (!pending && audienceSpec != null) {
             throw new CannotChangeAudienceOfSentAnnouncementException(announcement.getId());
         }
-        if (!scheduled && scheduledFor != null) {
+        if (announcement.isDraft() && scheduledFor != null) {
+            throw new DraftCannotBeScheduledByUpdateException(announcement.getId());
+        }
+        if (!pending && scheduledFor != null) {
             throw new AnnouncementAlreadySentException(announcement.getId());
         }
         if (scheduled && scheduledFor != null && !scheduledFor.isAfter(now)) {
@@ -61,7 +67,7 @@ public class UpdateAnnouncementTransaction {
         announcement.setUrgent(urgent);
         announcement.setExpiresAt(expiresAt);
         announcement.setUpdatedAt(now);
-        if (scheduled) {
+        if (pending) {
             Optional.ofNullable(scheduledFor).ifPresent(announcement::setScheduledFor);
             Optional.ofNullable(audienceSpec).ifPresent(spec -> {
                 announcement.setAudienceSpec(spec);
@@ -70,7 +76,7 @@ public class UpdateAnnouncementTransaction {
         }
 
         Announcement saved = announcementRepository.save(announcement);
-        if (scheduled || !notifyRecipients) {
+        if (pending || !notifyRecipients) {
             log.info("Aviso actualizado sin notificar: id={}, sale={}, segmento={}",
                     saved.getId(), saved.getScheduledFor(), saved.getAudienceSpec().getKey());
             return saved;

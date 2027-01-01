@@ -88,7 +88,7 @@ export function columnasDeAvisos({ onVerDestinatarios }) {
     {
       id: 'envio',
       header: 'Envío',
-      accessorFn: (aviso) => (aviso.status === 'SCHEDULED' ? aviso.scheduledFor : aviso.sentAt),
+      accessorFn: (aviso) => aviso.scheduledFor ?? aviso.sentAt,
       cell: ({ row }) => {
         const aviso = row.original;
         const programado = aviso.status === 'SCHEDULED';

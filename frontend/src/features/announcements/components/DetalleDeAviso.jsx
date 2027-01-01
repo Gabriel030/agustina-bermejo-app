@@ -2,7 +2,7 @@ import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { esAudienciaCompleta, formatearFechaHora } from '@/lib/avisos';
 
-export function DetalleDeAviso({ aviso, soloLectura, onEditar, onEliminar, onVerDestinatarios, onSendNow }) {
+export function DetalleDeAviso({ aviso, soloLectura, onEditar, onEliminar, onVerDestinatarios, onSendNow, onUnschedule }) {
   const audienciaCompleta = esAudienciaCompleta(aviso);
 
   return (
@@ -38,14 +38,19 @@ export function DetalleDeAviso({ aviso, soloLectura, onEditar, onEliminar, onVer
 
       {!soloLectura && (
         <div className="flex flex-wrap gap-2">
-          {aviso.status === 'SCHEDULED' && (
+          {aviso.status !== 'SENT' && (
             <Button variant="primary" size="sm" onClick={() => onSendNow(aviso)}>
-              Enviar ahora
+              {aviso.status === 'DRAFT' ? 'Publicar aviso' : 'Enviar ahora'}
             </Button>
           )}
           <Button variant="outline" size="sm" onClick={() => onEditar(aviso)}>
             Editar
           </Button>
+          {aviso.status === 'SCHEDULED' && (
+            <Button variant="outline" size="sm" onClick={() => onUnschedule(aviso)}>
+              Cancelar envío
+            </Button>
+          )}
           <Button variant="destructive" size="sm" onClick={() => onEliminar(aviso)}>
             Eliminar
           </Button>

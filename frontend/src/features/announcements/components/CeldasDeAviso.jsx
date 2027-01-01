@@ -10,7 +10,7 @@ export function CeldaFecha({ principal, secundario }) {
 }
 
 export function CeldaLectura({ aviso }) {
-  if (aviso.status === 'SCHEDULED') return <span className="text-ink-faint">Sin enviar</span>;
+  if (aviso.status === 'SCHEDULED' || aviso.status === 'DRAFT') return <span className="text-ink-faint">Sin enviar</span>;
   if (!aviso.readTracked) {
     return (
       <span className="text-ink-faint" title="Es anterior al registro de lectura">

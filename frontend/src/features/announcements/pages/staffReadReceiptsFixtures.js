@@ -31,6 +31,7 @@ export const SECTIONS = [
 function announcement(overrides) {
   return {
     audienceLabel: 'Toda la comisión',
+    audience: { key: 'ALL', instances: [], quantifier: null, threshold: null },
     body: 'Detalle',
     category: 'REMINDER',
     createdAt: '2026-11-03T14:00:00',

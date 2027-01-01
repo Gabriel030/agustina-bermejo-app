@@ -32,6 +32,7 @@ describe('AvisoEditar', () => {
             urgent: true,
             expiresAt: null,
             audienceLabel: 'Con 17 o más inasistencias',
+            audience: { key: 'ALL', instances: [], quantifier: null, threshold: null },
             recipientCount: 25,
             readCount: 0,
             readTracked: true,
@@ -66,6 +67,7 @@ describe('AvisoEditar', () => {
       urgent: false,
       expiresAt: null,
       audienceLabel: 'Toda la comisión',
+      audience: { key: 'ALL', instances: [], quantifier: null, threshold: null },
       recipientCount: 25,
       readCount: 0,
       readTracked: true,
@@ -117,6 +119,23 @@ describe('AvisoEditar', () => {
     expect(screen.getByRole('button', { name: 'Guardar y enviar ahora' })).toBeInTheDocument();
   });
 
+  it('savingDraftKeepsItsAudienceAndDoesNotPublish', async () => {
+    const user = userEvent.setup();
+    let body;
+    montar([aviso({ status: 'DRAFT', sentAt: null, audience: { key: 'ABSENCES', instances: [], quantifier: null, threshold: 5 } })], {
+      onPut: async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(savedAnnouncement());
+      },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Guardar borrador' }));
+
+    expect(await screen.findByText('Volvió a la comisión')).toBeInTheDocument();
+    expect(body.audience).toMatchObject({ key: 'ABSENCES', threshold: 5 });
+    expect(body.scheduledFor).toBeNull();
+  });
+
   const NOTIFY_LABEL = 'Avisar a los alumnos de este cambio';
 
   function savedAnnouncement() {
@@ -130,6 +149,7 @@ describe('AvisoEditar', () => {
       urgent: false,
       expiresAt: null,
       audienceLabel: 'Toda la comisión',
+      audience: { key: 'ALL', instances: [], quantifier: null, threshold: null },
       recipientCount: 25,
       readCount: 0,
       readTracked: true,

@@ -24,12 +24,13 @@ export const CATEGORIA_AVISO_LABEL = {
 };
 
 export const ESTADO_AVISO_LABEL = {
+  DRAFT: { label: 'Borrador', tone: 'neutral' },
   SCHEDULED: { label: 'Programado', tone: 'warning' },
   SENT: { label: 'Enviado', tone: 'success' },
 };
 
 export function estadoDeVigencia(aviso, hoy = new Date()) {
-  if (aviso.status === 'SCHEDULED') return ESTADO_AVISO_LABEL.SCHEDULED;
+  if (aviso.status !== 'SENT' && ESTADO_AVISO_LABEL[aviso.status]) return ESTADO_AVISO_LABEL[aviso.status];
   if (!aviso.expiresAt) return { label: 'Vigente', tone: 'success' };
   const vence = new Date(`${aviso.expiresAt}T23:59:59`);
   return vence < hoy ? { label: 'Vencido', tone: 'neutral' } : { label: 'Vigente', tone: 'success' };
