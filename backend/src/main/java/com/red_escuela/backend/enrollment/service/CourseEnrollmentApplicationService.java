@@ -82,7 +82,8 @@ public class CourseEnrollmentApplicationService {
         debtBlockGuard.verifyAllowedWhilePaying(studentId, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL,
                 receipt == null || receipt.olderInvoiceIds() == null ? List.of() : receipt.olderInvoiceIds());
 
-        CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId(), courseStartOf(edition.id()));
+        CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId(), edition.id(),
+                courseStartOf(edition.id()));
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(student);
         application.setCourse(course);
@@ -115,7 +116,7 @@ public class CourseEnrollmentApplicationService {
         }
         Course course = enrollment.getCourse();
         Long invoiceId = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId(),
-                courseStartOf(enrollment.getAcademicOfferingCycleId())).invoiceId();
+                enrollment.getAcademicOfferingCycleId(), courseStartOf(enrollment.getAcademicOfferingCycleId())).invoiceId();
         if (invoiceId == null) {
             return enrollment;
         }

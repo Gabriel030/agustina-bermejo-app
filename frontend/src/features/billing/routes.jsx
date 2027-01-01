@@ -5,9 +5,7 @@ import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 const AlumnoPagos = lazyPage(() => import('@/features/billing/pages/AlumnoPagos'), 'AlumnoPagos');
 const AlumnoPagoDetalle = lazyPage(() => import('@/features/billing/pages/AlumnoPagoDetalle'), 'AlumnoPagoDetalle');
 const AdvanceEnrollmentFeePage = lazyPage(() => import('@/features/billing/advance-enrollment-fee/AdvanceEnrollmentFeePage'), 'AdvanceEnrollmentFeePage');
-const AlumnoPagarSeleccion = lazyPage(() => import('@/features/billing/pages/AlumnoPagarSeleccion'), 'AlumnoPagarSeleccion');
-const AlumnoPagarTransferencia = lazyPage(() => import('@/features/billing/pages/AlumnoPagarTransferencia'), 'AlumnoPagarTransferencia');
-const AlumnoPagarOnline = lazyPage(() => import('@/features/billing/pages/AlumnoPagarOnline'), 'AlumnoPagarOnline');
+const AlumnoPagar = lazyPage(() => import('@/features/billing/pages/AlumnoPagar'), 'AlumnoPagar');
 const AlumnoPagoEstado = lazyPage(() => import('@/features/billing/pages/AlumnoPagoEstado'), 'AlumnoPagoEstado');
 const AdministrativoFacturacion = lazyPage(() => import('@/features/billing/pages/AdministrativoFacturacion'), 'AdministrativoFacturacion');
 const AdministrativoCargarComprobante = lazyPage(() => import('@/features/billing/pages/AdministrativoCargarComprobante'), 'AdministrativoCargarComprobante');
@@ -52,9 +50,7 @@ export const routes = {
     { roles: ['alumno'], path: 'pagos/curso/:enrollmentId', public: true, trail: HOOK_TRAIL, element: <RequiresConnection><AlumnoPagoDetalle /></RequiresConnection> },
     { roles: ['alumno'], path: 'pagos/carrera/:enrollmentId', public: true, trail: HOOK_TRAIL, element: <RequiresConnection><AlumnoPagoDetalle /></RequiresConnection> },
     { roles: ['alumno'], path: 'pagos/carrera/:enrollmentId/matricula-anticipada', public: true, trail: HOOK_TRAIL, element: <RequiresConnection><AdvanceEnrollmentFeePage /></RequiresConnection> },
-    { roles: ['alumno'], path: 'pagos/:invoiceId/seleccion', public: true, trail: [['Mis pagos', 'pagos'], ['Medio de pago']], element: <RequiresConnection><AlumnoPagarSeleccion /></RequiresConnection> },
-    { roles: ['alumno'], path: 'pagos/:invoiceId/transferencia', public: true, trail: [['Mis pagos', 'pagos'], ['Transferencia']], element: <RequiresConnection><AlumnoPagarTransferencia /></RequiresConnection> },
-    { roles: ['alumno'], path: 'pagos/:invoiceId/online', public: true, trail: [['Mis pagos', 'pagos'], ['Pago online']], element: <RequiresConnection><AlumnoPagarOnline /></RequiresConnection> },
+    { roles: ['alumno'], path: 'pagos/:invoiceId/:paymentStep', public: true, trail: [['Mis pagos', 'pagos'], ['Pagar cuota']], element: <RequiresConnection><AlumnoPagar /></RequiresConnection> },
     { roles: ['administrativo', 'director'], path: 'facturacion', anyOf: ['billing.read_student_billing_overview', 'billing.read_bank_transfer_receipts', 'billing.read_overdue_contacts'], trail: [['Estados de cuenta']], element: <AdministrativoFacturacion /> },
     { roles: ['administrativo', 'director'], path: 'simulador-de-cuota', permission: 'billing.read_student_billing', trail: [['Estados de cuenta', 'facturacion'], ['Simulador de cuota']], element: <FeeSimulatorPage /> },
     { roles: ['administrativo', 'director'], path: 'facturacion/alumnos/:studentId/cargar-comprobante', permission: 'billing.read_bank_transfer_receipts', trail: PAGE_TRAIL, element: <AdministrativoCargarComprobante /> },

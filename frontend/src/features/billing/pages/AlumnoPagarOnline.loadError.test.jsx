@@ -5,7 +5,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
 import { Route, Routes } from 'react-router-dom';
-import { AlumnoPagarOnline } from './AlumnoPagarOnline';
+import { AlumnoPagar } from './AlumnoPagar';
 
 const API = 'http://localhost:8080';
 
@@ -14,7 +14,7 @@ describe('AlumnoPagarOnline load error', () => {
     server.use(http.get(`${API}/payment-config`, () => HttpResponse.json(errorBody('INTERNAL_ERROR', { retryable: true }), { status: 500 })));
     renderWithProviders(
       <Routes>
-        <Route path="/alumno/pagos/:invoiceId/online" element={<AlumnoPagarOnline />} />
+        <Route path="/alumno/pagos/:invoiceId/:paymentStep" element={<AlumnoPagar />} />
         <Route path="/alumno/pagos/:invoiceId/seleccion" element={<p>selection page</p>} />
       </Routes>,
       { route: '/alumno/pagos/61/online' },

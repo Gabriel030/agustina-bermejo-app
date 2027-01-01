@@ -29,11 +29,17 @@ import com.red_escuela.backend.shared.domain.Money;
 import com.red_escuela.backend.billing.support.PriceFixtures;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.shared.time.MutableClock;
+import com.red_escuela.backend.academicstructure.service.OfferingListPriceReader;
+import com.red_escuela.backend.billing.pricing.service.PriceListingReader;
+import com.red_escuela.backend.shared.pricing.OfferingReference;
+import com.red_escuela.backend.shared.pricing.OfferingFee;
+import com.red_escuela.backend.shared.pricing.OfferingPriceCatalog;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -43,6 +49,7 @@ import java.util.List;
 
 import static com.red_escuela.backend.shared.domain.TestMoney.ars;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -61,8 +68,12 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
     @Autowired private InvoiceRepository invoiceRepository;
     @Autowired private TransactionTemplate transactionTemplate;
     @Autowired private EntityManager entityManager;
+    @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private PriceListingReader priceListingReader;
+    @Autowired private OfferingListPriceReader listPriceReader;
+    @Autowired private OfferingPriceCatalog priceCatalog;
 
-    private record Enrolled(Long enrollmentId, Long studentId, Long courseId, Long directorId) {
+    private record Enrolled(Long enrollmentId, Long studentId, Long courseId, Long directorId, Long editionId) {
     }
 
     private Person persistPerson(String dni) {
@@ -129,7 +140,7 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
             }
             selection.setCreatedByPersonId(director.getId());
             entityManager.persist(selection);
-            return new Enrolled(enrollment.getId(), student.getId(), course.getId(), director.getId());
+            return new Enrolled(enrollment.getId(), student.getId(), course.getId(), director.getId(), enrollment.getAcademicOfferingCycleId());
         });
     }
 
@@ -143,6 +154,40 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
     private void raisePriceTo1500(Enrolled enrolled, LocalDate from) {
         transactionTemplate.executeWithoutResult(tx -> PriceFixtures.persistPriceVersion(null, enrolled.courseId(), FeeType.MONTHLY_INSTALLMENT,
                 "Cuota", ars(1500), from, enrolled.directorId()));
+    }
+
+    private Enrolled enrollInAnotherEdition(Enrolled first, LocalDate editionStart) {
+        return transactionTemplate.execute(tx -> {
+            Course course = entityManager.find(Course.class, first.courseId());
+            Person director = entityManager.find(Person.class, first.directorId());
+            Student student = new Student();
+            student.setPerson(persistPerson("6" + System.nanoTime()));
+            student.setInstitution(entityManager.find(Student.class, first.studentId()).getInstitution());
+            student.setOnboardingStatus(StudentOnboardingStatus.CONFIRMADO);
+            entityManager.persist(student);
+            CourseEnrollment enrollment = new CourseEnrollment();
+            enrollment.setStudent(student);
+            enrollment.setCourse(course);
+            enrollment.setStatus(EnrollmentStatus.ENROLLED);
+            enrollment.setAcademicOfferingCycleId(persistEdition(course, course.getTerm(), director, editionStart));
+            enrollment.setEnrollmentDate(LocalDate.now(MutableClock.INSTANCE).atStartOfDay());
+            entityManager.persist(enrollment);
+            PaymentPlanSelection original = entityManager.createQuery(
+                            "select s from PaymentPlanSelection s where s.courseEnrollment.id = :id", PaymentPlanSelection.class)
+                    .setParameter("id", first.enrollmentId()).getSingleResult();
+            PaymentPlanSelection selection = new PaymentPlanSelection();
+            selection.setCourseEnrollment(enrollment);
+            selection.setPaymentPlanOption(original.getPaymentPlanOption());
+            selection.setEffectiveFrom(original.getEffectiveFrom());
+            selection.setCreatedByPersonId(director.getId());
+            entityManager.persist(selection);
+            return new Enrolled(enrollment.getId(), student.getId(), course.getId(), director.getId(), enrollment.getAcademicOfferingCycleId());
+        });
+    }
+
+    private void priceEdition(Enrolled enrolled, int amount, LocalDate from) {
+        transactionTemplate.executeWithoutResult(tx -> PriceFixtures.persistEditionPriceVersion(enrolled.courseId(), enrolled.editionId(),
+                ars(amount), from, enrolled.directorId()));
     }
 
     private List<String> issuedAmounts(Enrolled enrolled, LocalDate today) {
@@ -163,7 +208,7 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
             entityManager.persist(student);
             return student.getId();
         });
-        return admissionPreview.previewCourseAdmissionCharge(newStudentId, enrolled.courseId(), courseStart).amount()
+        return admissionPreview.previewCourseAdmissionCharge(newStudentId, enrolled.courseId(), enrolled.editionId(), courseStart).amount()
                 .amount().stripTrailingZeros().toPlainString();
     }
 
@@ -236,5 +281,76 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
 
         assertThat(issuedAmounts(withoutEdition, LocalDate.of(2031, 5, 5))).containsExactly("1500");
         assertThat(issuedAmounts(withoutStartDate, LocalDate.of(2031, 5, 5))).containsExactly("1500");
+    }
+
+    @Test
+    void editionWithItsOwnPriceChargesItInsteadOfTheCoursePrice() {
+        MutableClock.INSTANCE.setDate(START);
+        Enrolled enrolled = enroll(START, PRICE_FROM, PaymentPlanCadence.MONTHLY);
+        priceEdition(enrolled, 1200, PRICE_FROM);
+
+        assertThat(admissionAmount(enrolled, LocalDate.of(2031, 4, 7), START)).isEqualTo("1200");
+        assertThat(issuedAmounts(enrolled, LocalDate.of(2031, 4, 7))).containsExactly("1200");
+        priceEdition(enrolled, 1700, INCREASE);
+
+        assertThat(issuedAmounts(enrolled, LocalDate.of(2031, 5, 5))).containsExactly("1200");
+    }
+
+    @Test
+    void twoEditionsOfTheSameCourseChargeTheirOwnPricesAndAThirdChargesTheCoursePrice() {
+        MutableClock.INSTANCE.setDate(START);
+        Enrolled first = enroll(START, PRICE_FROM, PaymentPlanCadence.MONTHLY);
+        Enrolled second = enrollInAnotherEdition(first, LocalDate.of(2031, 4, 2));
+        Enrolled unpriced = enrollInAnotherEdition(first, LocalDate.of(2031, 4, 3));
+        priceEdition(first, 1200, PRICE_FROM);
+        priceEdition(second, 1300, PRICE_FROM);
+
+        assertThat(issuedAmounts(first, LocalDate.of(2031, 5, 5))).containsExactly("1200");
+        assertThat(issuedAmounts(second, LocalDate.of(2031, 5, 5))).containsExactly("1300");
+        assertThat(issuedAmounts(unpriced, LocalDate.of(2031, 5, 5))).containsExactly("1000");
+    }
+
+    @Test
+    void editionPriceScheduledAfterTheIssuingDateLeavesTheCoursePrice() {
+        MutableClock.INSTANCE.setDate(START);
+        Enrolled enrolled = enroll(LocalDate.of(2031, 6, 1), PRICE_FROM, PaymentPlanCadence.MONTHLY);
+        priceEdition(enrolled, 1200, LocalDate.of(2031, 5, 20));
+
+        assertThat(admissionAmount(enrolled, LocalDate.of(2031, 5, 5), LocalDate.of(2031, 6, 1))).isEqualTo("1000");
+    }
+
+    @Test
+    void editionPriceIsNeverShownOrEditedAsTheCoursePrice() {
+        MutableClock.INSTANCE.setDate(START);
+        Enrolled enrolled = enroll(START, PRICE_FROM, PaymentPlanCadence.MONTHLY);
+        priceEdition(enrolled, 1200, LocalDate.of(2031, 3, 1));
+
+        assertThat(listPriceReader.findCourseTuition(enrolled.courseId())).contains(ars(1000));
+        assertThat(listPriceReader.findCourseTuitions(List.of(enrolled.courseId()))).containsEntry(enrolled.courseId(), ars(1000));
+        assertThat(priceListingReader.listPrices(null, enrolled.courseId())).singleElement()
+                .satisfies(price -> assertThat(price.currentVersion().baseAmount().value()).isEqualTo(ars(1000)));
+        assertThat(priceListingReader.listPrices(null, null)).filteredOn(price -> enrolled.courseId().equals(price.courseId())).hasSize(1);
+
+        priceCatalog.registerHistoricalOfferingPrice(OfferingReference.ofCourse(enrolled.courseId()), OfferingFee.MONTHLY_INSTALLMENT,
+                ars(1100), enrolled.directorId());
+
+        assertThat(listPriceReader.findCourseTuition(enrolled.courseId())).contains(ars(1100));
+        assertThat(issuedAmounts(enrolled, LocalDate.of(2031, 4, 7))).containsExactly("1200");
+    }
+
+    @Test
+    void databaseRejectsASecondPriceForAnEditionOrAPriceUnderAnotherCourse() {
+        MutableClock.INSTANCE.setDate(START);
+        Enrolled first = enroll(START, PRICE_FROM, PaymentPlanCadence.MONTHLY);
+        Enrolled other = enroll(START, PRICE_FROM, PaymentPlanCadence.MONTHLY);
+        priceEdition(first, 1200, PRICE_FROM);
+
+        assertThatThrownBy(() -> insertBareEditionPrice(first.courseId(), first.editionId())).hasMessageContaining("uk_price_edition_fee");
+        assertThatThrownBy(() -> insertBareEditionPrice(first.courseId(), other.editionId())).hasMessageContaining("fk_price_academic_offering_cycle");
+    }
+
+    private void insertBareEditionPrice(Long courseId, Long editionId) {
+        jdbcTemplate.update("insert into price (course_id, academic_offering_cycle_id, fee_type, currency, description) values (?, ?, 'MONTHLY_INSTALLMENT', 'ARS', 'x')",
+                courseId, editionId);
     }
 }

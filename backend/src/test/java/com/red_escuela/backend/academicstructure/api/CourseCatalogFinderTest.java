@@ -124,7 +124,7 @@ class CourseCatalogFinderTest {
                 .thenReturn(List.of(closed, later, sooner, undated));
         List.of(later, sooner, undated).forEach(edition -> when(cycleRepository.findById(edition.getId())).thenReturn(Optional.of(edition)));
 
-        assertThat(finder.findEarliestOpenEditionStart(3L, NOW)).contains(LocalDate.of(2026, 8, 1));
+        assertThat(finder.findEarliestOpenEdition(3L, NOW)).contains(new CourseEditionStartView(10L, LocalDate.of(2026, 8, 1)));
     }
 
     private static AcademicOfferingCycle datedEdition(Long id, LocalDate start, LocalDateTime closes) {

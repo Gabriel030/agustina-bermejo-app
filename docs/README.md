@@ -112,6 +112,7 @@ Punto de entrada: [README.md](../README.md) (qué es, cómo levantarlo) y [CLAUD
 | [e79-web-datos-plan.md](specs/e79-web-datos-plan.md) | E79: datos para la web propia, plan de implementación (spec, sin código) | borrador |
 | [e79-web-datos-fase-1-credencial-y-catalogo.md](specs/e79-web-datos-fase-1-credencial-y-catalogo.md) | E79: web propia, fase 1, clave de servicio y catálogo de solo lectura (spec, sin código) | borrador |
 | [e79-web-datos-fase-2-contenido-de-ficha.md](specs/e79-web-datos-fase-2-contenido-de-ficha.md) | E79: web propia, fase 2, contenido de la ficha web (spec, sin código) | borrador |
+| [e29-avisos-borrador-duplicar-plantillas.md](specs/e29-avisos-borrador-duplicar-plantillas.md) | E29: avisos: borrador, duplicar, plantillas, enviar ahora y cancelar el envío sin borrar, en cinco rebanadas (spec, sin código) | borrador |
 | [e79-web-datos-fase-3-web-con-copia.md](specs/e79-web-datos-fase-3-web-con-copia.md) | E79: web propia, fase 3, la web consume el catálogo y guarda copia (spec, sin código) | borrador |
 | [e79-web-datos-fase-4-consultas.md](specs/e79-web-datos-fase-4-consultas.md) | E79: web propia, fase 4, consultas y «Avisame» (spec, sin código) | borrador |
 | [e79-web-datos-fase-5-paginas-y-menu.md](specs/e79-web-datos-fase-5-paginas-y-menu.md) | E79: web propia, fase 5, páginas, menú y novedades (spec, sin código) | borrador |

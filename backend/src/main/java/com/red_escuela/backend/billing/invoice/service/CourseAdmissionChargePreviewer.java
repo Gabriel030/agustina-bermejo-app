@@ -23,8 +23,8 @@ public class CourseAdmissionChargePreviewer implements CourseAdmissionChargePrev
 
     @Override
     @Transactional(readOnly = true)
-    public CourseAdmissionChargePreview previewCourseAdmissionCharge(Long studentId, Long courseId, LocalDate courseStart) {
-        InvoiceIssuingPreview preview = previewer.previewInvoiceIssuing(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, courseId, courseStart, LocalDate.now(clock)));
+    public CourseAdmissionChargePreview previewCourseAdmissionCharge(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart) {
+        InvoiceIssuingPreview preview = previewer.previewInvoiceIssuing(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, courseId, academicOfferingCycleId, courseStart, LocalDate.now(clock)));
         return switch (preview) {
             case InvoiceIssuingPreview.InvoiceWouldBeIssued issued -> CourseAdmissionChargePreview.chargeable(issued.total().value());
             case InvoiceIssuingPreview.InvoiceWouldBeAlreadyIssued duplicated -> CourseAdmissionChargePreview.alreadyCharged(duplicated.invoiceId());

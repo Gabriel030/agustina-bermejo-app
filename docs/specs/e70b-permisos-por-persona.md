@@ -1,6 +1,6 @@
 # E70-B · Permisos extendidos por persona: estado y enmienda del 1-ene-2027
 
-La spec base es el texto del issue #2933, aprobada el 24-dic-2026 junto con el mockup M4 y registrada como DC-210 a DC-212. Este documento no la repite: dice qué está hecho, qué cambió en `develop` desde entonces y qué hay que decidir antes de seguir. Verificado contra `origin/develop` `f72ea286c`.
+La spec base es el texto del issue #2933, aprobada el 24-dic-2026 junto con el mockup M4 y registrada como DC-210 a DC-212. **El 1-ene-2027 el dueño reemplazó M4** por el mockup https://claude.ai/artifact/YXE8yKBhTXLxjwmdzWaUay, con las decisiones comentadas en #2933: donde se diga M4, rige el nuevo. Este documento no la repite: dice qué está hecho, qué cambió en `develop` desde entonces y qué hay que decidir antes de seguir. Verificado contra `origin/develop` `f72ea286c`.
 
 ## 1. Estado
 
@@ -9,7 +9,7 @@ La spec base es el texto del issue #2933, aprobada el 24-dic-2026 junto con el m
 | R22 modelo expand | Hecha | #2962 |
 | R23 evaluación, caché, `/me/permissions`, destinatarios | Hecha | #2995 |
 | R24 API para ampliar, reducir, revocar, restaurar y vencer | Falta | No hay controller ni casos de uso de permisos por persona |
-| R25 pestaña «Permisos» en la persona (M4) | Falta | No existe en el front |
+| R25 pestaña «Permisos» en la persona (mockup del 1-ene-2027) | Falta | No existe en el front |
 | R26 coherencia con la grilla de roles | Falta, depende además de E70 R21 | |
 
 ## 2. Qué cambió desde la aprobación
@@ -17,7 +17,7 @@ La spec base es el texto del issue #2933, aprobada el 24-dic-2026 junto con el m
 | # | Cambio | Efecto en la spec base |
 |---|---|---|
 | C1 | E70 R18a: la sesión autoriza solo con el rol activo | La fórmula de 3.2 ya no une roles. El párrafo «hasta que E70 R18…» y el criterio 5 de R23 quedan sin efecto |
-| C2 | E70 R18b: una persona puede tener varios roles de personal | El selector «Ver como» de M4 sigue valiendo |
+| C2 | E70 R18b: una persona puede tener varios roles de personal | El selector de rol de la pestaña se llama «Permisos como» |
 | C3 | DC-225: el Director asigna Docente y Preceptor | El tope «gestionar el rol destino» de 3.5 alcanza a los cuatro roles de personal |
 | C4 | E70 R17 (V777): once ítems del menú exigen además un permiso `menu.show_*` | Ampliar el permiso de una pantalla no alcanza para verla en el menú |
 | C5 | Las rutas del front se siguen montando por rol (`AppRouter.jsx`, `roleRoutesFor`) | Ampliar un permiso cuya pantalla no está en las rutas del rol habilita la API pero no abre la pantalla |

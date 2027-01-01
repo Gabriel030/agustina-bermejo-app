@@ -20,7 +20,6 @@ const MONEY_MONO_ALLOWED = [
 ];
 
 const MONEY_MONO_PENDING = [
-  '/src/features/billing/components/InvoiceSummary.jsx',
   '/src/features/billing/components/AmountBreakdown.jsx',
 ];
 
