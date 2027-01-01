@@ -20,6 +20,9 @@ public interface PriceVersionRepository extends JpaRepository<PriceVersion, Long
     Optional<PriceVersion> findFirstByPriceCourseIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
             Long courseId, FeeType feeType, Collection<PriceVersionStatus> statuses, LocalDate date);
 
+    Optional<PriceVersion> findFirstByPriceCourseIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromAscDecidedAtDescIdDesc(
+            Long courseId, FeeType feeType, Collection<PriceVersionStatus> statuses, LocalDate date);
+
     @Query("select v from PriceVersion v join fetch v.price p where p.programId in :programIds and p.feeType = :feeType and v.status in :statuses and v.effectiveFrom <= :date")
     List<PriceVersion> findResolvableByProgramIds(@Param("programIds") Collection<Long> programIds, @Param("feeType") FeeType feeType,
                                                   @Param("statuses") Collection<PriceVersionStatus> statuses, @Param("date") LocalDate date);
