@@ -4,8 +4,16 @@ import { apiFetch } from '@/api/client';
 export function useCrearPersonal() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data) =>
-      apiFetch('/staff', { method: 'POST', body: JSON.stringify(data) }),
+    mutationFn: async ({ roles, ...data }) => {
+      const created = await apiFetch('/staff', { method: 'POST', body: JSON.stringify(data) });
+      if (!roles || roles.length < 2) return { created, missingRoles: [] };
+      try {
+        await apiFetch(`/staff/${created.id}/roles`, { method: 'PUT', body: JSON.stringify({ roles, reason: 'Alta de personal con varios roles' }) });
+        return { created, missingRoles: [] };
+      } catch {
+        return { created, missingRoles: roles.filter((role) => role !== data.role) };
+      }
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['personal'] });
     },
