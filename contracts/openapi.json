@@ -21799,6 +21799,19 @@
         "required" : [ "modules" ],
         "type" : "object"
       },
+      "PermissionExtensionCountResponse" : {
+        "properties" : {
+          "permissionCode" : {
+            "type" : "string"
+          },
+          "personCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "permissionCode", "personCount" ],
+        "type" : "object"
+      },
       "PermissionGridChange" : {
         "properties" : {
           "granted" : {
@@ -27617,6 +27630,16 @@
             },
             "type" : "array"
           },
+          "extendedPersonCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "extensionCounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PermissionExtensionCountResponse"
+            },
+            "type" : "array"
+          },
           "permissionCodes" : {
             "items" : {
               "type" : "string"
@@ -27633,7 +27656,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "addedPermissionCodes", "permissionCodes", "removedPermissionCodes", "role" ],
+        "required" : [ "addedPermissionCodes", "extendedPersonCount", "extensionCounts", "permissionCodes", "removedPermissionCodes", "role" ],
         "type" : "object"
       },
       "RoleResponse" : {
