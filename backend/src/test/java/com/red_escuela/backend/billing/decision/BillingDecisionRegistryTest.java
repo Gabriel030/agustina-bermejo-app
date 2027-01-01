@@ -90,6 +90,17 @@ class BillingDecisionRegistryTest {
     }
 
     @Test
+    @Tag("D-271")
+    void decisionRegistryRowOfTheSinglePaymentScreen() {
+        DecisionRegistry registry = DecisionRegistry.readFile(Path.of("../docs/billing/decision-registry.md"));
+
+        DecisionRegistryRow paymentScreen = registry.find("D-271").orElseThrow();
+        assertThat(paymentScreen.implementation()).isEqualTo("implementada");
+        assertThat(paymentScreen.isCurrent()).isTrue();
+        assertThat(registry.find("D-189").orElseThrow().status()).isEqualTo("reemplazada por D-271");
+    }
+
+    @Test
     void failsWithThePathWhenTheRegistryFileDoesNotExist() {
         assertThatThrownBy(() -> DecisionRegistry.readFile(Path.of("../docs/billing/missing-registry.md")))
                 .isInstanceOf(IllegalStateException.class)

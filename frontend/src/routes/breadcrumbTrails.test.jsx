@@ -37,7 +37,7 @@ describe('breadcrumb trails', () => {
 
   it('builds role relative links from a declared trail', () => {
     expect(trailAt('/precios/4/nueva-version')).toEqual([{ label: 'Precios', to: '/precios' }, { label: 'Nueva versión' }]);
-    expect(trailAt('/alumno/pagos/4/online')).toEqual([{ label: 'Mis pagos', to: '/alumno/pagos' }, { label: 'Pago online' }]);
+    expect(trailAt('/alumno/pagos/4/online')).toEqual([{ label: 'Mis pagos', to: '/alumno/pagos' }, { label: 'Pagar cuota' }]);
   });
 
   it('places billing runs under the Facturación group and the account statements screen', () => {

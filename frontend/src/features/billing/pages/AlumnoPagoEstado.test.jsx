@@ -32,6 +32,6 @@ describe('AlumnoPagoEstado', () => {
   it('keeps the success state', () => {
     renderStatus('/alumno/pagos/estado?status=success');
 
-    expect(screen.getByText('Pago realizado')).toBeInTheDocument();
+    expect(screen.getByText('Mercado Pago informó el pago')).toBeInTheDocument();
   });
 });
