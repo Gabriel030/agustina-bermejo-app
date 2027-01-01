@@ -1505,6 +1505,12 @@ select :current_version < 801 as run_block \gset
 
 \endif
 
+select :current_version < 805 as run_block \gset
+\if :run_block
+\echo [V805] Solo amplia los CHECK de audit_log con COURSE_REGISTRATION_CLOSED y ACADEMIC_OFFERING_CYCLE: no hay filas previas que puedan hacer fallar la migracion.
+
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
