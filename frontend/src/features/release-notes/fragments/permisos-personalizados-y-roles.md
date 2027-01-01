@@ -1,5 +1,5 @@
 ---
-type: improvement
+type: new
 title: Permisos personalizados a la vista y roles desde la ficha
 roles: [director]
 permission: identity.read_person_permissions
