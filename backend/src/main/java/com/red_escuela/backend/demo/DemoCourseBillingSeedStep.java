@@ -219,7 +219,6 @@ public class DemoCourseBillingSeedStep implements DemoSeedStep, DemoBillingTimel
             course.put("price", money(price));
             course.put("durationMonths", durationMonths);
             course.put("teachingMode", "ONLINE");
-            course.put("responsiblePreceptorIds", List.of(preceptorId));
             long courseId = session.api().post(DemoPersona.ADMIN, "/courses", course).get("id").asLong();
             long cycleId = session.api().post(DemoPersona.ADMIN, "/academic-offering-cycles", Map.of("courseId", courseId, "termId", termId)).get("id").asLong();
             DemoEvaluationRegime regime = DemoEvaluationRegime.ANNUAL_FOUR_EXAMS_NO_FINAL;

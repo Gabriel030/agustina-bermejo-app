@@ -14,7 +14,7 @@ class CourseEnrollmentBillingTest {
     private static final YearMonth END = YearMonth.of(2031, 5);
 
     private CourseEnrollmentBilling billing(Integer durationMonths, YearMonth start, YearMonth end) {
-        return new CourseEnrollmentBilling(1L, 2L, 3L, Currency.ARS, EnrollmentStatus.ENROLLED, durationMonths, start, end, null);
+        return new CourseEnrollmentBilling(1L, 2L, 3L, Currency.ARS, EnrollmentStatus.ENROLLED, durationMonths, start, end, null, null, null);
     }
 
     @Test

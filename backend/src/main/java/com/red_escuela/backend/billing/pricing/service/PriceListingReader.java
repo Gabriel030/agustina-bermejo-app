@@ -34,8 +34,8 @@ public class PriceListingReader {
             return priceRepository.findByProgramIdOrderByIdAsc(programId);
         }
         if (courseId != null) {
-            return priceRepository.findByCourseIdOrderByIdAsc(courseId);
+            return priceRepository.findByCourseIdAndAcademicOfferingCycleIdIsNullOrderByIdAsc(courseId);
         }
-        return priceRepository.findAllByOrderByIdAsc();
+        return priceRepository.findByAcademicOfferingCycleIdIsNullOrderByIdAsc();
     }
 }

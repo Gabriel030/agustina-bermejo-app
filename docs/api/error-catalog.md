@@ -103,7 +103,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CONSENT_SOURCE_NOT_ACCEPTED` | no | `ConsentSourceNotAcceptedException` | notification |
 | `COURSE_EDITION_DATES_NOT_ALLOWED` | no | `CourseEditionDatesNotAllowedException` | academicstructure |
 | `COURSE_EDITION_NOT_AVAILABLE` | no | `CourseEditionNotAvailableException` | enrollment |
-| `COURSE_RESPONSIBLE_REQUIRED` | no | `CourseResponsibleRequiredException` | identity |
 | `CREDITS_NOT_ALLOWED` | no | `CreditsNotAllowedException` | academicstructure |
 | `CREDIT_NOTE_JUSTIFICATION_REQUIRED` | no | `CreditNoteJustificationRequiredException` | billing |
 | `CREDIT_NOTE_LINES_INVALID` | no | `CreditNoteLinesInvalidException` | billing |
@@ -358,6 +357,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
 | `BILLING_RECIPIENT_MINOR_NOT_ALLOWED` | no | `BillingRecipientMinorNotAllowedException` | billing |
+| `COURSE_EDITION_DATES_REQUIRE_DIRECTION` | no | `CourseEditionDatesRequireDirectionException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
 | `DISCOUNT_OFFER_ABOVE_APPROVAL_THRESHOLD` | no | `DiscountOfferAboveApprovalThresholdException` | crm |
 | `DISCOUNT_OFFER_SELF_APPROVAL` | no | `DiscountOfferSelfApprovalException` | crm |
@@ -613,6 +613,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_ADMISSION_ALREADY_CHARGED` | no | `CourseAdmissionAlreadyChargedException` | enrollment |
 | `COURSE_ADMISSION_CHARGE_REJECTED` | no | `CourseAdmissionChargeRejectedException` | enrollment |
 | `COURSE_CYCLE_NOT_READY` | no | `CourseCycleNotReadyException` | academicstructure |
+| `COURSE_EDITION_ALREADY_STARTED` | no | `CourseEditionAlreadyStartedException` | academicstructure |
+| `COURSE_EDITION_CAPACITY_BELOW_ENROLLED` | no | `CourseEditionCapacityBelowEnrolledException` | academicstructure |
+| `COURSE_EDITION_START_LOCKED_BY_INSTALLMENTS` | no | `CourseEditionStartLockedByInstallmentsException` | academicstructure |
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
 | `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |

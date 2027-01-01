@@ -25,11 +25,11 @@ public class BillingCourseAdmissionInvoiceAdapter implements CourseAdmissionInvo
     }
 
     @Override
-    public CourseAdmissionInvoiceView issueCourseAdmissionInvoice(Long studentId, Long courseId, LocalDate courseStart) {
+    public CourseAdmissionInvoiceView issueCourseAdmissionInvoice(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart) {
         if (billingMode.currentMode() != BillingMode.FULL) {
             return NO_INVOICE;
         }
-        return issuer.issueCourseAdmissionInvoice(studentId, courseId, courseStart);
+        return issuer.issueCourseAdmissionInvoice(studentId, courseId, academicOfferingCycleId, courseStart);
     }
 
     @Override

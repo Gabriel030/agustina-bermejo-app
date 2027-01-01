@@ -60,6 +60,9 @@ public interface CourseEnrollmentRepository extends JpaRepository<CourseEnrollme
 
     List<CourseEnrollment> findByCourseIdAndStatusIn(Long courseId, List<EnrollmentStatus> statuses);
 
+    @Query("select e.id from CourseEnrollment e where e.academicOfferingCycleId = :editionId")
+    List<Long> findIdsByEditionId(@Param("editionId") Long editionId);
+
     long countByAcademicOfferingCycleIdAndStatusIn(Long editionId, List<EnrollmentStatus> statuses);
 
     @Query("""

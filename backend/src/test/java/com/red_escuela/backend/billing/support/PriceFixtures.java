@@ -32,6 +32,19 @@ public final class PriceFixtures {
                 percentage ? marketingDiscountValue.movePointLeft(2) : null, fixed ? marketingDiscountValue : null, fixed ? amount.currency().name() : null);
     }
 
+    public static void persistEditionPriceVersion(Long courseId, Long editionId, Money amount, LocalDate effectiveFrom, Long createdById) {
+        JdbcTemplate jdbc = BillingTestApplicationContext.bean(JdbcTemplate.class);
+        List<Long> found = jdbc.queryForList("select id from price where fee_type = 'MONTHLY_INSTALLMENT' and academic_offering_cycle_id = ?", Long.class, editionId);
+        Long priceId = found.isEmpty()
+                ? jdbc.queryForObject("insert into price (course_id, academic_offering_cycle_id, fee_type, currency, description) values (?, ?, 'MONTHLY_INSTALLMENT', ?, 'Cuota de comisión') returning id",
+                        Long.class, courseId, editionId, amount.currency().name())
+                : found.get(0);
+        String status = effectiveFrom.isAfter(LocalDate.now(MutableClock.INSTANCE)) ? "SCHEDULED" : "EFFECTIVE";
+        jdbc.update("insert into price_version (price_id, amount, amount_currency, effective_from, status, change_reason, proposed_by_id, proposed_at, "
+                        + "decided_by_id, decided_at, direct_publication) values (?, ?, ?, ?, ?, 'Fixture', ?, now(), ?, now(), true)",
+                priceId, amount.amount(), amount.currency().name(), effectiveFrom, status, createdById, createdById);
+    }
+
     public static void persistProgramCatalogPrices(Long programId) {
         persistHistoricalPrice(programId, null, FeeType.MONTHLY_INSTALLMENT);
         persistHistoricalPrice(programId, null, FeeType.ENROLLMENT_FEE);
@@ -51,7 +64,7 @@ public final class PriceFixtures {
     }
 
     private static Long findOrInsertPrice(JdbcTemplate jdbc, Long programId, Long courseId, FeeType feeType, String description, Money amount) {
-        List<Long> found = jdbc.queryForList("select id from price where fee_type = ? and program_id is not distinct from ? and course_id is not distinct from ?",
+        List<Long> found = jdbc.queryForList("select id from price where fee_type = ? and program_id is not distinct from ? and course_id is not distinct from ? and academic_offering_cycle_id is null",
                 Long.class, feeType.name(), programId, courseId);
         if (!found.isEmpty()) {
             return found.get(0);
