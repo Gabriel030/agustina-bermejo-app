@@ -6,3 +6,5 @@ alter table news_item_audience
 
 alter table news_item_audience
     add constraint fk_news_item_audience_role foreign key (role) references role (name) on delete cascade;
+
+create index idx_news_item_audience_role on news_item_audience (role);
