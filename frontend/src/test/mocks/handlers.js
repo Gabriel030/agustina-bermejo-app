@@ -1028,10 +1028,10 @@ export const handlers = [
   http.post(`${API}/course-sections/:id/modification-request/approve`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/course-sections/:id/modification-request/reject`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/staff/:id/permissions`, ({ request }) =>
-    HttpResponse.json({ role: new URL(request.url).searchParams.get('role'), permissions: [] }),
+    HttpResponse.json({ role: new URL(request.url).searchParams.get('role') ?? '', permissions: [] }),
   ),
   http.post(`${API}/staff/:id/permissions`, async ({ request }) => {
-    const { role, permission, effect, reason, expiresAt } = await request.json();
+    const { role = '', permission = '', effect = 'ADDED', reason = '', expiresAt } = await request.json().catch(() => ({}));
     return HttpResponse.json(
       { id: 1, role, permission, effect, reason, grantedBy: 1, grantedAt: '2027-01-01T10:00:00', expiresAt: expiresAt ?? '2027-12-31T23:59:59' },
       { status: 201 },
