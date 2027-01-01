@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import effective from '../../../backend/src/test/resources/security/role-effective-permissions.json';
+import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { StaffLayout } from '@/layouts/StaffLayout';
@@ -12,6 +15,11 @@ vi.mock('@/context/AuthContext', () => ({
 function renderLayout() {
   return renderWithProviders(<ThemeProvider><StaffLayout role="subdirector" /></ThemeProvider>, { route: '/subdirector/inicio' });
 }
+
+beforeEach(() => {
+  const seeded = effective.roles ?? effective;
+  server.use(http.get('http://localhost:8080/me/permissions', () => HttpResponse.json({ permissionCodes: seeded.SUBDIRECTOR })));
+});
 
 describe('SubdirectorLayout', () => {
   it('shows the staff entries with the permissions link at the end', async () => {
