@@ -27720,11 +27720,8 @@
         "properties" : {
           "audience" : {
             "items" : {
-              "pattern" : "ALUMNO|DOCENTE|PRECEPTOR",
               "type" : "string"
             },
-            "maxItems" : 3,
-            "minItems" : 0,
             "type" : [ "array", "null" ],
             "uniqueItems" : true
           },

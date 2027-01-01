@@ -252,6 +252,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NEGATIVE_ADJUSTMENT_AMOUNT` | no | `NegativeAdjustmentAmountException` | shared |
 | `NEGATIVE_MONEY_AMOUNT` | no | `NegativeMoneyAmountException` | shared |
 | `NEWS_ITEM_AUDIENCE_REQUIRED` | no | `NewsItemAudienceRequiredException` | announcement |
+| `NEWS_ITEM_AUDIENCE_ROLE_UNKNOWN` | no | `NewsItemAudienceRoleUnknownException` | announcement |
 | `NEWS_ITEM_VISIBILITY_RANGE_INVALID` | no | `NewsItemVisibilityRangeInvalidException` | announcement |
 | `NEW_PASSWORD_SAME_AS_CURRENT` | no | `NewPasswordSameAsCurrentException` | identity |
 | `NOT_ELIGIBLE_FOR_GRADUATION` | no | `NotEligibleForGraduationException` | graduation |
