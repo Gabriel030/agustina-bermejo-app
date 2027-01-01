@@ -42,7 +42,7 @@ class MePermissionsIT extends AbstractIntegrationTest {
     @Test
     void directorGetsEveryPermissionOfTheCatalog() throws Exception {
         List<String> catalog = jdbcTemplate.queryForList(
-                "select code from permission where module <> 'menu' or id in (select permission_id from role_permission where role = 'DIRECTOR') order by code", String.class);
+                "select code from permission where module not in ('menu', 'notice') or id in (select permission_id from role_permission where role = 'DIRECTOR') order by code", String.class);
 
         String body = mockMvc.perform(get("/me/permissions").with(user("1").roles("DIRECTOR")))
                 .andExpect(status().isOk())

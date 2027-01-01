@@ -34,11 +34,11 @@ class PersonRecipientFinderTest {
     }
 
     @Test
-    void givenDuplicatedHolder_whenSearchingExactRole_thenItAppearsOnce() {
+    void givenDuplicatedHolder_whenSearchingTheRole_thenItAppearsOnce() {
         Person administrative = personWithId(1L);
         when(personRepository.findByRolesNameIn(List.of("ADMINISTRATIVO"))).thenReturn(List.of(administrative, administrative));
 
-        assertThat(finder.findByExactRoleName("ADMINISTRATIVO")).containsExactly(administrative);
+        assertThat(finder.findByRoleName("ADMINISTRATIVO")).containsExactly(administrative);
     }
 
     @Test

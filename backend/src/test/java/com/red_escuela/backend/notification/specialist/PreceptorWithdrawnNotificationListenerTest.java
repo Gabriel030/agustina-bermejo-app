@@ -3,7 +3,7 @@ package com.red_escuela.backend.notification.specialist;
 import com.red_escuela.backend.identity.events.OrphanedPreceptorAssignment;
 import com.red_escuela.backend.identity.events.PreceptorTargetKind;
 import com.red_escuela.backend.identity.events.PreceptorWithdrawnEvent;
-import com.red_escuela.backend.notification.domain.ActiveStaffRolesRecipient;
+import com.red_escuela.backend.notification.domain.ActivePermissionRecipient;
 import com.red_escuela.backend.notification.domain.ClosureNotification;
 import com.red_escuela.backend.notification.entity.NotificationType;
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
@@ -54,7 +54,7 @@ class PreceptorWithdrawnNotificationListenerTest {
         ClosureNotification notification = published.getValue();
         assertThat(notification.type()).isEqualTo(NotificationType.PRECEPTOR_WITHDRAWN);
         assertThat(notification.message()).contains("Marta Gomez").contains("3 asignaciones");
-        assertThat(notification.recipients()).containsExactly(new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO", "SUBDIRECTOR"));
+        assertThat(notification.recipients()).containsExactly(new ActivePermissionRecipient("notice.preceptor_withdrawn"));
         assertThat(notification.relatedEntityId()).isEqualTo(9L);
     }
 
