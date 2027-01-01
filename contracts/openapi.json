@@ -14622,7 +14622,7 @@
           },
           "expiresAt" : {
             "format" : "date-time",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "permission" : {
             "maxLength" : 150,
@@ -14640,10 +14640,10 @@
             "type" : "string"
           },
           "sensitiveConfirmed" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           }
         },
-        "required" : [ "effect", "expiresAt", "permission", "reason", "role", "sensitiveConfirmed" ],
+        "required" : [ "effect", "permission", "reason", "role" ],
         "type" : "object"
       },
       "GrantStudentDiscountRequest" : {
@@ -27108,10 +27108,10 @@
             "type" : "string"
           },
           "sensitiveConfirmed" : {
-            "type" : "boolean"
+            "type" : [ "boolean", "null" ]
           }
         },
-        "required" : [ "reason", "role", "sensitiveConfirmed" ],
+        "required" : [ "reason", "role" ],
         "type" : "object"
       },
       "RestoreTestResponse" : {
