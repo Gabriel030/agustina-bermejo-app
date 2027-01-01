@@ -4,9 +4,11 @@ import {
   isVisibleStatus,
   parseHelpTask,
   searchTasks,
+  isTaskForRole,
   tasksForRole,
 } from '@/features/help/lib/helpTasks';
 import { canReadHelp } from '@/lib/helpAccess';
+import { screensGrantedBy } from '@/routes/permissionGating';
 
 const SOURCE = `---
 title: Abrir una cohorte
@@ -95,7 +97,25 @@ describe('searchTasks', () => {
   });
 });
 
+describe('help for a role outside the content catalog', () => {
+  const task = { roles: ['director'], screens: ['aulas'] };
+
+  it('keeps the tasks of the screens it can open', () => {
+    expect(isTaskForRole(task, 'librarian', screensGrantedBy(new Set(['academicstructure.manage_classrooms'])))).toBe(true);
+    expect(isTaskForRole(task, 'librarian', screensGrantedBy(new Set()))).toBe(false);
+  });
+
+  it('keeps filtering the current roles by the declared roles', () => {
+    expect(isTaskForRole(task, 'preceptor', ['aulas'])).toBe(false);
+    expect(isTaskForRole(task, 'director', [])).toBe(true);
+  });
+});
+
 describe('canReadHelp', () => {
+  it('lets a role outside the catalog read help', () => {
+    expect(canReadHelp('librarian')).toBe(true);
+  });
+
   it.each(['docente', 'preceptor', 'administrativo', 'subdirector', 'director', 'platform_admin'])('allows %s', (role) => {
     expect(canReadHelp(role)).toBe(true);
   });
