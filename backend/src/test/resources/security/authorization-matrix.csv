@@ -99,6 +99,8 @@ DELETE,/course-subjects/{id}/syllabus/draft,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLO
 POST,/course-subjects/{id}/syllabus/draft-from-current,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 POST,/course-subjects/{id}/syllabus/publish,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/course-subjects/{id}/syllabus/versions/{number},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
+POST,/courses/{courseId}/edition-prices/changes,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""editionIds"":[1],""amount"":{""amount"":1,""currency"":""ARS""},""changeReason"":""x""}"
+POST,/courses/{courseId}/edition-prices/preview,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""amount"":{""amount"":1,""currency"":""ARS""}}"
 POST,/debt-block-exceptions/{id}/revoke,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""reason"":""Motivo de prueba""}"
 GET,/debt-block-rules,DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,
 PUT,/debt-block-rules/{context},DENY,DENY,DENY,DENY,DENY,DENY,ALLOW,DENY,,"{""blocks"":true,""maxOverdueDocuments"":0,""reason"":""Motivo de prueba""}"

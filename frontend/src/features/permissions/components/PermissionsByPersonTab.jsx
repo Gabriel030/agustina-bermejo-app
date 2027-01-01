@@ -9,8 +9,9 @@ import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useStaffDirectory } from '@/features/permissions/hooks/useStaffDirectory';
-import { DIRECTOR_ROLE, roleLabel } from '@/features/permissions/lib/permissionGrid';
+import { DIRECTOR_ROLE } from '@/features/permissions/lib/permissionGrid';
 import { staffFullName } from '@/features/permissions/lib/roleChange';
+import { useRoleLabel } from '@/features/permissions/lib/roleCatalog';
 
 const ROW_BUTTON = 'min-h-11 md:min-h-8';
 const DIRECTOR_LOCK_TOOLTIP = 'El rol del ADMIN no se puede cambiar.';
@@ -43,6 +44,7 @@ function PersonRowActions({ person, editable, onChangeRole, onViewPermissions })
 }
 
 export function PermissionsByPersonTab({ editable, onChangeRole, onViewPermissions }) {
+  const roleLabel = useRoleLabel();
   const [search, setSearch] = useState('');
   const directory = useStaffDirectory({ search });
   const people = directory.data ?? [];
@@ -77,7 +79,7 @@ export function PermissionsByPersonTab({ editable, onChangeRole, onViewPermissio
               <span className="text-size-12 text-ink-faint">DNI {person.dni}</span>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <StatusPill tone="neutral">{person.roles.map(roleLabel).join(' · ')}</StatusPill>
+              <StatusPill tone="neutral">{person.roles.map((role) => roleLabel(role)).join(' · ')}</StatusPill>
               <PersonRowActions person={person} editable={editable} onChangeRole={onChangeRole} onViewPermissions={onViewPermissions} />
             </div>
           </li>

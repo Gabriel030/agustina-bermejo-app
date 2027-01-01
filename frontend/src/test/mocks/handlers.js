@@ -47,7 +47,7 @@ import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers'
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
-import { permissionCatalog, permissionGrid } from '@/test/fixtures/permissions';
+import { customRole, permissionCatalog, permissionGrid, roleCatalog } from '@/test/fixtures/permissions';
 import { gradingRuleSetHandlers } from '@/test/mocks/gradingRuleSetHandlers';
 import { syllabusHandlers } from '@/test/mocks/syllabusHandlers';
 
@@ -1028,7 +1028,11 @@ export const handlers = [
   http.post(`${API}/course-sections/:id/modification-request/approve`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/course-sections/:id/modification-request/reject`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
-  http.get(`${API}/roles`, () => HttpResponse.json(contractObject('/roles', { roles: [] }))),
+  http.get(`${API}/roles`, () => HttpResponse.json(roleCatalog())),
+  http.post(`${API}/roles`, () => HttpResponse.json(customRole(), { status: 201 })),
+  http.patch(`${API}/roles/:code`, () => HttpResponse.json(customRole())),
+  http.delete(`${API}/roles/:code`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/roles/:code/restore-base`, () => HttpResponse.json(customRole())),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.get(`${API}/me/certificate-exceptions`, () => new HttpResponse(null, { status: 204 })),
