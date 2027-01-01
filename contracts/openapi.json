@@ -4237,30 +4237,217 @@
         "required" : [ "allocatedFromRemainingCredit", "allocatedInvoices", "amount", "paidOn", "paymentId", "registeredAt", "unallocatedCredit" ],
         "type" : "object"
       },
+      "CatalogAvailability" : {
+        "properties" : {
+          "remainingPlaces" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status" : {
+            "enum" : [ "OPEN", "FEW_PLACES", "FULL", "CLOSED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "remainingPlaces", "status" ],
+        "type" : "object"
+      },
+      "CatalogContact" : {
+        "properties" : {
+          "address" : {
+            "type" : [ "string", "null" ]
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "officeHours" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "social" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogSocialNetwork"
+            },
+            "type" : "array"
+          },
+          "whatsappNumber" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "email", "officeHours", "phone", "social", "whatsappNumber" ],
+        "type" : "object"
+      },
+      "CatalogDuration" : {
+        "properties" : {
+          "months" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "totalHours" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "months", "totalHours" ],
+        "type" : "object"
+      },
       "CatalogOfferingResponse" : {
         "properties" : {
           "area" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
+          },
+          "availability" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CatalogAvailability"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "awardedTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "duration" : {
+            "$ref" : "#/components/schemas/CatalogDuration"
           },
           "id" : {
             "format" : "int64",
             "type" : "integer"
           },
           "imageUrl" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
           },
+          "price" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CatalogPrice"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "requirements" : {
+            "type" : [ "string", "null" ]
+          },
+          "startDates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogStartDate"
+            },
+            "type" : "array"
+          },
+          "studyPlan" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogStudyPlanEntry"
+            },
+            "type" : "array"
+          },
           "teachingMode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "type" : {
             "enum" : [ "PROGRAM", "COURSE" ],
             "type" : "string"
           }
         },
-        "required" : [ "area", "id", "imageUrl", "name", "teachingMode", "type" ],
+        "required" : [ "area", "availability", "awardedTitle", "duration", "id", "imageUrl", "name", "price", "requirements", "startDates", "studyPlan", "teachingMode", "type" ],
+        "type" : "object"
+      },
+      "CatalogPrice" : {
+        "properties" : {
+          "enrollmentFee" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "installment" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Money"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "enrollmentFee", "installment" ],
+        "type" : "object"
+      },
+      "CatalogSite" : {
+        "properties" : {
+          "contact" : {
+            "$ref" : "#/components/schemas/CatalogContact"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "platformUrl" : {
+            "type" : "string"
+          },
+          "tagline" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "contact", "name", "platformUrl", "tagline" ],
+        "type" : "object"
+      },
+      "CatalogSocialNetwork" : {
+        "properties" : {
+          "network" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "network", "url" ],
+        "type" : "object"
+      },
+      "CatalogStartDate" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "endDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "schedule" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "date", "endDate", "schedule" ],
+        "type" : "object"
+      },
+      "CatalogStudyPlanEntry" : {
+        "properties" : {
+          "hours" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "requires" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "term" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "year" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "hours", "requires", "subject", "term", "year" ],
         "type" : "object"
       },
       "Category" : {
@@ -25148,9 +25335,16 @@
           "schemaVersion" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "site" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CatalogSite"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "generatedAt", "offerings", "schemaVersion" ],
+        "required" : [ "generatedAt", "offerings", "schemaVersion", "site" ],
         "type" : "object"
       },
       "PublicDocumentVerificationResponse" : {
@@ -33331,6 +33525,157 @@
           }
         },
         "required" : [ "categories", "description", "dir", "display", "icons", "id", "lang", "name", "scope" ],
+        "type" : "object"
+      },
+      "WebsiteSettingsRequest" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "contactEmail" : {
+            "format" : "email",
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "contactPhone" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "facebookUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^https?://[^\\s/]+(/\\S*)?$",
+            "type" : "string"
+          },
+          "fewPlacesThreshold" : {
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "instagramUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^https?://[^\\s/]+(/\\S*)?$",
+            "type" : "string"
+          },
+          "officeHours" : {
+            "items" : {
+              "maxLength" : 100,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 5,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "platformUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^https?://[^\\s/]+(/\\S*)?$",
+            "type" : "string"
+          },
+          "showPrices" : {
+            "type" : "boolean"
+          },
+          "siteName" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tagline" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "tiktokUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^https?://[^\\s/]+(/\\S*)?$",
+            "type" : "string"
+          },
+          "whatsappNumber" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "^\\d+$",
+            "type" : "string"
+          },
+          "xUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^https?://[^\\s/]+(/\\S*)?$",
+            "type" : "string"
+          },
+          "youtubeUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "^https?://[^\\s/]+(/\\S*)?$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "address", "contactEmail", "contactPhone", "facebookUrl", "fewPlacesThreshold", "instagramUrl", "officeHours", "platformUrl", "showPrices", "siteName", "tagline", "tiktokUrl", "whatsappNumber", "xUrl", "youtubeUrl" ],
+        "type" : "object"
+      },
+      "WebsiteSettingsResponse" : {
+        "properties" : {
+          "address" : {
+            "type" : [ "string", "null" ]
+          },
+          "configured" : {
+            "type" : "boolean"
+          },
+          "contactEmail" : {
+            "type" : [ "string", "null" ]
+          },
+          "contactPhone" : {
+            "type" : [ "string", "null" ]
+          },
+          "facebookUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "fewPlacesThreshold" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "instagramUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "officeHours" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "platformUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "showPrices" : {
+            "type" : "boolean"
+          },
+          "siteName" : {
+            "type" : [ "string", "null" ]
+          },
+          "tagline" : {
+            "type" : [ "string", "null" ]
+          },
+          "tiktokUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "whatsappNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "xUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "youtubeUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "address", "configured", "contactEmail", "contactPhone", "facebookUrl", "fewPlacesThreshold", "instagramUrl", "officeHours", "platformUrl", "showPrices", "siteName", "tagline", "tiktokUrl", "whatsappNumber", "xUrl", "youtubeUrl" ],
         "type" : "object"
       },
       "WhatsAppApiSettingResponse" : {
@@ -203070,6 +203415,290 @@
           }
         },
         "tags" : [ "waitlist-controller" ]
+      }
+    },
+    "/website/settings" : {
+      "get" : {
+        "operationId" : "WebsiteSettings_findWebsiteSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WebsiteSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "website-settings-controller" ]
+      },
+      "put" : {
+        "operationId" : "WebsiteSettings_updateWebsiteSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WebsiteSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WebsiteSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "website-settings-controller" ]
       }
     },
     "/year-billing-templates/{id}/cohorts" : {

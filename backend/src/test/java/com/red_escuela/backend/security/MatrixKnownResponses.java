@@ -5,15 +5,12 @@ import java.util.Map;
 final class MatrixKnownResponses {
 
     private static final String NO_PROFILE = "la persona de la matriz no tiene perfil de alumno o docente asociado";
-    private static final String MODULE_OFF = "el modulo de la web propia nace apagado y responde 404";
     private static final String NO_DATA = "la persona de la matriz no tiene datos asociados a este recurso";
 
     private static final String REFERENCED_ENTITY = "el cuerpo minimo referencia entidades por id que existen o no segun los datos que dejaron otros tests";
 
     private static final Map<String, String> ABSENT_WITHOUT_PATH_VARIABLE = Map.ofEntries(
             Map.entry("GET /exam-boards", NO_PROFILE),
-            Map.entry("GET /platform/website/service-keys", MODULE_OFF),
-            Map.entry("POST /platform/website/service-keys", MODULE_OFF),
             Map.entry("GET /late-payment-settings/current", "no hay configuracion de mora cargada en el fixture"),
             Map.entry("GET /regular-certificates/eligibility", NO_PROFILE),
             Map.entry("GET /me/attendance-change-requests", NO_PROFILE),

@@ -33,6 +33,7 @@ const MODULE_LABELS = {
   menu: 'Menú',
   notice: 'Recepción de avisos',
   organization: 'Organigrama',
+  website: 'Web propia',
 };
 
 export function moduleLabel(module) {

@@ -586,7 +586,8 @@
     "reports.read",
     "reports.read_regular_not_attending",
     "reports.read_status_matrix",
-    "reports.read_student_roster"
+    "reports.read_student_roster",
+    "website.edit"
   ],
   "DOCENTE": [
     "academicstructure.read_staff_assignments",
