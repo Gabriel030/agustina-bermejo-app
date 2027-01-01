@@ -1406,13 +1406,15 @@ where assignment.course_id is not null
 group by assignment.course_id
 order by assignment.course_id;
 
-select :current_version >= 778 and :current_version < 790 as run_block \gset
+\endif
+
+select :current_version < 790 as run_block \gset
 \if :run_block
 \echo [V790] Franjas de aula solapadas con las fechas de cada comision de curso (misma aula, dia y hora, fechas que se pisan, ambas ACTIVE); V790 ABORTA al recrear el EXCLUDE si hay filas (corregir antes las fechas de la comision, o mover una franja; no se borran datos):
 with slots as (
     select s.id as slot_id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
-           coalesce(c.start_date::timestamp, t.start_date) as starts,
-           coalesce(c.end_date + time '23:59:59', t.end_date) as ends
+           coalesce((to_jsonb(c)->>'start_date')::timestamp, t.start_date) as starts,
+           coalesce((to_jsonb(c)->>'end_date')::date + time '23:59:59', t.end_date) as ends
     from section_schedule_slot s
     left join subject_section ss on ss.id = s.subject_section_id
     left join course_section cs on cs.id = s.course_section_id
@@ -1435,8 +1437,8 @@ order by a.classroom_id, a.slot_id;
 \echo [V790] Franjas de docente solapadas con las fechas de cada comision de curso; V790 ABORTA al recrear el EXCLUDE si hay filas:
 with slots as (
     select s.id as slot_id, l.instructor_id, s.day_of_week, s.start_time, s.end_time,
-           coalesce(c.start_date::timestamp, t.start_date) as starts,
-           coalesce(c.end_date + time '23:59:59', t.end_date) as ends
+           coalesce((to_jsonb(c)->>'start_date')::timestamp, t.start_date) as starts,
+           coalesce((to_jsonb(c)->>'end_date')::date + time '23:59:59', t.end_date) as ends
     from section_schedule_slot s
     left join subject_section ss on ss.id = s.subject_section_id
     left join course_section cs on cs.id = s.course_section_id
