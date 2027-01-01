@@ -14,7 +14,6 @@ public class StaffRoleSegmentStrategy implements SegmentStrategy {
 
     private static final String ADMINISTRATIVO = "ADMINISTRATIVO";
     private static final String SUBDIRECTOR = "SUBDIRECTOR";
-    private static final Set<String> STAFF_ROLES = Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR");
 
     private final PersonAudienceFinder finder;
 
@@ -39,7 +38,7 @@ public class StaffRoleSegmentStrategy implements SegmentStrategy {
 
     @Override
     public Set<Long> resolvePersonIds(String value) {
-        if (value == null || !STAFF_ROLES.contains(value)) {
+        if (value == null || !finder.isStaffRole(value)) {
             throw new InvalidSegmentCriterionException(SegmentKey.STAFF_ROLE);
         }
         Set<Long> personIds = new HashSet<>(finder.personIdsByRoleName(value));

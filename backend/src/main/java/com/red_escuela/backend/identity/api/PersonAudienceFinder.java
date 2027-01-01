@@ -2,8 +2,10 @@ package com.red_escuela.backend.identity.api;
 
 import com.red_escuela.backend.identity.entity.Institution;
 import com.red_escuela.backend.identity.entity.Person;
+import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.repository.InstitutionRepository;
 import com.red_escuela.backend.identity.repository.PersonRepository;
+import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.repository.StudentRepository;
 import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.stereotype.Component;
@@ -24,12 +26,18 @@ public class PersonAudienceFinder {
     private final PersonRepository personRepository;
     private final StudentRepository studentRepository;
     private final InstitutionRepository institutionRepository;
+    private final RoleRepository roleRepository;
 
     public PersonAudienceFinder(PersonRepository personRepository, StudentRepository studentRepository,
-                                InstitutionRepository institutionRepository) {
+                                InstitutionRepository institutionRepository, RoleRepository roleRepository) {
         this.personRepository = personRepository;
         this.studentRepository = studentRepository;
         this.institutionRepository = institutionRepository;
+        this.roleRepository = roleRepository;
+    }
+
+    public boolean isStaffRole(String roleName) {
+        return roleRepository.findByName(roleName).filter(Role::isStaff).isPresent();
     }
 
     public boolean institutionNameConfigured() {

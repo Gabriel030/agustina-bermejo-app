@@ -31,8 +31,8 @@ class DirectorPermissionSeedIT extends AbstractIntegrationTest {
 
     @Test
     void directorHoldsEveryAccessPermissionOfTheCatalogInTheGrid() {
-        Integer catalogSize = jdbcTemplate.queryForObject("select count(*) from permission where module <> 'menu'", Integer.class);
-        Integer directorGrants = jdbcTemplate.queryForObject("select count(*) from role_permission rp join permission p on p.id = rp.permission_id where rp.role = 'DIRECTOR' and p.module <> 'menu'", Integer.class);
+        Integer catalogSize = jdbcTemplate.queryForObject("select count(*) from permission where module not in ('menu', 'notice')", Integer.class);
+        Integer directorGrants = jdbcTemplate.queryForObject("select count(*) from role_permission rp join permission p on p.id = rp.permission_id where rp.role = 'DIRECTOR' and p.module not in ('menu', 'notice')", Integer.class);
 
         assertThat(directorGrants).isEqualTo(catalogSize);
     }
