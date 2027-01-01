@@ -35,11 +35,14 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     private final CourseSubjectSectionEnrollmentRepository sectionEnrollmentRepository;
     private final CourseEnrollmentApplicationRepository applicationRepository;
     private final AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder;
+    private final CourseAgreedPriceRecorder agreedPriceRecorder;
 
     public CourseWaitlistQueue(CourseEnrollmentRepository repository, CourseCatalogFinder courseCatalogFinder,
                                CourseSubjectSectionEnrollmentRepository sectionEnrollmentRepository,
                                CourseEnrollmentApplicationRepository applicationRepository,
-                               AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder) {
+                               AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder,
+                               CourseAgreedPriceRecorder agreedPriceRecorder) {
+        this.agreedPriceRecorder = agreedPriceRecorder;
         this.sectionEnrollmentRepository = sectionEnrollmentRepository;
         this.applicationRepository = applicationRepository;
         this.admissionInvoiceReceiptFinder = admissionInvoiceReceiptFinder;
@@ -111,6 +114,7 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     public void promote(Long enrollmentId) {
         CourseEnrollment next = repository.findById(enrollmentId).orElseThrow();
         next.setStatus(EnrollmentStatus.ENROLLED);
+        next.agreePriceVersion(agreedPriceRecorder.findPriceVersionIdAgreedNow(next.courseId(), next.getAcademicOfferingCycleId()));
         repository.save(next);
     }
 
