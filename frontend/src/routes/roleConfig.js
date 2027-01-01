@@ -1,6 +1,8 @@
 import { createElement } from 'react';
 import { lazyPage } from '@/routes/lazyPage';
 import { pagesFor } from '@/routes/roleMenu';
+import { roleRoutesFor } from '@/routes/featureRoutes';
+import { isCustomStaffRoleBase } from '@/lib/appPaths';
 
 const AlumnoLayout = lazyPage(() => import('@/layouts/AlumnoLayout'), 'AlumnoLayout');
 const StaffLayout = lazyPage(() => import('@/layouts/StaffLayout'), 'StaffLayout');
@@ -43,3 +45,16 @@ export const ROLE_CONFIG = {
     pages: pagesFor('platform_admin'),
   },
 };
+
+const customConfigs = new Map();
+
+function customRoleConfig(role) {
+  if (!customConfigs.has(role)) {
+    customConfigs.set(role, { Layout: staffLayout(role), pages: roleRoutesFor(role).map((route) => route.path) });
+  }
+  return customConfigs.get(role);
+}
+
+export function roleConfigFor(role) {
+  return isCustomStaffRoleBase(role) ? customRoleConfig(role) : ROLE_CONFIG[role];
+}

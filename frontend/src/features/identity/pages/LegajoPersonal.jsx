@@ -1,3 +1,4 @@
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
@@ -56,6 +57,7 @@ function Campo({ label, value }) {
 export function LegajoPersonal() {
   const { id } = useParams();
   const { usuario } = useAuth();
+  const { labelOf } = useRoleCatalog();
   const { data: legajo, isLoading, isError, error, refetch } = useLegajoPersonal(id);
 
   const [bajaOpen, setBajaOpen] = useState(false);
@@ -92,7 +94,7 @@ export function LegajoPersonal() {
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span>
-              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? role).join(' · ')} · DNI {legajo.dni}
+              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? labelOf(role)).join(' · ')} · DNI {legajo.dni}
             </span>
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
             {legajo.status === 'ACTIVE' && <AccountStatusPill status={legajo.accountStatus} />}
