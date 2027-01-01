@@ -31,6 +31,7 @@ import {
 } from '@/features/academic-structure/attendanceRegime';
 import { CourseEditionFields } from '@/features/academic-structure/components/CourseEditionFields';
 import { CourseOpeningForm } from '@/features/academic-structure/components/CourseOpeningForm';
+import { DuplicatedCourseOpeningForm } from '@/features/academic-structure/components/DuplicatedCourseOpeningForm';
 import {
   EMPTY_COURSE_EDITION,
   courseEditionBody,
@@ -764,6 +765,7 @@ export function PreceptorNuevoCiclo() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [initialCycleId] = useState(() => searchParams.get('cicloId'));
   const [initialCourseId] = useState(() => searchParams.get('courseId'));
+  const [copiedCycleId] = useState(() => searchParams.get('copiarDe'));
 
   const { roleBase } = useActiveRole();
   const back = initialCourseId
@@ -778,7 +780,10 @@ export function PreceptorNuevoCiclo() {
     <PageContainer title={initialCourseId ? 'Abrir comisión' : 'Alta de ciclo académico'} back={back}>
       <div className="flex flex-col gap-5">
         {initialCycleId && <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />}
-        {!initialCycleId && initialCourseId && <CourseOpeningForm courseId={initialCourseId} coursePath={back.to} />}
+        {!initialCycleId && initialCourseId && !copiedCycleId && <CourseOpeningForm courseId={initialCourseId} coursePath={back.to} />}
+        {!initialCycleId && initialCourseId && copiedCycleId && (
+          <DuplicatedCourseOpeningForm courseId={initialCourseId} coursePath={back.to} sourceCycleId={copiedCycleId} />
+        )}
         {!initialCycleId && !initialCourseId && <CycleWizard resumedCycle={null} onCycleCreated={handleCycleCreated} />}
       </div>
     </PageContainer>

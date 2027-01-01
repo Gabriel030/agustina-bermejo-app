@@ -9,7 +9,8 @@ import { TableToolbar } from '@/components/table/TableToolbar';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { AUDIT_ACTION_CODES, AUDIT_ROLE_CODES, auditActionLabel, auditActionTone, auditEntityLabel, auditReasonLabel, auditRoleLabel } from '@/features/audit/lib/auditLabels';
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
+import { AUDIT_ACTION_CODES, auditActionLabel, auditActionTone, auditEntityLabel, auditReasonLabel, auditRoleCodes, auditRoleLabel } from '@/features/audit/lib/auditLabels';
 import { formatDate } from '@/lib/billing';
 import { auditActorName } from '@/features/audit/lib/auditPayload';
 import { AuditDetailSheet } from '@/features/audit/components/AuditDetailSheet';
@@ -27,10 +28,14 @@ const PAGE_HELP = (
 
 const timeOf = (value) => (value?.includes('T') ? `${value.split('T')[1].slice(0, 5)} h` : '');
 
-const ACTOR_FACET_OPTIONS = {
-  actorRole: AUDIT_ROLE_CODES.map((value) => ({ value, label: auditRoleLabel(value) })),
+const ACTION_FACET_OPTIONS = {
   action: AUDIT_ACTION_CODES.map((value) => ({ value, label: auditActionLabel(value) })),
 };
+
+function ActorRoleLabel({ code }) {
+  const { labelOf } = useRoleCatalog();
+  return auditRoleLabel(code, labelOf);
+}
 
 const SERVER_SORT_FIELDS = { occurredAt: 'occurredAt', actorRole: 'actorRole', action: 'action', entity: 'entityType', reason: 'reason' };
 
@@ -54,7 +59,7 @@ const BASE_COLUMNS = [
     cell: ({ row }) => (
       <span>
         {auditActorName(row.original)}
-        <span className="text-size-12 text-ink-faint md:hidden"> · {auditRoleLabel(row.original.actorRole)}</span>
+        <span className="text-size-12 text-ink-faint md:hidden"> · <ActorRoleLabel code={row.original.actorRole} /></span>
         {row.original.actorPersonId && <span className="block text-size-12 text-ink-faint tabular-nums">#{row.original.actorPersonId}</span>}
       </span>
     ),
@@ -65,7 +70,7 @@ const BASE_COLUMNS = [
     header: 'Rol',
     accessorFn: (event) => event.actorRole,
     meta: { filterable: true, filterTitle: 'rol', hideInCard: true },
-    cell: ({ row }) => <StatusPill tone="neutral">{auditRoleLabel(row.original.actorRole)}</StatusPill>,
+    cell: ({ row }) => <StatusPill tone="neutral"><ActorRoleLabel code={row.original.actorRole} /></StatusPill>,
   },
   {
     id: 'action',
@@ -107,6 +112,11 @@ function sortParamOf(sorting) {
 }
 
 export function AuditLogPage({ endpoint, deniedAudience }) {
+  const { roles, labelOf } = useRoleCatalog();
+  const facetOptions = {
+    actorRole: auditRoleCodes(roles).map((value) => ({ value, label: auditRoleLabel(value, labelOf) })),
+    ...ACTION_FACET_OPTIONS,
+  };
   const [filters, setFilters] = useState(EMPTY_AUDIT_FILTERS);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
@@ -206,7 +216,7 @@ export function AuditLogPage({ endpoint, deniedAudience }) {
         errorMessage="No pudimos cargar la auditoría"
         columnFilters={auditColumnFilters(filters)}
         onColumnFiltersChange={(columnFilters) => changeFilters(applyAuditColumnFilters(filters, columnFilters))}
-        facets={ACTOR_FACET_OPTIONS}
+        facets={facetOptions}
         pagination={{ page, totalPages, totalCount: query.data?.totalElements ?? 0 }}
         onPageChange={setPage}
         emptyState={filtered ? filteredEmptyState : emptyState}

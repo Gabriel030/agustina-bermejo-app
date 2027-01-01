@@ -116,7 +116,7 @@ class WaitlistExpiryRefundRedeliveryIT extends AbstractIntegrationTest {
             throw new IllegalStateException("cut after the refund order");
         }).when(requester).requestRefundOf(any());
         Invoice admission = paidAdmissionInvoice();
-        waitlistExpiration.expire(enrollment.getCourse().getId());
+        waitlistExpiration.expire(enrollment.getAcademicOfferingCycleId());
         approveThePendingRequestOn(admission);
         verify(requester, timeout(30000).atLeastOnce()).requestRefundOf(any());
         CreditNoteIssuedEvent event = eventOf(admission);
@@ -142,7 +142,7 @@ class WaitlistExpiryRefundRedeliveryIT extends AbstractIntegrationTest {
 
     private Invoice issueCreditNoteOfPaidAdmission() {
         Invoice admission = paidAdmissionInvoice();
-        waitlistExpiration.expire(enrollment.getCourse().getId());
+        waitlistExpiration.expire(enrollment.getAcademicOfferingCycleId());
         approveThePendingRequestOn(admission);
         return admission;
     }

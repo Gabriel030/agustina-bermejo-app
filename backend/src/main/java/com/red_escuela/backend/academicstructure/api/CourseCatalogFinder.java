@@ -101,19 +101,21 @@ public class CourseCatalogFinder {
                 .toList();
     }
 
-    public List<Long> findCourseIdsWithWaitlistDeadlinePassed(LocalDate today) {
-        return Stream.concat(courseRepository.findByWaitlistDeadlineOffsetDaysIsNotNull().stream(),
-                        courseRepository.findByWaitlistDeadlineOffsetDaysIsNull().stream())
-                .filter(course -> course.waitlistDeadlineHasPassed(today))
-                .map(Course::getId)
-                .toList();
+    public Optional<CourseEditionDatesView> findEffectiveEditionDates(Long editionId) {
+        return Optional.ofNullable(editionId)
+                .flatMap(cycleRepository::findById)
+                .map(cycle -> new CourseEditionDatesView(cycle.effectiveStartDate(), cycle.effectiveEndDate()));
     }
 
-    public List<Long> findCourseIdsWithWaitlistDeadlineBetween(LocalDate after, LocalDate untilInclusive) {
-        return courseRepository.findByWaitlistDeadlineOffsetDaysIsNotNull().stream()
-                .filter(course -> course.waitlistDeadline().isAfter(after) && !course.waitlistDeadline().isAfter(untilInclusive))
-                .map(Course::getId)
-                .toList();
+    public Optional<LocalDate> findEditionWaitlistDeadline(Long editionId) {
+        return cycleRepository.findById(editionId)
+                .flatMap(cycle -> cycle.getCourse().waitlistDeadlineFor(cycle.effectiveStartDate()));
+    }
+
+    public boolean hasEditionWaitlistDeadlinePassed(Long editionId, LocalDate today) {
+        return cycleRepository.findById(editionId)
+                .map(cycle -> cycle.getCourse().waitlistDeadlineHasPassed(cycle.effectiveStartDate(), cycle.effectiveEndDate(), today))
+                .orElse(false);
     }
 
     private CourseModuleView toModuleView(CourseSubject courseSubject) {
