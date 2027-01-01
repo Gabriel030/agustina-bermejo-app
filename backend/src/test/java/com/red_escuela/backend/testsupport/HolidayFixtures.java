@@ -11,6 +11,11 @@ public final class HolidayFixtures {
     private HolidayFixtures() {
     }
 
+    public static void ensureHolidaysLoadedFromCurrentYear(EntityManager entityManager) {
+        int currentYear = LocalDate.now().getYear();
+        ensureHolidaysLoaded(entityManager, currentYear, currentYear + 2);
+    }
+
     public static void ensureHolidaysLoaded(EntityManager entityManager, int fromYear, int toYear) {
         for (int year = fromYear; year <= toYear; year++) {
             for (int day = 1; day <= HOLIDAYS_PER_YEAR; day++) {
