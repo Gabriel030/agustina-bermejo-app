@@ -141,7 +141,7 @@ class CourseEditionPriceChangeIT extends AbstractIntegrationTest {
     void rejectingThePendingChangeRejectsEveryEdition() throws Exception {
         long requestId = pendingChange(1200, upcoming, second);
 
-        decide(requestId, "reject", "{\"reason\":\"no corresponde\"}").andExpect(status().isOk());
+        decide(requestId, "reject", "{\"decisionReason\":\"no corresponde\"}").andExpect(status().isOk());
 
         assertThat(statusesOf(requestId)).containsExactly("REJECTED", "REJECTED");
         change(directorToken, amount(1300), upcoming).andExpect(status().isCreated());
@@ -164,7 +164,7 @@ class CourseEditionPriceChangeIT extends AbstractIntegrationTest {
 
         mockMvc.perform(delete("/academic-offering-cycles/{id}", upcoming).header("Authorization", "Bearer " + directorToken))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("La comisión tiene precio propio con historial y no se puede borrar."));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("COURSE_EDITION_WITH_OWN_PRICE")));
     }
 
     private Person person(String prefix, String roleName) {

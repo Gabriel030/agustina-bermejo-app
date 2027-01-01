@@ -7018,7 +7018,7 @@
             "minItems" : 1,
             "type" : "array"
           },
-          "increase" : {
+          "increasePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
             "maximum" : 100,
             "minimum" : 0,
@@ -7049,7 +7049,7 @@
           "amount" : {
             "$ref" : "#/components/schemas/Money"
           },
-          "increase" : {
+          "increasePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
             "maximum" : 100,
             "minimum" : 0,
