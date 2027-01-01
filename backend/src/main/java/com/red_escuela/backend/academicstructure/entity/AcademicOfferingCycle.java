@@ -175,4 +175,25 @@ public class AcademicOfferingCycle {
             capacity = course.getCapacity();
         }
     }
+
+    public java.time.LocalDate effectiveStartDate() {
+        return java.util.Optional.ofNullable(coursePeriod).map(CourseEditionPeriod::getStartDate)
+                .orElseGet(() -> java.util.Optional.ofNullable(term.getStartDate()).map(LocalDateTime::toLocalDate).orElse(null));
+    }
+
+    public java.time.LocalDate effectiveEndDate() {
+        return java.util.Optional.ofNullable(coursePeriod).map(CourseEditionPeriod::getEndDate)
+                .orElseGet(() -> java.util.Optional.ofNullable(term.getEndDate()).map(LocalDateTime::toLocalDate).orElse(null));
+    }
+
+    public boolean hasRegistrationClosedAt(LocalDateTime moment) {
+        return coursePeriod != null && coursePeriod.getRegistrationEnd() != null && coursePeriod.getRegistrationEnd().isBefore(moment);
+    }
+
+    public void closeRegistrationAt(LocalDateTime moment) {
+        CourseEditionPeriod current = coursePeriod == null ? new CourseEditionPeriod(null, null, null, null) : coursePeriod;
+        LocalDateTime closesAt = moment.minusSeconds(1);
+        LocalDateTime opensAt = current.getRegistrationStart();
+        coursePeriod = current.withRegistrationWindow(opensAt != null && opensAt.isAfter(closesAt) ? closesAt : opensAt, closesAt);
+    }
 }

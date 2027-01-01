@@ -37,10 +37,9 @@ public class CourseWaitlistExpiration {
     }
 
     @Transactional
-    public void expire(Long courseId) {
-        courseEnrollmentRepository.findWaitlistedEditionIds(courseId, EnrollmentStatus.WAITLISTED)
-                .forEach(courseCatalogFinder::lockEdition);
-        for (CourseEnrollment enrollment : courseEnrollmentRepository.findByCourseIdAndStatus(courseId, EnrollmentStatus.WAITLISTED)) {
+    public void expire(Long editionId) {
+        courseCatalogFinder.lockEdition(editionId);
+        for (CourseEnrollment enrollment : courseEnrollmentRepository.findByAcademicOfferingCycleIdAndStatus(editionId, EnrollmentStatus.WAITLISTED)) {
             if (enrollment.isSeatHeld()) {
                 continue;
             }

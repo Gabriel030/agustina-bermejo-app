@@ -14,6 +14,7 @@ import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.RequiresModule;
 import com.red_escuela.backend.shared.storage.FileStorageService;
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,6 +52,7 @@ public class PaymentGatewayConfigController {
         this.fileStorageService = fileStorageService;
     }
 
+    @OpenToAuthenticated
     @GetMapping
     public PaymentGatewayConfigResponse getConfig() {
         return getConfigUseCase.get();
@@ -70,6 +72,7 @@ public class PaymentGatewayConfigController {
         return uploadQrImageUseCase.upload(qr, currentActorFinder.currentPersonId());
     }
 
+    @OpenToAuthenticated
     @GetMapping(value = "/qr-image", produces = { MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE })
     public byte[] getQrImage() {
         PaymentGatewayConfig config = configRepository.findFirstByOrderByIdAsc().orElse(null);

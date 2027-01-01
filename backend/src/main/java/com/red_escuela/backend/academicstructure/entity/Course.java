@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import com.red_escuela.backend.shared.domain.Currency;
@@ -139,15 +140,14 @@ public class Course {
         return durationMonths == null ? null : durationMonths - (int) invoicesGeneratedInWindow;
     }
 
-    public LocalDate waitlistDeadline() {
-        return waitlistDeadlineOffsetDays == null ? null : term.getStartDate().toLocalDate().plusDays(waitlistDeadlineOffsetDays);
+    public Optional<LocalDate> waitlistDeadlineFor(LocalDate editionStart) {
+        return Optional.ofNullable(waitlistDeadlineOffsetDays).map(editionStart::plusDays);
     }
 
-    public boolean waitlistDeadlineHasPassed(LocalDate today) {
-        if (waitlistDeadlineOffsetDays == null) {
-            return term.getEndDate() != null && today.isAfter(term.getEndDate().toLocalDate());
-        }
-        return today.isAfter(waitlistDeadline());
+    public boolean waitlistDeadlineHasPassed(LocalDate editionStart, LocalDate editionEnd, LocalDate today) {
+        return waitlistDeadlineFor(editionStart).or(() -> Optional.ofNullable(editionEnd))
+                .map(today::isAfter)
+                .orElse(false);
     }
 
     @Column(name = "duration_hours")

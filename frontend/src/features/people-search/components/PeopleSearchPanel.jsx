@@ -8,9 +8,9 @@ import { StatusPill } from '@/components/StatusPill';
 import { Skeleton } from '@/components/Skeleton';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cn } from '@/lib/utils';
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { MIN_QUERY_LENGTH, usePeopleSearch } from '../hooks/usePeopleSearch';
 import {
-  STAFF_ROLE_LABEL,
   countLabel,
   fullName,
   initialsOf,
@@ -76,6 +76,7 @@ const ITEM_CLASS =
   'group/row min-h-14 gap-3 rounded-control px-2.5 py-2.5 relative before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full data-[selected=true]:before:bg-(--accent)';
 
 function Results({ data, dualPeople, onOpen, onSeeAll }) {
+  const { labelOf } = useRoleCatalog();
   const groups = [
     { key: 'students', heading: 'Alumnos', group: data.students },
     { key: 'prospects', heading: 'Postulantes', group: data.prospects },
@@ -104,7 +105,7 @@ function Results({ data, dualPeople, onOpen, onSeeAll }) {
         }
         return (
           <CommandItem key={`staff-${person.id}`} value={`staff-${person.id}`} className={ITEM_CLASS} onSelect={() => onOpen('personal', person.id)}>
-            <PersonRow person={person} secondary={person.roles.map((role) => STAFF_ROLE_LABEL[role] ?? role).join(', ')} dualType={dualPeople.has(`staff-${person.id}`) ? 'Personal' : null} />
+            <PersonRow person={person} secondary={person.roles.map(labelOf).join(', ')} dualType={dualPeople.has(`staff-${person.id}`) ? 'Personal' : null} />
           </CommandItem>
         );
       })}

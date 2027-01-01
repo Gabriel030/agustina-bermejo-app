@@ -1,5 +1,11 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
+import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
+import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
+import java.util.Arrays;
 import com.red_escuela.backend.academicstructure.api.CycleSectionRef;
 import com.red_escuela.backend.academicstructure.api.InstructorActiveSectionsFinder;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
@@ -31,8 +37,11 @@ class StaffSectionsPortAdapterTest {
     private final InstructorActiveSectionsFinder finder = mock(InstructorActiveSectionsFinder.class);
     private final SubjectSectionRepository subjectSections = mock(SubjectSectionRepository.class);
     private final ProgramCohortRepository cohorts = mock(ProgramCohortRepository.class);
+    private final CourseSubjectSectionRepository courseSections = mock(CourseSubjectSectionRepository.class);
+    private final CourseRepository courses = mock(CourseRepository.class);
+    private final AcademicOfferingCycleRepository editions = mock(AcademicOfferingCycleRepository.class);
     private final StaffSectionsPortAdapter adapter = new StaffSectionsPortAdapter(finder, subjectSections,
-            mock(CourseSubjectSectionRepository.class), mock(CourseRepository.class), cohorts, CLOCK);
+            courseSections, courses, cohorts, editions, CLOCK);
 
     @Test
     void marksAsCurrentOnlyTheSectionsStillBeingTaught() {
@@ -57,6 +66,45 @@ class StaffSectionsPortAdapterTest {
 
         assertThat(adapter.findEndedTargetIds(PreceptorTargetKind.SUBJECT_SECTION, ids))
                 .containsExactlyInAnyOrder(2L, 3L);
+    }
+
+    @Test
+    void courseSectionEndsWithItsEditionAndNotWithItsTerm() {
+        CourseSubjectSection section = mock(CourseSubjectSection.class);
+        when(section.getId()).thenReturn(5L);
+        when(section.getStatus()).thenReturn(StatusType.ACTIVE);
+        when(section.periodEnd()).thenReturn(LocalDateTime.of(2026, 3, 1, 0, 0));
+        when(courseSections.findAllById(List.of(5L))).thenReturn(List.of(section));
+
+        assertThat(adapter.findEndedTargetIds(PreceptorTargetKind.COURSE_SECTION, List.of(5L))).containsExactly(5L);
+    }
+
+    @Test
+    void courseEndsOnlyWhenAllItsEditionsAreOver() {
+        List<Long> ids = List.of(1L, 2L, 3L, 4L);
+        when(courses.findAllById(ids)).thenReturn(List.of(course(1L, StatusType.ACTIVE), course(2L, StatusType.ACTIVE),
+                course(3L, StatusType.ACTIVE), course(4L, StatusType.INACTIVE)));
+        stubEditions(1L, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 4, 1));
+        stubEditions(2L, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 9, 1));
+        stubEditions(3L);
+
+        assertThat(adapter.findEndedTargetIds(PreceptorTargetKind.COURSE, ids)).containsExactlyInAnyOrder(1L, 4L);
+    }
+
+    private void stubEditions(Long courseId, LocalDate... ends) {
+        List<AcademicOfferingCycle> cycles = Arrays.stream(ends).map(end -> {
+            AcademicOfferingCycle cycle = mock(AcademicOfferingCycle.class);
+            when(cycle.effectiveEndDate()).thenReturn(end);
+            return cycle;
+        }).toList();
+        when(editions.findByCourseIdAndStatusOrderById(courseId, AcademicOfferingCycleStatus.APPROVED)).thenReturn(cycles);
+    }
+
+    private Course course(Long id, StatusType status) {
+        Course course = new Course();
+        course.setId(id);
+        course.setIsActive(status);
+        return course;
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.support;
 
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
@@ -88,6 +89,7 @@ public final class ListenerAtomicityFixtures {
             CourseEnrollment enrollment = new CourseEnrollment();
             enrollment.setStudent(student);
             enrollment.setCourse(course);
+            enrollment.setAcademicOfferingCycleId(CourseEditionFixtures.openEditionFor(entityManager, course.getId()));
             enrollment.setStatus(EnrollmentStatus.ENROLLED);
             enrollment.setEnrollmentDate(LocalDateTime.now().minusDays(8));
             entityManager.persist(enrollment);

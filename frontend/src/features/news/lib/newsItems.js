@@ -43,13 +43,15 @@ export function statusPillOf(item, today = todayIso()) {
   return STATUS_PILLS[statusKeyOf(item, today)];
 }
 
-export function audienceLabelOf(item) {
+export function audienceLabelOf(item, customRoles = []) {
   const audience = item.audience ?? [];
   if (audience.length === 0) return 'Sin elegir';
   const labels = AUDIENCE_OPTIONS.filter((option) => audience.includes(option.value)).map((option) => option.label);
   const hasOtherRoles = audience.length > labels.length;
   if (labels.length === AUDIENCE_OPTIONS.length && !hasOtherRoles) return 'Todos los roles';
-  return [...labels, ...(hasOtherRoles ? ['Otros roles'] : [])].join(', ');
+  const known = new Set(AUDIENCE_OPTIONS.map((option) => option.value));
+  const extra = audience.filter((code) => !known.has(code)).map((code) => customRoles.find((role) => role.code === code)?.label ?? 'Otros roles');
+  return [...new Set([...labels, ...extra])].join(', ');
 }
 
 export function validityLabelOf(item) {
