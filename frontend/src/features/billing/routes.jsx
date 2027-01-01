@@ -3,7 +3,7 @@ import { ApprovalsTypeRedirect } from '@/features/workspace/components/Approvals
 import { RequiresConnection } from '@/components/offline/RequiresConnection';
 import { HOOK_TRAIL, PAGE_TRAIL } from '@/routes/trails';
 const AlumnoPagos = lazyPage(() => import('@/features/billing/pages/AlumnoPagos'), 'AlumnoPagos');
-const AlumnoPagoDetalle = lazyPage(() => import('@/features/billing/pages/AlumnoPagoDetalle'), 'AlumnoPagoDetalle');
+const EnrollmentAccountRedirect = lazyPage(() => import('@/features/billing/pages/EnrollmentAccountRedirect'), 'EnrollmentAccountRedirect');
 const AdvanceEnrollmentFeePage = lazyPage(() => import('@/features/billing/advance-enrollment-fee/AdvanceEnrollmentFeePage'), 'AdvanceEnrollmentFeePage');
 const AlumnoPagar = lazyPage(() => import('@/features/billing/pages/AlumnoPagar'), 'AlumnoPagar');
 const AlumnoPagoEstado = lazyPage(() => import('@/features/billing/pages/AlumnoPagoEstado'), 'AlumnoPagoEstado');
@@ -47,8 +47,8 @@ export const routes = {
     { roles: ['alumno'], path: 'pagos', public: true, trail: HOOK_TRAIL, element: <RequiresConnection><AlumnoPagos /></RequiresConnection> },
     { roles: ['alumno'], path: 'pagos/estado', public: true, trail: [['Mis pagos', 'pagos'], ['Estado del pago']], element: <RequiresConnection><AlumnoPagoEstado /></RequiresConnection> },
     { roles: ['alumno'], path: 'pagos/notas-de-credito', public: true, trail: HOOK_TRAIL, element: <RequiresConnection><MyCreditNotesPage /></RequiresConnection> },
-    { roles: ['alumno'], path: 'pagos/curso/:enrollmentId', public: true, trail: HOOK_TRAIL, element: <RequiresConnection><AlumnoPagoDetalle /></RequiresConnection> },
-    { roles: ['alumno'], path: 'pagos/carrera/:enrollmentId', public: true, trail: HOOK_TRAIL, element: <RequiresConnection><AlumnoPagoDetalle /></RequiresConnection> },
+    { roles: ['alumno'], path: 'pagos/curso/:enrollmentId', public: true, trail: [['Mis pagos']], element: <EnrollmentAccountRedirect type="curso" /> },
+    { roles: ['alumno'], path: 'pagos/carrera/:enrollmentId', public: true, trail: [['Mis pagos']], element: <EnrollmentAccountRedirect type="carrera" /> },
     { roles: ['alumno'], path: 'pagos/carrera/:enrollmentId/matricula-anticipada', public: true, trail: HOOK_TRAIL, element: <RequiresConnection><AdvanceEnrollmentFeePage /></RequiresConnection> },
     { roles: ['alumno'], path: 'pagos/:invoiceId/:paymentStep', public: true, trail: [['Mis pagos', 'pagos'], ['Pagar cuota']], element: <RequiresConnection><AlumnoPagar /></RequiresConnection> },
     { roles: ['administrativo', 'director'], path: 'facturacion', anyOf: ['billing.read_student_billing_overview', 'billing.read_bank_transfer_receipts', 'billing.read_overdue_contacts'], trail: [['Estados de cuenta']], element: <AdministrativoFacturacion /> },

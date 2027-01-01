@@ -115,8 +115,6 @@ describe('screen registry over the real route tables', () => {
     '/revisar-configuracion/:sectionId',
     '/oferta-academica/ciclos/:cycleId/comisiones/:sectionId/notas',
     '/pagos/notas-de-credito',
-    '/pagos/curso/:enrollmentId',
-    '/pagos/carrera/:enrollmentId',
     '/pagos/carrera/:enrollmentId/matricula-anticipada',
     '/facturacion/alumnos/:studentId/cargar-comprobante',
     '/facturacion/cuotas/:invoiceId/nota-de-credito',

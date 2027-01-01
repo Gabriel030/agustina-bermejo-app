@@ -1,4 +1,5 @@
 import { invoiceDisplayStatus, invoiceSubtitle, invoiceTitle } from '@/lib/billing';
+import { installmentTitle } from './accountInstallments';
 
 export const INSTALLMENT_FILTERS = [
   { key: 'all', label: 'Todas', statuses: null, emptyText: 'Todavía no tenés cuotas.' },
@@ -24,7 +25,7 @@ export function installmentSubtitle(installment) {
 export function matchesInstallmentSearch(installment, query) {
   const text = query.trim().toLowerCase();
   if (!text) return true;
-  return `${invoiceTitle(installment.invoice)} ${installmentSubtitle(installment)}`.toLowerCase().includes(text);
+  return `${installmentTitle(installment)} ${invoiceTitle(installment.invoice)} ${installmentSubtitle(installment)}`.toLowerCase().includes(text);
 }
 
 export function matchesInstallmentFilter(installment, filter, receiptsByInvoice) {
@@ -39,14 +40,4 @@ export function countInstallmentsByFilter(installments, receiptsByInvoice) {
       installments.filter((installment) => matchesInstallmentFilter(installment, filter, receiptsByInvoice)).length,
     ]),
   );
-}
-
-export function sortByDueDateDescending(installments) {
-  return [...installments].sort((a, b) => {
-    const dueA = a.invoice.dueDate;
-    const dueB = b.invoice.dueDate;
-    if (!dueA) return 1;
-    if (!dueB) return -1;
-    return dueB.localeCompare(dueA);
-  });
 }
