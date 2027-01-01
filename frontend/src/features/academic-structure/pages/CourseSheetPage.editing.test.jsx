@@ -169,6 +169,7 @@ describe('CourseSheetPage edition editing', () => {
     await openEditor();
 
     expect(await screen.findByText('Solo Dirección puede cambiar las fechas de una comisión aprobada.')).toBeInTheDocument();
+    expect(screen.getAllByText('Solo Dirección.')).toHaveLength(4);
     expect(screen.getByLabelText('Último día de cursada')).toBeDisabled();
     expect(screen.getByLabelText('Cupo')).not.toBeDisabled();
   });

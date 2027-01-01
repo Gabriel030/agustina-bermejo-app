@@ -33,9 +33,12 @@ export function needsDirectionForDates(cycle, permissionCodes) {
   return cycle.status === 'APPROVED' && !permissionCodes?.has('billing.apply_pricing_and_configuration_without_approval');
 }
 
-export function lockedDateFields(cycle, datesLocked = false) {
-  if (datesLocked) return Object.keys(DATE_LABELS);
-  return hasEditionStarted(cycle) ? ['startDate', 'registrationStart'] : [];
+const DIRECTION_ONLY_REASON = 'Solo Dirección.';
+const STARTED_REASON = 'La comisión ya empezó.';
+
+export function lockedDateReasons(cycle, datesLocked = false) {
+  if (datesLocked) return Object.fromEntries(Object.keys(DATE_LABELS).map((field) => [field, DIRECTION_ONLY_REASON]));
+  return hasEditionStarted(cycle) ? { startDate: STARTED_REASON, registrationStart: STARTED_REASON } : {};
 }
 
 export function toSlotDrafts(slots) {
