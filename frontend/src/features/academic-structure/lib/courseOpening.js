@@ -1,3 +1,5 @@
+import { formatMoney } from '@/lib/billing';
+
 export const COURSE_OPENER_ROLES = ['preceptor', 'director', 'subdirector'];
 
 export const EMPTY_COURSE_EDITION = {
@@ -38,3 +40,7 @@ export function courseEditionBody(state, course) {
     ...(state.registrationEnd && { registrationEnd: `${state.registrationEnd}T23:59:59` }),
   };
 }
+
+export const COURSE_PRICE_REASON = 'Es la cuota del curso: se cambia desde los datos del curso.';
+
+export const coursePriceText = (course) => (course?.price ? formatMoney(course.price) : 'Sin cargar');

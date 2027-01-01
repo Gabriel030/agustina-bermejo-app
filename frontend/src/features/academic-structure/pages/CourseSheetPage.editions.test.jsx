@@ -81,6 +81,28 @@ describe('CourseSheetPage editions table', () => {
     expect(screen.queryByRole('link', { name: 'PA-1' })).not.toBeInTheDocument();
   });
 
+  it('shows ten editions per page', async () => {
+    mockCourse(Array.from({ length: 11 }, (_, index) => anEdition(index + 2, { startDate: `2099-03-${String(index + 1).padStart(2, '0')}` })));
+    renderSheet('director');
+
+    await screen.findByRole('link', { name: 'PA-12' });
+
+    expect(screen.getAllByRole('link', { name: /^PA-/ })).toHaveLength(10);
+    expect(screen.queryByRole('link', { name: 'PA-2' })).not.toBeInTheDocument();
+  });
+
+  it('unfolds the rest of the data of an edition without leaving the list', async () => {
+    mockCourse([anEdition(3, { capacity: 25, registrationStart: '2099-01-10T00:00:00' })]);
+    const user = userEvent.setup();
+    renderSheet('director');
+
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle de PA-3' }));
+
+    expect(screen.getByText('25 alumnos')).toBeInTheDocument();
+    expect(screen.getByText(/10 .*2099 al —/)).toBeInTheDocument();
+    expect(screen.getByTestId('path')).not.toHaveTextContent('comision=');
+  });
+
   it('filters by phase and by code', async () => {
     mockCourse(EDITIONS);
     renderSheet('director');

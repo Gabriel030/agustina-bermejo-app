@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast-store';
 import { describeError } from '@/api/describeError';
-import { CourseEditionFields } from '@/features/academic-structure/components/CourseEditionFields';
+import { CourseEditionFields, LockedField } from '@/features/academic-structure/components/CourseEditionFields';
 import { CourseEditionSectionFields } from '@/features/academic-structure/components/CourseEditionSectionFields';
 import { FichaCard, FichaReview } from '@/features/academic-structure/components/OfferingFicha';
 import { useCicloSecciones, useCycleOccupancy } from '@/features/academic-structure/hooks/useCiclos';
@@ -19,11 +19,13 @@ import {
   buildEditionChanges,
   currentEditionValues,
   hasEditionStarted,
-  lockedDateFields,
+  lockedDateReasons,
   needsDirectionForDates,
   validateEditionChanges,
 } from '@/features/academic-structure/lib/courseEditionEdit';
+import { useCourse } from '@/features/academic-structure/hooks/useCourses';
 import { editionCode } from '@/features/academic-structure/lib/courseEditions';
+import { COURSE_PRICE_REASON, coursePriceText } from '@/features/academic-structure/lib/courseOpening';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { usePreceptors } from '@/hooks/usePreceptors';
@@ -41,6 +43,7 @@ export function CourseEditionEditor({ cycle, onClose }) {
   const classrooms = useClassrooms();
   const instructors = useInstructores();
   const preceptors = usePreceptors();
+  const course = useCourse(cycle.courseId);
   const sections = sectionsQuery.data ?? [];
   const assignmentQueries = useSectionInstructorAssignments(sections.map((section) => section.id));
   const apply = useApplyEditionChanges();
@@ -51,7 +54,7 @@ export function CourseEditionEditor({ cycle, onClose }) {
   const [step, setStep] = useState(null);
   const [failure, setFailure] = useState(null);
 
-  const queries = [sectionsQuery, occupancy, classrooms, instructors, ...assignmentQueries];
+  const queries = [sectionsQuery, occupancy, classrooms, instructors, course, ...assignmentQueries];
   const failed = queries.find((query) => query.isError);
   const title = `Editar comisión ${editionCode(cycle)}`;
   const closeButton = <Button variant="outline" className="min-h-11 w-fit" onClick={onClose}>Salir de la edición</Button>;
@@ -123,10 +126,14 @@ export function CourseEditionEditor({ cycle, onClose }) {
         <CourseEditionFields
           values={values}
           course={{}}
-          lockedFields={lockedDateFields(cycle, datesLocked)}
+          lockedReasons={lockedDateReasons(cycle, datesLocked)}
           minCapacity={Math.max(1, enrolled)}
           onChange={(field, value) => setOverrides((current) => ({ ...current, [field]: value }))}
-        />
+        >
+          <LockedField label="Período académico" value={cycle.termName} reason="El período se elige al abrir la comisión." />
+          <LockedField label="Nombre de la comisión" value={[...new Set(sections.map((section) => section.name))].join(', ')} reason="El nombre se define al abrir la comisión." />
+          <LockedField label="Cuota mensual" value={coursePriceText(course.data)} reason={COURSE_PRICE_REASON} />
+        </CourseEditionFields>
         <p className="text-size-12 text-ink-faint">{`El cupo no puede ser menor que los ${enrolled} inscriptos.`}</p>
         {canAssignPreceptors ? (
           <PreceptorMultiSelect label="Preceptores" value={preceptorIds ?? assignedPreceptorIds} onChange={setPreceptorIds} />

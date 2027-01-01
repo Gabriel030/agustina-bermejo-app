@@ -56,7 +56,7 @@ class CourseEnrollmentApplicationDebtBlockTest {
     private final DebtBlockGuardPort debtBlockGuard = mock(DebtBlockGuardPort.class);
     private final CourseEnrollmentApplicationService service = new CourseEnrollmentApplicationService(studentFinder, courseCatalogFinder,
             courseEnrollmentService, applicationRepository, invoicePort, receiptSubmissionPort, receiptStatusPort, mock(EntityManager.class),
-            new ObjectMapper(), debtBlockGuard);
+            new ObjectMapper(), debtBlockGuard, mock(CourseSeatHolds.class));
 
     @BeforeEach
     void setUp() {
@@ -94,7 +94,7 @@ class CourseEnrollmentApplicationDebtBlockTest {
     void invoicesTheReceiptAlreadyCoversAreHandedToTheGuardBeforeIssuingTheInvoice() {
         LocalDate courseStart = LocalDate.of(2026, 8, 15);
         when(courseCatalogFinder.findEditionDates(1L)).thenReturn(Optional.of(new CourseEditionDatesView(courseStart, null)));
-        when(invoicePort.issueCourseAdmissionInvoice(STUDENT_ID, COURSE_ID, 1L, courseStart)).thenReturn(new CourseAdmissionInvoiceView(900L, true));
+        when(invoicePort.issueCourseAdmissionInvoices(STUDENT_ID, COURSE_ID, 1L, courseStart, null)).thenReturn(List.of(new CourseAdmissionInvoiceView(900L, true)));
         when(receiptSubmissionPort.submitReceiptCoveringCourseAdmission(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(5L);
         when(applicationRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
@@ -102,6 +102,6 @@ class CourseEnrollmentApplicationDebtBlockTest {
 
         InOrder order = inOrder(debtBlockGuard, invoicePort);
         order.verify(debtBlockGuard).verifyAllowedWhilePaying(STUDENT_ID, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL, List.of(11L, 12L));
-        order.verify(invoicePort).issueCourseAdmissionInvoice(STUDENT_ID, COURSE_ID, 1L, courseStart);
+        order.verify(invoicePort).issueCourseAdmissionInvoices(STUDENT_ID, COURSE_ID, 1L, courseStart, null);
     }
 }

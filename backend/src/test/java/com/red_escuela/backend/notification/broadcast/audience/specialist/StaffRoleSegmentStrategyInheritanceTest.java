@@ -1,11 +1,13 @@
 package com.red_escuela.backend.notification.broadcast.audience.specialist;
 
 import com.red_escuela.backend.identity.api.PersonAudienceFinder;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -15,6 +17,11 @@ class StaffRoleSegmentStrategyInheritanceTest {
 
     private final PersonAudienceFinder finder = mock(PersonAudienceFinder.class);
     private final StaffRoleSegmentStrategy strategy = new StaffRoleSegmentStrategy(finder);
+
+    @BeforeEach
+    void treatEveryRoleAsStaff() {
+        when(finder.isStaffRole(anyString())).thenReturn(true);
+    }
 
     @Test
     void administrativeSegmentIncludesSubdirectors() {

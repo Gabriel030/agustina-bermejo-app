@@ -72,6 +72,8 @@ public class CourseEnrollmentService {
     private final Clock clock;
     private final CourseWithdrawalRequestResolver withdrawalRequestResolver;
 
+    private final CourseSeatHolds seatHolds;
+
     public CourseEnrollmentService(CourseEnrollmentRepository courseEnrollmentRepository,
             StudentFinder studentFinder,
             StudentEnrollmentEligibility studentEnrollmentEligibility,
@@ -86,7 +88,9 @@ public class CourseEnrollmentService {
             Clock clock,
             WaitlistPromoter waitlistPromoter,
             DebtBlockGuardPort debtBlockGuard,
-            CourseWithdrawalRequestResolver withdrawalRequestResolver) {
+            CourseWithdrawalRequestResolver withdrawalRequestResolver,
+            CourseSeatHolds seatHolds) {
+        this.seatHolds = seatHolds;
         this.courseEnrollmentRepository = courseEnrollmentRepository;
         this.waitlistPromoter = waitlistPromoter;
         this.studentFinder = studentFinder;
@@ -258,17 +262,21 @@ public class CourseEnrollmentService {
     }
 
     private EnrollmentStatus calculateStatusByEditionCapacity(CourseEditionView edition) {
-        long occupiedSeats = courseEnrollmentRepository.countByAcademicOfferingCycleIdAndStatusIn(
+        long occupiedSeats = courseEnrollmentRepository.countTakenSeats(
                 edition.id(), EnrollmentStatus.attending());
         return edition.hasCapacityFor(occupiedSeats) ? EnrollmentStatus.ENROLLED : EnrollmentStatus.WAITLISTED;
     }
 
     private EnrollmentStatus calculateStatusByCapacity(CourseSectionView section) {
+        return calculateStatusByCapacity(section.id(), section.capacity());
+    }
+
+    private EnrollmentStatus calculateStatusByCapacity(Long sectionId, Integer capacity) {
         int ocupadas = courseSubjectSectionEnrollmentRepository
-                .findByCourseSubjectSectionIdAndStatusIn(section.id(),
+                .findByCourseSubjectSectionIdAndStatusIn(sectionId,
                         EnrollmentStatus.occupyingSeat())
                 .size();
-        return section.capacity() == null || ocupadas < section.capacity()
+        return capacity == null || ocupadas < capacity
                 ? EnrollmentStatus.ENROLLED : EnrollmentStatus.WAITLISTED;
     }
 
@@ -284,7 +292,8 @@ public class CourseEnrollmentService {
         if (enrollment.getStatus() != EnrollmentStatus.ENROLLED && enrollment.getStatus() != EnrollmentStatus.WAITLISTED) {
             throw new CannotWithdrawException("La matriculación " + id + " no está ENROLLED/WAITLISTED, no se puede dar de baja");
         }
-        boolean liberaCupoDelCurso = enrollment.getStatus() == EnrollmentStatus.ENROLLED;
+        boolean releasesHeldSeat = enrollment.isSeatHeld();
+        boolean liberaCupoDelCurso = enrollment.getStatus() == EnrollmentStatus.ENROLLED || releasesHeldSeat;
         boolean promotesWaitlist = withdrawal.cause() != WithdrawalCause.NONPAYMENT;
         Long editionId = enrollment.getAcademicOfferingCycleId();
         boolean promotesCourseWaitlist = liberaCupoDelCurso && promotesWaitlist && editionId != null;
@@ -299,6 +308,9 @@ public class CourseEnrollmentService {
         courseEnrollmentRepository.save(enrollment);
         withdrawalRequestResolver.confirmPendingOf(id, withdrawal.registeredByPersonId());
         cancelModuleEnrollments(enrollment, promotesWaitlist);
+        if (releasesHeldSeat) {
+            seatHolds.cancelChargesOfReleasedSeat(id);
+        }
         if (promotesCourseWaitlist) {
             promoteNextFromCourseWaitlist(editionId);
         }
@@ -348,6 +360,24 @@ public class CourseEnrollmentService {
 
     private void promoteNextFromWaitlist(Long courseSubjectSectionId) {
         waitlistPromoter.promoteNext(WaitlistKind.COURSE_SECTION, courseSubjectSectionId);
+    }
+
+    @Transactional
+    public boolean confirmHeldSeat(Long id) {
+        courseCatalogFinder.lockEdition(findOrThrow(id).getAcademicOfferingCycleId());
+        CourseEnrollment enrollment = courseEnrollmentRepository.findByIdForUpdate(id).orElseThrow();
+        if (!enrollment.isSeatHeld()) {
+            return false;
+        }
+        List<CourseSubjectSectionEnrollment> suspended = courseSubjectSectionEnrollmentRepository.findByCourseEnrollmentId(id);
+        lockSectionsAscending(suspended.stream().map(CourseSubjectSectionEnrollment::courseSubjectSectionId).toList());
+        enrollment.confirmHeldSeat();
+        for (CourseSubjectSectionEnrollment sub : suspended) {
+            sub.setStatus(calculateStatusByCapacity(sub.courseSubjectSectionId(), sub.getCourseSubjectSection().getCapacity()));
+            sub.setDroppedAt(null);
+        }
+        studentRoleGranter.grantStudentRoleIfMissing(enrollment.getStudent().getPerson());
+        return true;
     }
 
     public CourseEnrollment get(Long id) {

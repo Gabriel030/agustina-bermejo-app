@@ -1,13 +1,11 @@
 package com.red_escuela.backend.identity;
 
-import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
 import com.red_escuela.backend.testsupport.MigrationTestDatabase;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.HashSet;
 import java.util.List;
@@ -40,13 +38,6 @@ class RoleTraitsParityMigrationTest {
     @Test
     void givenSeededRoles_whenReadingTheCatalog_thenExactlyTheSevenCurrentRolesExist() {
         assertThat(namesWhere("true")).containsExactlyInAnyOrderElementsOf(ROLE_NAMES);
-    }
-
-    @Test
-    void givenSeededRoles_whenReadingStaff_thenItMatchesTheStaffRolesOfTheSegmentStrategy() {
-        Set<String> segmentStrategyRoles = staticSet("com.red_escuela.backend.notification.broadcast.audience.specialist.StaffRoleSegmentStrategy", "STAFF_ROLES");
-
-        assertThat(namesWhere("staff")).isEqualTo(segmentStrategyRoles);
     }
 
     @Test
@@ -97,18 +88,5 @@ class RoleTraitsParityMigrationTest {
             manages.computeIfAbsent(resultSet.getString("actor_name"), key -> new HashSet<>()).add(resultSet.getString("target_name"));
         });
         return manages;
-    }
-
-    @SuppressWarnings("unchecked")
-    private Set<String> staticSet(String className, String fieldName) {
-        return (Set<String>) ReflectionTestUtils.getField(classNamed(className), fieldName);
-    }
-
-    private Class<?> classNamed(String className) {
-        try {
-            return Class.forName(className);
-        } catch (ClassNotFoundException exception) {
-            throw new IllegalStateException(className, exception);
-        }
     }
 }

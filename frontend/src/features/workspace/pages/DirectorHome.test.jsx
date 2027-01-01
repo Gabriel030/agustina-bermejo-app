@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
@@ -8,7 +8,8 @@ import { settledRequests } from '@/test/apiRequestCount';
 import { errorBody } from '@/test/fixtures/errors';
 import { contractList, contractObject } from '@/test/fixtures/fromContract';
 import { currentMonth } from '@/features/billing';
-import { DirectorInicio } from '@/features/workspace/pages/StaffHome';
+import { StaffHome } from '@/features/workspace/pages/StaffHome';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Diana', apellido: 'Directora', roles: ['DIRECTOR'] } }),
@@ -53,17 +54,19 @@ async function readyRow(label) {
 }
 
 describe('DirectorHome', () => {
+  beforeEach(() => server.use(permissionsOf(() => ['director'])));
+
   it('shows the role label and greeting', async () => {
     serve();
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
-    expect(screen.getByText('ADMIN')).toBeInTheDocument();
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
+    expect(await screen.findByText('ADMIN')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hola, Diana');
     await readyCard('Aprobaciones');
   });
 
   it('shows the four summary cards with their numbers and destinations', async () => {
     serve();
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     const approvals = await readyCard('Aprobaciones');
     expect(within(approvals).getByText('3')).toBeInTheDocument();
     expect(approvals).toHaveAttribute('href', '/aprobaciones');
@@ -80,25 +83,25 @@ describe('DirectorHome', () => {
 
   it('says how many procedures wait for a decision under the greeting', async () => {
     serve({ approvals: 3 });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     expect(await screen.findByText('Tenés 3 trámites esperando tu decisión.')).toBeInTheDocument();
   });
 
   it('uses the singular in the sentence when one procedure waits', async () => {
     serve({ approvals: 1 });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     expect(await screen.findByText('Tenés 1 trámite esperando tu decisión.')).toBeInTheDocument();
   });
 
   it('says nothing waits when the approvals count is zero', async () => {
     serve({ approvals: 0 });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     expect(await screen.findByText('No tenés trámites esperando tu decisión.')).toBeInTheDocument();
   });
 
   it('leaves the pending decisions to the approvals card without a separate block', async () => {
     serve({ approvals: 3 });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     expect(within(await readyCard('Aprobaciones')).getByText('3')).toBeInTheDocument();
     expect(screen.queryByText('Para decidir')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Ver todas' })).not.toBeInTheDocument();
@@ -106,13 +109,13 @@ describe('DirectorHome', () => {
 
   it('shows a dash when the on time payment has no data', async () => {
     serve({ onTime: null });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     expect(within(await readyCard('Pago a término')).getByText('—')).toBeInTheDocument();
   });
 
   it('hides billing cards and rows when billing is off', async () => {
     serve({ billing: 'OFF' });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     await readyCard('Aprobaciones');
     await readyRow('Último backup');
     expect(screen.queryByRole('link', { name: /Alumnos con deuda vencida/i })).not.toBeInTheDocument();
@@ -123,7 +126,7 @@ describe('DirectorHome', () => {
 
   it('keeps the other cards when one fails and lets retry', async () => {
     serve({ failing: ['/approvals/pending-count'] });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     const failed = (await screen.findAllByRole('alert'))[0].closest('article');
     expect(failed).toHaveAccessibleName('Aprobaciones');
     expect(within(await readyCard('Libres por inasistencias')).getByText('2')).toBeInTheDocument();
@@ -131,7 +134,7 @@ describe('DirectorHome', () => {
 
   it('shows the institute status rows with a pill and a link each', async () => {
     serve({ runs: [{ period: '2026-11-01', status: 'COMPLETED', mode: 'REAL', startedAt: '2026-11-01T03:00:00Z' }] });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     const backup = await readyRow('Último backup');
     expect(backup).toHaveAttribute('href', '/backups');
     expect(within(backup).getByText('Al día')).toBeInTheDocument();
@@ -154,7 +157,7 @@ describe('DirectorHome', () => {
       whatsApp: { enabled: false, providerConfigured: false, pendingRequirements: ['PROVIDER'] },
       rules: [{ context: 'SUBJECT_ENROLLMENT', blocks: false, effective: false }],
     });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     expect(within(await readyRow('Último backup')).getByText('Sin configurar')).toBeInTheDocument();
     expect(within(await readyRow('WhatsApp por API')).getByText('Sin configurar')).toBeInTheDocument();
     expect(within(await readyRow('Bloqueo por deuda')).getByText('Desactivado')).toBeInTheDocument();
@@ -163,7 +166,7 @@ describe('DirectorHome', () => {
 
   it('reports a failed status row without breaking the page', async () => {
     serve({ failing: ['/backups/status'] });
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     await readyCard('Aprobaciones');
     await waitFor(() => expect(screen.getAllByRole('alert').some((alert) => alert.textContent.includes('No pudimos cargarlo'))).toBe(true));
     expect(await readyRow('WhatsApp por API')).toBeInTheDocument();
@@ -172,7 +175,7 @@ describe('DirectorHome', () => {
   it('requests each source once', async () => {
     serve();
     const recorder = recordApiRequests();
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     await readyCard('Pago a término');
     await readyRow('Emisión mensual');
     const requests = await settledRequests(recorder);
@@ -185,7 +188,7 @@ describe('DirectorHome', () => {
   it('does not request billing sources when billing is off', async () => {
     serve({ billing: 'OFF' });
     const recorder = recordApiRequests();
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     await readyCard('Aprobaciones');
     const requests = await settledRequests(recorder);
     recorder.stop();
@@ -198,7 +201,7 @@ describe('DirectorHome', () => {
       http.get(`${API}/approvals/pending-count`, () => HttpResponse.json(errorBody('ACCESS_DENIED'), { status: 403 })),
       http.get(`${API}/analytics/attendance-risk/count`, () => HttpResponse.json(errorBody('ACCESS_DENIED'), { status: 403 })),
     );
-    renderWithAppCache(<DirectorInicio />, { route: '/director/inicio' });
+    renderWithAppCache(<StaffHome />, { route: '/director/inicio' });
     expect(await screen.findByText('No tenés acceso a esta pantalla')).toBeInTheDocument();
   });
 });

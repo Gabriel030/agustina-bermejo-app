@@ -26,6 +26,15 @@ export function useOpenProgramCohorts(id) {
   });
 }
 
+export function useCourseAdmissionPreview(courseId, editionId, { enabled }) {
+  return useQuery({
+    queryKey: ['curso', courseId, 'admission-preview', editionId ?? null],
+    queryFn: () => apiFetch(`/me/course-enrollment-preview?courseId=${courseId}${editionId ? `&academicOfferingCycleId=${editionId}` : ''}`),
+    enabled: !!courseId && enabled,
+    retry: false,
+  });
+}
+
 export function useProgramaPlanDeEstudio(id) {
   return useQuery({ queryKey: ['programa', id, 'subjects'], queryFn: () => apiFetch(`/programs/${id}/subjects?status=ACTIVE`), enabled: !!id });
 }

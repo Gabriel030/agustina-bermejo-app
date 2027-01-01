@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -28,20 +29,23 @@ public class RejectedCourseReceiptCancellation {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public List<Long> cancelCourseAdmissionsOfRejectedReceipt(Collection<Long> receiptItemInvoiceIds) {
-        return receiptItemInvoiceIds.stream().distinct().sorted().filter(this::cancelWhenPendingAndUnpaid).toList();
+        return receiptItemInvoiceIds.stream().distinct().sorted().flatMap(invoiceId -> cancelWhenPendingAndUnpaid(invoiceId).stream()).toList();
     }
 
-    private boolean cancelWhenPendingAndUnpaid(Long invoiceId) {
-        if (!applications.hasPendingApplicationOfInvoice(invoiceId)) {
-            return false;
+    private List<Long> cancelWhenPendingAndUnpaid(Long invoiceId) {
+        List<Long> cancelledInvoiceIds = new ArrayList<>();
+        for (Long pendingInvoiceId : applications.findInvoiceIdsOfPendingApplicationOfInvoice(invoiceId)) {
+            Outcome outcome = invoiceCancellation.cancelWhenUnpaid(pendingInvoiceId, SystemCancellationOrigin.REJECTED_COURSE_RECEIPT, JUSTIFICATION);
+            if (outcome == Outcome.NOT_CANCELLABLE) {
+                log.info("Factura de curso con comprobante rechazado que no se puede anular: factura={}", pendingInvoiceId);
+            } else {
+                cancelledInvoiceIds.add(pendingInvoiceId);
+            }
         }
-        Outcome outcome = invoiceCancellation.cancelWhenUnpaid(invoiceId, SystemCancellationOrigin.REJECTED_COURSE_RECEIPT, JUSTIFICATION);
-        if (outcome == Outcome.NOT_CANCELLABLE) {
-            log.info("Factura de curso con comprobante rechazado que no se puede anular: factura={}", invoiceId);
-            return false;
+        if (!cancelledInvoiceIds.isEmpty()) {
+            boolean cancelled = applications.cancelPendingApplicationOfInvoice(cancelledInvoiceIds.get(0));
+            log.warn("Solicitud de curso cancelada por comprobante rechazado: facturas={}, solicitudCancelada={}", cancelledInvoiceIds, cancelled);
         }
-        boolean cancelled = applications.cancelPendingApplicationOfInvoice(invoiceId);
-        log.warn("Solicitud de curso cancelada por comprobante rechazado: factura={}, resultadoFactura={}, solicitudCancelada={}", invoiceId, outcome, cancelled);
-        return cancelled;
+        return cancelledInvoiceIds;
     }
 }

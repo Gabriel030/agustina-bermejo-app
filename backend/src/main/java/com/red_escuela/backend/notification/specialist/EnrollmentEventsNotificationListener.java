@@ -1,5 +1,9 @@
 package com.red_escuela.backend.notification.specialist;
 
+import com.red_escuela.backend.enrollment.events.CourseSeatHoldExpiredEvent;
+import com.red_escuela.backend.enrollment.events.CourseSeatHeldForPaymentEvent;
+import com.red_escuela.backend.notification.domain.CourseSeatHoldExpiredNotification;
+import com.red_escuela.backend.notification.domain.CourseSeatHeldForPaymentNotification;
 import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.notification.domain.EnrollmentFeeExemptionRevokedNotification;
@@ -22,6 +26,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class EnrollmentEventsNotificationListener {
     static final String NOTIFY_WAITLIST_EXPIRATION_HANDLER = "EnrollmentEventsNotificationListener.notifyWaitlistExpiration";
+    static final String NOTIFY_COURSE_SEAT_HELD_HANDLER = "EnrollmentEventsNotificationListener.notifyCourseSeatHeld";
+    static final String NOTIFY_COURSE_SEAT_HOLD_EXPIRED_HANDLER = "EnrollmentEventsNotificationListener.notifyCourseSeatHoldExpired";
     static final String NOTIFY_DIRECTOR_APPROVAL_HANDLER = "EnrollmentEventsNotificationListener.notifyDirectorApproval";
     static final String NOTIFY_DIRECTOR_REJECTION_HANDLER = "EnrollmentEventsNotificationListener.notifyDirectorRejection";
     static final String NOTIFY_FEE_EXEMPTION_GRANTED_HANDLER = "EnrollmentEventsNotificationListener.notifyFeeExemptionGranted";
@@ -42,6 +48,16 @@ public class EnrollmentEventsNotificationListener {
     @ApplicationModuleListener
     public void notifyWaitlistExpiration(CourseWaitlistExpiredEvent event) {
         effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_WAITLIST_EXPIRATION_HANDLER, () -> eventPublisher.publishEvent(new CourseWaitlistExpiredNotification(event.enrollmentId(), personOf(event.studentPersonId()), event.courseName())));
+    }
+
+    @ApplicationModuleListener
+    public void notifyCourseSeatHeld(CourseSeatHeldForPaymentEvent event) {
+        effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_COURSE_SEAT_HELD_HANDLER, () -> eventPublisher.publishEvent(new CourseSeatHeldForPaymentNotification(event.enrollmentId(), personOf(event.studentPersonId()), event.courseName(), event.dueAt())));
+    }
+
+    @ApplicationModuleListener
+    public void notifyCourseSeatHoldExpired(CourseSeatHoldExpiredEvent event) {
+        effectGuard.runEffectOnce(DerivedEventIdentity.of(event), NOTIFY_COURSE_SEAT_HOLD_EXPIRED_HANDLER, () -> eventPublisher.publishEvent(new CourseSeatHoldExpiredNotification(event.enrollmentId(), personOf(event.studentPersonId()), event.courseName())));
     }
 
     @ApplicationModuleListener
