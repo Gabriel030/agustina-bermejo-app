@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.service;
 
+import com.red_escuela.backend.enrollment.api.CourseAgreedPricePort;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.CourseEditionPeriod;
@@ -72,6 +73,7 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
     @Autowired private PriceListingReader priceListingReader;
     @Autowired private OfferingListPriceReader listPriceReader;
     @Autowired private OfferingPriceCatalog priceCatalog;
+    @Autowired private CourseAgreedPricePort agreedPrices;
 
     private record Enrolled(Long enrollmentId, Long studentId, Long courseId, Long directorId, Long editionId) {
     }
@@ -347,6 +349,25 @@ class CourseInstallmentPriceAtStartIT extends AbstractIntegrationTest {
 
         assertThatThrownBy(() -> insertBareEditionPrice(first.courseId(), first.editionId())).hasMessageContaining("uk_price_edition_fee");
         assertThatThrownBy(() -> insertBareEditionPrice(first.courseId(), other.editionId())).hasMessageContaining("fk_price_academic_offering_cycle");
+    }
+
+    @Test
+    void installmentsKeepTheAgreedPriceWhetherThePriceGoesUpOrDown() {
+        MutableClock.INSTANCE.setDate(START);
+        LocalDate juneStart = LocalDate.of(2031, 6, 1);
+        Enrolled agreed = enroll(juneStart, PRICE_FROM, PaymentPlanCadence.MONTHLY);
+        Enrolled notAgreed = enrollInAnotherEdition(agreed, juneStart);
+        agreePriceInForce(agreed, juneStart);
+        raisePriceTo1500(agreed, INCREASE);
+        priceEdition(agreed, 800, LocalDate.of(2031, 5, 1));
+
+        assertThat(issuedAmounts(agreed, LocalDate.of(2031, 7, 5))).containsExactly("1000");
+        assertThat(issuedAmounts(notAgreed, LocalDate.of(2031, 7, 5))).containsExactly("1500");
+    }
+
+    private void agreePriceInForce(Enrolled enrolled, LocalDate courseStart) {
+        transactionTemplate.executeWithoutResult(tx -> entityManager.find(CourseEnrollment.class, enrolled.enrollmentId())
+                .agreePriceVersion(agreedPrices.findCoursePriceVersionIdChargedNow(enrolled.courseId(), enrolled.editionId(), courseStart).orElseThrow()));
     }
 
     private void insertBareEditionPrice(Long courseId, Long editionId) {

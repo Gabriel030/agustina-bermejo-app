@@ -93,6 +93,11 @@ public class PriceReader {
     }
 
     @Transactional(readOnly = true)
+    public PriceVersionResolution requirePriceVersionById(Long priceVersionId) {
+        return priceVersionRepository.findById(priceVersionId).orElseThrow(() -> new PriceVersionNotFoundException(priceVersionId)).resolution();
+    }
+
+    @Transactional(readOnly = true)
     public String findPriceDescriptionOfVersion(Long priceVersionId) {
         return priceVersionRepository.findById(priceVersionId).orElseThrow(() -> new PriceVersionNotFoundException(priceVersionId)).getPrice().getDescription();
     }
