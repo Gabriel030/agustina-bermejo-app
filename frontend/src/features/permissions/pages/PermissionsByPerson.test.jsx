@@ -13,6 +13,12 @@ import { PermissionsPage } from './PermissionsPage';
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/toast-store', async (importOriginal) => ({ ...(await importOriginal()), toast: toastMock }));
 
+const auth = vi.hoisted(() => ({ roles: ['DIRECTOR'] }));
+vi.mock('@/context/AuthContext', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Directora', roles: auth.roles } }),
+}));
+
 const API = 'http://localhost:8080';
 const VALID_REASON = 'Pasa a trabajar en administración';
 
@@ -36,8 +42,9 @@ async function openRoleChange(user, name = 'Cambiar rol de Quiroga, Marcela') {
   return screen.findByRole('dialog');
 }
 
-async function goToConfirmStep(user, dialog, roleName = 'Administrativo') {
-  await user.click(within(dialog).getByRole('radio', { name: roleName }));
+async function goToConfirmStep(user, dialog, roleName = 'Administrativo', currentRole = 'Preceptor') {
+  await user.click(within(dialog).getByRole('switch', { name: currentRole }));
+  await user.click(within(dialog).getByRole('switch', { name: roleName }));
   await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
 }
 
@@ -127,6 +134,63 @@ describe('PermissionsPage by person tab', () => {
     await vi.waitFor(() => expect(toastMock.success).toHaveBeenCalledWith('Quiroga, Marcela ahora es Administrativo.'));
   });
 
+  it('adds a second role and sends both', async () => {
+    const user = userEvent.setup();
+    const bodies = [];
+    const impactQueries = [];
+    server.use(
+      http.get(`${API}/staff/role-change-impact`, ({ request }) => {
+        impactQueries.push(new URL(request.url).searchParams.get('toRoles'));
+        return HttpResponse.json(staffRoleChangeImpact({ toRoles: ['ADMINISTRATIVO', 'PRECEPTOR'], lostPermissions: [] }));
+      }),
+      http.put(`${API}/staff/:id/roles`, async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json(staffMember({ roles: ['ADMINISTRATIVO', 'PRECEPTOR'] }));
+      }),
+    );
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+    await user.click(within(dialog).getByRole('switch', { name: 'Administrativo' }));
+    expect(within(dialog).getByText(/Los permisos de cada uno no se suman/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+
+    expect(await within(dialog).findByRole('group', { name: 'Roles' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('group', { name: 'Permisos' })).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/elegir con qué rol entrar/)).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Motivo del cambio (obligatorio)'), VALID_REASON);
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar cambio' }));
+
+    const [first, second] = [bodies, impactQueries];
+    await vi.waitFor(() => expect(first).toHaveLength(1));
+    expect([...first[0].roles].sort()).toEqual(['ADMINISTRATIVO', 'PRECEPTOR']);
+    expect(second[0].split(',').sort()).toEqual(['ADMINISTRATIVO', 'PRECEPTOR']);
+  });
+
+  it('locks the roles the actor cannot assign and keeps them selected', async () => {
+    const user = userEvent.setup();
+    auth.roles = ['SUBDIRECTOR'];
+    serveStaff([staffMember({ roles: ['ADMINISTRATIVO'] })]);
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+
+    const locked = within(dialog).getByRole('switch', { name: 'Administrativo' });
+    expect(locked).toBeDisabled();
+    expect(locked).toBeChecked();
+    expect(within(dialog).getByRole('switch', { name: 'Subdirector' })).toBeDisabled();
+    expect(within(dialog).getByRole('switch', { name: 'Docente' })).toBeEnabled();
+    expect(within(dialog).getAllByText('Solo Dirección asigna o quita este rol.').length).toBeGreaterThan(0);
+    auth.roles = ['DIRECTOR'];
+  });
+
+  it('does not allow leaving a person without roles', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+    await user.click(within(dialog).getByRole('switch', { name: 'Preceptor' }));
+
+    expect(within(dialog).getByRole('button', { name: 'Continuar' })).toBeDisabled();
+  });
+
   it('blocks the confirmation when the teacher has active teaching assignments', async () => {
     const user = userEvent.setup();
     serveStaff([staffMember({ roles: ['DOCENTE'] })]);
@@ -146,7 +210,7 @@ describe('PermissionsPage by person tab', () => {
     );
     renderWithProviders(<PermissionsPage />);
     const dialog = await openRoleChange(user);
-    await goToConfirmStep(user, dialog, 'Preceptor');
+    await goToConfirmStep(user, dialog, 'Preceptor', 'Docente');
 
     expect(await within(dialog).findByText(/No se puede cambiar el rol: tiene 2 asignaciones docentes\./)).toBeInTheDocument();
     expect(within(dialog).getByText(/Comisión: Matemática I - Comisión A/)).toBeInTheDocument();
@@ -205,6 +269,15 @@ describe('PermissionsPage filtered by person', () => {
     expect(within(banner).getByText('Quiroga, Marcela')).toBeInTheDocument();
     expect(within(banner).getByRole('button', { name: 'Cambiar rol' })).toBeInTheDocument();
     expect(await screen.findByText('Su rol')).toBeInTheDocument();
+  });
+
+  it('marks every role column of a person with several roles', async () => {
+    server.use(http.get(`${API}/staff/31`, () => HttpResponse.json(staffMember({ roles: ['DOCENTE', 'PRECEPTOR'] }))));
+    renderWithProviders(<PermissionsPage />, { route: '/director/permisos?persona=31' });
+
+    const banner = await screen.findByRole('region', { name: 'Filtro por persona' });
+    expect(within(banner).getByText(/que tiene/)).toHaveTextContent('los roles Docente, Preceptor');
+    await vi.waitFor(() => expect(screen.getAllByText('Su rol')).toHaveLength(2));
   });
 
   it('removes the banner when the filter is cleared', async () => {

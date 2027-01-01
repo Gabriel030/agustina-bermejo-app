@@ -84,7 +84,7 @@ export function LegajoPersonal() {
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span>
-              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? role).join(', ')} · DNI {legajo.dni}
+              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? role).join(' · ')} · DNI {legajo.dni}
             </span>
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
             {legajo.status === 'ACTIVE' && <AccountStatusPill status={legajo.accountStatus} />}
