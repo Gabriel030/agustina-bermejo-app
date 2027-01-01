@@ -1,3 +1,4 @@
+import { isCustomRole } from '@/lib/activeRole';
 import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { useCallback, useMemo, useState } from 'react';
 import { useActiveRole } from '@/hooks/useActiveRole';
@@ -154,7 +155,7 @@ export function GestionPersonal() {
   const inactiveCount = usePersonal({ status: 'INACTIVE' });
   const counts = { activos: activeCount.data?.length, bajas: inactiveCount.data?.length };
   const crearMutation = useCrearPersonal();
-  const { labelOf } = useRoleCatalog();
+  const { labelOf } = useRoleCatalog({ enabled: Boolean(personal?.some((person) => person.roles.some(isCustomRole))) });
   const columns = useMemo(() => buildColumns({ withDni: !isDirector, roleOptions: roleOptionsOf(personal ?? [], labelOf), labelOf }), [isDirector, personal, labelOf]);
 
   return (

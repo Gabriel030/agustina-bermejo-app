@@ -1,3 +1,4 @@
+import { isCustomRole } from '@/lib/activeRole';
 import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -57,7 +58,6 @@ function Campo({ label, value }) {
 export function LegajoPersonal() {
   const { id } = useParams();
   const { usuario } = useAuth();
-  const { labelOf } = useRoleCatalog();
   const { data: legajo, isLoading, isError, error, refetch } = useLegajoPersonal(id);
 
   const [bajaOpen, setBajaOpen] = useState(false);
@@ -67,6 +67,7 @@ export function LegajoPersonal() {
   const [pendingEmail, setPendingEmail] = useState(null);
   const [resetBlocked, setResetBlocked] = useState(false);
 
+  const { labelOf } = useRoleCatalog({ enabled: Boolean(legajo?.roles.some(isCustomRole)) });
   const puedeAccionar = !!legajo && canManageStaffRoles(usuario?.roles, legajo.roles);
 
   const withdrawMutation = useWithdrawPersonal(id);

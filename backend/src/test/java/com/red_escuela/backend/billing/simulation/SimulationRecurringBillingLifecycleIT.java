@@ -227,7 +227,7 @@ class SimulationRecurringBillingLifecycleIT extends AbstractSimulationTest {
                 {"type":"BANK_TRANSFER","bankName":"Banco Test","originAccount":"0170099220000067797370","operationNumber":"OP-SIM-1","holderName":"Titular Test","transferDate":"2027-05-10"}
                 """, scenario.studentId());
 
-        waitlistExpiration.expire(courseEnrollment.getCourse().getId());
+        waitlistExpiration.expire(courseEnrollment.getAcademicOfferingCycleId());
 
         Long requestId = jdbcTemplate.queryForObject("""
                 select id from authorization_request where status = 'PENDING' and (operation_payload ->> 'invoiceId')::bigint = ?

@@ -167,6 +167,7 @@ class LateFeeAccrualIT extends AbstractIntegrationTest {
         CourseEnrollment courseEnrollment = new CourseEnrollment();
         courseEnrollment.setStudent(student);
         courseEnrollment.setCourse(course);
+        courseEnrollment.setAcademicOfferingCycleId(openEditionFor(course));
         courseEnrollment.setStatus(EnrollmentStatus.ENROLLED);
         courseEnrollment.setEnrollmentDate(LocalDateTime.now());
         enrollment = courseEnrollmentRepository.save(courseEnrollment);

@@ -19,7 +19,7 @@ const EMPTY = {
 
 export function AltaPersonalModal({ open, onClose, onConfirmar, isPending }) {
   const { usuario } = useAuth();
-  const { roles: catalogRoles, labelOf } = useRoleCatalog();
+  const { roles: catalogRoles, labelOf } = useRoleCatalog({ enabled: open });
   const rolesDisponibles = manageableStaffRoles(usuario?.roles, catalogRoles).map((id) => ({ id, label: labelOf(id) }));
 
   const canAssignMultipleRoles = useCan('identity.change_staff_role');

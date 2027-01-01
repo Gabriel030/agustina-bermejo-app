@@ -12,6 +12,10 @@ export const ROLE_LABELS = {
   PLATFORM_ADMIN: 'Plataforma',
 };
 
+export function isCustomRole(role) {
+  return !ROLE_ORDER.includes(role) && role !== PLATFORM_ROLE;
+}
+
 const catalogLabels = new Map();
 
 export function registerRoleLabels(roles) {
@@ -20,7 +24,7 @@ export function registerRoleLabels(roles) {
 
 function orderIndex(role) {
   const index = ROLE_ORDER.indexOf(role);
-  return index < 0 ? ROLE_ORDER.indexOf('ALUMNO') - 0.5 : index;
+  return index < 0 ? ROLE_ORDER.length - 1.5 : index;
 }
 
 export function roleLabel(role) {
