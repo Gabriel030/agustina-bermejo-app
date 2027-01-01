@@ -4,10 +4,13 @@ import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.entity.SectionScheduleSlot;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
 import com.red_escuela.backend.academicstructure.api.TermPeriodView;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
+import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.repository.ClassroomRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionInstructorRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionInstructorRepository;
+import com.red_escuela.backend.shared.domain.StatusType;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -48,7 +51,16 @@ public class SectionReactivationAvailabilityChecker {
         checkCourseSectionFitsPeriod(section, SchedulePeriods.of(section));
     }
 
-    public void checkCourseSectionFitsPeriod(CourseSubjectSection section, TermPeriodView period) {
+    public void checkOccupyingCourseSectionsFitPeriod(AcademicOfferingCycle cycle, List<CourseSubjectSection> sections,
+                                                      TermPeriodView period) {
+        boolean cycleReservesSlots = cycle.getStatus() == AcademicOfferingCycleStatus.DRAFT
+                || cycle.getStatus() == AcademicOfferingCycleStatus.PENDING_APPROVAL;
+        sections.stream()
+                .filter(section -> cycleReservesSlots || section.getStatus() == StatusType.ACTIVE)
+                .forEach(section -> checkCourseSectionFitsPeriod(section, period));
+    }
+
+    private void checkCourseSectionFitsPeriod(CourseSubjectSection section, TermPeriodView period) {
         List<SectionScheduleSlot> slots = slotRepository.findByCourseSectionId(section.getId());
         checkClassroomsAvailability(period, slots);
         List<Long> instructorIds = courseInstructorRepository.findBySectionId(section.getId()).stream()

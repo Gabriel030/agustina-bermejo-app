@@ -17,14 +17,23 @@ public interface PriceVersionRepository extends JpaRepository<PriceVersion, Long
     Optional<PriceVersion> findFirstByPriceProgramIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
             Long programId, FeeType feeType, Collection<PriceVersionStatus> statuses, LocalDate date);
 
-    Optional<PriceVersion> findFirstByPriceCourseIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
+    Optional<PriceVersion> findFirstByPriceCourseIdAndPriceAcademicOfferingCycleIdIsNullAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
             Long courseId, FeeType feeType, Collection<PriceVersionStatus> statuses, LocalDate date);
+
+    Optional<PriceVersion> findFirstByPriceCourseIdAndPriceAcademicOfferingCycleIdIsNullAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromAscDecidedAtDescIdDesc(
+            Long courseId, FeeType feeType, Collection<PriceVersionStatus> statuses, LocalDate date);
+
+    Optional<PriceVersion> findFirstByPriceAcademicOfferingCycleIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromDescDecidedAtDescIdDesc(
+            Long academicOfferingCycleId, FeeType feeType, Collection<PriceVersionStatus> statuses, LocalDate date);
+
+    Optional<PriceVersion> findFirstByPriceAcademicOfferingCycleIdAndPriceFeeTypeAndStatusInAndEffectiveFromLessThanEqualOrderByEffectiveFromAscDecidedAtDescIdDesc(
+            Long academicOfferingCycleId, FeeType feeType, Collection<PriceVersionStatus> statuses, LocalDate date);
 
     @Query("select v from PriceVersion v join fetch v.price p where p.programId in :programIds and p.feeType = :feeType and v.status in :statuses and v.effectiveFrom <= :date")
     List<PriceVersion> findResolvableByProgramIds(@Param("programIds") Collection<Long> programIds, @Param("feeType") FeeType feeType,
                                                   @Param("statuses") Collection<PriceVersionStatus> statuses, @Param("date") LocalDate date);
 
-    @Query("select v from PriceVersion v join fetch v.price p where p.courseId in :courseIds and p.feeType = :feeType and v.status in :statuses and v.effectiveFrom <= :date")
+    @Query("select v from PriceVersion v join fetch v.price p where p.courseId in :courseIds and p.academicOfferingCycleId is null and p.feeType = :feeType and v.status in :statuses and v.effectiveFrom <= :date")
     List<PriceVersion> findResolvableByCourseIds(@Param("courseIds") Collection<Long> courseIds, @Param("feeType") FeeType feeType,
                                                  @Param("statuses") Collection<PriceVersionStatus> statuses, @Param("date") LocalDate date);
 

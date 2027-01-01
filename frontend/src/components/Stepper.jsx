@@ -11,10 +11,12 @@ export function Stepper({
   approvalStepKey,
   approvalStepStatus,
   compact = false,
+  completed = false,
 }) {
   const indiceActual = pasos.findIndex((p) => p.key === pasoActual);
 
   function resolveState(paso, i) {
+    if (completed) return 'valid';
     if (i === indiceActual) return 'active';
 
     if (paso.key === approvalStepKey && approvalStepStatus) {

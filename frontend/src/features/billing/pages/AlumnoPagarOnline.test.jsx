@@ -5,7 +5,7 @@ import { Routes, Route } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { AlumnoPagarOnline } from '@/features/billing/pages/AlumnoPagarOnline';
+import { AlumnoPagar } from '@/features/billing/pages/AlumnoPagar';
 
 const API = 'http://localhost:8080';
 
@@ -23,7 +23,7 @@ describe('AlumnoPagarOnline', () => {
 
     renderWithProviders(
       <Routes>
-        <Route path="/alumno/pagos/:invoiceId/online" element={<AlumnoPagarOnline />} />
+        <Route path="/alumno/pagos/:invoiceId/:paymentStep" element={<AlumnoPagar />} />
         <Route path="/alumno/pagos/:invoiceId/seleccion" element={<p>selection page</p>} />
       </Routes>,
       { route: '/alumno/pagos/61/online' },

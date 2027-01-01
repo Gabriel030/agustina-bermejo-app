@@ -37,7 +37,7 @@ public class ChangeCoursePeriodTransaction {
                 request.registrationStart(), request.registrationEnd(), cycle.getCourse(), cycle.getTerm());
         var sections = courseSectionRepository.findByAcademicOfferingCycleId(cycleId);
         var period = SchedulePeriods.of(cycle.getTerm(), editionPeriod);
-        sections.forEach(section -> availabilityChecker.checkCourseSectionFitsPeriod(section, period));
+        availabilityChecker.checkOccupyingCourseSectionsFitPeriod(cycle, sections, period);
         cycle.setCoursePeriod(editionPeriod);
         return AcademicOfferingCycleResponse.from(cycle, sections.size());
     }

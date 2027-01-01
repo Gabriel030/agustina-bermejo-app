@@ -4,6 +4,7 @@ import com.red_escuela.backend.academicstructure.CycleTestFixtures;
 import com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest;
 import com.red_escuela.backend.academicstructure.dto.CreateCycleSectionRequest;
 import com.red_escuela.backend.academicstructure.dto.ScheduleSlotRequest;
+import com.red_escuela.backend.academicstructure.dto.UpdateCourseEditionRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCoursePeriodRequest;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.CourseSubject;
@@ -51,6 +52,9 @@ class CourseScheduleConflictByDatesIT extends AbstractIntegrationTest {
 
     @Autowired
     private ChangeCoursePeriodUseCase changeCoursePeriod;
+
+    @Autowired
+    private ChangeCourseEditionSettingsUseCase changeSettings;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -129,6 +133,17 @@ class CourseScheduleConflictByDatesIT extends AbstractIntegrationTest {
         assertThatThrownBy(() -> jdbcTemplate.update(
                 "update academic_offering_cycle set start_date = ? where id = ?", LocalDate.of(YEAR, 4, 1), september.cycleId()))
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void editingTheDatesOfAnEditionOntoAnOccupiedClassroomIsRejected() {
+        openEdition(3, classroomId);
+        var september = openEdition(9, classroomId);
+
+        assertThatThrownBy(() -> changeSettings.changeCourseEditionSettings(september.cycleId(),
+                new UpdateCourseEditionRequest(null, null, LocalDate.of(YEAR, 4, 1), null, null, null)))
+                .isInstanceOf(SectionScheduleConflictException.class);
+        assertThat(startDateOf(september)).isEqualTo(LocalDate.of(YEAR, 9, 1));
     }
 
     private Edition openEdition(int startMonth, long roomId) {

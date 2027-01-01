@@ -114,7 +114,7 @@ public class OfferingPriceCatalogService implements OfferingPriceCatalog, Offeri
     private Optional<Price> findPrice(OfferingReference offering, FeeType feeType) {
         return offering.belongsToProgram()
                 ? priceRepository.findByProgramIdAndFeeType(offering.programId(), feeType)
-                : priceRepository.findByCourseIdAndFeeType(offering.courseId(), feeType);
+                : priceRepository.findByCourseIdAndFeeTypeAndAcademicOfferingCycleIdIsNull(offering.courseId(), feeType);
     }
 
     private boolean publishesWithoutApproval() {

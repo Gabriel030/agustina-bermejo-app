@@ -1,9 +1,12 @@
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Stepper } from '@/components/Stepper';
+import { CARD_STEPS, TRANSFER_STEPS } from '@/features/billing/paymentSteps';
+import { latestReceiptCovering } from '@/lib/bankTransferReceipt';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Banknote, CreditCard, ChevronLeft } from 'lucide-react';
+import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Card } from '@/components/Card';
-import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { EmptyState } from '@/components/EmptyState';
@@ -17,48 +20,39 @@ import {
   useCourseUpfrontTerms,
 } from '@/features/billing/course-upfront/useCourseUpfrontTerms';
 import { InvoiceSummary } from '@/features/billing/components/InvoiceSummary';
-import { usePaymentConfig, usePriceBreakdown } from '@/hooks/useBilling';
+import { useMisComprobantes, usePaymentConfig, usePriceBreakdown } from '@/hooks/useBilling';
 
 const PAYABLE_STATUSES = ['PENDING', 'OVERDUE'];
 
-function CardPaymentOption({ enabled, blocked, onSelect }) {
-  const content = (
-    <Card interactive={enabled} className={cn('flex items-start gap-4 p-5', enabled ? 'hover:shadow-md' : 'cursor-default')}>
-      <div
-        className={cn(
-          'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card',
-          enabled ? 'bg-primary text-on-accent' : 'bg-neutral-bg text-ink-faint',
-        )}
-      >
-        <CreditCard size={20} />
-      </div>
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className={cn('font-semibold', !enabled && 'text-ink-soft')}>Pagar con tarjeta</p>
-          {!enabled && <StatusPill tone="neutral">Próximamente</StatusPill>}
-        </div>
-        <p className="text-sm text-ink-faint">
-          {enabled
-            ? 'Pagá con tarjeta de crédito o débito a través de Mercado Pago. Podés elegir cuotas.'
-            : 'El pago con tarjeta de crédito o débito todavía no está disponible. Por ahora podés pagar por transferencia bancaria y subir tu comprobante.'}
-        </p>
-      </div>
-    </Card>
-  );
-
-  if (!enabled) {
-    return <div aria-disabled="true">{content}</div>;
-  }
+function MethodOption({ id, value, title, description, selected, disabled = false, badge = null }) {
   return (
-    <Button type="button" variant="row" size="row" onClick={onSelect} disabled={blocked} className="min-h-11 p-0 hover:bg-transparent active:translate-y-0">
-      {content}
-    </Button>
+    <Label
+      htmlFor={id}
+      className={cn(
+        'flex min-h-11 items-start gap-3 rounded-card border p-4 font-normal',
+        selected ? 'border-primary bg-accent-soft' : 'border-border bg-surface',
+        disabled ? 'cursor-default text-ink-faint' : 'cursor-pointer',
+      )}
+    >
+      <RadioGroupItem id={id} value={value} disabled={disabled} className="mt-0.5" />
+      <span className="flex flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold">{title}</span>
+          {badge}
+        </span>
+        <span className="text-sm text-ink-faint">{description}</span>
+      </span>
+    </Label>
   );
 }
 
 export function AlumnoPagarSeleccion() {
   const { invoiceId } = useParams();
   const { originLabel, goToOrigin, goTo } = usePaymentReturn();
+  const { state } = useLocation();
+  const [params] = useSearchParams();
+  const { data: receipts } = useMisComprobantes();
+  const [chosenMethod, setChosenMethod] = useState(null);
   const { data: config, isLoading: loadingConfig, isError: configFailed, error: configError, refetch: refetchConfig } = usePaymentConfig();
   const {
     data: breakdown,
@@ -77,7 +71,19 @@ export function AlumnoPagarSeleccion() {
   const loadingOptions = loadingConfig || terms.isPending;
   const optionsFailed = configFailed || terms.isError;
 
-  function choose(path) {
+  const hasBankData = Boolean(config?.bankCbu || config?.bankAlias);
+  const cardEnabled = config?.mpEnabled === true;
+  const hasMethods = hasBankData || cardEnabled;
+  const method = chosenMethod ?? (hasBankData ? 'transferencia' : 'online');
+  const steps = method === 'online' ? CARD_STEPS : TRANSFER_STEPS;
+  const receiptStatus = latestReceiptCovering(receipts, Number(invoiceId))?.status;
+
+  if (payable && !params.has('elegir') && ['PENDING_REVIEW', 'REJECTED'].includes(receiptStatus)) {
+    return <Navigate to={`/alumno/pagos/${invoiceId}/transferencia`} state={state} replace />;
+  }
+
+  function proceed() {
+    const path = `/alumno/pagos/${invoiceId}/${method}`;
     if (!acceptancePending) {
       goTo(path);
       return;
@@ -85,24 +91,8 @@ export function AlumnoPagarSeleccion() {
     acceptTerms.mutate(terms.data.version, { onSuccess: () => goTo(path) });
   }
 
-  const tieneTransferencia = Boolean(config?.bankCbu || config?.bankAlias);
-  const tieneMp = config?.mpEnabled === true;
-
   return (
-    <PageContainer className="max-w-lg">
-      <Button
-        variant="subtle"
-        size="inline"
-        type="button"
-        onClick={goToOrigin}
-        className="min-h-11 flex items-center gap-1.5 text-sm"
-        >
-        <ChevronLeft size={16} />
-        {originLabel}
-      </Button>
-
-      <h1 className="text-xl font-bold">¿Cómo querés pagar?</h1>
-
+    <>
       {loadingBreakdown && <Skeleton className="h-32" />}
       {breakdownFailed && (
         <LoadErrorState error={breakdownError} onRetry={refetchBreakdown} resource="la cuota" />
@@ -110,9 +100,14 @@ export function AlumnoPagarSeleccion() {
       {breakdown && <InvoiceSummary breakdown={breakdown} />}
 
       {settled && (
-        <Card className="p-6 text-center text-sm text-ink-soft">
-          Esta cuota ya está saldada. No tenés que pagar nada más.
-        </Card>
+        <>
+          <Card className="p-6 text-center text-sm text-ink-soft">
+            Esta cuota ya está saldada. No tenés que pagar nada más.
+          </Card>
+          <Button className="min-h-11" variant="outline" onClick={goToOrigin}>
+            {originLabel}
+          </Button>
+        </>
       )}
 
       {payable && loadingOptions && <Skeleton className="h-24" />}
@@ -125,8 +120,16 @@ export function AlumnoPagarSeleccion() {
         <LoadErrorState error={terms.error} onRetry={terms.refetch} resource="las condiciones del curso" />
       )}
 
-      {payable && !loadingOptions && !optionsFailed && (
+      {payable && !loadingOptions && !optionsFailed && !hasMethods && (
+        <EmptyState
+          title="No hay medios de pago disponibles"
+          description="Todavía no están configurados los datos para pagar esta cuota. Contactate con administración para coordinar el pago."
+        />
+      )}
+
+      {payable && !loadingOptions && !optionsFailed && hasMethods && (
         <div className="flex flex-col gap-4">
+          <Stepper pasos={steps} pasoActual="medio" pasosVisitados={['medio']} />
           {acceptancePending && <CourseUpfrontTermsRow terms={terms.data} checked={checked} onCheckedChange={setChecked} />}
           {acceptTerms.isError && (
             <p role="alert" className="text-sm text-danger">
@@ -134,43 +137,37 @@ export function AlumnoPagarSeleccion() {
             </p>
           )}
 
-          {tieneTransferencia && (
-            <Button
-              type="button"
-              variant="row"
-              size="row"
-              onClick={() => choose(`/alumno/pagos/${invoiceId}/transferencia`)}
-              disabled={blocked}
-              className="min-h-11 p-0 hover:bg-transparent active:translate-y-0"
-            >
-              <Card className="flex items-start gap-4 p-5 transition-shadow hover:shadow-md">
-                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-card bg-primary text-on-accent">
-                  <Banknote size={20} />
-                </div>
-                <div>
-                  <p className="font-semibold">Transferencia bancaria</p>
-                  <p className="mt-0.5 text-sm text-ink-faint">
-                    Transferí el importe a nuestra cuenta y subí tu comprobante para confirmación.
-                  </p>
-                </div>
-              </Card>
-            </Button>
-          )}
-
-          {!tieneTransferencia && (
-            <EmptyState
-              title="No hay medios de pago disponibles"
-              description="Todavía no están configurados los datos para pagar esta cuota. Contactate con administración para coordinar el pago."
+          <RadioGroup value={method} onValueChange={setChosenMethod} aria-label="Medio de pago" className="flex flex-col gap-3">
+            {hasBankData && (
+              <MethodOption
+                id="payment-method-transfer"
+                value="transferencia"
+                title="Transferencia bancaria"
+                description="Transferís a nuestra cuenta y subís el comprobante."
+                selected={method === 'transferencia'}
+              />
+            )}
+            <MethodOption
+              id="payment-method-card"
+              value="online"
+              title="Tarjeta, con Mercado Pago"
+              description={cardEnabled ? 'Crédito o débito. Podés elegir cuotas.' : 'Todavía no está disponible.'}
+              selected={method === 'online'}
+              disabled={!cardEnabled}
+              badge={!cardEnabled && <StatusPill tone="neutral">Próximamente</StatusPill>}
             />
-          )}
+          </RadioGroup>
 
-          <CardPaymentOption
-            enabled={tieneMp}
-            blocked={blocked}
-            onSelect={() => choose(`/alumno/pagos/${invoiceId}/online`)}
-          />
+          <Button className="min-h-11" variant="primary" onClick={proceed} disabled={blocked} aria-describedby={blocked ? 'payment-blocked' : undefined}>
+            Continuar
+          </Button>
+          {acceptancePending && !checked && (
+            <p id="payment-blocked" className="text-sm text-ink-faint">
+              Aceptá las condiciones para continuar.
+            </p>
+          )}
         </div>
       )}
-    </PageContainer>
+    </>
   );
 }

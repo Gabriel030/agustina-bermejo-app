@@ -223,7 +223,7 @@ class CourseInstallmentsAcrossMonthsTest {
     private void chargeAdmissionOn(LocalDate today) {
         clock.setDate(today);
         LocalDate editionStart = courseCatalogFinder.findEditionDates(EDITION_ID).map(CourseEditionDatesView::startDate).orElse(null);
-        YearMonth period = InvoiceIssuingRequestFactory.createCourseAdmissionRequest(1L, 3L, editionStart, LocalDate.now(clock)).period();
+        YearMonth period = InvoiceIssuingRequestFactory.createCourseAdmissionRequest(1L, 3L, EDITION_ID, editionStart, LocalDate.now(clock)).period();
         invoices.add(invoice(period, InvoiceIssuingReason.COURSE_ADMISSION));
     }
 

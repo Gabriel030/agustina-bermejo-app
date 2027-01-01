@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { AlumnoPagarSeleccion } from '@/features/billing/pages/AlumnoPagarSeleccion';
+import { AlumnoPagar } from '@/features/billing/pages/AlumnoPagar';
 
 const API = 'http://localhost:8080';
 
@@ -20,7 +20,7 @@ function renderSelection(breakdown, config = { ...bankConfig, mpEnabled: true })
   );
   return renderWithProviders(
     <Routes>
-      <Route path="/alumno/pagos/:invoiceId/seleccion" element={<AlumnoPagarSeleccion />} />
+      <Route path="/alumno/pagos/:invoiceId/:paymentStep" element={<AlumnoPagar />} />
       <Route path="/alumno/pagos/:invoiceId/online" element={<p>online page</p>} />
     </Routes>,
     { route: '/alumno/pagos/61/seleccion' },
@@ -59,25 +59,27 @@ describe('AlumnoPagarSeleccion', () => {
   it('shows the card option disabled with a coming soon badge while the gateway is off', async () => {
     renderSelection(baseBreakdown, { ...bankConfig, mpEnabled: false });
 
-    expect(await screen.findByText('Pagar con tarjeta')).toBeInTheDocument();
+    expect(await screen.findByText('Tarjeta, con Mercado Pago')).toBeInTheDocument();
     expect(screen.getByText('Próximamente')).toBeInTheDocument();
-    expect(screen.getByText(/todavía no está disponible/)).toBeInTheDocument();
+    expect(screen.getByText(/todavía no está disponible/i)).toBeInTheDocument();
     expect(screen.getByText('Transferencia bancaria')).toBeInTheDocument();
   });
 
   it('does not navigate when the disabled card option is clicked', async () => {
     renderSelection(baseBreakdown, { ...bankConfig, mpEnabled: false });
 
-    await userEvent.click(await screen.findByText('Pagar con tarjeta'));
+    const card = await screen.findByRole('radio', { name: /tarjeta, con mercado pago/i });
+    await userEvent.click(card);
 
-    expect(screen.queryByText('online page')).not.toBeInTheDocument();
-    expect(screen.getByText('Pagar con tarjeta')).toBeInTheDocument();
+    expect(card).toBeDisabled();
+    expect(card).not.toBeChecked();
   });
 
   it('navigates to the online payment when the gateway is enabled', async () => {
     renderSelection(baseBreakdown);
 
-    await userEvent.click(await screen.findByText('Pagar con tarjeta'));
+    await userEvent.click(await screen.findByRole('radio', { name: /tarjeta, con mercado pago/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
     expect(await screen.findByText('online page')).toBeInTheDocument();
   });
@@ -86,7 +88,7 @@ describe('AlumnoPagarSeleccion', () => {
     renderSelection(baseBreakdown, { mpEnabled: false });
 
     expect(await screen.findByText('No hay medios de pago disponibles')).toBeInTheDocument();
-    expect(screen.getByText('Próximamente')).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   });
 });
 
@@ -94,7 +96,7 @@ describe('AlumnoPagarSeleccion — load failure', () => {
   function renderPage() {
     return renderWithProviders(
       <Routes>
-        <Route path="/alumno/pagos/:invoiceId/seleccion" element={<AlumnoPagarSeleccion />} />
+        <Route path="/alumno/pagos/:invoiceId/:paymentStep" element={<AlumnoPagar />} />
       </Routes>,
       { route: '/alumno/pagos/61/seleccion' },
     );
@@ -146,10 +148,11 @@ describe('AlumnoPagarSeleccion — load failure', () => {
     );
     renderSelection(baseBreakdown);
 
-    const card = await screen.findByRole('button', { name: /pagar con tarjeta/i });
-    expect(card).toBeDisabled();
+    const proceed = await screen.findByRole('button', { name: 'Continuar' });
+    expect(proceed).toBeDisabled();
+    await user.click(screen.getByRole('radio', { name: /tarjeta, con mercado pago/i }));
     await user.click(screen.getByRole('checkbox', { name: text }));
-    await user.click(screen.getByRole('button', { name: /pagar con tarjeta/i }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
     expect(await screen.findByText('online page')).toBeInTheDocument();
     expect(accepted).toEqual({ termsAccepted: true, termsVersion: 'v1' });

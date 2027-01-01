@@ -27,9 +27,6 @@ async function completeCourseFirstStep(user) {
   await user.type(screen.getByPlaceholderText('Ej. 30'), '20');
   await user.type(screen.getByPlaceholderText('Ej. 15000'), '15000');
   await user.selectOptions(screen.getByLabelText(/Categoría/), 'TECHNOLOGY');
-  await user.click(screen.getByRole('button', { name: 'Buscar preceptor' }));
-  await user.click(await screen.findByRole('option', { name: /Marcela Quiroga/ }));
-  await user.click(screen.getByRole('button', { name: 'Listo' }));
   await user.click(screen.getByRole('button', { name: 'Continuar' }));
 }
 
@@ -112,22 +109,6 @@ describe('CursoWizard', () => {
     expect(posted).toBe(false);
   });
 
-  it('requires a responsible preceptor before moving to the second step', async () => {
-    const user = userEvent.setup();
-    mockTerms();
-    renderWithProviders(<CursoWizard />);
-    await user.type(screen.getByPlaceholderText('Ej. Curso de Excel Avanzado'), 'Excel avanzado');
-    await screen.findByRole('option', { name: '2027 — Anual' });
-    await user.selectOptions(screen.getAllByRole('combobox')[0], '4');
-    await user.type(screen.getByPlaceholderText('Ej. 30'), '20');
-    await user.type(screen.getByPlaceholderText('Ej. 15000'), '15000');
-
-    await user.click(screen.getByRole('button', { name: 'Continuar' }));
-
-    expect(screen.getByText('Elegí al menos un preceptor.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Crear curso' })).not.toBeInTheDocument();
-  });
-
   it('returns the director to the course detail inside the academic offer after creating it', async () => {
     server.use(http.post(`${API}/courses`, () => HttpResponse.json({ id: 9 }, { status: 201 })));
     const user = userEvent.setup();
@@ -182,7 +163,7 @@ describe('CursoWizard', () => {
     expect(screen.getByRole('link', { name: /Oferta académica/ })).toHaveAttribute('href', '/oferta-academica?tab=cursos');
   });
 
-  it('sends the chosen responsible preceptors when creating the course', async () => {
+  it('creates the course without asking for preceptors', async () => {
     const user = userEvent.setup();
     mockTerms();
     const requests = [];
@@ -198,8 +179,8 @@ describe('CursoWizard', () => {
     await user.click(screen.getByRole('button', { name: 'Crear curso' }));
 
     await waitFor(() => expect(requests).toHaveLength(1));
-    expect(requests[0].responsiblePreceptorIds).toEqual([31]);
-    takeContractDeviations();
+    expect(requests[0]).not.toHaveProperty('responsiblePreceptorIds');
+    expect(screen.queryByRole('button', { name: 'Buscar preceptor' })).not.toBeInTheDocument();
   });
 
   it('sends the sheet texts trimmed when they are filled in', async () => {

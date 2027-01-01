@@ -31,7 +31,7 @@ class BillingCourseAdmissionInvoiceAdapterTest {
     void issuesNoInvoiceOutsideFullBilling(BillingMode mode) {
         when(billingMode.currentMode()).thenReturn(mode);
 
-        CourseAdmissionInvoiceView view = adapter.issueCourseAdmissionInvoice(1L, 2L, COURSE_START);
+        CourseAdmissionInvoiceView view = adapter.issueCourseAdmissionInvoice(1L, 2L, 3L, COURSE_START);
 
         assertThat(view.invoiceId()).isNull();
         assertThat(view.payable()).isFalse();
@@ -43,9 +43,9 @@ class BillingCourseAdmissionInvoiceAdapterTest {
     void delegatesToTheIssuerWhenBillingIsFullAndLinksExistingInvoicesInMirror(BillingMode mode) {
         when(billingMode.currentMode()).thenReturn(BillingMode.FULL);
         CourseAdmissionInvoiceView issued = new CourseAdmissionInvoiceView(9L, true);
-        when(issuer.issueCourseAdmissionInvoice(1L, 2L, COURSE_START)).thenReturn(issued);
+        when(issuer.issueCourseAdmissionInvoice(1L, 2L, 3L, COURSE_START)).thenReturn(issued);
 
-        assertThat(adapter.issueCourseAdmissionInvoice(1L, 2L, COURSE_START)).isSameAs(issued);
+        assertThat(adapter.issueCourseAdmissionInvoice(1L, 2L, 3L, COURSE_START)).isSameAs(issued);
         when(billingMode.currentMode()).thenReturn(mode);
         adapter.assignInvoiceToCourseEnrollment(9L, 4L);
 
