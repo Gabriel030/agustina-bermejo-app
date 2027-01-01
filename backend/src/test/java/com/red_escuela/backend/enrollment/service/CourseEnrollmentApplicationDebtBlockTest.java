@@ -1,5 +1,7 @@
 package com.red_escuela.backend.enrollment.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
 import com.red_escuela.backend.academicstructure.api.CourseEditionDatesView;
 import com.red_escuela.backend.academicstructure.api.CourseEditionView;
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
@@ -54,9 +56,10 @@ class CourseEnrollmentApplicationDebtBlockTest {
     private final CourseAdmissionReceiptSubmissionPort receiptSubmissionPort = mock(CourseAdmissionReceiptSubmissionPort.class);
     private final CourseReceiptStatusPort receiptStatusPort = mock(CourseReceiptStatusPort.class);
     private final DebtBlockGuardPort debtBlockGuard = mock(DebtBlockGuardPort.class);
+    private final CourseAgreedPriceRecorder agreedPriceRecorder = mock(CourseAgreedPriceRecorder.class);
     private final CourseEnrollmentApplicationService service = new CourseEnrollmentApplicationService(studentFinder, courseCatalogFinder,
             courseEnrollmentService, applicationRepository, invoicePort, receiptSubmissionPort, receiptStatusPort, mock(EntityManager.class),
-            new ObjectMapper(), debtBlockGuard, mock(CourseSeatHolds.class));
+            new ObjectMapper(), debtBlockGuard, agreedPriceRecorder, mock(CourseSeatHolds.class));
 
     @BeforeEach
     void setUp() {
@@ -88,6 +91,20 @@ class CourseEnrollmentApplicationDebtBlockTest {
 
         verifyNoInteractions(invoicePort, receiptSubmissionPort);
         verify(applicationRepository, never()).save(any());
+    }
+
+    @Test
+    @Tag("D-584")
+    void aRequestedEnrollmentKeepsThePriceInForceWhenItWasRequested() {
+        when(courseCatalogFinder.findEditionDates(1L)).thenReturn(Optional.empty());
+        when(agreedPriceRecorder.findPriceVersionIdAgreedNow(COURSE_ID, 1L)).thenReturn(44L);
+        when(invoicePort.issueCourseAdmissionInvoices(STUDENT_ID, COURSE_ID, 1L, null, null)).thenReturn(List.of(new CourseAdmissionInvoiceView(900L, true)));
+        when(receiptSubmissionPort.submitReceiptCoveringCourseAdmission(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(5L);
+        when(applicationRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        CourseEnrollmentApplication requested = service.requestWithPayment(STUDENT_ID, new CreateCourseEnrollmentRequest(COURSE_ID, null), receiptCovering(List.of()), "key");
+
+        assertThat(requested.getAgreedPriceVersionId()).isEqualTo(44L);
     }
 
     @Test

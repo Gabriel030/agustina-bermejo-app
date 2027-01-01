@@ -153,6 +153,7 @@ public class CourseSeatHolds {
         application.setStudent(enrollment.getStudent());
         application.setCourse(enrollment.getCourse());
         application.setAcademicOfferingCycleId(enrollment.getAcademicOfferingCycleId());
+        application.setAgreedPriceVersionId(enrollment.getAgreedPriceVersionId());
         application.setSectionOverrides(sectionOverrides);
         application.setCourseEnrollment(enrollment);
         return application;
