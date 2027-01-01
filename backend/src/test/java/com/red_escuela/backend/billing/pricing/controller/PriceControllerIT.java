@@ -208,14 +208,18 @@ class PriceControllerIT extends AbstractIntegrationTest {
     @Test
     @Tag("D-115")
     @Tag("D-110")
-    void theAdministrativeEditingTheProgramPriceIs409WhileTheDirectorsVersionStartsTodayAndTheJobHasNotRun() throws Exception {
+    void theAdministrativeEditingTheProgramPriceOnlyProposesWhileTheDirectorsVersionStartsTodayAndTheJobHasNotRun() throws Exception {
         long scheduledId = idOf(publish(directorToken, 150000, TODAY.plusDays(1)).andExpect(status().isCreated()));
         MutableClock.INSTANCE.setDate(TODAY.plusDays(1));
         assertThat(count("select count(*) from price_version where id = ? and status = 'SCHEDULED'", scheduledId)).isEqualTo(1);
 
         mockMvc.perform(put("/programs/{id}", programId).header("Authorization", "Bearer " + administrativeToken).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"price\":{\"amount\":170000,\"currency\":\"ARS\"}}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isOk());
+
+        assertThat(amountOn(TODAY.plusDays(1))).isEqualTo(150000);
+        assertThat(count("select count(*) from price_version where price_id = ? and status = 'PROPOSED' and authorization_request_id is not null", priceId))
+                .isEqualTo(1);
     }
 
     @Test

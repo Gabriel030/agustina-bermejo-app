@@ -188,6 +188,27 @@ class InitialOfferingPriceApprovalIT extends AbstractIntegrationTest {
     }
 
     @Test
+    @Tag("D-110")
+    @Tag("D-277")
+    void directorMayApproveAChangeProposedWhileTheirOwnVersionOfThatDayAwaitsTheJob() throws Exception {
+        long programId = createProgram(directorToken, null);
+        OfferingReference program = OfferingReference.ofProgram(programId);
+        long priceId = jdbc.queryForObject("select id from price where program_id = ? and fee_type = 'MONTHLY_INSTALLMENT'", Long.class, programId);
+        mockMvc.perform(post("/prices/{priceId}/versions", priceId).header("Authorization", "Bearer " + directorToken).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"amount\":{\"amount\":150000,\"currency\":\"ARS\"},\"effectiveFrom\":\"" + TODAY.plusDays(1) + "\",\"changeReason\":\"motivo\"}"))
+                .andExpect(status().isCreated());
+        MutableClock.INSTANCE.setDate(TODAY.plusDays(1));
+
+        mockMvc.perform(put("/programs/{id}", programId).header("Authorization", "Bearer " + administrativeToken).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"price\":{\"amount\":170000,\"currency\":\"ARS\"}}"))
+                .andExpect(status().isOk());
+
+        assertThat(amountOn(program, FeeType.MONTHLY_INSTALLMENT, TODAY.plusDays(1))).isEqualTo(150000);
+        decide(requestIdOfProgramFee(programId, "MONTHLY_INSTALLMENT"), "approve", "{}").andExpect(status().isOk());
+        assertThat(amountOn(program, FeeType.MONTHLY_INSTALLMENT, TODAY.plusDays(1))).isEqualTo(170000);
+    }
+
+    @Test
     @Tag("D-214")
     @Tag("D-281")
     void administrativeChangeOfCurrentProgramPricesOpensOneScheduledRequestPerFee() throws Exception {
