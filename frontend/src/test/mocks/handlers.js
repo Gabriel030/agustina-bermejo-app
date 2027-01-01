@@ -837,7 +837,7 @@ export const handlers = [
     HttpResponse.json({
       courseId: Number(new URL(request.url).searchParams.get('courseId')),
       requiresPayment: false,
-      amount: null,
+      amount: { amount: '0', currency: 'ARS' },
       installmentPeriods: [],
     }),
   ),
