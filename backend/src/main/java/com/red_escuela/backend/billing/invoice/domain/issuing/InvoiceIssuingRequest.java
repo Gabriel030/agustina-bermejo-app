@@ -73,6 +73,12 @@ public record InvoiceIssuingRequest(
         }
     }
 
+    public InvoiceIssuingRequest pricedOn(LocalDate date) {
+        return new InvoiceIssuingRequest(studentId, programEnrollmentId, courseEnrollmentId, programId, courseId, cohortId, feeType, period, dueDate, date,
+                issuingReason, paymentPlanSelectionId, templateId, enrollmentFeeSlot, entryEnrollmentFee, explicitAmount, description, subjectId,
+                examBoardRegistrationId, idempotencyKey, actor, courseStartDate, academicOfferingCycleId);
+    }
+
     public InvoiceType invoiceType() {
         return switch (feeType) {
             case MONTHLY_INSTALLMENT -> InvoiceType.MONTHLY_INSTALLMENT;
