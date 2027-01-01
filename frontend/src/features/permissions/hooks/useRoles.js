@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
+import { registerRoleLabels } from '@/lib/activeRole';
 import { PERMISSION_GRID_KEY } from '@/features/permissions/hooks/usePermissionGrid';
 
 export const ROLES_KEY = ['roles'];
@@ -8,7 +9,10 @@ export function useRoles() {
   return useQuery({
     queryKey: ROLES_KEY,
     queryFn: () => apiFetch('/roles'),
-    select: (response) => response.roles,
+    select: (response) => {
+      registerRoleLabels(response.roles);
+      return response.roles;
+    },
     retry: (count, error) => error?.status !== 403 && count < 2,
   });
 }

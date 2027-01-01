@@ -81,3 +81,8 @@ export function pluralize(count, singular, plural) {
 export function describeChangeCount(count) {
   return `${count} ${count === 1 ? 'cambio' : 'cambios'}`;
 }
+
+export function countExtensionsMadeRedundant(grid, changes) {
+  const countsByRole = new Map(grid.roles.map(({ role, extensionCounts }) => [role, new Map((extensionCounts ?? []).map((entry) => [entry.permissionCode, entry.personCount]))]));
+  return changes.reduce((total, change) => total + (countsByRole.get(change.role)?.get(change.permissionCode) ?? 0), 0);
+}

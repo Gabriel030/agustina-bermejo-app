@@ -1,3 +1,4 @@
+import { isCustomStaffRoleBase } from '@/lib/appPaths';
 import { useMesas } from '@/features/evaluation';
 import { useComisionesDictadas, useHolidays, useTerminos } from '@/features/academic-structure';
 import { toCard } from '@/features/workspace/lib/homeCards';
@@ -31,7 +32,7 @@ export function useUpcomingEvents(role) {
   const sections = useComisionesDictadas(showsClasses);
   const sources = [boards, holidaysOfStartYear, holidaysOfEndYear, terms, ...(showsClasses ? [sections] : [])];
 
-  return toCard({ ...UPCOMING_CARD, calendarTo: CALENDAR_DESTINATION_BY_ROLE[role] }, sources.map(asLoadingWhenPending), () => {
+  return toCard({ ...UPCOMING_CARD, calendarTo: CALENDAR_DESTINATION_BY_ROLE[role] ?? (isCustomStaffRoleBase(role) ? '/calendario' : undefined) }, sources.map(asLoadingWhenPending), () => {
     const events = upcomingEvents(
       {
         boards: boards.data ?? [],

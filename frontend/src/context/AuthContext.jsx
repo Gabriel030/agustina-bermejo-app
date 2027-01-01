@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { registerRoleLabels } from '@/lib/activeRole';
 import { QueryClientContext } from '@tanstack/react-query';
 import {
   apiFetch,
@@ -423,6 +424,7 @@ export function AuthProvider({ children }) {
   }, [limpiarSesion]);
 
   const shownUser = usuario ?? (sessionPending ? offlineProfile : null);
+  registerRoleLabels(shownUser?.roleDetails);
 
   const value = useMemo(
     () => ({ usuario: shownUser, roles: shownUser?.roles ?? [], offlineProfile, login, verifyMfa, startMfaEnrollment, confirmMfaEnrollment, beginSession, register, loginWithGoogle, loginWithPasskey, registerWithGoogle, refrescarPerfil, logout, cargando, loggedOut, sessionExpired, sessionPending, retrySession: resumeRestore, lock, unlock, unlockOffline, enableRelock }),

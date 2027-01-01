@@ -4,6 +4,14 @@ const PREFIXED_ROLE_BASES = ['alumno', 'platform_admin'];
 
 const RENAMED_STAFF_PATHS = { '/novedades': '/gestion-de-novedades' };
 
+export function isStaffRoleBase(roleBase) {
+  return Boolean(roleBase) && !PREFIXED_ROLE_BASES.includes(roleBase);
+}
+
+export function isCustomStaffRoleBase(roleBase) {
+  return isStaffRoleBase(roleBase) && !STAFF_ROLE_BASES.includes(roleBase);
+}
+
 export function rolePrefix(roleBase) {
   return PREFIXED_ROLE_BASES.includes(roleBase) ? `/${roleBase}` : '';
 }
