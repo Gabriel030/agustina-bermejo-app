@@ -60,7 +60,7 @@ export function PersonPermissionsReviewDialog({ changes, isPending, onCancel, on
             value={reason}
             onChange={(event) => setReason(event.target.value)}
           />
-          <small className="text-xs text-ink-faint">Al menos {MIN_REASON_LENGTH} caracteres.</small>
+          <small className="text-size-12 text-ink-faint">Al menos {MIN_REASON_LENGTH} caracteres.</small>
         </div>
         {needsConfirmation && (
           <label className="flex min-h-11 items-center gap-2 text-size-14 text-ink">

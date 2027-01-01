@@ -128,8 +128,8 @@ describe('PersonPermissionsTab', () => {
       http.get(`${API}/permissions/catalog`, () =>
         HttpResponse.json({
           modules: [
-            { module: 'certificate', permissions: [{ code: screenCode, description: 'Emitir constancias por excepción', sensitive: false }] },
-            { module: 'menu', permissions: [{ code: menuCode, description: 'Ver constancias por excepción en el menú', sensitive: false }] },
+            { module: 'certificate', permissions: [{ code: screenCode, description: 'Emitir constancias por excepción', fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' }] },
+            { module: 'menu', permissions: [{ code: menuCode, description: 'Ver constancias por excepción en el menú', fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'VIEW' }] },
           ],
         }),
       ),
