@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Map;
@@ -82,30 +83,36 @@ public class CourseEnrollmentApplicationService {
         debtBlockGuard.verifyAllowedWhilePaying(studentId, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL,
                 receipt == null || receipt.olderInvoiceIds() == null ? List.of() : receipt.olderInvoiceIds());
 
-        CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId(), edition.id(),
-                courseStartOf(edition.id()));
+        List<CourseAdmissionInvoiceView> invoices = courseAdmissionInvoicePort.issueCourseAdmissionInvoices(studentId, course.getId(), edition.id(),
+                courseStartOf(edition.id()), course.getDurationMonths());
+        List<Long> invoiceIds = invoices.stream().map(CourseAdmissionInvoiceView::invoiceId).toList();
+        List<Long> payableIds = invoices.stream().filter(CourseAdmissionInvoiceView::payable).map(CourseAdmissionInvoiceView::invoiceId).toList();
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(student);
         application.setCourse(course);
         application.setAcademicOfferingCycleId(edition.id());
         application.setSectionOverrides(serializeOverrides(request.sectionOverrides()));
-        Long invoiceId = invoice.invoiceId();
-        application.setInvoiceId(invoiceId);
-        if (!invoice.payable()) {
+        application.getAdmissionInvoiceIds().addAll(invoiceIds);
+        application.setInvoiceId(invoiceIds.isEmpty() ? null : invoiceIds.getLast());
+        if (payableIds.isEmpty()) {
             application.setCourseEnrollment(courseEnrollmentService.enrollSelfService(studentId, request.forEdition(edition.id())));
-            if (invoiceId != null) {
-                courseAdmissionInvoicePort.assignInvoiceToCourseEnrollment(invoiceId, application.getCourseEnrollment().getId());
-            }
+            invoiceIds.forEach(invoiceId -> courseAdmissionInvoicePort.assignInvoiceToCourseEnrollment(invoiceId, application.getCourseEnrollment().getId()));
             return courseEnrollmentApplicationRepository.save(application);
         }
-        Long receiptId = courseAdmissionReceiptSubmissionPort.submitReceiptCoveringCourseAdmission(studentId, invoiceId, receipt.file(), receipt.olderInvoiceIds(),
-                receipt.declaredAmount(), receipt.transferDate(), receipt.operationNumber(), receipt.originAccount(), receipt.holderName(),
-                receipt.bankName(), idempotencyKey);
+        Long receiptId = courseAdmissionReceiptSubmissionPort.submitReceiptCoveringCourseAdmission(studentId, payableIds.getFirst(), receipt.file(),
+                withOtherAdmissionInvoices(receipt.olderInvoiceIds(), payableIds), receipt.declaredAmount(), receipt.transferDate(), receipt.operationNumber(),
+                receipt.originAccount(), receipt.holderName(), receipt.bankName(), idempotencyKey);
         CourseEnrollmentApplication saved = courseEnrollmentApplicationRepository.save(application);
         courseEnrollmentApplicationRepository.linkPaymentReceipt(saved.getId(), receiptId);
         entityManager.refresh(saved);
         attachReceiptStatus(saved, courseReceiptStatusPort.findByReceiptIds(List.of(receiptId)).get(receiptId));
         return saved;
+    }
+
+    private static List<Long> withOtherAdmissionInvoices(List<Long> olderInvoiceIds, List<Long> payableAdmissionIds) {
+        List<Long> covered = new ArrayList<>(olderInvoiceIds == null ? List.of() : olderInvoiceIds);
+        covered.addAll(payableAdmissionIds.subList(1, payableAdmissionIds.size()));
+        return covered;
     }
 
     @Transactional
