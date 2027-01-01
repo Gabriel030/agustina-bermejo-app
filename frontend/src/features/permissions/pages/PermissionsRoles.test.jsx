@@ -16,7 +16,7 @@ const REASON = 'Cambio pedido por dirección';
 
 function serve({ role = {}, entry = {} } = {}) {
   const grid = permissionGrid();
-  grid.roles.push({ role: 'TESORERIA', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [], ...entry });
+  grid.roles.push({ role: 'TESORERIA', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [], ...entry });
   server.use(
     http.get(`${API}/roles`, () => HttpResponse.json(roleCatalog([customRole(role)]))),
     http.get(`${API}/permissions/grid`, () => HttpResponse.json(grid)),

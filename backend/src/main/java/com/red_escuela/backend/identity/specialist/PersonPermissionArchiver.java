@@ -74,6 +74,17 @@ public class PersonPermissionArchiver {
                 roleNameOf(extension), extension.getEffect(), EXPIRED_REASON);
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void archiveRedundant(PersonPermissionExtension extension, String reason) {
+        if (isExpired(extension)) {
+            archiveExpired(extension);
+            return;
+        }
+        close(extension, null, reason);
+        auditRecorder.recordPersonPermissionMadeRedundant(extension.getPersonId(), permissionCodeOf(extension),
+                roleNameOf(extension), extension.getEffect(), reason);
+    }
+
     public boolean isExpired(PersonPermissionExtension extension) {
         return extension.getExpiresAt() != null && !extension.getExpiresAt().isAfter(LocalDateTime.now(clock));
     }
