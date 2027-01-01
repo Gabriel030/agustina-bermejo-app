@@ -324,6 +324,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   PERMISSION_ROLE_NOT_ELIGIBLE: 'Este permiso de facturación no se puede asignar a ese rol.',
   FIXED_TO_DIRECTOR_PERMISSION_NOT_EDITABLE: 'Este permiso es exclusivo del ADMIN y no se puede delegar.',
   REFRESH_CSRF_REJECTED: 'No pudimos validar tu sesión. Recargá la página e ingresá de nuevo.',
+  ROLE_EXCEEDS_ACTOR_PERMISSIONS: 'No podés asignar un rol con permisos que tu rol no tiene.',
   ROLE_NOT_ASSIGNABLE_BY_ACTOR: 'No tenés permiso para asignar ese rol.',
   ANNOUNCEMENT_NOT_FOUND: 'No encontramos el aviso.',
   NEWS_ITEM_AUDIENCE_REQUIRED: 'Elegí al menos un rol para publicar la novedad.',
