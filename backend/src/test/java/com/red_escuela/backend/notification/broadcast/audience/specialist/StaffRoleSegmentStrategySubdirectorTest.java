@@ -18,6 +18,7 @@ class StaffRoleSegmentStrategySubdirectorTest {
 
     @Test
     void subdirectorIsAResolvableStaffRole() {
+        when(finder.isStaffRole("SUBDIRECTOR")).thenReturn(true);
         when(finder.personIdsByRoleName("SUBDIRECTOR")).thenReturn(Set.of(9L));
 
         assertThat(strategy.resolvePersonIds("SUBDIRECTOR")).containsExactly(9L);

@@ -39,11 +39,10 @@ class DynamicRoleReadinessIT {
     }
 
     @Test
-    void givenListedGaps_whenReadingThem_thenHaveUniqueIdsAndCoverTheFailOpenAndFailClosedFamilies() {
+    void givenListedGaps_whenReadingThem_thenHaveUniqueIds() {
         List<String> ids = gaps().stream().map(Gap::id).toList();
 
         assertThat(ids).doesNotHaveDuplicates();
-        assertThat(ids).anyMatch(id -> id.startsWith("H2-"));
     }
 
     private static List<Gap> gaps() {

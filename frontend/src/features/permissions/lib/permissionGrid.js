@@ -44,6 +44,7 @@ const MODULE_LABELS = {
   reports: 'Reportes',
   onboarding: 'Primeros pasos',
   menu: 'Menú',
+  notice: 'Recepción de avisos',
   organization: 'Organigrama',
 };
 

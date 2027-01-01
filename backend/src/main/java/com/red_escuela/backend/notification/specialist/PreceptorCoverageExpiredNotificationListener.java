@@ -1,7 +1,7 @@
 package com.red_escuela.backend.notification.specialist;
 
 import com.red_escuela.backend.identity.events.PreceptorCoverageExpiredEvent;
-import com.red_escuela.backend.notification.domain.ActiveStaffRolesRecipient;
+import com.red_escuela.backend.notification.domain.ActivePermissionRecipient;
 import com.red_escuela.backend.notification.domain.ClosureNotification;
 import com.red_escuela.backend.notification.entity.NotificationType;
 import com.red_escuela.backend.shared.event.service.ProcessedEffectGuard;
@@ -29,7 +29,7 @@ public class PreceptorCoverageExpiredNotificationListener {
         effectGuard.runEffectOnce(event, NOTIFY_PRECEPTOR_COVERAGE_EXPIRED_HANDLER,
                 () -> eventPublisher.publishEvent(new ClosureNotification(NotificationType.PRECEPTOR_COVERAGE_EXPIRED,
                         messageOf(event),
-                        List.of(new ActiveStaffRolesRecipient("DIRECTOR", "ADMINISTRATIVO")),
+                        List.of(new ActivePermissionRecipient("notice.preceptor_coverage_expired")),
                         PERSON_ENTITY_TYPE, event.holderPersonId())));
     }
 
