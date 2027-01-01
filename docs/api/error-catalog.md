@@ -357,6 +357,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
 | `BILLING_RECIPIENT_MINOR_NOT_ALLOWED` | no | `BillingRecipientMinorNotAllowedException` | billing |
+| `COURSE_EDITION_DATES_REQUIRE_DIRECTION` | no | `CourseEditionDatesRequireDirectionException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
 | `DISCOUNT_OFFER_ABOVE_APPROVAL_THRESHOLD` | no | `DiscountOfferAboveApprovalThresholdException` | crm |
 | `DISCOUNT_OFFER_SELF_APPROVAL` | no | `DiscountOfferSelfApprovalException` | crm |

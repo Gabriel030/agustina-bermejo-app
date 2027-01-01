@@ -20,6 +20,7 @@ import {
   currentEditionValues,
   hasEditionStarted,
   lockedDateFields,
+  needsDirectionForDates,
   validateEditionChanges,
 } from '@/features/academic-structure/lib/courseEditionEdit';
 import { editionCode } from '@/features/academic-structure/lib/courseEditions';
@@ -79,6 +80,7 @@ export function CourseEditionEditor({ cycle, onClose }) {
     Object.entries(sectionDrafts).filter(([, draft]) => draft.slots).map(([id, draft]) => [id, draft.slots]),
   ));
   const assignedPreceptorIds = [...new Set(sections.flatMap((s) => (s.preceptors ?? []).map((p) => p.personId)))];
+  const datesLocked = needsDirectionForDates(cycle, permissionCodes);
   const editsSchedule = EDITABLE_SCHEDULE_STATUSES.includes(cycle.status);
 
   function reset() {
@@ -117,10 +119,11 @@ export function CourseEditionEditor({ cycle, onClose }) {
     <div className="flex flex-col gap-4">
       <FichaCard title={title}>
         {hasEditionStarted(cycle) && <Notice tone="warning">La comisión ya empezó: el inicio no se puede cambiar.</Notice>}
+        {datesLocked && <Notice tone="info">Solo Dirección puede cambiar las fechas de una comisión aprobada.</Notice>}
         <CourseEditionFields
           values={values}
           course={{}}
-          lockedFields={lockedDateFields(cycle)}
+          lockedFields={lockedDateFields(cycle, datesLocked)}
           minCapacity={Math.max(1, enrolled)}
           onChange={(field, value) => setOverrides((current) => ({ ...current, [field]: value }))}
         />

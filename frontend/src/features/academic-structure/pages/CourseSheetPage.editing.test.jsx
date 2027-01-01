@@ -15,6 +15,7 @@ const PERMISSIONS = [
   'academicstructure.manage_offering_cycle',
   'academicstructure.assign_section_instructor',
   'academicstructure.remove_section_instructor',
+  'billing.apply_pricing_and_configuration_without_approval',
 ];
 
 function anEdition(extra = {}) {
@@ -161,6 +162,15 @@ describe('CourseSheetPage edition editing', () => {
     expect(screen.getByLabelText('Último día de cursada')).not.toBeDisabled();
     expect(screen.queryByLabelText('Día')).not.toBeInTheDocument();
     expect(screen.getByText('Cambiar el aula o el horario pide autorización.')).toBeInTheDocument();
+  });
+
+  it('lets only Dirección change the dates of an approved edition', async () => {
+    setup(anEdition(), { permissions: PERMISSIONS.filter((code) => code !== 'billing.apply_pricing_and_configuration_without_approval') });
+    await openEditor();
+
+    expect(await screen.findByText('Solo Dirección puede cambiar las fechas de una comisión aprobada.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Último día de cursada')).toBeDisabled();
+    expect(screen.getByLabelText('Cupo')).not.toBeDisabled();
   });
 
   it('keeps preceptors read only without the permission to assign them', async () => {

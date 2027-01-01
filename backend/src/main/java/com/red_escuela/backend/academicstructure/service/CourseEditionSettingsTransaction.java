@@ -11,6 +11,7 @@ import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.exception.CourseEditionAlreadyStartedException;
 import com.red_escuela.backend.academicstructure.exception.CourseEditionCapacityBelowEnrolledException;
 import com.red_escuela.backend.academicstructure.exception.CourseEditionDatesNotAllowedException;
+import com.red_escuela.backend.academicstructure.exception.CourseEditionDatesRequireDirectionException;
 import com.red_escuela.backend.academicstructure.exception.CourseEditionStartLockedByInstallmentsException;
 import com.red_escuela.backend.academicstructure.exception.CycleNotEditableException;
 import com.red_escuela.backend.academicstructure.exception.CycleNotFoundException;
@@ -19,6 +20,8 @@ import com.red_escuela.backend.academicstructure.exception.InvalidRegistrationWi
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.repository.SectionScheduleSlotRepository;
+import com.red_escuela.backend.shared.permission.PermissionGate;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,12 +34,15 @@ import java.util.Objects;
 @Service
 public class CourseEditionSettingsTransaction {
 
+    private static final String CHANGE_APPROVED_DATES = "billing.apply_pricing_and_configuration_without_approval";
+
     private final AcademicOfferingCycleRepository cycleRepository;
     private final CourseSubjectSectionRepository courseSectionRepository;
     private final SectionScheduleSlotRepository slotRepository;
     private final CourseOccupiedSeatsPort occupiedSeatsPort;
     private final CourseEditionInstallmentsPort installmentsPort;
     private final CapacityChangeEvents capacityChangeEvents;
+    private final PermissionGate permissionGate;
     private final Clock clock;
 
     public CourseEditionSettingsTransaction(AcademicOfferingCycleRepository cycleRepository,
@@ -45,6 +51,7 @@ public class CourseEditionSettingsTransaction {
                                             CourseOccupiedSeatsPort occupiedSeatsPort,
                                             CourseEditionInstallmentsPort installmentsPort,
                                             CapacityChangeEvents capacityChangeEvents,
+                                            PermissionGate permissionGate,
                                             Clock clock) {
         this.cycleRepository = cycleRepository;
         this.courseSectionRepository = courseSectionRepository;
@@ -52,6 +59,7 @@ public class CourseEditionSettingsTransaction {
         this.occupiedSeatsPort = occupiedSeatsPort;
         this.installmentsPort = installmentsPort;
         this.capacityChangeEvents = capacityChangeEvents;
+        this.permissionGate = permissionGate;
         this.clock = clock;
     }
 
@@ -94,6 +102,10 @@ public class CourseEditionSettingsTransaction {
         boolean closingChanges = !Objects.equals(closes, current.getRegistrationEnd());
         if (!startChanges && !endChanges && !openingChanges && !closingChanges) {
             return;
+        }
+        if (cycle.wasApproved()
+                && !permissionGate.allows(SecurityContextHolder.getContext().getAuthentication(), CHANGE_APPROVED_DATES)) {
+            throw new CourseEditionDatesRequireDirectionException();
         }
         if ((startChanges || openingChanges) && hasStarted(cycle, current)) {
             throw new CourseEditionAlreadyStartedException();

@@ -29,7 +29,12 @@ export function hasEditionStarted(cycle, now = new Date()) {
   return parsearFecha(cycle.startDate) <= new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-export function lockedDateFields(cycle) {
+export function needsDirectionForDates(cycle, permissionCodes) {
+  return cycle.status === 'APPROVED' && !permissionCodes?.has('billing.apply_pricing_and_configuration_without_approval');
+}
+
+export function lockedDateFields(cycle, datesLocked = false) {
+  if (datesLocked) return Object.keys(DATE_LABELS);
   return hasEditionStarted(cycle) ? ['startDate', 'registrationStart'] : [];
 }
 

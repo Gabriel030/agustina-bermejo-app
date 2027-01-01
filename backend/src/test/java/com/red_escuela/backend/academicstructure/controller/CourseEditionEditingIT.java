@@ -85,8 +85,8 @@ class CourseEditionEditingIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void preceptorChangesModalityCapacityAndDatesAndSectionsFollow() throws Exception {
-        editSettings("PRECEPTOR", """
+    void directorChangesModalityCapacityAndDatesAndSectionsFollow() throws Exception {
+        editSettings("DIRECTOR", """
                 {"teachingMode":"HYBRID","capacity":25,"startDate":"%d-04-08"}""".formatted(YEAR))
                 .andExpect(status().isOk());
 
@@ -95,6 +95,22 @@ class CourseEditionEditingIT extends AbstractIntegrationTest {
         assertThat(section.getCapacity()).isEqualTo(25);
         assertThat(cycle.getCoursePeriod().getStartDate()).isEqualTo(LocalDate.of(YEAR, 4, 8));
         assertThat(cycle.getCoursePeriod().getEndDate()).isEqualTo(LocalDate.of(YEAR, 8, 31));
+    }
+
+    @Test
+    void preceptorCannotChangeTheDatesOfAnApprovedEdition() throws Exception {
+        editSettings("PRECEPTOR", "{\"endDate\":\"%d-09-30\"}".formatted(YEAR)).andExpect(status().isForbidden());
+
+        assertThat(cycle.getCoursePeriod().getEndDate()).isEqualTo(LocalDate.of(YEAR, 8, 31));
+        editSettings("PRECEPTOR", "{\"capacity\":22}").andExpect(status().isOk());
+    }
+
+    @Test
+    void preceptorChangesTheDatesOfADraftEdition() throws Exception {
+        cycle.setStatus(AcademicOfferingCycleStatus.DRAFT);
+        entityManager.flush();
+
+        editSettings("PRECEPTOR", "{\"endDate\":\"%d-09-30\"}".formatted(YEAR)).andExpect(status().isOk());
     }
 
     @Test
@@ -124,8 +140,8 @@ class CourseEditionEditingIT extends AbstractIntegrationTest {
     void startCannotChangeWhenInstallmentsWereIssued() throws Exception {
         when(installments.hasIssuedInstallments(cycle.getId())).thenReturn(true);
 
-        editSettings("PRECEPTOR", "{\"startDate\":\"%d-04-08\"}".formatted(YEAR)).andExpect(status().isConflict());
-        editSettings("PRECEPTOR", "{\"endDate\":\"%d-09-30\"}".formatted(YEAR)).andExpect(status().isOk());
+        editSettings("SUBDIRECTOR", "{\"startDate\":\"%d-04-08\"}".formatted(YEAR)).andExpect(status().isConflict());
+        editSettings("SUBDIRECTOR", "{\"endDate\":\"%d-09-30\"}".formatted(YEAR)).andExpect(status().isOk());
     }
 
     @Test
@@ -133,13 +149,13 @@ class CourseEditionEditingIT extends AbstractIntegrationTest {
         cycle.setCoursePeriod(new CourseEditionPeriod(LocalDate.of(2020, 4, 1), LocalDate.of(YEAR, 8, 31), null, null));
         entityManager.flush();
 
-        editSettings("PRECEPTOR", "{\"startDate\":\"2020-05-01\"}").andExpect(status().isConflict());
-        editSettings("PRECEPTOR", "{\"startDate\":\"2020-04-01\",\"capacity\":22}").andExpect(status().isOk());
+        editSettings("SUBDIRECTOR", "{\"startDate\":\"2020-05-01\"}").andExpect(status().isConflict());
+        editSettings("SUBDIRECTOR", "{\"startDate\":\"2020-04-01\",\"capacity\":22}").andExpect(status().isOk());
     }
 
     @Test
     void endCannotBeBeforeStart() throws Exception {
-        editSettings("PRECEPTOR", "{\"endDate\":\"%d-03-01\"}".formatted(YEAR)).andExpect(status().isBadRequest());
+        editSettings("SUBDIRECTOR", "{\"endDate\":\"%d-03-01\"}".formatted(YEAR)).andExpect(status().isBadRequest());
     }
 
     @Test
