@@ -47,6 +47,28 @@ public class CourseAdmissionInvoiceIssuer implements CourseAdmissionInvoicePort 
     }
 
     @Override
+    @Transactional
+    public List<CourseAdmissionInvoiceView> issueOrReuseCourseAdmissionInvoices(Long studentId, Long courseId, Long academicOfferingCycleId,
+                                                                                LocalDate courseStart, Integer durationMonths) {
+        LocalDate today = LocalDate.now(clock);
+        return InvoiceIssuingRequestFactory.courseAdmissionPeriods(courseStart, today, durationMonths).stream()
+                .map(period -> issueOrReuse(InvoiceIssuingRequestFactory.createCourseAdmissionRequest(studentId, courseId, academicOfferingCycleId, courseStart, today, period)))
+                .toList();
+    }
+
+    private CourseAdmissionInvoiceView issueOrReuse(InvoiceIssuingRequest request) {
+        return switch (invoiceIssuingService.issueInvoiceInCallerTransaction(request)) {
+            case InvoiceIssuingResult.InvoiceIssued issued -> viewOf(issued.invoice());
+            case InvoiceIssuingResult.InvoiceIssuingRejected rejected -> throw new ChargeRejectedException(rejected.evaluationResult());
+            case InvoiceIssuingResult.InvoiceAlreadyIssued duplicated -> viewOf(invoiceRepository.findById(duplicated.invoiceId()).orElseThrow());
+        };
+    }
+
+    private static CourseAdmissionInvoiceView viewOf(Invoice invoice) {
+        return new CourseAdmissionInvoiceView(invoice.getId(), invoice.isPayable());
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public boolean areCourseAdmissionInvoicesSettled(Collection<Long> invoiceIds) {
         return invoiceIds.stream().map(invoiceId -> invoiceRepository.findById(invoiceId).orElseThrow())

@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -52,6 +53,17 @@ public class CourseCatalogFinder {
         return cycleRepository.findByCourseIdAndStatusOrderById(courseId, AcademicOfferingCycleStatus.APPROVED).stream()
                 .map(cycle -> new CourseEditionView(cycle.getId(), courseId, cycle.getCapacity(),
                         cycle.isRegistrationOpenAt(moment)))
+                .toList();
+    }
+
+    public List<CourseEditionPricingView> findEditionsForPricing(Long courseId) {
+        String courseName = findCourseEntity(courseId).getName();
+        return Arrays.stream(AcademicOfferingCycleStatus.values())
+                .filter(status -> status != AcademicOfferingCycleStatus.REJECTED)
+                .flatMap(status -> cycleRepository.findByCourseIdAndStatusOrderById(courseId, status).stream())
+                .map(cycle -> new CourseEditionPricingView(cycle.getId(), courseName,
+                        cycle.getCoursePeriod() == null ? null : cycle.getCoursePeriod().getStartDate()))
+                .sorted(Comparator.comparing(CourseEditionPricingView::editionId))
                 .toList();
     }
 

@@ -35,11 +35,18 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     private final CourseSubjectSectionEnrollmentRepository sectionEnrollmentRepository;
     private final CourseEnrollmentApplicationRepository applicationRepository;
     private final AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder;
+    private final CourseAgreedPriceRecorder agreedPriceRecorder;
+
+    private final CourseSeatHolds seatHolds;
 
     public CourseWaitlistQueue(CourseEnrollmentRepository repository, CourseCatalogFinder courseCatalogFinder,
                                CourseSubjectSectionEnrollmentRepository sectionEnrollmentRepository,
                                CourseEnrollmentApplicationRepository applicationRepository,
-                               AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder) {
+                               AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder,
+                               CourseAgreedPriceRecorder agreedPriceRecorder,
+                               CourseSeatHolds seatHolds) {
+        this.agreedPriceRecorder = agreedPriceRecorder;
+        this.seatHolds = seatHolds;
         this.sectionEnrollmentRepository = sectionEnrollmentRepository;
         this.applicationRepository = applicationRepository;
         this.admissionInvoiceReceiptFinder = admissionInvoiceReceiptFinder;
@@ -108,10 +115,15 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     }
 
     @Override
-    public void promote(Long enrollmentId) {
+    public boolean promote(Long enrollmentId) {
         CourseEnrollment next = repository.findById(enrollmentId).orElseThrow();
+        next.agreePriceVersion(agreedPriceRecorder.findPriceVersionIdAgreedNow(next.courseId(), next.getAcademicOfferingCycleId()));
+        if (seatHolds.holdSeatUntilElapsedMonthsArePaid(next, null)) {
+            return false;
+        }
         next.setStatus(EnrollmentStatus.ENROLLED);
         repository.save(next);
+        return true;
     }
 
     @Override

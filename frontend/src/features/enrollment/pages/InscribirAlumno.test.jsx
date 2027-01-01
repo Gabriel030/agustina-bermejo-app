@@ -357,8 +357,37 @@ describe('InscribirAlumno', () => {
     renderPage();
     await user.click(await screen.findByRole('tab', { name: 'Curso' }));
     expect(await screen.findByText('No hay cursos con inscripción abierta')).toBeInTheDocument();
+    expect(screen.getByText(/La Administración o la Dirección carga las fechas de inscripción/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ver carreras' }));
     expect(await screen.findByRole('radio', { name: /Tecnicatura/ })).toBeInTheDocument();
+  });
+
+  it('says who loads the modules when the course has none', async () => {
+    server.use(
+      http.get(`${API}/courses`, () => HttpResponse.json([COURSE])),
+      http.get(`${API}/courses/5/subjects`, () => HttpResponse.json([])),
+      http.get(`${API}/academic-offering-cycles`, () => HttpResponse.json([])),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('tab', { name: 'Curso' }));
+    await user.click(await screen.findByRole('radio', { name: /Inglés B1/ }));
+
+    expect(await screen.findByText(/hace falta (cargar )?al menos un módulo/)).toBeInTheDocument();
+  });
+
+  it('says how to unblock a module whose sections are all full', async () => {
+    useCourseOffer({
+      sections: [section(21, 'A'), section(22, 'B')],
+      occupancies: [occupancy(21, 15, 15), occupancy(22, 15, 15)],
+    });
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('tab', { name: 'Curso' }));
+    await user.click(await screen.findByRole('radio', { name: /Inglés B1/ }));
+
+    expect(await screen.findByText(/puede ampliar el cupo o abrir otra en la ficha del curso/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revisar inscripción' })).toBeDisabled();
   });
 
   it('shows the load error with a retry when the offer cannot be loaded', async () => {

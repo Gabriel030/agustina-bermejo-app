@@ -49,7 +49,7 @@ class AcademicOfferingCycleEditorTest {
         courseSectionRepository = mock(CourseSubjectSectionRepository.class);
         termRepository = mock(TermRepository.class);
         editor = new AcademicOfferingCycleEditor(cycleRepository, subjectSectionRepository, courseSectionRepository,
-                termRepository, mock(HolidayYearGuard.class), mock(TermOfferingGuard.class));
+                termRepository, mock(HolidayYearGuard.class), mock(TermOfferingGuard.class), java.util.List.of());
         Term oldTerm = termWithId(OLD_TERM_ID);
         newTerm = termWithId(NEW_TERM_ID);
         Program program = new Program();

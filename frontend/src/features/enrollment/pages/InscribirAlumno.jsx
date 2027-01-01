@@ -163,7 +163,7 @@ function CoursePicker({ query, courseId, editionId, onEditionChange, modulesStat
       <EmptyState
         icon={GraduationCap}
         title="No hay cursos con inscripción abierta"
-        description="Cuando se abra un período de inscripción, la oferta va a aparecer acá."
+        description="La Administración o la Dirección carga las fechas de inscripción de cada comisión en la ficha del curso, en Gestión académica."
         action={<Button variant="outline" onClick={onSwitchTab}>Ver carreras</Button>}
       />
     );

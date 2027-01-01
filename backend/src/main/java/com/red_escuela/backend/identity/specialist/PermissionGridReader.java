@@ -1,6 +1,7 @@
 package com.red_escuela.backend.identity.specialist;
 
 import com.red_escuela.backend.identity.dto.PermissionGridResponse;
+import com.red_escuela.backend.identity.dto.RolePermissionDifference;
 import com.red_escuela.backend.identity.dto.RolePermissionsResponse;
 import com.red_escuela.backend.identity.entity.Permission;
 import com.red_escuela.backend.identity.entity.RolePermission;
@@ -23,12 +24,15 @@ public class PermissionGridReader {
     private final PermissionGridRoles gridRoles;
     private final PermissionRepository permissionRepository;
     private final RolePermissionRepository rolePermissionRepository;
+    private final RolePermissionDiffReader diffReader;
 
     public PermissionGridReader(PermissionGridRoles gridRoles, PermissionRepository permissionRepository,
-                                RolePermissionRepository rolePermissionRepository) {
+                                RolePermissionRepository rolePermissionRepository,
+                                RolePermissionDiffReader diffReader) {
         this.gridRoles = gridRoles;
         this.permissionRepository = permissionRepository;
         this.rolePermissionRepository = rolePermissionRepository;
+        this.diffReader = diffReader;
     }
 
     @Transactional(readOnly = true)
@@ -45,9 +49,11 @@ public class PermissionGridReader {
             }
         }
         List<RolePermissionsResponse> roleRows = new ArrayList<>();
+        Map<String, RolePermissionDifference> differences = diffReader.readByRoleName(gridRoles.ordered());
         for (String role : roles) {
             List<String> codes = List.copyOf(grantedByRole.getOrDefault(role, new TreeSet<>()));
-            roleRows.add(new RolePermissionsResponse(role, codes));
+            RolePermissionDifference difference = differences.getOrDefault(role, RolePermissionDifference.none());
+            roleRows.add(new RolePermissionsResponse(role, codes, difference.added(), difference.removed()));
         }
         return new PermissionGridResponse(List.copyOf(roleRows), PermissionGridRoles.isCurrentUserDirector());
     }

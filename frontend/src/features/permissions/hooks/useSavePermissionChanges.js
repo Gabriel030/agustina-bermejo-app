@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 import { MY_PERMISSIONS_KEY } from '@/hooks/useMyPermissions';
+import { ROLES_KEY } from '@/features/permissions/hooks/useRoles';
 import { PERMISSION_GRID_KEY } from '@/features/permissions/hooks/usePermissionGrid';
 import { chunkChanges } from '@/features/permissions/lib/permissionGrid';
 
@@ -20,6 +21,7 @@ export function useSavePermissionChanges() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: PERMISSION_GRID_KEY });
       queryClient.invalidateQueries({ queryKey: MY_PERMISSIONS_KEY });
+      queryClient.invalidateQueries({ queryKey: ROLES_KEY });
     },
   });
 }
