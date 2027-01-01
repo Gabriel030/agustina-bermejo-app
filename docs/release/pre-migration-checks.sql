@@ -186,7 +186,7 @@ begin
       ('attendance_change_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('attendance_correction', 'corrected_status', array['ABSENT', 'JUSTIFICATION_PENDING', 'JUSTIFIED', 'LATE', 'PRESENT']),
       ('attendance_correction', 'previous_status', array['ABSENT', 'JUSTIFICATION_PENDING', 'JUSTIFIED', 'LATE', 'PRESENT']),
-      ('authorization_request', 'operation_type', array['ACQUIRE_COHORT_PROMOTION', 'ALLOCATE_ACCOUNT_CREDIT', 'APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT', 'APPROVE_DRAFT_INVOICES', 'APPROVE_PENDING_BANK_TRANSFER_PAYMENT', 'CANCEL_CONFIGURATION_VERSION', 'CANCEL_INVOICE', 'CANCEL_INVOICES_AFTER_WITHDRAWAL', 'CANCEL_MONTHLY_RUN_INVOICES', 'CANCEL_PRICE_VERSION', 'CHANGE_BILLING_CONFIGURATION', 'CHANGE_ENROLLMENT_BILLING_TEMPLATE', 'CHANGE_PRICE', 'CLOSE_DISCOUNT_DEFINITION', 'COMPLETE_REFUND', 'CREATE_DISCOUNT_DEFINITION', 'CREATE_LATE_PAYMENT_SETTINGS', 'DISCARD_ANNUAL_UPFRONT_REQUEST', 'FAIL_REFUND', 'GRANT_DEBT_BLOCK_EXCEPTION', 'GRANT_ENROLLMENT_FEE_EXEMPTION', 'GRANT_STUDENT_DISCOUNT', 'ISSUE_CREDIT_NOTE', 'ISSUE_INVOICE', 'ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE', 'ISSUE_LATE_FEE_DEBIT_NOTE', 'ISSUE_REFUND', 'REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT', 'REGISTER_CHARGEBACK', 'REGISTER_GATEWAY_PAYMENT', 'REGISTER_PAYMENT', 'REJECT_PENDING_BANK_TRANSFER_PAYMENT', 'REQUEST_ANNUAL_UPFRONT', 'REVERSE_CHARGEBACK', 'REVOKE_BANK_TRANSFER_APPROVAL', 'REVOKE_ENROLLMENT_FEE_EXEMPTION', 'REVOKE_STUDENT_DISCOUNT', 'SUBMIT_BANK_TRANSFER_RECEIPT', 'UNDO_ACCOUNT_CREDIT_ALLOCATION']),
+      ('authorization_request', 'operation_type', array['ACQUIRE_COHORT_PROMOTION', 'ALLOCATE_ACCOUNT_CREDIT', 'APPROVE_BANK_TRANSFER_RECEIPT_PAYMENT', 'APPROVE_DRAFT_INVOICES', 'APPROVE_PENDING_BANK_TRANSFER_PAYMENT', 'CANCEL_CONFIGURATION_VERSION', 'CANCEL_INVOICE', 'CANCEL_INVOICES_AFTER_WITHDRAWAL', 'CANCEL_MONTHLY_RUN_INVOICES', 'CANCEL_PRICE_VERSION', 'CHANGE_BILLING_CONFIGURATION', 'CHANGE_COURSE_EDITION_PRICES', 'CHANGE_ENROLLMENT_BILLING_TEMPLATE', 'CHANGE_PRICE', 'CLOSE_DISCOUNT_DEFINITION', 'COMPLETE_REFUND', 'CREATE_DISCOUNT_DEFINITION', 'CREATE_LATE_PAYMENT_SETTINGS', 'DISCARD_ANNUAL_UPFRONT_REQUEST', 'FAIL_REFUND', 'GRANT_DEBT_BLOCK_EXCEPTION', 'GRANT_ENROLLMENT_FEE_EXEMPTION', 'GRANT_STUDENT_DISCOUNT', 'ISSUE_CREDIT_NOTE', 'ISSUE_INVOICE', 'ISSUE_LATE_FEE_CORRECTION_CREDIT_NOTE', 'ISSUE_LATE_FEE_DEBIT_NOTE', 'ISSUE_REFUND', 'REGISTER_ANNUAL_UPFRONT_CASH_PAYMENT', 'REGISTER_CHARGEBACK', 'REGISTER_GATEWAY_PAYMENT', 'REGISTER_PAYMENT', 'REJECT_PENDING_BANK_TRANSFER_PAYMENT', 'REQUEST_ANNUAL_UPFRONT', 'REVERSE_CHARGEBACK', 'REVOKE_BANK_TRANSFER_APPROVAL', 'REVOKE_ENROLLMENT_FEE_EXEMPTION', 'REVOKE_STUDENT_DISCOUNT', 'SUBMIT_BANK_TRANSFER_RECEIPT', 'UNDO_ACCOUNT_CREDIT_ALLOCATION']),
       ('authorization_request', 'required_permission', array['billing.decide_authorization_request']),
       ('authorization_request_status_change', 'event', array['APPROVE', 'EXPIRE', 'OPEN', 'REJECT', 'WITHDRAW']),
       ('authorization_request_status_change', 'from_status', array['APPROVED', 'EXPIRED', 'PENDING', 'REJECTED', 'WITHDRAWN']),
@@ -425,7 +425,6 @@ begin
       ('intermediate_title_certificate_request', 'channel', array['STAFF', 'STUDENT']),
       ('intermediate_title_certificate_request', 'status', array['APPROVED', 'PENDING', 'REJECTED']),
       ('news_item', 'status', array['DRAFT', 'PUBLISHED']),
-      ('news_item_audience', 'role', array['ALUMNO', 'DOCENTE', 'PRECEPTOR']),
       ('passkey_challenge', 'purpose', array['LOGIN', 'REGISTER']),
       ('person_contact_note', 'context', array['ADMISSION', 'COLLECTION', 'RETENTION']),
       ('person_contact_note', 'type', array['CALL', 'MESSAGE', 'NOTE', 'VISIT']),
@@ -1405,6 +1404,111 @@ where assignment.course_id is not null
                   where subject.course_id = assignment.course_id)
 group by assignment.course_id
 order by assignment.course_id;
+
+\endif
+
+select :current_version < 790 as run_block \gset
+\if :run_block
+\echo [V790] Franjas de aula solapadas con las fechas de cada comision de curso (misma aula, dia y hora, fechas que se pisan, ambas ACTIVE); V790 ABORTA al recrear el EXCLUDE si hay filas (corregir antes las fechas de la comision, o mover una franja; no se borran datos):
+with slots as (
+    select s.id as slot_id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
+           coalesce((to_jsonb(c)->>'start_date')::timestamp, t.start_date) as starts,
+           coalesce((to_jsonb(c)->>'end_date')::date + time '23:59:59', t.end_date) as ends
+    from section_schedule_slot s
+    left join subject_section ss on ss.id = s.subject_section_id
+    left join course_section cs on cs.id = s.course_section_id
+    join term t on t.id = coalesce(ss.term_id, cs.term_id)
+    left join academic_offering_cycle c on c.id = coalesce(ss.academic_offering_cycle_id, cs.academic_offering_cycle_id)
+    where coalesce(ss.status, cs.status) = 'ACTIVE'
+), periods as (
+    select *, case when starts is not null and ends is not null and ends >= starts
+                   then tsrange(starts, ends, '[]') end as period
+    from slots
+)
+select a.classroom_id, a.slot_id, b.slot_id as overlapping_slot_id, a.day_of_week, a.start_time, a.end_time
+from periods a
+join periods b on a.slot_id < b.slot_id and a.classroom_id = b.classroom_id and a.day_of_week = b.day_of_week
+    and floor(extract(epoch from a.start_time)) < floor(extract(epoch from b.end_time))
+    and floor(extract(epoch from b.start_time)) < floor(extract(epoch from a.end_time))
+    and a.period && b.period
+order by a.classroom_id, a.slot_id;
+
+\echo [V790] Franjas de docente solapadas con las fechas de cada comision de curso; V790 ABORTA al recrear el EXCLUDE si hay filas:
+with slots as (
+    select s.id as slot_id, l.instructor_id, s.day_of_week, s.start_time, s.end_time,
+           coalesce((to_jsonb(c)->>'start_date')::timestamp, t.start_date) as starts,
+           coalesce((to_jsonb(c)->>'end_date')::date + time '23:59:59', t.end_date) as ends
+    from section_schedule_slot s
+    left join subject_section ss on ss.id = s.subject_section_id
+    left join course_section cs on cs.id = s.course_section_id
+    join term t on t.id = coalesce(ss.term_id, cs.term_id)
+    left join academic_offering_cycle c on c.id = coalesce(ss.academic_offering_cycle_id, cs.academic_offering_cycle_id)
+    join (select program_section_id as subject_section_id, null::bigint as course_section_id, instructor_id from subject_section_instructor
+          union all
+          select null::bigint, course_section_id, instructor_id from course_section_instructor) l
+        on (l.subject_section_id is not null and l.subject_section_id = s.subject_section_id)
+        or (l.course_section_id is not null and l.course_section_id = s.course_section_id)
+    where coalesce(ss.status, cs.status) = 'ACTIVE'
+), periods as (
+    select distinct slot_id, instructor_id, day_of_week, start_time, end_time,
+           case when starts is not null and ends is not null and ends >= starts
+                then tsrange(starts, ends, '[]') end as period
+    from slots
+)
+select a.instructor_id, a.slot_id, b.slot_id as overlapping_slot_id, a.day_of_week, a.start_time, a.end_time
+from periods a
+join periods b on a.slot_id < b.slot_id and a.instructor_id = b.instructor_id and a.day_of_week = b.day_of_week
+    and floor(extract(epoch from a.start_time)) < floor(extract(epoch from b.end_time))
+    and floor(extract(epoch from b.start_time)) < floor(extract(epoch from a.end_time))
+    and a.period && b.period
+order by a.instructor_id, a.slot_id;
+\endif
+
+select :current_version < 797 as run_block \gset
+\if :run_block
+\echo
+\echo [V797] Matriculaciones a cursos en lista de espera (V797 solo agrega la columna seat_held_until vacia; no aborta, informativo):
+select count(*) as waitlisted_course_enrollments from course_enrollment where status = 'WAITLISTED';
+\endif
+
+select :current_version < 792 as run_block \gset
+\if :run_block
+\echo
+\echo [E7-3170-b] Solicitudes de curso pendientes en comisiones ya empezadas (informativo; no aborta). Se emitieron con una sola cuota; los meses anteriores no se cobran solos:
+select a.id as application_id, a.course_id, a.academic_offering_cycle_id
+from course_enrollment_application a
+join academic_offering_cycle cy on cy.id = a.academic_offering_cycle_id
+where a.course_enrollment_id is null and a.cancelled_at is null
+  and (to_jsonb(cy) ->> 'start_date')::date < date_trunc('month', current_date)
+order by a.id;
+\endif
+
+select :current_version < 799 as run_block \gset
+\if :run_block
+\echo
+\echo [V799] Inscripciones a curso sin precio de cuota para fijar (no aborta: quedan sin precio pactado y se cobra el vigente):
+select enrollment.id as course_enrollment_id
+from course_enrollment enrollment
+where enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED')
+  and not exists (select 1
+                  from price
+                           join price_version version on version.price_id = price.id
+                  where price.course_id = enrollment.course_id
+                    and price.fee_type = 'MONTHLY_INSTALLMENT'
+                    and version.status in ('SCHEDULED', 'EFFECTIVE', 'SUPERSEDED')
+                    and version.effective_from <= current_date)
+order by enrollment.id;
+
+select :current_version < 801 as run_block \gset
+\if :run_block
+\echo [V801] Solo amplia el CHECK de authorization_request.operation_type con CHANGE_COURSE_EDITION_PRICES: no hay filas previas que puedan hacer fallar la migracion.
+
+\endif
+
+select :current_version < 805 as run_block \gset
+\if :run_block
+\echo [V805] Solo amplia los CHECK de audit_log con COURSE_REGISTRATION_CLOSED y ACADEMIC_OFFERING_CYCLE: no hay filas previas que puedan hacer fallar la migracion.
+
 \endif
 
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):

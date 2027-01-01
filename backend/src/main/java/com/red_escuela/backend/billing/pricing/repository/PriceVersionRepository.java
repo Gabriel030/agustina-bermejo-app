@@ -39,6 +39,8 @@ public interface PriceVersionRepository extends JpaRepository<PriceVersion, Long
 
     Optional<PriceVersion> findFirstByAuthorizationRequestId(Long authorizationRequestId);
 
+    List<PriceVersion> findByAuthorizationRequestIdOrderByIdAsc(Long authorizationRequestId);
+
     List<PriceVersion> findByPriceProgramIdAndPriceFeeTypeAndAppliesToLectiveYearAndStatusIn(
             Long programId, FeeType feeType, Integer lectiveYear, Collection<PriceVersionStatus> statuses);
 

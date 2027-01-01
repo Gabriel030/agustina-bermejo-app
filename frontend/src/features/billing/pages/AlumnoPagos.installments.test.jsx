@@ -6,7 +6,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
-import { creditBalanceFixture, invoiceFixture } from '@/test/fixtures/invoices';
+import { creditBalanceFixture, discountFixture, invoiceFixture, money } from '@/test/fixtures/invoices';
 import { AlumnoPagos } from './AlumnoPagos';
 
 const API = 'http://localhost:8080';
@@ -162,21 +162,12 @@ describe('AlumnoPagos installments', () => {
     expect(screen.queryByText('Cuota mensual · may 2026')).not.toBeInTheDocument();
   });
 
-  it('sortsByDueDateDescendingAndLetsTheStudentSortByAmount', async () => {
-    const user = userEvent.setup();
-    mountWithInstallments({
-      programInvoices: [
-        invoiceFixture({ id: 1, period: '2026-03', dueDate: '2026-03-10', paymentStatus: 'PAID', paid: '48000.00' }),
-        invoiceFixture({ id: 2, period: '2026-05', dueDate: '2026-05-10', paymentStatus: 'OVERDUE' }),
-      ],
-    });
+  it('listsUnpaidInstallmentsOldestFirstAndThenThePaidOnes', async () => {
+    mountWithInstallments({ programInvoices: MIXED_INVOICES });
     await screen.findByText('Cuota mensual · may 2026');
 
-    const firstDataRow = () => screen.getAllByRole('row')[1];
-    expect(firstDataRow()).toHaveTextContent('may 2026');
-
-    await user.click(screen.getByRole('columnheader', { name: /Vencimiento/ }).querySelector('button'));
-    expect(firstDataRow()).toHaveTextContent('mar 2026');
+    const concepts = screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent);
+    expect(concepts.map((text) => text.match(/Cuota mensual · (\w+)/)[1])).toEqual(['may', 'jun', 'jul', 'ago', 'abr', 'mar']);
   });
 
   it('showsTheSearchEmptyStateWhenNothingMatches', async () => {
@@ -234,25 +225,117 @@ describe('AlumnoPagos installments', () => {
     expect(chip('Todas –')).toBeInTheDocument();
   });
 
-  it('opensTheEnrollmentInstallmentsWhenClickingARow', async () => {
+  it('enablesPaymentOnlyForTheOldestUnpaidInvoiceAndSaysWhichOneGoesFirst (D-188)', async () => {
+    mountWithInstallments({ programInvoices: MIXED_INVOICES });
+    await screen.findByText('Cuota mensual · may 2026');
+
+    const buttons = screen.getAllByRole('button', { name: 'Pagar' });
+    expect(buttons[0]).toBeEnabled();
+    buttons.slice(1).forEach((button) => expect(button).toBeDisabled());
+    expect(screen.getAllByText('Primero pagá: Cuota mensual · may 2026')).toHaveLength(3);
+  });
+
+  it('keepsTheAdmissionInvoicePayableDespiteOlderDebt', async () => {
+    mountWithInstallments({
+      programInvoices: [
+        invoiceFixture({ id: 1, period: '2026-05', dueDate: '2026-05-10', paymentStatus: 'OVERDUE' }),
+        invoiceFixture({ id: 2, period: null, invoiceType: 'ENROLLMENT_FEE', dueDate: '2099-06-10', issuingReason: 'PROGRAM_ADMISSION' }),
+      ],
+    });
+    await screen.findByText('Cuota mensual · may 2026');
+
+    screen.getAllByRole('button', { name: 'Pagar' }).forEach((button) => expect(button).toBeEnabled());
+  });
+
+  it('showsTheDebitNoteUnderItsInstallmentAsItsOwnDocument (D-188)', async () => {
+    const user = userEvent.setup();
+    mountWithInstallments({
+      programInvoices: [
+        invoiceFixture({ id: 9, invoiceType: 'LATE_FEE', period: '2026-04', dueDate: '2099-01-10', total: '2400.00', originInvoiceId: 1, invoiceNumber: 'ND-00000012', documentType: 'DEBIT_NOTE' }),
+        invoiceFixture({ id: 1, period: '2026-04', dueDate: '2026-04-10', paymentStatus: 'OVERDUE' }),
+        invoiceFixture({ id: 2, period: '2026-05', dueDate: '2026-05-10', paymentStatus: 'OVERDUE' }),
+      ],
+    });
+    await screen.findByText('Nota de débito ND-00000012');
+
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('Cuota mensual · abr 2026');
+    expect(rows[1]).toHaveTextContent('Nota de débito ND-00000012');
+    expect(rows[1]).toHaveTextContent('Recargo por mora de Cuota mensual · abr 2026');
+    expect(rows[2]).toHaveTextContent('Cuota mensual · may 2026');
+
+    await user.click(screen.getByRole('button', { name: 'Ver detalle de Nota de débito ND-00000012' }));
+    expect(screen.getByText(/Nota de débito ND-00000012 ·/)).toBeInTheDocument();
+  });
+
+  it('showsTheUnpaidTotalAndTheOverdueAmountOfTheWholeAccountWhileFiltering (D-200)', async () => {
+    mountWithInstallments({ route: '/alumno/pagos?status=paid', programInvoices: MIXED_INVOICES });
+    await screen.findByText('Cuota mensual · abr 2026');
+
+    expect(screen.getByText('Total impago').parentElement).toHaveTextContent('$ 192.000');
+    expect(screen.getByText('Vencido').parentElement).toHaveTextContent('$ 48.000');
+  });
+
+  it('showsWhyTheReceiptWasRejectedAndLetsTheStudentSendItAgain', async () => {
+    server.use(
+      http.get(`${API}/me/bank-transfer-receipts`, () =>
+        HttpResponse.json([{ id: 301, invoiceId: 3, status: 'REJECTED', rejectionReason: 'Es de otro período', uploadedAt: '2026-10-01T10:00:00' }]),
+      ),
+    );
+    mountWithInstallments({ programInvoices: MIXED_INVOICES });
+
+    expect(await screen.findByText('Comprobante rechazado: Es de otro período')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Volver a enviar' })).toBeEnabled();
+  });
+
+  it('skipsTheInvoiceUnderReviewAndEnablesTheNextOne', async () => {
+    server.use(
+      http.get(`${API}/me/bank-transfer-receipts`, () =>
+        HttpResponse.json([{ id: 300, invoiceId: 3, status: 'PENDING_REVIEW', uploadedAt: '2026-10-01T10:00:00' }]),
+      ),
+    );
     const user = userEvent.setup();
     mountWithInstallments({ programInvoices: MIXED_INVOICES });
 
-    await user.click(await screen.findByText('Cuota mensual · may 2026'));
-
-    expect(await screen.findByTestId('destination')).toHaveTextContent('/alumno/pagos/carrera/1');
+    expect(await screen.findByRole('button', { name: 'Ver estado' })).toBeInTheDocument();
+    const buttons = screen.getAllByRole('button', { name: 'Pagar' });
+    expect(buttons[0]).toBeEnabled();
+    await user.click(buttons[0]);
+    expect(await screen.findByTestId('destination')).toHaveTextContent('/alumno/pagos/4/seleccion');
   });
 
-  it('opensTheCourseInstallmentsFromTheChevronLink', async () => {
+  it('showsThePaymentDateAndEachPaymentInTheExpandedDetail', async () => {
     const user = userEvent.setup();
     mountWithInstallments({
-      programInvoices: [],
-      courseInvoices: [invoiceFixture({ id: 20, invoiceType: 'EXAM_FEE', period: null, dueDate: '2026-06-01', paymentStatus: 'PENDING' })],
+      programInvoices: [
+        invoiceFixture({
+          id: 1,
+          period: '2026-03',
+          dueDate: '2026-03-10',
+          paymentStatus: 'PAID',
+          paid: '48000.00',
+          paymentDate: '2026-03-12T09:05:00',
+          payments: [
+            { paymentId: 1, method: 'MERCADO_PAGO', cardType: 'CREDIT', cardInstallments: 3, externalReference: '998877', amountApplied: money('48000.00'), paymentTotal: money('48000.00'), paidAt: '2026-03-12T09:05:00' },
+          ],
+        }),
+      ],
+    });
+    await screen.findByText('Cuota mensual · mar 2026');
+    expect(screen.getByText('12/03/2026')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Ver detalle de Cuota mensual · mar 2026' }));
+
+    expect(screen.getByText('Mercado Pago · Tarjeta de crédito · 3 cuotas')).toBeInTheDocument();
+    expect(screen.getByText(/Ref\. 998877/)).toBeInTheDocument();
+  });
+
+  it('saysWhenAScholarshipCoversTheWholeInstallment', async () => {
+    mountWithInstallments({
+      programInvoices: [invoiceFixture({ id: 1, period: '2026-03', dueDate: '2026-03-10', total: '0.00', paymentStatus: 'PAID', discount: discountFixture() })],
     });
 
-    await user.click(await screen.findByRole('link', { name: 'Ver Derecho a examen de Curso de Fotografía' }));
-
-    expect(await screen.findByTestId('destination')).toHaveTextContent('/alumno/pagos/curso/5');
+    expect(await screen.findByText('Cubierta 100% por beca')).toBeInTheDocument();
   });
 
   it('paginatesWithTheStandardFooter', async () => {

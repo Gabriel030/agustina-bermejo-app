@@ -1,5 +1,5 @@
 import { generatePath, matchRoutes, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { useMiInscripcion, useMisCursos, useMisMatriculaciones, useMyCourseEnrollment } from '@/features/enrollment/hooks/useStudentEnrollment';
+import { useMiInscripcion, useMisMatriculaciones, useMyCourseEnrollment } from '@/features/enrollment/hooks/useStudentEnrollment';
 import { useComisionesDictadas } from '@/features/academic-structure/hooks/useTeachingSections';
 import { useConfiguracionComision, useConfiguracionComisionStaff } from '@/features/evaluation/hooks/useEvaluationConfig';
 import { useLegajoAlumno } from '@/features/identity/hooks/useLegajoAlumno';
@@ -64,12 +64,8 @@ export function useBreadcrumb() {
   const enDetalleMiCurso = /^\/alumno\/mis-cursos\/[^/]+$/.test(location.pathname);
   const { data: cursoDetalle } = useMyCourseEnrollment(params.id, enDetalleMiCurso);
 
-  const enDetallePagosCurso = /^\/alumno\/pagos\/curso\/[^/]+$/.test(location.pathname);
-  const enDetallePagosCarrera = /^\/alumno\/pagos\/carrera\/[^/]+$/.test(location.pathname);
   const enMatriculaAnticipada = /^\/alumno\/pagos\/carrera\/[^/]+\/matricula-anticipada$/.test(location.pathname);
-  const enDetallePagos = enDetallePagosCurso || enDetallePagosCarrera;
-  const { data: cursos } = useMisCursos(enDetallePagosCurso);
-  const { data: carreras } = useMisMatriculaciones(enDetallePagosCarrera || enMatriculaAnticipada);
+    const { data: carreras } = useMisMatriculaciones(enMatriculaAnticipada);
 
   const enLegajoAlumno = RECORD_ROLES.includes(roleBase) && /^\/alumnos\/(?!nuevo$)[^/]+$/.test(location.pathname);
   const { data: legajo } = useLegajoAlumno(params.id, enLegajoAlumno);
@@ -152,22 +148,6 @@ export function useBreadcrumb() {
       { label: 'Mis pagos', to: '/alumno/pagos' },
       { label: found ? (found.programName ?? `Carrera #${found.programId}`) : <Skeleton className="h-4 w-32" />, to: `/alumno/pagos/carrera/${params.enrollmentId}` },
       { label: 'Pagar la matrícula anticipada' },
-    ];
-  }
-
-  if (enDetallePagos) {
-    let productName;
-    const id = +params.enrollmentId;
-    if (enDetallePagosCurso) {
-      const found = cursos?.find((c) => c.id === id);
-      productName = found ? (found.courseName ?? `Curso #${found.courseId}`) : <Skeleton className="h-4 w-32" />;
-    } else {
-      const found = carreras?.find((m) => m.id === id);
-      productName = found ? (found.programName ?? `Carrera #${found.programId}`) : <Skeleton className="h-4 w-32" />;
-    }
-    return [
-      { label: 'Mis pagos', to: '/alumno/pagos' },
-      { label: productName },
     ];
   }
 

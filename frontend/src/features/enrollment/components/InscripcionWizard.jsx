@@ -19,6 +19,7 @@ import { useMyModules } from '@/hooks/useMyModules';
 import {
   useSolicitarCarrera,
   useInscribirmeCurso,
+  useCourseAdmissionPreview,
   useActualizarPerfilPropio,
 } from '@/features/enrollment/hooks/useCatalogo';
 import { BankAccountDetails } from './BankAccountDetails';
@@ -96,7 +97,7 @@ const MENSAJES_ERROR_INSCRIPCION = {
   ALREADY_ENROLLED_IN_COURSE: 'Ya tenés una inscripción activa en este curso.',
   ALREADY_ENROLLED_IN_PROGRAM: 'Ya tenés una inscripción activa en esta carrera.',
   COHORT_ADMISSION_WINDOW_CLOSED: 'La inscripción a esta cohorte está cerrada.',
-  ADMISSION_WINDOW_CLOSED: 'La inscripción a este curso está cerrada.',
+  ADMISSION_WINDOW_CLOSED: 'La inscripción a este curso está cerrada. Consultá en Secretaría cuándo se abre.',
   STUDENT_NOT_CONFIRMED: 'Tu cuenta todavía no está habilitada para inscribirte. Consultá en Secretaría.',
   DNI_REQUIRED: 'Cargá tu documento para poder enviar la solicitud.',
   DNI_ALREADY_EXISTS: 'Ese documento ya está registrado en otra cuenta. Revisalo en tus datos personales.',
@@ -216,7 +217,12 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
   const comisionElegida = eligeComision ? editions.find((edition) => edition.id === state.editionId) : null;
   const sinLugar = eligeComision ? comisionElegida?.full === true : cursoLleno;
   const pasos = pasosDe(tipo);
-  const cuotaDelCurso = tipo === 'curso' ? pricing?.cuotaMensual : null;
+  const admissionPreview = useCourseAdmissionPreview(target.id, comisionElegida?.id, {
+    enabled: tipo === 'curso' && billingEnabled && (!eligeComision || !!comisionElegida),
+  });
+  const chargedMonths = admissionPreview.data?.installmentPeriods?.length ?? 0;
+  const lateEntryTotal = chargedMonths > 1 ? admissionPreview.data.amount : null;
+  const cuotaDelCurso = tipo === 'curso' ? (lateEntryTotal ?? pricing?.cuotaMensual) : null;
   const titularInicial = usuario ? `${usuario.nombre ?? ''} ${usuario.apellido ?? ''}`.trim() : '';
   const comprobante = useReceiptFields({
     initialAmount: moneyValue(cuotaDelCurso),
@@ -226,6 +232,12 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       setErroresDeComprobante({});
     },
   });
+  const suggestedTotal = moneyValue(cuotaDelCurso);
+  const [lastSuggestedTotal, setLastSuggestedTotal] = useState(suggestedTotal);
+  if (suggestedTotal !== lastSuggestedTotal) {
+    setLastSuggestedTotal(suggestedTotal);
+    comprobante.suggestAmount(suggestedTotal);
+  }
   const hoy = todayIsoDate();
 
   const solicitarCarrera = useSolicitarCarrera();
@@ -238,7 +250,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
       ? cohorteElegida?.ordenEnAnio === 2
         ? pricing?.matriculaCohorte2
         : pricing?.matriculaCohorte1
-      : pricing?.cuotaMensual;
+      : cuotaDelCurso;
 
   function camposDatosFaltantes() {
     const resultado = datosSchema.safeParse(datos);
@@ -279,7 +291,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
     };
     const faltantes = Object.keys(etiquetas).filter((campo) => errores[campo]).map((campo) => etiquetas[campo]);
     if (comprobante.fileError && !errores.file) faltantes.push('un comprobante válido');
-    if (!cuotaDelCurso?.currency) faltantes.push('el precio del curso');
+    if (!cuotaDelCurso?.currency) faltantes.push('el precio del curso (lo carga la Administración o la Dirección: consultá en Secretaría)');
     return faltantes;
   }
 
@@ -621,7 +633,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
             <div className="rounded-card bg-muted px-4 py-3">
               <div className="text-size-12 text-ink-faint">Monto a pagar</div>
               <div className="font-heading text-size-20 font-bold text-ink">{formatMoney(montoAPagar) || 'A definir'}</div>
-              <div className="mt-1 text-size-12 text-ink-faint">{tipo === 'carrera' ? 'Matrícula' : 'Primera cuota'}</div>
+              <div className="mt-1 text-size-12 text-ink-faint">{tipo === 'carrera' ? 'Matrícula' : chargedMonths > 1 ? `${chargedMonths} cuotas: los meses ya cursados y el mes en curso` : 'Primera cuota'}</div>
             </div>
           )}
           {tipo === 'curso' && sinLugar && (

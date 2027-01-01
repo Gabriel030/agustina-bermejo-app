@@ -17,6 +17,7 @@ import com.red_escuela.backend.identity.repository.RoleRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.red_escuela.backend.shared.audit.AuditAction;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -29,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +38,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -114,6 +117,50 @@ class CourseEditionEditingIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void directorClosesTheRegistrationOnceAndTheReasonIsAudited() throws Exception {
+        closeRegistration("SUBDIRECTOR", "{\"reason\":\"Cupo de docentes completo\"}").andExpect(status().isOk());
+
+        assertThat(cycle.isRegistrationOpenAt(LocalDateTime.now())).isFalse();
+        assertThat(entityManager.createQuery("select a.reason from AuditLogEntry a where a.entityId = :id and a.action = :action", String.class)
+                .setParameter("id", cycle.getId())
+                .setParameter("action", AuditAction.COURSE_REGISTRATION_CLOSED)
+                .getResultList()).containsExactly("Cupo de docentes completo");
+
+        closeRegistration("DIRECTOR", "{\"reason\":\"Otra vez\"}").andExpect(status().isConflict());
+    }
+
+    @Test
+    void preceptorCannotCloseTheRegistration() throws Exception {
+        closeRegistration("PRECEPTOR", "{\"reason\":\"x\"}").andExpect(status().isForbidden());
+
+        assertThat(cycle.getCoursePeriod().getRegistrationEnd()).isNull();
+    }
+
+    @Test
+    void closingTheRegistrationBeforeItOpensMovesTheOpeningBack() throws Exception {
+        cycle.setCoursePeriod(new CourseEditionPeriod(LocalDate.of(YEAR, 4, 1), LocalDate.of(YEAR, 8, 31),
+                LocalDateTime.of(YEAR, 1, 1, 0, 0), LocalDateTime.of(YEAR, 3, 1, 0, 0)));
+        entityManager.flush();
+
+        closeRegistration("DIRECTOR", "{\"reason\":\"x\"}").andExpect(status().isOk());
+
+        assertThat(cycle.getCoursePeriod().getRegistrationStart()).isEqualTo(cycle.getCoursePeriod().getRegistrationEnd());
+    }
+
+    @Test
+    void registrationOfADraftEditionCannotBeClosed() throws Exception {
+        cycle.setStatus(AcademicOfferingCycleStatus.DRAFT);
+        entityManager.flush();
+
+        closeRegistration("DIRECTOR", "{\"reason\":\"x\"}").andExpect(status().isConflict());
+    }
+
+    @Test
+    void closingTheRegistrationRequiresAReason() throws Exception {
+        closeRegistration("DIRECTOR", "{\"reason\":\" \"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
     void capacityCannotGoBelowTheOccupiedSeats() throws Exception {
         when(occupiedSeats.countOccupiedSeatsByEdition(anyCollection())).thenReturn(Map.of(cycle.getId(), 12L));
 
@@ -185,6 +232,13 @@ class CourseEditionEditingIT extends AbstractIntegrationTest {
 
     private ResultActions editSettings(String role, String body) throws Exception {
         return mockMvc.perform(put("/academic-offering-cycles/{id}/course-settings", cycle.getId())
+                .header("Authorization", "Bearer " + token(role))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
+    }
+
+    private ResultActions closeRegistration(String role, String body) throws Exception {
+        return mockMvc.perform(post("/academic-offering-cycles/{id}/close-registration", cycle.getId())
                 .header("Authorization", "Bearer " + token(role))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));

@@ -1,6 +1,5 @@
-import { DIRECTOR_ROLE, GRID_ROLES, grantedByRole, pluralize, roleLabel } from '@/features/permissions/lib/permissionGrid';
-
-export const ASSIGNABLE_ROLES = GRID_ROLES.filter((role) => role.id !== DIRECTOR_ROLE);
+import { grantedByRole, pluralize } from '@/features/permissions/lib/permissionGrid';
+import { roleLabel } from '@/lib/activeRole';
 
 export const ROLE_CHANGE_STEPS = [
   { key: 'choose', label: 'Cambios' },
@@ -15,7 +14,7 @@ export const TEACHING_KIND_LABELS = {
 
 export const staffFullName = (person) => `${person.apellido}, ${person.nombre}`;
 
-export const staffRolesLabel = (roles) => roles.map(roleLabel).join(', ');
+export const staffRolesLabel = (roles, labelOf = roleLabel) => roles.map((role) => labelOf(role)).join(', ');
 
 export const sameRoleSet = (left, right) => left.length === right.length && left.every((role) => right.includes(role));
 
@@ -25,9 +24,9 @@ export function peopleByRole(people) {
   return byRole;
 }
 
-export function buildRoleChangeRows({ fromRoles, toRoles, impact, grid }) {
+export function buildRoleChangeRows({ fromRoles, toRoles, impact, grid, labelOf = roleLabel }) {
   if (fromRoles.length > 1 || toRoles.length > 1) {
-    return [{ key: 'role', label: 'Roles', today: staffRolesLabel(fromRoles), next: staffRolesLabel(toRoles), difference: 'Cambia' }];
+    return [{ key: 'role', label: 'Roles', today: staffRolesLabel(fromRoles, labelOf), next: staffRolesLabel(toRoles, labelOf), difference: 'Cambia' }];
   }
   const granted = grantedByRole(grid);
   const gained = impact.gainedPermissions.length;
@@ -36,7 +35,7 @@ export function buildRoleChangeRows({ fromRoles, toRoles, impact, grid }) {
   const hasCurrentCount = currentCount !== undefined;
   const unchanged = gained === 0 && lost === 0;
   return [
-    { key: 'role', label: 'Rol', today: staffRolesLabel(fromRoles), next: roleLabel(toRoles[0]), difference: 'Cambia' },
+    { key: 'role', label: 'Rol', today: staffRolesLabel(fromRoles, labelOf), next: labelOf(toRoles[0]), difference: 'Cambia' },
     {
       key: 'permissions',
       label: 'Permisos',

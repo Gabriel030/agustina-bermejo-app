@@ -55,6 +55,12 @@ public class PriceChangeImpactCalculator {
         YearMonth month = YearMonth.from(effectiveFrom);
         return price.getProgramId() != null
                 ? payerCounter.countProgramEnrollmentsPayingMonthlyInstallments(price.getProgramId(), month)
+                : countPayingCourseEnrollments(price, month);
+    }
+
+    private long countPayingCourseEnrollments(Price price, YearMonth month) {
+        return price.getAcademicOfferingCycleId() != null
+                ? payerCounter.countCourseEditionEnrollmentsPayingMonthlyInstallments(price.getAcademicOfferingCycleId(), month)
                 : payerCounter.countCourseEnrollmentsPayingMonthlyInstallments(price.getCourseId(), month);
     }
 }

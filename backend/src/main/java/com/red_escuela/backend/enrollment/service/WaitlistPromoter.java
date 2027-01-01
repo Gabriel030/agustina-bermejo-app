@@ -49,9 +49,9 @@ public class WaitlistPromoter {
         for (WaitlistCandidate candidate : queue.findWaitingCandidates(queueId)) {
             WaitlistVerdict verdict = eligibility.evaluate(candidate);
             if (verdict.eligible()) {
-                queue.promote(candidate.enrollmentId());
+                boolean enrolled = queue.promote(candidate.enrollmentId());
                 auditTrail.record(new AuditRecord(AuditAction.WAITLIST_PROMOTED_AUTOMATICALLY, queue.auditEntityType(),
-                        candidate.enrollmentId(), "WAITLISTED", "ENROLLED", null));
+                        candidate.enrollmentId(), "WAITLISTED", enrolled ? "ENROLLED" : "WAITLISTED", null));
                 skippedByScheduleOverlap.forEach(skipped -> announcePausedEntry(queue, queueId, skipped));
                 return true;
             }

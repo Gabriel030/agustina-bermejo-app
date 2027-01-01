@@ -27,7 +27,7 @@ public interface WaitlistQueue {
 
     boolean isOpenForPromotion(Long queueId);
 
-    void promote(Long enrollmentId);
+    boolean promote(Long enrollmentId);
 
     Optional<WaitlistEntryOwner> findOwner(Long enrollmentId);
 

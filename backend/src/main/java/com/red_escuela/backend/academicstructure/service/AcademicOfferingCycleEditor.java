@@ -13,6 +13,7 @@ import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycl
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionRepository;
 import com.red_escuela.backend.academicstructure.repository.TermRepository;
+import com.red_escuela.backend.academicstructure.api.CourseEditionRemovalPort;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -27,12 +28,15 @@ public class AcademicOfferingCycleEditor {
     private final TermRepository termRepository;
     private final HolidayYearGuard holidayYearGuard;
     private final TermOfferingGuard termOfferingGuard;
+    private final List<CourseEditionRemovalPort> removalGuards;
 
     public AcademicOfferingCycleEditor(AcademicOfferingCycleRepository cycleRepository,
                                        SubjectSectionRepository subjectSectionRepository,
                                        CourseSubjectSectionRepository courseSectionRepository,
                                        TermRepository termRepository, HolidayYearGuard holidayYearGuard,
-                                       TermOfferingGuard termOfferingGuard) {
+                                       TermOfferingGuard termOfferingGuard,
+                                       List<CourseEditionRemovalPort> removalGuards) {
+        this.removalGuards = removalGuards;
         this.cycleRepository = cycleRepository;
         this.subjectSectionRepository = subjectSectionRepository;
         this.courseSectionRepository = courseSectionRepository;
@@ -62,6 +66,7 @@ public class AcademicOfferingCycleEditor {
     @Transactional
     public void delete(Long cycleId) {
         AcademicOfferingCycle cycle = lockDraftWithoutSections(cycleId);
+        removalGuards.forEach(guard -> guard.requireRemovableCourseEdition(cycle.getId()));
         cycleRepository.delete(cycle);
     }
 

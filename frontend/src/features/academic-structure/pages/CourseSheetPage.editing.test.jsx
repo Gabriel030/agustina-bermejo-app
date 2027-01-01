@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
@@ -169,6 +169,7 @@ describe('CourseSheetPage edition editing', () => {
     await openEditor();
 
     expect(await screen.findByText('Solo Dirección puede cambiar las fechas de una comisión aprobada.')).toBeInTheDocument();
+    expect(screen.getAllByText('Solo Dirección.')).toHaveLength(4);
     expect(screen.getByLabelText('Último día de cursada')).toBeDisabled();
     expect(screen.getByLabelText('Cupo')).not.toBeDisabled();
   });
@@ -191,5 +192,46 @@ describe('CourseSheetPage edition editing', () => {
 
     await screen.findByText('Cerrado');
     expect(screen.queryByRole('button', { name: 'Editar comisión' })).not.toBeInTheDocument();
+  });
+});
+
+async function openMoreActions(cycle, options) {
+  const requests = setup(cycle, options);
+  server.use(http.post(`${API}/academic-offering-cycles/3/close-registration`, async ({ request }) => {
+    requests.push({ body: await request.json() });
+    return HttpResponse.json(cycle);
+  }));
+  renderWithProviders(
+    <Routes>
+      <Route path="/:role/oferta-academica/cursos/:cursoId" element={<CourseSheetPage />} />
+    </Routes>,
+    { route: '/director/oferta-academica/cursos/10?comision=3' },
+  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Más' }));
+  return requests;
+}
+
+describe('CourseSheetPage edition actions', () => {
+  it('closes the registration only after the reason and the confirmation step', async () => {
+    const requests = await openMoreActions(anEdition());
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Cerrar inscripción' }));
+
+    expect(screen.getByRole('button', { name: 'Revisar' })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText('Motivo'), 'Sin docentes');
+    await userEvent.click(screen.getByRole('button', { name: 'Revisar' }));
+    expect(requests).toEqual([]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar inscripción' }));
+
+    await waitFor(() => expect(requests).toEqual([{ body: { reason: 'Sin docentes' } }]));
+  });
+
+  it('says who can close the registration when the permission is missing', async () => {
+    await openMoreActions(anEdition(), { permissions: ['academicstructure.manage_offering_cycle'] });
+
+    const item = screen.getByRole('menuitem', { name: /Cerrar inscripción/ });
+
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    expect(item).toHaveTextContent('La cierra Dirección o Subdirección.');
   });
 });

@@ -1,3 +1,4 @@
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { Card } from '@/components/Card';
 import { ChoiceChip } from '@/components/ChoiceChip';
 import { Notice } from '@/components/Notice';
@@ -13,7 +14,7 @@ import {
   CAMPAIGN_WITHOUT_RECIPIENTS_TEXT,
   ENROLLMENT_STATUS_LABELS,
   EXCLUSION_REASON_LABELS,
-  STAFF_ROLE_LABELS,
+  staffAudienceOptions,
 } from '../lib/broadcastWizard';
 import { useState } from 'react';
 
@@ -22,6 +23,7 @@ function toggled(values, key) {
 }
 
 export function AudienceStep({ state, onCriteria, catalogKeys, preview, previewState, campaignWithoutRecipients }) {
+  const { customRoles } = useRoleCatalog();
   const { criteria } = state;
   const [reasonFilter, setReasonFilter] = useState(null);
   const { data: programs = [] } = usePrograms('ACTIVE');
@@ -75,7 +77,7 @@ export function AudienceStep({ state, onCriteria, catalogKeys, preview, previewS
           <div className="flex flex-col gap-1.5">
             <span className="text-size-13 font-semibold text-ink">Personal</span>
             <div role="group" aria-label="Personal" className="flex flex-wrap gap-2">
-              {Object.entries(STAFF_ROLE_LABELS).map(([key, label]) => (
+              {staffAudienceOptions(customRoles).map(([key, label]) => (
                 <ChoiceChip key={key} selected={criteria.staffRoles.includes(key)} onClick={() => onCriteria({ staffRoles: toggled(criteria.staffRoles, key) })}>
                   {label}
                 </ChoiceChip>

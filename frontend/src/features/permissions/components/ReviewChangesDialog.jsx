@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { AffectedPeopleNotice } from '@/features/permissions/components/AffectedPeopleNotice';
-import { MAX_REASON_LENGTH, MIN_REASON_LENGTH, describeChangeCount, roleLabel } from '@/features/permissions/lib/permissionGrid';
+import { MAX_REASON_LENGTH, MIN_REASON_LENGTH, describeChangeCount } from '@/features/permissions/lib/permissionGrid';
 import { Notice } from '@/components/Notice';
+import { useRoleLabel } from '@/features/permissions/lib/roleCatalog';
 
 function ChangeEffect({ change }) {
   return (
@@ -23,6 +24,7 @@ function ChangeEffect({ change }) {
 
 function ChangesTable({ changes, catalogIndex }) {
   const isCompactViewport = useMediaQuery('(max-width: 767px)');
+  const roleLabel = useRoleLabel();
   if (isCompactViewport) {
     return (
       <ul className="flex flex-col gap-2.5 text-size-13">
@@ -70,7 +72,7 @@ function ChangesTable({ changes, catalogIndex }) {
   );
 }
 
-export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, peopleByRole, saving, error, onConfirm }) {
+export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, peopleByRole, redundantExtensionCount = 0, saving, error, onConfirm }) {
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
   const [sensitiveAcknowledged, setSensitiveAcknowledged] = useState(false);
@@ -108,6 +110,13 @@ export function ReviewChangesDialog({ open, onClose, changes, catalogIndex, peop
           {changedRoles.map((roleId) => (
             <AffectedPeopleNotice key={roleId} roleId={roleId} people={peopleByRole.get(roleId) ?? []} />
           ))}
+          {redundantExtensionCount > 0 && (
+            <Notice tone="warning" role="status">
+              {redundantExtensionCount === 1
+                ? 'Al guardar se archiva 1 permiso propio de una persona, porque deja de tener efecto.'
+                : `Al guardar se archivan ${redundantExtensionCount} permisos propios de personas, porque dejan de tener efecto.`}
+            </Notice>
+          )}
           <div className="flex flex-col gap-1.5">
             <div className="flex justify-between gap-2 text-size-13 font-bold text-ink">
               <label htmlFor="permission-change-reason">{hasSensitive ? 'Motivo del cambio (obligatorio)' : 'Motivo del cambio'}</label>

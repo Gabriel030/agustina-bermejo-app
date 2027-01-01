@@ -1,5 +1,8 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.entity.Course;
+import com.red_escuela.backend.academicstructure.api.CourseEditionDatesView;
+import com.red_escuela.backend.enrollment.exception.CourseEditionNotAvailableException;
 import com.red_escuela.backend.shared.module.BillingMode;
 import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
@@ -14,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.Optional;
 
 @Service
@@ -33,16 +37,31 @@ public class CourseAdmissionPreviewService {
     }
 
     @Transactional(readOnly = true)
-    public CourseAdmissionPreviewResponse previewAdmissionCharge(Long studentId, Long courseId) {
-        Long existingCourseId = courseCatalogFinder.findCourseEntity(courseId).getId();
-        Optional<CourseEditionStartView> edition = courseCatalogFinder.findEarliestOpenEdition(existingCourseId, LocalDateTime.now(clock));
+    public CourseAdmissionPreviewResponse previewAdmissionCharge(Long studentId, Long courseId, Long academicOfferingCycleId) {
+        Course course = courseCatalogFinder.findCourseEntity(courseId);
+        Long existingCourseId = course.getId();
+        Optional<CourseEditionStartView> edition = chosenEditionOf(existingCourseId, academicOfferingCycleId);
         CourseAdmissionChargePreview preview = chargePreviewer.previewCourseAdmissionCharge(studentId, existingCourseId,
-                edition.map(CourseEditionStartView::editionId).orElse(null), edition.map(CourseEditionStartView::startDate).orElse(null));
+                edition.map(CourseEditionStartView::editionId).orElse(null), edition.map(CourseEditionStartView::startDate).orElse(null),
+                course.getDurationMonths());
         return switch (preview.outcome()) {
             case CHARGEABLE -> new CourseAdmissionPreviewResponse(existingCourseId,
-                    billingMode.currentMode() == BillingMode.FULL && !preview.amount().isZero(), preview.amount());
+                    billingMode.currentMode() == BillingMode.FULL && !preview.amount().isZero(), preview.amount(),
+                    preview.installmentPeriods().stream().map(YearMonth::toString).toList());
             case ALREADY_CHARGED -> throw new CourseAdmissionAlreadyChargedException(studentId, existingCourseId);
             case REJECTED -> throw new CourseAdmissionChargeRejectedException(preview.denials());
         };
+    }
+
+    private Optional<CourseEditionStartView> chosenEditionOf(Long courseId, Long academicOfferingCycleId) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (academicOfferingCycleId == null) {
+            return courseCatalogFinder.findEarliestOpenEdition(courseId, now);
+        }
+        if (courseCatalogFinder.findApprovedEditions(courseId, now).stream().noneMatch(edition -> edition.id().equals(academicOfferingCycleId))) {
+            throw new CourseEditionNotAvailableException(courseId, academicOfferingCycleId);
+        }
+        return Optional.of(new CourseEditionStartView(academicOfferingCycleId,
+                courseCatalogFinder.findEditionDates(academicOfferingCycleId).map(CourseEditionDatesView::startDate).orElse(null)));
     }
 }

@@ -1,11 +1,11 @@
 import { ChevronRight, Users } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { roleLabel } from '@/features/permissions/lib/permissionGrid';
 import { staffFullName } from '@/features/permissions/lib/roleChange';
+import { useRoleLabel } from '@/features/permissions/lib/roleCatalog';
 
 export function AffectedPeopleNotice({ roleId, people }) {
   const count = people.length;
-  const roleName = roleLabel(roleId);
+  const roleName = useRoleLabel()(roleId);
   const headline = count === 1 ? `Este cambio afecta a la persona con rol ${roleName}` : `Este cambio afecta a las ${count} personas con rol ${roleName}`;
   return (
     <section aria-label={`Personas afectadas: ${roleName}`} className="flex flex-col gap-2 rounded-control bg-accent-soft px-3.5 py-3 text-size-13 text-ink">

@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.usecase.cycle;
 
+import com.red_escuela.backend.academicstructure.api.TermPeriodView;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.dto.CycleSectionResponse;
@@ -293,8 +294,8 @@ class CycleSubmissionAndApprovalServicesTest {
 
         approveService().approve(CYCLE_ID, null);
 
-        verify(conflictChecker).checkClassroomAvailability(term, 3L, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 10L);
-        verify(conflictChecker).checkClassroomAvailability(term, 4L, DayOfWeek.TUESDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 11L);
+        verify(conflictChecker).checkClassroomAvailability(period(), 3L, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 10L);
+        verify(conflictChecker).checkClassroomAvailability(period(), 4L, DayOfWeek.TUESDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 11L);
         assertThat(subjectSection.getStatus()).isEqualTo(StatusType.ACTIVE);
         assertThat(courseSection.getStatus()).isEqualTo(StatusType.ACTIVE);
         verify(subjectSectionRepository).save(subjectSection);
@@ -314,7 +315,7 @@ class CycleSubmissionAndApprovalServicesTest {
         when(subjectSectionRepository.findByAcademicOfferingCycleId(CYCLE_ID)).thenReturn(List.of(subjectSection));
         when(slotRepository.findBySubjectSectionId(1L)).thenReturn(List.of(subjectSlot));
         doThrow(new IllegalStateException("occupied")).when(conflictChecker)
-                .checkClassroomAvailability(term, 3L, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 10L);
+                .checkClassroomAvailability(period(), 3L, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 10L);
 
         assertThatThrownBy(() -> approveService().approve(CYCLE_ID, null)).isInstanceOf(IllegalStateException.class);
 
@@ -334,7 +335,7 @@ class CycleSubmissionAndApprovalServicesTest {
         when(courseSectionRepository.findByAcademicOfferingCycleId(CYCLE_ID)).thenReturn(List.of(courseSection));
         when(slotRepository.findByCourseSectionId(2L)).thenReturn(List.of(courseSlot));
         doThrow(new IllegalStateException("occupied")).when(conflictChecker)
-                .checkClassroomAvailability(term, 4L, DayOfWeek.TUESDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 11L);
+                .checkClassroomAvailability(period(), 4L, DayOfWeek.TUESDAY, LocalTime.of(8, 0), LocalTime.of(10, 0), 11L);
 
         assertThatThrownBy(() -> approveService().approve(CYCLE_ID, null)).isInstanceOf(IllegalStateException.class);
 
@@ -479,5 +480,9 @@ class CycleSubmissionAndApprovalServicesTest {
 
         verify(cycleRepository, never()).save(any());
         verify(eventPublisher, never()).publishEvent(any(Object.class));
+    }
+
+    private TermPeriodView period() {
+        return new TermPeriodView(term.getId(), term.getStartDate(), term.getEndDate());
     }
 }

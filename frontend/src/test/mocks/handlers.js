@@ -47,7 +47,7 @@ import { accountStatementHandlers } from '@/test/mocks/accountStatementHandlers'
 import { recipientsPageResponse } from '@/test/mocks/announcementRecipientsHandler';
 
 import { staffMember, staffRoleChangeImpact } from '@/test/fixtures/staffRoleChange';
-import { permissionCatalog, permissionGrid } from '@/test/fixtures/permissions';
+import { customRole, permissionCatalog, permissionGrid, roleCatalog } from '@/test/fixtures/permissions';
 import { gradingRuleSetHandlers } from '@/test/mocks/gradingRuleSetHandlers';
 import { syllabusHandlers } from '@/test/mocks/syllabusHandlers';
 
@@ -833,6 +833,14 @@ export const handlers = [
     ),
   ),
   http.post(`${API}/me/program-enrollment-applications/:id/documents`, () => new HttpResponse(null, { status: 201 })),
+  http.get(`${API}/me/course-enrollment-preview`, ({ request }) =>
+    HttpResponse.json({
+      courseId: Number(new URL(request.url).searchParams.get('courseId')),
+      requiresPayment: false,
+      amount: { amount: '0', currency: 'ARS' },
+      installmentPeriods: [],
+    }),
+  ),
   http.get(`${API}/me/course-enrollment-applications`, () => HttpResponse.json([])),
   http.post(`${API}/me/course-enrollments`, () =>
     HttpResponse.json({ id: 1, paymentStatus: 'PENDING_REVIEW' }, { status: 201 }),
@@ -1019,8 +1027,24 @@ export const handlers = [
   http.post(`${API}/course-sections/:id/modification-request/preview`, () => HttpResponse.json({ conflicts: [] })),
   http.post(`${API}/course-sections/:id/modification-request/approve`, () => new HttpResponse(null, { status: 204 })),
   http.post(`${API}/course-sections/:id/modification-request/reject`, () => new HttpResponse(null, { status: 204 })),
+  http.get(`${API}/staff/:id/permissions`, ({ request }) =>
+    HttpResponse.json({ role: new URL(request.url).searchParams.get('role') ?? '', permissions: [] }),
+  ),
+  http.post(`${API}/staff/:id/permissions`, async ({ request }) => {
+    const { role = '', permission = '', effect = 'ADDED', reason = '', expiresAt } = await request.json().catch(() => ({}));
+    return HttpResponse.json(
+      { id: 1, role, permission, effect, reason, grantedBy: 1, grantedAt: '2027-01-01T10:00:00', expiresAt: expiresAt ?? '2027-12-31T23:59:59' },
+      { status: 201 },
+    );
+  }),
+  http.delete(`${API}/staff/:id/permissions/:extensionId`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/staff/:id/permissions/restore`, () => HttpResponse.json({ restoredCount: 0 })),
   http.get(`${API}/permissions/catalog`, () => HttpResponse.json(permissionCatalog())),
-  http.get(`${API}/roles`, () => HttpResponse.json(contractObject('/roles', { roles: [] }))),
+  http.get(`${API}/roles`, () => HttpResponse.json(roleCatalog())),
+  http.post(`${API}/roles`, () => HttpResponse.json(customRole(), { status: 201 })),
+  http.patch(`${API}/roles/:code`, () => HttpResponse.json(customRole())),
+  http.delete(`${API}/roles/:code`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${API}/roles/:code/restore-base`, () => HttpResponse.json(customRole())),
   http.get(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.put(`${API}/permissions/grid`, () => HttpResponse.json(permissionGrid())),
   http.get(`${API}/me/certificate-exceptions`, () => new HttpResponse(null, { status: 204 })),

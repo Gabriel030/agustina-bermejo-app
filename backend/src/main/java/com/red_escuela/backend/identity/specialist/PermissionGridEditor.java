@@ -15,11 +15,8 @@ import com.red_escuela.backend.identity.exception.UnknownPermissionCodeException
 import com.red_escuela.backend.identity.exception.UnknownPermissionRoleException;
 import com.red_escuela.backend.identity.repository.PermissionRepository;
 import com.red_escuela.backend.identity.repository.RolePermissionRepository;
-import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.HashSet;
 import java.util.List;
@@ -35,16 +32,19 @@ public class PermissionGridEditor {
     private final PermissionRepository permissionRepository;
     private final RolePermissionRepository rolePermissionRepository;
     private final IdentityAuditRecorder auditRecorder;
-    private final PermissionSnapshotCache snapshotCache;
+    private final PermissionSnapshotInvalidator snapshotInvalidator;
+    private final PersonPermissionExtensionReconciler extensionReconciler;
 
     public PermissionGridEditor(PermissionGridRoles gridRoles, PermissionRepository permissionRepository,
                                 RolePermissionRepository rolePermissionRepository,
-                                IdentityAuditRecorder auditRecorder, PermissionSnapshotCache snapshotCache) {
+                                IdentityAuditRecorder auditRecorder, PermissionSnapshotInvalidator snapshotInvalidator,
+                                PersonPermissionExtensionReconciler extensionReconciler) {
         this.gridRoles = gridRoles;
         this.permissionRepository = permissionRepository;
         this.rolePermissionRepository = rolePermissionRepository;
         this.auditRecorder = auditRecorder;
-        this.snapshotCache = snapshotCache;
+        this.snapshotInvalidator = snapshotInvalidator;
+        this.extensionReconciler = extensionReconciler;
     }
 
     @Transactional
@@ -54,11 +54,30 @@ public class PermissionGridEditor {
         }
         Map<String, Permission> permissionByCode = permissionRepository.findAll().stream()
                 .collect(Collectors.toMap(Permission::getCode, Function.identity()));
-        validate(request.changes(), gridRoles.byName(), permissionByCode, Boolean.TRUE.equals(request.sensitiveConfirmed()));
+        Map<String, Role> rolesByName = gridRoles.byName();
+        validate(request.changes(), rolesByName, permissionByCode, Boolean.TRUE.equals(request.sensitiveConfirmed()));
         for (PermissionGridChange change : request.changes()) {
             applyChange(change, permissionByCode.get(change.permissionCode()), request.reason());
         }
-        invalidateSnapshotAfterCommit();
+        reconcileExtensions(request.changes(), rolesByName, permissionByCode);
+        snapshotInvalidator.invalidateAfterCommit();
+    }
+
+    private void reconcileExtensions(List<PermissionGridChange> changes, Map<String, Role> rolesByName,
+                                     Map<String, Permission> permissionByCode) {
+        changes.stream().collect(Collectors.groupingBy(PermissionGridChange::role))
+                .forEach((roleName, roleChanges) -> extensionReconciler.archiveRedundantExtensions(
+                        rolesByName.get(roleName),
+                        permissionIdsWhereGranted(roleChanges, true, permissionByCode),
+                        permissionIdsWhereGranted(roleChanges, false, permissionByCode)));
+    }
+
+    private List<Long> permissionIdsWhereGranted(List<PermissionGridChange> changes, boolean granted,
+                                                 Map<String, Permission> permissionByCode) {
+        return changes.stream()
+                .filter(change -> change.granted() == granted)
+                .map(change -> permissionByCode.get(change.permissionCode()).getId())
+                .toList();
     }
 
     private void validate(List<PermissionGridChange> changes, Map<String, Role> rolesByName,
@@ -109,18 +128,5 @@ public class PermissionGridEditor {
         } else {
             auditRecorder.recordPermissionGridChanged(permission.getId(), role, granted, reason);
         }
-    }
-
-    private void invalidateSnapshotAfterCommit() {
-        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-            snapshotCache.invalidate();
-            return;
-        }
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                snapshotCache.invalidate();
-            }
-        });
     }
 }

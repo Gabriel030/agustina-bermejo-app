@@ -1,10 +1,11 @@
 import { foreignStaffRoutesFor, roleRoutesFor, ROLE_ROUTES } from '@/routes/featureRoutes';
+import { isCustomStaffRoleBase } from '@/lib/appPaths';
 import { HELD_STAFF_SCREENS } from '@/routes/staffScreenHolds';
 
 const codesOf = (route) => route.anyOf ?? (route.permission ? [route.permission] : []);
 
 export function needsPermissions(role) {
-  return roleRoutesFor(role).some((route) => !route.public);
+  return isCustomStaffRoleBase(role) || roleRoutesFor(role).some((route) => !route.public);
 }
 
 export function grantingCodesOf(role, route) {
@@ -29,4 +30,8 @@ export function isScreenGranted(role, slug, permissionCodes) {
 
 export function allScreenPermissionCodes() {
   return [...new Set(ROLE_ROUTES.flatMap(codesOf))].sort();
+}
+
+export function screensGrantedBy(permissionCodes) {
+  return [...new Set(ROLE_ROUTES.filter((route) => codesOf(route).some((code) => permissionCodes?.has(code))).map((route) => route.path))];
 }

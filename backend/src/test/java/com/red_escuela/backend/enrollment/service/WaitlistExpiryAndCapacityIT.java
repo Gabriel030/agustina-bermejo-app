@@ -1,5 +1,11 @@
 package com.red_escuela.backend.enrollment.service;
 
+import java.util.List;
+import java.time.LocalDate;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentEndView;
+import com.red_escuela.backend.enrollment.api.CourseEnrollmentFinder;
+import com.red_escuela.backend.enrollment.api.EnrollmentLifecycleFinder;
+import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
 import com.red_escuela.backend.shared.scheduling.ScheduledJobItemCounter;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.red_escuela.backend.academicstructure.CycleTestFixtures;
@@ -73,6 +79,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
     @MockitoBean
     private WaitlistCandidateEligibility eligibility;
 
+    @Autowired private CourseSeatHolds seatHolds;
     @Autowired
     private EntityManager entityManager;
     @Autowired
@@ -87,6 +94,14 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
     private CourseCatalogFinder courseCatalogFinder;
     @Autowired
     private CourseWaitlistExpiration courseWaitlistExpiration;
+    @Autowired
+    private CourseEnrollmentRepository courseEnrollmentRepository;
+    @Autowired
+    private CourseWaitlistQueue courseWaitlistQueue;
+    @Autowired
+    private EnrollmentLifecycleFinder enrollmentLifecycleFinder;
+    @Autowired
+    private CourseEnrollmentFinder courseEnrollmentFinder;
     @Autowired
     private ApplicationEvents applicationEvents;
     @Autowired
@@ -203,6 +218,51 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void courseWaitlistDeadlineCountsFromTheEditionStartAndNotFromTheCourseTerm() {
+        Course course = course(2072, 1);
+        course.setWaitlistDeadlineOffsetDays(1);
+        course.getTerm().setStartDate(NOW.minusDays(60));
+        CourseEnrollment waiting = courseEnrollment(course, EnrollmentStatus.WAITLISTED, NOW.minusDays(10), null);
+        setEditionPeriod(waiting, NOW.toLocalDate().plusDays(1), NOW.toLocalDate().plusDays(40));
+
+        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry()), seatHolds, courseEnrollmentRepository).expireWaitlists();
+
+        assertThat(waiting.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
+        assertThat(courseWaitlistQueue.findQueues(waiting.getAcademicOfferingCycleId(), null))
+                .extracting(WaitlistQueueSnapshot::nextExpiry).containsExactly(NOW.toLocalDate().plusDays(2));
+        assertThat(reminder.findCourseEnrollmentIdsToRemind(NOW.toLocalDate())).contains(waiting.getId());
+
+        reminder.remindCourseEnrollment(waiting.getId(), NOW);
+
+        assertThat(applicationEvents.stream(WaitlistExpiryReminderEvent.class)
+                .filter(event -> event.enrollmentId().equals(waiting.getId()))
+                .map(WaitlistExpiryReminderEvent::closesOn)).containsExactly(NOW.toLocalDate().plusDays(2));
+    }
+
+    @Test
+    void courseEnrollmentEndsWithItsEditionAndNotWithTheCourseTerm() {
+        Course course = course(2073, 1);
+        course.getTerm().setEndDate(NOW.plusYears(30));
+        CourseEnrollment enrollment = courseEnrollment(course, EnrollmentStatus.ENROLLED, NOW.minusDays(10), null);
+        LocalDate editionEnd = NOW.toLocalDate().plusDays(20);
+        setEditionPeriod(enrollment, NOW.toLocalDate().minusDays(20), editionEnd);
+
+        assertThat(enrollmentLifecycleFinder.findCourseEnrollmentEndDate(enrollment.getId())).contains(editionEnd);
+        assertThat(courseEnrollmentFinder.findEndViewsByIds(List.of(enrollment.getId())))
+                .extracting(CourseEnrollmentEndView::courseEndDate).containsExactly(editionEnd);
+    }
+
+    private void setEditionPeriod(CourseEnrollment enrollment, LocalDate start, LocalDate end) {
+        entityManager.flush();
+        entityManager.createNativeQuery("update academic_offering_cycle set start_date = :start, end_date = :end where id = :id")
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .setParameter("id", enrollment.getAcademicOfferingCycleId())
+                .executeUpdate();
+        entityManager.refresh(entityManager.find(AcademicOfferingCycle.class, enrollment.getAcademicOfferingCycleId()));
+    }
+
+    @Test
     void expiryClosesAllThreeQueues() {
         SubjectSectionEnrollment programWaiting = programWaiting(2067, NOW.minusDays(1));
         Course course = course(2068, 1);
@@ -218,7 +278,7 @@ class WaitlistExpiryAndCapacityIT extends AbstractIntegrationTest {
         CourseSubjectSectionEnrollment moduleEnrolled = moduleEnrollment(moduleSection(moduleCourse), parent, EnrollmentStatus.ENROLLED);
         entityManager.flush();
 
-        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireWaitlists();
+        new CourseEnrollmentWaitlistExpiryJob(courseCatalogFinder, courseWaitlistExpiration, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry()), seatHolds, courseEnrollmentRepository).expireWaitlists();
         new WaitlistExpiryJob(sectionExpiration, reminder, FIXED_CLOCK, new ScheduledJobItemCounter(new SimpleMeterRegistry())).expireSectionWaitlists();
         entityManager.flush();
         entityManager.clear();

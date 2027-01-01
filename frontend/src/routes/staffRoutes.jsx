@@ -3,9 +3,9 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { readLastRole, readTabRole, writeTabRole } from '@/lib/activeRole';
-import { STAFF_ROLE_BASES, unprefixedStaffPath } from '@/lib/appPaths';
+import { isStaffRoleBase, unprefixedStaffPath } from '@/lib/appPaths';
 import { RoleRemovedRedirect } from '@/routes/ProtectedRoute';
-import { ROLE_CONFIG } from '@/routes/roleConfig';
+import { roleConfigFor } from '@/routes/roleConfig';
 
 export function LegacyStaffRedirect({ roleBase }) {
   const { pathname, search, hash, state } = useLocation();
@@ -29,7 +29,7 @@ export function StaffShell() {
     return <RoleRemovedRedirect userId={usuario.id} removedRole={tabRole} roles={roles} />;
   }
 
-  if (!STAFF_ROLE_BASES.includes(roleBase)) return <Navigate to="/no-autorizado" replace />;
+  if (!isStaffRoleBase(roleBase)) return <Navigate to="/no-autorizado" replace />;
 
-  return createElement(ROLE_CONFIG[roleBase].Layout);
+  return createElement(roleConfigFor(roleBase).Layout);
 }

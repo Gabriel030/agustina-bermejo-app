@@ -1,3 +1,4 @@
+import { MAX_CHANGES_PER_CALL, chunkChanges, countExtensionsMadeRedundant } from './permissionGrid';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -44,5 +45,29 @@ describe('moduleLabel', () => {
 
   it('capitalizes an unknown module as a fallback', () => {
     expect(moduleLabel('some_module')).toBe('Some module');
+  });
+});
+
+describe('chunkChanges', () => {
+  it('splits more than 200 changes into ordered chunks', () => {
+    const changes = Array.from({ length: 201 }, (_, index) => index);
+
+    const chunks = chunkChanges(changes);
+
+    expect(chunks.map((chunk) => chunk.length)).toEqual([MAX_CHANGES_PER_CALL, 1]);
+    expect(chunks.flat()).toEqual(changes);
+  });
+});
+
+describe('countExtensionsMadeRedundant', () => {
+  it('addsOnlyThePeopleOfTheChangedCells', () => {
+    const grid = {
+      roles: [
+        { role: 'PRECEPTOR', extensionCounts: [{ permissionCode: 'a.read', personCount: 2 }, { permissionCode: 'a.write', personCount: 5 }] },
+        { role: 'DOCENTE', extensionCounts: [{ permissionCode: 'a.read', personCount: 7 }] },
+      ],
+    };
+
+    expect(countExtensionsMadeRedundant(grid, [{ role: 'PRECEPTOR', permissionCode: 'a.read', granted: true }])).toBe(2);
   });
 });

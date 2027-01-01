@@ -1,5 +1,6 @@
 import { StatusPill } from '@/components/StatusPill';
 import { Card } from '@/components/Card';
+import { RoleName } from '@/components/RoleName';
 import { HELP_ROLE_LABELS } from '@/features/help/lib/helpTasks';
 import { HelpMarkdown } from '@/features/help/components/HelpMarkdown';
 
@@ -11,7 +12,7 @@ export function HelpTaskArticle({ task, headingRef }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusPill tone="accent">{task.sectionLabel}</StatusPill>
           {task.roles.map((role) => (
-            <StatusPill key={role}>{HELP_ROLE_LABELS[role] ?? role}</StatusPill>
+            <StatusPill key={role}>{HELP_ROLE_LABELS[role] ?? <RoleName code={role.toUpperCase()} />}</StatusPill>
           ))}
           {task.status !== 'publicado' && <StatusPill tone="warning">Borrador</StatusPill>}
         </div>

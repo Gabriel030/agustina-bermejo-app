@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 
 @Primary
 @Component
@@ -30,6 +32,29 @@ public class BillingCourseAdmissionInvoiceAdapter implements CourseAdmissionInvo
             return NO_INVOICE;
         }
         return issuer.issueCourseAdmissionInvoice(studentId, courseId, academicOfferingCycleId, courseStart);
+    }
+
+    @Override
+    public List<CourseAdmissionInvoiceView> issueCourseAdmissionInvoices(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart,
+                                                                         Integer durationMonths) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
+            return List.of();
+        }
+        return issuer.issueCourseAdmissionInvoices(studentId, courseId, academicOfferingCycleId, courseStart, durationMonths);
+    }
+
+    @Override
+    public List<CourseAdmissionInvoiceView> issueOrReuseCourseAdmissionInvoices(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart,
+                                                                                Integer durationMonths) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
+            return List.of();
+        }
+        return issuer.issueOrReuseCourseAdmissionInvoices(studentId, courseId, academicOfferingCycleId, courseStart, durationMonths);
+    }
+
+    @Override
+    public boolean areCourseAdmissionInvoicesSettled(Collection<Long> invoiceIds) {
+        return issuer.areCourseAdmissionInvoicesSettled(invoiceIds);
     }
 
     @Override

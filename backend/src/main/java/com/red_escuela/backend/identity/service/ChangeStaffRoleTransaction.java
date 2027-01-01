@@ -3,6 +3,7 @@ package com.red_escuela.backend.identity.service;
 import java.util.List;
 import java.util.Comparator;
 import com.red_escuela.backend.identity.dto.ChangeStaffRoleRequest;
+import com.red_escuela.backend.identity.specialist.PersonPermissionArchiver;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.identity.entity.Role;
 import com.red_escuela.backend.identity.exception.DirectorRoleNotChangeableException;
@@ -13,6 +14,7 @@ import com.red_escuela.backend.identity.exception.StaffRoleUnchangedException;
 import com.red_escuela.backend.identity.repository.PersonRepository;
 import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.identity.specialist.IdentityAuditRecorder;
+import com.red_escuela.backend.identity.specialist.RoleGrantCeilingPolicy;
 import com.red_escuela.backend.identity.specialist.SessionRevoker;
 import com.red_escuela.backend.identity.specialist.StaffInstructorProfileCreator;
 import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
@@ -23,7 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class ChangeStaffRoleTransaction {
     private static final String DIRECTOR_ROLE = "DIRECTOR";
 
+    private final PersonPermissionArchiver personPermissionArchiver;
     private final PersonRepository personRepository;
+    private final RoleGrantCeilingPolicy roleGrantCeilingPolicy;
     private final RoleRepository roleRepository;
     private final StaffRoleAssignmentPolicy staffRoleAssignmentPolicy;
     private final SessionRevoker sessionRevoker;
@@ -35,7 +39,11 @@ public class ChangeStaffRoleTransaction {
                                       StaffRoleAssignmentPolicy staffRoleAssignmentPolicy,
                                       SessionRevoker sessionRevoker, IdentityAuditRecorder identityAuditRecorder,
                                       StaffInstructorProfileCreator staffInstructorProfileCreator,
-                                      StaffTeachingAssignmentsReader staffTeachingAssignmentsReader) {
+                                      StaffTeachingAssignmentsReader staffTeachingAssignmentsReader,
+            PersonPermissionArchiver personPermissionArchiver,
+            RoleGrantCeilingPolicy roleGrantCeilingPolicy) {
+        this.roleGrantCeilingPolicy = roleGrantCeilingPolicy;
+        this.personPermissionArchiver = personPermissionArchiver;
         this.staffTeachingAssignmentsReader = staffTeachingAssignmentsReader;
         this.staffInstructorProfileCreator = staffInstructorProfileCreator;
         this.personRepository = personRepository;
@@ -66,13 +74,17 @@ public class ChangeStaffRoleTransaction {
         if (added.isEmpty() && removed.isEmpty()) {
             throw new StaffRoleUnchangedException(String.join(", ", requestedNames));
         }
+        roleGrantCeilingPolicy.requireRoleAssignmentPermission(String.join(", ", requestedNames));
         added.forEach(role -> staffRoleAssignmentPolicy.requireManagedRole(role.getName()));
+        added.forEach(roleGrantCeilingPolicy::requireWithinActorPermissions);
         removed.forEach(role -> staffRoleAssignmentPolicy.requireManagedRole(role.getName()));
         requireNoActiveTeachingAssignments(person, previous, requested);
         List<String> removedNames = removed.stream().map(Role::getName).toList();
         person.getRoles().removeIf(current -> removedNames.contains(current.getName()));
         person.getRoles().addAll(added);
         personRepository.save(person);
+        personPermissionArchiver.archiveForRoles(personId, removed.stream().map(Role::getId).toList(),
+                "Se quitó el rol a la persona");
         if (added.stream().anyMatch(Role::isTeaches)) {
             staffInstructorProfileCreator.createInstructorProfileFor(person);
         }

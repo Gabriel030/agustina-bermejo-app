@@ -1,11 +1,16 @@
+import { isCustomRole } from '@/lib/activeRole';
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Notice } from '@/components/Notice';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { PersonPermissionsTab } from '@/features/identity/components/PersonPermissionsTab';
 import { Skeleton } from '@/components/Skeleton';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { StatusPill } from '@/components/StatusPill';
@@ -62,6 +67,7 @@ export function LegajoPersonal() {
   const [pendingEmail, setPendingEmail] = useState(null);
   const [resetBlocked, setResetBlocked] = useState(false);
 
+  const { labelOf } = useRoleCatalog({ enabled: Boolean(legajo?.roles.some(isCustomRole)) });
   const puedeAccionar = !!legajo && canManageStaffRoles(usuario?.roles, legajo.roles);
 
   const withdrawMutation = useWithdrawPersonal(id);
@@ -70,6 +76,11 @@ export function LegajoPersonal() {
   const editarMutation = useEditarPersonal(id);
 
   const invitation = awaitsInvitation(legajo);
+  const { permissionCodes } = useMyPermissions();
+  const canReadPermissions = Boolean(permissionCodes?.has('identity.read_person_permissions'));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = canReadPermissions && searchParams.get('tab') === 'permisos' ? 'permisos' : 'datos';
+  const selectTab = (tab) => setSearchParams(tab === 'permisos' ? { tab } : {}, { replace: true });
   const permissionsPath = usuario?.roles?.includes('DIRECTOR') ? '/permisos' : null;
   const badge = legajo ? ESTADO_BADGE[legajo.status] : null;
   const nombre = legajo ? `${legajo.apellido}, ${legajo.nombre}` : '';
@@ -84,7 +95,7 @@ export function LegajoPersonal() {
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span>
-              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? role).join(' · ')} · DNI {legajo.dni}
+              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? labelOf(role)).join(' · ')} · DNI {legajo.dni}
             </span>
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
             {legajo.status === 'ACTIVE' && <AccountStatusPill status={legajo.accountStatus} />}
@@ -109,7 +120,14 @@ export function LegajoPersonal() {
         ) : undefined
       }
     >
-      <div className="flex flex-col gap-4">
+      <Tabs value={activeTab} onValueChange={selectTab} className="flex flex-col gap-4">
+        {canReadPermissions && isReady && (
+          <TabsList variant="line" aria-label="Secciones del legajo">
+            <TabsTrigger value="datos">Datos</TabsTrigger>
+            <TabsTrigger value="permisos">Roles y permisos</TabsTrigger>
+          </TabsList>
+        )}
+        <TabsContent value="datos">
         <Card className="flex flex-col gap-4 p-5">
           {isLoading ? (
             <Skeleton className="h-10 w-64" />
@@ -204,7 +222,13 @@ export function LegajoPersonal() {
             </>
           )}
         </Card>
-      </div>
+        </TabsContent>
+        {canReadPermissions && isReady && (
+          <TabsContent value="permisos">
+            <PersonPermissionsTab person={legajo} onShowData={() => selectTab('datos')} />
+          </TabsContent>
+        )}
+      </Tabs>
 
       <DarDeBajaPersonalModal
         open={bajaOpen}

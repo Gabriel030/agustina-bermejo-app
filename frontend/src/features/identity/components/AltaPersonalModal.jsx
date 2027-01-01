@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { RoleToggleList } from '@/components/RoleToggleList';
 import { useAuth } from '@/context/AuthContext';
 import { useCan } from '@/hooks/useCan';
-import { STAFF_ROLE_LABELS, manageableStaffRoles } from '@/features/identity/staffRoles';
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
+import { manageableStaffRoles } from '@/features/identity/staffRoles';
 
 const EMPTY = {
   nombre: '', apellido: '', email: '', documentType: 'DNI', dni: '', roles: [],
@@ -18,7 +19,8 @@ const EMPTY = {
 
 export function AltaPersonalModal({ open, onClose, onConfirmar, isPending }) {
   const { usuario } = useAuth();
-  const rolesDisponibles = manageableStaffRoles(usuario?.roles).map((id) => ({ id, label: STAFF_ROLE_LABELS[id] }));
+  const { roles: catalogRoles, labelOf } = useRoleCatalog({ enabled: open });
+  const rolesDisponibles = manageableStaffRoles(usuario?.roles, catalogRoles).map((id) => ({ id, label: labelOf(id) }));
 
   const canAssignMultipleRoles = useCan('identity.change_staff_role');
 

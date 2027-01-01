@@ -1,3 +1,4 @@
+import { ROLE_LABELS, roleLabel } from '@/lib/activeRole';
 const ACTIONS = {
   STAFF_WITHDRAWN: ['Baja de personal', 'danger'],
   STAFF_REACTIVATED: ['Reactivación de personal', 'success'],
@@ -52,6 +53,9 @@ const ACTIONS = {
   CERTIFICATE_SIGNATORY_SIGNATURE_UPLOADED: ['Firma de certificado cargada', 'neutral'],
   CERTIFICATE_SIGNATORY_SIGNATURE_DELETED: ['Firma de certificado eliminada', 'warning'],
   PERMISSION_GRID_CHANGED: ['Grilla de permisos modificada', 'accent'],
+  ROLE_CREATED: ['Rol creado', 'success'],
+  ROLE_UPDATED: ['Rol modificado', 'accent'],
+  ROLE_DELETED: ['Rol borrado', 'danger'],
   CALENDAR_FEED_TOKEN_ROTATED: ['Enlace de calendario generado', 'accent'],
   CALENDAR_FEED_TOKEN_REVOKED: ['Enlace de calendario revocado', 'warning'],
   GRADUATION_CERTIFICATE_DOWNLOADED: ['Certificado de egreso descargado', 'accent'],
@@ -94,6 +98,7 @@ const ACTIONS = {
   DEBT_BLOCK_EXCEPTION_GRANTED: ['Habilitación al bloqueo por deuda otorgada', 'accent'],
   DEBT_BLOCK_EXCEPTION_REVOKED: ['Habilitación al bloqueo por deuda revocada', 'warning'],
   LISTING_EXPORTED: ['Listado exportado', 'neutral'],
+  COURSE_REGISTRATION_CLOSED: ['Inscripción de una comisión cerrada', 'accent'],
   SUBJECT_DEBT_BLOCK_CHANGED: ['Bloqueo por deuda de una materia modificado', 'accent'],
   SUBJECT_EVALUATION_SCHEME_CHANGED: ['Esquema de evaluación de una materia modificado', 'accent'],
   PROSPECT_FOLLOW_UP_CHANGED: ['Seguimiento de un interesado modificado', 'accent'],
@@ -193,6 +198,7 @@ const ENTITIES = {
   CERTIFICATE_SIGNATORY: 'Firmante de certificado',
   CERTIFICATE_EXCEPTION: 'Excepción de constancia',
   PERMISSION: 'Permiso',
+  ROLE: 'Rol',
   GRADUATION_CERTIFICATE: 'Certificado de egreso',
   GRADUATION_REQUEST: 'Trámite de egreso',
   CERTIFICATE_DOCUMENT: 'Documento verificable',
@@ -233,6 +239,7 @@ const ENTITIES = {
   PLATFORM_FEEDBACK: 'Feedback de usuarios',
   PROGRAM_APPLICATION_LISTING: 'Solicitudes de ingreso',
   SUBJECT: 'Materia',
+  ACADEMIC_OFFERING_CYCLE: 'Comisión',
   PROSPECT_FOLLOW_UP: 'Seguimiento de un interesado',
   PROSPECT_CONTACT: 'Contacto con un interesado',
   PROSPECT_TASK: 'Tarea de un interesado',
@@ -241,25 +248,16 @@ const ENTITIES = {
   REGULAR_NOT_ATTENDING_LISTING: 'Alumnos regulares sin materias en curso',
 };
 
-const ROLES = {
-  DIRECTOR: 'ADMIN',
-  SUBDIRECTOR: 'Subdirector',
-  ADMINISTRATIVO: 'Administrativo',
-  PRECEPTOR: 'Preceptor',
-  DOCENTE: 'Docente',
-  ALUMNO: 'Alumno',
-  PLATFORM_ADMIN: 'Plataforma',
-  SYSTEM: 'Sistema',
-};
+const SYSTEM_ACTOR = 'SYSTEM';
 
 export const AUDIT_ACTION_CODES = Object.keys(ACTIONS);
 export const AUDIT_ENTITY_CODES = Object.keys(ENTITIES);
-export const AUDIT_ROLE_CODES = Object.keys(ROLES);
 
 export const auditActionLabel = (code) => ACTIONS[code]?.[0] ?? code;
 export const auditActionTone = (code) => ACTIONS[code]?.[1] ?? 'neutral';
 export const auditEntityLabel = (code) => ENTITIES[code] ?? code;
-export const auditRoleLabel = (code) => ROLES[code] ?? code ?? '—';
+export const auditRoleCodes = (roles = []) => [...new Set([...Object.keys(ROLE_LABELS), ...roles.map((role) => role.code), SYSTEM_ACTOR])];
+export const auditRoleLabel = (code, labelOf = roleLabel) => (code === SYSTEM_ACTOR ? 'Sistema' : (labelOf(code) ?? '—'));
 
 const REASON_CHANNELS = { EMAIL: 'Correo', WHATSAPP_LINK: 'WhatsApp', WHATSAPP_API: 'WhatsApp' };
 const REASON_CATEGORIES = { INSTITUTIONAL: 'avisos institucionales', PROMOTIONAL: 'novedades y promociones' };

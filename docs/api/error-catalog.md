@@ -225,6 +225,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_PROGRAM_SUBJECT_CATEGORY` | no | `InvalidProgramSubjectCategoryException` | academicstructure |
 | `INVALID_REGISTRATION_WINDOW` | no | `InvalidRegistrationWindowException` | academicstructure |
 | `INVALID_RESOLVED_APPLICATION_STATUS` | no | `InvalidResolvedApplicationStatusException` | enrollment |
+| `INVALID_ROLE_CODE` | no | `InvalidRoleCodeException` | identity |
 | `INVALID_ROUTE_QUERY` | no | `InvalidRouteQueryException` | platform |
 | `INVALID_SCHOLARSHIP_PERIOD` | no | `InvalidScholarshipPeriodException` | billing |
 | `INVALID_SECTION_CHANGE` | no | `InvalidSectionChangeException` | enrollment |
@@ -251,6 +252,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NEGATIVE_ADJUSTMENT_AMOUNT` | no | `NegativeAdjustmentAmountException` | shared |
 | `NEGATIVE_MONEY_AMOUNT` | no | `NegativeMoneyAmountException` | shared |
 | `NEWS_ITEM_AUDIENCE_REQUIRED` | no | `NewsItemAudienceRequiredException` | announcement |
+| `NEWS_ITEM_AUDIENCE_ROLE_UNKNOWN` | no | `NewsItemAudienceRoleUnknownException` | announcement |
 | `NEWS_ITEM_VISIBILITY_RANGE_INVALID` | no | `NewsItemVisibilityRangeInvalidException` | announcement |
 | `NEW_PASSWORD_SAME_AS_CURRENT` | no | `NewPasswordSameAsCurrentException` | identity |
 | `NOT_ELIGIBLE_FOR_GRADUATION` | no | `NotEligibleForGraduationException` | graduation |
@@ -264,6 +266,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_REJECTION_REASON_REQUIRED` | no | `PaymentRejectionReasonRequiredException` | billing |
 | `PAYMENT_REJECTION_REASON_TOO_LONG` | no | `PaymentRejectionReasonTooLongException` | billing |
 | `PAYMENT_REVIEW_NOTE_TOO_LONG` | no | `PaymentReviewNoteTooLongException` | billing |
+| `PERSON_PERMISSION_CONFIRMATION_REQUIRED` | no | `PersonPermissionConfirmationRequiredException` | identity |
+| `PERSON_PERMISSION_EXPIRY_NOT_FUTURE` | no | `PersonPermissionExpiryNotFutureException` | identity |
+| `PERSON_PERMISSION_EXPIRY_REQUIRED` | no | `PersonPermissionExpiryRequiredException` | identity |
 | `PLAN_CORRECTION_INVALID` | no | `PlanCorrectionInvalidException` | academicstructure |
 | `PLAN_TRANSITION_DECISION_REASON_REQUIRED` | no | `PlanTransitionDecisionReasonRequiredException` | enrollment |
 | `PLAN_TRANSITION_PLANS_MISMATCH` | no | `PlanTransitionPlansMismatchException` | enrollment |
@@ -365,9 +370,12 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NOT_SECTION_LEAD_INSTRUCTOR` | no | `NotSectionLeadInstructorException` | evaluation |
 | `OWN_AUTHORIZATION_REQUEST_DECISION` | no | `OwnAuthorizationRequestDecisionException` | billing |
 | `PERMISSION_GRID_FORBIDDEN` | no | `PermissionGridForbiddenException` | identity |
+| `PERSON_PERMISSION_NOT_HELD_BY_ACTOR` | no | `PersonPermissionNotHeldByActorException` | identity |
+| `PERSON_PERMISSION_SELF_CHANGE` | no | `PersonPermissionSelfChangeException` | identity |
 | `PLAN_MAPPING_NOT_SEGREGATED` | no | `PlanMappingNotSegregatedException` | academicstructure |
 | `PLAN_TRANSITION_NOT_SEGREGATED` | no | `PlanTransitionNotSegregatedException` | enrollment |
 | `REFRESH_CSRF_REJECTED` | no | `RefreshCsrfRejectedException` | identity |
+| `ROLE_EXCEEDS_ACTOR_PERMISSIONS` | no | `RoleExceedsActorPermissionsException` | identity |
 | `ROLE_NOT_ASSIGNABLE_BY_ACTOR` | no | `RoleNotAssignableByActorException` | identity |
 | `SUBJECT_DEBT_BLOCK_CHANGE_FORBIDDEN` | no | `SubjectDebtBlockChangeForbiddenException` | academicstructure |
 
@@ -479,6 +487,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PAYMENT_RECEIPT_FILE_NOT_FOUND` | no | `PaymentReceiptFileNotFoundException` | billing |
 | `PAYMENT_RECEIPT_NOT_FOUND` | no | `PaymentReceiptNotFoundException` | billing |
 | `PERSON_NOT_FOUND` | no | `PersonNotFoundException` | identity |
+| `PERSON_PERMISSION_EXTENSION_NOT_FOUND` | no | `PersonPermissionExtensionNotFoundException` | identity |
 | `PLAN_TRANSITION_BATCH_NOT_FOUND` | no | `PlanTransitionBatchNotFoundException` | enrollment |
 | `PLAN_TRANSITION_CANDIDATE_NOT_FOUND` | no | `PlanTransitionCandidateNotFoundException` | enrollment |
 | `PLATFORM_FEEDBACK_ATTACHMENT_NOT_FOUND` | no | `PlatformFeedbackAttachmentNotFoundException` | feedback |
@@ -615,9 +624,12 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_CYCLE_NOT_READY` | no | `CourseCycleNotReadyException` | academicstructure |
 | `COURSE_EDITION_ALREADY_STARTED` | no | `CourseEditionAlreadyStartedException` | academicstructure |
 | `COURSE_EDITION_CAPACITY_BELOW_ENROLLED` | no | `CourseEditionCapacityBelowEnrolledException` | academicstructure |
+| `COURSE_EDITION_PRICE_NOT_CHANGEABLE` | no | `CourseEditionPriceNotChangeableException` | billing |
 | `COURSE_EDITION_START_LOCKED_BY_INSTALLMENTS` | no | `CourseEditionStartLockedByInstallmentsException` | academicstructure |
+| `COURSE_EDITION_WITH_OWN_PRICE` | no | `CourseEditionWithOwnPriceException` | billing |
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
+| `COURSE_REGISTRATION_ALREADY_CLOSED` | no | `CourseRegistrationAlreadyClosedException` | academicstructure |
 | `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |
 | `COURSE_WITHDRAWAL_ALREADY_REQUESTED` | no | `CourseWithdrawalAlreadyRequestedException` | enrollment |
 | `COURSE_WITHDRAWAL_NOT_REQUESTABLE` | no | `CourseWithdrawalNotRequestableException` | enrollment |
@@ -872,6 +884,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `PENDING_DEBT` | no | `PendingDebtException` | graduation |
 | `PERSON_ALREADY_ACTIVATED` | no | `PersonAlreadyActivatedException` | identity |
 | `PERSON_NOT_ELIGIBLE_FOR_ACTIVATION` | no | `PersonNotEligibleForActivationException` | identity |
+| `PERSON_PERMISSION_EXTENSION_ALREADY_EXISTS` | no | `PersonPermissionExtensionAlreadyExistsException` | identity |
 | `PLAN_CORRECTION_STALE_PREVIEW` | no | `PlanCorrectionStalePreviewException` | academicstructure |
 | `PLAN_HAS_OPEN_TRANSFER_BATCH` | no | `PlanHasOpenTransferBatchException` | academicstructure |
 | `PLAN_MAPPING_NOT_PUBLISHED` | no | `PlanMappingNotPublishedException` | enrollment |
@@ -942,6 +955,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `REGULAR_CERTIFICATE_REQUEST_NOT_PENDING` | no | `RegularCertificateRequestNotPendingException` | graduation |
 | `REINSTATEMENT_LIMIT_REACHED` | no | `ReinstatementLimitReachedException` | attendance |
 | `REINSTATEMENT_NOT_CONFIGURED` | no | `ReinstatementNotConfiguredException` | attendance |
+| `ROLE_ALREADY_EXISTS` | no | `RoleAlreadyExistsException` | identity |
+| `ROLE_CHANGED_SINCE_READ` | no | `RoleChangedSinceReadException` | identity |
+| `ROLE_HAS_PEOPLE` | no | `RoleHasPeopleException` | identity |
 | `RUN_ITEM_NOT_RETRYABLE` | no | `RunItemNotRetryableException` | billing |
 | `SCHOLARSHIP_NOT_AVAILABLE_WITH_ANNUAL_UPFRONT` | no | `ScholarshipNotAvailableWithAnnualUpfrontException` | billing |
 | `SCHOLARSHIP_START_BEFORE_NEXT_INSTALLMENT` | no | `ScholarshipStartBeforeNextInstallmentException` | billing |
@@ -1006,6 +1022,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SYLLABUS_UNITS_WITHOUT_TITLE` | no | `SyllabusUnitsWithoutTitleException` | academicstructure |
 | `SYLLABUS_VERSION_PUBLISHED` | no | `SyllabusVersionPublishedException` | academicstructure |
 | `SYLLABUS_WITHOUT_PUBLISHED_VERSION` | no | `SyllabusWithoutPublishedVersionException` | academicstructure |
+| `SYSTEM_ROLE_NOT_EDITABLE` | no | `SystemRoleNotEditableException` | identity |
 | `TEMPLATE_NOTHING_TO_DISCARD` | no | `TemplateNothingToDiscardException` | graduation |
 | `TEMPLATE_NOTHING_TO_PUBLISH` | no | `TemplateNothingToPublishException` | graduation |
 | `TERM_ENROLLMENT_OVERRIDE_CLOSED` | no | `TermEnrollmentOverrideClosedException` | enrollment |
@@ -1090,6 +1107,11 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `NOTHING_TO_EXPORT` | no | `NothingToExportException` | shared |
 | `NOT_AN_ANNUAL_UPFRONT_DEFINITION` | no | `NotAnAnnualUpfrontDefinitionException` | billing |
 | `PERMISSION_ROLE_NOT_ELIGIBLE` | no | `PermissionRoleNotEligibleException` | identity |
+| `PERSON_PERMISSION_NOT_EXTENDABLE` | no | `PersonPermissionNotExtendableException` | identity |
+| `PERSON_PERMISSION_REDUNDANT` | no | `PersonPermissionRedundantException` | identity |
+| `PERSON_PERMISSION_ROLE_NOT_ASSIGNED` | no | `PersonPermissionRoleNotAssignedException` | identity |
+| `PERSON_PERMISSION_ROLE_NOT_EXTENDABLE` | no | `PersonPermissionRoleNotExtendableException` | identity |
+| `PERSON_PERMISSION_TARGET_INACTIVE` | no | `PersonPermissionTargetInactiveException` | identity |
 | `PROCEDURE_NOT_ELIGIBLE` | no | `ProcedureNotEligibleException` | graduation |
 | `REGISTRANT_WITHOUT_STUDENT_RECORD` | no | `RegistrantWithoutStudentRecordException` | enrollment |
 | `REINSTATEMENT_REASON_REQUIRED` | no | `ReinstatementReasonRequiredException` | attendance |
@@ -1207,6 +1229,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | Método | Ruta | Handler |
 |---|---|---|
 | POST | `/academic-offering-cycles` | `AcademicOfferingCycleController#create` |
+| POST | `/academic-offering-cycles/{id}/close-registration` | `AcademicOfferingCycleController#closeCourseRegistration` |
 | POST | `/academic-offering-cycles/{id}/sections` | `AcademicOfferingCycleController#createSection` |
 | POST | `/academic-offering-cycles/{id}/submit` | `AcademicOfferingCycleController#submit` |
 | POST | `/academic-resolutions` | `AcademicResolutionController#create` |
@@ -1337,6 +1360,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-withdrawal-requests/{id}/confirm` | `CourseWithdrawalRequestController#confirm` |
 | POST | `/course-withdrawal-requests/{id}/reject` | `CourseWithdrawalRequestController#reject` |
 | POST | `/courses` | `CourseController#create` |
+| POST | `/courses/{courseId}/edition-prices/changes` | `CourseEditionPriceController#changeCourseEditionPrices` |
+| POST | `/courses/{courseId}/edition-prices/preview` | `CourseEditionPriceController#previewCourseEditionPrices` |
 | POST | `/courses/{id}/activate` | `CourseController#reactivate` |
 | POST | `/courses/{id}/deactivate` | `CourseController#deactivate` |
 | POST | `/courses/{id}/payment-plan-options` | `PaymentPlanOptionController#createForCourse` |
@@ -1568,12 +1593,17 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/regular-certificate-requests/{id}/reject` | `RegularCertificateRequestController#reject` |
 | POST | `/regular-certificates` | `RegularCertificateController#issue` |
 | POST | `/regular-certificates/{id}/revoke` | `RegularCertificateController#revoke` |
+| POST | `/roles` | `RoleController#create` |
+| PATCH | `/roles/{code}` | `RoleController#update` |
+| POST | `/roles/{code}/restore-base` | `RoleController#restoreBase` |
 | POST | `/section-enrollments/{id}/change-section` | `StaffEnrollmentChangeController#changeSubjectSection` |
 | POST | `/section-enrollments/{id}/grade-items` | `GradeItemController#loadProgramEnrollmentGrade` |
 | POST | `/section-enrollments/{id}/withdraw` | `StaffEnrollmentChangeController#withdrawSubject` |
 | POST | `/section-evaluation-configs/{sectionId}/approve` | `SectionEvaluationConfigController#approve` |
 | POST | `/section-evaluation-configs/{sectionId}/reject` | `SectionEvaluationConfigController#reject` |
 | POST | `/staff` | `StaffController#createStaff` |
+| POST | `/staff/{id}/permissions` | `PersonPermissionController#grantPermission` |
+| POST | `/staff/{id}/permissions/restore` | `PersonPermissionController#restorePermissions` |
 | POST | `/staff/{id}/reactivate` | `StaffController#reactivate` |
 | POST | `/staff/{id}/reset-password` | `StaffController#resetPassword` |
 | POST | `/staff/{id}/withdraw` | `StaffController#withdraw` |

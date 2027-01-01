@@ -1,21 +1,17 @@
 package com.red_escuela.backend.identity;
 
-import com.red_escuela.backend.enrollment.policy.ProspectAssigneePolicy;
-import com.red_escuela.backend.identity.specialist.StaffRoleAssignmentPolicy;
 import com.red_escuela.backend.testsupport.MigrationTestDatabase;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -45,13 +41,6 @@ class RoleTraitsParityMigrationTest {
     }
 
     @Test
-    void givenSeededRoles_whenReadingStaff_thenItMatchesTheStaffRolesOfTheSegmentStrategy() {
-        Set<String> segmentStrategyRoles = staticSet("com.red_escuela.backend.notification.broadcast.audience.specialist.StaffRoleSegmentStrategy", "STAFF_ROLES");
-
-        assertThat(namesWhere("staff")).isEqualTo(segmentStrategyRoles);
-    }
-
-    @Test
     void givenSeededRoles_whenReadingStaff_thenItIsTheAssignmentPolicyStaffRolesPlusDirector() {
         Set<String> expected = new HashSet<>(Set.of("DOCENTE", "PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR"));
         expected.add("DIRECTOR");
@@ -70,19 +59,9 @@ class RoleTraitsParityMigrationTest {
     }
 
     @Test
-    void givenSeededRoles_whenReadingAssignableAsOwner_thenItMatchesTheProspectAssigneePolicyForEveryRole() {
-        Set<String> assignableByPolicy = ROLE_NAMES.stream()
-                .filter(roleName -> ProspectAssigneePolicy.canBeAssigned(List.of(roleName)))
-                .collect(Collectors.toSet());
-
-        assertThat(namesWhere("assignable_as_owner")).isEqualTo(assignableByPolicy);
-    }
-
-    @Test
-    void givenSeededRoles_whenReadingAssignableAsOwner_thenItMatchesTheEligibleRolesOfTheCollectionCaseKeeper() {
-        Set<String> collectionRoles = staticSet("com.red_escuela.backend.crm.collection.specialist.CollectionCaseKeeper", "ELIGIBLE_ROLES");
-
-        assertThat(namesWhere("assignable_as_owner")).isEqualTo(collectionRoles);
+    void givenSeededRoles_whenReadingAssignableAsOwner_thenOnlyTheFourOwnerRolesAreAssignable() {
+        assertThat(namesWhere("assignable_as_owner"))
+                .containsExactlyInAnyOrder("PRECEPTOR", "ADMINISTRATIVO", "SUBDIRECTOR", "DIRECTOR");
     }
 
     @Test
@@ -109,18 +88,5 @@ class RoleTraitsParityMigrationTest {
             manages.computeIfAbsent(resultSet.getString("actor_name"), key -> new HashSet<>()).add(resultSet.getString("target_name"));
         });
         return manages;
-    }
-
-    @SuppressWarnings("unchecked")
-    private Set<String> staticSet(String className, String fieldName) {
-        return (Set<String>) ReflectionTestUtils.getField(classNamed(className), fieldName);
-    }
-
-    private Class<?> classNamed(String className) {
-        try {
-            return Class.forName(className);
-        } catch (ClassNotFoundException exception) {
-            throw new IllegalStateException(className, exception);
-        }
     }
 }
