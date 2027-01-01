@@ -15,10 +15,14 @@ public class ChangeCoursePeriodTransaction {
     private final AcademicOfferingCycleRepository cycleRepository;
     private final CourseSubjectSectionRepository courseSectionRepository;
 
+    private final SectionReactivationAvailabilityChecker availabilityChecker;
+
     public ChangeCoursePeriodTransaction(AcademicOfferingCycleRepository cycleRepository,
-                                         CourseSubjectSectionRepository courseSectionRepository) {
+                                         CourseSubjectSectionRepository courseSectionRepository,
+                                         SectionReactivationAvailabilityChecker availabilityChecker) {
         this.cycleRepository = cycleRepository;
         this.courseSectionRepository = courseSectionRepository;
+        this.availabilityChecker = availabilityChecker;
     }
 
     @Transactional
@@ -29,9 +33,12 @@ public class ChangeCoursePeriodTransaction {
             throw new CourseEditionDatesNotAllowedException();
         }
         cycle.ensureEditable();
-        cycle.setCoursePeriod(CourseEditionPeriodResolver.resolve(request.startDate(), request.endDate(),
-                request.registrationStart(), request.registrationEnd(), cycle.getCourse(), cycle.getTerm()));
-        return AcademicOfferingCycleResponse.from(cycle,
-                courseSectionRepository.findByAcademicOfferingCycleId(cycleId).size());
+        var editionPeriod = CourseEditionPeriodResolver.resolve(request.startDate(), request.endDate(),
+                request.registrationStart(), request.registrationEnd(), cycle.getCourse(), cycle.getTerm());
+        var sections = courseSectionRepository.findByAcademicOfferingCycleId(cycleId);
+        var period = SchedulePeriods.of(cycle.getTerm(), editionPeriod);
+        availabilityChecker.checkOccupyingCourseSectionsFitPeriod(cycle, sections, period);
+        cycle.setCoursePeriod(editionPeriod);
+        return AcademicOfferingCycleResponse.from(cycle, sections.size());
     }
 }
