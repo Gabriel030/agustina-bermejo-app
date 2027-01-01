@@ -8,7 +8,6 @@ import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.TeachingMode;
-import com.red_escuela.backend.identity.api.CohortResponsibleAssigner;
 import com.red_escuela.backend.identity.entity.Person;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.academicstructure.entity.Term;
@@ -45,19 +44,17 @@ public class CourseService {
     private final OfferingListPriceReader listPriceReader;
     private final CurrentPersonService currentPersonService;
     private final CapacityChangeEvents capacityChangeEvents;
-    private final CohortResponsibleAssigner responsibleAssigner;
     private final PricedOfferingFinder pricedOfferingFinder;
     private final AcademicOfferingCycleRepository cycleRepository;
 
     public CourseService(CourseRepository courseRepository, TermRepository termRepository,
                           OfferingPriceCatalog offeringPriceCatalog, OfferingListPriceReader listPriceReader, CurrentPersonService currentPersonService,
-                          CapacityChangeEvents capacityChangeEvents, CohortResponsibleAssigner responsibleAssigner,
+                          CapacityChangeEvents capacityChangeEvents,
                           PricedOfferingFinder pricedOfferingFinder,
                           AcademicOfferingCycleRepository cycleRepository) {
         this.pricedOfferingFinder = pricedOfferingFinder;
         this.cycleRepository = cycleRepository;
         this.capacityChangeEvents = capacityChangeEvents;
-        this.responsibleAssigner = responsibleAssigner;
         this.courseRepository = courseRepository;
         this.termRepository = termRepository;
         this.offeringPriceCatalog = offeringPriceCatalog;
@@ -93,7 +90,6 @@ public class CourseService {
         Course saved = courseRepository.save(course);
 
         Person actor = currentPersonService.resolveCurrentPerson();
-        responsibleAssigner.assignToCourse(saved.getId(), request.responsiblePreceptorIds(), actor.getId());
         offeringPriceCatalog.registerInitialOfferingPrice(OfferingReference.ofCourse(saved.getId()), OfferingFee.MONTHLY_INSTALLMENT, request.price(), request.priceEffectiveFrom(), actor.getId());
         return withListPrice(saved);
     }

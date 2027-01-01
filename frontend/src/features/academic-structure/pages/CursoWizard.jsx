@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { PreceptorMultiSelect } from '@/components/PreceptorMultiSelect';
 import { PriceApprovalNotice, PriceStartField } from '@/features/academic-structure/components/PriceStartField';
 import { usePriceApproval } from '@/features/academic-structure/hooks/useOfferingPrices';
 import { priceStartError, priceSummary } from '@/features/academic-structure/lib/priceStart';
@@ -47,7 +46,6 @@ function estadoInicial() {
     priceEffectiveFrom: '',
     teachingMode: '',
     area: '',
-    responsiblePreceptorIds: [],
     schedule: '',
     durationMonths: '',
     durationHours: '',
@@ -179,14 +177,6 @@ function Paso1Datos({ state, dispatch }) {
         options={REQUIRED_CATEGORY_OPTIONS}
       />
 
-      <PreceptorMultiSelect
-        label="Responsable"
-        value={state.responsiblePreceptorIds}
-        onChange={(ids) => dispatch({ type: 'SET', campo: 'responsiblePreceptorIds', valor: ids })}
-        error={errors.responsiblePreceptorIds}
-        hint="Preceptor de todo el curso"
-      />
-
       {countErrors(errors) > 0 && (
         <FieldError className="text-size-13">
           {invalidFieldsSummary(errors)}
@@ -221,7 +211,6 @@ function Paso2Detalle({ state, dispatch }) {
         termId: parseInt(state.termId),
         capacity: parseInt(state.capacity),
         price: { amount: String(parseFloat(state.price)), currency: 'ARS' },
-        responsiblePreceptorIds: state.responsiblePreceptorIds,
         ...(approvalRequired && state.priceEffectiveFrom && { priceEffectiveFrom: state.priceEffectiveFrom }),
         ...(state.teachingMode && { teachingMode: state.teachingMode }),
         area: state.area,
@@ -380,7 +369,7 @@ const FIELD_KEYS = [
 export function CursoWizard() {
   const [state, dispatch] = useReducer(reducer, null, estadoInicial);
   const initial = estadoInicial();
-  const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]) || state.responsiblePreceptorIds.length > 0;
+  const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]);
   const { guardDialog } = useUnsavedChangesGuard(dirty);
   const isDirector = useActiveRole().roleBase === 'director';
   const back = isDirector
