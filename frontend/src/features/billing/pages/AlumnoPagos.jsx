@@ -2,11 +2,11 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { NextYearBlock } from '../advance-enrollment-fee/NextYearBlock';
 import { useMisCursos, useMisMatriculaciones } from '@/features/enrollment';
 import { AdmissionInvoicePendingCard } from '../components/AdmissionInvoicePendingCard';
 import { MyInstallments } from '../components/MyInstallments';
 import { AnnualUpfrontCards } from '../annual-upfront/AnnualUpfrontCards';
-import { CreditBalanceCard } from '../credit-notes/CreditBalanceCard';
 import { MyDiscountsTab } from '../discounts/MyDiscountsTab';
 
 export function AlumnoPagos() {
@@ -35,10 +35,10 @@ export function AlumnoPagos() {
   );
 
   return (
-    <PageContainer title="Pagos">
+    <PageContainer title="Cuenta corriente">
       <Tabs value={tab} onValueChange={(next) => setSearchParams(next === 'cuotas' ? {} : { tab: next }, { replace: true })} className="gap-4">
         <TabsList variant="line">
-          <TabsTrigger value="cuotas">Cuotas</TabsTrigger>
+          <TabsTrigger value="cuotas">Cuenta</TabsTrigger>
           <TabsTrigger value="descuentos">Mis descuentos</TabsTrigger>
         </TabsList>
         <TabsContent value="cuotas" className="flex flex-col gap-6">
@@ -46,7 +46,9 @@ export function AlumnoPagos() {
 
           <AnnualUpfrontCards enrollments={(carreras ?? []).filter((m) => ['ENROLLED', 'IN_PROGRESS'].includes(m.status))} />
 
-          <CreditBalanceCard />
+          {(carreras ?? []).map((m) => (
+            <NextYearBlock key={m.id} enrollmentId={m.id} productName={m.programName} />
+          ))}
 
           <MyInstallments
             enrollments={enrollments}

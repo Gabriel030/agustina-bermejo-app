@@ -55,10 +55,26 @@ class InvoiceResponseContractTest {
             return AdminInvoiceResponse.of(new InvoiceView(scholarshipDraftInvoice(), null, null, List.of()), List.of(), java.util.Map.of(), List.of());
         }
 
+        @GetMapping("/contract/me-debit-note")
+        MeInvoiceResponse meDebitNote() {
+            return MeInvoiceResponse.of(new InvoiceView(lateFeeDebitNote(), null, null, List.of()), List.of());
+        }
+
         @GetMapping("/contract/me-invoice")
         MeInvoiceResponse me() {
             return MeInvoiceResponse.of(new InvoiceView(scholarshipInvoice(), null, null, List.of()), List.of());
         }
+    }
+
+    private static Invoice lateFeeDebitNote() {
+        InvoiceDraftHeader header = new InvoiceDraftHeader(1L, Currency.ARS, InvoiceDocumentType.DEBIT_NOTE, InvoiceType.LATE_FEE,
+                InvoiceIssuingReason.MONTHLY_RUN, 41L);
+        InvoiceLineDraft line = new InvoiceLineDraft(FeeType.LATE_FEE, "Recargo 2026-03", YearMonth.of(2026, 3), null, null, null, null,
+                null, "CONTRACT:ND:1", NonNegativeMoney.of(ars(2400)), null, null);
+        Invoice debitNote = InvoiceFactory.createLateFeeDebitNoteDraft(header, line, ACTOR);
+        debitNote.issueInvoice(InvoiceNumber.formatInvoiceNumber(InvoiceDocumentType.DEBIT_NOTE, 1), LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 10),
+                new StudentSnapshot("Ana Ruiz", "30111222", null), ACTOR);
+        return debitNote;
     }
 
     private static Invoice scholarshipInvoice() {
@@ -131,6 +147,15 @@ class InvoiceResponseContractTest {
                 .andExpect(jsonPath("$.status").doesNotExist())
                 .andExpect(jsonPath("$.feeType").doesNotExist())
                 .andExpect(jsonPath("$.cancelledByName").doesNotExist());
+    }
+
+    @Test
+    @Tag("D-188")
+    void aStudentDebitNoteTellsWhichInstallmentItBelongsTo() throws Exception {
+        mockMvc.perform(get("/contract/me-debit-note"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documentType").value("DEBIT_NOTE"))
+                .andExpect(jsonPath("$.originInvoiceId").value(41));
     }
 
     @Test
