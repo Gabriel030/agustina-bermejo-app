@@ -616,7 +616,9 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_CYCLE_NOT_READY` | no | `CourseCycleNotReadyException` | academicstructure |
 | `COURSE_EDITION_ALREADY_STARTED` | no | `CourseEditionAlreadyStartedException` | academicstructure |
 | `COURSE_EDITION_CAPACITY_BELOW_ENROLLED` | no | `CourseEditionCapacityBelowEnrolledException` | academicstructure |
+| `COURSE_EDITION_PRICE_NOT_CHANGEABLE` | no | `CourseEditionPriceNotChangeableException` | billing |
 | `COURSE_EDITION_START_LOCKED_BY_INSTALLMENTS` | no | `CourseEditionStartLockedByInstallmentsException` | academicstructure |
+| `COURSE_EDITION_WITH_OWN_PRICE` | no | `CourseEditionWithOwnPriceException` | billing |
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
 | `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |
@@ -1340,6 +1342,8 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/course-withdrawal-requests/{id}/confirm` | `CourseWithdrawalRequestController#confirm` |
 | POST | `/course-withdrawal-requests/{id}/reject` | `CourseWithdrawalRequestController#reject` |
 | POST | `/courses` | `CourseController#create` |
+| POST | `/courses/{courseId}/edition-prices/changes` | `CourseEditionPriceController#changeCourseEditionPrices` |
+| POST | `/courses/{courseId}/edition-prices/preview` | `CourseEditionPriceController#previewCourseEditionPrices` |
 | POST | `/courses/{id}/activate` | `CourseController#reactivate` |
 | POST | `/courses/{id}/deactivate` | `CourseController#deactivate` |
 | POST | `/courses/{id}/payment-plan-options` | `PaymentPlanOptionController#createForCourse` |
