@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
+import { seededPermissionsHandler } from '@/test/mocks/seededPermissionsHandler';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
 import { PreceptorMesaExamen } from './PreceptorMesaExamen';
@@ -117,6 +118,7 @@ describe('PreceptorMesaExamen', () => {
   it('shows the exam certificates section to the teacher once the board is closed', async () => {
     const closed = mesa({ examDate: '2020-01-10T18:00:00', status: 'CLOSED' });
     server.use(
+      seededPermissionsHandler('DOCENTE'),
       http.get(`${API}/exam-boards`, () => HttpResponse.json([closed])),
       http.get(`${API}/exam-boards/6`, () => HttpResponse.json(closed)),
       http.get(`${API}/exam-boards/6/registrations`, () => HttpResponse.json([anotado(1, 'REGISTERED')])),
@@ -139,6 +141,7 @@ describe('PreceptorMesaExamen', () => {
   ])('does not show the exam certificates section %s', async (_label, role, extra, tab) => {
     const board = mesa(extra);
     server.use(
+      seededPermissionsHandler('DIRECTOR'),
       http.get(`${API}/exam-boards`, () => HttpResponse.json([board])),
       http.get(`${API}/exam-boards/6`, () => HttpResponse.json(board)),
       http.get(`${API}/exam-boards/6/registrations`, () => HttpResponse.json([])),
@@ -155,6 +158,7 @@ describe('PreceptorMesaExamen', () => {
   it.each(['administrativo', 'director'])('shows the exam certificates section to the %s once the board is closed', async (role) => {
     const closed = mesa({ examDate: '2020-01-10T18:00:00', status: 'CLOSED' });
     server.use(
+      seededPermissionsHandler(role.toUpperCase()),
       http.get(`${API}/exam-boards`, () => HttpResponse.json([closed])),
       http.get(`${API}/exam-boards/6`, () => HttpResponse.json(closed)),
       http.get(`${API}/exam-boards/6/registrations`, () => HttpResponse.json([])),
