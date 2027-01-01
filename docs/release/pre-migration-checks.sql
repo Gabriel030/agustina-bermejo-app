@@ -1394,6 +1394,63 @@ where (to_jsonb(cy) ->> 'start_date')::date = t.start_date::date and (to_jsonb(c
                            + extract(month from age(date_trunc('month', t.end_date), date_trunc('month', t.start_date))) + 1)
 order by cy.id;
 
+select :current_version >= 778 and :current_version < 790 as run_block \gset
+\if :run_block
+\echo [V790] Franjas de aula solapadas con las fechas de cada comision de curso (misma aula, dia y hora, fechas que se pisan, ambas ACTIVE); V790 ABORTA al recrear el EXCLUDE si hay filas (corregir antes las fechas de la comision, o mover una franja; no se borran datos):
+with slots as (
+    select s.id as slot_id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,
+           coalesce(c.start_date::timestamp, t.start_date) as starts,
+           coalesce(c.end_date + time '23:59:59', t.end_date) as ends
+    from section_schedule_slot s
+    left join subject_section ss on ss.id = s.subject_section_id
+    left join course_section cs on cs.id = s.course_section_id
+    join term t on t.id = coalesce(ss.term_id, cs.term_id)
+    left join academic_offering_cycle c on c.id = coalesce(ss.academic_offering_cycle_id, cs.academic_offering_cycle_id)
+    where coalesce(ss.status, cs.status) = 'ACTIVE'
+), periods as (
+    select *, case when starts is not null and ends is not null and ends >= starts
+                   then tsrange(starts, ends, '[]') end as period
+    from slots
+)
+select a.classroom_id, a.slot_id, b.slot_id as overlapping_slot_id, a.day_of_week, a.start_time, a.end_time
+from periods a
+join periods b on a.slot_id < b.slot_id and a.classroom_id = b.classroom_id and a.day_of_week = b.day_of_week
+    and floor(extract(epoch from a.start_time)) < floor(extract(epoch from b.end_time))
+    and floor(extract(epoch from b.start_time)) < floor(extract(epoch from a.end_time))
+    and a.period && b.period
+order by a.classroom_id, a.slot_id;
+
+\echo [V790] Franjas de docente solapadas con las fechas de cada comision de curso; V790 ABORTA al recrear el EXCLUDE si hay filas:
+with slots as (
+    select s.id as slot_id, l.instructor_id, s.day_of_week, s.start_time, s.end_time,
+           coalesce(c.start_date::timestamp, t.start_date) as starts,
+           coalesce(c.end_date + time '23:59:59', t.end_date) as ends
+    from section_schedule_slot s
+    left join subject_section ss on ss.id = s.subject_section_id
+    left join course_section cs on cs.id = s.course_section_id
+    join term t on t.id = coalesce(ss.term_id, cs.term_id)
+    left join academic_offering_cycle c on c.id = coalesce(ss.academic_offering_cycle_id, cs.academic_offering_cycle_id)
+    join (select program_section_id as subject_section_id, null::bigint as course_section_id, instructor_id from subject_section_instructor
+          union all
+          select null::bigint, course_section_id, instructor_id from course_section_instructor) l
+        on (l.subject_section_id is not null and l.subject_section_id = s.subject_section_id)
+        or (l.course_section_id is not null and l.course_section_id = s.course_section_id)
+    where coalesce(ss.status, cs.status) = 'ACTIVE'
+), periods as (
+    select distinct slot_id, instructor_id, day_of_week, start_time, end_time,
+           case when starts is not null and ends is not null and ends >= starts
+                then tsrange(starts, ends, '[]') end as period
+    from slots
+)
+select a.instructor_id, a.slot_id, b.slot_id as overlapping_slot_id, a.day_of_week, a.start_time, a.end_time
+from periods a
+join periods b on a.slot_id < b.slot_id and a.instructor_id = b.instructor_id and a.day_of_week = b.day_of_week
+    and floor(extract(epoch from a.start_time)) < floor(extract(epoch from b.end_time))
+    and floor(extract(epoch from b.start_time)) < floor(extract(epoch from a.end_time))
+    and a.period && b.period
+order by a.instructor_id, a.slot_id;
+\endif
+
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):
 with active_slots as (
     select s.id, s.classroom_id, s.day_of_week, s.start_time, s.end_time,

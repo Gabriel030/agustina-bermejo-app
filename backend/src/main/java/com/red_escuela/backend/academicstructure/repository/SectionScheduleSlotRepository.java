@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Collection;
@@ -25,10 +26,14 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
             and s.startTime < :endTime
             and s.endTime > :startTime
             and (
-                sst.id = :termId
-                or cst.id = :termId
-                or (sst.startDate <= :termEnd and sst.endDate >= :termStart)
-                or (cst.startDate <= :termEnd and cst.endDate >= :termStart)
+                sst.id = :sharedTermId
+                or (cst.id = :sharedTermId
+                    and csc.coursePeriod.startDate is null and csc.coursePeriod.endDate is null)
+                or (sst.startDate <= :periodEnd and sst.endDate >= :periodStart)
+                or ((csc.coursePeriod.startDate <= :lastDay
+                        or (csc.coursePeriod.startDate is null and cst.startDate <= :periodEnd))
+                    and (csc.coursePeriod.endDate >= :firstDay
+                        or (csc.coursePeriod.endDate is null and cst.endDate >= :periodStart)))
             )
             and (
                 ss.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE
@@ -42,9 +47,11 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
             )
             """)
     List<SectionScheduleSlot> findOccupyingSlots(
-            @Param("termId") Long termId,
-            @Param("termStart") LocalDateTime termStart,
-            @Param("termEnd") LocalDateTime termEnd,
+            @Param("sharedTermId") Long sharedTermId,
+            @Param("periodStart") LocalDateTime periodStart,
+            @Param("periodEnd") LocalDateTime periodEnd,
+            @Param("firstDay") LocalDate firstDay,
+            @Param("lastDay") LocalDate lastDay,
             @Param("dayOfWeek") DayOfWeek dayOfWeek,
             @Param("startTime") LocalTime startTime,
             @Param("endTime") LocalTime endTime
@@ -70,10 +77,14 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
                     where ci.section = cs and ci.instructor.id = :instructorId))
             )
             and (
-                sst.id = :termId
-                or cst.id = :termId
-                or (sst.startDate <= :termEnd and sst.endDate >= :termStart)
-                or (cst.startDate <= :termEnd and cst.endDate >= :termStart)
+                sst.id = :sharedTermId
+                or (cst.id = :sharedTermId
+                    and csc.coursePeriod.startDate is null and csc.coursePeriod.endDate is null)
+                or (sst.startDate <= :periodEnd and sst.endDate >= :periodStart)
+                or ((csc.coursePeriod.startDate <= :lastDay
+                        or (csc.coursePeriod.startDate is null and cst.startDate <= :periodEnd))
+                    and (csc.coursePeriod.endDate >= :firstDay
+                        or (csc.coursePeriod.endDate is null and cst.endDate >= :periodStart)))
             )
             and (
                 ss.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE
@@ -88,9 +99,11 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
             """)
     List<SectionScheduleSlot> findInstructorOccupyingSlots(
             @Param("instructorId") Long instructorId,
-            @Param("termId") Long termId,
-            @Param("termStart") LocalDateTime termStart,
-            @Param("termEnd") LocalDateTime termEnd,
+            @Param("sharedTermId") Long sharedTermId,
+            @Param("periodStart") LocalDateTime periodStart,
+            @Param("periodEnd") LocalDateTime periodEnd,
+            @Param("firstDay") LocalDate firstDay,
+            @Param("lastDay") LocalDate lastDay,
             @Param("dayOfWeek") DayOfWeek dayOfWeek,
             @Param("startTime") LocalTime startTime,
             @Param("endTime") LocalTime endTime
@@ -113,7 +126,10 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
             and s.endTime > :startTime
             and (
                 (sst.startDate <= :windowEnd and sst.endDate >= :windowStart)
-                or (cst.startDate <= :windowEnd and cst.endDate >= :windowStart)
+                or ((csc.coursePeriod.startDate <= :lastDay
+                        or (csc.coursePeriod.startDate is null and cst.startDate <= :windowEnd))
+                    and (csc.coursePeriod.endDate >= :firstDay
+                        or (csc.coursePeriod.endDate is null and cst.endDate >= :windowStart)))
             )
             and (
                 ss.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE
@@ -129,6 +145,8 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
     List<SectionScheduleSlot> findOccupantSlotsInWindow(
             @Param("windowStart") LocalDateTime windowStart,
             @Param("windowEnd") LocalDateTime windowEnd,
+            @Param("firstDay") LocalDate firstDay,
+            @Param("lastDay") LocalDate lastDay,
             @Param("dayOfWeek") DayOfWeek dayOfWeek,
             @Param("startTime") LocalTime startTime,
             @Param("endTime") LocalTime endTime
@@ -149,7 +167,10 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
             where s.classroom.id = :classroomId
             and (
                 (sst.startDate <= :windowEnd and sst.endDate >= :windowStart)
-                or (cst.startDate <= :windowEnd and cst.endDate >= :windowStart)
+                or ((csc.coursePeriod.startDate <= :lastDay
+                        or (csc.coursePeriod.startDate is null and cst.startDate <= :windowEnd))
+                    and (csc.coursePeriod.endDate >= :firstDay
+                        or (csc.coursePeriod.endDate is null and cst.endDate >= :windowStart)))
             )
             and (
                 ss.status = com.red_escuela.backend.shared.domain.StatusType.ACTIVE
@@ -165,7 +186,9 @@ public interface SectionScheduleSlotRepository extends JpaRepository<SectionSche
     List<SectionScheduleSlot> findClassroomSlotsInWindow(
             @Param("classroomId") Long classroomId,
             @Param("windowStart") LocalDateTime windowStart,
-            @Param("windowEnd") LocalDateTime windowEnd
+            @Param("windowEnd") LocalDateTime windowEnd,
+            @Param("firstDay") LocalDate firstDay,
+            @Param("lastDay") LocalDate lastDay
     );
 
     @Query("""
