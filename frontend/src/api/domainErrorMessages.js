@@ -310,6 +310,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   ROLE_NOT_ASSIGNABLE_BY_ACTOR: 'No tenés permiso para asignar ese rol.',
   ANNOUNCEMENT_NOT_FOUND: 'No encontramos el aviso.',
   NEWS_ITEM_AUDIENCE_REQUIRED: 'Elegí al menos un rol para publicar la novedad.',
+  NEWS_ITEM_AUDIENCE_ROLE_UNKNOWN: 'Uno de los roles elegidos no existe.',
   NEWS_ITEM_NOT_FOUND: 'No encontramos la novedad.',
   NEWS_ITEM_VISIBILITY_RANGE_INVALID: 'La fecha «hasta» no puede ser anterior a «desde».',
   PUBLISHED_NEWS_ITEM_LIMIT_REACHED: 'Ya hay 5 novedades publicadas. Retirá una antes de publicar otra.',

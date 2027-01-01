@@ -3,10 +3,12 @@ package com.red_escuela.backend.announcement.specialist;
 import com.red_escuela.backend.announcement.entity.NewsItem;
 import com.red_escuela.backend.announcement.entity.NewsItemStatus;
 import com.red_escuela.backend.announcement.exception.NewsItemAudienceRequiredException;
+import com.red_escuela.backend.announcement.exception.NewsItemAudienceRoleUnknownException;
 import com.red_escuela.backend.announcement.exception.NewsItemNotFoundException;
 import com.red_escuela.backend.announcement.exception.NewsItemVisibilityRangeInvalidException;
 import com.red_escuela.backend.announcement.exception.PublishedNewsItemLimitReachedException;
 import com.red_escuela.backend.announcement.repository.NewsItemRepository;
+import com.red_escuela.backend.identity.api.AudienceRoleFinder;
 import com.red_escuela.backend.identity.api.CurrentActorFinder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,11 +32,14 @@ public class NewsItemRecorder {
     private final NewsItemRepository newsItemRepository;
     private final CurrentActorFinder currentActorFinder;
     private final Clock clock;
+    private final AudienceRoleFinder audienceRoleFinder;
 
-    public NewsItemRecorder(NewsItemRepository newsItemRepository, CurrentActorFinder currentActorFinder, Clock clock) {
+    public NewsItemRecorder(NewsItemRepository newsItemRepository, CurrentActorFinder currentActorFinder, Clock clock,
+                            AudienceRoleFinder audienceRoleFinder) {
         this.newsItemRepository = newsItemRepository;
         this.currentActorFinder = currentActorFinder;
         this.clock = clock;
+        this.audienceRoleFinder = audienceRoleFinder;
     }
 
     @Transactional
@@ -118,7 +123,13 @@ public class NewsItemRecorder {
     }
 
     private Set<String> audienceOf(Set<String> audience) {
-        return audience == null ? new HashSet<>(Set.of("ALUMNO")) : new HashSet<>(audience);
+        if (audience == null) {
+            return new HashSet<>(Set.of("ALUMNO"));
+        }
+        if (!audienceRoleFinder.addressableRoleNames().containsAll(audience)) {
+            throw new NewsItemAudienceRoleUnknownException();
+        }
+        return new HashSet<>(audience);
     }
 
     private NewsItem find(Long id) {

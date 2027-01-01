@@ -17,7 +17,7 @@ public record SaveNewsItemRequest(
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDate visibleFrom,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDate visibleUntil,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED)
-        @Size(max = 3) Set<@Pattern(regexp = "ALUMNO|DOCENTE|PRECEPTOR") String> audience) {
+        Set<String> audience) {
 
     public SaveNewsItemRequest(String title, String body, String linkUrl) {
         this(title, body, linkUrl, null, null, null);

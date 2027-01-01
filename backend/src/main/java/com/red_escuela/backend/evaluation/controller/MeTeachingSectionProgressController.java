@@ -3,7 +3,7 @@ package com.red_escuela.backend.evaluation.controller;
 import com.red_escuela.backend.academicstructure.service.CurrentInstructorService;
 import com.red_escuela.backend.evaluation.dto.TeachingSectionProgressResponse;
 import com.red_escuela.backend.evaluation.usecase.teachersections.ListTeachingSectionProgressUseCase;
-import org.springframework.security.access.prepost.PreAuthorize;
+import com.red_escuela.backend.identity.api.RequiresTeachingRole;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,7 +22,7 @@ public class MeTeachingSectionProgressController {
     }
 
     @GetMapping("/me/teaching-sections/progress")
-    @PreAuthorize("hasRole('DOCENTE')")
+    @RequiresTeachingRole
     public List<TeachingSectionProgressResponse> progress() {
         return listProgressUseCase.listTeachingSectionProgress(currentInstructorService.resolveCurrentInstructor().getId());
     }
