@@ -18,14 +18,6 @@ const COURSE_STATUS = {
 
 export const MAX_ENROLLMENT_CHIPS = 2;
 
-export const STAFF_ROLE_LABEL = {
-  DOCENTE: 'Docente',
-  PRECEPTOR: 'Preceptor',
-  ADMINISTRATIVO: 'Administrativo',
-  SUBDIRECTOR: 'Subdirector',
-  DIRECTOR: 'ADMIN',
-};
-
 export function fullName(person) {
   return `${person.lastName}, ${person.firstName}`;
 }
