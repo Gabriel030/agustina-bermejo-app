@@ -1394,6 +1394,19 @@ where (to_jsonb(cy) ->> 'start_date')::date = t.start_date::date and (to_jsonb(c
                            + extract(month from age(date_trunc('month', t.end_date), date_trunc('month', t.start_date))) + 1)
 order by cy.id;
 
+select :current_version < 788 as run_block \gset
+\if :run_block
+\echo [V788] Copia las asignaciones de preceptor de nivel curso a las comisiones del curso (no puede fallar: no hay restricciones que las filas existentes incumplan). Las de cursos sin comisiones quedan como estan en course_id; la consulta las lista (solo identificadores).
+select assignment.course_id, count(*) as assignments_kept_at_course_level
+from preceptor_assignment assignment
+where assignment.course_id is not null
+  and not exists (select 1 from course_subject subject
+                  join course_section section on section.course_subject_id = subject.id
+                  where subject.course_id = assignment.course_id)
+group by assignment.course_id
+order by assignment.course_id;
+\endif
+
 select :current_version < 792 as run_block \gset
 \if :run_block
 \echo

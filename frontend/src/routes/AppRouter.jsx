@@ -13,7 +13,8 @@ import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { firstRealPage, pageLabel } from '@/routes/menuAccess';
 import { ModuleGate, SharedModuleGate } from '@/routes/ModuleGate';
 import { PermissionGate } from '@/routes/PermissionGate';
-import { PUBLIC_ROUTES, SHARED_ROUTES, roleRoutesFor } from '@/routes/featureRoutes';
+import { ForeignStaffScreen } from '@/routes/ForeignStaffScreen';
+import { PUBLIC_ROUTES, SHARED_ROUTES, foreignStaffRoutesFor, roleRoutesFor } from '@/routes/featureRoutes';
 import { Card } from '@/components/Card';
 import { OfflineState } from '@/pwa/OfflineState';
 import { CargaInicial } from '@/pages/CargaInicial';
@@ -59,12 +60,17 @@ function renderRoleRoutes(role, pages) {
 
 const STAFF_PATHS = [...new Set(STAFF_ROLE_BASES.flatMap((role) => [...roleRoutesFor(role).map((route) => route.path), ...ROLE_CONFIG[role].pages]))];
 
+function foreignElement(role, path) {
+  if (foreignStaffRoutesFor(role, path).length === 0) return <Navigate to="/no-autorizado" replace />;
+  return <ForeignStaffScreen role={role} path={path} />;
+}
+
 function renderStaffRoutes(role) {
   const own = STAFF_ROLE_BASES.includes(role) ? renderRoleRoutes(role, ROLE_CONFIG[role].pages) : [];
   const covered = new Set(own.map((route) => route.key));
   return [
     ...own,
-    ...STAFF_PATHS.filter((path) => !covered.has(path)).map((path) => <Route key={path} path={path} element={<Navigate to="/no-autorizado" replace />} />),
+    ...STAFF_PATHS.filter((path) => !covered.has(path)).map((path) => <Route key={path} path={path} element={foreignElement(role, path)} />),
   ];
 }
 

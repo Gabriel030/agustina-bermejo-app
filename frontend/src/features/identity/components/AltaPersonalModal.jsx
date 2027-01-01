@@ -6,17 +6,21 @@ import { validateDocument } from '@/lib/documentType';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { RoleToggleList } from '@/components/RoleToggleList';
 import { useAuth } from '@/context/AuthContext';
+import { useCan } from '@/hooks/useCan';
 import { STAFF_ROLE_LABELS, manageableStaffRoles } from '@/features/identity/staffRoles';
 
 const EMPTY = {
-  nombre: '', apellido: '', email: '', documentType: 'DNI', dni: '', role: '',
+  nombre: '', apellido: '', email: '', documentType: 'DNI', dni: '', roles: [],
   street: '', number: '', floor: '', city: '', state: '', postalCode: '', country: '',
 };
 
 export function AltaPersonalModal({ open, onClose, onConfirmar, isPending }) {
   const { usuario } = useAuth();
-  const rolesDisponibles = manageableStaffRoles(usuario?.roles).map((value) => ({ value, label: STAFF_ROLE_LABELS[value] }));
+  const rolesDisponibles = manageableStaffRoles(usuario?.roles).map((id) => ({ id, label: STAFF_ROLE_LABELS[id] }));
+
+  const canAssignMultipleRoles = useCan('identity.change_staff_role');
 
   const [form, setForm] = useState(EMPTY);
 
@@ -32,7 +36,7 @@ export function AltaPersonalModal({ open, onClose, onConfirmar, isPending }) {
   function handleConfirmar() {
     onConfirmar({
       nombre: form.nombre, apellido: form.apellido, email: form.email,
-      documentType: form.documentType, dni: form.dni, role: form.role,
+      documentType: form.documentType, dni: form.dni, role: form.roles[0], roles: form.roles,
       street: form.street || undefined, number: form.number || undefined,
       floor: form.floor || undefined, city: form.city || undefined,
       state: form.state || undefined, postalCode: form.postalCode || undefined,
@@ -40,11 +44,11 @@ export function AltaPersonalModal({ open, onClose, onConfirmar, isPending }) {
     });
   }
 
-  const valido = form.nombre && form.apellido && form.email && !validateDocument(form.documentType, form.dni) && form.role;
+  const valido = form.nombre && form.apellido && form.email && !validateDocument(form.documentType, form.dni) && form.roles.length > 0;
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Alta de personal</DialogTitle>
         </DialogHeader>
@@ -73,19 +77,31 @@ export function AltaPersonalModal({ open, onClose, onConfirmar, isPending }) {
                 onNumberChange={(v) => setForm((prev) => ({ ...prev, dni: v }))}
               />
             </FormField>
-            <FormField id="staff-role" label="Rol">
-              <Select value={form.role} onValueChange={(v) => setForm((prev) => ({ ...prev, role: v }))}>
-                <SelectTrigger id="staff-role" aria-label="Rol" aria-required="true">
-                  <SelectValue placeholder="Seleccioná un rol" />
-                </SelectTrigger>
-                <SelectContent>
-                  {rolesDisponibles.map(({ value, label }) => (
-                    <SelectItem key={value} value={value}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormField>
+            {!canAssignMultipleRoles && (
+              <FormField id="staff-role" label="Rol">
+                <Select value={form.roles[0] ?? ''} onValueChange={(v) => setForm((prev) => ({ ...prev, roles: [v] }))}>
+                  <SelectTrigger id="staff-role" aria-label="Rol" aria-required="true">
+                    <SelectValue placeholder="Seleccioná un rol" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {rolesDisponibles.map(({ id, label }) => (
+                      <SelectItem key={id} value={id}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+            )}
           </div>
+
+          {canAssignMultipleRoles && (
+            <RoleToggleList
+              legend="Roles"
+              idPrefix="staff-role"
+              roles={rolesDisponibles}
+              selected={form.roles}
+              onChange={(roles) => setForm((prev) => ({ ...prev, roles }))}
+            />
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <FormField id="staff-street" label="Calle" optional>

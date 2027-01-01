@@ -1,10 +1,16 @@
-import { FEATURE_ROUTES, ROLE_ROUTES, withSubdirectorInheritance } from '@/routes/featureRoutes';
+import { FEATURE_ROUTES, ROLE_ROUTES, foreignStaffRoutesFor, withSubdirectorInheritance } from '@/routes/featureRoutes';
 
 export const BILLING_MODULE = 'billing';
 export const CRM_MODULE = 'crm';
 
+function rolesServing(role, path) {
+  const foreign = foreignStaffRoutesFor(role, path);
+  return foreign.length === 0 ? [role] : foreign.flatMap((route) => route.roles);
+}
+
 export function isBillingPath(role, path) {
-  const matches = (route) => route.path === path && route.roles.includes(role);
+  const serving = rolesServing(role, path);
+  const matches = (route) => route.path === path && route.roles.some((candidate) => serving.includes(candidate));
   return (
     withSubdirectorInheritance(FEATURE_ROUTES.billing.role).some(matches) ||
     ROLE_ROUTES.some((route) => route.module === BILLING_MODULE && matches(route))
@@ -12,7 +18,10 @@ export function isBillingPath(role, path) {
 }
 
 export function isCrmPath(role, path) {
-  return withSubdirectorInheritance(FEATURE_ROUTES.crm.role).some((route) => route.path === path && route.roles.includes(role));
+  const serving = rolesServing(role, path);
+  return withSubdirectorInheritance(FEATURE_ROUTES.crm.role).some(
+    (route) => route.path === path && route.roles.some((candidate) => serving.includes(candidate)),
+  );
 }
 
 export function isModuleEnabled(modules, moduleCode) {

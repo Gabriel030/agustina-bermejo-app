@@ -1,3 +1,7 @@
+import { Stepper } from '@/components/Stepper';
+import { InvoiceSummary } from '@/features/billing/components/InvoiceSummary';
+import { usePriceBreakdown } from '@/hooks/useBilling';
+import { CARD_STEPS } from '@/features/billing/paymentSteps';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, XCircle, Clock, ArrowLeft, Info } from 'lucide-react';
 import { Card } from '@/components/Card';
@@ -7,21 +11,24 @@ import { Button } from '@/components/ui/button';
 const STATUS_CONFIG = {
   success: {
     icon: CheckCircle,
-    title: 'Pago realizado',
-    message: 'Tu pago fue procesado correctamente por Mercado Pago. El estado de tu factura se actualizará en breve.',
-    colorClass: 'text-success',
+    title: 'Mercado Pago informó el pago',
+    message: 'La cuota se actualiza en breve. No hace falta que pagues de nuevo.',
+    colorClass: 'text-primary',
+    summary: { eyebrow: 'Tu pago', totalLabel: 'Importe informado' },
   },
   failure: {
     icon: XCircle,
-    title: 'Pago fallido',
-    message: 'El pago no pudo completarse. Podés intentarlo nuevamente o usar otro método de pago.',
+    title: 'El pago no se completó',
+    message: 'Podés intentarlo de nuevo o usar otro medio de pago.',
     colorClass: 'text-danger',
+    summary: {},
   },
   pending: {
     icon: Clock,
     title: 'Pago pendiente',
-    message: 'Tu pago está siendo procesado por Mercado Pago. Te notificaremos cuando se confirme.',
+    message: 'Mercado Pago todavía lo está procesando. Te avisamos cuando se confirme.',
     colorClass: 'text-warning',
+    summary: { eyebrow: 'Tu pago', totalLabel: 'Importe en proceso' },
   },
   unknown: {
     icon: Info,
@@ -40,9 +47,14 @@ export function AlumnoPagoEstado() {
 
   const config = STATUS_CONFIG[status];
   const Icon = config.icon;
+  const summaryInvoiceId = config.summary ? invoiceId : null;
+  const { data: breakdown } = usePriceBreakdown(summaryInvoiceId);
 
   return (
     <PageContainer className="max-w-lg">
+      <h1 className="text-xl font-bold">Pagar cuota</h1>
+      {summaryInvoiceId && breakdown && <InvoiceSummary breakdown={breakdown} {...config.summary} />}
+      {config.summary && <Stepper pasos={CARD_STEPS} pasoActual="confirmacion" pasosVisitados={['medio', 'pago', 'confirmacion']} />}
       <Card className="flex flex-col items-center gap-6 p-10 text-center">
         <Icon size={56} className={config.colorClass} />
         <div>
@@ -63,7 +75,7 @@ export function AlumnoPagoEstado() {
               type="button"
               onClick={() => navigate(`/alumno/pagos/${invoiceId}/seleccion`)}
               className="min-h-11 px-6 font-semibold text-ink hover:border-primary hover:text-primary">
-              Intentar con otro método de pago
+              Intentar de nuevo
             </Button>
           )}
         </div>

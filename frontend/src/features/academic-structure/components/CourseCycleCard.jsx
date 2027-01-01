@@ -6,6 +6,8 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
+import { CourseEditionEditor } from '@/features/academic-structure/components/CourseEditionEditor';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { FichaCard } from '@/features/academic-structure/components/OfferingFicha';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
@@ -133,6 +135,14 @@ export function CourseCycleCard({ courseId, cycleId, locked }) {
   const { data: cycles, isLoading, isError, error, refetch } = useCiclos({ courseId });
   const cycle = cycles?.find((candidate) => String(candidate.id) === String(cycleId));
   const lockProps = lockPropsFor(locked);
+  const { permissionCodes } = useMyPermissions();
+  const [editing, setEditing] = useState(false);
+  const canEdit = !!cycle && cycle.status !== 'CLOSED' && COURSE_OPENER_ROLES.includes(roleBase)
+    && !!permissionCodes?.has('academicstructure.manage_offering_cycle');
+
+  if (editing && cycle && !locked) {
+    return <CourseEditionEditor cycle={cycle} onClose={() => setEditing(false)} />;
+  }
 
   return (
     <FichaCard title={TITLE}>
@@ -154,7 +164,15 @@ export function CourseCycleCard({ courseId, cycleId, locked }) {
               </div>
               <div className="mt-0.5 text-size-12 text-ink-faint">Creado por {cycle.createdByName}</div>
             </div>
-            {COURSE_OPENER_ROLES.includes(roleBase) && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+            <div className="flex flex-wrap gap-2">
+              {COURSE_OPENER_ROLES.includes(roleBase) && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+              {canEdit && (
+                <Button variant="primary" size="sm" className="min-h-11" onClick={() => setEditing(true)} {...lockProps}>
+                  <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                  Editar comisión
+                </Button>
+              )}
+            </div>
           </div>
           <RejectionReasonNotice cycle={cycle} />
           <CycleSection cycle={cycle} locked={locked} />

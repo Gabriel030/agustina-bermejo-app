@@ -30,7 +30,19 @@ const ETIQUETA_ROL = {
   SUBDIRECTOR: 'Subdirector',
 };
 
-const rolesLabel = (roles) => roles.map((role) => ETIQUETA_ROL[role] ?? role).join(', ');
+const rolesLabel = (roles) => roles.map((role) => ETIQUETA_ROL[role] ?? role).join(' · ');
+
+function roleOptionsOf(people) {
+  const counts = new Map();
+  people.forEach((person) => person.roles.forEach((role) => counts.set(role, (counts.get(role) ?? 0) + 1)));
+  return [...counts].map(([value, count]) => ({ value, count, label: rolesLabel([value]) }));
+}
+
+function filterByAnyRole(row, _columnId, selectedRoles) {
+  return !Array.isArray(selectedRoles) || row.original.roles.some((role) => selectedRoles.includes(role));
+}
+
+filterByAnyRole.autoRemove = (value) => !Array.isArray(value);
 
 function createStaffErrorMessage(err) {
   if (err?.code === 'EMAIL_ALREADY_EXISTS') return 'Ese correo ya lo usa otra persona. Cargá uno distinto.';
@@ -65,7 +77,7 @@ function dateColumn({ id, header, filterTitle, accessorKey }) {
   };
 }
 
-function buildColumns({ withDni }) {
+function buildColumns({ withDni, roleOptions }) {
   return [
     {
       id: 'person',
@@ -97,7 +109,8 @@ function buildColumns({ withDni }) {
       id: 'role',
       header: 'Rol',
       accessorFn: (person) => rolesLabel(person.roles),
-      meta: { filterable: true, filterTitle: 'rol' },
+      filterFn: filterByAnyRole,
+      meta: { filterable: true, filterTitle: 'rol', filterOptions: roleOptions },
       cell: ({ row }) => <StatusPill tone="neutral">{rolesLabel(row.original.roles)}</StatusPill>,
     },
     ...(withDni
@@ -140,7 +153,7 @@ export function GestionPersonal() {
   const inactiveCount = usePersonal({ status: 'INACTIVE' });
   const counts = { activos: activeCount.data?.length, bajas: inactiveCount.data?.length };
   const crearMutation = useCrearPersonal();
-  const columns = useMemo(() => buildColumns({ withDni: !isDirector }), [isDirector]);
+  const columns = useMemo(() => buildColumns({ withDni: !isDirector, roleOptions: roleOptionsOf(personal ?? []) }), [isDirector, personal]);
 
   return (
     <PageContainer
@@ -209,11 +222,16 @@ export function GestionPersonal() {
         onClose={() => setAltaOpen(false)}
         onConfirmar={(data) =>
           crearMutation.mutate(data, {
-            onSuccess: (created) => {
+            onSuccess: ({ created, missingRoles }) => {
               setAltaOpen(false);
-              toast.success(
-                `${created?.apellido ?? data.apellido}, ${created?.nombre ?? data.nombre} quedó dado de alta. Le enviamos un email con su contraseña temporal.`,
-              );
+              const name = `${created?.apellido ?? data.apellido}, ${created?.nombre ?? data.nombre}`;
+              if (missingRoles.length > 0) {
+                toast.error(
+                  `${name} quedó dado de alta solo como ${rolesLabel([data.role])}. No pudimos sumarle ${rolesLabel(missingRoles)}: agregalo desde Roles y permisos.`,
+                );
+                return;
+              }
+              toast.success(`${name} quedó dado de alta. Le enviamos un email con su contraseña temporal.`);
             },
             onError: (err) => toast.error(createStaffErrorMessage(err)),
           })
