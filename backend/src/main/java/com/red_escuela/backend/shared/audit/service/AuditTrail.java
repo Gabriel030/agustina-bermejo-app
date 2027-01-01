@@ -37,10 +37,20 @@ public class AuditTrail {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         boolean authenticated = authentication != null && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken);
+        save(record, authenticated ? actorId(authentication) : null,
+                authenticated ? actorRole(authentication) : null);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordAsSystem(AuditRecord record) {
+        save(record, null, null);
+    }
+
+    private void save(AuditRecord record, Long actorPersonId, String actorRole) {
         auditLogRepository.save(AuditLogEntry.builder()
                 .occurredAt(LocalDateTime.now(clock))
-                .actorPersonId(authenticated ? actorId(authentication) : null)
-                .actorRole(authenticated ? actorRole(authentication) : null)
+                .actorPersonId(actorPersonId)
+                .actorRole(actorRole)
                 .action(record.action())
                 .entityType(record.entityType())
                 .entityId(record.entityId())
