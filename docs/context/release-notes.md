@@ -36,6 +36,8 @@ Guardá una foto de la proyección y compará después cuánto se cobró de verd
 | `epic` | sí | `E<número>` |
 | cuerpo | sí | 1 o 2 líneas, hasta 160 caracteres |
 
+Un rol creado en el instituto (E70) ve las novedades cuyo `permission` tiene; sin `permission`, solo las dirigidas a los cinco roles de personal.
+
 Tono: lo que la persona puede hacer ahora, en segunda persona del voseo, sin jerga. `scripts/release-notes.rb check` rechaza `PR`, `API`, `endpoint`, `V<número>`, `#<número>`, backticks y siglas de 4 o más mayúsculas o guion bajo.
 
 Bien: «Guardá una foto de la proyección y compará después cuánto se cobró de verdad.»
