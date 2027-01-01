@@ -56,7 +56,7 @@ export function PermissionCell({ permission, role, granted, changed, editable, o
       <span className="flex flex-col items-center">
         {control}
         {differenceLabel && (
-          <span aria-hidden="true" className={cn('text-size-11 font-bold', difference === 'ADDED' ? 'text-success' : 'text-danger-ink')}>
+          <span aria-hidden="true" className={cn('text-size-12 font-bold', difference === 'ADDED' ? 'text-success' : 'text-danger-ink')}>
             {differenceLabel}
           </span>
         )}
