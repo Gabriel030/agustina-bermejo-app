@@ -15,11 +15,8 @@ import com.red_escuela.backend.identity.exception.UnknownPermissionCodeException
 import com.red_escuela.backend.identity.exception.UnknownPermissionRoleException;
 import com.red_escuela.backend.identity.repository.PermissionRepository;
 import com.red_escuela.backend.identity.repository.RolePermissionRepository;
-import com.red_escuela.backend.shared.permission.PermissionSnapshotCache;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.HashSet;
 import java.util.List;
@@ -35,16 +32,16 @@ public class PermissionGridEditor {
     private final PermissionRepository permissionRepository;
     private final RolePermissionRepository rolePermissionRepository;
     private final IdentityAuditRecorder auditRecorder;
-    private final PermissionSnapshotCache snapshotCache;
+    private final PermissionSnapshotInvalidator snapshotInvalidator;
 
     public PermissionGridEditor(PermissionGridRoles gridRoles, PermissionRepository permissionRepository,
                                 RolePermissionRepository rolePermissionRepository,
-                                IdentityAuditRecorder auditRecorder, PermissionSnapshotCache snapshotCache) {
+                                IdentityAuditRecorder auditRecorder, PermissionSnapshotInvalidator snapshotInvalidator) {
         this.gridRoles = gridRoles;
         this.permissionRepository = permissionRepository;
         this.rolePermissionRepository = rolePermissionRepository;
         this.auditRecorder = auditRecorder;
-        this.snapshotCache = snapshotCache;
+        this.snapshotInvalidator = snapshotInvalidator;
     }
 
     @Transactional
@@ -58,7 +55,7 @@ public class PermissionGridEditor {
         for (PermissionGridChange change : request.changes()) {
             applyChange(change, permissionByCode.get(change.permissionCode()), request.reason());
         }
-        invalidateSnapshotAfterCommit();
+        snapshotInvalidator.invalidateAfterCommit();
     }
 
     private void validate(List<PermissionGridChange> changes, Map<String, Role> rolesByName,
@@ -109,18 +106,5 @@ public class PermissionGridEditor {
         } else {
             auditRecorder.recordPermissionGridChanged(permission.getId(), role, granted, reason);
         }
-    }
-
-    private void invalidateSnapshotAfterCommit() {
-        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-            snapshotCache.invalidate();
-            return;
-        }
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                snapshotCache.invalidate();
-            }
-        });
     }
 }
