@@ -382,7 +382,6 @@ public class DemoEducationalSeedRunner implements ApplicationRunner {
         course.put("price", Map.of("amount", "15000", "currency", "ARS"));
         course.put("durationMonths", 3);
         long preceptorId = jdbcTemplate.queryForObject("select id from person where username = 'preceptor.demo'", Long.class);
-        course.put("responsiblePreceptorIds", List.of(preceptorId));
         long courseId = api.post(ADMIN, "/courses", course).get("id").asLong();
         long cycleId = createCycle(api, "courseId", courseId, termId);
         List<Long> moduleSectionIds = new ArrayList<>();

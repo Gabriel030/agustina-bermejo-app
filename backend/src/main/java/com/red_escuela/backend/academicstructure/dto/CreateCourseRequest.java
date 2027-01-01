@@ -23,7 +23,7 @@ public record CreateCourseRequest(
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) TeachingMode teachingMode,
         @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime registrationStart, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime registrationEnd, @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) Currency currency,
         @Nullable @Positive(message = "La carga horaria debe ser mayor a cero") Integer durationHours,
-        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) List<Long> responsiblePreceptorIds,
+        @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, deprecated = true) List<Long> responsiblePreceptorIds,
         @Nullable CatalogArea area,
         @Nullable @Size(max = 200) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String awardedTitle,
         @Nullable @Size(max = 5000) @Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED) String audienceAndOutcomes,
