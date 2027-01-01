@@ -17,7 +17,7 @@ secretos generados. No pisa un archivo que ya exista.
   dominio    dominio público sin esquema (ej. escuela-norte.dedyn.io)
   --output   archivo de salida (por defecto deploy/.env)
 
-Quedan para completar a mano: BREVO_SMTP_USERNAME, BREVO_SMTP_KEY, BREVO_API_KEY,
+Quedan para completar a mano: MAIL_SMTP_HOST, MAIL_SMTP_USERNAME, MAIL_SMTP_PASSWORD,
 GOOGLE_OAUTH_CLIENT_ID, VITE_GOOGLE_CLIENT_ID, MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET y APP_VERSION.
 EOF
 }
@@ -102,7 +102,7 @@ print_next_steps() {
 Listo: $OUTPUT (permisos 600) para el instituto '$SLUG' en https://${DOMAIN}.
 
 Completar a mano antes del primer despliegue:
-  APP_VERSION (el tag de git a desplegar), BREVO_SMTP_USERNAME, BREVO_SMTP_KEY, BREVO_API_KEY,
+  APP_VERSION (el tag de git a desplegar), MAIL_SMTP_HOST, MAIL_SMTP_USERNAME, MAIL_SMTP_PASSWORD,
   GOOGLE_OAUTH_CLIENT_ID y VITE_GOOGLE_CLIENT_ID (el mismo valor), y si se usan,
   MP_ACCESS_TOKEN y MP_WEBHOOK_SECRET.
 

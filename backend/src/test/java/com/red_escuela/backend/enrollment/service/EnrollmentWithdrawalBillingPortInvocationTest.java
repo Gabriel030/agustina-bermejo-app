@@ -36,7 +36,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @Tag("D-296")
-@Tag("D-249")
+@Tag("D-310")
 @Tag("D-142")
 class EnrollmentWithdrawalBillingPortInvocationTest {
 
@@ -81,14 +81,14 @@ class EnrollmentWithdrawalBillingPortInvocationTest {
     }
 
     @Test
-    void programWithdrawalNotifiesBillingWithTheInformedDateAndTheVoluntaryCause() {
-        programService.withdraw(10L, EnrollmentWithdrawal.voluntaryRegisteredBy(LocalDate.of(2027, 4, 28), 99L));
+    void programWithdrawalNotifiesBillingWithTodayAndTheVoluntaryCause() {
+        programService.withdraw(10L, EnrollmentWithdrawal.voluntaryRegisteredBy(LocalDate.of(2027, 5, 15), 99L));
 
-        verify(port).registerWithdrawalForBilling(WithdrawnEnrollmentFacts.ofProgramEnrollment(STUDENT_ID, 10L, LocalDate.of(2027, 4, 28), LocalDate.of(2027, 5, 15), WithdrawalCause.VOLUNTARY));
+        verify(port).registerWithdrawalForBilling(WithdrawnEnrollmentFacts.ofProgramEnrollment(STUDENT_ID, 10L, LocalDate.of(2027, 5, 15), LocalDate.of(2027, 5, 15), WithdrawalCause.VOLUNTARY));
         assertThat(programEnrollment.getStatus()).isEqualTo(ProgramEnrollmentStatus.WITHDRAWN);
-        assertThat(programEnrollment.getWithdrawalEffectiveDate()).isEqualTo(LocalDate.of(2027, 4, 28));
+        assertThat(programEnrollment.getWithdrawalEffectiveDate()).isEqualTo(LocalDate.of(2027, 5, 15));
         assertThat(programEnrollment.getWithdrawnByPersonId()).isEqualTo(99L);
-        assertThat(programEnrollment.getCompletionDate().toLocalDate()).isEqualTo(LocalDate.of(2027, 4, 28));
+        assertThat(programEnrollment.getCompletionDate().toLocalDate()).isEqualTo(LocalDate.of(2027, 5, 15));
     }
 
     @Test
@@ -101,7 +101,7 @@ class EnrollmentWithdrawalBillingPortInvocationTest {
 
     @Test
     void programWithdrawalWithDateOutOfRangeChangesNothingAndDoesNotNotifyBilling() {
-        assertThatThrownBy(() -> programService.withdraw(10L, EnrollmentWithdrawal.voluntaryRegisteredBy(LocalDate.of(2027, 3, 31), 99L)))
+        assertThatThrownBy(() -> programService.withdraw(10L, EnrollmentWithdrawal.voluntaryRegisteredBy(LocalDate.of(2027, 5, 14), 99L)))
                 .isInstanceOf(WithdrawalDateOutOfAllowedRangeException.class);
 
         assertThat(programEnrollment.getStatus()).isEqualTo(ProgramEnrollmentStatus.ENROLLED);

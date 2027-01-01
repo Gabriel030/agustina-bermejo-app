@@ -1,5 +1,6 @@
 package com.red_escuela.backend.characterization.enrollment;
 
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.Program;
 import com.red_escuela.backend.academicstructure.entity.Term;
@@ -133,8 +134,14 @@ abstract class AdmissionP1CharacterizationSupport extends AbstractIntegrationTes
                         ars(ADMISSION_FEE), LocalDate.now().minusDays(1), director.getId());
             }
             entityManager.flush();
+            PriceFixtures.persistProgramCatalogPrices(program.getId());
             return new OpenCohort(program.getId(), cohort.getId());
         });
+    }
+
+    protected void removeAdmissionPrice(OpenCohort cohort) {
+        jdbc.update("delete from price_version where price_id in (select id from price where program_id = ? and fee_type = ?)",
+                cohort.programId(), FeeType.ENROLLMENT_FEE.name());
     }
 
     protected ProgramEnrollmentApplication requestApplication(Student student, OpenCohort cohort) {
@@ -183,6 +190,7 @@ abstract class AdmissionP1CharacterizationSupport extends AbstractIntegrationTes
             entityManager.persist(course);
             PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba",
                     ars(BigDecimal.valueOf(15000)), LocalDate.now().minusDays(1), persistPerson("DIR" + System.nanoTime()).getId());
+            CourseEditionFixtures.openEditionFor(entityManager, course.getId());
             return course;
         });
     }

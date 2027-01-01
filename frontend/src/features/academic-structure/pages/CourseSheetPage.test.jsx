@@ -244,9 +244,16 @@ describe('CourseSheetPage requests and waitlist', () => {
       http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: ['enrollment.read_waitlists'] })),
       http.get(`${API}/courses/5`, () => HttpResponse.json(SHEET)),
       http.get(`${API}/courses/5/subjects`, () => HttpResponse.json(MODULES)),
-      http.get(`${API}/waitlists/COURSE/5`, () => HttpResponse.json({
-        kind: 'COURSE', id: 5, name: 'Primeros auxilios', termName: '2027',
-        capacity: 20, occupied: 20, free: 0, waiting: 3, nextExpiry: null, entries: [],
+      http.get(`${API}/academic-offering-cycles`, () => HttpResponse.json([{
+        id: 31, termId: 1, termName: '2027', programId: null, programName: null, courseId: 5, courseName: 'Primeros auxilios',
+        status: 'APPROVED', createdByName: 'Preceptoría Uno', createdAt: '2027-01-02T10:00:00', submittedByName: null,
+        submittedAt: null, decidedByName: null, decidedAt: null, rejectionReason: null, startDate: '2027-03-01',
+        endDate: '2027-07-31', registrationStart: '2027-01-01', registrationEnd: '2027-03-01', teachingMode: 'IN_PERSON',
+        capacity: 20, sectionCount: 1,
+      }])),
+      http.get(`${API}/waitlists`, () => HttpResponse.json({
+        items: [{ kind: 'COURSE', id: 31, name: 'Primeros auxilios', termName: '2027', occupied: 20, waiting: 3 }],
+        page: 0, size: 100, totalElements: 1,
       })),
     );
 

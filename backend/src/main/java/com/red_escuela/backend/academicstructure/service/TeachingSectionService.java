@@ -1,5 +1,6 @@
 package com.red_escuela.backend.academicstructure.service;
 
+import java.time.LocalDateTime;
 import com.red_escuela.backend.academicstructure.api.SectionClosureStatusPort;
 import com.red_escuela.backend.academicstructure.api.SectionHeadcount;
 import com.red_escuela.backend.academicstructure.api.SectionHeadcountPort;
@@ -12,7 +13,6 @@ import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.CourseSubjectSection;
 import com.red_escuela.backend.academicstructure.domain.InstructorRole;
 import com.red_escuela.backend.academicstructure.entity.SubjectSection;
-import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.academicstructure.repository.CourseSubjectSectionInstructorRepository;
 import com.red_escuela.backend.academicstructure.repository.SubjectSectionInstructorRepository;
 import org.springframework.stereotype.Service;
@@ -58,7 +58,8 @@ public class TeachingSectionService {
     private TeachingSectionResponse describeProgramSection(SubjectSection section, InstructorRole role) {
         AcademicOfferingCycle cycle = section.getAcademicOfferingCycle();
         return describe(SectionKind.PROGRAM, section.getId(), section.getSubject().getName(), section.getName(),
-                section.getTerm(), section.getCode(), role,
+                section.getTerm() == null ? null : section.getTerm().getStartDate(),
+                section.getTerm() == null ? null : section.getTerm().getEndDate(), section.getCode(), role,
                 cycle == null || cycle.getProgram() == null ? null : cycle.getProgram().getName(),
                 sectionScheduleFinder.findProgramSectionSlots(section.getId()));
     }
@@ -66,17 +67,17 @@ public class TeachingSectionService {
     private TeachingSectionResponse describeCourseSection(CourseSubjectSection section, InstructorRole role) {
         AcademicOfferingCycle cycle = section.getAcademicOfferingCycle();
         return describe(SectionKind.COURSE, section.getId(), section.getCourseSubject().getName(), section.getName(),
-                section.getTerm(), section.getCode(), role,
+                section.periodStart(), section.periodEnd(), section.getCode(), role,
                 cycle == null || cycle.getCourse() == null ? null : cycle.getCourse().getName(),
                 sectionScheduleFinder.findCourseSectionSlots(section.getId()));
     }
 
     private TeachingSectionResponse describe(SectionKind kind, Long sectionId, String subjectName, String sectionName,
-                                             Term term, String code, InstructorRole role, String offeringName,
+                                             LocalDateTime startsAt, LocalDateTime endsAt, String code, InstructorRole role, String offeringName,
                                              List<SectionSlotView> slots) {
         SectionHeadcount headcount = sectionHeadcountPort.countHeadcount(kind, sectionId);
         return new TeachingSectionResponse(sectionId, kind.name(), subjectName, sectionName,
-                term == null ? null : term.getStartDate(), term == null ? null : term.getEndDate(),
+                startsAt, endsAt,
                 code, role.name(), offeringName,
                 slots.stream()
                         .map(slot -> new TeachingSectionSlotResponse(

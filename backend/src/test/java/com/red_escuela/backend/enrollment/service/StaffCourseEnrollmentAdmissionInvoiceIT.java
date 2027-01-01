@@ -119,6 +119,7 @@ class StaffCourseEnrollmentAdmissionInvoiceIT extends AbstractIntegrationTest {
             entityManager.persist(course);
             com.red_escuela.backend.billing.support.PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba",
                     ars(BigDecimal.valueOf(15000)), LocalDate.now().minusDays(1), persistPerson("DIR" + System.nanoTime()).getId());
+            openEditionFor(course);
             return course;
         });
     }
@@ -160,6 +161,22 @@ class StaffCourseEnrollmentAdmissionInvoiceIT extends AbstractIntegrationTest {
         assertThat(applicationRepository.findInvoiceIdsByCourseEnrollmentId(enrollment.getId())).hasSize(1);
         Invoice invoice = invoiceRepository.findById(applications.get(0).getInvoiceId()).orElseThrow();
         assertThat(invoice.getAmounts().outstandingAmount().value()).isEqualTo(ars(BigDecimal.valueOf(15000)));
+    }
+
+    @Test
+    void waitlistedStaffEnrollmentAndItsApplicationRecordTheSameApprovedEdition() {
+        Course course = persistPricedCourse(1);
+        Long editionId = openEditionFor(course);
+        enrollByStaff(persistStudent(), course);
+        Student waiting = persistStudent();
+
+        CourseEnrollment enrollment = enrollByStaff(waiting, course);
+
+        assertThat(courseEnrollmentRepository.findById(enrollment.getId()).orElseThrow().getAcademicOfferingCycleId())
+                .isEqualTo(editionId);
+        assertThat(applicationRepository.findByStudentIdOrderByIdDesc(waiting.getId()))
+                .extracting(CourseEnrollmentApplication::getAcademicOfferingCycleId)
+                .containsExactly(editionId);
     }
 
     @Test

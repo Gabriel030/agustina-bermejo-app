@@ -31,6 +31,16 @@ public class AcademicOfferingCycle {
     @JoinColumn(name = "course_id")
     private Course course;
 
+    @Embedded
+    private CourseEditionPeriod coursePeriod;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "teaching_mode", length = 30)
+    private TeachingMode teachingMode;
+
+    @Column(name = "capacity")
+    private Integer capacity;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private AcademicOfferingCycleStatus status = AcademicOfferingCycleStatus.DRAFT;
@@ -51,6 +61,27 @@ public class AcademicOfferingCycle {
 
     @Column(name = "rejection_reason")
     private String rejectionReason;
+
+    public void assignCourse(Course course) {
+        this.course = course;
+        copyCourseSettings();
+    }
+
+    public void copyCourseSettings() {
+        teachingMode = course.getTeachingMode();
+        capacity = course.getCapacity();
+    }
+
+    public boolean isRegistrationOpenAt(LocalDateTime moment) {
+        return coursePeriod == null || coursePeriod.isRegistrationOpenAt(moment);
+    }
+
+    public void adoptCourseRegistrationWindow(LocalDateTime previousStart, LocalDateTime previousEnd) {
+        CourseEditionPeriod current = coursePeriod == null ? new CourseEditionPeriod(null, null, null, null) : coursePeriod;
+        if (current.hasRegistrationWindow(previousStart, previousEnd)) {
+            coursePeriod = current.withRegistrationWindow(course.getRegistrationStart(), course.getRegistrationEnd());
+        }
+    }
 
     public boolean isEditable() {
         return status == AcademicOfferingCycleStatus.DRAFT || status == AcademicOfferingCycleStatus.REJECTED;
@@ -125,5 +156,23 @@ public class AcademicOfferingCycle {
 
     public Person submitterOrCreator() {
         return submittedBy != null ? submittedBy : createdBy;
+    }
+
+    public void overrideCourseSettings(TeachingMode requestedMode, Integer requestedCapacity) {
+        if (requestedMode != null) {
+            teachingMode = requestedMode;
+        }
+        if (requestedCapacity != null) {
+            capacity = requestedCapacity;
+        }
+    }
+
+    public void adoptCourseSettings(TeachingMode previousMode, Integer previousCapacity) {
+        if (teachingMode == previousMode) {
+            teachingMode = course.getTeachingMode();
+        }
+        if (java.util.Objects.equals(capacity, previousCapacity)) {
+            capacity = course.getCapacity();
+        }
     }
 }

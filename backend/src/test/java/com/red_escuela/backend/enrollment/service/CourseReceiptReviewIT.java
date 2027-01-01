@@ -1,5 +1,6 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.testsupport.CourseEditionFixtures;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.identity.entity.Institution;
@@ -140,6 +141,7 @@ class CourseReceiptReviewIT extends AbstractIntegrationTest {
             entityManager.persist(course);
             PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba", ars(BigDecimal.valueOf(15000)),
                     UPLOAD_DAY.minusDays(30), persistPerson("DIR" + System.nanoTime()).getId());
+            CourseEditionFixtures.openEditionFor(entityManager, course.getId());
             return course;
         });
     }

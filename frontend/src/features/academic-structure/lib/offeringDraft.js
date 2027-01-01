@@ -130,14 +130,16 @@ export function toCourseDraft(course) {
     awardedTitle: text(course.awardedTitle),
     audienceAndOutcomes: text(course.audienceAndOutcomes),
     admissionRequirements: text(course.admissionRequirements),
+    priceEffectiveFrom: '',
   };
 }
 
-export function toCoursePayload(draft, currency = 'ARS') {
+export function toCoursePayload(draft, currency = 'ARS', { needsStartDate = false } = {}) {
   return {
     name: draft.name.trim(),
     capacity: parseInt(draft.capacity),
     ...(draft.price && { price: { amount: String(parseFloat(draft.price)), currency } }),
+    ...(draft.price && needsStartDate && { priceEffectiveFrom: draft.priceEffectiveFrom }),
     ...(draft.teachingMode && { teachingMode: draft.teachingMode }),
     ...(draft.area && { area: draft.area }),
     schedule: draft.schedule.trim() || null,
@@ -154,6 +156,7 @@ export function toCoursePayload(draft, currency = 'ARS') {
 export function validateCourseDraft(draft, course) {
   const { name, capacity, price } = draft;
   const errors = { ...validateCourseBasics({ name, capacity, price }), ...validateCourseDetail(draft) };
+  if (!course.price && price === '') delete errors.price;
   if (course.teachingMode && !draft.teachingMode) {
     errors.teachingMode = 'No se puede quitar la modalidad una vez definida: elegí otra.';
   }

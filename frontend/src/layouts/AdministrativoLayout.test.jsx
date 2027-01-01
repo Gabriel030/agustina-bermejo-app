@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { AdministrativoLayout } from '@/layouts/AdministrativoLayout';
+import { StaffLayout } from '@/layouts/StaffLayout';
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['ADMINISTRATIVO'] }, roles: ['ADMINISTRATIVO'], logout: vi.fn() }),
@@ -12,7 +12,7 @@ vi.mock('@/context/AuthContext', () => ({
 describe('AdministrativoLayout', () => {
   it('offers the terms screen in the menu', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<ThemeProvider><AdministrativoLayout /></ThemeProvider>, { route: '/administrativo/inicio' });
+    renderWithProviders(<ThemeProvider><StaffLayout role="administrativo" /></ThemeProvider>, { route: '/administrativo/inicio' });
 
     await user.click(screen.getByRole('button', { name: 'Oferta y calendario' }));
     await user.click(await screen.findByRole('button', { name: /^Calendario/ }));
@@ -20,7 +20,7 @@ describe('AdministrativoLayout', () => {
   });
 
   it('shows the staff groups in order in the top bar with approvals as a shortcut outside them', async () => {
-    renderWithProviders(<ThemeProvider><AdministrativoLayout /></ThemeProvider>, { route: '/administrativo/inicio' });
+    renderWithProviders(<ThemeProvider><StaffLayout role="administrativo" /></ThemeProvider>, { route: '/administrativo/inicio' });
 
     await screen.findByRole('button', { name: 'Cobranza' });
     const bar = screen.getByRole('navigation', { name: 'Principal' });
@@ -30,7 +30,7 @@ describe('AdministrativoLayout', () => {
   });
 
   it('shows the home entry of the administrative role', () => {
-    renderWithProviders(<ThemeProvider><AdministrativoLayout /></ThemeProvider>, { route: '/administrativo/inicio' });
+    renderWithProviders(<ThemeProvider><StaffLayout role="administrativo" /></ThemeProvider>, { route: '/administrativo/inicio' });
 
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/inicio');
   });

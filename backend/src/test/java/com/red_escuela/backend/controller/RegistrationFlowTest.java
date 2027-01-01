@@ -98,7 +98,9 @@ class RegistrationFlowTest extends AbstractIntegrationTest {
         program.setName("Diseño Gráfico " + System.nanoTime());
         program.setTotalYears(3);
         program.setTotalCreditsRequired(0);
-        return programRepository.save(program);
+        Program saved = programRepository.save(program);
+        com.red_escuela.backend.billing.support.PriceFixtures.persistProgramCatalogPrices(saved.getId());
+        return saved;
     }
 
     private ProgramCohort persistCohort(Program program) {
@@ -151,7 +153,9 @@ class RegistrationFlowTest extends AbstractIntegrationTest {
         course.setTerm(term);
         course.setCapacity(capacity);
         course.setIsActive(StatusType.ACTIVE);
-        return courseRepository.save(course);
+        Course saved = courseRepository.save(course);
+        openEditionFor(saved);
+        return saved;
     }
 
     @Autowired

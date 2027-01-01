@@ -1,9 +1,12 @@
 package com.red_escuela.backend.academicstructure.service;
 
 import com.red_escuela.backend.academicstructure.dto.AcademicOfferingCycleResponse;
+import com.red_escuela.backend.academicstructure.dto.CreateAcademicOfferingCycleRequest;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
+import com.red_escuela.backend.academicstructure.exception.CourseEditionDatesNotAllowedException;
 import com.red_escuela.backend.academicstructure.domain.CourseNotFoundException;
 import com.red_escuela.backend.academicstructure.exception.CycleAlreadyInProgressException;
+import com.red_escuela.backend.academicstructure.exception.IdenticalCourseEditionDraftException;
 import com.red_escuela.backend.academicstructure.domain.ProgramNotFoundException;
 import com.red_escuela.backend.academicstructure.api.TermNotFoundException;
 import com.red_escuela.backend.academicstructure.repository.AcademicOfferingCycleRepository;
@@ -44,7 +47,13 @@ public class CreateAcademicOfferingCycleTransaction {
     }
 
     @Transactional
-    public AcademicOfferingCycleResponse create(Long programId, Long courseId, Long termId) {
+    public AcademicOfferingCycleResponse create(CreateAcademicOfferingCycleRequest request) {
+        var programId = request.programId();
+        var courseId = request.courseId();
+        var termId = request.termId();
+        if (programId != null && (request.hasCoursePeriod() || request.hasCourseSettings())) {
+            throw new CourseEditionDatesNotAllowedException();
+        }
         var term = termRepository.findById(termId)
                 .orElseThrow(() -> new TermNotFoundException(termId));
 
@@ -66,18 +75,18 @@ public class CreateAcademicOfferingCycleTransaction {
         } else {
             var course = courseRepository.findById(courseId)
                     .orElseThrow(() -> new CourseNotFoundException(courseId));
-            var active = cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId)
-                    .stream()
-                    .filter(c -> c.getTerm().getId().equals(termId))
-                    .filter(c -> c.getStatus() != AcademicOfferingCycleStatus.REJECTED)
-                    .findFirst();
-            if (active.isPresent()) throw new CycleAlreadyInProgressException();
-            cycle.setCourse(course);
+            cycle.assignCourse(course);
+            cycle.overrideCourseSettings(request.teachingMode(), request.capacity());
+            cycle.setCoursePeriod(CourseEditionPeriodResolver.resolve(request.startDate(), request.endDate(),
+                    request.registrationStart(), request.registrationEnd(), course, term));
         }
 
         try {
             return AcademicOfferingCycleResponse.from(cycleRepository.saveAndFlush(cycle), 0L);
         } catch (DataIntegrityViolationException violation) {
+            if (courseId != null && programId == null) {
+                throw new IdenticalCourseEditionDraftException();
+            }
             throw new CycleAlreadyInProgressException();
         }
     }

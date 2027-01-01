@@ -2,7 +2,9 @@ import process from 'node:process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ROLE_MENU } from '@/routes/roleMenu';
+import { rolePrefix } from '@/lib/appPaths';
+import { effectiveMenuItems } from '@/test/effectiveMenuItems';
+import { ROLE_CONFIG } from '@/routes/roleConfig';
 import { loadHelpTasks } from '@/features/help/lib/helpContentSource';
 import { HELP_SECTIONS } from '@/features/help/lib/helpTasks';
 
@@ -13,7 +15,7 @@ const TEMPLATE_EXEMPT_SECTIONS = HELP_SECTIONS.filter((section) => section.under
 const REVIEW_MAX_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const screenKey = (entry) => (entry.slug ?? entry.to).replace(/^\//, '');
+const screenKey = (role, entry) => (entry.to.includes('?') ? entry.to : entry.to.replace(`${rolePrefix(role)}/`, '')).replace(/^\//, '');
 const normalizeScreen = (screen) => screen.replace(/^\//, '');
 
 describe('help content', () => {
@@ -21,9 +23,9 @@ describe('help content', () => {
     const tasks = await loadHelpTasks();
     const uncovered = [];
 
-    Object.entries(ROLE_MENU).forEach(([role, entries]) => {
-      entries.forEach((entry) => {
-        const key = screenKey(entry);
+    Object.keys(ROLE_CONFIG).forEach((role) => {
+      effectiveMenuItems(role).forEach((entry) => {
+        const key = screenKey(role, entry);
         const covered = tasks.some(
           (task) => task.roles.includes(role) && task.screens.map(normalizeScreen).includes(key),
         );

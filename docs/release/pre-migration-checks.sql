@@ -173,6 +173,7 @@ begin
   for spec in
     select * from (values
       ('academic_offering_cycle', 'status', array['APPROVED', 'CLOSED', 'DRAFT', 'PENDING_APPROVAL', 'REJECTED']),
+      ('academic_offering_cycle', 'teaching_mode', array['HYBRID', 'IN_PERSON', 'ONLINE']),
       ('announcement', 'audience_key', array['ABSENCES', 'ALL', 'EXAM_FAILED', 'EXAM_MISSING', 'EXAM_PASSED', 'FAILED_COURSE', 'FINAL_FAILED', 'FINAL_PASSED', 'MUST_TAKE_FINAL', 'PASSED', 'PROMOTED', 'TP_FAILED', 'TP_MISSING', 'TP_PASSED']),
       ('announcement', 'audience_quantifier', array['ALL', 'ANY']),
       ('announcement', 'category', array['ADMIN', 'EVALUATION', 'MATERIAL', 'REMINDER', 'SCHEDULING']),
@@ -273,7 +274,7 @@ begin
       ('exam_board_settings', 'default_president_mode', array['NONE', 'SUBJECT_LEAD_INSTRUCTOR']),
       ('exam_registration_certificate', 'recipient_type', array['EMPLOYER', 'HEALTH_INSURANCE', 'OTHER', 'STUDENT_TRANSPORT']),
       ('exam_registration_certificate', 'status', array['EXPIRED', 'REPLACED', 'REVOKED', 'VALID']),
-      ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('feature_change_log', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WEBSITE']),
       ('gateway_checkout', 'currency', array['ARS', 'USD']),
       ('gateway_checkout', 'gateway', array['DLOCAL', 'MANUAL', 'MERCADO_PAGO']),
       ('grade_item', 'type', array['EXAM', 'FINAL', 'TP']),
@@ -306,6 +307,7 @@ begin
       ('institute_setting_change_log', 'code', array['BILLING_NOTIFICATIONS', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WHATSAPP_API']),
       ('institution_branding', 'kind', array['DARK', 'ICON', 'LIGHT']),
       ('broadcast_recipient', 'exclusion_reason', array['MISSING_TEMPLATE_VARIABLE', 'NO_CHANNEL_ADDRESS', 'NO_CONSENT', 'NO_VALID_PHONE', 'NO_VERIFIED_EMAIL', 'OPTED_OUT', 'SUPPRESSED_HARD_BOUNCE']),
+      ('service_api_key', 'scope', array['CATALOG_READ', 'INTAKE_WRITE']),
       ('suppressed_email_address', 'reason', array['BLOCKED', 'DELIVERED', 'HARD_BOUNCE', 'IGNORED', 'INVALID_ADDRESS', 'PROVIDER_ERROR', 'SPAM_COMPLAINT']),
       ('invitation_wave', 'status', array['CANCELLED', 'COMPLETED', 'DRAFT', 'PAUSED', 'RUNNING']),
       ('invitation_wave_recipient', 'exclusion_reason', array['ALREADY_ACTIVE', 'IN_OTHER_WAVE', 'NOT_ELIGIBLE', 'NO_EMAIL', 'SHARED_EMAIL', 'WAVE_CANCELLED']),
@@ -353,7 +355,7 @@ begin
       ('plan_transition_candidate', 'result', array['APPLIED', 'FAILED', 'SKIPPED_STALE']),
       ('plan_transition_candidate', 'verdict', array['BLOCKED', 'CANDIDATE', 'EXCLUDED', 'PROTECTED']),
       ('plan_transition_candidate_category', 'category', array['CON_APROBADAS_ELIMINADAS', 'CON_CURSADA_EN_CURSO', 'CON_FINAL_PENDIENTE_DE_MESA', 'CON_MATERIAS_NUEVAS', 'CON_REEMPLAZOS', 'CON_REGULAR_SIN_FINAL', 'DATOS_FALTANTES', 'EGRESO_EN_TRAMITE', 'FUERA_DE_PLAZO', 'PROTEGIDO_FALTA_FINAL', 'REINGRESO', 'SIN_CAMBIOS']),
-      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY']),
+      ('platform_feature', 'code', array['ANALYTICS', 'BILLING', 'BILLING_NOTIFICATIONS', 'CHAT', 'CRM', 'EXTERNAL_BILLING', 'FISCAL_INVOICING', 'PAYMENT_METHOD_BANK_TRANSFER', 'PAYMENT_METHOD_CASH', 'PAYMENT_METHOD_GATEWAY', 'WEBSITE']),
       ('platform_institute_admin_command', 'status', array['APPLIED', 'PENDING', 'REJECTED']),
       ('platform_institute_admin_command', 'type', array['CREATE', 'DEACTIVATE', 'RESEND_ACCESS']),
       ('platform_institute_branding_command', 'action', array['REMOVE', 'SET']),
@@ -1334,6 +1336,75 @@ from discount_budget
 group by 1, period_year
 having count(distinct currency) > 1
 order by 1, period_year;
+\endif
+
+\echo [V778] academic_offering_cycle suma start_date, end_date, registration_start y registration_end (nulas), las copia del periodo y del curso en las filas de cursos y agrega sus CHECK como NOT VALID. Una ventana de inscripcion invertida en course no se copia. Informativo, cursos que quedan sin ventana:
+select id, name from course where registration_end < registration_start;
+
+\echo [V781] academic_offering_cycle suma teaching_mode y capacity (nulas), las copia del curso en las filas de cursos y agrega sus CHECK como NOT VALID. Informativo, cursos con cupo no positivo (violarian el CHECK):
+select id, name, capacity from course where capacity <= 0;
+
+\echo [V782] Reemplaza el indice unico de comision de curso por periodo por uno sobre borradores identicos. Informativo, borradores de curso repetidos (V782 ABORTA si hay filas):
+select course_id, term_id, count(*) from academic_offering_cycle
+where status = 'DRAFT' and course_id is not null
+group by course_id, term_id having count(*) > 1;
+
+\echo [V784] course_enrollment y course_enrollment_application suman academic_offering_cycle_id (nula) con FK compuesta a la comision del mismo curso, y completa las filas existentes; a los cursos sin comision utilizable les crea una APPROVED. Informativo, cursos con inscriptos, solicitudes o secciones activas sin comision (se crea una APPROVED en ese periodo):
+select cj.course_id, cs.term_id
+from course_section cs
+join course_subject cj on cj.id = cs.course_subject_id
+where cs.academic_offering_cycle_id is null and cs.status = 'ACTIVE' and cj.course_id is not null
+  and not exists (select 1 from academic_offering_cycle c
+                  where c.course_id = cj.course_id and c.term_id = cs.term_id and c.status = 'APPROVED')
+union
+select co.id, co.term_id
+from course co
+where (exists (select 1 from course_enrollment e where e.course_id = co.id)
+    or exists (select 1 from course_enrollment_application a where a.course_id = co.id))
+  and not exists (select 1 from academic_offering_cycle c
+                  where c.course_id = co.id and c.term_id = co.term_id and c.status in ('APPROVED', 'CLOSED'))
+order by 1, 2;
+\echo [V784] Informativo, cursos con ventana de inscripcion invertida: la comision que se les cree queda sin ventana:
+select id as course_id, registration_start, registration_end from course where registration_end < registration_start order by id;
+\echo [V784] Informativo, inscripciones con secciones en mas de una comision (se elige: sub-inscripcion no dada de baja, luego periodo del curso, luego la mas reciente):
+select se.course_enrollment_id, count(distinct cs.academic_offering_cycle_id) as editions
+from course_section_enrollment se
+join course_section cs on cs.id = se.course_section_id
+where cs.academic_offering_cycle_id is not null
+group by se.course_enrollment_id
+having count(distinct cs.academic_offering_cycle_id) > 1
+order by 1;
+\echo [V784] Informativo, secciones de curso no activas sin comision y sin comision APPROVED en su periodo (quedan sin comision):
+select cs.id as course_section_id, cj.course_id, cs.term_id, cs.status
+from course_section cs
+join course_subject cj on cj.id = cs.course_subject_id
+where cs.academic_offering_cycle_id is null and cs.status <> 'ACTIVE' and cj.course_id is not null
+  and not exists (select 1 from academic_offering_cycle c
+                  where c.course_id = cj.course_id and c.term_id = cs.term_id and c.status = 'APPROVED')
+order by cs.id;
+
+\echo
+\echo [E7-3170] Comisiones de curso con las fechas del periodo lectivo aunque el curso dura menos (informativo; no aborta). La facturacion cuenta las cuotas desde el mes de inicio de la comision: corregir la fecha antes de publicar si no es la real:
+select cy.id as edition_id, cy.course_id, to_jsonb(cy) ->> 'start_date' as start_date, to_jsonb(cy) ->> 'end_date' as end_date, c.duration_months
+from academic_offering_cycle cy
+join course c on c.id = cy.course_id
+join term t on t.id = cy.term_id
+where (to_jsonb(cy) ->> 'start_date')::date = t.start_date::date and (to_jsonb(cy) ->> 'end_date')::date = t.end_date::date
+  and c.duration_months < (extract(year from age(date_trunc('month', t.end_date), date_trunc('month', t.start_date))) * 12
+                           + extract(month from age(date_trunc('month', t.end_date), date_trunc('month', t.start_date))) + 1)
+order by cy.id;
+
+select :current_version < 788 as run_block \gset
+\if :run_block
+\echo [V788] Copia las asignaciones de preceptor de nivel curso a las comisiones del curso (no puede fallar: no hay restricciones que las filas existentes incumplan). Las de cursos sin comisiones quedan como estan en course_id; la consulta las lista (solo identificadores).
+select assignment.course_id, count(*) as assignments_kept_at_course_level
+from preceptor_assignment assignment
+where assignment.course_id is not null
+  and not exists (select 1 from course_subject subject
+                  join course_section section on section.course_subject_id = subject.id
+                  where subject.course_id = assignment.course_id)
+group by assignment.course_id
+order by assignment.course_id;
 \endif
 
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):

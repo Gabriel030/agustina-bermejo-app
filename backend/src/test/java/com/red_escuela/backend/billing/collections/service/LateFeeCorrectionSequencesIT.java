@@ -24,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("D-375")
 @Tag("D-293")
-@Tag("D-249")
 @SlowTest(reason = "Runs random sequences of nightly runs, payments, receipts under review and withdrawals checking the billing invariants after every step")
 class LateFeeCorrectionSequencesIT extends AbstractLateFeeCorrectionIT {
 
@@ -98,7 +97,7 @@ class LateFeeCorrectionSequencesIT extends AbstractLateFeeCorrectionIT {
                         if (!withdrawn) {
                             LocalDate earliest = today.withDayOfMonth(1).minusMonths(1);
                             LocalDate informed = today.minusDays(random.nextInt((int) ChronoUnit.DAYS.between(earliest, today) + 1));
-                            courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(informed, person.getId()));
+                            courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(informed));
                             withdrawn = true;
                         }
                     }

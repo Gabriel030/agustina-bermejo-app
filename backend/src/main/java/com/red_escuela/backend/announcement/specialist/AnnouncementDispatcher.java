@@ -46,6 +46,19 @@ public class AnnouncementDispatcher {
         return freezeAndNotify(announcement, matched);
     }
 
+    public int dispatchNow(Announcement announcement, LocalDateTime when) {
+        List<StudentSnapshot> matched = resolveAudience(announcement);
+        if (matched.isEmpty()) {
+            throw new EmptyAudienceException();
+        }
+        announcement.markAsSent(when);
+        return freezeAndNotify(announcement, matched);
+    }
+
+    public int countAudience(Announcement announcement) {
+        return resolveAudience(announcement).size();
+    }
+
     public int dispatchScheduled(Announcement announcement, LocalDateTime when) {
         List<StudentSnapshot> matched = resolveAudience(announcement);
         announcement.markAsSent(when);

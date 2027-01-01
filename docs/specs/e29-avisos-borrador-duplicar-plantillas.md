@@ -1,6 +1,6 @@
 # (E29) Avisos: borrador, duplicar, plantillas, «enviar ahora» y cancelar el envío
 
-Issue: #2799 · Estado: decisiones (DC-234) y boceto aprobados (31-dic-2026), pendiente de implementación · Sin código.
+Issue: #2799 · Estado: decisiones (DC-239) y boceto aprobados (31-dic-2026), R1 implementada (#3201), R2 a R5 pendientes.
 Boceto (Artifact privado): https://claude.ai/artifact/DfcinGZxd4MLMCkRGCTLfr
 
 ## 1. Hoy
@@ -112,7 +112,7 @@ Puntos relativos: 3 = chica, 5 = media, 8 = grande. Orden recomendado: 1 → 5. 
 
 **Administrativo:** sin cambios.
 
-## 6. Decisiones (DC-234, 31-dic-2026)
+## 6. Decisiones (DC-239, 31-dic-2026)
 
 | # | Tema | Decidido |
 |---|---|---|

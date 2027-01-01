@@ -14,6 +14,7 @@ import java.util.Set;
 final class MappedEndpointCatalog {
 
     private static final String APPLICATION_PACKAGE = "com.red_escuela.backend.";
+    private static final String SERVICE_KEY_PATH_PREFIX = "/integrations/";
 
     private MappedEndpointCatalog() {
     }
@@ -33,6 +34,9 @@ final class MappedEndpointCatalog {
             Set<String> patterns = info.getPathPatternsCondition().getPatternValues();
             for (RequestMethod method : methods) {
                 for (String pattern : patterns) {
+                    if (pattern.startsWith(SERVICE_KEY_PATH_PREFIX)) {
+                        continue;
+                    }
                     endpoints.add(new MappedEndpoint(method.name(), pattern, handler));
                 }
             }

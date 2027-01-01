@@ -273,7 +273,7 @@ class WhatsAppDeliveryStatusJobIT extends AbstractIntegrationTest {
     void failureFetchingTheEventsLeavesTheCursorUntouched() {
         cursorKeeper.advanceTo(SENT_AT);
         feedAnswer = (fromDate, offset) -> {
-            throw new WhatsAppProviderUnavailableException("Brevo down", null);
+            throw new WhatsAppProviderUnavailableException("Provider down", null);
         };
 
         assertThatThrownBy(() -> job().updateDeliveryStatuses()).isInstanceOf(WhatsAppProviderUnavailableException.class);
@@ -286,7 +286,7 @@ class WhatsAppDeliveryStatusJobIT extends AbstractIntegrationTest {
         cursorKeeper.advanceTo(SENT_AT);
         feedAnswer = (fromDate, offset) -> {
             if (offset > 0) {
-                throw new WhatsAppProviderUnavailableException("Brevo down", null);
+                throw new WhatsAppProviderUnavailableException("Provider down", null);
             }
             return fullPageOfUnknownMessages(READ_AT);
         };

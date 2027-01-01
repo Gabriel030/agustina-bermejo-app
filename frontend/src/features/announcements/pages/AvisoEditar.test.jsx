@@ -108,13 +108,13 @@ describe('AvisoEditar', () => {
     expect(await screen.findByText('Volvió a la comisión')).toBeInTheDocument();
   });
 
-  it('editar un aviso programado deshabilita Ahora y explica cómo enviarlo ya', async () => {
+  it('editingScheduledAnnouncementOffersToSendItNow', async () => {
     const user = userEvent.setup();
     montar([aviso({ status: 'SCHEDULED', sentAt: null, scheduledFor: '2099-01-01T10:00:00' })]);
 
     await user.click(await screen.findByRole('button', { name: 'Cambiar fechas' }));
-    expect(screen.getByRole('radio', { name: 'Ahora' })).toBeDisabled();
-    expect(screen.getByText(/Para enviarlo ahora, creá un aviso nuevo/)).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Ahora' }));
+    expect(screen.getByRole('button', { name: 'Guardar y enviar ahora' })).toBeInTheDocument();
   });
 
   const NOTIFY_LABEL = 'Avisar a los alumnos de este cambio';

@@ -8,6 +8,8 @@ import com.red_escuela.backend.shared.module.CurrentBillingModePort;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+
 @Primary
 @Component
 public class BillingCourseAdmissionInvoiceAdapter implements CourseAdmissionInvoicePort {
@@ -23,11 +25,11 @@ public class BillingCourseAdmissionInvoiceAdapter implements CourseAdmissionInvo
     }
 
     @Override
-    public CourseAdmissionInvoiceView issueCourseAdmissionInvoice(Long studentId, Long courseId) {
+    public CourseAdmissionInvoiceView issueCourseAdmissionInvoice(Long studentId, Long courseId, LocalDate courseStart) {
         if (billingMode.currentMode() != BillingMode.FULL) {
             return NO_INVOICE;
         }
-        return issuer.issueCourseAdmissionInvoice(studentId, courseId);
+        return issuer.issueCourseAdmissionInvoice(studentId, courseId, courseStart);
     }
 
     @Override

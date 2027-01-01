@@ -64,26 +64,6 @@ export function reasonError(reason) {
   return null;
 }
 
-function toIsoDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-export function withdrawalDateRange(enrollmentDate, today = new Date()) {
-  const firstOfPreviousMonth = toIsoDate(new Date(today.getFullYear(), today.getMonth() - 1, 1));
-  const enrolled = enrollmentDate ? String(enrollmentDate).slice(0, 10) : null;
-  const min = enrolled && enrolled > firstOfPreviousMonth ? enrolled : firstOfPreviousMonth;
-  return { min, max: toIsoDate(today) };
-}
-
-export function withdrawalDateError(value, range) {
-  if (!value) return null;
-  if (value < range.min || value > range.max) return 'La fecha de baja está fuera del rango permitido.';
-  return null;
-}
-
 export const BLOCK_REASON_LABELS = {
   CURRENT_SECTION: 'Es su comisión actual',
   SECTION_NOT_OPEN: 'La inscripción a esta comisión no está abierta',

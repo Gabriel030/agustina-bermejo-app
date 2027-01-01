@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { LoadErrorState } from '@/components/LoadErrorState';
-import { PreceptorMultiSelect } from '@/components/PreceptorMultiSelect';
+import { PriceApprovalNotice, PriceStartField } from '@/features/academic-structure/components/PriceStartField';
+import { usePriceApproval } from '@/features/academic-structure/hooks/useOfferingPrices';
+import { priceStartError, priceSummary } from '@/features/academic-structure/lib/priceStart';
+import { Notice } from '@/components/Notice';
 import { useCreateCourse } from '@/features/academic-structure/hooks/useCourses';
 import { useTerminos } from '@/features/academic-structure/hooks/useTerminos';
 import { useUnsavedChangesGuard } from '@/features/academic-structure/components/UnsavedChangesGuard';
@@ -40,9 +43,9 @@ function estadoInicial() {
     termId: '',
     capacity: '',
     price: '',
+    priceEffectiveFrom: '',
     teachingMode: '',
     area: '',
-    responsiblePreceptorIds: [],
     schedule: '',
     durationMonths: '',
     durationHours: '',
@@ -73,7 +76,12 @@ function reducer(state, action) {
 
 function Paso1Datos({ state, dispatch }) {
   const { data: terminos, isLoading: loadingTerms, isError: termsFailed, error: termsError, refetch: refetchTerms } = useTerminos();
-  const errors = state.showErrors ? validateCourseBasics(state) : {};
+  const approvalRequired = !!usePriceApproval('courses').data?.required;
+  const basicsErrors = () => {
+    const startError = approvalRequired ? priceStartError(state.priceEffectiveFrom) : null;
+    return { ...validateCourseBasics(state), ...(startError && { priceEffectiveFrom: startError }) };
+  };
+  const errors = state.showErrors ? basicsErrors() : {};
 
   const termOptions = [
     { value: '', label: 'Seleccionar período…' },
@@ -84,7 +92,7 @@ function Paso1Datos({ state, dispatch }) {
   ];
 
   function handleContinuar() {
-    if (countErrors(validateCourseBasics(state)) > 0) {
+    if (countErrors(basicsErrors()) > 0) {
       dispatch({ type: 'SHOW_ERRORS' });
       return;
     }
@@ -140,6 +148,18 @@ function Paso1Datos({ state, dispatch }) {
         </FormField>
       </div>
 
+      {approvalRequired && (
+        <>
+          <PriceStartField
+            id="course-price-start"
+            value={state.priceEffectiveFrom}
+            error={errors.priceEffectiveFrom}
+            onChange={(value) => dispatch({ type: 'SET', campo: 'priceEffectiveFrom', valor: value })}
+          />
+          <PriceApprovalNotice />
+        </>
+      )}
+
       <SelectField
         id="course-teaching-mode"
         label="Modalidad"
@@ -155,14 +175,6 @@ function Paso1Datos({ state, dispatch }) {
         value={state.area}
         onChange={(v) => dispatch({ type: 'SET', campo: 'area', valor: v })}
         options={REQUIRED_CATEGORY_OPTIONS}
-      />
-
-      <PreceptorMultiSelect
-        label="Responsable"
-        value={state.responsiblePreceptorIds}
-        onChange={(ids) => dispatch({ type: 'SET', campo: 'responsiblePreceptorIds', valor: ids })}
-        error={errors.responsiblePreceptorIds}
-        hint="Preceptor de todo el curso"
       />
 
       {countErrors(errors) > 0 && (
@@ -182,6 +194,7 @@ function Paso1Datos({ state, dispatch }) {
 
 function Paso2Detalle({ state, dispatch }) {
   const createCourse = useCreateCourse();
+  const approvalRequired = !!usePriceApproval('courses').data?.required;
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
@@ -198,7 +211,7 @@ function Paso2Detalle({ state, dispatch }) {
         termId: parseInt(state.termId),
         capacity: parseInt(state.capacity),
         price: { amount: String(parseFloat(state.price)), currency: 'ARS' },
-        responsiblePreceptorIds: state.responsiblePreceptorIds,
+        ...(approvalRequired && state.priceEffectiveFrom && { priceEffectiveFrom: state.priceEffectiveFrom }),
         ...(state.teachingMode && { teachingMode: state.teachingMode }),
         area: state.area,
         ...(state.schedule.trim() && { schedule: state.schedule.trim() }),
@@ -211,7 +224,7 @@ function Paso2Detalle({ state, dispatch }) {
         ...(state.admissionRequirements.trim() && { admissionRequirements: state.admissionRequirements.trim() }),
       };
       const result = await createCourse.mutateAsync(body);
-      toast.success('Curso creado');
+      toast.success(approvalRequired ? 'Curso creado. El precio quedó esperando aprobación.' : 'Curso creado');
       navigate(isDirector ? `/oferta-academica/cursos/${result.id}` : `/gestion-academica/cursos/${result.id}`);
     } catch (err) {
       const failure = describeSaveError(err, 'No se pudo crear el curso. Revisá los datos e intentá de nuevo.');
@@ -319,6 +332,10 @@ function Paso2Detalle({ state, dispatch }) {
         </FieldError>
       )}
 
+      <Notice tone="accent">
+        {priceSummary({ price: state.price, approvalRequired, effectiveFrom: state.priceEffectiveFrom })}
+      </Notice>
+
       <div className="flex items-center justify-between">
         <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'datos' })}>
           Atrás
@@ -336,6 +353,7 @@ const FIELD_KEYS = [
   'termId',
   'capacity',
   'price',
+  'priceEffectiveFrom',
   'teachingMode',
   'area',
   'schedule',
@@ -351,7 +369,7 @@ const FIELD_KEYS = [
 export function CursoWizard() {
   const [state, dispatch] = useReducer(reducer, null, estadoInicial);
   const initial = estadoInicial();
-  const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]) || state.responsiblePreceptorIds.length > 0;
+  const dirty = FIELD_KEYS.some((key) => state[key] !== initial[key]);
   const { guardDialog } = useUnsavedChangesGuard(dirty);
   const isDirector = useActiveRole().roleBase === 'director';
   const back = isDirector

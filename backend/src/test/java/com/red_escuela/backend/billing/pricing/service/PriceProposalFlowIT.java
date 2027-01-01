@@ -82,7 +82,7 @@ class PriceProposalFlowIT extends AbstractIntegrationTest {
         administrative = person("administrative", "ADMINISTRATIVO");
         directorToken = jwtService.generateAccessToken(director);
         administrativeToken = jwtService.generateAccessToken(administrative);
-        String response = mockMvc.perform(post("/programs").header("Authorization", "Bearer " + administrativeToken).contentType(MediaType.APPLICATION_JSON)
+        String response = mockMvc.perform(post("/programs").header("Authorization", "Bearer " + directorToken).contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("name", "Carrera de propuestas " + System.nanoTime(), "totalYears", 3, "totalCreditsRequired", 100,
                                 "price", Map.of("amount", 100000, "currency", "ARS"), "enrollmentFeeAmount", Map.of("amount", 50000, "currency", "ARS")))))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();

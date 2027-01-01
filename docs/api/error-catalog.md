@@ -57,6 +57,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ACTIVATION_TOKEN_EXPIRED` | no | `ActivationTokenExpiredException` | identity |
 | `ACTIVATION_TOKEN_INVALID` | no | `ActivationTokenInvalidException` | identity |
 | `ADMISSION_WINDOW_CLOSED` | no | `AdmissionWindowClosedException` | enrollment |
+| `AMBIGUOUS_COURSE_EDITION` | no | `AmbiguousCourseEditionException` | enrollment |
 | `AMBIGUOUS_SECTION` | no | `AmbiguousSectionException` | enrollment |
 | `ANNUAL_UPFRONT_IDEMPOTENCY_KEY_INVALID` | no | `AnnualUpfrontIdempotencyKeyInvalidException` | billing |
 | `ANNUAL_UPFRONT_RECEIPT_AMOUNT_MUST_BE_TOTAL` | no | `AnnualUpfrontReceiptAmountMustBeTotalException` | billing |
@@ -100,7 +101,8 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `CONSENT_CATEGORY_NOT_OPTIONAL` | no | `ConsentCategoryNotOptionalException` | notification |
 | `CONSENT_CATEGORY_REPEATED` | no | `ConsentCategoryRepeatedException` | notification |
 | `CONSENT_SOURCE_NOT_ACCEPTED` | no | `ConsentSourceNotAcceptedException` | notification |
-| `COURSE_RESPONSIBLE_REQUIRED` | no | `CourseResponsibleRequiredException` | identity |
+| `COURSE_EDITION_DATES_NOT_ALLOWED` | no | `CourseEditionDatesNotAllowedException` | academicstructure |
+| `COURSE_EDITION_NOT_AVAILABLE` | no | `CourseEditionNotAvailableException` | enrollment |
 | `CREDITS_NOT_ALLOWED` | no | `CreditsNotAllowedException` | academicstructure |
 | `CREDIT_NOTE_JUSTIFICATION_REQUIRED` | no | `CreditNoteJustificationRequiredException` | billing |
 | `CREDIT_NOTE_LINES_INVALID` | no | `CreditNoteLinesInvalidException` | billing |
@@ -181,6 +183,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INVALID_COLLECTION_REMINDER_SETTINGS` | no | `InvalidCollectionReminderSettingsException` | billing |
 | `INVALID_CONFIGURATION_VALUES` | no | `InvalidConfigurationValuesException` | billing |
 | `INVALID_COREQUISITE` | no | `InvalidCorequisiteException` | academicstructure |
+| `INVALID_COURSE_EDITION_DATES` | no | `InvalidCourseEditionDatesException` | academicstructure |
 | `INVALID_CREDIT_NOTE_REASON` | no | `InvalidCreditNoteReasonException` | billing |
 | `INVALID_CUIT` | no | `InvalidCuitException` | billing |
 | `INVALID_CURRENT_PASSWORD` | no | `InvalidCurrentPasswordException` | identity |
@@ -353,6 +356,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `AUTHORIZATION_INBOX_ACCESS_DENIED` | no | `AuthorizationInboxAccessDeniedException` | billing |
 | `AUTHORIZATION_REQUEST_ACCESS_DENIED` | no | `AuthorizationRequestAccessDeniedException` | billing |
 | `BILLING_RECIPIENT_MINOR_NOT_ALLOWED` | no | `BillingRecipientMinorNotAllowedException` | billing |
+| `COURSE_EDITION_DATES_REQUIRE_DIRECTION` | no | `CourseEditionDatesRequireDirectionException` | academicstructure |
 | `DEBT_BLOCK_EXCEPTION_GRANTED_BY_DIRECTOR` | no | `DebtBlockExceptionGrantedByDirectorException` | billing |
 | `DISCOUNT_OFFER_ABOVE_APPROVAL_THRESHOLD` | no | `DiscountOfferAboveApprovalThresholdException` | crm |
 | `DISCOUNT_OFFER_SELF_APPROVAL` | no | `DiscountOfferSelfApprovalException` | crm |
@@ -508,6 +512,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `SECTION_EVALUATION_CONFIG_NOT_FOUND` | no | `SectionEvaluationConfigNotFoundException` | evaluation |
 | `SECTION_INSTRUCTOR_NOT_FOUND` | no | `SectionInstructorNotFoundException` | academicstructure |
 | `SECTION_NOT_FOUND` | no | `SectionNotFoundException` | academicstructure |
+| `SERVICE_API_KEY_NOT_FOUND` | no | `ServiceApiKeyNotFoundException` | website |
 | `SESSION_NOT_FOUND` | no | `SessionNotFoundException` | identity |
 | `SIGNATORY_NOT_FOUND` | no | `SignatoryNotFoundException` | graduation |
 | `STUDENT_DISCOUNT_NOT_FOUND` | no | `StudentDiscountNotFoundException` | billing |
@@ -533,6 +538,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ABSENCE_TYPE_IN_USE` | no | `AbsenceTypeInUseException` | attendance |
 | `ABSENCE_TYPE_NAME_TAKEN` | no | `AbsenceTypeNameTakenException` | attendance |
 | `ACADEMIC_RESOLUTION_NUMBER_TAKEN` | no | `AcademicResolutionNumberTakenException` | academicstructure |
+| `ACTIVE_SERVICE_KEY_LIMIT_EXCEEDED` | no | `ActiveServiceKeyLimitExceededException` | website |
 | `ACTIVE_TERM_ALREADY_EXISTS` | no | `ActiveTermAlreadyExistsException` | academicstructure |
 | `ADMIN_COMMAND_ALREADY_PENDING` | no | `AdminCommandAlreadyPendingException` | platform |
 | `ADMISSION_FEE_AWAITING_PAYMENT` | no | `AdmissionFeeAwaitingPaymentException` | enrollment |
@@ -606,8 +612,12 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `COURSE_ADMISSION_ALREADY_CHARGED` | no | `CourseAdmissionAlreadyChargedException` | enrollment |
 | `COURSE_ADMISSION_CHARGE_REJECTED` | no | `CourseAdmissionChargeRejectedException` | enrollment |
 | `COURSE_CYCLE_NOT_READY` | no | `CourseCycleNotReadyException` | academicstructure |
+| `COURSE_EDITION_ALREADY_STARTED` | no | `CourseEditionAlreadyStartedException` | academicstructure |
+| `COURSE_EDITION_CAPACITY_BELOW_ENROLLED` | no | `CourseEditionCapacityBelowEnrolledException` | academicstructure |
+| `COURSE_EDITION_START_LOCKED_BY_INSTALLMENTS` | no | `CourseEditionStartLockedByInstallmentsException` | academicstructure |
 | `COURSE_NOT_AVAILABLE` | no | `CourseNotAvailableException` | enrollment |
 | `COURSE_PAYMENT_PLAN_ALREADY_SET` | no | `CoursePaymentPlanAlreadySetException` | billing |
+| `COURSE_UPFRONT_TERMS_NOT_ACCEPTED` | no | `CourseUpfrontTermsNotAcceptedException` | billing |
 | `COURSE_WITHDRAWAL_ALREADY_REQUESTED` | no | `CourseWithdrawalAlreadyRequestedException` | enrollment |
 | `COURSE_WITHDRAWAL_NOT_REQUESTABLE` | no | `CourseWithdrawalNotRequestableException` | enrollment |
 | `COURSE_WITHDRAWAL_REQUEST_ALREADY_RESOLVED` | no | `CourseWithdrawalRequestAlreadyResolvedException` | enrollment |
@@ -752,6 +762,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `HOLIDAY_ALREADY_EXISTS` | no | `HolidayAlreadyExistsException` | academicstructure |
 | `IDEMPOTENCY_KEY_CONFLICT` | no | `IdempotencyKeyConflictException` | billing |
 | `IDEMPOTENCY_KEY_REUSED` | no | `IdempotencyKeyReusedException` | platform |
+| `IDENTICAL_COURSE_EDITION_DRAFT` | no | `IdenticalCourseEditionDraftException` | academicstructure |
 | `ILLEGAL_ANNUAL_UPFRONT_REQUEST_TRANSITION` | no | `IllegalAnnualUpfrontRequestTransitionException` | billing |
 | `ILLEGAL_AUTHORIZATION_REQUEST_TRANSITION` | no | `IllegalAuthorizationRequestTransitionException` | billing |
 | `ILLEGAL_BILLING_RUN_TRANSITION` | no | `IllegalBillingRunTransitionException` | billing |
@@ -1137,7 +1148,6 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `INTERNAL_ERROR` | no | `MfaChallengeRequiredException` | identity |
 | `INTERNAL_ERROR` | no | `PaymentSourceIntegrityException` | billing |
 | `INTERNAL_ERROR` | no | `UnsupportedGatewayOperationException` | billing |
-| `INTERNAL_ERROR` | no | `WhatsAppProviderCredentialsRejectedException` | notification |
 | `INTERNAL_ERROR` | no | `WhatsAppProviderRejectedException` | notification |
 | `INTERNAL_ERROR` | no | `WhatsAppProviderUnavailableException` | notification |
 
@@ -1198,6 +1208,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/academic-offering-cycles/{id}/sections` | `AcademicOfferingCycleController#createSection` |
 | POST | `/academic-offering-cycles/{id}/submit` | `AcademicOfferingCycleController#submit` |
 | POST | `/academic-resolutions` | `AcademicResolutionController#create` |
+| POST | `/announcements/{id}/publish` | `AnnouncementController#publish` |
 | POST | `/annual-upfront-terms/versions` | `AnnualUpfrontTermsController#publishNewTermsVersion` |
 | POST | `/approve-email-change` | `OwnerEmailChangeApprovalController#approveEmailChange` |
 | POST | `/approved-subjects-certificates/{id}/revoke` | `ApprovedSubjectsCertificateController#revoke` |
@@ -1435,6 +1446,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/me/exam-board-registrations` | `MeExamBoardRegistrationController#register` |
 | POST | `/me/exam-board-registrations/{id}/withdraw` | `MeExamBoardRegistrationController#withdraw` |
 | POST | `/me/invoices/{id}/bank-transfer-receipts` | `MeInvoiceController#uploadReceipt` |
+| POST | `/me/invoices/{id}/course-upfront-terms` | `MeCourseUpfrontTermsController#acceptCourseUpfrontTerms` |
 | POST | `/me/invoices/{id}/mp-preference` | `MeInvoiceController#createMpPreference` |
 | POST | `/me/legal-acceptances` | `LegalDocumentController#acceptCurrentDocuments` |
 | POST | `/me/legal-acceptances/guardian-confirmation/resend` | `LegalDocumentController#resendGuardianConfirmation` |
@@ -1483,6 +1495,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/plan-transition-batches/{id}/return` | `PlanTransitionBatchController#returnToReview` |
 | POST | `/plan-transition-batches/{id}/submit` | `PlanTransitionBatchController#submit` |
 | POST | `/platform/event-dead-letters/{publicationId}/replay` | `PlatformEventDeadLetterController#replayEventDeadLetter` |
+| POST | `/platform/website/service-keys` | `PlatformServiceApiKeyController#issueServiceApiKey` |
 | POST | `/preceptor-assignments` | `PreceptorAssignmentController#assign` |
 | POST | `/preceptor-coverage/reassign` | `PreceptorCoverageController#reassign` |
 | POST | `/preceptor-coverages` | `PreceptorReplacementController#create` |

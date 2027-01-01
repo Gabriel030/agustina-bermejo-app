@@ -86,7 +86,7 @@ class CatalogBillingOffIT extends AbstractIntegrationTest {
             Person staff = new CycleTestFixtures(entityManager).person();
             termId = new CycleTestFixtures(entityManager).term(2027).getId();
             entityManager.flush();
-            SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staff.getId().toString(), null));
+            SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(staff.getId().toString(), null, "ROLE_DIRECTOR"));
             studentToken = jwtService.generateAccessToken(persistPerson("ALUMNO"));
             adminToken = jwtService.generateAccessToken(persistPerson("ADMINISTRATIVO"));
         });

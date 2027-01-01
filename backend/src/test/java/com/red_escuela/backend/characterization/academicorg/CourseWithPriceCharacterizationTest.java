@@ -25,8 +25,8 @@ class CourseWithPriceCharacterizationTest extends AcademicOrgCharacterizationSup
     }
 
     @Test
-    void administrativeCreatesCourseWithPriceAndTheInitialPriceIsServedThroughThePricingEndpoint() throws Exception {
-        Person admin = persistPerson("course.admin1", "74000001", "ADMINISTRATIVO");
+    void directorCreatesCourseWithPriceAndTheInitialPriceIsServedThroughThePricingEndpoint() throws Exception {
+        Person admin = persistPerson("course.admin1", "74000001", "DIRECTOR");
         Term term = persistTerm();
         Money price = Money.of(new BigDecimal("15000.50"), Currency.ARS);
 
@@ -48,7 +48,7 @@ class CourseWithPriceCharacterizationTest extends AcademicOrgCharacterizationSup
 
     @Test
     void changingTheCoursePriceIsReflectedByTheDetailAndPricingEndpoints() throws Exception {
-        Person admin = persistPerson("course.admin2", "74000002", "ADMINISTRATIVO");
+        Person admin = persistPerson("course.admin2", "74000002", "DIRECTOR");
         Term term = persistTerm();
         long courseId = idOf(postJson(admin, "/courses",
                 courseRequest("Curso de Word", term.getId(), Money.of(new BigDecimal("10000"), Currency.ARS)))
@@ -65,7 +65,7 @@ class CourseWithPriceCharacterizationTest extends AcademicOrgCharacterizationSup
 
     @Test
     void updatingACourseWithoutPriceKeepsTheCurrentPrice() throws Exception {
-        Person admin = persistPerson("course.admin3", "74000003", "ADMINISTRATIVO");
+        Person admin = persistPerson("course.admin3", "74000003", "DIRECTOR");
         Term term = persistTerm();
         long courseId = idOf(postJson(admin, "/courses",
                 courseRequest("Curso de Access", term.getId(), Money.of(new BigDecimal("8000"), Currency.ARS)))
@@ -80,7 +80,7 @@ class CourseWithPriceCharacterizationTest extends AcademicOrgCharacterizationSup
     @Test
     @Tag("D-536")
     void courseWithoutPriceOrWithZeroPriceIsRejectedWithAValidationError() throws Exception {
-        Person admin = persistPerson("course.admin4", "74000004", "ADMINISTRATIVO");
+        Person admin = persistPerson("course.admin4", "74000004", "DIRECTOR");
         Term term = persistTerm();
 
         postJson(admin, "/courses", courseRequest("Curso sin precio", term.getId(), null))

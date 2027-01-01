@@ -20,6 +20,6 @@ public class CreateAcademicOfferingCycleService implements CreateAcademicOfferin
         if (request.programId() == null && request.courseId() == null) {
             throw new RequestFieldRequiredException("programId o courseId");
         }
-        return createAcademicOfferingCycleTransaction.create(request.programId(), request.courseId(), request.termId());
+        return createAcademicOfferingCycleTransaction.create(request);
     }
 }

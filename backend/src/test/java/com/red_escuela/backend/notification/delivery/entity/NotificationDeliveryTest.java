@@ -82,7 +82,7 @@ class NotificationDeliveryTest {
     void sendingThroughARealProviderEndsInSent() {
         NotificationDelivery delivery = NotificationDelivery.queuedEmail(ENVELOPE, EMAIL, NOW);
 
-        delivery.markSent("brevo-9", false, LATER);
+        delivery.markSent("provider-9", false, LATER);
 
         assertThat(delivery.getStatus()).isEqualTo(DeliveryStatus.SENT);
     }

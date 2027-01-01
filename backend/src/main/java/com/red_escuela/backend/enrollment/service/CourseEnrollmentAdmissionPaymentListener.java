@@ -44,7 +44,8 @@ public class CourseEnrollmentAdmissionPaymentListener {
         }
         CourseEnrollmentApplication application = pending.get(0);
         CourseEnrollment enrollment = courseEnrollmentService.enrollSelfService(application.getStudent().getId(),
-                new CreateCourseEnrollmentRequest(application.getCourse().getId(), deserializeOverrides(application.getSectionOverrides())));
+                new CreateCourseEnrollmentRequest(application.getCourse().getId(), deserializeOverrides(application.getSectionOverrides()),
+                        application.getAcademicOfferingCycleId()));
         application.setCourseEnrollment(enrollment);
         applicationRepository.save(application);
         eventPublisher.publishEvent(CourseEnrollmentConfirmedByAdmissionPaymentEvent.confirmedFor(event.invoiceId(), enrollment.getId()));

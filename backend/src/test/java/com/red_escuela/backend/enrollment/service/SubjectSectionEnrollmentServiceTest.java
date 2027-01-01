@@ -158,6 +158,12 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
         return ps;
     }
 
+    private LocalDateTime tenDaysAgoWithinCurrentYear(LocalDateTime now) {
+        LocalDateTime yearStart = LocalDate.of(now.getYear(), 1, 1).atStartOfDay();
+        LocalDateTime tenDaysAgo = now.minusDays(10);
+        return tenDaysAgo.isBefore(yearStart) ? yearStart : tenDaysAgo;
+    }
+
     private Term persistTerm(LocalDateTime enrollmentStart, LocalDateTime enrollmentEnd) {
         Term term = TermFixtures.newTerm();
         term.setYear(2026);
@@ -748,7 +754,7 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
         Program program = persistProgram("CarreraReinscripcion");
         persistProgramSubject(program, subject);
         LocalDateTime now = LocalDateTime.now();
-        Term term = persistTerm(now.minusDays(10), now.plusDays(10));
+        Term term = persistTerm(tenDaysAgoWithinCurrentYear(now), now.plusDays(10));
         SubjectSection section = persistSubjectSection(subject, term, null);
         ProgramCohort cohort = persistCohort(program, term);
         ProgramEnrollment enrollment = persistProgramEnrollmentWithCohort(student, program, cohort);
@@ -771,7 +777,7 @@ class SubjectSectionEnrollmentServiceTest extends AbstractIntegrationTest {
         Program program = persistProgram("CarreraReinscripcionImpaga");
         persistProgramSubject(program, subject);
         LocalDateTime now = LocalDateTime.now();
-        Term term = persistTerm(now.minusDays(10), now.plusDays(10));
+        Term term = persistTerm(tenDaysAgoWithinCurrentYear(now), now.plusDays(10));
         SubjectSection section = persistSubjectSection(subject, term, null);
         ProgramCohort cohort = persistCohort(program, term);
         ProgramEnrollment enrollment = persistProgramEnrollmentWithCohort(student, program, cohort);

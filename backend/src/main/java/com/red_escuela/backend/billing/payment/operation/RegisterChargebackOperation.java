@@ -13,6 +13,7 @@ import com.red_escuela.backend.billing.invoice.domain.event.InvoicePaidDomainEve
 import com.red_escuela.backend.billing.operation.AnnulledLateFeeReinstatement;
 import com.red_escuela.backend.billing.operation.BillingOperation;
 import com.red_escuela.backend.billing.operation.BillingOperationType;
+import com.red_escuela.backend.billing.operation.ReversedExamRightCancellation;
 import com.red_escuela.backend.billing.payment.domain.Chargeback;
 import com.red_escuela.backend.billing.payment.domain.Payment;
 import com.red_escuela.backend.billing.payment.domain.PaymentReversalResult;
@@ -44,11 +45,12 @@ public class RegisterChargebackOperation implements BillingOperation<RegisterCha
     private final PolicySet<PaymentReversalCheck> chargebackPolicies;
     private final AnnulledLateFeeReinstatement lateFeeReinstatement;
     private final PaymentPendingRefunds pendingRefunds;
+    private final ReversedExamRightCancellation examRightCancellation;
     private final Clock clock;
 
     public RegisterChargebackOperation(StudentCurrentAccountService accountService, CurrentAccountAllocationService allocationService, PaymentRepository payments,
                                        ChargebackRepository chargebacks, PaymentCreditReversal creditReversal, PolicySet<PaymentReversalCheck> chargebackRegistrationPolicySet,
-                                       AnnulledLateFeeReinstatement lateFeeReinstatement, PaymentPendingRefunds pendingRefunds, Clock clock) {
+                                       AnnulledLateFeeReinstatement lateFeeReinstatement, PaymentPendingRefunds pendingRefunds, ReversedExamRightCancellation examRightCancellation, Clock clock) {
         this.accountService = accountService;
         this.allocationService = allocationService;
         this.payments = payments;
@@ -57,6 +59,7 @@ public class RegisterChargebackOperation implements BillingOperation<RegisterCha
         this.chargebackPolicies = chargebackRegistrationPolicySet;
         this.lateFeeReinstatement = lateFeeReinstatement;
         this.pendingRefunds = pendingRefunds;
+        this.examRightCancellation = examRightCancellation;
         this.clock = clock;
     }
 
@@ -101,6 +104,7 @@ public class RegisterChargebackOperation implements BillingOperation<RegisterCha
         PaymentCreditReversal.ReversedPaymentAllocations reversed = creditReversal.reverseAllocationsOf(account, payment, today, concept, command.actor());
         accountService.recordPaymentReversalDebit(account, reversed.credit(), command.chargedBackOn(), concept);
         lateFeeReinstatement.reinstateLateFeesAnnulledByTheReversedPayment(reversed.invoicesReopened(), today);
+        examRightCancellation.cancelReleasedExamRightsReopenedByTheReversal(reversed.invoicesReopened());
         AccountCreditAllocationResult reallocation = allocationService.allocateAccountCreditToOldestInvoices(account, today, command.actor());
         log.warn("Contracargo registrado: pago={}, contracargo={}, cuenta={}, monto={}, fechaDelContracargo={}, facturasReabiertas={}, actor={}", payment.getId(),
                 chargeback.getId(), accountId, reversed.credit().getAmount().value().amount(), command.chargedBackOn(), reversed.invoicesReopened(), command.actor());

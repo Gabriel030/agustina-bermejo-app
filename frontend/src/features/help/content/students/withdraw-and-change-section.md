@@ -4,7 +4,7 @@ section: students
 roles: [alumno, preceptor, administrativo, subdirector, director]
 status: publicado
 screens: ["alumnos/:id", "inscripciones/bajas-de-curso", "mis-cursos/:id"]
-last_review: 2026-12-30
+last_review: 2026-12-31
 ---
 
 ## Para qué sirve
@@ -25,7 +25,7 @@ Dar de baja (personal):
 
 1. Abrí el legajo del alumno, pestaña **Académico**.
 2. En el menú de acciones de la fila elegí **Dar de baja de la materia**, **del módulo**, **del curso** o **de la carrera**.
-3. Escribí el motivo. Si querés, cambiá la fecha de baja (por defecto es hoy).
+3. Escribí el motivo. La baja queda con la fecha del día en que la registrás; si el alumno ya la había pedido, con la del pedido.
 4. Para curso o carrera, escribí la palabra que pide el cuadro para confirmar.
 5. Confirmá.
 
@@ -36,7 +36,7 @@ Pedir la baja de un curso (alumno): en el detalle del curso, tocá **Pedir la ba
 Resolver un pedido (personal):
 
 1. Entrá a **Bajas de curso**, en **Solicitudes y espera**.
-2. Elegí **Confirmar** (se da de baja el curso, con la fecha y el motivo que indiques) o **Rechazar** (con un motivo que ve el alumno).
+2. Elegí **Confirmar** (se da de baja el curso, con la fecha en que el alumno la pidió y el motivo que indiques) o **Rechazar** (con un motivo que ve el alumno).
 
 Cambiar de comisión (alumno):
 

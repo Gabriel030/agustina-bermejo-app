@@ -1,5 +1,7 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicstructure.api.CourseEditionDatesView;
+import com.red_escuela.backend.academicstructure.api.CourseEditionView;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import com.red_escuela.backend.enrollment.api.CourseAdmissionInvoicePort;
@@ -25,6 +27,7 @@ import com.red_escuela.backend.shared.module.DebtBlockOverride;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Map;
@@ -71,22 +74,24 @@ public class CourseEnrollmentApplicationService {
             throw new DniRequiredException(student.getPerson().getId());
         }
         Course course = courseCatalogFinder.findCourseEntity(request.courseId());
-        courseEnrollmentService.validateCanRequestAsStudent(student, course.getId());
+        CourseEditionView edition = courseEnrollmentService.validateCanRequestAsStudent(student, course.getId(),
+                request.academicOfferingCycleId());
         if (hasReceiptPendingReview(studentId, course.getId())) {
             throw new PendingCourseEnrollmentApplicationException(studentId, course.getId());
         }
         debtBlockGuard.verifyAllowedWhilePaying(studentId, DebtBlockContext.SUBJECT_ENROLLMENT, DebtBlockOverride.GENERAL,
                 receipt == null || receipt.olderInvoiceIds() == null ? List.of() : receipt.olderInvoiceIds());
 
-        CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId());
+        CourseAdmissionInvoiceView invoice = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId(), courseStartOf(edition.id()));
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(student);
         application.setCourse(course);
+        application.setAcademicOfferingCycleId(edition.id());
         application.setSectionOverrides(serializeOverrides(request.sectionOverrides()));
         Long invoiceId = invoice.invoiceId();
         application.setInvoiceId(invoiceId);
         if (!invoice.payable()) {
-            application.setCourseEnrollment(courseEnrollmentService.enrollSelfService(studentId, request));
+            application.setCourseEnrollment(courseEnrollmentService.enrollSelfService(studentId, request.forEdition(edition.id())));
             if (invoiceId != null) {
                 courseAdmissionInvoicePort.assignInvoiceToCourseEnrollment(invoiceId, application.getCourseEnrollment().getId());
             }
@@ -109,18 +114,24 @@ public class CourseEnrollmentApplicationService {
             return enrollment;
         }
         Course course = enrollment.getCourse();
-        Long invoiceId = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId()).invoiceId();
+        Long invoiceId = courseAdmissionInvoicePort.issueCourseAdmissionInvoice(studentId, course.getId(),
+                courseStartOf(enrollment.getAcademicOfferingCycleId())).invoiceId();
         if (invoiceId == null) {
             return enrollment;
         }
         CourseEnrollmentApplication application = new CourseEnrollmentApplication();
         application.setStudent(enrollment.getStudent());
         application.setCourse(course);
+        application.setAcademicOfferingCycleId(enrollment.getAcademicOfferingCycleId());
         application.setSectionOverrides(serializeOverrides(request.sectionOverrides()));
         application.setInvoiceId(invoiceId);
         application.setCourseEnrollment(enrollment);
         courseEnrollmentApplicationRepository.save(application);
         return enrollment;
+    }
+
+    private LocalDate courseStartOf(Long editionId) {
+        return courseCatalogFinder.findEditionDates(editionId).map(CourseEditionDatesView::startDate).orElse(null);
     }
 
     private void attachReceiptStatus(CourseEnrollmentApplication application, CourseReceiptStatusView receiptStatus) {

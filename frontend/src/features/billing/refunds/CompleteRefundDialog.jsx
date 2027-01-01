@@ -16,13 +16,16 @@ export function CompleteRefundDialog({ studentId, refund, onClose }) {
   const today = todayIsoDate();
   const [completedOn, setCompletedOn] = useState(today);
   const [reference, setReference] = useState('');
+  const methodType = refund.completionMethodType;
+  const gatewayUnavailable = methodType !== refund.methodType;
+  const operation = methodType === 'BANK_TRANSFER' ? 'transferencia' : 'devolución';
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const mutation = useCompleteRefund();
 
   function validate() {
     const errors = {};
-    if (!completedOn) errors.completedOn = 'Indicá la fecha de la transferencia.';
+    if (!completedOn) errors.completedOn = `Indicá la fecha de la ${operation}.`;
     else if (completedOn > today) errors.completedOn = 'La fecha no puede ser posterior a hoy.';
     else if (refund.requestedOn && completedOn < refund.requestedOn) errors.completedOn = 'La fecha no puede ser anterior al pedido.';
     if (!reference.trim()) errors.reference = 'Indicá la referencia de la operación.';
@@ -38,7 +41,7 @@ export function CompleteRefundDialog({ studentId, refund, onClose }) {
       await mutation.mutateAsync({
         studentId,
         refundId: refund.id,
-        payload: { completedOn, reference: reference.trim(), methodType: refund.methodType },
+        payload: { completedOn, reference: reference.trim(), methodType },
       });
       toast.success('Reembolso marcado como hecho.');
       onClose();
@@ -57,7 +60,7 @@ export function CompleteRefundDialog({ studentId, refund, onClose }) {
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Marcar como hecho</DialogTitle>
-          <DialogDescription>Registrá los datos de la transferencia que ya hiciste.</DialogDescription>
+          <DialogDescription>Registrá los datos de la {operation} que ya hiciste.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <RefundPartSummary refund={refund} />
@@ -77,8 +80,10 @@ export function CompleteRefundDialog({ studentId, refund, onClose }) {
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="refund-method">Método</Label>
-            <Input id="refund-method" value={refundMethodLabel(refund.methodType)} readOnly className="cursor-default" />
-            <p className="text-xs text-ink-faint">Es el mismo método del pago original.</p>
+            <Input id="refund-method" value={refundMethodLabel(methodType)} readOnly className="cursor-default" />
+            <p className="text-xs text-ink-faint">
+              {gatewayUnavailable ? 'La pasarela no está disponible: se registra como transferencia.' : 'Se registra con el mismo método del pago original.'}
+            </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -90,7 +95,7 @@ export function CompleteRefundDialog({ studentId, refund, onClose }) {
               id="refund-reference"
               maxLength={REFERENCE_MAX_LENGTH}
               value={reference}
-              placeholder="Ej.: Nº de operación de la transferencia"
+              placeholder={`Ej.: Nº de operación de la ${operation}`}
               onChange={(event) => setReference(event.target.value)}
               aria-invalid={!!fieldErrors.reference}
             />

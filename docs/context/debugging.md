@@ -143,13 +143,11 @@ borrarlos — no son parte del código, no se commitean nunca:
 find . -iname "* 2.*" -not -path "*/node_modules/*" -not -path "*/target/*" -not -path "*/.git/*"
 ```
 
-## Síntomas típicos de correo masivo (Brevo)
+## Síntomas típicos de correo masivo
 
-Procedimiento completo del ensayo en `docs/deploy/README.md`, «Prueba de envío masivo con Brevo».
+Procedimiento completo del ensayo en `docs/deploy/README.md`, «Prueba de envío masivo».
 Los logs se miran con `sc logs backend` (staging) o `dc logs backend` (producción).
 
-- **El backend no arranca con `TRANSACTIONAL_MAIL_PROVIDER=brevo`:** falta `BREVO_API_KEY`. Es a
-  propósito: el gateway de Brevo exige la clave al crearse (`BrevoTransactionalEmailGateway`).
 - **El backend no arranca en prod o en staging (perfil `prod`):** falta `BROADCAST_UNSUBSCRIBE_SECRET`
   o es igual a `JWT_SECRET`. Es a propósito: los enlaces de baja no se firman con el secreto del JWT.
   Cargarla con un valor nuevo (`openssl rand -base64 48 | tr -d '\n'`).
@@ -167,18 +165,18 @@ Los logs se miran con `sc logs backend` (staging) o `dc logs backend` (producci�
   consintió. Si la baja fue una prueba, restablecer el consentimiento antes de seguir probando con esa casilla.
 - **Mail con `{{linkBaja}}` que lleva a `localhost`:** `FRONTEND_BASE_URL` quedó con el valor por defecto.
   Setearla con la URL pública del entorno y reenviar.
-- **Log `Brevo rechazo el mail para ... status=4xx`:** Brevo rechazó el envío (`TransactionalEmailRejectedException`,
-  no se reintenta). Con 401 o 403 revisar `BREVO_API_KEY`; con otros 4xx mirar el panel de Brevo
-  (el remitente de `MAIL_FROM_ADDRESS` tiene que estar verificado; el texto exacto de Brevo: sin verificar).
-- **Log `Brevo fallo con status 5xx` o `Brevo no respondio a tiempo`:** error reintentable. El envío vuelve
-  a la cola y se reintenta; no hace falta tocar nada si no se repite.
-- **Log `Mail enviado por Brevo a ...` no aparece aunque el masivo esté confirmado:** revisar primero la
+- **Log `El servidor SMTP rechazo el mail para ... status=5xx`:** rechazo permanente, no se reintenta.
+  Revisar la dirección del destinatario y que `MAIL_FROM_ADDRESS` sea la casilla autenticada.
+- **Log `El servidor SMTP rechazo las credenciales`:** revisar `MAIL_SMTP_USERNAME` y `MAIL_SMTP_PASSWORD`.
+- **Log `El servidor SMTP no pudo enviar el mail`:** error reintentable. El envío vuelve a la cola y se
+  reintenta; no hace falta tocar nada si no se repite.
+- **Log `Mail enviado por SMTP a ...` no aparece aunque el masivo esté confirmado:** revisar primero la
   franja horaria y el cupo restante (`límite − máximo(transaccionales, reserva) − masivos` del día). Con el
   cupo en 0 los mails quedan en cola hasta el día siguiente.
-- **El mail llega a spam:** el dominio no está autenticado en Brevo (SPF o DKIM sin verificar). Con SPF y DKIM
-  en `pass` y aun así en spam, es un tema de contenido de la plantilla, no de configuración del backend.
-- **El mail no trae la cabecera `List-Unsubscribe`:** Brevo la está quitando o no la reenvía. Procedimiento
-  de comprobación en la misma sección de `docs/deploy/README.md`.
+- **El mail llega a spam:** revisar SPF y DKIM del dominio. Con ambos en `pass` y aun así en spam, es un
+  tema de contenido de la plantilla, no de configuración del backend.
+- **El mail no trae la cabecera `List-Unsubscribe`:** procedimiento de comprobación en la misma sección de
+  `docs/deploy/README.md`.
 
 ## Ver también
 

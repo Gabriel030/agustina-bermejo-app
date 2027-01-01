@@ -54,7 +54,7 @@ export const routes = {
     { roles: ['preceptor', 'director'], path: 'oferta-academica/carreras/:programaId', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <PreceptorDetalleCarrera /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/cursos/:cursoId', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <CourseSheetPage /> },
     { roles: ['preceptor', 'director'], path: 'oferta-academica/calendario', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <PreceptorCalendario /> },
-    { roles: ['preceptor'], path: 'oferta-academica/nuevo-ciclo', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <PreceptorNuevoCiclo /> },
+    { roles: ['preceptor', 'director', 'subdirector'], path: 'oferta-academica/nuevo-ciclo', permission: 'academicstructure.manage_offering_cycle', trail: PAGE_TRAIL, element: <PreceptorNuevoCiclo /> },
     { roles: ['administrativo', 'director'], path: 'gestion-academica/planes/:planId/resolucion', permission: 'academicstructure.resolution_view', trail: [['Gestión académica', 'gestion-academica'], ['Resolución y mapeo del plan']], element: <ResolutionPlanPage /> },
     { roles: ['preceptor', 'administrativo', 'director'], path: 'aulas', permission: 'academicstructure.manage_classrooms', trail: [['Aulas']], element: <Classrooms /> },
     { roles: ['director'], path: 'turnos', permission: 'academicstructure.manage_shift_ranges', trail: [['Turnos']], element: <Shifts /> },

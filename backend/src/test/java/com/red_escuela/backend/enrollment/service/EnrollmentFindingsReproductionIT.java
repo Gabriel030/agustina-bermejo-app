@@ -227,6 +227,7 @@ class EnrollmentFindingsReproductionIT extends AbstractIntegrationTest {
         section.setStatus(StatusType.ACTIVE);
         section.setAcademicOfferingCycle(cycle);
         entityManager.persist(section);
+        openEditionFor(course);
         entityManager.flush();
 
         assertThatThrownBy(() -> courseEnrollmentService.enroll(student.getId(), new CreateCourseEnrollmentRequest(course.getId(), null)))

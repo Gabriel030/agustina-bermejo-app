@@ -31,6 +31,9 @@ public class CourseEnrollmentApplication {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @Column(name = "academic_offering_cycle_id")
+    private Long academicOfferingCycleId;
+
     @Column(name = "section_overrides")
     private String sectionOverrides;
 

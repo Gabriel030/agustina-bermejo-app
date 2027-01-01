@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -64,7 +65,7 @@ public class AcademicOfferingCycleReader {
             return toResponses(cycleRepository.findByProgramIdOrderByCreatedAtDesc(programId));
         }
         if (courseId != null) {
-            return toResponses(cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId));
+            return withCourseSections(toResponses(cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId)));
         }
         if (status != null) {
             return toResponses(cycleRepository.findByStatus(status));
@@ -76,6 +77,29 @@ public class AcademicOfferingCycleReader {
         var counts = sectionCounts(cycles);
         return cycles.stream()
                 .map(c -> AcademicOfferingCycleResponse.from(c, counts.getOrDefault(c.getId(), 0L)))
+                .toList();
+    }
+
+    private List<AcademicOfferingCycleResponse> withCourseSections(List<AcademicOfferingCycleResponse> responses) {
+        if (responses.isEmpty()) {
+            return responses;
+        }
+        var sections = courseSectionRepository.findByAcademicOfferingCycleIdInOrderById(
+                responses.stream().map(AcademicOfferingCycleResponse::id).toList());
+        var preceptors = preceptorsResolver.resolveForCourseSections(sections.stream().map(s -> s.getId()).toList());
+        var sectionsByCycle = sections.stream()
+                .collect(Collectors.groupingBy(s -> s.getAcademicOfferingCycle().getId()));
+        return responses.stream()
+                .map(response -> {
+                    var own = sectionsByCycle.getOrDefault(response.id(), List.of());
+                    return response.withSections(
+                            own.stream().map(s -> s.getCode()).filter(Objects::nonNull).toList(),
+                            own.stream()
+                                    .flatMap(s -> preceptors.getOrDefault(s.getId(), List.of()).stream())
+                                    .map(CycleSectionResponse.PreceptorInfo::personName)
+                                    .distinct()
+                                    .toList());
+                })
                 .toList();
     }
 

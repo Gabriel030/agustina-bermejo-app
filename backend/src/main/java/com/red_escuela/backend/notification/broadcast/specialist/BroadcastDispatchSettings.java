@@ -15,8 +15,8 @@ public class BroadcastDispatchSettings {
     private final EmailDispatchWindow window;
 
     public BroadcastDispatchSettings(
-            @Value("${app.broadcast.providers.brevo.daily-limit:300}") int dailyLimit,
-            @Value("${app.broadcast.providers.brevo.reserved-for-transactional:100}") int reservedForTransactional,
+            @Value("${app.broadcast.providers.mail.daily-limit:300}") int dailyLimit,
+            @Value("${app.broadcast.providers.mail.reserved-for-transactional:100}") int reservedForTransactional,
             @Value("${app.broadcast.dispatch.max-per-run:100}") int maxPerRun,
             @Value("${app.broadcast.dispatch.window-start:09:00}") String windowStart,
             @Value("${app.broadcast.dispatch.window-end:20:00}") String windowEnd) {

@@ -175,6 +175,7 @@ class EnrollmentWithBillingOffIT extends AbstractIntegrationTest {
             program.setTotalYears(3);
             program.setTotalCreditsRequired(0);
             entityManager.persist(program);
+            com.red_escuela.backend.billing.support.PriceFixtures.persistProgramCatalogPrices(program.getId());
             Person director = persistPerson("DIR" + System.nanoTime());
             Term term = TermFixtures.newTerm();
             term.setYear(2026);
@@ -260,6 +261,7 @@ class EnrollmentWithBillingOffIT extends AbstractIntegrationTest {
             entityManager.persist(course);
             PriceFixtures.persistPriceVersion(null, course.getId(), FeeType.MONTHLY_INSTALLMENT, "Precio de prueba",
                     ars(BigDecimal.valueOf(15000)), LocalDate.now().minusDays(1), persistPerson("DIR" + System.nanoTime()).getId());
+            openEditionFor(course);
             return course;
         });
     }

@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +16,10 @@ public interface AcademicOfferingCycleRepository extends JpaRepository<AcademicO
     List<AcademicOfferingCycle> findByProgramIdOrderByCreatedAtDesc(Long programId);
     List<AcademicOfferingCycle> findByCourseIdOrderByCreatedAtDesc(Long courseId);
     List<AcademicOfferingCycle> findByStatus(AcademicOfferingCycleStatus status);
+
+    List<AcademicOfferingCycle> findByCourseIdAndStatusOrderById(Long courseId, AcademicOfferingCycleStatus status);
+
+    List<AcademicOfferingCycle> findByCourseIdInAndStatusOrderById(Collection<Long> courseIds, AcademicOfferingCycleStatus status);
 
     long countByStatus(AcademicOfferingCycleStatus status);
 

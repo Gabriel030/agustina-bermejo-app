@@ -9,6 +9,7 @@ import com.red_escuela.backend.identity.repository.RoleRepository;
 import com.red_escuela.backend.shared.domain.Address;
 import com.red_escuela.backend.shared.domain.StatusType;
 import com.red_escuela.backend.shared.mail.EmailService;
+import com.red_escuela.backend.shared.time.ApplicationTime;
 import com.red_escuela.backend.testsupport.SharedMockBeans;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
@@ -22,9 +23,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -95,8 +99,8 @@ class StudentTemporaryCredentialsIssuerIT extends AbstractIntegrationTest {
         assertThat(credentials.email()).isEqualTo(USERNAME + "@example.com");
         assertThat(credentials.toString()).doesNotContain(credentials.temporaryPassword());
         assertThat(jdbc.queryForObject("select must_change_password from person where id = ?", Boolean.class, personId)).isTrue();
-        assertThat(jdbc.queryForObject("select temporary_password_expires_at between now() + interval '6 days 23 hours' and now() + interval '7 days 1 hour' from person where id = ?",
-                Boolean.class, personId)).isTrue();
+        assertThat(jdbc.queryForObject("select temporary_password_expires_at from person where id = ?", LocalDateTime.class, personId))
+                .isCloseTo(ApplicationTime.now().plus(WEEK), within(1, ChronoUnit.MINUTES));
         verify(emailService, never()).sendTemporaryCredentials(any(), anyString(), anyString(), anyString(), anyLong());
     }
 

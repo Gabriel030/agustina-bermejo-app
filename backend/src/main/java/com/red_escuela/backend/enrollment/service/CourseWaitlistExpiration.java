@@ -38,7 +38,8 @@ public class CourseWaitlistExpiration {
 
     @Transactional
     public void expire(Long courseId) {
-        courseCatalogFinder.lockCourse(courseId);
+        courseEnrollmentRepository.findWaitlistedEditionIds(courseId, EnrollmentStatus.WAITLISTED)
+                .forEach(courseCatalogFinder::lockEdition);
         for (CourseEnrollment enrollment : courseEnrollmentRepository.findByCourseIdAndStatus(courseId, EnrollmentStatus.WAITLISTED)) {
             enrollment.setStatus(EnrollmentStatus.WAITLIST_EXPIRED);
             courseEnrollmentRepository.save(enrollment);

@@ -75,6 +75,13 @@
 		respond 404
 	}
 
+	@internal_integrations {
+		path /api/integrations /api/integrations/*
+	}
+	handle @internal_integrations {
+		respond 404
+	}
+
 	handle_path /api/* {
 		request_body {
 			max_size 12MB

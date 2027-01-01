@@ -94,6 +94,7 @@ GET /me/documents,academic,student,LINK
 GET /me/enrollment-payment-status,academic+billing,enrollment+payment,LINK
 GET /me/exam-board-registrations,identity,person,LINK
 GET /me/exam-boards,identity,person,LINK
+GET /me/invoices/{id}/course-upfront-terms,billing,payment,LINK
 GET /me/invoices/{id}/price-breakdown,billing,payment,LINK
 GET /me/modules,billing,payment,LINK
 GET /me/payment-methods,billing,payment,LINK
@@ -209,6 +210,7 @@ GET /staff/course-sections/{id}/grade-grid,academic+identity,person+student+sect
 GET /staff/program-sections/{id}/grade-grid,academic+identity,person+student+section,ROLE
 GET /staff/role-change-impact,identity,person,ROLE
 GET /staff/{id},identity,person,ROLE
+GET /staff/{id}/sections,academic+identity,person+section,ROLE
 GET /staff/{id}/assignments,academic+identity,person+section,ROLE
 GET /staff/{id}/passkeys,identity,person,ROLE
 GET /staff/{id}/withdraw-impact,identity,person,ROLE

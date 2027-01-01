@@ -139,15 +139,20 @@ new_scenario missing-variable
 sed -i '/^MFA_ENCRYPTION_KEY=/d; s/^JWT_SECRET=.*/JWT_SECRET=/' "$scenario/repo/deploy/.env"
 run_preflight
 expect "empty or absent required variables are named and ROJO" '[ "$status" -eq 1 ] && grep -q "FALLO  Variables obligatorias.*JWT_SECRET.*MFA_ENCRYPTION_KEY" "$output" && ! grep -q "never-printed" "$output"'
-new_scenario brevo-needs-keys
-sed -i 's/^TRANSACTIONAL_MAIL_PROVIDER=.*/TRANSACTIONAL_MAIL_PROVIDER=brevo/' "$scenario/repo/deploy/.env"
+new_scenario unknown-mail-provider
+sed -i 's/^TRANSACTIONAL_MAIL_PROVIDER=.*/TRANSACTIONAL_MAIL_PROVIDER=other/' "$scenario/repo/deploy/.env"
 run_preflight
-expect "provider brevo requires the Brevo keys" '[ "$status" -eq 1 ] && grep -q "BREVO_SMTP_KEY" "$output"'
+expect "an unknown mail provider is ROJO" '[ "$status" -eq 1 ] && grep -q "TRANSACTIONAL_MAIL_PROVIDER no es válido" "$output"'
+
+new_scenario legacy-mail-limits
+printf '%s\n' BROADCAST_OLD_DAILY_LIMIT=900 >> "$scenario/repo/deploy/.env"
+run_preflight
+expect "a mail limit with an old name is warned" 'grep -q "AVISO.*BROADCAST_MAIL_DAILY_LIMIT" "$output"'
 
 new_scenario smtp-needs-smtp-settings
 sed -i 's/^TRANSACTIONAL_MAIL_PROVIDER=.*/TRANSACTIONAL_MAIL_PROVIDER=smtp/' "$scenario/repo/deploy/.env"
 run_preflight
-expect "provider smtp requires the SMTP settings and not the Brevo API key" '[ "$status" -eq 1 ] && grep -q "MAIL_SMTP_HOST" "$output" && grep -q "MAIL_HOURLY_LIMIT" "$output" && ! grep -q "BREVO_API_KEY" "$output"'
+expect "provider smtp requires the SMTP settings" '[ "$status" -eq 1 ] && grep -q "MAIL_SMTP_HOST" "$output" && grep -q "MAIL_HOURLY_LIMIT" "$output"'
 new_scenario smtp-complete
 sed -i 's/^TRANSACTIONAL_MAIL_PROVIDER=.*/TRANSACTIONAL_MAIL_PROVIDER=smtp/' "$scenario/repo/deploy/.env"
 printf '%s\n' MAIL_SMTP_HOST=smtp.example.com MAIL_SMTP_PORT=587 MAIL_SMTP_ENCRYPTION=starttls MAIL_SMTP_USERNAME=a@example.com MAIL_SMTP_PASSWORD=never-printed-smtp MAIL_HOURLY_LIMIT=100 >> "$scenario/repo/deploy/.env"

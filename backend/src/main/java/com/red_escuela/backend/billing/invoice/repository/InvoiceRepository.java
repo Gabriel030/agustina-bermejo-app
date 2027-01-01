@@ -113,6 +113,10 @@ public interface InvoiceRepository extends Repository<Invoice, Long> {
     @Query("select distinct l.invoice.id from InvoiceLine l where l.courseEnrollmentId = :enrollmentId")
     List<Long> findInvoiceIdsByCourseEnrollmentId(@Param("enrollmentId") Long enrollmentId);
 
+    @Query("select count(l) > 0 from InvoiceLine l where l.courseEnrollmentId in :enrollmentIds and l.invoice.paymentStatus <> :excluded")
+    boolean existsForCourseEnrollments(@Param("enrollmentIds") Collection<Long> enrollmentIds,
+                                       @Param("excluded") InvoicePaymentStatus excluded);
+
     @Query("select distinct i from Invoice i join fetch i.lines l left join fetch l.discount where l.programEnrollmentId = :enrollmentId")
     List<Invoice> findByProgramEnrollmentId(@Param("enrollmentId") Long enrollmentId);
 

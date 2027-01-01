@@ -77,7 +77,7 @@ class PriceChangeConcurrencyIT extends AbstractIntegrationTest {
         person.setEmail(username + "@example.com");
         person.setAddress(address);
         person.setStatus(StatusType.ACTIVE);
-        Role role = roleRepository.findByName("ADMINISTRATIVO").orElseThrow();
+        Role role = roleRepository.findByName("DIRECTOR").orElseThrow();
         person.getRoles().add(role);
         return personRepository.save(person);
     }
@@ -138,7 +138,7 @@ class PriceChangeConcurrencyIT extends AbstractIntegrationTest {
         CountDownLatch releaseFirst = new CountDownLatch(1);
         try {
             Future<?> first = executor.submit(() -> transactionTemplate.executeWithoutResult(status -> {
-                offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofProgram(programId), OfferingFee.MONTHLY_INSTALLMENT, Money.of(new BigDecimal("120000"), Currency.ARS), actor.getId());
+                offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofProgram(programId), OfferingFee.MONTHLY_INSTALLMENT, Money.of(new BigDecimal("120000"), Currency.ARS), null, actor.getId());
                 firstHoldsTheRow.countDown();
                 try {
                     releaseFirst.await(30, TimeUnit.SECONDS);

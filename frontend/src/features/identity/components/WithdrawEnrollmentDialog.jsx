@@ -9,8 +9,6 @@ import {
   REASON_MIN_LENGTH,
   matchesConfirmation,
   reasonError,
-  withdrawalDateError,
-  withdrawalDateRange,
 } from '@/lib/enrollmentChanges';
 
 const COPY = {
@@ -31,14 +29,12 @@ const COPY = {
     effects: ['Se da de baja el curso completo, con todos sus módulos.', 'Conserva el historial académico.'],
     confirmLabel: 'Dar de baja del curso',
     confirmWord: 'BAJA',
-    dated: true,
   },
   'withdraw-program': {
     title: 'Dar de baja de la carrera',
     effects: ['Se da de baja la carrera y todas sus cursadas en curso.', 'Conserva el historial académico.'],
     confirmLabel: 'Dar de baja de la carrera',
     confirmWord: 'BAJA',
-    dated: true,
   },
 };
 
@@ -46,21 +42,18 @@ export function WithdrawEnrollmentDialog({ target, onClose, onConfirm, pending, 
   const [reason, setReason] = useState(target?.initialReason ?? '');
   const [reasonShown, setReasonShown] = useState(false);
   const [confirmation, setConfirmation] = useState('');
-  const [effectiveDate, setEffectiveDate] = useState('');
 
   if (!target) return null;
   const copy = COPY[target.kind];
   const effects = target.waitlisted && copy.waitlistEffects ? copy.waitlistEffects : copy.effects;
-  const range = withdrawalDateRange(target.enrollmentDate);
-  const dateError = copy.dated ? withdrawalDateError(effectiveDate, range) : null;
   const localReasonError = reasonError(reason);
   const confirmationOk = !copy.confirmWord || matchesConfirmation(confirmation, copy.confirmWord);
-  const canSubmit = !localReasonError && !dateError && confirmationOk;
+  const canSubmit = !localReasonError && confirmationOk;
 
   function submit() {
     setReasonShown(true);
     if (!canSubmit) return;
-    onConfirm({ reason: reason.trim(), effectiveDate: copy.dated && effectiveDate ? effectiveDate : null });
+    onConfirm({ reason: reason.trim() });
   }
 
   return (
@@ -76,25 +69,6 @@ export function WithdrawEnrollmentDialog({ target, onClose, onConfirm, pending, 
           ))}
         </ul>
         {target.notice && <p className="rounded-control bg-tone-warning-bg px-3 py-2 text-size-13 text-tone-warning-fg">{target.notice}</p>}
-        {copy.dated && (
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="withdraw-date">Fecha de la baja (opcional, por defecto hoy)</Label>
-            <Input
-              id="withdraw-date"
-              type="date"
-              min={range.min}
-              max={range.max}
-              value={effectiveDate}
-              onChange={(event) => setEffectiveDate(event.target.value)}
-              aria-invalid={!!dateError}
-            />
-            {dateError && (
-              <span role="alert" className="text-size-12 font-semibold text-danger">
-                {dateError}
-              </span>
-            )}
-          </div>
-        )}
         <div className="flex flex-col gap-1">
           <Label htmlFor="withdraw-reason">Motivo</Label>
           <Textarea

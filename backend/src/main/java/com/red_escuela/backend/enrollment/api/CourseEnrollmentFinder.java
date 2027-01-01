@@ -1,5 +1,7 @@
 package com.red_escuela.backend.enrollment.api;
 
+import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
+import com.red_escuela.backend.academicstructure.api.CourseEditionDatesView;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.academicstructure.entity.Term;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
@@ -9,11 +11,14 @@ import com.red_escuela.backend.enrollment.repository.CourseEnrollmentRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Component
 @Transactional(readOnly = true)
@@ -21,8 +26,11 @@ public class CourseEnrollmentFinder {
 
     private final CourseEnrollmentRepository courseEnrollmentRepository;
 
-    public CourseEnrollmentFinder(CourseEnrollmentRepository courseEnrollmentRepository) {
+    private final CourseCatalogFinder courseCatalogFinder;
+
+    public CourseEnrollmentFinder(CourseEnrollmentRepository courseEnrollmentRepository, CourseCatalogFinder courseCatalogFinder) {
         this.courseEnrollmentRepository = courseEnrollmentRepository;
+        this.courseCatalogFinder = courseCatalogFinder;
     }
 
     public CourseEnrollment requireById(Long id) {
@@ -33,9 +41,38 @@ public class CourseEnrollmentFinder {
         CourseEnrollment enrollment = requireById(id);
         Course course = enrollment.getCourse();
         Term term = course.getTerm();
+        Optional<LocalDate> courseStartDate = courseCatalogFinder.findEditionDates(enrollment.getAcademicOfferingCycleId())
+                .map(CourseEditionDatesView::startDate);
+        Optional<YearMonth> editionStart = Optional.ofNullable(course.getDurationMonths()).flatMap(months -> courseStartDate.map(YearMonth::from));
+        YearMonth firstMonth = editionStart.orElseGet(() -> monthOf(term.getStartDate()));
+        YearMonth lastMonth = editionStart.map(start -> lastBillingMonth(start, course.getDurationMonths()))
+                .orElseGet(() -> monthOf(term.getEndDate()));
         return new CourseEnrollmentBilling(enrollment.getId(), enrollment.getStudent().getId(), course.getId(), course.getCurrency(),
-                enrollment.getStatus(), course.getDurationMonths(), monthOf(term.getStartDate()), monthOf(term.getEndDate()),
-                enrollment.getEnrollmentDate() == null ? null : enrollment.getEnrollmentDate().toLocalDate());
+                enrollment.getStatus(), course.getDurationMonths(), firstMonth, lastMonth,
+                enrollment.getEnrollmentDate() == null ? null : enrollment.getEnrollmentDate().toLocalDate(),
+                courseStartDate.orElse(null));
+    }
+
+    private Optional<YearMonth> editionStartMonth(CourseEnrollment enrollment) {
+        if (enrollment.getCourse().getDurationMonths() == null) {
+            return Optional.empty();
+        }
+        return courseCatalogFinder.findEditionDates(enrollment.getAcademicOfferingCycleId())
+                .map(CourseEditionDatesView::startDate)
+                .map(YearMonth::from);
+    }
+
+    private static YearMonth lastBillingMonth(YearMonth start, int durationMonths) {
+        return start.plusMonths(durationMonths - 1L);
+    }
+
+    private LocalDate endDateOf(CourseEnrollment enrollment) {
+        Optional<CourseEditionDatesView> edition = courseCatalogFinder.findEditionDates(enrollment.getAcademicOfferingCycleId());
+        Optional<LocalDate> lastBillingDay = editionStartMonth(enrollment)
+                .map(start -> lastBillingMonth(start, enrollment.getCourse().getDurationMonths()).atEndOfMonth());
+        return Stream.concat(edition.map(CourseEditionDatesView::endDate).stream(), lastBillingDay.stream())
+                .max(Comparator.naturalOrder())
+                .orElseGet(() -> Optional.ofNullable(enrollment.getCourse().getTerm().getEndDate()).map(LocalDateTime::toLocalDate).orElse(null));
     }
 
     private static YearMonth monthOf(LocalDateTime date) {
@@ -60,9 +97,12 @@ public class CourseEnrollmentFinder {
 
     public List<CourseEnrollmentEndView> findEndViewsByIds(Collection<Long> ids) {
         return courseEnrollmentRepository.findAllById(ids).stream()
-                .map(enrollment -> new CourseEnrollmentEndView(enrollment.getId(), enrollment.getStatus(),
-                        Optional.ofNullable(enrollment.getCourse().getTerm().getEndDate()).map(LocalDateTime::toLocalDate).orElse(null)))
+                .map(enrollment -> new CourseEnrollmentEndView(enrollment.getId(), enrollment.getStatus(), endDateOf(enrollment)))
                 .toList();
+    }
+
+    public List<Long> findIdsByEditionId(Long editionId) {
+        return courseEnrollmentRepository.findIdsByEditionId(editionId);
     }
 
     public List<Long> findIdsByStudentId(Long studentId) {

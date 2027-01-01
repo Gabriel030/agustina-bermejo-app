@@ -9,6 +9,8 @@ import com.red_escuela.backend.academicstructure.dto.CycleSectionResponse;
 import com.red_escuela.backend.academicstructure.dto.ModifySectionRequest;
 import com.red_escuela.backend.academicstructure.dto.RejectCycleRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateAcademicOfferingCycleRequest;
+import com.red_escuela.backend.academicstructure.dto.UpdateCoursePeriodRequest;
+import com.red_escuela.backend.academicstructure.usecase.cycle.ChangeCoursePeriodUseCase;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.usecase.cycle.ApproveCycleUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cycle.ApproveSectionModificationUseCase;
@@ -27,6 +29,10 @@ import com.red_escuela.backend.academicstructure.usecase.cycle.SubmitCycleForApp
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
+import com.red_escuela.backend.academicstructure.dto.ReplaceSectionScheduleRequest;
+import com.red_escuela.backend.academicstructure.dto.UpdateCourseEditionRequest;
+import com.red_escuela.backend.academicstructure.usecase.cycle.ChangeCourseEditionSettingsUseCase;
+import com.red_escuela.backend.academicstructure.usecase.cycle.ReplaceDraftSectionScheduleUseCase;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,6 +64,10 @@ public class AcademicOfferingCycleController {
     private final ChangeAcademicOfferingCycleTermUseCase changeCycleTerm;
     private final DeleteAcademicOfferingCycleUseCase deleteCycle;
 
+    private final ChangeCoursePeriodUseCase changeCoursePeriod;
+    private final ChangeCourseEditionSettingsUseCase changeCourseEditionSettings;
+    private final ReplaceDraftSectionScheduleUseCase replaceDraftSectionSchedule;
+
     public AcademicOfferingCycleController(
             CreateAcademicOfferingCycleUseCase createCycle,
             ListAcademicOfferingCyclesUseCase listCycles,
@@ -72,7 +82,10 @@ public class AcademicOfferingCycleController {
             GetAcademicOfferingCycleUseCase getCycle,
             GetCycleConflictsUseCase getCycleConflicts,
             ChangeAcademicOfferingCycleTermUseCase changeCycleTerm,
-            DeleteAcademicOfferingCycleUseCase deleteCycle
+            DeleteAcademicOfferingCycleUseCase deleteCycle,
+            ChangeCoursePeriodUseCase changeCoursePeriod,
+            ChangeCourseEditionSettingsUseCase changeCourseEditionSettings,
+            ReplaceDraftSectionScheduleUseCase replaceDraftSectionSchedule
     ) {
         this.createCycle = createCycle;
         this.listCycles = listCycles;
@@ -88,6 +101,9 @@ public class AcademicOfferingCycleController {
         this.getCycleConflicts = getCycleConflicts;
         this.changeCycleTerm = changeCycleTerm;
         this.deleteCycle = deleteCycle;
+        this.changeCoursePeriod = changeCoursePeriod;
+        this.changeCourseEditionSettings = changeCourseEditionSettings;
+        this.replaceDraftSectionSchedule = replaceDraftSectionSchedule;
     }
 
     @PostMapping("/academic-offering-cycles")
@@ -101,6 +117,25 @@ public class AcademicOfferingCycleController {
     @RequiresPermission(code = "academicstructure.manage_offering_cycle")
     public AcademicOfferingCycleResponse changeTerm(@PathVariable Long id, @Valid @RequestBody UpdateAcademicOfferingCycleRequest request) {
         return changeCycleTerm.change(id, request);
+    }
+
+    @PutMapping("/academic-offering-cycles/{id}/course-period")
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
+    public AcademicOfferingCycleResponse changeCoursePeriod(@PathVariable Long id, @Valid @RequestBody UpdateCoursePeriodRequest request) {
+        return changeCoursePeriod.changeCoursePeriod(id, request);
+    }
+
+    @PutMapping("/academic-offering-cycles/{id}/course-settings")
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
+    public AcademicOfferingCycleResponse changeCourseSettings(@PathVariable Long id, @Valid @RequestBody UpdateCourseEditionRequest request) {
+        return changeCourseEditionSettings.changeCourseEditionSettings(id, request);
+    }
+
+    @PutMapping("/course-sections/{id}/schedule")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RequiresPermission(code = "academicstructure.manage_offering_cycle")
+    public void replaceDraftSchedule(@PathVariable Long id, @Valid @RequestBody ReplaceSectionScheduleRequest request) {
+        replaceDraftSectionSchedule.replaceDraftSectionSchedule(id, request);
     }
 
     @DeleteMapping("/academic-offering-cycles/{id}")

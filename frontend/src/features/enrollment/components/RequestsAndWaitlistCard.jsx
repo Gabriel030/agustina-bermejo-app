@@ -9,8 +9,9 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { formatearFecha } from '@/lib/comisiones';
 import { usePendingApplications } from '@/features/enrollment/hooks/useApplicationReview';
 import { usePendingCourseWithdrawalRequests } from '@/features/enrollment/hooks/useCourseWithdrawalRequests';
-import { useProgramWaitlistSummary, useWaitlistQueue } from '@/features/enrollment/hooks/useWaitlists';
-import { waitlistPath } from '@/features/enrollment/lib/waitlist';
+import { useCiclos } from '@/features/academic-structure/hooks/useCiclos';
+import { useProgramWaitlistSummary, useWaitlists, WAITLIST_FULL_LIST_SIZE } from '@/features/enrollment/hooks/useWaitlists';
+import { WAITLIST_BASE_SLUG, waitlistPath } from '@/features/enrollment/lib/waitlist';
 
 const APPLICATION_ROLES = ['administrativo', 'preceptor', 'subdirector'];
 const ROW_LIMIT = 5;
@@ -112,12 +113,17 @@ function SectionCard({ queries, children }) {
 
 function CourseSection({ courseId, showWithdrawals, showWaitlist }) {
   const withdrawals = usePendingCourseWithdrawalRequests(courseId, showWithdrawals);
-  const waitlist = useWaitlistQueue(showWaitlist ? 'COURSE' : null, courseId);
+  const editions = useCiclos({ courseId });
+  const queues = useWaitlists({ kind: 'COURSE', page: 0, size: WAITLIST_FULL_LIST_SIZE, enabled: showWaitlist });
+  const editionIds = new Set((editions.data ?? []).map((edition) => edition.id));
+  const waitingQueues = (queues.data?.items ?? []).filter((queue) => editionIds.has(queue.id) && queue.waiting > 0);
+  const waiting = waitingQueues.reduce((total, queue) => total + queue.waiting, 0);
+  const waitlistLink = waitingQueues.length === 1 ? waitlistPath('COURSE', waitingQueues[0].id) : WAITLIST_BASE_SLUG;
   const inbox = `/inscripciones/bajas-de-curso?courseId=${courseId}`;
   const requests = withdrawals.data ?? [];
 
   return (
-    <SectionCard queries={[showWithdrawals && withdrawals, showWaitlist && waitlist]}>
+    <SectionCard queries={[showWithdrawals && withdrawals, showWaitlist && editions, showWaitlist && queues]}>
       <div className="grid gap-3 sm:grid-cols-2">
         {showWithdrawals && (
           <Counter label="Bajas pedidas" value={requests.length} to={inbox} linkLabel="Ver en Bajas de curso" />
@@ -125,8 +131,8 @@ function CourseSection({ courseId, showWithdrawals, showWaitlist }) {
         {showWaitlist && (
           <Counter
             label="En lista de espera"
-            value={waitlist.data?.waiting ?? 0}
-            to={`/${waitlistPath('COURSE', courseId)}`}
+            value={waiting}
+            to={`/${waitlistLink}`}
             linkLabel="Ver lista de espera"
           />
         )}

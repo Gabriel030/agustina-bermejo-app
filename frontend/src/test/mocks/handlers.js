@@ -1,4 +1,5 @@
 import screenPermissionCodes from '@/test/mocks/screenPermissionCodes.json';
+import { menuPermissionCodes } from '@/test/mocks/rolePermissions';
 import { preceptorCoverageHandlers } from '@/test/mocks/preceptorCoverageHandlers';
 import { examBoardTribunalHandlers } from '@/test/mocks/examBoardTribunalHandlers';
 import { gradeRoundingHandlers } from '@/test/mocks/gradeRoundingHandlers';
@@ -645,6 +646,12 @@ export const handlers = [
     return HttpResponse.json({ optedIn, updatedAt: '2026-11-13T12:00:00Z' });
   }),
   http.get(`${API}/institutions`, () => HttpResponse.json([{ id: 1, name: 'Instituto de prueba' }])),
+  http.get(`${API}/courses/price-approval`, () => HttpResponse.json({ required: false })),
+  http.get(`${API}/programs/price-approval`, () => HttpResponse.json({ required: false })),
+  http.get(`${API}/courses/:id/price-status`, () =>
+    HttpResponse.json({ approvalRequired: false, tuition: null, enrollmentFee: null })),
+  http.get(`${API}/programs/:id/price-status`, () =>
+    HttpResponse.json({ approvalRequired: false, tuition: null, enrollmentFee: null })),
   http.get(`${API}/programs`, () => HttpResponse.json([])),
   http.get(`${API}/programs/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Carrera de prueba', totalYears: 3, totalCreditsRequired: 0, usesCredits: true }),
@@ -686,6 +693,7 @@ export const handlers = [
       { id: 36, nombre: 'Nicolás', apellido: 'Ramos', dni: '20111227', email: 'nicolas.ramos@demo.test', roles: ['PRECEPTOR'], status: 'ACTIVE', telefono: null, username: 'nramos', createdAt: '2026-03-05T10:00:00', lastAccessAt: '2026-12-01T09:30:00' },
     ]),
   ),
+  http.get(`${API}/staff/:id/sections`, () => HttpResponse.json({ current: [], past: [] })),
   http.get(`${API}/staff/:id/withdraw-impact`, () =>
     HttpResponse.json({ teachingAssignmentCount: 0, teachingAssignments: [], preceptorAssignmentCount: 0 }),
   ),
@@ -866,10 +874,13 @@ export const handlers = [
   http.get(`${API}/me/documents`, () => HttpResponse.json([])),
   http.get(`${API}/me/bank-transfer-receipts`, () => HttpResponse.json([])),
   http.get(`${API}/me/enrollment-payment-status`, () => HttpResponse.json([])),
+  http.get(`${API}/me/invoices/:id/course-upfront-terms`, () =>
+    HttpResponse.json({ required: false, version: 'v1', text: 'Si te das de baja, no se te devuelve ni se acredita nada de lo que ya pagaste de este curso.', acceptedAt: null }),
+  ),
   http.get(`${API}/payment-config`, () =>
     HttpResponse.json({ bankAlias: null, bankCbu: null, accountHolder: null, qrImageUrl: null, mpEnabled: false }),
   ),
-  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...screenPermissionCodes, 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
+  http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes: [...screenPermissionCodes, ...menuPermissionCodes, 'evaluation.manage_exam_boards', 'evaluation.record_exam_board_final_grades', 'evaluation.authorize_grade_publication', 'evaluation.configure_exam_board_settings', 'evaluation.configure_grade_rounding'] })),
   http.get(`${API}/me/modules`, () =>
     HttpResponse.json({
       billing: { mode: 'FULL' },

@@ -4,6 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
+import { PriceApprovalNotice, PriceStartField } from '@/features/academic-structure/components/PriceStartField';
+import { usePriceApproval } from '@/features/academic-structure/hooks/useOfferingPrices';
+import { priceStartError, priceSummary } from '@/features/academic-structure/lib/priceStart';
 import { Stepper } from '@/components/Stepper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -50,6 +54,7 @@ function estadoInicial() {
     usesCredits: true,
     totalCreditsRequired: '',
     price: '',
+    priceEffectiveFrom: '',
     enrollmentFee: '',
     totalHoursRequired: '',
     awardedTitle: '',
@@ -168,12 +173,17 @@ function Paso1Datos({ state, dispatch, onCancel }) {
 function Paso2Contenido({ state, dispatch }) {
   const { roleBase } = useActiveRole();
   const createProgram = useCreateProgram();
+  const approvalRequired = !!usePriceApproval('programs').data?.required;
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
 
   async function handleCrear() {
-    const found = validateProgramFields(state, { requireCredits: true, usesCredits: state.usesCredits, requirePrices: true });
+    const startError = approvalRequired ? priceStartError(state.priceEffectiveFrom) : null;
+    const found = {
+      ...validateProgramFields(state, { requireCredits: true, usesCredits: state.usesCredits, requirePrices: true }),
+      ...(startError && { priceEffectiveFrom: startError }),
+    };
     setErrors(found);
     setSubmitError(null);
     if (countErrors(found) > 0) return;
@@ -188,13 +198,14 @@ function Paso2Contenido({ state, dispatch }) {
         ...(state.usesCredits && { totalCreditsRequired: parseInt(state.totalCreditsRequired) }),
         price: { amount: String(parseFloat(state.price)), currency: 'ARS' },
         enrollmentFeeAmount: { amount: String(parseFloat(state.enrollmentFee)), currency: 'ARS' },
+        ...(approvalRequired && { priceEffectiveFrom: state.priceEffectiveFrom }),
         ...(state.totalHoursRequired && { totalHoursRequired: parseInt(state.totalHoursRequired) }),
         ...(state.awardedTitle.trim() && { awardedTitle: state.awardedTitle.trim() }),
         ...(state.graduationProfile.trim() && { graduationProfile: state.graduationProfile.trim() }),
         ...(state.admissionRequirements.trim() && { admissionRequirements: state.admissionRequirements.trim() }),
       };
       const result = await createProgram.mutateAsync(body);
-      toast.success('Carrera creada');
+      toast.success(approvalRequired ? 'Carrera creada. El precio quedó esperando aprobación.' : 'Carrera creada');
       navigate(roleBase === 'director' ? `/oferta-academica/carreras/${result.id}` : `/gestion-academica/carreras/${result.id}`);
     } catch (err) {
       setSubmitError(describeSaveError(err, 'No se pudo crear la carrera. Intentá de nuevo.').message);
@@ -238,6 +249,14 @@ function Paso2Contenido({ state, dispatch }) {
             placeholder="Ej. 95000"
           />
         </FormField>
+        {approvalRequired && (
+          <PriceStartField
+            id="program-price-start"
+            value={state.priceEffectiveFrom}
+            error={errors.priceEffectiveFrom}
+            onChange={(value) => dispatch({ type: 'SET', campo: 'priceEffectiveFrom', valor: value })}
+          />
+        )}
         <FormField id="program-hours" label="Horas requeridas" optional error={errors.totalHoursRequired}>
           <Input
             {...fieldProps('program-hours', errors.totalHoursRequired)}
@@ -249,6 +268,8 @@ function Paso2Contenido({ state, dispatch }) {
           />
         </FormField>
       </div>
+
+      {approvalRequired && <PriceApprovalNotice />}
 
       <FormField id="program-awarded-title" label="Título que otorga" optional>
         <Input
@@ -290,6 +311,10 @@ function Paso2Contenido({ state, dispatch }) {
         </FieldError>
       )}
 
+      <Notice tone="accent">
+        {priceSummary({ price: state.price, enrollmentFee: state.enrollmentFee, approvalRequired, effectiveFrom: state.priceEffectiveFrom })}
+      </Notice>
+
       <div className="flex items-center justify-between">
         <Button variant="outline" onClick={() => dispatch({ type: 'IR_A_PASO', paso: 'datos' })}>
           Atrás
@@ -311,6 +336,7 @@ const FIELD_KEYS = [
   'usesCredits',
   'totalCreditsRequired',
   'price',
+  'priceEffectiveFrom',
   'enrollmentFee',
   'totalHoursRequired',
   'awardedTitle',

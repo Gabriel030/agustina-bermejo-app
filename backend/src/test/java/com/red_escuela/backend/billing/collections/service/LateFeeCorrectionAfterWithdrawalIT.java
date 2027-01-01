@@ -54,7 +54,9 @@ class LateFeeCorrectionAfterWithdrawalIT extends AbstractLateFeeScenarioIT {
 
     private void withdrawRegisteredOn(LocalDate registeredOn, LocalDate informed) {
         MutableClock.INSTANCE.setDate(registeredOn);
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(informed, person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), informed == null
+                ? EnrollmentWithdrawal.voluntaryRegisteredBy(null, person.getId())
+                : EnrollmentWithdrawal.forNonpaymentEffectiveOn(informed));
         awaitEventsDrained();
     }
 
@@ -141,7 +143,7 @@ class LateFeeCorrectionAfterWithdrawalIT extends AbstractLateFeeScenarioIT {
     @Test
     @Tag("D-127")
     @Tag("D-202")
-    @Tag("D-249")
+    @Tag("D-293")
     void aBackdatedWithdrawalCancelsTheDebitNotesWhoseDaysAreAllAfterTheEndWithoutReleasingTheirKeyAndCreditsTheRestPerDebitNote() {
         arrange(2111);
         publishDefaults(2111);
@@ -221,8 +223,8 @@ class LateFeeCorrectionAfterWithdrawalIT extends AbstractLateFeeScenarioIT {
     }
 
     @Test
-    @Tag("D-249")
-    void aWithdrawalInformedForTodayLeavesEveryIssuedDebitNoteUntouched() {
+    @Tag("D-310")
+    void aWithdrawalRegisteredWithoutADateLeavesEveryIssuedDebitNoteUntouched() {
         arrange(2114);
         publishDefaults(2114);
         Invoice origin = overdueInstallmentDueOn(d(2114, 4, 11));
@@ -305,7 +307,7 @@ class LateFeeCorrectionAfterWithdrawalIT extends AbstractLateFeeScenarioIT {
         reconcile(courseOrigin, d(2122, 5, 1));
 
         MutableClock.INSTANCE.setDate(d(2122, 5, 3));
-        programEnrollmentService.withdraw(programEnrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2122, 4, 28), person.getId()));
+        programEnrollmentService.withdraw(programEnrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2122, 4, 28)));
         awaitEventsDrained();
 
         assertThat((BigDecimal) creditNotesOf(debitNoteIdOf(programOrigin, 0)).get(0).get("total_amount")).isEqualByComparingTo("400.00");
@@ -346,7 +348,7 @@ class LateFeeCorrectionAfterWithdrawalIT extends AbstractLateFeeScenarioIT {
         assertThat(creditNote.get("issued_by_person_id")).isNull();
         assertThat(creditNote).containsEntry("issued_by_process", "LateFeeWithdrawalCorrection");
         assertThat(creditNote.get("justification").toString()).contains("2 días posteriores a la baja informada del 28/04/2119");
-        assertThat(jdbc.queryForObject("select withdrawn_by_person_id from course_enrollment where id = ?", Long.class, enrollment.getId())).isEqualTo(person.getId());
+        assertThat(jdbc.queryForObject("select withdrawn_by_person_id from course_enrollment where id = ?", Long.class, enrollment.getId())).isNull();
     }
 
     @Test
@@ -359,7 +361,7 @@ class LateFeeCorrectionAfterWithdrawalIT extends AbstractLateFeeScenarioIT {
         Long debitNoteId = debitNoteIdOf(origin, 0);
         MutableClock.INSTANCE.setInstant(Instant.parse("2120-05-03T01:30:00Z"));
 
-        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.voluntaryRegisteredBy(d(2120, 4, 28), person.getId()));
+        courseEnrollmentService.withdraw(enrollment.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(d(2120, 4, 28)));
         awaitEventsDrained();
 
         Map<String, Object> creditNote = creditNotesOf(debitNoteId).get(0);

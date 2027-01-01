@@ -137,6 +137,7 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         course.setCapacity(capacity);
         course.setIsActive(StatusType.ACTIVE);
         entityManager.persist(course);
+        openEditionFor(course);
         return course;
     }
 
@@ -157,6 +158,24 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
         assertThat(application.getCourseEnrollment()).isNull();
         assertThat(entityManager.find(BankTransferReceipt.class, application.getPaymentReceiptId()).getStatus()).isEqualTo(BankTransferReceiptStatus.PENDING_REVIEW);
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).isEmpty();
+    }
+
+
+    @Test
+    void aRequestWaitingForPaymentRecordsTheApprovedEditionOfTheCourse() {
+        Student student = persistStudent("82000002");
+        Course course = persistCourse(20);
+        Person director = persistPersonBase("DIR" + System.nanoTime());
+        persistPriceRevision(course, BigDecimal.valueOf(15000), director);
+        Long editionId = openEditionFor(course);
+        entityManager.flush();
+
+        CourseEnrollmentApplication application = courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(entityManager.find(CourseEnrollmentApplication.class, application.getId()).getAcademicOfferingCycleId())
+                .isEqualTo(editionId);
     }
 
 
@@ -287,13 +306,14 @@ class CourseEnrollmentApplicationServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void requestingWithPaymentWithoutConfiguredPriceRevisionFails() {
+    @org.junit.jupiter.api.Tag("D-275")
+    void requestingWithPaymentWithoutAnEffectivePriceIsRejected() {
         Student student = persistStudent("82000003");
         Course course = persistCourse(20);
         entityManager.flush();
 
         assertThatThrownBy(() -> courseEnrollmentApplicationService.requestWithPayment(signedInAs(student), new CreateCourseEnrollmentRequest(course.getId(), null), transferReceiptOf(15000), newIdempotencyKey()))
-                .isInstanceOf(com.red_escuela.backend.billing.pricing.exception.NoEffectivePriceException.class);
+                .isInstanceOf(CourseNotAvailableException.class);
     }
 
     private void persistCourseEnrollment(Student student, Course course, EnrollmentStatus status) {

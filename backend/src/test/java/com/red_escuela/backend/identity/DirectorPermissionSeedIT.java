@@ -30,9 +30,9 @@ class DirectorPermissionSeedIT extends AbstractIntegrationTest {
     private RequestMappingHandlerMapping handlerMapping;
 
     @Test
-    void directorHoldsEveryPermissionOfTheCatalogInTheGrid() {
-        Integer catalogSize = jdbcTemplate.queryForObject("select count(*) from permission", Integer.class);
-        Integer directorGrants = jdbcTemplate.queryForObject("select count(*) from role_permission where role = 'DIRECTOR'", Integer.class);
+    void directorHoldsEveryAccessPermissionOfTheCatalogInTheGrid() {
+        Integer catalogSize = jdbcTemplate.queryForObject("select count(*) from permission where module <> 'menu'", Integer.class);
+        Integer directorGrants = jdbcTemplate.queryForObject("select count(*) from role_permission rp join permission p on p.id = rp.permission_id where rp.role = 'DIRECTOR' and p.module <> 'menu'", Integer.class);
 
         assertThat(directorGrants).isEqualTo(catalogSize);
     }

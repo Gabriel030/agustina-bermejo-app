@@ -6,6 +6,8 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { Button } from '@/components/ui/button';
+import { CourseEditionEditor } from '@/features/academic-structure/components/CourseEditionEditor';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { FichaCard } from '@/features/academic-structure/components/OfferingFicha';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
@@ -13,6 +15,7 @@ import { SectionPendingScheduleNotice } from '@/features/academic-structure/comp
 import { SectionPreceptorsEditor } from '@/features/academic-structure/components/SectionPreceptorsEditor';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
 import { useCicloSecciones, useCiclos } from '@/features/academic-structure/hooks/useCiclos';
+import { COURSE_OPENER_ROLES } from '@/features/academic-structure/lib/courseOpening';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
 import { useActiveRole } from '@/hooks/useActiveRole';
 
@@ -29,16 +32,9 @@ const DAY_LABELS = {
 };
 const PRECEPTOR_MANAGER_ROLES = ['director', 'administrativo', 'subdirector'];
 const ENROLLED_ROLES = ['director', 'preceptor'];
-const TITLE = 'Comisión del ciclo vigente';
+const TITLE = 'Comisión';
 const formatTime = (time) => time?.slice(0, 5) ?? '—';
 const lockPropsFor = (locked) => (locked ? { disabled: true, 'aria-describedby': EDIT_LOCK_HINT_ID } : {});
-
-function currentCycle(cycles) {
-  return (
-    cycles.find((cycle) => ['DRAFT', 'PENDING_APPROVAL', 'APPROVED'].includes(cycle.status)) ??
-    cycles.find((cycle) => cycle.status === 'REJECTED')
-  );
-}
 
 function Fact({ label, children }) {
   return (
@@ -134,11 +130,19 @@ function CycleSection({ cycle, locked }) {
   );
 }
 
-export function CourseCycleCard({ courseId, locked }) {
+export function CourseCycleCard({ courseId, cycleId, locked }) {
   const { roleBase } = useActiveRole();
   const { data: cycles, isLoading, isError, error, refetch } = useCiclos({ courseId });
-  const cycle = currentCycle(cycles ?? []);
+  const cycle = cycles?.find((candidate) => String(candidate.id) === String(cycleId));
   const lockProps = lockPropsFor(locked);
+  const { permissionCodes } = useMyPermissions();
+  const [editing, setEditing] = useState(false);
+  const canEdit = !!cycle && cycle.status !== 'CLOSED' && COURSE_OPENER_ROLES.includes(roleBase)
+    && !!permissionCodes?.has('academicstructure.manage_offering_cycle');
+
+  if (editing && cycle && !locked) {
+    return <CourseEditionEditor cycle={cycle} onClose={() => setEditing(false)} />;
+  }
 
   return (
     <FichaCard title={TITLE}>
@@ -147,7 +151,7 @@ export function CourseCycleCard({ courseId, locked }) {
       ) : isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="la comisión" />
       ) : !cycle ? (
-        <EmptyState title="No hay ningún ciclo activo para este curso." />
+        <EmptyState title="Esta comisión no existe en este curso." />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -160,7 +164,15 @@ export function CourseCycleCard({ courseId, locked }) {
               </div>
               <div className="mt-0.5 text-size-12 text-ink-faint">Creado por {cycle.createdByName}</div>
             </div>
-            {roleBase === 'preceptor' && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+            <div className="flex flex-wrap gap-2">
+              {COURSE_OPENER_ROLES.includes(roleBase) && <ResumeCycleButton cycle={cycle} {...lockProps} />}
+              {canEdit && (
+                <Button variant="primary" size="sm" className="min-h-11" onClick={() => setEditing(true)} {...lockProps}>
+                  <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                  Editar comisión
+                </Button>
+              )}
+            </div>
           </div>
           <RejectionReasonNotice cycle={cycle} />
           <CycleSection cycle={cycle} locked={locked} />

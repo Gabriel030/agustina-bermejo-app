@@ -1,6 +1,9 @@
 package com.red_escuela.backend.academicstructure.controller;
 
 import com.red_escuela.backend.academicstructure.dto.CohortReadinessResponse;
+import com.red_escuela.backend.academicstructure.dto.ProgramCohortCatalogResponse;
+import com.red_escuela.backend.academicstructure.usecase.cohort.ListProgramCohortsForProgramUseCase;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.red_escuela.backend.academicstructure.dto.CohortResponsiblePreceptorResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramTermCohortRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCohortResponsiblesRequest;
@@ -36,12 +39,16 @@ public class ProgramCohortController {
     private final DeactivateProgramCohortUseCase deactivateProgramCohortUseCase;
     private final ReactivateProgramCohortUseCase reactivateProgramCohortUseCase;
 
+    private final ListProgramCohortsForProgramUseCase listProgramCohortsForProgramUseCase;
+
     public ProgramCohortController(CreateProgramTermCohortUseCase createProgramTermCohortUseCase, OpenProgramCohortUseCase openProgramCohortUseCase,
                                    GetProgramCohortReadinessUseCase getProgramCohortReadinessUseCase,
                                    ReplaceCohortResponsiblesUseCase replaceCohortResponsiblesUseCase,
                                    UpdateProgramCohortUseCase updateProgramCohortUseCase,
                                    DeactivateProgramCohortUseCase deactivateProgramCohortUseCase,
-                                   ReactivateProgramCohortUseCase reactivateProgramCohortUseCase) {
+                                   ReactivateProgramCohortUseCase reactivateProgramCohortUseCase,
+                                   ListProgramCohortsForProgramUseCase listProgramCohortsForProgramUseCase) {
+        this.listProgramCohortsForProgramUseCase = listProgramCohortsForProgramUseCase;
         this.deactivateProgramCohortUseCase = deactivateProgramCohortUseCase;
         this.reactivateProgramCohortUseCase = reactivateProgramCohortUseCase;
         this.updateProgramCohortUseCase = updateProgramCohortUseCase;
@@ -49,6 +56,12 @@ public class ProgramCohortController {
         this.createProgramTermCohortUseCase = createProgramTermCohortUseCase;
         this.openProgramCohortUseCase = openProgramCohortUseCase;
         this.getProgramCohortReadinessUseCase = getProgramCohortReadinessUseCase;
+    }
+
+    @GetMapping("/programs/{id}/cohorts")
+    @PreAuthorize("isAuthenticated()")
+    public List<ProgramCohortCatalogResponse> listProgramCohorts(@PathVariable Long id) {
+        return listProgramCohortsForProgramUseCase.list(id);
     }
 
     @PostMapping("/programs/{programId}/terms/{termId}/cohorts")

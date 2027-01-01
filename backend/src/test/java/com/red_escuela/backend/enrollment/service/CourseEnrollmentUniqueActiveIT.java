@@ -109,7 +109,9 @@ class CourseEnrollmentUniqueActiveIT extends AbstractIntegrationTest {
         section.setCapacity(100);
         section.setStatus(StatusType.ACTIVE);
         courseHolder[0] = course;
-        return courseSubjectSectionRepository.save(section);
+        CourseSubjectSection saved = courseSubjectSectionRepository.save(section);
+        openEditionFor(course);
+        return saved;
     }
 
     @Test

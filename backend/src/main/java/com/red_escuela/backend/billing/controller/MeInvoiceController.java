@@ -1,5 +1,6 @@
 package com.red_escuela.backend.billing.controller;
 
+import com.red_escuela.backend.billing.courseupfront.controller.RequiresCourseUpfrontAcceptance;
 import com.red_escuela.backend.billing.dto.EnrollmentPaymentStatusResponse;
 import com.red_escuela.backend.billing.dto.MeEnrollmentBillingStatusResponse;
 import com.red_escuela.backend.billing.usecase.invoice.GetOwnCourseEnrollmentBillingStatusUseCase;
@@ -64,6 +65,7 @@ public class MeInvoiceController {
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
+    @RequiresCourseUpfrontAcceptance
     @PostMapping("/invoices/{id}/mp-preference")
     @ResponseStatus(HttpStatus.CREATED)
     public MpPreferenceResponse createMpPreference(@PathVariable Long id) {
@@ -72,6 +74,7 @@ public class MeInvoiceController {
     }
 
     @RequiresModule(value = RequiresModule.BILLING, minMode = BillingMode.FULL)
+    @RequiresCourseUpfrontAcceptance
     @PostMapping("/invoices/{id}/bank-transfer-receipts")
     @ResponseStatus(HttpStatus.CREATED)
     public BankTransferReceiptResponse uploadReceipt(@PathVariable Long id, @RequestPart MultipartFile comprobante) {

@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class CourseWithdrawalRequestReader {
@@ -45,18 +46,22 @@ public class CourseWithdrawalRequestReader {
     }
 
     private List<CourseWithdrawalRequestResponse> responses(List<CourseWithdrawalRequest> requests) {
-        Map<Long, Long> waiting = waitingByCourse(requests.stream()
-                .map(request -> request.getCourseEnrollment().courseId()).distinct().toList());
+        Map<Long, Long> waiting = waitingByEdition(requests.stream()
+                .map(CourseWithdrawalRequestReader::editionIdOf).filter(Objects::nonNull).distinct().toList());
         return requests.stream()
                 .map(request -> CourseWithdrawalRequestResponse.from(request,
-                        waiting.getOrDefault(request.getCourseEnrollment().courseId(), 0L)))
+                        waiting.getOrDefault(editionIdOf(request), 0L)))
                 .toList();
     }
 
-    private Map<Long, Long> waitingByCourse(List<Long> courseIds) {
+    private static Long editionIdOf(CourseWithdrawalRequest request) {
+        return request.getCourseEnrollment().getAcademicOfferingCycleId();
+    }
+
+    private Map<Long, Long> waitingByEdition(List<Long> editionIds) {
         Map<Long, Long> totals = new HashMap<>();
-        if (!courseIds.isEmpty()) {
-            enrollmentRepository.countStudentsByCourseIds(courseIds, List.of(EnrollmentStatus.WAITLISTED))
+        if (!editionIds.isEmpty()) {
+            enrollmentRepository.countByEditionIds(editionIds, List.of(EnrollmentStatus.WAITLISTED))
                     .forEach(row -> totals.put(row.getTargetId(), row.getTotal()));
         }
         return totals;
