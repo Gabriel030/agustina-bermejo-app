@@ -16,10 +16,10 @@ export const permissionCatalog = () => ({
 
 export const permissionGrid = (overrides = {}) => ({
   roles: [
-    { role: 'DIRECTOR', permissionCodes: ['announcement.create', 'announcement.delete', 'billing.payment.revoke'], addedPermissionCodes: [], removedPermissionCodes: [] },
-    { role: 'ADMINISTRATIVO', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [] },
-    { role: 'PRECEPTOR', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [] },
-    { role: 'DOCENTE', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [] },
+    { role: 'DIRECTOR', permissionCodes: ['announcement.create', 'announcement.delete', 'billing.payment.revoke'], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
+    { role: 'ADMINISTRATIVO', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
+    { role: 'PRECEPTOR', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
+    { role: 'DOCENTE', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
   ],
   editable: true,
   ...overrides,
@@ -29,11 +29,11 @@ export const permissionGridReadOnly = () =>
   permissionGrid({
     editable: false,
     roles: [
-      { role: 'DIRECTOR', permissionCodes: ['announcement.create', 'announcement.delete', 'billing.payment.revoke'], addedPermissionCodes: [], removedPermissionCodes: [] },
-      { role: 'SUBDIRECTOR', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [] },
-      { role: 'ADMINISTRATIVO', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [] },
-      { role: 'PRECEPTOR', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [] },
-      { role: 'DOCENTE', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [] },
+      { role: 'DIRECTOR', permissionCodes: ['announcement.create', 'announcement.delete', 'billing.payment.revoke'], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
+      { role: 'SUBDIRECTOR', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
+      { role: 'ADMINISTRATIVO', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
+      { role: 'PRECEPTOR', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
+      { role: 'DOCENTE', permissionCodes: [], addedPermissionCodes: [], removedPermissionCodes: [], extendedPersonCount: 0, extensionCounts: [] },
     ],
   });
 

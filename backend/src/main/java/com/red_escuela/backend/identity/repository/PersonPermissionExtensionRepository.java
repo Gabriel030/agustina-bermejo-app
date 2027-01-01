@@ -62,5 +62,22 @@ public interface PersonPermissionExtensionRepository extends JpaRepository<Perso
                                                           @Param("effect") PersonPermissionEffect effect,
                                                           @Param("now") LocalDateTime now);
 
+    List<PersonPermissionExtension> findByRoleIdAndPermissionIdInAndEffectAndRevokedAtIsNull(
+            Long roleId, Collection<Long> permissionIds, PersonPermissionEffect effect);
+
+    record RoleExtensionRow(Long personId, String roleName, String permissionCode, PersonPermissionEffect effect) {
+    }
+
+    @Query("""
+            select new com.red_escuela.backend.identity.repository.PersonPermissionExtensionRepository$RoleExtensionRow(
+                extension.personId, role.name, permission.code, extension.effect)
+            from PersonPermissionExtension extension, Permission permission, Role role
+            where extension.permissionId = permission.id
+              and extension.roleId = role.id
+              and extension.revokedAt is null
+              and (extension.expiresAt is null or extension.expiresAt > :now)
+            """)
+    List<RoleExtensionRow> findAllInForceWithRole(@Param("now") LocalDateTime now);
+
     void deleteByRoleId(Long roleId);
 }
