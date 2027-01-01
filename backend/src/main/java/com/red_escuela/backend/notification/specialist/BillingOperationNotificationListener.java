@@ -59,7 +59,7 @@ public class BillingOperationNotificationListener {
 
     @ApplicationModuleListener
     public void notifyAuthorizationRequestExpired(AuthorizationRequestExpiredEvent event) {
-        String subject = "CHANGE_PRICE".equals(event.operationType()) ? "Una propuesta de precio" : "Una propuesta de configuración";
+        String subject = "CHANGE_PRICE".equals(event.operationType()) || "CHANGE_COURSE_EDITION_PRICES".equals(event.operationType()) ? "Una propuesta de precio" : "Una propuesta de configuración";
         sendOnce(event, AUTHORIZATION_EXPIRED_HANDLER, new BillingOperationNotification(
                 NotificationType.AUTHORIZATION_REQUEST_EXPIRED,
                 subject + " venció sin que se decidiera. Hay que cargarla de nuevo con una fecha nueva.",

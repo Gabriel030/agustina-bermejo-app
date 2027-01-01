@@ -31,4 +31,9 @@ public class MonthlyInstallmentPayerCounter {
     public long countCourseEnrollmentsPayingMonthlyInstallments(Long courseId, YearMonth month) {
         return selectionRepository.findCourseEnrollmentIdsPayingMonthlyInstallments(courseId, month).size();
     }
+
+    @Transactional(readOnly = true)
+    public long countCourseEditionEnrollmentsPayingMonthlyInstallments(Long editionId, YearMonth month) {
+        return selectionRepository.findCourseEditionEnrollmentIdsPayingMonthlyInstallments(editionId, month).size();
+    }
 }

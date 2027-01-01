@@ -26,7 +26,7 @@ export function InscripcionCurso() {
         <EmptyState
           icon={GraduationCap}
           title="No hay comisiones con inscripción abierta"
-          description="Cuando se abra una nueva, vas a poder inscribirte."
+          description="La inscripción la abre la Administración o la Dirección del instituto. Consultá en Secretaría cuándo se abre la próxima."
           action={<Button asChild variant="outline"><Link to={`/catalogo/cursos/${id}`}>Volver al curso</Link></Button>}
         />
       </PageContainer>
