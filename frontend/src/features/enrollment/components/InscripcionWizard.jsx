@@ -291,7 +291,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
     };
     const faltantes = Object.keys(etiquetas).filter((campo) => errores[campo]).map((campo) => etiquetas[campo]);
     if (comprobante.fileError && !errores.file) faltantes.push('un comprobante válido');
-    if (!cuotaDelCurso?.currency) faltantes.push('el precio del curso (lo carga la Dirección: consultá en Secretaría)');
+    if (!cuotaDelCurso?.currency) faltantes.push('el precio del curso (lo carga la Administración o la Dirección: consultá en Secretaría)');
     return faltantes;
   }
 

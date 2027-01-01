@@ -386,7 +386,7 @@ describe('InscripcionWizard validation with zod', () => {
     await goToPaymentStep(user);
     await fillReceipt(user, container);
 
-    expect(screen.getByText(/el precio del curso \(lo carga la Dirección: consultá en Secretaría\)/)).toBeInTheDocument();
+    expect(screen.getByText(/el precio del curso \(lo carga la Administración o la Dirección: consultá en Secretaría\)/)).toBeInTheDocument();
     expect(sendButton()).toBeDisabled();
   });
 
