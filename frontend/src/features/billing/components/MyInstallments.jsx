@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Buscador } from '@/components/Buscador';
 import { EmptyState } from '@/components/EmptyState';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
@@ -11,16 +11,29 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DataTable } from '@/components/table/DataTable';
 import { useMisComprobantes } from '@/hooks/useBilling';
-import { formatDate, invoiceStatusInfo, invoiceSubtitle, invoiceTitle, latestReceiptByInvoice } from '@/lib/billing';
-import { moneyValue } from '@/lib/utils';
-import { MY_CREDIT_NOTES_PATH } from '../credit-notes/CreditBalanceCard';
+import { paymentOriginState } from '@/hooks/usePaymentReturn';
+import { formatDate, invoiceDisplayStatus, invoiceStatusInfo, isInvoicePayable, latestReceiptByInvoice } from '@/lib/billing';
+import { cn } from '@/lib/utils';
+import { ACCOUNT_ANCHOR } from '../advance-enrollment-fee/NextYearBlock';
+import {
+  accountTotals,
+  installmentTitle,
+  isFullyCoveredByScholarship,
+  isLateFeeDebitNote,
+  nextPayableByCurrency,
+  orderAccountInstallments,
+} from './accountInstallments';
+import { AccountSummaryCard } from './AccountSummaryCard';
 import { InvoiceAmountCell } from './InvoiceAmountCell';
+import { InvoiceDetail } from './InvoiceDetail';
+import { PaymentDateCell } from './PaymentDateCell';
 import {
   DEFAULT_INSTALLMENT_FILTER,
   INSTALLMENT_FILTERS,
   countInstallmentsByFilter,
   installmentDisplayStatus,
   installmentFilterOf,
+  installmentSubtitle,
   matchesInstallmentFilter,
   matchesInstallmentSearch,
 } from './installmentFilters';
@@ -46,62 +59,113 @@ function enrollmentKey(type, id) {
   return `${type}:${id}`;
 }
 
-function buildColumns(receiptsByInvoice) {
+function InstallmentConcept({ installment, receipt, next, originTitle }) {
+  const { invoice } = installment;
+  const note = isLateFeeDebitNote(invoice);
+  const blocked = next && next.invoice.id !== invoice.id;
+  const rejected = receipt?.status === 'REJECTED' && isInvoicePayable(invoice);
+  const subtitle = note && originTitle ? `Recargo por mora de ${originTitle}` : installmentSubtitle(installment);
+  return (
+    <div className={cn('flex flex-col whitespace-normal', note && 'border-l-2 border-border pl-3')}>
+      <span className="font-medium text-ink">{installmentTitle(installment)}</span>
+      <span className="text-xs text-ink-faint">{subtitle}</span>
+      {isFullyCoveredByScholarship(invoice) && <span className="text-xs text-ink-faint">Cubierta 100% por beca</span>}
+      {blocked && <span className="text-xs text-ink-soft">Primero pagá: {installmentTitle(next)}</span>}
+      {rejected && <span className="text-xs text-danger">Comprobante rechazado: {receipt.rejectionReason}</span>}
+    </div>
+  );
+}
+
+function InstallmentAction({ installment, receipt, next }) {
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const { invoice } = installment;
+  const underReview = invoiceDisplayStatus(invoice, receipt) === 'PAYMENT_UNDER_REVIEW';
+  if (!underReview && !isInvoicePayable(invoice)) return null;
+  const blocked = !underReview && next && next.invoice.id !== invoice.id;
+  const step = underReview ? 'transferencia' : 'seleccion';
+  const idle = receipt?.status === 'REJECTED' ? 'Volver a enviar' : 'Pagar';
+  return (
+    <div className="flex justify-end">
+      <Button
+        className="min-h-11"
+        size="sm"
+        variant={underReview || blocked ? 'outline' : 'primary'}
+        disabled={blocked}
+        onClick={() => navigate(`/alumno/pagos/${invoice.id}/${step}`, { state: paymentOriginState(`${pathname}${search}`, 'Volver a las cuotas') })}
+      >
+        {underReview ? 'Ver estado' : blocked ? 'Pagar' : idle}
+      </Button>
+    </div>
+  );
+}
+
+function buildColumns(receiptsByInvoice, nextByCurrency, titlesById) {
+  const nextFor = ({ invoice }) => (invoice.issuingReason === 'PROGRAM_ADMISSION' ? null : nextByCurrency.get(invoice.currency));
   return [
     {
       id: 'concept',
       header: 'Concepto',
-      accessorFn: (installment) => invoiceTitle(installment.invoice),
+      enableSorting: false,
       cell: ({ row }) => {
-        const { invoice, enrollmentType, enrollmentId, productName } = row.original;
-        const concept = invoiceTitle(invoice);
-        const subtitle = invoiceSubtitle(invoice);
+        const installment = row.original;
+        const { invoice } = installment;
+        const payable = isInvoicePayable(invoice) && invoiceDisplayStatus(invoice, receiptsByInvoice.get(invoice.id)) !== 'PAYMENT_UNDER_REVIEW';
         return (
-          <Link
-            to={`/alumno/pagos/${enrollmentType}/${enrollmentId}`}
-            aria-label={`Ver ${concept}${productName ? ` de ${productName}` : ''}`}
-            className="font-medium text-ink"
-          >
-            {concept}
-            {subtitle && <small className="block text-xs font-normal text-ink-faint">{subtitle}</small>}
-          </Link>
+          <InstallmentConcept
+            installment={installment}
+            receipt={receiptsByInvoice.get(invoice.id)}
+            next={payable ? nextFor(installment) : null}
+            originTitle={titlesById.get(invoice.originInvoiceId)}
+          />
         );
       },
       meta: { cardTitle: true },
     },
     {
-      id: 'career',
-      header: 'Carrera',
-      accessorFn: (installment) => installment.productName ?? '',
-      cell: ({ row }) => <span className="whitespace-normal text-ink-soft">{row.original.productName}</span>,
-    },
-    {
       id: 'dueDate',
       header: 'Vencimiento',
-      accessorFn: (installment) => installment.invoice.dueDate ?? '',
+      enableSorting: false,
       cell: ({ row }) => <span className="text-ink-faint">{formatDate(row.original.invoice.dueDate) || '-'}</span>,
+    },
+    {
+      id: 'paymentDate',
+      header: 'Fecha de pago',
+      enableSorting: false,
+      cell: ({ row }) => <PaymentDateCell invoice={row.original.invoice} />,
     },
     {
       id: 'amount',
       header: 'Importe',
-      accessorFn: (installment) => moneyValue(installment.invoice.totalAmount),
+      enableSorting: false,
       cell: ({ row }) => <InvoiceAmountCell invoice={row.original.invoice} />,
       meta: { align: 'right' },
     },
     {
       id: 'status',
       header: 'Estado',
-      accessorFn: (installment) => invoiceStatusInfo(installmentDisplayStatus(installment, receiptsByInvoice)).label,
+      enableSorting: false,
       cell: ({ row }) => {
         const statusInfo = invoiceStatusInfo(installmentDisplayStatus(row.original, receiptsByInvoice));
         return <StatusPill tone={statusInfo.tone}>{statusInfo.label}</StatusPill>;
       },
     },
+    {
+      id: 'action',
+      header: '',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <InstallmentAction
+          installment={row.original}
+          receipt={receiptsByInvoice.get(row.original.invoice.id)}
+          next={nextFor(row.original)}
+        />
+      ),
+    },
   ];
 }
 
 export function MyInstallments({ enrollments, enrollmentsLoading, enrollmentsError, onRetryEnrollments }) {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const filter = installmentFilterOf(searchParams.get('status') ?? DEFAULT_INSTALLMENT_FILTER);
@@ -110,7 +174,9 @@ export function MyInstallments({ enrollments, enrollmentsLoading, enrollmentsErr
   const { installments, isLoading: installmentsLoading, isError: installmentsError, refetch } = useMyInstallments(enrollments);
   const { data: receipts } = useMisComprobantes();
   const receiptsByInvoice = useMemo(() => latestReceiptByInvoice(receipts), [receipts]);
-  const columns = useMemo(() => buildColumns(receiptsByInvoice), [receiptsByInvoice]);
+  const nextByCurrency = nextPayableByCurrency(installments, receiptsByInvoice);
+  const titlesById = new Map(installments.map((installment) => [installment.invoice.id, installmentTitle(installment)]));
+  const columns = buildColumns(receiptsByInvoice, nextByCurrency, titlesById);
 
   const loading = enrollmentsLoading || installmentsLoading;
   const ofCareer = installments.filter(
@@ -118,7 +184,9 @@ export function MyInstallments({ enrollments, enrollmentsLoading, enrollmentsErr
   );
   const searched = ofCareer.filter((installment) => matchesInstallmentSearch(installment, search));
   const counts = countInstallmentsByFilter(searched, receiptsByInvoice);
-  const visible = searched.filter((installment) => matchesInstallmentFilter(installment, filter, receiptsByInvoice));
+  const visible = orderAccountInstallments(
+    searched.filter((installment) => matchesInstallmentFilter(installment, filter, receiptsByInvoice)),
+  );
 
   function updateParam(key, value, defaultValue) {
     setSearchParams(
@@ -142,6 +210,8 @@ export function MyInstallments({ enrollments, enrollmentsLoading, enrollmentsErr
 
   return (
     <>
+      <AccountSummaryCard totals={showTable ? accountTotals(installments, receiptsByInvoice) : null} />
+
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Buscador
           value={search}
@@ -163,9 +233,6 @@ export function MyInstallments({ enrollments, enrollmentsLoading, enrollmentsErr
               ))}
             </SelectContent>
           </Select>
-          <Button asChild variant="outline" className="min-h-11">
-            <Link to={MY_CREDIT_NOTES_PATH}>Mis notas de crédito</Link>
-          </Button>
         </div>
       </div>
 
@@ -189,15 +256,20 @@ export function MyInstallments({ enrollments, enrollmentsLoading, enrollmentsErr
       {!loading && !enrollmentsError && installmentsError && <LoadErrorState onRetry={refetch} resource="tus cuotas" />}
 
       {showTable && (
-        <DataTable
-          columns={columns}
-          data={visible}
-          getRowId={(installment) => String(installment.invoice.id)}
-          initialSorting={[{ id: 'dueDate', desc: true }]}
-          onRowClick={(installment) => navigate(`/alumno/pagos/${installment.enrollmentType}/${installment.enrollmentId}`)}
-          emptyState={<EmptyState title={emptyText()} className="py-12" />}
-          caption="Cuotas"
-        />
+        <div id={ACCOUNT_ANCHOR}>
+          <DataTable
+            key={`${filter.key}:${careerKey}:${search}`}
+            columns={columns}
+            data={visible}
+            getRowId={(installment) => String(installment.invoice.id)}
+            renderExpanded={(row) => <InvoiceDetail invoice={row.original.invoice} />}
+            expandLabel={(installment) => `Ver detalle de ${installmentTitle(installment)}`}
+            expandOnRowClick
+            emptyState={<EmptyState title={emptyText()} className="py-12" />}
+            caption="Cuotas"
+            minWidth={760}
+          />
+        </div>
       )}
     </>
   );

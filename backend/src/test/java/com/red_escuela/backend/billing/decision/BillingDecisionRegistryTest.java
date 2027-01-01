@@ -90,6 +90,28 @@ class BillingDecisionRegistryTest {
     }
 
     @Test
+    @Tag("D-187")
+    void decisionRegistryRowOfTheSingleAccountScreen() {
+        DecisionRegistry registry = DecisionRegistry.readFile(Path.of("../docs/billing/decision-registry.md"));
+
+        DecisionRegistryRow accountScreen = registry.find("D-187").orElseThrow();
+
+        assertThat(accountScreen.decision()).contains("Cuenta corriente");
+        assertThat(accountScreen.implementation()).isEqualTo("implementada");
+    }
+
+    @Test
+    @Tag("D-200")
+    void decisionRegistryRowOfTheAccountBalanceAlwaysOnTop() {
+        DecisionRegistry registry = DecisionRegistry.readFile(Path.of("../docs/billing/decision-registry.md"));
+
+        DecisionRegistryRow accountBalance = registry.find("D-200").orElseThrow();
+
+        assertThat(accountBalance.decision()).contains("saldo total de la cuenta");
+        assertThat(accountBalance.implementation()).startsWith("parcial");
+    }
+
+    @Test
     @Tag("D-271")
     void decisionRegistryRowOfTheSinglePaymentScreen() {
         DecisionRegistry registry = DecisionRegistry.readFile(Path.of("../docs/billing/decision-registry.md"));
