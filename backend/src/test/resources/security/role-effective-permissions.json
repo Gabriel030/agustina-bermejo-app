@@ -513,6 +513,7 @@
     "identity.manage_branding",
     "identity.manage_permission_grid",
     "identity.manage_person_permissions",
+    "identity.manage_roles",
     "identity.passkeys.revoke",
     "identity.reactivate_staff",
     "identity.reactivate_student",
