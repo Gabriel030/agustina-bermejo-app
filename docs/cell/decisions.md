@@ -254,3 +254,4 @@ Sin pendientes abiertas al 24-dic-2026.
 | DC-235 | 1-ene-2027 | E70-B (#2933), P2: al quitar un rol o dar de baja, las extensiones de ese rol se archivan con auditoría y no reviven | Gabriel | Respuesta en la sesión de cierre de E70 |
 | DC-236 | 1-ene-2027 | E70-B (#2933), P3: el vencimiento de una ampliación de dinero sigue siendo obligatorio y no tiene plazo máximo | Gabriel | Respuesta en la sesión de cierre de E70 |
 | DC-237 | 1-ene-2027 | E70-B (#2933), P4: enmienda aprobada; se empieza R24 | Gabriel | Respuesta en la sesión de cierre de E70 |
+| DC-238 | 1-ene-2027 | E70 R17: el Inicio del personal es uno solo armado por permisos (cada tarjeta declara el suyo, con un orden único); los roles actuales ven las mismas tarjetas, puede cambiar orden o tamaño | Gabriel | Respuesta en la sesión de cierre de E70 |

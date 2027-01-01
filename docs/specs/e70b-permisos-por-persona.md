@@ -52,7 +52,7 @@ Hechas: R0 a R5b, R7a, R10 a R15, R16 (direcciones sin prefijo), R17 (menú), R1
 | R8 | Destinatarios de avisos por permiso | `NotificationTopic` usa `RoleRecipient`; brecha H2 en `role-readiness-gaps.txt` | No (D6) |
 | R9 | Responsables por rasgo `assignable_as_owner` | `ELIGIBLE_ROLES` en `CollectionCaseKeeper` y `ProspectAssigneePolicy` | No |
 | R16 (resto) | Rutas montadas por permiso y no por rol | `AppRouter.jsx`; respuesta P1 | No |
-| R17 (resto) | Inicio, ayuda y primeros pasos por permiso | `canReadHelp(roleBase)`, `roles:` en `setupSteps.js`; #3198 | Sí, qué elige la composición de Inicio |
+| R17 (resto) | Inicio, ayuda y primeros pasos por permiso | `canReadHelp(roleBase)`, `roles:` en `setupSteps.js`; #3198 | No: Inicio único por permisos (DC-238) |
 | R19 | Selección de varios roles en alta y cambio de rol | #3139 la dejó en un solo rol | Mockup |
 | R20 | Alta, edición y baja de roles | `RoleController` solo tiene `GET`; no existe `identity.manage_roles` | Depende de R6, R8 y R9 |
 | R21, R21b | Grilla alimentada por datos, «Nuevo rol», «Restaurar base» | `GRID_ROLES` en `permissionGrid.js` | No |
