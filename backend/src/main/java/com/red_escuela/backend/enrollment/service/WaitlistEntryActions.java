@@ -45,10 +45,10 @@ public class WaitlistEntryActions {
         if (!eligibility.evaluate(context.candidate()).eligible()) {
             throw new WaitlistCandidateNotEligibleException();
         }
-        context.queue().promote(enrollmentId);
+        boolean enrolled = context.queue().promote(enrollmentId);
         auditTrail.record(new AuditRecord(AuditAction.WAITLIST_PROMOTED_BY_STAFF, context.queue().auditEntityType(), enrollmentId,
-                "WAITLISTED", "ENROLLED", null));
-        if (kind != WaitlistKind.PROGRAM_SECTION) {
+                "WAITLISTED", enrolled ? "ENROLLED" : "WAITLISTED", null));
+        if (enrolled && kind != WaitlistKind.PROGRAM_SECTION) {
             eventPublisher.publishEvent(WaitlistEntryPromotedEvent.of(enrollmentId, context.owner().studentPersonId(), context.snapshot().name()));
         }
     }
