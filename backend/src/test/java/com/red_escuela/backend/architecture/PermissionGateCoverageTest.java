@@ -82,7 +82,6 @@ class PermissionGateCoverageTest {
             ROOT + ".enrollment.controller.MeCourseWithdrawalRequestController",
             ROOT + ".enrollment.controller.MeEnrollmentChangeController",
             ROOT + ".enrollment.controller.MeEnrollmentController",
-            ROOT + ".enrollment.controller.MeInformativeSessionController",
             ROOT + ".enrollment.controller.ProgramEnrollmentApplicationWithDocumentsController",
             ROOT + ".academicrecord.controller.MeAcademicRecordController",
             ROOT + ".academicrecord.controller.MeCalendarFeedController",
@@ -93,24 +92,65 @@ class PermissionGateCoverageTest {
             ROOT + ".academicstructure.controller.PublicOfferingImageController",
             ROOT + ".identity.controller.WebAppManifestController");
 
+    private static final Set<String> EXEMPT_CONTROLLER_ENDPOINTS_OUTSIDE_ME = Set.of(
+            "AuthController#activateAccount",
+            "AuthController#checkActivationTokenStatus",
+            "AuthController#forgotPassword",
+            "AuthController#login",
+            "AuthController#loginWithGoogle",
+            "AuthController#logout",
+            "AuthController#refresh",
+            "AuthController#register",
+            "AuthController#registerWithGoogle",
+            "AuthController#resetPassword",
+            "AuthController#verifyResetCode",
+            "CancelEmailChangeController#cancelEmailChange",
+            "FeedbackController#submitFeedback",
+            "InstituteSyncController#heartbeat",
+            "InstituteSyncController#receiveMessages",
+            "InstitutionController#list",
+            "MfaController#confirmEnrollment",
+            "MfaController#startEnrollment",
+            "MfaController#verify",
+            "ModulesController#publicModules",
+            "OwnerEmailChangeApprovalController#approveEmailChange",
+            "OwnerEmailChangeApprovalController#previewEmailChange",
+            "PasskeyController#availability",
+            "PasskeyController#finishLogin",
+            "PasskeyController#startLogin",
+            "PublicCalendarFeedController#calendarFeed",
+            "PublicDocumentController#verify",
+            "PublicOfferingImageController#image",
+            "PublicUnsubscribeController#confirmUnsubscribe",
+            "PublicUnsubscribeController#describeUnsubscribeLink",
+            "SentryTunnelController#forwardEnvelope",
+            "SessionRelockController#lock",
+            "SessionRelockController#unlock",
+            "VerifyEmailController#verifyEmail",
+            "WebAppManifestController#manifest");
+
     private static final Set<String> ENROLLMENT_ENDPOINTS_WITHOUT_ROLE_RULE = Set.of(
             "CurriculumProgressController#myCurriculumProgress", "CurriculumProgressController#myGraduationProjection",
             "IntermediateTitleEligibilityController#getOwn",
             "EnrollmentFeeController#myStatus", "ProgramEnrollmentApplicationController#request",
             "ProgramEnrollmentApplicationController#mine", "ProgramEnrollmentApplicationController#addDocument",
             "ProgramEnrollmentApplicationController#myDocuments", "ProspectController#createProspect",
-            "SubjectEquivalenceController#listOwn");
+            "SubjectEquivalenceController#listOwn",
+            "MeInformativeSessionController#register");
 
     private static final Set<String> ENROLLMENT_ENDPOINTS_FIXED_TO_STUDENT = Set.of(
             "MeWaitlistController#listOwnPositions");
 
 
     private static final Set<String> ACADEMICSTRUCTURE_ENDPOINTS_WITHOUT_GRID_RULE = Set.of(
-            "ProgramCohortController#listProgramCohorts",
             "PublicOfferingImageController#image",
             "MeTeachingSectionController#mine");
 
     private static final Set<String> OPEN_TO_AUTHENTICATED_ENDPOINTS = Set.of(
+            "MeInformativeSessionController#list",
+            "PaymentGatewayConfigController#getConfig",
+            "PaymentGatewayConfigController#getQrImage",
+            "ProgramCohortController#listProgramCohorts",
             "AcademicOfferingCycleController#list",
             "AcademicOfferingCycleController#get",
             "AcademicOfferingCycleController#getSections",
@@ -267,6 +307,8 @@ class PermissionGateCoverageTest {
             ROOT + ".billing.advanceenrollmentfee.usecase.RequestAdvanceEnrollmentFeeService#requestForStudentAtCounter");
 
     private static final Set<String> BILLING_ENDPOINTS_WITHOUT_GRID_RULE = Set.of(
+            "AnnualUpfrontTermsController#viewCurrentTerms",
+            "AnnualUpfrontTermsController#viewTermsOfVersion",
             "AdvanceEnrollmentFeeController#requestForMe",
             "AnnualUpfrontQuoteController#quoteForCurrentStudent",
             "AnnualUpfrontRequestController#discardAnnualUpfrontRequest",
@@ -296,11 +338,7 @@ class PermissionGateCoverageTest {
             "StudentCreditBalanceController#describeOwnCreditBalance",
             "BillingRecipientController#changeOwn",
             "StudentPaymentController#listOwnPayments",
-            "MpWebhookController#webhook",
-            "AnnualUpfrontTermsController#viewCurrentTerms",
-            "AnnualUpfrontTermsController#viewTermsOfVersion",
-            "PaymentGatewayConfigController#getConfig",
-            "PaymentGatewayConfigController#getQrImage");
+            "MpWebhookController#webhook");
 
     private static final Set<String> ENDPOINTS_FIXED_BY_CONDITIONAL_ROLE_RULE = Set.of(
             "CertificateTemplateController#preview", "DocumentCertificateTemplateController#preview",
@@ -343,6 +381,31 @@ class PermissionGateCoverageTest {
             }
         }
         assertThat(uncovered).as("endpoints without the permission gate and outside the exempt lists").isEmpty();
+    }
+
+    @Test
+    void endpointsOfWhollyExemptControllersOutsideMeAreListedOneByOne() throws Exception {
+        Set<String> outsideMe = new HashSet<>();
+        for (String controllerName : CONTROLLERS_WITHOUT_ROLE_RULE) {
+            Class<?> controller = Class.forName(controllerName);
+            for (Method method : controller.getDeclaredMethods()) {
+                if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) == null) {
+                    continue;
+                }
+                if (pathsOf(controller, method).anyMatch(path -> !path.equals("/me") && !path.startsWith("/me/"))) {
+                    outsideMe.add(controller.getSimpleName() + "#" + method.getName());
+                }
+            }
+        }
+        assertThat(outsideMe).isEqualTo(EXEMPT_CONTROLLER_ENDPOINTS_OUTSIDE_ME);
+    }
+
+    private static Stream<String> pathsOf(Class<?> controller, Method method) {
+        RequestMapping onClass = AnnotatedElementUtils.findMergedAnnotation(controller, RequestMapping.class);
+        List<String> bases = onClass == null || onClass.path().length == 0 ? List.of("") : List.of(onClass.path());
+        String[] declared = AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class).path();
+        List<String> paths = declared.length == 0 ? List.of("") : List.of(declared);
+        return bases.stream().flatMap(base -> paths.stream().map(path -> base + path));
     }
 
     @Test
@@ -480,7 +543,8 @@ class PermissionGateCoverageTest {
                 continue;
             }
             for (Method method : controller.getDeclaredMethods()) {
-                if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) != null && !usesGate(method, controller)) {
+                if (AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping.class) != null && !usesGate(method, controller)
+                        && method.getAnnotation(OpenToAuthenticated.class) == null) {
                     withoutGate.add(controller.getSimpleName() + "#" + method.getName());
                 }
             }
