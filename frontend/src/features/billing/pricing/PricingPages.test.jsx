@@ -164,7 +164,6 @@ describe('NewPriceVersionPage', () => {
   }
 
   it('sends the chosen lective year and publishes directly as director', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-01T12:00:00Z') });
     useBackend([withPrice]);
     let published;
     server.use(
@@ -191,7 +190,6 @@ describe('NewPriceVersionPage', () => {
     expect(published.marketingDiscount).toEqual({ type: 'PERCENTAGE', percent: 10 });
     expect(published.amount).toEqual({ amount: '52000.00', currency: 'ARS' });
     expect(await screen.findByText('Detalle')).toBeInTheDocument();
-    vi.useRealTimers();
   });
 
   it('blocks the submit while the validation reports a violation', async () => {
