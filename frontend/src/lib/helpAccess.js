@@ -1,5 +1,5 @@
-export const HELP_STAFF_ROLES = ['docente', 'preceptor', 'administrativo', 'subdirector', 'director', 'platform_admin'];
+const ROLE_WITHOUT_HELP = 'alumno';
 
 export function canReadHelp(roleBase) {
-  return HELP_STAFF_ROLES.includes(roleBase);
+  return Boolean(roleBase) && roleBase !== ROLE_WITHOUT_HELP;
 }
